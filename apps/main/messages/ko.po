@@ -48,7 +48,6 @@ msgstr "홈"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/components/catalog/catalog-not-found.tsx
 #: src/lib/categories/category.ts
 msgctxt "s-Ncqj"
@@ -463,282 +462,6 @@ msgctxt "subscriberPlanName"
 msgid "Plus"
 msgstr "Plus"
 
-#. At the end of the free plan's row in a picture of a month of study: its lessons.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/chapter-lessons.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-chapter-aside.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-outline.tsx
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-#: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/components/pricing/studio-month.tsx
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {레슨 #개}}"
-
-#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/chapter-lessons.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "레슨"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-chapter-aside.tsx
-#: src/components/catalog/chapter-strip.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "챕터 {number} (총 {total}개)"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "vZu-i7"
-msgid "Your plan follows this course"
-msgstr "이 코스를 따라가는 내 계획"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-course-start.tsx
-msgctxt "Ethu_P"
-msgid "Keep going with {course}"
-msgstr "{course} 학습 이어가기"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-first-screen.tsx
-#: src/components/catalog/first-question.tsx
-msgctxt "1aiBvA"
-msgid "No account needed."
-msgstr "계정이 없어도 돼요."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-first-screen.tsx
-msgctxt "4NMpnC"
-msgid "Start the lesson"
-msgstr "레슨 시작하기"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-first-screen.tsx
-msgctxt "x5DbVQ"
-msgid "Start this lesson"
-msgstr "이 레슨 시작하기"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-msgctxt "kvjzxh"
-msgid "What you'll learn"
-msgstr "배울 내용"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
-msgctxt "DybWe7"
-msgid "Lessons in {chapter}"
-msgstr "{chapter}의 레슨"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
-msgctxt "AvS60l"
-msgid "Go to the chapter"
-msgstr "챕터로 가기"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-msgctxt "xdVKg5"
-msgid "This chapter's lessons are prepared when you start."
-msgstr "시작하면 이 챕터의 레슨이 만들어져요."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-msgctxt "lwelz-"
-msgid "Start from this chapter"
-msgstr "이 챕터부터 시작하기"
-
-#. Heading over the ways to start a plan. “your level” is what the learner already knows.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "NCLSU6"
-msgid "Start today, at your level"
-msgstr "오늘, 내 수준에 맞춰 시작하기"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-msgctxt "b-v1Iv"
-msgid "You get a plan from this chapter to the end of the course, a few lessons at a time."
-msgstr "이 챕터부터 코스 끝까지 이어지는 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "6i_Ywx"
-msgid "A few quick questions, then your plan and your first lesson."
-msgstr "간단한 질문 몇 개에 답하면 계획과 첫 레슨이 준비돼요."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-msgctxt "uPK7mm"
-msgid "Chapter options"
-msgstr "챕터 옵션"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/page.tsx
-msgctxt "DcXGUl"
-msgid "{chapter}: {course} course"
-msgstr "{chapter}: {course} 코스"
-
-#. {country} is a country's name. It always follows the colon, so it never needs an article or a case.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/content-country-line.tsx
-msgctxt "RZJ-9n"
-msgid "Content country: {country}"
-msgstr "학습 기준 국가: {country}"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/course-fit.tsx
-msgctxt "kRwSyb"
-msgid "What you'll be able to do"
-msgstr "배우고 나면 할 수 있는 것"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/course-fit.tsx
-msgctxt "fIvfRs"
-msgid "Who it's for"
-msgstr "이런 분을 위한 코스예요"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/course-start.tsx
-msgctxt "SFqn9B"
-msgid "Try a lesson"
-msgstr "레슨 체험하기"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/edition-notice.tsx
-msgctxt "mHs85k"
-msgid "This course is also in {language}."
-msgstr "이 코스의 {language} 버전도 있어요."
-
-#. Heading over the list of the course's chapters and lessons. Not the learner's study plan, so use a different word than “plan”.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-outline.tsx
-msgctxt "rEPdIs"
-msgid "Course outline"
-msgstr "코스 목차"
-
-#. How many chapters a finished course's plan held.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-outline.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-areas.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-levels.tsx
-#: src/lib/certificates/certificate-view.ts
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, other {챕터 #개}}"
-
-#. The learner builds the plan and we prepare the lessons, so use a different verb for each.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-outline.tsx
-msgctxt "hAfKet"
-msgid "Once you build your plan, we prepare this course's lessons, starting from what you already know."
-msgstr "계획을 세우면 이미 아는 내용부터 이 코스의 레슨을 만들어요."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "Sm_2tk"
-msgid "Course options"
-msgstr "코스 옵션"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "코스"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-chapter-row.tsx
-msgctxt "OGR3YM"
-msgid "Show fewer chapters"
-msgstr "챕터 목록 접기"
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-chapter-row.tsx
-msgctxt "IiIBmN"
-msgid "{count, plural, one {Show # more chapter} other {Show # more chapters}}"
-msgstr "{count, plural, other {챕터 #개 더 보기}}"
-
-#. Under the name of a course's level, such as Intermediate, whose chapters aren't listed yet: they are ready by the time a learner reaches that level.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-levels.tsx
-msgctxt "JoRkQz"
-msgid "Chapters are ready by the time you reach this level."
-msgstr "이 레벨에 도달할 때쯤이면 챕터가 준비돼 있어요."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/page.tsx
-msgctxt "ZgXJH0"
-msgid "{description} An online course in short lessons, with a study plan that starts from what you already know. Start free."
-msgstr "{description} 이미 아는 내용부터 시작하는 학습 계획과 짧은 레슨으로 온라인 코스를 배워 보세요. 무료로 시작해 보세요."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/page.tsx
-msgctxt "aYBSV2"
-msgid "Learn {course} online in short lessons, with a study plan that starts from what you already know. Start free."
-msgstr "{course}을(를) 온라인으로 짧은 레슨씩 배워 보세요. 이미 아는 내용부터 시작하는 학습 계획을 세워 드려요. 무료로 시작해 보세요."
-
-#. A search result's title for an exam's page. {course} is the exam's name, such as “SAT” or “ENEM”. Use the words people in your country type when they look for help studying for an exam.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/page.tsx
-msgctxt "t9ye2P"
-msgid "{course} prep: study plan and lessons"
-msgstr "{course} 시험 준비: 학습 계획과 레슨"
-
-#. A search result's title for a course's page. {course} is the course's name. Use the words people in your country type when they look for a course on the internet.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/page.tsx
-msgctxt "_qSEiw"
-msgid "Learn {course}: online course"
-msgstr "{course} 배우기: 온라인 코스"
-
-#. [catalog-filter] Shows courses from every catalog category.
-#: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
-msgctxt "zQvVDJ"
-msgid "All"
-msgstr "전체"
-
-#: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
-#: src/components/marketing/example-switch.tsx
-msgctxt "jzFcrt"
-msgid "Scroll left"
-msgstr "왼쪽으로 스크롤하기"
-
-#: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
-#: src/components/marketing/example-switch.tsx
-msgctxt "-lsh8v"
-msgid "Scroll right"
-msgstr "오른쪽으로 스크롤하기"
-
-#: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
-msgctxt "tuZsq-"
-msgid "Course categories"
-msgstr "코스 카테고리"
-
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-msgctxt "g3A2Pq"
-msgid "No courses here yet"
-msgstr "아직 코스가 없어요"
-
-#. Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”.
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-msgctxt "XWGPS9"
-msgid "Write what you want to learn in the box above, and we'll build a plan for it."
-msgstr "위 상자에 배우고 싶은 내용을 적으면 그에 맞는 계획을 만들어 드려요."
-
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-msgctxt "T0mfNV"
-msgid "Loading more courses…"
-msgstr "코스를 더 불러오고 있어요…"
-
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-msgctxt "W_5hwr"
-msgid "Something went wrong. Please try again."
-msgstr "문제가 생겼어요. 다시 시도해 보세요."
-
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/app/auth/callback/route.ts
-#: src/components/public/course-start-failure.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "다시 시도"
-
-#: src/app/[lang]/(app)/(catalog)/courses/layout.tsx
-msgctxt "ONxggU"
-msgid "Start from a course, or tell Zoonk what you're getting ready for."
-msgstr "코스를 골라 시작하거나, 무엇을 준비하고 있는지 Zoonk에게 알려 주세요."
-
-#: src/app/[lang]/(app)/(catalog)/courses/page.tsx
-msgctxt "eaiDoo"
-msgid "Online courses to learn with AI: science, math, languages, exam prep and more. Pick one and get your own study plan, in short interactive lessons. Start free."
-msgstr "과학, 수학, 언어, 시험 준비 등 AI와 함께 온라인 코스를 배워 보세요. 코스를 골라 나만의 학습 계획을 받고, 짧고 재미있는 레슨으로 공부해요. 무료로 시작해 보세요."
-
-#. A search result's title for the list of every course.
-#: src/app/[lang]/(app)/(catalog)/courses/page.tsx
-msgctxt "kSPTko"
-msgid "Online courses with your own study plan"
-msgstr "나만의 학습 계획이 있는 온라인 코스"
-
 #: src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx
 msgctxt "ZKtRoA"
 msgid "Skip to content"
@@ -770,6 +493,16 @@ msgstr "학습"
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "메뉴"
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/catalog-index.tsx
+#: src/components/catalog-site/catalog-list.tsx
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "코스"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 msgctxt "vj_mVz"
@@ -911,11 +644,11 @@ msgstr "목표를 이루기까지 공부할 내용과 목표에 포함된 내용
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/auth-gate.tsx
+#: src/components/catalog-site/course-bar.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-start-bar.tsx
 #: src/components/public/public-visitor-actions.tsx
-#: src/components/public/start-plan-link.tsx
 #: src/components/public/visitor-start.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
@@ -1042,6 +775,7 @@ msgid "Your lessons in order, a few at a time."
 msgstr "레슨을 순서대로 몇 개씩 공부해요."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, other {챕터 #개}} · {lessons, plural, other {레슨 #개}}"
@@ -1090,7 +824,10 @@ msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
 msgstr "이 코스는 {courseLanguage}로 진행돼요. 레슨은 {language}로 진행돼요."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/app/[lang]/(home)/page.tsx
+#: src/components/catalog-site/catalog-index.tsx
 #: src/components/public/start-free-note.tsx
 msgctxt "npIkqE"
 msgid "Start free, no account needed."
@@ -1504,6 +1241,14 @@ msgctxt "7ZqfhJ"
 msgid "{left, number} of {total, number} left"
 msgstr "전체 {total, number}개 중 {left, number}개 남음"
 
+#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
+#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "레슨"
+
 #. On the Free card of the subscription page, names how many goals a learner can follow at the same time.
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
 msgctxt "P6Ufj7"
@@ -1702,6 +1447,17 @@ msgstr "학습 패턴"
 msgctxt "eos-eP"
 msgid "No study"
 msgstr "학습 없음"
+
+#. At the end of the free plan's row in a picture of a month of study: its lessons.
+#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
+#: src/components/pricing/studio-month.tsx
+#: src/lib/metadata/course-opengraph-image.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {레슨 #개}}"
 
 #. [activity-legend] The dark end of a heatmap's legend: more activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
@@ -1971,6 +1727,178 @@ msgstr "비슷"
 msgctxt "mv7893"
 msgid "Start a lesson"
 msgstr "레슨 시작하기"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+msgctxt "kvjzxh"
+msgid "What you'll learn"
+msgstr "배울 내용"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
+msgctxt "Ethu_P"
+msgid "Keep going with {course}"
+msgstr "{course} 학습 이어가기"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
+msgctxt "DybWe7"
+msgid "Lessons in {chapter}"
+msgstr "{chapter}의 레슨"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
+msgctxt "e4TQpo"
+msgid "{minutes, plural, one {# minute. No account needed.} other {# minutes. No account needed.}}"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+msgctxt "marketing.F07KQT"
+msgid "{minutes, plural, one {After this minute} other {After these # minutes}}"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.qBLsIO"
+msgid "Start at your level."
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/components/catalog-site/course-place.tsx
+msgctxt "BGwIJy"
+msgid "Chapter {number} of {total}"
+msgstr "챕터 {number} (총 {total}개)"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+msgctxt "xdVKg5"
+msgid "This chapter's lessons are prepared when you start."
+msgstr "시작하면 이 챕터의 레슨이 만들어져요."
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/page.tsx
+msgctxt "DcXGUl"
+msgid "{chapter}: {course} course"
+msgstr "{chapter}: {course} 코스"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/edition-notice.tsx
+msgctxt "mHs85k"
+msgid "This course is also in {language}."
+msgstr "이 코스의 {language} 버전도 있어요."
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.o9QvTP"
+msgid "Before you start"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.m7iCH6"
+msgid "See what it covers"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-whole.tsx
+msgctxt "marketing.fMTeFC"
+msgid "See the whole course"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.S45aoc"
+msgid "First"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.Ldg8sV"
+msgid "A few quick questions"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.yfODku"
+msgid "Then"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.QoZw11"
+msgid "Your plan, at your level"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.22HeK6"
+msgid "Your first lesson"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.1HUhI3"
+msgid "{lessons, plural, one {Part {number} · # lesson} other {Part {number} · # lessons}}"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.HY_O62"
+msgid "Lesson {number} · {duration}"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.jmnbDf"
+msgid "The whole course"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.RhQ6_3"
+msgid "What's on the test"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.PllRqz"
+msgid "What it covers"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.9zT_hN"
+msgid "Lessons are written when you build your plan"
+msgstr ""
+
+#. How many chapters a finished course's plan held.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-outline.tsx
+#: src/lib/certificates/certificate-view.ts
+#: src/lib/metadata/course-opengraph-image.tsx
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, other {챕터 #개}}"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.J6erL0"
+msgid "What happens next"
+msgstr ""
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "ZgXJH0"
+msgid "{description} An online course in short lessons, with a study plan that starts from what you already know. Start free."
+msgstr "{description} 이미 아는 내용부터 시작하는 학습 계획과 짧은 레슨으로 온라인 코스를 배워 보세요. 무료로 시작해 보세요."
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "aYBSV2"
+msgid "Learn {course} online in short lessons, with a study plan that starts from what you already know. Start free."
+msgstr "{course}을(를) 온라인으로 짧은 레슨씩 배워 보세요. 이미 아는 내용부터 시작하는 학습 계획을 세워 드려요. 무료로 시작해 보세요."
+
+#. A search result's title for an exam's page. {course} is the exam's name, such as “SAT” or “ENEM”. Use the words people in your country type when they look for help studying for an exam.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "t9ye2P"
+msgid "{course} prep: study plan and lessons"
+msgstr "{course} 시험 준비: 학습 계획과 레슨"
+
+#. A search result's title for a course's page. {course} is the course's name. Use the words people in your country type when they look for a course on the internet.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "_qSEiw"
+msgid "Learn {course}: online course"
+msgstr "{course} 배우기: 온라인 코스"
+
+#: src/app/[lang]/(courses)/courses/page.tsx
+msgctxt "eaiDoo"
+msgid "Online courses to learn with AI: science, math, languages, exam prep and more. Pick one and get your own study plan, in short interactive lessons. Start free."
+msgstr "과학, 수학, 언어, 시험 준비 등 AI와 함께 온라인 코스를 배워 보세요. 코스를 골라 나만의 학습 계획을 받고, 짧고 재미있는 레슨으로 공부해요. 무료로 시작해 보세요."
+
+#. A search result's title for the list of every course.
+#: src/app/[lang]/(courses)/courses/page.tsx
+msgctxt "kSPTko"
+msgid "Online courses with your own study plan"
+msgstr "나만의 학습 계획이 있는 온라인 코스"
 
 #. The home page's description for search results.
 #: src/app/[lang]/(home)/page.tsx
@@ -2339,6 +2267,14 @@ msgid "I want to understand {topic} in depth"
 msgstr "{topic}에 대해 깊이 이해하고 싶어요"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
+#: src/app/auth/callback/route.ts
+#: src/components/public/course-start-failure.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
+#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/components/public/start-lesson-button.tsx
 msgctxt "K6x1SC"
 msgid "We couldn't open the lesson. Try again, or log in to keep going."
@@ -2620,7 +2556,7 @@ msgid "Test"
 msgstr "테스트"
 
 #: src/app/[lang]/test-out/[testOutId]/page.tsx
-#: src/components/catalog/chapter-strip.tsx
+#: src/components/catalog-site/course-place.tsx
 msgctxt "KGN7UU"
 msgid "This chapter"
 msgstr "이 챕터"
@@ -2701,79 +2637,493 @@ msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "계속하려면 로그인하세요"
 
-#: src/components/catalog/catalog-back-to-top.tsx
-msgctxt "Gs9Kfp"
-msgid "Back to top"
-msgstr "맨 위로 가기"
+#: src/components/catalog-site/catalog-courses.ts
+msgctxt "nxKjXi"
+msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
+msgstr "{count, plural, other {레슨 #개}} · {duration}"
 
-#: src/components/catalog/catalog-hero.tsx
-msgctxt "HHuJjn"
-msgid "We build you a study plan that starts at this chapter, a few lessons at a time."
-msgstr "이 챕터부터 시작하는 학습 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "tuZsq-"
+msgid "Course categories"
+msgstr "코스 카테고리"
 
-#: src/components/catalog/catalog-hero.tsx
-msgctxt "6bq7Pi"
-msgid "We build you a study plan for your exam. It starts from what you already know, a few lessons at a time."
-msgstr "시험에 맞는 학습 계획을 세워 드려요. 이미 아는 내용부터 시작해 레슨을 한 번에 몇 개씩 공부해요."
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "m0TXM9"
+msgid "All courses"
+msgstr ""
 
-#: src/components/catalog/catalog-hero.tsx
-msgctxt "S_wcGp"
-msgid "We build you a study plan that starts from what you already know, a few lessons at a time."
-msgstr "이미 아는 내용부터 시작하는 학습 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "g3A2Pq"
+msgid "No courses here yet"
+msgstr "아직 코스가 없어요"
 
-#. Heading over a map showing where this chapter sits in its course. {course} is the course's name.
-#: src/components/catalog/chapter-strip.tsx
+#. Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”.
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "XWGPS9"
+msgid "Write what you want to learn in the box above, and we'll build a plan for it."
+msgstr "위 상자에 배우고 싶은 내용을 적으면 그에 맞는 계획을 만들어 드려요."
+
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "FZhDOV"
+msgid "In every course"
+msgstr ""
+
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "fWSnJE"
+msgid "A question explained step by step, as a short lesson."
+msgstr ""
+
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "h_s6L2"
+msgid "The personal tutor answering a question about the exercise on screen."
+msgstr ""
+
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "9msrtS"
+msgid "A mind map of how small an atom is, a whole lesson on one page."
+msgstr ""
+
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "tfE3Zu"
+msgid "The courses below are examples. Say what you want to learn and we build a plan for it, starting from what you already know."
+msgstr ""
+
+#. Explore courses' headline. <em> marks the one highlighted word, drawn in the accent color.
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "a6cgWE"
+msgid "A course for <em>anything</em> you want to learn."
+msgstr ""
+
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "HtSqLE"
+msgid "Example courses"
+msgstr ""
+
+#. A two-tone statement: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.
+#: src/components/catalog-site/catalog-index.tsx
+msgctxt "jaQGDs"
+msgid "<b>Most courses start everyone at lesson one.</b> You sit through what you already know to reach the part you came for. <b>Your plan skips it.</b>"
+msgstr ""
+
+#: src/components/catalog-site/catalog-list.tsx
+msgctxt "-7-zru"
+msgid "Show more courses"
+msgstr ""
+
+#: src/components/catalog-site/catalog-list.tsx
+msgctxt "0p-SAZ"
+msgid "{shown, number} of {total, number}"
+msgstr ""
+
+#: src/components/catalog-site/catalog-list.tsx
+msgctxt "qciqZO"
+msgid "Not on the list?"
+msgstr ""
+
+#: src/components/catalog-site/catalog-list.tsx
+msgctxt "UBtLka"
+msgid "Build a plan for anything"
+msgstr ""
+
+#. Shown when no course in the catalog matches what the visitor typed in its search. {query} is what they typed.
+#: src/components/catalog-site/catalog-list.tsx
+msgctxt "QVAalO"
+msgid "No course for “{query}” yet."
+msgstr ""
+
+#: src/components/catalog-site/catalog-list.tsx
+msgctxt "xuw9KK"
+msgid "We don't need one. Say it as a goal, and we build your plan and its lessons for you."
+msgstr ""
+
+#: src/components/catalog-site/catalog-list.tsx
+msgctxt "CFlKFC"
+msgid "Search courses"
+msgstr ""
+
+#: src/components/catalog-site/chapter-lesson-nodes.ts
+msgctxt "marketing.nAHIB1"
+msgid "This lesson · {duration}"
+msgstr ""
+
+#: src/components/catalog-site/chapter-lesson-nodes.ts
+msgctxt "marketing.LUjAhE"
+msgid "{number} · {duration}"
+msgstr ""
+
+#: src/components/catalog-site/chapter-lesson-nodes.ts
+msgctxt "marketing.n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr ""
+
+#: src/components/catalog-site/chapter-lesson-nodes.ts
+msgctxt "marketing.j_7RA-"
+msgid "All lessons"
+msgstr ""
+
+#: src/components/catalog-site/course-bar.tsx
+msgctxt "vZu-i7"
+msgid "Your plan follows this course"
+msgstr "이 코스를 따라가는 내 계획"
+
+#. The headline of an exam's course page. {exam} is the exam's name, such as “SAT” or “ENEM”. Say getting ready for it, never passing it: we don't promise a result. <em> marks the exam's name, drawn in the accent color.
+#: src/components/catalog-site/course-intro.tsx
+msgctxt "marketing.EmwXRU"
+msgid "Get ready for the <em>{exam}</em>"
+msgstr ""
+
+#: src/components/catalog-site/course-intro.tsx
+msgctxt "marketing.fIvfRs"
+msgid "Who it's for"
+msgstr ""
+
+#: src/components/catalog-site/course-intro.tsx
+msgctxt "marketing.eSV3S4"
+msgid "Where it gets you"
+msgstr ""
+
+#. Marks lessons or a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.
+#: src/components/catalog-site/course-intro.tsx
+msgctxt "MgRkLo"
+msgid "For professionals"
+msgstr ""
+
+#. {country} is a country's name. It always follows the colon, so it never needs an article or a case.
+#: src/components/catalog-site/course-intro.tsx
+msgctxt "RZJ-9n"
+msgid "Content country: {country}"
+msgstr "학습 기준 국가: {country}"
+
+#: src/components/catalog-site/course-outline.tsx
+msgctxt "AvS60l"
+msgid "Go to the chapter"
+msgstr "챕터로 가기"
+
+#: src/components/catalog-site/course-outline.tsx
+msgctxt "IiIBmN"
+msgid "{count, plural, one {Show # more chapter} other {Show # more chapters}}"
+msgstr "{count, plural, other {챕터 #개 더 보기}}"
+
+#. Under the name of a course's level, such as Intermediate, whose chapters aren't listed yet: they are ready by the time a learner reaches that level.
+#: src/components/catalog-site/course-outline.tsx
+msgctxt "JoRkQz"
+msgid "Chapters are ready by the time you reach this level."
+msgstr "이 레벨에 도달할 때쯤이면 챕터가 준비돼 있어요."
+
+#: src/components/catalog-site/course-place.tsx
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "{course}의 한 챕터"
 
-#: src/components/catalog/chapter-strip.tsx
-msgctxt "7-fN2b"
-msgid "After this chapter"
-msgstr "다음 챕터"
+#: src/components/catalog-site/course-place.tsx
+msgctxt "-n8ivB"
+msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
+msgstr ""
 
-#: src/components/catalog/course-exam-date.tsx
-msgctxt "-fjjUM"
-msgid "Exam around {dates}"
-msgstr "시험일 {dates}쯤"
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.h9-lci"
+msgid "{count, plural, one {# lesson of a few minutes, {duration} in all.} other {# lessons of a few minutes each, {duration} in all.}} Your plan skips what you already know, so yours can be shorter."
+msgstr ""
 
-#: src/components/catalog/course-exam-date.tsx
-msgctxt "xaLkUA"
-msgid "Exam on {dates}"
-msgstr "시험일 {dates}"
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.FRZE4X"
+msgid "How long does the course take?"
+msgstr ""
 
-#. Heading over the first few lessons a new learner of this course studies.
-#: src/components/catalog/course-plan-window.tsx
-msgctxt "fdpGZu"
-msgid "Your first lessons"
-msgstr "초반 레슨"
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.rXm1X8"
+msgid "No. A few quick questions find what you already know, and your plan starts after it."
+msgstr ""
 
-#. Heading on a course's page: the learner studies the course in small groups of lessons.
-#: src/components/catalog/course-plan-window.tsx
-#: src/components/marketing/home-chapters.tsx
-msgctxt "50XZFA"
-msgid "A few lessons at a time"
-msgstr "한 번에 몇 개씩 레슨"
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.gSRe62"
+msgid "Do I have to start from the beginning?"
+msgstr ""
 
-#: src/components/catalog/course-plan-window.tsx
-msgctxt "Km-WFh"
-msgid "{count, plural, one {<big>#</big> lesson} other {<big>#</big> lessons}}"
-msgstr "{count, plural, other {레슨 <big>#</big>개}}"
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.qxsyyq"
+msgid "This course's lessons are written when you build your plan, so they start from what you already know. You see your first lessons right after a few quick questions."
+msgstr ""
 
-#: src/components/catalog/course-plan-window.tsx
-msgctxt "m3r7OM"
-msgid "You study the next few, then a short practice on them. Your plan skips what you already know."
-msgstr "다음 레슨 몇 개를 공부한 뒤 짧은 연습을 해요. 이미 아는 내용은 계획에서 건너뛰어요."
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.JdBWv-"
+msgid "Why is there no list of lessons yet?"
+msgstr ""
+
+#: src/components/catalog-site/course-questions.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.izUP5r"
+msgid "No. It's our estimate from your answers on a practice exam, shown as a range. It tells you where you stand and what to study next, and it isn't an official score."
+msgstr "아니요. 모의고사 답변을 바탕으로 계산한 예상 점수이며, 범위로 표시돼요. 현재 실력과 다음에 공부할 내용을 알려 주지만 공식 점수는 아니에요."
+
+#: src/components/catalog-site/course-questions.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.W6NeCO"
+msgid "Is the estimated score my real score?"
+msgstr "예상 점수가 실제 점수인가요?"
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.EbKNBt"
+msgid "At your level. A short test finds what you already know, and your plan skips the lessons below it."
+msgstr ""
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.ua7Ny1"
+msgid "I already know some of the language. Where do I start?"
+msgstr ""
+
+#: src/components/catalog-site/course-questions.tsx
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.FRX6Cx"
+msgid "Talk out loud with a character before you have the conversation for real."
+msgstr "실제 대화를 하기 전에 캐릭터와 소리 내어 말하기를 연습해요."
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.9CFl8p"
+msgid "Can I practice speaking first?"
+msgstr "먼저 말하기를 연습할 수 있을까요?"
+
+#: src/components/catalog-site/course-questions.tsx
+#: src/components/public/start-free-note.tsx
+msgctxt "iES0bT"
+msgid "See prices"
+msgstr "요금 보기"
+
+#. A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.yIJqf2"
+msgid "<b>You don't have to start at page one.</b> A few questions find what you already know, and <b>your plan starts after it.</b>"
+msgstr ""
+
+#. A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.Xt-p7V"
+msgid "<b>An exam asks the same kinds of questions every time.</b> Your plan covers each kind, what counts most first, and <b>a mock exam shows where you stand.</b>"
+msgstr ""
+
+#. A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.FJPARq"
+msgid "<b>Knowing the words isn't the same as saying them.</b> Here you practice the situations you'll be in, out loud, <b>before you're standing in them.</b>"
+msgstr ""
+
+#. A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.ZncmYD"
+msgid "<b>No two people start a subject alike.</b> So this course's lessons are written when you build your plan, <b>for where you are.</b>"
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.sJDJlD"
+msgid "A lesson's question with three answers to pick from."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.7aA1aM"
+msgid "Something to do on every screen."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.dLr30Z"
+msgid "A lesson takes a few minutes: a short explanation, then you try it. A question you miss comes back on another day, until you get it right."
+msgstr ""
+
+#. An idea's label on the Exam prep page.
+#. An idea's label on the Grow your business page.
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+#: src/components/marketing/solutions/grow-your-business.tsx
+msgctxt "marketing.gKz7K-"
+msgid "The lessons"
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/solutions/any-subject.tsx
+msgctxt "marketing.e7V4J9"
+msgid "Today's lessons in a plan about quantum physics, the next one ready to start."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/solutions/career-change.tsx
+msgctxt "marketing.ucXduQ"
+msgid "Skip what you already know."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.tnqlqk"
+msgid "{count, plural, one {Your plan starts at your level and shows the next few lessons, never the whole course at once.} other {Your plan starts at your level and shows the next few lessons, never all # at once.}}"
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.ChuNUI"
+msgid "Your plan"
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.J7OovC"
+msgid "The personal tutor answering a question about that same exercise."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.5l5Y7q"
+msgid "Stuck? Ask about it."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.7PG0kX"
+msgid "Your personal tutor sees the question you're on, so the answer is about that exact question."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.rA9kfi"
+msgid "Your tutor"
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.4B5Y8K"
+msgid "Today's lessons in a plan for an exam."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.Ivfq-_"
+msgid "Everything on the test, in order."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.PqoFgK"
+msgid "We read the exam's official documents and turn every part of it into short lessons, starting from what you already know."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.5gKAWx"
+msgid "An exam-style question with its answers."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.OXiTDn"
+msgid "Questions like the ones you'll get."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.y2d1IU"
+msgid "Short lessons ask questions the way your exam does, and show why each answer is right."
+msgstr "짧은 레슨에서는 시험에 나오는 방식으로 문제를 내고, 각 답이 맞는 이유도 알려 줘요."
+
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/features-index.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.y83SIe"
+msgid "A mock exam's estimated score, overall and by subject."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.VQBweC"
+msgid "See where you stand before it counts."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.coA_xJ"
+msgid "A mock exam timed like the real one gives you an estimated range, overall and for each part."
+msgstr "실제 시험과 같은 시간으로 치르는 모의고사에서 전체와 각 파트의 예상 점수 범위를 확인할 수 있어요."
+
+#. An idea's label on the Exam prep page.
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.COXBao"
+msgid "The mock exam"
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/features-index.tsx
+#: src/components/marketing/solutions/language-learning.tsx
+msgctxt "marketing.R2ESzV"
+msgid "A level result, and the lessons it lets you skip."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.N7ZYiz"
+msgid "A short test finds what you already know. Your plan starts there and skips the rest."
+msgstr ""
+
+#. An idea's label on the Language learning page.
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/solutions/language-learning.tsx
+msgctxt "marketing.DejB0r"
+msgid "Your level"
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.gqRLJm"
+msgid "A lesson with a short scene to answer."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.9-KHRJ"
+msgid "Words for where you'll use them."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.AENvrp"
+msgid "Lessons put you in the situations you'll be in and show what people there would say."
+msgstr "레슨에서 실제로 마주할 상황을 경험하고, 그 상황에서 사람들이 어떻게 말하는지 배워요."
+
+#: src/components/catalog-site/course-scenes.tsx
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.3u75Ll"
+msgid "A practice call about to start, with what to get across."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.Id37Km"
+msgid "Say it out loud before you need it."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.ONqlu6"
+msgid "Speaking"
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.VywOzJ"
+msgid "Written for where you are."
+msgstr ""
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.4sWeDD"
+msgid "A few quick questions, then your plan and your first lesson. You always see the next few, never the whole course at once."
+msgstr ""
+
+#: src/components/catalog-site/course-whole.tsx
+msgctxt "marketing.UVX8AI"
+msgid "One lesson of a whole course."
+msgstr ""
+
+#: src/components/catalog-site/course-whole.tsx
+msgctxt "marketing.Do1Pfd"
+msgid "Chapters"
+msgstr ""
+
+#: src/components/catalog-site/course-whole.tsx
+msgctxt "marketing.iqLF8D"
+msgid "Lessons"
+msgstr ""
+
+#: src/components/catalog-site/course-whole.tsx
+msgctxt "marketing.ug01Mk"
+msgid "Time"
+msgstr ""
+
+#: src/components/catalog-site/lesson-opening.tsx
+msgctxt "4NMpnC"
+msgid "Start the lesson"
+msgstr "레슨 시작하기"
 
 #: src/components/catalog/course-progress.tsx
 msgctxt "YdCF9O"
 msgid "Continue your plan"
 msgstr "계획 이어가기"
-
-#: src/components/catalog/course-progress.tsx
-msgctxt "mElWfu"
-msgid "You are here"
-msgstr "현재 위치"
 
 #. Chip above the lesson's opening question, which the learner answers before being taught. Guesses are never scored.
 #: src/components/catalog/first-question.tsx
@@ -2792,6 +3142,11 @@ msgid "Your answer starts the lesson."
 msgstr "문제에 답하면 레슨이 시작돼요."
 
 #: src/components/catalog/first-question.tsx
+msgctxt "1aiBvA"
+msgid "No account needed."
+msgstr "계정이 없어도 돼요."
+
+#: src/components/catalog/first-question.tsx
 msgctxt "KUHspv"
 msgid "Continue the lesson"
 msgstr "레슨 이어가기"
@@ -2800,11 +3155,6 @@ msgstr "레슨 이어가기"
 msgctxt "7U_QZr"
 msgid "You've started this lesson. It picks up where you left off."
 msgstr "이미 시작한 레슨이에요. 마지막으로 학습한 곳부터 이어져요."
-
-#: src/components/catalog/try-lesson.tsx
-msgctxt "0oYQ6C"
-msgid "Try a lesson · free"
-msgstr "레슨 체험하기 · 무료"
 
 #. The city name London, where an example practice call is set.
 #: src/components/demo/demo-call-story.ts
@@ -4340,6 +4690,16 @@ msgctxt "marketing.0i9cX-"
 msgid "A hand-drawn mind map of {title}: {ideas}."
 msgstr "{title}의 손그림 마인드맵: {ideas}."
 
+#: src/components/marketing/example-switch.tsx
+msgctxt "jzFcrt"
+msgid "Scroll left"
+msgstr "왼쪽으로 스크롤하기"
+
+#: src/components/marketing/example-switch.tsx
+msgctxt "-lsh8v"
+msgid "Scroll right"
+msgstr "오른쪽으로 스크롤하기"
+
 #: src/components/marketing/feature-tree.tsx
 #: src/components/marketing/marketing-page.tsx
 #: src/components/marketing/solution-page.tsx
@@ -4416,12 +4776,6 @@ msgid "Today's lessons in a plan for the SAT."
 msgstr ""
 
 #: src/components/marketing/features-index.tsx
-#: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.R2ESzV"
-msgid "A level result, and the lessons it lets you skip."
-msgstr ""
-
-#: src/components/marketing/features-index.tsx
 msgctxt "marketing.WjDp-Z"
 msgid "What we understood from a file you attached."
 msgstr ""
@@ -4483,17 +4837,6 @@ msgid "See if you're ready before it counts."
 msgstr ""
 
 #: src/components/marketing/features-index.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.y83SIe"
-msgid "A mock exam's estimated score, overall and by subject."
-msgstr ""
-
-#: src/components/marketing/features-index.tsx
-msgctxt "marketing.3u75Ll"
-msgid "A practice call about to start, with what to get across."
-msgstr ""
-
-#: src/components/marketing/features-index.tsx
 msgctxt "marketing.wkNWDd"
 msgid "An essay's next step to improve, with its criteria."
 msgstr ""
@@ -4537,6 +4880,11 @@ msgstr ""
 msgctxt "oGaVq3"
 msgid "Your goal becomes a plan of short lessons, a few at a time, starting from what you already know."
 msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "50XZFA"
+msgid "A few lessons at a time"
+msgstr "한 번에 몇 개씩 레슨"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "TPPQJj"
@@ -4859,6 +5207,12 @@ msgstr "요금제"
 msgctxt "marketing.5kB7t9"
 msgid "All solutions"
 msgstr "모든 목표별 학습"
+
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.m0TXM9"
+msgid "All courses"
+msgstr ""
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
@@ -6361,11 +6715,6 @@ msgid "Tell us what you want to understand, and your plan starts from scratch."
 msgstr ""
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.e7V4J9"
-msgid "Today's lessons in a plan about quantum physics, the next one ready to start."
-msgstr ""
-
-#: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jtIvVM"
 msgid "Ask whatever comes next."
 msgstr ""
@@ -6476,11 +6825,6 @@ msgctxt "marketing.DEfdB7"
 msgid "Lessons use what the job uses, like a real query and the table it returns."
 msgstr ""
 
-#: src/components/marketing/solutions/career-change.tsx
-msgctxt "marketing.ucXduQ"
-msgid "Skip what you already know."
-msgstr ""
-
 #. An idea's label on the Career change page: what the learner already knows.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.TdP-3q"
@@ -6562,16 +6906,6 @@ msgid "Which exams can I study for?"
 msgstr "어떤 시험을 준비할 수 있나요?"
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.izUP5r"
-msgid "No. It's our estimate from your answers on a practice exam, shown as a range. It tells you where you stand and what to study next, and it isn't an official score."
-msgstr "아니요. 모의고사 답변을 바탕으로 계산한 예상 점수이며, 범위로 표시돼요. 현재 실력과 다음에 공부할 내용을 알려 주지만 공식 점수는 아니에요."
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.W6NeCO"
-msgid "Is the estimated score my real score?"
-msgstr "예상 점수가 실제 점수인가요?"
-
-#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.j-YWVp"
 msgid "The personal tutor offering to give percentages more room in a plan."
 msgstr ""
@@ -6621,19 +6955,6 @@ msgid "Today's lessons in a study plan for {exam}."
 msgstr ""
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.OXiTDn"
-msgid "Questions like the ones you'll get."
-msgstr ""
-
-#. An idea's label on the Exam prep page.
-#. An idea's label on the Grow your business page.
-#: src/components/marketing/solutions/exam-prep.tsx
-#: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.gKz7K-"
-msgid "The lessons"
-msgstr ""
-
-#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.2CS6MJ"
 msgid "Each lesson works through an example, then asks you one the way your exam would."
 msgstr ""
@@ -6647,17 +6968,6 @@ msgstr ""
 msgctxt "marketing.MlLVai"
 msgid "A practice question on percent change, with three answers to choose from."
 msgstr "변화율을 묻는 연습 문제와 선택지 세 개"
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.VQBweC"
-msgid "See where you stand before it counts."
-msgstr ""
-
-#. An idea's label on the Exam prep page.
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.COXBao"
-msgid "The mock exam"
-msgstr ""
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.MR-WWw"
@@ -6920,12 +7230,6 @@ msgstr ""
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.iAQ-6m"
 msgid "Start at your level, not at lesson one."
-msgstr ""
-
-#. An idea's label on the Language learning page.
-#: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.DejB0r"
-msgid "Your level"
 msgstr ""
 
 #: src/components/marketing/solutions/language-learning.tsx
@@ -7338,17 +7642,6 @@ msgctxt "publicFrame.y1Z3or"
 msgid "Language"
 msgstr "언어"
 
-#: src/components/public/goal-example.ts
-msgctxt "IWESF6"
-msgid "get ready for the ENEM in November"
-msgstr "11월 수능 준비하기"
-
-#. An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados”.
-#: src/components/public/goal-example.ts
-msgctxt "3KuRL-"
-msgid "become a data analyst"
-msgstr "데이터 분석가 되기"
-
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"
@@ -7358,11 +7651,6 @@ msgstr "내 계획 만들기"
 msgctxt "JEU0mM"
 msgid "Brazilian company number (CNPJ):"
 msgstr "브라질 사업자등록번호(CNPJ):"
-
-#: src/components/public/lesson-count-duration.tsx
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, other {레슨 #개}} · {duration}"
 
 #: src/components/public/not-found-message.tsx
 msgctxt "EdX_cR"
@@ -7424,11 +7712,6 @@ msgstr "궁금한 점이 더 있나요? <link>문의</link>해 주세요."
 msgctxt "marketing.AaFZIp"
 msgid "What's your goal?"
 msgstr "어떤 목표를 이루고 싶나요?"
-
-#: src/components/public/start-free-note.tsx
-msgctxt "iES0bT"
-msgid "See prices"
-msgstr "요금 보기"
 
 #: src/components/tools/ask-box.tsx
 msgctxt "askBox.d82w2J"

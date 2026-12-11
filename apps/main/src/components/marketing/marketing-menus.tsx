@@ -61,12 +61,15 @@ function MenuWord({
 function MenuPanel({
   all,
   allHref,
+  also,
   children,
   id,
   label,
 }: {
   all: string;
   allHref: "/features" | "/solutions";
+  /** A second way out at the panel's foot, beside the first. */
+  also?: { href: "/courses"; label: string };
   children: ReactNode;
   id: string;
   label: string;
@@ -79,6 +82,12 @@ function MenuPanel({
           {all}
           <ChevronRightIcon aria-hidden="true" />
         </Link>
+        {also && (
+          <Link className="st-more" href={also.href}>
+            {also.label}
+            <ChevronRightIcon aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -132,6 +141,7 @@ export async function MarketingNav({
         <MenuPanel
           all={t("All solutions")}
           allHref="/solutions"
+          also={{ href: "/courses", label: t("All courses") }}
           id={SOLUTIONS_MENU_ID}
           key={`solutions-${pageKey}`}
           label={t("Solutions")}

@@ -366,8 +366,8 @@ test.describe("Presses made before the page hydrates", () => {
     const release = await holdScripts(page);
     await page.goto("/courses", { waitUntil: "domcontentloaded" });
 
-    const field = page.getByRole("textbox", { name: "I want to" });
-    const send = page.getByRole("button", { exact: true, name: "Build my plan" });
+    const field = page.getByRole("textbox", { name: "I want to" }).first();
+    const send = page.getByRole("button", { exact: true, name: "Build my plan" }).first();
     // Native required validation allows a space; the app reads a blank goal as nothing typed.
     await field.fill(" ");
     await send.click();

@@ -27,5 +27,3 @@ export const coursePlanExampleSchema = z
       .nullable(),
   })
   .meta({ id: "CoursePlanExample" });
-
-export type CoursePlanExample = z.infer<typeof coursePlanExampleSchema>;

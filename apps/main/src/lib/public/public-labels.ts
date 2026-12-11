@@ -1,6 +1,5 @@
 import { getAppLocale } from "@/i18n/locale";
 import { type CourseLevel } from "@zoonk/db";
-import { formatIsoDate } from "@zoonk/utils/date-format";
 import { formatDuration } from "@zoonk/utils/duration";
 import { getExtracted } from "next-intl/server";
 import { getTotalDuration } from "./total-duration";
@@ -11,12 +10,6 @@ const SECONDS_PER_MINUTE = 60;
 async function getMinutesFormatter(): Promise<(minutes: number) => string> {
   const locale = await getAppLocale();
   return (minutes) => formatDuration({ locale, totalSeconds: minutes * SECONDS_PER_MINUTE });
-}
-
-/** A data row's date on a public page; a day in another year than `today` names it. */
-export async function getIsoDayFormatter(today: string): Promise<(isoDate: string) => string> {
-  const locale = await getAppLocale();
-  return (isoDate) => formatIsoDate({ isoDate, locale, today });
 }
 
 export async function getTotalDurationLabel(totalMinutes: number): Promise<string> {
