@@ -168,8 +168,13 @@
     visibility: hidden;
   }
 
+  /* Stacked, a phone's examples differ too much in height to share a cell. */
   @media (width < 64rem) {
     margin-top: 24px;
+
+    & > [data-hidden] {
+      display: none;
+    }
   }
 }
 
@@ -262,8 +267,17 @@
 }
 
 /* A chip over a centered piece sits on the stem's line. */
-.st-stage .st-scene > .st-said {
+.st-stage .st-scene > .st-said,
+.st-asked > .st-said {
   align-self: center;
+  max-width: none;
+  white-space: nowrap;
+
+  @media (width < 64rem) {
+    align-self: flex-start;
+    max-width: 100%;
+    white-space: normal;
+  }
 }
 
 /* A row of three pieces, each joined to the next. */

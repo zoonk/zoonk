@@ -253,6 +253,34 @@ async function mindMapDetails(manifest: Manifest) {
   }
 }
 
+/**
+ * Plate captures of the screens just taken that no plate asks for any more (a plate removed, or
+ * its width or cut changed), out of the manifest and the folder.
+ */
+async function dropUnusedPlates(manifest: Manifest, screens: ReadonlySet<string>) {
+  const wanted = new Set(plateJobs(null).map((job) => `${job.screen} ${getPlateCrop(job.size)}`));
+
+  const unused = Object.entries(manifest)
+    .filter(([screen]) => screens.has(screen))
+    .flatMap(([screen, locales]) =>
+      Object.values(locales).flatMap((shots) =>
+        [shots.light, shots.dark].flatMap((crops) =>
+          Object.keys(crops)
+            .filter((crop) => /^w\d/u.test(crop) && !wanted.has(`${screen} ${crop}`))
+            .map((crop) => ({ crop, crops })),
+        ),
+      ),
+    );
+
+  const files = unused.flatMap(({ crop, crops }) => {
+    const file = crops[crop];
+    Reflect.deleteProperty(crops, crop);
+    return file ? [join(MAIN, "public", file.src)] : [];
+  });
+
+  await Promise.all(files.map((file) => rm(file, { force: true })));
+}
+
 async function folderBytes(): Promise<number> {
   const files = await readdir(STILLS, { recursive: true });
   const stats = await Promise.all(files.map((file) => stat(join(STILLS, file))));
@@ -336,6 +364,7 @@ async function main() {
   );
 
   await browser.close();
+  await dropUnusedPlates(manifest, new Set(screens));
   await whitenMindMaps();
   await mindMapDetails(manifest);
 

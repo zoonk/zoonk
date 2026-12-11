@@ -233,7 +233,7 @@ export const PLATES = {
 
 export type PlateName = keyof typeof PLATES;
 
-/** A capture's name in the stills manifest, from its width: `w470`. */
-export function getPlateCrop({ width }: Pick<PlateSize, "width">): `w${number}` {
-  return `w${width}`;
+/** A capture's name in the stills manifest, from its size: `w470`, or `w470x400` when it's cut. */
+export function getPlateCrop({ cut, width }: PlateSize): `w${number}` | `w${number}x${number}` {
+  return cut ? `w${width}x${cut}` : `w${width}`;
 }

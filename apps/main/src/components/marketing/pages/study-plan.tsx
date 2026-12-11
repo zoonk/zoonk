@@ -125,7 +125,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
       description:
         "The Study plan page's statement: the pain, then what the plan does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>A big goal doesn't tell you where to start.</b> Each day you'd have to work out what comes next and what to go over again. <b>Your plan does that for you.</b>",
+        "<b>A big goal doesn't tell you where to start.</b> Each day you'd have to work out what comes next and what to go over again. <b>Your plan does.</b>",
       values: { b },
     }),
     title: t("Study plan: a few lessons at a time, as often as you like | Zoonk"),

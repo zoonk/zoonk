@@ -121,7 +121,7 @@ export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
       description:
         "The Your own material page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>Your class has its own order and its own words.</b> A course made for everyone won't follow them. <b>A plan from your material will.</b>",
+        "<b>Your class has its own order and its own words.</b> A course made for everyone won't follow them. <b>Your plan will.</b>",
       values: { b },
     }),
     title: t("Your own material: a study plan from your PDFs and notes | Zoonk"),

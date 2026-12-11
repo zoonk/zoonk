@@ -100,13 +100,7 @@ const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
 ]);
 
 /** Screens that bring their own bar and ✕, as the product draws them. */
-const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set([
-  "call",
-  "duel",
-  "lesson",
-  "mindMaps",
-  "notebook",
-]);
+const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set(["call", "duel", "lesson", "notebook"]);
 
 export default async function Demo({ params }: Props) {
   const { screen } = await params;

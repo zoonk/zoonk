@@ -11,7 +11,6 @@ const CERTIFICATE = "[data-slot=certificate-drawing]";
 
 /** Each half of a hero pair (384px), a hero's lone piece and a See also cell: four columns. */
 const PAIR = 368;
-const CELL = 368;
 /** An idea's scene: five columns (486px). */
 const SCENE = 470;
 /** Every plate on a phone (350px). */
@@ -19,70 +18,91 @@ const PHONE = 334;
 /** A plate on a tablet: the whole 640px column. */
 const TABLET = 624;
 
+/** A row's height on a laptop, so the two pieces of a pair and the cells of a row match (408px). */
+const ROW = 392;
+/** A result whose button sits at the screen's foot ends with its last line, above the button. */
+const RESULT_CUT = 240;
+/** A plan's Mind maps page ends with its list, above the bottom bar's button. */
+const LIBRARY_CUT = 360;
+/** A screen taller than this on a phone or a tablet ends at its last line above it. */
+const TALL = 600;
+
+/** `cut` ends the laptop's capture; `end` ends every size's, such as a result above its button. */
+type Crop = Pick<PlateSpec, "part" | "through"> & { cut?: number; end?: number; tall?: boolean };
+
 /** A plate captured at `width` on a laptop and across the column on a tablet and a phone. */
-function plate(
-  screen: string,
-  width: number,
-  crop?: Pick<PlateSpec, "part" | "through">,
-): PlateSpec {
-  return { laptop: { width }, phone: { width: PHONE }, screen, tablet: { width: TABLET }, ...crop };
+function plate(screen: string, width: number, { cut, end, tall, ...crop }: Crop = {}): PlateSpec {
+  const narrow = { cut: end ?? (tall ? TALL : undefined) };
+
+  return {
+    laptop: { cut: end ?? cut, width },
+    phone: { ...narrow, width: PHONE },
+    screen,
+    tablet: { ...narrow, width: TABLET },
+    ...crop,
+  };
+}
+
+/** One of a pair's two pieces, or a See also cell: four columns, cut to the row's height. */
+function rowPlate(screen: string, crop: Crop = {}): PlateSpec {
+  return plate(screen, PAIR, { cut: ROW, ...crop });
 }
 
 export const FEATURE_PLATES = {
-  askAlsoNotebook: plate("notebook", CELL),
-  askAlsoPlan: plate("plan-career-change-2", CELL),
-  askAlsoTutor: plate("tutor-why", CELL),
-  askDone: plate("lesson-done", PAIR, { part: RESULT }),
+  askAlsoNotebook: rowPlate("notebook"),
+  askAlsoPlan: rowPlate("plan-career-change-2"),
+  askAlsoTutor: rowPlate("tutor-why"),
+  askDone: rowPlate("lesson-done", { part: RESULT }),
   askPlan: plate("plan-learn-anything-1", SCENE),
   askTry: plate("lesson-try", SCENE, { through: LESSON_STAGE }),
-  askWorked: plate("lesson-worked", PAIR, { through: LESSON_STAGE }),
-  callHeroCall: plate("call", PAIR),
-  callHeroFeedback: plate("call-feedback", PAIR),
+  askWorked: rowPlate("lesson-worked", { through: LESSON_STAGE }),
+  callHeroCall: rowPlate("call"),
+  callHeroFeedback: rowPlate("call-feedback", { tall: true }),
   callPlan: plate("plan-call", SCENE),
   callSpeakingTask: plate("call-speaking-task", SCENE),
   certificateCourse: plate("certificate-course", PAIR, { part: CERTIFICATE }),
   certificateLanguage: plate("certificate-language", SCENE),
   challengesPlan: plate("plan-trickster", SCENE),
-  duelHeroQuestion: plate("duel", PAIR, { through: CHALLENGE_QUESTION }),
-  duelHeroWon: plate("duel-won", PAIR, { part: RESULT }),
-  mapsAlsoChart: plate("lesson-chart", CELL, { through: LESSON_STAGE }),
-  mapsAlsoPlan: plate("plan-material", CELL),
-  mapsAlsoReview: plate("review-question", CELL, { through: LESSON_STAGE }),
-  mapsLibrary: plate("mind-maps-page", SCENE),
+  duelHeroQuestion: rowPlate("duel", { through: CHALLENGE_QUESTION }),
+  duelHeroWon: rowPlate("duel-won", { part: RESULT }),
+  mapsAlsoChart: rowPlate("lesson-chart", { through: LESSON_STAGE }),
+  mapsAlsoPlan: rowPlate("plan-material"),
+  mapsAlsoReview: rowPlate("review-question", { through: LESSON_STAGE }),
+  mapsLibrary: plate("mind-maps-page", SCENE, { end: LIBRARY_CUT }),
   materialNotes: plate("understood-notes", SCENE),
-  materialPlan: plate("plan-material", PAIR),
+  materialPlan: rowPlate("plan-material"),
   materialSyllabus: plate("understood-marketing", SCENE),
-  materialUnderstood: plate("understood-biology", PAIR),
-  mistakeHeroAnswered: plate("mistake", PAIR, { through: LESSON_STAGE }),
-  mistakeHeroNotebook: plate("notebook", PAIR),
+  materialUnderstood: rowPlate("understood-biology"),
+  mistakeHeroAnswered: rowPlate("mistake", { through: LESSON_STAGE }),
+  mistakeHeroNotebook: rowPlate("notebook"),
   mistakeMockReview: plate("mock-review", SCENE),
   mistakePlan: plate("plan-grow-your-business-2", SCENE),
   mockHeroResult: plate("mock-result", PAIR),
   mockPlan: plate("plan-mock", SCENE),
   mockReview: plate("mock-review", SCENE),
-  planCareer: plate("plan-career-change", CELL),
-  planExam: plate("plan-exam-0", CELL),
-  planLanguage: plate("plan-language-learning", CELL),
+  planCareer: plate("plan-career-change", PAIR),
+  planExam: plate("plan-exam-0", PAIR),
+  planLanguage: plate("plan-language-learning", PAIR),
   planNotes: plate("understood-notes", SCENE),
-  planTestOut: plate("test-out", SCENE),
-  remindersHero: plate("reminders", CELL),
+  planTestOut: plate("test-out", SCENE, { end: RESULT_CUT }),
+  remindersHero: plate("reminders", PAIR),
   remindersToday: plate("plan-learn-anything-2", SCENE),
   reviewDialogue: plate("lesson-dialogue", SCENE, { through: LESSON_STAGE }),
-  reviewHeroPlan: plate("plan-exam-0", PAIR),
-  reviewHeroQuestion: plate("review-question", PAIR, { through: LESSON_STAGE }),
+  reviewHeroPlan: rowPlate("plan-exam-0"),
+  reviewHeroQuestion: rowPlate("review-question", { through: LESSON_STAGE }),
   reviewPlan: plate("plan-school-and-college-2", SCENE),
   skipLevel: plate("level-result", PAIR),
   skipPlan: plate("plan-language-learning-1", SCENE),
-  skipTestOut: plate("test-out", SCENE),
+  skipTestOut: plate("test-out", SCENE, { end: RESULT_CUT }),
   tutorAnother: plate("tutor-another", SCENE),
-  tutorHeroCustomers: plate("tutor-customers", PAIR),
-  tutorHeroLesson: plate("lesson-customers", PAIR, { through: LESSON_STAGE }),
-  tutorHeroQuestion: plate("mistake", PAIR, { through: LESSON_STAGE }),
-  tutorHeroWhy: plate("tutor-why", PAIR),
+  tutorHeroCustomers: rowPlate("tutor-customers"),
+  tutorHeroLesson: rowPlate("lesson-customers", { through: LESSON_STAGE }),
+  tutorHeroQuestion: rowPlate("mistake", { through: LESSON_STAGE }),
+  tutorHeroWhy: rowPlate("tutor-why"),
   tutorMemory: plate("tutor-memory", SCENE),
   tutorPractice: plate("tutor-practice", SCENE),
   writingArguments: plate("writing-arguments", SCENE),
-  writingHeroResult: plate("writing-result", PAIR),
-  writingHeroStructure: plate("writing-structure", PAIR),
+  writingHeroResult: rowPlate("writing-result"),
+  writingHeroStructure: rowPlate("writing-structure"),
   writingPlan: plate("plan-essay", SCENE),
 } as const satisfies Record<string, PlateSpec>;
