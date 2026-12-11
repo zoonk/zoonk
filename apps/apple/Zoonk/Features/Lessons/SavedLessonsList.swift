@@ -204,7 +204,17 @@ private struct SavedLessonRow: View {
     Button {
       router.open(.lesson(lessonId: lesson.lessonId))
     } label: {
-      LessonRowText(title: lesson.title, chapterTitle: lesson.chapterTitle)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(lesson.title)
+          .foregroundStyle(.primary)
+
+        if let chapterTitle = lesson.chapterTitle {
+          Text(chapterTitle)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
     .savesLesson(
       LessonSaveTarget(

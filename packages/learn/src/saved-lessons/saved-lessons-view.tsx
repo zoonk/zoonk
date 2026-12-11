@@ -6,9 +6,15 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { EllipsisIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { LIST_ROW_CLASS, ListGroup, ListRowLinkWithAction } from "../_components/list-group";
+import {
+  LIST_ROW_CLASS,
+  ListGroup,
+  ListRowContent,
+  ListRowDescription,
+  ListRowLinkWithAction,
+  ListRowTitle,
+} from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
-import { LessonRowText } from "../lessons/lesson-row-text";
 import { SavedBookmarkIcon } from "../saves/save-button";
 import { useKeptRows } from "../saves/use-kept-rows";
 import { LessonSaveButton } from "./lesson-save-button";
@@ -43,7 +49,10 @@ function SavedLessonRow({
       href={href}
       lessonWritten
     >
-      <LessonRowText chapterTitle={lesson.chapterTitle} title={lesson.title} />
+      <ListRowContent>
+        <ListRowTitle>{lesson.title}</ListRowTitle>
+        {lesson.chapterTitle && <ListRowDescription>{lesson.chapterTitle}</ListRowDescription>}
+      </ListRowContent>
     </ListRowLinkWithAction>
   );
 }
@@ -54,7 +63,10 @@ function UnavailableLessonRow({ lesson, onRemove }: { lesson: SavedLesson; onRem
 
   return (
     <div className={cn(LIST_ROW_CLASS, "items-center")} data-slot="unavailable-lesson-row">
-      <LessonRowText chapterTitle={lesson.chapterTitle} title={lesson.title} />
+      <ListRowContent>
+        <ListRowTitle>{lesson.title}</ListRowTitle>
+        {lesson.chapterTitle && <ListRowDescription>{lesson.chapterTitle}</ListRowDescription>}
+      </ListRowContent>
       <Button
         aria-label={t({
           description: "What screen readers say for Remove, naming the lesson.",

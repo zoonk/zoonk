@@ -49,10 +49,10 @@ import com.zoonk.android.ui.components.LoadMoreFooter
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.DETAIL_SECTION_GAP
@@ -69,7 +69,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 /**
- * Newest first, each lesson's day at its row's end. A list long enough to narrow
+ * Newest first, a section per month, each lesson's day at its row's end. A list long enough to narrow
  * has its plan's groups as its filter: beside it where the page splits into panes, a row of chips
  * over it otherwise. The filter is the same whatever group shows, so it stays while a group's
  * lessons load.
@@ -122,6 +122,7 @@ internal fun CompletedLessons(
         return
     }
 
+    val locale = currentLocale()
     val tones = groupTones(filter)
     val tabs = filter?.let { groupTabs(it, group, tones) }
     val groupsTitle =
@@ -130,7 +131,7 @@ internal fun CompletedLessons(
             ?.title
             ?.let { stringResource(it) }
             .orEmpty()
-    val lessons = list?.`data`.orEmpty()
+    val months = list?.`data`.orEmpty().groupBy { it.finishedOn.toJavaLocalDate().withDayOfMonth(1) }
     val content: LazyListScope.(Boolean) -> Unit = { groupsBeside ->
         item(key = "title", contentType = "title") { header() }
 
@@ -151,7 +152,7 @@ internal fun CompletedLessons(
                 item(key = "loading", contentType = "loading") { PageLoading(Modifier.fillParentMaxHeight(LOADING_SHARE)) }
             }
 
-            lessons.isEmpty() -> {
+            months.isEmpty() -> {
                 item(key = "empty", contentType = "empty") {
                     Text(
                         stringResource(R.string.completed_lessons_empty_description),
@@ -162,21 +163,17 @@ internal fun CompletedLessons(
             }
         }
 
-        if (lessons.isNotEmpty()) {
-            // One item, so the page's gap between sections never comes between two rows.
-            item(key = "lessons", contentType = "lessons") {
+        months.forEach { (month, lessons) ->
+            item(key = "month-$month", contentType = "month") {
                 Column {
+                    SectionHeader(
+                        formatDate(month, locale, DateStyle.MonthName, today).replaceFirstChar { it.titlecase(locale) },
+                        Modifier.padding(bottom = 8.dp),
+                        detail = formatNumber(lessons.size.toDouble(), locale),
+                    )
                     lessons.forEachIndexed { index, lesson ->
                         val saved = states.isSaved(lesson.lessonId, lesson.saved)
-                        LessonRow(
-                            lesson,
-                            first = index == 0,
-                            tones,
-                            today,
-                            saved,
-                            onToggle = { saves.set(lesson.lessonId, !saved) },
-                            onOpen,
-                        )
+                        LessonRow(lesson, first = index == 0, tones, saved, onToggle = { saves.set(lesson.lessonId, !saved) }, onOpen)
                     }
                 }
             }
@@ -264,7 +261,6 @@ private fun LessonRow(
     lesson: CompletedLesson,
     first: Boolean,
     tones: Map<String, Color>,
-    today: LocalDate,
     saved: Boolean,
     onToggle: () -> Unit,
     onOpen: (UUID) -> Unit,
@@ -276,7 +272,6 @@ private fun LessonRow(
                 LessonRowContent(
                     lesson,
                     tones,
-                    today,
                     onClick = { onOpen(lesson.lessonId) },
                     onLongClickLabel = longPressLabel,
                     onLongClick = onLongPress,
@@ -284,7 +279,7 @@ private fun LessonRow(
                 )
             }
         } else {
-            LessonRowContent(lesson, tones, today, trailing = { LessonRowBookmarkSpace() })
+            LessonRowContent(lesson, tones, trailing = { LessonRowBookmarkSpace() })
         }
     }
 }
@@ -293,7 +288,6 @@ private fun LessonRow(
 private fun LessonRowContent(
     lesson: CompletedLesson,
     tones: Map<String, Color>,
-    today: LocalDate,
     onClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
@@ -301,9 +295,8 @@ private fun LessonRowContent(
 ) {
     ListRow(
         headline = { Text(lesson.title) },
-        supporting = listRowDescription(lesson.chapterTitle),
         leading = if (tones.isEmpty()) null else ({ GroupDot(lesson.group?.let { tones[it] }) }),
-        meta = { Text(formatDate(lesson.finishedOn.toJavaLocalDate(), currentLocale(), DateStyle.Day, today)) },
+        meta = { Text(formatNumber(lesson.finishedOn.day.toDouble(), currentLocale())) },
         onClick = onClick,
         onLongClickLabel = onLongClickLabel,
         onLongClick = onLongClick,

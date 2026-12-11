@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Newest first, each lesson's day at its row's end. A list long enough to
+/// Newest first, a section per month, each lesson's day at its row's end. A list long enough to
 /// narrow has its plan's groups as its filter: beside it where the page splits into panes, a row of
 /// chips over it otherwise. The filter is the same whichever group shows, so it stays while a
 /// group's lessons load.
@@ -89,9 +89,15 @@ struct CompletedLessonsList: View {
   {
     switch lessons.state {
     case .loaded(let page):
-      Section {
-        ForEach(page.lessons) { lesson in
-          CompletedLessonRow(lesson: lesson, goalId: goalId, today: today)
+      ForEach(months(page.lessons)) { month in
+        Section {
+          ForEach(month.lessons) { lesson in
+            CompletedLessonRow(lesson: lesson, goalId: goalId)
+          }
+        } header: {
+          SectionTitle(Text(month.title)) {
+            Text(month.lessons.count, format: .number)
+          }
         }
       }
 
@@ -118,6 +124,33 @@ struct CompletedLessonsList: View {
         .listRowBackground(Color.clear)
     }
   }
+
+  private func months(_ lessons: [CompletedLesson]) -> [CompletedLessonsMonth] {
+    var order: [String] = []
+    var byMonth: [String: [CompletedLesson]] = [:]
+
+    for lesson in lessons {
+      let month = String(lesson.finishedOn.prefix(7))
+
+      if byMonth[month] == nil {
+        order.append(month)
+      }
+
+      byMonth[month, default: []].append(lesson)
+    }
+
+    return order.map { month in
+      CompletedLessonsMonth(
+        id: month, title: completedLessonsMonthTitle(month, today: today),
+        lessons: byMonth[month] ?? [])
+    }
+  }
+}
+
+private struct CompletedLessonsMonth: Identifiable {
+  let id: String
+  let title: String
+  let lessons: [CompletedLesson]
 }
 
 extension CompletedLessonsFilter.Kind {
@@ -204,14 +237,13 @@ private struct CompletedLessonGroupsSection: View {
 }
 
 /// Opens the lesson to do again; its bookmark saves it without opening it. Its group's dot leads
-/// it where the plan has groups, and the day it was finished ends it.
+/// it where the plan has groups, and its day ends it.
 private struct CompletedLessonRow: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.groupTones) private var tones
 
   let lesson: CompletedLesson
   let goalId: String
-  let today: String
 
   var body: some View {
     if lesson.available {
@@ -239,13 +271,19 @@ private struct CompletedLessonRow: View {
         GroupDot(group: lesson.group)
       }
 
-      LessonRowText(title: lesson.title, chapterTitle: lesson.chapterTitle)
+      Text(lesson.title)
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
 
-      Text(PlanDate.format(lesson.finishedOn, today: today))
+      Text(dayNumber)
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
         .accessibilityLabel(Text(PlanDate.longText(lesson.finishedOn)))
     }
+  }
+
+  private var dayNumber: String {
+    (Int(lesson.finishedOn.suffix(2)) ?? 0).formatted(.number.locale(.appLanguage))
   }
 }
 
@@ -310,4 +348,11 @@ private struct NextPageRow: View {
         .frame(maxWidth: .infinity)
     }
   }
+}
+
+/// A month's section title: "November", with its year once it isn't this one, capitalized as a
+/// title is in every language.
+func completedLessonsMonthTitle(_ month: String, today: String) -> String {
+  let title = PlanDate.monthText("\(month)-01", today: today)
+  return title.prefix(1).localizedUppercase + title.dropFirst()
 }
