@@ -23,10 +23,10 @@ export function useLessonReadiness({
 }) {
   const key = `${lessonId ?? ""}:${lesson}:${generationId ?? ""}`;
   const [answer, setAnswer] = useState<{ key: string; read: LessonReadiness } | null>(null);
-  const [stopped, setStopped] = useState<{ key: string; runId: string | null } | null>(null);
+  const [ended, setEnded] = useState<{ key: string; runId: string | null } | null>(null);
   const read = answer?.key === key ? answer.read : null;
-  const runStopped = stopped?.key === key && stopped.runId === generationId;
-  const shown = getShownLesson({ generationId, lesson, read, runStopped });
+  const runEnded = ended?.key === key && ended.runId === generationId;
+  const shown = getShownLesson({ generationId, lesson, read, runEnded });
   const readLesson = actions.readLesson;
 
   const poll = usePoll({
@@ -44,7 +44,7 @@ export function useLessonReadiness({
         return;
       }
 
-      const after = getShownLesson({ generationId, lesson, read: next, runStopped });
+      const after = getShownLesson({ generationId, lesson, read: next, runEnded });
       setAnswer({ key, read: next });
 
       // A new run to follow changes nothing the day shows, and a written lesson moves on through the
@@ -59,8 +59,8 @@ export function useLessonReadiness({
   return {
     ...shown,
     check: poll.restart,
-    runStopped: () => {
-      setStopped({ key, runId: generationId });
+    runEnded: () => {
+      setEnded({ key, runId: generationId });
       poll.restart();
     },
     setAside: read?.setAside ?? false,

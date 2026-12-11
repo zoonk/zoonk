@@ -726,7 +726,7 @@ msgstr "Etwas ist schiefgelaufen. Versuch es bitte noch einmal."
 
 #: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
+#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 #: src/app/auth/callback/route.ts
 #: src/components/public/course-start-failure.tsx
 msgctxt "FazwRl"

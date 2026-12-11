@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -63,8 +64,9 @@ import com.zoonk.api.models.ReadyAlternative
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
-/** The lesson read can lag the run's end by a moment, so it's read again until it shows. */
+/** The lesson read can lag readiness by a moment, so it's read again, for about 20 s, until it shows. */
 private val OPEN_RETRY = 2.seconds
+private const val OPEN_TRIES = 10
 
 private enum class WaitMoment { NotReady, GettingReady, Ready, Stopped }
 
@@ -91,24 +93,31 @@ fun LessonWaitingScreen(
     val kind by viewModel.kind.collectAsStateWithLifecycle()
     val current = writing
     val waits = current == LessonWriting.Writing || current == LessonWriting.Ready
-    val ready = current == LessonWriting.Ready || (current == LessonWriting.Writing && run.status == GenerationRun.Status.Ready)
-    val hold = rememberReadyHold(ready)
+    // A run's own "done" is a claim (an old run replays to its end): only readiness opens the lesson.
+    val hold = rememberReadyHold(current == LessonWriting.Ready)
     val quiz = rememberWaitQuiz(warmUpId, warmUps)
     if (waits) TrackVisibleWait("lessonWait", "lesson", goalId)
     val opens = hold.over
-    LaunchedEffect(opens) {
-        while (opens) {
+    var openRound by remember { mutableIntStateOf(0) }
+    var stuck by remember { mutableStateOf(false) }
+    LaunchedEffect(opens, openRound) {
+        stuck = false
+        if (!opens) return@LaunchedEffect
+        repeat(OPEN_TRIES) {
             readLesson()
             delay(OPEN_RETRY)
         }
+        // Written, but the lesson read hasn't shown it yet: Start asks once more.
+        stuck = true
     }
+    val holding = hold.holding || stuck
 
     val shown = if (current == LessonWriting.Ready) GenerationRun(status = GenerationRun.Status.Ready) else run
     val showsStart = current == LessonWriting.NotStarted || current == LessonWriting.Starting
     val moment =
         when {
             showsStart -> WaitMoment.NotReady
-            hold.holding -> WaitMoment.Ready
+            holding -> WaitMoment.Ready
             current == LessonWriting.Failed -> WaitMoment.Stopped
             waits && shown.status == GenerationRun.Status.Failed && shown.failure != GenerationFailure.Connection -> WaitMoment.Stopped
             waits -> WaitMoment.GettingReady
@@ -144,10 +153,10 @@ fun LessonWaitingScreen(
                     { Button(onClick = retry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.player_try_again)) } }
                 }
 
-                hold.holding -> {
+                holding -> {
                     {
                         Button(
-                            onClick = hold::moveOn,
+                            onClick = { if (stuck) openRound++ else hold.moveOn() },
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(stringResource(words.start)) }
                     }
@@ -184,8 +193,8 @@ fun LessonWaitingScreen(
                         val share =
                             com.zoonk.android.ui.components
                                 .rememberGenerationProgress(kind, shown)
-                        val sentence = if (hold.holding) words.ready else words.gettingReady
-                        val step = kind.stepLabel(if (hold.holding) GenerationRun(status = GenerationRun.Status.Ready) else shown)
+                        val sentence = if (holding) words.ready else words.gettingReady
+                        val step = kind.stepLabel(if (holding) GenerationRun(status = GenerationRun.Status.Ready) else shown)
                         WaitContent(
                             quiz,
                             hold,
@@ -213,7 +222,7 @@ fun LessonWaitingScreen(
                 else -> {}
             }
 
-            if (!hold.holding) alternative?.let { ReadyNow(it, exits) }
+            if (!holding) alternative?.let { ReadyNow(it, exits) }
         }
     }
 }

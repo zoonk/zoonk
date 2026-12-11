@@ -98,7 +98,7 @@ function getFollowed({
         onRunStopped: writing.onEnded,
         readRun: writing.readRun,
       }
-    : { kind: lessonKind, onReady: refresh, onRunStopped: readiness.runStopped };
+    : { kind: lessonKind, onReady: refresh, onRunStopped: readiness.runEnded };
 }
 
 /**

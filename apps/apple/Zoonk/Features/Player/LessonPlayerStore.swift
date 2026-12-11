@@ -74,6 +74,8 @@ final class LessonPlayerStore {
   private(set) var writingProgress = GenerationWait(kind: .lesson).started
   private(set) var writingKind = GenerationWait.Kind.lesson
   private var progressRun: String?
+  /// Reads of a lesson readiness says is written, while the lesson read still trails it.
+  private var openTries = 0
   private(set) var warmUp: WarmUp?
   /// What's ready to do while the lesson is written, or instead of it.
   private(set) var alternative: Components.Schemas.ReadyAlternative?
@@ -353,8 +355,9 @@ final class LessonPlayerStore {
       case .sessionRequired(let outline):
         screen = .sessionRequired(outline)
       case .notGenerated(let outline):
-        await showWaiting(outline, identity: identity)
+        await showWaiting(outline, identity: identity, refreshed: refresh)
       case .ready(let lesson):
+        openTries = 0
         guard identity != nil else {
           screen = .sessionRequired(
             LessonOutline(id: lesson.id, title: lesson.title, description: "", estimatedMinutes: 0))
@@ -715,7 +718,10 @@ final class LessonPlayerStore {
     }
   }
 
-  private func showWaiting(_ outline: LessonOutline, identity: AuthenticatedSession?) async {
+  /// `refreshed`: the lesson was just read again for readiness that said it's written.
+  private func showWaiting(
+    _ outline: LessonOutline, identity: AuthenticatedSession?, refreshed: Bool
+  ) async {
     guard let identity else {
       screen = .waiting(outline, .notStarted)
       return
@@ -733,6 +739,14 @@ final class LessonPlayerStore {
 
     switch lesson?.status {
     case .generating: waitForWriting(outline)
+    // The lesson read can trail readiness for a moment: it's read again every 2 s, then Try again.
+    case .ready where refreshed && openTries >= 10:
+      openTries = 0
+      screen = .failed
+    case .ready where refreshed:
+      openTries += 1
+      guard (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+      await load(refresh: true)
     case .ready: await load(refresh: true)
     case .failed where lesson?.setAside == true: screen = .waiting(outline, .setAside)
     case .failed, .unrecognized: screen = .waiting(outline, .failed)
