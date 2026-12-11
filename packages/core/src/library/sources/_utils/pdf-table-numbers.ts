@@ -58,7 +58,10 @@ function readCellParagraph({
     .join("");
 }
 
-/** officeparser joins digits across baselines, but keeps each run's position in the AST. */
+/**
+ * officeparser joins digits across baselines, but keeps each run's position in the AST.
+ * Remove once https://github.com/harshankur/officeParser/issues/170 ships.
+ */
 export function separatePdfTableNumbers(node: OfficeContentNode): void {
   const children = node.children ?? [];
 
