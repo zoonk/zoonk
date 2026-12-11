@@ -123,8 +123,8 @@ function toLinkedPages({ index, source }: { index: number; source: LinkedSourceR
     : [];
 }
 
-/** A source replaced by a newer edition while the lesson looked it up is linked as its successor. */
-async function findCurrentSources(
+/** A source replaced by a newer edition while it was looked up is read as its successor. */
+export async function findCurrentSources(
   sourceIds: readonly string[],
 ): Promise<Map<string, LinkedSourceRow>> {
   const sources = await prisma.source.findMany({

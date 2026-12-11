@@ -21,7 +21,7 @@ function fromLaw(law: LessonLaw): NamedSource {
   };
 }
 
-function fromGuideline(guideline: LessonGuideline): NamedSource {
+export function fromGuideline(guideline: LessonGuideline): NamedSource {
   return {
     lookup: {
       issuer: guideline.publisher,

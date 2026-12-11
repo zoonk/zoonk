@@ -10,10 +10,12 @@ import {
   type ItemSetToStore,
   type WrittenSetItem,
 } from "@zoonk/core/library/items/create-item-set";
+import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
 import { prepareWrittenItemSet } from "@zoonk/core/library/items/prepare-item-set";
 import { type ItemSetTarget, pickItemSetTargets } from "@zoonk/core/lookahead/item-set-targets";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";
+import { readItemGuideline } from "../read-item-guideline";
 import { readItemSetData } from "../read-item-set-data";
 import { screenMockSet } from "./mock-set-overlap";
 
@@ -39,6 +41,7 @@ type SetWrite = {
   wait: CallWait;
   first: ItemSetTarget["skills"][number];
   goalId?: string;
+  guideline: ItemGuideline | null;
   tables: ConfirmedDataTable[];
   target: ItemSetTarget;
 };
@@ -55,6 +58,7 @@ async function writeItemSetStep({
   drawing,
   first,
   goalId,
+  guideline,
   tables,
   target,
   count,
@@ -86,6 +90,7 @@ async function writeItemSetStep({
       name: skill.name,
       usedSituations: skill.usedSituations,
     })),
+    sources: guideline?.sources,
     targetLanguage: first.targetLanguage,
     usedTitles,
   });
@@ -106,6 +111,7 @@ async function writeItemSetStep({
       skillIds: skills.map((skill) => skill.id),
       tables,
       written,
+      writtenFrom: guideline?.source,
     });
 
   return { prepared, provenance, request: data.request };
@@ -129,28 +135,34 @@ async function writeSet(write: SetWrite): Promise<ItemSetToStore<WrittenSetItem>
   return drawn.prepared;
 }
 
+/** The stored set's id; null when none passed its checks. */
 export async function prepareItemSet({
   analytics,
   target,
   workflowRunId,
   goalId,
   wait = "later",
-}: ItemSetWrite & { goalId?: string; wait?: CallWait }): Promise<boolean> {
+}: ItemSetWrite & { goalId?: string; wait?: CallWait }): Promise<string | null> {
   const [first] = target.skills;
 
   if (!first) {
-    return false;
+    return null;
   }
 
   const context = toContentAnalytics({ analytics, scope: first, workflowRunId });
   const count = goalId ? target.skills.length : QUESTIONS_PER_SET[target.format];
-  const tables = await readItemSetData({ analytics, target, wait, workflowRunId });
+
+  const [tables, guideline] = await Promise.all([
+    readItemSetData({ analytics, target, wait, workflowRunId }),
+    readItemGuideline({ analytics, skills: target.skills, wait, workflowRunId }),
+  ]);
 
   const written = await writeSet({
     analytics: context,
     count,
     first,
     goalId,
+    guideline,
     tables,
     target,
     wait,
@@ -161,7 +173,5 @@ export async function prepareItemSet({
       ? await screenMockSet({ goalId, set: written, wait, workflowRunId })
       : written;
 
-  const setId = await storeKeyCheckedItemSet({ analytics: context, set, wait });
-
-  return setId !== null;
+  return storeKeyCheckedItemSet({ analytics: context, set, wait });
 }
