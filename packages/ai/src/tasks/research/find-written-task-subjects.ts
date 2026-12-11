@@ -15,10 +15,13 @@ import { listWrittenTasks, updateWrittenTasks } from "./written-task-ids";
  * × 2 runs (9 Dec 2026), Luna linked every task right on 10 runs at $4/1k, Gemini 3.8 Flash on 10
  * at $14, Terra on 11 at $40 and Haiku 5.5 on 12 at $48. Every miss was the Câmara notice, which
  * gives each specialty its own paper; five more runs of it alone went Luna 4, Terra 3 and Haiku 1
- * right, so the cheapest stays.
+ * right, so the cheapest stays. On the same 6 cases × 3 runs (11 Dec 2026), Gemini 3.5 Flash Lite
+ * linked as many right as Gemini 3.8 Flash (every case but Câmara) at $4/1k against $9 and a 10 s
+ * p95 against 15 s, and never reasons, where 3.8 Flash once reasoned past this read's two minutes on
+ * Câmara (#3936). Haiku 5.5 cost $48 and still missed Câmara on 4 of 5 runs.
  */
 const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.8-flash"] as const;
+const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 const defaultReasoning: Reasoning = "low";
 const TIMEOUT_MS = 120_000;
 
