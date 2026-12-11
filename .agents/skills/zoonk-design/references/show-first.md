@@ -45,7 +45,7 @@ Asked of every new or changed screen, on its phone picture, before any other que
 3. For each piece of text, and each thing drawn: would the learner do anything differently without it? Could something drawn say it, or does something already say it?
 4. Is there anything on it worth looking at, or is it only tidy?
 
-Each answer that falls short is a finding against one of the rules below, and on a screen the change drew it is fixed like any named rule's ([the craft read](checks.md#the-craft-read)), never explained: the builder knows what the screen means, and the reader saw what a learner will.
+Each answer that falls short is a finding against one of the rules below. On what the change drew it closes one way, redrawn and read again: the builder knows what the screen means and the reader saw what a learner will, so keeping it is no [judgment call](../../../guides/exceptions.md), and no account of the screen or issue closes it. What the change drew is what the screen's own before picture doesn't show: a new screen, a state a learner now reaches, a port's lines on its platform. Lines from a shared piece, or from the platform a port follows, are fixed there in the same change, on every platform ([drift](../../../../AGENTS.md#architecture-shared-by-all-workspaces)).
 
 ### V1. One thing first
 
@@ -65,12 +65,12 @@ A count, a position, a duration, a share, a state (done, saved, next, locked) an
 
 Between the title and the main action, one line at most belongs to nothing drawn.
 
-- **Check.** Count the free lines: sentences, facts lines, captions, caveats, counters and text links that aren't a label on a mark, a number, a row or a control. A sentence under a row's title or a number counts.
+- **Check.** Count the [free lines](#words-belong-to-something). A sentence or a line of facts under a row's title or a number counts.
 - **Usual break.** A chip, a counter and a title stacked over the content. A caveat added under a facts line to answer a finding.
 
 ## When a finding asks for more
 
-A finding that a learner can't tell something is one fact back at the top of the carrier order, which is what [the fix order](words.md) walks: remove what needs explaining, rename it, let something already there say it or draw it, move it to the moment it matters. A sentence is the last answer, and it takes another one out. A screen that gained a line to answer a finding gets the scan again before the finding closes, since each line was asked for by someone and the pile is nobody's.
+A finding that a learner can't tell something is one fact back at the top of the carrier order, which [the fix order](words.md) walks, down to a sentence that takes another one out. A screen that gained a line gets the scan again: each line was asked for by someone and the pile is nobody's.
 
 ## The sketch tool
 
