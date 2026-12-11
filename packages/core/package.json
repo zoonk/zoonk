@@ -928,7 +928,7 @@
     "@vercel/analytics": "catalog:",
     "@vercel/blob": "2.9.0",
     "@vercel/functions": "catalog:",
-    "@vercel/oidc": "5.0.1",
+    "@vercel/oidc": "6.0.0",
     "@vercel/sandbox": "5.2.0",
     "@zoonk/ai": "workspace:*",
     "@zoonk/auth": "workspace:*",
