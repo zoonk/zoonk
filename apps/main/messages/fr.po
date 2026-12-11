@@ -4400,8 +4400,8 @@ msgstr "Une veste coûte 80 € après une réduction de 20 %. Quel était son
 
 #. The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.
 #: src/components/demo/demo-practice-story.ts
-msgctxt "marketing.gyCrH8"
-msgid "2 × 4"
+msgctxt "marketing.uVClUQ"
+msgid "2 × 4"
 msgstr ""
 
 #. An answer in an example linear algebra practice exam on a public page.
@@ -4418,14 +4418,14 @@ msgstr ""
 
 #. An example question in a linear algebra class's practice exam, on a public page.
 #: src/components/demo/demo-practice-story.ts
-msgctxt "marketing.q2WS-z"
-msgid "What is the determinant of the 2 × 2 matrix with rows (2, 1) and (4, 3)?"
+msgctxt "marketing.ByJXAi"
+msgid "What is the determinant of the matrix with rows (2, 1) and (4, 3)?"
 msgstr ""
 
 #. An example question in a linear algebra class's practice exam, on a public page.
 #: src/components/demo/demo-practice-story.ts
-msgctxt "marketing.gWWcs4"
-msgid "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
+msgctxt "marketing.m7qetK"
+msgid "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
 msgstr ""
 
 #. An example question in a linear algebra class's practice exam, on a public page.

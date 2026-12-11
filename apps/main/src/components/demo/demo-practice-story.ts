@@ -149,7 +149,7 @@ async function getLinearAlgebraReview(): Promise<MockReviewEntry[]> {
   const size = t({
     description:
       "The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.",
-    message: "2 × 4",
+    message: "2 × 4",
   });
 
   const no = t({
@@ -170,7 +170,7 @@ async function getLinearAlgebraReview(): Promise<MockReviewEntry[]> {
       question: t({
         description:
           "An example question in a linear algebra class's practice exam, on a public page.",
-        message: "What is the determinant of the 2 × 2 matrix with rows (2, 1) and (4, 3)?",
+        message: "What is the determinant of the matrix with rows (2, 1) and (4, 3)?",
       }),
     }),
     entry(2, {
@@ -181,7 +181,7 @@ async function getLinearAlgebraReview(): Promise<MockReviewEntry[]> {
       question: t({
         description:
           "An example question in a linear algebra class's practice exam, on a public page.",
-        message: "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?",
+        message: "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?",
       }),
     }),
     entry(3, {
