@@ -14,7 +14,6 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Route } from "next";
 
 export type AttentionItem = {
-  /** How the count splits by state, when its parts call for different work. */
   byState?: { count: number; state: "failed" | "stuck" }[];
   count: number;
   /** Something broke, where the other rows are work waiting its turn. */

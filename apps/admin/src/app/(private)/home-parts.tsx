@@ -85,7 +85,6 @@ export function AttentionTiles({ items }: { items: AttentionItem[] }) {
   );
 }
 
-/** What to act on beyond the count: how its parts split by state, or how long the oldest has waited. */
 function AttentionDetail({ item }: { item: AttentionItem }) {
   if (item.byState) {
     return (
@@ -104,9 +103,11 @@ function AttentionDetail({ item }: { item: AttentionItem }) {
   }
 
   return (
-    <span className="text-muted-foreground text-compact flex items-center gap-1.5">
-      <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className="whitespace-nowrap">Oldest {formatDate(item.oldest)}</span>
+    <span className="text-muted-foreground text-compact flex items-start gap-1.5">
+      <ClockIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+      <span className="min-w-0">
+        Oldest <span className="whitespace-nowrap">{formatDate(item.oldest)}</span>
+      </span>
     </span>
   );
 }
