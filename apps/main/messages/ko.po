@@ -6981,8 +6981,8 @@ msgstr "얼마나 공부해야 하나요?"
 
 #. The Study plan page's statement: the pain, then what the plan does. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.VSoVLF"
-msgid "<b>A big goal doesn't tell you where to start.</b> Each day you'd have to work out what comes next and what to go over again. <b>Your plan does that for you.</b>"
+msgctxt "marketing.z_goSN"
+msgid "<b>A big goal doesn't tell you where to start.</b> Each day you'd have to work out what comes next and what to go over again. <b>Your plan does.</b>"
 msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
@@ -7267,8 +7267,8 @@ msgstr "시험 범위표를 사용할 수 있나요?"
 
 #. The Your own material page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.5QFrBs"
-msgid "<b>Your class has its own order and its own words.</b> A course made for everyone won't follow them. <b>A plan from your material will.</b>"
+msgctxt "marketing.JMcBfK"
+msgid "<b>Your class has its own order and its own words.</b> A course made for everyone won't follow them. <b>Your plan will.</b>"
 msgstr ""
 
 #: src/components/marketing/pages/your-own-material.tsx

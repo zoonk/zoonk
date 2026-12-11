@@ -24,7 +24,7 @@ export const FEATURE_FORM_ID = "goal";
 const FEATURE_NOTE_ID = "goal-note";
 
 /** One numbered idea: its text on five columns beside one scene on five, sides alternating. */
-export type FeatureIdea = {
+type FeatureIdea = {
   headline: string;
   /** The idea's word beside its number, such as "Another way"; a tool page's ideas have none. */
   label?: string;
