@@ -1,5 +1,5 @@
-import { TIME_ZONE_COOKIE } from "@/lib/learner/learner-time-zone";
 import { InlineScript } from "@zoonk/ui/components/inline-script";
+import { TIME_ZONE_COOKIE } from "@zoonk/utils/time-zone";
 
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 

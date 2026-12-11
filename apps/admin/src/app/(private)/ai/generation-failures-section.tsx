@@ -11,6 +11,7 @@ import {
   LATEST_FAILURES_PER_WORKFLOW,
   getGenerationFailures,
 } from "@/data/ai/get-generation-failures";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDateTime } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -60,6 +61,7 @@ function FailureState({ failure, now }: { failure: GenerationFailure; now: numbe
 export async function GenerationFailuresSection({ kind }: { kind: string | undefined }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const now = Date.now();
   const { counts, latest } = await getGenerationFailures();
   const kinds = counts.filter((row) => row.failed + row.stuck > 0);
@@ -120,7 +122,7 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
                   <TableCell>
                     <FailureState failure={failure} now={now} />
                   </TableCell>
-                  <TableCell>{formatDateTime(failure.updatedAt)}</TableCell>
+                  <TableCell>{formatDateTime(failure.updatedAt, { timeZone })}</TableCell>
                   <TableCell>
                     <DismissAiFailureButton
                       run={failure.run}

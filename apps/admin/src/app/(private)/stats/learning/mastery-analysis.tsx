@@ -18,8 +18,8 @@ export async function MasteryAnalysis({ statsPeriod }: { statsPeriod: StatsPerio
   const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentRows, previousRows, states] = await Promise.all([
-    getMasteryTrend(current.start, current.end, chartPeriod),
-    getMasteryTrend(previous.start, previous.end, chartPeriod),
+    getMasteryTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
+    getMasteryTrend(previous.start, previous.end, chartPeriod, statsPeriod.timeZone),
     countLearnerSkillsByState(),
   ]);
 
