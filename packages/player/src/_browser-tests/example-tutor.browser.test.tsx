@@ -21,7 +21,7 @@ function aside() {
 }
 
 describe("an example lesson's buddy", () => {
-  it("suggests on a question too, and answers from prepared words without the network", async () => {
+  it("offers only its suggestions, before and after an answer, and answers them on the device", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     onTestFinished(() => fetchSpy.mockRestore());
     const lesson = buildLesson([contentStep("check", { content: playableStepContent.check })]);
@@ -31,9 +31,25 @@ describe("an example lesson's buddy", () => {
       tutor: {
         ...buildTutor(),
         connection: getExampleTutorConnection(ANSWERS),
-        suggestsEverywhere: true,
+        suggestionsOnly: true,
       },
     });
+
+    await expect
+      .element(aside().getByRole("button", { name: "I want to go deeper" }))
+      .toBeVisible();
+
+    await page
+      .getByRole("radio", { name: "Where the electron is most likely to be found" })
+      .click();
+
+    await page.getByRole("button", { exact: true, name: "Check" }).click();
+
+    await expect
+      .element(aside().getByRole("button", { name: "I want to go deeper" }))
+      .toBeVisible();
+
+    expect(aside().getByRole("button", { name: "Walk me through this answer" }).query()).toBeNull();
 
     await aside().getByRole("button", { name: "Give me another example" }).click();
 

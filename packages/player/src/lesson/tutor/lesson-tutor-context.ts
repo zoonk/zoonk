@@ -15,8 +15,8 @@ export type LessonTutorConfig = {
   navigation: LessonQuestionNavigation;
   suggestions?: readonly LessonTutorSuggestion[];
   /**
-   * Offers its suggestions on every screen, not only on a reading or after a miss: an example
-   * tutor answers only those, so a visitor always has one to tap.
+   * An example tutor answers only its `suggestions`, so it offers them on every screen, not only
+   * on a reading or after a miss, and offers no other question.
    */
-  suggestsEverywhere?: boolean;
+  suggestionsOnly?: boolean;
 };

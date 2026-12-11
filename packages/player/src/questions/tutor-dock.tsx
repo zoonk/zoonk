@@ -116,6 +116,7 @@ function useDockSuggestions(buddy: TutorBuddy): OfferedSuggestion[] {
     asksWhy: controller.asksWhy,
     context: buddy.context,
     lessonSuggestions: controller.suggestions,
+    suggestionsOnly: controller.suggestionsOnly,
   }).filter(({ suggestion }) => !suggestion || suggestion !== buddy.screenSuggestion);
 }
 
