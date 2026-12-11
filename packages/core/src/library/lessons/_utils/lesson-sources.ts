@@ -85,6 +85,8 @@ async function findFactSources({
       extractedText: { not: null },
       kind: { not: "upload" },
       lessons: { none: { lessonId } },
+      // A withdrawn edition's steps still point at it; the lesson reads its successor through its link.
+      replacedById: null,
       visibility: "public",
     },
   });

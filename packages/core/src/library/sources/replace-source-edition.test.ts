@@ -140,10 +140,13 @@ describe(replaceSourceEdition, () => {
       chapterId: null,
       courseId: null,
       lessonId: lesson.id,
-      query: lesson.title,
+      query: "recurrent pregnancy loss definition",
     });
 
-    expect(sources.map((page) => page.text).join("\n")).toContain("ultrasound is not required");
+    const read = sources.map((page) => page.text).join("\n");
+
+    expect(read).toContain("ultrasound is not required");
+    expect(read).not.toContain("seen on ultrasound");
 
     expect(lessonFlags).toMatchObject([{ noticeId: replaced?.noticeId }]);
     expect(itemFlags).toMatchObject([{ noticeId: replaced?.noticeId }]);
