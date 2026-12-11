@@ -18,7 +18,6 @@ const WRAPPER_FAILED = 125;
 const SIGNAL_KILLED = 137;
 
 const ERROR_LABEL = /^(?:error|warning)(?:\[\w+\]| \w+)?:\s*/iu;
-const TRAILING_PROJECT = /\s+\[[^\]]+\]$/u;
 const SANDBOX_WORK_DIRECTORY = /\/var\/tmp\/zoonk-code\/[a-f\d-]{36}\//gu;
 
 /**
@@ -43,7 +42,7 @@ function errorMessage(errorLine: RegExp, errorOutput: string) {
   const afterPosition = position ? named.slice(position.index + position[0].length) : named;
   const text = afterPosition.replace(/^[\s\d,:)]*/u, "") || named;
 
-  return text.replace(ERROR_LABEL, "").replace(TRAILING_PROJECT, "") || named;
+  return text.replace(ERROR_LABEL, "") || named;
 }
 
 export function sandboxRunError(language: SandboxLanguage, errorOutput: string) {

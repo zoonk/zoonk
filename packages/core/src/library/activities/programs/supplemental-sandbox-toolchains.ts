@@ -1,5 +1,15 @@
 import "server-only";
-import { type SandboxToolchain, apt, defaultResources, nativeRun } from "./sandbox-toolchain";
+import {
+  type SandboxToolchain,
+  apt,
+  defaultResources,
+  dotnetFiles,
+  dotnetInstall,
+  dotnetReferences,
+  dotnetRun,
+  dotnetSdk,
+  nativeRun,
+} from "./sandbox-toolchain";
 import { PINNED_SANDBOX_TOOLCHAINS } from "./sandbox-toolchain-versions";
 
 const { version: juliaVersion } = PINNED_SANDBOX_TOOLCHAINS.julia;
@@ -120,23 +130,23 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     ...defaultResources,
     compile: [
       "dotnet",
-      "build",
-      "main.fsproj",
-      "--disable-build-servers",
-      "-o",
-      "out",
+      `${dotnetSdk}/FSharp/fsc.dll`,
       "--nologo",
-      "-clp:ErrorsOnly;NoSummary",
-      "-v",
-      "q",
+      "--noframework",
+      "--targetprofile:netcore",
+      "--target:exe",
+      "--debug:portable",
+      "--optimize-",
+      "--warn:0",
+      `-r:${dotnetSdk}/FSharp/FSharp.Core.dll`,
+      dotnetReferences,
+      "-o:main.dll",
+      "Program.fs",
     ],
     errorLine: /Program\.fs\((?<line>\d+),\d+\)/u,
-    files: {
-      "main.fsproj":
-        '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><NuGetAudit>false</NuGetAudit></PropertyGroup><ItemGroup><Compile Include="Program.fs" /></ItemGroup></Project>',
-    },
-    install: apt("dotnet-sdk-10.0"),
-    run: ["dotnet", "out/main.dll"],
+    files: dotnetFiles,
+    install: dotnetInstall,
+    run: dotnetRun,
     smoke: {
       hello: 'printfn "hello"',
       invalid: '\n\nprintfn "%d" missing',
