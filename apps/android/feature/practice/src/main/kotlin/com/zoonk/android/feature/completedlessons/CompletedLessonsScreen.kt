@@ -1,13 +1,17 @@
 package com.zoonk.android.feature.completedlessons
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,6 +58,7 @@ import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.DETAIL_SECTION_GAP
 import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.CompletedLesson
 import com.zoonk.api.models.CompletedLessonFilter
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -115,7 +122,8 @@ internal fun CompletedLessons(
         return
     }
 
-    val tabs = filter?.let { groupTabs(it, group) }
+    val tones = groupTones(filter)
+    val tabs = filter?.let { groupTabs(it, group, tones) }
     val groupsTitle =
         filter
             ?.kind
@@ -163,6 +171,7 @@ internal fun CompletedLessons(
                         LessonRow(
                             lesson,
                             first = index == 0,
+                            tones,
                             today,
                             saved,
                             onToggle = { saves.set(lesson.lessonId, !saved) },
@@ -215,11 +224,29 @@ internal fun CompletedLessons(
 private fun groupTabs(
     filter: CompletedLessonFilter,
     group: String?,
+    tones: Map<String, Color>,
 ): List<FilterTab> {
     val shown = filter.groups.firstOrNull { it.key == group }?.key
     val all = FilterTab(null, stringResource(R.string.completed_lessons_all), filter.total, selected = shown == null)
     return listOf(all) +
-        filter.groups.map { FilterTab(it.key, it.name, it.lessons, selected = it.key == shown, ) }
+        filter.groups.map { FilterTab(it.key, it.name, it.lessons, selected = it.key == shown, leading = { GroupDot(tones[it.key]) }) }
+}
+
+@Composable
+private fun groupTones(filter: CompletedLessonFilter?): Map<String, Color> {
+    val zoonk = MaterialTheme.zoonk
+    val tones = listOf(zoonk.vizAccent, zoonk.vizSecondary, zoonk.vizHighlight, zoonk.vizSeries4, zoonk.vizSeries5, zoonk.vizSeries6)
+    return filter
+        ?.groups
+        .orEmpty()
+        .mapIndexed { index, group -> group.key to tones[index % tones.size] }
+        .toMap()
+}
+
+/** A lesson in none of the groups keeps the dot's place, so its title starts where the others do. */
+@Composable
+private fun GroupDot(tone: Color?) {
+    Box(Modifier.size(GROUP_DOT).clip(CircleShape).background(tone ?: Color.Transparent))
 }
 
 /** The plan's own word for its groups, as its Plan page titles them. */
@@ -236,6 +263,7 @@ private val CompletedLessonFilter.Kind.title: Int?
 private fun LessonRow(
     lesson: CompletedLesson,
     first: Boolean,
+    tones: Map<String, Color>,
     today: LocalDate,
     saved: Boolean,
     onToggle: () -> Unit,
@@ -247,6 +275,7 @@ private fun LessonRow(
             LessonSaveRow(saved, onToggle) { longPressLabel, onLongPress ->
                 LessonRowContent(
                     lesson,
+                    tones,
                     today,
                     onClick = { onOpen(lesson.lessonId) },
                     onLongClickLabel = longPressLabel,
@@ -255,7 +284,7 @@ private fun LessonRow(
                 )
             }
         } else {
-            LessonRowContent(lesson, today, trailing = { LessonRowBookmarkSpace() })
+            LessonRowContent(lesson, tones, today, trailing = { LessonRowBookmarkSpace() })
         }
     }
 }
@@ -263,6 +292,7 @@ private fun LessonRow(
 @Composable
 private fun LessonRowContent(
     lesson: CompletedLesson,
+    tones: Map<String, Color>,
     today: LocalDate,
     onClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
@@ -272,6 +302,7 @@ private fun LessonRowContent(
     ListRow(
         headline = { Text(lesson.title) },
         supporting = listRowDescription(lesson.chapterTitle),
+        leading = if (tones.isEmpty()) null else ({ GroupDot(lesson.group?.let { tones[it] }) }),
         meta = { Text(formatDate(lesson.finishedOn.toJavaLocalDate(), currentLocale(), DateStyle.Day, today)) },
         onClick = onClick,
         onLongClickLabel = onLongClickLabel,
@@ -282,3 +313,4 @@ private fun LessonRowContent(
 
 /** While another group's lessons load, their place keeps part of the screen, so the filter over it stays put. */
 private const val LOADING_SHARE = 0.5f
+private val GROUP_DOT = 8.dp

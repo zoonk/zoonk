@@ -12,7 +12,7 @@ import { DetailContent } from "../_components/detail-page";
 import { ListGroup } from "../_components/list-group";
 import { PageTab, PageTabsScroll } from "../_components/page-tabs";
 import { type LessonSaves } from "../saved-lessons/use-lesson-saves";
-import { LessonRow } from "./completed-lesson-row";
+import { GroupDot, type GroupTones, LessonRow } from "./completed-lesson-row";
 
 export type CompletedLessonsHrefs = {
   /** The list with only one group's lessons; null is every lesson. */
@@ -40,11 +40,13 @@ export function GroupTabs({
   filter,
   hrefs,
   row = false,
+  tones,
 }: {
   current: string | null;
   filter: CompletedLessonFilter;
   hrefs: CompletedLessonsHrefs;
   row?: boolean;
+  tones: GroupTones;
 }) {
   const t = useExtracted();
 
@@ -74,7 +76,14 @@ export function GroupTabs({
         onSelect={() => showView(href)}
         row={row}
       >
-        {tab.key === null ? tab.name : <span className="truncate">{tab.name}</span>}
+        {tab.key === null ? (
+          tab.name
+        ) : (
+          <span className="flex min-w-0 items-center gap-2">
+            <GroupDot tone={tones.get(tab.key)} />
+            <span className="truncate">{tab.name}</span>
+          </span>
+        )}
       </PageTab>
     );
   });
@@ -85,10 +94,12 @@ function LessonList({
   hrefs,
   lessons,
   saves,
+  tones,
 }: {
   hrefs: CompletedLessonsHrefs;
   lessons: readonly CompletedLesson[];
   saves: LessonSaves;
+  tones: GroupTones;
 }) {
   const t = useExtracted();
   const [shown, setShown] = useState(COMPLETED_LESSON_PAGE_SIZE);
@@ -99,7 +110,12 @@ function LessonList({
         <ListGroup as="ul">
           {lessons.slice(0, shown).map((lesson) => (
             <li key={lesson.lessonId}>
-              <LessonRow href={hrefs.lesson(lesson.lessonId)} lesson={lesson} saves={saves} />
+              <LessonRow
+                href={hrefs.lesson(lesson.lessonId)}
+                lesson={lesson}
+                saves={saves}
+                tones={tones}
+              />
             </li>
           ))}
         </ListGroup>
@@ -125,6 +141,7 @@ export function CompletedLessonsView({
   hrefs,
   lessons,
   saves,
+  tones,
 }: {
   filter: CompletedLessonFilter | null;
   group: string | null;
@@ -132,6 +149,7 @@ export function CompletedLessonsView({
   hrefs: CompletedLessonsHrefs;
   lessons: readonly CompletedLesson[];
   saves: LessonSaves;
+  tones: GroupTones;
 }) {
   const t = useExtracted();
   const listed = group ? lessons.filter((lesson) => lesson.group === group) : lessons;
@@ -140,7 +158,7 @@ export function CompletedLessonsView({
     <>
       {filter && (
         <PageTabsScroll className="min-[72rem]:hidden" label={groupsTitle}>
-          <GroupTabs current={group} filter={filter} hrefs={hrefs} />
+          <GroupTabs current={group} filter={filter} hrefs={hrefs} tones={tones} />
         </PageTabsScroll>
       )}
 
@@ -151,7 +169,7 @@ export function CompletedLessonsView({
           </p>
         )}
 
-        <LessonList hrefs={hrefs} key={group} lessons={listed} saves={saves} />
+        <LessonList hrefs={hrefs} key={group} lessons={listed} saves={saves} tones={tones} />
       </DetailContent>
     </>
   );

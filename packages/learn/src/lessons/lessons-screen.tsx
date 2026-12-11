@@ -10,6 +10,7 @@ import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import { DetailAsideSection, DetailContent, DetailLayout } from "../_components/detail-page";
 import { PageTab, PageTabs, PageTabsColumn, PageTabsGroup } from "../_components/page-tabs";
+import { getGroupTones } from "../completed-lessons/completed-lesson-row";
 import {
   type CompletedLessonsHrefs,
   CompletedLessonsView,
@@ -133,6 +134,7 @@ export function LessonsScreen({
   const savedLessons = useSavedLessons({ completed, saved, saves });
   const current = tab ?? "completed";
   const shownGroup = filter?.groups.find((candidate) => candidate.key === group)?.key ?? null;
+  const tones = getGroupTones(filter);
   const groupsBeside = current === "completed" && filter;
 
   const tabs = [
@@ -161,7 +163,13 @@ export function LessonsScreen({
         groupsBeside && (
           <DetailAsideSection title={groupsTitle} titleId={GROUPS_TITLE_ID}>
             <PageTabsColumn label={groupsTitle}>
-              <GroupTabs current={shownGroup} filter={filter} hrefs={hrefs.completed} row />
+              <GroupTabs
+                current={shownGroup}
+                filter={filter}
+                hrefs={hrefs.completed}
+                row
+                tones={tones}
+              />
             </PageTabsColumn>
           </DetailAsideSection>
         )
@@ -207,6 +215,7 @@ export function LessonsScreen({
             hrefs={hrefs.completed}
             lessons={completed}
             saves={saves}
+            tones={tones}
           />
         ) : (
           <DetailContent>

@@ -1,11 +1,15 @@
 "use client";
 
-import { type CompletedLesson } from "@zoonk/core/completed-lessons/contract";
+import {
+  type CompletedLesson,
+  type CompletedLessonFilter,
+} from "@zoonk/core/completed-lessons/contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   ListRow,
   ListRowBody,
+  ListRowLeading,
   ListRowLinkWithAction,
   ListRowTrailing,
 } from "../_components/list-group";
@@ -14,6 +18,37 @@ import { LessonRowText } from "../lessons/lesson-row-text";
 import { LessonSaveButton } from "../saved-lessons/lesson-save-button";
 import { type LessonSaves } from "../saved-lessons/use-lesson-saves";
 import { SavedBookmarkIcon } from "../saves/save-button";
+
+/** One color per group, in the filter's order, on its tab and on each of its lessons. */
+const GROUP_TONES = [
+  "bg-viz-accent",
+  "bg-viz-secondary",
+  "bg-viz-highlight",
+  "bg-viz-series-4",
+  "bg-viz-series-5",
+  "bg-viz-series-6",
+] as const;
+
+export type GroupTones = ReadonlyMap<string, string>;
+
+export function getGroupTones(filter: CompletedLessonFilter | null): GroupTones {
+  return new Map(
+    (filter?.groups ?? []).map((group, index) => [
+      group.key,
+      GROUP_TONES[index % GROUP_TONES.length] ?? GROUP_TONES[0],
+    ]),
+  );
+}
+
+export function GroupDot({ tone }: { tone: string | undefined }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("size-2 shrink-0 rounded-full", tone ?? "invisible")}
+      data-slot="group-dot"
+    />
+  );
+}
 
 /** The bookmark's box, empty, so a row without one ends its date where the others do. */
 function BookmarkSpace() {
@@ -35,21 +70,30 @@ export function LessonRow({
   href,
   lesson,
   saves,
+  tones,
 }: {
   href: string;
   lesson: CompletedLesson;
   saves: LessonSaves;
+  tones: GroupTones;
 }) {
   const formatDate = useFormatIsoDate();
   const state = { saved: lesson.saved, target: lesson.lessonId };
 
   const body = (
-    <ListRowBody>
-      <LessonRowText chapterTitle={lesson.chapterTitle} title={lesson.title} />
-      <ListRowTrailing>
-        <time dateTime={lesson.finishedOn}>{formatDate(lesson.finishedOn)}</time>
-      </ListRowTrailing>
-    </ListRowBody>
+    <>
+      {tones.size > 0 && (
+        <ListRowLeading className="size-4">
+          <GroupDot tone={lesson.group === null ? undefined : tones.get(lesson.group)} />
+        </ListRowLeading>
+      )}
+      <ListRowBody>
+        <LessonRowText chapterTitle={lesson.chapterTitle} title={lesson.title} />
+        <ListRowTrailing>
+          <time dateTime={lesson.finishedOn}>{formatDate(lesson.finishedOn)}</time>
+        </ListRowTrailing>
+      </ListRowBody>
+    </>
   );
 
   if (!lesson.available) {
