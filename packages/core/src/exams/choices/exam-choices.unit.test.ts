@@ -278,6 +278,14 @@ describe("an exam whose general part changes by specialty", () => {
       ["Raciocínio Lógico", 5],
     ]);
 
+    expect([...listUnchosenSubjects({ picks: generalPart, structure: tjpb })]).toStrictEqual([
+      "Ética e Gestão no Serviço Público",
+      "Raciocínio Lógico e Matemático",
+      "Judiciária",
+      "Contabilidade",
+      "Banco de Dados",
+    ]);
+
     expect(
       listExamChoiceViews({ picks: { ...generalPart, examChoices: [] }, structure: tjpb }).map(
         (view) => [view.group, view.leftOut.questions],

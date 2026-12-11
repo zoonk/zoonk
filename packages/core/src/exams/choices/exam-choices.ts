@@ -110,7 +110,12 @@ export function listUnchosenSubjects({
 }): Set<string> {
   const scoped = scopeExamStructure({ examSubjects: picks.examSubjects, structure });
   const kept = new Set(scoped.subjects.map((subject) => subject.name));
-  const unchosen = listUnchosenOptions({ choices: picks.examChoices, structure: scoped });
+
+  const unchosen = listUnchosenOptions({
+    choices: picks.examChoices,
+    structure: scoped,
+    whole: structure,
+  });
 
   return new Set(
     structure.subjects.flatMap((subject) =>
