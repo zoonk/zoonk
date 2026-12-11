@@ -23,6 +23,17 @@ describe(toClaimSource, () => {
     expect(quote("• Music")).toStrictEqual(["• Music", "Choose your optional papers:"]);
   });
 
+  it("cites a list item the page lists twice as it is, since its list is unclear", () => {
+    const text = `${PAGE}\nPapers withdrawn this year:\n• Music`;
+
+    expect(
+      toClaimSource({
+        documents: [{ sourceId: "notice", text }],
+        passages: [{ document: 1, passage: "• Music" }],
+      }).citations.map((citation) => citation.passage),
+    ).toStrictEqual(["• Music"]);
+  });
+
   it("cites a quote that isn't a list item as it is", () => {
     expect(quote("Compulsory paper: 40 questions.")).toStrictEqual([
       "Compulsory paper: 40 questions.",

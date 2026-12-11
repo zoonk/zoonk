@@ -21,7 +21,8 @@ type ExpectedFact =
   | { kind: "date"; date: string; dateKind?: ExtractionEvalOutput["dates"][number]["kind"] }
   /** `mock` checks the mock's own total, which sizes objective sittings without a count. */
   | { kind: "questionCount"; value: number; in?: "mock" }
-  | { kind: "subject"; name: string; questions?: number }
+  /** `compulsory`: every candidate sits it, so it's no option of a choice. */
+  | { kind: "subject"; name: string; questions?: number; compulsory?: true }
   | { kind: "noSubject"; name: string }
   /** Without `subject`, any subject may hold the topic. */
   | { kind: "topic"; subject?: string; topic: string }
@@ -604,7 +605,8 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
       return reading.subjects.some(
         (subject) =>
           normalizeString(subject.name).includes(normalizeString(fact.name)) &&
-          (fact.questions === undefined || subject.questions === fact.questions),
+          (fact.questions === undefined || subject.questions === fact.questions) &&
+          (!fact.compulsory || !subject.choiceGroup),
       );
     case "noSubject":
       return !reading.subjects.some(

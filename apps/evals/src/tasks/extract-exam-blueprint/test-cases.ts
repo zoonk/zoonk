@@ -34,6 +34,28 @@ const UNESP_SECOND = "Conhecimentos Específicos e Redação";
 
 const UNESP_AREAS = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 
+/** Every module Ceneval's EXANI-II page lists: the university sets two of them for each degree. */
+const EXANI_MODULES = [
+  "Administración",
+  "Aritmética",
+  "Biología",
+  "Cálculo diferencial e integral",
+  "Ciencias de la salud",
+  "Derecho",
+  "Economía",
+  "Filosofía",
+  "Física",
+  "Historia",
+  "Literatura",
+  "Matemáticas financieras",
+  "Premedicina",
+  "Probabilidad y estadística",
+  "Psicología",
+  "Química",
+  "Ciencias experimentales",
+  "Ciencias sociales",
+];
+
 /** The documents production's FE reading read, which it read as five compulsory subjects. */
 const FE_DOCUMENTS = [
   {
@@ -1078,14 +1100,10 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
-        { kind: "subject", name: "Comprensión lectora", questions: 30 },
-        { kind: "subject", name: "Redacción indirecta", questions: 30 },
-        { kind: "subject", name: "Pensamiento matemático", questions: 30 },
-        {
-          kind: "choice",
-          options: ["Administración", "Biología", "Derecho", "Economía", "Premedicina", "Química"],
-          take: 2,
-        },
+        { compulsory: true, kind: "subject", name: "Comprensión lectora", questions: 30 },
+        { compulsory: true, kind: "subject", name: "Redacción indirecta", questions: 30 },
+        { compulsory: true, kind: "subject", name: "Pensamiento matemático", questions: 30 },
+        { kind: "choice", options: EXANI_MODULES, take: 2 },
       ],
     },
     id: "exani-ii-modules-ceneval-page",

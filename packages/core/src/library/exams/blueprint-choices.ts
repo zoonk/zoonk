@@ -1,7 +1,8 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
 import { type KeptFacts } from "./blueprint-kept";
-import { toPartPassages } from "./blueprint-passages";
+import { type ExtractionDocument, type Passage, toPartPassages } from "./blueprint-passages";
+import { findPassageLines } from "./passage-check";
 
 type Extraction = BlueprintExtraction;
 type Subject = Extraction["subjects"][number];
@@ -23,6 +24,31 @@ export function describeChoice({
     : `${name} is one of the options of "${subject.choiceGroup}", of which each candidate takes only one`;
 }
 
+/** Longer than a paragraph, such as a page whose text has no line breaks, which the quote stays. */
+const MAX_LINE_LENGTH = 1500;
+
+/**
+ * A count quoted from inside a sentence ("must pick two according to the degree") can lose what it
+ * counts, so the check reads it in the whole line the page holds it in.
+ */
+function toWholeLines({
+  documents,
+  passages,
+}: {
+  documents: ExtractionDocument[];
+  passages: Passage[];
+}): Passage[] {
+  return passages.map((passage) => {
+    const text = documents[passage.document - 1]?.text;
+    const lines = text ? findPassageLines({ passage: passage.passage, text }) : [];
+    const [line] = lines;
+
+    return lines.length === 1 && line && line.length <= MAX_LINE_LENGTH
+      ? { ...passage, passage: line }
+      : passage;
+  });
+}
+
 export function choiceFacts({ documents, extraction, found }: FactSource): FactEntry[] {
   return extraction.choiceGroups.flatMap((group, index) =>
     toFacts({
@@ -33,7 +59,11 @@ export function choiceFacts({ documents, extraction, found }: FactSource): FactE
         },
       ],
       documents,
-      passages: toPartPassages({ found, name: group.name, own: group.passages }),
+      passages: toPartPassages({
+        found,
+        name: group.name,
+        own: toWholeLines({ documents, passages: group.passages }),
+      }),
     }),
   );
 }
