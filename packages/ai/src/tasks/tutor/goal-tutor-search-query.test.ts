@@ -354,6 +354,44 @@ describe(buildSearchQueries, () => {
     );
   });
 
+  it("sends a clinical query's own words beside a health body, never the learner's names, places or employers", () => {
+    const tego = {
+      ...SOFIA_PLAN,
+      course: null,
+      exam: {
+        ...OAB_EXAM,
+        name: "TEGO",
+        subjects: [{ group: null, name: "Obstetrícia", questions: 40 }],
+      },
+      goal: {
+        ...SOFIA_PLAN.goal,
+        target: "Hospital Israelita Albert Einstein",
+        title: "Passar no TEGO e trabalhar no Einstein",
+      },
+      mistakes: [],
+    } satisfies PlanScopeContext;
+
+    const sources = {
+      contextSnapshot: tego,
+      learnerMemory: ["Chama-se Carla Mendes", "Mora em Campinas", "Plantonista na maternidade"],
+    } satisfies GoalTutorSearchSources;
+
+    expect(
+      build(sources, [
+        "ASRM definição perda gestacional recorrente",
+        "ESHRE perda bioquímica",
+        "FEBRASGO perda gestacional Carla Mendes Hospital Einstein Campinas maternidade",
+      ]),
+    ).toStrictEqual([
+      "ASRM definição perda gestacional recorrente",
+      "ESHRE perda bioquímica",
+      "FEBRASGO perda gestacional",
+    ]);
+
+    // Without a health body or a clinical term, a query keeps only the search's vocabulary.
+    expect(build(sources, ["perda bioquímica conta como perda"])).toStrictEqual([]);
+  });
+
   it("never sends a call's words, its title or its scenario, even on a plan marked public", () => {
     const sentinel = "Quarnivelle";
 

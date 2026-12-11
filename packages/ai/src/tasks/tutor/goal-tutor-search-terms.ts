@@ -78,8 +78,19 @@ const ACRONYMS = [
   "inss fgts icms ipi iss iptu ipva irpf irpj pis cofins csll",
   "us usa uk eu un sat gre gmat lsat mcat ielts toefl dele delf dalf",
   "unam ipn ceneval exani egel enarm scjn",
+] as const;
+
+/** Medical societies and health agencies, as their guidelines name them. */
+const HEALTH_BODIES = [
   "asrm acog eshre rcog figo nice who oms opas paho cdc fda nih uspstf aha acc esc ada eular acr",
   "kdigo gina gold idsa febrasgo sbc sbd sbp sbem anvisa cfm",
+] as const;
+
+/** Words a law or an exam query never needs, so a query with one asks about clinical care. */
+const CLINICAL_WORDS = [
+  "diretriz diretrizes rastreamento diagnóstico diagnósticos",
+  "guideline guidelines screening diagnosis diagnostic",
+  "guía guías tamizaje diagnóstico",
 ] as const;
 
 /** A law's subdivisions are numbered in Roman numerals ("inciso IV"). */
@@ -99,6 +110,7 @@ export const SEARCH_TERMS = toSet([
   ...QUALIFIERS,
   ...WORDS,
   ...ACRONYMS,
+  ...HEALTH_BODIES,
   ROMAN_NUMERALS,
 ]);
 
@@ -110,3 +122,7 @@ export const SEARCH_MODIFIERS = toSet([...QUALIFIERS, ROMAN_NUMERALS]);
 export const SEARCH_REFERENCE_WORDS = toSet(REFERENCE_WORDS);
 
 export const SEARCH_LAW_WORDS = toSet(LAW_WORDS);
+
+export const SEARCH_HEALTH_BODIES = toSet(HEALTH_BODIES);
+
+export const SEARCH_CLINICAL_WORDS = toSet(CLINICAL_WORDS);
