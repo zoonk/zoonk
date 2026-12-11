@@ -9,12 +9,12 @@ export type Bounds = [number, number, number, number];
 
 export type NotMeasured = "not measured";
 
-export const PAGE_RULES = ["cut", "line-end", "lone-word", "one-height"] as const;
+export const PAGE_RULES = ["centered-lines", "cut", "line-end", "lone-word", "one-height"] as const;
 export type PageRule = (typeof PAGE_RULES)[number];
 
 export const PLATFORM_LIMITS: Record<Capture["platform"], readonly PageRule[]> = {
   android: [],
-  apple: ["line-end", "lone-word", "cut"],
+  apple: ["centered-lines", "line-end", "lone-word", "cut"],
   web: [],
 };
 
@@ -124,6 +124,8 @@ export type CaptureElement = {
   loneWordRoom?: boolean;
   /** A wrapped text's: its last line's width as a share of its widest line's, so a balanced wrap isn't a lone word. */
   lastLineShare?: number;
+  /** A text's: where its lines sit in its box, by its own direction. */
+  align?: "center" | "end" | "justify" | "start";
   /** A text's: a title, facts line, label or button, which never leaves one word alone. */
   textRole?: "button" | "facts" | "label" | "title";
   /** A cut's (what a box clips): how far its content passes the box, across and down. */

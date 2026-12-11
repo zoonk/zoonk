@@ -189,10 +189,19 @@ export function ToolDoor({
 
 export type FeatureRow = { line: string; name: string; slug: FeatureSlug };
 
-/** Feature rows: each feature's name and its line, joined by hairlines, each a link to its page. */
-export function FeatureRows({ rows }: { rows: readonly FeatureRow[] }) {
+/**
+ * Feature rows: each feature's name and its line, joined by hairlines, each a link to its page.
+ * `stacked` puts the line under its name on a phone, for lines too long to share a row there.
+ */
+export function FeatureRows({
+  rows,
+  stacked = false,
+}: {
+  rows: readonly FeatureRow[];
+  stacked?: boolean;
+}) {
   return (
-    <div className="st-links">
+    <div className="st-links" data-stacked={stacked || undefined}>
       {rows.map((row) => (
         <Link href={getFeatureHref(row.slug)} key={row.slug}>
           <b className="font-medium">{row.name}</b>

@@ -278,6 +278,7 @@ internal object LayoutCapture {
                             }
                         }
                     role?.let { put("textRole", it) }
+                    put("align", align(layout))
                     putAll(textColumn(node, layout, ancestors))
                 }
         }
@@ -658,6 +659,18 @@ internal object LayoutCapture {
                 TextAlign.End -> if (rtl) 0f else extra
                 TextAlign.Left -> 0f
                 else -> if (rtl) extra else 0f
+            }
+        }
+
+        private fun align(layout: TextLayoutResult): String {
+            val rtl = layout.multiParagraph.getParagraphDirection(0) == ResolvedTextDirection.Rtl
+            return when (layout.layoutInput.style.textAlign) {
+                TextAlign.Center -> "center"
+                TextAlign.Justify -> "justify"
+                TextAlign.End -> "end"
+                TextAlign.Right -> if (rtl) "start" else "end"
+                TextAlign.Left -> if (rtl) "end" else "start"
+                else -> "start"
             }
         }
 
@@ -1070,7 +1083,7 @@ internal object LayoutCapture {
     /** Why an area is written as unmeasured: the node's own layout semantics were cleared; its unmerged descendants can still be read. */
     private const val CLEARED = "clearAndSetSemantics removes the node's own text layout and control semantics"
 
-    private val PAGE_RULES = listOf("cut", "line-end", "lone-word", "one-height")
+    private val PAGE_RULES = listOf("centered-lines", "cut", "line-end", "lone-word", "one-height")
 
     /** How far up a list's stack can be from its rows: their parent, or the parent of a wrapper. */
     private const val STACK_DEPTH = 2

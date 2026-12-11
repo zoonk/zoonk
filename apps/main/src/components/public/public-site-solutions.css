@@ -168,7 +168,7 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--st-muted);
-  text-align: center;
+  text-align: var(--st-align);
 }
 
 .st .st-price-variant .st-pnote {

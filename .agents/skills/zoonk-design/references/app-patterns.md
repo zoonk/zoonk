@@ -13,5 +13,5 @@ For any app page, read the frame and its template; then read only the area you'r
 - [Tasks and steps](tasks.md): the task frame, its column and aside, results, intros, lesson content.
 - [Onboarding](onboarding.md): the flow that builds a plan, and its tests.
 - [Exams, practice, mistakes and statistics](study-pages.md).
-- [Catalog and public pages](catalog-pages.md).
+- [The public site](public-site.md), the catalog included.
 - Elsewhere: [plan and progress](plan-and-progress.md), [the study loop](study-loop.md), [the buddy](buddy.md), [words](words.md).

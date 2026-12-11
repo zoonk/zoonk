@@ -111,9 +111,9 @@
 
   & [data-slot="tool-note"] {
     min-height: 80px;
-    align-items: center;
+    align-items: var(--st-align-flex);
     gap: 8px;
-    text-align: center;
+    text-align: var(--st-align);
   }
 }
 
@@ -131,7 +131,7 @@
       width: 100%;
 
       & > * {
-        justify-content: center;
+        justify-content: flex-start;
       }
     }
   }
@@ -478,19 +478,6 @@
     & > .st-links {
       margin-top: 32px;
     }
-
-    & > .st-links a {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 2px;
-      min-height: 72px;
-      padding: 12px 0;
-
-      & span {
-        text-align: left;
-      }
-    }
   }
 }
 
@@ -596,12 +583,5 @@
       font-size: 16px;
       line-height: 24px;
     }
-  }
-}
-
-/* A phone can't hold a long highlighted phrase on one line, so there it wraps like the rest. */
-@media (width < 64rem) {
-  .st-hero[data-page] .st-display em {
-    white-space: normal;
   }
 }

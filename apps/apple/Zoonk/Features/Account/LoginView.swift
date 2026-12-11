@@ -87,7 +87,7 @@ struct LoginView: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(.center)
+        .frame(maxWidth: authenticationButtonMaximumWidth, alignment: .leading)
       }
       .frame(maxWidth: 480)
       .listRowEdges()

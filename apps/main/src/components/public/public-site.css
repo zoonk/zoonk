@@ -33,6 +33,17 @@
   --st-go-edge: inset 0 1px 0 oklch(1 0 0 / 14%);
   --st-margin: 40px;
   --st-header: 80px;
+  /*
+   * Where a centered block's lines start. Only the laptop layout centers them; in the one column
+   * under it, every block of text starts at the left margin, as a paragraph reads.
+   */
+  --st-align: start;
+  --st-align-flex: flex-start;
+
+  @media (width >= 64rem) {
+    --st-align: center;
+    --st-align-flex: center;
+  }
 
   background: var(--st-paper);
   color: var(--st-ink);
@@ -664,6 +675,18 @@
     line-height: 46px;
     letter-spacing: -0.045em;
     text-wrap: balance;
+    /* A long German compound breaks with a hyphen before it leaves the column; Japanese keeps its strict line starts. */
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 4;
+    line-break: strict;
+
+    /* The highlighted phrase moves whole and breaks only when a line can't hold it; balanced lines keep a word from sitting alone above it. */
+    & em {
+      display: inline-block;
+      max-width: 100%;
+      white-space: normal;
+    }
   }
 }
 
@@ -993,7 +1016,7 @@
   height: 32px;
   line-height: 32px;
   white-space: nowrap;
-  text-align: center;
+  text-align: var(--st-align);
 
   @media (width < 64rem) {
     position: static;
@@ -1122,7 +1145,7 @@
 /* ================= hero ================= */
 .st-hero {
   padding-top: 64px;
-  text-align: center;
+  text-align: var(--st-align);
 
   & .st-display {
     margin-top: 32px;
@@ -1322,6 +1345,19 @@
 
     & a span {
       font-size: 15px;
+    }
+
+    &[data-stacked] a {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      min-height: 72px;
+      padding: 12px 0;
+
+      & span {
+        text-align: left;
+      }
     }
   }
 }
@@ -1887,7 +1923,7 @@
 
 .st-close {
   padding: 144px 0 128px;
-  text-align: center;
+  text-align: var(--st-align);
 
   & .st-note {
     margin-top: 20px;
@@ -1942,7 +1978,7 @@
   width: auto;
 
   @media (width < 64rem) {
-    right: calc(50% - 26px);
+    right: 32px;
     bottom: calc(100% - 2px);
     height: 72px;
   }
@@ -2207,7 +2243,7 @@
 
     & .st-tree-t {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 16px;
       padding-bottom: 28px;
 
@@ -2229,10 +2265,14 @@
       line-height: 24px;
     }
 
+    /* A long name wraps inside its column, a long German word with a hyphen; a one-line name keeps its 32px row. */
     & .st-tree-link {
+      padding-block: 6px;
       font-size: 15px;
-      line-height: 32px;
-      white-space: nowrap;
+      line-height: 20px;
+      overflow-wrap: break-word;
+      hyphens: auto;
+      hyphenate-limit-chars: 12 4 4;
     }
   }
 }

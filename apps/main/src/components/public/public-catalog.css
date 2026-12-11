@@ -50,7 +50,7 @@
 /* ================= the line over a headline: where the page sits ================= */
 .st-crumbs {
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: var(--st-align-flex);
   row-gap: 2px;
 }
 
@@ -79,15 +79,10 @@
 
 /* ================= first screen ================= */
 .st-chero {
-  /* Japanese keeps its line-start rules strict; on a phone a long German compound breaks with a hyphen before it leaves the column. */
+  /* A name in any language: Japanese keeps its line-start rules strict, and a long word breaks before it leaves the column. */
   & .st-display[data-name] {
     overflow-wrap: break-word;
     line-break: strict;
-
-    @media (width < 64rem) {
-      hyphens: auto;
-      hyphenate-limit-chars: 12 5 5;
-    }
   }
 
   /*
@@ -124,29 +119,9 @@
   }
 }
 
-/* A catalog page's first screen on a phone: one left edge for its lines, the box and the rail. */
-@media (width < 64rem) {
-  .st-chero {
-    text-align: left;
-
-    & .st-crumbs {
-      justify-content: flex-start;
-    }
-
-    & .st-chero-lead {
-      max-width: none;
-      margin-inline: 0;
-    }
-
-    & .st-tree-note {
-      text-align: left;
-    }
-  }
-}
-
 .st-edition {
   display: flex;
-  justify-content: center;
+  justify-content: var(--st-align-flex);
   padding-top: 24px;
   text-align: left;
 
