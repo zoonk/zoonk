@@ -157,6 +157,12 @@ export async function linkLessonSources({
 }): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const sourceIds = sources.map((found) => found.sourceId);
+
+    await scheduleFreshnessChecks({
+      db: tx,
+      targets: sourceIds.map((sourceId) => ({ kind: "source", sourceId })),
+    });
+
     await lockReadEditions(tx, sourceIds);
     const current = await findCurrentSources(sourceIds, tx);
 
@@ -186,11 +192,6 @@ export async function linkLessonSources({
         sourceId: source.id,
       })),
       skipDuplicates: true,
-    });
-
-    await scheduleFreshnessChecks({
-      db: tx,
-      targets: texts.map(({ source }) => ({ kind: "source", sourceId: source.id })),
     });
   });
 }
