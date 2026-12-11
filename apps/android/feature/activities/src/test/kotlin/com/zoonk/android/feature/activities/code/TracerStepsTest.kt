@@ -83,6 +83,10 @@ class TracerStepsTest {
 
         val javascript = "const a = prompt();\nconst b = \$prompt() + window.prompt();\nconst c = prompt\u00A0()"
         assertEquals(listOf(1, 1, 2), inputReadByStep(javascript, "javascript", listOf(1, 2, 3)))
+
+        val written = "name = input(\"Name: \")  # input() returns text\nprint(\"Call input() to read\")"
+        assertEquals(listOf(1, 1), inputReadByStep(written, "python", listOf(1, 2)))
+        assertEquals(listOf(1), inputReadByStep("const a = prompt(\"prompt() asks\"); // prompt()", "javascript", listOf(1)))
     }
 
     @Test

@@ -14,8 +14,27 @@ enum ProgramInput {
     "python": try! NSRegularExpression(pattern: #"(?<![A-Za-z0-9_.])input\s*\("#),
   ]
 
+  /// Core's `STRINGS` and `COMMENTS`: a read call written in a string or a comment reads nothing.
+  private static let strings = try! NSRegularExpression(
+    pattern: #""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`"#)
+  private static let comments: [String: NSRegularExpression] = [
+    "javascript": try! NSRegularExpression(pattern: #"//.*"#),
+    "python": try! NSRegularExpression(pattern: #"#.*"#),
+  ]
+
+  private static func replacing(
+    _ regex: NSRegularExpression?, in text: String, with template: String
+  )
+    -> String
+  {
+    guard let regex else { return text }
+    return regex.stringByReplacingMatches(
+      in: text, range: NSRange(text.startIndex..., in: text), withTemplate: template)
+  }
+
   /// Core's `inputReadByStep`: how many input lines the program has read once each trace step's
-  /// line has run. Each `input(` (Python) or `prompt(` (JavaScript) on a line reads one, and the
+  /// line has run. Each `input(` (Python) or `prompt(` (JavaScript) on a line, outside its strings
+  /// and comments, reads one, and the
   /// checker holds a trace to what the program really read.
   static func readByStep(code: String, language: String, lines traced: [Int]) -> [Int] {
     guard let calls = readCalls[language] else {
@@ -26,7 +45,9 @@ enum ProgramInput {
     var total = 0
 
     return traced.map { line in
-      let text = lines.indices.contains(line - 1) ? lines[line - 1] : ""
+      let source = lines.indices.contains(line - 1) ? lines[line - 1] : ""
+      let text = replacing(
+        comments[language], in: replacing(strings, in: source, with: "\"\""), with: "")
       total += calls.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text))
       return total
     }

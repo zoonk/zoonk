@@ -150,9 +150,14 @@ private val READ_CALLS =
         "python" to Regex("""(?<![$WORD.])input[$SPACE_CHARS]*\("""),
     )
 
+/** Core's `STRINGS` and `COMMENTS`: a read call written in a string or a comment reads nothing. */
+private val STRINGS = Regex(""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`""")
+private val COMMENTS = mapOf("javascript" to Regex("//.*"), "python" to Regex("#.*"))
+
 /**
  * Core's `inputReadByStep`: how many input lines the program has read once each trace step's line has run, one per
- * `input(` (Python) or `prompt(` (JavaScript) call on it. The checker holds every trace to it.
+ * `input(` (Python) or `prompt(` (JavaScript) call on it outside its strings and comments. The checker holds every
+ * trace to it.
  */
 internal fun inputReadByStep(
     code: String,
@@ -162,6 +167,8 @@ internal fun inputReadByStep(
     val calls = READ_CALLS[language] ?: return lines.map { 0 }
     val source = code.split("\n")
     return lines
-        .map { line -> source.getOrNull(line.toInt() - 1)?.let { calls.findAll(it).count() } ?: 0 }
-        .runningReduce(Int::plus)
+        .map { line ->
+            val text = source.getOrNull(line.toInt() - 1)?.replace(STRINGS, "\"\"") ?: ""
+            calls.findAll(COMMENTS[language]?.replace(text, "") ?: text).count()
+        }.runningReduce(Int::plus)
 }

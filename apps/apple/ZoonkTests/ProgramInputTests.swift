@@ -48,6 +48,14 @@ struct ProgramInputTests {
         language: "javascript",
         lines: [1, 2, 3, 1]) == [1, 1, 2, 3])
     #expect(ProgramInput.readByStep(code: "input()", language: "java", lines: [1]) == [0])
+    #expect(
+      ProgramInput.readByStep(
+        code: "name = input(\"Name: \")  # input() returns text\nprint(\"Call input() to read\")",
+        language: "python", lines: [1, 2]) == [1, 1])
+    #expect(
+      ProgramInput.readByStep(
+        code: "const a = prompt(\"prompt() asks\");  // prompt() again", language: "javascript",
+        lines: [1]) == [1])
   }
 
   @Test func aTraceWithoutInputReadsNone() throws {

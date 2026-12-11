@@ -55,13 +55,17 @@ const READ_CALLS = {
   python: /(?<![\w.])input\s*\(/gu,
 } as const;
 
+const STRINGS = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/gu;
+const COMMENTS = { javascript: /\/\/.*$/u, python: /#.*$/u } as const;
+
 /**
  * How many input lines a traced line reads: each `input(` (Python) or `prompt(` (JavaScript) call
- * on it reads one. The checker rejects a trace where this differs from what the program read, so
- * clients can mark the lines read by each step from the code alone.
+ * on it reads one, outside its strings and comments. The checker rejects a trace where this differs
+ * from what the program read, so clients can mark the lines read by each step from the code alone.
  */
 function inputReadsOnLine(language: "javascript" | "python", text: string): number {
-  return text.match(READ_CALLS[language])?.length ?? 0;
+  const code = text.replaceAll(STRINGS, '""').replace(COMMENTS[language], "");
+  return code.match(READ_CALLS[language])?.length ?? 0;
 }
 
 /** How many input lines the program has read once each trace step's line has run. */
