@@ -25,10 +25,6 @@
   "catalog_edition_notice": "7c7138aee3d002bf5189be445716371c82edbe1a94540ef5ace6e692f6248059",
   "catalog_empty_description": "dbb0273641293ec76d2e319420639598a59efdeda93b019f0094258ba4f46ebd",
   "catalog_empty_title": "92fcc79aca5d1bae3609fe77030dec80daa0b6241f0f348632beb10d4b31b337",
-  "catalog_exam_around": "bb3a3080228765a5ffeffb28153bb38da8a87d0e9078238372269646230f57c3",
-  "catalog_exam_around_today": "c076013cba6848c985c2bad34b2032bf516d5261cce0329cd3813aae626b72a7",
-  "catalog_exam_on": "cd9fd3c4bb0f17e21be9d1d559ac6480ee63232860a6c8d94e7861f3f80a7f28",
-  "catalog_exam_on_today": "9a73509b221d8b437d591a15fc8130e80fc0371a528a64623f45cb9b13a2ecda",
   "catalog_example_plan": "a7fc877ffbe0374a96a8dd1d898de99bdb2897a298ee6adc4ed004d4dd0ad2df",
   "catalog_expand": "cdfa49f3d9c0fe66acd8564a309782a297fff3662551da373f4d97cff6064bf2",
   "catalog_for_everyone": "693c72347be14ceb18079c78844c0bd6edd3b820932edca10086a14dc11ec574",
@@ -129,20 +125,6 @@
     <string name="catalog_loading_more">Wczytujemy kolejne kursy…</string>
     <string name="catalog_load_more_failed">Coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="catalog_edition_notice">Ten kurs jest też dostępny w twoim języku.</string>
-    <string name="catalog_exam_on_today">Egzamin: %1$s · dziś</string>
-    <plurals name="catalog_exam_on">
-        <item quantity="one">Egzamin: %1$s · został %2$d dzień</item>
-        <item quantity="few">Egzamin: %1$s · zostały %2$d dni</item>
-        <item quantity="many">Egzamin: %1$s · zostało %2$d dni</item>
-        <item quantity="other">Egzamin: %1$s · zostało %2$d dnia</item>
-    </plurals>
-    <string name="catalog_exam_around_today">Przybliżony termin egzaminu: %1$s · dziś</string>
-    <plurals name="catalog_exam_around">
-        <item quantity="one">Przybliżony termin egzaminu: %1$s · został mniej więcej %2$d dzień</item>
-        <item quantity="few">Przybliżony termin egzaminu: %1$s · zostały mniej więcej %2$d dni</item>
-        <item quantity="many">Przybliżony termin egzaminu: %1$s · zostało mniej więcej %2$d dni</item>
-        <item quantity="other">Przybliżony termin egzaminu: %1$s · zostało mniej więcej %2$d dnia</item>
-    </plurals>
     <string name="catalog_plan_line">Ułożymy dla ciebie plan nauki, który zaczyna się od tego, co już znasz, i podamy ci po kilka lekcji naraz.</string>
     <string name="catalog_plan_line_chapter">Ułożymy dla ciebie plan nauki, który zaczyna się od tego rozdziału, i podamy ci po kilka lekcji naraz.</string>
     <string name="catalog_plan_line_exam">Ułożymy dla ciebie plan nauki do egzaminu. Zacznie się od tego, co już znasz, i będzie obejmować po kilka lekcji naraz.</string>

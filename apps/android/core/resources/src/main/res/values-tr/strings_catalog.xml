@@ -25,10 +25,6 @@
   "catalog_edition_notice": "7b0119042918f9b0c3b64a66a64c00477270199c5127d73ef140981e73ee928a",
   "catalog_empty_description": "1c536a68d87a44dd237a8f8cd3110419606dbb7691269a8e58d7581eb8ab8c4f",
   "catalog_empty_title": "eeb2fa93245747d791d4829ac6ce9f2813a8c157fa15dfbc760d71047b3d9d40",
-  "catalog_exam_around": "16f3740d9a5fa443351e472b7488be4a167c17291a352c8414d44b8e7807326e",
-  "catalog_exam_around_today": "bd9910be73e8c371ebb519ba07a98c0dbdb365984af819a436c1bbbf0b91ccbb",
-  "catalog_exam_on": "9ae79ad7970bc8ef2879c4345a05c82f108f6bcc037a839d6bcd87c87c2bf9d2",
-  "catalog_exam_on_today": "fe24866aca1372b2eb3b08a527d4a5dfba1a01a7812f4b7e8b15847ee2932431",
   "catalog_example_plan": "57be7d169a19a2a3f460826d97428b0abd1a97bd1b96ecb8e4d97e7ad35349e6",
   "catalog_expand": "af1fa2c715a6bd10d9f63e9f12aa12b18a77c9cef51e819f722f0b8c86996358",
   "catalog_for_everyone": "1b97cc924d0b7b0f0715c6684d2fadc3c250947062c04fd3a2062ce5214c3298",
@@ -127,16 +123,6 @@
     <string name="catalog_loading_more">Daha fazla kurs yüklüyoruz…</string>
     <string name="catalog_load_more_failed">Bir sorun oluştu. Lütfen tekrar dene.</string>
     <string name="catalog_edition_notice">Bu kurs senin dilinde de var.</string>
-    <string name="catalog_exam_on_today">Sınav %1$s tarihinde · bugün</string>
-    <plurals name="catalog_exam_on">
-        <item quantity="one">Sınav %1$s tarihinde · %2$d gün kaldı</item>
-        <item quantity="other">Sınav %1$s tarihinde · %2$d gün kaldı</item>
-    </plurals>
-    <string name="catalog_exam_around_today">Sınav %1$s civarında · bugün</string>
-    <plurals name="catalog_exam_around">
-        <item quantity="one">Sınav %1$s civarında · yaklaşık %2$d gün kaldı</item>
-        <item quantity="other">Sınav %1$s civarında · yaklaşık %2$d gün kaldı</item>
-    </plurals>
     <string name="catalog_plan_line">Zaten bildiklerinden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz.</string>
     <string name="catalog_plan_line_chapter">Bu üniteden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz.</string>
     <string name="catalog_plan_line_exam">Sınavın için bir çalışma planı hazırlıyoruz. Plan zaten bildiklerinden başlıyor ve sana her seferinde birkaç ders sunuyor.</string>

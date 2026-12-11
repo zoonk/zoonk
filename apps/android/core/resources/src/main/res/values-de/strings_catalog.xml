@@ -25,10 +25,6 @@
   "catalog_edition_notice": "7a32c744f796eebe62d9daae91e91129d590b446849f0e42353f769f17e3de61",
   "catalog_empty_description": "00e985c477f4f027204c950d8b70c751a32af29395a65ebe76c192ac6bb4a040",
   "catalog_empty_title": "a496b8f7fb7dfb555fb30af45a172a7402226b54baea94da4cabf70d5722ec03",
-  "catalog_exam_around": "a0cd7290eadad43dfda2a6dc96d4a02feba2410c3185b68caf7587325ee4aa6e",
-  "catalog_exam_around_today": "dde64cab1d39fdf704dc3232d71c4761bf6e17bfc0f24c3840b1100e23b722cc",
-  "catalog_exam_on": "27ba2aeb411c6b886bbdc28ce3421d58707d752d14d15f010a4808bc4afd6f1b",
-  "catalog_exam_on_today": "c6bc9372d40c7aa6d03d80b2e9ffd63863e3543a2de72469ae24c925ce239eef",
   "catalog_example_plan": "d1574b3ee0d283ee3533c7960f02da0bda8c4f5b4cddf9fca04554f6da40d012",
   "catalog_expand": "9fae29107fb60ca2f5a091e344bd7bac2790aba9504645fc5b548eaa0f7cdb8f",
   "catalog_for_everyone": "11d2942487d4fd55894adf219cdf6be8ac13c0e2d7156674996831941770719c",
@@ -127,16 +123,6 @@
     <string name="catalog_loading_more">Wir laden weitere Kurse…</string>
     <string name="catalog_load_more_failed">Etwas ist schiefgelaufen. Versuch es bitte noch einmal.</string>
     <string name="catalog_edition_notice">Dieser Kurs ist auch in deiner Sprache verfügbar.</string>
-    <string name="catalog_exam_on_today">Prüfung am %1$s · heute</string>
-    <plurals name="catalog_exam_on">
-        <item quantity="one">Prüfung am %1$s · noch %2$d Tag</item>
-        <item quantity="other">Prüfung am %1$s · noch %2$d Tage</item>
-    </plurals>
-    <string name="catalog_exam_around_today">Prüfung etwa am %1$s · heute</string>
-    <plurals name="catalog_exam_around">
-        <item quantity="one">Prüfung etwa am %1$s · noch etwa %2$d Tag</item>
-        <item quantity="other">Prüfung etwa am %1$s · noch etwa %2$d Tage</item>
-    </plurals>
     <string name="catalog_plan_line">Wir erstellen dir einen Plan, der bei dem ansetzt, was du schon weißt, immer mit ein paar Lektionen auf einmal.</string>
     <string name="catalog_plan_line_chapter">Wir erstellen dir einen Plan, der bei diesem Kapitel beginnt, immer mit ein paar Lektionen auf einmal.</string>
     <string name="catalog_plan_line_exam">Wir erstellen dir einen Plan für deine Prüfung. Er setzt bei dem an, was du schon weißt, und umfasst immer ein paar Lektionen auf einmal.</string>

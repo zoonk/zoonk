@@ -37,16 +37,6 @@
     <string name="catalog_load_more_failed">Something went wrong. Please try again.</string>
 
     <string name="catalog_edition_notice">This course is also available in your language.</string>
-    <string name="catalog_exam_on_today">Exam on %1$s · today</string>
-    <plurals name="catalog_exam_on">
-        <item quantity="one">Exam on %1$s · %2$d day left</item>
-        <item quantity="other">Exam on %1$s · %2$d days left</item>
-    </plurals>
-    <string name="catalog_exam_around_today">Exam around %1$s · today</string>
-    <plurals name="catalog_exam_around">
-        <item quantity="one">Exam around %1$s · about %2$d day left</item>
-        <item quantity="other">Exam around %1$s · about %2$d days left</item>
-    </plurals>
     <string name="catalog_plan_line">We build you a study plan that starts from what you already know, a few lessons at a time.</string>
     <string name="catalog_plan_line_chapter">We build you a study plan that starts at this chapter, a few lessons at a time.</string>
     <string name="catalog_plan_line_exam">We build you a study plan for your exam. It starts from what you already know, a few lessons at a time.</string>

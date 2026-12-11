@@ -25,10 +25,6 @@
   "catalog_edition_notice": "ba2b57c042de523e607fed6eb0dea3e190f2397044c1a67c1183abe3508a03b9",
   "catalog_empty_description": "e07339f0b692b33e1220d5856e31be77c2c0212930acffc0f61220b616fc5200",
   "catalog_empty_title": "508dcc5bb59786ab448f3d6524b8e9e27a89e0fa48b12a571bb51b5eccf1a058",
-  "catalog_exam_around": "e57c184be03c53469cc472f544daea170090131670be0eebab9c7e3ac9f709c3",
-  "catalog_exam_around_today": "13b5a66b30c7e188e41bf1e71057cc8e3ab9cfd4d8e3127721a2ff5ec816e503",
-  "catalog_exam_on": "7d8829bf26688035bd2159ae3ce4ff79a9bc8c7c2fe3dc24730126e6f1677a9e",
-  "catalog_exam_on_today": "a4d9de1b824f81a4074a956035b0a7a10974d610572a85f557d65a2b3622589d",
   "catalog_example_plan": "6c22a8e6f280a16947f84da9ff5705515ce133e925183b7383f962db84b6632d",
   "catalog_expand": "9b58eb9922b245c8ac30dc2a30a56d5a4c91164a2e074509da4daa81db23be47",
   "catalog_for_everyone": "e87b6edcedfa0b55cf2e22fe67bfba5b05604bb137c78c189c302d519ce3fe52",
@@ -128,18 +124,6 @@
     <string name="catalog_loading_more">Carregando mais cursos…</string>
     <string name="catalog_load_more_failed">Algo deu errado. Tente de novo.</string>
     <string name="catalog_edition_notice">Este curso também está disponível no seu idioma.</string>
-    <string name="catalog_exam_on_today">Prova em %1$s · hoje</string>
-    <plurals name="catalog_exam_on">
-        <item quantity="one">Prova em %1$s · falta %2$d dia</item>
-        <item quantity="many">Prova em %1$s · faltam %2$d dias</item>
-        <item quantity="other">Prova em %1$s · faltam %2$d dias</item>
-    </plurals>
-    <string name="catalog_exam_around_today">Prova por volta de %1$s · hoje</string>
-    <plurals name="catalog_exam_around">
-        <item quantity="one">Prova por volta de %1$s · falta cerca de %2$d dia</item>
-        <item quantity="many">Prova por volta de %1$s · faltam cerca de %2$d dias</item>
-        <item quantity="other">Prova por volta de %1$s · faltam cerca de %2$d dias</item>
-    </plurals>
     <string name="catalog_plan_line">A gente cria um plano de estudos que começa pelo que você já sabe, com algumas aulas por vez.</string>
     <string name="catalog_plan_line_chapter">A gente cria um plano de estudos que começa neste capítulo, com algumas aulas por vez.</string>
     <string name="catalog_plan_line_exam">A gente cria um plano de estudos para sua prova. Ele começa pelo que você já sabe, com algumas aulas por vez.</string>

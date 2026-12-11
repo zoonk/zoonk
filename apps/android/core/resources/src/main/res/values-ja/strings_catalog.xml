@@ -25,10 +25,6 @@
   "catalog_edition_notice": "0e2e32f66306bc1d96071af9895579eeef802adfb19f86eff245f5cd157d966f",
   "catalog_empty_description": "e4332fb0d617d2ce635e89ea2aa56cbb2a3bd57539e80cad926abc6918a4361b",
   "catalog_empty_title": "7e3d29a1dfd0f5945584e06e80d35b5ef6402f38cad94c7450dfea9c897d13f6",
-  "catalog_exam_around": "5e0115245729f2f50ec8815fb48a30df792f5680863f0401bec74f037b307f80",
-  "catalog_exam_around_today": "137feda7171c58c7fea3813090e0fa3c0dbf99bf542da9b462c5e96bc131fb6e",
-  "catalog_exam_on": "8f68e79f7be1485af45c6a5be80b7d52d30c553435f19a9bc7cc51966a55f370",
-  "catalog_exam_on_today": "051e4f7b086726c4e9a292776d73a676400b59d7bfd594ec36949c41b6fb064a",
   "catalog_example_plan": "5baf0645de319da281f77a25a993d2b0494bed1746dc536f567e6f3250ef9886",
   "catalog_expand": "3a755161ad2862062b181f3465b90d9ddafa282c58937d1880a72c521326034e",
   "catalog_for_everyone": "9138fc7388e68334b1a0509d4177b001351d7838078f4f49f71235f9de944d09",
@@ -126,14 +122,6 @@
     <string name="catalog_loading_more">さらにコースを読み込んでいます…</string>
     <string name="catalog_load_more_failed">うまくいきませんでした。もう一度お試しください。</string>
     <string name="catalog_edition_notice">このコースは日本語でも学べます。</string>
-    <string name="catalog_exam_on_today">試験日：%1$s · 今日</string>
-    <plurals name="catalog_exam_on">
-        <item quantity="other">試験日：%1$s · あと%2$d日</item>
-    </plurals>
-    <string name="catalog_exam_around_today">試験日：%1$sごろ · 今日</string>
-    <plurals name="catalog_exam_around">
-        <item quantity="other">試験日：%1$sごろ · あと約%2$d日</item>
-    </plurals>
     <string name="catalog_plan_line">すでに知っていることから始まる学習計画を作り、レッスンをいくつかずつ進めます。</string>
     <string name="catalog_plan_line_chapter">この章から始まる学習計画を作り、レッスンをいくつかずつ進めます。</string>
     <string name="catalog_plan_line_exam">試験に向けた学習計画を作ります。すでに知っていることから始まり、レッスンをいくつかずつ進めます。</string>

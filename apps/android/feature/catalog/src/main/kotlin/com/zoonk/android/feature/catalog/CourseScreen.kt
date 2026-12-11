@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.catalog
 
-import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -21,7 +20,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -38,18 +36,15 @@ import com.zoonk.android.feature.country.countryDisclosure
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseResource
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.launch
-import kotlinx.datetime.toJavaLocalDate
 
 @Composable
 fun CourseScreen(
@@ -216,26 +211,8 @@ private fun CourseHero(
         CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
         Spacer(Modifier.size(20.dp))
 
-        if (subject.label != null || exam != null) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                SubjectLabel(subject)
-                if (exam != null) {
-                    val dates = ListFormatter.getInstance(locale).format(exam.days.map { formatDate(it.toJavaLocalDate(), locale) })
-                    val days = exam.daysLeft.toInt()
-                    val text =
-                        when {
-                            days == 0 && exam.estimated -> stringResource(R.string.catalog_exam_around_today, dates)
-                            days == 0 -> stringResource(R.string.catalog_exam_on_today, dates)
-                            exam.estimated -> pluralStringResource(R.plurals.catalog_exam_around, days, dates, days)
-                            else -> pluralStringResource(R.plurals.catalog_exam_on, days, dates, days)
-                        }
-                    Eyebrow(text)
-                }
-            }
+        if (subject.label != null) {
+            SubjectLabel(subject)
             Spacer(Modifier.size(12.dp))
         }
 

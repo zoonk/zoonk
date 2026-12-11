@@ -25,10 +25,6 @@
   "catalog_edition_notice": "a2302f4d2a3a3f74b116afbf6ca868a4eaf351a53792dc21f07f15399b24f4cd",
   "catalog_empty_description": "52f8efbb8d6142ebe191a83887808b5f3f642113f09ce772ede80c7f4fdb96ab",
   "catalog_empty_title": "ea7cc237f7998ddb930d4c5e46c7d58a56c6f7f21d96b4888b3bccff18a1998e",
-  "catalog_exam_around": "ad80c3ac132ed55540cc841d008d0eb5233dfa126d070d75e206787ae5e7fd62",
-  "catalog_exam_around_today": "899385d322752a27447908f7ab0fd1b2e43050307d58b2527fb5a8d66ba974f8",
-  "catalog_exam_on": "a36360d99e2097f4d58a660829de25b5fd7d00793bc862b73046a3044f6907e6",
-  "catalog_exam_on_today": "1682620983b9e04debc11cb1ea18a31e59795550cde49e0e44b7f2e545e4a5b9",
   "catalog_example_plan": "7c2b64146b863c295403c00cb67d29f5478af37b7ec7b7d61d2e6e3370373af7",
   "catalog_expand": "a36c3478113b9a0e9a6a5df68fc66e8ae9807e90bc4719ec525e9b9eb9e10b17",
   "catalog_for_everyone": "e700a5ea425a4bfc2d155d3e96029a032591e9032446fb6c83e59dafbf2953d7",
@@ -128,18 +124,6 @@
     <string name="catalog_loading_more">Stiamo caricando altri corsi…</string>
     <string name="catalog_load_more_failed">Qualcosa è andato storto. Riprova.</string>
     <string name="catalog_edition_notice">Questo corso è disponibile anche nella tua lingua.</string>
-    <string name="catalog_exam_on_today">Esame il %1$s · oggi</string>
-    <plurals name="catalog_exam_on">
-        <item quantity="one">Esame il %1$s · manca %2$d giorno</item>
-        <item quantity="many">Esame il %1$s · mancano %2$d giorni</item>
-        <item quantity="other">Esame il %1$s · mancano %2$d giorni</item>
-    </plurals>
-    <string name="catalog_exam_around_today">Esame intorno al %1$s · oggi</string>
-    <plurals name="catalog_exam_around">
-        <item quantity="one">Esame intorno al %1$s · manca circa %2$d giorno</item>
-        <item quantity="many">Esame intorno al %1$s · mancano circa %2$d giorni</item>
-        <item quantity="other">Esame intorno al %1$s · mancano circa %2$d giorni</item>
-    </plurals>
     <string name="catalog_plan_line">Ti prepariamo un piano di studio che parte da ciò che sai già, con poche lezioni alla volta.</string>
     <string name="catalog_plan_line_chapter">Ti prepariamo un piano di studio che parte da questo capitolo, con poche lezioni alla volta.</string>
     <string name="catalog_plan_line_exam">Ti prepariamo un piano di studio per il tuo esame. Parte da ciò che sai già, con poche lezioni alla volta.</string>
