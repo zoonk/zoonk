@@ -31,7 +31,6 @@
     "./audio/voice-clip": "./src/audio/voice-clip.ts",
     "./auth/hooks/use-username-availability": "./src/auth/hooks/use-username-availability.ts",
     "./auth/ott-callback": "./src/auth/ott-callback.ts",
-    "./auth/ott-login": "./src/auth/ott-login.tsx",
     "./auth/ott-login-route": "./src/auth/ott-login-route.ts",
     "./auth/ott-redirect": "./src/auth/ott-redirect.ts",
     "./auth/ott-state": "./src/auth/ott-state.ts",
