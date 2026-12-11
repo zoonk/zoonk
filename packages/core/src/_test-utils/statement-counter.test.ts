@@ -6,8 +6,9 @@ const QUERIES_EACH = 15;
 
 function sleepingQueries() {
   return Promise.all(
-    Array.from({ length: QUERIES_EACH }, () =>
-      prisma.$queryRawUnsafe("SELECT pg_sleep(0.05)::text AS slept"),
+    Array.from(
+      { length: QUERIES_EACH },
+      () => prisma.$queryRaw`SELECT pg_sleep(0.05)::text AS slept`,
     ),
   );
 }
