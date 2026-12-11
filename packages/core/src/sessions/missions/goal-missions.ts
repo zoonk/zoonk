@@ -209,15 +209,16 @@ export async function loadGoalMissionPicks(input: GoalMissionInput): Promise<Day
   const { goal, now } = input;
   const localDate = getActivityDay({ finishedAt: now, goal });
 
-  const record = await prisma.studySession.findUnique({
-    select: { missions: true },
-    where: { userGoalDate: { goalId: goal.id, localDate, userId: goal.userId } },
-  });
+  const readDocument = async () => {
+    const record = await prisma.studySession.findUnique({
+      select: { missions: true },
+      where: { userGoalDate: { goalId: goal.id, localDate, userId: goal.userId } },
+    });
 
-  const [{ picks }] = await Promise.all([
-    readMissionDocument(record?.missions) ?? loadMissionDocument(input),
-    input.next,
-  ]);
+    return readMissionDocument(record?.missions) ?? loadMissionDocument(input);
+  };
+
+  const [{ picks }] = await Promise.all([readDocument(), input.next]);
 
   if (picks.length === 0) {
     return [];
