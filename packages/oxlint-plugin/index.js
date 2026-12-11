@@ -10,6 +10,7 @@ import noBareHookWait from "./rules/no-bare-hook-wait.js";
 import noCurrentPromptVersion from "./rules/no-current-prompt-version.js";
 import noCustomRetry from "./rules/no-custom-retry.js";
 import noDynamicTranslationKey from "./rules/no-dynamic-translation-key.js";
+import noEffectNavigation from "./rules/no-effect-navigation.js";
 import noGetExtractedInPromise from "./rules/no-get-extracted-in-promise.js";
 import noHandMadeFold from "./rules/no-hand-made-fold.js";
 import noHandMadeFormat from "./rules/no-hand-made-format.js";
@@ -54,6 +55,7 @@ export default eslintCompatPlugin({
     "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,
     "no-dynamic-translation-key": noDynamicTranslationKey,
+    "no-effect-navigation": noEffectNavigation,
     "no-get-extracted-in-promise": noGetExtractedInPromise,
     "no-hand-made-fold": noHandMadeFold,
     "no-hand-made-format": noHandMadeFormat,
