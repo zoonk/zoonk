@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { type z } from "zod";
 import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
@@ -12,7 +13,6 @@ import {
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
 import { getActivityDay } from "../../learner/_utils/activity-day";
-import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readFirstSetFinished } from "../../learner/facts/first-set-finished";
 import { readGoalMissions, readGoalNext } from "../../learner/facts/goal-next";

@@ -1,4 +1,5 @@
 import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
+import { TimeZoneCookieScript } from "@zoonk/ui/components/time-zone-cookie-script";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { type Metadata } from "next";
@@ -14,12 +15,14 @@ export const instant = {
       cookies: [
         { name: "__Secure-better-auth.session_token", value: null },
         { name: "better-auth.session_token", value: null },
+        { name: "tz", value: null },
       ],
       headers: [
         ["accept-language", null],
         ["host", "admin.zoonk.com"],
         ["next-action", null],
         ["rsc", null],
+        ["x-vercel-ip-timezone", null],
       ],
       params: {
         all: ["sample"],
@@ -63,6 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html className={FONT_VARIABLES} lang="en" suppressHydrationWarning>
       <head>
         <SidebarStateScript />
+        <TimeZoneCookieScript />
       </head>
       <body className="font-sans antialiased">
         <Toaster />

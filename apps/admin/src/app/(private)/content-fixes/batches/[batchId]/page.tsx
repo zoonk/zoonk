@@ -8,6 +8,7 @@ import {
 import { AdminSection, AdminSectionEmpty, AdminSectionSkeleton } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { getContentFixBatch } from "@/data/content-fixes/get-content-fix";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { languagePairName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -68,9 +69,9 @@ function waitingFixes(fixes: readonly BatchFix[]) {
 }
 
 /** Each row shows its own state, so the header says only who proposed them and when. */
-function batchFacts(fixes: readonly BatchFix[]) {
+function batchFacts({ fixes, timeZone }: { fixes: readonly BatchFix[]; timeZone: string }) {
   const [first] = fixes;
-  return first ? proposalFacts(first) : [];
+  return first ? proposalFacts({ fix: first, timeZone }) : [];
 }
 
 function Where({ batchId, fixes }: { batchId: string; fixes: readonly BatchFix[] }) {
@@ -264,9 +265,10 @@ function approveLabel({
 }
 
 async function BatchContent({ params }: Pick<Props, "params">) {
-  const [{ batchId, fixes }, viewer] = await Promise.all([
+  const [{ batchId, fixes }, viewer, timeZone] = await Promise.all([
     readBatch(params),
     readContentFixViewer(),
+    getAdminTimeZone(),
   ]);
 
   // A batch of one is its fix: the CLI's review link opens the fix's own page.
@@ -281,7 +283,7 @@ async function BatchContent({ params }: Pick<Props, "params">) {
   return (
     <>
       <AdminDetailHeader
-        facts={batchFacts(fixes)}
+        facts={batchFacts({ fixes, timeZone })}
         parents={BATCH_PARENTS}
         title={getTitle(fixes)}
       />

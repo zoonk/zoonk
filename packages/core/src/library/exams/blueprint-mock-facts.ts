@@ -1,7 +1,8 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { normalizeString } from "@zoonk/utils/string";
+import { isValidDate } from "./blueprint-content";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
-import { type Passage, keepFound, toPartPassages, uniquePassages } from "./blueprint-passages";
+import { keepFound, toPartPassages, uniquePassages } from "./blueprint-passages";
 import { pointsFacts } from "./blueprint-points-facts";
 import { taskFacts } from "./blueprint-task-facts";
 
@@ -76,15 +77,45 @@ function listWrittenParts({
 }
 
 /** A day number counts the notice's exam dates, so its claim reads them all. */
-function listExamDayPassages({ extraction, found }: FactSource): Passage[] {
-  return found.filter((passage) =>
-    extraction.dates.some(
-      (date) =>
-        date.kind === "exam" &&
-        date.document === passage.document &&
-        date.passage === passage.passage,
-    ),
+function listExamDates({ extraction, found }: FactSource) {
+  const dates = extraction.dates.filter(
+    (date) =>
+      date.kind === "exam" &&
+      found.some((item) => item.document === date.document && item.passage === date.passage),
   );
+
+  return {
+    days: [
+      ...new Set(dates.flatMap((date) => (isValidDate(date.date) ? [date.date] : []))),
+    ].toSorted(),
+    passages: found.filter((item) =>
+      dates.some((date) => date.document === item.document && date.passage === item.passage),
+    ),
+  };
+}
+
+/**
+ * No passage says "day 4", so the claim names its date and the dates it counts, or the check
+ * doubts a true day. A reading whose days aren't numbered 1 to its count of dates can't say which
+ * date is which.
+ */
+function describeDays({ days, sections }: { days: string[]; sections: Mock["sections"] }) {
+  const numbered = sections.flatMap((section) => (section.day === null ? [] : [section.day]));
+
+  const isMatched =
+    new Set(numbered).size === days.length &&
+    numbered.every((day) => day >= 1 && day <= days.length);
+
+  return (day: number) => {
+    const date = isMatched ? days[day - 1] : undefined;
+
+    return date
+      ? {
+          day: `exam day ${day}: it takes place on ${date}, and the exam takes place on these dates, in order: ${days.join(", ")}`,
+          sitting: `on ${date}`,
+        }
+      : { day: `exam day ${day}`, sitting: `on exam day ${day}` };
+  };
 }
 
 function sectionFacts({
@@ -93,15 +124,17 @@ function sectionFacts({
   found,
   mock,
 }: FactSource & { mock: Mock }): FactEntry[] {
-  const examDays = listExamDayPassages({ documents, extraction, found });
+  const examDates = listExamDates({ documents, extraction, found });
+  const describeDay = describeDays({ days: examDates.days, sections: mock.sections });
 
   // A one-day exam's day is its own claim, so a notice that never numbers its day keeps the times.
   const isMultiDay = new Set(mock.sections.map((section) => section.day ?? 1)).size > 1;
 
   return mock.sections.flatMap((section, index) => {
     const id = `mock.sections.${index}`;
-    // "Section" reads as a subject area to the check when a notice splits its exam into areas.
-    const name = `Timed part of the exam "${section.name}"`;
+    // "Section" reads as a subject area to the check when a notice splits its exam into areas, and
+    // "timed" is a detail a part the notice gives no time for doesn't state.
+    const name = `${section.minutes === null ? "Part" : "Timed part"} of the exam "${section.name}"`;
 
     const written = listWrittenParts({ section, sections: mock.sections });
 
@@ -115,19 +148,18 @@ function sectionFacts({
       ],
     });
 
+    const day = section.day === null ? null : describeDay(section.day);
+
     const dayClaims = toFacts({
       claims: [
         section.minutes !== null && {
           id: `${id}.minutes`,
-          statement: `${name}${isMultiDay && section.day !== null ? ` on exam day ${section.day}` : ""} lasts ${section.minutes} minutes`,
+          statement: `${name}${isMultiDay && day ? ` ${day.sitting}` : ""} lasts ${section.minutes} minutes`,
         },
-        section.day !== null && {
-          id: `${id}.day`,
-          statement: `${name} is on exam day ${section.day}`,
-        },
+        day !== null && { id: `${id}.day`, statement: `${name} is on ${day.day}` },
       ],
       documents,
-      passages: section.day === null ? passages : uniquePassages([...passages, ...examDays]),
+      passages: day ? uniquePassages([...passages, ...examDates.passages]) : passages,
     });
 
     const claims = toFacts({
