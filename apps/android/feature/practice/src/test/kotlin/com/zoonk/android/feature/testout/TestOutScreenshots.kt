@@ -90,28 +90,31 @@ class TestOutScreenshots {
     private fun viewModel(
         passed: Boolean = true,
         stopped: Boolean = false,
+        saved: Int = 0,
     ): TestOutViewModel {
         val sittingId = UUID.randomUUID()
 
-        fun sitting(result: TestOutResult? = null) =
-            TestOut(
-                answered = 0,
-                celebration =
-                    result?.let {
-                        TestOutCelebration(null, emptyList(), MistakePatternPracticeResultReached(energy = 64, level = null), null)
-                    },
-                chapterId = null,
-                chapterTitle = null,
-                generationId = null,
-                id = sittingId,
-                lessonsAhead = 4,
-                level = null,
-                questions = emptyList(),
-                result = result,
-                targetLanguage = null,
-                total = 3,
-                trueFalseLabels = TrueFalseLabels.TRUE_FALSE,
-            )
+        fun sitting(
+            result: TestOutResult? = null,
+            answered: Int = 0,
+        ) = TestOut(
+            answered = answered.toLong(),
+            celebration =
+                result?.let {
+                    TestOutCelebration(null, emptyList(), MistakePatternPracticeResultReached(energy = 64, level = null), null)
+                },
+            chapterId = null,
+            chapterTitle = null,
+            generationId = null,
+            id = sittingId,
+            lessonsAhead = 4,
+            level = null,
+            questions = emptyList(),
+            result = result,
+            targetLanguage = null,
+            total = 3,
+            trueFalseLabels = TrueFalseLabels.TRUE_FALSE,
+        )
         val api =
             object : TestOutApi {
                 override suspend fun start(
@@ -168,7 +171,7 @@ class TestOutScreenshots {
             source,
             SavedStateHandle(),
         ).also {
-            it.begin(sitting())
+            it.begin(sitting(answered = saved))
         }
     }
 
@@ -199,8 +202,9 @@ class TestOutScreenshots {
         name: String,
         topic: String = CHAPTER,
         answered: Int = 0,
+        saved: Int = 0,
     ) {
-        val viewModel = viewModel()
+        val viewModel = viewModel(saved = saved)
         repeat(answered) { viewModel.answer(questions, questions[it], Answer.Choice(0)) }
         rule.setContent {
             ZoonkTheme {
@@ -280,6 +284,10 @@ class TestOutScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneRunSecondQuestion() = run("phone-run-second", answered = 1)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneReopenedWithEveryAnswerSaved() = run("phone-reopened-unfinished", saved = questions.size)
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")

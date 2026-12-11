@@ -477,6 +477,12 @@ final class TestOutVisit {
   private func show(_ sitting: TestOutSitting) {
     shown = sitting
     given = sitting.sitting.answered
+
+    // Every answer saved without a result: the finish didn't arrive, so it opens on its Try again.
+    if sitting.sitting.result == nil, !sitting.questions.isEmpty, given >= sitting.questions.count {
+      finishFailures = max(finishFailures, 1)
+    }
+
     load = sitting.questions.isEmpty && sitting.sitting.result == nil ? .preparing : .ready(sitting)
   }
 

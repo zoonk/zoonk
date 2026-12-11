@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -176,7 +177,7 @@ test.describe("Testing what you know from the plan", () => {
     await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeHidden();
   });
 
-  test("reopens and scores a test-out whose last answer was saved before finishing", async ({
+  test("reopens a test-out whose last answer was saved before finishing, and its Try again scores it", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -219,6 +220,13 @@ test.describe("Testing what you know from the plan", () => {
     await page.goto("/level-test");
     await page.getByRole("radio", { name: /Test out of B2/u }).click();
     await page.getByRole("button", { exact: true, name: "Start" }).click();
+
+    await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeVisible();
+
+    const retry = page.getByRole("button", { exact: true, name: "Try again" });
+
+    await expectHydrated(retry);
+    await retry.click();
 
     await expect(page.getByRole("heading", { name: "Not yet, and that's fine" })).toBeVisible();
 

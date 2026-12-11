@@ -159,16 +159,35 @@ async function startChapterTest({
     session: { token },
   } = z.object({ session: z.object({ token: z.string() }) }).parse(await session.json());
 
-  const start = await api.post(`${process.env.E2E_API_URL}/v1/goals/${goalId}/test-outs`, {
-    data: { chapterId },
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const headers = { Authorization: `Bearer ${token}` };
+  const path = `${process.env.E2E_API_URL}/v1/goals/${goalId}/test-outs`;
+  const start = await api.post(path, { data: { chapterId }, headers });
 
   await expect(start).toBeOK();
 
-  return z
-    .object({ generationId: z.string().nullable(), id: z.string() })
+  const sitting = z
+    .object({
+      generationId: z.string().nullable(),
+      id: z.string(),
+      questions: z.array(z.object({ itemId: z.string() })),
+    })
     .parse(await start.json());
+
+  /** Saves "I don't know yet" for every question, as answers sent before a finish that never came. */
+  const answerAll = async () => {
+    for (const { itemId } of sitting.questions) {
+      // oxlint-disable-next-line no-await-in-loop -- Each answer goes to the question the last one left next.
+      const saved = await api.post(`${path}/${sitting.id}/answers`, {
+        data: { answer: { dontKnow: true }, durationMs: 3000, itemId },
+        headers,
+      });
+
+      // oxlint-disable-next-line no-await-in-loop -- Each answer goes to the question the last one left next.
+      await expect(saved).toBeOK();
+    }
+  };
+
+  return { ...sitting, answerAll };
 }
 
 /** Each kind of question takes its own answer: a pick, picks, an order or pairs. */
@@ -228,6 +247,44 @@ test.describe("A chapter's test", () => {
 
     await expect(page.getByText("Something went wrong on our side")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Try again" })).toBeVisible();
+  });
+
+  test("reopened with every answer saved but no result, holds the last question and Try again finishes it", async ({
+    browser,
+    request,
+  }) => {
+    const { chapterId, goal, user } = await createTestOutLearner();
+    const page = await openAs(browser, user);
+
+    const { answerAll, id } = await startChapterTest({
+      api: request,
+      chapterId,
+      goalId: goal.id,
+      page,
+    });
+
+    await answerAll();
+    await page.goto(`/test-out/${id}`);
+
+    await expect(
+      page.getByRole("progressbar", { name: `Question ${QUESTIONS} of ${QUESTIONS}` }),
+    ).toBeVisible();
+
+    await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeVisible();
+    await expect(page.getByRole("button", { exact: true, name: "Finish" })).toBeDisabled();
+
+    await expect(prisma.testOut.findUnique({ where: { id } })).resolves.toMatchObject({
+      finishedAt: null,
+    });
+
+    const retry = page.getByRole("button", { exact: true, name: "Try again" });
+
+    await expectHydrated(retry);
+    await retry.click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Not yet, and that's fine" }),
+    ).toBeVisible();
   });
 
   test("passes with every kind of question answered right, tells it on its own page, then what it earned, and Enter goes back to the chapter", async ({
