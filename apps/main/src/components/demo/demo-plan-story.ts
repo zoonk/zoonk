@@ -47,7 +47,6 @@ export function toToday({ goal, lessons }: DemoPlan): GoalTodayView {
       set: { ...next.set, stops, title: lessons.title },
     },
     notice: null,
-    suggestedGoal: null,
     uploadRequest: null,
   };
 }

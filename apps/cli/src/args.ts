@@ -232,6 +232,7 @@ function parseCommandLine(argv: string[]) {
       args: argv,
       options: {
         api: { type: "string" },
+        apply: { type: "boolean" },
         batch: { type: "string" },
         by: { type: "string" },
         check: { type: "boolean" },

@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
@@ -6,7 +6,6 @@ import { seedExampleMindMaps } from "@zoonk/core/staff/seed-example-mind-maps";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { repairScopeRequired } from "../_utils/response";
 
 const MAX_MAPS = 100;
 const MAX_SIDE = 4096;
@@ -41,7 +40,11 @@ async function seedMaps(request: Request) {
   }
 
   if (result.status === "missingScope" && input.apply) {
-    return repairScopeRequired();
+    return createErrorResponse({
+      code: "SCOPE_REQUIRED",
+      message: "This login can only read. Run `pnpm zoonk login` again to add the example maps.",
+      status: httpStatus.forbidden,
+    });
   }
 
   if (result.status === "missingScope" || result.status === "forbidden") {

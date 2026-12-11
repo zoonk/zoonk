@@ -19,14 +19,13 @@ const nothing = () => Promise.resolve(false);
 const DEMO_TODAY_ACTIONS: TodayActions = {
   acceptNextLevel: nothing,
   answerInsight: () => Promise.resolve(null),
-  answerSuggestedGoal: nothing,
   archiveGoal: nothing,
   chooseExamOption: () => Promise.resolve(null),
-  completedLessonsHref: "#",
   courseHref: () => "#",
   dismissFocusTest: nothing,
   examHref: "#",
   keepStudying: nothing,
+  lessonsHref: "#",
   missionLinks: {
     hrefs: {
       areaPractice: () => "#",
@@ -44,7 +43,6 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   refresh: () => null,
   reread: () => null,
   retryRebuild: nothing,
-  savedLessonsHref: "#",
   skip: nothing,
   startFocusTest: nothing,
   undoExamChoice: nothing,
