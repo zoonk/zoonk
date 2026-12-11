@@ -1,4 +1,7 @@
-import { activityContentFixtures as fixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures as fixtures,
+  programInputFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { checkActivityAnswer } from "../activity-answers";
 import { type ActivityStepContent, activityContentSchema } from "../activity-templates";
@@ -78,39 +81,8 @@ const pythonDivisionTrace = (value: number | string) =>
     watch: ["result"],
   });
 
-const productRunner = withFields(fixtures.codeRunner, {
-  expectedOutput: "Product: tea\nQuantity: 3\n3 x tea",
-  input: ["tea", "3"],
-  language: "python",
-  mistakes: [],
-  solution:
-    'product = input("Product: ")\nquantity = int(input("Quantity: "))\nprint(f"{quantity} x {product}")',
-  starterCode:
-    'product = input("Product: ")\nquantity = int(input("Quantity: "))\nprint(f"{product} x {quantity}")',
-});
-
-const productTracer = withFields(fixtures.codeTracer, {
-  code: 'product = input("Product: ")\nquantity = int(input("Quantity: "))\ntotal = quantity * 2',
-  input: ["tea", "3"],
-  language: "python",
-  pauses: [
-    {
-      options: [
-        { id: "a", text: "3" },
-        { id: "b", text: "6" },
-      ],
-      question: "What's the total?",
-      step: 2,
-      variable: "total",
-    },
-  ],
-  trace: [
-    { line: 1, values: [{ name: "product", value: "tea" }] },
-    { line: 2, values: [{ name: "quantity", value: 3 }] },
-    { line: 3, values: [{ name: "total", value: 6 }] },
-  ],
-  watch: ["product", "quantity", "total"],
-});
+const productRunner = content(programInputFixtures.codeRunner);
+const productTracer = content(programInputFixtures.codeTracer);
 
 describe(verifyActivityPrograms, () => {
   it("runs programs on the input lines a lesson gives, as a terminal shows them", async () => {
@@ -143,8 +115,8 @@ describe(verifyActivityPrograms, () => {
         pauses: [
           {
             options: [
-              { id: "a", text: "3" },
-              { id: "b", text: "6" },
+              { id: "a", text: "6" },
+              { id: "b", text: "33" },
             ],
             question: "What's the total?",
             step: 1,
