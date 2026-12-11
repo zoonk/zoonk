@@ -19,10 +19,7 @@ test("a guest can create an account after leaving and returning to the app", asy
   await expect(page).toHaveURL(/\/pricing$/u);
 
   await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Follow your study plan all the way to your exam, your move abroad or your new job.",
-    }),
+    page.getByRole("heading", { level: 1, name: "Start free. Keep going with Plus." }),
   ).toBeVisible();
 
   await page.goBack();
