@@ -17,9 +17,11 @@ import { type ProgramRun } from "../_sandbox/run-program";
 import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-run-bar";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { CodeRunnerEditor } from "./code-runner-editor";
+import { CodeRunnerInput } from "./code-runner-input";
 import { CodeRunnerOutput } from "./code-runner-output";
 import { mistakeFor, programWithEdits, sameOutput } from "./code-runner-program";
-import { useCodeRun } from "./use-code-run";
+import { type RunSource, useCodeRun } from "./use-code-run";
+import { useProgramInput } from "./use-program-input";
 
 type CodeRunnerProps = ActivityRendererProps<"codeRunner">;
 
@@ -115,6 +117,11 @@ function hasUndo({ edited, run }: { edited: boolean; run: ProgramRun | null }) {
   return edited || run !== null;
 }
 
+/** What the learner changed since the run on screen: a run of the same code ran other input. */
+function whatChanged({ program, ran }: { program: string; ran: RunSource | null }) {
+  return ran?.code === program ? "input" : "code";
+}
+
 function authoredRunHint({
   enabled,
   fields,
@@ -143,10 +150,15 @@ export function CodeRunnerActivity({
   const isExploring = phase === "explore";
   const [showsSolution, setShowsSolution] = useState(false);
   const [edits, setEdits] = useState<Record<number, string>>({});
-  const codeRun = useCodeRun({ answer, isChecked, language, onAnswerChange });
+  const programInput = useProgramInput({ input: fields.input, isChecked });
+  const { activityInput } = programInput;
+  const input = programInput.lines;
+  // A run on the learner's own input can't print the expected output, so it's shown as it is.
+  const onOwnInput = programInput.isEdited && !isExploring;
+  const codeRun = useCodeRun({ activityInput, answer, isChecked, language, onAnswerChange });
   const { isRunning, isStale, limit, run } = codeRun;
   const shownRun = isStale ? null : run;
-  const matches = run !== null && sameOutput(run.output, fields.expectedOutput);
+  const matches = run !== null && !onOwnInput && sameOutput(run.output, fields.expectedOutput);
   const edited = Object.keys(edits).length > 0;
   const base = baseProgram({ edited, fields, matches, phase });
   const program = showsSolution ? fields.solution : programWithEdits(base, edits);
@@ -166,21 +178,22 @@ export function CodeRunnerActivity({
   });
 
   const canShowSolution = isChecked && !matches;
-  const comparesOutput = phase === "answering" && !matches;
-  const hint = authoredRunHint({ enabled: !isExploring && !matches, fields, run: shownRun });
+  const graded = !isExploring && !matches && !onOwnInput;
+  const hint = authoredRunHint({ enabled: graded, fields, run: shownRun });
 
   function handleRun() {
-    void codeRun.start(program);
+    void codeRun.start({ code: program, input });
   }
 
   function edit(lineNumber: number, value: string) {
     const next = { ...edits, [lineNumber]: value };
     setEdits(next);
-    codeRun.edit(programWithEdits(base, next));
+    codeRun.edit({ code: programWithEdits(base, next), input });
   }
 
   function reset() {
     setEdits({});
+    programInput.reset();
     codeRun.reset();
   }
 
@@ -197,6 +210,16 @@ export function CodeRunnerActivity({
         showsSolution={showsSolution}
       />
 
+      {activityInput.length > 0 && (
+        <CodeRunnerInput
+          isLocked={isChecked}
+          onChange={(text) => codeRun.edit({ code: program, input: programInput.edit(text) })}
+          isEdited={programInput.isEdited}
+          onReset={() => codeRun.edit({ code: program, input: programInput.reset() })}
+          value={input.join("\n")}
+        />
+      )}
+
       <RunPlace
         bar={
           <SandboxRunBar
@@ -205,7 +228,7 @@ export function CodeRunnerActivity({
             hasRun={run !== null}
             isRunning={isRunning}
             isExploring={isExploring}
-            onReset={hasUndo({ edited, run }) ? reset : undefined}
+            onReset={hasUndo({ edited: edited || programInput.isEdited, run }) ? reset : undefined}
             onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
             onRun={handleRun}
             problem={codeRun.problem}
@@ -231,9 +254,11 @@ export function CodeRunnerActivity({
       />
 
       <CodeRunnerOutput
-        comparesOutput={comparesOutput}
+        comparesOutput={graded && phase === "answering"}
         expectedOutput={isExploring ? null : fields.expectedOutput}
+        changed={whatChanged({ program, ran: codeRun.ran })}
         hint={hint}
+        isForOwnInput={onOwnInput}
         isRunning={isRunning}
         isStale={isStale}
         language={language}

@@ -131,9 +131,9 @@ async function toCodeRunOutcome({
 }
 
 /** From the browser, since a run takes seconds and would hold up the lesson's Server Actions. */
-export const requestCodeRun: RunCode = async ({ code, language, onPhase, requestId }) => {
+export const requestCodeRun: RunCode = async ({ code, input, language, onPhase, requestId }) => {
   const response = await postFromBrowser({
-    body: { code, language, requestId },
+    body: { code, input, language, requestId },
     path: "/v1/code-runs",
   });
 
