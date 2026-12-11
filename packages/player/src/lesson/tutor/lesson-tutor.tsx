@@ -42,10 +42,12 @@ function LessonBuddy({
   children,
   identity,
   navigation,
+  suggestsEverywhere,
 }: {
   children: React.ReactNode;
   identity: TutorIdentity;
   navigation: LessonQuestionNavigation;
+  suggestsEverywhere: boolean;
 }) {
   const { lesson } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
@@ -60,7 +62,7 @@ function LessonBuddy({
       navigation={navigation}
       quote={<TutorQuote />}
       screenSuggestion={asksSimpler ? "simpler" : undefined}
-      suggests={missed || isTeachingRead(screen.step)}
+      suggests={suggestsEverywhere || missed || isTeachingRead(screen.step)}
       visit={`${state.position}:${screen.step?.id ?? ""}`}
     >
       {children}
@@ -95,7 +97,11 @@ function LessonTutorHost({
       }}
       target={target}
     >
-      <LessonBuddy identity={identity} navigation={tutor.navigation}>
+      <LessonBuddy
+        identity={identity}
+        navigation={tutor.navigation}
+        suggestsEverywhere={tutor.suggestsEverywhere ?? false}
+      >
         {children}
       </LessonBuddy>
     </LessonQuestionHostProvider>

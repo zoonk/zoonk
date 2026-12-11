@@ -4,7 +4,7 @@ import { page } from "vitest/browser";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildTutor } from "../_test-utils/tutor-config";
 import { buildLesson } from "../preview/preview-lesson";
-import { explanationStep } from "../preview/preview-steps";
+import { contentStep } from "../preview/preview-steps";
 import { getExampleTutorConnection } from "../questions/example-tutor";
 
 const ANSWERS = {
@@ -21,14 +21,18 @@ function aside() {
 }
 
 describe("an example lesson's buddy", () => {
-  it("answers a suggestion and a typed question from prepared words, without the network", async () => {
+  it("suggests on a question too, and answers from prepared words without the network", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     onTestFinished(() => fetchSpy.mockRestore());
-    const lesson = buildLesson([explanationStep(playableStepContent.explanation)]);
+    const lesson = buildLesson([contentStep("check", { content: playableStepContent.check })]);
 
     renderLessonPlayer({
       lesson,
-      tutor: { ...buildTutor(), connection: getExampleTutorConnection(ANSWERS) },
+      tutor: {
+        ...buildTutor(),
+        connection: getExampleTutorConnection(ANSWERS),
+        suggestsEverywhere: true,
+      },
     });
 
     await aside().getByRole("button", { name: "Give me another example" }).click();

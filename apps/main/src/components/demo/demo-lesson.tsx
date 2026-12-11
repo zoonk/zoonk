@@ -134,6 +134,7 @@ function useDemoTutor({ answers, suggestions }: DemoLessonTutor): LessonTutorCon
       connection: getExampleTutorConnection(answers),
       navigation: { linkComponent: Link, loginHref: "/start", subscriptionHref: "/pricing" },
       suggestions,
+      suggestsEverywhere: true,
     }),
     [answers, suggestions],
   );
