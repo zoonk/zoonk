@@ -81,7 +81,7 @@ export const PLATES = {
   },
   featuresMock: { laptop: { width: CELL }, phone: { width: PHONE }, screen: "mock-result" },
   featuresNotebook: {
-    laptop: { cut: 360, width: CELL },
+    laptop: { cut: 340, width: CELL },
     phone: { cut: 560, width: PHONE },
     screen: "notebook",
   },

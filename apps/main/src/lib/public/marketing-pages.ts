@@ -36,16 +36,6 @@ export const FEATURE_GROUPS = [
   },
 ] as const;
 
-/** Each group's two large cards on the index; the rest are compact. */
-export const LARGE_FEATURES: ReadonlySet<FeatureSlug> = new Set<FeatureSlug>([
-  "study-plan",
-  "your-own-material",
-  "short-lessons",
-  "mind-maps",
-  "mock-exams",
-  "challenges",
-]);
-
 export type FeatureGroupId = (typeof FEATURE_GROUPS)[number]["id"];
 
 export type FeatureSlug = (typeof FEATURE_GROUPS)[number]["slugs"][number];

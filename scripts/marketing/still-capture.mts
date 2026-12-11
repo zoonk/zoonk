@@ -16,7 +16,7 @@ const STILLS = join(MAIN, "public/marketing/stills");
 const WIDTH = 390;
 export const MAX_HEIGHT = 844;
 const QUALITY = 75;
-export const THEMES = ["light", "dark"] as const;
+const THEMES = ["light", "dark"] as const;
 
 export type Theme = (typeof THEMES)[number];
 export type StillFile = { height: number; src: string; width: number };

@@ -65,7 +65,7 @@ export type MarketingPageContent = MarketingScene & {
 export const GOAL_FORM_ID = "goal";
 
 /** The goal box and its note, for a page whose box stands alone (no tree under it). */
-export async function StartSentence({ example, id }: { example: string; id: string }) {
+async function StartSentence({ example, id }: { example: string; id: string }) {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
   const noteId = `${id}-note`;
 

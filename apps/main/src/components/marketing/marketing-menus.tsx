@@ -73,7 +73,6 @@ function MenuPanel({
 }) {
   return (
     <div aria-label={label} className="st-panel" id={id} popover="auto" role="group">
-      <i aria-hidden="true" className="st-panel-stem" />
       {children}
       <div className="st-mfoot">
         <Link className="st-more" href={allHref}>

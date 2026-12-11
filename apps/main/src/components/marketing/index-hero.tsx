@@ -3,7 +3,7 @@ import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
 import { type ReactNode } from "react";
 
-export const INDEX_FORM_ID = "goal";
+const INDEX_FORM_ID = "goal";
 export const INDEX_NOTE_ID = "goal-note";
 
 /** The highlighted word or phrase of a headline, drawn in the accent color. */

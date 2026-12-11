@@ -10,14 +10,6 @@ import { EnterButton } from "../../_components/enter-button";
 /** A line as tall as the button beside it, so one line of words and the button share a center. */
 const GOAL_FIELD_TEXT_CLASS = "py-[calc((var(--control-height)-1.5rem)/2)] text-lg leading-6";
 
-/**
- * For a box whose filled button sits under the words: their line already carries room above and
- * below it, so the top and the gap give that much less, and the words and the button get the same
- * room on every side.
- */
-export const GOAL_FIELD_STACKED_CLASS =
-  "gap-0 px-4 pt-[calc(--spacing(3)-(var(--control-height)-1.5rem)/2)] pb-4";
-
 const GOAL_FIELD = "goal";
 
 /**

@@ -11,7 +11,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import Image, { getImageProps } from "next/image";
 import { type ReactNode } from "react";
 
-const PHONE = "(width < 64rem)";
+const PHONE = "(width < 40rem)";
 const DARK = "(prefers-color-scheme: dark)";
 
 /** A capture is saved at two device pixels for each of the plate's. */
@@ -30,7 +30,7 @@ function stillProps(alt: string, still: StillFile) {
  * phone, in the visitor's language, dark on a dark device. No product code ships with it. `alt`
  * says in one sentence what the screen shows.
  */
-export async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
+async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
   const plate = PLATES[name];
   const locale = await getAppLocale();
   const screen = plate.screen;

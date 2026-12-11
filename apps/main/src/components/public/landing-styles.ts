@@ -1,4 +1,5 @@
-export const PUBLIC_CONTAINER_CLASS = "mx-auto w-full max-w-wide px-4 sm:px-6 lg:px-8";
+/** The public site's column: 1200px between 120px margins at 1440, 20px margins on a phone. */
+export const PUBLIC_CONTAINER_CLASS = "mx-auto w-full max-w-[1280px] px-5 lg:px-10";
 
 export const PUBLIC_BAND_CLASS = "py-14 sm:py-20 lg:py-24";
 

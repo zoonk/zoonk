@@ -1,10 +1,6 @@
 import { FEATURE_MARKS } from "@/lib/public/feature-marks";
 import { getHueAttributes } from "@/lib/public/marketing-hues";
-import {
-  type MarketingSlug,
-  type SolutionSlug,
-  isSolutionSlug,
-} from "@/lib/public/marketing-pages";
+import { type MarketingSlug, isSolutionSlug } from "@/lib/public/marketing-pages";
 import { SOLUTION_MARKS } from "@/lib/public/solution-marks";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Buddy } from "@zoonk/ui/components/buddy";
@@ -82,18 +78,5 @@ export function MarketingMark({
     >
       <MarkArt slug={slug} />
     </span>
-  );
-}
-
-/** A solution's icon alone, in its subject's hue, for a row that has no room for a tile. */
-export function SolutionIcon({ className, slug }: { className?: string; slug: SolutionSlug }) {
-  const Icon = SOLUTION_MARKS[slug].icon;
-
-  return (
-    <Icon
-      aria-hidden="true"
-      className={cn("text-hue size-4 shrink-0", className)}
-      {...getHueAttributes(slug)}
-    />
   );
 }

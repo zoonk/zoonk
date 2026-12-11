@@ -1,4 +1,4 @@
-import { type MarketingSlug, type SolutionSlug } from "./marketing-pages";
+import { type MarketingSlug } from "./marketing-pages";
 
 /**
  * Every real product screen the public pages show, each served at `/[lang]/demo/[screen]` with
@@ -77,13 +77,3 @@ export const DEMO_SCREEN_IDS: readonly DemoScreen[] = Object.keys(DEMO_SCREENS).
 export function getDemoHref(screen: DemoScreen) {
   return `/demo/${screen}` as const;
 }
-
-/** The plan a solution's card and hero show: that goal's next lessons. */
-export const SOLUTION_PLAN_SCREENS: Readonly<Record<SolutionSlug, DemoScreen>> = {
-  "career-change": "plan-career-change",
-  "exam-prep": "plan-exam-0",
-  "grow-your-business": "plan-grow-your-business",
-  "language-learning": "plan-language-learning",
-  "learn-anything": "plan-learn-anything",
-  "school-and-college": "plan-school-and-college",
-};

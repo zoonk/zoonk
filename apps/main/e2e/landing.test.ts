@@ -21,9 +21,12 @@ test.describe("Home page", () => {
 
     await expect(field).toHaveValue("");
 
-    await page.getByRole("link", { name: "I want to understand quantum physics" }).click();
+    await page
+      .getByRole("group", { name: "Examples" })
+      .getByRole("link", { name: /become a data analyst/u })
+      .click();
 
-    await expect(field).toHaveValue("understand quantum physics");
+    await expect(field).toHaveValue("become a data analyst");
     await expect(page).toHaveURL(/\/$/u);
 
     await page.getByRole("button", { name: "Build my plan" }).click();
@@ -34,7 +37,7 @@ test.describe("Home page", () => {
 
     await expect(
       prisma.onboardingDraft.findUniqueOrThrow({ select: { prompt: true }, where: { id } }),
-    ).resolves.toStrictEqual({ prompt: "understand quantum physics" });
+    ).resolves.toStrictEqual({ prompt: "become a data analyst" });
   });
 
   test("a visitor's long paste opens Start with it whole as material, beside their words", async ({

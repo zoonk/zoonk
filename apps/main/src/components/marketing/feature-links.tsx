@@ -164,7 +164,7 @@ export async function FeatureCard({
 }
 
 /** Sets a page's hue on what's inside, so `bg-stage` and `text-hue` there take it. */
-export function HueScope({ children, slug }: { children: ReactNode; slug: MarketingSlug }) {
+function HueScope({ children, slug }: { children: ReactNode; slug: MarketingSlug }) {
   return (
     <span className="contents" {...getHueAttributes(slug)}>
       {children}

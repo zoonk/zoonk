@@ -28,11 +28,8 @@ const picturesSchema = z.record(
   ),
 );
 
-/** Room kept under a plate's `through` element, the screen's own margin. */
+/** Room kept around a plate's part and under its `through` element, the screen's own margin. */
 const PART_MARGIN = 16;
-
-/** Room kept above and below a plate's part, twice the margin, so a result breathes. */
-const PART_ROOM = 2 * PART_MARGIN;
 
 /** The box around every element `selector` names, such as a result's picture, title and numbers. */
 async function unionBox(page: Page, selector: string) {
@@ -102,16 +99,23 @@ export async function capturePlate({
     size.cut ?? MAX_HEIGHT,
   );
 
+  // A screen ends with its last line and the screen's margin, not its empty room under it.
+  const lastLine = Math.max(
+    ...lines.filter((line) => line.bottom <= natural).map((line) => line.bottom),
+  );
+
+  const edge = Number.isFinite(lastLine) ? Math.min(natural, lastLine + PART_MARGIN) : natural;
+
   const height = throughBox
     ? throughBox.y + throughBox.height + PART_MARGIN - box.y
-    : clearBelow({ edge: natural, lines });
+    : clearBelow({ edge, lines });
 
   const clip = partBox
     ? {
-        height: partBox.height + 2 * PART_ROOM,
+        height: partBox.height + 2 * PART_MARGIN,
         width: box.width,
         x: box.x,
-        y: partBox.y - PART_ROOM,
+        y: partBox.y - PART_MARGIN,
       }
     : { height, width: box.width, x: box.x, y: box.y };
 
