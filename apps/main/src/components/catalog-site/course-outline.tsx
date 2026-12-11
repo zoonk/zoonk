@@ -48,19 +48,27 @@ async function ChapterCell({
   const chapterHref = getChapterHref({ ...params, chapterSlug: chapter.slug });
 
   // On a phone a press anywhere on the row opens it, so its chapter's page is the last line inside.
+  // A link can't sit in the row that opens, so a laptop's head, whose name is the link, is its own.
   return (
     <details className="st-och" id={getOutlineChapterId(number)} open={number === 1}>
       <summary className="st-och-head">
+        <i className="st-och-num">{twoDigits(number)}</i>
+        <h3 className="st-och-heading">
+          <span className="st-och-title">{chapter.title}</span>
+        </h3>
+        <span className="st-och-count">{chapter.lessons.length}</span>
+        <PlusIcon aria-hidden="true" className="st-och-plus" />
+        <MinusIcon aria-hidden="true" className="st-och-minus" />
+      </summary>
+
+      <div className="st-och-top">
         <i className="st-och-num">{twoDigits(number)}</i>
         <h3 className="st-och-heading">
           <Link className="st-och-title" href={chapterHref}>
             {chapter.title}
           </Link>
         </h3>
-        <span className="st-och-count">{chapter.lessons.length}</span>
-        <PlusIcon aria-hidden="true" className="st-och-plus" />
-        <MinusIcon aria-hidden="true" className="st-och-minus" />
-      </summary>
+      </div>
 
       <div className="st-och-body">
         {chapter.lessons.length > 0 && (
