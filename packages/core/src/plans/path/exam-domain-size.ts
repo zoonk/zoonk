@@ -31,14 +31,17 @@ export type ExamDomains = readonly DomainUnit[];
 
 type Subject = ExamStructure["subjects"][number];
 
-/** A part whose domains are its subjects, each subject one domain holding its own topics. */
+/**
+ * A part whose domains are its subjects, each subject one domain holding its own topics. A subject
+ * whose headings carry shares splits its part share among them, so both levels size its skills.
+ */
 function listPartUnits({
   areasOf,
   subjects,
 }: {
   areasOf: (subject: string) => readonly string[];
   subjects: readonly Subject[];
-}): DomainUnit[] {
+}): (DomainUnit & { nested: string[] })[] {
   const parts = new Set(
     subjects.flatMap(({ partShares = [] }) => partShares.map(({ part }) => part)),
   );
@@ -46,25 +49,39 @@ function listPartUnits({
   return [...parts].flatMap((part) => {
     const members = subjects.flatMap((subject) => {
       const found = findSubjectPartShare({ part, subject });
-      return found ? [{ found, subject }] : [];
+      return found ? [{ found, headings: getExamDomainGroups(subject.topicGroups), subject }] : [];
     });
 
     const groups = getExamDomainGroups(
-      members.map(({ found, subject }) => ({
-        basis: found.basis,
-        citation: found.citation,
-        name: subject.name,
-        ...(found.questions && { questions: found.questions }),
-        share: found.share,
-        topics: [
-          ...subject.topics,
-          ...(subject.topicGroups ?? []).flatMap((group) => group.topics),
-        ],
-      })),
+      members.flatMap(({ found, headings, subject }) =>
+        headings.length > 0
+          ? headings.map((heading) => ({ ...heading, share: found.share * heading.share }))
+          : [
+              {
+                basis: found.basis,
+                citation: found.citation,
+                name: subject.name,
+                ...(found.questions && { questions: found.questions }),
+                share: found.share,
+                topics: [
+                  ...subject.topics,
+                  ...(subject.topicGroups ?? []).flatMap((group) => group.topics),
+                ],
+              },
+            ],
+      ),
     );
 
     return groups.length > 0
-      ? [{ areas: members.flatMap(({ subject }) => areasOf(subject.name)), groups }]
+      ? [
+          {
+            areas: members.flatMap(({ subject }) => areasOf(subject.name)),
+            groups,
+            nested: members.flatMap(({ headings, subject }) =>
+              headings.length > 0 ? [subject.name] : [],
+            ),
+          },
+        ]
       : [];
   });
 }
@@ -79,13 +96,19 @@ export function readExamDomains(
 ): { examDomains?: ExamDomains } {
   const subjects = structure?.subjects ?? [];
   const areasOf = (name: string) => areasBySubject.get(name) ?? [];
+  const partUnits = listPartUnits({ areasOf, subjects });
+  const nested = new Set(partUnits.flatMap((unit) => unit.nested));
 
   const headingUnits = subjects.flatMap(({ name, topicGroups }) => {
-    const groups = getExamDomainGroups(topicGroups);
+    const groups = nested.has(name) ? [] : getExamDomainGroups(topicGroups);
     return groups.length > 0 ? areasOf(name).map((area) => ({ areas: [area], groups })) : [];
   });
 
-  const examDomains = [...headingUnits, ...listPartUnits({ areasOf, subjects })];
+  const examDomains = [
+    ...headingUnits,
+    ...partUnits.map(({ areas, groups }) => ({ areas, groups })),
+  ];
+
   return examDomains.length > 0 ? { examDomains } : {};
 }
 

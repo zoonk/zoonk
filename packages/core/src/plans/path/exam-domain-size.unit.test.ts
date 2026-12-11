@@ -111,4 +111,58 @@ describe(sizeExamDomains, () => {
       }),
     ).toStrictEqual(official);
   });
+
+  it("keeps each subject's heading shares inside its share of the part", () => {
+    const papers = ["Paper A", "Paper B"].map((name) => ({
+      citation,
+      group: "Paper",
+      name,
+      partShares: [{ basis: "questions" as const, citation, part: "Paper", share: 0.5 }],
+      questions: null,
+      topicGroups: [
+        {
+          basis: "questions" as const,
+          citation,
+          name: `${name} main`,
+          share: 0.8,
+          topics: [`${name} main`],
+        },
+        {
+          basis: "questions" as const,
+          citation,
+          name: `${name} rest`,
+          share: 0.2,
+          topics: [`${name} rest`],
+        },
+      ],
+      topics: [],
+      weight: null,
+    }));
+
+    const headings = papers.flatMap(({ topicGroups }) => topicGroups.map(({ name }) => name));
+
+    expect(
+      sizeLessons({
+        areasBySubject: new Map(papers.map(({ name }) => [name, [name]])),
+        graph: {
+          phases: [{ milestone: null, name: "Paper" }],
+          skills: headings.map((name, index) => ({
+            area: name.split(" ").slice(0, 2).join(" "),
+            lessons: 10,
+            name,
+            phase: 0,
+            skillId: `skill-${index}`,
+            topics: [name],
+            weight: null,
+          })),
+        },
+        structure: structureOf(papers),
+      }),
+    ).toStrictEqual({
+      "Paper A main": 16,
+      "Paper A rest": 4,
+      "Paper B main": 16,
+      "Paper B rest": 4,
+    });
+  });
 });
