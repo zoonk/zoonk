@@ -359,10 +359,11 @@ function keepWords({ allowed, words }: { allowed: Allowed; words: readonly strin
     const section = core === "§";
     const lawNumber = isAllowedLawNumber({ afterLaw, allowed, core, previous, runs });
 
-    const listed =
+    const listed: boolean =
       section || lawNumber || (runs.length > 0 && areAllowedRuns({ allowed, previous, runs }));
 
-    const clinicalTerm = !listed && clinicalTerms > 0 && isClinicalTerm({ allowed, core, runs });
+    const clinicalTerm: boolean =
+      !listed && clinicalTerms > 0 && isClinicalTerm({ allowed, core, runs });
 
     const keep: boolean = core !== "" && !isPersonalWord(cleaned) && (listed || clinicalTerm);
 
