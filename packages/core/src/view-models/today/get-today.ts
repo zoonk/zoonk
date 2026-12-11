@@ -152,22 +152,23 @@ async function readAdmittedToday({
   const { goal, userId } = owned;
   const { displayName, id, kind, title } = goal;
   const zone = getAnswerTimeZone({ goal, timeZone });
-  const [now, next] = await Promise.all([getRequestInstant(), readGoalNext(userId, id, zone)]);
+  const now = await getRequestInstant();
+  const today = getActivityDay({ finishedAt: now, goal, timeZone });
+
+  const [next, missions, week, progress, notices, firstSetFinished] = await Promise.all([
+    readGoalNext(userId, id, zone),
+    readGoalMissions(userId, id, zone),
+    readLearnerWeek(userId, toIsoDate(today)),
+    loadProgress({ now, owned, timeZone: zone, today }),
+    loadNotices({ goal, today }),
+    kind === "exam" ? readFirstSetFinished(userId, id) : true,
+  ]);
 
   if (!next) {
     return { goal: { displayName, id, kind, title }, status: "preparing", userId };
   }
 
-  const today = getActivityDay({ finishedAt: now, goal, timeZone });
-
-  const [missions, week, progress, lessonStatus, notices, firstSetFinished] = await Promise.all([
-    readGoalMissions(userId, id, zone),
-    readLearnerWeek(userId, toIsoDate(today)),
-    loadProgress({ now, owned, timeZone: zone, today }),
-    loadLessonStatus(next),
-    loadNotices({ goal, today }),
-    kind === "exam" ? readFirstSetFinished(userId, id) : true,
-  ]);
+  const lessonStatus = await loadLessonStatus(next);
 
   const { practice, ...shown } = notices;
   const focusTest = readTodayFocusTest({ firstSetFinished, goal });
