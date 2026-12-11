@@ -88,9 +88,12 @@ export const publicLookup: LookupFunction = (hostname, options, callback) => {
   });
 };
 
-const publicAgent = new Agent({ connect: { lookup: publicLookup } });
+export const documentIdleTimeouts = { bodyTimeout: 30_000, headersTimeout: 30_000 };
+
+const publicAgent = new Agent({ ...documentIdleTimeouts, connect: { lookup: publicLookup } });
 
 const russianGovernmentAgent = new Agent({
+  ...documentIdleTimeouts,
   connect: { ca: trustedRootsFor("gov.ru"), lookup: publicLookup },
 });
 
