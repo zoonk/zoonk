@@ -10,7 +10,11 @@ import {
   selectSourcePages,
   toSourcePages,
 } from "../../sources/material-pages";
-import { type SourceTopic, sourceStructureSchema } from "../../sources/source-contract";
+import {
+  type SourceTopic,
+  sourceStructureSchema,
+  toSourceTitle,
+} from "../../sources/source-contract";
 
 const MAX_LESSON_SOURCES = 6;
 const LESSON_SOURCE_CHARACTERS = 6000;
@@ -34,7 +38,10 @@ type FactSource = MaterialSource & { topic: SourceTopic | null };
 
 function toFactSource(source: LessonSourceRow): FactSource[] {
   const topic = sourceStructureSchema.safeParse(source.structure).data?.topic ?? null;
-  return source.extractedText ? [{ ...source, text: source.extractedText, topic }] : [];
+
+  return source.extractedText
+    ? [{ ...source, text: source.extractedText, title: toSourceTitle(source), topic }]
+    : [];
 }
 
 async function findLinkedLaws(lessonId: string) {

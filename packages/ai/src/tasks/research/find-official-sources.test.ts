@@ -144,7 +144,7 @@ describe(findOfficialSources, () => {
     expect(exam.data.board).toBe("Cebraspe");
   });
 
-  it("ends a guideline's title with its edition, so two editions never share a title", async () => {
+  it("keeps a guideline's edition when its title doesn't name it, so two editions never read alike", async () => {
     const guideline = {
       documentType: "documentation",
       kind: "official",
@@ -179,9 +179,9 @@ describe(findOfficialSources, () => {
       topic: "guideline",
     });
 
-    expect(data.documents.map((document) => document.title)).toStrictEqual([
-      "Recurrent pregnancy loss (Update 2022)",
-      "Recurrent pregnancy loss: an update in 2022",
+    expect(data.documents.map(({ edition, title }) => ({ edition, title }))).toStrictEqual([
+      { edition: "Update 2022", title: "Recurrent pregnancy loss" },
+      { edition: null, title: "Recurrent pregnancy loss: an update in 2022" },
     ]);
   });
 

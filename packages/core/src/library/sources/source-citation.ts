@@ -1,4 +1,5 @@
 import { type Source } from "@zoonk/db";
+import { toSourceTitle } from "./source-contract";
 
 export type SourceCitation = {
   checkedAt: Date;
@@ -15,11 +16,12 @@ export type ItemCitation = {
   url: string | null;
 };
 
-type CitedSource = Pick<Source, "fetchedAt" | "publisher" | "title" | "url">;
+type CitedSource = Pick<Source, "fetchedAt" | "publisher" | "structure" | "title" | "url">;
 
 export const citedSourceSelect = {
   fetchedAt: true,
   publisher: true,
+  structure: true,
   title: true,
   url: true,
 } as const;
@@ -28,7 +30,7 @@ export function toSourceCitation(source: CitedSource): SourceCitation {
   return {
     checkedAt: source.fetchedAt,
     publisher: source.publisher,
-    title: source.title,
+    title: toSourceTitle(source),
     url: source.url,
   };
 }
@@ -48,7 +50,7 @@ export function toItemCitation({
     checkedAt: source?.fetchedAt ?? null,
     publisher: source?.publisher ?? null,
     text: sourceCitation,
-    title: source?.title ?? null,
+    title: source ? toSourceTitle(source) : null,
     url: source?.url ?? null,
   };
 }

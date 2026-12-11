@@ -13,6 +13,7 @@ import { SOURCE_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
 import { splitLawArticles } from "./law-articles";
+import { toSourceTitle } from "./source-contract";
 
 export type ResearchSourceTopic = "guideline" | "regulation" | "syllabus";
 
@@ -78,6 +79,7 @@ type CandidateRow = {
   replacedById: string | null;
   lead: string | null;
   publisher: string | null;
+  structure: unknown;
   title: string;
   url: string | null;
 };
@@ -108,7 +110,7 @@ export async function loadResearchSourceCandidates(
   }
 
   const rows = await prisma.$queryRaw<CandidateRow[]>`
-    SELECT s.id, s.title, s.publisher, s.url,
+    SELECT s.id, s.title, s.publisher, s.url, s.structure,
       char_length(s.extracted_text)::int AS length,
       s.read_version AS "readVersion",
       s.replaced_by_id AS "replacedById",
@@ -121,7 +123,7 @@ export async function loadResearchSourceCandidates(
     item: {
       opening: toOpening(row.lead),
       publisher: row.publisher,
-      title: row.title,
+      title: toSourceTitle(row),
       url: row.url,
     },
     length: row.length,

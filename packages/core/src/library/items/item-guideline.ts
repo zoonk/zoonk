@@ -5,6 +5,7 @@ import { type SourceVersion } from "../sources/content-review-flags";
 import { toLinkedSourcePages } from "../sources/law-pages";
 import { readLinkedPages } from "../sources/linked-pages";
 import { formatMaterialPages } from "../sources/material-pages";
+import { toSourceTitle } from "../sources/source-contract";
 
 const ITEM_GUIDELINE_CHARACTERS = 6000;
 
@@ -34,7 +35,7 @@ export async function loadItemGuideline({
   const pages = toLinkedSourcePages({
     index: 0,
     isGuideline: true,
-    source: { ...current, text: current.extractedText },
+    source: { ...current, text: current.extractedText, title: toSourceTitle(current) },
   });
 
   const picked = readLinkedPages({

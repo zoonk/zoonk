@@ -65,23 +65,27 @@ function answerSchema(topic?: ResearchTopic) {
   return answer.omit({ ...(topic !== "exam" && { board: true }) });
 }
 
-export type FoundSourceDocument = z.infer<typeof documentSchema>;
+export type FoundSourceDocument = z.infer<typeof documentSchema> & { edition?: string | null };
 
-/** A guideline's title often stays the same across editions, so a notice could name two alike. */
-function titleEdition({
-  edition,
-  ...document
-}: FoundSourceDocument & { edition?: string | null }): FoundSourceDocument {
-  const named = edition?.trim();
+/**
+ * A guideline's title often stays the same across editions, so its edition is kept beside it unless
+ * the title names it. It stays out of the title: a publisher can revise a guideline at its address.
+ */
+function keepUnnamedEdition(document: FoundSourceDocument): FoundSourceDocument {
+  const named = document.edition?.trim();
+
+  if (!named) {
+    return document;
+  }
+
   const title = normalizeString(document.title);
-  const numbers = named?.match(/\d+/gu) ?? [];
+  const numbers = named.match(/\d+/gu) ?? [];
 
   const isNamed =
-    !named ||
     title.includes(normalizeString(named)) ||
     (numbers.length > 0 && numbers.every((number) => title.includes(number)));
 
-  return isNamed ? document : { ...document, title: `${document.title} (${named})` };
+  return { ...document, edition: isNamed ? null : named };
 }
 
 /** The reading needs all of a notice: a correction or annex left out loses its counts or dates. */
@@ -196,7 +200,7 @@ export async function findOfficialSources({
   const documents = keepNoticeParts(
     answer.documents
       .filter((document) => isSearched(document.url))
-      .map((document) => titleEdition(document)),
+      .map((document) => keepUnnamedEdition(document)),
   );
 
   return {

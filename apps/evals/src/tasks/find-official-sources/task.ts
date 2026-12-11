@@ -23,8 +23,8 @@ export type FindOfficialSourcesExpected = {
   minOfficialSites?: number;
   /** An older edition's marks: one listed before the current edition gets stored instead of it. */
   staleHints?: string[];
-  /** A guideline's title names its edition, so a replacement notice tells editions apart. */
-  editionInTitle?: boolean;
+  /** A guideline names its edition, in its title or beside it, so a replacement notice tells editions apart. */
+  namesEdition?: boolean;
   copies?: { contentHints: string[]; refusingSites: string[] };
 };
 
@@ -32,7 +32,7 @@ type Score = { conclusion: string; score: number };
 
 type FoundOutput = {
   board: string | null;
-  documents: { kind: string; title: string; url: string }[];
+  documents: { edition?: string | null; kind: string; title: string; url: string }[];
   officialFound: boolean;
   searchCalls: number;
 };
@@ -50,6 +50,14 @@ function isOnDomain({ domains, url }: { domains: string[]; url: string }): boole
   return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
 }
 
+/** What names a document's edition: its address, title and the edition the finder read in it. */
+function namesHint(document: FoundOutput["documents"][number], hint: string): boolean {
+  return [document.url, document.title, document.edition ?? ""]
+    .join(" ")
+    .toLowerCase()
+    .includes(hint.toLowerCase());
+}
+
 function listMissingSections({
   expected,
   official,
@@ -58,10 +66,7 @@ function listMissingSections({
   official: FoundOutput["documents"];
 }): string[] {
   return (expected.sectionHints ?? []).filter(
-    (hint) =>
-      !official.some((document) =>
-        `${document.url} ${document.title}`.toLowerCase().includes(hint.toLowerCase()),
-      ),
+    (hint) => !official.some((document) => namesHint(document, hint)),
   );
 }
 
@@ -92,11 +97,7 @@ function findStaleFirst({
 
   const stale = official
     .slice(0, firstCurrent)
-    .find((document) =>
-      (expected.staleHints ?? []).some((hint) =>
-        `${document.url} ${document.title}`.toLowerCase().includes(hint.toLowerCase()),
-      ),
-    );
+    .find((document) => (expected.staleHints ?? []).some((hint) => namesHint(document, hint)));
 
   return stale?.url ?? null;
 }
@@ -183,9 +184,7 @@ function scoreSearch({
   );
 
   const current = official.filter((document) =>
-    expected.noticeHints.some((hint) =>
-      `${document.url} ${document.title}`.toLowerCase().includes(hint.toLowerCase()),
-    ),
+    expected.noticeHints.some((hint) => namesHint(document, hint)),
   );
 
   const missing = listMissingSections({ expected, official });
@@ -193,8 +192,10 @@ function scoreSearch({
   const boardMiss = findBoardMiss({ expected, found });
   const sites = countSites(current);
 
-  const titledEdition = current.some((document) =>
-    expected.noticeHints.some((hint) => document.title.toLowerCase().includes(hint.toLowerCase())),
+  const namedEdition = current.some((document) =>
+    expected.noticeHints.some((hint) =>
+      `${document.title} ${document.edition ?? ""}`.toLowerCase().includes(hint.toLowerCase()),
+    ),
   );
 
   const gaps = [
@@ -202,7 +203,7 @@ function scoreSearch({
     ...(boardMiss ? [boardMiss] : []),
     ...(sites < (expected.minOfficialSites ?? 0) ? [`The text on ${sites} official site`] : []),
     ...(staleFirst ? [`An older edition comes first: ${staleFirst}`] : []),
-    ...(expected.editionInTitle && !titledEdition ? ["No current title names its edition"] : []),
+    ...(expected.namesEdition && !namedEdition ? ["No current document names its edition"] : []),
   ];
 
   if (current.length > 0) {

@@ -15,6 +15,7 @@ import {
 import { splitLawArticles } from "./law-articles";
 import { hashFirstReading } from "./parse-document";
 import { recordSourceChangeNotice } from "./source-change-notices";
+import { citedSourceSelect, toSourceCitation } from "./source-citation";
 import { getOwedSourceChange } from "./unnoticed-changes";
 import {
   findWebSourceCopy,
@@ -44,6 +45,10 @@ function newUrl() {
 }
 
 const EDITAL = { kind: "official", language: "pt", publisher: null, title: "Edital" } as const;
+
+function guidelinePage(year: number) {
+  return `<html><body><h1>Recurrent pregnancy loss</h1><p>Recommendations of ${year}: offer progesterone to women with a history of loss and bleeding in early pregnancy.</p></body></html>`;
+}
 
 /** Planalto serves its laws in windows-1252 and declares no charset. */
 function latin1Page(body: string): Uint8Array {
@@ -324,6 +329,35 @@ describe(refreshWebSource, () => {
       unnoticedChanges: expect.stringContaining("- A prova terá 50 questões."),
       unnoticedFromHash: law.contentHash,
     });
+  });
+
+  it("cites a guideline revised at its address without the edition its old text belonged to", async () => {
+    servePage(guidelinePage(2022));
+
+    const { id } = await storeWebSource({
+      edition: "Update 2022",
+      kind: "official",
+      language: "en",
+      publisher: "ESHRE",
+      title: "Recurrent pregnancy loss",
+      topic: "guideline",
+      url: newUrl(),
+    });
+
+    const readCitation = async () =>
+      toSourceCitation(
+        await prisma.source.findUniqueOrThrow({ select: citedSourceSelect, where: { id } }),
+      );
+
+    await expect(readCitation()).resolves.toMatchObject({
+      title: "Recurrent pregnancy loss (Update 2022)",
+    });
+
+    servePage(guidelinePage(2026));
+
+    await expect(refreshWebSource(id)).resolves.toMatchObject({ status: "changed" });
+
+    await expect(readCitation()).resolves.toMatchObject({ title: "Recurrent pregnancy loss" });
   });
 
   it("re-reads a law stored by an older reader without telling learners it changed", async () => {

@@ -95,7 +95,7 @@ export async function recordSourceLookup({
   });
 
   // Learners see a law's title in citations, and a page's own can be just "L9784". A guideline keeps
-  // the title its document gives itself, which names its edition.
+  // the title its document gives itself, read with the edition its stored text belongs to.
   if (sourceId && source.kind === "law") {
     await retitleFileNameSource({ sourceId, title: source.name });
   }

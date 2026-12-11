@@ -385,7 +385,7 @@ const UPLOADS: Exam[] = [
 const GUIDELINES: Exam[] = [
   {
     expected: {
-      editionInTitle: true,
+      namesEdition: true,
       noticeHints: ["2026"],
       officialDomains: ["asrm.org", "fertstert.org"],
       staleHints: ["2012"],
@@ -404,7 +404,7 @@ const GUIDELINES: Exam[] = [
   },
   {
     expected: {
-      editionInTitle: true,
+      namesEdition: true,
       noticeHints: ["2025"],
       officialDomains: ["cardiol.br", "abccardiol.org", "scielo.br"],
       staleHints: ["2020"],
@@ -423,7 +423,7 @@ const GUIDELINES: Exam[] = [
   },
   {
     expected: {
-      editionInTitle: true,
+      namesEdition: true,
       noticeHints: ["2022"],
       officialDomains: ["eshre.eu", "academic.oup.com"],
       staleHints: ["2017"],
