@@ -82,22 +82,24 @@ function checkInDocument({
 /**
  * The finding's numbers from its heading's own entry where a page holds its passage, so a number
  * beside another heading ("Geometry 20%") can't become this heading's. The document it names comes
- * first; a read can name the wrong one of two that print the same table.
+ * first; a read can name the wrong one of two that print the same table. A heading other units
+ * also have is checked only in the document named, so one discipline's "Statics" can't be read
+ * from another discipline's table.
  */
 function toCheckedShare({
   documents,
   finding,
   headings,
+  isShared,
 }: {
   documents: readonly ExtractionDocument[];
   finding: DomainShareFinding;
   headings: readonly string[];
+  isShared: boolean;
 }): CheckedShare | null {
   const named = documents[finding.document - 1];
-
-  const ordered = named
-    ? [named, ...documents.filter((document) => document !== named)]
-    : documents;
+  const others = isShared ? [] : documents.filter((document) => document !== named);
+  const ordered = named ? [named, ...others] : others;
 
   for (const document of ordered) {
     const checked = checkInDocument({ document, finding, headings });
@@ -176,48 +178,55 @@ function findShare({
   documents,
   findings,
   heading,
+  shared,
   unit,
 }: {
   documents: readonly ExtractionDocument[];
   findings: readonly DomainShareFinding[];
   heading: string;
+  shared: ReadonlySet<string>;
   unit: ShareUnit;
 }): CheckedShare | null {
   const name = normalizeString(heading);
+  const isShared = shared.has(name);
 
   return (
     findings
       .filter((finding) => normalizeString(finding.heading) === name)
-      .map((finding) => toCheckedShare({ documents, finding, headings: unit.headings }))
+      .map((finding) => toCheckedShare({ documents, finding, headings: unit.headings, isShared }))
       .find(Boolean) ?? null
   );
 }
 
 /**
- * The unit's shares in heading order, normalized, or null with why when the read named every
- * heading but code couldn't keep them all. A read that names only some headings is the documents
- * leaving the rest unstated, so it's no miss.
+ * The unit's shares in heading order, normalized, or null with why when the read named any of its
+ * headings but code couldn't keep them all. A reason holds the unit's number and counts only, never
+ * a subject's or heading's name, since a learner's private reading reaches the logs through it.
  */
 function readUnitShares({
   documents,
   findings,
+  number,
+  shared,
   unit,
 }: {
   documents: readonly ExtractionDocument[];
   findings: readonly DomainShareFinding[];
+  number: number;
+  shared: ReadonlySet<string>;
   unit: ShareUnit;
 }): UnitShares {
   const named = new Set(findings.map((finding) => normalizeString(finding.heading)));
-  const isNamed = unit.headings.every((heading) => named.has(normalizeString(heading)));
+  const namedCount = unit.headings.filter((heading) => named.has(normalizeString(heading))).length;
+  const headingCount = unit.headings.length;
 
-  const found = unit.headings.map((heading) => ({
-    heading,
-    share: findShare({ documents, findings, heading, unit }),
-  }));
+  const found = unit.headings.map((heading) =>
+    findShare({ documents, findings, heading, shared, unit }),
+  );
 
-  const unchecked = found.filter((item) => item.share === null).map((item) => item.heading);
-  const shares = found.flatMap((item) => (item.share ? [item.share] : []));
-  const scale = unchecked.length === 0 ? chooseScale({ shares, total: unit.total }) : null;
+  const shares = found.filter((share) => share !== null);
+  const unchecked = headingCount - shares.length;
+  const scale = unchecked === 0 ? chooseScale({ shares, total: unit.total }) : null;
   const weights = scale ? shares.map((share) => toWeight({ scale, share })) : [];
   const total = sum(weights);
 
@@ -228,17 +237,36 @@ function readUnitShares({
     };
   }
 
-  if (!isNamed) {
+  const where = `share subject ${number}`;
+
+  if (namedCount === 0) {
     return { kept: null, miss: null };
+  }
+
+  if (namedCount < headingCount) {
+    return {
+      kept: null,
+      miss: `${where}: the read named ${namedCount} of ${headingCount} headings`,
+    };
   }
 
   return {
     kept: null,
     miss:
-      unchecked.length > 0
-        ? `${unit.name}: no stated number beside ${unchecked.join(", ")} where the quoted passage sits`
-        : `${unit.name}: the shares mix marks and questions, or don't add up to the whole`,
+      unchecked > 0
+        ? `${where}: ${unchecked} of ${headingCount} headings have no stated number where their quoted passage sits`
+        : `${where}: the shares mix marks and questions, or don't add up to the whole`,
   };
+}
+
+/** Headings more than one unit has, such as "Statics" in two disciplines' sections. */
+function findSharedHeadings(units: readonly ShareUnit[]): Set<string> {
+  const counts = Map.groupBy(
+    units.flatMap((unit) => [...new Set(unit.headings.map((heading) => normalizeString(heading)))]),
+    (heading) => heading,
+  );
+
+  return new Set([...counts].filter(([, all]) => all.length > 1).map(([heading]) => heading));
 }
 
 function withHeadingShares({ kept, subject }: { kept: KeptShare[]; subject: Subject }): Subject {
@@ -307,8 +335,8 @@ function writeUnitShares({
 /**
  * Takes the read shares every heading of a unit has (a subject's headings, or the subjects a scored
  * part seats), each checked against the passage it quotes, as midpoints of their ranges normalized
- * within the unit. A unit left partly covered keeps no shares; `unkept` says why for each unit whose
- * every heading the read named.
+ * within the unit. A unit left partly covered keeps no shares; `unkept` says why for each unit the
+ * read named any heading of, by the unit's number and counts.
  */
 export function applyDomainShares({
   content,
@@ -321,11 +349,14 @@ export function applyDomainShares({
 }): { content: BlueprintContent; unkept: string[] } {
   const units = listShareUnits(content);
   const owners = findings.map((finding) => findUnit({ finding, units }));
+  const shared = findSharedHeadings(units);
 
   const read = units.map((unit, index) =>
     readUnitShares({
       documents,
       findings: findings.filter((_, position) => owners[position] === index),
+      number: index + 1,
+      shared,
       unit,
     }),
   );
