@@ -1,6 +1,6 @@
 import { type LearnerSkill } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone,getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { type Grade, Rating, S_MIN, State, dateChrono, defineScheduler } from "ts-fsrs";
 import {
   schedulerDesiredRetentionMiddleware,
@@ -9,7 +9,7 @@ import {
   schedulerStatsMiddleware,
 } from "ts-fsrs/middlewares";
 import { FSRS6Model, FSRS6_DEFAULT_WEIGHTS } from "ts-fsrs/models/fsrs-6";
-import { getLocalDaysBetween, getStartOfLocalDay } from "./_utils/local-time";
+import { getLocalDaysBetween } from "./_utils/local-time";
 import { type GradedAnswer, type ReviewRating, isUnaidedRecall, rateAnswer } from "./answer-rating";
 import { TARGET_RETENTION, getMasteryState } from "./mastery-state";
 

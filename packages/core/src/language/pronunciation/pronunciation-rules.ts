@@ -1,6 +1,5 @@
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { getStartOfLocalDay } from "../../learner/_utils/local-time";
+import { getDateInTimeZone,getStartOfLocalDay } from "@zoonk/utils/time-zone";
 
 const PRONUNCIATION_LADDER_DAYS = [1, 3, DAYS_PER_WEEK] as const;
 

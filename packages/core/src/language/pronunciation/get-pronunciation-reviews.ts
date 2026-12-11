@@ -1,8 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { getStartOfLocalDay } from "../../learner/_utils/local-time";
+import { getDateInTimeZone,getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";

@@ -1,4 +1,4 @@
-import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 
 const DATE_PARTS = { day: "numeric", month: "numeric", year: "numeric" } as const;
 
@@ -79,10 +79,58 @@ export function getTimeZoneOffsetMs({ date, timeZone }: { date: Date; timeZone: 
   return wallClock - Math.floor(date.getTime() / MS_PER_SECOND) * MS_PER_SECOND;
 }
 
-/** The instant a calendar day (a UTC-midnight Date, as Postgres date columns read) starts in a zone. */
-export function getDayStartInTimeZone({ day, timeZone }: { day: Date; timeZone: string }): Date {
-  const firstGuess = day.getTime() - getTimeZoneOffsetMs({ date: day, timeZone });
-  return new Date(day.getTime() - getTimeZoneOffsetMs({ date: new Date(firstGuess), timeZone }));
+/** The window must exceed every UTC offset, including UTC+14. */
+const MAX_OFFSET_HOURS = 15;
+const MAX_OFFSET_MS = MAX_OFFSET_HOURS * MS_PER_HOUR;
+
+/** No zone changes twice within this scan interval. */
+const SCAN_STEP_MINUTES = 15;
+const SCAN_STEP_MS = SCAN_STEP_MINUTES * MS_PER_MINUTE;
+
+function getLocalDateMs(ms: number, timeZone: string): number {
+  return getDateInTimeZone({ date: new Date(ms), timeZone }).getTime();
+}
+
+/** Repeated midnights use their first occurrence; historical offsets may require second-level precision. */
+function findFirstInstantOfDay(day: number, timeZone: string): Date {
+  let before = day - MAX_OFFSET_MS - SCAN_STEP_MS;
+  let onDay = before + SCAN_STEP_MS;
+
+  while (getLocalDateMs(onDay, timeZone) < day) {
+    before = onDay;
+    onDay += SCAN_STEP_MS;
+  }
+
+  while (onDay - before > MS_PER_SECOND) {
+    const middle = Math.floor((before + onDay) / 2 / MS_PER_SECOND) * MS_PER_SECOND;
+
+    if (getLocalDateMs(middle, timeZone) >= day) {
+      onDay = middle;
+    } else {
+      before = middle;
+    }
+  }
+
+  return new Date(onDay);
+}
+
+/** localDate is a UTC-midnight label; returns the first real instant of that local date, including skipped/repeated midnights. */
+export function getStartOfLocalDay({
+  localDate,
+  timeZone,
+}: {
+  localDate: Date;
+  timeZone: string;
+}): Date {
+  const day = localDate.getTime();
+  const offset = getTimeZoneOffsetMs({ date: localDate, timeZone });
+  const start = day - offset;
+
+  const isSteady =
+    getTimeZoneOffsetMs({ date: new Date(day - MAX_OFFSET_MS), timeZone }) === offset &&
+    getTimeZoneOffsetMs({ date: new Date(start), timeZone }) === offset;
+
+  return isSteady ? new Date(start) : findFirstInstantOfDay(day, timeZone);
 }
 
 export function isValidTimeZone(timeZone: string): boolean {

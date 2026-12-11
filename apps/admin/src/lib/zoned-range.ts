@@ -1,5 +1,5 @@
 import { toUTCMidnight } from "@zoonk/utils/date";
-import { getDayStartInTimeZone } from "@zoonk/utils/time-zone";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 
 function getNextDay(day: Date): Date {
   return new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + 1));
@@ -18,10 +18,10 @@ export function getZonedRange({
   start: Date;
   timeZone: string;
 }): { end: Date; start: Date } {
-  const nextDayStart = getDayStartInTimeZone({ day: getNextDay(toUTCMidnight(end)), timeZone });
+  const nextDayStart = getStartOfLocalDay({ localDate: getNextDay(toUTCMidnight(end)), timeZone });
 
   return {
     end: new Date(nextDayStart.getTime() - 1),
-    start: getDayStartInTimeZone({ day: toUTCMidnight(start), timeZone }),
+    start: getStartOfLocalDay({ localDate: toUTCMidnight(start), timeZone }),
   };
 }

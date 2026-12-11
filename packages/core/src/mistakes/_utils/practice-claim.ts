@@ -1,8 +1,7 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { getStartOfLocalDay } from "../../learner/_utils/local-time";
+import { getDateInTimeZone,getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { openVisibleMistakeWhere } from "./visible-mistake";
 

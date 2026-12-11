@@ -7,8 +7,7 @@ import {
   prisma,
 } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { getStartOfLocalDay } from "../../learner/_utils/local-time";
+import { getDateInTimeZone,getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getBlockItemIds, readBlockPayload } from "../block-payload";
 
 /** Reads project the filtered block; Start persists it under the learner and block locks. */

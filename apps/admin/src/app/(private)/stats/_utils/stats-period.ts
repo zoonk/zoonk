@@ -106,8 +106,8 @@ function getValidCustomRange({
 }
 
 /**
- * Periods are calendar days in the staff zone, as UTC-midnight Dates; `timeZone` goes with them so
- * timestamp reads can find where those days start.
+ * Periods are calendar days in the staff zone, as UTC-midnight Dates, and `today` is that zone's;
+ * `timeZone` goes with them so timestamp reads can find where those days start.
  */
 export async function getStatsPeriod(params: StatsSearchParams) {
   "use cache: private";
@@ -129,6 +129,7 @@ export async function getStatsPeriod(params: StatsSearchParams) {
       period: requestedPeriod,
       periodLabel: formatDayRange(customRange),
       timeZone,
+      today,
     };
   }
 
@@ -146,6 +147,7 @@ export async function getStatsPeriod(params: StatsSearchParams) {
     periodLabel: formatPeriodLabel(current.start, current.end, period, "en"),
     previous,
     timeZone,
+    today,
   };
 }
 

@@ -1,5 +1,5 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone, getDayStartInTimeZone } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { connection } from "next/server";
 
 export async function getAiSpendSince(days: number): Promise<Date> {
@@ -12,5 +12,5 @@ export async function getAiSpendMonthStart(timeZone: string): Promise<Date> {
   await connection();
   const today = getDateInTimeZone({ date: new Date(), timeZone });
   const firstDay = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
-  return getDayStartInTimeZone({ day: firstDay, timeZone });
+  return getStartOfLocalDay({ localDate: firstDay, timeZone });
 }

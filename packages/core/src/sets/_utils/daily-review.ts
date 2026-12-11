@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { isNetScored } from "../../exams/scoring/mock-scoring";
 import {
@@ -8,7 +9,6 @@ import {
   loadGoalPlan,
 } from "../../learner/_utils/goal-skill-graph";
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
-import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPracticePicks } from "../../library/exams/practice-picks";

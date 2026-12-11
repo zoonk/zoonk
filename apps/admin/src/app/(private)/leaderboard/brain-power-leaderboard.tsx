@@ -71,12 +71,15 @@ async function CachedBrainPowerLeaderboard({
   "use cache: private";
 
   // Progress rows are keyed by the learner's date; "today" is the one staff are living in.
+  const today = getDateInTimeZone({ date: new Date(), timeZone });
+
   const { currentPeriodStart } = getRollingDateWindowStarts({
     days: getLeaderboardPeriodDays(period),
-    lastDay: getDateInTimeZone({ date: new Date(), timeZone }),
+    lastDay: today,
   });
 
   const { leaders, total } = await listBrainPowerLeaders({
+    endDate: today,
     limit,
     offset,
     startDate: currentPeriodStart,

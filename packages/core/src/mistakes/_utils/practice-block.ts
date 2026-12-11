@@ -1,8 +1,7 @@
 import "server-only";
 import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone,getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { loadMistakeReplays } from "../mistake-replay";

@@ -1,27 +1,33 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { getZonedTimestampSql } from "@/data/stats/_utils/stats-date-bucket";
+import { getZonedRange } from "@/lib/zoned-range";
+import { prisma, sql } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { getAiSpendSince } from "./_utils/ai-spend-since";
 
 /**
- * One row for every calendar day from `start`'s to `end`'s in `timeZone`, a day without calls
- * included. Each day runs from that zone's midnight to the next.
+ * One row for every calendar day from `start` to `end` (UTC-midnight Dates), a day without calls
+ * included. Each call counts on the day it happened in `timeZone`.
  */
 export const listDailyAiSpendBetween = cacheAdminData(
   async (start: Date, end: Date, timeZone: string) => {
+    const range = getZonedRange({ end, start, timeZone });
+    const createdAtSql = getZonedTimestampSql({ column: sql`created_at`, timeZone });
+
     const rows = await prisma.$queryRaw<{ cost_usd: number | null; day: Date }[]>`
-      SELECT days.day, SUM(ai_calls.cost_usd) AS cost_usd
+      SELECT days.day, spend.cost_usd
       FROM generate_series(
         ${start}::date::timestamp,
         ${end}::date::timestamp,
         interval '1 day'
       ) AS days(day)
-      LEFT JOIN ai_calls
-        ON ai_calls.created_at >= days.day AT TIME ZONE ${timeZone} AT TIME ZONE 'UTC'
-        AND ai_calls.created_at
-          < (days.day + interval '1 day') AT TIME ZONE ${timeZone} AT TIME ZONE 'UTC'
-      GROUP BY days.day
+      LEFT JOIN (
+        SELECT ${createdAtSql}::date AS day, SUM(cost_usd) AS cost_usd
+        FROM ai_calls
+        WHERE created_at >= ${range.start} AND created_at <= ${range.end}
+        GROUP BY 1
+      ) spend ON spend.day = days.day::date
       ORDER BY days.day
     `;
 
@@ -29,12 +35,9 @@ export const listDailyAiSpendBetween = cacheAdminData(
   },
 );
 
-export async function listDailyAiSpend({ days, timeZone }: { days: number; timeZone: string }) {
-  const since = await getAiSpendSince(days);
+/** Today and the `days` calendar days before it, in `timeZone`. */
+export function listDailyAiSpend({ days, timeZone }: { days: number; timeZone: string }) {
+  const today = getDateInTimeZone({ date: new Date(), timeZone });
 
-  return listDailyAiSpendBetween(
-    getDateInTimeZone({ date: since, timeZone }),
-    getDateInTimeZone({ date: new Date(), timeZone }),
-    timeZone,
-  );
+  return listDailyAiSpendBetween(new Date(today.getTime() - days * MS_PER_DAY), today, timeZone);
 }
