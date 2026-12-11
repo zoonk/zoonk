@@ -27,6 +27,11 @@ export function countSittingDays(structure: unknown): number {
   return Math.max(1, ...sections.map((section) => section.day ?? 1));
 }
 
+/** A time-less session sorts after every timed one, so a day starts at its first known time. */
+function compareSessions(first: ExamDate, second: ExamDate): number {
+  return (first.startTime ?? "~").localeCompare(second.startTime ?? "~");
+}
+
 /** One day for each date, its sessions (a morning and an afternoon paper) as one, in sittings. */
 export function toExamDays({
   dates,
@@ -35,15 +40,17 @@ export function toExamDays({
   dates: readonly ExamDate[];
   sittingDays: number;
 }): (ExamDate & { sitting: number })[] {
-  const sessions = dates
-    .filter((date) => date.kind === "exam")
-    .toSorted(
-      (first, second) =>
-        first.date.localeCompare(second.date) ||
-        (first.startTime ?? "").localeCompare(second.startTime ?? ""),
-    );
+  const sessions = Map.groupBy(
+    dates.filter((date) => date.kind === "exam"),
+    (date) => date.date,
+  );
 
-  const days = sessions.filter((day, index) => sessions[index - 1]?.date !== day.date);
+  const days = [...sessions.values()].flatMap((papers) => {
+    const sorted = papers.toSorted(compareSessions);
+    const [first] = sorted;
+
+    return first ? [{ ...first, label: sorted.map((paper) => paper.label).join("; ") }] : [];
+  });
 
   return assignSittings({ days, sittingDays });
 }

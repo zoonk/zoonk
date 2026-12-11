@@ -134,7 +134,8 @@ export async function findOfficialDateConflict({
     return null;
   }
 
-  const [first] = findLearnerSitting({ days, from: today, goalDate: targetDate }) ?? [];
+  const sitting = findLearnerSitting({ days, from: today, goalDate: targetDate }) ?? [];
+  const next = sitting.find((day) => day.date >= today);
 
-  return first ? { date: first.date, source: edition.noticeUrl } : null;
+  return next ? { date: next.date, source: edition.noticeUrl } : null;
 }
