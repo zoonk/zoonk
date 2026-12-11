@@ -197,8 +197,8 @@ type Outline = LibraryCourseRoute["outline"];
 
 /**
  * The course's own pictures: its first lessons as a new plan's Today lists them, and the first of
- * them that opens with a question (else with words, else one not written yet, by its description)
- * as it opens. Nothing when the course has no lessons.
+ * them that opens with a question (else with words, else by its description) as it opens. Nothing
+ * when the course has no lessons.
  */
 async function getCoursePictures({
   courseId,
@@ -229,7 +229,7 @@ async function getCoursePictures({
   const sample =
     opened.find((item) => item.read?.firstScreen?.kind === "choice") ??
     opened.find((item) => item.read?.firstScreen?.kind === "text") ??
-    opened.find((item) => !item.read?.firstScreen && item.read?.description);
+    opened.find((item) => item.read?.description);
 
   return {
     lesson: sample?.read ? (
