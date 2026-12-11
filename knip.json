@@ -5,6 +5,7 @@
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
   "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
   "ignoreDependencies": ["@prisma/client", "next", "tsx"],
+  "ignoreUnresolved": ["#dev-styles", "#page-styles"],
   "includeEntryExports": true,
   "tags": ["-lintignore"],
   "workspaces": {

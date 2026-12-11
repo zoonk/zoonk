@@ -54,6 +54,7 @@
     "perf:build-metrics": "node scripts/perf/check-build-metrics.mts",
     "perf:check": "node scripts/perf/check-static-routes.mts",
     "perf:first-load-js": "node scripts/perf/first-load-js.mts",
+    "perf:styles": "node scripts/perf/check-styles.mts",
     "perf:traces": "node scripts/perf/check-traced-files.mts",
     "pr:capture": "node scripts/pr/capture.mts",
     "pr:read-sheet": "node scripts/pr/read-sheet.mts",
