@@ -31,7 +31,7 @@
   "catalog_for_professionals": "e0d9f656d0f63794f1921b344a49224d82b0aa56619a4176eb3215971e3ca79c",
   "catalog_go_to_chapter": "e9f4dbe9cbe98615196392b2859eaee01c5f76618913aa2ff8a0aa119ad6378b",
   "catalog_goal_example": "7f436a908b07aac038d9584cce5e169195b51adbdb686238d85308380ccbaf8f",
-  "catalog_goal_example_enem": "02ea9464f8e544e8c421bed666a4f8b1f2d2681b9dd7ca3362eb0d17f3b533ff",
+  "catalog_goal_example_enem": "09acfa6038983ef23af1d87de447d9c663656412fd786e2b43eeb37f8c391bf3",
   "catalog_guess_chip": "5cc405ec6ab43314d23e2a6e24b7704ccf2907c964c6bb45fb494732f0485663",
   "catalog_ideas": "e758ae988b93c0ec40288cef0288ce6d512bb9cb239350cbf7e4ad5d3897c2fb",
   "catalog_keep_going_with": "a940f0fad49fece783c1feea32317357a80c1b5643f4a1e56520579138c49a8e",
@@ -108,7 +108,8 @@
     <string name="catalog_category_title">%1$s alanında kurslar</string>
     <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. In Brazilian Portuguese: “virar analista de dados”. -->
     <string name="catalog_goal_example">Veri analisti olmak</string>
-    <string name="catalog_goal_example_enem">hazirandaki YKS’ye hazırlanmak</string>
+    <!-- The goal box's example after "I want to", shown only in Brazilian Portuguese: Brazil's national exam, with no date. -->
+    <string name="catalog_goal_example_enem">YKS’ye hazırlan</string>
     <string name="catalog_subtitle">Bir kursla başla ya da neye hazırlandığını Zoonk’a anlat.</string>
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tümü</string>

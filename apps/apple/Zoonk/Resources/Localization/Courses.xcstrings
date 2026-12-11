@@ -3045,60 +3045,61 @@
         }
       }
     },
-    "get ready for the ENEM in November" : {
+    "get ready for the ENEM" : {
+      "comment" : "An example goal a learner might type, shown only in Brazilian Portuguese: Brazil's national exam, with no date.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mich auf die ENEM-Prüfung im November vorbereiten"
+            "value" : "Aufs Abitur vorbereiten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "prepararme para el EXANI-II de noviembre"
+            "value" : "Prepararme para el ENEM"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "me préparer à l’ENEM en novembre"
+            "value" : "préparer le bac"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "prepararmi per un concorso pubblico a novembre"
+            "value" : "Prepararmi alla Maturità"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "11月の英検に向けて準備する"
+            "value" : "大学入学共通テストの準備"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "11월 수능 준비하기"
+            "value" : "수능 준비하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "przygotować się do matury w maju"
+            "value" : "przygotować się do matury"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "me preparar para o Enem em novembro"
+            "value" : "me preparar para o Enem"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hazirandaki YKS’ye hazırlanmak"
+            "value" : "YKS’ye hazırlan"
           }
         }
       }

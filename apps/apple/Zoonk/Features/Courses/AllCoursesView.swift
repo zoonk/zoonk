@@ -51,7 +51,9 @@ struct AllCoursesView: View {
 
   private var goalExample: LocalizedStringResource {
     Locale.current.language.languageCode?.identifier == "pt"
-      ? LocalizedStringResource("get ready for the ENEM in November", table: "Courses")
+      ? LocalizedStringResource(
+        "get ready for the ENEM", table: "Courses",
+        comment: "An example goal a learner might type, shown only in Brazilian Portuguese: Brazil's national exam, with no date.")
       : LocalizedStringResource(
         "become a data analyst", table: "Courses",
         comment:

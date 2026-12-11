@@ -31,7 +31,7 @@
   "catalog_for_professionals": "82a466bcc02b629d28581b90c9f93a27ecb300f76046d905af6c6f943cea031a",
   "catalog_go_to_chapter": "beef7f66b7e02950c5090017f11b0209a864d7475f6a4ee52d6adf58341566a6",
   "catalog_goal_example": "4a86412973cad3d079af743023bd767a37e9b10f678f30c67079df871d098613",
-  "catalog_goal_example_enem": "41a8ca44b3ea59eb0bc5e243bcffa387f13e9a38cebfd4d5851c5a4b721f78a3",
+  "catalog_goal_example_enem": "c794ab3be337b82d56f19ad4ad3b99b36396a0611b34bf75c094dff20fa2d12c",
   "catalog_guess_chip": "76c66ba75c9b4db5ed86b106da47bcc7265bc411f2e30d33b921c8082890bdfc",
   "catalog_ideas": "91aaeec5ff08cc06da8c15892bd0156723b72f330f18db54c4bf0773a7ea1acd",
   "catalog_keep_going_with": "be8a7c7e20f21346dab3bc7a1d09045deba16ec76fcfffd8f9c0d53f40c0a6a4",
@@ -108,7 +108,8 @@
     <string name="catalog_category_title">Corsi di %1$s</string>
     <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. In Brazilian Portuguese: “virar analista de dados”. -->
     <string name="catalog_goal_example">Diventare analista dei dati</string>
-    <string name="catalog_goal_example_enem">prepararmi per un concorso pubblico a novembre</string>
+    <!-- The goal box's example after "I want to", shown only in Brazilian Portuguese: Brazil's national exam, with no date. -->
+    <string name="catalog_goal_example_enem">Prepararmi alla Maturità</string>
     <string name="catalog_subtitle">Parti da un corso o racconta a Zoonk per cosa ti stai preparando.</string>
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tutte</string>
