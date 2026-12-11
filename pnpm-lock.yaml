@@ -1686,6 +1686,9 @@ importers:
       '@shadcn/react':
         specifier: 0.3.1
         version: 0.3.1(@types/react@19.3.3)(react@19.3.1)
+      '@tailwindcss/cli':
+        specifier: 'catalog:'
+        version: 4.3.5
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils

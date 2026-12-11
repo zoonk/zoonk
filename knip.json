@@ -82,7 +82,7 @@
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx,css}!", "!**/_test-utils/**!"]
     },
-    "packages/ui": { "includeEntryExports": false },
+    "packages/ui": { "ignoreDependencies": ["@tailwindcss/cli"], "includeEntryExports": false },
     "packages/utils": { "project": ["src/**/*.ts!", "!**/_test-utils/**!"] }
   }
 }

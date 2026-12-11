@@ -1,8 +1,5 @@
-import { execFile } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 import { gzipSync } from "node:zlib";
 
 export const ROOT = resolve(import.meta.dirname, "../..");
@@ -22,13 +19,6 @@ export const UNBUDGETED_APPS = new Map([
   ["admin", "staff use it on desktops"],
   ["playground", "a design tool for the team"],
 ]);
-
-const TAILWIND_CLI = join(
-  dirname(fileURLToPath(import.meta.resolve("@tailwindcss/cli/package.json"))),
-  "dist/index.mjs",
-);
-
-const run = promisify(execFile);
 
 export function gzipBytes(text: string | Buffer) {
   return gzipSync(text).length;
@@ -51,15 +41,6 @@ export async function nextApps(): Promise<string[]> {
   );
 
   return found.filter((name) => name !== null);
-}
-
-/** Compiles a Tailwind entry the way the app's build does, minified. */
-export async function compileSheet({ entry, out }: { entry: string; out: string }) {
-  await run(process.execPath, [TAILWIND_CLI, "-i", entry, "-o", out, "--minify"], {
-    cwd: dirname(entry),
-  });
-
-  return readFile(out, "utf8");
 }
 
 function unescape(name: string) {

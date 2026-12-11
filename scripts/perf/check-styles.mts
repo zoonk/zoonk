@@ -8,12 +8,12 @@ import {
   planPageStyles,
   sheetEntry,
 } from "../../packages/ui/src/page-styles/build.ts";
+import { compileSheets } from "../../packages/ui/src/page-styles/compile.ts";
 import { builtDocumentProblems } from "./styles-built.mts";
 import {
   BLOCKING_CSS_BUDGET,
   ROOT,
   UNBUDGETED_APPS,
-  compileSheet,
   foreignSources,
   gzipBytes,
   kilobytes,
@@ -29,7 +29,6 @@ files, and each sheet a page blocks on stays under ${kilobytes(BLOCKING_CSS_BUDG
 order of the app's full sheet. With --built, checks what each prerendered document of that build
 blocks on and preloads.`;
 
-const PARALLEL_COMPILES = 8;
 const SHARED_THEME = join(ROOT, "packages/ui/src/styles/globals.css");
 
 const { values } = parseArgs({
@@ -52,21 +51,6 @@ async function sharedThemeProblems() {
     : [];
 }
 
-async function inBatches<Item, Result>(
-  items: Item[],
-  work: (item: Item) => Promise<Result>,
-): Promise<Result[]> {
-  const results: Result[] = [];
-
-  for (let start = 0; start < items.length; start += PARALLEL_COMPILES) {
-    const batch = items.slice(start, start + PARALLEL_COMPILES).map((item) => work(item));
-    // oxlint-disable-next-line no-await-in-loop -- Batches keep the compiles from taking every core of a shared machine.
-    results.push(...(await Promise.all(batch)));
-  }
-
-  return results;
-}
-
 /** Whether a root layout of the app renders `PageStylesRoot`, so each page blocks only on its own sheet. */
 async function usesPageStyles(app: string) {
   const appDir = join(ROOT, "apps", app, "src", "app");
@@ -83,26 +67,26 @@ async function usesPageStyles(app: string) {
 async function pageSheetProblems({ app, work }: { app: string; work: string }) {
   const appRoot = join(ROOT, "apps", app);
 
-  const full = await compileSheet({
-    entry: join(appRoot, "src/app/globals.css"),
-    out: join(work, "full.css"),
-  });
+  const fullEntry = { entry: join(appRoot, "src/app/globals.css"), out: join(work, "full.css") };
+  const [full = ""] = await compileSheets({ appRoot, sheets: [fullEntry] });
 
   const markers = findMarkers(join(appRoot, "src", "app")).filter((marker) => !marker.root);
   const plans = await planPageStyles({ appRoot, fullSheet: "src/app/globals.css", markers });
 
-  const sheets = await inBatches(plans, async (plan) => {
-    const index = plans.indexOf(plan);
-    const entry = join(work, `${index}.css`);
+  const entries = plans.map((plan, index) => ({
+    entry: join(work, `${index}.css`),
+    file: plan.file,
+    out: join(work, `${index}.out.css`),
+    source: sheetEntry({
+      from: work,
+      sources: plan.sources,
+      theme: join(appRoot, "src/app/theme.css"),
+    }),
+  }));
 
-    await writeFile(
-      entry,
-      sheetEntry({ from: work, sources: plan.sources, theme: join(appRoot, "src/app/theme.css") }),
-    );
-
-    const css = await compileSheet({ entry, out: join(work, `${index}.out.css`) });
-    return { css, file: plan.file };
-  });
+  await Promise.all(entries.map((sheet) => writeFile(sheet.entry, sheet.source)));
+  const compiled = await compileSheets({ appRoot, sheets: entries });
+  const sheets = entries.map((sheet, index) => ({ css: compiled[index] ?? "", file: sheet.file }));
 
   return sheets.flatMap(({ css, file }) => {
     const bytes = gzipBytes(css);
@@ -129,10 +113,9 @@ async function singleSheetProblems({ app, work }: { app: string; work: string })
     return [];
   }
 
-  const css = await compileSheet({
-    entry: join(ROOT, "apps", app, "src/app/globals.css"),
-    out: join(work, `${app}.css`),
-  });
+  const appRoot = join(ROOT, "apps", app);
+  const sheet = { entry: join(appRoot, "src/app/globals.css"), out: join(work, `${app}.css`) };
+  const [css = ""] = await compileSheets({ appRoot, sheets: [sheet] });
 
   const bytes = gzipBytes(css);
 

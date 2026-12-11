@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { compileSheets } from "./compile.ts";
 import { importGraph, reachableSources } from "./graph.ts";
 import { type Marker, findMarkers, toPosix } from "./markers.ts";
 
@@ -89,15 +90,26 @@ export async function writePageStyles({ appRoot, fullSheet, theme }: PageStylesO
   const pages = markers.filter((marker) => !marker.root);
   const plans = await planPageStyles({ appRoot, fullSheet, markers: pages });
 
+  const entriesDir = join(outDir, "entries");
   rmSync(outDir, { force: true, recursive: true });
-  mkdirSync(outDir, { recursive: true });
+  mkdirSync(entriesDir, { recursive: true });
 
   const sheets = plans.map((plan) => {
     const name = sheetName(plan.file);
-    const entry = sheetEntry({ from: outDir, sources: plan.sources, theme: join(appRoot, theme) });
-    writeFileSync(join(outDir, name), entry);
-    return { file: plan.file, name };
+
+    const source = sheetEntry({
+      from: entriesDir,
+      sources: plan.sources,
+      theme: join(appRoot, theme),
+    });
+
+    writeFileSync(join(entriesDir, name), source);
+    return { entry: join(entriesDir, name), file: plan.file, name, out: join(outDir, name) };
   });
+
+  // Compiled here, a core each, rather than by the bundler one sheet at a time: the bundler then
+  // only copies them, so a change to a shared component doesn't recompile a hundred sheets in turn.
+  await compileSheets({ appRoot, sheets });
 
   const fullImport = toPosix(relative(outDir, join(appRoot, fullSheet)));
   const roots = markers.filter((marker) => marker.root);
