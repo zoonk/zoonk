@@ -1,5 +1,6 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
 import buddyInAsk from "./rules/buddy-in-ask.js";
+import callerSlotWins from "./rules/caller-slot-wins.js";
 import disableReason from "./rules/disable-reason.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
@@ -42,6 +43,7 @@ export default eslintCompatPlugin({
   meta: { name: "zoonk" },
   rules: {
     "buddy-in-ask": buddyInAsk,
+    "caller-slot-wins": callerSlotWins,
     "disable-reason": disableReason,
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,

@@ -9,29 +9,31 @@ import {
   hasPassedCheckpoint,
   selectCheckpointItems,
 } from "../checkpoints/checkpoint-rules";
-import { readExamPicks } from "../exams/choices/exam-choices";
-import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
+import {
+  loadAnytimeMockSetup,
+  resolveAnytimeOption,
+} from "../exams/mocks/_utils/anytime-mock-setup";
+import { writeMockSitting } from "../exams/mocks/_utils/create-anytime-mock";
 import { loadSkillAreas } from "../exams/mocks/_utils/mock-candidates";
-import { toPlannedConditions } from "../exams/mocks/_utils/mock-conditions";
 import { gradeMockItem } from "../exams/mocks/_utils/mock-item-grading";
 import { type MockItem, loadMockItems } from "../exams/mocks/_utils/mock-items";
 import { getAskedItemIds } from "../exams/mocks/_utils/mock-sections";
-import { planFromBank } from "../exams/mocks/_utils/plan-from-bank";
-import { readMockStructure, readUnpickedChoices } from "../exams/mocks/_utils/read-mock-structure";
+import { findPlanMock } from "../exams/mocks/_utils/owned-mock";
 import { type GradedMockAnswer, analyzeMock } from "../exams/mocks/mock-analysis";
 import { type MockAnswer } from "../exams/mocks/mock-answer-contract";
 import { type MockConditions } from "../exams/mocks/mock-contract";
-import { getPlannedItemIds } from "../exams/mocks/mock-plan";
+import { listMockWrittenRequests } from "../exams/mocks/written-parts";
 import { getItemMarking } from "../exams/scoring/mock-points";
 import { getPickOutcome } from "../exams/scoring/partial-credit";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { loadSkillHistory } from "../learner/_utils/skill-answer-history";
-import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { inferMistakeCause } from "../mistakes/mistake-cause";
 import { type MistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";
 import { gradeSessionAnswer, parseSessionItem } from "../sessions/_utils/session-items";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
+import { loadMockPaper } from "../sets/_utils/long-task-size";
+import { draftOwnPrompts, sitOwnQuestions } from "./start-seeded-mock";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -280,18 +282,18 @@ function pickAnswer({
 
 async function answerMock({
   areas,
-  checkpoint,
   conditions,
   correct,
   durationMs,
+  mockId,
   questions,
   skillIds,
 }: {
   areas: ReadonlyMap<string, string>;
-  checkpoint: PastCheckpoint;
   conditions: MockConditions;
   correct: number;
   durationMs: number;
+  mockId: string;
   questions: readonly { item: MockItem; section: number }[];
   skillIds: readonly string[];
 }) {
@@ -300,9 +302,8 @@ async function answerMock({
 
   return questions.map(({ item, section }, index) => {
     const isRight = isRightAt({ correct, index, total: questions.length });
-    const answer = pickAnswer({ conditions, isRight, item, mockId: checkpoint.mockExamId });
-
-    const grade = gradeMockItem({ answer, item, mock: { conditions, id: checkpoint.mockExamId } });
+    const answer = pickAnswer({ conditions, isRight, item, mockId });
+    const grade = gradeMockItem({ answer, item, mock: { conditions, id: mockId } });
 
     const result: GradedMockAnswer = {
       area: areas.get(item.skillId) ?? null,
@@ -328,6 +329,7 @@ async function writeMockAttempts({
   ended,
   goal,
   graded,
+  mockId,
   timeLimitMs,
 }: {
   checkpoint: PastCheckpoint;
@@ -335,6 +337,7 @@ async function writeMockAttempts({
   ended: PastCheckpoint;
   goal: Goal;
   graded: Awaited<ReturnType<typeof answerMock>>;
+  mockId: string;
   timeLimitMs: number;
 }) {
   const moments = answerMoments(ended, graded.length);
@@ -364,7 +367,7 @@ async function writeMockAttempts({
         fromLesson: false,
         isCorrect: grade.isCorrect,
         itemId: item.id,
-        mockExamId: checkpoint.mockExamId,
+        mockExamId: mockId,
         skillId: item.skillId,
         studySessionId: checkpoint.sessionId,
         userId: goal.userId,
@@ -372,6 +375,69 @@ async function writeMockAttempts({
       };
     }),
   });
+}
+
+/**
+ * Sits the checkpoint's mock as the learner's Start did, from questions written for this copy
+ * alone, so its paper is one a real start would have built: its written tasks bound to prompts.
+ * What a start owes was done long ago, so it owes nothing now.
+ */
+async function sitPastMock({ checkpoint, goal }: { checkpoint: PastCheckpoint; goal: Goal }) {
+  const [block, setup, paper] = await Promise.all([
+    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: checkpoint.blockId } }),
+    loadAnytimeMockSetup({ goal, wording: "store" }),
+    loadMockPaper({ goal }),
+  ]);
+
+  const { day } = readBlockPayload(block).checkpoint?.mockIdentity ?? paper.identity;
+
+  const option = resolveAnytimeOption({
+    choice: { shape: { area: null, day, kind: "full" } },
+    setup,
+  });
+
+  if (!option) {
+    throw new Error(`The seeded past mock has no paper for day ${day}.`);
+  }
+
+  const prompts = await draftOwnPrompts({
+    blueprint: setup.blueprint,
+    goal,
+    requests: listMockWrittenRequests({ shape: option, structure: setup.structure }),
+  });
+
+  const started = await prisma.$transaction((tx) =>
+    sitOwnQuestions({
+      goal,
+      perArea: paper.questions,
+      prompts,
+      start: () =>
+        writeMockSitting({
+          blockId: checkpoint.blockId,
+          goal,
+          localDate: checkpoint.localDate,
+          now: checkpoint.startedAt,
+          option,
+          owe: () => Promise.resolve(),
+          setup,
+          tx,
+          userId: goal.userId,
+        }),
+      tx,
+    }),
+  );
+
+  if (started.status !== "started") {
+    throw new Error(`The seeded past mock didn't start (${started.status}).`);
+  }
+
+  const owned = await findPlanMock({ id: checkpoint.blockId, userId: goal.userId });
+
+  if (!owned?.mock) {
+    throw new Error("The seeded past mock wasn't stored.");
+  }
+
+  return { block, mock: owned.mock };
 }
 
 async function fillMock({
@@ -383,62 +449,10 @@ async function fillMock({
   goal: Goal;
   past: SeededPast;
 }): Promise<void> {
-  const blueprint = goal.examBlueprintId
-    ? await loadLearnerBlueprint({
-        examBlueprintId: goal.examBlueprintId,
-        language: goal.language,
-        wording: "store",
-      })
-    : null;
-
-  const [plan, settings, block, setup] = await Promise.all([
-    loadGoalPlan(goal.id),
-    prisma.plan.findUnique({ select: { settings: true }, where: { goalId: goal.id } }),
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: checkpoint.blockId } }),
-    loadAnytimeMockSetup({ goal, wording: "store" }),
-  ]);
-
-  const option =
-    setup.options.find((candidate) => candidate.kind === "objective") ??
-    setup.options.find((candidate) => candidate.kind === "full");
-
-  if (!blueprint || !option) {
-    return;
-  }
-
-  const picks = readExamPicks(settings?.settings);
-  const structure = readMockStructure({ blueprint, picks });
+  const { block, mock } = await sitPastMock({ checkpoint, goal });
+  const { conditions } = mock;
+  const plan = await loadGoalPlan(goal.id);
   const skillIds = plan.skills.map((skill) => skill.id);
-
-  const { candidates, plan: planned } = await planFromBank({
-    goal,
-    option,
-    setup,
-    userId: goal.userId,
-  });
-
-  const identity = { day: planned.day, fullLength: planned.fullLength };
-  const currentPayload = readBlockPayload(block);
-
-  const payload = toBlockPayload({
-    ...currentPayload,
-    checkpoint: currentPayload.checkpoint && {
-      ...currentPayload.checkpoint,
-      mockIdentity: identity,
-    },
-    itemIds: getPlannedItemIds(planned),
-    skillIds,
-  });
-
-  const conditions = toPlannedConditions({
-    bank: { candidates, outline: planned },
-    blueprint,
-    goal,
-    plan: planned,
-    structure,
-    unpicked: readUnpickedChoices({ blueprint, picks }),
-  });
-
   const asked = getAskedItemIds(conditions);
 
   const [items, areas] = await Promise.all([
@@ -451,16 +465,17 @@ async function fillMock({
     return item ? [{ ...entry, item }] : [];
   });
 
+  const timeLimit = conditions.sections.reduce((total, section) => total + section.minutes, 0);
   const correct = scaleCorrect({ asked: questions.length, checkpoint });
-  const minutes = Math.round(planned.minutes * MOCK_TIME_USED);
+  const minutes = Math.round(timeLimit * MOCK_TIME_USED);
   const durationMs = Math.round((minutes * MS_PER_MINUTE) / Math.max(questions.length, 1));
 
   const graded = await answerMock({
     areas,
-    checkpoint,
     conditions,
     correct,
     durationMs,
+    mockId: mock.id,
     questions,
     skillIds,
   });
@@ -475,35 +490,29 @@ async function fillMock({
 
   const ended = await past.settle(checkpoint, {
     correct: result.correct,
-    minutes: planned.minutes,
+    minutes: timeLimit,
     seconds: minutes * SECONDS_PER_MINUTE,
     total: questions.length,
   });
 
-  await prisma.mockExam.create({
-    data: {
-      blockId: checkpoint.blockId,
-      conditions,
-      examBlueprintId: blueprint.id,
-      finishedAt: ended.completedAt,
-      goalId: goal.id,
-      id: checkpoint.mockExamId,
-      result,
-      sectionIndex: conditions.sections.length,
-      sectionStartedAt: checkpoint.startedAt,
-      startedAt: checkpoint.startedAt,
-      status: "finished",
-      userId: goal.userId,
-    },
-  });
+  const payload = readBlockPayload(block);
 
   await Promise.all([
+    prisma.mockExam.update({
+      data: {
+        finishedAt: ended.completedAt,
+        result,
+        sectionIndex: conditions.sections.length,
+        status: "finished",
+      },
+      where: { id: mock.id },
+    }),
     prisma.mockExamAnswer.createMany({
       data: graded.map(({ answer, item }) => ({
         answer: answer ?? undefined,
         durationMs,
         itemId: item.id,
-        mockExamId: checkpoint.mockExamId,
+        mockExamId: mock.id,
       })),
     }),
     writeMockAttempts({
@@ -512,7 +521,8 @@ async function fillMock({
       ended,
       goal,
       graded,
-      timeLimitMs: (planned.minutes * MS_PER_MINUTE) / Math.max(questions.length, 1),
+      mockId: mock.id,
+      timeLimitMs: (timeLimit * MS_PER_MINUTE) / Math.max(questions.length, 1),
     }),
     prisma.studySessionBlock.update({
       data: {
@@ -520,10 +530,12 @@ async function fillMock({
           ...payload,
           checkpoint: payload.checkpoint && {
             ...payload.checkpoint,
+            mockIdentity: { day: conditions.day, fullLength: conditions.fullLength },
             passMark: getPassMark(questions.length),
-            timeLimitMinutes: planned.minutes,
+            timeLimitMinutes: timeLimit,
           },
           itemIds: asked.map((entry) => entry.itemId),
+          skillIds,
         }),
       },
       where: { id: checkpoint.blockId },

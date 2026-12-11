@@ -23,16 +23,15 @@ struct MaterialWords: View {
   @Environment(\.legibilityWeight) private var legibility
 
   var body: some View {
+    let descender = style.uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+      .descender
+
     FittedTextInput(text: $text, limit: limit, axis: .vertical, growsWithText: true) {
       text, selection in
       field(text: text, selection: selection)
     }
     .accessibilityLabel(label)
-    .alignmentGuide(.lastTextBaseline) { dimensions in
-      dimensions[.bottom]
-        + style.uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
-        .descender
-    }
+    .alignmentGuide(.lastTextBaseline) { $0[.bottom] + descender }
   }
 
   private func field(text: Binding<String>, selection: Binding<TextSelection?>) -> some View {

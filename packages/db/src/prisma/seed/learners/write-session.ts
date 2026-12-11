@@ -150,7 +150,7 @@ function placeBlocks(
   });
 }
 
-/** Clears earlier sessions, answers and mocks, so the session builder reads today as it began. */
+/** Clears earlier sessions, answers, mocks and writing admissions, so the session builder reads today as it began. */
 export async function clearSessions(scope: LearnerScope, goalId: string): Promise<void> {
   const { learner, prisma, userId } = scope;
 
@@ -167,6 +167,7 @@ export async function clearSessions(scope: LearnerScope, goalId: string): Promis
   });
 
   await prisma.mockExam.deleteMany({ where: { goalId } });
+  await prisma.writingAdmission.deleteMany({ where: { userId } });
   await prisma.studySession.deleteMany({ where: sessions });
 }
 
