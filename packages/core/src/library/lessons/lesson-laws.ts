@@ -4,6 +4,7 @@ import { isChallengeIdentityKey } from "../challenges/challenge-lesson-spec";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
+import { lockReadEditions } from "../sources/content-review-flags";
 import { hasLessonMaterial } from "../sources/goal-material";
 import {
   LESSON_LAW_CHARACTERS,
@@ -126,8 +127,9 @@ function toLinkedPages({ index, source }: { index: number; source: LinkedSourceR
 /** A source replaced by a newer edition while it was looked up is read as its successor. */
 export async function findCurrentSources(
   sourceIds: readonly string[],
+  db: TransactionClient = prisma,
 ): Promise<Map<string, LinkedSourceRow>> {
-  const sources = await prisma.source.findMany({
+  const sources = await db.source.findMany({
     select: LINKED_SOURCE_SELECT,
     where: { id: { in: [...sourceIds] } },
   });
@@ -136,7 +138,7 @@ export async function findCurrentSources(
 
   const successors =
     successorIds.length > 0
-      ? await prisma.source.findMany({
+      ? await db.source.findMany({
           select: LINKED_SOURCE_SELECT,
           where: { id: { in: successorIds }, replacedById: null },
         })
@@ -156,7 +158,8 @@ export async function findCurrentSources(
 /**
  * Internal workflow bridge: the lesson must come from the workflow holding its claim. Picks the
  * articles and passages the lesson reads once, so every model that plans, writes, reviews or fixes
- * it reads the same ones.
+ * it reads the same ones. The sources stay locked until the links are written, so a newer edition
+ * replacing one either waits and moves the link or is read here as its successor.
  */
 export async function linkLessonSources({
   lessonId,
@@ -167,28 +170,30 @@ export async function linkLessonSources({
   prompt: LessonLawsPrompt;
   sources: readonly FoundLessonSource[];
 }): Promise<void> {
-  const current = await findCurrentSources(sources.map((found) => found.sourceId));
-
-  const linked = sources.flatMap((found) => {
-    const source = current.get(found.sourceId);
-    return source ? [{ found, source }] : [];
-  });
-
-  const texts = linked.filter(
-    ({ source }, index) => linked.findIndex((other) => other.source.id === source.id) === index,
-  );
-
-  const articles = selectLawArticles({
-    laws: texts.map(({ found, source }, index) => ({
-      bringsNext: found.kind === "guideline",
-      hints: found.articles,
-      pages: toLinkedPages({ index, source }),
-      terms: found.searchTerms,
-    })),
-    query: toLessonQuery(prompt),
-  });
-
   await prisma.$transaction(async (tx) => {
+    const sourceIds = sources.map((found) => found.sourceId);
+    await lockReadEditions(tx, sourceIds);
+    const current = await findCurrentSources(sourceIds, tx);
+
+    const linked = sources.flatMap((found) => {
+      const source = current.get(found.sourceId);
+      return source ? [{ found, source }] : [];
+    });
+
+    const texts = linked.filter(
+      ({ source }, index) => linked.findIndex((other) => other.source.id === source.id) === index,
+    );
+
+    const articles = selectLawArticles({
+      laws: texts.map(({ found, source }, index) => ({
+        bringsNext: found.kind === "guideline",
+        hints: found.articles,
+        pages: toLinkedPages({ index, source }),
+        terms: found.searchTerms,
+      })),
+      query: toLessonQuery(prompt),
+    });
+
     await tx.lessonSource.createMany({
       data: texts.map(({ found, source }, index) => ({
         articles: articles[index] ?? [],

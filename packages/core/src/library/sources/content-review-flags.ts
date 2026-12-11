@@ -64,8 +64,11 @@ async function lockReadSources(
   );
 }
 
-/** The sources read, with the newer edition of each replaced one, locked so a notice waits for them. */
-async function lockReadEditions(
+/**
+ * The sources read, with the newer edition of each replaced one, locked so a notice or a
+ * replacement waits for the transaction, and it for them.
+ */
+export async function lockReadEditions(
   tx: TransactionClient,
   sourceIds: readonly string[],
 ): Promise<Map<string, ReadSourceState>> {

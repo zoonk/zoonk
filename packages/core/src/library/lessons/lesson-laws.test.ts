@@ -190,6 +190,56 @@ describe(linkLessonSources, () => {
     expect(text).toContain("Ultrasound or tissue confirmation is not required.");
   });
 
+  it("links the newer edition when it replaces the found one while the lesson links it", async () => {
+    const edition = (definition: string) =>
+      sourceFixture({
+        extractedText: `Definition. Recurrent pregnancy loss: ${definition}`,
+        language: "en",
+        mimeType: "text/html",
+        structure: { images: 0, pages: null, topic: "guideline" },
+        title: `Recurrent pregnancy loss: a committee opinion ${randomUUID()}`,
+      });
+
+    const [lesson, old, next] = await Promise.all([
+      libraryLessonFixture({ language: "pt" }),
+      edition("two failed clinical pregnancies seen on ultrasound."),
+      edition("two pregnancy losses confirmed by hCG."),
+    ]);
+
+    const replacing = Promise.withResolvers<void>();
+    const replaced = Promise.withResolvers<void>();
+
+    // A replacement holds the old edition until it commits, as replaceSourceEdition does.
+    const replacement = prisma.$transaction(async (tx) => {
+      await tx.source.update({ data: { replacedById: next.id }, where: { id: old.id } });
+      replaced.resolve();
+      await replacing.promise;
+    });
+
+    await replaced.promise;
+
+    const linking = linkLessonSources({
+      lessonId: lesson.id,
+      prompt: PROMPT,
+      sources: [
+        {
+          articles: [],
+          kind: "guideline",
+          searchTerms: ["recurrent pregnancy loss definition"],
+          sourceId: old.id,
+        },
+      ],
+    });
+
+    await Promise.race([linking, new Promise((resolve) => setTimeout(resolve, 300))]);
+    replacing.resolve();
+    await Promise.all([replacement, linking]);
+
+    const links = await prisma.lessonSource.findMany({ where: { lessonId: lesson.id } });
+
+    expect(links.map((link) => link.sourceId)).toStrictEqual([next.id]);
+  });
+
   it("links no law whose change checks couldn't be scheduled, so the next attempt links it again", async () => {
     const [lesson, law] = await Promise.all([
       libraryLessonFixture({ language: "pt" }),
