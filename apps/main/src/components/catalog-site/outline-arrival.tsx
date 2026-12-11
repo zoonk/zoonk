@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { UNFOLD_EVENT } from "./outline-more";
 
 function findLinkedChapter(): HTMLDetailsElement | null {
@@ -15,7 +15,8 @@ function findLinkedChapter(): HTMLDetailsElement | null {
  * after the outline, so the groups listen before it looks.
  */
 export function OutlineArrival() {
-  useEffect(() => {
+  // Before the router scrolls to the address's target after a tap, so the chapter is there to reach.
+  useLayoutEffect(() => {
     const arrive = () => {
       const chapter = findLinkedChapter();
 

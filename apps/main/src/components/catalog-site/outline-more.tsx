@@ -1,8 +1,7 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 /** The browser's event for revealing hidden content to reach what's sought; the outline's arrival sends it too. */
 export const UNFOLD_EVENT = "beforematch";
@@ -23,9 +22,17 @@ export function OutlineMore({
   const [open, setOpen] = useState(false);
   const folded = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = folded.current;
-    const unfold = () => flushSync(() => setOpen(true));
+
+    // Shown at once, before the router scrolls to the link's target; the state follows.
+    const unfold = () => {
+      if (element) {
+        element.hidden = false;
+      }
+
+      setOpen(true);
+    };
 
     element?.addEventListener(UNFOLD_EVENT, unfold);
     return () => element?.removeEventListener(UNFOLD_EVENT, unfold);
