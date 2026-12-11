@@ -53,10 +53,11 @@ function DemoContent({
       return (
         <DemoLesson
           answered={story.answered}
-          finished={story.finished ?? false}
+          finished={story.finished}
           back={back}
           language={language}
           lesson={story.lesson}
+          tutor={story.tutor}
         />
       );
     case "level":

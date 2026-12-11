@@ -3,7 +3,12 @@ import { getAppLocale } from "@/i18n/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-import { type DemoLessonStory, type DemoStep, toCheckSteps } from "./demo-exam-lesson";
+import {
+  type DemoLessonStory,
+  type DemoStep,
+  getPercentTutor,
+  toCheckSteps,
+} from "./demo-exam-lesson";
 
 /** The months a chart of a shop's sales runs over. */
 const SALES_MONTHS = ["2026-03-01", "2026-04-01", "2026-05-01"];
@@ -145,7 +150,12 @@ export async function getPercentScreens(): Promise<{ chart: DemoStep; worked: De
 
 /** A question from an earlier lesson, back in a review. */
 export async function getReviewLesson(): Promise<DemoLessonStory> {
-  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const [t, locale, tutor] = await Promise.all([
+    getExtracted("marketing"),
+    getAppLocale(),
+    getPercentTutor(),
+  ]);
+
   const number = new Intl.NumberFormat(getFormattingLocale(locale));
   const percent = new Intl.NumberFormat(getFormattingLocale(locale), { style: "percent" });
   const price = 40;
@@ -193,5 +203,6 @@ export async function getReviewLesson(): Promise<DemoLessonStory> {
       id: "exampleReviewTitle",
       message: "Review",
     }),
+    tutor,
   };
 }

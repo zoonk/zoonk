@@ -11,12 +11,16 @@ import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech
 import { useLessonPlayer } from "@zoonk/player/lesson/lesson-player-context";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
+import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
 import { rightAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
+import { getExampleTutorConnection } from "@zoonk/player/questions/example-tutor";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { type DemoLessonStory, type DemoQuestion, type DemoStep } from "./demo-exam-lesson";
+import { DEMO_BUDDY } from "./demo-tutor";
+import { type DemoLessonTutor } from "./demo-tutor-story";
 
 const noVoice: VoiceText = () => Promise.resolve({ limit: null, status: "failed" });
 
@@ -71,6 +75,7 @@ type DemoLessonProps = {
   back: string;
   language: string;
   lesson: DemoLessonStory;
+  tutor: DemoLessonTutor;
 };
 
 /** With `answered`, the first question shows as just answered right: a missed one, back again. */
@@ -105,7 +110,23 @@ function FinishLesson({ enabled }: { enabled: boolean }) {
   return null;
 }
 
-function DemoLessonPlayer({ answered, back, finished, language, lesson }: DemoLessonProps) {
+/** The buddy beside the lesson, as a learner has it, answering its suggestions from the story. */
+function useDemoTutor({ answers, suggestions }: DemoLessonTutor): LessonTutorConfig {
+  return useMemo(
+    () => ({
+      buddy: DEMO_BUDDY,
+      canAsk: true,
+      connection: getExampleTutorConnection(answers),
+      navigation: { linkComponent: Link, loginHref: "/start", subscriptionHref: "/pricing" },
+      suggestions,
+    }),
+    [answers, suggestions],
+  );
+}
+
+function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }: DemoLessonProps) {
+  const lessonTutor = useDemoTutor(tutor);
+
   const playable = useMemo(
     (): PlayableLibraryLesson => ({
       canDo: null,
@@ -144,6 +165,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson }: DemoLe
           signUp: "/start",
           upgrade: "/pricing",
         }}
+        tutor={lessonTutor}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
         <CheckFirstAnswer enabled={firstAnswer !== null} />

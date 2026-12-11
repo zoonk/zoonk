@@ -1,9 +1,13 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
+import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type ExampleTutorAnswers } from "@zoonk/player/questions/example-tutor";
+import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
+import { type DemoTutorAnswers } from "./demo-exam-lesson";
 
 /** A finished question and answer in the buddy's conversation; a proposed change rides on an answer. */
 type DemoTutorTurn = { answer: string; planChange: PlanChangeView | null; question: string };
@@ -123,6 +127,29 @@ export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
   };
 
   return { greeting, turns: [turns[asked]] };
+}
+
+/** The buddy beside an example lesson: the questions it suggests, and what it answers to each. */
+export type DemoLessonTutor = {
+  answers: ExampleTutorAnswers;
+  suggestions: LessonTutorSuggestion[];
+};
+
+export async function getLessonTutor(answers: DemoTutorAnswers): Promise<DemoLessonTutor> {
+  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+
+  return {
+    answers: {
+      suggestions: answers,
+      typed: t({
+        description:
+          "The study buddy's answer when a visitor types their own question beside an example lesson on a public page, where it can only answer the questions it suggests.",
+        message:
+          "This lesson is an example, so here I can only answer the questions I suggest. In your own lessons, ask me anything about what's on your screen.",
+      }),
+    },
+    suggestions: await wordTutorSuggestions(locale),
+  };
 }
 
 /** What the buddy remembers about the same learner, as their memory page lists it. */

@@ -120,5 +120,25 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
       description: "A lesson's title in an example study plan on a public page.",
       message: "Taking a taxi",
     }),
+    tutor: {
+      deeper: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "With someone you've just met, the polite words do the work your tone can't: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don't mean it.",
+      }),
+      example: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "At a café it's the same: greet, say what you'd like, then add *please*. The greeting changes with the time of day, the rest stays.",
+      }),
+      simpler: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "With a driver you've just met, say hello, say where you're going and add *please*. That's polite without sounding stiff.",
+      }),
+    },
   };
 }

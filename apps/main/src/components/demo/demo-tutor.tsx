@@ -10,7 +10,7 @@ import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useMemo } from "react";
 import { type DemoTutorStory } from "./demo-tutor-story";
 
-const DEMO_BUDDY: LearnBuddy = {
+export const DEMO_BUDDY: LearnBuddy = {
   beltColor: "white",
   energy: null,
   glasses: "round",

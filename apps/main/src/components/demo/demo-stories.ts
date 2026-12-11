@@ -35,7 +35,13 @@ import {
   getReminderStory,
   getUnderstoodStory,
 } from "./demo-study-story";
-import { type DemoTutorStory, getMemoryStory, getTutorStory } from "./demo-tutor-story";
+import {
+  type DemoLessonTutor,
+  type DemoTutorStory,
+  getLessonTutor,
+  getMemoryStory,
+  getTutorStory,
+} from "./demo-tutor-story";
 import {
   type DemoCriterionCard,
   type DemoWritingStory,
@@ -47,7 +53,13 @@ export type DemoStory =
   | { kind: "certificate"; facts: CertificateFacts }
   | { kind: "criterion"; card: DemoCriterionCard }
   | { kind: "duel"; duel: DemoDuelStory }
-  | { kind: "lesson"; answered: boolean; finished?: boolean; lesson: DemoLessonStory }
+  | {
+      kind: "lesson";
+      answered: boolean;
+      finished: boolean;
+      lesson: DemoLessonStory;
+      tutor: DemoLessonTutor;
+    }
   | { kind: "level"; level: DemoLevelStory }
   | { kind: "mockReview"; review: DemoReviewStory }
   | { kind: "memory"; memory: MemoryView }
@@ -71,13 +83,16 @@ async function getMaterialPlanStory(): Promise<DemoStory> {
   return { kind: "plan", today: toToday(plan) };
 }
 
-function lessonStory(lesson: DemoLessonStory, finished = false): DemoStory {
-  return { answered: false, finished, kind: "lesson", lesson };
+async function lessonStory(
+  lesson: DemoLessonStory,
+  { answered = false, finished = false }: { answered?: boolean; finished?: boolean } = {},
+): Promise<DemoStory> {
+  return { answered, finished, kind: "lesson", lesson, tutor: await getLessonTutor(lesson.tutor) };
 }
 
 async function getPercentLesson(screen: "chart" | "worked"): Promise<DemoLessonStory> {
-  const [screens, { title }] = await Promise.all([getPercentScreens(), getExamLesson()]);
-  return { presses: screen === "worked" ? 2 : undefined, steps: [screens[screen]], title };
+  const [screens, { title, tutor }] = await Promise.all([getPercentScreens(), getExamLesson()]);
+  return { presses: screen === "worked" ? 2 : undefined, steps: [screens[screen]], title, tutor };
 }
 
 async function getCriterionStory(id: string): Promise<DemoStory> {
@@ -105,17 +120,17 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   }),
   duel: async () => ({ duel: await getDuelStory({ won: false }), kind: "duel" }),
   "duel-won": async () => ({ duel: await getDuelStory({ won: true }), kind: "duel" }),
-  "exam-question": async () => ({ answered: false, kind: "lesson", lesson: await getExamLesson() }),
+  "exam-question": async () => lessonStory(await getExamLesson()),
   "lesson-chart": async () => lessonStory(await getPercentLesson("chart")),
   "lesson-customers": async () => lessonStory(await getCustomersLesson()),
   "lesson-dialogue": async () => lessonStory(await getDialogueLesson()),
-  "lesson-done": async () => lessonStory(await getPercentLesson("chart"), true),
+  "lesson-done": async () => lessonStory(await getPercentLesson("chart"), { finished: true }),
   "lesson-light": async () => lessonStory(await getLightLesson()),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),
   "lesson-try": async () => lessonStory(await getExamLesson()),
   "lesson-worked": async () => lessonStory(await getPercentLesson("worked")),
   "level-result": async () => ({ kind: "level", level: await getLevelStory() }),
-  mistake: async () => ({ answered: true, kind: "lesson", lesson: await getExamLesson() }),
+  mistake: async () => lessonStory(await getExamLesson(), { answered: true }),
   "mistake-try": async () => lessonStory(await getExamLesson()),
   "mock-result": async () => ({ kind: "mock", mock: await getMockStory() }),
   "mock-review": async () => ({ kind: "mockReview", review: await getMockReviewStory() }),

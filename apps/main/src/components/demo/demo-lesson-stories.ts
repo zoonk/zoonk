@@ -55,6 +55,26 @@ export async function getSqlLesson(): Promise<DemoLessonStory> {
       description: "A lesson's title in an example study plan on a public page.",
       message: "Matching rows from two tables",
     }),
+    tutor: {
+      deeper: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty.",
+      }),
+      example: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts each book's author next to its title.",
+      }),
+      simpler: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "`JOIN` puts two tables side by side and lines up the rows that belong together. `ON` says how to tell: an order's `customer_id` is the same as its customer's `id`.",
+      }),
+    },
   };
 }
 
@@ -135,6 +155,26 @@ export async function getCustomersLesson(): Promise<DemoLessonStory> {
       description: "A lesson's title in an example study plan on a public page.",
       message: "Where they already look",
     }),
+    tutor: {
+      deeper: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be.",
+      }),
+      example: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "A dog walker starts with the neighbors on their street, puts a note up at the vet and asks each happy owner to tell one friend. Soon most new clients come from those friends.",
+      }),
+      simpler: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "Most first customers already know you or someone close to you. So start where people already see you: friends, a local fair, the social media you already use.",
+      }),
+    },
   };
 }
 
@@ -186,5 +226,25 @@ export async function getLightLesson(): Promise<DemoLessonStory> {
       description: "A lesson's title in an example study plan on a public page.",
       message: "Both at once",
     }),
+    tutor: {
+      deeper: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both.",
+      }),
+      example: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "Electrons do it too. Fired through two slits, they build the same stripes as light, even though each electron lands as a single dot.",
+      }),
+      simpler: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look.",
+      }),
+    },
   };
 }

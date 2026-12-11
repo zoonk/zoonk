@@ -1,5 +1,6 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
+import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 
@@ -16,8 +17,16 @@ export type DemoStep =
   | { kind: "explanation"; content: object }
   | { kind: "workedExample"; content: object };
 
+/** What the buddy beside the lesson answers to each question it suggests. */
+export type DemoTutorAnswers = Record<LessonScreenSuggestion, string>;
+
 /** `presses`: how many times a still presses Enter first, such as to show a worked example's steps. */
-export type DemoLessonStory = { presses?: number; steps: readonly DemoStep[]; title: string };
+export type DemoLessonStory = {
+  presses?: number;
+  steps: readonly DemoStep[];
+  title: string;
+  tutor: DemoTutorAnswers;
+};
 
 export function toCheckSteps(questions: readonly DemoQuestion[]): DemoStep[] {
   return questions.map((question) => ({ kind: "check", question }));
@@ -36,9 +45,54 @@ const SHARES = {
   step: 0.1,
 };
 
+/** A ticket's price before and after it goes up, for the buddy's other example. */
+const TICKET = { after: 100, before: 80 };
+
+/** The buddy's answers beside a lesson on percent change. */
+export async function getPercentTutor(): Promise<DemoTutorAnswers> {
+  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const number = new Intl.NumberFormat(getFormattingLocale(locale));
+  const percent = new Intl.NumberFormat(getFormattingLocale(locale), { style: "percent" });
+  const change = TICKET.after - TICKET.before;
+
+  return {
+    deeper: t({
+      description:
+        "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+      message:
+        "A percent change always compares with **where it started**. That's why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number.",
+      values: { step: percent.format(SHARES.step) },
+    }),
+    example: t({
+      description:
+        "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+      message:
+        "A ticket costs {before} and goes up to {after}. The change is {change}, and it started at {before}: {change} ÷ {before} = {share}. The price rose **{percent}**.",
+      values: {
+        after: number.format(TICKET.after),
+        before: number.format(TICKET.before),
+        change: number.format(change),
+        percent: percent.format(change / TICKET.before),
+        share: number.format(change / TICKET.before),
+      },
+    }),
+    simpler: t({
+      description:
+        "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+      message:
+        "A percent change asks how big the change is **next to where you started**. Take the change, divide it by the starting number, and write it as a percent.",
+    }),
+  };
+}
+
 /** The questions an exam prep page lets a visitor try: percent change, which every country's exams ask. */
 export async function getExamLesson(): Promise<DemoLessonStory> {
-  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const [t, locale, tutor] = await Promise.all([
+    getExtracted("marketing"),
+    getAppLocale(),
+    getPercentTutor(),
+  ]);
+
   const number = new Intl.NumberFormat(getFormattingLocale(locale));
   const percent = new Intl.NumberFormat(getFormattingLocale(locale), { style: "percent" });
 
@@ -171,5 +225,6 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
       description: "An example lesson's title on a public page.",
       message: "Percent change",
     }),
+    tutor,
   };
 }
