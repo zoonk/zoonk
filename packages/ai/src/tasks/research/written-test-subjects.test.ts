@@ -28,6 +28,7 @@ function subject(name: string, group: string | null): Subject {
     group,
     matrix: [],
     name,
+    onlyFor: [],
     otherGroups: [],
     partOf: null,
     passages: [],

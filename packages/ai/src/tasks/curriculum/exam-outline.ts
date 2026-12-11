@@ -7,6 +7,8 @@ type ExamSubject = {
   /** How many of the choice's options each candidate takes; one when absent. */
   choiceTake?: number;
   name: string;
+  /** The options whose candidates alone sit it: like an option's, no other skill builds on its. */
+  onlyFor?: string[];
   /**
    * What learners call a long-named subject ("Professional Ethics"): an area by it is this subject.
    */
@@ -61,6 +63,9 @@ function describeSubject({
   const details = [
     subject.group,
     subject.choiceGroup ? describeChoice(subject) : null,
+    subject.onlyFor
+      ? `only candidates of ${subject.onlyFor.map((name) => `"${name}"`).join(", ")} sit it`
+      : null,
     subject.questions === null ? null : `${subject.questions} questions`,
     subject.weight === null ? null : `weight ${Math.round(subject.weight * PERCENT)}%`,
   ].filter(Boolean);
@@ -221,7 +226,10 @@ function findMainSubject(refs: readonly TopicRef[]): number {
   );
 }
 
-/** Never on another option of a choice: a learner may take that one and never study it. */
+/**
+ * Never on another option of a choice, or on a subject only some options sit: a learner may take
+ * another and never study it.
+ */
 export function canBuildOn({
   area,
   outline,
@@ -232,7 +240,7 @@ export function canBuildOn({
   prerequisiteArea: string;
 }): boolean {
   const isOption = outline.subjects.some(
-    (subject) => subject.choiceGroup && subject.name === prerequisiteArea,
+    (subject) => (subject.choiceGroup || subject.onlyFor) && subject.name === prerequisiteArea,
   );
 
   return !isOption || area === prerequisiteArea;

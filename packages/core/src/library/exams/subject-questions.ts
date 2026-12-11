@@ -158,7 +158,12 @@ function splitPartQuestions({ part, structure, subject }: SubjectPart): number |
       !isInsideAnother({ structure, subject: item }),
   );
 
-  const places = listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects: siblings });
+  const places = listCountedSubjects({
+    all: structure.subjects,
+    choiceGroups: structure.choiceGroups,
+    subjects: siblings,
+  });
+
   const counts = places.map((item) => getNoticeQuestions({ part, structure, subject: item }));
 
   const open = counts.filter((count) => count === null).length;

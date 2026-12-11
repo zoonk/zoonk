@@ -134,6 +134,8 @@ const extractionSchema = z.object({
       choiceGroup: z.string().nullable(),
       group: z.string().nullable(),
       name: z.string(),
+      /** The options of a choice whose candidates alone sit it (a specialty's own general part); else empty. */
+      onlyFor: z.array(z.string()),
       /** The other parts that test it too, when the notice tests it in more than one; else empty. */
       otherGroups: z.array(z.string()),
       /** The subject whose question count includes this one's. */
@@ -290,7 +292,7 @@ function describeCorrection(correction: ReadingCorrection): string {
     return describeWholeExamSubjects(correction);
   }
 
-  return `- The subjects' questions add up to ${correction.sum}, but the exam has ${correction.total}.`;
+  return `- The subjects' questions add up to ${correction.sum}, but the exam has ${correction.total}. When candidates of different options sit different subjects outside their own test, each subject not every candidate sits lists its options in \`onlyFor\`.`;
 }
 
 function getInstructions(corrections: readonly ReadingCorrection[]): string {

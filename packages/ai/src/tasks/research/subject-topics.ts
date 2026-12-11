@@ -13,7 +13,7 @@ type ReadSubject = BlueprintExtraction["subjects"][number];
 
 /** `passages`, where the reading found it, tell apart subjects that share a name across roles. */
 export type TopicSubject = Pick<ReadSubject, "choiceGroup" | "group" | "name"> &
-  Partial<Pick<ReadSubject, "passages">>;
+  Partial<Pick<ReadSubject, "onlyFor" | "passages">>;
 
 /** A subject's topics are read on their own, so only their read is told about them. */
 export function isTopicsCorrection(
@@ -23,10 +23,11 @@ export function isTopicsCorrection(
 }
 
 export function listTopicSubjects(extraction: BlueprintExtraction): TopicSubject[] {
-  return extraction.subjects.map(({ choiceGroup, group, name, passages }) => ({
+  return extraction.subjects.map(({ choiceGroup, group, name, onlyFor, passages }) => ({
     choiceGroup,
     group,
     name,
+    onlyFor,
     passages,
   }));
 }
