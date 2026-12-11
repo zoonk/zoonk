@@ -5,7 +5,7 @@ import { readLimitedBody } from "./read-limited-body";
 const INTERRUPTED = new Set(["ECONNRESET", "UND_ERR_BODY_TIMEOUT", "UND_ERR_SOCKET"]);
 const STRONG_ETAG = /^"[^"]*"$/u;
 const OK_STATUS = 200;
-export const PARTIAL_CONTENT_STATUS = 206;
+const PARTIAL_CONTENT_STATUS = 206;
 
 function wasInterrupted(error: Error): boolean {
   const cause: unknown = error.cause;
