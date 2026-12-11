@@ -70,7 +70,6 @@ fun DateLeaf(
         date.month
             .getDisplayName(DateTextStyle.SHORT_STANDALONE, locale)
             .uppercase(locale)
-            .trimEnd('.')
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
@@ -112,7 +111,7 @@ fun DateLeaf(
             maxLines = 1,
         )
         Text(
-            weekdayNames(locale).short[date.dayOfWeek].orEmpty(),
+            weekdayNames(locale).shortInSentence[date.dayOfWeek].orEmpty(),
             Modifier.padding(bottom = size.bottom),
             color = muted,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = size.label, lineHeight = size.label),
