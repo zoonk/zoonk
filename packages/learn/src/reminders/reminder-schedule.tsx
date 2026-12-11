@@ -41,7 +41,7 @@ export function ReminderTimeReadout({
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <BigQuantity className="text-6xl">{formatTime(time)}</BigQuantity>
         <span className="has-focus-visible:ring-ring/50 relative mb-1 shrink-0 rounded-lg has-focus-visible:ring-[3px]">
           <span
