@@ -60,6 +60,8 @@ enum AppLink: Equatable {
       return UUID(uuidString: conversationId).map { _ in .buddy(.conversation(id: conversationId)) }
     case (2, "mock", "new", _): return .route(.mockChooser)
     case (2, "plan", let subjectKey, _): return .route(.subject(subjectKey: subjectKey))
+    // Main's study page reads the active goal's maps, which the Mind maps page studies.
+    case (2, "mind-maps", "study", _): return .route(.mindMaps())
     case (2, "mind-maps", let id, _):
       return UUID(uuidString: id).map { _ in .route(.ownMindMap(id: id.lowercased())) }
     case (2, "map", let slug, _): return .route(.publicMindMap(slug: slug))

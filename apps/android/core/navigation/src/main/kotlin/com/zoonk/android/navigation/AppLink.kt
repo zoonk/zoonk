@@ -16,6 +16,8 @@ object AppLink {
 
     private val hosts = setOf("zoonk.com", "www.zoonk.com")
 
+    private val uuid = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
     /** Main's languages, which the app's translations match; English pages have no prefix (`localePrefix: "as-needed"`). */
     val languages = setOf("de", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", "tr")
 
@@ -345,7 +347,14 @@ object AppLink {
                     }
 
                     "mind-maps" -> {
-                        AppRoute.OwnMindMap(mindMapId = second)
+                        when {
+                            // Main's study page reads the active goal's maps, which the Mind maps page studies.
+                            second == "study" -> AppRoute.MindMaps()
+
+                            uuid.matches(second) -> AppRoute.OwnMindMap(mindMapId = second.lowercase())
+
+                            else -> null
+                        }
                     }
 
                     else -> {
