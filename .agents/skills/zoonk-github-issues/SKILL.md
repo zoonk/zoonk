@@ -56,7 +56,7 @@ For a bug someone hit using Zoonk's website or apps, follow [zoonk-bug-report](.
 
 Do not add architecture, file lists, scope/non-goals, implementation steps, acceptance checklists, tests, commands, or delivery phases by default. Include technical detail when the user asks for a specification or implementation task. Keep parent epics focused on the overall problem.
 
-A thread started for a find outside someone's task confirms the find before filing: follow [a find from another task](references/another-task.md).
+A thread started for a find outside someone's task confirms the find, and files it only when its checks don't settle the fix: follow [a find from another task](references/another-task.md).
 
 ## Type, priority, status, labels and links
 

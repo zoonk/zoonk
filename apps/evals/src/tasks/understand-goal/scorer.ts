@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
 const FULL = 10;
@@ -88,9 +88,7 @@ function matchesText({ pattern, value }: { pattern: RegExp | undefined; value: u
 }
 
 function checkExamSubjects({ expected, value }: { expected: ExpectedGoal; value: unknown }) {
-  const subjects = Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === "string")
-    : [];
+  const subjects = readStringArray(value);
 
   if (expected.examSubjects === undefined) {
     return true;
@@ -305,9 +303,7 @@ function checkTitle(goal: Record<string, unknown>): string[] {
 }
 
 function checkFollowUp({ expected, output }: { expected: UnderstandGoalExpected; output: Output }) {
-  const questions = Array.isArray(output.followUps)
-    ? output.followUps.filter((item): item is string => typeof item === "string")
-    : [];
+  const questions = readStringArray(output.followUps);
 
   if (expected.followUp === undefined) {
     return true;

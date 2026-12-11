@@ -2,7 +2,13 @@ import { generateText } from "ai";
 import { describe, expect, it, vi } from "vitest";
 import { readGatewayOptions } from "../_test-utils/gateway-options";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
-import { type LessonLaw, generateLessonLaws, toArticleNumber } from "./lesson-laws";
+import {
+  type LessonGuideline,
+  type LessonLaw,
+  generateLessonLaws,
+  stripYears,
+  toArticleNumber,
+} from "./lesson-laws";
 import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
@@ -49,10 +55,67 @@ describe(toArticleNumber, () => {
   });
 });
 
+function guideline(name: string, passageTerms: string[]): LessonGuideline {
+  return {
+    language: "en",
+    name,
+    officialDomains: ["https://www.asrm.org/"],
+    passageTerms,
+    publisher: "ASRM",
+    queries: ["ASRM recurrent pregnancy loss committee opinion 2012"],
+    searchTerms: [],
+  };
+}
+
+describe(stripYears, () => {
+  it.each([
+    ["Recurrent pregnancy loss (2012)", "Recurrent pregnancy loss"],
+    [
+      "Evaluation and treatment of recurrent pregnancy loss: a committee opinion, 2012",
+      "Evaluation and treatment of recurrent pregnancy loss: a committee opinion",
+    ],
+    ["2022 ESHRE guideline: recurrent pregnancy loss", "ESHRE guideline: recurrent pregnancy loss"],
+    ["Diretrizes de hipertensão arterial – 2020", "Diretrizes de hipertensão arterial"],
+    ["Hypertension in adults", "Hypertension in adults"],
+  ])("reads %j as %j", (name, stripped) => {
+    expect(stripYears(name)).toBe(stripped);
+  });
+});
+
 describe(generateLessonLaws, () => {
+  it("names a guideline by its subject, never an edition, and merges one named twice", async () => {
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({
+        guidelines: [
+          guideline("Recurrent pregnancy loss (2012)", ["clinical pregnancy"]),
+          guideline("recurrent pregnancy loss", ["hCG"]),
+          { ...guideline("Recurrent pregnancy loss", []), publisher: "ESHRE" },
+          { ...guideline("Early pregnancy loss", []), publisher: "ACOG" },
+        ],
+        laws: [],
+      }),
+    );
+
+    const { data } = await generateLessonLaws(LESSON);
+
+    expect(data.guidelines).toStrictEqual([
+      {
+        language: "en",
+        name: "Recurrent pregnancy loss",
+        officialDomains: ["asrm.org"],
+        passageTerms: ["clinical pregnancy", "hCG"],
+        publisher: "ASRM",
+        queries: ["ASRM recurrent pregnancy loss committee opinion"],
+        searchTerms: [],
+      },
+      expect.objectContaining({ name: "Recurrent pregnancy loss", publisher: "ESHRE" }),
+    ]);
+  });
+
   it("merges a law named twice and keeps the 3 most central", async () => {
     vi.mocked(generateText).mockResolvedValue(
       createGenerateTextResult({
+        guidelines: [],
         laws: [
           law("Constituição Federal de 1988", ["Art. 5º, LXVIII", "5º, LXIX"]),
           law("Lei nº 12.016/2009", ["1"]),
@@ -77,7 +140,7 @@ describe(generateLessonLaws, () => {
 
     vi.mocked(generateText).mockImplementation(async () => {
       options.push(await readGatewayOptions());
-      return createGenerateTextResult({ laws: [] });
+      return createGenerateTextResult({ guidelines: [], laws: [] });
     });
 
     const analytics = { contentScope: "shared" as const };

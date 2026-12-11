@@ -1,11 +1,11 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import {
   type PlacementQuickFormat,
   getPlacementQuickFormat,
 } from "../learner/placement/placement-quick-format";
 import { readLearnerExamContent } from "../library/exams/words/learner-exam";
+import { readItemSetTitle } from "../library/items/item-set-content";
 import { ITEM_WRITING_SKILL_SELECT } from "../library/items/item-writing-skill";
 import { listPastQuestionExamples } from "../library/items/past-question-examples";
 import { loadUsedSituations } from "../library/items/used-situations";
@@ -23,10 +23,6 @@ export type ItemSetTarget = {
   skills: PlacementItemSkill[];
   usedTitles: string[];
 };
-
-function readTitle(content: unknown): string | null {
-  return isJsonObject(content) && typeof content.title === "string" ? content.title : null;
-}
 
 /** Workflow bridge: goalId must come from the authenticated public boundary; non-exam goals return no targets. */
 export async function pickItemSetTargets({
@@ -67,7 +63,7 @@ export async function pickItemSetTargets({
     sets.filter((set) => !set.mockOnly).flatMap((set) => set.items.map((item) => item.skillId)),
   );
 
-  const usedTitles = sets.flatMap((set) => readTitle(set.content) ?? []);
+  const usedTitles = sets.flatMap((set) => readItemSetTitle(set.content) ?? []);
   const exam = toItemExam(blueprint);
   const format = getPlacementQuickFormat(readLearnerExamContent(blueprint).structure);
 

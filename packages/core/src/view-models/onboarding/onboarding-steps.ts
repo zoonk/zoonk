@@ -1,5 +1,5 @@
 import { type Goal, type ProfileQuestion } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { type CourseStart, readCourseStart } from "../../goals/course-start-details";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { isPlacementSkipped } from "../../learner/placement/placement-contract";
@@ -91,11 +91,7 @@ export function isClassTest(details: Record<string, unknown>): boolean {
 
 /** Includes explicitly skipped questions. */
 export function getAnsweredQuestions(details: Record<string, unknown>): string[] {
-  const answered = details.answered;
-
-  return Array.isArray(answered)
-    ? answered.filter((item): item is string => typeof item === "string")
-    : [];
+  return readStringArray(details.answered);
 }
 
 /** An explicit no-deadline course answer stays undated when its exam notice is read again. */

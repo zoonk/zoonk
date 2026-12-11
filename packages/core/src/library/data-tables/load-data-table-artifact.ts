@@ -7,7 +7,7 @@ import { type DataTableDocument } from "@zoonk/ai/tasks/data-tables/read-data-ta
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { PermanentDocumentError, fetchDocument, toSourceUrl } from "../sources/fetch-document";
-import { isOfficialSite } from "../sources/law-identity";
+import { isOfficialSite } from "../sources/source-lookup-identity";
 import { parseFetchedWebDocument, storeWebSource } from "../sources/web-sources";
 import { type DataGrid, readDataGrids } from "./data-grids";
 

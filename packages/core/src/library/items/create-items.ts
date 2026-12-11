@@ -2,6 +2,7 @@ import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-
 import { type Item } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { type ImageAnalytics } from "../media/_utils/draw-library-image";
 import { drawItemImage, getItemImageRequest, loadItemImageScope } from "../media/item-images";
 import { type DataTables, toTableSourceVersion } from "../quality/_utils/table-cells";
@@ -88,7 +89,17 @@ async function storeBatch({
       skillIds: [skillId],
     });
 
-    const sources = entries.map((entry) => source ?? entry.tableSource);
+    const sources = entries.map((entry) =>
+      shared.sourceCitation ? source : (entry.tableSource ?? source),
+    );
+
+    await scheduleFreshnessChecks({
+      db: transaction,
+      targets: [...new Set(sources.flatMap((entry) => entry?.sourceId ?? []))].map((sourceId) => ({
+        kind: "source" as const,
+        sourceId,
+      })),
+    });
 
     const created = await transaction.item.createManyAndReturn({
       data: entries.map(({ item, mediaAssetId }, index) => ({

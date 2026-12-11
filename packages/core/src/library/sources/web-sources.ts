@@ -8,6 +8,7 @@ import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
 import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { getSourceValidUntil } from "./freshness-schedule";
 import { hashDocument, hashFirstReading, parseDocument } from "./parse-document";
+import { keepPublicFileCopy } from "./public-file-copy";
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
 import {
@@ -27,6 +28,8 @@ export type StoreWebSourceInput = {
   publisher: string | null;
   title: string;
   topic: SourceTopic;
+  /** A guideline's edition when its title doesn't name it, which a later reading of new text drops. */
+  edition?: string | null;
   /** Checks the address the fetch ended at, after redirects; a page it rejects is never stored. */
   acceptUrl?: (url: string) => boolean;
 };
@@ -55,6 +58,11 @@ export async function fetchAndParse(url: string, topic?: SourceTopic) {
   return parseFetchedWebDocument(await fetchDocument(url), topic);
 }
 
+export function toDownload(fetched: Awaited<ReturnType<typeof fetchAndParse>>) {
+  const { contentHash, contentType, document } = fetched;
+  return { bytes: document.bytes, contentHash, contentType };
+}
+
 /** Only a source an older reader stored needs the first reading's hash to tell a re-read apart. */
 function hashStoredReading({
   fetched,
@@ -67,21 +75,25 @@ function hashStoredReading({
 }
 
 function toStructure({
+  edition,
   parsed,
   topic,
 }: {
+  edition?: string | null;
   parsed: { images: unknown[]; pages: number | null };
   topic: SourceTopic;
 }): SourceStructure {
-  return { images: parsed.images.length, pages: parsed.pages, topic };
+  return { ...(edition && { edition }), images: parsed.images.length, pages: parsed.pages, topic };
 }
 
 function toSourceContent({
+  edition,
   fetched,
   now,
   topic,
   validUntil,
 }: {
+  edition?: string | null;
   fetched: Awaited<ReturnType<typeof fetchAndParse>>;
   now: Date;
   topic: SourceTopic;
@@ -93,7 +105,7 @@ function toSourceContent({
     fetchedAt: now,
     mimeType: fetched.contentType,
     readVersion: SOURCE_READ_VERSION,
-    structure: toStructure({ parsed: fetched.parsed, topic }),
+    structure: toStructure({ edition, parsed: fetched.parsed, topic }),
     validUntil,
   };
 }
@@ -145,6 +157,7 @@ export async function storeWebSource(
   const now = new Date();
 
   const content = toSourceContent({
+    edition: input.edition,
     fetched,
     now,
     topic: input.topic,
@@ -160,15 +173,38 @@ export async function storeWebSource(
     await retitleFileNameSource({ sourceId: stored.id, title: input.title });
   }
 
-  if (stored && stored.contentHash !== content.contentHash) {
-    return saveChangedContent({
-      content,
-      firstReadingHash: await hashStoredReading({ fetched, readVersion: stored.readVersion }),
-      sourceId: stored.id,
-      topic: input.topic,
-    });
-  }
+  const saved =
+    stored && stored.contentHash !== content.contentHash
+      ? await saveChangedContent({
+          content,
+          firstReadingHash: await hashStoredReading({ fetched, readVersion: stored.readVersion }),
+          sourceId: stored.id,
+          topic: input.topic,
+        })
+      : await upsertWebSource({ content, fetched, identityKey, input, where });
 
+  await keepPublicFileCopy({
+    download: toDownload(fetched),
+    previousHash: stored?.contentHash,
+    sourceId: saved.id,
+  });
+
+  return saved;
+}
+
+function upsertWebSource({
+  content,
+  fetched,
+  identityKey,
+  input,
+  where,
+}: {
+  content: ReturnType<typeof toSourceContent>;
+  fetched: Awaited<ReturnType<typeof fetchAndParse>>;
+  identityKey: string;
+  input: StoreWebSourceInput;
+  where: { languageIdentity: { identityKey: string; language: string } };
+}): Promise<WebSource> {
   return prisma.source.upsert({
     create: {
       ...content,
@@ -253,25 +289,27 @@ export async function refreshWebSource(sourceId: string): Promise<SourceRefresh 
 
   const validUntil = topic === "exam" ? undefined : getSourceValidUntil({ fetchedAt: now, topic });
 
-  if (fetched.contentHash === source.contentHash) {
-    const updated = await prisma.source.update({
-      data: { fetchedAt: now, readVersion: SOURCE_READ_VERSION, validUntil },
-      omit: { extractedText: true },
-      where: { id: source.id },
-    });
+  const status = fetched.contentHash === source.contentHash ? "unchanged" : "changed";
 
-    return { source: updated, status: "unchanged" };
-  }
+  const saved =
+    status === "unchanged"
+      ? await prisma.source.update({
+          data: { fetchedAt: now, readVersion: SOURCE_READ_VERSION, validUntil },
+          omit: { extractedText: true },
+          where: { id: source.id },
+        })
+      : await saveChangedContent({
+          content: toSourceContent({ fetched, now, topic, validUntil }),
+          firstReadingHash: await hashStoredReading({ fetched, readVersion: source.readVersion }),
+          sourceId: source.id,
+          topic,
+        });
 
-  const content = toSourceContent({ fetched, now, topic, validUntil });
+  await keepPublicFileCopy({
+    download: toDownload(fetched),
+    previousHash: source.contentHash,
+    sourceId: source.id,
+  });
 
-  return {
-    source: await saveChangedContent({
-      content,
-      firstReadingHash: await hashStoredReading({ fetched, readVersion: source.readVersion }),
-      sourceId: source.id,
-      topic,
-    }),
-    status: "changed",
-  };
+  return { source: saved, status };
 }

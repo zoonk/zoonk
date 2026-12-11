@@ -225,7 +225,7 @@ private fun requestCopy(request: TodayUploadRequest): RequestCopy {
         request.reason == TodayUploadRequest.Reason.UNVERIFIED -> {
             RequestCopy(
                 stringResource(R.string.research_unverified_title),
-                stringResource(if (notice) R.string.research_unverified_notice_body else R.string.research_unverified_guide_body),
+                stringResource(if (notice) R.string.research_notice_body else R.string.research_guide_body),
                 stringResource(if (notice) R.string.research_notice_action else R.string.research_guide_action),
             )
         }

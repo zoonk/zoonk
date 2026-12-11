@@ -36,17 +36,19 @@ function evalImageFile(relativePath: string) {
 }
 
 export async function saveEvalImage({
+  background,
   image,
   modelId,
   runId,
   taskId,
 }: {
+  background?: string;
   image: Uint8Array;
   modelId: string;
   runId: string;
   taskId: string;
 }): Promise<string> {
-  const { data: optimized, error } = await optimizeImage({ image: Buffer.from(image) });
+  const { data: optimized, error } = await optimizeImage({ background, image: Buffer.from(image) });
 
   if (error) {
     throw error;

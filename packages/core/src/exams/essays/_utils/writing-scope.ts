@@ -2,7 +2,7 @@ import { toNameWords } from "@zoonk/utils/name-words";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { type listWrittenTasks } from "../../../library/exams/written-tasks";
 import { namesMatch } from "../../_utils/name-match";
-import { findChosenOptions, listChoiceGroups } from "../../choices/choice-groups";
+import { findChosenOptions, isTakenWith, listChoiceGroups } from "../../choices/choice-groups";
 import { type ExamPicks } from "../../choices/exam-choices";
 import { type WritingNeedsChoice } from "../writing-contract";
 
@@ -73,7 +73,13 @@ export function getWritingScope({
 
   // An unlinked task that names no subject group can still depend on any choice in the exam.
   const relevant = scoped
-    ? groups.filter((group) => group.options.some((option) => candidates.includes(option)))
+    ? groups.filter((group) =>
+        group.options.some(
+          (option) =>
+            candidates.includes(option) ||
+            candidates.some((subject) => subject.onlyFor?.includes(option.name)),
+        ),
+      )
     : groups;
 
   const choices = relevant.flatMap((group) => {
@@ -84,9 +90,12 @@ export function getWritingScope({
 
   const options = new Set(groups.flatMap((group) => group.options.map((option) => option.name)));
   const chosen = new Set(choices.map((choice) => choice.subject));
+  const names = new Set(structure.subjects.map((subject) => subject.name));
 
   const subjects = candidates.filter(
-    (subject) => !options.has(subject.name) || chosen.has(subject.name),
+    (subject) =>
+      (!options.has(subject.name) || chosen.has(subject.name)) &&
+      isTakenWith({ names, subject, taken: chosen }),
   );
 
   const missing = relevant

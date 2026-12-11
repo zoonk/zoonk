@@ -2,10 +2,9 @@ import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sour
 import { type UploadVisibility } from "@zoonk/ai/tasks/research/upload-visibility";
 import { readPage } from "@zoonk/core/library/sources/read-page";
 import { type SharedUpload, shareSourceUpload } from "@zoonk/core/library/sources/share-upload";
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { isSameDocumentTitle } from "../_utils/title-match";
-
-const ANY_COUNTRY = "ZZ";
 
 /** Only the title and publisher are searched, never the file's content. */
 export async function findPublisherCopiesStep({

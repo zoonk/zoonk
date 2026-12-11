@@ -32,7 +32,7 @@
     "db:reset": "prisma migrate reset",
     "db:reset:e2e": "node ../../scripts/run-test-env.mts e2e prisma migrate reset",
     "db:reset:test": "node ../../scripts/run-test-env.mts test prisma migrate reset",
-    "db:sync-content": "tsx src/prisma/sync-content.ts",
+    "db:sync-content": "tsx --env-file-if-exists=.env src/prisma/sync-content.ts",
     "db:seed": "prisma db seed",
     "db:seed:e2e": "node ../../scripts/run-test-env.mts e2e prisma db seed",
     "prisma:seed": "tsx src/prisma/seed.ts && pnpm --filter @zoonk/core seed",
@@ -54,7 +54,6 @@
     "@types/pg": "8.23.1",
     "@zoonk/ai": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
-    "dotenv": "18.0.10",
     "prisma": "7.10.1",
     "tsx": "catalog:",
     "typescript": "catalog:"

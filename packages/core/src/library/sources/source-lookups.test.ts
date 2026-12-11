@@ -4,9 +4,9 @@ import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockDecision, uniqueWord } from "../identity/_test-utils/identity-mocks";
-import { canLookUpLaw, isOfficialSite } from "./law-identity";
-import { findStoredLawSource, readLawLookup, recordLawLookup } from "./law-sources";
 import { SOURCE_READ_VERSION } from "./source-contract";
+import { canLookUpSource, isOfficialSite } from "./source-lookup-identity";
+import { findStoredSource, readSourceLookup, recordSourceLookup } from "./source-lookups";
 
 const LAW_OPENING =
   "LEI Nº 12.813, DE 16 DE MAIO DE 2013. Dispõe sobre o conflito de interesses no exercício de cargo ou emprego do Poder Executivo federal.";
@@ -16,12 +16,43 @@ const FIRST_ARTICLE =
 
 function lawRequest(word: string) {
   return {
-    country: "BR",
+    issuer: "BR",
+    kind: "law" as const,
     language: "pt",
     name: word,
     officialDomains: ["planalto.gov.br", "camara.leg.br"],
+    queries: [],
     searchTerms: [word],
   };
+}
+
+function guidelineRequest(word: string) {
+  return {
+    issuer: "ASRM",
+    kind: "guideline" as const,
+    language: "en",
+    name: word,
+    officialDomains: ["asrm.org"],
+    queries: [],
+    searchTerms: [word],
+  };
+}
+
+function storedGuideline({
+  word,
+  ...attrs
+}: Parameters<typeof sourceFixture>[0] & { word: string }) {
+  return sourceFixture({
+    extractedText: `Recurrent pregnancy loss: a committee opinion ${word}. Pregnancy loss is defined as`,
+    language: "en",
+    mimeType: "text/html",
+    readVersion: SOURCE_READ_VERSION,
+    structure: { images: 0, pages: null, topic: "guideline" },
+    title: `Recurrent pregnancy loss ${word}`,
+    url: `https://www.asrm.org/practice-guidance/${word}`,
+    validUntil: new Date(Date.now() + 10 * MS_PER_DAY),
+    ...attrs,
+  });
 }
 
 function storedLaw({
@@ -42,34 +73,34 @@ function storedLaw({
   });
 }
 
-describe(readLawLookup, () => {
+describe(readSourceLookup, () => {
   it("answers for 30 days, found or not, and counts a law's names written apart as one", async () => {
     const law = lawRequest(uniqueWord());
     const source = await storedLaw({ word: uniqueWord() });
 
-    await expect(readLawLookup(law)).resolves.toBeNull();
+    await expect(readSourceLookup(law)).resolves.toBeNull();
 
-    await recordLawLookup({ law, sourceId: null });
+    await recordSourceLookup({ source: law, sourceId: null });
 
-    await expect(readLawLookup(law)).resolves.toStrictEqual({ sourceId: null });
+    await expect(readSourceLookup(law)).resolves.toStrictEqual({ sourceId: null });
 
-    await recordLawLookup({
-      law: { ...law, name: ` ${law.name.toUpperCase()}.` },
+    await recordSourceLookup({
+      source: { ...law, name: ` ${law.name.toUpperCase()}.` },
       sourceId: source.id,
     });
 
-    await expect(readLawLookup(law)).resolves.toStrictEqual({ sourceId: source.id });
+    await expect(readSourceLookup(law)).resolves.toStrictEqual({ sourceId: source.id });
 
-    await prisma.lawLookup.updateMany({
+    await prisma.sourceLookup.updateMany({
       data: { checkedAt: new Date(Date.now() - 31 * MS_PER_DAY) },
       where: { sourceId: source.id },
     });
 
-    await expect(readLawLookup(law)).resolves.toBeNull();
+    await expect(readSourceLookup(law)).resolves.toBeNull();
   });
 });
 
-describe(findStoredLawSource, () => {
+describe(findStoredSource, () => {
   beforeEach(() => {
     vi.resetAllMocks();
   });
@@ -79,7 +110,7 @@ describe(findStoredLawSource, () => {
     const law = await storedLaw({ word });
     const decision = mockDecision(law.id);
 
-    await expect(findStoredLawSource(lawRequest(word))).resolves.toBe(law.id);
+    await expect(findStoredSource({ source: lawRequest(word) })).resolves.toBe(law.id);
 
     expect(decision.mock.calls[0]?.[0].candidates).toStrictEqual([
       {
@@ -104,7 +135,7 @@ describe(findStoredLawSource, () => {
 
     mockDecision(mirror.id);
 
-    await expect(findStoredLawSource(lawRequest(word))).resolves.toBeNull();
+    await expect(findStoredSource({ source: lawRequest(word) })).resolves.toBeNull();
     expect(decideLibraryIdentity).not.toHaveBeenCalled();
     expect(cut.id).not.toBe(mirror.id);
   });
@@ -114,8 +145,44 @@ describe(findStoredLawSource, () => {
     const law = await storedLaw({ readVersion: 0, word });
     mockDecision(law.id);
 
-    await expect(findStoredLawSource(lawRequest(word))).resolves.toBeNull();
+    await expect(findStoredSource({ source: lawRequest(word) })).resolves.toBeNull();
     expect(decideLibraryIdentity).not.toHaveBeenCalled();
+  });
+
+  it("keeps a guideline cut at the length limit, but never a replaced edition or the one a check replaces", async () => {
+    const word = uniqueWord();
+
+    const [current, replaced, cut] = await Promise.all([
+      storedGuideline({ word }),
+      storedGuideline({ word: `${word}-old` }),
+      storedGuideline({
+        extractedText: "Recurrent pregnancy loss ".padEnd(2_000_000, "x"),
+        word: `${word}-cut`,
+      }),
+    ]);
+
+    await prisma.source.update({ data: { replacedById: current.id }, where: { id: replaced.id } });
+
+    mockDecision(cut.id);
+
+    await expect(findStoredSource({ source: guidelineRequest(word) })).resolves.toBe(cut.id);
+
+    vi.mocked(decideLibraryIdentity).mockClear();
+    mockDecision(current.id);
+
+    await expect(
+      findStoredSource({
+        replaces: { edition: { opening: null, title: current.title }, sourceId: current.id },
+        source: guidelineRequest(word),
+      }),
+    ).resolves.toBeNull();
+
+    const offered = vi
+      .mocked(decideLibraryIdentity)
+      .mock.calls.flatMap(([input]) => input.candidates.map((candidate) => candidate.id));
+
+    expect(offered).not.toContain(current.id);
+    expect(offered).not.toContain(replaced.id);
   });
 });
 
@@ -135,20 +202,23 @@ describe(isOfficialSite, () => {
   });
 });
 
-describe(canLookUpLaw, () => {
-  it("looks up only a law with a country code, the text's language and its official sites", () => {
+describe(canLookUpSource, () => {
+  it("looks up only a law with a country code or a guideline with a publisher, the text's language and its official sites", () => {
     const law = lawRequest(uniqueWord());
+    const guideline = guidelineRequest(uniqueWord());
 
     expect(
       [
         law,
         { ...law, language: "pt-BR" },
-        { ...law, country: "BRA" },
-        { ...law, country: "" },
+        { ...law, issuer: "BRA" },
+        { ...law, issuer: "" },
         { ...law, language: "Portuguese" },
         { ...law, name: " . " },
         { ...law, officialDomains: [] },
-      ].map((request) => canLookUpLaw(request)),
-    ).toStrictEqual([true, true, false, false, false, false, false]);
+        guideline,
+        { ...guideline, issuer: " - " },
+      ].map((request) => canLookUpSource(request)),
+    ).toStrictEqual([true, true, false, false, false, false, false, true, false]);
   });
 });

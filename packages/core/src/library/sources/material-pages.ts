@@ -89,7 +89,7 @@ export function toMaterialPages(sources: readonly MaterialSource[]): MaterialPag
   return sources.flatMap((source, index) => toSourcePages({ index, source }));
 }
 
-function toTerms(text: string): Set<string> {
+export function toTerms(text: string): Set<string> {
   return new Set(
     normalizeString(text)
       .split(/[^\p{L}\p{N}]+/u)

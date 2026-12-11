@@ -44,7 +44,7 @@ export const examChoiceViewSchema = z
       })
       .meta({
         description:
-          "What the plan and mocks leave out while nothing is picked: `name` is the test the options make up (a specialty's own test), or the choice itself. `points` and `questions` are what the options a candidate takes are worth and how many questions they have; `examPoints` and `examQuestions` the whole exam's with them. Each is null when the notice doesn't say",
+          "What the plan and mocks leave out while nothing is picked: `name` is the test the options make up (a specialty's own test), or the choice itself. `points` and `questions` are what the options a candidate takes are worth and how many questions they have, the subjects only those options sit included; `examPoints` and `examQuestions` the whole exam's with them. Each is null when the notice doesn't say",
       }),
     options: z.array(z.object({ name: z.string(), shortName: z.string().nullable() })),
     required: z

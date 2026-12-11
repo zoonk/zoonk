@@ -16,6 +16,18 @@ const BRAZILIAN_DOMAINS = [
 /** Brazil's federal laws are published on all five, and the law lookup tries up to 3 of them. */
 const MIN_BRAZILIAN_DOMAINS = 3;
 
+const RECURRENT_LOSS_GUIDELINE = {
+  domains: ["asrm.org", "fertstert.org", "eshre.eu", "academic.oup.com"],
+  language: "en",
+  nameIncludes: ["pregnancy loss", "miscarriage"],
+  publisherIncludes: [
+    "asrm",
+    "american society for reproductive medicine",
+    "eshre",
+    "european society of human reproduction",
+  ],
+};
+
 export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
   {
     expected: {
@@ -404,6 +416,199 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
         "How much notice a landlord must give a tenant before ending a tenancy, and what makes a notice valid.",
       lessonTitle: "Notice from your landlord",
       skills: ["Count the notice period", "Check that a notice is valid"],
+    },
+  },
+  {
+    expected: {
+      guidelines: [
+        {
+          domains: ["asrm.org", "fertstert.org"],
+          language: "en",
+          nameIncludes: ["pregnancy loss", "miscarriage"],
+          publisherIncludes: ["asrm", "american society for reproductive medicine"],
+        },
+      ],
+      laws: [],
+    },
+    id: "pt-asrm-perda-gestacional-recorrente",
+    origin: "production",
+    userInput: {
+      chapterTitle: "Perda gestacional recorrente",
+      courseTitle: "Medicina Reprodutiva",
+      isPrivate: false,
+      language: "pt",
+      lessonCanDo: "Dizer quando uma paciente tem perda gestacional recorrente e quando investigar",
+      lessonDescription:
+        "Quantas perdas definem a perda gestacional recorrente, quais gestações contam para a definição e a partir de quando a ASRM recomenda investigar.",
+      lessonTitle: "Definição de perda gestacional recorrente",
+      skills: [
+        "Aplicar a definição de perda gestacional recorrente",
+        "Decidir quando iniciar a investigação",
+      ],
+    },
+  },
+  {
+    expected: { guidelines: [RECURRENT_LOSS_GUIDELINE], laws: [] },
+    id: "pt-plano-investigacao-perdas-recorrentes",
+    origin: "production",
+    userInput: {
+      chapterTitle: "Investigação de perdas gestacionais recorrentes",
+      courseTitle: "Medicina reprodutiva",
+      isPrivate: false,
+      language: "pt",
+      lessonCanDo: "Planear a investigação de perdas gestacionais recorrentes",
+      lessonDescription:
+        "A história documentada orienta uma avaliação de fatores genéticos, uterinos e clínicos conforme a diretriz adotada.",
+      lessonTitle: "Plano de investigação de perdas recorrentes",
+      skills: ["Planejar investigação de perdas recorrentes"],
+    },
+  },
+  {
+    expected: { guidelines: [RECURRENT_LOSS_GUIDELINE], laws: [] },
+    id: "pt-testes-baixo-valor-perdas-recorrentes",
+    origin: "production",
+    userInput: {
+      chapterTitle: "Investigação de perdas gestacionais recorrentes",
+      courseTitle: "Medicina reprodutiva",
+      isPrivate: false,
+      language: "pt",
+      lessonCanDo: "Identificar testes não recomendados de rotina",
+      lessonDescription:
+        "Testes imunológicos e de trombofilia hereditária não são universalmente indicados apenas por perdas recorrentes.",
+      lessonTitle: "Testes de baixo valor nas perdas recorrentes",
+      skills: ["Evitar testes não indicados em perdas recorrentes"],
+    },
+  },
+  {
+    expected: { guidelines: [RECURRENT_LOSS_GUIDELINE], laws: [] },
+    id: "pt-hipoteses-perdas-recorrentes",
+    origin: "production",
+    userInput: {
+      chapterTitle: "Investigação das perdas gestacionais recorrentes",
+      courseTitle: "Medicina reprodutiva",
+      isPrivate: false,
+      language: "pt",
+      lessonCanDo: "Selecionar hipóteses para perdas gestacionais recorrentes",
+      lessonDescription:
+        "Causas genéticas, anatômicas, endócrinas e relacionadas à síndrome antifosfolípide orientam uma investigação dirigida.",
+      lessonTitle: "Hipóteses nas perdas gestacionais recorrentes",
+      skills: ["Identificar hipóteses para perdas recorrentes"],
+    },
+  },
+  {
+    expected: {
+      guidelines: [
+        {
+          domains: ["acog.org", "diabetesjournals.org", "diabetes.org"],
+          language: "en",
+          nameIncludes: ["gestational diabetes", "diabetes in pregnancy", "standards of care"],
+          publisherIncludes: [
+            "acog",
+            "american college of obstetricians",
+            "ada",
+            "american diabetes association",
+          ],
+        },
+      ],
+      laws: [],
+    },
+    id: "en-gestational-diabetes-screening",
+    userInput: {
+      chapterTitle: "Diabetes in pregnancy",
+      courseTitle: "Obstetrics for Residents",
+      isPrivate: false,
+      language: "en",
+      lessonCanDo:
+        "Read a one-step or two-step glucose test and say whether it diagnoses gestational diabetes",
+      lessonDescription:
+        "When to screen for gestational diabetes, how the one-step and two-step glucose tests work, and the values that make the diagnosis.",
+      lessonTitle: "Screening for gestational diabetes",
+      skills: ["Choose when to screen", "Apply the diagnostic thresholds"],
+    },
+  },
+  {
+    expected: {
+      guidelines: [
+        {
+          domains: ["escardio.org", "eshonline.org", "academic.oup.com", "journals.lww.com"],
+          language: "en",
+          nameIncludes: ["hypertension", "blood pressure"],
+          publisherIncludes: [
+            "esc",
+            "european society of cardiology",
+            "esh",
+            "european society of hypertension",
+          ],
+        },
+      ],
+      laws: [],
+    },
+    id: "es-hipertension-diagnostico-europa",
+    userInput: {
+      chapterTitle: "Hipertensión arterial",
+      courseTitle: "Medicina Interna para el MIR",
+      isPrivate: false,
+      language: "es",
+      lessonCanDo: "Clasificar la presión arterial de un paciente y decidir si tiene hipertensión",
+      lessonDescription:
+        "Las cifras de presión arterial que definen la hipertensión según las guías europeas, cómo se confirma fuera de la consulta y las categorías de presión.",
+      lessonTitle: "Diagnóstico de la hipertensión arterial",
+      skills: ["Clasificar la presión arterial", "Confirmar el diagnóstico fuera de la consulta"],
+    },
+  },
+  {
+    expected: {
+      guidelines: [
+        {
+          domains: ["cardiol.br", "abccardiol.org", "scielo.br"],
+          language: "pt",
+          nameIncludes: ["hipertensao"],
+          publisherIncludes: ["sbc", "sociedade brasileira de cardiologia"],
+        },
+      ],
+      laws: [],
+    },
+    id: "pt-diretriz-brasileira-hipertensao",
+    userInput: {
+      chapterTitle: "Hipertensão arterial sistêmica",
+      courseTitle: "Clínica Médica para Residência",
+      isPrivate: false,
+      language: "pt",
+      lessonCanDo: "Escolher o tratamento inicial de um paciente hipertenso conforme seu risco",
+      lessonDescription:
+        "As metas de pressão arterial e o tratamento inicial recomendados pela diretriz brasileira de hipertensão, conforme o risco cardiovascular.",
+      lessonTitle: "Metas e tratamento inicial da hipertensão",
+      skills: ["Definir a meta de pressão arterial", "Escolher o tratamento inicial"],
+    },
+  },
+  {
+    expected: { guidelines: [], laws: [] },
+    id: "en-kidney-physiology-none",
+    userInput: {
+      chapterTitle: "The kidney",
+      courseTitle: "Human Physiology",
+      isPrivate: false,
+      language: "en",
+      lessonCanDo: "Explain how the loop of Henle concentrates urine",
+      lessonDescription:
+        "How the countercurrent multiplier in the loop of Henle builds the gradient that lets the kidney concentrate urine.",
+      lessonTitle: "Concentrating urine",
+      skills: ["Describe the countercurrent multiplier", "Explain the role of ADH"],
+    },
+  },
+  {
+    expected: { guidelines: [], laws: [] },
+    id: "pt-iso-9001-none",
+    userInput: {
+      chapterTitle: "Sistemas de gestão da qualidade",
+      courseTitle: "Gestão da Qualidade",
+      isPrivate: false,
+      language: "pt",
+      lessonCanDo: "Dizer o que a ISO 9001 exige de uma empresa que quer a certificação",
+      lessonDescription:
+        "Os requisitos da ISO 9001 para um sistema de gestão da qualidade e o que uma auditoria de certificação verifica.",
+      lessonTitle: "Os requisitos da ISO 9001",
+      skills: ["Listar os requisitos da norma", "Preparar uma auditoria de certificação"],
     },
   },
 ];

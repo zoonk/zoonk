@@ -5,6 +5,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
+import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
@@ -70,6 +71,8 @@ export type WriteItemSetParams = {
   examFormat?: ItemExamFormat | null;
   usedTitles?: readonly string[];
   data?: readonly ConfirmedDataTable[];
+  /** Passages of the current edition of the guideline the skills rest on, tagged page by page. */
+  sources?: string | null;
   drawing?: ItemSetDrawing | null;
   model?: string;
   serviceTier?: ServiceTier;
@@ -187,7 +190,7 @@ ${formatItemSetting({ country: params.country, language, seed: skills.map((skill
     EXAM_STYLE: ${examFormat?.style ?? "none"}${formatPastQuestions(examFormat)}${usedTitles}
     SKILLS:
 ${formatSkills(skills)}
-${formatDataBlock(params.data)}`;
+${formatDataBlock(params.data)}${formatLessonDocuments({ sources: params.sources ?? undefined })}`;
 }
 
 /**
@@ -231,6 +234,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
       language: params.language,
       languageGoal: Boolean(params.targetLanguage),
       pictures: false,
+      sources: Boolean(params.sources),
       usedSituations: params.skills.some((skill) => skill.usedSituations?.length),
     }),
   });

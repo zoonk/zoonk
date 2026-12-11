@@ -100,6 +100,8 @@ const EVALUATION_MODELS: { gatewayModelId: string; name: string; retired?: strin
   { gatewayModelId: "microsoft/microsoft-decision-1", name: "microsoft-decision-1" },
   { gatewayModelId: "perplexity/pplx-decider-flash-v1.2", name: "pplx-decider-flash-v1.2" },
   { gatewayModelId: "perplexity/pplx-decider-v1.2", name: "pplx-decider-v1.2" },
+  { gatewayModelId: "perplexity/pplx-decider-flash-v1.3", name: "pplx-decider-flash-v1.3" },
+  { gatewayModelId: "perplexity/pplx-decider-v1.3", name: "pplx-decider-v1.3" },
   { gatewayModelId: LUNA_DECISIONS_MODEL_ID, name: "gpt-6-luna-decisions" },
   {
     gatewayModelId: "liquid/d1",

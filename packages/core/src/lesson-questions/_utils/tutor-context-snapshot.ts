@@ -11,6 +11,7 @@ import { type LessonQuestionContextInput, type LessonScopeContextInput } from ".
 import { buildCallContextSnapshot } from "./call-context-snapshot";
 import { buildChapterContextSnapshot } from "./chapter-context-snapshot";
 import { buildItemContextSnapshot } from "./item-context-snapshot";
+import { loadTutorSources } from "./lesson-tutor-sources";
 import { buildLibraryQuestionContextSnapshot } from "./library-context-snapshot";
 import { buildMockContextSnapshot } from "./mock-context-snapshot";
 import { buildPlanContextSnapshot } from "./plan-context-snapshot";
@@ -58,9 +59,18 @@ async function buildScreenSnapshot({
   userId: string;
 }): Promise<ScreenSnapshot> {
   if (subject.kind === "lesson") {
-    return isLessonContext(context)
-      ? buildLibraryQuestionContextSnapshot({ context, lesson: subject.lesson, userId })
-      : INVALID_CONTEXT;
+    if (!isLessonContext(context)) {
+      return INVALID_CONTEXT;
+    }
+
+    const [screen, sources] = await Promise.all([
+      buildLibraryQuestionContextSnapshot({ context, lesson: subject.lesson, userId }),
+      loadTutorSources(subject.lesson),
+    ]);
+
+    return screen.status === "ready"
+      ? { ...screen, contextSnapshot: { ...screen.contextSnapshot, ...sources } }
+      : screen;
   }
 
   if (context.kind !== subject.kind) {
