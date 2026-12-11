@@ -1564,7 +1564,7 @@
   }
 
   & > .st-txt {
-    grid-column: 1 / span 7;
+    grid-column: 1 / span 6;
   }
 
   & > .st-pic {
