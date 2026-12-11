@@ -16,7 +16,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { getFeatureNames, getToolNames } from "./marketing-names";
-import { type MarketingQuestion } from "./marketing-page";
+import { type MarketingQuestion } from "./pages/shared-questions";
 import { FeatureRows, SectionNumber, Statement } from "./site-pieces";
 
 /** The goal box's form on a feature page, which its example tabs fill. */

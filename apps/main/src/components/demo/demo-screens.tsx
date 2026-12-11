@@ -65,7 +65,7 @@ export function DemoPlan({ today }: { today: GoalTodayView }) {
       <div className="pb-6">
         <TodayHeading />
         {today.next.status === "set" && (
-          <div className="mt-7" data-still-detail>
+          <div className="mt-7">
             <TodaySet next={today.next} />
           </div>
         )}
@@ -122,7 +122,7 @@ export function DemoMockResult({ mock }: { mock: DemoMockStory }) {
   const verdict = useMockVerdict({ result, verdict: mock.verdict });
 
   return (
-    <div className="pt-2 pb-8" data-still-detail="[data-slot=step-header]">
+    <div className="pt-2 pb-8">
       <MockScoreCard counts="rightAnswers" result={result} title={mock.title} verdict={verdict} />
     </div>
   );

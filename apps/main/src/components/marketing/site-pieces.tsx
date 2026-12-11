@@ -36,12 +36,9 @@ async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
   const locale = await getAppLocale();
   const screen = plate.screen;
 
-  const laptop =
-    getStill({ crop: getPlateCrop(plate.laptop), locale, screen }) ??
-    getStill({ crop: "hero", locale, screen });
-
-  const tablet = getStill({ crop: getPlateCrop(plate.tablet), locale, screen }) ?? laptop;
-  const phone = getStill({ crop: getPlateCrop(plate.phone), locale, screen }) ?? laptop;
+  const laptop = getStill({ crop: getPlateCrop(plate.laptop), locale, screen });
+  const tablet = getStill({ crop: getPlateCrop(plate.tablet), locale, screen });
+  const phone = getStill({ crop: getPlateCrop(plate.phone), locale, screen });
 
   if (!laptop || !tablet || !phone) {
     return null;

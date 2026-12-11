@@ -40,13 +40,7 @@ export function DemoDuel({ back, duel }: { back: string; duel: DemoDuelStory }) 
   );
 
   return (
-    <div
-      data-still-detail="[data-slot=stage-object], [data-slot=duel-band]"
-      // A finished challenge's still starts at its result, past the room over it.
-      data-still-top={
-        duel.checkpoint.status === "completed" ? "[data-slot=stage-object] *" : undefined
-      }
-    >
+    <div>
       <CheckpointScreen
         actions={actions}
         buddy={null}

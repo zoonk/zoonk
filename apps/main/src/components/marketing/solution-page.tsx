@@ -32,7 +32,7 @@ import { Cell, type CellSpan } from "./feature-cells";
 import { GoalTree } from "./goal-tree";
 import { INDEX_NOTE_ID, IndexHero } from "./index-hero";
 import { getFeatureNames, getSolutionNames } from "./marketing-names";
-import { type MarketingQuestion } from "./marketing-page";
+import { type MarketingQuestion } from "./pages/shared-questions";
 import { Chapter, Plate, SectionNumber, Statement } from "./site-pieces";
 
 /** One of a solution page's four ideas: its label, its headline, one sentence and the feature it leads to. */

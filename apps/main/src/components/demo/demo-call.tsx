@@ -12,7 +12,7 @@ import { SpeakingMockResult } from "@zoonk/learn/language/conversation/speaking-
 export function DemoCall({ back, call }: { back: string; call: LanguageConversationView }) {
   if (!call.result) {
     return (
-      <div data-still-detail>
+      <div>
         <ConversationIntro conversation={call} exitHref={back} onStart={() => null} />
       </div>
     );
@@ -21,7 +21,7 @@ export function DemoCall({ back, call }: { back: string; call: LanguageConversat
   if (call.result.feedback?.kind === "speakingMock") {
     // A still opens on each criterion's band, past the overall one the result opens on.
     return (
-      <div data-still-detail data-still-enter={1}>
+      <div data-still-enter={1}>
         <SpeakingMockResult
           ask={null}
           buddy={null}
@@ -38,7 +38,7 @@ export function DemoCall({ back, call }: { back: string; call: LanguageConversat
 
   // A still opens on the feedback, past the stars the result opens on.
   return (
-    <div data-still-detail data-still-enter={1}>
+    <div data-still-enter={1}>
       <ConversationResult
         ask={null}
         buddy={null}

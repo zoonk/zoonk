@@ -71,15 +71,7 @@ export async function capturePlate({
   theme: Theme;
   through?: string;
 }): Promise<StillFile> {
-  const { context, page } = await openScreen({
-    base,
-    browser,
-    locale,
-    plate: true,
-    screen,
-    size,
-    theme,
-  });
+  const { context, page } = await openScreen({ base, browser, locale, screen, size, theme });
 
   const box = await page.locator("[data-slot=demo-content]").boundingBox();
 

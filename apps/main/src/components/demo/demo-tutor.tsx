@@ -83,7 +83,7 @@ export function DemoTutor({ tutor }: { tutor: DemoTutorStory }) {
   );
 
   return (
-    <div className="pt-2" data-still-detail="article">
+    <div className="pt-2">
       <TutorConversation
         {...getTutorCards(CARD_ACTIONS)}
         composerLabel={content.composerLabel}
@@ -119,7 +119,7 @@ const MEMORY_ACTIONS: MemoryActions = {
 /** What the buddy remembers, as the learner's memory page lists it. */
 export function DemoMemory({ memory }: { memory: MemoryView }) {
   return (
-    <div className="pt-2 pb-8" data-still-detail>
+    <div className="pt-2 pb-8">
       <MemoryScreen actions={MEMORY_ACTIONS} memory={memory} />
     </div>
   );

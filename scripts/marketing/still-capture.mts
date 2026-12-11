@@ -1,19 +1,19 @@
 /**
- * What the stills script shares between a screen's captures and a plate's: opening a demo screen
- * at a width and theme, and saving a capture under its content's hash.
+ * Opening a demo screen at a plate's width and theme, and saving its capture under the content's
+ * hash.
  */
 import { createHash } from "node:crypto";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { SCALE } from "./still-crops.mts";
 
 export const MAIN = resolve(import.meta.dirname, "../../apps/main");
 const STILLS = join(MAIN, "public/marketing/stills");
 
-/** A phone's width, at two device pixels each (`SCALE`): sharp on a laptop's and most phones' screens, at a size a page can carry. */
-const WIDTH = 390;
+/** Device pixels for each CSS pixel of a capture: sharp on a laptop's and most phones' screens. */
+const SCALE = 2;
+
 export const MAX_HEIGHT = 844;
 const QUALITY = 75;
 const THEMES = ["light", "dark"] as const;
@@ -34,7 +34,7 @@ const SETTLE_MS = 800;
 const HASH_LENGTH = 8;
 
 /**
- * Saves a still under a name that carries its content's hash, such as `mock-result/en-light-hero-
+ * Saves a still under a name that carries its content's hash, such as `mock-result/en-light-w470-
  * 3f9a1c2e.webp`, so a new capture gets a new address that no image cache has seen. The capture it
  * replaces is deleted.
  */
@@ -78,25 +78,20 @@ async function pressThrough(page: Page) {
 
 export type Size = { cut?: number; width: number };
 
-/**
- * Opens a screen at a width: a phone's (390) for the hero and the detail, a plate's for a plate,
- * drawn on the plate's surface when dark.
- */
+/** Opens a screen at its plate's width, drawn on the plate's surface when dark. */
 export async function openScreen({
   base,
   browser,
   locale,
-  plate = false,
   screen,
-  size = { width: WIDTH },
+  size,
   theme,
 }: {
   base: string;
   browser: Browser;
   locale: string;
-  plate?: boolean;
   screen: string;
-  size?: Size;
+  size: Size;
   theme: Theme;
 }) {
   // A phone's touch screen: its controls' sizes, and no keycaps, which only a keyboard shows.
@@ -115,7 +110,7 @@ export async function openScreen({
   // Next's development badge, should the script run against `pnpm dev`.
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
 
-  if (plate && theme === "dark") {
+  if (theme === "dark") {
     await page.addStyleTag({ content: DARK_PLATE_SURFACE });
   }
 
