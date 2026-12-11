@@ -2,7 +2,6 @@ import "server-only";
 import { type Goal, type LearningEvent, type TestOut, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { after } from "next/server";
 import { type AnalyticsEvent } from "../../analytics/events";
 import { testEventContext, trackTestEvents } from "../../analytics/test-events";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -184,56 +183,14 @@ async function recordFinish({
   };
 }
 
-type Input = { goalId: string; testOutId: string };
-type Owned = Extract<Awaited<ReturnType<typeof readOwnTestOut>>, { status: "ready" }>;
-
-function recordTestOutFinish(input: Input, { goal, userId }: Owned) {
-  return writeLearnerChange({ goalIds: [goal.id], planInputs: true, userId }, async (tx) => {
-    const sitting = await findOwnSitting({ ...input, tx, userId });
-
-    if (!sitting || readQuestionRefs(sitting).length === 0) {
-      return unchanged(null);
-    }
-
-    if (sitting.finishedAt) {
-      return unchanged({ event: null, events: [], progress: null, resumed: sitting.id });
-    }
-
-    const answers = await loadSittingAnswers({ testOutId: sitting.id, tx, userId });
-    return { ...(await recordFinish({ answers, goal, sitting, tx })), resumed: null };
-  });
-}
-
-function refreshResult(userId: string) {
-  revalidateCacheTags([
-    getGoalsCacheTag(userId),
-    getLearnerModelCacheTag(userId),
-    getUserProgressCacheTag(userId),
-  ]);
-}
-
-/** There is no learner write left to wait for once the last answer was saved. */
-export async function resumeCompletedTestOut(input: Input, owned: Owned): Promise<TestOutResult> {
-  const recorded = await recordTestOutFinish(input, owned);
-
-  if (!recorded) {
-    return { status: "notFound" };
-  }
-
-  const { goal, userId } = owned;
-
-  trackTestEvents(goal, recorded.events);
-  after(() => refreshResult(userId));
-
-  if (recorded.progress) {
-    await celebrateProgress({ progress: recorded.progress, userId });
-  }
-
-  return owned.read();
-}
-
-/** Ends the sitting with the answers it has, or returns its already recorded result. */
-export async function finishTestOut(input: Input): Promise<TestOutResult> {
+/**
+ * Ends the sitting with the answers it has: the learner may stop early. Finishing again returns
+ * the same result without recording or celebrating it twice.
+ */
+export async function finishTestOut(input: {
+  goalId: string;
+  testOutId: string;
+}): Promise<TestOutResult> {
   const owned = await readOwnTestOut(input);
 
   if (owned.status !== "ready") {
@@ -241,7 +198,24 @@ export async function finishTestOut(input: Input): Promise<TestOutResult> {
   }
 
   const { goal, userId } = owned;
-  const recorded = await recordTestOutFinish(input, owned);
+
+  const recorded = await writeLearnerChange(
+    { goalIds: [goal.id], planInputs: true, userId },
+    async (tx) => {
+      const sitting = await findOwnSitting({ ...input, tx, userId });
+
+      if (!sitting || readQuestionRefs(sitting).length === 0) {
+        return unchanged(null);
+      }
+
+      if (sitting.finishedAt) {
+        return unchanged({ event: null, events: [], progress: null, resumed: sitting.id });
+      }
+
+      const answers = await loadSittingAnswers({ testOutId: sitting.id, tx, userId });
+      return { ...(await recordFinish({ answers, goal, sitting, tx })), resumed: null };
+    },
+  );
 
   if (!recorded) {
     return { status: "notFound" };
@@ -258,7 +232,11 @@ export async function finishTestOut(input: Input): Promise<TestOutResult> {
 
   trackTestEvents(goal, recorded.events);
 
-  refreshResult(userId);
+  revalidateCacheTags([
+    getGoalsCacheTag(userId),
+    getLearnerModelCacheTag(userId),
+    getUserProgressCacheTag(userId),
+  ]);
 
   const celebration = recorded.progress
     ? {

@@ -129,7 +129,7 @@ describe("a chapter's test-out", () => {
     await expect(send(second)).resolves.toStrictEqual({ status: "notFound" });
   });
 
-  it("returns the result when a learner reopens after saving the last answer", async () => {
+  it("waits for the learner's finish when they reopen after saving the last answer", async () => {
     const { answer, chapterId, goal } = await chapterGoal();
     const { id, questions } = await openTestOut({ goalId: goal.id, scope: { chapterId } });
 
@@ -146,7 +146,15 @@ describe("a chapter's test-out", () => {
     }
 
     await expect(getTestOut({ goalId: goal.id, testOutId: id })).resolves.toMatchObject({
-      testOut: { result: { correct: 16, passed: true, total: 16 } },
+      testOut: { answered: 16, result: null, total: 16 },
+    });
+
+    await expect(prisma.testOut.findUnique({ where: { id } })).resolves.toMatchObject({
+      finishedAt: null,
+    });
+
+    await expect(finishTestOut({ goalId: goal.id, testOutId: id })).resolves.toMatchObject({
+      testOut: { celebration: expect.anything(), result: { correct: 16, passed: true, total: 16 } },
     });
   });
 

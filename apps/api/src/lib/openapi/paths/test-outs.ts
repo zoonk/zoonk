@@ -70,7 +70,7 @@ export const testOutPaths = {
     get: {
       ...common,
       description:
-        "The sitting as saved: its questions and how many are answered, or its result once finished. If the last answer was saved before finishing, this returns the recovered result.",
+        "The sitting as saved: its questions and how many are answered, or its result once finished. Reading never finishes it: a sitting with every answer saved and no result waits for POST completions.",
       operationId: "getTestOut",
       requestParams: { path: goalTestOutPathParamsSchema },
       responses: { ...readErrors, "200": jsonResponse(testOutSchema, "The sitting") },
