@@ -47,6 +47,7 @@ import {
   type DemoWritingStory,
   getWritingStory,
 } from "./demo-writing-story";
+import { getTargetLanguageCard } from "./demo-writing-target-story";
 
 export type DemoStory =
   | { kind: "call"; call: LanguageConversationView }
@@ -197,6 +198,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "writing-language": () => getCriterionStory("language"),
   "writing-result": async () => ({ kind: "writing", writing: await getWritingStory() }),
   "writing-structure": () => getCriterionStory("structure"),
+  "writing-target": async () => ({ card: await getTargetLanguageCard(), kind: "criterion" }),
 };
 
 export function getDemoStory(screen: DemoScreen): Promise<DemoStory> {
