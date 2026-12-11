@@ -11,6 +11,7 @@
   "placementtest_known_one": "333d2c86a94573a90429cff617c1f52a2b938ef26ffa7860ce808b7cbc8722dd",
   "placementtest_known_other": "70a19f98e54c8adab632045c8e9ec73b0d46b097cea116c717fc0b8584fdeead",
   "placementtest_language_level_title": "a6f7e31f7efd8e433466fc9a74971969c1e397d7831fbc22cd51cbd5168f0711",
+  "placementtest_leave_test": "b038c5810dfd43d76342fcb6d38955aa28130e8a6ef9b5bcee1c73c0efd2d46e",
   "placementtest_lessons_skipped": "0fdb3f632713fc215f20e21e7a59c50cab014163e0672e4284e797b2a9577868",
   "placementtest_listening_range": "0a465c45e3a0ca92010668600b680d95f411b14b1418011ca6e301a8b866f816",
   "placementtest_no_lessons_skipped": "4e57535eb14147b3342deb2cd85904458f6b9406a418e2048ee9e9b6aca23c18",
@@ -24,6 +25,7 @@
   "placementtest_start": "3fa981ba5c86163cc534fd4fb3f1d74009066d4775f44eea317f3a0e4497f66c",
   "placementtest_start_lesson": "02b1777a3fb88f2b4a0c0f97e98ac27ef503ddb97f18ec430f036fb3d3f653f8",
   "placementtest_start_title": "12dd3e425e77fcdee48cbb5c0adbd8ecdf414e0c5794ec7d7567df4eef54c6a7",
+  "placementtest_stop_keeps_answered": "488a400b695070269e78c8431d9838b324310a0c2d48eabb63c84a2036bcd6ab",
   "placementtest_take_again_later": "7f7cefdbc06525d849a50948832ef65c079a77b7910b49c813d8735653614ef5",
   "placementtest_take_test_again": "e94b863828f21a49cf92ed6c327c1b0e4d7dea2e271e2f2baae01743a579875a",
   "placementtest_test": "14195149ea455a08ad637cef5e4661865e08567c473726521a0f877887f2a8a2",
@@ -86,6 +88,10 @@
         <item quantity="other">Fino a %d domande</item>
     </plurals>
     <string name="placementtest_finish_later">Completa più tardi</string>
+    <!-- Title of the sheet behind a test's ✕. -->
+    <string name="placementtest_leave_test">Uscire dal test?</string>
+    <!-- Under the title of the sheet behind a test's ✕. -->
+    <string name="placementtest_stop_keeps_answered">Se ti fermi ora, le domande a cui non hai risposto non verranno conteggiate.</string>
     <string name="placementtest_start_lesson">Inizia la lezione</string>
     <!-- On a level test's result when listening wasn't tested, such as after the learner said they can't listen now. -->
     <string name="placementtest_take_again_later">Puoi ripetere il test più tardi, dal tuo piano.</string>

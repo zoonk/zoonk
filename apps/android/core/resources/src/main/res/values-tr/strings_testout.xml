@@ -2,11 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "testout_already_skipped": "621d13dd771ceb8158226979595f285bc482cf0c61205aadf09ee71fd103ea34",
+  "testout_answered": "00991eacbde971fc70f4b3dfb1337fd67fd49f979445dc97ac0e6e51d6fa21d2",
   "testout_aside_title": "679ffc0424849f722bfd988aca814e7b94c004f8577986a38c9c2903660ad173",
   "testout_continue": "442e7f0243316ee148c7945767569e1e4c456911d8fc623f699aa94d8f29a1f9",
   "testout_intro_detail": "5c89e3dee8c242e2289432708ec22ca0de1538ecac6ca838d4d44bbcffdae4dc",
   "testout_intro_title": "70ad76e57738e45ae67b9be85ff890bb5cef1c7cd516927859d519c3b2a41cf7",
-  "testout_label": "124d9ce44f2fd0857e24ac1a640e8798a011710f237a05b912dfc414740b49e2",
+  "testout_label": "f1c40ecaa4b12fad4a3f16b971001a8d6cb2d611bd08816075ab132fe4d0da17",
   "testout_lessons_back_one": "f8ab161ed697002ff71176bf897d4a818a3a9530be753ebc6acce623ca59853a",
   "testout_lessons_back_other": "fe8cfb234c939bce33ade33b5ea1431d88ea2944e679fde721c7f3bdb784ddbd",
   "testout_lessons_left": "2ecaff6842402c5ba055bb30a087e2ee1754b43451bf7bfbfa91e8c13d35bee3",
@@ -15,8 +16,10 @@
   "testout_not_passed_detail": "5b7195d7c7ed313152811c206ee470a987577046393bd87105ea127b73fe90eb",
   "testout_nothing_to_skip": "6986f1153f2c7658b4d87849abd586d97b59f5172183c66c442c3f0d69efba3d",
   "testout_passed": "03b7105682dae75a93f571d8876f59a90fa01792eced8e763197f25c6c03398c",
+  "testout_right": "9b8cd99aa17f4ea671e2a02bbe1e7935e1fc283b5f38fc247d169f2e6f378968",
   "testout_rule": "7b67dd7b01cb3c6ec102346a3a0e114805d168a71e4a3ff9f4e3778345afdc3c",
   "testout_start": "8598ce9c1cb3ec2cabf029de508796207cd54c1580f2cc8f99f0ffbf354f3ffc",
+  "testout_stopped": "fb7bcee7f7260d0fc61bab56ccd9834b9af022af486869a1dc5650ce18baae29",
   "testout_title": "d71b50bed0ecadade31482370ef199029edb7fe06c638ffdf25229979d10d16d",
   "testout_writing": "17e1d9c3c89cbaa887313d91f71d89a6dda951f171f50486b225c233033aac9e",
   "testout_writing_line": "9d8d92d156b7de056e63d88a08641ecdf5b47dcc7ee8e3a4137f3fec837d5fc4",
@@ -35,8 +38,8 @@
     <string name="testout_writing_questions">Testin için sorular hazırlanıyor</string>
     <string name="testout_writing_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
     <string name="testout_writing_title">Testini hazırlıyoruz</string>
-    <!-- Over a test-out's first question: what the test is for. -->
-    <string name="testout_label">Zaten bildiklerini atla</string>
+    <!-- Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level. -->
+    <string name="testout_label">Hepsini atlamak için %100 doğru cevap</string>
     <string name="testout_rule">Zaten bildiğin konularla ilgili dersler planından çıkarılır. Test bitene kadar geri bildirim verilmez.</string>
     <string name="testout_aside_title">Testi geçince atlanacaklar</string>
     <plurals name="testout_lessons_left">
@@ -45,6 +48,15 @@
     </plurals>
     <string name="testout_passed">Testi geçtin</string>
     <string name="testout_not_passed">Henüz olmadı, sorun değil</string>
+    <!-- A test's result after the learner stopped it early. -->
+    <string name="testout_stopped">Cevapların kaydedildi</string>
+    <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
+    <string name="testout_answered">%1$s %2$s sorudan cevaplandı</string>
+    <!-- A test stopped early: how many of its answers were right. -->
+    <plurals name="testout_right">
+        <item quantity="one">%1$s doğru</item>
+        <item quantity="other">%1$s doğru</item>
+    </plurals>
     <string name="testout_not_passed_detail">Bu dersler planında kalır. Cevapların, derslerin doğru yerden başlamasına yardımcı olur.</string>
     <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
     <string name="testout_nothing_to_skip">Atlanacak ders yok</string>

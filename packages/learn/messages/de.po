@@ -1154,12 +1154,12 @@ msgstr "Test machen"
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
 msgid "Leave the test?"
-msgstr ""
+msgstr "Test verlassen?"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "jT-5QR"
 msgid "If you stop now, questions you haven't answered won't count."
-msgstr ""
+msgstr "Wenn du jetzt stoppst, zählen unbeantwortete Fragen nicht."
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -11438,7 +11438,7 @@ msgstr "{count, plural, one {Wähle # Option aus.} other {Wähle # Optionen aus.
 #: src/questions/test-out-aside.tsx
 msgctxt "FAMJ5L"
 msgid "100% right skips it all"
-msgstr ""
+msgstr "100 % richtige Antworten überspringen alles"
 
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"
@@ -11485,12 +11485,12 @@ msgstr "Noch nicht, und das ist okay"
 #: src/questions/test-out-run.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
-msgstr ""
+msgstr "{answered, number} von {total, number} beantwortet"
 
 #: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
-msgstr ""
+msgstr "{correct, number} richtig"
 
 #: src/questions/use-true-false-labels.ts
 msgctxt "L-_WP4"

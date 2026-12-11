@@ -1154,12 +1154,12 @@ msgstr "Testi çöz"
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
 msgid "Leave the test?"
-msgstr ""
+msgstr "Testten çıkılsın mı?"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "jT-5QR"
 msgid "If you stop now, questions you haven't answered won't count."
-msgstr ""
+msgstr "Şimdi durursan, cevaplamadığın sorular sayılmayacak."
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -11438,7 +11438,7 @@ msgstr "{count, plural, other {# seçenek seç.}}"
 #: src/questions/test-out-aside.tsx
 msgctxt "FAMJ5L"
 msgid "100% right skips it all"
-msgstr ""
+msgstr "Hepsini atlamak için %100 doğru cevap"
 
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"
@@ -11485,12 +11485,12 @@ msgstr "Henüz olmadı, sorun değil"
 #: src/questions/test-out-run.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
-msgstr ""
+msgstr "{answered, number} {total, number} sorudan cevaplandı"
 
 #: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
-msgstr ""
+msgstr "{correct, number} doğru"
 
 #: src/questions/use-true-false-labels.ts
 msgctxt "L-_WP4"

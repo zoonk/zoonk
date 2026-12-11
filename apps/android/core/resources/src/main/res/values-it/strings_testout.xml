@@ -2,11 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "testout_already_skipped": "6a86c1d6f6957be701b481d07b1bf88d57294dd0b672159fa795e006521161c0",
+  "testout_answered": "2aad19b6c023a7a40f7563891de5977f697c399c4204d96b849fd4cac73ecaee",
   "testout_aside_title": "09d713a19b0efc9882eeddb9fd73126d70a02e79db5c4b054a549f7cb50dff25",
   "testout_continue": "05cf1e1efcd9ea6cbc023810a845caeb6efaacf9e38132bcfeb2b085978ebebd",
   "testout_intro_detail": "97dd822507a4cacad0e7fbeae1b968f8a452f9f661ab016a9eba30eef9a7a800",
   "testout_intro_title": "e97656287e6db58d6c8b075a52c71e443b433a4027f94a7e94346eff333957be",
-  "testout_label": "8598c111aa21bdfd5a34957522b1f716cef4e21e3679e959bba1ee7b26575f15",
+  "testout_label": "cfa89d4a8cc58dfa95ba875942fe8bb1f30e7a7801a4dd11e3f1c78c64d2820b",
   "testout_lessons_back_one": "e4e5464efe83e120863d664106be6ec0ad1b4b02d9574c0d04e7102460e992be",
   "testout_lessons_back_other": "46a78d5f28b74949f696298fb43f78357576cfb5f5807cc83bb1a21ca3bd278a",
   "testout_lessons_left": "75f3b7ab2a48046ff8a56177f58881813d6c6bf3eee870ca23d0cb2802a55543",
@@ -15,8 +16,10 @@
   "testout_not_passed_detail": "22bd35e99e083b7a23398d2b310b6e47dda3bc587391cfa76ff6fe036b3f2134",
   "testout_nothing_to_skip": "724d703a725a4b4710c2af24ca5c0a04f1b11d46396daa0e73de45f3d8ceb711",
   "testout_passed": "bc3b3b344472efc5a75f35e394ced0ed54ef6c5267816dd3cd7ef68b49a7ec42",
+  "testout_right": "077bdeb60adc45edd2335ee31e22ac441b7c7766bfb8e8f3e12e69710839f1ee",
   "testout_rule": "f9c23cfb146a780faaf8013832ea208185ee92b40f4c17538514627e81796743",
   "testout_start": "687f4a269d90c35cd5fbb90e188cd58863f817bcdeebaa6dd50b29aaafef0828",
+  "testout_stopped": "cf586a4c1a1f27c3e7a3eda96725f88d2a79902c9546a709384a1ac7489f0531",
   "testout_title": "528549c24445b9a8f48c8834ec2e3dd1a6ed712ae32e2274cd2e70c98b125e01",
   "testout_writing": "fe5352bc39204c50bfda81d1e27a9c62d2b0b7b1c57579e5223a9cb3dcd57155",
   "testout_writing_line": "779dd1c0cde7f9262daacf97ef26f337d6f248248a87c5485a66c2544754ffd2",
@@ -35,8 +38,8 @@
     <string name="testout_writing_questions">Preparazione delle domande per il test</string>
     <string name="testout_writing_line">Stiamo scegliendo le abilità su cui farti domande…</string>
     <string name="testout_writing_title">Stiamo preparando il tuo test</string>
-    <!-- Over a test-out's first question: what the test is for. -->
-    <string name="testout_label">Salta ciò che sai già</string>
+    <!-- Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level. -->
+    <string name="testout_label">Il 100% di risposte corrette salta tutto</string>
     <string name="testout_rule">Le lezioni su ciò che già conosci vengono saltate nel piano. Niente feedback fino alla fine.</string>
     <string name="testout_aside_title">Cosa salti se superi il test</string>
     <plurals name="testout_lessons_left">
@@ -46,6 +49,16 @@
     </plurals>
     <string name="testout_passed">Hai superato il test</string>
     <string name="testout_not_passed">Non ancora, e va bene così</string>
+    <!-- A test's result after the learner stopped it early. -->
+    <string name="testout_stopped">Abbiamo salvato le tue risposte</string>
+    <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
+    <string name="testout_answered">%1$s su %2$s con risposta</string>
+    <!-- A test stopped early: how many of its answers were right. -->
+    <plurals name="testout_right">
+        <item quantity="one">%1$s risposta esatta</item>
+        <item quantity="many">%1$s risposte esatte</item>
+        <item quantity="other">%1$s risposte esatte</item>
+    </plurals>
     <string name="testout_not_passed_detail">Queste lezioni restano nel tuo piano e le tue risposte aiutano a iniziare dal punto giusto.</string>
     <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
     <string name="testout_nothing_to_skip">Nulla da saltare</string>

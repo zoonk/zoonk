@@ -7310,6 +7310,65 @@
         }
       }
     },
+    "If you stop now, questions you haven't answered won't count." : {
+      "comment" : "Under the title of the sheet behind a test's ✕",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du jetzt stoppst, zählen unbeantwortete Fragen nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si te detienes ahora, las preguntas que no respondiste no contarán."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu arrêtes maintenant, les questions auxquelles tu n’as pas répondu ne compteront pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ti fermi ora, le domande a cui non hai risposto non verranno conteggiate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今終了すると、答えていない問題は採点されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 그만두면 답하지 않은 문제는 점수에 반영되지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli teraz przerwiesz, pytania, na które nie odpowiesz, nie będą się liczyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você parar agora, as perguntas que ainda não respondeu não vão contar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi durursan, cevaplamadığın sorular sayılmayacak."
+          }
+        }
+      }
+    },
     "In progress" : {
       "comment" : "VoiceOver: the step of a wait that's running",
       "localizations" : {
@@ -7895,6 +7954,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıfırdan müzik öğrenmek"
+          }
+        }
+      }
+    },
+    "Leave the test?" : {
+      "comment" : "Title of the sheet behind a test's ✕",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test verlassen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Salir de la prueba?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter le test\u00160?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uscire dal test?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テストを終了しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테스트를 그만둘까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opuścić test?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair do teste?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testten çıkılsın mı?"
           }
         }
       }
@@ -24445,12 +24563,6 @@
           }
         }
       }
-    },
-    "If you stop now, questions you haven't answered won't count." : {
-      "comment" : "Under the title of the sheet behind a test's ✕"
-    },
-    "Leave the test?" : {
-      "comment" : "Title of the sheet behind a test's ✕"
     }
   },
   "version" : "1.0"

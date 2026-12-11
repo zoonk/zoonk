@@ -11,6 +11,7 @@
   "placementtest_known_one": "4955c4bfd367c81302f57dbe60765d17d7f42c3623b3602f9341e6cce8b4f7a1",
   "placementtest_known_other": "bf10158f8bab1fc0f3fb9ab7d9b386c912845c55388d866ae6daa99c853f00ac",
   "placementtest_language_level_title": "d920a39edf20a44e0c2536fc1652753127c3d53e7ce53bd08e2100b33865fe35",
+  "placementtest_leave_test": "eb3bc88dd8e27cc7fc79bf833399b58fdef697dfcc35be0ef27196bc88064e47",
   "placementtest_lessons_skipped": "37c5614e133add5890bac8871fe4dd7a03c6811a4a94e4228ba68a60dd201ea3",
   "placementtest_listening_range": "4b9deec9d30f71067bce5ee98ae34e340938a9afe87d6daf25774b2b7cb952b8",
   "placementtest_no_lessons_skipped": "01236d1209f8e08d9f85291fbb4f1df0059c0755dac1373f18038665775da58b",
@@ -24,6 +25,7 @@
   "placementtest_start": "0c2fba4668e52fa99855ced034a4457c367fee704dfb47907192e289b163c891",
   "placementtest_start_lesson": "52af6c9aebe51c3d323bfdd49018716791cffcd47e57c1c5d2e31a716e168975",
   "placementtest_start_title": "410d5a77c37111f26ad35e5853f08d0ae13fabb8c3f9dcf215fc057c81511ff3",
+  "placementtest_stop_keeps_answered": "bbe0d5c10a83010f878b849697433db1f34c7a580319f9f02b80fbe138a32a18",
   "placementtest_take_again_later": "3651c302f87b90e0a040ef86e6732b183718421fc6ea7b6f6e771fd7f942c926",
   "placementtest_take_test_again": "542b2fcc79688a0a8d0cdf6738ef1f549cbb640b949e30054bbfeff0fc3973cc",
   "placementtest_test": "83cd27c3bbecf3a2f5978ab78d2dacad1c54317b01625a319bd7d1ea95edff30",
@@ -86,6 +88,10 @@
         <item quantity="other">Jusqu’à %d questions</item>
     </plurals>
     <string name="placementtest_finish_later">Terminer plus tard</string>
+    <!-- Title of the sheet behind a test's ✕. -->
+    <string name="placementtest_leave_test">Quitter le test0?</string>
+    <!-- Under the title of the sheet behind a test's ✕. -->
+    <string name="placementtest_stop_keeps_answered">Si tu arrêtes maintenant, les questions auxquelles tu n’as pas répondu ne compteront pas.</string>
     <string name="placementtest_start_lesson">Commencer la leçon</string>
     <!-- On a level test's result when listening wasn't tested, such as after the learner said they can't listen now. -->
     <string name="placementtest_take_again_later">Tu peux repasser le test plus tard depuis ton plan.</string>

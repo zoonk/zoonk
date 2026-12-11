@@ -1154,12 +1154,12 @@ msgstr "테스트 보기"
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
 msgid "Leave the test?"
-msgstr ""
+msgstr "테스트를 그만둘까요?"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "jT-5QR"
 msgid "If you stop now, questions you haven't answered won't count."
-msgstr ""
+msgstr "지금 그만두면 답하지 않은 문제는 점수에 반영되지 않아요."
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -11438,7 +11438,7 @@ msgstr "{count, plural, other {보기 #개를 선택하세요.}}"
 #: src/questions/test-out-aside.tsx
 msgctxt "FAMJ5L"
 msgid "100% right skips it all"
-msgstr ""
+msgstr "100% 정답이면 모두 건너뛰어요"
 
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"
@@ -11485,12 +11485,12 @@ msgstr "아직은 아니지만 괜찮아요"
 #: src/questions/test-out-run.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
-msgstr ""
+msgstr "{answered, number} / {total, number}개 응답"
 
 #: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
-msgstr ""
+msgstr "정답 {correct, number}개"
 
 #: src/questions/use-true-false-labels.ts
 msgctxt "L-_WP4"

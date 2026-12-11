@@ -11,6 +11,7 @@
   "placementtest_known_one": "4cd42c596364863fef6fc1af3c2f5fffab64d3254b7a4b965e0eaf9666b79287",
   "placementtest_known_other": "a776ce044be84d9e85c247df574b8184c8ad839c6f1dbd4d36b649b98a892165",
   "placementtest_language_level_title": "cc2b3b4f629fa79d3c1960b732372fb93e0d025d36030cae442ec429f56d477e",
+  "placementtest_leave_test": "8f2dcdf74d8f0bbc98d28e0edb5c11eb819c0cc6a60b5108068f2558b02996f9",
   "placementtest_lessons_skipped": "37faf6fd5ef2a4052aa1045567a6136c8565e249b5a67064ca6ba4a1fcda04de",
   "placementtest_listening_range": "e387ab2d8e77671783585a709edf4b59d81a9f97094f8e9ca3d0da605498afd8",
   "placementtest_no_lessons_skipped": "d5fea4ebcdb3c1d2a37f8a3cbd88288b3399623485d7718dce75550e17a3e9d8",
@@ -24,6 +25,7 @@
   "placementtest_start": "cfe8898a5944e3c4f124b331ba9ac8e7d14002c7daccc2e6ee089d91f871e3c2",
   "placementtest_start_lesson": "27601afaf2b94bf5de3f2a4d569927ce0f13417cc11b0285b264a55e85da8e03",
   "placementtest_start_title": "80f0d546e2586db0e7b7f04ea7d2ebf2ac77c05adb0c2b95285b4863bbcd593a",
+  "placementtest_stop_keeps_answered": "790cb3ab9fd9926836973e55084c697770f29a8e986740b1b3721b8a1f42a48d",
   "placementtest_take_again_later": "601cebb0243b33865aa067937dabb99cc6ee249c50d22047e6395efa4463ebed",
   "placementtest_take_test_again": "aca9742393fc84460113d24b4145d70b02f5c444d200e18a877d4c66dc757b40",
   "placementtest_test": "ea0911b18251371ebe888c63854683e09e1d8011aa68b997f3ee8f673e6c0616",
@@ -82,6 +84,10 @@
         <item quantity="other">최대 %d개 문제</item>
     </plurals>
     <string name="placementtest_finish_later">나중에 마무리하기</string>
+    <!-- Title of the sheet behind a test's ✕. -->
+    <string name="placementtest_leave_test">테스트를 그만둘까요?</string>
+    <!-- Under the title of the sheet behind a test's ✕. -->
+    <string name="placementtest_stop_keeps_answered">지금 그만두면 답하지 않은 문제는 점수에 반영되지 않아요.</string>
     <string name="placementtest_start_lesson">레슨 시작하기</string>
     <!-- On a level test's result when listening wasn't tested, such as after the learner said they can't listen now. -->
     <string name="placementtest_take_again_later">나중에 계획에서 레벨 테스트를 다시 볼 수 있어요.</string>
