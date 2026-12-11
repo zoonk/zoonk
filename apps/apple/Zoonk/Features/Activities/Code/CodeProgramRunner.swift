@@ -40,9 +40,11 @@ final class CodeProgramRunner {
     (try? await page.call("return await warmUp()")) as? Bool ?? false
   }
 
-  func run(_ code: String) async -> CodeProgramRun {
+  /// `input` is the lines the program reads, in order; past the last one, input ends.
+  func run(_ code: String, input: [String] = []) async -> CodeProgramRun {
     guard
-      let result = try? await page.call("return await run({ code })", arguments: ["code": code])
+      let result = try? await page.call(
+        "return await run({ code, input })", arguments: ["code": code, "input": input])
         as? [String: Any]
     else {
       return CodeProgramRun(stop: .unavailable)

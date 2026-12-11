@@ -4574,7 +4574,44 @@
           }
         }
       }
-    }
+    },
+    "%lld of %lld input lines read." : {
+      "comment" : "VoiceOver: how many of its input lines a traced program has read so far",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld input lines read."
+          }
+        }
+      }
+    },
+    "Empty line" : {
+      "comment" : "VoiceOver: an input line with nothing typed on it"
+    },
+    "Input" : {
+      "comment" : "Label over the lines a program reads"
+    },
+    "Input, %lld of %lld lines read" : {
+      "comment" : "VoiceOver: a trace's input box and how many of its lines the program has read",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Input, %1$lld of %2$lld lines read"
+          }
+        }
+      }
+    },
+    "Read" : {
+      "comment" : "VoiceOver: the program read this line"
+    },
+    "Read on this step" : {
+      "comment" : "VoiceOver: the trace's current line read this input line"
+    },
+    "Reset input" : {},
+    "This output is for your input. Reset the input to check your answer." : {},
+    "You changed the input. Run it again to see the new output." : {}
   },
   "version" : "1.1"
 }

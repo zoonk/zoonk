@@ -42,10 +42,27 @@ struct CodeTracerFields: Decodable, Sendable {
   }
 
   let code: String
+  private let input: [String]?
   let language: String
   let pauses: [Pause]
   let trace: [Step]
   let watch: [String]
+
+  /// The lines the program reads, one per typed line; most programs read none.
+  var inputLines: [String] { input ?? [] }
+
+  /// The input lines the step's own line reads, after the ones read before it.
+  func inputRead(at step: Int) -> Range<Int> {
+    guard step >= 0, trace.indices.contains(step) else {
+      return 0..<0
+    }
+
+    let reads = ProgramInput.readByStep(
+      code: code, language: language, lines: trace.prefix(step + 1).map(\.line))
+    let count = inputLines.count
+    let before = min(step > 0 ? reads[step - 1] : 0, count)
+    return before..<max(before, min(reads[step], count))
+  }
 
   /// Pause position to the option equal to the traced value, as core's `expected`.
   var expectedPairs: [String: String] {
@@ -173,6 +190,10 @@ private struct CodeTracerCanvas: View {
           current: step >= 0 && fields.trace.indices.contains(step) ? fields.trace[step].line : nil)
       } label: {
         controls
+      }
+
+      if !fields.inputLines.isEmpty {
+        ProgramInputLines(lines: fields.inputLines, readNow: fields.inputRead(at: step))
       }
 
       if let upcoming {
@@ -361,15 +382,24 @@ private struct CodeTracerCanvas: View {
     step = next
     furthest = max(furthest, next)
     let line = fields.trace.indices.contains(next) ? fields.trace[next].line : nil
-    announcePolitely(
+    let position =
       line.map {
         String(
           localized: "Step \(next + 1) of \(lastStep + 1). Line \($0) ran.",
           table: "ActivitiesCode",
           locale: .appLanguage, comment: "VoiceOver: where a code trace is after a step")
       }
-        ?? String(
-          localized: "Before the first line", table: "ActivitiesCode"))
+      ?? String(
+        localized: "Before the first line", table: "ActivitiesCode")
+    let input = fields.inputLines.count
+    let read =
+      input == 0
+      ? nil
+      : String(
+        localized: "\(fields.inputRead(at: next).upperBound) of \(input) input lines read.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "VoiceOver: how many of its input lines a traced program has read so far")
+    announcePolitely([position, read].compactMap { $0 }.joined(separator: " "))
   }
 }
 
