@@ -3258,29 +3258,31 @@ msgctxt "marketing.mrbQP1"
 msgid "Sam Rivera"
 msgstr "Lena Schneider"
 
-#. Something a learner can do in a language, listed on an example certificate.
+#. The title of an example course on a certificate on a public page.
 #: src/components/demo/demo-certificate-story.ts
-msgctxt "marketing.rppMQ6"
-msgid "Order food and ask about the menu"
-msgstr "Essen bestellen und nach der Speisekarte fragen"
+msgctxt "marketing.zfDq-e"
+msgid "Quantum physics"
+msgstr ""
 
-#. Something a learner can do in a language, listed on an example certificate.
+#. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-certificate-story.ts
-msgctxt "marketing.P7JrT6"
-msgid "Talk about your plans for the weekend"
-msgstr "Über deine Pläne fürs Wochenende sprechen"
+#: src/components/demo/demo-plan-story.ts
+msgctxt "marketing.9ywXc9"
+msgid "The double-slit experiment"
+msgstr "Das Doppelspaltexperiment"
 
-#. Something a learner can do in a language, listed on an example certificate.
+#. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-certificate-story.ts
-msgctxt "marketing.L0r-T1"
-msgid "Follow a conversation about everyday topics"
-msgstr "Gesprächen über Alltagsthemen folgen"
+#: src/components/demo/demo-plan-story.ts
+msgctxt "marketing.9vSF8g"
+msgid "Light that comes in packets"
+msgstr "Licht in Teilchenform"
 
-#. Something a learner can do in a language, listed on an example certificate.
+#. A topic covered by an example course certificate on a public page.
 #: src/components/demo/demo-certificate-story.ts
-msgctxt "marketing.7RHa5R"
-msgid "Write a short message to a friend"
-msgstr "Eine kurze Nachricht an eine befreundete Person schreiben"
+msgctxt "marketing.PG5R6e"
+msgid "The Bohr model of the atom"
+msgstr ""
 
 #. The title of an example course on a certificate on a public page.
 #: src/components/demo/demo-certificate-story.ts
@@ -3311,6 +3313,30 @@ msgstr "Gruppieren und Summen berechnen"
 msgctxt "marketing._zpiLt"
 msgid "Cleaning messy data"
 msgstr "Unübersichtliche Daten bereinigen"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.rppMQ6"
+msgid "Order food and ask about the menu"
+msgstr "Essen bestellen und nach der Speisekarte fragen"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.P7JrT6"
+msgid "Talk about your plans for the weekend"
+msgstr "Über deine Pläne fürs Wochenende sprechen"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.L0r-T1"
+msgid "Follow a conversation about everyday topics"
+msgstr "Gesprächen über Alltagsthemen folgen"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.7RHa5R"
+msgid "Write a short message to a friend"
+msgstr "Eine kurze Nachricht an eine befreundete Person schreiben"
 
 #. Why one reply is best in an example language lesson on a public page, where the learner talks to a taxi driver.
 #: src/components/demo/demo-dialogue-story.ts
@@ -3770,6 +3796,55 @@ msgctxt "marketing.uAZ-4E"
 msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
 msgstr "Licht breitet sich auf seinem Weg wie eine Welle aus und trifft in winzigen Portionen wie ein Teilchen auf etwas. Je nachdem, wie man es betrachtet, zeigt es die eine oder die andere Seite."
 
+#. Why an answer is right, in an example linear algebra review question on a public page.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.r6V9La"
+msgid "Right: a row holds one equation's numbers, x's, then y's, then the answer."
+msgstr ""
+
+#. Why an answer is wrong, in an example linear algebra review question on a public page.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.W8GZsz"
+msgid "That takes x from both equations. A row holds one equation."
+msgstr ""
+
+#. Why an answer is wrong, in an example linear algebra review question on a public page.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.4h0JLm"
+msgid "That's the first equation backwards. Keep x, then y, then the answer."
+msgstr ""
+
+#. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.bpPigB"
+msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
+msgstr ""
+
+#. [noun] The title of a review session in an example study plan on a public page.
+#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-percent-story.ts
+msgctxt "marketing.exampleReviewTitle"
+msgid "Review"
+msgstr "Wiederholung"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.dX9CBb"
+msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you'd work on the equations."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.UGoSVn"
+msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.AxWk9_"
+msgid "Write down only the numbers of each equation, in the same order every time: x's number, y's number, then the answer."
+msgstr ""
+
 #. A chapter's title in an example science study plan, on a public page.
 #: src/components/demo/demo-mind-maps-story.ts
 msgctxt "marketing.Bf_90o"
@@ -3897,12 +3972,6 @@ msgctxt "marketing.AUknfs"
 msgid "A shirt costs {price} and its price goes up {rise}. What does it cost now?"
 msgstr "Ein Hemd kostet {price} und der Preis steigt um {rise}. Was kostet es jetzt?"
 
-#. [noun] The title of a review session in an example study plan on a public page.
-#: src/components/demo/demo-percent-story.ts
-msgctxt "marketing.exampleReviewTitle"
-msgid "Review"
-msgstr "Wiederholung"
-
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plan-story.ts
 msgctxt "marketing.IM75eU"
@@ -3964,18 +4033,6 @@ msgstr "Nach dem Weg fragen"
 msgctxt "marketing.Ai8Xfs"
 msgid "Buying a ticket"
 msgstr "Eine Fahrkarte kaufen"
-
-#. A lesson's title in an example study plan on a public page.
-#: src/components/demo/demo-plan-story.ts
-msgctxt "marketing.9ywXc9"
-msgid "The double-slit experiment"
-msgstr "Das Doppelspaltexperiment"
-
-#. A lesson's title in an example study plan on a public page.
-#: src/components/demo/demo-plan-story.ts
-msgctxt "marketing.9vSF8g"
-msgid "Light that comes in packets"
-msgstr "Licht in Teilchenform"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plan-story.ts
@@ -4556,6 +4613,24 @@ msgctxt "marketing.orkV56"
 msgid "I keep mixing up percentages. Can I practice them more?"
 msgstr "Ich verwechsle prozentuale Veränderungen immer wieder. Kann ich sie öfter üben?"
 
+#. An example answer from the study buddy on a public page, in the conversation shown there, beside a linear algebra lesson on row reduction. Markdown is allowed.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.924qtL"
+msgid "Because each row is one equation. Swapping two only changes the order you write them in, so the equations, and **their solutions**, stay the same."
+msgstr ""
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.ubVX7O"
+msgid "Why can I swap two rows?"
+msgstr ""
+
+#. An example answer from the study buddy on a public page, in the conversation shown there, beside an SQL lesson on joining two tables. Keep the SQL as written. Markdown is allowed.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.l7i-b_"
+msgid "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book's author** next to its title."
+msgstr ""
+
 #. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.XXaOgN"
@@ -4870,8 +4945,6 @@ msgstr ""
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/short-lessons.tsx
-#: src/components/marketing/solutions/career-change.tsx
-#: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.h_s6L2"
 msgid "The personal tutor answering a question about the exercise on screen."
 msgstr ""
@@ -4887,7 +4960,6 @@ msgstr ""
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
 #: src/components/marketing/solutions/grow-your-business.tsx
-#: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.aF4KXO"
 msgid "A review question from an earlier lesson."
 msgstr ""
@@ -4914,7 +4986,6 @@ msgid "The challenge won."
 msgstr ""
 
 #: src/components/marketing/features-index.tsx
-#: src/components/marketing/solutions/any-subject.tsx
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.16zY-B"
 msgid "A certificate of completion with the learner's name."
@@ -7174,6 +7245,11 @@ msgid "How much time does it take?"
 msgstr "Wie viel Zeit brauche ich dafür?"
 
 #: src/components/marketing/solutions/any-subject.tsx
+msgctxt "marketing.B7-pVM"
+msgid "A certificate for a quantum physics course, with the learner's name."
+msgstr ""
+
+#: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.ZTAZvY"
 msgid "Tell Zoonk what you're curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free."
 msgstr "Erzähl Zoonk, wofür du dich interessierst. Du bekommst einen ganz neuen Kurs mit kurzen Lektionen, Mindmaps und Herausforderungen. Kostenlos starten."
@@ -7291,6 +7367,11 @@ msgstr "Alles lernen: ein Kurs von Grund auf, ein paar Minuten auf einmal | Zoon
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.GEnqtl"
 msgid "A question answered wrong in an earlier lesson, back to try again."
+msgstr ""
+
+#: src/components/marketing/solutions/career-change.tsx
+msgctxt "marketing.88r71L"
+msgid "The personal tutor giving another example of joining two tables with SQL."
 msgstr ""
 
 #: src/components/marketing/solutions/career-change.tsx
@@ -7759,6 +7840,16 @@ msgstr ""
 msgctxt "marketing.F6g4Rs"
 msgid "Language learning for real conversations | Zoonk"
 msgstr "Sprachen lernen für echte Gespräche | Zoonk"
+
+#: src/components/marketing/solutions/school-and-college.tsx
+msgctxt "marketing.dFlXdG"
+msgid "The personal tutor explaining why swapping two rows of a matrix is allowed."
+msgstr ""
+
+#: src/components/marketing/solutions/school-and-college.tsx
+msgctxt "marketing.iHvLVd"
+msgid "A review question from an earlier lesson on writing equations as a matrix."
+msgstr ""
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.qmOepa"

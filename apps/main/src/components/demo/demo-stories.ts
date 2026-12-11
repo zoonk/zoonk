@@ -11,7 +11,12 @@ import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
-import { getCustomersLesson, getLightLesson, getSqlLesson } from "./demo-lesson-stories";
+import {
+  getCustomersLesson,
+  getLightLesson,
+  getMatrixReviewLesson,
+  getSqlLesson,
+} from "./demo-lesson-stories";
 import { getMindMapsStory } from "./demo-mind-maps-story";
 import { type DemoMockStory, getMockStory } from "./demo-mock";
 import { getPercentScreens, getReviewLesson } from "./demo-percent-story";
@@ -115,11 +120,15 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "call-feedback": async () => ({ call: await getCallStory({ completed: true }), kind: "call" }),
   "call-speaking-task": async () => ({ call: await getSpeakingTaskStory(), kind: "call" }),
   "certificate-course": async () => ({
-    facts: await getCertificateStory("course"),
+    facts: await getCertificateStory("sql"),
     kind: "certificate",
   }),
   "certificate-language": async () => ({
     facts: await getCertificateStory("languageLevel"),
+    kind: "certificate",
+  }),
+  "certificate-physics": async () => ({
+    facts: await getCertificateStory("physics"),
     kind: "certificate",
   }),
   duel: async () => ({ duel: await getDuelStory({ won: false }), kind: "duel" }),
@@ -183,12 +192,15 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   }),
   reminders: async () => ({ kind: "reminders", reminder: await getReminderStory() }),
   "review-question": async () => lessonStory(await getReviewLesson()),
+  "review-school": async () => lessonStory(await getMatrixReviewLesson()),
   "test-out": () => Promise.resolve({ kind: "testOut", testOut: getTestOutStory() }),
   "tutor-another": async () => ({ kind: "tutor", tutor: await getTutorStory("another") }),
   "tutor-customers": async () => ({ kind: "tutor", tutor: await getTutorStory("customers") }),
   "tutor-light": async () => ({ kind: "tutor", tutor: await getTutorStory("light") }),
   "tutor-memory": async () => ({ kind: "memory", memory: await getMemoryStory() }),
   "tutor-practice": async () => ({ kind: "tutor", tutor: await getTutorStory("practice") }),
+  "tutor-school": async () => ({ kind: "tutor", tutor: await getTutorStory("rows") }),
+  "tutor-sql": async () => ({ kind: "tutor", tutor: await getTutorStory("sql") }),
   "tutor-why": async () => ({ kind: "tutor", tutor: await getTutorStory("why") }),
   "understood-biology": async () => ({
     kind: "understood",

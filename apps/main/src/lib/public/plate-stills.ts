@@ -57,6 +57,7 @@ function plate<const Extra extends Partial<Omit<PlateSpec, "laptop" | "screen">>
 
 export const PLATES = {
   ...FEATURE_PLATES,
+  anythingCertificate: plate("certificate-physics", { width: WIDE }, { part: CERTIFICATE }),
   anythingDuel: plate("duel", { width: SCENE }, { through: CHALLENGE_QUESTION }),
   anythingLight: plate("lesson-light", { width: SCENE }, { through: LESSON_STAGE }),
   anythingTutor: plate("tutor-light", { width: SCENE }),
@@ -71,7 +72,7 @@ export const PLATES = {
     { cut: 200, width: SCENE },
     { phone: { cut: 200, width: PHONE }, tablet: { cut: 200, width: TABLET } },
   ),
-  careerTutor: plate("tutor-another", { width: WIDE }),
+  careerTutor: plate("tutor-sql", { width: WIDE }),
   catalogCall: plate(
     "call",
     { cut: 520, width: SCENE },
@@ -255,7 +256,8 @@ export const PLATES = {
   schoolMaterial: plate("understood-school", { width: SCENE }),
   schoolMock: plate("mock-review-school", { width: SCENE }),
   schoolPlan: plate("plan-school-and-college", { width: SCENE }),
-  schoolTutor: plate("tutor-why", { width: WIDE }),
+  schoolReview: plate("review-school", { width: WIDE }, { through: LESSON_STAGE }),
+  schoolTutor: plate("tutor-school", { width: WIDE }),
   schoolWriting: plate("writing-structure", { width: SCENE }),
   solutionsCall: {
     laptop: { cut: 520, width: SCENE },

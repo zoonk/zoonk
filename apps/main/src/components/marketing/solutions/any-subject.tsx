@@ -45,10 +45,10 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
     also: {
       cells: [
         {
-          alt: t("A certificate of completion with the learner's name."),
+          alt: t("A certificate for a quantum physics course, with the learner's name."),
           center: true,
           feature: "certificates",
-          plate: "featuresCertificate",
+          plate: "anythingCertificate",
           what: t("One for each course or level you finish"),
         },
         {

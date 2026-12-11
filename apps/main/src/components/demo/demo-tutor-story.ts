@@ -18,11 +18,11 @@ const ASKED_AT = "2026-11-18T18:30:00.000Z";
 
 const NUMBERS = { added: 5, class: 20, grown: 10_000, start: 40_000 };
 
-type Asked = "another" | "customers" | "light" | "practice" | "why";
+type Asked = "another" | "customers" | "light" | "practice" | "rows" | "sql" | "why";
 
 /**
  * One learner on their percent change lesson (why it works, another example, more practice), one
- * on a lesson about light, and one starting a business.
+ * on a lesson about light, one on row reduction, one on SQL and one starting a business.
  */
 export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
@@ -119,6 +119,32 @@ export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
       question: t({
         description: "An example question a learner asks the study buddy, on a public page.",
         message: "I keep mixing up percentages. Can I practice them more?",
+      }),
+    },
+    rows: {
+      answer: t({
+        description:
+          "An example answer from the study buddy on a public page, in the conversation shown there, beside a linear algebra lesson on row reduction. Markdown is allowed.",
+        message:
+          "Because each row is one equation. Swapping two only changes the order you write them in, so the equations, and **their solutions**, stay the same.",
+      }),
+      planChange: null,
+      question: t({
+        description: "An example question a learner asks the study buddy, on a public page.",
+        message: "Why can I swap two rows?",
+      }),
+    },
+    sql: {
+      answer: t({
+        description:
+          "An example answer from the study buddy on a public page, in the conversation shown there, beside an SQL lesson on joining two tables. Keep the SQL as written. Markdown is allowed.",
+        message:
+          "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book's author** next to its title.",
+      }),
+      planChange: null,
+      question: t({
+        description: "An example question a learner asks the study buddy, on a public page.",
+        message: "Can you give me another example?",
       }),
     },
     why: {
