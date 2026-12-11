@@ -3,7 +3,11 @@ import { CatalogTree, type CatalogTreeNode } from "@/components/catalog-site/cat
 import { CourseBar, CourseClosing, ForVisitors } from "@/components/catalog-site/course-bar";
 import { CourseFacts, CourseFit, CourseTitle } from "@/components/catalog-site/course-intro";
 import { type CourseKind, getCourseKind } from "@/components/catalog-site/course-kind";
-import { COURSE_OUTLINE_ID, CourseOutline } from "@/components/catalog-site/course-outline";
+import { COURSE_OUTLINE_ID } from "@/components/catalog-site/course-outline";
+import {
+  CourseOutlineSection,
+  hasOutlineSection,
+} from "@/components/catalog-site/course-outline-section";
 import { CourseQuestions } from "@/components/catalog-site/course-questions";
 import { CourseScenes, CourseStatement } from "@/components/catalog-site/course-scenes";
 import { JsonLd } from "@/components/public/json-ld";
@@ -23,7 +27,6 @@ import {
   parseCourseLandingPageContent,
 } from "@zoonk/core/courses/course-landing-page";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { EditionNotice } from "./edition-notice";
@@ -42,16 +45,6 @@ const NOTE_ID = "course-note";
  * What hangs from the box: the first lessons, each a link, and the whole outline; for a course
  * whose lessons don't exist yet, what happens after the press; for an exam, its own sections.
  */
-/** The course's description where it says more than the promise under its headline. */
-function getOwnDescription(course: Course): string | null {
-  return course.description === getCoursePromise(course) ? null : course.description;
-}
-
-/** A course with no lessons yet has only its description to show as what it covers. */
-function hasOutlineSection({ course, kind }: { course: Course; kind: CourseKind }): boolean {
-  return kind !== "new" || getOwnDescription(course) !== null;
-}
-
 async function getTreeNodes({
   areas,
   course,
@@ -131,65 +124,6 @@ async function getTreeNodes({
   );
 
   return [...nodes, whole];
-}
-
-async function CourseOutlineSection({
-  areas,
-  course,
-  kind,
-  outline,
-  params,
-}: {
-  areas: ReadonlyMap<string, string> | null;
-  course: Course;
-  kind: CourseKind;
-  outline: Outline;
-  params: Params;
-}) {
-  const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
-  const stats = getLibraryOutlineStats(outline);
-  const duration = await getTotalDurationLabel(stats.totalMinutes);
-  const description = getOwnDescription(course);
-
-  const titles: Record<CourseKind, string> = {
-    course: tMarketing("The whole course"),
-    exam: tMarketing("What's on the test"),
-    language: tMarketing("The whole course"),
-    new: tMarketing("What it covers"),
-  };
-
-  return (
-    <section aria-labelledby="outline-title" className="st-sec st-wrap" id={COURSE_OUTLINE_ID}>
-      <div className="st-ohead">
-        <h2 className="st-h2 st-trim" id="outline-title">
-          {titles[kind]}
-        </h2>
-        <p className="st-gline st-ohead-facts st-trim">
-          {kind === "new" ? (
-            tMarketing("Lessons are written when you build your plan")
-          ) : (
-            <FactSegments
-              facts={[
-                t("{count, plural, one {# chapter} other {# chapters}}", {
-                  count: stats.chapterCount,
-                }),
-                t("{count, plural, one {# lesson} other {# lessons}}", {
-                  count: stats.lessonCount,
-                }),
-                duration,
-              ]}
-            />
-          )}
-        </p>
-      </div>
-
-      {description && <p className="st-lead st-odesc">{description}</p>}
-
-      {kind !== "new" && (
-        <CourseOutline areas={areas} format={course.format} outline={outline} params={params} />
-      )}
-    </section>
-  );
 }
 
 export async function LibraryCoursePage({
@@ -275,6 +209,7 @@ export async function LibraryCoursePage({
         )}
 
         <CatalogHero
+          left
           crumbs={crumbs}
           id={`course-title-${course.id}`}
           large={course.format !== "exam" && course.title.length <= LARGE_TITLE_LENGTH}

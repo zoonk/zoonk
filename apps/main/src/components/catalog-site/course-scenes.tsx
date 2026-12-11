@@ -311,7 +311,7 @@ export async function CourseScenes({
     return (
       <Chapter
         flip={flip}
-        key={scene.name}
+        key={scene.rows.join(" ")}
         scene={picture ? <Scene>{picture}</Scene> : <Scene className="st-scene-rows">{rows}</Scene>}
       >
         <SectionNumber name={scene.name} number={String(index + 1).padStart(2, "0")} />

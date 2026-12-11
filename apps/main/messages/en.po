@@ -1451,7 +1451,7 @@ msgstr "No study"
 #. At the end of the free plan's row in a picture of a month of study: its lessons.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-place.tsx
 #: src/components/pricing/studio-month.tsx
 #: src/lib/metadata/course-opengraph-image.tsx
@@ -1832,35 +1832,6 @@ msgstr "{lessons, plural, one {Part {number} · # lesson} other {Part {number} �
 msgctxt "marketing.HY_O62"
 msgid "Lesson {number} · {duration}"
 msgstr "Lesson {number} · {duration}"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.jmnbDf"
-msgid "The whole course"
-msgstr "The whole course"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.RhQ6_3"
-msgid "What's on the test"
-msgstr "What's on the test"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.PllRqz"
-msgid "What it covers"
-msgstr "What it covers"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.9zT_hN"
-msgid "Lessons are written when you build your plan"
-msgstr "Lessons are written when you build your plan"
-
-#. How many chapters a finished course's plan held.
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-#: src/components/catalog-site/course-outline.tsx
-#: src/lib/certificates/certificate-view.ts
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, one {# chapter} other {# chapters}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.es-KvT"
@@ -2803,6 +2774,35 @@ msgstr "For professionals"
 msgctxt "RZJ-9n"
 msgid "Content country: {country}"
 msgstr "Content country: {country}"
+
+#: src/components/catalog-site/course-outline-section.tsx
+msgctxt "marketing.jmnbDf"
+msgid "The whole course"
+msgstr "The whole course"
+
+#: src/components/catalog-site/course-outline-section.tsx
+msgctxt "marketing.RhQ6_3"
+msgid "What's on the test"
+msgstr "What's on the test"
+
+#: src/components/catalog-site/course-outline-section.tsx
+msgctxt "marketing.PllRqz"
+msgid "What it covers"
+msgstr "What it covers"
+
+#: src/components/catalog-site/course-outline-section.tsx
+msgctxt "marketing.9zT_hN"
+msgid "Lessons are written when you build your plan"
+msgstr "Lessons are written when you build your plan"
+
+#. How many chapters a finished course's plan held.
+#: src/components/catalog-site/course-outline-section.tsx
+#: src/components/catalog-site/course-outline.tsx
+#: src/lib/certificates/certificate-view.ts
+#: src/lib/metadata/course-opengraph-image.tsx
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, one {# chapter} other {# chapters}}"
 
 #: src/components/catalog-site/course-outline.tsx
 msgctxt "AvS60l"
