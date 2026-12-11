@@ -1327,12 +1327,18 @@
   display: flex;
   flex-direction: column;
 
+  /*
+   * A name and its line share the row when both fit whole; when they don't, the line wraps under
+   * the name and starts where the name does. The name's margin pushes a line that fits to the end.
+   */
   & a {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    align-content: center;
+    gap: 2px 16px;
     min-height: 48px;
+    padding-block: 11px;
     border-top: 1px solid var(--st-line);
     font-size: 16px;
     line-height: 24px;
@@ -1344,10 +1350,14 @@
       border-bottom: 1px solid var(--st-line);
     }
 
+    & b {
+      margin-inline-end: auto;
+    }
+
     & span {
       color: var(--st-muted);
       font-weight: 400;
-      text-align: right;
+      text-wrap: pretty;
     }
 
     &:hover b,
@@ -1369,13 +1379,7 @@
       flex-direction: column;
       align-items: flex-start;
       justify-content: center;
-      gap: 2px;
       min-height: 72px;
-      padding: 12px 0;
-
-      & span {
-        text-align: left;
-      }
     }
   }
 }
