@@ -50,6 +50,8 @@
   font-size: 16px;
   line-height: 24px;
   -webkit-font-smoothing: antialiased;
+  /* Japanese breaks a line between phrases, never inside a word; other languages are unaffected. */
+  word-break: auto-phrase;
 
   @media (prefers-color-scheme: dark) {
     --st-paper: oklch(0.165 0.006 270);
@@ -662,6 +664,8 @@
   line-height: 1;
   letter-spacing: -0.05em;
   font-weight: 600;
+  /* A headline that wraps never ends on one word alone, in any language. */
+  text-wrap: pretty;
 
   /* The highlighted phrase never breaks, so it leads its own line as drawn. */
   & em {
@@ -2165,14 +2169,14 @@
   box-shadow: inset 0 0 0 1px var(--st-line);
 }
 
+/* A long language's line takes a second line inside the box instead of losing its example. */
 .st-door-say {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-size: 14px;
+  line-height: 18px;
   letter-spacing: -0.012em;
-  white-space: nowrap;
+  text-wrap: balance;
 
   @media (width < 64rem) {
     font-size: 13px;
