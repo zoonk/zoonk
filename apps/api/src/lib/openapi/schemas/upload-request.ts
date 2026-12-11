@@ -14,7 +14,7 @@ export const uploadRequestSchema = z.object({
     .enum(ResearchUploadReason)
     .meta({
       description:
-        "`noOfficialSource`: research found no official notice or source. `unverified`: what it found didn't match what it read. `classMaterial`: a teacher's test that only the class's material describes",
+        "`noOfficialSource`: research found no official notice or source. `unverified`: research found documents but couldn't read the exam's details from them, because they didn't match the exam or the reading failed. `classMaterial`: a teacher's test that only the class's material describes",
     }),
   unreadableUpload: z
     .object({ title: z.string() })

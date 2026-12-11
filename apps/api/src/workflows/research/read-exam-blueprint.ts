@@ -150,7 +150,22 @@ export async function readExamBlueprint({
   const shared = identity.ownerId === null;
   const corrections = stored?.problems ?? [];
   const read = { analytics, background, exam: describeExam(identity), shared, sourceIds };
-  const reading = await extractBlueprintWithCorrections({ ...read, corrections });
+  // A learner's research has no later check to try again, so a reading that fails after its retries
+  // counts as one that found nothing usable, and the learner is asked for the notice.
+  const reading = await extractBlueprintWithCorrections({ ...read, corrections }).catch(
+    async (error: unknown) => {
+      if (background) {
+        throw error;
+      }
+
+      await reportFromWorkflow("Reading an exam's notice failed", { error });
+      return null;
+    },
+  );
+
+  if (!reading) {
+    return null;
+  }
 
   if (reading.wholeExamSubjects) {
     await setAsideReadingStep({ identity, problem: reading.wholeExamSubjects, reading });

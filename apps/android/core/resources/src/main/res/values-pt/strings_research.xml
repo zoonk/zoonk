@@ -10,13 +10,11 @@
   "research_guide_title": "963948899adb51aecfecabb76e57b0c8f7f8355e0f5b392a5eff716d94a152a6",
   "research_not_now": "d58edee6cc9e419ea3ec1835293e9bede42790b5166f7261b310560108b2f368",
   "research_notice_action": "1fb34d9211836fc530ecf2353bce7522879400d82d9a301d36d406a87e483a08",
-  "research_notice_body": "976e881a8c299795497451566063f15027f07a12fa13fa8c5ff283edae993981",
+  "research_notice_body": "2ca82f2675abd72d18d276275518a49c8de6eb1d1c3cc9cc9ccce8afc58ba746",
   "research_notice_title": "f08d3df768bf2a10e1c75344e92cf0e271ad6e4ce99570095b0320b90315f6fa",
   "research_source_action": "2b5b2d22c251a4f84e7eb09f5f75d9dfb3a2b0e35a10bac8c52c5a141f03c5c4",
   "research_source_body": "a1c9e05211e3a8533dc68cce7a7227afdba9cc99ece9f4286ecd2efea0152336",
   "research_source_title": "8f3553f098ac403ec94aa3315345ba5803a144a29897528a32859f8f0dbbb503",
-  "research_unverified_guide_body": "4f839ca5bf10c38fc1b8f3f169fad103fc9a4b3a1403d382c7b2137fc14600c4",
-  "research_unverified_notice_body": "0ad3ccc245e97a0219114cdffbab3d7a7c1cb610cb59efe70ec92687057e3fbc",
   "research_unverified_title": "2333093f409f6eff4d71b9c607545cc5a90ee3f909b4f6a3cf0d945d88ec4964",
   "research_upload_label": "8a07cd54f512ac3e23bfd4feb781d22879531842fbb0f10849d9e0dd9d970469",
   "research_upload_open": "6baacff59dc284ebdc7101f021dc6035b25b8d7171ab610cc9d74e0a5ba104c9",
@@ -41,14 +39,12 @@
     <string name="research_source_action">Enviar um documento</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">A gente não encontrou o edital</string>
-    <string name="research_notice_body">Envie o edital para que seu plano siga a prova real.</string>
+    <string name="research_notice_body">Envie o edital oficial para que seu plano siga a prova real.</string>
     <string name="research_notice_action">Enviar o edital</string>
     <string name="research_guide_title">A gente não encontrou o guia oficial</string>
     <string name="research_guide_body">Envie o guia oficial para que seu plano siga a prova real.</string>
     <string name="research_guide_action">Enviar o guia oficial</string>
     <string name="research_unverified_title">A gente não conseguiu confirmar os detalhes da prova</string>
-    <string name="research_unverified_notice_body">O que a gente encontrou não corresponde aos detalhes da prova. Envie o edital para que seu plano siga a prova real.</string>
-    <string name="research_unverified_guide_body">O que a gente encontrou não corresponde aos detalhes da prova. Envie o guia oficial para que seu plano siga a prova real.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">O que mudou</string>
 </resources>

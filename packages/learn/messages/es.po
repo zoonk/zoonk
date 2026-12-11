@@ -11801,19 +11801,14 @@ msgid "{document, select, notice {Upload the notice} other {Upload the official 
 msgstr "{document, select, notice {Subir la convocatoria} other {Subir la guía oficial}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "cB_KEz"
-msgid "{document, select, notice {What we found didn't match the exam's details. Upload the official notice so your plan follows the real exam.} other {What we found didn't match the exam's details. Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {Lo que encontramos no coincidió con los datos del examen. Sube la convocatoria oficial para que tu plan se ajuste al examen real.} other {Lo que encontramos no coincidió con los datos del examen. Sube la guía oficial para que tu plan se ajuste al examen real.}}"
+msgctxt "RZpl4N"
+msgid "{document, select, notice {Upload the official notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
+msgstr "{document, select, notice {Sube la convocatoria oficial para que tu plan se ajuste al examen real.} other {Sube la guía oficial para que tu plan se ajuste al examen real.}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "A41MLb"
 msgid "We couldn't confirm the exam's details"
 msgstr "No pudimos confirmar los detalles del examen"
-
-#: src/research/upload-request-card.tsx
-msgctxt "OqDyDx"
-msgid "{document, select, notice {Upload the notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {Sube la convocatoria para que tu plan se ajuste al examen real.} other {Sube la guía oficial para que tu plan se ajuste al examen real.}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "zCVbez"

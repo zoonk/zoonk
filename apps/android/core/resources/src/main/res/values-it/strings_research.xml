@@ -10,13 +10,11 @@
   "research_guide_title": "8c3abaad363cb289ea414e4d5adeb40f35b8f22a343f6dff56770a0f04f27607",
   "research_not_now": "370e5260855edc276963d8d2ecf76fc3567f543a5c659ae8454aa86565a348db",
   "research_notice_action": "5e0fdbc202edb20d87e8ebfc9e6ca8137c05d5337f8e1a60634b235cfdb6b416",
-  "research_notice_body": "24629a90e17c7c5eab9f40a2aef85f092849644f448fd90f2f3aeba46b9d9f13",
+  "research_notice_body": "dfe42bafe401f6103a48fc66d42e24b19e5b6fa029fd430b48f67ccab07ec103",
   "research_notice_title": "e20dcbf9eaab11600cf074eda518ac2476e2431175ed8a8b6ea877f09c4aa2b4",
   "research_source_action": "5ecfcaf5804e87bd497904082991eda928cfa8dfaf1813fbf948d0c9522edd3e",
   "research_source_body": "653110f94a231a849c2e9090f7b7e9d7db584855a87454e2884bfaeb3585e097",
   "research_source_title": "c726c941fd7e347566da9ffce260b76fcd56631c1634db9ebf6fe69e8008f140",
-  "research_unverified_guide_body": "dfd3368bef0e1625397d6007519bba7cb0c37458d3b8a41dea2a143cc0f5ce24",
-  "research_unverified_notice_body": "7a2b898ebd89b1c0fbabff0e46a74ae9045d77ef7280bc91516cb54fc29666cc",
   "research_unverified_title": "b98d52e7af3c051f452e91de55491c314cc16c10bfe045bc1ef4af150f309a26",
   "research_upload_label": "923fbaca86a9c535433682c2ee031435dea76d6d0e8eff52f179786c95385e34",
   "research_upload_open": "00035ae0ecab1cfcbdc8ac6470f7b033534251d44cf18f93f69733e6d2be3209",
@@ -41,14 +39,12 @@
     <string name="research_source_action">Carica un documento</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">Non abbiamo trovato il bando ufficiale</string>
-    <string name="research_notice_body">Carica il bando per avere un piano in linea con l’esame.</string>
+    <string name="research_notice_body">Carica il bando ufficiale per avere un piano basato sull’esame che dovrai sostenere.</string>
     <string name="research_notice_action">Carica il bando</string>
     <string name="research_guide_title">Non abbiamo trovato la guida ufficiale</string>
     <string name="research_guide_body">Carica la guida ufficiale per avere un piano in linea con l’esame.</string>
     <string name="research_guide_action">Carica la guida ufficiale</string>
     <string name="research_unverified_title">Non siamo riusciti a confermare i dettagli dell’esame</string>
-    <string name="research_unverified_notice_body">Quello che abbiamo trovato non corrispondeva ai dettagli dell’esame. Carica il bando ufficiale per avere un piano in linea con l’esame.</string>
-    <string name="research_unverified_guide_body">Quello che abbiamo trovato non corrispondeva ai dettagli dell’esame. Carica la guida ufficiale per avere un piano in linea con l’esame.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Cos’è cambiato</string>
 </resources>
