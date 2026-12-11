@@ -4778,12 +4778,6 @@ msgctxt "marketing.ZXp0z1"
 msgid "Features"
 msgstr "Features"
 
-#: src/components/marketing/feature-page.tsx
-#: src/components/marketing/solution-page.tsx
-msgctxt "marketing.iES0bT"
-msgid "See prices"
-msgstr "See prices"
-
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.IOzXX6"
 msgid "Study plans, short lessons, mistake review, spaced review, mock exams, conversation practice and more. See everything built into a Zoonk plan."
@@ -5543,6 +5537,11 @@ msgctxt "marketing.nUT0Lv"
 msgid "Tools"
 msgstr "Tools"
 
+#: src/components/marketing/marketing-questions.tsx
+msgctxt "marketing.iES0bT"
+msgid "See prices"
+msgstr "See prices"
+
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/solutions-index.tsx
 #: src/components/public/goal-form.tsx
@@ -5683,9 +5682,9 @@ msgid "The challenge won: you beat the Trickster, with the Brain Power and the a
 msgstr "The challenge won: you beat the Trickster, with the Brain Power and the answers it took."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.gjerVV"
-msgid "Every few lessons, and a bigger one at the end of each part."
-msgstr "Every few lessons, and a bigger one at the end of each part."
+msgctxt "marketing.NpEL-p"
+msgid "Every few lessons, and after each part."
+msgstr "Every few lessons, and after each part."
 
 #. The word beside an idea's number: where challenges come in a study plan.
 #: src/components/marketing/pages/challenges.tsx
@@ -6038,9 +6037,9 @@ msgid "Today's lessons in a study plan, with a review among them."
 msgstr "Today's lessons in a study plan, with a review among them."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.DiKW8E"
-msgid "After a mock exam, go over what you missed."
-msgstr "After a mock exam, go over what you missed."
+msgctxt "marketing.xadx1w"
+msgid "What you missed in a mock exam."
+msgstr "What you missed in a mock exam."
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
@@ -7219,9 +7218,9 @@ msgid "A short lesson's question: is light a wave or a particle?"
 msgstr "A short lesson's question: is light a wave or a particle?"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.KW1GvE"
-msgid "Then a whole course, a few lessons at a time."
-msgstr "Then a whole course, a few lessons at a time."
+msgctxt "marketing.u6n3YR"
+msgid "Then a whole course, bit by bit."
+msgstr "Then a whole course, bit by bit."
 
 #. An idea's label on the Any subject page.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -7547,9 +7546,9 @@ msgid "Today's lessons in a plan to find a business's first customers."
 msgstr "Today's lessons in a plan to find a business's first customers."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.L2uVJD"
-msgid "Real situations a small business meets."
-msgstr "Real situations a small business meets."
+msgctxt "marketing.beN_6c"
+msgid "Situations your business will meet."
+msgstr "Situations your business will meet."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.ivDVml"
@@ -7578,9 +7577,9 @@ msgid "A learner asks how to find first customers for a home bakery, and the per
 msgstr "A learner asks how to find first customers for a home bakery, and the personal tutor answers."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.buT4gG"
-msgid "Learn from what you're already reading."
-msgstr "Learn from what you're already reading."
+msgctxt "marketing.FUEaRW"
+msgid "Learn from what you're reading."
+msgstr "Learn from what you're reading."
 
 #. An idea's label on the Grow your business page.
 #: src/components/marketing/solutions/grow-your-business.tsx
