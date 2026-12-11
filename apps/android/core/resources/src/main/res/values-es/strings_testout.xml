@@ -19,7 +19,6 @@
   "testout_start": "ad0fdac978100f9afa318700184e67d96dddce34ab92cfa5e13c2abf9cacb0c5",
   "testout_title": "5c92355e107eff31f097cfd51bf32326ec6f970e1a756686e2c74ea6ab1aa284",
   "testout_writing": "d203b06aa867181093df2cfc838fa8e0a4ce5f13d4cd0ac6c89b32c1afe9bdbe",
-  "testout_writing_detail": "8ab38d450a60dcef226617eebc2f36be3340e53e726b6cf8c982f23c6adab4b0",
   "testout_writing_line": "2c461615b9e740f61e894285e66e64e0ada9c59994dfc84249c49e903d4b598a",
   "testout_writing_questions": "66f4ddda91b60278de91b39bc3afe880dc1bef771a11bfb492deb6fc52d5663d",
   "testout_writing_title": "4832b9cc09469995f133005a470800770b6fbcd70532d0148e72a3d5c012baea"
@@ -36,7 +35,6 @@
     <string name="testout_writing_questions">Preparando las preguntas de tu prueba</string>
     <string name="testout_writing_line">Eligiendo qué habilidades evaluar…</string>
     <string name="testout_writing_title">Preparando tu prueba</string>
-    <string name="testout_writing_detail">Estamos preparando las preguntas de tu prueba. Se abrirá aquí cuando estén listas.</string>
     <!-- Over a test-out's first question: what the test is for. -->
     <string name="testout_label">Sáltate lo que ya sabes</string>
     <string name="testout_rule">Las lecciones sobre lo que ya sabes se quitan de tu plan. No recibirás comentarios hasta el final.</string>

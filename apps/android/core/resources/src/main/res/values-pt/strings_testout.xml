@@ -19,7 +19,6 @@
   "testout_start": "51dc189f4710fdb9486d201afaa98509667d61d8a81d1eb976e053dd60d0e4de",
   "testout_title": "6ba2a0fd2a39d5b937fec0470ece5575816432ea161a321b3265fa4b68c19023",
   "testout_writing": "098585c5c596695697eaf36b014448880fd4b95a02b1dbcd4aae1017a1224370",
-  "testout_writing_detail": "631d3304b35906e8cbae8c349b6aea516e54bb90fb6f89875012638ba2753df8",
   "testout_writing_line": "a3e0fd3fa7a896e0928b02dd21745f95908709508cf4da2dc6d76b0279bad4c9",
   "testout_writing_questions": "8c0dbd3dfe4f4a4f8f9652216d2970c923b8695580bec1e51ef05bbcf998cd3d",
   "testout_writing_title": "a04f1aa5a9c9286c3680916742112e1ed62c7875e4213719a08b232f98037264"
@@ -36,7 +35,6 @@
     <string name="testout_writing_questions">Preparando as questões do seu teste</string>
     <string name="testout_writing_line">Escolhendo as habilidades para as perguntas…</string>
     <string name="testout_writing_title">Preparando seu teste</string>
-    <string name="testout_writing_detail">Estamos preparando as questões do seu teste. Ele vai abrir aqui quando estiver pronto.</string>
     <!-- Over a test-out's first question: what the test is for. -->
     <string name="testout_label">Pule o que você já sabe</string>
     <string name="testout_rule">Aulas sobre o que você já sabe saem do seu plano. Sem feedback até o fim.</string>

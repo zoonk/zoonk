@@ -11,7 +11,6 @@
     <string name="testout_writing_questions">Writing questions for your test</string>
     <string name="testout_writing_line">Picking the skills to ask about…</string>
     <string name="testout_writing_title">Getting your test ready</string>
-    <string name="testout_writing_detail">We\'re writing the questions for your test. It opens here when they\'re ready.</string>
 
     <!-- Over a test-out's first question: what the test is for. -->
     <string name="testout_label">Skip what you already know</string>

@@ -19,7 +19,6 @@
   "testout_start": "0da27b176c6c541df5d3fcbd6e25f888bec55a958ebeaf0b187482619e159bae",
   "testout_title": "ae6388c96bc781821b1e1925d27425cf34c35505fafdc625896e9918c9ea4f4b",
   "testout_writing": "27f38068717727fdf7dfd8f6e9a71962072f4a96c947603c6c3c68cf1ee2dd66",
-  "testout_writing_detail": "76650e7a06433c1d1107c9e7bade10555a6bf2b28293427394a9b49d751c225d",
   "testout_writing_line": "5bb1402664d539c279a73eea5e51c352ea1689c223a694490734c1b17cbd81c3",
   "testout_writing_questions": "d60db6507043ea2796899a5dbdd1cd27a9b41b97d1a525a65c4eb78274dad6b1",
   "testout_writing_title": "234a8202c4d07e772cb72613e02486517b62e7e2bf28e6818e9d1fa57d5b7ea2"
@@ -36,7 +35,6 @@
     <string name="testout_writing_questions">テストの問題を作成中</string>
     <string name="testout_writing_line">出題するスキルを選んでいます…</string>
     <string name="testout_writing_title">テストを準備しています</string>
-    <string name="testout_writing_detail">テストの問題を作成しています。準備ができると、ここに表示されます。</string>
     <!-- Over a test-out's first question: what the test is for. -->
     <string name="testout_label">すでに知っている内容をスキップする</string>
     <string name="testout_rule">すでに知っている内容のレッスンは、学習計画から外れます。フィードバックは最後にまとめて届きます。</string>

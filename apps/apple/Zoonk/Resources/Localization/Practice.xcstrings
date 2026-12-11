@@ -14301,64 +14301,6 @@
         }
       }
     },
-    "We're writing the questions for your test. It opens here when they're ready." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir erstellen die Fragen für deinen Test. Sobald sie fertig sind, kannst du ihn hier starten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estamos preparando las preguntas de tu prueba. Se abrirá aquí cuando estén listas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nous préparons les questions de ton test. Il s’ouvrira ici dès qu’elles seront prêtes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo preparando le domande per il test. Si aprirà qui quando saranno pronte."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テストの問題を作成しています。準備ができると、ここに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "테스트 문제를 만들고 있어요. 준비되면 여기에 표시돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotowujemy pytania do testu. Test otworzy się tutaj, gdy będą gotowe."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estamos preparando as questões do seu teste. Ele vai abrir aqui quando estiver pronto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testin için soruları hazırlıyoruz. Hazır olduklarında burada açılacak."
-          }
-        }
-      }
-    },
     "What it asked" : {
       "comment" : "Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
       "localizations" : {

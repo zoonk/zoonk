@@ -280,11 +280,7 @@ internal fun TestOutPreparing(
                 run = if (ui.writing) run else GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted),
                 onRetry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start,
             ) {
-                RunIntro(
-                    stringResource(R.string.testout_writing_title),
-                    stringResource(R.string.testout_writing_detail),
-                    titleFocus = focus.requester,
-                )
+                RunIntro(stringResource(R.string.testout_writing_title), titleFocus = focus.requester)
             }
         } else {
             RunIntro(stringResource(R.string.testout_intro_title), stringResource(R.string.testout_intro_detail, topic))
