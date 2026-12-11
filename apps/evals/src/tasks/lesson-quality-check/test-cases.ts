@@ -169,13 +169,15 @@ export const TEST_CASES: TestCase<
         {
           isCorrect: false,
           picture: null,
-          reason: "Advogados não são juízes, e Raimundo não é advogado.",
+          reason:
+            "Esperar um processo não torna ninguém advogado, e advogados não julgam recursos judiciais.",
           text: "A OAB pode julgar o recurso, porque toda pessoa que espera um processo é advogada.",
         },
         {
           isCorrect: false,
           picture: null,
-          reason: "A OAB não decide recursos: seu papel é outro.",
+          reason:
+            "A OAB não fecha tribunais nem julga recursos judiciais: diante da demora, ela pode cobrar providências.",
           text: "A OAB deve fechar o tribunal até o recurso ser julgado.",
         },
       ],
