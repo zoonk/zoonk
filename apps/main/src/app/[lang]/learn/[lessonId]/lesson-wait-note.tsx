@@ -4,6 +4,7 @@ import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout
 import { type LessonKind } from "@zoonk/learn/generation/generation-kinds";
 import { TaskMainButton } from "@zoonk/learn/shell/task-frame";
 import { useExtracted } from "next-intl";
+import { LessonRouteFrame } from "./lesson-route-frame";
 
 export type WaitState = "notReady" | "gettingReady" | "ready" | "stopped";
 
@@ -79,5 +80,38 @@ export function StartLessonBar({
         </TaskMainButton>
       </TaskActions>
     </TaskActionBar>
+  );
+}
+
+export function RetryBar({ onRetry }: { onRetry?: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <TaskActionBar>
+      <TaskActions>
+        <TaskMainButton onClick={() => onRetry?.()}>{t("Try again")}</TaskMainButton>
+      </TaskActions>
+    </TaskActionBar>
+  );
+}
+
+/** Written, but the page hasn't shown it yet: Start asks once more. */
+export function OpenAgain({
+  frame,
+  kind,
+  onStart,
+}: {
+  frame: Omit<React.ComponentProps<typeof LessonRouteFrame>, "children" | "footer" | "lead">;
+  kind: LessonKind;
+  onStart: () => void;
+}) {
+  return (
+    <LessonRouteFrame
+      {...frame}
+      footer={<StartLessonBar busy={false} kind={kind} onStart={onStart} ready />}
+      lead={<WaitNote kind={kind} state="ready" />}
+    >
+      {null}
+    </LessonRouteFrame>
   );
 }

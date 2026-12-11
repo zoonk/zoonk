@@ -6,9 +6,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 const val LESSON_CHECK_MILLIS = 5_000L
 
+/** Done or failed, a run's end only says to ask readiness now: readiness alone says what it wrote. */
+private val RUN_ENDS = setOf(GenerationRun.Status.Ready, GenerationRun.Status.Failed)
+
 /**
  * Follows a lesson's writing as its readiness says, as main's `useLessonReadiness` does: it asks now,
- * every [LESSON_CHECK_MILLIS] and as soon as the followed run stops, and [follower] follows whichever
+ * every [LESSON_CHECK_MILLIS] and as soon as the followed run ends, and [follower] follows whichever
  * run an answer names. A run whose updates stop, and a read the server couldn't answer, decide
  * nothing: they only ask again.
  */
@@ -37,7 +40,7 @@ class LessonReadinessFollower(
                         if (!onAnswer(answer)) return
                     }
                 }
-                withTimeoutOrNull(LESSON_CHECK_MILLIS) { follower.run.first { it != seen && it.status == GenerationRun.Status.Failed } }
+                withTimeoutOrNull(LESSON_CHECK_MILLIS) { follower.run.first { it != seen && it.status in RUN_ENDS } }
             }
         } finally {
             follower.stop()
