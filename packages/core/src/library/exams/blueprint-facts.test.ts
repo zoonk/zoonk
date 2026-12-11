@@ -204,6 +204,97 @@ describe(listBlueprintFacts, () => {
   });
 });
 
+function findTaskFact(facts: ReturnType<typeof listBlueprintFacts>, id: string) {
+  return facts.find((fact) => fact.id === `mock.sections.0.tasks.0${id}`);
+}
+
+describe("written task facts", () => {
+  const TASK_LINE = "b) duas questões discursivas, de até 20 linhas";
+
+  const FORMAT_LINE =
+    "duas questões discursivas, de até 20 linhas cada, no valor de 15,00 pontos cada";
+
+  const documents = [{ sourceId: "notice", text: `${NOTICE}\n${TASK_LINE}\n${FORMAT_LINE}` }];
+
+  function writtenFacts(task: { description: string; subjects?: string[] }) {
+    const extraction = blueprintExtraction();
+    const objective = extraction.mock!.sections[0]!;
+
+    return listBlueprintFacts({
+      documents,
+      extraction: {
+        ...extraction,
+        formats: [
+          {
+            ...extraction.formats[0]!,
+            kind: "essay",
+            passage: FORMAT_LINE,
+            sections: ["Prova discursiva"],
+          },
+        ],
+        mock: {
+          ...extraction.mock!,
+          sections: [
+            {
+              ...objective,
+              kind: "written",
+              name: "Prova discursiva",
+              questions: null,
+              tasks: [
+                {
+                  count: 2,
+                  description: task.description,
+                  handwritten: null,
+                  lines: 20,
+                  officialIdentifier: null,
+                  passages: [{ document: 1, passage: TASK_LINE }],
+                  plays: null,
+                  points: 15,
+                  subjects: task.subjects,
+                },
+              ],
+            },
+          ],
+        },
+        subjects: [
+          ...extraction.subjects,
+          { ...extraction.subjects[1]!, choiceGroup: "Especialidade", name: "Registro e Redação" },
+          { ...extraction.subjects[1]!, group: "Conhecimentos específicos (P2)", name: "Ética" },
+        ],
+      },
+    });
+  }
+
+  it("claims a task's count without doubling one its description repeats", () => {
+    const task = findTaskFact(writtenFacts({ description: "Duas questões discursivas" }), "");
+
+    expect(task?.statement).toBe(
+      'Timed part of the exam "Prova discursiva" asks for 2 answers like this: Duas questões discursivas',
+    );
+  });
+
+  it("cites the format's whole line when the task's own line stops before its points", () => {
+    const points = findTaskFact(writtenFacts({ description: "questões discursivas" }), ".points");
+
+    expect(points?.found).toBe(true);
+    expect(points?.citations.map((citation) => citation.passage)).toContain(FORMAT_LINE);
+  });
+
+  it("names a task's subjects as the parts it asks about, each as a discipline, a group or a choice", () => {
+    const subjects = findTaskFact(
+      writtenFacts({
+        description: "questões discursivas",
+        subjects: ["Linguagens", "Conhecimentos específicos (P2)", "Especialidade"],
+      }),
+      ".subjects",
+    );
+
+    expect(subjects?.statement).toBe(
+      'Subject "Linguagens"; Subject group "Conhecimentos específicos (P2)"; Choice "Especialidade" (each candidate\'s own option): the written task "questões discursivas" asks about them',
+    );
+  });
+});
+
 describe(findStatedTopics, () => {
   it("keeps the topics the cited document states word for word, across PDF line breaks", () => {
     const [subject] = blueprintExtraction().subjects;

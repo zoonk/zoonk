@@ -224,3 +224,16 @@ export function isInLearnerNotes({
 }) {
   return isNameQuoted({ documents, ...subject }) || hasStatedTopic({ documents, subject });
 }
+
+/** Lines read from other parts of the reading back a claim only when they're in the documents. */
+export function keepFound({
+  found,
+  passages,
+}: {
+  found: Passage[];
+  passages: Passage[];
+}): Passage[] {
+  return passages.filter((passage) =>
+    found.some((item) => item.document === passage.document && item.passage === passage.passage),
+  );
+}
