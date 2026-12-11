@@ -6,6 +6,7 @@ import { listCourseLevels } from "@zoonk/core/library/courses/course-levels";
 import { type CourseFormat } from "@zoonk/db/enums";
 import { ChevronRightIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { OutlineArrival } from "./outline-arrival";
 import { OutlineMore } from "./outline-more";
 
 type Params = { brandSlug: string; courseSlug: string };
@@ -222,6 +223,7 @@ export async function CourseOutline({
           )}
         </div>
       ))}
+      <OutlineArrival />
     </div>
   );
 }
