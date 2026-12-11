@@ -949,14 +949,17 @@ enum PlanDate {
   }
 
   /// A chart's axis (main's `axis` role): the day in figures ("3/28", "28/03"), so it fits under a
-  /// column in any language, and its year apart once it isn't this year's, for a line of its own.
+  /// column in any language, and its year apart once it isn't the learner's year today, for a line
+  /// of its own. `timeZone` reads the day (GMT for a stored calendar day); today is the learner's.
   static func axis(
     _ date: Date, timeZone: TimeZone = .current, now: Date = .now, locale: Locale = .appLanguage
   ) -> (day: String, year: String?) {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
+    var learner = Calendar(identifier: .gregorian)
+    learner.timeZone = .current
     let style = Date.FormatStyle(locale: locale, timeZone: timeZone)
-    let thisYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+    let thisYear = calendar.component(.year, from: date) == learner.component(.year, from: now)
     return (
       date.formatted(style.day().month(.defaultDigits)),
       thisYear ? nil : date.formatted(style.year())

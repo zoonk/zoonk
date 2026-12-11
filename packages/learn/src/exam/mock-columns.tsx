@@ -90,7 +90,22 @@ const COLUMN_BODY_CLASS = "group/column flex w-full flex-col items-center gap-1.
 const BAR_CLASS =
   "relative flex h-24 w-full min-w-3 items-end overflow-hidden rounded-lg transition-[outline] group-focus-visible/column:outline-ring/60 group-focus-visible/column:outline-3 group-hover/column:brightness-95";
 
-function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummary }) {
+/**
+ * In a crowded row only the newest column keeps its words, wider than the column: they end on its
+ * edge and run back over the unlabeled columns, never into the next column's words.
+ */
+const CROWDED_PERCENT_CLASS = "justify-end";
+const CROWDED_DATE_CLASS = "items-end";
+
+function TakenColumn({
+  crowded,
+  labeled,
+  mock,
+}: {
+  crowded: boolean;
+  labeled: boolean;
+  mock: ExamMockSummary;
+}) {
   const t = useExtracted();
   const { hrefs } = useExamScreen();
   const formatDay = useFormatMomentDate();
@@ -105,14 +120,16 @@ function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummar
 
   const content = (
     <>
-      <ColumnLabel className="text-foreground font-medium">{labeled && percent}</ColumnLabel>
+      <ColumnLabel className={cn("text-foreground font-medium", crowded && CROWDED_PERCENT_CLASS)}>
+        {labeled && percent}
+      </ColumnLabel>
       <span className={cn(BAR_CLASS, "bg-muted")}>
         <span
           className="bg-success w-full rounded-lg"
           style={{ height: `${Math.max(share * PERCENT, LEAST_FILL)}%` }}
         />
       </span>
-      <ColumnLabel className={AXIS_LABEL_CLASS}>
+      <ColumnLabel className={cn(AXIS_LABEL_CLASS, crowded && CROWDED_DATE_CLASS)}>
         {labeled && <AxisDate {...axisDate(dayOf(mock.finishedAt))} />}
       </ColumnLabel>
     </>
@@ -207,6 +224,7 @@ export function MockColumnsChart({ exam }: { exam: ExamView }) {
       {taken.map((mock, index) => (
         <TakenColumn
           key={mock.finishedAt}
+          crowded={!labeled}
           labeled={labeled || index === taken.length - 1}
           mock={mock}
         />

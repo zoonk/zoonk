@@ -300,6 +300,9 @@ class ExamScreenshots {
         val PHASED =
             PREPARING
                 .replace(""""daysEstimated":true""", """"daysEstimated":false""")
+                .replace(""""stage":"finalStretch"""", """"stage":"preparing"""")
+                .replace(""""noticeDay":{"date":"2026-11-22","estimated":true}""", """"noticeDay":null""")
+                .replace(""""daysLeft":24""", """"daysLeft":${LocalDate.parse("2027-03-28").toEpochDay() - LocalDate.now().toEpochDay()}""")
                 .replace("2026-10-01T15:00:00Z", "${LocalDate.now().minusYears(1)}T15:00:00Z")
                 .replace(
                     """"days":""" + PREPARING.substringAfter(""""days":""").substringBefore("]") + "]",
