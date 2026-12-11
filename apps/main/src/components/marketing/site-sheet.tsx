@@ -36,6 +36,7 @@ export function SiteSheet({
   logo: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -56,7 +57,10 @@ export function SiteSheet({
         aria-haspopup="dialog"
         aria-label={label}
         className="st-menu-button"
-        onClick={() => ref.current?.showModal()}
+        onClick={() => {
+          ref.current?.showModal();
+          closeRef.current?.focus();
+        }}
         type="button"
       >
         <MenuMark />
@@ -67,9 +71,9 @@ export function SiteSheet({
           {logo}
           <button
             aria-label={closeLabel}
-            autoFocus
             className="st-menu-button"
             onClick={() => ref.current?.close()}
+            ref={closeRef}
             type="button"
           >
             <XIcon aria-hidden="true" />

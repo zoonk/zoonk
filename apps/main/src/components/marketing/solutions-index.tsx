@@ -60,7 +60,7 @@ async function getSolutionLines(): Promise<Record<SolutionSlug, { alt: string; l
       ),
     },
     "exam-prep": {
-      alt: t("A mock exam's questions to go over, the missed one first."),
+      alt: t("A mock exam's questions to go over, starting with the one answered wrong."),
       line: t("Everything on your exam in one plan, and a mock exam that shows what to go over."),
     },
     "grow-your-business": {

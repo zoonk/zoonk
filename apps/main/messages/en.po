@@ -6639,9 +6639,9 @@ msgid "What the job asks for, in order, minus what you already know. A certifica
 msgstr "What the job asks for, in order, minus what you already know. A certificate for each course you finish."
 
 #: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.EbabGD"
-msgid "A mock exam's questions to go over, the missed one first."
-msgstr "A mock exam's questions to go over, the missed one first."
+msgctxt "marketing.u9_XTj"
+msgid "A mock exam's questions to go over, starting with the one answered wrong."
+msgstr "A mock exam's questions to go over, starting with the one answered wrong."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.tzDXdh"
