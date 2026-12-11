@@ -9,6 +9,7 @@ import manifest from "./stills.json";
  */
 export type StillFile = { height: number; src: string; width: number };
 type StillCrop = `w${number}` | `w${number}x${number}`;
+
 type StillShots = {
   dark: Partial<Record<string, StillFile>>;
   light: Partial<Record<string, StillFile>>;

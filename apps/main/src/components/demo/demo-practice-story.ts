@@ -73,7 +73,8 @@ function entry(
     section: 0,
     set: null,
     total: REVIEWED,
-    unsure: false,
+    // A review lists a right answer only when the learner marked it as a guess.
+    unsure: fields.outcome === "right",
     ...fields,
   };
 }
@@ -144,11 +145,13 @@ async function getPercentReview(): Promise<MockReviewEntry[]> {
 
 async function getLinearAlgebraReview(): Promise<MockReviewEntry[]> {
   const t = await getExtracted("marketing");
+
   const size = t({
     description:
       "The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.",
     message: "2 × 4",
   });
+
   const no = t({
     description: "An answer in an example linear algebra practice exam on a public page.",
     message: "No",
