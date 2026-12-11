@@ -60,6 +60,71 @@
         }
       }
     },
+    "%@ at %@" : {
+      "comment" : "An exam day's date, then the time it starts",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ um %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ at %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a las %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ à %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ alle %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ o %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ às %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ saat %2$@"
+          }
+        }
+      }
+    },
     "%@ done." : {
       "comment" : "What the learner did before the exam: days of study, mock exams or both",
       "localizations" : {
@@ -4269,13 +4334,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Prüfungstag"
+                  "value" : "Der %lld Prüfungstag"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Prüfungstage"
+                  "value" : "Die %lld Prüfungstage"
                 }
               }
             }
@@ -4305,13 +4370,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld día de examen"
+                  "value" : "El %lld día"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld días de examen"
+                  "value" : "Los %lld días"
                 }
               }
             }
@@ -4323,13 +4388,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jour d’examen"
+                  "value" : "Le %lld jour"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jours d’examen"
+                  "value" : "Les %lld jours"
                 }
               }
             }
@@ -4341,13 +4406,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld giorno"
+                  "value" : "La %lld giornata"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld giorni"
+                  "value" : "Le %lld giornate"
                 }
               }
             }
@@ -4359,7 +4424,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld日間"
+                  "value" : "%lld日間の日程"
                 }
               }
             }
@@ -4371,7 +4436,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld일간의 시험 일정"
+                  "value" : "%lld일간의 시험"
                 }
               }
             }
@@ -4383,13 +4448,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dzień"
+                  "value" : "%lld dzień egzaminu"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dni"
+                  "value" : "%lld dni egzaminu"
                 }
               }
             }
@@ -4401,13 +4466,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dia de prova"
+                  "value" : "O %lld dia"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dias de prova"
+                  "value" : "Os %lld dias"
                 }
               }
             }

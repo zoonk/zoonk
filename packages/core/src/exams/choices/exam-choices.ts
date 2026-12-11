@@ -269,6 +269,8 @@ function toWaitingMock({
       ? scopeSections({
           kept: new Set(kept.map((subject) => subject.name)),
           structure: { ...structure, subjects: full },
+          waiting: true,
+          whole,
         })
       : null;
 

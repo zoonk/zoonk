@@ -8,6 +8,7 @@ import {
 } from "../../library/exams/subject-questions";
 import { sumKnown } from "../_utils/sum-known";
 import { findPartSections, findSubjectSections } from "../mocks/exam-parts";
+import { listCountedSections } from "../mocks/mock-day-sections";
 import { isWrittenOnly } from "../mocks/written-subject";
 import { listCountedSubjects } from "./choice-groups";
 import { listNamedParts, scopeToParts } from "./exam-part-scope";
@@ -165,22 +166,29 @@ function scaleBy(value: number | null, share: number): number | null {
 
 /**
  * The sections that ask a kept subject, a shared one cut to the kept subjects' share of its
- * questions and time; null when no section is found to ask one.
+ * questions and time; null when no section is found to ask one. A total stated only for the exam is
+ * shared out first. Who sits a paper is read from the `whole` exam when `structure` leaves out a
+ * choice's other options. While a choice waits (`waiting`), a section no subject is found in stays
+ * whole, since nothing says the learner doesn't sit it.
  */
 export function scopeSections({
   kept,
   structure,
+  waiting = false,
+  whole = structure,
 }: {
   kept: ReadonlySet<string>;
   structure: ExamStructure;
+  waiting?: boolean;
+  whole?: Pick<ExamStructure, "subjects">;
 }): Section[] | null {
-  const sections = structure.mock?.sections ?? [];
+  const sections = listCountedSections(structure);
   const names = sections.map((section) => section.name);
   const objective = sections.filter((section) => section.kind === "objective");
 
   // An exam's only objective section asks every subject answered as questions.
   const asking = (subject: Subject) => {
-    const found = findSubjectSections({ sections: names, structure, subject });
+    const found = findSubjectSections({ sections: names, structure: whole, subject });
     const isOnly = found.length === 0 && objective.length === 1;
 
     return isOnly && !isWrittenOnly({ structure, subject })
@@ -193,7 +201,12 @@ export function scopeSections({
   }
 
   return sections.flatMap((section) => {
-    const asked = structure.subjects.filter((subject) => asking(subject).includes(section.name));
+    const asks = (subject: Subject) => asking(subject).includes(section.name);
+    const asked = structure.subjects.filter((subject) => asks(subject));
+
+    if (waiting && !whole.subjects.some((subject) => asks(subject))) {
+      return [section];
+    }
 
     const share = asked.some((subject) => kept.has(subject.name))
       ? getKeptShare({ asked, kept, section: section.name, structure })
