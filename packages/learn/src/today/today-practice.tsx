@@ -36,7 +36,7 @@ export function TodayPractice({
   return (
     <PageSection
       aria-labelledby={PRACTICE_TITLE_ID}
-      className={cn("has-[[data-slot=list-group]:empty]:hidden min-[72rem]:hidden", className)}
+      className={cn("has-[[data-list]:empty]:hidden min-[72rem]:hidden", className)}
       data-slot="today-practice"
     >
       <PageSectionHeader>

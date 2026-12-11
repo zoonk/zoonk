@@ -180,6 +180,7 @@
     "vitest/valid-title": "off",
 
     "zoonk/buddy-in-ask": "error",
+    "zoonk/caller-slot-wins": "error",
     "zoonk/disable-reason": "error",
     "zoonk/focus-visible-outline-style": "error",
     "zoonk/no-dynamic-translation-key": "error",

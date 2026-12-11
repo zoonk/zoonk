@@ -10,13 +10,10 @@ const HEADING = '[data-slot="onboarding-heading"]';
 const PHONE = 430;
 /** Room under a piece whose rows arrive with a short rise, so its crop never cuts the last one on the way. */
 const RISE: [number, number, number, number] = [0, 0, 18, 0];
-// ListGroup replaces the slot its callers give it (`today-status`, `reveal-path`) with its own, so
-// these lists are found by what they hold.
 /** Today's missions and week rows. */
-export const STATUS_ROWS = '[data-slot="list-group"]:has([data-slot="week-rings"])';
+export const STATUS_ROWS = '[data-slot="today-status"]';
 /** The reveal's path beside the first set: a phase or subject per row. */
-const REVEAL_PATH =
-  '[data-slot="page-aside"] [data-slot="list-group"]:has([data-slot="collapsible"])';
+const REVEAL_PATH = '[data-slot="page-aside"] [data-slot="reveal-path"]';
 
 type Screen = "goal" | "reveal" | "today";
 

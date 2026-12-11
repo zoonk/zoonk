@@ -65,7 +65,7 @@ const LIST_PARTS = {
  * A row is what ListGroup divides: the group's children, or the items of one list inside.
  */
 export const LIST_GROUP = {
-  group: "[data-slot=list-group]",
+  group: "[data-list]",
   rows: ":scope > :not(ol, ul), :scope > :is(ol, ul) > *",
 };
 
