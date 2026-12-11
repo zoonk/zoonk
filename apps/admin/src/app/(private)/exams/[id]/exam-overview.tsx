@@ -54,11 +54,16 @@ export function ExamTotals({ exam }: { exam: AdminExam }) {
       />
 
       <StatTile
-        detail={exam.examDate ? daysAway(exam.examDate) : null}
+        detail={
+          exam.examDate ? (
+            daysAway(exam.examDate)
+          ) : (
+            <StateMark state="planned">Not announced</StateMark>
+          )
+        }
         icon={<CalendarIcon />}
-        plainValue={!exam.examDate}
         title="Exam date"
-        value={exam.examDate ? formatDay(exam.examDate) : "Not announced"}
+        value={exam.examDate ? formatDay(exam.examDate) : "—"}
       />
     </div>
   );
