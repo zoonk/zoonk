@@ -6,7 +6,14 @@ import { logWarning } from "@zoonk/utils/logger";
 import { addDays } from "../../plans/path/plan-date";
 import { checksProductPage } from "../products/product-pages";
 import { findNewestReleaseSearch, isReleasesPageUnread } from "../products/product-releases";
-import { getNextExamCheck, getNextSourceCheck } from "../sources/freshness-schedule";
+import {
+  getNextExamCheck,
+  getNextSourceCheck,
+  getSourceValidUntil,
+} from "../sources/freshness-schedule";
+import { sourceStructureSchema } from "../sources/source-contract";
+import { type SourceToLookUp } from "../sources/source-lookup-identity";
+import { toLookupToRepeat } from "../sources/source-lookups";
 import { type OwedSourceChange, getOwedSourceChange } from "../sources/unnoticed-changes";
 import { refreshWebSource } from "../sources/web-sources";
 import {
@@ -21,7 +28,7 @@ export type FreshnessTarget =
   | { examBlueprintId: string; kind: "exam" }
   | { kind: "source"; sourceId: string };
 
-export type FreshnessStopReason = "examPassed" | "missing" | "noLearners" | "noUrl";
+export type FreshnessStopReason = "examPassed" | "missing" | "noLearners" | "noUrl" | "replaced";
 
 export type SourceChange = OwedSourceChange & { language: string; sourceId: string; title: string };
 
@@ -29,6 +36,8 @@ export type FreshnessCheck =
   | { reason: FreshnessStopReason; status: "stopped" }
   | {
       blueprintUpdate: { examBlueprintId: string } | null;
+      /** A guideline whose lookup is 30 days old, searched again for a newer edition. */
+      editionCheck: SourceToLookUp | null;
       /** A shared exam with learners and no exam day ahead, whose days the organizer may have set. */
       examDays: { examBlueprintId: string } | null;
       nextCheckAt: string;
@@ -77,17 +86,60 @@ function getExamStopReason({
 }
 
 function getSourceStopReason({
-  learners,
+  inUse,
+  replaced,
   url,
 }: {
-  learners: number;
+  inUse: boolean;
+  replaced: boolean;
   url: string | null | undefined;
 }): FreshnessStopReason | null {
+  if (replaced) {
+    return "replaced";
+  }
+
   if (!url) {
     return "noUrl";
   }
 
-  return learners === 0 ? "noLearners" : null;
+  return inUse ? null : "noLearners";
+}
+
+/**
+ * A lesson linked to the source or a practice question in use written from it keeps it checked
+ * with no goal active, since the next learner to open it reads what it says now.
+ */
+async function isBuiltOn(sourceId: string): Promise<boolean> {
+  const [lesson, item] = await Promise.all([
+    prisma.lessonSource.findFirst({ select: { lessonId: true }, where: { sourceId } }),
+    prisma.item.findFirst({ select: { id: true }, where: { retiredAt: null, sourceId } }),
+  ]);
+
+  return Boolean(lesson ?? item);
+}
+
+/** The guideline's lookup to repeat once its 30 days ran out, to find a newer edition. */
+async function findEditionCheck({
+  now,
+  source,
+}: {
+  now: Date;
+  source: { id: string; structure: unknown };
+}): Promise<SourceToLookUp | null> {
+  if (sourceStructureSchema.safeParse(source.structure).data?.topic !== "guideline") {
+    return null;
+  }
+
+  const lookups = await prisma.sourceLookup.findMany({
+    orderBy: { checkedAt: "asc" },
+    where: { kind: "guideline", sourceId: source.id },
+  });
+
+  const stale = lookups.find(
+    (lookup) => getSourceValidUntil({ fetchedAt: lookup.checkedAt, topic: "guideline" }) <= now,
+  );
+
+  return stale ? toLookupToRepeat(stale) : null;
 }
 
 function getNextCheckAfterRefresh({
@@ -122,6 +174,7 @@ async function searchNextNotice({
 
   return {
     blueprintUpdate: null,
+    editionCheck: null,
     examDays: null,
     nextCheckAt: nextCheckAt.toISOString(),
     nextNotice: { examBlueprintId },
@@ -187,6 +240,7 @@ async function checkExam({
 
   return {
     blueprintUpdate: isBehind ? { examBlueprintId: blueprint.id } : null,
+    editionCheck: null,
     examDays:
       blueprint.ownerId === null && !blueprint.examDate ? { examBlueprintId: blueprint.id } : null,
     nextCheckAt: nextCheckAt.toISOString(),
@@ -204,9 +258,10 @@ async function checkSource({
   now: Date;
   sourceId: string;
 }): Promise<FreshnessCheck> {
-  const [source, learners, products] = await Promise.all([
+  const [source, learners, builtOn, products] = await Promise.all([
     prisma.source.findUnique({ omit: { extractedText: true }, where: { id: sourceId } }),
     countActiveSourceGoals(sourceId),
+    isBuiltOn(sourceId),
     prisma.product.findMany({
       select: {
         id: true,
@@ -222,7 +277,11 @@ async function checkSource({
     return { reason: "missing", status: "stopped" };
   }
 
-  const reason = getSourceStopReason({ learners, url: source.url });
+  const reason = getSourceStopReason({
+    inUse: learners > 0 || builtOn,
+    replaced: source.replacedById !== null,
+    url: source.url,
+  });
 
   if (reason) {
     await prisma.source.update({ data: { nextCheckAt: null }, where: { id: source.id } });
@@ -264,6 +323,7 @@ async function checkSource({
 
   return {
     blueprintUpdate: null,
+    editionCheck: await findEditionCheck({ now, source }),
     examDays: null,
     nextCheckAt: nextCheckAt.toISOString(),
     nextNotice: null,

@@ -1,37 +1,68 @@
 import { normalizeString } from "@zoonk/utils/string";
 
-/** `country` is ISO 3166-1 alpha-2 and `language` the official text's. */
-export type LawRequest = {
-  country: string;
+export type SourceLookupKind = "law" | "guideline";
+
+/** The research topic a lookup searches and stores its document under. */
+export function getLookupTopic(kind: SourceLookupKind): "guideline" | "regulation" {
+  return kind === "law" ? "regulation" : "guideline";
+}
+
+/**
+ * A document a lookup finds once for every lesson and practice set that names it: a law, by the
+ * ISO 3166-1 alpha-2 code of the country that enacted it, or a health body's guideline on a subject,
+ * by its publisher. `language` is the document's, and a guideline's `name` is its subject, never an
+ * edition, so the lookup finds whichever edition is current.
+ */
+export type SourceRequest = {
+  issuer: string;
+  kind: SourceLookupKind;
   language: string;
   name: string;
   officialDomains: readonly string[];
   searchTerms: readonly string[];
 };
 
-export function toLawKey(law: Pick<LawRequest, "country" | "language" | "name">) {
+/** What a later check needs to search for a newer edition. */
+export type SourceSearchPlan = Pick<SourceRequest, "officialDomains" | "searchTerms"> & {
+  queries: readonly string[];
+};
+
+export type SourceToLookUp = SourceRequest & { queries: readonly string[] };
+
+function normalizeKeyPart(value: string): string {
+  return normalizeString(value)
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+export function toSourceLookupKey(
+  source: Pick<SourceRequest, "issuer" | "kind" | "language" | "name">,
+) {
   return {
-    country: law.country,
-    language: law.language,
-    name: normalizeString(law.name)
-      .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
-      .trim(),
+    issuer: source.kind === "law" ? source.issuer : normalizeKeyPart(source.issuer),
+    kind: source.kind,
+    language: source.language,
+    name: normalizeKeyPart(source.name),
   };
 }
 
-/** Lessons naming the same law at once join one run. */
-export function getLawLookupToken(law: Pick<LawRequest, "country" | "language" | "name">): string {
-  const { country, language, name } = toLawKey(law);
-  return `law-source:${country}:${language}:${name}`;
+/** Lessons and practice sets naming the same document at once join one run. */
+export function getSourceLookupToken(
+  source: Pick<SourceRequest, "issuer" | "kind" | "language" | "name">,
+): string {
+  const { issuer, kind, language, name } = toSourceLookupKey(source);
+  return `source-lookup:${kind}:${issuer}:${language}:${name}`;
 }
 
-/** A law can be looked up only with a country, the text's language and where it's published. */
-export function canLookUpLaw(law: LawRequest): boolean {
+/** A document can be looked up only with who issued it, its language and where it's published. */
+export function canLookUpSource(source: SourceRequest): boolean {
+  const { issuer, name } = toSourceLookupKey(source);
+
   return (
-    /^[A-Z]{2}$/u.test(law.country) &&
-    /^[a-z]{2,3}(?:-[a-z0-9]{2,4})?$/iu.test(law.language) &&
-    toLawKey(law).name.length > 0 &&
-    law.officialDomains.length > 0
+    (source.kind === "law" ? /^[A-Z]{2}$/u.test(issuer) : issuer.length > 0) &&
+    /^[a-z]{2,3}(?:-[a-z0-9]{2,4})?$/iu.test(source.language) &&
+    name.length > 0 &&
+    source.officialDomains.length > 0
   );
 }
 

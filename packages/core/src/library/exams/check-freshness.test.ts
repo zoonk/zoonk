@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   brandFixture,
   productFixture,
@@ -121,6 +122,7 @@ describe(checkFreshness, () => {
 
     expect(check).toStrictEqual({
       blueprintUpdate: null,
+      editionCheck: null,
       examDays: null,
       nextCheckAt: daysFromNow(1).toISOString(),
       nextNotice: null,
@@ -157,6 +159,7 @@ describe(checkFreshness, () => {
 
     expect(check).toMatchObject({
       blueprintUpdate: { examBlueprintId: blueprint.id },
+      editionCheck: null,
       nextCheckAt: daysFromNow(7).toISOString(),
       status: "scheduled",
     });
@@ -186,6 +189,7 @@ describe(checkFreshness, () => {
 
     await expect(checkFreshness({ now: NOW, target })).resolves.toMatchObject({
       blueprintUpdate: null,
+      editionCheck: null,
       status: "scheduled",
     });
   });
@@ -202,6 +206,7 @@ describe(checkFreshness, () => {
 
     expect(check).toMatchObject({
       blueprintUpdate: null,
+      editionCheck: null,
       nextCheckAt: daysFromNow(1).toISOString(),
       status: "scheduled",
     });
@@ -229,6 +234,7 @@ describe(checkFreshness, () => {
       checkFreshness({ now: NOW, target: { examBlueprintId: blueprint.id, kind: "exam" } }),
     ).resolves.toStrictEqual({
       blueprintUpdate: null,
+      editionCheck: null,
       examDays: null,
       nextCheckAt: daysFromNow(7).toISOString(),
       nextNotice: { examBlueprintId: blueprint.id },
@@ -348,6 +354,7 @@ describe(checkFreshness, () => {
 
     expect(check).toMatchObject({
       blueprintUpdate: null,
+      editionCheck: null,
       sourceChange: {
         change: "- Alíquota de 15%.\n+ Alíquota de 17%.",
         language: "pt",
@@ -460,6 +467,72 @@ describe(checkFreshness, () => {
     await expect(
       checkFreshness({ now: NOW, target: { kind: "source", sourceId: docs.id } }),
     ).resolves.toMatchObject({ releasesUpdate: { productIds: [active?.id] }, status: "scheduled" });
+  });
+
+  it("keeps checking a guideline a lesson is written from, and searches for a newer edition after 30 days", async () => {
+    const name = uniqueWord();
+
+    servePage(
+      "Recurrent pregnancy loss: a committee opinion. Pregnancy loss is defined as two losses.",
+    );
+
+    const source = await storeWebSource({
+      kind: "official",
+      language: "en",
+      publisher: "ASRM",
+      title: "Recurrent pregnancy loss: a committee opinion",
+      topic: "guideline",
+      url: `https://www.asrm.org/${randomUUID()}`,
+    });
+
+    const lesson = await libraryLessonFixture();
+
+    const searchPlan = {
+      officialDomains: ["asrm.org"],
+      queries: [`asrm ${name}`],
+      searchTerms: [name],
+    };
+
+    await Promise.all([
+      prisma.lessonSource.create({
+        data: { articles: [], lessonId: lesson.id, sourceId: source.id },
+      }),
+      prisma.sourceLookup.create({
+        data: {
+          checkedAt: new Date(NOW.getTime() - 31 * MS_PER_DAY),
+          issuer: "asrm",
+          kind: "guideline",
+          language: "en",
+          name,
+          searchPlan,
+          sourceId: source.id,
+        },
+      }),
+    ]);
+
+    await expect(
+      checkFreshness({ now: NOW, target: { kind: "source", sourceId: source.id } }),
+    ).resolves.toMatchObject({
+      editionCheck: { issuer: "asrm", kind: "guideline", language: "en", name, ...searchPlan },
+      status: "scheduled",
+    });
+  });
+
+  it("stops checking an edition a newer one replaced", async () => {
+    const [next, lesson] = await Promise.all([sourceFixture(), libraryLessonFixture()]);
+
+    const replaced = await sourceFixture({
+      replacedById: next.id,
+      url: `https://www.asrm.org/${randomUUID()}`,
+    });
+
+    await prisma.lessonSource.create({
+      data: { articles: [], lessonId: lesson.id, sourceId: replaced.id },
+    });
+
+    await expect(
+      checkFreshness({ now: NOW, target: { kind: "source", sourceId: replaced.id } }),
+    ).resolves.toStrictEqual({ reason: "replaced", status: "stopped" });
   });
 
   it("stops checking a source nobody studies", async () => {

@@ -137,7 +137,10 @@ function mergeRepeatedLaws(laws: readonly LessonLaw[]): LessonLaw[] {
 
 const YEAR = /\b(?:19|20)\d{2}\b/gu;
 
-/** "Recurrent pregnancy loss (2012)" reads "Recurrent pregnancy loss": a remembered year names an edition. */
+/**
+ * @internal "Recurrent pregnancy loss (2012)" reads "Recurrent pregnancy loss": a remembered year
+ * names an edition.
+ */
 export function stripYears(text: string): string {
   return text
     .replaceAll(YEAR, "")

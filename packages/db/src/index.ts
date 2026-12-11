@@ -85,6 +85,7 @@ export type {
   SkillPrerequisite,
   Source,
   SourceChangeNotice,
+  SourceLookup,
   SpokenTake,
   SpokenTakeLabel,
   SpokenTakeSurface,
@@ -165,6 +166,7 @@ export type {
 } from "./generated/prisma/models/LessonQuestion";
 export type { LessonQuestionThreadGetPayload } from "./generated/prisma/models/LessonQuestionThread";
 export type { ProductWhereInput } from "./generated/prisma/models/Product";
+export type { SourceGetPayload } from "./generated/prisma/models/Source";
 export type { SpokenTakeWhereInput } from "./generated/prisma/models/SpokenTake";
 export type { StepWhereInput } from "./generated/prisma/models/Step";
 

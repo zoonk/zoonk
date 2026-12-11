@@ -9,6 +9,7 @@ import { getWorkflowMetadata } from "workflow";
 import { readProductReleases } from "../products/product-releases";
 import { type ResearchAnalytics, toResearchAnalytics } from "../research/_utils/research-analytics";
 import { lookUpExamDays } from "../research/exam-days";
+import { lookUpSource } from "../research/look-up-source";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
 import { findAndStoreSources } from "../research/research-sources";
 import { checkFreshnessStep } from "./steps/check-freshness-step";
@@ -102,6 +103,10 @@ async function applyChanges({
 
   if (check.sourceChange) {
     await recordSourceNotice({ analytics, change: check.sourceChange });
+  }
+
+  if (check.editionCheck) {
+    await lookUpSource(check.editionCheck);
   }
 
   if (check.releasesUpdate) {
