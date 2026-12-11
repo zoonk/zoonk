@@ -32,8 +32,8 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.1, side: "left", text: t("You and your rival") },
-            { at: 0.36, side: "left", text: t("Questions on what you just learned") },
+            { at: 0.24, side: "left", text: t("You and your rival") },
+            { at: 0.4, side: "left", text: t("Questions on what you just learned") },
             { at: 0.5, side: "right", text: t("Beat the Trickster") },
             { at: 0.82, side: "right", text: t("Brain Power for the win") },
           ]}

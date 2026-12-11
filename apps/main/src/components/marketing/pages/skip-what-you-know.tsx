@@ -31,9 +31,9 @@ export async function getSkipWhatYouKnowPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.45, side: "left", text: t("Your level in each skill") },
-            { at: 0.6, side: "right", text: t("What you already know, skipped") },
-            { at: 0.76, side: "left", text: t("Where you start") },
+            { at: 0.4, side: "left", text: t("Your level in each skill") },
+            { at: 0.53, side: "right", text: t("What you already know, skipped") },
+            { at: 0.66, side: "left", text: t("Where you start") },
           ]}
           solo
         >

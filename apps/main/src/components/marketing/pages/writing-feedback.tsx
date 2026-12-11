@@ -36,9 +36,9 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.36, side: "left", text: t("The one thing to do next") },
-            { at: 0.47, side: "left", text: t("Your own sentence, quoted") },
-            { at: 0.88, side: "left", text: t("Your exam's criteria") },
+            { at: 0.16, side: "left", text: t("What you fixed since last time") },
+            { at: 0.47, side: "left", text: t("The one thing to do next") },
+            { at: 0.66, side: "left", text: t("Your own sentence, quoted") },
             { at: 0.5, side: "right", text: t("How to fix it, with an example") },
           ]}
         >

@@ -180,8 +180,14 @@
 
 /* ================= the feature at work: 8 columns, notes in the side columns ================= */
 .st-stage-row {
+  text-align: left;
+
   @media (width < 64rem) {
     display: block;
+
+    .st-hero > & {
+      margin-top: 24px;
+    }
   }
 }
 
@@ -274,8 +280,10 @@
   white-space: nowrap;
 
   @media (width < 64rem) {
+    display: block;
     align-self: flex-start;
     max-width: 100%;
+    padding-block: 16px;
     white-space: normal;
   }
 }
@@ -589,5 +597,12 @@
       font-size: 16px;
       line-height: 24px;
     }
+  }
+}
+
+/* A phone can't hold a long highlighted phrase on one line, so there it wraps like the rest. */
+@media (width < 64rem) {
+  .st-hero[data-page] .st-display em {
+    white-space: normal;
   }
 }

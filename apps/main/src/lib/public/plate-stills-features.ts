@@ -24,21 +24,28 @@ const ROW = 392;
 const RESULT_CUT = 240;
 /** A plan's Mind maps page ends with its list, above the bottom bar's button. */
 const LIBRARY_CUT = 360;
+/** The mistakes notebook ends with its first lesson's row, above that lesson's questions. */
+const NOTEBOOK_CUT = 330;
+/** A call ends with what to get across, above the button at the screen's foot. */
+const CALL_CUT = 440;
 /** A screen taller than this on a phone or a tablet ends at its last line above it. */
 const TALL = 600;
 
-/** `cut` ends the laptop's capture; `end` ends every size's, such as a result above its button. */
-type Crop = Pick<PlateSpec, "part" | "through"> & { cut?: number; end?: number; tall?: boolean };
+/**
+ * `cut` ends the laptop's capture, `narrow` the tablet's and the phone's, and `end` every size's,
+ * such as a result above its button.
+ */
+type Crop = Pick<PlateSpec, "part" | "through"> & { cut?: number; end?: number; narrow?: number };
 
 /** A plate captured at `width` on a laptop and across the column on a tablet and a phone. */
-function plate(screen: string, width: number, { cut, end, tall, ...crop }: Crop = {}): PlateSpec {
-  const narrow = { cut: end ?? (tall ? TALL : undefined) };
+function plate(screen: string, width: number, { cut, end, narrow, ...crop }: Crop = {}): PlateSpec {
+  const short = { cut: end ?? narrow };
 
   return {
     laptop: { cut: end ?? cut, width },
-    phone: { ...narrow, width: PHONE },
+    phone: { ...short, width: PHONE },
     screen,
-    tablet: { ...narrow, width: TABLET },
+    tablet: { ...short, width: TABLET },
     ...crop,
   };
 }
@@ -56,8 +63,8 @@ export const FEATURE_PLATES = {
   askPlan: plate("plan-learn-anything-1", SCENE),
   askTry: plate("lesson-try", SCENE, { through: LESSON_STAGE }),
   askWorked: rowPlate("lesson-worked", { through: LESSON_STAGE }),
-  callHeroCall: rowPlate("call"),
-  callHeroFeedback: rowPlate("call-feedback", { tall: true }),
+  callHeroCall: rowPlate("call", { narrow: CALL_CUT }),
+  callHeroFeedback: rowPlate("call-feedback", { narrow: TALL }),
   callPlan: plate("plan-call", SCENE),
   callSpeakingTask: plate("call-speaking-task", SCENE),
   certificateCourse: plate("certificate-course", PAIR, { part: CERTIFICATE }),
@@ -72,9 +79,9 @@ export const FEATURE_PLATES = {
   materialNotes: plate("understood-notes", SCENE),
   materialPlan: rowPlate("plan-material"),
   materialSyllabus: plate("understood-marketing", SCENE),
-  materialUnderstood: rowPlate("understood-biology"),
+  materialUnderstood: plate("understood-biology", PAIR),
   mistakeHeroAnswered: rowPlate("mistake", { through: LESSON_STAGE }),
-  mistakeHeroNotebook: rowPlate("notebook"),
+  mistakeHeroNotebook: rowPlate("notebook", { cut: NOTEBOOK_CUT }),
   mistakeMockReview: plate("mock-review", SCENE),
   mistakePlan: plate("plan-grow-your-business-2", SCENE),
   mockHeroResult: plate("mock-result", PAIR),
