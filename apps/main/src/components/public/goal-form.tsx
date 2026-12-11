@@ -77,11 +77,13 @@ export function GoalForm({
   const reset = useResetWhenDone();
 
   // A paste made before the page's code arrived goes on as one would, with the words typed beside it.
+  // It loads Start as a new page: a router push this early races the links' prefetch of Start, and
+  // the router can keep the prefetched skeleton for good.
   const takeEarlyPaste = useEffectEvent(() => {
     const field = fieldRef.current;
 
     if (field && takeEarlyPastes({ field, onPaste: carryPastedMaterial }) !== null) {
-      router.push("/start");
+      globalThis.location.assign(action);
     }
   });
 
