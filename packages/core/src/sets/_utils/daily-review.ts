@@ -137,7 +137,6 @@ type ReviewSources = ReviewDay & {
   readStructure?: ReviewStructure;
 };
 
-/** What a Review is chosen from, each read beside the others: only the mistakes wait for the plan. */
 async function loadReviewInputs(day: ReviewSources) {
   const loadDrills = async () => {
     const plan = await (day.readPlan ? day.readPlan() : loadGoalPlan(day.goal.id));
