@@ -11,10 +11,9 @@
     <string name="testout_writing_questions">Writing questions for your test</string>
     <string name="testout_writing_line">Picking the skills to ask about…</string>
     <string name="testout_writing_title">Getting your test ready</string>
-    <string name="testout_writing_detail">We\'re writing the questions for your test. It opens here when they\'re ready.</string>
 
-    <!-- Over a test-out's first question: what the test is for. -->
-    <string name="testout_label">Skip what you already know</string>
+    <!-- Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level. -->
+    <string name="testout_label">100% right skips it all</string>
     <string name="testout_rule">Lessons on what you already know come off your plan. No feedback until the end.</string>
     <string name="testout_aside_title">What a pass skips</string>
     <plurals name="testout_lessons_left">
@@ -24,6 +23,15 @@
 
     <string name="testout_passed">You passed the test</string>
     <string name="testout_not_passed">Not yet, and that\'s fine</string>
+    <!-- A test's result after the learner stopped it early. -->
+    <string name="testout_stopped">Your answers are saved</string>
+    <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
+    <string name="testout_answered">%1$s of %2$s answered</string>
+    <!-- A test stopped early: how many of its answers were right. -->
+    <plurals name="testout_right">
+        <item quantity="one">%1$s right</item>
+        <item quantity="other">%1$s right</item>
+    </plurals>
     <string name="testout_not_passed_detail">These lessons stay in your plan, and your answers help them start in the right place.</string>
     <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
     <string name="testout_nothing_to_skip">Nothing to skip</string>

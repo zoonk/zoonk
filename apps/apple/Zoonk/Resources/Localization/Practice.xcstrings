@@ -2335,7 +2335,7 @@
       }
     },
     "%lld right" : {
-      "comment" : "A net-scored block's right answers so far.",
+      "comment" : "A net-scored block's right answers so far.\nA test stopped early: how many of its answers were right.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -11664,65 +11664,6 @@
         }
       }
     },
-    "Skip what you already know" : {
-      "comment" : "Over a test-out's first question: what the test is for",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Überspringen, was du schon weißt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sáltate lo que ya sabes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saute ce que tu connais déjà"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salta ciò che sai già"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すでに知っている内容をスキップする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미 아는 내용 건너뛰기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomiń to, co już znasz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pule o que você já sabe"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaten bildiklerini atla"
-          }
-        }
-      }
-    },
     "Start" : {
       "comment" : "[start-button] Starts a challenge.",
       "localizations" : {
@@ -14301,64 +14242,6 @@
         }
       }
     },
-    "We're writing the questions for your test. It opens here when they're ready." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir erstellen die Fragen für deinen Test. Sobald sie fertig sind, kannst du ihn hier starten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estamos preparando las preguntas de tu prueba. Se abrirá aquí cuando estén listas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nous préparons les questions de ton test. Il s’ouvrira ici dès qu’elles seront prêtes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo preparando le domande per il test. Si aprirà qui quando saranno pronte."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テストの問題を作成しています。準備ができると、ここに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "테스트 문제를 만들고 있어요. 준비되면 여기에 표시돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotowujemy pytania do testu. Test otworzy się tutaj, gdy będą gotowe."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estamos preparando as questões do seu teste. Ele vai abrir aqui quando estiver pronto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testin için soruları hazırlıyoruz. Hazır olduklarında burada açılacak."
-          }
-        }
-      }
-    },
     "What it asked" : {
       "comment" : "Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
       "localizations" : {
@@ -15940,6 +15823,23 @@
           }
         }
       }
+    },
+    "%lld of %lld answered" : {
+      "comment" : "A test stopped early: the questions answered of its questions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld answered"
+          }
+        }
+      }
+    },
+    "100% right skips it all" : {
+      "comment" : "Over a test's first question: the score that skips everything the test covers. \"It\" is a chapter or a language level."
+    },
+    "Your answers are saved" : {
+      "comment" : "A test's result after the learner stopped it early."
     }
   },
   "version" : "1.0"

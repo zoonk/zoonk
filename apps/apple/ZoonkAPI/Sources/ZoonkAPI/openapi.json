@@ -47034,6 +47034,12 @@
       "TestOutResult": {
         "type": "object",
         "properties": {
+          "answered": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The questions answered: fewer than `total` when stopped early"
+          },
           "changeId": {
             "nullable": true,
             "description": "The plan change that skipped its lessons while it can still be undone through the goal's plan changes; null otherwise",
@@ -47060,7 +47066,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "The questions answered"
+            "description": "The questions the test asked"
           },
           "undone": {
             "type": "boolean",
@@ -47076,6 +47082,7 @@
           }
         },
         "required": [
+          "answered",
           "changeId",
           "correct",
           "lessonsSkipped",

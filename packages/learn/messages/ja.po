@@ -1107,7 +1107,6 @@ msgid "View"
 msgstr "見る"
 
 #: src/_components/task-close.tsx
-#: src/_components/test-ways-out.tsx
 #: src/mock/mock-runner-view.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "fnihsY"
@@ -1151,6 +1150,16 @@ msgstr "テストを開いています…"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "テストを受ける"
+
+#: src/_components/test-ways-out.tsx
+msgctxt "RR9rGR"
+msgid "Leave the test?"
+msgstr ""
+
+#: src/_components/test-ways-out.tsx
+msgctxt "jT-5QR"
+msgid "If you stop now, questions you haven't answered won't count."
+msgstr ""
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -4099,6 +4108,7 @@ msgstr "{count, plural, other {学習計画では、すでに知っている内�
 
 #: src/focus-test/focus-test-screens.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/questions/test-out-run.tsx
 msgctxt "n4uIps"
 msgid "Your answers are saved"
 msgstr "回答を保存しました"
@@ -10038,7 +10048,6 @@ msgid "A test finds the lessons you can skip."
 msgstr "テストで、スキップできるレッスンがわかります。"
 
 #: src/placement-test/placement-test-offers.tsx
-#: src/questions/test-out-aside.tsx
 msgctxt "LW1Em4"
 msgid "Skip what you already know"
 msgstr "すでに知っている内容をスキップする"
@@ -11425,6 +11434,12 @@ msgctxt "vT9wr2"
 msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, other {選択肢を#個選んでください。}}"
 
+#. Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level.
+#: src/questions/test-out-aside.tsx
+msgctxt "FAMJ5L"
+msgid "100% right skips it all"
+msgstr ""
+
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"
 msgid "Lessons on what you already know come off your plan. No feedback until the end."
@@ -11446,11 +11461,6 @@ msgctxt "SKxNcp"
 msgid "Start the test"
 msgstr "テストを始める"
 
-#: src/questions/test-out-preparing.tsx
-msgctxt "3WqhRV"
-msgid "We're writing the questions for your test. It opens here when they're ready."
-msgstr "テストの問題を作成しています。準備ができると、ここに表示されます。"
-
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"
 msgid "These lessons stay in your plan, and your answers help them start in the right place."
@@ -11471,6 +11481,16 @@ msgstr "テストに合格しました"
 msgctxt "ABnCBH"
 msgid "Not yet, and that's fine"
 msgstr "今はわからなくても大丈夫です"
+
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr ""
+
+#: src/questions/test-out-run.tsx
+msgctxt "Gc9Inh"
+msgid "{correct, number} right"
+msgstr ""
 
 #: src/questions/use-true-false-labels.ts
 msgctxt "L-_WP4"

@@ -30,6 +30,10 @@ const testOutQuestionSchema = z
 
 const testOutResultSchema = z
   .object({
+    answered: z
+      .int()
+      .min(0)
+      .meta({ description: "The questions answered: fewer than `total` when stopped early" }),
     changeId: uuidSchema()
       .nullable()
       .meta({
@@ -44,7 +48,7 @@ const testOutResultSchema = z
     passed: z
       .boolean()
       .meta({ description: "Whether its answers confirmed every topic it asked about" }),
-    total: z.int().min(0).meta({ description: "The questions answered" }),
+    total: z.int().min(0).meta({ description: "The questions the test asked" }),
     undone: z
       .boolean()
       .meta({ description: "The learner undid the skip: its lessons are back in the plan" }),

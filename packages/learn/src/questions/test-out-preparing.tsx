@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  GenerationTimelineDescription,
-  GenerationTimelineTitle,
-} from "@zoonk/ui/components/generation-timeline";
+import { GenerationTimelineTitle } from "@zoonk/ui/components/generation-timeline";
 import { useExtracted } from "next-intl";
 import {
   type HelpLimit,
@@ -90,9 +87,6 @@ export function TestOutPreparing({
       {run ? (
         <GenerationWait kind="testOutQuestions" run={run}>
           <GenerationTimelineTitle>{t("Getting your test ready")}</GenerationTimelineTitle>
-          <GenerationTimelineDescription>
-            {t("We're writing the questions for your test. It opens here when they're ready.")}
-          </GenerationTimelineDescription>
         </GenerationWait>
       ) : (
         <TestOutCard title={title} />

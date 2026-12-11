@@ -19,7 +19,6 @@
   "testout_start": "615e705d2e98e312b9f5fc90d8950d1aab1b1d279374e03a8bef2d9bfc053513",
   "testout_title": "51d64a3ab2a36f3a045b9d4fa5ae5544046ef623fd32f1c56cd6f23e08488a9e",
   "testout_writing": "4dba671eb4fb452150bb727a73b85a1a160cf17e6a777fe1a09fc4c4b2a2f462",
-  "testout_writing_detail": "7c9ee85bbef396b2b0c6c334b1031519c93ceaa42949c569d35cf98045f06da1",
   "testout_writing_line": "db83793f7ea69005757a97b6cdebba428935bb50fe70c608971352e08f25c184",
   "testout_writing_questions": "15b43d02065c4ba870aa6525df082d74ddc4308298882fe92120994eff3c3820",
   "testout_writing_title": "e398000c8a8108e9965f627e25a2d39f2364cf993fe07edf4b5da6385fbb3708"
@@ -36,7 +35,6 @@
     <string name="testout_writing_questions">Préparation des questions de ton test</string>
     <string name="testout_writing_line">Choix des compétences à évaluer…</string>
     <string name="testout_writing_title">Préparation de ton test</string>
-    <string name="testout_writing_detail">Nous préparons les questions de ton test. Il s’ouvrira ici dès qu’elles seront prêtes.</string>
     <!-- Over a test-out's first question: what the test is for. -->
     <string name="testout_label">Saute ce que tu connais déjà</string>
     <string name="testout_rule">Les leçons sur ce que tu connais déjà sont retirées de ton plan. Tu n’auras de retour qu’à la fin.</string>

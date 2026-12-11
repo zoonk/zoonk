@@ -88,6 +88,7 @@ class TestOutViewModelTest {
 
     private val passed =
         TestOutResult(
+            answered = 3,
             changeId = UUID.fromString(CHANGE),
             correct = 3,
             lessonsSkipped = 4,

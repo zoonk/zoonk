@@ -33,6 +33,9 @@ import java.util.UUID
 data class TestOutOutcome(
     val passed: Boolean,
     val correct: Int,
+    /** Fewer than [total] when the learner stopped early. */
+    val answered: Int,
+    /** The test's questions. */
     val total: Int,
     val skippedLessons: Int,
     /** For its Undo; null when nothing was skipped or the skip can't be undone anymore. */
@@ -322,6 +325,7 @@ private fun com.zoonk.api.models.TestOutResult.outcome(finished: TestOut? = null
     return TestOutOutcome(
         passed = passed,
         correct = correct.toInt(),
+        answered = answered.toInt(),
         total = total.toInt(),
         skippedLessons = lessonsSkipped.toInt(),
         changeId = changeId,

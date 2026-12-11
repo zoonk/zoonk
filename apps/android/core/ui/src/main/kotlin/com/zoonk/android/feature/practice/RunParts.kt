@@ -161,7 +161,7 @@ fun RunColumn(
 @Composable
 fun RunIntro(
     title: String,
-    detail: String,
+    detail: String? = null,
     facts: List<String> = emptyList(),
     titleFocus: FocusRequester? = null,
 ) {
@@ -169,7 +169,7 @@ fun RunIntro(
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(text = title, modifier = titleModifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-            Text(text = detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+            detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
         }
         if (facts.isNotEmpty()) Facts(facts)
     }

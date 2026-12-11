@@ -6,16 +6,15 @@ import {
 } from "@zoonk/core/completed-lessons/contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useFormatter } from "next-intl";
 import {
   ListRow,
   ListRowBody,
-  ListRowContent,
   ListRowLeading,
   ListRowLinkWithAction,
-  ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import { useFormatIsoDate } from "../_utils/iso-date";
+import { LessonRowText } from "../lessons/lesson-row-text";
 import { LessonSaveButton } from "../saved-lessons/lesson-save-button";
 import { type LessonSaves } from "../saved-lessons/use-lesson-saves";
 import { SavedBookmarkIcon } from "../saves/save-button";
@@ -51,8 +50,6 @@ export function GroupDot({ tone }: { tone: string | undefined }) {
   );
 }
 
-const DAY_START = "YYYY-MM-".length;
-
 /** The bookmark's box, empty, so a row without one ends its date where the others do. */
 function BookmarkSpace() {
   return (
@@ -80,7 +77,7 @@ export function LessonRow({
   saves: LessonSaves;
   tones: GroupTones;
 }) {
-  const format = useFormatter();
+  const formatDate = useFormatIsoDate();
   const state = { saved: lesson.saved, target: lesson.lessonId };
 
   const body = (
@@ -91,13 +88,9 @@ export function LessonRow({
         </ListRowLeading>
       )}
       <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle>{lesson.title}</ListRowTitle>
-        </ListRowContent>
+        <LessonRowText chapterTitle={lesson.chapterTitle} title={lesson.title} />
         <ListRowTrailing>
-          <time className="tabular-nums" dateTime={lesson.finishedOn}>
-            {format.number(Number(lesson.finishedOn.slice(DAY_START)))}
-          </time>
+          <time dateTime={lesson.finishedOn}>{formatDate(lesson.finishedOn)}</time>
         </ListRowTrailing>
       </ListRowBody>
     </>

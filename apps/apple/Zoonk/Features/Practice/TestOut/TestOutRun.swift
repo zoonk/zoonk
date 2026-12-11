@@ -35,8 +35,9 @@ struct TestOutRun: View {
         HStack(alignment: .firstTextBaseline) {
           if shown == 0 {
             Text(
-              "Skip what you already know", tableName: "Practice",
-              comment: "Over a test-out's first question: what the test is for"
+              "100% right skips it all", tableName: "Practice",
+              comment:
+                "Over a test's first question: the score that skips everything the test covers. \"It\" is a chapter or a language level."
             )
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
@@ -133,22 +134,16 @@ struct PracticeQuestionsPreparingView: View {
         )
         .typeStyle(.section)
         .accessibilityFocused($focus, equals: .title)
-        Text(
-          isWriting
-            ? LocalizedStringResource(
-              "We're writing the questions for your test. It opens here when they're ready.",
-              table: "Practice")
-            : LocalizedStringResource(
-              "Questions on \(topic). Your plan skips what you already know.",
-              table: "Practice",
-              comment:
-                "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\"."
-            )
-        )
-        .foregroundStyle(.mutedForeground)
-
         if isWriting {
           ProgressView().padding(.top, 8)
+        } else {
+          Text(
+            "Questions on \(topic). Your plan skips what you already know.",
+            tableName: "Practice",
+            comment:
+              "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\"."
+          )
+          .foregroundStyle(.mutedForeground)
         }
 
         if failure != nil, limit == nil {

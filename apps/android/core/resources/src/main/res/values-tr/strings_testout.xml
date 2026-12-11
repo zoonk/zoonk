@@ -19,7 +19,6 @@
   "testout_start": "8598ce9c1cb3ec2cabf029de508796207cd54c1580f2cc8f99f0ffbf354f3ffc",
   "testout_title": "d71b50bed0ecadade31482370ef199029edb7fe06c638ffdf25229979d10d16d",
   "testout_writing": "17e1d9c3c89cbaa887313d91f71d89a6dda951f171f50486b225c233033aac9e",
-  "testout_writing_detail": "4f996672fb07315f78147cf7904d4bd7a461e27a592ff5c9511717e41b92a21c",
   "testout_writing_line": "9d8d92d156b7de056e63d88a08641ecdf5b47dcc7ee8e3a4137f3fec837d5fc4",
   "testout_writing_questions": "92648538094726779f34f3f94da2e4b4be605e55cddaca769e7788e7e26ed7a0",
   "testout_writing_title": "c0fba7436295404af98e9e3094b49466a634713d01beacf0827321ad2dc804b1"
@@ -36,7 +35,6 @@
     <string name="testout_writing_questions">Testin için sorular hazırlanıyor</string>
     <string name="testout_writing_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
     <string name="testout_writing_title">Testini hazırlıyoruz</string>
-    <string name="testout_writing_detail">Testin için soruları hazırlıyoruz. Hazır olduklarında burada açılacak.</string>
     <!-- Over a test-out's first question: what the test is for. -->
     <string name="testout_label">Zaten bildiklerini atla</string>
     <string name="testout_rule">Zaten bildiğin konularla ilgili dersler planından çıkarılır. Test bitene kadar geri bildirim verilmez.</string>

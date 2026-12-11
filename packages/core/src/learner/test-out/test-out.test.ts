@@ -167,7 +167,7 @@ describe("a chapter's test-out", () => {
       status: "ready",
       testOut: {
         celebration: { reached: expect.any(Object) },
-        result: { correct: 4, lessonsSkipped: 1, passed: false, total: 13 },
+        result: { answered: 13, correct: 4, lessonsSkipped: 1, passed: false, total: 16 },
       },
     });
 
@@ -184,7 +184,10 @@ describe("a chapter's test-out", () => {
     ]);
 
     await expect(finishTestOut({ goalId: goal.id, testOutId: testOut.id })).resolves.toMatchObject({
-      testOut: { celebration: null, result: { correct: 4, lessonsSkipped: 1, total: 13 } },
+      testOut: {
+        celebration: null,
+        result: { answered: 13, correct: 4, lessonsSkipped: 1, total: 16 },
+      },
     });
 
     await expect(
@@ -196,7 +199,15 @@ describe("a chapter's test-out", () => {
     await expect(
       prisma.learningEvent.findMany({ where: { lessonKind: "testOut", userId: user.id } }),
     ).resolves.toMatchObject([
-      { contentIds: { chapterId, testOutId: testOut.id, testOutPassed: "false" }, seconds: 104 },
+      {
+        contentIds: {
+          chapterId,
+          testOutId: testOut.id,
+          testOutPassed: "false",
+          testOutStopped: "true",
+        },
+        seconds: 104,
+      },
     ]);
 
     await expect(
@@ -227,7 +238,14 @@ describe("a chapter's test-out", () => {
     expect(finished).toMatchObject({
       testOut: {
         celebration: { finishedChapter: { chapterId, goalId: goal.id, title: chapters[0]?.title } },
-        result: { correct: 16, lessonsSkipped: 4, passed: true, total: 16, undone: false },
+        result: {
+          answered: 16,
+          correct: 16,
+          lessonsSkipped: 4,
+          passed: true,
+          total: 16,
+          undone: false,
+        },
       },
     });
 
@@ -260,7 +278,10 @@ describe("a chapter's test-out", () => {
     const { finished } = await takeTestOut({ answered: 0, goalId: goal.id, scope: { chapterId } });
 
     expect(finished).toMatchObject({
-      testOut: { celebration: null, result: { lessonsSkipped: 0, passed: false, total: 0 } },
+      testOut: {
+        celebration: null,
+        result: { answered: 0, lessonsSkipped: 0, passed: false, total: 16 },
+      },
     });
 
     await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -411,7 +432,7 @@ describe("a language level's test-out", () => {
     });
 
     expect(finished).toMatchObject({
-      testOut: { result: { correct: 4, lessonsSkipped: 0, passed: false, total: 4 } },
+      testOut: { result: { answered: 4, correct: 4, lessonsSkipped: 0, passed: false, total: 8 } },
     });
   });
 

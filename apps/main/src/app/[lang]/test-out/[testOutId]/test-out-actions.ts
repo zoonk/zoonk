@@ -34,6 +34,7 @@ export async function finishTestOutAction(sitting: Sitting): Promise<TestOutOutc
   const { celebration, result: outcome } = finished;
 
   return {
+    answered: outcome.answered,
     ceremony: celebration?.ceremony ?? null,
     certificates: celebration?.certificates ?? [],
     changeId: outcome.changeId,

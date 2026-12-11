@@ -7899,65 +7899,6 @@
         }
       }
     },
-    "Leave" : {
-      "comment" : "Names a test's ways out behind ✕",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verlassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitter"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esci"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "中断する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "나가기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyjdź"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sair"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çık"
-          }
-        }
-      }
-    },
     "leaveTestResult" : {
       "comment" : "[button] Leaves a test's result",
       "extractionState" : "extracted_with_value",
@@ -24504,6 +24445,12 @@
           }
         }
       }
+    },
+    "If you stop now, questions you haven't answered won't count." : {
+      "comment" : "Under the title of the sheet behind a test's ✕"
+    },
+    "Leave the test?" : {
+      "comment" : "Title of the sheet behind a test's ✕"
     }
   },
   "version" : "1.0"

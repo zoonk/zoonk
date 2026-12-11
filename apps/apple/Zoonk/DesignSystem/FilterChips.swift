@@ -12,7 +12,9 @@ struct FilterChips<ID: Hashable, Label: View>: View {
 
   var body: some View {
     ScrollViewReader { proxy in
-      ScrollView(.horizontal) {
+      // A chip the column's edge cuts fades out, as main's row does, so the row reads as one that
+      // scrolls.
+      HorizontalScroll {
         LazyHStack(spacing: 8) {
           ForEach(options, id: \.self) { option in
             FilterChip(isSelected: selection == option) {
@@ -24,8 +26,6 @@ struct FilterChips<ID: Hashable, Label: View>: View {
           }
         }
       }
-      // The row scrolls to the screen's edges while its first chip lines up with the list.
-      .scrollClipDisabled()
       .scrollIndicators(.hidden)
       .accessibilityElement(children: .contain)
       .accessibilityLabel(name)

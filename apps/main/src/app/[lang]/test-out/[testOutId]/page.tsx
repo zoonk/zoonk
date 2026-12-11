@@ -129,6 +129,7 @@ async function TestOutBody({ params, searchParams }: Props) {
           page={page}
           recorded={
             result && {
+              answered: result.answered,
               changeId: result.changeId,
               correct: result.correct,
               passed: result.passed,

@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Button
@@ -24,7 +26,8 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.scaffold.pagePadding
 
 /**
- * "Stop and use my answers" behind ✕, with [hint] over the ways out when stopping is worth suggesting. While an answer
+ * "Stop and use my answers" behind ✕, with [hint] in place of the line on what stopping does when stopping is worth
+ * suggesting. While an answer
  * saves ([enabled] false) it waits for it, so the sheet never offers a stop the save would swallow.
  */
 class TestStop(
@@ -56,10 +59,14 @@ fun TestWaysOut(
             Modifier.padding(pagePadding()).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            stop.hint?.let {
+            Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    it,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    stringResource(R.string.placementtest_leave_test),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Text(
+                    stop.hint ?: stringResource(R.string.placementtest_stop_keeps_answered),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )

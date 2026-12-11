@@ -26,12 +26,15 @@ import { UndoButton } from "./undo-button";
 
 export type TestOutOutcome =
   | (ProgressCelebration & {
+      /** Fewer than `total` when the learner stopped early. */
+      answered: number;
       /** For its undo; null when nothing was skipped. */
       changeId: string | null;
       correct: number;
       finishedChapter: FinishedChapter | null;
       passed: boolean;
       skippedLessons: number;
+      /** The test's questions. */
       total: number;
     })
   | null;
@@ -73,27 +76,49 @@ function useResultDetail({ outcome, undone }: { outcome: GradedTestOut; undone: 
   });
 }
 
-function ResultStep({ outcome, undone }: { outcome: GradedTestOut; undone: boolean }) {
+function useResultTitle(outcome: GradedTestOut) {
   const t = useExtracted();
+
+  if (outcome.passed) {
+    return t("You passed the test");
+  }
+
+  return outcome.answered < outcome.total
+    ? t("Your answers are saved")
+    : t("Not yet, and that's fine");
+}
+
+function useResultFacts({ answered, correct, total }: GradedTestOut) {
+  const t = useExtracted();
+
+  if (answered < total) {
+    return [
+      t("{answered, number} of {total, number} answered", { answered, total }),
+      t("{correct, number} right", { correct }),
+    ];
+  }
+
+  return [
+    t(
+      "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}",
+      { correct, total },
+    ),
+  ];
+}
+
+function ResultStep({ outcome, undone }: { outcome: GradedTestOut; undone: boolean }) {
   const detail = useResultDetail({ outcome, undone });
+  const title = useResultTitle(outcome);
+  const facts = useResultFacts(outcome);
 
   return (
     <StepCard aria-live="polite" role="status">
       <StepHeader>
-        <StepTitle>
-          {outcome.passed ? t("You passed the test") : t("Not yet, and that's fine")}
-        </StepTitle>
+        <StepTitle>{title}</StepTitle>
         <StepDetail>{detail}</StepDetail>
       </StepHeader>
 
-      <TaskMeta
-        facts={[
-          t(
-            "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}",
-            { correct: outcome.correct, total: outcome.total },
-          ),
-        ]}
-      />
+      <TaskMeta facts={facts} />
     </StepCard>
   );
 }

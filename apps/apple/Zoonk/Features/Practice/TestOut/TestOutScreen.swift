@@ -177,17 +177,8 @@ private struct TestOutResultView: View {
 
   private func resultPage(next: (() -> Void)?) -> some View {
     PracticeTaskLayout(isResult: true) {
-      PracticeResultTitle(
-        title: result.passed
-          ? LocalizedStringResource("You passed the test", table: "Practice")
-          : LocalizedStringResource("Not yet, and that's fine", table: "Practice"),
-        detail: detail)
-      PracticeResultNumbers(
-        facts: [
-          String(
-            localized: "\(result.correct) of \(result.total) right", table: "Practice",
-            locale: .appLanguage, comment: "A test-out's right answers out of its questions.")
-        ])
+      PracticeResultTitle(title: title, detail: detail)
+      PracticeResultNumbers(facts: facts)
     } response: {
       if undo == .failed {
         FailureLine(
@@ -218,6 +209,41 @@ private struct TestOutResultView: View {
       }
     }
     .announcesStatus(String(localized: detail))
+  }
+
+  private var stoppedEarly: Bool { result.answered < result.total }
+
+  private var title: LocalizedStringResource {
+    if result.passed {
+      return LocalizedStringResource("You passed the test", table: "Practice")
+    }
+
+    return stoppedEarly
+      ? LocalizedStringResource(
+        "Your answers are saved", table: "Practice",
+        comment: "A test's result after the learner stopped it early.")
+      : LocalizedStringResource("Not yet, and that's fine", table: "Practice")
+  }
+
+  /// A test stopped early counts against all its questions, so a right answer never reads as all.
+  private var facts: [String] {
+    guard stoppedEarly else {
+      return [
+        String(
+          localized: "\(result.correct) of \(result.total) right", table: "Practice",
+          locale: .appLanguage, comment: "A test-out's right answers out of its questions.")
+      ]
+    }
+
+    return [
+      String(
+        localized: "\(result.answered) of \(result.total) answered", table: "Practice",
+        locale: .appLanguage,
+        comment: "A test stopped early: the questions answered of its questions."),
+      String(
+        localized: "\(result.correct) right", table: "Practice", locale: .appLanguage,
+        comment: "A test stopped early: how many of its answers were right."),
+    ]
   }
 
   private var detail: LocalizedStringResource {

@@ -280,11 +280,7 @@ internal fun TestOutPreparing(
                 run = if (ui.writing) run else GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted),
                 onRetry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start,
             ) {
-                RunIntro(
-                    stringResource(R.string.testout_writing_title),
-                    stringResource(R.string.testout_writing_detail),
-                    titleFocus = focus.requester,
-                )
+                RunIntro(stringResource(R.string.testout_writing_title), titleFocus = focus.requester)
             }
         } else {
             RunIntro(stringResource(R.string.testout_intro_title), stringResource(R.string.testout_intro_detail, topic))
@@ -443,7 +439,14 @@ internal fun TestOutResult(
         onDone = onClose,
         opening = { page ->
             RunFinished(
-                title = stringResource(if (outcome.passed) R.string.testout_passed else R.string.testout_not_passed),
+                title =
+                    stringResource(
+                        when {
+                            outcome.passed -> R.string.testout_passed
+                            outcome.stoppedEarly -> R.string.testout_stopped
+                            else -> R.string.testout_not_passed
+                        },
+                    ),
                 action = stringResource(R.string.testout_continue),
                 saving = false,
                 onClose = onClose,
@@ -458,19 +461,25 @@ internal fun TestOutResult(
                     }
                 },
             ) {
-                MomentReadouts(brainPower = 0, facts = listOf(scoreLine(outcome)))
+                MomentReadouts(brainPower = 0, facts = scoreLines(outcome))
             }
         },
     )
 }
 
+private val TestOutOutcome.stoppedEarly: Boolean get() = answered < total
+
+/** A test stopped early counts against all its questions, so a right answer never reads as all. */
 @Composable
-private fun scoreLine(outcome: TestOutOutcome): String {
+private fun scoreLines(outcome: TestOutOutcome): List<String> {
     val locale = currentLocale()
-    return pluralStringResource(
-        R.plurals.moment_score,
-        outcome.correct,
-        formatNumber(outcome.correct.toDouble(), locale),
-        formatNumber(outcome.total.toDouble(), locale),
+    val correct = formatNumber(outcome.correct.toDouble(), locale)
+    val total = formatNumber(outcome.total.toDouble(), locale)
+    if (!outcome.stoppedEarly) {
+        return listOf(pluralStringResource(R.plurals.moment_score, outcome.correct, correct, total))
+    }
+    return listOf(
+        stringResource(R.string.testout_answered, formatNumber(outcome.answered.toDouble(), locale), total),
+        pluralStringResource(R.plurals.testout_right, outcome.correct, correct),
     )
 }

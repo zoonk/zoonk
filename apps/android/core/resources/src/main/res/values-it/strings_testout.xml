@@ -19,7 +19,6 @@
   "testout_start": "687f4a269d90c35cd5fbb90e188cd58863f817bcdeebaa6dd50b29aaafef0828",
   "testout_title": "528549c24445b9a8f48c8834ec2e3dd1a6ed712ae32e2274cd2e70c98b125e01",
   "testout_writing": "fe5352bc39204c50bfda81d1e27a9c62d2b0b7b1c57579e5223a9cb3dcd57155",
-  "testout_writing_detail": "d3d0647028f06831b14fc3c5aa85c90c0016196a1e32d69283e08193ecf4854e",
   "testout_writing_line": "779dd1c0cde7f9262daacf97ef26f337d6f248248a87c5485a66c2544754ffd2",
   "testout_writing_questions": "78086b542e7d59443cbca5e152db8c4db7c695bd7e134c8c47a5daabbd725d55",
   "testout_writing_title": "a509f831c0d02c2ca5bb00f95860a5b3e9c78ee739dfc97f129412d91eab44c7"
@@ -36,7 +35,6 @@
     <string name="testout_writing_questions">Preparazione delle domande per il test</string>
     <string name="testout_writing_line">Stiamo scegliendo le abilità su cui farti domande…</string>
     <string name="testout_writing_title">Stiamo preparando il tuo test</string>
-    <string name="testout_writing_detail">Stiamo preparando le domande per il test. Si aprirà qui quando saranno pronte.</string>
     <!-- Over a test-out's first question: what the test is for. -->
     <string name="testout_label">Salta ciò che sai già</string>
     <string name="testout_rule">Le lezioni su ciò che già conosci vengono saltate nel piano. Niente feedback fino alla fine.</string>

@@ -1107,7 +1107,6 @@ msgid "View"
 msgstr "Voir"
 
 #: src/_components/task-close.tsx
-#: src/_components/test-ways-out.tsx
 #: src/mock/mock-runner-view.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "fnihsY"
@@ -1151,6 +1150,16 @@ msgstr "Ouverture du test…"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Passer le test"
+
+#: src/_components/test-ways-out.tsx
+msgctxt "RR9rGR"
+msgid "Leave the test?"
+msgstr ""
+
+#: src/_components/test-ways-out.tsx
+msgctxt "jT-5QR"
+msgid "If you stop now, questions you haven't answered won't count."
+msgstr ""
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -4099,6 +4108,7 @@ msgstr "{count, plural, one {Ton plan saute aussi # leçon que tu connais déjà
 
 #: src/focus-test/focus-test-screens.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/questions/test-out-run.tsx
 msgctxt "n4uIps"
 msgid "Your answers are saved"
 msgstr "Tes réponses sont enregistrées"
@@ -10038,7 +10048,6 @@ msgid "A test finds the lessons you can skip."
 msgstr "Un test trouve les leçons que tu peux sauter."
 
 #: src/placement-test/placement-test-offers.tsx
-#: src/questions/test-out-aside.tsx
 msgctxt "LW1Em4"
 msgid "Skip what you already know"
 msgstr "Saute ce que tu connais déjà"
@@ -11425,6 +11434,12 @@ msgctxt "vT9wr2"
 msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, one {Choisis # option.} other {Choisis # options.}}"
 
+#. Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level.
+#: src/questions/test-out-aside.tsx
+msgctxt "FAMJ5L"
+msgid "100% right skips it all"
+msgstr ""
+
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"
 msgid "Lessons on what you already know come off your plan. No feedback until the end."
@@ -11446,11 +11461,6 @@ msgctxt "SKxNcp"
 msgid "Start the test"
 msgstr "Commencer le test"
 
-#: src/questions/test-out-preparing.tsx
-msgctxt "3WqhRV"
-msgid "We're writing the questions for your test. It opens here when they're ready."
-msgstr "Nous préparons les questions de ton test. Il s’ouvrira ici dès qu’elles seront prêtes."
-
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"
 msgid "These lessons stay in your plan, and your answers help them start in the right place."
@@ -11471,6 +11481,16 @@ msgstr "Tu as réussi le test"
 msgctxt "ABnCBH"
 msgid "Not yet, and that's fine"
 msgstr "Pas encore, et ce n’est pas grave"
+
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr ""
+
+#: src/questions/test-out-run.tsx
+msgctxt "Gc9Inh"
+msgid "{correct, number} right"
+msgstr ""
 
 #: src/questions/use-true-false-labels.ts
 msgctxt "L-_WP4"
