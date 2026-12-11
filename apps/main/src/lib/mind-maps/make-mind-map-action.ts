@@ -91,13 +91,17 @@ export async function makeMindMapAction(input: unknown): Promise<MakeMindMapOutc
 
 const retryInputSchema = z.object({ clientKey: uuidSchema(), id: uuidSchema() });
 
-/** A failed map's "Try again": the API sends the learner's stored request again, files and all. */
+/** A failed map's "Try again": the API sends the learner's stored request again, files and all, behind the same bot check. */
 export async function retryMindMapAction(input: unknown): Promise<MakeMindMapOutcome> {
   const parsed = retryInputSchema.safeParse(input);
 
   if (!parsed.success) {
     await logRefusedInput("retryMindMapAction", parsed.error);
     return { status: "failed" };
+  }
+
+  if (await isBotGuest()) {
+    return { status: "signUpRequired" };
   }
 
   const { clientKey, id } = parsed.data;
