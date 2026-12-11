@@ -18,6 +18,7 @@ import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write
 import { drawImage, reviewImage } from "./_utils/draw-image";
 import { type ImageAnalytics } from "./_utils/draw-library-image";
 import { type ImageAssetFile, uploadImageFile } from "./_utils/save-image-asset";
+import { discardUnshownFile } from "./media-checks";
 
 const CHECK_TIER = chooseServiceTier({ wait: "later" });
 
@@ -192,7 +193,9 @@ export async function redrawImageAsset({
 
 /**
  * Writes the change to the picture, and to the screens and questions that show it so they're read
- * again. With `url`, only while the picture is still at that file, so a newer file is kept.
+ * again, only while the picture is still at the file it was read at (or at `url`), so a newer file
+ * is kept. A private picture's old file is deleted once nothing shows it: one moved from a guest
+ * stays in the guest's folder, which deleting the account only finds through the picture's url.
  */
 async function changeImageAsset({
   assetId,
@@ -207,22 +210,34 @@ async function changeImageAsset({
   const now = new Date();
 
   const changed = await prisma.$transaction(async (tx) => {
-    const { count } = await tx.mediaAsset.updateMany({ data, where: { id: assetId, url } });
+    const current = await tx.mediaAsset.findUnique({
+      select: { ownerId: true, url: true },
+      where: { id: assetId },
+    });
 
-    if (count === 0) {
-      return false;
+    const replacing = url ?? current?.url;
+
+    if (!current || current.url !== replacing) {
+      return null;
     }
 
+    await tx.mediaAsset.updateMany({ data, where: { id: assetId, url: replacing } });
     await tx.step.updateMany({ data: { updatedAt: now }, where: usesPicture(assetId) });
     await tx.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } });
-    return true;
+    return current;
   });
 
-  if (changed) {
-    revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
+  if (!changed) {
+    return false;
   }
 
-  return changed;
+  revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
+
+  if (changed.ownerId && changed.url !== data.url) {
+    await discardUnshownFile({ url: changed.url });
+  }
+
+  return true;
 }
 
 export async function replaceImageAsset({

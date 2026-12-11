@@ -1,13 +1,14 @@
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getPrivateImageFolder } from "@zoonk/utils/user-blobs";
 import { headers } from "next/headers";
 import sharp, { type Stats } from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
-import { storeBlobUploads, storedAt } from "../_test-utils/blob-uploads";
+import { keepPrivateBlobsInMemory, storeBlobUploads, storedAt } from "../_test-utils/blob-uploads";
 import { repairPictureBackgrounds } from "./repair-picture-backgrounds";
 
 /** A drawing on transparent pixels, as image models return a cutout. */
@@ -142,5 +143,25 @@ describe(repairPictureBackgrounds, () => {
     await expect(
       prisma.mediaAsset.findUniqueOrThrow({ where: { id: picture.id } }),
     ).resolves.toMatchObject({ url: redrawUrl });
+
+    expect(del).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/blob\.test\//u));
+  });
+
+  it("deletes the old file of a picture moved from a guest, which the account's deletion can't find", async () => {
+    const [guest, account] = await Promise.all([userFixture(), userFixture()]);
+    const guestFile = `${getPrivateImageFolder(guest.id)}step.webp`;
+    const url = `https://store.private.blob.vercel-storage.com/${guestFile}`;
+    const picture = await mediaAssetFixture({ ownerId: account.id, url });
+
+    keepPrivateBlobsInMemory({ [guestFile]: { bytes: await cutout(), contentType: "image/webp" } });
+    await serveStored({});
+    await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
+
+    await repairAll(true);
+
+    const repaired = await prisma.mediaAsset.findUniqueOrThrow({ where: { id: picture.id } });
+
+    expect(repaired.url.startsWith(getPrivateImageFolder(account.id))).toBe(true);
+    expect(del).toHaveBeenCalledWith(url, expect.anything());
   });
 });

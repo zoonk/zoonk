@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { readStoredFile } from "../files/read-stored-file";
 import { uploadImageFile } from "../library/media/_utils/save-image-asset";
 import { replaceImageFile } from "../library/media/check-image-asset";
+import { discardUnshownFile } from "../library/media/media-checks";
 import { getStaffActor } from "./get-staff-actor";
 
 const PAGE_SIZE = 25;
@@ -64,6 +65,10 @@ async function repairPicture({
   const file = await uploadImageFile({ image: data, ownerId: picture.ownerId });
 
   const repaired = await replaceImageFile({ assetId: picture.id, file, replacing: picture.url });
+
+  if (!repaired) {
+    await discardUnshownFile({ url: file.url });
+  }
 
   return { id: picture.id, outcome: repaired ? "repaired" : "transparent" };
 }
