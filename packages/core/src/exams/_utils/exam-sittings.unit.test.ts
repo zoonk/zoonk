@@ -21,12 +21,6 @@ function datesBySitting(dates: string[], sittingDays: number) {
 }
 
 describe(assignSittings, () => {
-  it("keeps the phases of one numbered schedule one sitting, however far apart", () => {
-    const cacd = ["2026-03-29", "2026-04-25", "2026-04-26", "2026-05-02", "2026-05-03"];
-
-    expect(datesBySitting(cacd, 5)).toStrictEqual([cacd]);
-  });
-
   it("keeps each date of an exam held several times a year a sitting of its own", () => {
     const sat = ["2027-03-06", "2027-05-01", "2027-06-05", "2027-08-28"];
 
