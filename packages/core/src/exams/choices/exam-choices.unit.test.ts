@@ -340,18 +340,20 @@ describe(findPartAreas, () => {
 });
 
 function paper(day: number, kind: string, name: string) {
-  return { day, kind, minutes: 240, name, questions: null };
+  return { day, kind, minutes: 210, name, questions: null };
 }
 
 function waitingDays(structure: ExamStructure) {
   return toChosenStructure({ picks: NO_EXAM_PICKS, structure }).mock?.sections.map((section) => [
     section.day,
     section.name,
+    section.questions,
   ]);
 }
 
 describe("an exam in phases with a language to pick", () => {
   const LANGUAGE = "Idioma adicional";
+  const LANGUAGE_PAPER = "Prova escrita de Língua Espanhola ou Língua Francesa";
   const phases = { group: "Segunda Fase", otherGroups: ["Primeira Fase"] };
   const PAPERS = ["Língua Portuguesa", "História do Brasil", "Economia", "Direito"];
 
@@ -366,10 +368,10 @@ describe("an exam in phases with a language to pick", () => {
         sections: [
           ...objective.map(({ day, name }) => paper(day, "objective", name)),
           ...PAPERS.map((name, index) => paper(index + 2, "written", `Prova escrita de ${name}`)),
-          paper(5, "written", "Prova escrita de Língua Espanhola ou Língua Francesa"),
+          paper(5, "written", LANGUAGE_PAPER),
         ],
         timeLimitMinutes: null,
-        totalQuestions: null,
+        totalQuestions: 240,
       },
       rules: [],
       subjects: [
@@ -381,13 +383,17 @@ describe("an exam in phases with a language to pick", () => {
     });
   }
 
+  const WRITTEN_DAYS = [
+    [2, "Prova escrita de Língua Portuguesa", null],
+    [3, "Prova escrita de História do Brasil", null],
+    [4, "Prova escrita de Economia", null],
+    [5, "Prova escrita de Direito", null],
+  ];
+
   it("keeps every day before the language is picked, however the reading names the first phase", () => {
     expect(waitingDays(cacd([{ day: 1, name: "Prova objetiva da Primeira Fase" }]))).toStrictEqual([
-      [1, "Prova objetiva da Primeira Fase"],
-      [2, "Prova escrita de Língua Portuguesa"],
-      [3, "Prova escrita de História do Brasil"],
-      [4, "Prova escrita de Economia"],
-      [5, "Prova escrita de Direito"],
+      [1, "Prova objetiva da Primeira Fase", 240],
+      ...WRITTEN_DAYS,
     ]);
 
     expect(
@@ -398,12 +404,23 @@ describe("an exam in phases with a language to pick", () => {
         ]),
       ),
     ).toStrictEqual([
-      [1, "Primeiro período da Prova Objetiva"],
-      [1, "Segundo período da Prova Objetiva"],
-      [2, "Prova escrita de Língua Portuguesa"],
-      [3, "Prova escrita de História do Brasil"],
-      [4, "Prova escrita de Economia"],
-      [5, "Prova escrita de Direito"],
+      [1, "Primeiro período da Prova Objetiva", 120],
+      [1, "Segundo período da Prova Objetiva", 120],
+      ...WRITTEN_DAYS,
     ]);
+  });
+
+  it("waits for the language only on the paper that asks it", () => {
+    const structure = cacd([{ day: 1, name: "Prova objetiva da Primeira Fase" }]);
+
+    const missing = (paperName: string) =>
+      getWritingScope({
+        picks: NO_EXAM_PICKS,
+        structure,
+        task: { description: paperName, paper: paperName, subjects: null },
+      }).missingChoices;
+
+    expect(missing("Prova escrita de História do Brasil")).toStrictEqual([]);
+    expect(missing(LANGUAGE_PAPER)).toStrictEqual([LANGUAGE]);
   });
 });

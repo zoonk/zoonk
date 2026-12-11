@@ -23,10 +23,39 @@ function findExactSections({
   return sections.filter((section) => keys.has(normalizeString(section)));
 }
 
+/** A choice's options sit the paper named after the choice ("Lengua Extranjera II"). */
+function ownNames(subject: Subject): (string | null | undefined)[] {
+  return [subject.shortName, subject.name, subject.choiceGroup];
+}
+
+/** The papers named after a subject, leaving out one that is another subject's by its exact name. */
+function findOwnPapers({
+  sections,
+  structure,
+  subject,
+}: {
+  sections: readonly string[];
+  structure: Pick<ExamStructure, "subjects"> | null;
+  subject: Subject;
+}): string[] {
+  const others = new Set(
+    findExactSections({
+      names: (structure?.subjects ?? [])
+        .filter((other) => other.name !== subject.name)
+        .flatMap((other) => ownNames(other)),
+      sections,
+    }),
+  );
+
+  return [subject.shortName, subject.name].flatMap((name) =>
+    name ? sections.filter((section) => !others.has(section) && namesMatch(name, section)) : [],
+  );
+}
+
 /**
  * Exact subject names identify standalone papers. Shared subjects can also sit in the other
- * parts the notice names, and a subject in a part keeps the papers named after it ("Prova escrita
- * de Direito" next to the first phase's objective test).
+ * parts the notice names, and a subject in several parts keeps the papers named after it ("Prova
+ * escrita de Direito" next to the first phase's objective test).
  */
 export function findSubjectSections({
   sections,
@@ -41,7 +70,7 @@ export function findSubjectSections({
     (other) => other.name === subject.partOf && other.name !== subject.name,
   );
 
-  const own = findExactSections({ names: [subject.shortName, subject.name], sections });
+  const own = findExactSections({ names: ownNames(subject), sections });
   const groups = listSubjectGroups(subject);
 
   if (own.length > 0 && groups.length <= 1) {
@@ -51,11 +80,11 @@ export function findSubjectSections({
   const partSections = [...own, ...groups.flatMap((part) => findPartSections({ part, sections }))];
 
   if (partSections.length > 0) {
-    const named = [subject.shortName, subject.name].flatMap((name) =>
-      name ? sections.filter((section) => namesMatch(name, section)) : [],
-    );
+    const found = new Set([
+      ...partSections,
+      ...(groups.length > 1 ? findOwnPapers({ sections, structure, subject }) : []),
+    ]);
 
-    const found = new Set([...partSections, ...named]);
     return sections.filter((section) => found.has(section));
   }
 

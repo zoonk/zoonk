@@ -8,6 +8,7 @@ import {
 } from "../../library/exams/subject-questions";
 import { sumKnown } from "../_utils/sum-known";
 import { findPartSections, findSubjectSections } from "../mocks/exam-parts";
+import { listCountedSections } from "../mocks/mock-day-sections";
 import { isWrittenOnly } from "../mocks/written-subject";
 import { listCountedSubjects } from "./choice-groups";
 import { listNamedParts, scopeToParts } from "./exam-part-scope";
@@ -165,9 +166,9 @@ function scaleBy(value: number | null, share: number): number | null {
 
 /**
  * The sections that ask a kept subject, a shared one cut to the kept subjects' share of its
- * questions and time; null when no section is found to ask one. A section no subject of the whole
- * exam is found in stays whole, since nothing says it isn't the learner's; one only subjects
- * outside `structure` sit (another option of a choice) goes.
+ * questions and time; null when no section is found to ask one. A total stated only for the exam is
+ * shared out first. A section no subject of the whole exam is found in stays whole, since nothing
+ * says it isn't the learner's; one only subjects outside `structure` sit (another option) goes.
  */
 export function scopeSections({
   kept,
@@ -178,7 +179,7 @@ export function scopeSections({
   structure: ExamStructure;
   whole?: Pick<ExamStructure, "subjects">;
 }): Section[] | null {
-  const sections = structure.mock?.sections ?? [];
+  const sections = listCountedSections(structure);
   const names = sections.map((section) => section.name);
   const objective = sections.filter((section) => section.kind === "objective");
 
