@@ -5,15 +5,20 @@ import { useExtracted } from "next-intl";
 import { StepRow, StepRows } from "../_components/step-card";
 import { type TaskFrameAside } from "../shell/task-frame";
 
-export function useTestOutRule() {
+export function useTestOutRule(lessonsAhead: number) {
   const t = useExtracted();
 
   return {
-    label: t({
-      description:
-        'Over a test\'s first question: the score that skips everything the test covers. "It" is a chapter or a language level.',
-      message: "100% right skips it all",
-    }),
+    label:
+      lessonsAhead > 0
+        ? t({
+            description:
+              "Over a test's first question: getting every answer right takes this many lessons off the learner's plan.",
+            message:
+              "{count, plural, one {100% right skips # lesson} other {100% right skips # lessons}}",
+            values: { count: lessonsAhead },
+          })
+        : null,
     rule: t("Lessons on what you already know come off your plan. No feedback until the end."),
   };
 }

@@ -7,7 +7,6 @@
   "testout_continue": "c3b992b176a0ec7791648c9731d64162e14bbebe276d1aa483905a6750b89c87",
   "testout_intro_detail": "ac65a6a2f4c34ea02509e88cb7749fa78651959e5af455258116ea13b7e62994",
   "testout_intro_title": "52fe104bac79127c632c7fcc7d0a613609c7498e05dc606dba3124f9bab5f12b",
-  "testout_label": "23696c679c07bbd49e77d23f194aa3ac5672de8a2c31ba73a4e12b9b300659ca",
   "testout_lessons_back_one": "07b2881b9486bbedfedd4c6ea186d0f3bdaa294c682b7e7c3346f60e3d7e3cd7",
   "testout_lessons_back_other": "c7edf45cc647f2f9c1dd2d392e4bffc4b3098991d12c2504feb36c943b0c2faa",
   "testout_lessons_left": "a1fea1a783e6e26b10691ed070caefff6b4f81d9978b82f39fbf02d158c6cf78",
@@ -38,8 +37,6 @@
     <string name="testout_writing_questions">Preparando as questões do seu teste</string>
     <string name="testout_writing_line">Escolhendo as habilidades para as perguntas…</string>
     <string name="testout_writing_title">Preparando seu teste</string>
-    <!-- Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level. -->
-    <string name="testout_label">100% de acertos pula tudo</string>
     <string name="testout_rule">Aulas sobre o que você já sabe saem do seu plano. Sem feedback até o fim.</string>
     <string name="testout_aside_title">O que você pula ao passar</string>
     <plurals name="testout_lessons_left">
@@ -73,4 +70,5 @@
     <string name="testout_lessons_back_one">A aula voltou para o seu plano.</string>
     <string name="testout_lessons_back_other">As aulas voltaram para o seu plano.</string>
     <string name="testout_continue">Continuar</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>

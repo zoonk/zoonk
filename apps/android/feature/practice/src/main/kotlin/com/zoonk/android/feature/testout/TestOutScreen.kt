@@ -346,7 +346,7 @@ internal fun TestOutQuestions(
         return
     }
     val questions = page.questions
-    val label = stringResource(R.string.testout_label)
+    val label = pluralStringResource(R.plurals.testout_skips_lessons, page.lessonsAhead, page.lessonsAhead).takeIf { page.lessonsAhead > 0 }
     val rule = stringResource(R.string.testout_rule)
 
     ChoiceQuestionsRun(

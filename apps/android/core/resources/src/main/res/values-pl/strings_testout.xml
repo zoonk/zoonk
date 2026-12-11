@@ -7,7 +7,6 @@
   "testout_continue": "252ed225e3a947b8962c40f1c02d2098da9d89b2fea0421e72de8a4c18292a50",
   "testout_intro_detail": "d1b5d3666def8dd9d1af953188d306a6588a95cb25921fa1cbf6a6bb003b11f7",
   "testout_intro_title": "78d9bdb66c0305fe8a9f5e73367e20ed6df26c273319ccb85bbb4a0489281fad",
-  "testout_label": "a2f67e9fb20f4e78b1ca5a0ddd5fd443a336f771dce79ab007847b4ee41db3a1",
   "testout_lessons_back_one": "7ad8fdea496dd2f1187b6a3f45ca275adc5d2238f44d298abbd91c6845d3bc49",
   "testout_lessons_back_other": "a600b08b89c4666a5168f76e6accc3837c1ac13e9831451dad500aaa504a9c11",
   "testout_lessons_left": "951e60fc3caf430dc7a073ffd2ad2420b6da506acd4b516157713c65f1ce0ffc",
@@ -38,8 +37,6 @@
     <string name="testout_writing_questions">Przygotowujemy pytania do testu</string>
     <string name="testout_writing_line">Wybieramy umiejętności do sprawdzenia…</string>
     <string name="testout_writing_title">Przygotowujemy twój test</string>
-    <!-- Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level. -->
-    <string name="testout_label">100% poprawnych odpowiedzi pomija cały materiał</string>
     <string name="testout_rule">Lekcje z tego, co już znasz, zostaną usunięte z planu. Informację zwrotną otrzymasz dopiero na końcu.</string>
     <string name="testout_aside_title">Co pominiesz po zaliczeniu testu</string>
     <plurals name="testout_lessons_left">
@@ -76,4 +73,5 @@
     <string name="testout_lessons_back_one">Lekcja wróciła do twojego planu.</string>
     <string name="testout_lessons_back_other">Lekcje wróciły do twojego planu.</string>
     <string name="testout_continue">Kontynuuj</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>

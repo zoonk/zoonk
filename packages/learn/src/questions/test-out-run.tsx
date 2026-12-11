@@ -215,7 +215,7 @@ function TestOutQuestions({
   title: string;
 }) {
   const t = useExtracted();
-  const { label, rule } = useTestOutRule();
+  const { label, rule } = useTestOutRule(lessonsAhead);
   const aside = useTestOutAside({ lessonsAhead, rule, title });
 
   return (
