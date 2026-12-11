@@ -32,6 +32,7 @@ struct SuggestionMark: View {
       Image(systemName: name)
         .foregroundStyle(.mutedForeground)
     case .tile(let name):
+      let tileSize = tileSize
       Image(systemName: name)
         .typeStyle(.note)
         .foregroundStyle(.warning)

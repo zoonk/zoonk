@@ -11,7 +11,11 @@ XCODEBUILD_ARGUMENTS ?=
 # inside the build folder.
 XCODEBUILD_COMMAND := xcodebuild -quiet -skipPackagePluginValidation -packageAuthorizationProvider netrc -derivedDataPath DerivedData/Make $(XCODEBUILD_ARGUMENTS) -project "$(PROJECT)"
 XCODEBUILD := $(if $(CI),,node ../../scripts/dev/queue.mts node scripts/xcodebuild-args.mts --derived-data DerivedData/Make --configuration "$(CONFIGURATION)") $(XCODEBUILD_COMMAND)
-BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO
+# A Swift warning in our targets fails these builds, the ones checks and CI run, as a Kotlin warning
+# fails Android's. The project reads this setting, so Swift packages, which Xcode builds with their
+# warnings suppressed, keep building; Xcode's own build and `pnpm iphone` leave it a warning.
+WARNINGS_AS_ERRORS := ZOONK_WARNINGS_AS_ERRORS=YES
+BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS)
 # A lease boots its simulator before the build, to hold it on a Mac that agents share. CI's runner
 # is its own machine with 3 cores, where a booted simulator makes the compile about three times
 # slower, so there xcodebuild boots the simulator itself once the tests start.
@@ -29,14 +33,14 @@ test: ONLY_TESTING ?= ZoonkTests
 ui-test: SCHEME := $(APP_SCHEME)
 ui-test: ONLY_TESTING ?= ZoonkUITests
 test ui-test:
-	$(TEST_ON_DESTINATION) -scheme "$(SCHEME)" CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
+	$(TEST_ON_DESTINATION) -scheme "$(SCHEME)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
 
 test-mac: MAC_TEST_ACTION := test
 build-mac-tests: MAC_TEST_ACTION := build-for-testing
 test-mac build-mac-tests: ONLY_TESTING ?= ZoonkTests
 test-mac build-mac-tests:
 	$(XCODEBUILD) -scheme "$(UNIT_TEST_SCHEME)" -destination "platform=macOS,variant=Mac Catalyst" \
-		CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= DEVELOPMENT_TEAM= MACOSX_DEPLOYMENT_TARGET=26.0 \
+		CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= DEVELOPMENT_TEAM= MACOSX_DEPLOYMENT_TARGET=26.0 $(WARNINGS_AS_ERRORS) \
 		-parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" $(MAC_TEST_ACTION)
 
 format:
