@@ -46,6 +46,25 @@ async function answerLessonWriting(page: Page, runs: { events: object[]; id: str
   return asked;
 }
 
+/** A page read again without a tap: `router.refresh()`, not a link's prefetch. */
+function countPageReads(page: Page, lessonId: string) {
+  const reads: string[] = [];
+
+  page.on("request", (sent) => {
+    const headers = sent.headers();
+
+    if (
+      new URL(sent.url()).pathname === `/learn/${lessonId}` &&
+      headers.rsc &&
+      !headers["next-router-prefetch"]
+    ) {
+      reads.push(sent.url());
+    }
+  });
+
+  return reads;
+}
+
 function lessonStep(step: string, status: "completed" | "error" | "started") {
   return { entityId: "lesson", status, step };
 }
@@ -231,20 +250,7 @@ test.describe("A lesson still being written", () => {
     const { unwritten, user } = await createWaitingLearner();
     const page = await openAs(browser, user);
     const oldRunId = `e2e-lesson-${randomUUID()}`;
-    const pageReads: string[] = [];
-
-    page.on("request", (sent) => {
-      const headers = sent.headers();
-      const { pathname } = new URL(sent.url());
-
-      if (
-        pathname === `/learn/${unwritten.id}` &&
-        headers.rsc &&
-        !headers["next-router-prefetch"]
-      ) {
-        pageReads.push(sent.url());
-      }
-    });
+    const pageReads = countPageReads(page, unwritten.id);
 
     await followRun({
       events: [
@@ -265,6 +271,7 @@ test.describe("A lesson still being written", () => {
       { events: [lessonStep("planLesson", "started")], id: `e2e-lesson-${randomUUID()}` },
     ]);
 
+    await page.clock.install();
     await page.goto(`/learn/${unwritten.id}?generation=${oldRunId}`);
 
     await expect(
@@ -272,6 +279,8 @@ test.describe("A lesson still being written", () => {
     ).toBeVisible();
 
     // One read may follow readiness turning to failed; a loop reads again every two seconds.
+    await page.clock.runFor(10_000);
+
     expect(pageReads.length).toBeLessThanOrEqual(1);
     expect(asked).toStrictEqual([]);
 
@@ -285,6 +294,31 @@ test.describe("A lesson still being written", () => {
     ).toHaveAttribute("aria-current", "step");
 
     await expect.poll(() => asked).toHaveLength(1);
+
+    await page.context().close();
+  });
+
+  test("a set-aside lesson opened from an old run's link says so and stops reading it", async ({
+    browser,
+  }) => {
+    const { unwritten, user } = await createWaitingLearner();
+
+    await prisma.lesson.update({
+      data: { contentStatus: "failed", setAsideAt: new Date() },
+      where: { id: unwritten.id },
+    });
+
+    const page = await openAs(browser, user);
+    const pageReads = countPageReads(page, unwritten.id);
+
+    await page.clock.install();
+    await page.goto(`/learn/${unwritten.id}?generation=e2e-lesson-${randomUUID()}`);
+
+    await expect(page.getByText("This lesson isn't available")).toBeVisible();
+
+    await page.clock.runFor(15_000);
+
+    expect(pageReads).toStrictEqual([]);
 
     await page.context().close();
   });

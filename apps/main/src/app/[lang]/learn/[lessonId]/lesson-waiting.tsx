@@ -234,6 +234,11 @@ function getWaitedLesson({
   return request.status === "idle" && saved === "generating" ? "writing" : null;
 }
 
+/** The page's two reads can disagree for a moment: the wait's says written while the player's lags. */
+function isWritten({ request, saved }: { request: LessonRequest; saved: SavedLesson }): boolean {
+  return request.status === "ready" || (request.status === "idle" && saved === "ready");
+}
+
 export function LessonWaiting({
   goalId,
   alternative,
@@ -270,7 +275,8 @@ export function LessonWaiting({
     lessonId: lesson.id,
   });
 
-  const opening = useOpenWhenReady(request.status === "ready");
+  const written = isWritten({ request, saved });
+  const opening = useOpenWhenReady(written);
 
   const start = () => {
     setStarting(true);
@@ -281,7 +287,8 @@ export function LessonWaiting({
   const awaited = waited !== null && !unclaimed;
 
   const showsStart =
-    (request.status === "idle" && !awaited) || (starting && request.status === "requesting");
+    (request.status === "idle" && !awaited && !written) ||
+    (starting && request.status === "requesting");
 
   const footer = showsStart && (
     <StartLessonBar busy={request.status === "requesting"} kind={kind} onStart={start} />
