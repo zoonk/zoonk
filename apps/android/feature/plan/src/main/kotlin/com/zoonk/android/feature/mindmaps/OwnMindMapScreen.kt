@@ -827,11 +827,7 @@ private fun ShareSheet(
                 )
             }
         }
-        // Copy link, the sheet's own action, comes last, as main's footer ends with it.
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = actions.stopSharing, modifier = Modifier.fillMaxWidth(), busy = state.busy) {
-                Text(stringResource(R.string.mindmaps_stop_sharing))
-            }
             Button(
                 onClick = {
                     link ?: return@Button
@@ -844,6 +840,9 @@ private fun ShareSheet(
                 enabled = link != null,
                 leadingIcon = { ButtonIcon(R.drawable.ic_content_copy) },
             ) { Text(stringResource(R.string.mindmaps_copy_link)) }
+            OutlinedButton(onClick = actions.stopSharing, modifier = Modifier.fillMaxWidth(), busy = state.busy) {
+                Text(stringResource(R.string.mindmaps_stop_sharing))
+            }
         }
     }
 }
