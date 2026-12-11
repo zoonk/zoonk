@@ -37,7 +37,8 @@ function toPaste(field: HTMLTextAreaElement, transfer: DataTransfer): GoalPaste 
 /**
  * The limit stays out of the server's HTML: a browser cuts a paste at `maxLength` before the page's
  * code arrives. What landed in the box before then, besides its own words, goes to `onPaste` whole,
- * as a paste would.
+ * as a paste would, in a box that keeps material. A box without room for it (the Plan's, the
+ * buddy's) leaves those words for the learner to send, and sending them carries them to Start.
  */
 function useWordsLimit({
   defaultValue = "",
@@ -104,7 +105,12 @@ export function GoalBox({
   const inputId = useId();
   const exampleId = useId();
   const [dragging, setDragging] = useState(false);
-  const maxLength = useWordsLimit({ defaultValue, goal, onPaste });
+
+  const maxLength = useWordsLimit({
+    defaultValue,
+    goal,
+    onPaste: material === undefined ? undefined : onPaste,
+  });
 
   const exampleText = t({
     description:
@@ -120,6 +126,8 @@ export function GoalBox({
       className="data-dragging:inset-ring-ring data-dragging:ring-ring/50 @container grid grid-cols-[minmax(0,1fr)_auto] data-dragging:ring-[3px]"
       data-dragging={dragging || undefined}
       id={id}
+      // Words that arrived before the limit did can be past it; sending them carries them to Start.
+      noValidate
       onDragLeave={(event) => {
         const into = event.relatedTarget;
 

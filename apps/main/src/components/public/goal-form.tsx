@@ -105,18 +105,13 @@ export function GoalForm({
   const reset = useResetWhenDone();
   const [picked, setPicked] = useState<string | null>(null);
 
-  // A paste made before the page's code arrived landed in the box whole: it goes on as one would.
-  const takeEarlyPaste = useEffectEvent(() => {
-    const text = fieldRef.current?.value ?? "";
-    const paste = { files: [], selectionLength: 0, text, words: "" };
-
-    if (text.trim() && carryPastedMaterial(paste)) {
-      router.push("/start");
-    }
+  // Words typed or pasted before the page's code arrived stay in the box for the visitor to send.
+  const takeEarlyWords = useEffectEvent(() => {
+    setHasGoal(Boolean(fieldRef.current?.value.trim()));
   });
 
   useEffect(() => {
-    takeEarlyPaste();
+    takeEarlyWords();
   }, []);
 
   const pick = (choice: GoalFormExample) => {
@@ -146,6 +141,8 @@ export function GoalForm({
         )}
         id={id}
         method="get"
+        // With scripts the press checks the words itself: a paste made before then can be past the limit.
+        noValidate={mounted}
         onSubmit={(event) => {
           event.preventDefault();
           const goal = fieldRef.current?.value.trim() ?? "";
