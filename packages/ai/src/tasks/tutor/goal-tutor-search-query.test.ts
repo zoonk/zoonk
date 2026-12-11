@@ -390,6 +390,14 @@ describe(buildSearchQueries, () => {
 
     // Without a health body or a clinical term, a query keeps only the search's vocabulary.
     expect(build(sources, ["perda bioquímica conta como perda"])).toStrictEqual([]);
+
+    // A few words name a condition; a sentence or a disguised name doesn't go out with them.
+    expect(
+      build(sources, [
+        "ASRM perda gestacional recorrente como investigar casal joana",
+        "ESHRE perda ｃａｒｌａ cаrla",
+      ]),
+    ).toStrictEqual(["ASRM perda gestacional recorrente como investigar", "ESHRE perda"]);
   });
 
   it("never sends a call's words, its title or its scenario, even on a plan marked public", () => {

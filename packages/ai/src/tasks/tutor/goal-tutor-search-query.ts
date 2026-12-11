@@ -46,8 +46,14 @@ const WHITESPACE = /\s+/u;
 const SPACED = /(?<space>\s+)/u;
 const PLAIN_NUMBER = /^\d+$/u;
 
-/** A word written all in lowercase, as a condition, a drug or a test is, and a name isn't. */
-const LOWERCASE_WORD = /^\p{Ll}+(?:-\p{Ll}+)*$/u;
+/**
+ * A word written all in lowercase Latin letters, as a condition, a drug or a test is, and a name
+ * isn't. Compatible forms ("ｍａｒｉａ") and look-alike letters of other scripts don't match.
+ */
+const LOWERCASE_WORD = /^(?:(?=\p{Script=Latin})\p{Ll})+(?:-(?:(?=\p{Script=Latin})\p{Ll})+)*$/u;
+
+/** A condition's name is a few words ("diabetes mellitus gestacional"), never a sentence. */
+const MAX_CLINICAL_TERMS = 4;
 
 /** Invisible characters (zero-width spaces, joiners, direction marks) that would hide a word. */
 const FORMAT_CHARACTERS = /\p{Cf}/gu;
@@ -327,18 +333,22 @@ function isClinicalTerm({
   core: string;
   runs: readonly string[];
 }): boolean {
-  return LOWERCASE_WORD.test(core) && runs.every((run) => !allowed.personal.has(run));
+  return (
+    core.normalize("NFKC") === core &&
+    LOWERCASE_WORD.test(core) &&
+    runs.every((run) => !allowed.personal.has(run))
+  );
 }
 
 /**
  * The query's words that may go out, in order: a law's number as it's written, the section sign,
- * a clinical query's lowercase term (`isClinicalTerm`) or a word every run of which is allowed
- * (`isAllowedRun`), read right after the word before it. A word that stays in breaks the
+ * a word every run of which is allowed (`isAllowedRun`), read right after the word before it, or
+ * up to `MAX_CLINICAL_TERMS` of a clinical query's lowercase terms (`isClinicalTerm`). A word that stays in breaks the
  * reference, so a number after it can't lean on a word before it.
  */
 function keepWords({ allowed, words }: { allowed: Allowed; words: readonly string[] }): string[] {
   const kept: string[] = [];
-  const clinical = isClinicalQuery(words);
+  let clinicalTerms = isClinicalQuery(words) ? MAX_CLINICAL_TERMS : 0;
   let previous: string | null = null;
   let afterLaw = false;
 
@@ -349,16 +359,16 @@ function keepWords({ allowed, words }: { allowed: Allowed; words: readonly strin
     const section = core === "§";
     const lawNumber = isAllowedLawNumber({ afterLaw, allowed, core, previous, runs });
 
-    const keep: boolean =
-      core !== "" &&
-      !isPersonalWord(cleaned) &&
-      (section ||
-        lawNumber ||
-        (clinical && isClinicalTerm({ allowed, core, runs })) ||
-        (runs.length > 0 && areAllowedRuns({ allowed, previous, runs })));
+    const listed =
+      section || lawNumber || (runs.length > 0 && areAllowedRuns({ allowed, previous, runs }));
+
+    const clinicalTerm = !listed && clinicalTerms > 0 && isClinicalTerm({ allowed, core, runs });
+
+    const keep: boolean = core !== "" && !isPersonalWord(cleaned) && (listed || clinicalTerm);
 
     if (keep) {
       kept.push(cleaned);
+      clinicalTerms -= clinicalTerm ? 1 : 0;
     }
 
     const last = section ? "§" : (runs.at(-1) ?? null);
