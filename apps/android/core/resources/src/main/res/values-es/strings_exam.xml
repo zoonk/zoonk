@@ -33,6 +33,7 @@
   "exam_days": "9bd51478a8734cc60a51654289dd04ca255087deb61c2a33cc6f834d8cf8e9fa",
   "exam_did_you_pass": "d4db069996570f40abc5e3db48a1fd489967eeae293656b0366b806e805ff6e5",
   "exam_format_day": "4f63a66a8d04718072ee554360debda857d53b52ac9a1584e0961fb58137c264",
+  "exam_format_day_time": "94875517624e915a58c2307a0c6e50eb1ab1047db82fd7e9f87df5f07a4f5222",
   "exam_format_days": "935c92c78fcdb35f4648dd6b583bb7eed6f009f8d5730380d7e9794c8b3d6ea7",
   "exam_format_one_day": "61e077111c9fa7f6f30000c0186831958b3591595617359527cf43c9173c45ff",
   "exam_format_two_days": "44c4cf65f7605eeeacb58f2fe6525bdb890ca8e6991d9f35246f352cf0ebe23b",
@@ -196,6 +197,8 @@
         <item quantity="other">Los %d días</item>
     </plurals>
     <string name="exam_format_day">Día %1$d</string>
+    <!-- %1$s is an exam day's date, %2$s the time it starts. -->
+    <string name="exam_format_day_time">%1$s a las %2$s</string>
     <string name="exam_about">Sobre el examen</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Actual</string>

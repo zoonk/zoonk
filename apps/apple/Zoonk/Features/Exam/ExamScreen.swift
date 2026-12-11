@@ -807,12 +807,13 @@ private struct ExamFormatSection: View {
   var body: some View {
     Section {
       ForEach(exam.format, id: \.day) { day in
-        ListRow(
-          Text("Day \(day.day)", tableName: "Exam", comment: "An exam day"),
-          description: parts(day),
-          descriptionFacts: dayFacts(day)
-        ) {
+        ListRow(Text(verbatim: title(day)), description: parts(day)) {
           EmptyView()
+        } trailing: {
+          if let minutes = day.minutes, minutes > 0 {
+            Text(verbatim: MockLabels.duration(minutes: minutes))
+              .typeStyle(.data)
+          }
         }
       }
     }
@@ -826,13 +827,30 @@ private struct ExamFormatSection: View {
     }
   }
 
-  private func dayFacts(_ day: ExamView.FormatDay) -> [String] {
-    let date =
-      day.date.map {
-        PlanDate.text($0, today: PlanDate.today(), weekday: !exam.daysEstimated)
-      } ?? String(localized: "Date to be confirmed", table: "Exam")
-    guard let minutes = day.minutes, minutes > 0 else { return [date] }
-    return [date, MockLabels.duration(minutes: minutes)]
+  /// Main's day title: the day's number before its date, once the exam has more than one.
+  private func title(_ day: ExamView.FormatDay) -> String {
+    let date = dayDate(day)
+    guard exam.format.count > 1 else { return date }
+    return [String(localized: "Day \(day.day)", table: "Exam", comment: "An exam day"), date]
+      .joinedFacts()
+  }
+
+  private func dayDate(_ day: ExamView.FormatDay) -> String {
+    guard let date = day.date else {
+      return String(localized: "Date to be confirmed", table: "Exam")
+    }
+
+    let text = PlanDate.text(date, today: PlanDate.today(), weekday: !exam.daysEstimated)
+
+    guard
+      let time = exam.days.first(where: { $0.date == date })?.startTime.flatMap(examTimeOfDay)
+    else {
+      return text
+    }
+
+    return String(
+      localized: "\(text) at \(time)", table: "Exam",
+      comment: "An exam day's date, then the time it starts")
   }
 
   private func parts(_ day: ExamView.FormatDay) -> Text {

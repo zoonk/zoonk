@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.exam
 
 import android.icu.text.ListFormatter
+import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,7 +41,9 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.api.models.ExamDay
 import com.zoonk.api.models.ExamFormatDay
 import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.ExamViewScoring
@@ -49,6 +52,7 @@ import com.zoonk.api.models.TargetCutoff
 import kotlinx.datetime.toJavaLocalDate
 import java.net.URI
 import java.time.LocalDate
+import java.time.LocalTime
 
 /** Main's `ExamAbout`: the exam's days and how it's scored, each a row whose sheet holds the rest. */
 @Composable
@@ -64,7 +68,7 @@ internal fun ExamAboutRows(
         mocks?.invoke()
         format?.let { days ->
             if (mocks != null) ListDivider()
-            ExamFormatRow(days)
+            ExamFormatRow(days, exam.days)
         }
         if (scoring) {
             if (mocks != null || format != null) ListDivider()
@@ -74,7 +78,10 @@ internal fun ExamAboutRows(
 }
 
 @Composable
-private fun ExamFormatRow(format: List<ExamFormatDay>) {
+private fun ExamFormatRow(
+    format: List<ExamFormatDay>,
+    examDays: List<ExamDay>,
+) {
     val title =
         when (format.size) {
             1 -> stringResource(R.string.exam_format_one_day)
@@ -96,7 +103,7 @@ private fun ExamFormatRow(format: List<ExamFormatDay>) {
         Column {
             format.forEachIndexed { index, day ->
                 if (index > 0) HorizontalDivider()
-                FormatDayRow(day, numbered = format.size > 1)
+                FormatDayRow(day, numbered = format.size > 1, startTime = examDays.find { it.date == day.date }?.startTime)
             }
         }
     }
@@ -106,12 +113,17 @@ private fun ExamFormatRow(format: List<ExamFormatDay>) {
 private fun FormatDayRow(
     day: ExamFormatDay,
     numbered: Boolean,
+    startTime: String?,
 ) {
     val locale = currentLocale()
     val number = stringResource(R.string.exam_format_day, day.day.toInt())
+    val dated = day.date?.let { examDayDate(it.toJavaLocalDate(), LocalDate.now(), locale) }
+    val time = startTime?.let { formatTimeOfDay(LocalTime.parse(it), locale, DateFormat.is24HourFormat(LocalContext.current)) }
     val date =
-        day.date?.let { examDayDate(it.toJavaLocalDate(), LocalDate.now(), locale) }
-            ?: stringResource(R.string.plan_date_to_be_confirmed)
+        when {
+            dated != null && time != null -> stringResource(R.string.exam_format_day_time, dated, time)
+            else -> dated ?: stringResource(R.string.plan_date_to_be_confirmed)
+        }
     val title = if (numbered) listOf(number, date).factsLine() else date
     val questions =
         day.parts

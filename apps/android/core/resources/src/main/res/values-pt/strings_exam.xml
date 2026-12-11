@@ -33,6 +33,7 @@
   "exam_days": "675976724a83c63f4ed799ac559195a0b99067a450f01754b1b11b5195bee207",
   "exam_did_you_pass": "5886797d2a02f257a2afc2d6192b7d671f9e2816f1e239a88b08f38b3dfd9591",
   "exam_format_day": "dd0bc44e48c4712674cf0230437cdb6b130caa661a24a0c330c7fa06b377cb5c",
+  "exam_format_day_time": "4a25d1762b868d4a7748187f7c11f9959d72cfa02ae3e6701c807907f9767172",
   "exam_format_days": "118636db3c0ea3e2f5624f4f8e6c98833f1e3357fdafe1a8b60e9b2a9c8f53c7",
   "exam_format_one_day": "df687d2f072dd3802bd036f38830b35226effdecb124f429a5870611d27d2ad8",
   "exam_format_two_days": "582d8808cbe5da5889a9999e630a5762d83db54cc5f5428f8036cf7282a90b8a",
@@ -196,6 +197,8 @@
         <item quantity="other">Os %d dias</item>
     </plurals>
     <string name="exam_format_day">Dia %1$d</string>
+    <!-- %1$s is an exam day's date, %2$s the time it starts. -->
+    <string name="exam_format_day_time">%1$s às %2$s</string>
     <string name="exam_about">Sobre a prova</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Atual</string>

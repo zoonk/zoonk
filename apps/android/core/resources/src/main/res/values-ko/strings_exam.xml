@@ -33,6 +33,7 @@
   "exam_days": "e520e6e8f47dce5b00f2a390a068ce0c0e621416b2dbd388f5f3d72c0fd5e843",
   "exam_did_you_pass": "b08c0b74f17fa2f714140d4779cc875a303d95f76b7e604df5632ac52e6fd15f",
   "exam_format_day": "0d951be16af8812a6b7332babb9f4500b65a00bc313aa96f1624391af000e20c",
+  "exam_format_day_time": "b422d18ab143526978f78092322306115789e2c6ef1be5034a55fb99e57db74d",
   "exam_format_days": "0d5cd9ddd0cae2f4a25f119c3c045a7e1cb3f5fea37bab6b28a3e1d112e3bdb9",
   "exam_format_one_day": "d06cbd296299bf7fdf298845ba2de24d6e962ab167d39d240c63e4c86686675b",
   "exam_format_two_days": "cf2916e23876ea00498ce5a9e9aab15ed6c132d0cf40ca8d3ab8612c40fdf2b2",
@@ -182,6 +183,8 @@
         <item quantity="other">%d일간의 시험</item>
     </plurals>
     <string name="exam_format_day">%1$d일 차</string>
+    <!-- %1$s is an exam day's date, %2$s the time it starts. -->
+    <string name="exam_format_day_time">%1$s %2$s</string>
     <string name="exam_about">시험 정보</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">현재</string>
