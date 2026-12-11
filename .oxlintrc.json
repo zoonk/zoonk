@@ -212,6 +212,7 @@
         "apps/*/sentry.*.config.ts",
         "apps/*/src/i18n/locale.ts",
         "packages/core/src/analytics/sentry-browser-sdk.ts",
+        "packages/core/src/analytics/sentry-server.ts",
         "packages/core/src/entitlements/_utils/guest-spend-budget.ts",
         "packages/core/src/exams/mocks/prepare-mock-questions.ts",
         "packages/learn/src/_utils/locale.ts"

@@ -17,6 +17,7 @@
     "./analytics/register-shared-properties": "./src/analytics/register-shared-properties.tsx",
     "./analytics/request-platform": "./src/analytics/request-platform.ts",
     "./analytics/sentry-browser": "./src/analytics/sentry-browser.ts",
+    "./analytics/sentry-server": "./src/analytics/sentry-server.ts",
     "./analytics/server": "./src/analytics/server.ts",
     "./analytics/shared-properties": "./src/analytics/shared-properties.ts",
     "./analytics/track-learner-event": "./src/analytics/track-learner-event.ts",
