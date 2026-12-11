@@ -8,7 +8,7 @@ import { type ProgramRun } from "./program-runs";
 import { type ProgramSandbox, sandboxDriver } from "./sandbox-driver";
 import { runBudgetMs } from "./sandbox-languages";
 
-export type SandboxJob = { code: string; kind: SandboxLanguage };
+export type SandboxJob = { code: string; input: readonly string[]; kind: SandboxLanguage };
 type IndexedSandboxJob = { id: number; job: SandboxJob };
 
 async function runOne({
@@ -20,6 +20,7 @@ async function runOne({
 }): Promise<ProgramRun> {
   const { error, output, stop } = await executeSandboxProgram({
     code: job.code,
+    input: job.input,
     language: job.kind,
     runId: randomUUID(),
     sandbox,
@@ -29,7 +30,7 @@ async function runOne({
     throw new Error(`The ${job.kind} program checker is unavailable`);
   }
 
-  return { error, output, status: stop, steps: [], table: null };
+  return { error, output, read: null, status: stop, steps: [], table: null };
 }
 
 async function checkLanguage(language: SandboxLanguage, jobs: IndexedSandboxJob[]) {

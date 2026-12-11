@@ -12,6 +12,7 @@ model CodeRun {
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   requestId   String       @map("request_id") @db.Uuid
   language    String
+  input       String[]     @default([])
   sandboxName String       @map("sandbox_name")
   stop        CodeRunStop?
   output      String?

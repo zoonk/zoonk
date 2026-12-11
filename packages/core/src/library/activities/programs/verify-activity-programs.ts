@@ -5,6 +5,7 @@ import { type ActivityStepContent } from "../activity-templates";
 import { type ActivityIssue } from "../define-activity-template";
 import { issue } from "../templates/_utils/template-helpers";
 import { instrumentJavaScript } from "./instrument-javascript";
+import { inputReadByStep } from "./program-input";
 import { type SandboxLanguage } from "./program-languages";
 import {
   MAX_QUERY_ROWS,
@@ -79,15 +80,15 @@ function runIssues({
 }
 
 function codeRunnerCheck(content: ContentOf<"codeRunner">): ProgramCheck {
-  const { language, solution, starterCode } = content.fields;
+  const { input = [], language, solution, starterCode } = content.fields;
 
   const printsExpected = (run: ProgramRun | undefined) =>
     run?.status === "done" && checkActivityAnswer(content, { kind: "output", output: run.output });
 
   return {
     jobs: [
-      { code: solution, kind: language },
-      { code: starterCode, kind: language },
+      { code: solution, input, kind: language },
+      { code: starterCode, input, kind: language },
     ],
     judge: ([solutionRun, starterRun]) => [
       ...runIssues({
@@ -119,7 +120,7 @@ function codeRunnerCheck(content: ContentOf<"codeRunner">): ProgramCheck {
 }
 
 function codeTracerCheck(content: ContentOf<"codeTracer">): ProgramCheck {
-  const { code, language, trace, watch } = content.fields;
+  const { code, input = [], language, trace, watch } = content.fields;
   const instrumented = language === "javascript" ? instrumentJavaScript({ code, watch }) : null;
 
   if (instrumented && !instrumented.ok) {
@@ -133,13 +134,15 @@ function codeTracerCheck(content: ContentOf<"codeTracer">): ProgramCheck {
   }
 
   const job: ProgramJob = instrumented
-    ? { code: instrumented.code, kind: "javascript" }
-    : { code, kind: "python", watch };
+    ? { code: instrumented.code, input, kind: "javascript" }
+    : { code, input, kind: "python", watch };
+
+  const reads = inputReadByStep({ code, language, trace });
 
   return {
     jobs: [job],
     judge: ([run]) => {
-      const mismatch = run ? findTraceMismatch({ events: run.steps, trace, watch }) : null;
+      const mismatch = run ? findTraceMismatch({ events: run.steps, reads, trace, watch }) : null;
 
       return [
         ...runIssues({ kind: language, path: "fields.code", run, what: "The code" }),

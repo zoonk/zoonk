@@ -11,6 +11,7 @@ import {
 import { aimForItems, codeSchema, identifierSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { PROGRAM_LANGUAGES, PROGRAM_LANGUAGE_IDS } from "../programs/program-languages";
+import { INPUT_RULES, inputIssues, inputSchema, lineCount } from "./_utils/program-fields";
 import { answerCapacityIssues, duplicateIssues, issue } from "./_utils/template-helpers";
 import { normalizeProgramOutput } from "./_utils/text-normalizers";
 
@@ -34,10 +35,6 @@ const runnerLanguageConventions = PROGRAM_LANGUAGE_IDS.map((id) => {
 export const codeRunnerLanguageSchema = z.enum(PROGRAM_LANGUAGE_IDS);
 export const codeTracerLanguageSchema = z.enum(["javascript", "python"]);
 
-function lineCount(code: string): number {
-  return code.split("\n").length;
-}
-
 const codeRunnerFields = z
   .object({
     editableLines: z
@@ -46,6 +43,7 @@ const codeRunnerFields = z
       .describe(aimForItems(EDITABLE_LINES_TARGET)),
     expectedOutput: aimForCharacters(z.string().min(1), OUTPUT_TARGET),
     fileName: labelSchema.optional(),
+    input: inputSchema,
     language: codeRunnerLanguageSchema,
     mistakes: z
       .array(
@@ -100,7 +98,7 @@ function solutionIssues(fields: CodeRunnerFields) {
 
 export const codeRunnerTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  description: `Run and fix real code, like an off-by-one loop. Use a single file, the standard library, no stdin and no network. Runnable languages: ${runnerLanguageConventions.join(", ")}. The learner's program output must equal the expected output. \`solution\` is the starter code with only the editable lines fixed. The checker runs it before publishing, and \`expectedOutput\` must be exactly what it prints. Keep output the same on every run and every device: no randomness, clock, time zone or locale formatting. Fills: the language, starter code, editable lines, solution, expected output and feedback keyed by the output of each likely mistake.`,
+  description: `Run and fix real code, like an off-by-one loop. Use a single file, the standard library and no network. Runnable languages: ${runnerLanguageConventions.join(", ")}. ${INPUT_RULES} Other languages read \`input\` on standard input (Scanner, scanf, readLine and the like), and what they read doesn't appear in the output. The learner's program output must equal the expected output. \`solution\` is the starter code with only the editable lines fixed. The checker runs it before publishing, and \`expectedOutput\` must be exactly what it prints. Keep output the same on every run and every device: no randomness, clock, time zone or locale formatting. Fills: the language, starter code, editable lines, the input it reads if any, solution, expected output and feedback keyed by the output of each likely mistake.`,
   expected: (fields) => ({ kind: "output", output: normalizeProgramOutput(fields.expectedOutput) }),
   fields: codeRunnerFields,
   id: "codeRunner",
@@ -119,6 +117,7 @@ export const codeRunnerTemplate = defineActivityTemplate({
       ) && issue("inconsistentFields", "fields.mistakes", "A mistake produces the expected output"),
     ].filter((item) => item !== false),
     ...solutionIssues(fields),
+    ...inputIssues(fields.input),
   ],
 });
 
@@ -131,6 +130,7 @@ const traceValueSchema = z.union([
 const codeTracerFields = z
   .object({
     code: codeSchema,
+    input: inputSchema,
     language: codeTracerLanguageSchema,
     pauses: z
       .array(
@@ -180,6 +180,7 @@ function matchingOptions(fields: CodeTracerFields, pause: Pause) {
 
 function tracerIssues(fields: CodeTracerFields) {
   return [
+    ...inputIssues(fields.input),
     ...fields.trace
       .filter((step) => step.line > lineCount(fields.code))
       .map(() =>
@@ -203,8 +204,7 @@ function tracerIssues(fields: CodeTracerFields) {
 
 export const codeTracerTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  description:
-    "Step through JavaScript or Python code line by line and predict what changes, like binary search narrowing a list. The program reads nothing from the user (no input() or prompt()): it sets every value it uses. JavaScript runs with no web page, so no document, window or DOM. Each trace step is a line right after it runs, with the watched values it changed; a value not listed keeps its last one. Code runs the program before publishing and the trace must match that run: steps in the order the lines run (steps may be skipped), every shown value as it is at that moment, and a program that finishes. Write each value exactly as the language prints it. For text values, use the text itself without adding quote characters around it. Use a string when JSON would change what is shown, such as Python 20.0, -0.0, True or None. Use the printed spacing for collections, such as Python [1, 2] or JavaScript [ 1, 2 ]. At each pause copy the same printed value into exactly one option. Fills: the code, variables to watch, the trace, and pause points with their prediction questions.",
+  description: `Step through JavaScript or Python code line by line and predict what changes, like binary search narrowing a list. ${INPUT_RULES} The screen shows the input beside the code and marks a line read at each step whose line calls input() or prompt(), so call them on lines the trace lists, never inside a helper function, and list every step that reads a line. JavaScript runs with no web page, so no document, window or DOM. Each trace step is a line right after it runs, with the watched values it changed; a value not listed keeps its last one. Code runs the program before publishing and the trace must match that run: steps in the order the lines run (steps may be skipped), every shown value as it is at that moment, and a program that finishes. Write each value exactly as the language prints it. For text values, use the text itself without adding quote characters around it. Use a string when JSON would change what is shown, such as Python 20.0, -0.0, True or None. Use the printed spacing for collections, such as Python [1, 2] or JavaScript [ 1, 2 ]. At each pause copy the same printed value into exactly one option. Fills: the code, the input it reads if any, variables to watch, the trace, and pause points with their prediction questions.`,
   expected: (fields) => ({
     kind: "assignment",
     pairs: Object.fromEntries(

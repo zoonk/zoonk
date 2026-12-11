@@ -5,18 +5,19 @@ import { executeSandboxProgram, sandboxRunError } from "./execute-sandbox-progra
 import { MAX_PROGRAM_OUTPUT_LENGTH } from "./program-limits";
 
 describe("sandbox program commands", () => {
-  it("copies source as bytes and passes only fixed toolchain arguments to the wrapper", async () => {
+  it("copies source and the input lines as bytes and passes only fixed toolchain arguments to the wrapper", async () => {
     const sandbox = scriptedSandbox({ run: { stdout: "hello\n" } });
     const runId = randomUUID();
     const onPhase = vi.fn();
     const code = '#include <iostream>\nint main() { std::cout << "hello"; }';
 
     await expect(
-      executeSandboxProgram({ code, language: "cpp", onPhase, runId, sandbox }),
+      executeSandboxProgram({ code, input: ["Ana", ""], language: "cpp", onPhase, runId, sandbox }),
     ).resolves.toMatchObject({ errorOutput: "", output: "hello\n", runId, stop: "done" });
 
     expect(sandbox.write).toHaveBeenCalledWith([
       { content: code, path: `/vercel/sandbox/runs/${runId}/main.cpp` },
+      { content: "Ana\n\n", path: `/vercel/sandbox/runs/${runId}/stdin.txt` },
     ]);
 
     expect(sandbox.run.mock.calls.map(([command]) => command.args)).toStrictEqual([
