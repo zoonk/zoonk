@@ -10,9 +10,9 @@ const SWEEP_INTERVAL_MS = MS_PER_DAY;
 const MAX_DUE_TARGETS = 200;
 
 /**
- * Internal bridge for the research workflow that found the goal's sources. A transaction schedules
- * its sources before it locks them to read: two that each hold a read lock and then update the same
- * source deadlock.
+ * Internal bridge for the research workflow that found the goal's sources. A transaction that
+ * share-locked a source schedules it only after locking it to write: two that each hold the share
+ * lock and then update it deadlock.
  */
 export async function scheduleFreshnessChecks({
   db = prisma,

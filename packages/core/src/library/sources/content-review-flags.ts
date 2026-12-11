@@ -1,5 +1,5 @@
 import "server-only";
-import { type SourceChangeNotice, type TransactionClient } from "@zoonk/db";
+import { type SourceChangeNotice, type TransactionClient, sql } from "@zoonk/db";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 
 /** The `contentHash` of a source as a writer read it, captured in the query that read its text. */
@@ -29,7 +29,10 @@ type NoticeData = Pick<
  * A notice locks its sources before it looks for what to flag, and a write locks the sources it
  * read before it checks them, so each sees the other's rows whichever commits first.
  */
-async function lockSourcesForNotice(tx: TransactionClient, sourceIds: readonly string[]) {
+export async function lockSourcesForNotice(
+  tx: TransactionClient,
+  sourceIds: readonly string[],
+): Promise<void> {
   await tx.$queryRaw`
     SELECT id FROM sources WHERE id = ANY(${[...sourceIds]}::uuid[])
     ORDER BY id FOR NO KEY UPDATE
@@ -42,6 +45,7 @@ type ReadSourceState = { contentHash: string; replacedById: string | null };
 async function lockReadSources(
   tx: TransactionClient,
   sourceIds: readonly string[],
+  forWrite: boolean,
 ): Promise<Map<string, ReadSourceState>> {
   const ids = [...new Set(sourceIds)];
 
@@ -53,7 +57,7 @@ async function lockReadSources(
     { content_hash: string; id: string; replaced_by_id: string | null }[]
   >`
     SELECT id, content_hash, replaced_by_id FROM sources WHERE id = ANY(${ids}::uuid[])
-    ORDER BY id FOR SHARE
+    ORDER BY id ${forWrite ? sql`FOR NO KEY UPDATE` : sql`FOR SHARE`}
   `;
 
   return new Map(
@@ -64,18 +68,24 @@ async function lockReadSources(
   );
 }
 
-/** Locks the editions that replaced the ones read too, so a notice or a replacement waits for us. */
+/**
+ * Locks the editions that replaced the ones read too, so a notice or a replacement waits for us. A
+ * writer that will also update these rows, such as scheduling their checks, locks them `forWrite`:
+ * two that share-lock a row and then update it deadlock.
+ */
 export async function lockReadEditions(
   tx: TransactionClient,
   sourceIds: readonly string[],
+  { forWrite = false }: { forWrite?: boolean } = {},
 ): Promise<Map<string, ReadSourceState>> {
-  const read = await lockReadSources(tx, sourceIds);
+  const read = await lockReadSources(tx, sourceIds, forWrite);
 
   const successors = await lockReadSources(
     tx,
     [...read.values()].flatMap((source) =>
       source.replacedById && !read.has(source.replacedById) ? [source.replacedById] : [],
     ),
+    forWrite,
   );
 
   return new Map([...read, ...successors]);
@@ -88,6 +98,7 @@ export async function saveStepSources(
   const read = await lockReadSources(
     tx,
     steps.flatMap((step) => (step.sources ?? []).map((source) => source.sourceId)),
+    false,
   );
 
   await tx.stepSource.createMany({
