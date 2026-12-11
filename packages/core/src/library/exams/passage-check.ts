@@ -74,8 +74,9 @@ function sharesWordsAndNumbers({
   return passageWords.length > 0 && found / passageWords.length >= MIN_WORD_SHARE;
 }
 
+/** A PDF's text layer can keep a space where a cell wrapped after a hyphen ("Problem- Solving"). */
 function joinHyphenatedWords(text: string): string {
-  return normalizeLines(text).replaceAll(/(?<=\p{L})-(?=\p{L})/gu, "");
+  return normalizeLines(text).replaceAll(/(?<=\p{L})- ?(?=\p{L})/gu, "");
 }
 
 function toWordLine(text: string): string {

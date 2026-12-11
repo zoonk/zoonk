@@ -13,7 +13,11 @@ import {
 import { type ExamStructure, type ScoredPart } from "./blueprint-contract";
 import { type ExamQuestionsSource } from "./blueprint-past-contract";
 import { getPartQuestions } from "./part-questions";
-import { findSubjectPartNumbers, listSubjectParts } from "./subject-membership";
+import {
+  findSubjectPartNumbers,
+  findSubjectPartShare,
+  listSubjectParts,
+} from "./subject-membership";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -121,27 +125,82 @@ function isInsideAnother({ structure, subject }: { structure: ExamStructure; sub
   return Boolean(subject.partOf) && structure.subjects.some((item) => item.name === subject.partOf);
 }
 
+/** The questions the notice gives the part: its scoring's count, or its objective sitting's. */
+export function getPartSeats({ name, structure }: { name: string; structure: ExamStructure }) {
+  return (
+    getPartQuestions({ name, structure }) ??
+    structure.mock?.sections.find((section) => isObjectiveSection(section) && section.name === name)
+      ?.questions ??
+    null
+  );
+}
+
+/**
+ * A sitting's count is the part's when a subject also sits elsewhere, or when the part's subjects
+ * carry their official shares of it.
+ */
 function getSeatCount({ name, structure }: { name: string; structure: ExamStructure }) {
   const count = getPartQuestions({ name, structure });
 
-  if (
-    count !== null ||
-    !structure.subjects.some(
-      (subject) => isInPart({ part: name, subject }) && listSubjectParts(subject).length > 1,
-    )
-  ) {
-    return count;
-  }
-
-  return (
-    structure.mock?.sections.find((section) => isObjectiveSection(section) && section.name === name)
-      ?.questions ?? null
+  const isSplit = structure.subjects.some(
+    (subject) =>
+      isInPart({ part: name, subject }) &&
+      (listSubjectParts(subject).length > 1 || findSubjectPartShare({ part: name, subject })),
   );
+
+  return count ?? (isSplit ? getPartSeats({ name, structure }) : null);
+}
+
+/** The subjects that take the part's seats: one option of each choice, none inside another. */
+export function listPartSeatSubjects({
+  part,
+  structure,
+}: {
+  part: string;
+  structure: ExamStructure;
+}) {
+  const siblings = structure.subjects.filter(
+    (item) =>
+      listSubjectParts(item).includes(part) &&
+      !isWrittenTestInPart({ part, structure, subject: item }) &&
+      !isInsideAnother({ structure, subject: item }),
+  );
+
+  return listCountedSubjects({
+    all: structure.subjects,
+    choiceGroups: structure.choiceGroups,
+    subjects: siblings,
+  });
+}
+
+/** What's left of the part's seats, split by the subjects' official shares when each has one. */
+function splitOpenSeats({
+  left,
+  open,
+  part,
+  subject,
+}: {
+  left: number;
+  open: readonly Subject[];
+  part: string;
+  subject: Subject;
+}): number {
+  const shares = open.map((item) => findSubjectPartShare({ part, subject: item })?.share ?? null);
+  const total = shares.reduce<number>((sum, share) => sum + (share ?? 0), 0);
+  const own = findSubjectPartShare({ part, subject })?.share;
+
+  return shares.every((share) => share !== null) && total > 0 && own !== undefined
+    ? (left * own) / total
+    : left / open.length;
 }
 
 /** A choice's options share one place: a candidate takes only one of them. */
 function splitPartQuestions({ part, structure, subject }: SubjectPart): number | null {
-  const total = part === null ? null : getSeatCount({ name: part, structure });
+  if (part === null) {
+    return null;
+  }
+
+  const total = getSeatCount({ name: part, structure });
 
   if (
     total === null ||
@@ -151,25 +210,12 @@ function splitPartQuestions({ part, structure, subject }: SubjectPart): number |
     return null;
   }
 
-  const siblings = structure.subjects.filter(
-    (item) =>
-      listSubjectParts(item).includes(part) &&
-      !isWrittenTestInPart({ part, structure, subject: item }) &&
-      !isInsideAnother({ structure, subject: item }),
-  );
-
-  const places = listCountedSubjects({
-    all: structure.subjects,
-    choiceGroups: structure.choiceGroups,
-    subjects: siblings,
-  });
-
+  const places = listPartSeatSubjects({ part, structure });
   const counts = places.map((item) => getNoticeQuestions({ part, structure, subject: item }));
-
-  const open = counts.filter((count) => count === null).length;
+  const open = places.filter((_, index) => counts[index] === null);
   const left = total - counts.reduce<number>((sum, count) => sum + (count ?? 0), 0);
 
-  return open > 0 && left > 0 ? left / open : null;
+  return open.length > 0 && left > 0 ? splitOpenSeats({ left, open, part, subject }) : null;
 }
 
 export function isCountedByNotice({
