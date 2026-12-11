@@ -15,7 +15,7 @@ const programInputSchema = z
     z
       .string()
       .max(MAX_INPUT_LINE_LENGTH)
-      .refine((line) => !/[\r\n]/u.test(line), "Each input line is one line"),
+      .refine((line) => !/[\r\n\0]/u.test(line), "Each input line is one line of text"),
   )
   .max(MAX_INPUT_LINES);
 
