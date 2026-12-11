@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.activities.code
 
 import com.zoonk.android.ui.code.SPACE_CHARS
+import kotlinx.serialization.Serializable
 import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFieldsMistakesInner as CodeRunnerMistake
 
 private val TRAILING_LINE_SPACE = Regex("""[\t ]+(?=[\n\r  ]|\z)""")
@@ -112,3 +113,44 @@ internal fun programWithEdits(
         .split("\n")
         .mapIndexed { index, line -> edits[index + 1] ?: line }
         .joinToString("\n")
+
+/** What a run ran: the code and the lines it read. */
+@Serializable
+data class RunSource(
+    val code: String,
+    val input: List<String> = emptyList(),
+)
+
+/** A run counts only for the code and input it ran, so either one changing makes it stale. */
+internal fun runKey(source: RunSource): String = sandboxJson.encodeToString(RunSource.serializer(), source)
+
+/** The input field holds one line per row, so an activity that reads nothing has no lines at all. */
+internal fun inputLines(
+    text: String,
+    activityInput: List<String>,
+): List<String> = if (activityInput.isEmpty()) activityInput else text.split("\n")
+
+private const val WORD = "A-Za-z0-9_"
+
+/** Core's `READ_CALLS`, with JavaScript's ASCII `\w` and Unicode `\s` spelled out, since ICU's differ on a device. */
+private val READ_CALLS =
+    mapOf(
+        "javascript" to Regex("""(?<![$WORD$.])prompt[$SPACE_CHARS]*\("""),
+        "python" to Regex("""(?<![$WORD.])input[$SPACE_CHARS]*\("""),
+    )
+
+/**
+ * Core's `inputReadByStep`: how many input lines the program has read once each trace step's line has run, one per
+ * `input(` (Python) or `prompt(` (JavaScript) call on it. The checker holds every trace to it.
+ */
+internal fun inputReadByStep(
+    code: String,
+    language: String,
+    lines: List<Long>,
+): List<Int> {
+    val calls = READ_CALLS[language] ?: return lines.map { 0 }
+    val source = code.split("\n")
+    return lines
+        .map { line -> source.getOrNull(line.toInt() - 1)?.let { calls.findAll(it).count() } ?: 0 }
+        .runningReduce(Int::plus)
+}

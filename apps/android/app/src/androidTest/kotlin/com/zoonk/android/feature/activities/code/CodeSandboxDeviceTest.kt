@@ -93,6 +93,19 @@ class CodeSandboxDeviceTest {
     }
 
     @Test
+    fun feedsTheInputLinesToPromptAndPythonsStdin() {
+        val javaScript = onMain { runProgram("console.log(prompt(), prompt(), prompt())", SandboxLanguage.JavaScript, listOf("tea", "3")) }
+        assertEquals("tea 3 null\n", javaScript.output)
+
+        assertTrue(onMain(2.minutes) { warmUp(SandboxLanguage.Python) })
+        val python = onMain { runProgram("name = input(\"Name: \")\nprint(\"Hi\", name)", SandboxLanguage.Python, listOf("Ana")) }
+        assertEquals("Name: Ana\nHi Ana\n", python.output)
+        // The next run starts from its own lines, so none are left from the one before.
+        val ended = onMain { runProgram("input()", SandboxLanguage.Python) }
+        assertTrue(ended.error?.message.orEmpty().startsWith("EOFError"))
+    }
+
+    @Test
     fun runsSqlOnAFreshDatabase() {
         val tables =
             listOf(

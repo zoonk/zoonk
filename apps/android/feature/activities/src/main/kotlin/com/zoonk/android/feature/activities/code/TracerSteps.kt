@@ -72,3 +72,23 @@ internal fun tracerAnswer(
     val keys = pauses.indices.map(Int::toString)
     return if (keys.all { it in predictions }) assignmentAnswer(keys.associateWith { predictions.getValue(it) }) else null
 }
+
+/** An input line at a step: read at an earlier one, read by this step's line, or still ahead. */
+enum class InputLineState { Read, ReadNow, Unread }
+
+/** Each of [lineCount] input lines at [step], from [readByStep] (how many the program has read after each step). */
+internal fun inputLineStates(
+    lineCount: Int,
+    readByStep: List<Int>,
+    step: Int,
+): List<InputLineState> {
+    val before = readByStep.getOrNull(step - 1) ?: 0
+    val now = readByStep.getOrNull(step) ?: 0
+    return List(lineCount) { index ->
+        when {
+            index < before -> InputLineState.Read
+            index < now -> InputLineState.ReadNow
+            else -> InputLineState.Unread
+        }
+    }
+}

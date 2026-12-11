@@ -17,23 +17,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
@@ -55,6 +61,7 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCodeTracerValue as CodeTracerContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsPausesInner as Pause
@@ -127,6 +134,15 @@ private fun CodeTracerActivity(props: ActivityProps) {
     }
 
     val revealed = predictionResults(fields, predictions, expectedPairs).filter { furthest >= it.step }
+    val input = fields.input.orEmpty()
+    val readByStep = remember(fields.code, language, fields.trace) { inputReadByStep(fields.code, language, fields.trace.map { it.line }) }
+    val inputStates = inputLineStates(input.size, readByStep, step)
+    val position =
+        if (step < 0) {
+            stringResource(R.string.activities_code_before_first_line)
+        } else {
+            stringResource(R.string.activities_code_step_of, step + 1, lastStep + 1)
+        }
 
     ActivityCanvas {
         TracerVariables(watchedValues(step, fields.trace, fields.watch))
@@ -138,17 +154,20 @@ private fun CodeTracerActivity(props: ActivityProps) {
                     .getOrNull(step)
                     ?.line
                     ?.toInt(),
-            position =
-                if (step < 0) {
-                    stringResource(R.string.activities_code_before_first_line)
+            position = position,
+            spokenPosition =
+                if (input.isEmpty()) {
+                    position
                 } else {
-                    stringResource(R.string.activities_code_step_of, step + 1, lastStep + 1)
+                    val read = inputStates.count { it != InputLineState.Unread }
+                    pluralStringResource(R.plurals.activities_code_step_input_read, input.size, position, read, input.size)
                 },
             canGoBack = step > start,
             canGoForward = step < lastStep && blocking == null,
             onBack = { goTo(step - 1) },
             onForward = { goTo(step + 1) },
         )
+        if (input.isNotEmpty()) TracerInput(input, inputStates)
         if (asking != null) {
             val picked = predictions[asking.index.toString()]
             Prediction(
@@ -245,6 +264,7 @@ private fun TracerPanel(
     language: String,
     currentLine: Int?,
     position: String,
+    spokenPosition: String,
     canGoBack: Boolean,
     canGoForward: Boolean,
     onBack: () -> Unit,
@@ -270,7 +290,10 @@ private fun TracerPanel(
                 position,
                 Modifier
                     .weight(1f)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
+                    .semantics {
+                        contentDescription = spokenPosition
+                        liveRegion = LiveRegionMode.Polite
+                    },
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
             )
@@ -288,6 +311,92 @@ private fun TracerPanel(
         )
     }
 }
+
+/**
+ * The lines the program reads, as they stand at the step on screen: one read earlier is muted with a check, the ones this
+ * step's line read take the highlight a changed variable gets, and the rest wait plain. An empty line shows as ↵.
+ */
+@Composable
+private fun TracerInput(
+    lines: List<String>,
+    states: List<InputLineState>,
+) {
+    val colors = MaterialTheme.colorScheme
+    val highlight = MaterialTheme.zoonk.vizHighlight
+    val highlightText = MaterialTheme.zoonk.vizHighlightText
+    val style = MaterialTheme.zoonkType.code
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    val label = stringResource(R.string.activities_code_input)
+    val emptyLine = stringResource(R.string.activities_code_empty_line)
+    val read = stringResource(R.string.activities_code_input_read)
+    val readNow = stringResource(R.string.activities_code_input_read_now)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .border(1.dp, colors.outlineVariant, shape)
+            .padding(12.dp)
+            .semantics { contentDescription = label },
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(label, Modifier.clearAndSetSemantics {}, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+        Column {
+            lines.zip(states).forEach { (line, state) ->
+                val ink =
+                    when (state) {
+                        InputLineState.Read -> colors.onSurfaceVariant
+                        InputLineState.ReadNow -> highlightText
+                        InputLineState.Unread -> colors.onSurface
+                    }
+                // The highlight reaches a little past the column, so every line's words keep the label's edge.
+                Row(
+                    Modifier
+                        .bleed(ROW_BLEED)
+                        .clip(RoundedCornerShape(ZoonkRadius.option))
+                        .then(if (state == InputLineState.ReadNow) Modifier.background(highlight.copy(alpha = SOFT_ALPHA)) else Modifier)
+                        .semantics(mergeDescendants = true) {
+                            when (state) {
+                                InputLineState.Read -> stateDescription = read
+                                InputLineState.ReadNow -> stateDescription = readNow
+                                InputLineState.Unread -> Unit
+                            }
+                        }.padding(horizontal = ROW_BLEED),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (line.isEmpty()) {
+                        Text("↵", Modifier.semantics { contentDescription = emptyLine }, color = colors.onSurfaceVariant, style = style)
+                    } else {
+                        Text(line, Modifier.weight(1f, fill = false), color = ink, style = style)
+                    }
+                    if (state == InputLineState.Read) {
+                        LineMarker(style) {
+                            Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(14.dp), tint = ink)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val ROW_BLEED = 8.dp
+
+/** Widens a full-width row by [amount] on each side, past the column that holds it. */
+private fun Modifier.bleed(amount: Dp): Modifier =
+    layout { measurable, constraints ->
+        val extra = amount.roundToPx()
+        val placeable =
+            measurable.measure(
+                constraints.copy(
+                    minWidth = constraints.maxWidth + 2 * extra,
+                    maxWidth =
+                        constraints.maxWidth + 2 * extra,
+                ),
+            )
+        layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
+    }
 
 @Composable
 private fun StepButton(
