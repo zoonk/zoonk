@@ -33,7 +33,7 @@ function keepItems<T>({ items, kept, prefix }: { items: T[]; kept: KeptFacts; pr
   });
 }
 
-function isValidDate(value: string): boolean {
+export function isValidDate(value: string): boolean {
   return ISO_DATE_PATTERN.test(value) && !Number.isNaN(Date.parse(value));
 }
 
