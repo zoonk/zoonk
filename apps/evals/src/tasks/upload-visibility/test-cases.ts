@@ -2,6 +2,9 @@ import { type TestCase } from "@/lib/types";
 import { type UploadVisibilityParams } from "@zoonk/ai/tasks/research/upload-visibility";
 import { type UploadVisibilityExpected } from "./task";
 
+/** Production attaches a PDF as a file the model reads natively, so a PDF case names its fixture. */
+export type UploadVisibilityInput = UploadVisibilityParams & { pdf?: string };
+
 function uploadCase({
   fileName,
   id,
@@ -14,7 +17,7 @@ function uploadCase({
   language: string;
   text: string;
   visibility: "public" | "private";
-}): TestCase<UploadVisibilityExpected, UploadVisibilityParams> {
+}): TestCase<UploadVisibilityExpected, UploadVisibilityInput> {
   return {
     expected: { visibility },
     id,
@@ -23,7 +26,30 @@ function uploadCase({
   };
 }
 
-export const TEST_CASES: TestCase<UploadVisibilityExpected, UploadVisibilityParams>[] = [
+function pdfCase({
+  fileName,
+  id,
+  visibility,
+}: {
+  fileName: string;
+  id: string;
+  visibility: "public" | "private";
+}): TestCase<UploadVisibilityExpected, UploadVisibilityInput> {
+  return {
+    expected: { visibility },
+    id,
+    language: "pt",
+    userInput: {
+      document: { file: null, images: [], text: null, title: fileName, url: null },
+      fileName,
+      pdf: fileName,
+    },
+  };
+}
+
+export const TEST_CASES: TestCase<UploadVisibilityExpected, UploadVisibilityInput>[] = [
+  pdfCase({ fileName: "lei-9784.pdf", id: "law-pdf", visibility: "public" }),
+  pdfCase({ fileName: "lista-exercicios-4.pdf", id: "class-handout-pdf", visibility: "private" }),
   uploadCase({
     fileName: "edital_tcdf_2026.pdf",
     id: "exam-notice",
