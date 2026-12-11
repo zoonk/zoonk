@@ -160,6 +160,13 @@ function QuestionBody({
   );
 }
 
+/** With every answer saved, the run opens ended on its last question, its finish still to send. */
+function openedAt(answered: number, total: number) {
+  return answered >= total
+    ? { index: total - 1, sender: "check" as const }
+    : { index: answered, sender: null };
+}
+
 export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   answered,
   aside,
@@ -173,7 +180,7 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   renderMedia,
   trueFalseLabels,
 }: {
-  /** Answers already saved: the run goes on from the next question. */
+  /** Answers already saved: the run goes on from the next question, or ends on the last. */
   answered: number;
   aside?: TaskFrameAside | null;
   /** Sends of the finish that failed in a row, kept for Try again. */
@@ -192,13 +199,14 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   trueFalseLabels: TrueFalseLabels;
 }) {
   const t = useExtracted();
-  const [index, setIndex] = useState(answered);
-  const [sender, setSender] = useState<AnswerSender | null>(null);
+  const total = questions.length;
+  const opened = openedAt(answered, total);
+  const [index, setIndex] = useState(opened.index);
+  const [sender, setSender] = useState<AnswerSender | null>(opened.sender);
   const shownAt = useRef(0);
   const questionRef = useRef<HTMLDivElement>(null);
   const question = questions[index];
   const [selected, setSelected] = useQuestionAnswer(question);
-  const total = questions.length;
   const itemId = question?.itemId ?? null;
   const saves = useAnswerSaves(onAnswer);
   usePreloadMath(questions);

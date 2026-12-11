@@ -264,7 +264,12 @@ export function TestOutRun({
   title: string;
 }) {
   const [outcome, setOutcome] = useState<GradedTestOut | null>(null);
-  const [failures, setFailures] = useState(0);
+
+  // Every answer saved without a result: the finish didn't arrive, so it opens on its Try again.
+  const [failures, setFailures] = useState(() =>
+    test && test.answered >= test.questions.length ? 1 : 0,
+  );
+
   const [isPending, startTransition] = useTransition();
 
   const finish = () =>
