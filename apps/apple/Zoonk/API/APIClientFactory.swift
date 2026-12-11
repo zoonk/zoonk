@@ -21,6 +21,8 @@ struct APIClientFactory {
 
   /// Cookie-free: the Keychain bearer token is the only credential. Streams get their own session
   /// without the one-minute response cap, since a generation's events can run for minutes.
+  /// Everything else is read whole, so it's buffered: the streaming mode suspends a task holding
+  /// 32 KB unread, and such a task can stall until it times out (zoonk/zoonk#2654).
   static func live(baseURL: URL) -> APIClientFactory {
     let configuration = sessionConfiguration()
     configuration.timeoutIntervalForRequest = 30
@@ -31,7 +33,8 @@ struct APIClientFactory {
     return APIClientFactory(
       baseURL: baseURL,
       transport: URLSessionTransport(
-        configuration: .init(session: URLSession(configuration: configuration))),
+        configuration: .init(
+          session: URLSession(configuration: configuration), httpBodyProcessingMode: .buffered)),
       streamingTransport: URLSessionTransport(
         configuration: .init(session: URLSession(configuration: streamingConfiguration))))
   }
