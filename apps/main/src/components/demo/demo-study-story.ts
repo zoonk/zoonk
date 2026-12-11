@@ -1,5 +1,6 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
+import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type CurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
@@ -31,9 +32,12 @@ export async function getReminderStory(): Promise<StudyReminderView> {
   };
 }
 
-type SampleFile = "biology" | "marketing" | "notes";
+type SampleFile = "biology" | "marketing" | "notes" | "school";
 
-/** Three files a visitor could attach, each read into the plan it starts. */
+/**
+ * Files a visitor could attach, each read into the plan it starts. `school` is the class notes
+ * for the language's school example goal, so the Solutions row that says that goal shows its file.
+ */
 export async function getUnderstoodStory(sample: SampleFile): Promise<DemoUnderstoodStory> {
   const [t, language] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
 
@@ -81,6 +85,18 @@ export async function getUnderstoodStory(sample: SampleFile): Promise<DemoUnders
       title: t({
         description: "The title of an example study plan built from a document, on a public page.",
         message: "Percentages",
+      }),
+    },
+    school: {
+      file: t({
+        description:
+          "The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.",
+        message: "Linear algebra - lecture notes.pdf",
+      }),
+      goal: getLocaleExampleSet(language).goals.school,
+      title: t({
+        description: "The title of an example study plan built from a document, on a public page.",
+        message: "Linear algebra",
       }),
     },
   };

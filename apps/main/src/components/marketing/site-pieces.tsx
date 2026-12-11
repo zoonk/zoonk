@@ -11,7 +11,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import Image, { getImageProps } from "next/image";
 import { type ReactNode } from "react";
 
-const PHONE = "(width < 40rem)";
+const PHONE = "(width < 36rem)";
+const TABLET = "(width < 64rem)";
 const DARK = "(prefers-color-scheme: dark)";
 
 /** A capture is saved at two device pixels for each of the plate's. */
@@ -26,8 +27,8 @@ function stillProps(alt: string, still: StillFile) {
 }
 
 /**
- * A real screen of the product: the capture made at its plate's own width on a laptop and on a
- * phone, in the visitor's language, dark on a dark device. No product code ships with it. `alt`
+ * A real screen of the product: the capture made at its plate's own width on a laptop, a tablet
+ * and a phone, in the visitor's language, dark on a dark device. No product code ships with it. `alt`
  * says in one sentence what the screen shows.
  */
 async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
@@ -39,15 +40,18 @@ async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
     getStill({ crop: getPlateCrop(plate.laptop), locale, screen }) ??
     getStill({ crop: "hero", locale, screen });
 
+  const tablet = getStill({ crop: getPlateCrop(plate.tablet), locale, screen }) ?? laptop;
   const phone = getStill({ crop: getPlateCrop(plate.phone), locale, screen }) ?? laptop;
 
-  if (!laptop || !phone) {
+  if (!laptop || !tablet || !phone) {
     return null;
   }
 
   const sources = [
     { media: `${PHONE} and ${DARK}`, props: stillProps(alt, phone.dark) },
     { media: PHONE, props: stillProps(alt, phone.light) },
+    { media: `${TABLET} and ${DARK}`, props: stillProps(alt, tablet.dark) },
+    { media: TABLET, props: stillProps(alt, tablet.light) },
     { media: DARK, props: stillProps(alt, laptop.dark) },
   ];
 

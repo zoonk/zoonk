@@ -143,7 +143,7 @@ export function plateJobs(screens: ReadonlySet<string> | null) {
 
   for (const plate of Object.values(PLATES)) {
     if (!screens || screens.has(plate.screen)) {
-      for (const size of [plate.laptop, plate.phone]) {
+      for (const size of [plate.laptop, plate.tablet, plate.phone]) {
         const part = "part" in plate ? plate.part : undefined;
         const through = "through" in plate ? plate.through : undefined;
 

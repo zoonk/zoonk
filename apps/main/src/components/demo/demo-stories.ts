@@ -189,6 +189,10 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "understood",
     understood: await getUnderstoodStory("notes"),
   }),
+  "understood-school": async () => ({
+    kind: "understood",
+    understood: await getUnderstoodStory("school"),
+  }),
   "writing-arguments": () => getCriterionStory("arguments"),
   "writing-language": () => getCriterionStory("language"),
   "writing-result": async () => ({ kind: "writing", writing: await getWritingStory() }),

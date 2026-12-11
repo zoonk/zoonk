@@ -4094,6 +4094,18 @@ msgctxt "marketing.uWZ77n"
 msgid "Percentages"
 msgstr "Yüzdeler"
 
+#. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.h05OpU"
+msgid "Linear algebra - lecture notes.pdf"
+msgstr ""
+
+#. The title of an example study plan built from a document, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.X5XXVF"
+msgid "Linear algebra"
+msgstr ""
+
 #. An example exam question that a learner later got right, on a public page.
 #: src/components/demo/demo-study-story.ts
 msgctxt "marketing.B5IqsF"
@@ -6674,8 +6686,8 @@ msgid "Start from what you'd wonder about and learn it a few minutes at a time."
 msgstr ""
 
 #: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.0ZaXlP"
-msgid "What we understood from class notes a student attached."
+msgctxt "marketing.Q5qW1q"
+msgid "What we understood from a student's linear algebra lecture notes."
 msgstr ""
 
 #: src/components/marketing/solutions-index.tsx

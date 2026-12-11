@@ -78,7 +78,7 @@ async function getSolutionLines(): Promise<Record<SolutionSlug, { alt: string; l
       line: t("Start from what you'd wonder about and learn it a few minutes at a time."),
     },
     "school-and-college": {
-      alt: t("What we understood from class notes a student attached."),
+      alt: t("What we understood from a student's linear algebra lecture notes."),
       line: t("Attach your notes, slides or syllabus, and the plan follows your class."),
     },
   };

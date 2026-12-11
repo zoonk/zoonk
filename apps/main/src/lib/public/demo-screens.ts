@@ -58,6 +58,7 @@ export const DEMO_SCREENS = {
   "understood-biology": { live: false, origin: "your-own-material" },
   "understood-marketing": { live: false, origin: "your-own-material" },
   "understood-notes": { live: false, origin: "your-own-material" },
+  "understood-school": { live: false, origin: "school-and-college" },
   "writing-arguments": { live: false, origin: "writing-feedback" },
   "writing-language": { live: false, origin: "writing-feedback" },
   "writing-result": { live: false, origin: "writing-feedback" },

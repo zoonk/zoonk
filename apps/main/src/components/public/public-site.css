@@ -2228,12 +2228,3 @@
   width: min(100%, 480px);
   margin-inline: auto;
 }
-
-/* On a tablet the column is wider than a scene: plates keep the laptop's width and capture. */
-@media (width < 64rem) {
-  .st-scene,
-  .st-pic,
-  .st-cell .st-plate {
-    max-width: 486px;
-  }
-}

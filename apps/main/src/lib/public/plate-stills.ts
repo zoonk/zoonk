@@ -18,6 +18,8 @@ export type PlateSpec = {
   part?: string;
   phone: PlateSize;
   screen: string;
+  /** From 36rem to 64rem, where plates take the whole one-column width (drawn a little smaller under 40rem). */
+  tablet: PlateSize;
   through?: string;
 };
 
@@ -37,23 +39,30 @@ const CELL = 368;
 const WIDE = 572;
 /** Every plate on a phone (350px). */
 const PHONE = 334;
+/** A plate on a tablet: the whole 640px column. */
+const TABLET = 624;
+/** A plate on the Solutions rail on a tablet, which indents its rows by 28px. */
+const TABLET_RAIL = 596;
 
 export const PLATES = {
   featuresCall: {
     laptop: { cut: 500, width: CELL },
     phone: { cut: 600, width: PHONE },
     screen: "call",
+    tablet: { cut: 600, width: TABLET },
   },
   featuresCertificate: {
     laptop: { width: WIDE },
     part: CERTIFICATE,
     phone: { width: PHONE },
     screen: "certificate-course",
+    tablet: { width: TABLET },
   },
   featuresDuel: {
     laptop: { width: NARROW },
     phone: { width: PHONE },
     screen: "duel",
+    tablet: { width: TABLET },
     through: CHALLENGE_QUESTION,
   },
   featuresDuelWon: {
@@ -61,93 +70,134 @@ export const PLATES = {
     part: RESULT,
     phone: { width: PHONE },
     screen: "duel-won",
+    tablet: { width: TABLET },
   },
   featuresLessonDone: {
     laptop: { width: NARROW },
     part: RESULT,
     phone: { width: PHONE },
     screen: "lesson-done",
+    tablet: { width: TABLET },
   },
   featuresLessonTry: {
     laptop: { width: NARROW },
     phone: { width: PHONE },
     screen: "lesson-try",
+    tablet: { width: TABLET },
     through: LESSON_STAGE,
   },
   featuresLevel: {
     laptop: { cut: 400, width: NARROW },
     phone: { width: PHONE },
     screen: "level-result",
+    tablet: { width: TABLET },
   },
-  featuresMock: { laptop: { width: CELL }, phone: { width: PHONE }, screen: "mock-result" },
+  featuresMock: {
+    laptop: { width: CELL },
+    phone: { width: PHONE },
+    screen: "mock-result",
+    tablet: { width: TABLET },
+  },
   featuresNotebook: {
     laptop: { cut: 340, width: CELL },
     phone: { cut: 560, width: PHONE },
     screen: "notebook",
+    tablet: { cut: 560, width: TABLET },
   },
   featuresPlan: {
     laptop: { cut: 400, width: NARROW },
     phone: { width: PHONE },
     screen: "plan-exam-0",
+    tablet: { width: TABLET },
   },
   featuresPlanMaker: {
     laptop: { width: CELL },
     phone: { width: PHONE },
     screen: "plan-career-change",
+    tablet: { width: TABLET },
   },
-  featuresReminders: { laptop: { width: NARROW }, phone: { width: PHONE }, screen: "reminders" },
+  featuresReminders: {
+    laptop: { width: NARROW },
+    phone: { width: PHONE },
+    screen: "reminders",
+    tablet: { width: TABLET },
+  },
   featuresReview: {
     laptop: { width: CELL },
     phone: { width: PHONE },
     screen: "review-question",
+    tablet: { width: TABLET },
     through: LESSON_STAGE,
   },
-  featuresTutor: { laptop: { width: CELL }, phone: { width: PHONE }, screen: "tutor-why" },
+  featuresTutor: {
+    laptop: { width: CELL },
+    phone: { width: PHONE },
+    screen: "tutor-why",
+    tablet: { width: TABLET },
+  },
   featuresUnderstood: {
     laptop: { cut: 400, width: NARROW },
     phone: { width: PHONE },
     screen: "understood-biology",
+    tablet: { width: TABLET },
   },
   featuresWorked: {
     laptop: { cut: 460, width: CELL },
     phone: { width: PHONE },
     screen: "lesson-worked",
+    tablet: { width: TABLET },
     through: LESSON_STAGE,
   },
   featuresWriting: {
     laptop: { cut: 500, width: CELL },
     phone: { cut: 600, width: PHONE },
     screen: "writing-result",
+    tablet: { cut: 600, width: TABLET },
   },
   homeCertificate: {
     laptop: { width: SCENE },
     part: CERTIFICATE,
     phone: { width: PHONE },
     screen: "certificate-course",
+    tablet: { width: TABLET },
   },
   homeDuelWon: {
     laptop: { width: SCENE },
     part: RESULT,
     phone: { width: PHONE },
     screen: "duel-won",
+    tablet: { width: TABLET },
   },
-  homePlan: { laptop: { width: SCENE }, phone: { width: PHONE }, screen: "plan-learn-anything" },
+  homePlan: {
+    laptop: { width: SCENE },
+    phone: { width: PHONE },
+    screen: "plan-learn-anything",
+    tablet: { width: TABLET },
+  },
   homeQuestion: {
     laptop: { width: SCENE },
     phone: { width: PHONE },
     screen: "lesson-try",
+    tablet: { width: TABLET },
     through: LESSON_STAGE,
   },
-  homeTutor: { laptop: { width: SCENE }, phone: { width: PHONE }, screen: "tutor-why" },
+  homeTutor: {
+    laptop: { width: SCENE },
+    phone: { width: PHONE },
+    screen: "tutor-why",
+    tablet: { width: TABLET },
+  },
   solutionsCall: {
     laptop: { cut: 520, width: SCENE },
     phone: { cut: 600, width: PHONE },
     screen: "call",
+    tablet: { cut: 600, width: TABLET_RAIL },
   },
   solutionsCustomers: {
     laptop: { width: SCENE },
     phone: { width: PHONE },
     screen: "lesson-customers",
+    tablet: { width: TABLET_RAIL },
     through: LESSON_STAGE,
   },
   solutionsDone: {
@@ -155,18 +205,26 @@ export const PLATES = {
     part: RESULT,
     phone: { width: PHONE },
     screen: "lesson-done",
+    tablet: { width: TABLET_RAIL },
   },
-  solutionsMockReview: { laptop: { width: SCENE }, phone: { width: PHONE }, screen: "mock-review" },
+  solutionsMockReview: {
+    laptop: { width: SCENE },
+    phone: { width: PHONE },
+    screen: "mock-review",
+    tablet: { width: TABLET_RAIL },
+  },
   solutionsSql: {
     laptop: { width: SCENE },
     phone: { width: PHONE },
     screen: "lesson-sql",
+    tablet: { width: TABLET_RAIL },
     through: LESSON_STAGE,
   },
   solutionsUnderstood: {
     laptop: { width: SCENE },
     phone: { width: PHONE },
-    screen: "understood-notes",
+    screen: "understood-school",
+    tablet: { width: TABLET_RAIL },
   },
 } as const satisfies Record<string, PlateSpec>;
 
