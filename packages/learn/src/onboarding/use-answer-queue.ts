@@ -59,20 +59,6 @@ export function useAnswerQueue({
     [],
   );
 
-  const leave = () => {
-    if (!goBackToApp()) {
-      navigation.toToday();
-    }
-  };
-
-  // A Close pressed while answers went out leaves with the last of them saved. An effect event, so
-  // it reads the queue as it is when the reply lands, not as it was when the answer went out.
-  const leaveIfLastSaved = useEffectEvent((savedId: number) => {
-    if (leaveRequested.current && state.queue.answers.every(({ id }) => id === savedId)) {
-      leave();
-    }
-  });
-
   // The answer out now, so a re-run effect never sends it twice; and the visit replies belong to.
   const out = useRef<number | null>(null);
   const visit = useRef(0);
@@ -101,7 +87,6 @@ export function useAnswerQueue({
           saveAnswer({ id: answer.id, state: previous, view: outcome.onboarding }),
         );
 
-        leaveIfLastSaved(answer.id);
         return;
       }
 
@@ -129,12 +114,16 @@ export function useAnswerQueue({
     void send({ answer, goalId: state.view.goal.id });
   }, [state.queue, state.view.goal.id]);
 
+  const leave = useEffectEvent(() => {
+    if (!goBackToApp()) {
+      navigation.toToday();
+    }
+  });
+
   // Answers go out only while setup is on screen, so leaving waits for them; after a failed or
   // refused save it goes at once and drops what didn't save, which the next visit asks again.
   const requestLeave = (control: LeaveControl) => {
-    const dropped = state.queue.failed || state.queue.refused;
-
-    if (dropped) {
+    if (state.queue.failed || state.queue.refused) {
       visit.current += 1;
       out.current = null;
       setState((previous) => ({ ...previous, queue: EMPTY_QUEUE }));
@@ -142,11 +131,15 @@ export function useAnswerQueue({
 
     leaveRequested.current = true;
     setLeaving(control);
+  };
 
-    if (dropped || state.queue.answers.length === 0) {
+  const drained = state.queue.answers.length === 0;
+
+  useEffect(() => {
+    if (leaving && drained && leaveRequested.current) {
       leave();
     }
-  };
+  }, [drained, leaving]);
 
   return {
     /** Takes the answer for the screen shown; one that decides what follows keeps its screen until it's saved. */
