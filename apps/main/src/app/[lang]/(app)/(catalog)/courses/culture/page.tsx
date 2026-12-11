@@ -1,4 +1,4 @@
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { CategoryCoursesPage, getCategoryPageMetadata } from "../category-page";
 
 export const generateMetadata = () => getCategoryPageMetadata("culture");

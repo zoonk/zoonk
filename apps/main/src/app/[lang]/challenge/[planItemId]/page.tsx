@@ -10,7 +10,7 @@ import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tag
 import { getChallenge } from "@zoonk/core/checkpoints/get-challenge";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";

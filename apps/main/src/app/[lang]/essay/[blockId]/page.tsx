@@ -9,7 +9,7 @@ import { getOwnStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

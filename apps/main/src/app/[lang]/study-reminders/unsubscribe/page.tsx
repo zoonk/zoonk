@@ -1,6 +1,6 @@
 import { ColumnScreen } from "@/components/public/column-screen";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

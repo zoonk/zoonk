@@ -12,7 +12,7 @@ import {
 } from "@zoonk/learn/certificates/certificates-screen";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getCertificateLinks } from "@zoonk/utils/certificate-links";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { type Metadata } from "next";

@@ -1,6 +1,6 @@
 import { CatalogNotFound } from "@/components/catalog/catalog-not-found";
 import { NotFoundPage } from "@/components/errors/not-found-page";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 
 export { getCatalogNotFoundMetadata as generateMetadata } from "@/components/catalog/catalog-not-found";
 

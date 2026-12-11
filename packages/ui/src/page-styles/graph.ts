@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { type Metafile, build } from "esbuild";
 
-const LATER = "page-styles: later";
 const SOURCE = /\.(?:tsx|ts|jsx|js|mdx|md)$/u;
 
 /** Files esbuild needn't read: they hold no classes. */
@@ -26,7 +25,7 @@ function escapeRegExp(text: string) {
   return text.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
 }
 
-/** Whether `file` writes `import(/* page-styles: later *\/ "<specifier>")`: code a page loads for a later tap, never for its first paint. */
+/** Whether `file` writes `withFullStyles(() => import("<specifier>"))`: code a page loads for a later tap, never for its first paint. */
 function loadsLater({
   file,
   specifier,
@@ -41,7 +40,7 @@ function loadsLater({
   const quote = "[\"'`]";
 
   const later = new RegExp(
-    String.raw`import\(\s*/\*\s*${LATER}\s*\*/\s*${quote}${escapeRegExp(specifier)}${quote}`,
+    String.raw`withFullStyles\(\s*\(\)\s*=>\s*import\(\s*${quote}${escapeRegExp(specifier)}${quote}\s*\)\s*\)`,
     "u",
   );
 
@@ -84,18 +83,20 @@ export async function importGraph({ appRoot, entries }: { appRoot: string; entri
 /**
  * The source files an entry can render on the server: its imports, `import()`s included, since
  * `next/dynamic`, `createOnDemand` and the player's activities render what they load. An `import()`
- * marked `/* page-styles: later *\/` only loads code for a later tap, which waits for every screen's
- * sheet.
+ * wrapped in `withFullStyles` only loads code for a later tap, which waits for every screen's sheet.
  */
 export function reachableSources({
   appRoot,
   entry,
   metafile,
+  roots,
   texts,
 }: {
   appRoot: string;
   entry: string;
   metafile: Metafile;
+  /** The folders the full sheet scans: a page's sheet scans only files in them, so it holds no class the full sheet lacks. */
+  roots: string[];
   texts: Map<string, string>;
 }): string[] {
   const seen = new Set([entry]);
@@ -120,5 +121,6 @@ export function reachableSources({
 
   return [...seen]
     .filter((file) => SOURCE.test(file) && !file.includes("node_modules"))
-    .map((file) => resolve(appRoot, file));
+    .map((file) => resolve(appRoot, file))
+    .filter((file) => roots.some((root) => file === root || file.startsWith(`${root}${sep}`)));
 }

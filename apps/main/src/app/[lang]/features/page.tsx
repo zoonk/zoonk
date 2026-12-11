@@ -2,7 +2,7 @@ import {
   FeaturesIndexPage,
   getFeaturesIndexMetadata,
 } from "@/components/marketing/marketing-index";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 
 export const ensureStatic = "navigation";
 

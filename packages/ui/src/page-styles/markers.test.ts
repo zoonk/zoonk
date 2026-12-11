@@ -75,4 +75,15 @@ describe(findMarkers, () => {
 
     expect(() => findMarkers(appDir)).toThrow('write file="[lang]/plan/page.tsx"');
   });
+
+  it("fails an MDX page with no marker, since MDX pages render like any other", async () => {
+    const appDir = await app({
+      "[lang]/layout.tsx": marker("[lang]/layout.tsx"),
+      "[lang]/notes/page.mdx": "# Notes",
+    });
+
+    expect(() => findMarkers(appDir)).toThrow(
+      '[lang]/notes/page.mdx needs <PageStyles file="[lang]/notes/page.mdx" />',
+    );
+  });
 });

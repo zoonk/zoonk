@@ -2,7 +2,7 @@ import { SectionPageHeader } from "@/components/learn/section-page";
 import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
 import { Page } from "@zoonk/learn/_components/page";
 import { MemorySwitchRow } from "@zoonk/learn/memory/memory-screen";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

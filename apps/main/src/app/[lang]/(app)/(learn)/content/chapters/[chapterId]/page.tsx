@@ -10,7 +10,7 @@ import { getLanguageUnitView } from "@zoonk/core/view-models/language/get-langua
 import { getLanguageUnitsView } from "@zoonk/core/view-models/language/get-language-units-view";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

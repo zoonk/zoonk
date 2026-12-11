@@ -1,5 +1,5 @@
 import { LegalDocument } from "@/components/public/legal-document";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import CommercialDisclosure from "./ja.mdx";
 

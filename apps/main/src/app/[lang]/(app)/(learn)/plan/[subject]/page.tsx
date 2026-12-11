@@ -4,7 +4,7 @@ import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

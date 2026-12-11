@@ -15,7 +15,7 @@ import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { PageTop } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import {
   getCertificateLinks,
   getCertificateName,

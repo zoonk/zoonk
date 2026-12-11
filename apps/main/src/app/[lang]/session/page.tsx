@@ -30,7 +30,7 @@ import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { SessionShell } from "@zoonk/learn/session/session-shell";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

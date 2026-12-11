@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { importGraph, reachableSources } from "./graph.ts";
 import { type Marker, findMarkers, toPosix } from "./markers.ts";
 
@@ -11,18 +11,34 @@ export const PAGE_STYLES_DIR = ".page-styles";
 
 const NAME_HASH_LENGTH = 8;
 
-/** The workspace files each marked page or layout can render, as absolute paths. */
-export async function planPageStyles({ appRoot, markers }: { appRoot: string; markers: Marker[] }) {
+/** The folders a sheet's `@source` lines scan. */
+function sourceRoots(sheet: string) {
+  const text = readFileSync(sheet, "utf8");
+  const sources = [...text.matchAll(/@source\s+"(?<path>[^"]+)"/gu)];
+  return sources.map((match) => resolve(dirname(sheet), match.groups?.path ?? ""));
+}
+
+/** The workspace files each marked page or layout can render, among those the full sheet scans, as absolute paths. */
+export async function planPageStyles({
+  appRoot,
+  fullSheet,
+  markers,
+}: {
+  appRoot: string;
+  fullSheet: string;
+  markers: Marker[];
+}) {
   const appDir = join(appRoot, "src", "app");
   const entryOf = (routeFile: string) => toPosix(relative(appRoot, join(appDir, routeFile)));
   const routeFiles = new Set(markers.flatMap((marker) => marker.routeFiles));
   const entries = [...routeFiles].map((file) => entryOf(file));
   const metafile = await importGraph({ appRoot, entries });
+  const roots = sourceRoots(join(appRoot, fullSheet));
   const texts = new Map<string, string>();
 
   return markers.map((marker) => {
     const sources = marker.routeFiles.flatMap((routeFile) =>
-      reachableSources({ appRoot, entry: entryOf(routeFile), metafile, texts }),
+      reachableSources({ appRoot, entry: entryOf(routeFile), metafile, roots, texts }),
     );
 
     return { file: marker.file, sources: [...new Set(sources)].toSorted() };
@@ -71,7 +87,7 @@ export async function writePageStyles({ appRoot, fullSheet, theme }: PageStylesO
   const outDir = join(appRoot, PAGE_STYLES_DIR);
   const markers = findMarkers(join(appRoot, "src", "app"));
   const pages = markers.filter((marker) => !marker.root);
-  const plans = await planPageStyles({ appRoot, markers: pages });
+  const plans = await planPageStyles({ appRoot, fullSheet, markers: pages });
 
   rmSync(outDir, { force: true, recursive: true });
   mkdirSync(outDir, { recursive: true });

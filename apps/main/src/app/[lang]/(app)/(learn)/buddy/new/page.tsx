@@ -1,4 +1,4 @@
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { Suspense } from "react";
 import { handOverBuddyPage } from "../buddy-first-page";
 import { BuddyPage } from "../buddy-pages";

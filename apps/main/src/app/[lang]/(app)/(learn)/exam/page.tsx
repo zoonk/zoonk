@@ -5,7 +5,7 @@ import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { getExamView } from "@zoonk/core/exams/view/get-exam-view";
 import { ExamOptionsMenu } from "@zoonk/learn/exam/exam-screen";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

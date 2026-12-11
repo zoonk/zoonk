@@ -19,7 +19,7 @@ import {
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
 import { TodayShell } from "@zoonk/learn/today/today-shell";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
 import { type Metadata } from "next";

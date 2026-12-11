@@ -1,5 +1,5 @@
 import { listBuddyConversations } from "@zoonk/core/lesson-questions/list-buddy-conversations";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { Suspense } from "react";
 import { type BuddyPageRead, handOverBuddyPage } from "./buddy-first-page";
 import { canAskBuddy, findBuddyGoal, readBuddyConversation } from "./buddy-goal";

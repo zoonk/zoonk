@@ -1,6 +1,5 @@
 import { createContext, use, useEffect, useSyncExternalStore } from "react";
 import { useIsMounted } from "../hooks/use-is-mounted";
-import { fullStylesReady } from "../page-styles/full-styles";
 
 /** Set where a fallback above already covers loading code, so on-demand modules wait there. */
 export const OnDemandWaitContext = createContext(false);
@@ -36,9 +35,8 @@ export function createOnDemand<T>(importer: () => Promise<T>): OnDemand<T> {
     if (!state.load) {
       state.waitedFailure = null;
 
-      // A part loaded on demand may use any screen's classes, so it waits for every screen's sheet too.
-      state.load = Promise.all([importer(), fullStylesReady()]).then(
-        ([module]) => {
+      state.load = importer().then(
+        (module) => {
           state.loaded = module;
           state.failure = null;
           state.listeners.forEach((listener) => listener());

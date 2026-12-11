@@ -7,7 +7,7 @@ import { getLessonStaticParams } from "@/data/catalog/catalog-static-params";
 import { resolveLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { permanentRedirect } from "@/i18n/navigation";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getLibraryLessonMetadata } from "./library-lesson-metadata";

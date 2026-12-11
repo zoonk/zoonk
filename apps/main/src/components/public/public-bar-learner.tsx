@@ -6,14 +6,14 @@ import { hasSessionHint } from "@/lib/learner/session-hint";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
+import { withFullStyles } from "@zoonk/ui/page-styles/full-styles";
 import { type ReactNode, Suspense, useEffect } from "react";
 
 /** Public pages are mostly read by visitors, so a learner's menu and what it runs load only for a learner. */
-const goalMenu = createOnDemand(() => import(/* page-styles: later */ "./public-bar-goal-menu"));
+const goalMenu = createOnDemand(withFullStyles(() => import("./public-bar-goal-menu")));
 
 const avatarMenu = createOnDemand(
-  () =>
-    import(/* page-styles: later */ "@/app/[lang]/(app)/(catalog)/_components/user-avatar-menu"),
+  withFullStyles(() => import("@/app/[lang]/(app)/(catalog)/_components/user-avatar-menu")),
 );
 
 export function PublicBarStart({ visitor }: { visitor: ReactNode }) {

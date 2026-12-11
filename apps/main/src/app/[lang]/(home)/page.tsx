@@ -17,7 +17,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { SOLUTION_SLUGS } from "@/lib/public/marketing-pages";
 import { HOME_JSON_LD } from "@/lib/public/structured-data";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

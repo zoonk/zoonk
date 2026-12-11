@@ -1,14 +1,13 @@
 "use client";
 
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { withFullStyles } from "@zoonk/ui/page-styles/full-styles";
 import { useCallback, useMemo, useState } from "react";
 import { ContentFeedbackContext } from "./feedback-context";
 import { type ContentFeedbackAdapters, type FeedbackFormRequest } from "./feedback-contract";
 import { useScreenKeysPause } from "./use-screen-keys-pause";
 
-const feedbackForm = createOnDemand(
-  () => import(/* page-styles: later */ "./feedback-form-dialog"),
-);
+const feedbackForm = createOnDemand(withFullStyles(() => import("./feedback-form-dialog")));
 
 export type { ContentFeedbackAdapters } from "./feedback-contract";
 export { useContentFeedback } from "./feedback-context";

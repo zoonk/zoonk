@@ -3,7 +3,7 @@ import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { Page } from "@zoonk/learn/_components/page";
 import { PageAsideNote } from "@zoonk/learn/_components/side-detail";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

@@ -13,7 +13,7 @@ import {
   readMindMapTab,
 } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { buildMindMapDeck, findDeckStart } from "@zoonk/player/mind-maps/mind-map-deck";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";

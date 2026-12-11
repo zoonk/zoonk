@@ -6,7 +6,7 @@ import {
   isProfileQuestion,
 } from "@zoonk/core/profile/questions/profile-question-contract";
 import { Page } from "@zoonk/learn/_components/page";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";

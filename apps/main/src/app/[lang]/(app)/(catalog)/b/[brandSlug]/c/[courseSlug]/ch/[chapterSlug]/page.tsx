@@ -11,7 +11,7 @@ import {
 import { permanentRedirect } from "@/i18n/navigation";
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getChapterUrls } from "@/lib/public/public-canonical";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

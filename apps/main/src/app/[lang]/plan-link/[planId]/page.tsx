@@ -17,7 +17,7 @@ import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { PhasesMeter } from "@zoonk/learn/_components/phases-meter";
 import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { UsersIcon } from "lucide-react";
 import { type Metadata } from "next";

@@ -1,6 +1,6 @@
 import { getBuddyConversationGoalId } from "@zoonk/core/lesson-questions/get-buddy-conversation-goal";
 import { getSession } from "@zoonk/core/users/get-session";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { type BuddyPageRead, handOverBuddyPage } from "../buddy-first-page";

@@ -4,7 +4,7 @@ import {
 } from "@/components/marketing/marketing-content";
 import { MarketingPage } from "@/components/marketing/marketing-page";
 import { SOLUTION_SLUGS, isSolutionSlug } from "@/lib/public/marketing-pages";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 

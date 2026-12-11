@@ -8,7 +8,7 @@ import { type LibraryCourseRoute, resolveCourseRoute } from "@/data/catalog/reso
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getCourseUrl } from "@/lib/public/public-canonical";
 import { listCourseEditionLinks } from "@zoonk/core/courses/list-published-course-editions";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

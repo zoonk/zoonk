@@ -3,7 +3,7 @@ import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-q
 import { Page } from "@zoonk/learn/_components/page";
 import { firstOpenAboutYouQuestion } from "@zoonk/learn/profile-questions/about-you-order";
 import { AboutYouQuestionSkeleton } from "@zoonk/learn/profile-questions/about-you-question-screen";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

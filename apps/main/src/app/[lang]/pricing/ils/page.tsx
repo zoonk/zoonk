@@ -1,5 +1,5 @@
 import { PricingPage, getPricingPageMetadata } from "@/components/pricing/pricing-page";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 
 export const generateMetadata = () => getPricingPageMetadata();
 

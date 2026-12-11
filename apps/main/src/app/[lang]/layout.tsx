@@ -13,7 +13,7 @@ import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
 import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
-import { PageStyles, PageStylesRoot } from "@zoonk/ui/page-styles";
+import { PageStyles, PageStylesRoot } from "@zoonk/ui/page-styles/page-styles-root";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { type Metadata, type Viewport } from "next";
 import { lang } from "next/root-params";

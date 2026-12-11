@@ -3,7 +3,7 @@ import { redirect } from "@/i18n/navigation";
 import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartEntrySkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

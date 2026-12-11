@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useServerInsertedHTML } from "next/navigation";
+import { usePathname, useSearchParams, useServerInsertedHTML } from "next/navigation";
 import { type ReactNode, Suspense, createContext, use, useRef } from "react";
 import { useFirstValue } from "../hooks/use-first-value";
 import { fullStylesReady } from "./full-styles";
@@ -75,10 +75,10 @@ function PageStylesLinks({ picked }: { picked: Picked }) {
   return null;
 }
 
-function FullStyles() {
+function FullStyles({ destination }: { destination: string }) {
   if (!use(fullStylesReady())) {
-    // Every screen's sheet failed: the page loads as a document, which brings its own sheet.
-    globalThis.location.reload();
+    // Every screen's sheet failed: the next page opens as a document, which brings its own sheet.
+    globalThis.location.assign(destination);
   }
 
   return null;
@@ -87,9 +87,12 @@ function FullStyles() {
 /** A page shown after the first one may use any screen's classes, so it waits for every screen's sheet. */
 function FullStylesOnNavigation() {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const first = useFirstValue(pathname);
 
-  return pathname === first ? null : <FullStyles />;
+  return pathname === first ? null : (
+    <FullStyles destination={search ? `${pathname}?${search}` : pathname} />
+  );
 }
 
 /**

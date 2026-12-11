@@ -9,7 +9,7 @@ import {
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getRequestCountry } from "@zoonk/utils/locale-request";
 import {
   USAGE_DATA_COOKIE,

@@ -30,7 +30,7 @@ import {
   OnboardingPage,
 } from "@zoonk/learn/onboarding/onboarding-frame";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";

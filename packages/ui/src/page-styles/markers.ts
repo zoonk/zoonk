@@ -3,7 +3,8 @@ import { basename, dirname, join, relative, sep } from "node:path";
 
 const MARKER = /<PageStyles\s+file="(?<file>[^"]+)"/gu;
 const ROUTE_FILE = /^(?:layout|template|loading|error|not-found|page)\.(?:tsx|ts|jsx|js|mdx)$/u;
-const MARKABLE = /^(?:page|layout|global-not-found)\.tsx$/u;
+const MARKABLE = /^(?:page|layout|global-not-found)\.(?:tsx|jsx|mdx)$/u;
+const ROUTE_SOURCE = /\.(?:tsx|ts|jsx|js|mdx)$/u;
 
 export type Marker = {
   /** Relative to the app's `src/app`, as the marker writes it. */
@@ -114,7 +115,7 @@ function missingMarkers({
  * styles.
  */
 export function findMarkers(appDir: string): Marker[] {
-  const files = walk(appDir).filter((file) => file.endsWith(".tsx"));
+  const files = walk(appDir).filter((file) => ROUTE_SOURCE.test(file));
   const routeFiles = files.filter((file) => ROUTE_FILE.test(basename(file)));
   const layouts = routeFiles.filter((file) => basename(file).startsWith("layout."));
 

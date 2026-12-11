@@ -2,7 +2,7 @@ import { PublicNotFound } from "@/components/public/public-not-found";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { LOCALE_HEADER, routing } from "@/i18n/routing";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
-import { PageStyles, PageStylesRoot } from "@zoonk/ui/page-styles";
+import { PageStyles, PageStylesRoot } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getExtracted } from "next-intl/server";

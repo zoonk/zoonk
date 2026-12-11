@@ -16,7 +16,7 @@ import {
   OnboardingTitle,
 } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StepsSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
-import { PageStyles } from "@zoonk/ui/page-styles";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { safeAsync } from "@zoonk/utils/error";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
