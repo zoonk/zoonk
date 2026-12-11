@@ -106,25 +106,6 @@ async function loadReviewAudience({
   };
 }
 
-/** The claims the plan rests on that no answer has confirmed yet, one question each. */
-async function loadClaimGroups({
-  audience,
-  goal,
-  readClaims,
-  reserved,
-}: {
-  audience: ReviewAudience;
-  goal: Goal;
-  readClaims?: () => Promise<string[]>;
-  reserved: ReadonlySet<string>;
-}): Promise<BlockCapsule[]> {
-  const claimSkillIds = await (readClaims
-    ? readClaims()
-    : loadSkillsToConfirm({ goalId: goal.id, userId: goal.userId }));
-
-  return loadClaimCapsules({ ...audience, claimSkillIds, reserved });
-}
-
 /** The most-forgotten skills due by the end of today, grouped into capsules. */
 function loadDueCapsules({
   audience,
@@ -150,38 +131,41 @@ function countQuestions(groups: readonly { itemIds: readonly string[] }[]): numb
   return groups.reduce((sum, group) => sum + group.itemIds.length, 0);
 }
 
-/**
- * The goal's Review for its local day: mistakes from before today first, then a question on each
- * claim the plan rests on that no answer has confirmed yet, then the skills due, ten questions at
- * most with every drill and capsule whole. Null when there's nothing to ask. What doesn't fit is
- * left where it was, for the notebook or a later day.
- */
-export async function buildDailyReview(
-  day: ReviewDay & {
-    readClaims?: () => Promise<string[]>;
-    readPlan?: () => Promise<GoalPlan>;
-    readStructure?: ReviewStructure;
-  },
-): Promise<DailyReview | null> {
-  const [plan, audience] = await Promise.all([
-    day.readPlan ? day.readPlan() : loadGoalPlan(day.goal.id),
+type ReviewSources = ReviewDay & {
+  readClaims?: () => Promise<string[]>;
+  readPlan?: () => Promise<GoalPlan>;
+  readStructure?: ReviewStructure;
+};
+
+async function loadReviewInputs(day: ReviewSources) {
+  const loadDrills = async () => {
+    const plan = await (day.readPlan ? day.readPlan() : loadGoalPlan(day.goal.id));
+    const drills = await loadMistakeDrills({ ...day, skillIds: getMistakeSkillIds(plan.skills) });
+    return { drills, plan };
+  };
+
+  const [{ drills, plan }, audience, claimSkillIds] = await Promise.all([
+    loadDrills(),
     loadReviewAudience(day),
+    day.readClaims
+      ? day.readClaims()
+      : loadSkillsToConfirm({ goalId: day.goal.id, userId: day.goal.userId }),
   ]);
 
-  const drills = await loadMistakeDrills({ ...day, skillIds: getMistakeSkillIds(plan.skills) });
+  return { audience, claimSkillIds, drills, plan };
+}
 
+async function chooseReview(
+  day: ReviewDay,
+  { audience, claimSkillIds, drills, plan }: Awaited<ReturnType<typeof loadReviewInputs>>,
+): Promise<DailyReview | null> {
   if (drills.length === QUESTION_CAP) {
     return { capsules: [], drills, questions: drills.length };
   }
 
   const drilled = new Set(drills.flatMap((drill) => drill.itemIds));
 
-  const claims = await loadClaimGroups({
-    audience,
-    goal: day.goal,
-    readClaims: day.readClaims,
-    reserved: drilled,
-  });
+  const claims = await loadClaimCapsules({ ...audience, claimSkillIds, reserved: drilled });
 
   const claimed = new Set(claims.flatMap((capsule) => capsule.skillIds));
 
@@ -214,16 +198,22 @@ export async function buildDailyReview(
 }
 
 /**
+ * The goal's Review for its local day: mistakes from before today first, then a question on each
+ * claim the plan rests on that no answer has confirmed yet, then the skills due, ten questions at
+ * most with every drill and capsule whole. Null when there's nothing to ask. What doesn't fit is
+ * left where it was, for the notebook or a later day.
+ */
+export async function buildDailyReview(day: ReviewSources): Promise<DailyReview | null> {
+  return chooseReview(day, await loadReviewInputs(day));
+}
+
+/**
  * Whether the goal has a Review for its local day, for a read that doesn't show its questions: true
  * when a mistake already makes one, so its questions aren't chosen; otherwise the Review itself.
  */
-export async function findDailyReview(
-  day: Parameters<typeof buildDailyReview>[0],
-): Promise<DailyReview | true | null> {
-  const plan = await (day.readPlan ? day.readPlan() : loadGoalPlan(day.goal.id));
-  const drills = await loadMistakeDrills({ ...day, skillIds: getMistakeSkillIds(plan.skills) });
-
-  return drills.length > 0 ? true : buildDailyReview(day);
+export async function findDailyReview(day: ReviewSources): Promise<DailyReview | true | null> {
+  const inputs = await loadReviewInputs(day);
+  return inputs.drills.length > 0 ? true : chooseReview(day, inputs);
 }
 
 export function getReviewMinutes(questions: number): number {
