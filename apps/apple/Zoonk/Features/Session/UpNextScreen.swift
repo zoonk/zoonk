@@ -12,7 +12,6 @@ struct UpNextScreen: View {
   var story: StoryEnd?
   /// The cap the task's completion said holds the next stop.
   var held: HelpLimit?
-  var testOutChapterID: String?
   var offer: (() -> AnyView)?
   var onLeave: (() -> Void)?
 
@@ -176,13 +175,6 @@ struct UpNextScreen: View {
 
         if stop.kind == .review {
           ReviewIntro(isOpen: $isReviewIntroOpen)
-        }
-
-        if let testOutChapterID, readiness == .ready {
-          TestOutLine {
-            onLeave?()
-            router.open(.testOut(chapterId: testOutChapterID))
-          }
         }
       }
       .listRowBackground(Color.clear)

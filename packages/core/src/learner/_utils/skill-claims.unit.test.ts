@@ -6,7 +6,6 @@ import {
   listAnsweredWrong,
   listKnownSkills,
   listPassedOverToRelearn,
-  listSkippedRechecks,
   listTakenToKnow,
   readSkillClaims,
 } from "./skill-claims";
@@ -75,24 +74,17 @@ describe(readSkillClaims, () => {
     expect(listPassedOverToRelearn([choice])).toStrictEqual(new Set(["organelles"]));
     expect(readSkillClaims(missed).get("organelles")).toBe("gap");
     expect(listKnownSkills({ events: missed })).toStrictEqual(new Set());
-    expect(listSkippedRechecks({ events: missed, localDate: day(1) })).toStrictEqual(new Set());
   });
 
   it("keeps a skipped topic through a practice miss until its later tap recheck fails", () => {
     const events = [claim(1), practice(2, true), { ...practice(3, false), localDate: day(0) }];
 
     expect(listKnownSkills({ events })).toStrictEqual(new Set(["organelles"]));
-    expect(listSkippedRechecks({ events, localDate: day(0) })).toStrictEqual(new Set());
-
-    expect(listSkippedRechecks({ events, localDate: day(1) })).toStrictEqual(
-      new Set(["organelles"]),
-    );
 
     const rechecked = { ...test(4, false), localDate: day(1), recheck: true };
     const checked = [...events, rechecked];
 
     expect(listKnownSkills({ events: checked })).toStrictEqual(new Set());
-    expect(listSkippedRechecks({ events: checked, localDate: day(1) })).toStrictEqual(new Set());
   });
 
   it("keeps a missed test answer a gap until a right test answer claims the skill again", () => {

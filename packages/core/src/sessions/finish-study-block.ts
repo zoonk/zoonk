@@ -8,9 +8,9 @@ import {
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
+import { type ProgressChange } from "../stats/credit-activity";
 import { getSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
-import { readFocusedBlockSeconds } from "./_utils/block-timing";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMapReview } from "./_utils/finish-map-review";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
@@ -20,10 +20,8 @@ import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
 import { type SessionAnswer } from "./_utils/session-answers";
 import { trackBlockCompleted } from "./_utils/session-events";
 import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
-import { type ProgressChange } from "./_utils/session-progress";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
-import { findTestOutOffer } from "./_utils/test-out-offer";
 import { isMapReview, readBlockPayload } from "./block-payload";
 import { type CheckpointResultView, type StudyBlockCompletion } from "./completion-contract";
 import { type StudySessionTimeZoneInput } from "./contract";
@@ -179,11 +177,9 @@ async function finishQuestionBlock(
       correct: settlement.correct,
       finishedChapter: null,
       netScore,
-      testOutOffer: null,
       topHyperdrive: settlement.topHyperdrive,
       total: settlement.total,
     },
-    seconds: readFocusedBlockSeconds(owned.block),
     sessionId: owned.session.id,
     source: owned.source,
     timeZone: owned.timeZone,
@@ -239,13 +235,10 @@ export async function finishLessonBlock({
     trackBlockCompleted({ block: owned.block, seconds: finish.seconds, session: owned.session });
   }
 
-  const [testOutOffer, finishedChapter] = await Promise.all([
-    lessonId && goalId ? findTestOutOffer({ goalId, lessonId, userId: owned.userId }) : null,
-    // Read again: marking the block done may have finished the chapter after `finish` was read.
-    prisma.learningEvent
-      .findUniqueOrThrow({ select: { contentIds: true }, where: { id: finish.id } })
-      .then((event) => readFinishedChapter(event.contentIds)),
-  ]);
+  // Read again: marking the block done may have finished the chapter after `finish` was read.
+  const finishedChapter = await prisma.learningEvent
+    .findUniqueOrThrow({ select: { contentIds: true }, where: { id: finish.id } })
+    .then((event) => readFinishedChapter(event.contentIds));
 
   const completion = await completeBlockMoment({
     block: owned.block,
@@ -259,11 +252,9 @@ export async function finishLessonBlock({
       correct: finish.correctAnswers,
       finishedChapter,
       netScore: null,
-      testOutOffer,
       topHyperdrive: 0,
       total: finish.correctAnswers + finish.incorrectAnswers,
     },
-    seconds: finish.seconds,
     sessionId: owned.session.id,
     timeZone: owned.timeZone,
     userId: owned.userId,

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { git } from "./provenance.mts";
+import { git } from "./prove-shell.mts";
 
 /** Folders whose files only tests read: a fixture or helper a PR adds there travels with its test. */
 const SUPPORT = [

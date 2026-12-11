@@ -5,7 +5,6 @@ import {
   libraryLessonCompletionSchema,
   libraryLessonRunSchema,
 } from "@zoonk/core/lesson-player/contract";
-import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -183,7 +182,6 @@ test.describe("Library lessons API", () => {
     expect(playableLibraryLessonResponseSchema.parse(JSON.parse(visitorText))).toStrictEqual({
       lesson: {
         description: lesson.description,
-        estimatedMinutes: lesson.estimatedMinutes,
         id: lesson.id,
         language: lesson.language,
         title: lesson.title,
@@ -295,16 +293,7 @@ test.describe("Library lessons API", () => {
 
       expect(completion).toMatchObject({ correctCount: 0, incorrectCount: 0 });
 
-      const story = await readBody({
-        response: await api.get(`/v1/library/lessons/${lesson.id}/completions?runId=${runId}`),
-        schema: completionStorySchema,
-      });
-
-      expect(story).toStrictEqual(completion.story);
-
-      expect(story.beats).toContainEqual(
-        expect.objectContaining({ kind: "done", seconds: completion.seconds }),
-      );
+      expect(completion.story?.beats).toContainEqual(expect.objectContaining({ kind: "done" }));
 
       expect(await prisma.attempt.count({ where: { userId } })).toBe(0);
       expect(await prisma.mistake.count({ where: { userId } })).toBe(0);

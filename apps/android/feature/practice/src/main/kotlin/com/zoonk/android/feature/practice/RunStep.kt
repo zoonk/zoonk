@@ -79,7 +79,6 @@ import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.NotSureButton
-import com.zoonk.android.feature.questions.PlacementNote
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionExplain
@@ -434,7 +433,6 @@ internal fun RunQuestion(
         }
     }
     if (part.showsScreen) {
-        if (question.placement) PlacementNote()
         question.citation?.takeIf { question.quoted }?.let { QuotedSource(it) }
 
         question.set?.let { set ->
@@ -523,7 +521,7 @@ internal fun questionRunVerdict(
         }
     }
 
-    val graded = !checked.feedback.blank && checked.answer != Answer.DontKnow && !checked.question.placement
+    val graded = !checked.feedback.blank && checked.answer != Answer.DontKnow
     return RunVerdict(checked.verdict().tone, arrives, checked.feedback.isCorrect.takeIf { graded }) {
         QuestionVerdict(
             checked,
@@ -657,7 +655,6 @@ internal fun runTutorScope(
 ): TutorScope? {
     val checked = run.phase as? RunPhase.Checked
     return when {
-        question.placement -> null
         run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
         !question.tutorAvailable -> null
         else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)

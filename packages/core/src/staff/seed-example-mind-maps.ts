@@ -7,7 +7,7 @@ import {
   getMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { pickSlug } from "../mind-maps/standalone-map-admission";
-import { getRepairActor } from "./_utils/goal-repair-actor";
+import { getRepairActor } from "./_utils/repair-actor";
 
 export type ExampleMindMap = {
   key: string;

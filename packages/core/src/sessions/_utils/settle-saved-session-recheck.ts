@@ -13,13 +13,7 @@ export async function settleSavedSessionRecheck({
   const { answer, answeredAt, isCorrect, skillId } = attempt;
   const { goalId } = session;
 
-  if (isCorrect || !goalId || !skillId || !isJsonObject(answer)) {
-    return;
-  }
-
-  const recheck = answer.placementRecheck === true;
-
-  if (!recheck && answer.passedOverMiss !== true) {
+  if (isCorrect || !goalId || !skillId || !isJsonObject(answer) || answer.passedOverMiss !== true) {
     return;
   }
 

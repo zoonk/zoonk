@@ -18,12 +18,7 @@ import {
   placementCompletionResponseSchema,
   placementResponseSchema,
 } from "../src/lib/openapi/schemas/learner";
-import {
-  chapterTestOutRecordSchema,
-  chapterTestOutResponseSchema,
-  chapterTestOutResultSchema,
-  testOutGenerationSchema,
-} from "../src/lib/openapi/schemas/test-out";
+import { testOutSchema } from "../src/lib/openapi/schemas/test-out";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { createGuest } from "./helpers/bearer";
 import { tapOption } from "./helpers/choices";
@@ -104,8 +99,6 @@ test.describe("Learner model API", () => {
     const goalId = randomUUID();
 
     const responses = await Promise.all([
-      apiContext.get("/v1/me/skills"),
-      apiContext.get("/v1/me/reviews"),
       apiContext.get("/v1/me/mistakes"),
       apiContext.post(`/v1/me/mistakes/${randomUUID()}/lesson`),
       apiContext.get(`/v1/me/completed-lessons?goalId=${goalId}`),
@@ -118,13 +111,16 @@ test.describe("Learner model API", () => {
           showing: "mistake:unknown:0",
         },
       }),
-      apiContext.get(`/v1/goals/${goalId}/preparation`),
       apiContext.get(`/v1/goals/${goalId}/placement`),
       apiContext.post(`/v1/goals/${goalId}/placement/sittings`, { data: {} }),
       apiContext.patch(`/v1/goals/${goalId}/placement`, { data: { suggestion: "dismissed" } }),
       apiContext.post(`/v1/goals/${goalId}/placement/completion`, { data: {} }),
-      apiContext.get(`/v1/goals/${goalId}/chapters/${randomUUID()}/test-out`),
-      apiContext.post(`/v1/goals/${goalId}/chapters/${randomUUID()}/test-out/generations`),
+      apiContext.post(`/v1/goals/${goalId}/test-outs`, { data: { chapterId: randomUUID() } }),
+      apiContext.get(`/v1/goals/${goalId}/test-outs/${randomUUID()}`),
+      apiContext.post(`/v1/goals/${goalId}/test-outs/${randomUUID()}/answers`, {
+        data: { answer: { selectedIndex: 0 }, durationMs: 1000, itemId: randomUUID() },
+      }),
+      apiContext.post(`/v1/goals/${goalId}/test-outs/${randomUUID()}/completions`),
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
@@ -141,7 +137,7 @@ test.describe("Learner model API", () => {
     const { goal } = await createGoal(owner.id);
 
     const [hidden, invalid] = await Promise.all([
-      apiContext.get(`/v1/goals/${goal.id}/preparation`),
+      apiContext.get(`/v1/goals/${goal.id}/placement`),
       apiContext.get("/v1/goals/not-a-uuid/placement"),
     ]);
 
@@ -151,14 +147,14 @@ test.describe("Learner model API", () => {
     await apiContext.dispose();
   });
 
-  test("lets released clients continue onboarding when they read course placement without a sitting", async () => {
+  test("reads course placement before onboarding starts a sitting", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "learner-placement",
     });
 
     const { goal } = await createGoal(user.id);
-    const response = await apiContext.get(`/v1/goals/${goal.id}/placement?level=none`);
+    const response = await apiContext.get(`/v1/goals/${goal.id}/placement`);
 
     await expect(readBody({ response, schema: placementResponseSchema })).resolves.toMatchObject({
       answered: 0,
@@ -265,96 +261,98 @@ test.describe("Learner model API", () => {
     await apiContext.dispose();
   });
 
-  test("tests out a chapter the learner already knows", async () => {
+  test("tests out a chapter the learner already knows, one saved answer at a time", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "learner-test-out",
     });
 
     const { chapter, goal } = await createGoal(user.id, true);
-    const path = `/v1/goals/${goal.id}/chapters/${chapter.id}/test-out`;
+    const path = `/v1/goals/${goal.id}/test-outs`;
 
     const testOut = await readBody({
-      response: await apiContext.get(path),
-      schema: chapterTestOutResponseSchema,
+      response: await apiContext.post(path, { data: { chapterId: chapter.id } }),
+      schema: testOutSchema,
     });
 
     const count = SKILLS * (1 + TAPS_PER_SKILL);
 
+    expect(testOut).toMatchObject({ answered: 0, chapterId: chapter.id, generationId: null });
     expect(testOut.questions).toHaveLength(count);
 
-    const requestId = randomUUID();
+    const sitting = `${path}/${testOut.id}`;
 
-    const result = await readBody({
-      response: await apiContext.post(path, {
+    for (const question of testOut.questions) {
+      // oxlint-disable-next-line no-await-in-loop -- Each answer goes to the question the last one left next.
+      const answered = await apiContext.post(`${sitting}/answers`, {
         data: {
-          answers: testOut.questions.map((question) => ({
-            answer:
-              question.format === "order"
-                ? { order: ORDER_STEPS.map((step) => question.options.indexOf(step)) }
-                : tapOption(question.options),
-            durationMs: 6000,
-            itemId: question.itemId,
-          })),
-          requestId,
+          answer:
+            question.format === "order"
+              ? { order: ORDER_STEPS.map((step) => question.options.indexOf(step)) }
+              : tapOption(question.options),
+          durationMs: 6000,
+          itemId: question.itemId,
         },
-      }),
-      schema: chapterTestOutResultSchema,
+      });
+
+      expect(answered.status()).toBe(200);
+    }
+
+    const finished = await readBody({
+      response: await apiContext.post(`${sitting}/completions`),
+      schema: testOutSchema,
     });
 
     const said = { correct: count, lessonsSkipped: SKILLS, passed: true, total: count };
 
-    expect(result).toMatchObject(said);
+    expect(finished).toMatchObject({ celebration: expect.any(Object), result: said });
 
     await expect(
-      readBody({
-        response: await apiContext.get(`${path}/results/${requestId}`),
-        schema: chapterTestOutRecordSchema,
-      }),
+      readBody({ response: await apiContext.get(sitting), schema: testOutSchema }),
     ).resolves.toMatchObject({
-      ...said,
-      changeId: result.changeId,
-      undone: false,
-      week: { kind: "week" },
+      celebration: null,
+      result: {
+        ...said,
+        changeId: finished.result?.changeId,
+        undone: false,
+        week: { kind: "week" },
+      },
     });
+
+    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
 
     await apiContext.dispose();
   });
 
-  test("writes a chapter's missing test-out questions when the learner asks, and only then", async () => {
+  test("writes a chapter's missing test-out questions when the learner starts it", async () => {
     const [{ apiContext, user }, other] = await Promise.all([
       createAuthenticatedApiContext({ baseURL, prefix: "learner-test-out-write" }),
       createAuthenticatedApiContext({ baseURL, prefix: "learner-test-out-other" }),
     ]);
 
     const { chapter, goal } = await createGoal(user.id, true);
-    const path = `/v1/goals/${goal.id}/chapters/${chapter.id}/test-out/generations`;
-
-    await expect(
-      readBody({ response: await apiContext.post(path), schema: testOutGenerationSchema }),
-    ).resolves.toStrictEqual({ generationId: null, status: "ready" });
+    const path = `/v1/goals/${goal.id}/test-outs`;
 
     const skillIds = await chapterSkillIds(goal.id);
     await prisma.item.deleteMany({ where: { skillId: { in: skillIds } } });
 
-    const writing = await apiContext.post(path);
+    const writing = await apiContext.post(path, { data: { chapterId: chapter.id } });
+    const started = await readBody({ response: writing, schema: testOutSchema, status: 202 });
 
-    const started = await readBody({
-      response: writing,
-      schema: testOutGenerationSchema,
-      status: 202,
-    });
-
-    expect(started).toStrictEqual({ generationId: expect.any(String), status: "generating" });
+    expect(started).toMatchObject({ generationId: expect.any(String), questions: [], total: 0 });
     expect(writing.headers().location).toBe(`/v1/generations/${started.generationId}`);
 
     await expect(
       prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
     ).resolves.toBe(1);
 
-    const hidden = await other.apiContext.post(path);
+    const hidden = await other.apiContext.post(path, { data: { chapterId: chapter.id } });
 
     expect(hidden.status()).toBe(404);
+
+    const unseen = await other.apiContext.get(`${path}/${started.id}`);
+
+    expect(unseen.status()).toBe(404);
 
     await Promise.all([apiContext.dispose(), other.apiContext.dispose()]);
   });

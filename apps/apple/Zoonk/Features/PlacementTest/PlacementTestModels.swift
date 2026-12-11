@@ -52,8 +52,7 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
   struct NextLesson: Decodable, Equatable, Sendable {
     let id: String
     let title: String
-    /// A course's next lesson's minutes and chapter.
-    var estimatedMinutes: Int?
+    /// A course's next lesson's chapter.
     var chapter: String?
   }
 

@@ -180,6 +180,13 @@ enum TestCopy {
   static let stopAndUseAnswers = LocalizedStringResource(
     "Stop and use my answers", table: "Onboarding")
 
+  static let leaveTest = LocalizedStringResource(
+    "Leave the test?", table: "Onboarding", comment: "Title of the sheet behind a test's ✕")
+
+  static let stopKeepsAnswered = LocalizedStringResource(
+    "If you stop now, questions you haven't answered won't count.", table: "Onboarding",
+    comment: "Under the title of the sheet behind a test's ✕")
+
   static let startLesson = LocalizedStringResource(
     "Start lesson", table: "Onboarding")
 

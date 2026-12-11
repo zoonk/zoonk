@@ -11,7 +11,6 @@ import { TodayExamMoment } from "./today-exam-moment";
 import { TodayFocusTest } from "./today-focus-test";
 import { TodayInsight } from "./today-insight";
 import { TodayRebuild } from "./today-rebuild";
-import { TodaySuggestedGoal } from "./today-suggested-goal";
 
 /**
  * Today's notice follows its latest read until the learner touches it, so a notice due now replaces
@@ -49,8 +48,6 @@ function NoticeOfKind({ kind }: { kind: GoalTodayNoticeKind | null }) {
       return <TodayRebuild />;
     case "sourceChange":
       return notices.sourceChange;
-    case "suggestedGoal":
-      return <TodaySuggestedGoal />;
     case "uploadRequest":
       return notices.uploadRequest;
     case null:

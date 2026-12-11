@@ -7,7 +7,6 @@ import {
 import { buildAlphabetLessonSteps } from "@zoonk/core/library/language/alphabet/alphabet-lesson-steps";
 import { checkAlphabetLesson } from "@zoonk/core/library/language/alphabet/alphabet-lesson-validator";
 import { alphabetAnswerKeys } from "./answer-keys";
-import { ALPHABET_LESSON_SCORE_CATEGORIES } from "./score-categories";
 
 function checkLesson({
   output,
@@ -39,10 +38,10 @@ export const checkAlphabetLessonOutput: TaskCodeChecks = ({ output, testCase }) 
   return checkLesson({ output, targetLanguage });
 };
 
-export const scoreAlphabetLesson: TaskScorer = ({ output, testCase }) =>
+export const scoreAlphabetLesson: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkAlphabetLessonOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: ALPHABET_LESSON_SCORE_CATEGORIES,
     testCase,
   });

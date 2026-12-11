@@ -24,7 +24,7 @@
     <string name="savedlessons_saved_named">Enregistrée : %1$s</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">Retirer des éléments enregistrés</string>
-    <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
+    <!-- On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">Appuie sur le signet de n’importe quelle leçon.</string>
     <string name="savedlessons_no_longer_available">Plus disponibles</string>
     <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->

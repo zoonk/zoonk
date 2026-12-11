@@ -9,7 +9,7 @@
   /// galleries draw.
   enum DebugGoalNext {
     private static func stop(
-      _ key: String, kind: String = "lesson", status: String = "todo", minutes: Int,
+      _ key: String, kind: String = "lesson", status: String = "todo", minutes: Int? = nil,
       title: String? = nil, summary: String? = nil, share: Double = 0, questions: Int? = nil,
       number: Int? = nil, wait: String? = nil, afterKey: String? = nil
     ) -> String {
@@ -18,7 +18,7 @@
       return """
         {"answeredShare": \(share), "big": false, "blockId": null, "canSkip": true,
           "fullPaper": \(kind == "mock"), "key": "\(key)", "kind": "\(kind)", "lessonId": null,
-          "minutes": \(minutes), "number": \(number.map(String.init) ?? "null"), "planItemId": null,
+          "minutes": \(minutes.map(String.init) ?? "null"), "number": \(number.map(String.init) ?? "null"), "planItemId": null,
           "questions": \(questions.map(String.init) ?? "null"), "sessionId": null,
           "status": "\(status)", "summary": \(quoted(summary)), "title": \(quoted(title)),
           "wait": \(quoted(wait)), "afterKey": \(quoted(afterKey))}
@@ -39,14 +39,14 @@
 
     private static func owning(_ status: String) -> String {
       stop(
-        "a", status: status, minutes: 5, title: "What you own when you buy a share",
+        "a", status: status, title: "What you own when you buy a share",
         summary: "A share is a small piece of a company, with a say and a part of its profit.",
         share: status == "todo" ? 0 : 1)
     }
 
     private static func price(_ status: String, share: Double = 0) -> String {
       stop(
-        "b", status: status, minutes: 6, title: "Where a price comes from",
+        "b", status: status, title: "Where a price comes from",
         summary:
           "A price is what the last buyer and seller agreed on, which is why it moves all day.",
         share: share)
@@ -56,19 +56,19 @@
       -> String
     {
       stop(
-        "c", status: status, minutes: 5, title: "Why companies pay dividends",
+        "c", status: status, title: "Why companies pay dividends",
         summary: "A company that earns more than it can use well sends part of it to its owners.",
         share: share, wait: wait)
     }
 
-    private static let practice = stop("practice", kind: "practice", minutes: 4, questions: 6)
+    private static let practice = stop("practice", kind: "practice", questions: 6)
 
     static let firstSet = lessons([owning("todo"), price("todo"), dividends("todo")], next: "a")
 
     static let midSet = lessons(
       [owning("done"), price("todo"), dividends("todo"), practice], next: "b",
       review: stop(
-        "review:2026-12-10", kind: "review", status: "later", minutes: 3, questions: 8,
+        "review:2026-12-10", kind: "review", status: "later", questions: 8,
         afterKey: "b"))
 
     static let underWay = lessons(

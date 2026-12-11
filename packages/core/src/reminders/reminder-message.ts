@@ -11,7 +11,7 @@ export type GoalWithNext = {
   daysToExam: number | null;
   goalId: string;
   goalTitle: string;
-  next: Pick<GoalStop, "kind" | "minutes" | "title">;
+  next: Pick<GoalStop, "kind" | "title">;
   started: boolean;
 };
 

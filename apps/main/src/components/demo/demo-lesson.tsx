@@ -148,7 +148,6 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
       canDo: null,
       chapter: null,
       description: lesson.title,
-      estimatedMinutes: 3,
       id: DEMO_LESSON_ID,
       language,
       level: "beginner",

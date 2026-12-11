@@ -6,7 +6,6 @@
   "checkpoint_beat": "213303c9ecebc2aa46091ad4d2beedd7e46f2c2d124c8d1f1f8eeb5bbb49775c",
   "checkpoint_blocked": "fd49d6c10aa43e951d5d1c0599e64c34e16e05f17312947afa61be0d1906c989",
   "checkpoint_every_answered": "ce150d31d58e3e82eed21768f23ae5c4c345ac8f4d3d27de6b784f940b610f13",
-  "checkpoint_final": "95e03978ba7f7af7ab72b70ddd252d373d26b49372d603f69d35d704be351359",
   "checkpoint_finishing": "19de422bf3fdcd16d57adcd21ee7424a087d4c0dd28c40cb5fa742c0fcc1d306",
   "checkpoint_he_won": "2fd556dbdbddac99d13c94b310223e83c3241b8b2ff38be6f08740d52715b8f0",
   "checkpoint_hit": "b6881a0513422047d617d0ef4fa76a0a2b7c08cbc3a68df64a04827b0a6a7949",
@@ -17,8 +16,6 @@
   "checkpoint_more_to_win": "4dfdadf7f2f7a788d5c84a009ca4ca41cc7f1acb1b7457fbe2735d5387fda6b6",
   "checkpoint_no_questions_left": "10987ec6d7746ec8cd69985583376bdb3a1dd6be0e37fc7ec606a10d984b2e8b",
   "checkpoint_not_this_time": "fddf2219478745c65a3be3cd9a4afc407810c15b89f77f9d469aa30483f5d613",
-  "checkpoint_phase": "4bde451fa794b88430e881cd71763d9af20c40ec3a703f1cf1260418989a02eb",
-  "checkpoint_phase_plain": "826a8d702144744ebf1b468376ec487b44006af3406f98d21fb0a63f0ed5152a",
   "checkpoint_prize": "77ef6ebba0e50ba46153362c8c12b3e69e20e20600945b351705e9f5cd9dd994",
   "checkpoint_questions_left": "932d9311b64cdbe87f03fceefeccc832ddf69cf394314ae14d522b822d77ccec",
   "checkpoint_rematch_won": "8e85473fdbd4244197525f67a59520fafb4ed94b4b611521b84f21d8c9b9a172",
@@ -40,10 +37,6 @@
 <resources>
     <string name="checkpoint_trickster">트릭스터</string>
     <string name="checkpoint_weekly">챌린지</string>
-    <string name="checkpoint_final">최종 챌린지</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase">%1$s단계 챌린지</string>
-    <string name="checkpoint_phase_plain">단계 챌린지</string>
     <string name="checkpoint_every_answered">모든 문제에 답했어요.</string>
     <string name="checkpoint_shield">트릭스터의 방패</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->

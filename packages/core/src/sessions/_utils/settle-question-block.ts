@@ -5,17 +5,14 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { trackAwardedMilestones } from "../../milestones/award-milestones";
 import { loadFinishFacts } from "../../sets/_utils/finish-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
+import { type ProgressChange } from "../../stats/credit-activity";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
-import {
-  type BlockOutcome,
-  getAnswersEnergyDelta,
-  getOutcomeBonus,
-  isTricksterDuel,
-} from "../brain-power";
+import { type BlockOutcome, getOutcomeBonus, isTricksterDuel } from "../brain-power";
 import { type MissionCompletionSource } from "../missions/settle-missions";
+import { oweBlockCompletion } from "../settle-owed-session-day";
 import { getBlockElapsedMs, getCreditedBlockMinutes, pausedBlockTiming } from "./block-timing";
+import { creditQuestionBlock } from "./credit-question-block";
 import { getNetScore, getNetScoredItemIds } from "./net-score";
-import { oweBlockSettlements } from "./owe-focus-test";
 import { completePlanItem } from "./plan-items";
 import {
   type PreparedBlock,
@@ -23,11 +20,9 @@ import {
   prepareQuestionBlock,
 } from "./prepare-question-block";
 import { settleQuestionStoryOpening } from "./question-story-opening";
-import { recordQuestionBlockEvents } from "./record-question-block-events";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
 import { type SessionAnswer, countOpenedCapsules } from "./session-answers";
 import { trackQuestionBlockCompleted } from "./session-events";
-import { type ProgressChange, applySessionProgress } from "./session-progress";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -133,25 +128,13 @@ async function settleLockedQuestionBlock(
     userId,
   });
 
-  await oweBlockSettlements(tx, { block, payload, session, source, timeZone, userId });
+  await oweBlockCompletion(tx, { block, source, timeZone, userId });
 
   const won = checkpoint !== null && isTricksterDuel(checkpoint) && checkpoint.passed;
   const unrewardedWin = won && payload.planItemId !== null && !planItem?.completed;
   const rewardedCheckpoint = unrewardedWin ? null : checkpoint;
 
   const reward = getBlockBrainPower(prepared, rewardedCheckpoint);
-
-  // Saved before the finished set is read, whose total sums its blocks' rewards.
-  await tx.studySessionBlock.update({
-    data: { brainPower: reward.brainPower },
-    where: { id: block.id },
-  });
-
-  const finishFacts = await loadFinishFacts(tx, {
-    blockId: block.id,
-    since: lock.completedAt,
-    userId,
-  });
 
   const seconds = Math.round(
     getCreditedBlockMinutes({
@@ -163,29 +146,30 @@ async function settleLockedQuestionBlock(
     }) * SECONDS_PER_MINUTE,
   );
 
-  const progress = await applySessionProgress(tx, {
-    completion: true,
-    delta: {
-      brainPower: reward.brainPower,
-      correctAnswers: correct,
-      energyDelta: getAnswersEnergyDelta({ correct, incorrect: own.length - correct }),
-      incorrectAnswers: own.length - correct,
-      seconds,
-    },
-    lock,
-    userId,
-  });
-
-  const glasses = await recordQuestionBlockEvents(tx, {
+  const { credit, glasses } = await creditQuestionBlock(tx, {
     block,
     brainPower: reward.brainPower,
-    completedAt: lock.completedAt,
+    lock,
     own,
     payload,
     points: scored.points,
     seconds,
     session,
     timeZone,
+    userId,
+  });
+
+  const { progress } = credit;
+
+  // Saved before the finished set is read, whose total sums its blocks' rewards.
+  await tx.studySessionBlock.update({
+    data: { brainPower: credit.brainPower },
+    where: { id: block.id },
+  });
+
+  const finishFacts = await loadFinishFacts(tx, {
+    blockId: block.id,
+    since: lock.completedAt,
     userId,
   });
 
@@ -203,12 +187,11 @@ async function settleLockedQuestionBlock(
 
   const { badge, opening } = await settleQuestionStoryOpening(tx, {
     block,
-    brainPower: reward.brainPower,
+    brainPower: credit.brainPower,
     checkpoint: rewardedCheckpoint,
     completedAt: lock.completedAt,
     correct,
     netScore,
-    seconds,
     total: own.length,
     userId,
   });
@@ -237,7 +220,7 @@ async function settleLockedQuestionBlock(
     settlement: {
       answers: own,
       badge,
-      brainPower: reward.brainPower,
+      brainPower: credit.brainPower,
       brainPowerBefore: progress.brainPower.before,
       capsulesOpened: reward.capsulesOpened,
       checkpoint,

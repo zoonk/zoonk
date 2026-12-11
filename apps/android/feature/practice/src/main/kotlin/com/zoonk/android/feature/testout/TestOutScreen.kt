@@ -4,6 +4,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,8 +24,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -38,9 +37,11 @@ import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
+import com.zoonk.android.feature.placementtest.TestStop
 import com.zoonk.android.feature.plan.restoredLessonsLine
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.practice.ChoiceQuestionsRun
@@ -52,6 +53,8 @@ import com.zoonk.android.feature.practice.RunPage
 import com.zoonk.android.feature.practice.UndoButton
 import com.zoonk.android.feature.practice.UndoFailed
 import com.zoonk.android.feature.practice.UndoState
+import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.earnedBeats
@@ -65,25 +68,40 @@ import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.MomentReadouts
+import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.rememberPressFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.api.models.TestOut
+import com.zoonk.api.models.TestOutQuestion
+import com.zoonk.api.models.TestOutScopeLevel
 import kotlinx.coroutines.launch
 import java.util.UUID
-import kotlin.math.roundToInt
 
-/** `/test-out/{chapterId}`: "Already know this?" for a chapter of the goal in the switcher. */
+/**
+ * `/test-out/{testOutId}`: a test-out of a chapter or a language level, for the goal in the switcher. An offer's tap
+ * opens it by what it covers, which starts it.
+ */
 @Composable
 fun TestOutScreen(
     route: AppRoute.TestOut,
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val chapterId = remember(route.chapterId) { runCatching { UUID.fromString(route.chapterId) }.getOrNull() }
+    val opened = remember(route.testOutId) { route.testOutId?.toUuid() }
+    val subject =
+        remember(route.chapterId, route.level) {
+            route.chapterId?.toUuid()?.let(TestOutSubject::Chapter)
+                ?: TestOutScopeLevel.Level.entries
+                    .firstOrNull { it.value == route.level }
+                    ?.let(TestOutSubject::Level)
+        }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = (session as? SessionState.SignedIn)?.session
     val summary by app.learnerSummary.summary.collectShown()
@@ -91,7 +109,7 @@ fun TestOutScreen(
     val close = navigator::closeTask
     val learner = summary.value
 
-    if (chapterId == null) {
+    if (opened == null && subject == null) {
         TaskNotFound(navigator)
         return
     }
@@ -110,99 +128,94 @@ fun TestOutScreen(
         return
     }
 
-    val key = TestOutKey(goalId, chapterId)
     val viewModel =
-        viewModel(key = "test-out:$goalId:$chapterId:${signedIn.localId}") {
+        viewModel(key = "test-out:$goalId:${route.testOutId}:${route.chapterId}:${route.level}:${signedIn.localId}") {
             TestOutViewModel(
-                key,
+                goalId,
+                subject,
+                opened,
                 app.testOuts,
                 app.plans,
-                app.testOuts.answers(signedIn, key),
                 LiveGenerationSource(app.api, signedIn),
                 createSavedStateHandle(),
             )
         }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
-    val plan by app.plans.plan[goalId].collectShown()
-    val lessonsLeft =
-        plan.value
-            ?.plan
-            ?.phases
-            ?.let { planChapter(it, chapterId) }
-            ?.lessonsLeft
 
-    val showChapter = { navigator.open(AppRoute.Chapter(route.chapterId)) }
-
-    LaunchedEffect(ui.nothingToSkip) { if (ui.nothingToSkip) showChapter() }
+    if (ui.nothingToSkip) {
+        TestOutNothingToSkip(close)
+        return
+    }
 
     val outcome = ui.outcome
-    val sent = ui.sent
+    val testOutId = ui.testOutId
     when {
         outcome != null -> TestOutResult(outcome, ui, viewModel, close, navigator::open)
-        sent != null && !ui.sending -> RecordedTestOut(viewModel, sent, close)
-        else -> TestOutBody(viewModel, ui, lessonsLeft, app, navigator, showChapter)
+        testOutId == null -> TestOutPreparing(viewModel, ui, title = "", topic = "", navigator)
+        else -> TestOutBody(viewModel, testOutId, ui, app, navigator)
     }
 }
 
-internal data class TestOutPage(
-    val title: String,
-    val chapterTitle: String,
-    val lessonsLeft: Int?,
-)
+private fun String.toUuid(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()
 
+/** An offer read before the plan already skipped what it covers: good news, and the way back is the task's close. */
 @Composable
-internal fun testOutPage(
-    test: TestOutRead.Ready,
-    lessonsLeft: Int?,
-) = TestOutPage(stringResource(R.string.testout_title, test.chapterTitle), test.chapterTitle, lessonsLeft)
+internal fun TestOutNothingToSkip(onClose: () -> Unit) {
+    TaskScaffold(onClose = onClose, lonePage = true) { padding ->
+        StatusMessage(
+            icon = R.drawable.ic_check_circle,
+            title = stringResource(R.string.testout_nothing_to_skip),
+            description = stringResource(R.string.testout_already_skipped),
+            modifier = Modifier.padding(padding),
+        ) {}
+    }
+}
 
+/** "Photosynthesis", "Spanish B2": a chapter by its name, a level with its language. */
 @Composable
-private fun RecordedTestOut(
-    viewModel: TestOutViewModel,
-    requestId: String,
-    onClose: () -> Unit,
-) {
-    val record = viewModel.record(requestId)
-    val read by record.collectShown()
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(read) { viewModel.showRecorded(read) }
-    if (read is LoadState.Failed) {
-        RunLoadFailed(onClose, onRetry = { scope.launch { record.refresh() } })
+private fun testOutTopic(sitting: TestOut): String {
+    val level = sitting.level?.value
+    val language = sitting.targetLanguage
+    return if (level != null && language != null) {
+        "${languageName(language, currentLocale()).replaceFirstChar { it.titlecase(currentLocale()) }} $level"
     } else {
-        RunLoading(onClose)
+        sitting.chapterTitle.orEmpty()
     }
 }
 
 @Composable
 private fun TestOutBody(
     viewModel: TestOutViewModel,
+    testOutId: UUID,
     ui: TestOutUi,
-    lessonsLeft: Int?,
     app: AppContainer,
     navigator: AppNavigator,
-    showChapter: () -> Unit,
 ) {
-    val loaded by viewModel.testOut.collectShown()
+    val resource = viewModel.testOut(testOutId)
+    val loaded by resource.collectShown()
     val scope = rememberCoroutineScope()
     val close = navigator::closeTask
 
     when (val read = loaded) {
         is LoadState.Loaded -> {
-            when (val test = read.value) {
-                is TestOutRead.Ready -> {
-                    val page = testOutPage(test, lessonsLeft)
-                    if (test.questions.isEmpty() || ui.writing) {
-                        TestOutPreparing(viewModel, ui, page.title, navigator)
-                    } else {
-                        TestOutQuestions(test, viewModel, ui, page, app, close)
-                    }
-                }
-
-                TestOutRead.NothingToSkip -> {
-                    LaunchedEffect(Unit) { showChapter() }
-                    RunLoading(close)
-                }
+            val sitting = read.value
+            val topic = testOutTopic(sitting)
+            val title = stringResource(R.string.testout_title, topic)
+            LaunchedEffect(sitting) { viewModel.begin(sitting) }
+            if (sitting.result == null && (sitting.questions.isEmpty() || ui.writing)) {
+                TestOutPreparing(viewModel, ui, title, topic, navigator)
+            } else {
+                val questions = remember(sitting.questions) { sitting.questions.map { it.recode<TestOutQuestion, Question>() } }
+                val run =
+                    TestOutRunPage(
+                        title,
+                        topic,
+                        sitting.id.toString(),
+                        questions,
+                        sitting.trueFalseLabels.recode(),
+                        sitting.lessonsAhead.toInt(),
+                    )
+                TestOutQuestions(run, viewModel, ui, app, close)
             }
         }
 
@@ -210,7 +223,7 @@ private fun TestOutBody(
             if (read.error == ApiError.NotFound) {
                 TaskNotFound(navigator)
             } else {
-                RunLoadFailed(close, onRetry = { scope.launch { viewModel.testOut.refresh() } })
+                RunLoadFailed(close, onRetry = { scope.launch { resource.refresh() } })
             }
         }
 
@@ -229,10 +242,11 @@ internal fun TestOutPreparing(
     viewModel: TestOutViewModel,
     ui: TestOutUi,
     title: String,
+    topic: String,
     navigator: AppNavigator,
 ) {
     val run by viewModel.run.collectAsStateWithLifecycle()
-    val waiting = ui.writing || ui.startFailed
+    val waiting = ui.writing || ui.startFailed || (ui.starting && ui.testOutId == null)
     val focus =
         rememberPressFocus(
             when {
@@ -266,14 +280,10 @@ internal fun TestOutPreparing(
                 run = if (ui.writing) run else GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted),
                 onRetry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start,
             ) {
-                RunIntro(
-                    stringResource(R.string.testout_writing_title),
-                    stringResource(R.string.testout_writing_detail),
-                    titleFocus = focus.requester,
-                )
+                RunIntro(stringResource(R.string.testout_writing_title), titleFocus = focus.requester)
             }
         } else {
-            RunIntro(stringResource(R.string.testout_intro_title), stringResource(R.string.testout_intro_detail))
+            RunIntro(stringResource(R.string.testout_intro_title), stringResource(R.string.testout_intro_detail, topic))
         }
     }
 }
@@ -312,44 +322,57 @@ private fun StartActions(
     }
 }
 
+/** What the run shows of its sitting: [title] names the test, [topic] what it covers. */
+internal class TestOutRunPage(
+    val title: String,
+    val topic: String,
+    val sittingId: String,
+    val questions: List<Question>,
+    val words: TrueFalseWords,
+    val lessonsAhead: Int,
+)
+
 @Composable
 internal fun TestOutQuestions(
-    test: TestOutRead.Ready,
+    page: TestOutRunPage,
     viewModel: TestOutViewModel,
     ui: TestOutUi,
-    page: TestOutPage,
     app: AppContainer,
     onClose: () -> Unit,
 ) {
-    LaunchedEffect(test.questions) { viewModel.begin(test.questions) }
-    val answers = ui.answers
-    if (answers == null) {
+    val given = ui.given
+    if (given == null) {
         RunLoading(onClose)
         return
     }
-    val rule = stringResource(R.string.testout_rule, (test.passMark * PERCENT).roundToInt())
+    val questions = page.questions
+    val label = pluralStringResource(R.plurals.testout_skips_lessons, page.lessonsAhead, page.lessonsAhead).takeIf { page.lessonsAhead > 0 }
+    val rule = stringResource(R.string.testout_rule)
 
     ChoiceQuestionsRun(
         title = page.title,
-        questions = test.questions,
-        answered = answers.size,
-        words = test.words,
+        questions = questions,
+        answered = given,
+        words = page.words,
         app = app,
         screen = "test-out",
-        pending = ui.sending,
-        failures = ui.sendFailures,
-        onAnswer = { question, answer -> viewModel.answer(test.questions, question, answer) },
-        onSend = viewModel::retrySend,
+        askedIn = page.sittingId,
+        pending = ui.pending,
+        failures = ui.failures,
+        onAnswer = { question, answer -> viewModel.answer(questions, question, answer) },
+        onRetry = viewModel::retry,
         onClose = onClose,
-        // The rule shows over the first question only; the others keep its line so the count never moves.
-        hint = { question -> rule.takeIf { question == test.questions.first() } },
-        aside = { TestOutAside(page, rule) },
+        stop = TestStop(enabled = !ui.pending, onStop = viewModel::stop),
+        // The label shows over the first question only; the others keep its line so the count never moves.
+        hint = { question -> label.takeIf { question == questions.first() } },
+        aside = { TestOutAside(page.topic, page.lessonsAhead, rule) },
     )
 }
 
 @Composable
 private fun TestOutAside(
-    page: TestOutPage,
+    topic: String,
+    lessonsAhead: Int,
     rule: String,
 ) {
     val title = stringResource(R.string.testout_aside_title)
@@ -357,8 +380,8 @@ private fun TestOutAside(
         Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(page.chapterTitle, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            page.lessonsLeft?.takeIf { it > 0 }?.let {
+            Text(topic, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            lessonsAhead.takeIf { it > 0 }?.let {
                 Text(
                     pluralStringResource(R.plurals.testout_lessons_left, it, it),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -381,8 +404,8 @@ internal fun TestOutResult(
     val undone = ui.undo == UndoState.Done
     val detail =
         when {
-            !outcome.passed -> stringResource(R.string.testout_not_passed_detail)
             undone -> restoredLessonsLine(outcome.skippedLessons)
+            !outcome.passed && outcome.skippedLessons == 0 -> stringResource(R.string.testout_not_passed_detail)
             outcome.skippedLessons == 0 -> stringResource(R.string.testout_already_skipped)
             else -> pluralStringResource(R.plurals.testout_lessons_off, outcome.skippedLessons, outcome.skippedLessons)
         }
@@ -416,7 +439,14 @@ internal fun TestOutResult(
         onDone = onClose,
         opening = { page ->
             RunFinished(
-                title = stringResource(if (outcome.passed) R.string.testout_passed else R.string.testout_not_passed),
+                title =
+                    stringResource(
+                        when {
+                            outcome.passed -> R.string.testout_passed
+                            outcome.stoppedEarly -> R.string.testout_stopped
+                            else -> R.string.testout_not_passed
+                        },
+                    ),
                 action = stringResource(R.string.testout_continue),
                 saving = false,
                 onClose = onClose,
@@ -431,21 +461,25 @@ internal fun TestOutResult(
                     }
                 },
             ) {
-                MomentReadouts(brainPower = 0, facts = listOf(scoreLine(outcome)))
+                MomentReadouts(brainPower = 0, facts = scoreLines(outcome))
             }
         },
     )
 }
 
+private val TestOutOutcome.stoppedEarly: Boolean get() = answered < total
+
+/** A test stopped early counts against all its questions, so a right answer never reads as all. */
 @Composable
-private fun scoreLine(outcome: TestOutOutcome): String {
+private fun scoreLines(outcome: TestOutOutcome): List<String> {
     val locale = currentLocale()
-    return pluralStringResource(
-        R.plurals.moment_score,
-        outcome.correct,
-        formatNumber(outcome.correct.toDouble(), locale),
-        formatNumber(outcome.total.toDouble(), locale),
+    val correct = formatNumber(outcome.correct.toDouble(), locale)
+    val total = formatNumber(outcome.total.toDouble(), locale)
+    if (!outcome.stoppedEarly) {
+        return listOf(pluralStringResource(R.plurals.moment_score, outcome.correct, correct, total))
+    }
+    return listOf(
+        stringResource(R.string.testout_answered, formatNumber(outcome.answered.toDouble(), locale), total),
+        pluralStringResource(R.plurals.testout_right, outcome.correct, correct),
     )
 }
-
-private const val PERCENT = 100

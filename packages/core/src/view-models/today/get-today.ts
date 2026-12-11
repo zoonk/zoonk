@@ -7,8 +7,6 @@ import { getExamDocument } from "../../exams/exam-document";
 import { type ExamMomentView } from "../../exams/view/exam-view-contract";
 import { loadExamMoment } from "../../exams/view/load-exam-moment";
 import { loadGoalRebuild } from "../../goals/_utils/goal-country-views";
-import { getCurrentSuggestedGoal } from "../../goals/suggestions/get-current-suggested-goal";
-import { type SuggestedGoalView } from "../../goals/suggestions/suggested-goal-contract";
 import {
   getGoalContentLanguage,
   inLearnerScript,
@@ -16,6 +14,7 @@ import {
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { readFirstSetFinished } from "../../learner/facts/first-set-finished";
 import { readGoalMissions, readGoalNext } from "../../learner/facts/goal-next";
 import { readLessonStates } from "../../learner/facts/lesson-states";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
@@ -51,7 +50,6 @@ export type GoalTodayView = Omit<TodayFields, "notice"> & {
   insight: MemoryInsightView | null;
   /** The one notice Today shows, the most pressing first; null when nothing needs saying. */
   notice: GoalTodayNoticeKind | null;
-  suggestedGoal: SuggestedGoalView | null;
   /** The document research couldn't read, asked of the learner until they upload or dismiss it. */
   uploadRequest: GoalUploadRequest | null;
 };
@@ -112,16 +110,16 @@ async function loadLessonStatus(next: GoalNext): Promise<TodayFields["lessonStat
 }
 
 async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
-  const [allowance, examChoice, sourceChange, practice, uploadRequest, rebuild, suggestedGoal] =
-    await Promise.all([
+  const [allowance, examChoice, sourceChange, practice, uploadRequest, rebuild] = await Promise.all(
+    [
       getAllowance(),
       loadOpenExamChoice(goal),
       loadSourceChange(goal.id),
       hasPronunciationDue(goal),
       toGoalUploadRequest(goal),
       loadGoalRebuild(goal),
-      getCurrentSuggestedGoal(),
-    ]);
+    ],
+  );
 
   const [exam, insight] = await Promise.all([
     loadExamMoment({
@@ -140,7 +138,6 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
     practice,
     rebuild,
     sourceChange,
-    suggestedGoal,
     uploadRequest,
   };
 }
@@ -155,26 +152,26 @@ async function readAdmittedToday({
   const { goal, userId } = owned;
   const { displayName, id, kind, title } = goal;
   const zone = getAnswerTimeZone({ goal, timeZone });
-  const [now, next] = await Promise.all([getRequestInstant(), readGoalNext(userId, id, zone)]);
+  const now = await getRequestInstant();
+  const today = getActivityDay({ finishedAt: now, goal, timeZone });
+
+  const [next, missions, week, progress, notices, firstSetFinished] = await Promise.all([
+    readGoalNext(userId, id, zone),
+    readGoalMissions(userId, id, zone),
+    readLearnerWeek(userId, toIsoDate(today)),
+    loadProgress({ now, owned, timeZone: zone, today }),
+    loadNotices({ goal, today }),
+    kind === "exam" ? readFirstSetFinished(userId, id) : true,
+  ]);
 
   if (!next) {
     return { goal: { displayName, id, kind, title }, status: "preparing", userId };
   }
 
-  const today = getActivityDay({ finishedAt: now, goal, timeZone });
-
-  const [missions, week, progress, lessonStatus, notices] = await Promise.all([
-    readGoalMissions(userId, id, zone),
-    readLearnerWeek(userId, toIsoDate(today)),
-    loadProgress({ now, owned, timeZone: zone, today }),
-    loadLessonStatus(next),
-    loadNotices({ goal, today }),
-  ]);
+  const lessonStatus = await loadLessonStatus(next);
 
   const { practice, ...shown } = notices;
-
-  // The test is offered in an exam goal's first week, until it's started or dismissed.
-  const focusTest = readTodayFocusTest({ goal, localDate: today, timeZone: zone });
+  const focusTest = readTodayFocusTest({ firstSetFinished, goal });
 
   return {
     status: "ready",

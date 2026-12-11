@@ -148,7 +148,7 @@
   "onboarding_placement_dont_know": "58bbfe8d7ea000a82977cf708e10a6a678641224019e0b52ec728a2b13fbd377",
   "onboarding_placement_ready": "cde26a55f41ce9f8ddadf3962e4072d710f834cc60803d909064e37da537905f",
   "onboarding_placement_stop": "dee28e807c746242c378454c59b01de776ef328dfc43a56c83f224edaedfe95e",
-  "onboarding_placement_unavailable_title": "d27ca6427b42c19d683e0aa7db685bf414fbfa4c5c5f7c1e888db4d2630ea592",
+  "onboarding_placement_unavailable_title": "2aa0788523a6eb94123b73c845ecf799ab65d2f18e497a2c7d315fb616ef26e3",
   "onboarding_placement_waiting_material": "df22a2477a012ac1f288032b2c6e071597109624031eb420c6e6227aa45f0a2e",
   "onboarding_placement_waiting_time": "b03f5f0f4d81e48311d551a09240f70dff8e03a5b581c9b51aad52773519a39f",
   "onboarding_plan_answers_saved": "3e850aff7c53a5910893dd6877f66ad063448733c504ca1d429147140084237a",
@@ -540,7 +540,7 @@
     <string name="onboarding_placement_confirm">Onayla</string>
     <string name="onboarding_placement_stop">Durdur ve cevaplarımı kullan</string>
     <string name="onboarding_placement_answer_failed">Gönderilemedi. Cevapların saklanıyor.</string>
-    <string name="onboarding_placement_unavailable_title">İlk birkaç gün içinde neler bildiğini göreceğiz</string>
+    <string name="onboarding_placement_unavailable_title">Derslerinle başlayalım</string>
     <string name="onboarding_language_test_use_app_in">Uygulamayı %1$s dilinde kullan</string>
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">Anlamadım</string>

@@ -7,7 +7,6 @@ import { checkWrittenLesson } from "@zoonk/core/library/quality/lesson-code-chec
 import { checkLessonPrograms } from "@zoonk/core/library/quality/lesson-program-checks";
 import { findNumberFormatFlaws } from "@zoonk/utils/number-format-flaws";
 import { findEmDashes } from "@zoonk/utils/text-flaws";
-import { LESSON_WRITER_SCORE_CATEGORIES } from "./score-categories";
 
 function findInLesson({
   find,
@@ -93,10 +92,10 @@ export const checkLessonWriterOutput: TaskCodeChecks = async ({ output, testCase
   };
 };
 
-export const scoreLessonWriter: TaskScorer = ({ output, testCase }) =>
+export const scoreLessonWriter: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkLessonWriterOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: LESSON_WRITER_SCORE_CATEGORIES,
     testCase,
   });

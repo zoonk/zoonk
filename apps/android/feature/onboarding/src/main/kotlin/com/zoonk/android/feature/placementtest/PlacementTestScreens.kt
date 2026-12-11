@@ -206,17 +206,13 @@ internal fun placementKnownLine(lessons: Int): String =
 
 /** A result's next lesson, under "Up next", until an Undo puts the skipped lessons back. */
 @Composable
-internal fun UpNext(
-    title: String,
-    minutes: Int? = null,
-) {
+internal fun UpNext(title: String) {
     ListRow(
         headline = { Text(title) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         highlighted = true,
         leading = { StatusMark(MarkStatus.Next) },
         supporting = { Text(stringResource(R.string.placementtest_up_next)) },
-        meta = minutes?.let { { Text(formatMinutes(it, currentLocale())) } },
     )
 }
 
@@ -298,7 +294,7 @@ internal fun ColumnScope.PlacementResult(
             // With no start left to name, the title already says how many were skipped.
             course?.let { SkippedCaption(if (place != null) result.lessonsSkipped else 0) { CourseLine(it) } }
         }
-        course?.let { result.nextLesson?.let { title -> UpNext(title, result.nextMinutes) } }
+        course?.let { result.nextLesson?.let { title -> UpNext(title) } }
         onRetake?.let {
             LinkButton(
                 stringResource(R.string.placementtest_take_test_again),

@@ -36,8 +36,7 @@ export async function loadNewDayMissions({
 
 /**
  * The record of what a goal's learner did on a local day, made by the first write that needs it
- * with the day's missions. Blocks the previous release laid out for the day and nobody started are
- * passed over, so the day holds only what the learner chose to start.
+ * with the day's missions.
  */
 export async function ensureDayRecord(
   tx: TransactionClient,
@@ -49,11 +48,6 @@ export async function ensureDayRecord(
     create: { ...key, ...(missions && { missions }) },
     update: {},
     where: { userGoalDate: key },
-  });
-
-  await tx.studySessionBlock.updateMany({
-    data: { status: "skipped" },
-    where: { sessionId: record.id, startedAt: null, status: "pending", stop: null },
   });
 
   const blocks = await tx.studySessionBlock.findMany({

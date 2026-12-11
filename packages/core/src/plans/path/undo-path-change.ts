@@ -112,11 +112,7 @@ export async function undoPathChange({
     computed,
     context,
     extraWrites: async (tx) => {
-      const undone = isPathProposal({
-        goalKind: context.goal.kind,
-        kind: change.kind,
-        operations: payload.operations,
-      })
+      const undone = isPathProposal({ goalKind: context.goal.kind, operations: payload.operations })
         ? await toUndone({ change, tx })
         : { status: "undone" as const };
 
@@ -142,7 +138,6 @@ export async function undoPathChange({
       if (payload.testReceipt) {
         undoneTest.context = await undoTestOutResult({
           goal: context.goal,
-          lessonsSkipped: payload.lessonsSkipped ?? 0,
           receipt: payload.testReceipt,
           tx,
         });

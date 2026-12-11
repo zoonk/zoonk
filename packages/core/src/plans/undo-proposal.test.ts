@@ -171,7 +171,7 @@ describe("undoing an applied content suggestion", () => {
             fromProposal: true,
             operations: [
               { areas: ["Biology"], kind: "skipAreas" },
-              { kind: "setDailyMinutes", minutes: 12 },
+              { kind: "setTargetDate", targetDate: null },
             ],
             source: "memory",
             versionAfter: version,
@@ -187,7 +187,7 @@ describe("undoing an applied content suggestion", () => {
         payload: {
           operations: [
             { areas: ["Math"], kind: "focusAreas" },
-            { kind: "setDailyMinutes", minutes: 30 },
+            { kind: "setTargetDate", targetDate: null },
           ],
         },
         planId: plan.id,

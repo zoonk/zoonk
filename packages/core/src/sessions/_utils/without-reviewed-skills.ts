@@ -29,7 +29,7 @@ export async function withoutReviewedSkills({
   timeZone: string;
   tx?: TransactionClient;
 }): Promise<StudySessionBlock> {
-  if (block.kind !== "review" || (block.status !== "pending" && block.status !== "active")) {
+  if (block.kind !== "review" || block.status !== "active") {
     return block;
   }
 

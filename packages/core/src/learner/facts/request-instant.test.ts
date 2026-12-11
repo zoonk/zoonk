@@ -9,7 +9,6 @@ import { getAnytimeMockAccess } from "../../exams/mocks/_utils/anytime-mock-acce
 import { findRunningAnytimeMock } from "../../exams/mocks/_utils/anytime-mock-setup";
 import { getMockOptions } from "../../exams/mocks/get-mock-options";
 import { mockConditionsSchema } from "../../exams/mocks/mock-contract";
-import { getCurrentUserReviewSchedule } from "../get-current-user-review-schedule";
 import * as requestClock from "./request-instant";
 import type * as ProgressDateContext from "../../progress/get-request-date-context";
 
@@ -183,13 +182,10 @@ describe("GET request instant", () => {
     },
   );
 
-  it("uses the same fact for progress and each goal's own local day without writing", async () => {
+  it("reads progress for the active goal's local day without writing", async () => {
     const user = await userFixture();
 
-    const [east, west] = await Promise.all([
-      goalFixture({ timezone: "Pacific/Kiritimati", userId: user.id }),
-      goalFixture({ timezone: "Pacific/Honolulu", userId: user.id }),
-    ]);
+    const west = await goalFixture({ timezone: "Pacific/Honolulu", userId: user.id });
 
     await learningProfileFixture({ activeGoalId: west.id, userId: user.id });
     mockSession(user.id);
@@ -201,20 +197,11 @@ describe("GET request instant", () => {
       "../../progress/get-request-date-context",
     );
 
-    const reads = await countDatabaseStatements(() =>
-      Promise.all([
-        getCurrentUserReviewSchedule({ goalId: east.id, timeZone: "UTC" }),
-        getCurrentUserReviewSchedule({ goalId: west.id, timeZone: "UTC" }),
-        getRequestProgressDateContext(),
-      ]),
-    );
+    const reads = await countDatabaseStatements(() => getRequestProgressDateContext());
 
     expect(reads.writes).toBe(0);
 
-    const [eastSchedule, westSchedule, progress] = reads.result;
-
-    expect(eastSchedule).toStrictEqual({ schedule: { dueToday: [] }, status: "ready" });
-    expect(westSchedule).toStrictEqual(eastSchedule);
+    const progress = reads.result;
 
     expect(progress).toStrictEqual({
       currentDate: new Date("2026-07-12T00:00:00Z"),

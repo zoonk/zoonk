@@ -151,19 +151,15 @@ export async function readGoalMissionPicks(userId: string, goalId: string, timeZ
 
   tagGoalDay(userId);
 
-  const [goal, now, next] = await Promise.all([
-    readOwnedGoal(userId, goalId),
-    getRequestInstant(),
-    readGoalStops(userId, goalId, timeZone),
-  ]);
+  const [goal, now] = await Promise.all([readOwnedGoal(userId, goalId), getRequestInstant()]);
 
-  if (!goal || !next) {
+  if (!goal) {
     return [];
   }
 
   return loadGoalMissionPicks({
     goal,
-    next,
+    next: readGoalStops(userId, goalId, timeZone),
     now,
     readItems: () => readPathItems(userId, goalId),
     readPreparation: () => readPreparationInputs(userId, goalId),

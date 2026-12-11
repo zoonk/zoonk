@@ -11,8 +11,9 @@ import { mistakeShowing, pickInMistake } from "../../_test-utils/shown-choice";
 import { startChallenge } from "../../checkpoints/start-challenge";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { lowGuessTapItems } from "../../learner/_test-utils/placement-tap-items";
+import { openTestOut } from "../../learner/_test-utils/test-out";
 import { startPlacementSitting } from "../../learner/placement/start-placement-sitting";
-import { getChapterTestOut } from "../../learner/test-out/get-chapter-test-out";
+import { startTestOut } from "../../learner/test-out/start-test-out";
 import { answerMistakePractice } from "../../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../../mistakes/get-mistake-practice";
 import {
@@ -533,11 +534,15 @@ describe("an exam's listening skills in text tests", () => {
     mockSession(user.id);
 
     await expect(
-      getChapterTestOut({ chapterId: chapters[0]?.id ?? "", goalId: goal.id }),
+      startTestOut({ goalId: goal.id, scope: { chapterId: chapters[0]?.id ?? "" } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    const mixed = await getChapterTestOut({ chapterId: chapters[1]?.id ?? "", goalId: goal.id });
-    const asked = mixed.status === "ready" ? mixed.testOut.questions : [];
+    const mixed = await openTestOut({
+      goalId: goal.id,
+      scope: { chapterId: chapters[1]?.id ?? "" },
+    });
+
+    const asked = mixed.questions;
 
     expect(asked).toHaveLength(4);
 

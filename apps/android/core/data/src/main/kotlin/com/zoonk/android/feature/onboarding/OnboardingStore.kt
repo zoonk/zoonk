@@ -28,9 +28,6 @@ import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
-import com.zoonk.api.models.LanguageLevelTestOut
-import com.zoonk.api.models.LanguageLevelTestOutAnswerInput
-import com.zoonk.api.models.LanguageLevelTestOutAnswerInputAnswer
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
 import com.zoonk.api.models.PathGoalCreateInput
@@ -46,7 +43,6 @@ import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
-import com.zoonk.api.models.StartLanguageLevelTestOutInput
 import com.zoonk.api.models.TapAnswer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -682,54 +678,6 @@ class OnboardingStore(
             null
         }
     }
-
-    /** A level test-out from the plan, by its attempt; `preparing` while its questions are written. */
-    val levelTestOuts =
-        cache.keyed<LevelTestAttempt, LanguageLevelTestOut>(Audience.SignedIn, setOf(DataDomain.Goals)) { session, key ->
-            session?.let { api.levelTestOut(it, key.goalId, key.attemptId) }
-        }
-
-    suspend fun startLevelTestOut(
-        goalId: String,
-        level: StartLanguageLevelTestOutInput.Level,
-    ) = write(replacing = { test: LanguageLevelTestOut ->
-        listOf(levelTestOuts[LevelTestAttempt(goalId, test.attemptId)].replacing(test))
-    }) {
-        api.startLevelTestOut(it, goalId, level)
-    }
-
-    suspend fun answerLevelTestOut(
-        goalId: String,
-        attemptId: UUID,
-        itemId: String,
-        answer: LanguageLevelTestOutAnswerInputAnswer,
-        durationMs: Long,
-    ) = write(
-        setOf(DataDomain.LearnerModel),
-        replacing = { test: LanguageLevelTestOut -> listOf(levelTestOuts[LevelTestAttempt(goalId, attemptId)].replacing(test)) },
-        shows = ShownFailure.AnswersNotSent,
-    ) {
-        api.answerLevelTestOut(
-            it,
-            goalId,
-            LanguageLevelTestOutAnswerInput(
-                answer = answer,
-                durationMs = durationMs,
-                itemId = UUID.fromString(itemId),
-                attemptId = attemptId,
-                timeZone = TimeZone.getDefault().id,
-            ),
-        )
-    }
-
-    /** Skips the level's lessons whose topics the answers confirmed. */
-    suspend fun finishLevelTestOut(
-        goalId: String,
-        attemptId: UUID,
-    ) = write(
-        setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress),
-        replacing = { test: LanguageLevelTestOut -> listOf(levelTestOuts[LevelTestAttempt(goalId, attemptId)].replacing(test)) },
-    ) { api.finishLevelTestOut(it, goalId, attemptId) }
 }
 
 /** The attempt a level test taken from the plan reads by; null for onboarding's. */
@@ -741,7 +689,7 @@ val LanguageLevelTest.attemptId: UUID?
             is LanguageLevelTest.LanguageLevelTestReadyValue -> value.attemptId
         }
 
-/** A language goal's level test or level test-out taken from the plan. */
+/** A language goal's level test taken from the plan. */
 data class LevelTestAttempt(
     val goalId: String,
     val attemptId: UUID,

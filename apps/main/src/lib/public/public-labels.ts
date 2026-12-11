@@ -8,7 +8,7 @@ import { getTotalDuration } from "./total-duration";
 const MINUTES_PER_HOUR = 60;
 const SECONDS_PER_MINUTE = 60;
 
-export async function getMinutesFormatter(): Promise<(minutes: number) => string> {
+async function getMinutesFormatter(): Promise<(minutes: number) => string> {
   const locale = await getAppLocale();
   return (minutes) => formatDuration({ locale, totalSeconds: minutes * SECONDS_PER_MINUTE });
 }

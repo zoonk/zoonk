@@ -272,7 +272,7 @@ struct FocusTestCheckpoint: View {
     let offered = focusTest.offer?.questions ?? 0
 
     Section {
-      if let focus, changeFocus != nil {
+      if focus != nil, changeFocus != nil {
         ExamSheetRow(
           title: Text(
             "Your plan's focus", tableName: "FocusTest",

@@ -14,9 +14,9 @@ import {
   checkChallengePlan,
   drawChallengePlan,
 } from "@zoonk/core/library/challenges/challenge-plan-check";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { challengeAnswerKeys } from "./answer-keys";
-import { CHALLENGE_CASE_SCORE_CATEGORIES } from "./score-categories";
+import { CHALLENGE_CASE_CRITERIA } from "./criteria";
 import { TEST_CASES } from "./test-cases";
 
 async function generateFirstChallengeDraft(params: ChallengeCaseParams) {
@@ -73,7 +73,7 @@ const checkOutput: TaskCodeChecks = ({ output, testCase }) => {
 
 export const challengeCaseTask: Task<OptionalCountry<ChallengeCaseParams>, WrittenChallengeCase> = {
   codeChecks: checkOutput,
-  criteria: readCriteria(CHALLENGE_CASE_SCORE_CATEGORIES, PLAIN_LANGUAGE_CRITERION),
+  criteria: [...CHALLENGE_CASE_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "Write the challenge that closes a chapter: a work case with a team and decisions that change the state, or a light What if for overview courses. Code checks the decision graph, then a judge",
   generate: (input) => generateFirstChallengeDraft({ ...input, country: input.country ?? null }),
@@ -101,13 +101,12 @@ export const challengeCaseTask: Task<OptionalCountry<ChallengeCaseParams>, Writt
     waits: "Set by the lesson's wait: a learner, soon or later",
   },
   requiresAnswerKeyCheck: true,
-  score: ({ output, testCase }) =>
+  score: ({ criteria, output, testCase }) =>
     scoreWithCodeChecks({
       check: (value) => checkOutput({ output: value, testCase }),
+      criteria,
       output,
-      scoreCategories: CHALLENGE_CASE_SCORE_CATEGORIES,
       testCase,
     }),
-  scoreCategories: CHALLENGE_CASE_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

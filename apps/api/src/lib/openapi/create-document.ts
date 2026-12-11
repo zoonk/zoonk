@@ -35,9 +35,7 @@ import { completedLessonPaths } from "./paths/completed-lessons";
 import { contentFixPaths } from "./paths/content-fixes";
 import { contentGenerationPaths } from "./paths/content-generation";
 import { countryPaths } from "./paths/countries";
-import { courseEstimatePaths } from "./paths/course-estimates";
 import { courseGoalPaths } from "./paths/course-goals";
-import { currentLearningPaths } from "./paths/current-learning";
 import { currentUserProgressPaths } from "./paths/current-user-progress";
 import { exampleLinePaths } from "./paths/example-lines";
 import { examPaths } from "./paths/exams";
@@ -53,7 +51,6 @@ import { languagePaths } from "./paths/language";
 import { languageConversationPaths } from "./paths/language-conversations";
 import { languageGoalPaths } from "./paths/language-goal";
 import { learnViewPaths } from "./paths/learn-views";
-import { learnerPaths } from "./paths/learner";
 import { learnerProfilePaths } from "./paths/learner-profile";
 import { learnerSummaryPaths } from "./paths/learner-summary";
 import { lessonQuestionPaths } from "./paths/lesson-questions";
@@ -73,7 +70,6 @@ import { planChangedSincePaths } from "./paths/plan-changed-since";
 import { planPreviewPaths } from "./paths/plan-previews";
 import { planPaths } from "./paths/plans";
 import { profileQuestionPaths } from "./paths/profile-questions";
-import { progressPaths } from "./paths/progress";
 import { pronunciationPaths } from "./paths/pronunciation";
 import { researchSourcePaths } from "./paths/research-sources";
 import { reviewFlagPaths } from "./paths/review-flags";
@@ -86,6 +82,7 @@ import { staffPaths } from "./paths/staff";
 import { studyReminderPaths } from "./paths/study-reminder";
 import { studySessionPaths } from "./paths/study-sessions";
 import { subscriptionPaths } from "./paths/subscriptions";
+import { testOutPaths } from "./paths/test-outs";
 import { todayPaths } from "./paths/today";
 import { usernamePaths } from "./paths/usernames";
 import { warmUpPaths } from "./paths/warm-ups";
@@ -142,9 +139,7 @@ const paths = withInternalErrorResponses({
   ...staffPaths,
   ...contentGenerationPaths,
   ...courseGoalPaths,
-  ...courseEstimatePaths,
   ...countryPaths,
-  ...currentLearningPaths,
   ...examPaths,
   ...generationPaths,
   ...guestPaths,
@@ -165,13 +160,12 @@ const paths = withInternalErrorResponses({
   ...usernamePaths,
   ...feedbackPaths,
   ...filePaths,
-  ...progressPaths,
   ...sessionPaths,
   ...exampleLinePaths,
   ...subscriptionPaths,
-  ...learnerPaths,
   ...learnViewPaths,
   ...placementPaths,
+  ...testOutPaths,
   ...goalPaths,
   ...goalMapPaths,
   ...goalNextPaths,

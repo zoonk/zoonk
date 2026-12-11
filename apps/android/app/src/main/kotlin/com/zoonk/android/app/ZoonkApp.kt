@@ -671,17 +671,16 @@ private val AppRoute.isOutsideTabs: Boolean
             this is AppRoute.ClaimedCertificates
 
 /**
- * Mock exam, Exam, Speaking, Saved and Completed lessons are listed only for a goal that has them. Mind maps is every
- * learner's, who can make maps of their own. Saved lessons stays while it's [shown]: removing the last save there takes it
- * away once the learner leaves.
+ * Mock exam, Exam, Speaking and Your lessons are listed only for a goal that has them. Mind maps is every learner's, who can
+ * make maps of their own. Your lessons stays while it's [shown]: removing the last lesson there takes it away once the
+ * learner leaves.
  */
 private fun StudyPlace.isListed(
     places: LearnerSummaryPlaces?,
     shown: StudyPlace?,
 ): Boolean =
     when (this) {
-        StudyPlace.SavedLessons -> places?.savedLessons == true || shown == this
-        StudyPlace.CompletedLessons -> places?.completedLessons == true
+        StudyPlace.Lessons -> places?.lessons == true || shown == this
         StudyPlace.MockExam, StudyPlace.Exam -> places?.exam == true
         StudyPlace.Speaking -> places?.speaking == true
         StudyPlace.Mistakes, StudyPlace.MindMaps -> true

@@ -8,7 +8,7 @@ type FirstChoiceScreen = Extract<PublicFirstScreen, { kind: "choice" }>;
 
 type TryLessonCandidate = { chapterTitle: string; lessonId: string; number: number };
 
-export type TryLessonPick = TryLessonCandidate & { minutes: number; screen: FirstChoiceScreen };
+export type TryLessonPick = TryLessonCandidate & { screen: FirstChoiceScreen };
 
 type OutlineChapter = { lessons: readonly { id: string }[]; title: string };
 
@@ -36,9 +36,7 @@ export async function pickTryLesson(
       const lesson = await getPublicLibraryLesson({ lessonId: candidate.lessonId });
       const screen = lesson?.firstScreen;
 
-      return lesson && screen?.kind === "choice"
-        ? { ...candidate, minutes: lesson.estimatedMinutes, screen }
-        : null;
+      return lesson && screen?.kind === "choice" ? { ...candidate, screen } : null;
     }),
   );
 

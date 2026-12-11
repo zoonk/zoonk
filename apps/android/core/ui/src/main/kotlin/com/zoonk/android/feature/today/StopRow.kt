@@ -3,8 +3,10 @@ package com.zoonk.android.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -120,7 +122,7 @@ fun StopRow(
             when {
                 stop.isOver -> null
                 locked -> ({ Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(16.dp)) })
-                else -> stop.minutes?.let { { StopMinutes(it) } }
+                else -> ({ stop.minutes?.let { StopMinutes(it) } ?: Spacer(Modifier.width(16.dp)) })
             },
         trailing = trailing,
     ) {
@@ -234,18 +236,4 @@ fun DayQueueRow(
         )
         if (!isNext && divider) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
     }
-}
-
-@Composable
-fun DayMinutes(minutes: Long) {
-    DayMinutes(minutes.toDouble())
-}
-
-@Composable
-fun DayMinutes(minutes: Double) {
-    Text(
-        text = formatMinutes(minutes, currentLocale()),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.zoonkType.data,
-    )
 }

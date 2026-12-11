@@ -3,7 +3,6 @@ import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { allowanceResponseSchema } from "./allowance";
 import { examMomentSchema } from "./exams";
 import { memoryInsightSchema } from "./memory";
-import { suggestedGoalSchema } from "./suggested-goals";
 import { uploadRequestSchema } from "./upload-request";
 
 const examSchema = examMomentSchema
@@ -11,13 +10,6 @@ const examSchema = examMomentSchema
   .meta({
     description:
       'An exam goal\'s final stretch, day before, exam day or "How did it go?"; null otherwise',
-  });
-
-const todaySuggestedGoalSchema = suggestedGoalSchema
-  .nullable()
-  .meta({
-    description:
-      "A course the learner was taking before goals existed, offered as another goal to plan until it's answered",
   });
 
 const studyWeekSchema = weekSchema
@@ -40,7 +32,6 @@ export const todayResponseSchema = todayViewSchema
     insight: memoryInsightSchema
       .nullable()
       .meta({ description: "At most one insight from recent study, until it's answered" }),
-    suggestedGoal: todaySuggestedGoalSchema,
     uploadRequest: uploadRequestSchema
       .nullable()
       .meta({

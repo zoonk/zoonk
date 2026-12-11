@@ -8,11 +8,12 @@ import {
   type FocusTestView,
 } from "./focus-test-contract";
 import { type SubjectProgress, type TestProgress } from "./focus-test-progress";
-import { START_PACE_MS, getSittingMinutes, rankFocus } from "./focus-test-rules";
+import { rankFocus } from "./focus-test-rules";
 import { type AskingNow, type SittingOffer } from "./focus-test-sitting";
 import { type FocusTestSummaryRecord } from "./focus-test-state";
 import { isSameFocus, suggestsFocus } from "./focus-test-summary";
 import { PRIOR_BELIEF, type SkillBeliefs } from "./placement-beliefs";
+import { getTestMinutes } from "./test-minutes";
 
 type NamedSubject = Pick<SubjectProgress, "areas" | "colorKey" | "key" | "name" | "shortName">;
 
@@ -186,7 +187,7 @@ function toSitting({
   asking: AskingNow;
   progress: TestProgress;
 }): FocusTestSitting | null {
-  const { paceMs, sitting, subjects } = progress;
+  const { sitting, subjects } = progress;
 
   if (!sitting) {
     return null;
@@ -198,10 +199,7 @@ function toSitting({
     answered: sitting.answered,
     hint: sitting.manyUnknown ? "manyUnknown" : null,
     id: sitting.id,
-    minutes: getSittingMinutes({
-      paceMs: sitting.kind === "first" ? START_PACE_MS : paceMs,
-      questions: sitting.left,
-    }),
+    minutes: getTestMinutes(sitting.left),
     questions: sitting.questions,
     subject: next ? toSubjectName(next) : null,
   };
@@ -212,14 +210,12 @@ function listUnasked(subjects: readonly SubjectProgress[]): SubjectProgress[] {
 }
 
 export function toFocusTestSummary({
-  dated,
   inputsKey,
   offer,
   progress,
   rows,
   settled,
 }: {
-  dated: boolean;
   inputsKey: string;
   offer: SittingOffer | null;
   progress: TestProgress;
@@ -233,15 +229,12 @@ export function toFocusTestSummary({
     complete: settled,
     inputsKey,
     offerQuestions: offer?.questions ?? null,
-    paceMs: progress.paceMs,
     quick: subjects.filter((subject) => subject.part === null).length,
-    suggested: dated
-      ? rows.map((row) => ({
-          areas: row.areas,
-          name: row.subject.name,
-          shortName: row.subject.shortName,
-        }))
-      : [],
+    suggested: rows.map((row) => ({
+      areas: row.areas,
+      name: row.subject.name,
+      shortName: row.subject.shortName,
+    })),
     total: subjects.length,
     unasked: listUnasked(subjects).length,
   };
@@ -250,7 +243,6 @@ export function toFocusTestSummary({
 export function toFocusTestView({
   asking,
   colorFor,
-  dated,
   lessonsSkipped,
   offer,
   plan,
@@ -259,7 +251,6 @@ export function toFocusTestView({
 }: {
   asking: AskingNow;
   colorFor: ExamAreaColor;
-  dated: boolean;
   lessonsSkipped: number;
   offer: SittingOffer | null;
   plan: FocusPlan;
@@ -271,11 +262,11 @@ export function toFocusTestView({
   return {
     checkpoint:
       progress.answers > 0
-        ? { focus: dated ? toFocus({ colorFor, plan, rows, subjects }) : null, lessonsSkipped }
+        ? { focus: toFocus({ colorFor, plan, rows, subjects }), lessonsSkipped }
         : null,
     offer: offer && { minutes: offer.minutes, questions: offer.questions },
     sitting: toSitting({ asking, progress }),
     subjects: subjects.map((subject) => toSubjectView(subject)),
-    suggestsFocus: suggestsFocus({ dated, subjects: subjects.length }),
+    suggestsFocus: suggestsFocus(subjects.length),
   };
 }

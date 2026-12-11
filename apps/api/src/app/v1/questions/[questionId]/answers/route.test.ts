@@ -323,10 +323,7 @@ describe("lesson question answer route", () => {
 
     vi.mocked(streamLessonQuestionAnswer).mockImplementation(() => createTestGeneration());
 
-    vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({
-      planChange: null,
-      status: "updated",
-    });
+    vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({ status: "updated" });
 
     vi.mocked(rememberLessonQuestionAnswer).mockResolvedValue([]);
   });
@@ -394,23 +391,7 @@ describe("lesson question answer route", () => {
     expect(rememberLessonQuestionAnswer).not.toHaveBeenCalled();
   });
 
-  it("sends the learner's open audience switch under a saved shared answer", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      answer: ANSWER,
-      planChange: PROPOSED_CHANGE,
-      questionId: QUESTION_ID,
-      status: "shared",
-    });
-
-    const response = await createAnswerResponse();
-    const body = await response.text();
-
-    expect(body.indexOf(`"delta":"${ANSWER}"`)).toBeGreaterThan(-1);
-    expect(body.indexOf('"type":"data-plan-change"')).toBeGreaterThan(body.indexOf(ANSWER));
-    expect(body).toContain(PROPOSED_CHANGE.id);
-  });
-
-  it("writes for a practitioner when the claim says so, and sends the switch saved with the answer", async () => {
+  it("writes for a practitioner when the claim says so", async () => {
     vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
       claim: {
         analytics: { distinctId: USER_ID },
@@ -426,21 +407,13 @@ describe("lesson question answer route", () => {
       status: "ready",
     } as never);
 
-    vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({
-      planChange: PROPOSED_CHANGE,
-      status: "updated",
-    });
-
     const response = await createAnswerResponse();
-    const body = await response.text();
+    await response.text();
     await Promise.all(afterTasks);
 
     expect(streamLessonQuestionAnswer).toHaveBeenCalledWith(
       expect.objectContaining({ practitioner: true }),
     );
-
-    expect(body.indexOf('"type":"data-plan-change"')).toBeLessThan(body.indexOf('"type":"finish"'));
-    expect(body).toContain(PROPOSED_CHANGE.id);
   });
 
   it("finishes the answer once it's saved, then sends what it changed in memory", async () => {

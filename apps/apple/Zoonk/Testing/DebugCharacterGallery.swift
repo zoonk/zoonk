@@ -219,8 +219,7 @@
           energy: 80, level: .init(brainPower: 1240, color: "yellow", level: 3)))
       let done = StoryBeat.Done(
         id: "debug-done-\(round)", brainPower: 24, correct: round.isMultiple(of: 2) ? 3 : 7,
-        total: 9, netScore: nil,
-        seconds: 360, taskKind: .learn)
+        total: 9, netScore: nil, taskKind: .learn)
 
       let duel = StoryBeat.DuelOutcome(
         id: "debug-duel-\(round)", answered: 5, badgeId: "debug-badge", brainPower: 40, correct: 4,

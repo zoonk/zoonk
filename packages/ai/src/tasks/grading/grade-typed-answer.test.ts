@@ -400,9 +400,10 @@ describe(gradeTypedAnswer, () => {
 
     const practice = await gradeTypedAnswer({ ...params, practicedLanguage: "en" });
 
-    expect(practice.systemPrompt).toBe(
-      "Grade the answer in Português Brasileiro.\nLanguage practice rules for US English.\nRegional forms.",
-    );
+    expect(practice.systemPrompt.match(/Português Brasileiro|US English/gu)).toStrictEqual([
+      "Português Brasileiro",
+      "US English",
+    ]);
 
     expect(vi.mocked(generateText).mock.calls[0]?.[0].instructions).toBe(practice.systemPrompt);
 
@@ -420,8 +421,9 @@ describe(gradeTypedAnswer, () => {
     vi.mocked(generateText).mockClear();
     const other = await gradeTypedAnswer(params);
 
-    expect(other.systemPrompt).toBe("Grade the answer in Português Brasileiro.");
-    expect(other.userPrompt).not.toContain("PRACTICED_LANGUAGE");
+    expect(other.systemPrompt.match(/Português Brasileiro|US English/gu)).toStrictEqual([
+      "Português Brasileiro",
+    ]);
 
     await expect(requestedSchemaFields()).resolves.toStrictEqual([
       "isCorrect",

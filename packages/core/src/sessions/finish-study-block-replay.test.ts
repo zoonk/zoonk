@@ -260,7 +260,6 @@ describe("finishing a block that already finished", () => {
               brainPower: 2,
               kind: "duelOutcome",
               outcome: "lost",
-              seconds: 360,
             }),
             expect.objectContaining({ kind: "week" }),
             expect.objectContaining({ color: "yellow", kind: "level" }),
@@ -333,13 +332,9 @@ describe("finishing a block that already finished", () => {
 });
 
 describe(settleOwedSessionDay, () => {
-  it("recovers the saved story and a previous release's paid milestone once", async () => {
+  it("recovers the saved story once", async () => {
     const user = await userFixture();
-
-    const session = await studySessionFixture({
-      startSnapshot: { fullMealReward: { after: 2500, before: 2499 } },
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ userId: user.id });
 
     const block = await studySessionBlockFixture({
       completedAt: new Date(),
@@ -379,9 +374,5 @@ describe(settleOwedSessionDay, () => {
       beats: [opening],
       completionId: block.id,
     });
-
-    await expect(
-      prisma.milestone.count({ where: { key: "yellow", kind: "belt", userId: user.id } }),
-    ).resolves.toBe(1);
   });
 });

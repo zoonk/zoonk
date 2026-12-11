@@ -67,9 +67,7 @@ const focusTestSittingSchema = z
         description:
           "Identifies this sitting; a start that finds it open keeps it, and the next sitting gets a new one",
       }),
-    minutes: countSchema.meta({
-      description: "About how long the questions it has left take at the learner's pace",
-    }),
+    minutes: countSchema.meta({ description: "About how long the questions it has left take" }),
     questions: countSchema.meta({
       description: "The most questions this sitting asks, fixed when it started",
     }),
@@ -83,9 +81,7 @@ const focusTestSittingSchema = z
 export type FocusTestSitting = z.infer<typeof focusTestSittingSchema>;
 
 const offerShape = {
-  minutes: countSchema.meta({
-    description: "About how long its questions take at the learner's pace",
-  }),
+  minutes: countSchema.meta({ description: "About how long its questions take" }),
   questions: countSchema,
 };
 
@@ -128,10 +124,7 @@ const focusTestCheckpointSchema = z
   .object({
     focus: focusTestFocusSchema
       .nullable()
-      .meta({
-        description:
-          "Where the plan should give more time. Null without a date or with one subject",
-      }),
+      .meta({ description: "Where the plan should give more time. Null with one subject" }),
     lessonsSkipped: countSchema.meta({
       description:
         "The plan's lessons the answers so far skip; 0 when subjects start from the basics for now",
@@ -143,7 +136,7 @@ const suggestsFocusSchema = z
   .boolean()
   .meta({
     description:
-      "The goal has a date and more than one subject, so the test's answers also say where to focus. Without it they only set where each subject starts",
+      "The goal has more than one subject, so the test's answers also say where to focus. Without it they only set where each subject starts",
   });
 
 export const focusTestViewSchema = z

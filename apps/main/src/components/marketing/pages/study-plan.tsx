@@ -60,11 +60,7 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
                 screen: "exam-question",
               },
               {
-                alt: t({
-                  description:
-                    "Describes a picture of the app for screen readers: the end of a lesson.",
-                  message: "A finished lesson: Brain Power earned and the minutes it took.",
-                }),
+                alt: t("A finished lesson, with the Brain Power it earned."),
                 screen: "lesson-done",
               },
             ]}

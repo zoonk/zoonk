@@ -2,7 +2,7 @@ import "server-only";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalNext, type GoalStop, getReviewKey } from "../set-contract";
-import { buildDailyReview, findDailyReview, getReviewMinutes } from "./daily-review";
+import { buildDailyReview, findDailyReview } from "./daily-review";
 import { type NextContext } from "./load-goal-next";
 import { type StopBlock } from "./stop-view";
 
@@ -80,7 +80,7 @@ function toReviewStop({
     key,
     kind: "review",
     lessonId: null,
-    minutes: review.questions === null ? null : getReviewMinutes(review.questions),
+    minutes: null,
     number: null,
     planItemId: null,
     questions: review.questions,
@@ -216,7 +216,5 @@ export async function sizeReviewStop(
 
   const review = await buildDailyReview(toReviewDay(input));
 
-  return (
-    review && { ...stop, minutes: getReviewMinutes(review.questions), questions: review.questions }
-  );
+  return review && { ...stop, questions: review.questions };
 }

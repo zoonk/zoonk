@@ -149,7 +149,7 @@
     <string name="certificates_recipient_name">Imię i nazwisko</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">Poziom</string>
-    <!-- Labels the day a certificate was earned. -->
+    <!-- [certificate-fact] Labels the day a certificate was earned. -->
     <string name="certificates_detail_completed">Data ukończenia</string>
     <string name="certificates_detail_lessons_studied">Przerobione lekcje</string>
     <!-- Labels how many of a certificate's lessons the learner skipped by passing their test. -->

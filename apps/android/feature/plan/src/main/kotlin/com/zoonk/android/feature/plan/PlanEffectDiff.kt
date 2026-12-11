@@ -85,20 +85,11 @@ internal fun topicNames(topics: List<String>): String {
 
 private const val TOPICS_NAMED = 3
 
-/** Main's `useAudienceText`: a switch the app offered says what it came from in the same sentence as what it does. */
+/** Main's `useAudienceText`: what switching whom the lessons are written for does. */
 @Composable
 private fun audienceText(effect: PathEffect): String? {
     val audience = effect.audience ?: return null
-    val practitioner = audience.after.value == PRACTITIONER
-    val cause = audience.cause?.value
     return stringResource(
-        when {
-            cause == "background" && practitioner -> R.string.plan_effect_audience_practitioner_background
-            cause == "background" -> R.string.plan_effect_audience_general_background
-            cause == "goDeeper" && practitioner -> R.string.plan_effect_audience_practitioner_go_deeper
-            cause == "hardLessons" && !practitioner -> R.string.plan_effect_audience_general_hard_lessons
-            practitioner -> R.string.plan_effect_audience_practitioner
-            else -> R.string.plan_effect_audience_general
-        },
+        if (audience.after.value == PRACTITIONER) R.string.plan_effect_audience_practitioner else R.string.plan_effect_audience_general,
     )
 }

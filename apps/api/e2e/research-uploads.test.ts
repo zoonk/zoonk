@@ -4,10 +4,7 @@ import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
-import {
-  goalUploadRequestResponseSchema,
-  researchResourceSchema,
-} from "../src/lib/openapi/schemas/research-sources";
+import { researchResourceSchema } from "../src/lib/openapi/schemas/research-sources";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 import { privateUploadFixture } from "./helpers/sources";
@@ -36,14 +33,14 @@ test.describe("Research upload requests API", () => {
     const api = await request.newContext({ baseURL });
     const path = `/v1/goals/${randomUUID()}/upload-request`;
 
-    const responses = await Promise.all([api.get(path), api.delete(path)]);
+    const response = await api.delete(path);
 
-    expect(responses.map((response) => response.status())).toStrictEqual([401, 401]);
+    expect(response.status()).toBe(401);
 
     await api.dispose();
   });
 
-  test("shows the ask only to its learner, and dismissing takes it away", async () => {
+  test("allows only the learner to dismiss the upload request", async () => {
     const [learner, other] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "upload-ask" }),
       createBearerLearner({ baseURL, prefix: "upload-ask-other" }),
@@ -52,36 +49,13 @@ test.describe("Research upload requests API", () => {
     const goal = await examGoalWaitingForNotice(learner.userId);
     const path = `/v1/goals/${goal.id}/upload-request`;
 
-    const [own, hidden, hiddenDismissal] = await Promise.all([
-      learner.api.get(path),
-      other.api.get(path),
-      other.api.delete(path),
-    ]);
+    const hiddenDismissal = await other.api.delete(path);
 
-    expect(own.status()).toBe(200);
-
-    expect(goalUploadRequestResponseSchema.parse(await own.json())).toStrictEqual({
-      request: {
-        examDocument: "notice",
-        goalId: goal.id,
-        goalKind: "exam",
-        language: "en",
-        reason: "noOfficialSource",
-        unreadableUpload: null,
-      },
-    });
-
-    expect([hidden.status(), hiddenDismissal.status()]).toStrictEqual([404, 404]);
+    expect(hiddenDismissal.status()).toBe(404);
 
     const dismissal = await learner.api.delete(path);
 
     expect(dismissal.status()).toBe(204);
-
-    const after = await learner.api.get(path);
-
-    expect(goalUploadRequestResponseSchema.parse(await after.json())).toStrictEqual({
-      request: null,
-    });
 
     await Promise.all([learner.api.dispose(), other.api.dispose()]);
   });
@@ -142,15 +116,6 @@ test.describe("Research upload requests API", () => {
       })
       .toEqual({ reason: "noOfficialSource", status: "needsUpload" });
 
-    const reopened = await readBody({
-      response: await learner.api.get(`/v1/goals/${goal.id}/upload-request`),
-      schema: goalUploadRequestResponseSchema,
-    });
-
-    expect(reopened).toMatchObject({
-      request: { reason: "noOfficialSource", unreadableUpload: { title: "Blurry notes" } },
-    });
-
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       researchRunId: null,
       researchUploadReason: "noOfficialSource",
@@ -209,13 +174,8 @@ test.describe("Research upload requests API", () => {
 
     await anonymous.dispose();
 
-    const [ask, link] = await Promise.all([
-      learner.api.get(`/v1/goals/${goal.id}/upload-request`),
-      prisma.goalSource.findFirst({ where: { goalId: goal.id, sourceId: upload.id } }),
-    ]);
-
-    expect(goalUploadRequestResponseSchema.parse(await ask.json())).toStrictEqual({
-      request: null,
+    const link = await prisma.goalSource.findFirst({
+      where: { goalId: goal.id, sourceId: upload.id },
     });
 
     expect(link).toMatchObject({ answeredAt: expect.any(Date), origin: "upload" });

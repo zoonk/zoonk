@@ -1,6 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
-import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,10 +13,6 @@ import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-util
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { loadGoalPreparation } from "../../preparation/_utils/load-goal-preparation";
-import {
-  listWrittenBlueprintRepairs,
-  listWrittenGoalRepairs,
-} from "../../staff/repair-written-preparation";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import reading from "../choices/_test-utils/cgu-2026-structure.json";
 import { CGU_WRITTEN_GRADING } from "../mocks/_test-utils/cgu-written";
@@ -32,8 +26,6 @@ const P2 = "Conhecimentos complementares (P2)";
 const SYSTEMS = "Tecnologia da Informação – Desenvolvimento de Sistemas";
 const CHOICE = { group: "Especialidade", subjects: [SYSTEMS] };
 const NEEDS_CHOICE = { choiceGroups: [CHOICE.group], status: "needsChoice" };
-const FIXTURE_ID_PREFIX = "ffffffff-ffff-7fff-bfff-";
-const FIXTURE_IDS_START = `${FIXTURE_ID_PREFIX}000000000000`;
 
 const LEARNER_STATES = [
   { choice: false, reread: false, scale: "levels" },
@@ -102,7 +94,6 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
 
   let blueprint = await examBlueprintFixture({
     ...identity,
-    id: `${FIXTURE_ID_PREFIX}${crypto.randomUUID().slice(-12)}`,
     identityKey: buildExamIdentityKey(identity),
     sourceId: source.id,
     structure: SAVED,
@@ -155,7 +146,6 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
   const { goal } = await unplannedGoalFixture({
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
-    id: `${FIXTURE_ID_PREFIX}${crypto.randomUUID().slice(-12)}`,
     kind: "exam",
     language: "pt",
     settings: { examChoices: choice ? [CHOICE] : [], startDate: "2026-11-08" },
@@ -171,7 +161,6 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
   });
 
   return {
-    blueprint,
     goal,
     structure,
     tasks,
@@ -350,46 +339,6 @@ describe("written preparation for the saved CGU notice", () => {
       await expect(
         startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
       ).resolves.toMatchObject(choice ? { status: "preparing" } : NEEDS_CHOICE);
-    },
-  );
-
-  it.each(LEARNER_STATES)(
-    "previews repair for objective mastery with choice=$choice and reread=$reread",
-    async ({ choice, reread }) => {
-      const { blueprint, goal, user, written } = await setup({ choice, reread });
-
-      const [skill] = written;
-
-      if (!skill) {
-        throw new Error("Expected a written skill");
-      }
-
-      const { skillId } = skill;
-
-      const [item] = await Promise.all([
-        itemFixture({ format: "trueFalse", skillId }),
-        learnerSkillFixture({ skillId, state: "mastered", userId: user.id }),
-      ]);
-
-      await Promise.all(
-        Array.from({ length: 3 }, () =>
-          attemptFixture({ answer: { value: true }, itemId: item.id, skillId, userId: user.id }),
-        ),
-      );
-
-      await expect(
-        listWrittenBlueprintRepairs({ after: FIXTURE_IDS_START }),
-      ).resolves.toMatchObject({
-        entries: expect.arrayContaining([
-          { blueprintId: blueprint.id, status: reread ? "keyed" : "needsReading" },
-        ]),
-      });
-
-      await expect(
-        listWrittenGoalRepairs({ after: FIXTURE_IDS_START, apply: false }),
-      ).resolves.toMatchObject({
-        entries: expect.arrayContaining([{ goalId: goal.id, skills: 1, status: "eligible" }]),
-      });
     },
   );
 });

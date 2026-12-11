@@ -14,7 +14,6 @@ import { getLevelTestStart } from "./_utils/level-test-start-score";
 import { levelTestDetailsWithProgress, readLevelTestProgress } from "./_utils/level-test-state";
 import { getLanguageLevelTest } from "./get-language-level-test";
 import { LANGUAGE_LEVEL_TEST_OFFER, type LevelTestProgress } from "./level-test-contract";
-import { isOpenLevelTestOut } from "./level-test-out-contract";
 import { readLevelTestAttempts } from "./read-level-test-summary";
 
 async function oweLevelTestPreparation({
@@ -56,11 +55,7 @@ export async function startLanguageLevelTest({ goalId }: { goalId: string }) {
 
   const selected = await writeLearnerChange({ userId }, async (db) => {
     const current = await db.goal.findUniqueOrThrow({ where: { id: goalId, userId } });
-    const { attempt, testOut } = readLevelTestAttempts(current);
-
-    if (isOpenLevelTestOut(testOut)) {
-      return unchanged(null);
-    }
+    const { attempt } = readLevelTestAttempts(current);
 
     if (attempt?.attemptId && !attempt.result) {
       return unchanged({ attemptId: attempt.attemptId, opened: false as const });

@@ -55,7 +55,6 @@ export async function LibraryLessonPage({
   const firstScreen = (
     <LessonFirstScreen
       lessonId={lesson.id}
-      minutes={lesson.estimatedMinutes}
       origin={getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug })}
       playerPath={playerPath}
       screen={lesson.firstScreen}
@@ -91,7 +90,6 @@ export async function LibraryLessonPage({
               description: lesson.description,
               language: course.language,
               level: levelLabels[chapter.level],
-              minutes: lesson.estimatedMinutes,
               name: lesson.title,
               teaches: ideas,
               url: urls.canonical,

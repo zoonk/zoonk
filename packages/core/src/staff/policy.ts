@@ -68,8 +68,8 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   StepVariant: ["key"],
   StepVariantGeneration: ["key"],
   TargetCutoff: ["targetKey"],
-  TestSubmissionClaim: ["key"],
   WarmUp: ["identityKey"],
+  WorkClaim: ["key"],
 };
 
 export const staffCredentialPolicy = { excludedModels, reviewedFields, strippedFields };

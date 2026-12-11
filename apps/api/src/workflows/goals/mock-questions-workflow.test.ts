@@ -208,8 +208,6 @@ describe(mockSupplyWorkflow, () => {
         "recordMockListening:completed",
         "mockPaperReady:completed",
       ]);
-
-      expect(writeMockQuestions).toHaveBeenCalledTimes(2);
     });
 
     it.each([

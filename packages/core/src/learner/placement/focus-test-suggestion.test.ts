@@ -1,7 +1,5 @@
 import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
-import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
@@ -10,7 +8,6 @@ import { changeGoalPath } from "../../plans/change-goal-plan";
 import { decidePathChange } from "../../plans/decide-plan-change";
 import * as proposals from "../../plans/propose-plan-change";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
-import { settleFocusTestAfterSession } from "./_utils/settle-focus-test";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
 import { NEW_FOCUS_TEST_RECORD, readFocusTestRecord } from "./focus-test-state";
@@ -424,34 +421,6 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     await expect(read(goal.id)).resolves.toStrictEqual({
       changes: ["declined", "undone"],
       focus: "declined",
-    });
-  });
-
-  it("proposes when a session that asked test questions ends, never while it asks", async () => {
-    const { goal, user } = await shortPlanExamGoalFixture({ goal: SHOWN });
-
-    const [item, session] = await Promise.all([
-      prisma.item.findFirstOrThrow({ where: { examBlueprintId: goal.examBlueprintId } }),
-      studySessionFixture({ goalId: goal.id, localDate: new Date(), userId: user.id }),
-    ]);
-
-    await attemptFixture({
-      answer: { dontKnow: true },
-      isCorrect: false,
-      isPlacement: true,
-      itemId: item.id,
-      skillId: item.skillId,
-      studySessionId: session.id,
-      userId: user.id,
-    });
-
-    await expect(read(goal.id)).resolves.toStrictEqual({ changes: [], focus: "suggested" });
-
-    await settleFocusTestAfterSession({ goalId: goal.id, sessionId: session.id, userId: user.id });
-
-    await expect(read(goal.id)).resolves.toStrictEqual({
-      changes: ["proposed"],
-      focus: "proposed",
     });
   });
 });

@@ -6,8 +6,7 @@ import {
   toOrderCandidates,
 } from "@zoonk/core/library/language/sentence-orders";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { readCriteria } from "../plain-language-criterion";
-import { SENTENCE_ORDERS_SCORE_CATEGORIES } from "./score-categories";
+import { SENTENCE_ORDERS_CRITERIA } from "./criteria";
 import {
   type CheckedSentenceOrders,
   checkLanguageSentenceOrders,
@@ -40,7 +39,7 @@ export const languageSentenceOrdersTask: Task<
   SentenceOrdersExpected
 > = {
   codeChecks: checkLanguageSentenceOrders,
-  criteria: readCriteria(SENTENCE_ORDERS_SCORE_CATEGORIES),
+  criteria: SENTENCE_ORDERS_CRITERIA,
   description:
     "Generate other word orders for a lesson's sentences and their translations, keep the buildable ones and review them, so learners building them from tiles aren't marked wrong for a correct order",
   generate: generateCheckedOrders,
@@ -61,6 +60,5 @@ export const languageSentenceOrdersTask: Task<
   },
   requiresAnswerKeyCheck: true,
   score: scoreLanguageSentenceOrders,
-  scoreCategories: SENTENCE_ORDERS_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

@@ -12,16 +12,11 @@ import { getDailySpendBudgetMicros } from "../entitlements/limits";
 import { updateMemoryFact } from "../memory/update-memory-fact";
 import { updateMemorySettings } from "../memory/update-memory-settings";
 import { changeOwnLevel } from "../plans/change-own-level";
-import { decidePathChange } from "../plans/decide-plan-change";
 import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
 import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
 import { skipProfileQuestions } from "../profile/questions/skip-profile-questions";
 import { loadGoalCountryViews } from "./_utils/goal-country-views";
-import {
-  judgeGoalAudience,
-  offerSavedGoalAudience,
-  saveGoalAudienceVerdict,
-} from "./goal-audience-judgment";
+import { judgeGoalAudience, saveGoalAudienceVerdict } from "./goal-audience-judgment";
 import { readGoalAudienceWait, startGoalAudienceBuild } from "./goal-audience-wait";
 
 function result(practitioner: boolean): Awaited<ReturnType<typeof judgePractitionerAudience>> {
@@ -94,8 +89,6 @@ describe("waiting for audience evidence", () => {
       goalId: goal.id,
       graph: { skills: plannedSkills([await skillFixture()]) },
     });
-
-    await offerSavedGoalAudience(goal.id);
 
     await expect(loadGoalCountryViews({ goals: [revealed] })).resolves.toMatchObject([
       { audience: null },
@@ -426,63 +419,10 @@ describe("judging the current evidence", () => {
     }
   });
 
-  it("makes the offer on a later day without judging the same evidence again", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    const today = new Date("2026-10-20T16:00:00Z");
-    const tomorrow = new Date("2026-10-21T03:00:00Z");
-    vi.setSystemTime(today);
-
-    try {
-      const { goal, user } = await setupDoctorGoal({
-        planRevealedAt: today,
-        timezone: "America/Sao_Paulo",
-      });
-
-      const plan = await planFixture({
-        goalId: goal.id,
-        graph: { skills: plannedSkills([await skillFixture()]) },
-      });
-
-      await prisma.planChange.create({
-        data: {
-          kind: "edited",
-          payload: { livingPlanDay: "2026-10-20", operations: [], source: "livingPlan" },
-          planId: plan.id,
-          reason: "A topic came back.",
-          status: "applied",
-        },
-      });
-
-      vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
-      await replyWithJob("Family doctor");
-      await finishJudging(goal.id);
-
-      await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(1);
-
-      await expect(listOwed(user.id)).resolves.toContainEqual({
-        input: { goalId: goal.id, offerAt: tomorrow.toISOString() },
-        key: `${goal.id}:offer:${tomorrow.toISOString()}`,
-        kind: "judgeGoalAudience",
-      });
-
-      vi.setSystemTime(tomorrow);
-      await offerSavedGoalAudience(goal.id);
-      await offerSavedGoalAudience(goal.id);
-
-      await expect(
-        prisma.planChange.findMany({ where: { planId: plan.id, status: "proposed" } }),
-      ).resolves.toMatchObject([{ payload: { audienceDay: "2026-10-21", source: "audience" } }]);
-
-      expect(judgePractitionerAudience).toHaveBeenCalledOnce();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("retires an inferred offer when the learner withdraws its only supporting fact", async () => {
+  it("clears the verdict when the learner withdraws its only supporting fact", async () => {
     const { goal, user } = await setupDoctorGoal({ planRevealedAt: new Date() });
 
-    const plan = await planFixture({
+    await planFixture({
       goalId: goal.id,
       graph: { skills: plannedSkills([await skillFixture()]) },
     });
@@ -496,26 +436,8 @@ describe("judging the current evidence", () => {
     vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
     await finishJudging(goal.id);
 
-    const offer = await prisma.planChange.findFirstOrThrow({
-      where: { planId: plan.id, status: "proposed" },
-    });
-
     await updateMemoryFact({ factId: fact.id, input: { category: "context" } });
-
-    await expect(
-      decidePathChange({
-        changeId: offer.id,
-        decision: { quote: null, status: "applied", timeZone: "UTC" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ change: { status: "replaced" }, status: "updated" });
-
     await finishJudging(goal.id);
-    await offerSavedGoalAudience(goal.id);
-
-    await expect(
-      prisma.planChange.findUniqueOrThrow({ where: { id: offer.id } }),
-    ).resolves.toMatchObject({ status: "replaced" });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       audienceEvidenceHash: null,
@@ -578,8 +500,8 @@ describe("judging the current evidence", () => {
     });
   });
 
-  it("offers a single change after reveal and never offers the same declined evidence again", async () => {
-    const { goal } = await setupDoctorGoal({ planRevealedAt: new Date(), timezone: "UTC" });
+  it("records a verdict after reveal without changing the plan the learner has seen", async () => {
+    const { goal, user } = await setupDoctorGoal({ planRevealedAt: new Date(), timezone: "UTC" });
 
     const plan = await planFixture({
       goalId: goal.id,
@@ -590,37 +512,15 @@ describe("judging the current evidence", () => {
     await replyWithJob("Family doctor");
     await finishJudging(goal.id);
 
-    const change = await prisma.planChange.findFirstOrThrow({
-      where: { planId: plan.id, status: "proposed" },
-    });
+    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
 
-    const judged = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-    expect(change.payload).toMatchObject({
-      audienceDay: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u),
-      audienceEvidence: expect.stringMatching(/^verdict:/u),
-      operations: [{ audience: "practitioner", kind: "setAudience" }],
-    });
-
-    expect(JSON.stringify(change.payload)).not.toContain(judged.audienceEvidenceHash);
-
-    await decidePathChange({
-      changeId: change.id,
-      decision: { status: "declined" },
-      goalId: goal.id,
-    });
-
-    await finishJudging(goal.id);
-
-    await expect(prisma.planChange.findMany({ where: { planId: plan.id } })).resolves.toMatchObject(
-      [{ id: change.id, status: "declined" }],
+    await expect(listOwed(user.id)).resolves.not.toContainEqual(
+      expect.objectContaining({ kind: "rebuildGoalCurriculum" }),
     );
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       audience: null,
       audienceJudgedPractitioner: true,
     });
-
-    expect(judgePractitionerAudience).toHaveBeenCalledOnce();
   });
 });

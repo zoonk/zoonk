@@ -5,7 +5,6 @@ import { type CompletionStory } from "@zoonk/core/sessions/completion-story-cont
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
-import { type TestOutStart } from "../_components/test-out-start-link";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
 import { FailedMoment } from "./failed-moment";
@@ -21,7 +20,6 @@ type LessonMomentCompletion = {
     | (ProgressCelebration & {
         brainPower: number;
         finishedChapter: FinishedChapter | null;
-        seconds: number;
         story?: CompletionStory;
         studyBlock: StudyMomentView | null;
       })
@@ -44,7 +42,6 @@ export function LessonMoment({
   offer = null,
   onContinue,
   onRetry,
-  onStartTestOut,
 }: {
   answers: { correct: number; total: number };
   buddy: LearnBuddy | null;
@@ -56,7 +53,6 @@ export function LessonMoment({
   offer?: ReactNode;
   onContinue: (moment?: StoryMoment) => Promise<boolean>;
   onRetry: () => void;
-  onStartTestOut: (chapterId: string) => Promise<TestOutStart>;
 }) {
   const t = useExtracted();
   const { track } = useLearnAnalytics();
@@ -103,7 +99,6 @@ export function LessonMoment({
       moment={moment}
       offer={offer}
       onContinue={onContinue}
-      onStartTestOut={onStartTestOut}
       openingSound={false}
       testedOut={completion.testedOut}
     />

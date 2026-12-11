@@ -37,8 +37,7 @@
   "session_stop_real_paper": "6617e84abb18a290f6f5679b947d48ab7864bcbe6092ab2bfb44e65a5abc37d9",
   "session_stop_test": "159b305fb6b10c4cd7ee55f2ef817b9dd9ace7204eae3e3fa76b992ebd10aafa",
   "session_stop_test_every_topic": "a707558140951eb83b7977481d65d09aef3bdc42d7047cbfcbfff639dbca743e",
-  "session_summary_tomorrow": "9076007757c181efe94f1b57d6c5d221a14738817320dc4d3217bd9e49e7e0c2",
-  "session_test_out_this_chapter": "e7eed6620339399ae25cf7f3d444065b3417ce0d4b3f8672a8fc08380cdbcb0b"
+  "session_summary_tomorrow": "9076007757c181efe94f1b57d6c5d221a14738817320dc4d3217bd9e49e7e0c2"
 }
 -->
 <resources>
@@ -86,8 +85,6 @@
     <string name="session_review_intro_early">Öğrendiklerini unutmaman için daha önce çalıştığın konulardan sorular.</string>
     <string name="session_next_writing_note">Dersin genellikle birkaç dakika içinde hazır olur.</string>
     <string name="session_next_lesson_ready">Dersin hazır.</string>
-    <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
-    <string name="session_test_out_this_chapter">Bu üniteyi zaten biliyor musun?</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">Şimdi tekrar yap</string>
     <!-- [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done. -->

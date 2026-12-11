@@ -152,7 +152,6 @@
   "player_stated": "5ccbb504e59f2fc1de6aa96533cd785c73a0e8d864b3cab758ce77ca2fef651e",
   "player_summary": "c9948aea0fc2f66f20c56d44f9f820d3eedf155673b2cf098077f293e08cad9c",
   "player_summary_ideas": "107b97c9f1cb79aefb3f136599e3fafa88dea703f9844cfcabaed4c2ee610a3b",
-  "player_time_studied": "a0bb81d4cc87e2b700ed5685920aad21ef29b5469765e79e2238139cc8ae56c4",
   "player_try_again": "15616f615798b3e4fa10c8cd7edd6c3cb104abb7286053754a2931b0bb5bb4b7",
   "player_turn_back_on": "b309ba6cf38335f32201042a965519195676036dfb9856c7f685a7b615b11fd0",
   "player_unchecked_already_checked": "5c90f03871e1fd1aad6f15733b451725c77705daf5e638c913405e910eba78e1",
@@ -403,8 +402,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_saving_progress">Wir speichern deinen Fortschritt…</string>
     <string name="player_save_failed">Das hat nicht geklappt. Deine Antworten bleiben erhalten.</string>
     <string name="player_lesson_not_saved">Deine Lektion ist noch nicht gespeichert</string>
-    <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
-    <string name="player_time_studied">%1$s gelernt</string>
     <string name="player_next_lesson">Nächste Lektion</string>
     <string name="player_back_to_chapter">Zurück zum Kapitel</string>
     <string name="player_back_to_unit">Zurück zur Einheit</string>

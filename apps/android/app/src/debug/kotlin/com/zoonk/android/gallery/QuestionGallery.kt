@@ -26,7 +26,6 @@ import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.NumericEntry
 import com.zoonk.android.feature.questions.NumericUnit
-import com.zoonk.android.feature.questions.PlacementNote
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionExplain
@@ -308,7 +307,6 @@ internal fun QuestionFeedbacks() {
 @Composable
 internal fun QuestionMaterials() {
     Samples {
-        PlacementNote()
         QuotedSource(citation)
         ItemSupport(numeric)
         ItemSetText(

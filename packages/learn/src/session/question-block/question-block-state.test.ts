@@ -21,7 +21,6 @@ function question(itemId: string, answered: { blank: boolean; isCorrect: boolean
     left: null,
     mistakeId: null,
     options: ["A", "B"],
-    placement: false,
     question: `Question ${itemId}?`,
     quoted: false,
     right: null,

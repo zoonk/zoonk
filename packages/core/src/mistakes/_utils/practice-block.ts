@@ -57,7 +57,7 @@ export async function addUncheckedBlockMistakes(
   { blockId, mistakeIds, userId }: { blockId: string; mistakeIds: string[]; userId: string },
 ): Promise<boolean> {
   const block = await tx.studySessionBlock.findFirst({
-    where: { id: blockId, session: { userId }, status: { in: ["active", "pending"] } },
+    where: { id: blockId, session: { userId }, status: "active" },
   });
 
   const payload = block ? readBlockPayload(block) : null;

@@ -5,6 +5,7 @@ import {
   type MockSectionView,
 } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { type LevelTestResult } from "@zoonk/core/language/level-test/level-test-contract";
+import { type TestOutRecord } from "@zoonk/learn/questions/test-out-run";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { getExampleTargetLanguage } from "./demo-certificate-story";
@@ -12,31 +13,18 @@ import { getExampleTargetLanguage } from "./demo-certificate-story";
 /** The language level test's result: the levels it found, what it skipped and the first lesson left. */
 export type DemoLevelStory = { result: LevelTestResult; targetLanguage: string };
 
-/** What a test-out ends on: the lessons of a part the learner already knew, now skipped. */
-export type DemoTestOutStory = {
-  answered: number;
-  attemptId: string;
-  level: "B2";
-  next: null;
-  preparing: false;
-  result: { changeId: null; finishedAt: string; lessonsSkipped: number; topicsSkipped: string[] };
-  total: number;
-};
+/** What a test-out ends on: every answer right, and the lessons of a part the learner already knew skipped. */
+export type DemoTestOutStory = TestOutRecord;
 
 export function getTestOutStory(): DemoTestOutStory {
   return {
     answered: 10,
-    attemptId: "00000000-0000-4000-8000-0000000005b1",
-    level: "B2",
-    next: null,
-    preparing: false,
-    result: {
-      changeId: null,
-      finishedAt: "2026-11-18T18:30:00.000Z",
-      lessonsSkipped: 12,
-      topicsSkipped: [],
-    },
+    changeId: null,
+    correct: 10,
+    passed: true,
+    skippedLessons: 12,
     total: 10,
+    undone: false,
   };
 }
 

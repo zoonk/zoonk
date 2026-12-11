@@ -38,9 +38,7 @@ describe("staff mind map examples", () => {
 
     expect(refused.status).toBe(403);
 
-    await expect(refused.json()).resolves.toMatchObject({
-      error: { code: "REPAIR_SCOPE_REQUIRED" },
-    });
+    await expect(refused.json()).resolves.toMatchObject({ error: { code: "SCOPE_REQUIRED" } });
 
     await expect(
       call({ maps: [exampleWith("//example.com/en-atom.webp")] }),

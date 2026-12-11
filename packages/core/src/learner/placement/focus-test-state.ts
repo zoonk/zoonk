@@ -27,9 +27,8 @@ const summarySchema = z.object({
   inputsKey: z.string().nullable().default(null),
   /** The questions a start would open with no sitting open; null when nothing can be asked. */
   offerQuestions: z.int().min(1).nullable(),
-  paceMs: z.number().positive(),
   quick: z.int().min(0),
-  /** The subjects a short plan should focus, the most needed first; empty without a date. */
+  /** The subjects the plan should focus, the most needed first. */
   suggested: z.array(suggestedSubjectSchema),
   total: z.int().min(0),
   /** Subjects quick questions can check that have no test answer yet. */

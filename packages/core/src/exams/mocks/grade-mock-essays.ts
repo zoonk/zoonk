@@ -171,7 +171,7 @@ export async function gradeMockEssays({
   try {
     await gradeEssays({ admissionId, essays: claimed, mock, owned, timeZone });
   } finally {
-    await releaseEssayGradeClaims({ attemptIds: claimed.map((essay) => essay.attemptId), userId });
+    await releaseEssayGradeClaims(claims);
   }
 
   return { status: "graded" };

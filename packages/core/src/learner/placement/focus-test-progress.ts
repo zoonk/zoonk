@@ -1,10 +1,5 @@
 import { type TestSkillAnswers } from "./_utils/placement-evidence";
-import {
-  MAX_SUBJECT_QUESTIONS,
-  type SittingKind,
-  getPaceMs,
-  hasUnknownStreak,
-} from "./focus-test-rules";
+import { MAX_SUBJECT_QUESTIONS, type SittingKind, hasUnknownStreak } from "./focus-test-rules";
 import { type FocusTestRecord } from "./focus-test-state";
 import { type TestSubject } from "./focus-test-subjects";
 import { type SkillStatuses } from "./placement-status";
@@ -32,7 +27,6 @@ type SittingProgress = {
 
 export type TestProgress = {
   answers: number;
-  paceMs: number;
   sitting: SittingProgress | null;
   subjects: SubjectProgress[];
 };
@@ -59,7 +53,7 @@ function toSubjectProgress({
         .reduce((sum, answer) => sum + answer.answered, 0),
     ),
     asked: own.reduce((sum, answer) => sum + answer.answered, 0),
-    dontKnow: own.reduce((sum, answer) => sum + answer.answered - answer.paceAnswers, 0),
+    dontKnow: own.reduce((sum, answer) => sum + answer.dontKnow, 0),
     missed: own.some((answer) => answer.right < answer.answered),
     right: own.reduce((sum, answer) => sum + answer.right, 0),
     sittingAnswers: own.reduce((sum, answer) => sum + answer.sittingAnswers, 0),
@@ -81,14 +75,11 @@ export function getTestProgress({
   sittingOutcomes: readonly ("correct" | "dontKnow" | "wrong")[];
 }): TestProgress {
   const answered = testSkills.reduce((sum, skill) => sum + skill.answered, 0);
-  const paceAnswers = testSkills.reduce((sum, skill) => sum + skill.paceAnswers, 0);
-  const durationMs = testSkills.reduce((sum, skill) => sum + skill.paceDurationMs, 0);
   const sittingAnswers = testSkills.reduce((sum, skill) => sum + skill.sittingAnswers, 0);
   const sitting = record?.sitting ?? null;
 
   return {
     answers: answered,
-    paceMs: getPaceMs({ answers: paceAnswers, durationMs }),
     sitting: sitting && {
       answered: sittingAnswers,
       id: sitting.id,

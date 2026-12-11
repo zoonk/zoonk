@@ -3,10 +3,8 @@ import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view"
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
   CURRENT_ROW_CLASS,
@@ -18,8 +16,8 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { Page, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
+import { PageSectionTitle } from "@zoonk/learn/_components/page";
+import { TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
 import { TodayShell } from "@zoonk/learn/today/today-shell";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
@@ -29,7 +27,7 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { LearnNotFound } from "../_components/learn-not-found";
 import { type ReminderGoal, ReminderGoalNotice } from "./reminder-goal-notice";
-import { SuggestedGoalClient, TodayClient } from "./today-client";
+import { TodayClient } from "./today-client";
 import { TodayGoalPaused } from "./today-goal-paused";
 import { TodayOnboardingLeft, readOnboardingLeft } from "./today-onboarding-left";
 import { TodayPreparingClient } from "./today-preparing-client";
@@ -39,17 +37,6 @@ import { type UnfinishedGoal, UnfinishedGoalNotice } from "./unfinished-goal-not
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t("Today") };
-}
-
-async function SuggestedGoalToday({ suggestion }: { suggestion: SuggestedGoalView }) {
-  const [t, buddy] = await Promise.all([getExtracted(), getLearnerBuddy()]);
-
-  return (
-    <Page className="gap-5">
-      <TodayPageHeader art={<TitleBuddy buddy={buddy} />} title={t("Today")} />
-      <SuggestedGoalClient suggestion={suggestion} />
-    </Page>
-  );
 }
 
 type Explanation = { id: string; title: string };
@@ -189,10 +176,6 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
       {unfinished}
     </>
   );
-
-  if (result.status === "noGoal" && result.suggestedGoal) {
-    return <SuggestedGoalToday suggestion={result.suggestedGoal} />;
-  }
 
   if (result.status === "noGoal") {
     const draft = await unfinishedGoal;

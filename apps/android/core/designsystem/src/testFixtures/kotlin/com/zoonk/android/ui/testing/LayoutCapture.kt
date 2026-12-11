@@ -1097,9 +1097,7 @@ internal object LayoutCapture {
 
 /**
  * Writes a review picture and, when it came from [captureRender] while `-Pzoonk.shots` is set, its layout
- * capture beside it (`<name>.json`, which `pnpm verify:alignment` reads), with the picture's manifest item:
- * the file's hash and the build the test ran from (`zoonk.build.commit`, and a digest of uncommitted
- * changes or "clean").
+ * capture beside it (`<name>.json`, which `pnpm verify:alignment` reads), with the picture's file and hash.
  */
 fun writeRender(
     file: File,
@@ -1118,15 +1116,10 @@ fun writeRender(
         Json.obj(
             "file" to file.name,
             "sha256" to sha,
-            "build" to
-                Json.obj(
-                    "commit" to System.getProperty("zoonk.build.commit").orEmpty().ifEmpty { "unknown" },
-                    "uncommitted" to System.getProperty("zoonk.build.uncommitted").orEmpty().ifEmpty { "unknown" },
-                ),
         )
     // A picture that isn't the frame captureRender copied (a copy, or several windows drawn together) says so.
     val capture = LayoutCapture.of(bitmap) ?: LayoutCapture.notMeasured(NOT_ONE_FRAME)
-    // The capture is the shared report's capture file; `picture` is its PNG's manifest item.
+    // The capture is the shared report's capture file; `picture` names its PNG.
     File(file.parentFile, file.nameWithoutExtension + ".json").writeText("{\"picture\":${item.json},${capture.removePrefix("{")}\n")
 }
 

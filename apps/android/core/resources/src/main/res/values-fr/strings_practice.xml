@@ -8,7 +8,6 @@
   "practice_done_review": "c0ed4c305a02a183f4709657c03c947ba2a86c0e94c0722d2d8faa18ea5f2125",
   "practice_done_title": "48dc429c4408e302cbb06c4240e84313c9ffd2df5603b1cc89380bde44e62c3a",
   "practice_finish": "2a0892e4f4042c35a8ded465e06f28b1ed4a938c3ae1648448b446338137bb41",
-  "practice_finish_now": "0455693431e5cf8fb94726c040ca32ff17f5d8f5363eefb968d496218dc35ffb",
   "practice_finish_ready_detail": "3519650036cef727ded8b3479d7ef4829f769f1b02a19a8b82446369340e6667",
   "practice_finish_ready_title": "018e4c22b8531efd14a0510b8fc3edfaff28b0305b556aa61717f7da02c6ae34",
   "practice_leave_saved": "6611c4014ad677f3b9ac599503de5a9a359f55e1b5b67d3695a4a6b188b9ae90",
@@ -36,7 +35,6 @@
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Suivant</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
-    <string name="practice_finish_now">Terminer avec ces réponses</string>
     <string name="practice_undo">Annuler</string>
     <string name="practice_undo_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <string name="practice_count">%1$d sur %2$d</string>

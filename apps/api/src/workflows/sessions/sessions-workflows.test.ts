@@ -425,42 +425,6 @@ describe(sessionPreparationWorkflow, () => {
     expect(JSON.stringify(vi.mocked(start).mock.calls)).not.toContain(later.id);
   });
 
-  it("outlines today's stand-in as the band the learner waits on", async () => {
-    const user = await userFixture();
-
-    const [goal, course, skill] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      courseFixture({ outlineStatus: "completed" }),
-      skillFixture(),
-    ]);
-
-    const plan = await planFixture({
-      goalId: goal.id,
-      graph: {
-        phases: [{ milestone: null, name: "Base" }],
-        skills: [
-          {
-            area: null,
-            courseIds: [course.id],
-            lessons: 4,
-            name: skill.name,
-            phase: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
-      },
-    });
-
-    await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
-
-    await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
-
-    expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
-      expect.objectContaining({ background: false, courseId: course.id, waitedSkillId: skill.id }),
-    ]);
-  });
-
   it.each([{ background: false, when: "today" }])(
     "outlines the next chapter of a language skill whose stand-in is due $when",
     async ({ background }) => {

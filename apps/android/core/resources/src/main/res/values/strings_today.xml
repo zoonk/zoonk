@@ -33,12 +33,6 @@
     <string name="today_open_failed">We couldn\'t open the next step. Try again.</string>
     <string name="today_step_open_failed">We couldn\'t open this step. Try again.</string>
 
-    <!-- %1$s is a course's title. -->
-    <string name="today_suggested_goal_question">Continue %1$s?</string>
-    <string name="today_suggested_goal_detail">Build a plan in 1 minute.</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="today_suggested_goal_accept">Start</string>
-    <string name="today_not_now">Not now</string>
     <string name="today_save_failed">That didn\'t save. Try again.</string>
 
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
@@ -63,7 +57,6 @@
     <string name="today_take_mock">Take a mock exam</string>
     <string name="today_continue_mock">Continue your mock exam</string>
     <string name="today_notice_exam">Your exam</string>
-    <string name="today_notice_suggested_goal">Suggested goal</string>
     <string name="today_insight_label">From your recent answers</string>
     <string name="today_insight_got_it">Got it</string>
     <string name="today_noted">Noted.</string>

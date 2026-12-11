@@ -28,11 +28,9 @@
   "today_mistakes_ready": "86d7650f6015c640ef67f4cbb91ea728eef4eee7a6c0c97a1ad53aae5b12ebbf",
   "today_next_lessons": "ab4ad78f8dfc3d452e71e88baf6a04ef3ee7f5a4a1de71ea5abdf445edc60729",
   "today_next_preparing": "99e3db3d6fc3df7aebd127fac65a88dabbca4f3d34f53b15b8bbff5da3b20f44",
-  "today_not_now": "eb4aba4ca25bfc6888c4412a27848f0c6b6942b89b5ae749f19a0c5880fe8766",
   "today_noted": "3f841ee338d5fb3ef3c1f1d38f4f30710c4aca42440911d518be5adde9203ca5",
   "today_notice_exam": "4276446a612d60ded2fb121da245d629a39be05fa203f3b9f3ef3de03ffbec70",
   "today_notice_exam_choice": "287f434fd4ee0a75aa9254af652a43388e958879a04a80a206fe94592aeb7aed",
-  "today_notice_suggested_goal": "cc64284cf211572c9d3b3c904bb586f005c3642ddbecb34ea8c825913c8821d6",
   "today_open_failed": "002ad9b0a8e77de44ef56ef4c84e7a864e53637471e8840bd2feb586b5a865be",
   "today_paused_title": "9b49bd41432e8c794f64e0ad79d14ac94dc9506c640043c3f759814c17aeb916",
   "today_plan_finished": "a7707277022cf6c72fbe5960478e8c23f67ebbc1671e4fa6e46b160d9821a402",
@@ -53,9 +51,6 @@
   "today_step_next": "565ec18b1fea89f3c8e3846f16c35926b4d93874d974a9a584b4a2a312b41228",
   "today_step_open_failed": "5049e930375960e8f1fbf788b5c4565e4ff97ce8c9bb55fa9055c8690dbf7375",
   "today_step_skipped": "fbfd1aa78263311f89a86ae3706664a1bda6790c5f2d0e726a5458cc3d31255c",
-  "today_suggested_goal_accept": "f300e5ea5af9c1c870b4b539e75c5036fefc2c271ffc29dfbd655d100dbb03c8",
-  "today_suggested_goal_detail": "41b799f8863a6d2fa7cff3c7ee3a71d7ddf9149885698c5e06b7d5456bd83f48",
-  "today_suggested_goal_question": "7da9722cd27e1475ec43c3ca65f897918eec2e632fb93bf71341e0d6f1153949",
   "today_take_mock": "a26b662500481679378e5d59c8312ac637a20e86e86eb135a88a25b1bae6dbd7",
   "today_title": "3e44fea6c603f0bd840cc45c505c065a1a34db58f9dca0c8c992872480d8e113",
   "today_undo": "72156bf0e257c1f3b56ba11d75b85df7977376f38e67aea8d7a1629c65aa4a58",
@@ -98,12 +93,6 @@
     <string name="today_get_lessons">レッスンを用意する</string>
     <string name="today_open_failed">次のステップに進めませんでした。もう一度試してください。</string>
     <string name="today_step_open_failed">このステップを開けませんでした。もう一度お試しください。</string>
-    <!-- %1$s is a course's title. -->
-    <string name="today_suggested_goal_question">%1$sを続けますか？</string>
-    <string name="today_suggested_goal_detail">1分で学習計画が作れます。</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="today_suggested_goal_accept">始める</string>
-    <string name="today_not_now">今はやめておく</string>
     <string name="today_save_failed">保存できませんでした。もう一度お試しください。</string>
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">目標「%1$s」を達成しました。</string>
@@ -126,7 +115,6 @@
     <string name="today_take_mock">模試を受ける</string>
     <string name="today_continue_mock">模試を再開する</string>
     <string name="today_notice_exam">試験</string>
-    <string name="today_notice_suggested_goal">おすすめの目標</string>
     <string name="today_insight_label">最近の回答から</string>
     <string name="today_insight_got_it">OK</string>
     <string name="today_noted">わかりました。</string>

@@ -49,7 +49,6 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -200,23 +199,15 @@ private fun LessonFirstScreen(
     started: Boolean,
 ) {
     val lessonId = lesson.id.toString()
-    val minutes = lesson.estimatedMinutes.toInt()
-    val note =
-        listOfNotNull(
-            pluralStringResource(R.plurals.catalog_lesson_minutes, minutes, minutes),
-            null,
-        ).joinSentences()
     val start = @Composable {
         // A lesson not written yet says it starts writing; one with a first screen, that it opens.
         val label = if (lesson.firstScreen == null) R.string.catalog_start_this_lesson else R.string.catalog_start_lesson
         Button(onClick = { navigator.open(AppRoute.Lesson(lessonId, fromCatalog = true)) }) { Text(stringResource(label)) }
-        Spacer(Modifier.size(16.dp))
-        LineWithIcon(R.drawable.ic_play_circle, note, style = MaterialTheme.typography.bodySmall)
     }
 
     when (val screen = lesson.firstScreen) {
         is CatalogLessonFirstScreen.CatalogFirstQuestionValue -> {
-            FirstQuestion(app, navigator, lessonId, lesson.estimatedMinutes, screen.value, started)
+            FirstQuestion(app, navigator, lessonId, screen.value, started)
         }
 
         is CatalogLessonFirstScreen.CatalogFirstTextValue -> {

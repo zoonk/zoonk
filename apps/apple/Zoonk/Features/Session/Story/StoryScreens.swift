@@ -108,14 +108,6 @@ private struct StoryDoneScreen: View {
         }
 
         answers
-
-        if let seconds = done.seconds, seconds > 0 {
-          StageTimeReadout(
-            minutes: Int((Double(seconds) / 60).rounded()),
-            label: Text(
-              "time", tableName: "Session",
-              comment: "Under a duration such as \"6 min\": how long the task just finished took."))
-        }
       }
     }
   }

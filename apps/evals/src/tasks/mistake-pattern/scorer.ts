@@ -7,7 +7,6 @@ import {
 } from "@zoonk/ai/tasks/language/mistake-pattern";
 import { isWellFormedDrillQuestion } from "@zoonk/ai/tasks/language/mistake-pattern-rules";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { MISTAKE_PATTERN_SCORE_CATEGORIES } from "./score-categories";
 
 export type MistakePatternExpected = Pick<FindMistakePatternSchema, "kind" | "mistakeNumbers">;
 
@@ -126,10 +125,14 @@ export const checkMistakePatternOutput: TaskCodeChecks<MistakePatternExpected> =
   return checkMistakePattern({ expected, output, sameLanguage });
 };
 
-export const scoreMistakePattern: TaskScorer<MistakePatternExpected> = ({ output, testCase }) =>
+export const scoreMistakePattern: TaskScorer<MistakePatternExpected> = ({
+  criteria,
+  output,
+  testCase,
+}) =>
   scoreWithCodeChecks({
     check: (value) => checkMistakePatternOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: MISTAKE_PATTERN_SCORE_CATEGORIES,
     testCase,
   });

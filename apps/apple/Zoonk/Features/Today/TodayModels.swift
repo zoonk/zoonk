@@ -2,17 +2,10 @@ import Foundation
 
 enum TodayContent: Equatable, Sendable {
   case goal(TodayView)
-  case noGoal(suggestedGoal: SuggestedGoal?)
+  case noGoal
   case preparing(goalID: String, displayName: String)
   /// The goal is paused, completed or archived.
   case goalNotActive
-}
-
-struct SuggestedGoal: Decodable, Equatable, Sendable {
-  /// The course it continues, which starts on its own page.
-  let courseId: String?
-  let id: String
-  let title: String
 }
 
 struct TodayView: Decodable, Equatable, Sendable {
@@ -40,7 +33,6 @@ struct TodayView: Decodable, Equatable, Sendable {
     case practice
     case rebuild
     case sourceChange
-    case suggestedGoal
     case uploadRequest
   }
 
@@ -114,7 +106,6 @@ struct TodayView: Decodable, Equatable, Sendable {
   var rebuild: ContentCountry.Rebuild? = nil
   /// The newest change to the source material the goal follows, in a sentence.
   let sourceChange: String?
-  let suggestedGoal: SuggestedGoal?
   let uploadRequest: UploadRequest?
   let week: StudiedWeek
 
@@ -150,7 +141,6 @@ struct TodayProblem: Decodable, Sendable {
       }
 
       let goal: Goal?
-      let suggestedGoal: SuggestedGoal?
     }
 
     let code: String

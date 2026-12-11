@@ -106,7 +106,6 @@
   "plan_change_own_level_first": "2358ba3e6135fb6f5c16da0c1ebd264a00d8aed5812a19705efd00c53017a2d8",
   "plan_change_relearn_topics": "6440eb816eb2d762807ce4bbaf8919d4eb8bbc13e998aaaf47a9d4d49ea3977c",
   "plan_change_skipped_and_back": "b93efbefda6cc06cf751ec43da3df46c6878ef7b13e56e151b381bc3a5b29d87",
-  "plan_change_skipped_calls_reason": "c4b5350b25ec64bebd1adf3dbee696bdf236f26baa1f2e594d8339780cb9bcb5",
   "plan_change_start_past_basics": "92453e8ba8f703b3e56840a5853a409514d2b36fd7d1229b13753b45297e7a32",
   "plan_change_tested_out": "620e2f949bad6e7cb30c3b5f5e24d23c74f411c3a96d8179c28ab6710774bd2d",
   "plan_change_tool_have": "d7e62afa4e8c94450252f576463376d7f4181d78f52a8154a84e364644c7bf98",
@@ -142,11 +141,7 @@
   "plan_done_suffix": "e67b3cfa16d73598f7aaf8dcbf12468be7ddc35ca7bbe175e88fbf5755d38913",
   "plan_editor_close": "201f8542ee92dd47c968891ad94af540683b3e76b6dfdce9dc53bdeaf47c3bc3",
   "plan_effect_audience_general": "d4e9b7e9cf4787c486f19e89616dd61e476a9efc00a55079c4ced76025c88399",
-  "plan_effect_audience_general_background": "9cd0dd07f99d37109e660097f3680de37018399a003f34be75868693fe1c8de2",
-  "plan_effect_audience_general_hard_lessons": "16014903976bc4f30b471ef80a0d22df18c39ce89469436820aa831377becc63",
   "plan_effect_audience_practitioner": "455aa5c0a45b0ae424c45804f1283beb8fbb14f2d677cf80b925e828396217ae",
-  "plan_effect_audience_practitioner_background": "155a7d92060c80e1effdba3d29c408a6c637c5755920ec8a31573876afb93751",
-  "plan_effect_audience_practitioner_go_deeper": "bc7e87c400f309fca22172d33b09bc3e96e799094248a1f76e2ee87c9fc26769",
   "plan_effect_lessons_added": "173e1e2b9e662e52a44ebf8eeb9aae10b9dc8f51332e0b62eed3ccc8e134e813",
   "plan_effect_lessons_removed": "eac38f9a27d726d7046d63c3dbe4c6c4b6967f448c52d589a7c42b1185aefe68",
   "plan_effect_numbers_different": "4f234499719ac7f09014f5999f85dac7aa36c66a04db36db8d63b3c1f4b78957",
@@ -269,7 +264,6 @@
   "plan_suggestion_next": "5b60d254b8adef5f63f045aa526a9d7c0338a3bb90cefcfb629ccecf78190751",
   "plan_suggestion_position": "b1ac6683c4402168b302a5215189a67aab114c3a5e795d134b957079ffd1925e",
   "plan_suggestion_previous": "84b0df4b06f2169a156e76af3de03514816ab8b791a7e8b67ebe40da2052cce9",
-  "plan_suggestion_withdrawn": "a741e4bd2aaa5ead8c48f4f0d4df0985c79d5bee023f2c98f2dab2b659e3f1b8",
   "plan_system_phone": "7e3b38a90abcfedcb41c48c409b38710bcdb4ddcd592e128ffcaffe4fe32deac",
   "plan_test_result": "cdbbc2282078ca263caf31b9f37e4d47f7747bef11a11ee703880a00754e68b5",
   "plan_tests_taken": "16e5da5d45f47704ea62fbb2eab951300c26ef7d760e7bcfc37f22239d8245a5",
@@ -715,14 +709,6 @@
     <string name="plan_effect_audience_practitioner">다음 레슨에서는 이 분야의 용어와 사례를 다뤄요. 완료한 레슨은 그대로 완료 상태로 남아요.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
     <string name="plan_effect_audience_general">다음 레슨에서는 이 분야의 용어가 나오면 설명해 드려요. 완료한 레슨은 그대로 완료 상태로 남아요.</string>
-    <!-- Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does -->
-    <string name="plan_effect_audience_practitioner_background">업무에 관해 알려 주신 내용을 바탕으로, 다음 레슨에서는 해당 분야의 용어와 사례를 다뤄요. 이미 완료한 레슨은 그대로 완료 상태예요.</string>
-    <!-- Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does -->
-    <string name="plan_effect_audience_general_background">업무에 관해 알려 주신 내용을 바탕으로, 다음 레슨에서는 해당 분야의 용어가 나올 때마다 설명해 드려요. 이미 완료한 레슨은 그대로 완료 상태예요.</string>
-    <!-- Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does -->
-    <string name="plan_effect_audience_practitioner_go_deeper">더 깊이 다뤄 달라고 몇 차례 요청하셔서, 다음 레슨부터 해당 분야의 용어와 사례를 다뤄요. 완료한 레슨은 계속 완료 상태로 남아요.</string>
-    <!-- Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does -->
-    <string name="plan_effect_audience_general_hard_lessons">첫 레슨이 어려웠던 만큼, 다음 레슨에서는 해당 분야의 용어가 나올 때마다 설명해 드려요. 이미 완료한 레슨은 그대로 완료 상태예요.</string>
     <!-- [single-topic] Says one topic or subject joined the plan. %1$s is its name. -->
     <string name="plan_change_topic_added">계획에 %1$s을(를) 추가해요.</string>
     <!-- [topic-list] Says several topics or subjects joined the plan. %1$s lists them. -->
@@ -764,8 +750,6 @@
     <string name="plan_ask_lessons_everyone">누구나 배울 수 있는 레슨으로 할까요?</string>
     <!-- Title of a choice between lessons written for someone who works in the goal's field or for someone new to it -->
     <string name="plan_audience_section">레슨 대상</string>
-    <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
-    <string name="plan_suggestion_withdrawn">이 제안은 더 이상 적용되지 않아요.</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">레슨에서 이 분야의 용어와 사례를 다뤄요</string>
     <!-- Under the choice of being new to the goal's field -->
@@ -805,8 +789,6 @@
     <string name="plan_ask_balanced_focus">읽기, 듣기, 쓰기, 말하기를 골고루 연습할까요?</string>
     <string name="plan_change_conversation_focus">이제 계획에서 대화를 가장 많이 연습해요.</string>
     <string name="plan_change_balanced_focus">이제 계획에서 읽기, 듣기, 쓰기, 말하기를 골고루 연습해요.</string>
-    <!-- Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units. -->
-    <string name="plan_change_skipped_calls_reason">최근에 대화를 대부분 건너뛰었어요.</string>
     <!-- Beside the share of a plan done: how many lessons that share counts, such as "12 lessons". -->
     <plurals name="plan_lesson_count">
         <item quantity="other">레슨 %d개</item>

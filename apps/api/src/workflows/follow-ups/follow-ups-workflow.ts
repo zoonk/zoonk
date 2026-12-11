@@ -12,7 +12,6 @@ import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { placementItemsWorkflow } from "../goals/placement-items-workflow";
 import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
-import { levelTestOutPreparationWorkflow } from "../language/level-test-out-preparation-workflow";
 import { replenishLevelTestChecksWorkflow } from "../language/replenish-level-test-checks";
 import {
   getSentenceOrdersToken,
@@ -47,8 +46,7 @@ import {
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
 import { refreshPathStep } from "./steps/refresh-path-step";
-import { refreshPlanSuggestionStep } from "./steps/refresh-plan-suggestion-step";
-import { settleSessionPlanStep } from "./steps/settle-session-plan-step";
+import { settleTestOutPlansStep } from "./steps/settle-test-out-plans-step";
 
 const MAX_PASSES = 20;
 
@@ -113,17 +111,12 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
   switch (followUp.kind) {
     case "placeExamSkills":
       return placeExamSkills(followUp);
-    case "refreshPlanSuggestion":
-      // Only the balanced-language suggestion survives the removal of calendar work.
-      return followUp.input.focus === "balanced"
-        ? retryPlanConflicts(refreshPlanSuggestionStep, { ...followUp.input, userId })
-        : undefined;
+    case "settleTestOutPlans":
+      return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
       return retryPlanConflicts(refreshPathStep, followUp.input);
     case "catchUpMockReplan":
       return retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
-    case "settleSessionPlan":
-      return settleSessionPlanStep({ ...followUp.input, userId });
     case "prepareMockSupply":
       return startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
     case "prepareGoalLessons":
@@ -149,14 +142,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
 
       return;
     }
-    case "prepareLevelTestOut":
-      await startOnce(
-        levelTestOutPreparationWorkflow,
-        [{ ...followUp.input, userId }],
-        `prepare-level-test-out:${followUp.id}:${followUp.revision}`,
-      );
-
-      return;
     case "rebuildGoalCurriculum": {
       const ask = getGoalRebuildAsk({ followUp, goalId: followUp.input.goalId });
 
@@ -214,9 +199,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "rememberOnboarding":
     case "suggestProfileTools":
     case "updateLessonsShowing": {
-      const token = getBackgroundTaskToken(followUp);
-      const delayedOffer = followUp.kind === "judgeGoalAudience" && followUp.input.offerAt;
-      const ask = delayedOffer ? token : `${token}:${followUp.id}:${followUp.revision}`;
+      const ask = `${getBackgroundTaskToken(followUp)}:${followUp.id}:${followUp.revision}`;
       await startOnce(backgroundTaskWorkflow, [followUp], ask);
       return;
     }

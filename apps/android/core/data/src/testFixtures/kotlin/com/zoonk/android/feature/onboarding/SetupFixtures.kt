@@ -45,13 +45,11 @@ fun placementOf(
     answered: Int = 0,
     started: Boolean = false,
     complete: Boolean = false,
-    spent: Double = 0.0,
-    dayBudgetUsed: Boolean = false,
     focusTest: String? = null,
 ): Placement =
     ApiJson.decodeFromString(
         """
-        {"answered":$answered,"areas":[],"complete":$complete,"dayBudgetSpent":$spent,"dayBudgetUsed":$dayBudgetUsed,
+        {"answered":$answered,"areas":[],"complete":$complete,
          "knownSkillIds":[],"needsItems":[],"next":${next ?: "null"},"phases":[],"started":$started,"status":"$status",
          "trueFalseLabels":"trueFalse","focusTest":${focusTest ?: "null"}}
         """.trimIndent(),
@@ -169,7 +167,6 @@ fun placementResultOf(
         PlacementResultNextLesson(
             id = java.util.UUID.fromString("6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b9c"),
             title = "News, results and expectations",
-            estimatedMinutes = 5,
             chapter = "Reading company news",
         ),
     changeId = changeId,
@@ -304,9 +301,6 @@ fun listeningQuestion(
          "passage":"Ci vediamo alla stazione alle otto.","question":"Where are they meeting?","skill":"listening"}}
         """.trimIndent()
 }
-
-const val SPEAKING_NEXT =
-    """{"kind":"speaking","speaking":{"level":"A2","sentence":"Vorrei un caffè, per favore.","translation":"I'd like a coffee, please."}}"""
 
 const val DONE_NEXT = """{"kind":"done"}"""
 

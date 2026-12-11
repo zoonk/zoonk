@@ -56,14 +56,9 @@ fun planChangeWords(change: PlanChange): ChangeWords {
 
     estimatedDateQuestion(ops)?.let { return ChangeWords(it, change.reason) }
     val own = first?.takeIf { ops.size == 1 }?.let { operationQuestion(it) }
-    if (own != null) return ChangeWords(own, change.reason ?: sourceReason(change))
+    if (own != null) return ChangeWords(own, change.reason)
     return ChangeWords(stringResource(R.string.plan_ask_change), change.reason ?: statements().ifEmpty { null }, general = true)
 }
-
-/** Main's `useSourceReason`: why a proposal the plan made by itself is asked, where it saved no reason of its own. */
-@Composable
-private fun sourceReason(change: PlanChange): String? =
-    if (change.source == BALANCED_LANGUAGE_SOURCE) stringResource(R.string.plan_change_skipped_calls_reason) else null
 
 /** The title alone, where a change shows in one line. */
 @Composable
@@ -97,8 +92,6 @@ fun planChangeOfficialDateLine(change: PlanChange): String? {
     return stringResource(R.string.plan_change_official_date, longDate(official.date.toJavaLocalDate()))
 }
 
-/** The plan's own proposal to practice every skill evenly after the learner skipped most of their unit calls. */
-private const val BALANCED_LANGUAGE_SOURCE = "unitCallSkips"
 private const val OWN_LEVEL_SOURCE = "ownLevel"
 
 /** A focus the learner's Focus test answers suggest, which they apply as "Update my plan". */

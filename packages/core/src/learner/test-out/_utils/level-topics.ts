@@ -1,0 +1,248 @@
+import "server-only";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
+import {
+  readLevelTestAttempts,
+  readLevelTestSummary,
+} from "../../../language/level-test/read-level-test-summary";
+import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
+import { getItemAudienceFilter, getPublicMaterialFilters } from "../../../library/items/item-field";
+import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
+import { loadUndoneTestOuts } from "../../../plans/_utils/undone-test-outs";
+import { parsePlacementItem } from "../../placement/_utils/placement-items";
+import { pickTopicQuestions } from "./topic-questions";
+
+type TestOutLevel = (typeof levelTestOutLevelSchema.options)[number];
+
+type LevelAvailability = {
+  goalId: string;
+  now?: Date;
+  timeZone: string;
+  tx?: TransactionClient;
+  userId: string;
+};
+
+/** A level's topics still taught by lessons ahead, less those missed or put back today. */
+async function listLevelTopics({
+  goalId,
+  levels,
+  now = new Date(),
+  timeZone,
+  tx = prisma,
+  userId,
+}: LevelAvailability & { levels: readonly TestOutLevel[] }) {
+  const lessons = await tx.planItem.findMany({
+    orderBy: { position: "asc" },
+    select: {
+      lesson: {
+        select: {
+          skills: {
+            select: { skill: { select: { cefrLevel: true, id: true } } },
+            where: { skill: { cefrLevel: { in: [...levels] } } },
+          },
+        },
+      },
+    },
+    where: { kind: "lesson", plan: { goalId }, status: "todo" },
+  });
+
+  const skills = new Map(
+    lessons.flatMap(
+      ({ lesson }) => lesson?.skills.map(({ skill }) => [skill.id, skill] as const) ?? [],
+    ),
+  );
+
+  if (skills.size === 0) {
+    return [];
+  }
+
+  const today = getDateInTimeZone({ date: now, timeZone });
+
+  const [undone, misses] = await Promise.all([
+    loadUndoneTestOuts(goalId, { timeZone, tx }),
+    tx.attempt.findMany({
+      distinct: ["skillId"],
+      select: { skillId: true },
+      where: {
+        fromLesson: false,
+        isCorrect: false,
+        itemId: { not: null },
+        localDate: { gte: today },
+        skillId: { in: [...skills.keys()] },
+        userId,
+      },
+    }),
+  ]);
+
+  const blocked = new Set([
+    ...misses.map(({ skillId }) => skillId),
+    ...undone
+      .filter(({ at }) => getDateInTimeZone({ date: at, timeZone }) >= today)
+      .map(({ skillId }) => skillId),
+  ]);
+
+  return [...skills.values()].filter(({ id }) => !blocked.has(id));
+}
+
+export async function listLevelTopicIds({
+  level,
+  ...input
+}: LevelAvailability & { level: TestOutLevel }) {
+  const skills = await listLevelTopics({ ...input, levels: [level] });
+  return skills.map(({ id }) => id);
+}
+
+/** The first of these levels with a topic a test-out could still skip. */
+export async function availableLevelTestOut({
+  levels,
+  ...input
+}: LevelAvailability & { levels: readonly TestOutLevel[] }): Promise<TestOutLevel | null> {
+  if (levels.length === 0) {
+    return null;
+  }
+
+  const skills = await listLevelTopics({ ...input, levels });
+  return levels.find((level) => skills.some(({ cefrLevel }) => cefrLevel === level)) ?? null;
+}
+
+/** A level whose test-out the learner left open comes first, whatever happened since it started. */
+export async function nextLevelTestOut({
+  goal,
+  ...input
+}: LevelAvailability & { goal: Pick<Goal, "details"> }): Promise<TestOutLevel | null> {
+  const open = await (input.tx ?? prisma).testOut.findFirst({
+    orderBy: { createdAt: "desc" },
+    select: { level: true },
+    where: { finishedAt: null, goalId: input.goalId, level: { not: null }, userId: input.userId },
+  });
+
+  const summary = readLevelTestSummary(goal);
+
+  return (
+    levelTestOutLevelSchema.safeParse(open?.level).data ??
+    availableLevelTestOut({ ...input, levels: summary.eligibleTestOutLevels })
+  );
+}
+
+export async function isLevelTestOutOffered({
+  goal,
+  goalId,
+  level,
+  timeZone,
+  tx = prisma,
+  userId,
+}: LevelAvailability & { goal: Pick<Goal, "details">; level: TestOutLevel }): Promise<boolean> {
+  const { attempt } = readLevelTestAttempts(goal);
+
+  if (attempt && !attempt.result) {
+    return false;
+  }
+
+  const shownInPlan = await nextLevelTestOut({ goal, goalId, timeZone, tx, userId });
+
+  if (shownInPlan === level) {
+    return true;
+  }
+
+  const lessonOffer = await tx.learningEvent.findFirst({
+    select: { id: true },
+    where: {
+      contentIds: { equals: { goalId, kind: "levelTestOut", level }, path: ["placementOffer"] },
+      kind: "lesson",
+      userId,
+    },
+  });
+
+  return lessonOffer !== null;
+}
+
+const BANK_INCLUDE = ITEM_SET_INCLUDE;
+
+type BankRow = Awaited<ReturnType<typeof loadLevelBank>>[number];
+
+function loadLevelBank({
+  skillIds,
+  tx,
+  userId,
+}: {
+  skillIds: readonly string[];
+  tx: TransactionClient;
+  userId: string;
+}) {
+  return tx.item.findMany({
+    include: BANK_INCLUDE,
+    orderBy: { id: "asc" },
+    where: {
+      AND: [
+        ...getItemAudienceFilter({ inSets: true }).AND,
+        ...getPublicMaterialFilters(),
+        { OR: [{ setId: null }, { set: { AND: getPublicMaterialFilters() } }] },
+        { OR: [{ sourceId: null }, { source: { is: libraryRowsVisibleTo(userId) } }] },
+      ],
+      attempts: { none: { userId } },
+      format: { in: ["multipleChoice", "matchPairs", "order"] },
+      retiredAt: null,
+      skill: { ...libraryRowsVisibleTo(userId) },
+      skillId: { in: [...skillIds] },
+    },
+  });
+}
+
+function isListening(row: BankRow) {
+  return row.set?.kind === "audio";
+}
+
+function isListeningReady(row: BankRow) {
+  return isListening(row) && Boolean(toItemSetView({ item: row, reveal: false })?.listening?.audio);
+}
+
+/**
+ * A level is checked on one reading topic and one listening topic, each with its own questions.
+ * `questions` is empty until both have theirs; `listening` says whether a recording's questions are
+ * ready, and `unvoicedSetId` names a written recording still without its audio.
+ */
+export async function pickLevelQuestions({
+  skillIds,
+  tx,
+  userId,
+}: {
+  skillIds: readonly string[];
+  tx: TransactionClient;
+  userId: string;
+}) {
+  const bank = await loadLevelBank({ skillIds, tx, userId });
+  const bySkill = Map.groupBy(bank, ({ skillId }) => skillId);
+
+  const pick = (listening: boolean) =>
+    skillIds
+      .map((skillId) => ({
+        rows: pickTopicQuestions(
+          (bySkill.get(skillId) ?? []).filter(
+            (row) =>
+              parsePlacementItem(row) !== null &&
+              (listening ? isListeningReady(row) : !isListening(row)),
+          ),
+        ),
+        skillId,
+      }))
+      .find(({ rows }) => rows.length > 0);
+
+  const reading = pick(false);
+  const listening = pick(true);
+
+  const unvoicedSetId =
+    [
+      ...Map.groupBy(
+        bank.filter((row) => isListening(row) && row.set?.mediaAssetId === null),
+        (row) => `${row.set?.id}:${row.skillId}`,
+      ),
+    ].find(([, rows]) => pickTopicQuestions(rows).length > 0)?.[1][0]?.set?.id ?? null;
+
+  const questions =
+    reading && listening
+      ? [...reading.rows, ...listening.rows].map(({ id, skillId }) => ({ id, skillId }))
+      : [];
+
+  return { listening: Boolean(listening), questions, unvoicedSetId };
+}

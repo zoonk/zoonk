@@ -37,11 +37,9 @@ struct TodayGoalView: View {
   @State private var uploadDismissal = VisitRequest<Bool>()
   /// Today stops carrying an insight once it's answered, so its card keeps it to show the answer.
   @State private var answeredInsight: MemoryInsight?
-  @State private var insightAnswers: [String: Bool] = [:]
-  @State private var repricedInsights: [String: MemoryInsight] = [:]
+  @State private var answeredInsightIDs: Set<String> = []
   @State private var insightAnswer = VisitRequest<InsightAnswer>()
   @State private var uploadComposer = MaterialComposer(capacity: 1)
-  @State private var suggestedGoalAnswer = SuggestedGoalAnswer()
   @State private var rereadForLessonsAt: Date?
 
   private var failed: Tap? { tapTask.outcome }
@@ -120,7 +118,6 @@ struct TodayGoalView: View {
       focusTestDismissal.leave()
       rebuildRetry.leave()
       insightAnswer.leave()
-      suggestedGoalAnswer.leave()
       uploadDismissal.leave()
       uploadComposer.leave()
     }
@@ -259,10 +256,9 @@ struct TodayGoalView: View {
         Section {
           MemoryInsightCard(
             insight: insight,
-            answer: Binding(
-              get: { insightAnswers[insight.id] }, set: { insightAnswers[insight.id] = $0 }),
-            repriced: Binding(
-              get: { repricedInsights[insight.id] }, set: { repricedInsights[insight.id] = $0 }),
+            answered: Binding(
+              get: { answeredInsightIDs.contains(insight.id) },
+              set: { _ in answeredInsightIDs.insert(insight.id) }),
             saving: insightAnswer
           ) {
             holdShownNotice()
@@ -289,10 +285,6 @@ struct TodayGoalView: View {
       TodayFocusTestSection(
         goalID: view.goal.id, offer: view.focusTest, dismissal: focusTestDismissal,
         onAnswer: holdShownNotice)
-    case .suggestedGoal:
-      if let suggestion = view.suggestedGoal {
-        SuggestedGoalSection(suggestion: suggestion, answer: suggestedGoalAnswer)
-      }
     case .uploadRequest:
       if let request = answeredUpload?.request ?? view.uploadRequest {
         TodayUploadRequestSection(
@@ -524,8 +516,7 @@ struct TodayGoalView: View {
     tapTask.outcome = nil
     answeredUpload = nil
     answeredInsight = nil
-    insightAnswers = [:]
-    repricedInsights = [:]
+    answeredInsightIDs = []
     UsageAnalytics.track(.todayViewed)
     countNotice()
   }

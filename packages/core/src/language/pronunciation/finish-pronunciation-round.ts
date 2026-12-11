@@ -10,13 +10,12 @@ import { publishLearnerAnswer } from "../../learner/record-learner-answer";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { grantGlasses } from "../../milestones/grant-glasses";
 import { prefersGlasses } from "../../milestones/load-ceremony";
-import { applySessionProgress } from "../../sessions/_utils/session-progress";
 import { findWeekBeat } from "../../sessions/_utils/week-beat";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
-import { recordLearningEvent } from "../../stats/record-learning-event";
+import { type ProgressChange, creditActivity } from "../../stats/credit-activity";
 import { getSession } from "../../users/get-session";
 import { countHeldReviewTake } from "./_utils/count-held-review-take";
 import { findFinishedPronunciationRound } from "./_utils/finished-round";
@@ -35,7 +34,7 @@ type AnswerEvents = Parameters<typeof publishLearnerAnswer>[0]["events"];
 type RoundSettlement = {
   event: LearningEvent | null;
   events: AnswerEvents | null;
-  progress: Awaited<ReturnType<typeof applySessionProgress>> | null;
+  progress: { brainPower: ProgressChange; energy: ProgressChange } | null;
 };
 
 async function settleRoundTakes({
@@ -154,35 +153,29 @@ export async function finishPronunciationRound({
       const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
       const energyDelta = getAnswersEnergyDelta({ correct, incorrect });
 
-      const progress = await applySessionProgress(tx, {
-        completion: true,
-        delta: {
-          brainPower,
-          correctAnswers: correct,
-          energyDelta,
-          incorrectAnswers: incorrect,
-          seconds,
-        },
-        lock,
-        userId,
-      });
-
       const glasses = await grantGlasses(tx, { glasses: "shutter", userId });
 
-      const recorded = await recordLearningEvent(tx, {
-        brainPower,
-        contentIds: { pronunciationRoundId: roundId, ...(glasses && { glasses }) },
-        correctAnswers: correct,
-        endedAt: lock.completedAt,
-        energyDelta,
-        goalId: owned.goal.id,
-        incorrectAnswers: incorrect,
-        kind: "review",
-        lessonKind: "pronunciationReview",
-        seconds,
-        startedAt: answers[0]?.answeredAt ?? lock.completedAt,
+      const {
+        events: [recorded],
+        progress,
+      } = await creditActivity(tx, {
+        lock,
+        rows: [
+          {
+            brainPower,
+            contentIds: { pronunciationRoundId: roundId, ...(glasses && { glasses }) },
+            correctAnswers: correct,
+            energyDelta,
+            goalId: owned.goal.id,
+            incorrectAnswers: incorrect,
+            kind: "review",
+            lessonKind: "pronunciationReview",
+            seconds,
+            startedAt: answers[0]?.answeredAt ?? lock.completedAt,
+            titleSnapshot: null,
+          },
+        ],
         timeZone,
-        titleSnapshot: null,
         userId,
       });
 

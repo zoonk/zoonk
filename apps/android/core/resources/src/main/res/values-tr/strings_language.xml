@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "language_alphabet_anytime": "5b496e12e8fe369032360d756f8699048b512ccdc38b2d8aeb9e03ea97c1eec9",
-  "language_alphabet_first_lesson": "c87f23885f948dbb27bb77103fe527142b1ff4b151a4fe6a6556e5279a6769ac",
+  "language_alphabet_anytime": "6a4bd48b81e53da3c2e16196af0edb961074700054d2632e91464aef1cabce5e",
+  "language_alphabet_first_lesson": "39f3cbd99b9ba8719f71392967f556bf446187a05d1a54d39d410f8a6df1d788",
   "language_alphabet_skip": "c80ec36c323f4232c9dbaef8590e9f8513e48f070153640d045c32a5d234d1ce",
   "language_alphabet_skip_failed": "fffd59cf12dde40e22cfb9941a4dab9bc3f4d205612136766d391f5c625b3da4",
   "language_can_already": "3da8bff22819b07e6f0bb389f519edcab605148ebc78f2d2b561787afada168d",
@@ -18,10 +18,10 @@
   "language_estimate_writing": "f0e547334b0f076f370dbd2d78c8f7d236bd623ddf356b33ef115383274214b5",
   "language_estimates_note": "4d2a4f54f6dfb5250c3fb8724e186b3ab4ad398d9c52f5791ae0d49bc3bcc3e6",
   "language_estimates_rose": "ab17d43cc9f0ac10834c8bbe83da009cf61f16ece8da889e080a9453e8729726",
-  "language_level_down": "2908d2056be2f85860b9218ff6cb6de2b780aa5b5eae133d12f66de79bf2342b",
+  "language_level_down": "7d167c6a48472e6466acb77887f2179ef355901a5b03937890c21612d05f6c8c",
   "language_level_goal": "9e261aadab0e4439091c1b7dfc4f65ede67a2719dd4b5e6c5c4680628cdde4c7",
   "language_level_toward_goal": "eb31ddfb72db83757e2d5b8af0d15218ac602a48641df5faefcc8b714f7dd299",
-  "language_level_up": "00d6956f3e1e21d5be17413c393dd7d907b7b72824731a4c9844b5412da3468d",
+  "language_level_up": "946237072a7b1948314c8c03000183e728b6dc59324c45ee7f883c7e32833bbf",
   "language_levels_move": "c961bdc961b541685cb943982fe033ee30884f99da5a1ccc81118813825daffa",
   "language_pattern_noticed": "ee055190afd8e2d14cfec8505e3134a77a761fe561a4f913f07bae8558a33ca7",
   "language_pattern_typos": "ddf1af6effed1a8009f78c0aa5f69c07ede3465b9edb3a35e3236b56089a4389",
@@ -84,21 +84,21 @@
     <string name="language_estimate_listening">Tahmini dinleme seviyesi: %1$s</string>
     <string name="language_estimate_speaking">Tahmini konuşma seviyesi: %1$s</string>
     <string name="language_estimate_writing">Tahmini yazma seviyesi: %1$s</string>
-    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since the level test". -->
+    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started". -->
     <string name="language_estimate_trend">%1$s, %2$s</string>
-    <!-- Read by TalkBack after a skill's level that went up since the learner's first level test. -->
-    <string name="language_level_up">seviye tespit testinden bu yana yükseldi</string>
-    <!-- Read by TalkBack after a skill's level that went down since the learner's first level test. -->
-    <string name="language_level_down">seviye tespit testinden bu yana geriledi</string>
+    <!-- Read by TalkBack after a skill's level that went up since the learner started. -->
+    <string name="language_level_up">başladığından beri yükseldi</string>
+    <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
+    <string name="language_level_down">başladığından beri düştü</string>
     <string name="language_levels_move">Pratik yaptıkça seviyelerin değişir. Her hafta becerilerini daha doğru yansıtır.</string>
     <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
     <string name="language_estimates_note">Bu tahminler alıştırmaların zorluk düzeyini belirler. Sertifikalar planında tamamladığın derslere göre verilir.</string>
-    <!-- One skill's estimate rose since the level test. %1$s is a CEFR level, such as "B2". -->
+    <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
     <string name="language_estimate_rose_reading">Tahmini okuma seviyen %1$s düzeyine yükseldi</string>
     <string name="language_estimate_rose_listening">Tahmini dinleme seviyen %1$s düzeyine yükseldi</string>
     <string name="language_estimate_rose_speaking">Tahmini konuşma seviyen %1$s düzeyine yükseldi</string>
     <string name="language_estimate_rose_writing">Tahmini yazma seviyen %1$s düzeyine yükseldi</string>
-    <!-- The count is how many skills' estimates rose since the level test, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
+    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
     <plurals name="language_estimates_rose">
         <item quantity="one">%1$s için tahmini seviyeler yükseldi</item>
         <item quantity="other">%1$s için tahmini seviyeler yükseldi</item>
@@ -117,11 +117,9 @@
         <item quantity="one">%d kelimeyi tekrar söyle</item>
         <item quantity="other">%d kelimeyi tekrar söyle</item>
     </plurals>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_lesson">İlk dersin · %1$s</string>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_anytime">İstediğin zaman pratik yap · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
+    <string name="language_alphabet_first_lesson">İlk dersin</string>
+    <string name="language_alphabet_anytime">İstediğin zaman pratik yap</string>
     <string name="language_alphabet_skip">Zaten okuyabiliyorum</string>
     <string name="language_alphabet_skip_failed">Kaydedilemedi. Tekrar dene.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->

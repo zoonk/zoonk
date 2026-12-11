@@ -12,13 +12,7 @@ import { LearnNoGoal } from "../_components/learn-no-goal";
 import { PlanGoalStart } from "./plan-goal-start";
 
 /** On a phone, the way to Mind maps, which every learner has, with or without a plan. */
-const NO_PLAN_LINKS = {
-  completedLessons: null,
-  exam: null,
-  mindMaps: "/mind-maps",
-  mocks: null,
-  savedLessons: null,
-};
+const NO_PLAN_LINKS = { exam: null, lessons: null, mindMaps: "/mind-maps", mocks: null };
 
 export async function PlanNoGoal() {
   const t = await getExtracted();

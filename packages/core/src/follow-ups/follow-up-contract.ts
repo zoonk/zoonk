@@ -52,21 +52,8 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("updateLessonsShowing"),
   }),
   z.object({
-    input: z.object({ focus: z.literal("balanced").optional(), goalId: uuidSchema() }),
-    kind: z.literal("refreshPlanSuggestion"),
-  }),
-  z.object({
     input: z.object({ goalId: uuidSchema(), timeZone: z.string() }),
     kind: z.literal("catchUpMockReplan"),
-  }),
-  z.object({
-    input: z.object({
-      goalId: uuidSchema(),
-      rebalance: z.boolean().optional(),
-      sessionId: uuidSchema(),
-      timeZone: z.string(),
-    }),
-    kind: z.literal("settleSessionPlan"),
   }),
   z.object({
     input: z.object({
@@ -94,14 +81,6 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     input: z.object({
-      attemptId: uuidSchema(),
-      goalId: uuidSchema(),
-      skillIds: z.array(uuidSchema()),
-    }),
-    kind: z.literal("prepareLevelTestOut"),
-  }),
-  z.object({
-    input: z.object({
       goalId: uuidSchema(),
       level: z.enum(CEFR_LEVELS),
       pair: z.object({ language: z.string(), targetLanguage: z.string() }),
@@ -125,9 +104,10 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     }),
     kind: z.literal("rebuildGoalCurriculum"),
   }),
+  z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("judgeGoalAudience") }),
   z.object({
-    input: z.object({ goalId: uuidSchema(), offerAt: z.iso.datetime().optional() }),
-    kind: z.literal("judgeGoalAudience"),
+    input: z.object({ goalId: uuidSchema(), testOutId: uuidSchema() }),
+    kind: z.literal("settleTestOutPlans"),
   }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("refreshPath") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("researchGoal") }),

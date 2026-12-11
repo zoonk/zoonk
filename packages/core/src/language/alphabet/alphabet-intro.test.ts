@@ -3,10 +3,6 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
@@ -96,7 +92,6 @@ describe("alphabet intro", () => {
     await expect(unitsAlphabet(goal.id)).resolves.toStrictEqual({
       canDo: "Ler e dizer as cinco vogais do hiragana",
       lessonId: alphabet.id,
-      minutes: 5,
       pending: true,
       title: "Seu primeiro hiragana",
     });
@@ -165,45 +160,15 @@ describe("alphabet intro", () => {
 });
 
 describe("alphabet skip admission", () => {
-  it("marks selection once, preserves current details, and serializes a duplicate skip before block locks", async () => {
+  it("marks selection once, preserves current details, and serializes a duplicate skip", async () => {
     const { goal, user, plan } = await japaneseGoal();
-    const language = `x${crypto.randomUUID().slice(0, 8)}`;
-
-    const [alphabet, session] = await Promise.all([
-      libraryLessonFixture({
-        contentStatus: "completed",
-        identityKey: getAlphabetIdentityKey("ja"),
-        language,
-        targetLanguage: "ja",
-      }),
-      studySessionFixture({ goalId: goal.id, userId: user.id }),
-      prisma.goal.update({ data: { language }, where: { id: goal.id } }),
-    ]);
-
-    const [pending, active] = await Promise.all([
-      studySessionBlockFixture({
-        lessonId: alphabet.id,
-        position: 0,
-        sessionId: session.id,
-        status: "pending",
-      }),
-      studySessionBlockFixture({
-        lessonId: alphabet.id,
-        position: 1,
-        sessionId: session.id,
-        status: "active",
-      }),
-    ]);
 
     const holder = holdLearnerLock({
-      beforeCommit: async (tx) => {
-        await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${pending.id}::uuid FOR UPDATE`;
-
-        await tx.goal.update({
+      beforeCommit: (tx) =>
+        tx.goal.update({
           data: { details: { ...(goal.details as object), concurrent: "kept" } },
           where: { id: goal.id },
-        });
-      },
+        }),
       userId: user.id,
     });
 
@@ -227,14 +192,6 @@ describe("alphabet skip admission", () => {
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       details: { alphabetIntro: "skipped", concurrent: "kept", targetLevel: "B1+" },
     });
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: pending.id } }),
-    ).resolves.toMatchObject({ status: "skipped" });
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: active.id } }),
-    ).resolves.toMatchObject({ status: "active" });
 
     await skipAlphabetIntro(goal.id);
   });
@@ -267,22 +224,11 @@ describe("alphabet skip admission", () => {
 
   it("leaves a Latin reader of Serbian without the Cyrillic alphabet, and gives it back in Cyrillic", async () => {
     const [alphabet, { goal, user }] = await Promise.all([cyrillicLesson(), serbianGoal()]);
-    const record = await studySessionFixture({ goalId: goal.id, userId: user.id });
-
-    const block = await studySessionBlockFixture({
-      lessonId: alphabet.id,
-      sessionId: record.id,
-      status: "pending",
-    });
 
     await readSerbianIn("Latn");
 
-    const [released, saved] = await Promise.all([
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block?.id } }),
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-    ]);
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
-    expect(released.status).toBe("skipped");
     expect(saved.details).not.toHaveProperty("alphabetIntro");
     await expect(unitsAlphabet(goal.id)).resolves.toBeNull();
     await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "notLanguage" });

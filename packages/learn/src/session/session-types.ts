@@ -26,7 +26,7 @@ export type StudyMomentView = StudyBlockCompletionView;
 
 /** What a story goes on to, with the offers only a block's own result makes. */
 export type StoryMoment = Pick<StudyMomentView, "goalId"> &
-  Partial<Pick<StudyMomentView, "finishedChapter" | "goalNext" | "held" | "testOutOffer">>;
+  Partial<Pick<StudyMomentView, "finishedChapter" | "goalNext" | "held">>;
 
 export type StudyQuestionAnswer = QuestionAnswer;
 

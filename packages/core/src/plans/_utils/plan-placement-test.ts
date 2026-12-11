@@ -1,4 +1,3 @@
-import { availableLevelTestOut } from "../../language/level-test/_utils/level-test-out-items";
 import { withLevelTestChange } from "../../language/level-test/_utils/level-test-result-change";
 import { LANGUAGE_LEVEL_TEST_OFFER } from "../../language/level-test/level-test-contract";
 import { readLevelTestSummary } from "../../language/level-test/read-level-test-summary";
@@ -11,6 +10,7 @@ import {
   readPlacementAttempt,
 } from "../../learner/placement/_utils/placement-attempt-record";
 import { readPlacementResult } from "../../learner/placement/_utils/placement-result";
+import { nextLevelTestOut } from "../../learner/test-out/_utils/level-topics";
 import { type PlanView } from "../plan-view-contract";
 import { type PlanContext } from "./plan-context";
 
@@ -23,14 +23,13 @@ async function readLanguageRow(
   const idleState = summary.result ? "result" : "start";
 
   const [nextTestOutLevel, levelResult] = await Promise.all([
-    summary.openTestOutLevel ??
-      availableLevelTestOut({
-        goalId: goal.id,
-        levels: summary.eligibleTestOutLevels,
-        now,
-        timeZone: context.timeZone,
-        userId: goal.userId,
-      }),
+    nextLevelTestOut({
+      goal,
+      goalId: goal.id,
+      now,
+      timeZone: context.timeZone,
+      userId: goal.userId,
+    }),
     summary.result ? withLevelTestChange(goal.id, summary.result) : null,
   ]);
 

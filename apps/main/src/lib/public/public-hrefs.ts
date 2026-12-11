@@ -71,7 +71,7 @@ export const ORIGIN_PARAM = "from";
 const CATALOG_PATH =
   /^\/b\/[^\s#/?]+\/c\/[^\s#/?]+(?:\/ch\/[^\s#/?]+(?:\/l\/[^\s#/?]+)?)?(?:#[\w-]+)?$/u;
 
-const APP_ORIGINS = ["/today", "/completed-lessons", "/saved-lessons"] as const;
+const APP_ORIGINS = ["/today", "/lessons", "/lessons?tab=saved"] as const;
 
 type AppOrigin = (typeof APP_ORIGINS)[number];
 

@@ -19,7 +19,7 @@ const COMMANDS = [
   ],
   [
     "eval:audit",
-    "List model choices to recheck: chain models never evaluated, missing families, cheaper code-checked matches",
+    "List model choices to recheck: chain models never run, missing families, cheaper code-checked matches",
   ],
   ["eval:languages", "Check every task has English and Portuguese cases"],
   ["eval:spoken-grading", "Grade the real-voice recordings the way lessons do"],

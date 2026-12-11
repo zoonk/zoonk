@@ -5,28 +5,33 @@ import { useExtracted } from "next-intl";
 import { StepRow, StepRows } from "../_components/step-card";
 import { type TaskFrameAside } from "../shell/task-frame";
 
-const PERCENT = 100;
-
-export function useTestOutRule(passMark: number) {
+export function useTestOutRule(lessonsAhead: number) {
   const t = useExtracted();
-  const percent = Math.round(passMark * PERCENT);
 
   return {
-    label: t("{passMark, number}% right skips the chapter", { passMark: percent }),
-    rule: t("{passMark, number}% right skips the chapter. No feedback until the end.", {
-      passMark: percent,
-    }),
+    label:
+      lessonsAhead > 0
+        ? t({
+            description:
+              "Over a test's first question: getting every answer right takes this many lessons off the learner's plan.",
+            message:
+              "{count, plural, one {100% right skips # lesson} other {100% right skips # lessons}}",
+            values: { count: lessonsAhead },
+          })
+        : null,
+    rule: t("Lessons on what you already know come off your plan. No feedback until the end."),
   };
 }
 
 export function useTestOutAside({
-  chapterTitle,
-  lessonsLeft,
+  lessonsAhead,
   rule,
+  title,
 }: {
-  chapterTitle: string;
-  lessonsLeft: number | null;
+  lessonsAhead: number;
   rule: string;
+  /** What the test covers: a chapter's name, or a language and its level. */
+  title: string;
 }): TaskFrameAside {
   const t = useExtracted();
 
@@ -36,10 +41,10 @@ export function useTestOutAside({
         <StepRows>
           <StepRow>
             <BookOpenIcon aria-hidden="true" />
-            <span className="min-w-0 flex-1 font-medium">{chapterTitle}</span>
-            {lessonsLeft !== null && lessonsLeft > 0 && (
+            <span className="min-w-0 flex-1 font-medium">{title}</span>
+            {lessonsAhead > 0 && (
               <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
-                {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonsLeft })}
+                {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonsAhead })}
               </span>
             )}
           </StepRow>

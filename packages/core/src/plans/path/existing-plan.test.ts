@@ -48,7 +48,7 @@ describe("a path projected from an existing dated plan", () => {
     await prisma.planChange.create({
       data: {
         kind: "edited",
-        payload: { operations: [{ kind: "setDailyMinutes", minutes: 30 }] },
+        payload: { operations: [{ kind: "setTargetDate", targetDate: null }] },
         planId: plan.id,
         reason: "Study time",
         status: "proposed",

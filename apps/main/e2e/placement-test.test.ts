@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -176,7 +177,7 @@ test.describe("Testing what you know from the plan", () => {
     await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeHidden();
   });
 
-  test("reopens and scores a test-out whose last answer was saved before finishing", async ({
+  test("reopens a test-out whose last answer was saved before finishing, and its Try again scores it", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -200,20 +201,19 @@ test.describe("Testing what you know from the plan", () => {
       }),
       prisma.goal.update({
         data: {
-          details: {
-            answered: [...ANSWERED, "placement"],
-            level: "B1",
-            levelTest: {
-              testOut: {
-                id: attemptId,
-                level: "B2",
-                questions: [{ id: item.id, skill: "reading", skillId: skill.id }],
-              },
-            },
-          },
+          details: { answered: [...ANSWERED, "placement"], level: "B1" },
           planRevealedAt: new Date(),
         },
         where: { id: goal.id },
+      }),
+      prisma.testOut.create({
+        data: {
+          goalId: goal.id,
+          id: attemptId,
+          level: "B2",
+          questions: [{ id: item.id, skillId: skill.id }],
+          userId: noProgressUser.id,
+        },
       }),
     ]);
 
@@ -221,17 +221,18 @@ test.describe("Testing what you know from the plan", () => {
     await page.getByRole("radio", { name: /Test out of B2/u }).click();
     await page.getByRole("button", { exact: true, name: "Start" }).click();
 
-    await expect(page.getByRole("heading", { name: "Your answers are saved" })).toBeVisible();
+    await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    const retry = page.getByRole("button", { exact: true, name: "Try again" });
 
-    await expect(page.getByRole("heading", { name: "B2 stays in your plan" })).toBeVisible();
+    await expectHydrated(retry);
+    await retry.click();
 
-    const finished = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    await expect(page.getByRole("heading", { name: "Not yet, and that's fine" })).toBeVisible();
 
-    expect(finished.details).toMatchObject({
-      levelTest: { testOut: { id: attemptId, result: { finishedAt: expect.any(String) } } },
-    });
+    const finished = await prisma.testOut.findUniqueOrThrow({ where: { id: attemptId } });
+
+    expect(finished.finishedAt).toBeInstanceOf(Date);
 
     expect(await prisma.attempt.count({ where: { focusTestId: attemptId } })).toBe(1);
   });

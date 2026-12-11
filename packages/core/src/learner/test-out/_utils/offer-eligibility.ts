@@ -7,8 +7,13 @@ import { getStartOfLocalDay } from "../../_utils/local-time";
 import { countSkippableItems, getChapterSkills } from "./chapter-items";
 import { loadTestOutPlan } from "./test-out-plan";
 
+/** A test stopped early proved too little to withdraw the offer. */
 function failedTest(event: { contentIds: unknown }) {
-  return isJsonObject(event.contentIds) && event.contentIds.testOutPassed === "false";
+  return (
+    isJsonObject(event.contentIds) &&
+    event.contentIds.testOutPassed === "false" &&
+    event.contentIds.testOutStopped !== "true"
+  );
 }
 
 /** Failed offers wait for a studied chapter lesson or the next local day; direct access stays open while lessons remain. */

@@ -1,5 +1,6 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
 import buddyInAsk from "./rules/buddy-in-ask.js";
+import callerSlotWins from "./rules/caller-slot-wins.js";
 import disableReason from "./rules/disable-reason.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
@@ -20,6 +21,7 @@ import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
+import noPromptWording from "./rules/no-prompt-wording.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
 import noUncaughtTransitionAwait from "./rules/no-uncaught-transition-await.js";
@@ -41,11 +43,13 @@ export default eslintCompatPlugin({
   meta: { name: "zoonk" },
   rules: {
     "buddy-in-ask": buddyInAsk,
+    "caller-slot-wins": callerSlotWins,
     "disable-reason": disableReason,
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,
     "motion-reduced-form": motionReducedForm,
     "no-app-database": noAppDatabase,
+    "no-prompt-wording": noPromptWording,
     "no-bare-hook-wait": noBareHookWait,
     "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,

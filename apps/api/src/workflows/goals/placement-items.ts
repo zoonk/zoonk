@@ -12,7 +12,7 @@ import {
   type PlacementBatch,
   type PlacementItemsRequest,
   getQuickOptionCount,
-  isGoalInPlacementWeekStep,
+  isGoalFocusTestAskingStep,
   pickPlacementBatchesStep,
   storePlacementBatchStep,
   writePlacementBatchStep,
@@ -196,18 +196,17 @@ export async function preparePlacementItems(
   return countWritten({ batches, results });
 }
 
-export async function preparePlacementWeekItems({
+/** A started Focus test's next questions, written ahead while it has something to ask. */
+export async function prepareFocusTestItems({
   analytics,
   goalId,
-  timeZone,
   workflowRunId,
 }: {
   analytics?: ContentAnalytics;
   goalId: string;
-  timeZone: string;
   workflowRunId: string;
 }): Promise<PlacementItemsWritten> {
-  if (!(await isGoalInPlacementWeekStep({ goalId, timeZone }))) {
+  if (!(await isGoalFocusTestAskingStep(goalId))) {
     return { failed: 0, written: 0 };
   }
 

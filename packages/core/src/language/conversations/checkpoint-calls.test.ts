@@ -274,7 +274,7 @@ describe("language checkpoint calls", () => {
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: block.sessionId } }),
-    ).resolves.toMatchObject({ startSnapshot: null, startedAt: null });
+    ).resolves.toMatchObject({ startedAt: null });
 
     const started = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
 

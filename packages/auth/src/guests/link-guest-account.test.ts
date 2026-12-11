@@ -90,6 +90,26 @@ describe(linkGuestAccount, () => {
     ).resolves.toStrictEqual({ ...receipt, userId: accountId });
   });
 
+  it("keeps a guest's open test-out when they sign in", async () => {
+    const [accountId, guestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+    ]);
+
+    const goal = await createGoal(guestId);
+
+    const sitting = await prisma.testOut.create({
+      data: { chapterId: randomUUID(), goalId: goal.id, userId: guestId },
+    });
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    await expect(prisma.testOut.findUnique({ where: { id: sitting.id } })).resolves.toStrictEqual({
+      ...sitting,
+      userId: accountId,
+    });
+  });
+
   it("marks the account's and the guest's plans changed", async () => {
     const { accountId, goalIds, guestId } = await createLearnersWithPlans();
     const before = await readMarks({ goalIds });
@@ -156,35 +176,6 @@ describe(linkGuestAccount, () => {
     await linkGuestAccount(link);
 
     await expect(readMarks({ goalIds })).resolves.toStrictEqual(linked);
-  });
-
-  it("carries a guest's daily summary visits across signup and keeps the account's on collision", async () => {
-    const [accountId, guestId] = await Promise.all([
-      createLearner({ isAnonymous: false }),
-      createLearner({ isAnonymous: true }),
-    ]);
-
-    const firstDay = new Date("2026-11-19T00:00:00Z");
-    const nextDay = new Date("2026-11-20T00:00:00Z");
-    const accountVisit = { localDate: firstDay, userId: accountId, visitId: randomUUID() };
-    const guestVisit = { localDate: nextDay, userId: guestId, visitId: randomUUID() };
-
-    await prisma.studySummaryVisit.createMany({
-      data: [
-        accountVisit,
-        { localDate: firstDay, userId: guestId, visitId: randomUUID() },
-        guestVisit,
-      ],
-    });
-
-    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
-
-    await expect(
-      prisma.studySummaryVisit.findMany({
-        orderBy: { localDate: "asc" },
-        where: { userId: { in: [accountId, guestId] } },
-      }),
-    ).resolves.toStrictEqual([accountVisit, { ...guestVisit, userId: accountId }]);
   });
 
   it("moves a guest's mind maps, map requests and their owed runs, keeping the account's save of the same map", async () => {

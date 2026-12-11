@@ -1198,8 +1198,8 @@ private struct OneGoalSummaryStub: LearnerSummaryAPIClient {
       identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
       level: nil, nextChangeAt: .distantFuture,
       places: LearnerPlaces(
-        certificates: false, completedLessons: false, exam: false, mindMaps: true,
-        readyMistakes: 0, savedLessons: false, speaking: false),
+        certificates: false, exam: false, lessons: false, mindMaps: true,
+        readyMistakes: 0, speaking: false),
       readAt: .now, tier: .free, timeZone: "America/Sao_Paulo")
   }
 

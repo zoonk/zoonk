@@ -8,7 +8,6 @@ import {
   NUMBERS_NOW,
   estimateNumbersFixture,
 } from "../catalog/_test-utils/estimate-numbers-fixture";
-import { estimateCoursePath } from "../catalog/course-estimate";
 import { loadCourseExam } from "./_utils/course-exam";
 
 describe("explicit course exam links", () => {
@@ -41,14 +40,6 @@ describe("explicit course exam links", () => {
 
     expect(exam?.blueprint.id).toBe(fixture.blueprint.id);
     expect(exam?.graph.skills).toHaveLength(fixture.graph.skills.length);
-
-    const estimate = await estimateCoursePath(fixture.course.id);
-
-    if (!estimate) {
-      throw new Error("Expected an estimate of the linked whole exam");
-    }
-
-    expect(estimate.lessons).toBeGreaterThan(0);
   });
 
   it("never makes a subject course the exam's graph names the exam's course, only the exam course", async () => {

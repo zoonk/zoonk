@@ -30,8 +30,6 @@ const OWN_MOCKS = globSync("src/**/*.test.ts", {
 /** These files change live-call admission and the shared free day, which every learner's call reads. */
 const LIVE_CALL_POLICY_TEST = "src/language/conversations/live-calls.test.ts";
 const MISSION_COMPLETION_TEST = "src/mistakes/mission-completion-paths.test.ts";
-/** The clip audit scans the whole Library and must run before other files add audio fixtures. */
-const CLIP_AUDIT_TEST = "src/staff/audit-clips.test.ts";
 /**
  * Table-wide locks and triggers on shared tables must run after parallel files and apart from one
  * another: they block or change every other file's writes to that table.
@@ -47,7 +45,6 @@ const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
 
 // The plan writer tests measure one source-version mark while sweeping all retired steps.
 const SERIAL_DATABASE_TESTS = [
-  CLIP_AUDIT_TEST,
   MISSION_COMPLETION_TEST,
   "src/library/plan-source-writers.test.ts",
   ...TABLE_LOCK_TESTS,
@@ -81,15 +78,6 @@ export default defineConfig({
     environment: "node",
     maxWorkers: DATABASE_TEST_WORKERS,
     projects: [
-      {
-        extends: true,
-        test: {
-          ...DATABASE,
-          include: [CLIP_AUDIT_TEST],
-          name: "clip-audit",
-          sequence: { groupOrder: 0 },
-        },
-      },
       { extends: true, test: { include: [UNIT_TESTS], name: "unit", setupFiles: UNIT_SETUP } },
       {
         extends: true,

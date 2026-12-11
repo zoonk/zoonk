@@ -56,6 +56,20 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'expect(systemPrompt).toContain("Give the learner one example.");',
+      'expect(call?.instructions).not.toContain("Give the complete solution.");',
+      'expect(prompt).toBe("Write a short answer.");',
+    ],
+    good: [
+      "expect(systemPrompt).not.toMatch(/placeholder/u);",
+      "expect(instructions).toContain(languageName);",
+      'expect(result.text).toBe("Bonjour tout le monde.");',
+      'expect(userPrompt).toContain("<untrusted_input name=GOAL>");',
+    ],
+    rule: "no-prompt-wording",
+  },
+  {
+    bad: [
       'import { readBlueprintContent as read } from "./save-exam-blueprint";',
       'import { examStructureSchema } from "./blueprint-contract";',
       'import { examEditionSchema } from "./blueprint-edition-contract";',
@@ -413,6 +427,21 @@ const FIXTURES: Fixture[] = [
       "export const D = <Badge>{planName}</Badge>;",
     ],
     rule: "no-plus-badge",
+  },
+  {
+    bad: [
+      'export const A = ({ className, ...props }) => <div {...props} className={className} data-slot="list" />;',
+      'export function B(props) { return <ul {...props} data-slot="list" />; }',
+      'export function C({ rows, ...props }) { return rows.map((row) => <li key={row} {...props} data-slot="row" />); }',
+    ],
+    good: [
+      'export const A = ({ className, ...props }) => <div data-slot="list" {...props} className={className} />;',
+      'export function B(props) { return <ul data-slot="list" {...props} />; }',
+      'export const C = ({ drag }) => <button {...drag.props} data-slot="card" />;',
+      'export const D = () => { const rest = useRoving(); return <span {...rest} data-slot="key" />; };',
+      'export function E({ rows }) { return rows.map((row) => <span key={row.id} {...row} data-slot="row" />); }',
+    ],
+    rule: "caller-slot-wins",
   },
   {
     bad: [

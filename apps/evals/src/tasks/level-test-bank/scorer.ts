@@ -6,7 +6,6 @@ import {
   LEVEL_TEST_PASSAGE_WORDS,
   LEVEL_TEST_SKILLS,
 } from "@zoonk/ai/tasks/language/level-test-levels";
-import { LEVEL_TEST_BANK_SCORE_CATEGORIES } from "./score-categories";
 
 type LevelTestBankQuestions = { questions: LevelTestQuestion[] };
 const OPTIONS_PER_QUESTION = 4;
@@ -80,13 +79,13 @@ export const checkLevelTestBank: TaskCodeChecks = ({ output }) => {
   };
 };
 
-export const scoreLevelTestBank: TaskScorer = ({ output, testCase }) =>
+export const scoreLevelTestBank: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => ({
       ...checkBankStructure(JSON.parse(value) as LevelTestBankQuestions),
       judgedOutput: value,
     }),
+    criteria,
     output,
-    scoreCategories: LEVEL_TEST_BANK_SCORE_CATEGORIES,
     testCase,
   });

@@ -1,47 +1,16 @@
-import { suggestedGoalAnswerSchema } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { todayStudySessionInputSchema } from "@zoonk/core/sessions/contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { todayErrorCodes } from "../../today-errors";
-import { suggestedGoalPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
   notFoundResponse,
   unauthorizedResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import { suggestedGoalResultSchema } from "../schemas/suggested-goals";
 import { todayResponseSchema } from "../schemas/today";
 import { AUTHENTICATED_SECURITY } from "../security";
 
 export const todayPaths = {
-  "/me/suggested-goals/{suggestionId}": {
-    patch: {
-      description:
-        "Accepts or dismisses a suggested goal from Today. Accepting only records the answer: open onboarding with the suggestion's title as the goal. Either answer closes it, and the next one (if any) shows on Today.",
-      operationId: "answerSuggestedGoal",
-      requestBody: {
-        content: { "application/json": { schema: suggestedGoalAnswerSchema } },
-        required: true,
-      },
-      requestParams: { path: suggestedGoalPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: suggestedGoalResultSchema } },
-          description: "The answered suggested goal",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description: `The suggested goal was already answered. Error code: ${todayErrorCodes.suggestedGoalAlreadyAnswered}.`,
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Answer a suggested goal",
-      tags: ["Study sessions"],
-    },
-  },
   "/today": {
     get: {
       description:
@@ -57,7 +26,7 @@ export const todayPaths = {
         "401": unauthorizedResponse,
         "404": {
           ...notFoundResponse,
-          description: `The goal doesn't exist, or the learner has no active goal yet (only quick explanations count as none: they have no day to plan). Error code without a goal: ${todayErrorCodes.noGoal}, with \`details.suggestedGoal\` (a SuggestedGoal or null) to offer before opening onboarding.`,
+          description: `The goal doesn't exist, or the learner has no active goal yet (only quick explanations count as none: they have no day to plan). Error code without a goal: ${todayErrorCodes.noGoal}.`,
         },
         "409": {
           ...conflictResponse,

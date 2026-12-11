@@ -91,7 +91,7 @@ describe("alignment rules for controls and text", () => {
   });
 
   it("never turns a helper-only row into a title", () => {
-    document.body.innerHTML = `<div data-slot="list-group" data-box="16,0,358,44"><div data-slot="list-row" data-box="16,0,358,44">
+    document.body.innerHTML = `<div data-list="flat" data-slot="list-group" data-box="16,0,358,44"><div data-slot="list-row" data-box="16,0,358,44">
       <span data-slot="list-row-content" data-box="16,0,358,44"><span data-slot="list-row-description" data-box="16,12,200,20">Nothing to review yet</span></span></div></div>`;
 
     assert.equal(read().elements.filter((part) => part.part === "label").length, 0);

@@ -1,10 +1,6 @@
 import Foundation
 
 struct BlockMoment: Decodable, Hashable, Sendable {
-  struct TestOutOffer: Decodable, Hashable, Sendable {
-    let chapterId: String
-  }
-
   let blockId: String
   let brainPower: Int
   let ceremony: Milestone?
@@ -21,8 +17,6 @@ struct BlockMoment: Decodable, Hashable, Sendable {
   let netScore: Int?
   let reached: DayResult.Reached?
   let story: CompletionStory?
-  /// After a run of easy lessons in a chapter, its test, offered once.
-  let testOutOffer: TestOutOffer?
   let total: Int?
 
   func storyBeats(taskKind: StoryBeat.TaskKind = .practice) -> [StoryBeat] {
@@ -32,7 +26,7 @@ struct BlockMoment: Decodable, Hashable, Sendable {
 
     let done = StoryBeat.Done(
       id: "done:\(blockId)", brainPower: brainPower, correct: correct ?? 0, total: total ?? 0,
-      netScore: netScore, seconds: nil, taskKind: taskKind)
+      netScore: netScore, taskKind: taskKind)
 
     return [.done(done)]
       + StoryBeat.earned(

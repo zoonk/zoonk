@@ -179,12 +179,6 @@ fun SetPlace(
     Text(text = text, modifier = modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
 }
 
-/** Over a placement question, so a miss feels safe. */
-@Composable
-fun PlacementNote(modifier: Modifier = Modifier) {
-    IconNote(R.drawable.ic_explore, stringResource(R.string.questions_placement_note), modifier)
-}
-
 /** Past exam questions are only copied where their organizer allows it with the source cited. */
 @Composable
 fun QuotedSource(

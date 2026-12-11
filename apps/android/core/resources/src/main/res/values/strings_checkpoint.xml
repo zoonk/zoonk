@@ -2,10 +2,6 @@
 <resources>
     <string name="checkpoint_trickster">The Trickster</string>
     <string name="checkpoint_weekly">Challenge</string>
-    <string name="checkpoint_final">Final challenge</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase">Phase %1$s challenge</string>
-    <string name="checkpoint_phase_plain">Phase challenge</string>
     <string name="checkpoint_every_answered">Every question is answered.</string>
     <string name="checkpoint_shield">The Trickster\'s shield</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->

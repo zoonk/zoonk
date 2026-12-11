@@ -6,7 +6,6 @@
   "checkpoint_beat": "a0dcf2aaa7f090aeb2d3195dd9ae54d3fcc7680ac5dc6d389a829744cceee382",
   "checkpoint_blocked": "1b6fd7c49a2736393455c664b6ea07cd54df83406bc240f5dbefedbadf6c79cd",
   "checkpoint_every_answered": "c4b08a971871e33623084689b3e0b682cb2154a6016cd22604a9eea57207bc65",
-  "checkpoint_final": "a07363e5f849c5342ed749134a493a30fa64172c8866ed514c82de7a6799be9a",
   "checkpoint_finishing": "988ae2b2a7048b2305fc1e392d8b8f45a73a77a2c4486302ae2b4511ed590e14",
   "checkpoint_he_won": "2c98e5b219be764945ab3a535a6bcfe826146d677f1f4e9fc4cc0a52b1baa37c",
   "checkpoint_hit": "608e7e1da254f9bf7668e1e2eeb1f79dbfa9ebfbc1742ec968066e42b4c3e936",
@@ -17,8 +16,6 @@
   "checkpoint_more_to_win": "92a3df70d36dd92c61da4f72e3f7fffd7268efd3357d9e1be764e0dd80c88f3c",
   "checkpoint_no_questions_left": "c427f48de8e5471cd18d5fb1b57bc7a56f9c249981c60670a26cbe27d3f61a53",
   "checkpoint_not_this_time": "24a1748cc11c102a29d2dc6350d6451ea8cc8ad0db798e312ae1df436adaf32c",
-  "checkpoint_phase": "8ffeca07545260730401aa6545ffac5ba9362980d352c4f86927ca128ea3f039",
-  "checkpoint_phase_plain": "a52c7dadf2c6378033fbfe7abb1a40f7923329e8894405d72e89f671b1da84e9",
   "checkpoint_prize": "295be0477f69ab0226f959af5635717761474c2d8ed96ab8bfa0921e63ea6948",
   "checkpoint_questions_left": "7b907dc7ec566443ad7425d41620079abb426cebc43442aed971f4b22f5fb0a6",
   "checkpoint_rematch_won": "39b6cd1aa19064e5226e7f06e48ab4ef6d3a4e93afc16ecfe89455f8fba5e230",
@@ -40,10 +37,6 @@
 <resources>
     <string name="checkpoint_trickster">Spryciarz</string>
     <string name="checkpoint_weekly">Wyzwanie</string>
-    <string name="checkpoint_final">Wyzwanie końcowe</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase">Wyzwanie etapu %1$s</string>
-    <string name="checkpoint_phase_plain">Wyzwanie etapu</string>
     <string name="checkpoint_every_answered">Na wszystkie pytania udzielono odpowiedzi.</string>
     <string name="checkpoint_shield">Tarcza Spryciarza</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->

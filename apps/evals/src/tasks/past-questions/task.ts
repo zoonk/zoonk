@@ -4,8 +4,7 @@ import {
   type ExtractPastQuestionsParams,
   extractPastQuestions,
 } from "@zoonk/ai/tasks/items/past-questions";
-import { readCriteria } from "../plain-language-criterion";
-import { PAST_QUESTIONS_SCORE_CATEGORIES } from "./score-categories";
+import { PAST_QUESTIONS_CRITERIA } from "./criteria";
 import { checkQuestions, scorePastQuestions } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -14,7 +13,7 @@ export const pastQuestionsTask: Task<
   Awaited<ReturnType<typeof extractPastQuestions>>["data"]
 > = {
   codeChecks: checkQuestions,
-  criteria: readCriteria(PAST_QUESTIONS_SCORE_CATEGORIES),
+  criteria: PAST_QUESTIONS_CRITERIA,
   description:
     "Copy real past exam questions where the organizer allows it: code checks every quoted part against the paper and the citation, then a judge on keys, which questions, feedback and credit",
   generate: extractPastQuestions,
@@ -36,6 +35,5 @@ export const pastQuestionsTask: Task<
   },
   requiresAnswerKeyCheck: true,
   score: scorePastQuestions,
-  scoreCategories: PAST_QUESTIONS_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

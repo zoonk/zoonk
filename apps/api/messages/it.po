@@ -299,33 +299,6 @@ msgctxt "TMLja4"
 msgid "You get this because you turned on study reminders in Zoonk."
 msgstr "Ricevi questa email perché hai attivato i promemoria per lo studio su Zoonk."
 
-#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "wCiR23"
-msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {{goal} is in # days.}} This step takes about {minutes, plural, one {# minute} other {# minutes}}."
-msgstr "{days, plural, =0 {{goal} è oggi.} one {{goal} è domani.} other {# giorni a {goal}.}} Questo passaggio richiede circa {minutes, plural, one {# minuto} other {# minuti}}."
-
-#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "9Le-rb"
-msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {# days to {goal}.}} About {minutes, plural, one {# minute} other {# minutes}} of prep, ready when you are."
-msgstr "{days, plural, =0 {{goal} è oggi.} one {{goal} è domani.} other {# giorni a {goal}.}} La preparazione è pronta quando vuoi: circa {minutes, plural, one {# minuto} other {# minuti}}."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "Wr-bsI"
-msgid "About {minutes, plural, one {# minute} other {# minutes}} in your {goal} plan."
-msgstr "Circa {minutes, plural, one {# minuto} other {# minuti}} nel tuo piano per {goal}."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "zPRNPD"
-msgid "{minutes, plural, one {# minute} other {# minutes}} is all it takes to move your {goal} plan forward."
-msgstr "Bastano {minutes, plural, one {# minuto} other {# minuti}} per far avanzare il tuo piano per {goal}."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "OQoIlG"
-msgid "The next step in your {goal} plan, about {minutes, plural, one {# minute} other {# minutes}}."
-msgstr "Il prossimo passaggio del tuo piano per {goal}, circa {minutes, plural, one {# minuto} other {# minuti}}."
-
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "jAIq7s"
 msgid "The next step in your {goal} plan."

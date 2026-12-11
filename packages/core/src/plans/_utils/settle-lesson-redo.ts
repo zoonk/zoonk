@@ -60,7 +60,7 @@ export async function settleLessonRedo(
       lessonId,
       payload: { equals: redoId, path: ["lessonRedoId"] },
       session: { goalId, userId },
-      status: { in: ["pending", "active"] },
+      status: "active",
     },
   });
 }

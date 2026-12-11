@@ -37,7 +37,7 @@ function readPortlessVersion(packageDirectory: string): string | undefined {
   }
 }
 
-export function getProxyPackageDirectory(command: string): string | undefined {
+function getProxyPackageDirectory(command: string): string | undefined {
   return PROXY_COMMAND_PATTERN.exec(command.trim())?.groups?.packageDirectory;
 }
 
@@ -63,7 +63,7 @@ function getRunningProxyVersion(stateDirectory: string): string | undefined {
  * shares the proxy, so one left running by an older Portless gives way to this checkout's. An older
  * checkout keeps a newer proxy, which reads its routes fine.
  */
-export function shouldReplaceProxy({
+function shouldReplaceProxy({
   ownVersion,
   proxyVersion,
 }: {
@@ -80,7 +80,7 @@ const PROXY_LOG_KEPT = 1024 * 1024;
  * Portless appends every proxy error to its log and never trims it. Rewriting the file in place
  * keeps a running proxy's append-mode handle writing at the new end, so this is safe while it runs.
  */
-export function trimProxyLog(logPath: string): void {
+function trimProxyLog(logPath: string): void {
   if ((statSync(logPath, { throwIfNoEntry: false })?.size ?? 0) <= PROXY_LOG_LIMIT) {
     return;
   }

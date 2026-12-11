@@ -1,7 +1,8 @@
 "use client";
 
-import { LevelResult, TestOutResult } from "@zoonk/learn/language/level-test/level-test-results";
+import { LevelResult } from "@zoonk/learn/language/level-test/level-test-results";
 import { MockReview } from "@zoonk/learn/mock/mock-review";
+import { TestOutRun } from "@zoonk/learn/questions/test-out-run";
 import {
   type DemoLevelStory,
   type DemoReviewStory,
@@ -42,8 +43,16 @@ export function DemoMockReview({ review }: { review: DemoReviewStory }) {
 /** A test-out's result: the lessons of a part the learner already knew, skipped. */
 export function DemoTestOut({ testOut }: { testOut: DemoTestOutStory }) {
   return (
-    <div data-still-detail>
-      <TestOutResult onDone={() => null} onUndo={unsaved} pressed={null} view={testOut} />
+    <div data-still-detail="[data-slot=step-card]" data-still-top="[data-slot=step-card] *">
+      <TestOutRun
+        closeHref="/"
+        onAnswer={unsaved}
+        onFinish={() => Promise.resolve(null)}
+        onUndo={unsaved}
+        recorded={testOut}
+        test={null}
+        title=""
+      />
     </div>
   );
 }

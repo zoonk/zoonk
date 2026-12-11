@@ -243,12 +243,6 @@ describe(extractExamBlueprint, () => {
       exam: "PF, Agente",
     });
 
-    const [options] = vi.mocked(streamText).mock.calls.at(-1) ?? [];
-    const prompt = JSON.stringify(options?.prompt);
-
-    expect(prompt).toContain("The scale the exam's result is reported on: no passage of `mock`");
-    expect(prompt).not.toContain("Língua Portuguesa");
-
     const toldAgain = vi
       .mocked(generateText)
       .mock.calls.filter(([call]) => promptText(call.prompt).includes("EARLIER_TOPICS"))

@@ -110,7 +110,6 @@ import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeDraftValue
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.TodayGoal
 import kotlinx.coroutines.launch
 
@@ -242,8 +241,7 @@ private fun TodayRead(
                                 read.today.goal.id,
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
                                 isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
-                                completedLessons = summary.value?.places?.completedLessons == true,
-                                savedLessons = summary.value?.places?.savedLessons == true,
+                                lessons = summary.value?.places?.lessons == true,
                                 mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
@@ -257,13 +255,8 @@ private fun TodayRead(
                     )
                 }
 
-                is TodayRead.NoGoal -> {
-                    val suggestion = read.suggestedGoal
-                    if (suggestion != null) {
-                        SuggestedGoalToday(suggestion, viewModel, padding, summary.value?.buddy?.look() ?: BuddyLook())
-                    } else {
-                        FirstGoal(summary.value, app, navigator, padding)
-                    }
+                TodayRead.NoGoal -> {
+                    FirstGoal(summary.value, app, navigator, padding)
                 }
 
                 is TodayRead.Preparing -> {
@@ -293,46 +286,6 @@ private fun examOver(
         is LoadState.Loaded -> shown.value.plan.keepsStudying != true
         LoadState.Idle, LoadState.Loading -> null
         is LoadState.Failed, LoadState.Empty -> false
-    }
-}
-
-@Composable
-internal fun SuggestedGoalToday(
-    suggestion: SuggestedGoal,
-    viewModel: TodayViewModel,
-    padding: PaddingValues,
-    buddy: BuddyLook = BuddyLook(),
-) {
-    TodayPage(
-        padding,
-        note = if (viewModel.answerFailed) ({ BarError(stringResource(R.string.today_save_failed)) }) else null,
-        bottomBar = {
-            TaskActions(
-                back = {
-                    OutlinedButton(
-                        enabled = !viewModel.isAnswering,
-                        onClick = { viewModel.answer(suggestion, accepted = false, hasGoal = false) },
-                    ) {
-                        Text(stringResource(R.string.today_not_now))
-                    }
-                },
-            ) { main ->
-                Button(
-                    enabled = !viewModel.isAnswering,
-                    onClick = { viewModel.answer(suggestion, accepted = true, hasGoal = false) },
-                    modifier = main,
-                ) {
-                    Text(stringResource(R.string.today_suggested_goal_accept))
-                }
-            }
-        },
-    ) {
-        TodayPageHeader(stringResource(R.string.today_title), buddy = buddy)
-        TodayStatusLine(
-            icon = R.drawable.ic_explore,
-            sentence = stringResource(R.string.today_suggested_goal_question, suggestion.title),
-            clause = stringResource(R.string.today_suggested_goal_detail),
-        )
     }
 }
 
@@ -500,8 +453,7 @@ private fun GoalAtRest(
 ) {
     GoalAtRestPage(
         goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
-        completedLessons = summary?.places?.completedLessons == true,
-        savedLessons = summary?.places?.savedLessons == true,
+        lessons = summary?.places?.lessons == true,
         viewModel = viewModel,
         today = app.today,
         mocks = app.mocks,
@@ -516,7 +468,7 @@ private fun GoalAtRest(
 @Composable
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
-    completedLessons: Boolean,
+    lessons: Boolean,
     viewModel: TodayViewModel,
     today: TodayStore,
     mocks: MockStore,
@@ -524,7 +476,6 @@ internal fun GoalAtRestPage(
     navigate: (AppRoute) -> Unit,
     banner: @Composable () -> Unit = {},
     buddy: BuddyLook = BuddyLook(),
-    savedLessons: Boolean = false,
 ) {
     val newGoal = { navigate(AppRoute.StartGoal()) }
 
@@ -561,8 +512,7 @@ internal fun GoalAtRestPage(
                 goal.id,
                 isExam = false,
                 isLanguage = false,
-                completedLessons = completedLessons,
-                savedLessons = savedLessons,
+                lessons = lessons,
                 navigate = navigate,
             )
         }

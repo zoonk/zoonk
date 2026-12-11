@@ -67,11 +67,7 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
           <PhoneScreens
             screens={[
               {
-                alt: t({
-                  description:
-                    "Describes a picture of the app for screen readers: the end of a lesson.",
-                  message: "A finished lesson: Brain Power earned and the minutes it took.",
-                }),
+                alt: t("A finished lesson, with the Brain Power it earned."),
                 screen: "lesson-done",
               },
             ]}

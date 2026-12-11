@@ -44,8 +44,6 @@ struct CoursePlanSections: View {
           ForEach(first.lessons.prefix(Self.firstLessons)) { lesson in
             ListRow(lesson.title) {
               KindMark(kind: .lesson)
-            } trailing: {
-              Text(studyDuration(minutes: lesson.estimatedMinutes))
             }
           }
         } header: {

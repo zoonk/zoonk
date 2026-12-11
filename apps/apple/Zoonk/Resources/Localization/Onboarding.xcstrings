@@ -119,6 +119,65 @@
         }
       }
     },
+    "%@ level test" : {
+      "comment" : "The test that finds a learner's level in a language, such as \"English level test\". {language} is a language name as in a sentence, like \"English\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstufungstest für %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba de nivel de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test de niveau en %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test di livello di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のレベル診断テスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 레벨 테스트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test poziomu: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste de nível de %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ seviye tespit testi"
+          }
+        }
+      }
+    },
     "%@ level to reach" : {
       "comment" : "Titles the language level a learner picks to reach, like \"B2\". {language} is a language name as in a sentence, like \"English\".",
       "localizations" : {
@@ -245,65 +304,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ / %2$@"
-          }
-        }
-      }
-    },
-    "%@ stays in your plan" : {
-      "comment" : "After a level's test-out that skipped nothing, such as \"B2 stays in your plan\"",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ bleibt in deinem Plan"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ se mantiene en tu plan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le niveau %@ reste dans ton plan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ resta nel tuo piano"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@は学習計画に残ります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@은 계획에 남아요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poziom %@ zostaje w twoim planie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ continua no seu plano"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ planında kalıyor"
           }
         }
       }
@@ -1058,61 +1058,61 @@
         }
       }
     },
-    "A quick test can skip lessons you already know." : {
+    "A quick test of the whole course can skip lessons you already know." : {
       "comment" : "A lesson end's offer to take the quick test of what the learner knows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit einem kurzen Test kannst du Lektionen überspringen, die du schon kennst."
+            "value" : "Ein kurzer Test für den ganzen Kurs kann Lektionen überspringen, die du schon kennst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una prueba rápida puede saltar las lecciones que ya conoces."
+            "value" : "Una prueba rápida de todo el curso puede saltarse las lecciones que ya conoces."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un petit test peut te faire sauter les leçons que tu connais déjà."
+            "value" : "Un test rapide sur tout le cours peut te faire sauter les leçons que tu connais déjà."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con un breve test puoi saltare le lezioni che conosci già."
+            "value" : "Un test rapido su tutto il corso può saltare le lezioni che già conosci."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに知っているレッスンを、簡単なテストでスキップできます。"
+            "value" : "コース全体の簡単なテストで、すでに知っているレッスンをスキップできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "간단한 테스트로 이미 아는 레슨을 건너뛸 수 있어요."
+            "value" : "코스 전체를 빠르게 테스트하면 이미 아는 레슨을 건너뛸 수 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szybki test pozwoli pominąć lekcje, które już znasz."
+            "value" : "Szybki test całego kursu może pominąć lekcje, które już znasz."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um teste rápido pode pular aulas que você já conhece."
+            "value" : "Um teste rápido do curso todo pode pular aulas que você já conhece."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kısa bir testle zaten bildiğin dersleri atlayabilirsin."
+            "value" : "Tüm kursta yapacağın kısa bir test, zaten bildiğin dersleri atlayabilir."
           }
         }
       }
@@ -7310,6 +7310,65 @@
         }
       }
     },
+    "If you stop now, questions you haven't answered won't count." : {
+      "comment" : "Under the title of the sheet behind a test's ✕",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du jetzt stoppst, zählen unbeantwortete Fragen nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si te detienes ahora, las preguntas que no respondiste no contarán."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu arrêtes maintenant, les questions auxquelles tu n’as pas répondu ne compteront pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ti fermi ora, le domande a cui non hai risposto non verranno conteggiate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今終了すると、答えていない問題は採点されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 그만두면 답하지 않은 문제는 점수에 반영되지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli teraz przerwiesz, pytania, na które nie odpowiesz, nie będą się liczyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você parar agora, as perguntas que ainda não respondeu não vão contar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi durursan, cevaplamadığın sorular sayılmayacak."
+          }
+        }
+      }
+    },
     "In progress" : {
       "comment" : "VoiceOver: the step of a wait that's running",
       "localizations" : {
@@ -7723,6 +7782,64 @@
         }
       }
     },
+    "Language level test" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprach-Einstufungstest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba de nivel de idioma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test de niveau de langue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test di livello linguistico"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語学レベル診断テスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어 레벨 테스트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test poziomu językowego"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste de nível do idioma"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil seviye tespit testi"
+          }
+        }
+      }
+    },
     "Last cut-off" : {
       "comment" : "Row with the last published cut-off score",
       "localizations" : {
@@ -7841,61 +7958,61 @@
         }
       }
     },
-    "Leave" : {
-      "comment" : "Names a test's ways out behind ✕",
+    "Leave the test?" : {
+      "comment" : "Title of the sheet behind a test's ✕",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verlassen"
+            "value" : "Test verlassen?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salir"
+            "value" : "¿Salir de la prueba?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitter"
+            "value" : "Quitter le test ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esci"
+            "value" : "Uscire dal test?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中断する"
+            "value" : "テストを終了しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "나가기"
+            "value" : "테스트를 그만둘까요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyjdź"
+            "value" : "Opuścić test?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair"
+            "value" : "Sair do teste?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çık"
+            "value" : "Testten çıkılsın mı?"
           }
         }
       }
@@ -8084,60 +8201,61 @@
         }
       }
     },
-    "Level test" : {
+    "Let's start with your lessons" : {
+      "comment" : "Title when no test could be made for a goal; nothing is wrong",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leveltest"
+            "value" : "Fangen wir mit deinen Lektionen an"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prueba de nivel"
+            "value" : "Empecemos por tus lecciones"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test de niveau"
+            "value" : "Commençons par tes leçons"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test di livello"
+            "value" : "Iniziamo dalle tue lezioni"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レベル診断テスト"
+            "value" : "レッスンから始めましょう"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레벨 테스트"
+            "value" : "레슨부터 시작해요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test poziomujący"
+            "value" : "Zacznijmy od twoich lekcji"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teste de nível"
+            "value" : "Vamos começar com suas aulas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seviye tespit testi"
+            "value" : "Derslerinle başlayalım"
           }
         }
       }
@@ -16941,65 +17059,6 @@
         }
       }
     },
-    "There aren't enough questions for %@ yet." : {
-      "comment" : "After a level's test-out that had too few questions to check, such as B2",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für %@ gibt es noch nicht genug Fragen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay suficientes preguntas para %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il n’y a pas encore assez de questions pour le niveau %@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per %@ non ci sono ancora abbastanza domande."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@の問題はまだ十分にありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 %@ 문제는 충분하지 않아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na razie nie ma wystarczającej liczby pytań dla poziomu %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não há perguntas suficientes para %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz %@ düzeyi için yeterli soru yok."
-          }
-        }
-      }
-    },
     "This course is in %@. Your lessons will be in %@." : {
       "comment" : "Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence",
       "localizations" : {
@@ -19788,65 +19847,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yazdıklarını tekrar okuyacağız. Bir ayrıntıyı düzeltmek için aşağıdaki ilgili kalem simgesini kullan."
-          }
-        }
-      }
-    },
-    "We'll see what you know in your first few days" : {
-      "comment" : "Title when no test could be made for a goal; nothing is wrong",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In deinen ersten Tagen sehen wir, was du schon weißt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veremos qué sabes durante tus primeros días"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On verra ce que tu sais pendant tes premiers jours"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nei primi giorni vedremo cosa sai già"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最初の数日で、知っていることを確認します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "처음 며칠 동안 알고 있는 내용을 확인해 볼게요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W pierwszych dniach sprawdzimy, co już wiesz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente vê o que você já sabe nos seus primeiros dias"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk birkaç gün içinde neler bildiğini göreceğiz"
           }
         }
       }

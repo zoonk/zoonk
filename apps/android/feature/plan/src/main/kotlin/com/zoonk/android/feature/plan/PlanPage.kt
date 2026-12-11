@@ -82,8 +82,7 @@ class PlanLinks(
 ) {
     val hasExam: Boolean get() = page.isExam
     val hasMindMaps: Boolean get() = page.summary.places.mindMaps
-    val hasCompletedLessons: Boolean get() = page.summary.places.completedLessons
-    val hasSavedLessons: Boolean get() = page.summary.places.savedLessons
+    val hasLessons: Boolean get() = page.summary.places.lessons
 
     fun chapter(chapterId: String) =
         open(
@@ -107,14 +106,6 @@ class PlanLinks(
     fun subscribe() = open(AppRoute.Subscription)
 
     fun exam() = open(AppRoute.Exam())
-
-    fun mocks() = open(AppRoute.MockChooser)
-
-    fun mindMaps() = open(AppRoute.MindMaps())
-
-    fun completedLessons() = open(AppRoute.CompletedLessons)
-
-    fun savedLessons() = open(AppRoute.SavedLessons)
 
     fun logbook() = open(AppRoute.Logbook)
 
@@ -252,7 +243,7 @@ internal fun PlanPage(
         focusTest =
             focusTest?.let { { PlanFocusTestRow(it, links::focusTest) } }
                 ?: page.plan.placementTest?.takeIf { it.isShown() }?.let { test ->
-                    { PlanPlacementTestRow(test) { links.placementTest(test.opensLevelTest) } }
+                    { PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(test.opensLevelTest) } }
                 },
         structure = syllabus.value?.takeIf { it.hasSubjectPages },
         resume = Resume.Plain,
@@ -386,8 +377,7 @@ internal fun PlanContent(
     val examOver = isExamOver(page, LocalDate.now(LocalClock.current))
     // The drawer lists them where there's one, as main's sidebar does from `lg`.
     val withoutDrawer = LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer
-    val completedLessonsRow = links.hasCompletedLessons && withoutDrawer
-    val savedLessonsRow = links.hasSavedLessons && withoutDrawer
+    val lessonsRow = links.hasLessons && withoutDrawer
     val mindMapsRow = links.hasMindMaps && withoutDrawer
     val list = rememberLazyListState()
     val main =
@@ -470,8 +460,7 @@ internal fun PlanContent(
                         item(key = "more", contentType = "more") {
                             MoreSection(
                                 links::open,
-                                savedLessons = savedLessonsRow,
-                                completedLessons = completedLessonsRow,
+                                lessons = lessonsRow,
                                 mindMaps = mindMapsRow,
                                 exam = !asideBeside && links.hasExam,
                                 tests = focusTest,

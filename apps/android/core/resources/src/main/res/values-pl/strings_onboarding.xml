@@ -148,7 +148,7 @@
   "onboarding_placement_dont_know": "c2f1f1adcd8931ed770570b8040263ba510c89df099194928f2460b23cdc1e56",
   "onboarding_placement_ready": "d40f60d6674bb7da6afd002a133fd0feab63e9ae255465d7a236637045e5e9aa",
   "onboarding_placement_stop": "ba3c832aa7401776b468b7094fb2f63543c23e96a6d61a6fea4f2e41f34ac225",
-  "onboarding_placement_unavailable_title": "8610d09c303ae56ce1d51bb5425a7e6948b2f1e63359177ded076aa2946809b5",
+  "onboarding_placement_unavailable_title": "c62062557c6fb8436cf4d79424ba86c550fe4e9bbea2ab82018ad516301c372d",
   "onboarding_placement_waiting_material": "521b474f039387ed4517acdb64262f75e5dcd5ec999acf9e06ea8c05cb19aedf",
   "onboarding_placement_waiting_time": "dc04c08763dc0bdb1e86296251ee6c25fb4a14b190b41b6f5d0f1a92778b7ae3",
   "onboarding_plan_answers_saved": "80d2470c670ea42423e2b1c705631026008f07043041a610c65150463fb5dd6b",
@@ -544,7 +544,7 @@
     <string name="onboarding_placement_confirm">Potwierdź</string>
     <string name="onboarding_placement_stop">Przerwij i użyj moich odpowiedzi</string>
     <string name="onboarding_placement_answer_failed">Nie udało się przesłać odpowiedzi. Nic nie przepadło.</string>
-    <string name="onboarding_placement_unavailable_title">W pierwszych dniach sprawdzimy, co już wiesz</string>
+    <string name="onboarding_placement_unavailable_title">Zacznijmy od twoich lekcji</string>
     <string name="onboarding_language_test_use_app_in">Ustaw język aplikacji: %1$s</string>
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">Nie rozumiem</string>

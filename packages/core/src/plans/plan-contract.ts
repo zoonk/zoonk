@@ -166,18 +166,6 @@ export const contentOperationSchemas = [
   setExtrasOperationSchema,
 ] as const;
 
-// These kinds can still appear in saved changes from before the path.
-const retiredOperationSchema = z.looseObject({
-  kind: z.enum([
-    "setDailyMinutes",
-    "setWeekdayMinutes",
-    "addLightWeek",
-    "moveWeeklyEvent",
-    "fitLessons",
-    "fitPhaseDates",
-  ]),
-});
-
 const savedDateOperationSchema = z.object({
   kind: z.literal("setTargetDate"),
   targetDate: z.iso.date().nullable(),
@@ -230,7 +218,6 @@ export const extraOperationSchemas = [
 
 export const anyPlanOperationSchema = z.union([
   ...contentOperationSchemas,
-  retiredOperationSchema,
   savedDateOperationSchema,
   ...extraOperationSchemas,
 ]);

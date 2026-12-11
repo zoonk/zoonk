@@ -34,7 +34,7 @@ function toCourseOrganization(organization: CourseSummary["organization"] | null
   };
 }
 
-export function toCourseSummary(
+function toCourseSummary(
   course: Pick<CourseSummary, "description" | "id" | "imageUrl" | "language" | "slug" | "title"> & {
     organization: CourseSummary["organization"] | null;
   },
@@ -184,7 +184,6 @@ export function toCatalogSearchResponse(results: CatalogSearch) {
 export function toCatalogLesson(lesson: PublicLesson) {
   return {
     description: lesson.description,
-    estimatedMinutes: lesson.estimatedMinutes,
     firstScreen: lesson.firstScreen,
     id: lesson.id,
     language: lesson.language,

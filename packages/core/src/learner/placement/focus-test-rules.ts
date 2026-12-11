@@ -1,17 +1,3 @@
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { PLACEMENT_WEEK_DAYS } from "./placement-budget";
-
-/** What an answer takes before the learner has a pace of their own, in either quick format. */
-export const START_PACE_MS = MS_PER_MINUTE;
-
-const SITTING_MINUTES = 15;
-
-const MIN_PACE_ANSWERS = 5;
-const MIN_PACE_MS = 20_000;
-
-/** A break in the middle of a question isn't the learner's pace. */
-export const MAX_PACED_ANSWER_MS = 3 * MS_PER_MINUTE;
-
 export const FIRST_FOCUS_QUESTIONS = 6;
 const CONTINUATION_QUESTIONS = 10;
 
@@ -31,43 +17,15 @@ export const UNKNOWN_STREAK = 3;
 
 export type SittingKind = "continuation" | "first";
 
-export function getPaceMs({
-  answers,
-  durationMs,
-}: {
-  answers: number;
-  durationMs: number;
-}): number {
-  return answers < MIN_PACE_ANSWERS ? START_PACE_MS : Math.max(MIN_PACE_MS, durationMs / answers);
-}
-
 export function getSittingQuestions({
   kind,
-  paceMs,
   quickSubjects,
 }: {
   kind: SittingKind;
-  paceMs: number;
   quickSubjects: number;
 }): number {
-  const depth = MAX_SUBJECT_QUESTIONS * quickSubjects;
-
-  if (kind === "first") {
-    return Math.min(FIRST_FOCUS_QUESTIONS, depth);
-  }
-
-  const fit = Math.max(1, Math.floor((SITTING_MINUTES * MS_PER_MINUTE) / paceMs));
-  return Math.min(CONTINUATION_QUESTIONS, depth, fit);
-}
-
-export function getSittingMinutes({
-  paceMs,
-  questions,
-}: {
-  paceMs: number;
-  questions: number;
-}): number {
-  return questions === 0 ? 0 : Math.max(1, Math.round((questions * paceMs) / MS_PER_MINUTE));
+  const size = kind === "first" ? FIRST_FOCUS_QUESTIONS : CONTINUATION_QUESTIONS;
+  return Math.min(size, MAX_SUBJECT_QUESTIONS * quickSubjects);
 }
 
 export function hasUnknownStreak(outcomes: readonly ("correct" | "dontKnow" | "wrong")[]): boolean {
@@ -117,25 +75,4 @@ export function rankFocus(
     )
     .slice(0, count)
     .map(({ candidate }) => ({ key: candidate.key }));
-}
-
-/**
- * A started test keeps asking through the goal's first week, then only while a subject it can ask
- * about has no answer.
- */
-export function isFocusTestAsking({
-  complete,
-  goalDay,
-  started,
-  unaskedSubjects,
-}: {
-  /** Nothing useful is left to ask. */
-  complete: boolean;
-  /** Days since the goal was created, 0 on its first. */
-  goalDay: number;
-  started: boolean;
-  /** A subject the test can ask about has no answer yet. */
-  unaskedSubjects: boolean;
-}): boolean {
-  return started && !complete && (goalDay < PLACEMENT_WEEK_DAYS || unaskedSubjects);
 }

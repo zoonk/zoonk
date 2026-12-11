@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { findGoalFor, getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { findGoalFor } from "../learner/_utils/owned-goal";
 import {
   canRedraftLesson,
   type getLessonGenerationStates,
@@ -10,7 +10,7 @@ import { loadExampleLineContext } from "../library/variants/_utils/example-line-
 import { parsePlanSettings } from "../plans/path/plan-state";
 
 export type GoalPreparationAccess =
-  | { goalId: string; status: "guest" | "ready"; timeZone: string; userId: string }
+  | { goalId: string; status: "guest" | "ready"; userId: string }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
@@ -52,12 +52,7 @@ async function decideGoalAccess({
   goal: Goal;
   userId: string;
 }): Promise<GoalPreparationAccess> {
-  return {
-    goalId: goal.id,
-    status: (await isGuest(userId)) ? "guest" : "ready",
-    timeZone: getAnswerTimeZone({ goal, timeZone: null }),
-    userId,
-  };
+  return { goalId: goal.id, status: (await isGuest(userId)) ? "guest" : "ready", userId };
 }
 
 /** Internal, for preparation runs: `userId` must come from the learner's own write. */

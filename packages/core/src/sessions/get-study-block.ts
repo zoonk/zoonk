@@ -66,7 +66,7 @@ function toAskableBlock({
   payload: BlockPayload;
   questions: number;
 }): StudyBlockView {
-  if (!block.checkpoint || block.status === "pending" || questions >= block.questions) {
+  if (!block.checkpoint || questions >= block.questions) {
     return block;
   }
 
@@ -286,7 +286,6 @@ export async function loadStudyBlock(
     const row = rows.find((candidate) => candidate.id === itemId);
     const drill = payload.drills.find((candidate) => candidate.itemIds.includes(itemId));
     const capsule = payload.capsules.find((candidate) => candidate.itemIds.includes(itemId));
-    const placement = payload.placementItemIds.includes(itemId);
 
     return item
       ? [
@@ -295,14 +294,13 @@ export async function loadStudyBlock(
               blockId,
               item,
               keepsStoredOrder: !payload.shufflesOptions,
-              revealMatchKey: owned.block.kind === "review" && Boolean(capsule) && !placement,
+              revealMatchKey: owned.block.kind === "review" && Boolean(capsule),
             }),
             answered: answered.get(itemId) ?? null,
             capsuleKey: capsule?.key ?? null,
             citation: row ? toItemCitation(row) : null,
             drill: drill ? toDrillView({ drill, lessons: drillLessons }) : null,
             mistakeId: drill?.mistakeId ?? null,
-            placement,
             quoted: row ? isQuotedItem(row.content) : false,
             set: row ? toItemSetView({ item: row, reveal: isSetAnswered(row.setId) }) : null,
           },

@@ -19,7 +19,6 @@ import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.ui.components.Limit
-import com.zoonk.api.models.GenerationWaitInput
 import com.zoonk.api.models.LessonGeneration
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.ReadyAlternative

@@ -36,7 +36,6 @@ export const LEDGER_KINDS = {
   boss: "boss",
   capsule: "capsule",
   lesson: "library",
-  placement: "placement",
   practice: "practice",
   weekly: "weeklyChallenge",
   weeklyTrickster: "weeklyTrickster",
@@ -333,15 +332,10 @@ function toDailyTotals(
 function reviewEvents(block: FinishedBlock, seconds: number): HistoryEvent[] {
   const { answers, completedAt, payload } = block;
 
-  const groups = [
-    ...payload.capsules.map((capsule) => ({ ...capsule, lessonKind: LEDGER_KINDS.capsule })),
-    {
-      itemIds: payload.placementItemIds,
-      lessonId: null,
-      lessonKind: LEDGER_KINDS.placement,
-      title: payload.title ?? "",
-    },
-  ];
+  const groups = payload.capsules.map((capsule) => ({
+    ...capsule,
+    lessonKind: LEDGER_KINDS.capsule,
+  }));
 
   const events = groups.flatMap(({ itemIds, lessonId, lessonKind, title }): HistoryEvent[] => {
     const count = answers.filter(({ itemId }) => itemIds.includes(itemId)).length;

@@ -10,8 +10,6 @@
     </plurals>
     <!-- Under a number: a swipe round's score, its right answers minus its wrong. -->
     <string name="story_score">score</string>
-    <!-- Under a duration such as "6 min": how long the task just finished took. -->
-    <string name="story_time">time</string>
     <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s Brain Power</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
