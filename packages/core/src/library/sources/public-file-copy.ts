@@ -55,6 +55,12 @@ export async function keepPublicFileCopy({
   }
 }
 
+export async function deletePublicFileCopy(source: CopiedSource): Promise<void> {
+  if (isPrivateBlobStoreConfigured()) {
+    await del(toPathname(source), getPrivateBlobStore());
+  }
+}
+
 export async function readPublicFileCopy(source: CopiedSource) {
   return isPrivateBlobStoreConfigured() ? readUploadedBlob(toPathname(source)) : null;
 }

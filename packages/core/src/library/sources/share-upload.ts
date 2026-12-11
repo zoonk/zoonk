@@ -3,7 +3,7 @@ import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
 import { canCheckUploadVisibility } from "./load-source-documents";
-import { keepPublicFileCopy } from "./public-file-copy";
+import { deletePublicFileCopy, keepPublicFileCopy } from "./public-file-copy";
 import { getKnownReusePolicy } from "./reuse-policy";
 import { SOURCE_READ_VERSION } from "./source-contract";
 import { deleteUploadedBlob } from "./upload-blob";
@@ -177,10 +177,14 @@ export async function shareSourceUpload(input: ShareUploadInput): Promise<Shared
   }
 
   // Kept under the upload's own row before it turns public, so a failed write leaves it private to
-  // be shared again. A copy that merges into an earlier public source leaves that source's copy alone.
+  // be shared again. A merge removes that row, and the earlier public source keeps its own copy.
   await keepPublicFileCopy({ download: toDownload(copy), sourceId: input.sourceId });
 
   const shared = await publishCopy({ copy, input });
+
+  if (shared?.merged) {
+    await deletePublicFileCopy({ contentHash: copy.contentHash, id: input.sourceId });
+  }
 
   if (shared && upload.blobUrl) {
     await deleteUploadedBlob(upload.blobUrl);
