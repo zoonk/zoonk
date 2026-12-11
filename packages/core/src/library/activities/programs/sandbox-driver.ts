@@ -27,6 +27,7 @@ export type SandboxDriver = {
   fork: (input: ForkInput) => Promise<ProgramSandbox>;
   reuse: (input: {
     deadline?: AbortSignal;
+    language: SandboxLanguage;
     name: string;
     timeoutMs: number;
   }) => Promise<ProgramSandbox>;
@@ -46,6 +47,8 @@ const IO_TIMEOUT_MS = 3000;
 const COMMAND_TIMEOUT_MS = 26_000;
 const BASE_TIMEOUT_MS = 900_000;
 const INSTALL_ERROR_TAIL = 2000;
+/** A learner's sandbox from before a toolchain change lacks what the new commands expect. */
+const BASE_TAG = "zoonkCodeBase";
 
 function sandboxCommands(
   sandbox: Sandbox,
@@ -110,6 +113,7 @@ export function createSandboxDriver(options?: SandboxOptions): SandboxDriver {
         resources: { vcpus: SANDBOX_TOOLCHAINS[language].vcpus },
         signal: deadline ? AbortSignal.any([deadline, forkDeadline]) : forkDeadline,
         sourceSandbox: sandboxBaseName(language),
+        tags: { [BASE_TAG]: sandboxBaseName(language) },
         timeout: timeoutMs,
       });
 
@@ -122,7 +126,7 @@ export function createSandboxDriver(options?: SandboxOptions): SandboxDriver {
 
       return commands;
     },
-    reuse: async ({ deadline, name, timeoutMs }) => {
+    reuse: async ({ deadline, language, name, timeoutMs }) => {
       const reuseDeadline = AbortSignal.timeout(IO_TIMEOUT_MS);
       const signal = deadline ? AbortSignal.any([deadline, reuseDeadline]) : reuseDeadline;
       const sandbox = await Sandbox.get({ ...options, name, resume: false, signal });
@@ -131,7 +135,8 @@ export function createSandboxDriver(options?: SandboxOptions): SandboxDriver {
         sandbox.status !== "running" ||
         sandbox.persistent ||
         !sandbox.sourceSnapshotId ||
-        !sandbox.expiresAt
+        !sandbox.expiresAt ||
+        sandbox.tags?.[BASE_TAG] !== sandboxBaseName(language)
       ) {
         throw new Error("The program sandbox is no longer available");
       }

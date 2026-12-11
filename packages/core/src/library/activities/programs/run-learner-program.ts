@@ -220,7 +220,8 @@ async function runInSandboxes({
     ? await attemptRun({
         input,
         onPhase,
-        open: () => sandboxDriver.reuse({ deadline, name: reuseName, timeoutMs }),
+        open: () =>
+          sandboxDriver.reuse({ deadline, language: input.language, name: reuseName, timeoutMs }),
         runId,
         sandboxName: reuseName,
       })

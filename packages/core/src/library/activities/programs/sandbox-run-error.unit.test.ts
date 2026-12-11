@@ -63,6 +63,11 @@ describe(sandboxRunError, () => {
       "/var/tmp/zoonk-code/31c2d83c-803e-4cf6-ad41-a5a977b8e749/Program.fs(3,14): error FS0039: The value or constructor 'missing' is not defined.",
       "The value or constructor 'missing' is not defined.",
     ],
+    [
+      "fsharp",
+      "/var/tmp/zoonk-code/31c2d83c-803e-4cf6-ad41-a5a977b8e749/Program.fs(3,14): error FS0039: The value or constructor 'totla' is not defined. Maybe you want one of the following:\u001D   total",
+      "The value or constructor 'totla' is not defined. Maybe you want one of the following: total",
+    ],
     ["go", "# command-line-arguments\n./main.go:3:15: undefined: missing", "undefined: missing"],
     [
       "haskell",
