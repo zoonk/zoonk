@@ -18,7 +18,11 @@ function yearOf(isoDate: string): number {
 
 /** A time-less session sorts after every timed one, so a day starts at its first known time. */
 function compareSessions(first: ExamDate, second: ExamDate): number {
-  return (first.startTime ?? "~").localeCompare(second.startTime ?? "~");
+  if (first.startTime === null || second.startTime === null) {
+    return Number(first.startTime === null) - Number(second.startTime === null);
+  }
+
+  return first.startTime.localeCompare(second.startTime);
 }
 
 /** One day for each date, its sessions (a morning and an afternoon paper) as one, in sittings. */
