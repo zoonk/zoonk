@@ -5,8 +5,9 @@ import {
   StatTile,
   StatTileSkeleton,
 } from "@/components/stat-tile";
+import { StateMark } from "@/components/state-mark";
 import { formatUsd } from "@/lib/ai-format";
-import { formatDate } from "@/lib/format";
+import { formatCount, formatDate } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Stat, StatIcon, StatLabel } from "@zoonk/ui/components/stat";
@@ -84,16 +85,28 @@ export function AttentionTiles({ items }: { items: AttentionItem[] }) {
   );
 }
 
+/** What to act on beyond the count: how its parts split by state, or how long the oldest has waited. */
 function AttentionDetail({ item }: { item: AttentionItem }) {
+  if (item.byState) {
+    return (
+      <span className="text-compact flex flex-wrap gap-x-3 gap-y-1">
+        {item.byState.map((part) => (
+          <StateMark key={part.state} state={part.state}>
+            {formatCount(part.count, part.state, part.state)}
+          </StateMark>
+        ))}
+      </span>
+    );
+  }
+
+  if (!item.oldest) {
+    return null;
+  }
+
   return (
-    <span className="text-muted-foreground text-compact">
-      {item.detail}
-      {item.oldest && (
-        <>
-          {", the oldest from "}
-          <span className="whitespace-nowrap">{formatDate(item.oldest)}</span>
-        </>
-      )}
+    <span className="text-muted-foreground text-compact flex items-center gap-1.5">
+      <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
+      <span className="whitespace-nowrap">Oldest {formatDate(item.oldest)}</span>
     </span>
   );
 }
@@ -112,7 +125,7 @@ export function AttentionTilesSkeleton() {
             <Skeleton className="h-7 w-10" />
           </span>
           <span className="flex h-5 items-center">
-            <Skeleton className="h-3 w-48 max-w-full" />
+            <Skeleton className="h-3 w-32 max-w-full" />
           </span>
         </Stat>
       ))}

@@ -15,21 +15,18 @@ export function SourceTotals({ source }: { source: AdminPublicSource }) {
   return (
     <div className={STAT_TILES_CLASS}>
       <StatTile
-        detail="Read from it"
         icon={<GraduationCapIcon />}
         title="Exams"
         value={source._count.examBlueprints.toLocaleString("en")}
       />
 
       <StatTile
-        detail="Cite it"
         icon={<ListChecksIcon />}
         title="Practice questions"
         value={source._count.items.toLocaleString("en")}
       />
 
       <StatTile
-        detail="Study from it"
         icon={<UsersIcon />}
         title="Learners"
         value={source._count.learnerSources.toLocaleString("en")}

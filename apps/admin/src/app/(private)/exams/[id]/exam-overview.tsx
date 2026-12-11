@@ -3,6 +3,7 @@ import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { ProvenanceFields } from "@/components/provenance";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
+import { StateMark } from "@/components/state-mark";
 import { type AdminExam } from "@/data/exams/get-exam";
 import { countryName } from "@/lib/country-name";
 import { formatCount, formatDateTime, formatDay } from "@/lib/format";
@@ -33,21 +34,19 @@ export function ExamTotals({ exam }: { exam: AdminExam }) {
   return (
     <div className={STAT_TILES_CLASS}>
       <StatTile
-        detail="Learners studying for it"
         icon={<TargetIcon />}
         title="Goals"
         value={exam._count.goals.toLocaleString("en")}
       />
 
       <StatTile
-        detail="Written for this exam"
         icon={<ListChecksIcon />}
         title="Practice questions"
         value={exam._count.items.toLocaleString("en")}
       />
 
       <StatTile
-        detail={exam.skillGraph ? "In its skill graph" : "No skill graph yet"}
+        detail={exam.skillGraph ? null : <StateMark state="planned">Not written yet</StateMark>}
         href={exam.skillGraph ? `/exams/${exam.id}?tab=graph` : undefined}
         icon={<BrainCircuitIcon />}
         title="Skills"
@@ -55,19 +54,27 @@ export function ExamTotals({ exam }: { exam: AdminExam }) {
       />
 
       <StatTile
-        detail={exam.examDate ? daysAway(exam.examDate) : "The notice gives no date"}
+        detail={exam.examDate ? daysAway(exam.examDate) : null}
         icon={<CalendarIcon />}
+        plainValue={!exam.examDate}
         title="Exam date"
-        value={exam.examDate ? formatDay(exam.examDate) : "—"}
+        value={exam.examDate ? formatDay(exam.examDate) : "Not announced"}
       />
     </div>
   );
 }
 
-/** The dates the notice gives, in its own words; the two stored dates when it lists none. */
+/**
+ * The dates the notice gives, in its own words. When it lists none, the registration deadline:
+ * the exam's own date is the tile above.
+ */
 export function ExamEditionDates({ exam }: { exam: AdminExam }) {
   const edition = examEditionSchema.safeParse(exam.edition).data;
   const dates = edition?.dates ?? [];
+
+  if (dates.length === 0 && !exam.registrationEndsAt) {
+    return null;
+  }
 
   return (
     <AdminSection title={edition?.year ? `The ${edition.year} edition` : "This edition"}>
@@ -84,14 +91,9 @@ export function ExamEditionDates({ exam }: { exam: AdminExam }) {
             </DetailField>
           ))
         ) : (
-          <>
-            <DetailField label="Exam date" mono={false}>
-              {formatExamDate(exam.examDate)}
-            </DetailField>
-            <DetailField label="Registration ends" mono={false}>
-              {formatExamDate(exam.registrationEndsAt)}
-            </DetailField>
-          </>
+          <DetailField label="Registration ends" mono={false}>
+            {formatExamDate(exam.registrationEndsAt)}
+          </DetailField>
         )}
       </DetailFields>
     </AdminSection>

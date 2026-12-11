@@ -1,5 +1,5 @@
 import "server-only";
-import { STUCK_RUNNING_MINUTES, countGenerationFailures } from "@/data/ai/get-generation-failures";
+import { countGenerationFailures } from "@/data/ai/get-generation-failures";
 import { listDailyAiSpendBetween } from "@/data/ai/list-daily-ai-spend";
 import { getInbox } from "@/data/inbox/get-inbox";
 import { countMissingAudio } from "@/data/media/list-missing-audio";
@@ -14,16 +14,15 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Route } from "next";
 
 export type AttentionItem = {
+  /** How the count splits by state, when its parts call for different work. */
+  byState?: { count: number; state: "failed" | "stuck" }[];
   count: number;
-  detail: string;
   /** Something broke, where the other rows are work waiting its turn. */
   failed?: boolean;
   href: Route;
   oldest?: Date | null;
   title: string;
 };
-
-const MINUTES_PER_HOUR = 60;
 
 /** Only what has something waiting: an empty queue isn't shown. */
 export async function loadAttention() {
@@ -39,35 +38,30 @@ export async function loadAttention() {
   const queues: AttentionItem[] = [
     {
       count: inbox.feedback.count,
-      detail: "New messages",
       href: "/feedback/messages",
       oldest: inbox.feedback.oldest,
       title: "Feedback",
     },
     {
       count: inbox.disputedRecordings.count,
-      detail: "Spoken answers to listen to and label",
       href: "/feedback/recordings",
       oldest: inbox.disputedRecordings.oldest,
       title: "Disputed recordings",
     },
     {
       count: inbox.contentFixes.count,
-      detail: "Waiting for approval",
       href: "/content-fixes",
       oldest: inbox.contentFixes.oldest,
       title: "Content fixes",
     },
     {
       count: inbox.sourceChanges.count,
-      detail: "Lessons and questions that cite a changed source",
       href: "/review-flags",
       oldest: inbox.sourceChanges.oldest,
       title: "Source changes",
     },
     {
       count: inbox.accountDeletions.count,
-      detail: "Analytics to delete by hand",
       href: "/account-deletions",
       oldest: inbox.accountDeletions.oldest,
       title: "Account deletions",
@@ -76,18 +70,16 @@ export async function loadAttention() {
 
   const alerts: AttentionItem[] = [
     {
+      byState: [
+        { count: failed, state: "failed" as const },
+        { count: stuck, state: "stuck" as const },
+      ].filter((part) => part.count > 0),
       count: failed + stuck,
-      detail: `${failed} failed · ${stuck} running for over ${STUCK_RUNNING_MINUTES / MINUTES_PER_HOUR} hour`,
       failed: failed > 0,
       href: "/ai?tab=failed",
       title: "Failed or stuck AI runs",
     },
-    {
-      count: missingAudio,
-      detail: "Words and sentences without audio",
-      href: "/media/missing-audio",
-      title: "Missing audio",
-    },
+    { count: missingAudio, href: "/media/missing-audio", title: "Missing audio" },
   ];
 
   return {

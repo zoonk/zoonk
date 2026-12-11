@@ -98,7 +98,7 @@ async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id
             >
               <ExamEditionDates exam={exam} />
 
-              <Suspense fallback={<AdminSectionSkeleton description />}>
+              <Suspense fallback={<AdminSectionSkeleton />}>
                 <ExamEditionHistory examBlueprintId={exam.id} />
               </Suspense>
             </AdminDetailColumns>
