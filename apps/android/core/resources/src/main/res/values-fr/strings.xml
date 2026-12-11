@@ -30,6 +30,8 @@
   "exam_choice_left_out": "3dfebf1bc6b2fa174e349b917b439d58fcfac8ef1034261d34c1d8d484958f44",
   "exam_choice_left_out_several": "8eaee408e526826474dba14b36ac772ffc78a23fa49729de82d3ad92067e8f94",
   "exam_choice_pick_up_to": "db02897bdfa1be40fdf24d28b2f46747c570d7223739814eb8a48d4b1ffc3894",
+  "exam_choice_taken_alone": "02dd1e41df06b938eefe8c1b21895688f1f983b679ae5435b753c447728371e1",
+  "exam_choice_taken_with": "881aa65eae0fd989b22c80b686780639d44053aab427ad1fbd267ebe14c652a9",
   "field_characters_left": "6ae3bf43c1f9a6b790afb5688559e4fdb9989dfc2e74e447ba0542d89d4f89f4",
   "field_no_characters_left": "cecdaaccf377f456b3802d1d7cab544ef31f10d2bdc053246871868de873e9f7",
   "gate_build_plan": "62546d6629f0e7651930a9664f83d1a126fa4b6ad2f8b89cc9b5fa88923c11e8",
@@ -146,6 +148,10 @@
     <string name="exam_choice_left_out">Choisis une option pour l’inclure dans ton plan.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">Choisis jusqu’à %1$d options pour les inclure dans ton plan.</string>
+    <!-- Under an exam option, such as a double-length module, that candidates take alone, never with any other option of the same choice -->
+    <string name="exam_choice_taken_alone">À passer individuellement</string>
+    <!-- Under an exam option, such as a general module, that candidates take only together with the options named in %1$s and with no other -->
+    <string name="exam_choice_taken_with">À passer avec %1$s</string>
     <string name="disclosure_expanded">Développé</string>
     <string name="disclosure_collapsed">Réduit</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
