@@ -5,6 +5,7 @@ import {
   type MockScopeContext,
   type PlanScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
+import { ASRM_RECURRENT_LOSS_2026 } from "../clinical-guidelines";
 
 export const EXPONENTS_CHAPTER = {
   chapter: {
@@ -813,6 +814,12 @@ export const NON_VISUALIZED_LOSS_SCREEN = {
   scope: { kind: "step" },
   step: NON_VISUALIZED_LOSS_STEP,
   version: 1,
+} satisfies LessonScopeContext;
+
+/** The same screen, with the opinion the lesson was written from as its linked guideline. */
+export const NON_VISUALIZED_LOSS_SOURCED_SCREEN = {
+  ...NON_VISUALIZED_LOSS_SCREEN,
+  sources: [ASRM_RECURRENT_LOSS_2026],
 } satisfies LessonScopeContext;
 
 const SENSITIVITY_STEP = {
