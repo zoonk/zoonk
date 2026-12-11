@@ -20,6 +20,8 @@ import { recordGoalRunStep } from "./steps/record-goal-run-step";
 
 const RESEARCH_POLL = "10s";
 const MAX_RESEARCH_POLLS = 60;
+const LATE_RESEARCH_POLL = "30s";
+const MAX_LATE_RESEARCH_POLLS = 50;
 
 export type RebuildGoalCurriculumInput = GoalContentInput & { followUp: GoalRebuildFollowUp };
 
@@ -47,18 +49,38 @@ async function waitForSavedGraph(goalId: string) {
 }
 /* oxlint-enable no-await-in-loop */
 
-/**
- * A changed exam country owes research for the new country's exam alongside this rebuild, so the
- * rebuild waits for it to link that exam's notice. Research that outlasts the wait is left behind,
- * as a first build leaves it.
- */
-function waitForGoalResearch(goalId: string): Promise<boolean> {
+function pollGoalResearch({
+  goalId,
+  poll,
+  times,
+}: {
+  goalId: string;
+  poll: typeof LATE_RESEARCH_POLL | typeof RESEARCH_POLL;
+  times: number;
+}): Promise<boolean> {
   return repeatUntil({
     done: (pending) => !pending,
     run: () => isGoalResearchPendingStep(goalId),
-    times: MAX_RESEARCH_POLLS,
-    wait: () => sleep(RESEARCH_POLL),
+    times,
+    wait: () => sleep(poll),
   });
+}
+
+/**
+ * Research owed alongside this rebuild (a changed exam country, a repair) links the exam's notice,
+ * and only a graph built after it sits under the notice's sections. The learner keeps the saved plan
+ * meanwhile, so the rebuild waits as long as a first build keeps waiting to reconcile with it.
+ */
+async function waitForGoalResearch(goalId: string): Promise<void> {
+  const pending = await pollGoalResearch({
+    goalId,
+    poll: RESEARCH_POLL,
+    times: MAX_RESEARCH_POLLS,
+  });
+
+  if (pending) {
+    await pollGoalResearch({ goalId, poll: LATE_RESEARCH_POLL, times: MAX_LATE_RESEARCH_POLLS });
+  }
 }
 
 /**
