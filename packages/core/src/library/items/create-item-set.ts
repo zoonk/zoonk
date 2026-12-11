@@ -113,15 +113,15 @@ export async function createItemSet({
     });
 
     if (source) {
-      await reconcileItemReviewFlags(transaction, {
-        itemIds: created.items.map((item) => item.id),
-        source,
-      });
-
       // A set can be the only thing written from a guideline, so it keeps the guideline checked.
       await scheduleFreshnessChecks({
         db: transaction,
         targets: [{ kind: "source", sourceId: source.sourceId }],
+      });
+
+      await reconcileItemReviewFlags(transaction, {
+        itemIds: created.items.map((item) => item.id),
+        source,
       });
     }
 

@@ -157,7 +157,7 @@ export async function linkLessonSources({
 }): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const sourceIds = sources.map((found) => found.sourceId);
-    await lockReadEditions(tx, sourceIds);
+    await lockReadEditions(tx, sourceIds, { forWrite: true });
     const current = await findCurrentSources(sourceIds, tx);
 
     const linked = sources.flatMap((found) => {
