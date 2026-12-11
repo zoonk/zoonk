@@ -618,7 +618,7 @@ struct OpensFullSizeMark: View {
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
 
-    Image(systemName: "arrow.up.right.and.arrow.down.left")
+    Image(systemName: "arrow.down.left.and.arrow.up.right")
       .font(.system(size: 14, weight: .medium))
       .foregroundStyle(Color(.foreground))
       .frame(width: 32, height: 32)
