@@ -2,13 +2,24 @@
 
 import { type ComponentProps } from "react";
 
+/** A link that stays put. A router's own props (a learn screen's link sends them) never reach the DOM. */
 export function PreviewLink({
+  busy: _busy,
   children,
   href,
+  lessonWritten: _lessonWritten,
   onClick,
+  onNavigate: _onNavigate,
   prefetch: _prefetch,
+  scroll: _scroll,
   ...props
-}: ComponentProps<"a"> & { prefetch?: boolean | "auto" }) {
+}: Omit<ComponentProps<"a">, "onNavigate"> & {
+  busy?: boolean;
+  lessonWritten?: boolean;
+  onNavigate?: unknown;
+  prefetch?: boolean | "auto";
+  scroll?: boolean;
+}) {
   return (
     <a
       {...props}

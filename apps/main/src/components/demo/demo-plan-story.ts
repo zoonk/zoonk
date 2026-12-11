@@ -51,6 +51,58 @@ export function toToday({ goal, lessons }: DemoPlan): GoalTodayView {
   };
 }
 
+/**
+ * A plan's first set before anything in it is done, as Today shows it: these lessons under the set's
+ * name, the first one next, no review and nothing after them.
+ */
+export function toFirstToday({
+  lessons,
+  title,
+}: {
+  lessons: readonly { id: string; title: string }[];
+  title: string;
+}): GoalTodayView {
+  const base = todayViewSchema.parse(todayFixtures["mid-set"]);
+  const next = goalNextSchema.parse(todayFixtures["mid-set"].next);
+  const template = next.status === "set" ? next.set.stops[0] : undefined;
+
+  if (next.status !== "set" || !template) {
+    throw new Error("The mid-set fixture has no set");
+  }
+
+  const stops = lessons.map((lesson) => ({
+    ...template,
+    answeredShare: 0,
+    blockId: null,
+    canSkip: true,
+    hold: null,
+    key: `lesson:${lesson.id}`,
+    lessonId: lesson.id,
+    planItemId: null,
+    sessionId: null,
+    status: "todo" as const,
+    summary: null,
+    title: lesson.title,
+    wait: null,
+  }));
+
+  return {
+    ...base,
+    allowance: null,
+    exam: null,
+    insight: null,
+    next: {
+      ...next,
+      following: null,
+      nextKey: stops[0]?.key ?? null,
+      review: null,
+      set: { ...next.set, stops, title },
+    },
+    notice: null,
+    uploadRequest: null,
+  };
+}
+
 /** Each solution's example goal and the lessons its plan opens on, as examples in the page's language. */
 export async function getSolutionPlan(slug: PlanSolution): Promise<DemoPlan> {
   const [t, locale, goals] = await Promise.all([

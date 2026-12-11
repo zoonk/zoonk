@@ -3,8 +3,7 @@ import { CatalogTree } from "@/components/catalog-site/catalog-tree";
 import { getChapterLessonNodes } from "@/components/catalog-site/chapter-lesson-nodes";
 import { CourseBar, CourseClosing, ForVisitors } from "@/components/catalog-site/course-bar";
 import { CoursePlace } from "@/components/catalog-site/course-place";
-import { LessonOpening } from "@/components/catalog-site/lesson-opening";
-import { CourseProgressScope } from "@/components/catalog/course-progress";
+import { LessonOpeningPlate } from "@/components/catalog-site/lesson-opening";
 import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
@@ -13,7 +12,6 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getChapterUrls } from "@/lib/public/public-canonical";
 import { getLessonHref, getLessonPlayerPath } from "@/lib/public/public-hrefs";
-import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { type SupportedLocale } from "@zoonk/utils/locale";
@@ -36,11 +34,10 @@ async function ChapterAfter({
   const first = chapter.lessons[0];
   const minutes = chapter.lessons.reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0);
 
-  const [t, tMarketing, lesson, firstMinutes] = await Promise.all([
+  const [t, tMarketing, lesson] = await Promise.all([
     getExtracted(),
     getExtracted("marketing"),
     first ? getPublicLibraryLesson({ lessonId: first.id }) : null,
-    getTotalDurationLabel(first?.estimatedMinutes ?? 0),
   ]);
 
   if (chapter.objectives.length === 0 && !lesson) {
@@ -72,26 +69,14 @@ async function ChapterAfter({
       </div>
 
       {lesson && first && (
-        <CourseProgressScope courseId={course.id} lessonId={lesson.id}>
-          <article aria-labelledby="chapter-first-lesson" className="st-plate st-opening">
-            <header className="st-opening-head">
-              <h3 id="chapter-first-lesson">{lesson.title}</h3>
-              <span className="st-opening-time">{firstMinutes}</span>
-            </header>
-
-            <LessonOpening
-              description={lesson.description}
-              lessonId={lesson.id}
-              origin={getLessonHref({
-                ...params,
-                chapterSlug: chapter.slug,
-                lessonSlug: first.slug,
-              })}
-              playerPath={getLessonPlayerPath({ lessonId: lesson.id, locale })}
-              screen={lesson.firstScreen}
-            />
-          </article>
-        </CourseProgressScope>
+        <LessonOpeningPlate
+          courseId={course.id}
+          headingId="chapter-first-lesson"
+          lesson={lesson}
+          minutes={first.estimatedMinutes}
+          origin={getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: first.slug })}
+          playerPath={getLessonPlayerPath({ lessonId: lesson.id, locale })}
+        />
       )}
     </section>
   );

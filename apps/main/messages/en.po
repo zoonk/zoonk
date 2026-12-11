@@ -1863,6 +1863,16 @@ msgid "{count, plural, one {# chapter} other {# chapters}}"
 msgstr "{count, plural, one {# chapter} other {# chapters}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.es-KvT"
+msgid "A plan of short lessons, starting at your level"
+msgstr "A plan of short lessons, starting at your level"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+msgctxt "marketing.EIzcf-"
+msgid "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}"
+msgstr "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.J6erL0"
 msgid "What happens next"
 msgstr "What happens next"
@@ -2914,11 +2924,6 @@ msgid "<b>No two people start a subject alike.</b> So this course's lessons are 
 msgstr "<b>No two people start a subject alike.</b> So this course's lessons are written when you build your plan, <b>for where you are.</b>"
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.sJDJlD"
-msgid "A lesson's question with three answers to pick from."
-msgstr "A lesson's question with three answers to pick from."
-
-#: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.7aA1aM"
 msgid "Something to do on every screen."
 msgstr "Something to do on every screen."
@@ -2938,12 +2943,6 @@ msgid "The lessons"
 msgstr "The lessons"
 
 #: src/components/catalog-site/course-scenes.tsx
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.e7V4J9"
-msgid "Today's lessons in a plan about quantum physics, the next one ready to start."
-msgstr "Today's lessons in a plan about quantum physics, the next one ready to start."
-
-#: src/components/catalog-site/course-scenes.tsx
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.ucXduQ"
 msgid "Skip what you already know."
@@ -2958,11 +2957,6 @@ msgstr "{count, plural, one {Your plan starts at your level and shows the next f
 msgctxt "marketing.ChuNUI"
 msgid "Your plan"
 msgstr "Your plan"
-
-#: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.J7OovC"
-msgid "The personal tutor answering a question about that same exercise."
-msgstr "The personal tutor answering a question about that same exercise."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.5l5Y7q"
@@ -2980,11 +2974,6 @@ msgid "Your tutor"
 msgstr "Your tutor"
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.4B5Y8K"
-msgid "Today's lessons in a plan for an exam."
-msgstr "Today's lessons in a plan for an exam."
-
-#: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ivfq-_"
 msgid "Everything on the test, in order."
 msgstr "Everything on the test, in order."
@@ -2993,11 +2982,6 @@ msgstr "Everything on the test, in order."
 msgctxt "marketing.PqoFgK"
 msgid "We read the exam's official documents and turn every part of it into short lessons, starting from what you already know."
 msgstr "We read the exam's official documents and turn every part of it into short lessons, starting from what you already know."
-
-#: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.5gKAWx"
-msgid "An exam-style question with its answers."
-msgstr "An exam-style question with its answers."
 
 #: src/components/catalog-site/course-scenes.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -3009,13 +2993,6 @@ msgstr "Questions like the ones you'll get."
 msgctxt "marketing.y2d1IU"
 msgid "Short lessons ask questions the way your exam does, and show why each answer is right."
 msgstr "Short lessons ask questions the way your exam does, and show why each answer is right."
-
-#: src/components/catalog-site/course-scenes.tsx
-#: src/components/marketing/features-index.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.y83SIe"
-msgid "A mock exam's estimated score, overall and by subject."
-msgstr "A mock exam's estimated score, overall and by subject."
 
 #: src/components/catalog-site/course-scenes.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -3036,13 +3013,6 @@ msgid "The mock exam"
 msgstr "The mock exam"
 
 #: src/components/catalog-site/course-scenes.tsx
-#: src/components/marketing/features-index.tsx
-#: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.R2ESzV"
-msgid "A level result, and the lessons it lets you skip."
-msgstr "A level result, and the lessons it lets you skip."
-
-#: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.N7ZYiz"
 msgid "A short test finds what you already know. Your plan starts there and skips the rest."
 msgstr "A short test finds what you already know. Your plan starts there and skips the rest."
@@ -3055,11 +3025,6 @@ msgid "Your level"
 msgstr "Your level"
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.gqRLJm"
-msgid "A lesson with a short scene to answer."
-msgstr "A lesson with a short scene to answer."
-
-#: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.9-KHRJ"
 msgid "Words for where you'll use them."
 msgstr "Words for where you'll use them."
@@ -3068,12 +3033,6 @@ msgstr "Words for where you'll use them."
 msgctxt "marketing.AENvrp"
 msgid "Lessons put you in the situations you'll be in and show what people there would say."
 msgstr "Lessons put you in the situations you'll be in and show what people there would say."
-
-#: src/components/catalog-site/course-scenes.tsx
-#: src/components/marketing/features-index.tsx
-msgctxt "marketing.3u75Ll"
-msgid "A practice call about to start, with what to get across."
-msgstr "A practice call about to start, with what to get across."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Id37Km"
@@ -3094,6 +3053,11 @@ msgstr "Written for where you are."
 msgctxt "marketing.4sWeDD"
 msgid "A few quick questions, then your plan and your first lesson. You always see the next few, never the whole course at once."
 msgstr "A few quick questions, then your plan and your first lesson. You always see the next few, never the whole course at once."
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.MInvOF"
+msgid "This course's first lessons in a new plan, the first one ready to start."
+msgstr "This course's first lessons in a new plan, the first one ready to start."
 
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.UVX8AI"
@@ -3119,6 +3083,84 @@ msgstr "Time"
 msgctxt "4NMpnC"
 msgid "Start the lesson"
 msgstr "Start the lesson"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.WezLu4"
+msgid "learn to draw people"
+msgstr "learn to draw people"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.Me38mN"
+msgid "speak with confidence in meetings"
+msgstr "speak with confidence in meetings"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing._Sw34Q"
+msgid "understand the world's religions"
+msgstr "understand the world's religions"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.Il-JVv"
+msgid "understand why prices go up"
+msgstr "understand why prices go up"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing._m5bN9"
+msgid "understand how bridges stay up"
+msgstr "understand how bridges stay up"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.Xlutf0"
+msgid "get ready for my entrance exam"
+msgstr "get ready for my entrance exam"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.Bco4e5"
+msgid "understand how climate zones work"
+msgstr "understand how climate zones work"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.yaEHRd"
+msgid "understand nutrition labels"
+msgstr "understand nutrition labels"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.6FdlyD"
+msgid "understand the Cold War"
+msgstr "understand the Cold War"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.VSYJyE"
+msgid "understand how contracts work"
+msgstr "understand how contracts work"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.mA9_eU"
+msgid "get better at algebra"
+msgstr "get better at algebra"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.Jb2QC_"
+msgid "understand how elections work"
+msgstr "understand how elections work"
+
+#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#: src/components/catalog-site/subject-goals.ts
+msgctxt "marketing.6Ai81Z"
+msgid "learn to code in Python"
+msgstr "learn to code in Python"
 
 #: src/components/catalog/course-progress.tsx
 msgctxt "YdCF9O"
@@ -4776,6 +4818,12 @@ msgid "Today's lessons in a plan for the SAT."
 msgstr "Today's lessons in a plan for the SAT."
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/solutions/language-learning.tsx
+msgctxt "marketing.R2ESzV"
+msgid "A level result, and the lessons it lets you skip."
+msgstr "A level result, and the lessons it lets you skip."
+
+#: src/components/marketing/features-index.tsx
 msgctxt "marketing.WjDp-Z"
 msgid "What we understood from a file you attached."
 msgstr "What we understood from a file you attached."
@@ -4835,6 +4883,17 @@ msgstr "A review question from an earlier lesson."
 msgctxt "marketing.BkpgO4"
 msgid "See if you're ready before it counts."
 msgstr "See if you're ready before it counts."
+
+#: src/components/marketing/features-index.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.y83SIe"
+msgid "A mock exam's estimated score, overall and by subject."
+msgstr "A mock exam's estimated score, overall and by subject."
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.3u75Ll"
+msgid "A practice call about to start, with what to get across."
+msgstr "A practice call about to start, with what to get across."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.wkNWDd"
@@ -6713,6 +6772,11 @@ msgstr "The course"
 msgctxt "marketing.ft64va"
 msgid "Tell us what you want to understand, and your plan starts from scratch."
 msgstr "Tell us what you want to understand, and your plan starts from scratch."
+
+#: src/components/marketing/solutions/any-subject.tsx
+msgctxt "marketing.e7V4J9"
+msgid "Today's lessons in a plan about quantum physics, the next one ready to start."
+msgstr "Today's lessons in a plan about quantum physics, the next one ready to start."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jtIvVM"

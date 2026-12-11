@@ -70,16 +70,6 @@ export const PLATES = {
     { phone: { cut: 200, width: PHONE }, tablet: { cut: 200, width: TABLET } },
   ),
   careerTutor: plate("tutor-another", { width: WIDE }),
-  catalogCall: plate(
-    "call",
-    { cut: 520, width: SCENE },
-    { phone: { cut: 600, width: PHONE }, tablet: { cut: 600, width: TABLET } },
-  ),
-  catalogDialogue: plate("lesson-dialogue", { width: SCENE }, { through: LESSON_STAGE }),
-  catalogExamPlan: plate("plan-exam-0", { width: SCENE }),
-  catalogExamQuestion: plate("exam-question", { width: SCENE }, { through: LESSON_STAGE }),
-  catalogLevel: plate("level-result", { width: SCENE }),
-  catalogMock: plate("mock-result", { width: SCENE }),
   examMock: plate("mock-result", { width: SCENE }),
   examNotebook: plate(
     "notebook",

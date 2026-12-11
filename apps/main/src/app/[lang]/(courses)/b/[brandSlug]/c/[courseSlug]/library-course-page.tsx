@@ -42,13 +42,25 @@ const NOTE_ID = "course-note";
  * What hangs from the box: the first lessons, each a link, and the whole outline; for a course
  * whose lessons don't exist yet, what happens after the press; for an exam, its own sections.
  */
+/** The course's description where it says more than the promise under its headline. */
+function getOwnDescription(course: Course): string | null {
+  return course.description === getCoursePromise(course) ? null : course.description;
+}
+
+/** A course with no lessons yet has only its description to show as what it covers. */
+function hasOutlineSection({ course, kind }: { course: Course; kind: CourseKind }): boolean {
+  return kind !== "new" || getOwnDescription(course) !== null;
+}
+
 async function getTreeNodes({
   areas,
+  course,
   kind,
   outline,
   params,
 }: {
   areas: ReadonlyMap<string, string> | null;
+  course: Course;
   kind: CourseKind;
   outline: Outline;
   params: Params;
@@ -75,7 +87,7 @@ async function getTreeNodes({
       { id: "questions", kind: tMarketing("First"), words: tMarketing("A few quick questions") },
       { id: "plan", kind: tMarketing("Then"), words: tMarketing("Your plan, at your level") },
       { id: "lesson", kind: tMarketing("Then"), words: tMarketing("Your first lesson") },
-      whole,
+      ...(hasOutlineSection({ course, kind }) ? [whole] : []),
     ];
   }
 
@@ -137,8 +149,7 @@ async function CourseOutlineSection({
   const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
   const stats = getLibraryOutlineStats(outline);
   const duration = await getTotalDurationLabel(stats.totalMinutes);
-  const promise = getCoursePromise(course);
-  const description = course.description === promise ? null : course.description;
+  const description = getOwnDescription(course);
 
   const titles: Record<CourseKind, string> = {
     course: tMarketing("The whole course"),
@@ -172,9 +183,7 @@ async function CourseOutlineSection({
         </p>
       </div>
 
-      {(kind === "new" ? course.description : description) && (
-        <p className="st-lead st-odesc">{kind === "new" ? course.description : description}</p>
-      )}
+      {description && <p className="st-lead st-odesc">{description}</p>}
 
       {kind !== "new" && (
         <CourseOutline areas={areas} format={course.format} outline={outline} params={params} />
@@ -208,7 +217,7 @@ export async function LibraryCoursePage({
     getExamChapterAreas(course),
   ]);
 
-  const nodes = await getTreeNodes({ areas, kind, outline, params });
+  const nodes = await getTreeNodes({ areas, course, kind, outline, params });
   const subjectName = subject === "general" ? null : subjectNames[subject];
   const coursesUrl = getLocalizedUrl({ href: "/courses", language: locale });
 
@@ -274,7 +283,17 @@ export async function LibraryCoursePage({
           title={<CourseTitle course={course} />}
         >
           <CourseFacts course={course} outline={outline} />
-          <CourseBar course={course} />
+          <CourseBar
+            course={course}
+            words={
+              kind === "new"
+                ? tMarketing("A plan of short lessons, starting at your level")
+                : tMarketing(
+                    "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}",
+                    { count: stats.lessonCount },
+                  )
+            }
+          />
           <CatalogTree
             active={0}
             label={kind === "new" ? tMarketing("What happens next") : t("Lessons")}
@@ -288,14 +307,23 @@ export async function LibraryCoursePage({
 
         <CourseFit course={course} />
         <CourseStatement kind={kind} />
-        <CourseScenes kind={kind} lessonCount={stats.lessonCount} />
-        <CourseOutlineSection
-          areas={areas}
-          course={course}
+        <CourseScenes
+          courseId={course.id}
           kind={kind}
+          lessonCount={stats.lessonCount}
+          locale={locale}
           outline={outline}
           params={params}
         />
+        {hasOutlineSection({ course, kind }) && (
+          <CourseOutlineSection
+            areas={areas}
+            course={course}
+            kind={kind}
+            outline={outline}
+            params={params}
+          />
+        )}
         <CourseQuestions
           kind={kind}
           lessonCount={stats.lessonCount}

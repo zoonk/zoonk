@@ -21,6 +21,7 @@ import { type CourseCardData, getCatalogCards } from "./catalog-courses";
 import { CatalogHero, type Crumb } from "./catalog-hero";
 import { CatalogList } from "./catalog-list";
 import { CatalogTree, type CatalogTreeNode } from "./catalog-tree";
+import { getSubjectGoal } from "./subject-goals";
 
 const GOAL_FORM_ID = "catalog-goal";
 
@@ -115,8 +116,11 @@ async function NoCourses() {
   );
 }
 
-/** Three real screens, each from a different kind of course, each a link to its feature. */
-async function EveryCourse() {
+/**
+ * What every course has, each a link to its feature. On Explore each shows a real screen from a
+ * different course; a subject's page shows none, since those courses are about other subjects.
+ */
+async function EveryCourse({ pictured }: { pictured: boolean }) {
   const [t, names] = await Promise.all([getExtracted(), getFeatureNames()]);
 
   return (
@@ -132,10 +136,12 @@ async function EveryCourse() {
           span="third"
           what={names["short-lessons"].line}
         >
-          <Plate
-            alt={t("A question explained step by step, as a short lesson.")}
-            name="featuresWorked"
-          />
+          {pictured && (
+            <Plate
+              alt={t("A question explained step by step, as a short lesson.")}
+              name="featuresWorked"
+            />
+          )}
         </Cell>
         <Cell
           href={getFeatureHref("personal-tutor")}
@@ -143,10 +149,12 @@ async function EveryCourse() {
           span="third"
           what={names["personal-tutor"].line}
         >
-          <Plate
-            alt={t("The personal tutor answering a question about the exercise on screen.")}
-            name="featuresTutor"
-          />
+          {pictured && (
+            <Plate
+              alt={t("The personal tutor answering a question about the exercise on screen.")}
+              name="featuresTutor"
+            />
+          )}
         </Cell>
         <Cell
           href={getFeatureHref("mind-maps")}
@@ -154,12 +162,14 @@ async function EveryCourse() {
           span="third"
           what={names["mind-maps"].line}
         >
-          <div className="st-plate st-plate-map">
-            <MapPicture
-              alt={t("A mind map of how small an atom is, a whole lesson on one page.")}
-              id="atom"
-            />
-          </div>
+          {pictured && (
+            <div className="st-plate st-plate-map">
+              <MapPicture
+                alt={t("A mind map of how small an atom is, a whole lesson on one page.")}
+                id="atom"
+              />
+            </div>
+          )}
         </Cell>
       </div>
     </section>
@@ -174,12 +184,13 @@ async function EveryCourse() {
 export async function CatalogIndexPage({ category }: { category?: CourseCategory }) {
   const locale = await getAppLocale();
 
-  const [t, cards, counts, titles, goals, categories] = await Promise.all([
+  const [t, cards, counts, titles, goals, subjectGoal, categories] = await Promise.all([
     getExtracted(),
     getCatalogCards({ category, language: locale }),
     countCatalogCourses({ language: locale }),
     getCategoryTitles(),
     getExampleGoals(),
+    category ? getSubjectGoal(category) : null,
     getCategories(),
   ]);
 
@@ -210,7 +221,7 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
 
   return (
     <PublicPage
-      closing={<SiteClosing example={goals["learn-anything"]} mood="think" />}
+      closing={<SiteClosing example={subjectGoal ?? goals["learn-anything"]} mood="think" />}
       ownStart
       pathname={href}
       rootClassName="[&:lang(ja)]:[word-break:auto-phrase]"
@@ -255,7 +266,7 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
       >
         <GoalForm
           action={getPathname({ href: "/start", locale })}
-          example={goals["language-learning"]}
+          example={subjectGoal ?? goals["language-learning"]}
           id={GOAL_FORM_ID}
           noteId={GOAL_NOTE_ID}
         />
@@ -279,7 +290,7 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
         {cards.length > 0 ? (
           <CatalogList
             courses={cards}
-            example={goals["learn-anything"]}
+            example={subjectGoal ?? goals["learn-anything"]}
             goalAction={getPathname({ href: "/start", locale })}
             goalFormId={GOAL_FORM_ID}
             heading={
@@ -317,7 +328,7 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
         })}
       </Statement>
 
-      <EveryCourse />
+      <EveryCourse pictured={!category} />
     </PublicPage>
   );
 }

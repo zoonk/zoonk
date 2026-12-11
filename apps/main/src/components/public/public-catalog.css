@@ -1053,6 +1053,35 @@
   }
 }
 
+/* A course's plan as a new learner's Today lists it: the product's own screen, read-only. */
+.st-today {
+  padding: 24px 24px 0;
+  text-align: left;
+
+  @media (width < 64rem) {
+    padding: 16px 16px 0;
+  }
+}
+
+/* A scene with nothing of the course to picture: its rows take the picture's side, level with the lead's end. */
+.st-chapter > .st-scene.st-scene-rows {
+  align-self: end;
+
+  & .st-links {
+    margin-top: 0;
+  }
+
+  @media (width < 64rem) {
+    align-self: stretch;
+    margin-top: 32px;
+  }
+}
+
+/* Words in a course's box under a headline that already names the course. */
+.st-cbar .st-cbar-words {
+  font-weight: 400;
+}
+
 .st-opening {
   padding: 24px;
   text-align: left;
