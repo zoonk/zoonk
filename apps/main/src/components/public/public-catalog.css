@@ -13,6 +13,8 @@
   width: var(--mark);
   height: var(--mark);
   overflow: hidden;
+  /* An icon is drawn on white: on a dark page it reads as a tile with soft corners. */
+  border-radius: 22%;
 
   /* The stored icons carry a white margin: the mark shows their middle 80%. */
   & img {
