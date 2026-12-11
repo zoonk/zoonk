@@ -14,6 +14,7 @@ import {
 } from "@zoonk/ui/components/dropdown-menu";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { ChevronDownIcon, LayoutGridIcon, LightbulbIcon, PlusIcon } from "lucide-react";
@@ -24,7 +25,9 @@ import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark, NoGoalMark } from "./goal-mark";
 import { type GoalKind, type WaitingGoal, WaitingOption } from "./goal-menu-row";
 import { hasNothingToSwitch } from "./goal-switch-options";
-import { MakeRoomSheet, type WaitingStart, useMakeRoom } from "./make-room-sheet";
+import { type WaitingStart, useMakeRoom } from "./make-room";
+
+const makeRoomSheet = createOnDemand(() => import("./make-room-sheet"));
 
 type SwitcherGoal = {
   daysLeft: number | null;
@@ -193,6 +196,7 @@ export function GoalSwitcher({
   const explanations = goals.filter((goal) => goal.kind === "explain");
   const [selectedId, setSelectedId] = useOptimistic(activeGoalId);
   const room = useMakeRoom({ isStarting: isPending, onStartWaiting, startTransition });
+  const MakeRoomSheet = makeRoomSheet.useModule({ enabled: room.state !== null })?.MakeRoomSheet;
   const selected = followed.find((goal) => goal.id === selectedId);
   const hasGoalOptions = followed.length > 0 || waitingGoals.length > 0;
   const unselectedLabel = hasGoalOptions ? t("Your goals") : t("Quick explanations");
@@ -219,7 +223,13 @@ export function GoalSwitcher({
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu
+        onOpenChange={(open) => {
+          if (open && hasAccount && waitingGoals.length > 0) {
+            void makeRoomSheet.load();
+          }
+        }}
+      >
         <DropdownMenuTrigger
           aria-busy={isPending}
           className={TRIGGER_CLASS[placement]}
@@ -301,11 +311,13 @@ export function GoalSwitcher({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <MakeRoomSheet
-        goals={followed.filter((goal) => goal.status === "active")}
-        isStarting={isPending}
-        room={room}
-      />
+      {MakeRoomSheet && (
+        <MakeRoomSheet
+          goals={followed.filter((goal) => goal.status === "active")}
+          isStarting={isPending}
+          room={room}
+        />
+      )}
     </>
   );
 }

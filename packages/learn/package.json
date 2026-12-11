@@ -279,6 +279,7 @@
     "./shell/learn-navigation": "./src/shell/learn-navigation.tsx",
     "./shell/learn-shell": "./src/shell/learn-shell.tsx",
     "./shell/level-link": "./src/shell/level-link.tsx",
+    "./shell/make-room": "./src/shell/make-room.ts",
     "./shell/make-room-sheet": "./src/shell/make-room-sheet.tsx",
     "./shell/tab-root-bar": "./src/shell/tab-root-bar.tsx",
     "./shell/task-frame": "./src/shell/task-frame.tsx",
