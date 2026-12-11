@@ -15,7 +15,6 @@ import { getSentryPrivacyOptions, sendFailureReport } from "@zoonk/utils/sentry"
  */
 const IGNORED_SPANS = [
   /^prepare route module$/u,
-  /^start response$/u,
   /^build component tree$/u,
   /^resolve segment modules$/u,
   /^hook (?:before|after) /u,
@@ -26,7 +25,9 @@ const IGNORED_SPANS = [
 /**
  * Next's own request span is a trace's root, named by its route: Sentry's incoming request span
  * would sit above it, named only by its method. The `pg` driver times each statement, so Prisma's
- * spans for the same statements and the pool's connect spans would only repeat them.
+ * spans for the same statements would only repeat them. The pool's connect spans, one per
+ * statement, are left out too: a wait for a free connection then shows only as a slower span
+ * around the statement, or as the error when the wait times out.
  */
 export function startSentryServer() {
   init({
