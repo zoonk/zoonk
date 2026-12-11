@@ -43,6 +43,7 @@ export const TEST_CASES: FindExamDaysCase[] = [
     expected: {
       firstMonths: ["2026-11"],
       officialDomains: ["gov.br", "inep.gov.br"],
+      oneDatePerCandidate: false,
       statuses: ["lastSitting"],
     },
     id: "pt-enem-2027",
@@ -68,12 +69,34 @@ export const TEST_CASES: FindExamDaysCase[] = [
     },
   },
   {
-    expected: { officialDomains: ["collegeboard.org"], statuses: ["official"] },
+    expected: {
+      officialDomains: ["collegeboard.org"],
+      oneDatePerCandidate: true,
+      statuses: ["official"],
+    },
     id: "en-sat-2027",
     userInput: {
       board: "College Board",
       country: "US",
       exam: "SAT",
+      language: "en",
+      today: TODAY,
+      year: 2027,
+    },
+  },
+  {
+    // The AAMC's calendar lists every 2027 test date, days apart, each with its own deadlines.
+    expected: {
+      firstMonths: ["2027-01"],
+      officialDomains: ["aamc.org"],
+      oneDatePerCandidate: true,
+      statuses: ["official"],
+    },
+    id: "en-mcat-2027",
+    userInput: {
+      board: "AAMC",
+      country: "US",
+      exam: "MCAT",
       language: "en",
       today: TODAY,
       year: 2027,
