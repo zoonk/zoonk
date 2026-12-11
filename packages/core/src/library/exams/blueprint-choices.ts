@@ -1,7 +1,12 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
 import { type KeptFacts } from "./blueprint-kept";
-import { type ExtractionDocument, type Passage, toPartPassages } from "./blueprint-passages";
+import {
+  type ExtractionDocument,
+  type Passage,
+  toPartPassages,
+  uniquePassages,
+} from "./blueprint-passages";
 import { findPassageLines } from "./passage-check";
 
 type Extraction = BlueprintExtraction;
@@ -103,4 +108,47 @@ export function findConfirmedChoices({
   );
 
   return new Set([...counted, ...vouched]);
+}
+
+/**
+ * The claim names who sits the subject, with the options' own passages, so a heading for a whole
+ * area of them ("Área TI – Todas Especialidades") supports each option it covers. That no other
+ * option sits it is no passage's claim: the reading check adds up each option's test instead.
+ */
+export function onlyForFacts({
+  documents,
+  extraction,
+  found,
+  id,
+  name,
+  passages,
+  subject,
+}: Pick<FactSource, "documents" | "extraction" | "found"> & {
+  id: string;
+  name: string;
+  passages: Passage[];
+  subject: Subject;
+}): FactEntry[] {
+  if (subject.onlyFor.length === 0) {
+    return [];
+  }
+
+  const options = extraction.subjects.filter((item) => subject.onlyFor.includes(item.name));
+
+  const list = new Intl.ListFormat("en", { type: "conjunction" }).format(
+    subject.onlyFor.map((option) => `"${option}"`),
+  );
+
+  return toFacts({
+    claims: [
+      { id: `${id}.onlyFor`, statement: `${name} is in the test of the candidates of ${list}` },
+    ],
+    documents,
+    passages: uniquePassages([
+      ...passages,
+      ...options.flatMap((option) =>
+        toPartPassages({ found, name: option.name, own: option.passages }),
+      ),
+    ]),
+  });
 }

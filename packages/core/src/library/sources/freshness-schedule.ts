@@ -4,6 +4,7 @@ import { type SourceTopic } from "./source-contract";
 
 const FINAL_STRETCH_DAYS = 14;
 const REGULATION_VALID_DAYS = 30;
+const GUIDELINE_VALID_DAYS = 30;
 const DATA_AND_SOFTWARE_VALID_DAYS = 90;
 const SYLLABUS_VALID_DAYS = 365;
 
@@ -11,6 +12,7 @@ const VALID_DAYS: Record<SourceTopic, number> = {
   data: DATA_AND_SOFTWARE_VALID_DAYS,
   dataArtifact: DATA_AND_SOFTWARE_VALID_DAYS,
   exam: REGULATION_VALID_DAYS,
+  guideline: GUIDELINE_VALID_DAYS,
   product: DAYS_PER_WEEK,
   regulation: REGULATION_VALID_DAYS,
   software: DATA_AND_SOFTWARE_VALID_DAYS,

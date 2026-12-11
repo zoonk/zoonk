@@ -218,7 +218,7 @@ function getSystemPrompt({
         ...getScreenPromptLanguages(screen),
         template: selectPromptVariants({
           template: SCREEN_PROMPTS[screen.scope.kind],
-          variants: getLessonScreenVariants({ context: screen, practitioner }),
+          variants: getLessonScreenVariants({ context: screen, practitioner, search: true }),
         }),
       })
     : "";

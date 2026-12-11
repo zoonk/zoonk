@@ -124,6 +124,7 @@ export function blueprintExtraction(
         group: null,
         matrix: [],
         name: "Linguagens",
+        onlyFor: [],
         otherGroups: [],
         partOf: null,
         passages: [
@@ -141,6 +142,7 @@ export function blueprintExtraction(
         group: null,
         matrix: [],
         name: "Matemática",
+        onlyFor: [],
         otherGroups: [],
         partOf: null,
         passages: [{ document: 2, passage: "Cada prova objetiva terá 45 questões." }],

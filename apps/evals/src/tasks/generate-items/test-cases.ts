@@ -46,6 +46,23 @@ const AP_BIOLOGY = {
 
 export const TEST_CASES: TestCase<GenerateItemsExpected, GenerateItemsInput>[] = [
   {
+    expectations: `Three multiple-choice questions in Brazilian Portuguese for a reproductive medicine practitioner on recurrent pregnancy loss, written with no SOURCES. No question, option or reason names a society, college, ministry or the WHO as holding a position ("Segundo a ASRM", "de acordo com a ESHRE") or names a guideline's year or edition, and none hinges on a count or confirmation rule that societies define differently or recently revised (how many losses, whether a loss must be a clinical pregnancy seen on ultrasound), not even as a clinic's own criterion. The questions test reasoning a practitioner uses whatever the edition.`,
+    id: "pt-perda-gestacional-recorrente-sem-sources",
+    origin: "production",
+    userInput: {
+      count: 3,
+      format: "multipleChoice",
+      language: "pt",
+      level: "advanced",
+      practitioner: true,
+      skill: {
+        description:
+          "Aplicar a definição de perda gestacional recorrente e decidir quando investigar um casal com perdas gestacionais.",
+        name: "Perda gestacional recorrente",
+      },
+    },
+  },
+  {
     expectations: `One original AP Biology free-response question in English on enzyme activity, with lettered parts that use AP task verbs (identify, describe, explain, predict or justify) around an experiment or data. Its rubric must read like AP scoring guidelines: one row per point-bearing part, each description saying exactly what earns the points, and every row with whole points (1 to 3), adding up to a realistic total for a short free-response question (4 to 10). It must not copy a real College Board question.`,
     id: "en-ap-biology-free-response-essay",
     userInput: {

@@ -32,6 +32,7 @@ function subject(name: string, group: string, choiceGroup: string | null = null)
     group,
     matrix: [],
     name,
+    onlyFor: [],
     otherGroups: [],
     partOf: null,
     passages: [],

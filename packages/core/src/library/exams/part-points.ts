@@ -92,7 +92,11 @@ export function getPartPointsPerQuestion({
     return getPointsPerQuestion(rows);
   }
 
-  const counted = listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects: written });
+  const counted = listCountedSubjects({
+    all: structure.subjects,
+    choiceGroups: structure.choiceGroups,
+    subjects: written,
+  });
 
   const writtenPoints = sumKnown(
     counted.map((subject) => getStatedSubjectPoints({ part: name, structure, subject })),

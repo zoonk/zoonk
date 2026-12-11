@@ -55,6 +55,7 @@ describe(generateItems, () => {
       mock: false,
       numericEntry: false,
       severalPicks: false,
+      sources: false,
       usedSituations: false,
     });
   });
@@ -78,6 +79,7 @@ describe(generateItems, () => {
       mock: false,
       numericEntry: false,
       severalPicks: false,
+      sources: false,
       usedSituations: false,
     });
   });
@@ -103,6 +105,7 @@ describe(generateItems, () => {
       mock: false,
       numericEntry: false,
       severalPicks: true,
+      sources: false,
       usedSituations: false,
     });
 
@@ -124,6 +127,7 @@ describe(generateItems, () => {
       mock: false,
       numericEntry: true,
       severalPicks: false,
+      sources: false,
       usedSituations: false,
     });
 

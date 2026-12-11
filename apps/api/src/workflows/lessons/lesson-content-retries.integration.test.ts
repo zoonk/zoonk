@@ -18,7 +18,7 @@ import { lessonContentWorkflow } from "./lesson-content-workflow";
 
 vi.mock("@zoonk/ai/tasks/lesson-laws/lesson-laws", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  generateLessonLaws: vi.fn().mockResolvedValue({ data: { laws: [] } }),
+  generateLessonLaws: vi.fn().mockResolvedValue({ data: { guidelines: [], laws: [] } }),
 }));
 
 vi.mock("@zoonk/ai/tasks/lesson-marks/lesson-marks", async (importOriginal) => ({

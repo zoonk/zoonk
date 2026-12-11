@@ -1,4 +1,5 @@
 import "server-only";
+import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
@@ -53,14 +54,39 @@ const schema = z.object({
   officialFound: z.boolean(),
 });
 
+const guidelineDocumentSchema = documentSchema.extend({ edition: z.string().nullable() });
+
 type Answer = z.infer<typeof schema>;
 
-/** Only an exam has a board to name. */
 function answerSchema(topic?: ResearchTopic) {
-  return schema.omit({ ...(topic !== "exam" && { board: true }) });
+  const answer =
+    topic === "guideline" ? schema.extend({ documents: z.array(guidelineDocumentSchema) }) : schema;
+
+  return answer.omit({ ...(topic !== "exam" && { board: true }) });
 }
 
-export type FoundSourceDocument = z.infer<typeof documentSchema>;
+export type FoundSourceDocument = z.infer<typeof documentSchema> & { edition?: string | null };
+
+/**
+ * A guideline's title often stays the same across editions, so its edition is kept beside it unless
+ * the title names it. It stays out of the title: a publisher can revise a guideline at its address.
+ */
+function keepUnnamedEdition(document: FoundSourceDocument): FoundSourceDocument {
+  const named = document.edition?.trim();
+
+  if (!named) {
+    return document;
+  }
+
+  const title = normalizeString(document.title);
+  const numbers = named.match(/\d+/gu) ?? [];
+
+  const isNamed =
+    title.includes(normalizeString(named)) ||
+    (numbers.length > 0 && numbers.every((number) => title.includes(number)));
+
+  return { ...document, edition: isNamed ? null : named };
+}
 
 /** The reading needs all of a notice: a correction or annex left out loses its counts or dates. */
 const NOTICE_PARTS: ReadonlySet<FoundSourceDocument["documentType"]> = new Set([
@@ -147,6 +173,7 @@ export async function findOfficialSources({
     template: promptTemplate,
     variants: {
       exam: topic === "exam",
+      guideline: topic === "guideline",
       regulation: topic === "regulation",
       unreadable: unreadable.length > 0,
     },
@@ -171,7 +198,9 @@ export async function findOfficialSources({
   const answer: Omit<Answer, "board"> & Partial<Pick<Answer, "board">> = output;
 
   const documents = keepNoticeParts(
-    answer.documents.filter((document) => isSearched(document.url)),
+    answer.documents
+      .filter((document) => isSearched(document.url))
+      .map((document) => keepUnnamedEdition(document)),
   );
 
   return {

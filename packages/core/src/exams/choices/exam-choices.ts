@@ -2,10 +2,11 @@ import { z } from "zod";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
+import { sumKnown } from "../_utils/sum-known";
 import { getWritingScope } from "../essays/_utils/writing-scope";
-import { findChosenOptions, listChoiceGroups } from "./choice-groups";
+import { findChosenOptions, isTakenWith, listChoiceGroups } from "./choice-groups";
 import { examChoicePickSchema } from "./exam-choice-contract";
-import { scopeExamStructure } from "./exam-scope";
+import { scopeExamStructure, scopeSections } from "./exam-scope";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -33,24 +34,70 @@ export function isSamePick(first: ExamChoice, second: ExamChoice): boolean {
   );
 }
 
+/**
+ * The options the learner didn't pick, and the subjects only options they didn't pick sit. Who sits
+ * a subject is read from the whole exam, so a learner who studies part of it (`structure`) still
+ * leaves out another specialty's subjects.
+ */
 function listUnchosenOptions({
   choices,
   structure,
+  whole = structure,
 }: {
   choices: readonly ExamChoice[];
   structure: ExamStructure;
+  whole?: ExamStructure;
 }): Set<string> {
-  const chosen = new Set(
+  const picked = (exam: ExamStructure) =>
     choices.flatMap((choice) =>
-      (findChosenOptions({ choice, structure }) ?? []).map((option) => option.name),
-    ),
-  );
+      (findChosenOptions({ choice, structure: exam }) ?? []).map((option) => option.name),
+    );
 
-  return new Set(
+  const chosen = new Set(picked(structure));
+
+  const unchosen = new Set(
     listChoiceGroups(structure).flatMap((group) =>
       group.options.flatMap((option) => (chosen.has(option.name) ? [] : [option.name])),
     ),
   );
+
+  const names = new Set(whole.subjects.map((subject) => subject.name));
+
+  const options = new Set(
+    whole.subjects.flatMap((subject) => (subject.choiceGroup ? [subject.name] : [])),
+  );
+
+  const scoped = structure.subjects.filter((subject) => !unchosen.has(subject.name));
+
+  const taken = new Set([
+    ...picked(whole),
+    ...scoped.flatMap((subject) => (options.has(subject.name) ? [subject.name] : [])),
+  ]);
+
+  return new Set([
+    ...unchosen,
+    ...structure.subjects.flatMap((subject) =>
+      isTakenWith({ names, subject, taken }) ? [] : [subject.name],
+    ),
+  ]);
+}
+
+/** With the first `take` options of each choice the learner hasn't picked: a candidate's whole exam. */
+function withFirstOptions({
+  picks,
+  whole,
+}: {
+  picks: ExamPicks;
+  whole: ExamStructure;
+}): ExamChoice[] {
+  const waiting = listChoiceGroups(whole).flatMap((group) => {
+    const pick = picks.examChoices.find((choice) => choice.group === group.name);
+    const isPicked = pick && findChosenOptions({ choice: pick, structure: whole });
+    const first = group.options.slice(0, group.take).map((option) => option.name);
+    return isPicked ? [] : [{ group: group.name, subjects: first }];
+  });
+
+  return [...picks.examChoices, ...waiting];
 }
 
 /** The subjects the learner doesn't take: outside what they prepare, or options they didn't pick. */
@@ -63,7 +110,12 @@ export function listUnchosenSubjects({
 }): Set<string> {
   const scoped = scopeExamStructure({ examSubjects: picks.examSubjects, structure });
   const kept = new Set(scoped.subjects.map((subject) => subject.name));
-  const unchosen = listUnchosenOptions({ choices: picks.examChoices, structure: scoped });
+
+  const unchosen = listUnchosenOptions({
+    choices: picks.examChoices,
+    structure: scoped,
+    whole: structure,
+  });
 
   return new Set(
     structure.subjects.flatMap((subject) =>
@@ -146,11 +198,11 @@ export function toChosenStructure({
     return structure;
   }
 
-  const unchosen = listUnchosenOptions({ choices: picks.examChoices, structure });
+  const unchosen = listUnchosenOptions({ choices: picks.examChoices, structure, whole });
   const kept = structure.subjects.filter((subject) => !unchosen.has(subject.name));
   const chosen = kept.filter((subject) => subject.choiceGroup && subject.partOf);
 
-  const mock = structure.mock && {
+  const written = structure.mock && {
     ...structure.mock,
     sections: structure.mock.sections.flatMap((section) => {
       if (section.kind !== "written" || !section.tasks?.length) {
@@ -171,6 +223,8 @@ export function toChosenStructure({
     }),
   };
 
+  const mock = toWaitingMock({ kept, picks, structure: { ...structure, mock: written }, whole });
+
   return {
     ...structure,
     formats:
@@ -186,5 +240,52 @@ export function toChosenStructure({
         ? { ...subject, questions: Math.max(0, subject.questions - parts) }
         : subject;
     }),
+  };
+}
+
+/**
+ * While a choice waits for its pick, the mock asks only what the learner studies: each section cut
+ * to their subjects' share of what a candidate with the first options sits there, the notice's
+ * scoring kept.
+ */
+function toWaitingMock({
+  kept,
+  picks,
+  structure,
+  whole,
+}: {
+  kept: readonly Subject[];
+  picks: ExamPicks;
+  structure: ExamStructure;
+  whole: ExamStructure;
+}): ExamStructure["mock"] {
+  const { mock } = structure;
+  const choices = withFirstOptions({ picks, whole });
+  const unchosen = listUnchosenOptions({ choices, structure, whole });
+  const full = structure.subjects.filter((subject) => !unchosen.has(subject.name));
+
+  const sections =
+    mock && full.length > kept.length
+      ? scopeSections({
+          kept: new Set(kept.map((subject) => subject.name)),
+          structure: { ...structure, subjects: full },
+        })
+      : null;
+
+  if (!mock || !sections) {
+    return mock;
+  }
+
+  return {
+    ...mock,
+    sections,
+    timeLimitMinutes: sumKnown(
+      sections.map((section) => section.minutes),
+      0,
+    ),
+    totalQuestions: sumKnown(
+      sections.map((section) => section.questions),
+      0,
+    ),
   };
 }

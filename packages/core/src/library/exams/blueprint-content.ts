@@ -1,7 +1,7 @@
 import { listExamParts } from "@zoonk/ai/tasks/research/exam-parts";
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
-import { listChoiceGroups } from "../../exams/choices/choice-groups";
+import { type ChoiceGroup, listChoiceGroups } from "../../exams/choices/choice-groups";
 import { type ReusePolicy } from "../sources/source-contract";
 import { findConfirmedChoices, toChoiceGroups } from "./blueprint-choices";
 import { type BlueprintContent, type ExamStructure } from "./blueprint-contract";
@@ -58,12 +58,33 @@ function keepRealChoices({
 
   return {
     choiceGroups: choiceGroups?.filter((group) => isReal(group.name)),
-    subjects: subjects.map(({ choiceGroup, partOf, ...subject }) => ({
-      ...subject,
-      ...(choiceGroup && isReal(choiceGroup) && { choiceGroup }),
-      ...(partOf && partOf !== subject.name && names.has(partOf) && { partOf }),
-    })),
+    subjects: subjects.map(({ choiceGroup, onlyFor, partOf, ...subject }) => {
+      const options = choiceGroup ? [] : keepRealOptions({ choices, onlyFor: onlyFor ?? [] });
+
+      return {
+        ...subject,
+        ...(choiceGroup && isReal(choiceGroup) && { choiceGroup }),
+        ...(options.length > 0 && { onlyFor: options }),
+        ...(partOf && partOf !== subject.name && names.has(partOf) && { partOf }),
+      };
+    }),
   };
+}
+
+/** Options of the exam's choices only, and none when they name every option: then every candidate sits it. */
+function keepRealOptions({
+  choices,
+  onlyFor,
+}: {
+  choices: readonly ChoiceGroup<ExamStructure["subjects"][number]>[];
+  onlyFor: readonly string[];
+}): string[] {
+  const named = new Set(onlyFor);
+  const touched = choices.filter((choice) => choice.options.some(({ name }) => named.has(name)));
+  const options = touched.flatMap((choice) => choice.options.map(({ name }) => name));
+  const isEveryone = options.every((name) => named.has(name));
+
+  return isEveryone ? [] : options.filter((name) => named.has(name));
 }
 
 function withFormatShares({ extraction, kept }: { extraction: Extraction; kept: KeptFacts }) {

@@ -113,8 +113,7 @@ EDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIV
 6.1 As provas serão aplicadas em 15 de março de 2027.`;
 
 /** Every specialty of the TJPB notice, each one test of 40 questions a candidate picks at registration. */
-const TJPB_SPECIALTIES = [
-  "Judiciária",
+const TJPB_TI_SPECIALTIES = [
   "Desenvolvimento de Sistemas",
   "Banco de Dados",
   "Infraestrutura de TI",
@@ -122,8 +121,9 @@ const TJPB_SPECIALTIES = [
   "Segurança da Informação",
   "Inteligência Artificial",
   "Ciência e Análise de Dados",
-  "Contabilidade",
 ];
+
+const TJPB_SPECIALTIES = ["Judiciária", ...TJPB_TI_SPECIALTIES, "Contabilidade"];
 
 /** The documents production read for the Canadian private pilot exam, which it saved with no sections or formats. */
 const TRANSPORT_CANADA_DOCUMENTS = [
@@ -158,7 +158,30 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     expected: {
       facts: [
         { kind: "choice", options: TJPB_SPECIALTIES },
-        { kind: "subject", name: "Língua Portuguesa", questions: 10 },
+        { kind: "subject", name: "Língua Portuguesa", onlyFor: [], questions: 10 },
+        // Item 10.8.3 gives each group of specialties its own general module.
+        { kind: "subject", name: "Ética", onlyFor: ["Judiciária"], questions: 5 },
+        {
+          kind: "subject",
+          name: "Informática",
+          onlyFor: ["Judiciária", "Contabilidade"],
+          questions: 5,
+        },
+        { kind: "subject", name: "Raciocínio", onlyFor: ["Contabilidade"], questions: 5 },
+        { kind: "subject", name: "Raciocínio", onlyFor: TJPB_TI_SPECIALTIES, questions: 10 },
+        // Annex I gives Contabilidade's logic subject a syllabus of its own.
+        {
+          kind: "topic",
+          onlyFor: ["Contabilidade"],
+          subject: "Raciocínio",
+          topic: "1. Estruturas lógicas",
+        },
+        {
+          kind: "topic",
+          onlyFor: TJPB_TI_SPECIALTIES,
+          subject: "Raciocínio",
+          topic: "1. Conjuntos numéricos",
+        },
         { kind: "questionCount", value: 60 },
         { format: "multipleChoice", kind: "format" },
         { kind: "scoring", method: "raw" },

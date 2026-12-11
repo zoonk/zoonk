@@ -128,7 +128,7 @@ async function copyLessonSources(
   }
 
   const links = await tx.lessonSource.findMany({
-    select: { articles: true, sourceId: true },
+    select: { articles: true, searchTerms: true, sourceId: true },
     where: { lessonId },
   });
 

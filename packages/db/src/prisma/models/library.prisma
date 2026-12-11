@@ -306,16 +306,20 @@ model StepSource {
   @@map("library_step_sources")
 }
 
-/// A law's official text a lesson is planned and written from. `articles` labels the parts of the
-/// text picked for the lesson, read again from the current text, so its planner, writer, reviewer
-/// and fixer read the same ones.
+/// A law's official text or a clinical guideline's current edition a lesson is planned and written
+/// from. `articles` labels the parts of the text picked for the lesson, read again from the current
+/// text, so its planner, writer, reviewer and fixer read the same ones.
 model LessonSource {
-  lessonId  String   @map("lesson_id") @db.Uuid
-  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  sourceId  String   @map("source_id") @db.Uuid
-  source    Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
-  articles  String[]
-  createdAt DateTime @default(now()) @map("created_at")
+  lessonId    String   @map("lesson_id") @db.Uuid
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  sourceId    String   @map("source_id") @db.Uuid
+  source      Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  /// A law's articles, picked when linked since an article keeps its number; empty for a guideline.
+  articles    String[]
+  /// In the source's language: a law's search terms, or a guideline's passage terms that pick its
+  /// pages each time the lesson is read, so a revision at the same address is read by its new pages.
+  searchTerms String[] @default([]) @map("search_terms")
+  createdAt   DateTime @default(now()) @map("created_at")
 
   @@id([lessonId, sourceId])
   @@index([sourceId])

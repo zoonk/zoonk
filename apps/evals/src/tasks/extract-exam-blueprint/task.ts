@@ -21,11 +21,15 @@ type ExpectedFact =
   | { kind: "date"; date: string; dateKind?: ExtractionEvalOutput["dates"][number]["kind"] }
   /** `mock` checks the mock's own total, which sizes objective sittings without a count. */
   | { kind: "questionCount"; value: number; in?: "mock" }
-  /** `compulsory`: every candidate sits it, so it's no option of a choice. */
-  | { kind: "subject"; name: string; questions?: number; compulsory?: true }
+  /**
+   * `onlyFor`: the options whose candidates alone sit it, each matched by part of its name; empty
+   * when every candidate does. Without it, who sits the subject isn't checked. `compulsory`: every
+   * candidate sits it, so it's no option of a choice.
+   */
+  | { kind: "subject"; name: string; compulsory?: true; onlyFor?: string[]; questions?: number }
   | { kind: "noSubject"; name: string }
-  /** Without `subject`, any subject may hold the topic. */
-  | { kind: "topic"; subject?: string; topic: string }
+  /** Without `subject`, any subject may hold the topic; `onlyFor` tells apart subjects of one name. */
+  | { kind: "topic"; onlyFor?: string[]; subject?: string; topic: string }
   /** Learner material: every topic names an idea, never a copied line of notes or the subject's own title. */
   | { kind: "shortTopics" }
   | { kind: "group"; subject: string; group: string }
@@ -128,6 +132,7 @@ type Reading = {
   subjects: (Pick<ExtractionEvalOutput["subjects"][number], "name" | "questions" | "topics"> & {
     choiceGroup?: string | null;
     group?: string | null;
+    onlyFor?: string[];
     partOf?: string | null;
   })[];
   testedLanguage: string | null;
@@ -213,6 +218,45 @@ function hasSubjectGroups({
   return (
     groups.length === fact.groups.length &&
     fact.groups.every((wanted) => groups.some((group) => group.includes(normalizeString(wanted))))
+  );
+}
+
+type ReadSubject = Reading["subjects"][number];
+
+function isSatBy({ onlyFor, subject }: { onlyFor?: string[]; subject: ReadSubject }): boolean {
+  const read = subject.onlyFor ?? [];
+
+  return (
+    onlyFor === undefined ||
+    (read.length === onlyFor.length &&
+      onlyFor.every((option) =>
+        read.some((name) => normalizeString(name).includes(normalizeString(option))),
+      ))
+  );
+}
+
+function findTopicSubjects({
+  fact,
+  reading,
+}: {
+  fact: Extract<ExpectedFact, { kind: "topic" }>;
+  reading: Reading;
+}): ReadSubject[] {
+  const { onlyFor, subject } = fact;
+
+  if (!subject) {
+    return reading.subjects;
+  }
+
+  if (onlyFor === undefined) {
+    const found = findSubject({ name: subject, reading });
+    return found ? [found] : [];
+  }
+
+  return reading.subjects.filter(
+    (item) =>
+      normalizeString(item.name).includes(normalizeString(subject)) &&
+      isSatBy({ onlyFor, subject: item }),
   );
 }
 
@@ -606,6 +650,7 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
         (subject) =>
           normalizeString(subject.name).includes(normalizeString(fact.name)) &&
           (fact.questions === undefined || subject.questions === fact.questions) &&
+          isSatBy({ onlyFor: fact.onlyFor, subject }) &&
           (!fact.compulsory || !subject.choiceGroup),
       );
     case "noSubject":
@@ -613,8 +658,8 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
         (subject) => normalizeString(subject.name) === normalizeString(fact.name),
       );
     case "topic":
-      return (fact.subject ? [findSubject({ name: fact.subject, reading })] : reading.subjects)
-        .flatMap((subject) => subject?.topics ?? [])
+      return findTopicSubjects({ fact, reading })
+        .flatMap((subject) => subject.topics)
         .some((topic) => normalizeString(topic) === normalizeString(fact.topic));
     case "shortTopics":
       return reading.subjects.every(
