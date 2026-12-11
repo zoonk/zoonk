@@ -40,7 +40,14 @@ internal fun MoreSection(
             buildList<@Composable () -> Unit> {
                 tests?.let(::add)
                 if (exam) add { LinkRow(R.drawable.ic_timer, stringResource(R.string.plan_mock_exams)) { open(AppRoute.MockChooser) } }
-                if (lessons) add { LinkRow(R.drawable.ic_history, stringResource(R.string.navigation_lessons)) { open(AppRoute.Lessons()) } }
+                if (lessons) {
+                    add {
+                        LinkRow(
+                            R.drawable.ic_history,
+                            stringResource(R.string.navigation_lessons),
+                        ) { open(AppRoute.Lessons()) }
+                    }
+                }
                 if (mindMaps) add { LinkRow(R.drawable.ic_lan, stringResource(R.string.plan_mind_maps)) { open(AppRoute.MindMaps()) } }
                 if (exam) add { LinkRow(R.drawable.ic_school, stringResource(R.string.plan_about_exam)) { open(AppRoute.Exam()) } }
             }
