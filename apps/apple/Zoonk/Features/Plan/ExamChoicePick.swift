@@ -109,53 +109,64 @@ struct ExamPickLimit: View {
   }
 }
 
-/// Main's `ExamOptionChecks`: an exam choice's options, each with a square; once `take` that
-/// combine are ticked, the others dim until one is unticked. An option taken only in a fixed pick
-/// says so under its name.
+/// Main's `ExamOptionChecks`: one row per pick a tap makes, each with a square; once `take` that
+/// combine are ticked, the others dim until one is unticked. Options taken only together share a
+/// row ("A + B"), and an option that fills every place alone says so.
 struct ExamOptionChecks: View {
   let options: [GoalPlan.ExamChoice.Option]
   let take: Int
   @Binding var picked: [String]
 
+  private struct Row: Identifiable {
+    let id: String
+    let label: String
+    let fillsAll: Bool
+  }
+
+  private var rows: [Row] {
+    options.compactMap { option in
+      guard let pick = option.fixedPick, pick.count > 1 else {
+        return Row(id: option.name, label: label(option.name), fillsAll: option.fixedPick != nil)
+      }
+
+      guard pick.first == option.name else {
+        return nil
+      }
+
+      return Row(id: option.name, label: pick.map(label).joined(separator: " + "), fillsAll: false)
+    }
+  }
+
   var body: some View {
     let picks = ExamOptionPicks(options: options, take: take, names: picked)
 
-    ForEach(options, id: \.name) { option in
+    ForEach(rows) { row in
       ChoiceRow(
-        Text(verbatim: option.shortName ?? option.name), detail: fixedPickNote(option),
-        picks: .several, isPicked: picks.names.contains(option.name),
-        canPick: picks.canPick(option.name)
+        Text(verbatim: row.label), detail: row.fillsAll ? fillsAllNote : nil,
+        picks: .several, isPicked: picks.names.contains(row.id), canPick: picks.canPick(row.id)
       ) {
         var next = picks
-        next.toggle(option.name)
+        next.toggle(row.id)
         picked = next.names
       }
     }
   }
 
-  private func fixedPickNote(_ option: GoalPlan.ExamChoice.Option) -> Text? {
-    guard let fixed = option.fixedPick else {
-      return nil
-    }
+  private func label(_ name: String) -> String {
+    options.first { $0.name == name }.map { $0.shortName ?? $0.name } ?? name
+  }
 
-    let others = fixed.filter { $0 != option.name }.map { name in
-      options.first { $0.name == name }.map { $0.shortName ?? $0.name } ?? name
-    }
-
-    if others.isEmpty {
-      return Text(
-        "Taken on its own", tableName: "Plan",
+  private var fillsAllNote: Text {
+    take == 2
+      ? Text(
+        "Counts as both", tableName: "Plan",
         comment:
-          "Under an exam option, such as a double-length module, that candidates take alone, never with any other option of the same choice"
+          "Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others"
       )
-    }
-
-    let names = others.formatted(.list(type: .and))
-
-    return Text(
-      "Taken together with \(names)", tableName: "Plan",
-      comment:
-        "Under an exam option, such as a general module, that candidates take only together with the options named in {options} and with no other"
-    )
+      : Text(
+        "Counts as all \(take)", tableName: "Plan",
+        comment:
+          "Under an exam option that takes every place of a choice whose candidates take {take} options, so picking it replaces the others. {take} is 3 or more"
+      )
   }
 }

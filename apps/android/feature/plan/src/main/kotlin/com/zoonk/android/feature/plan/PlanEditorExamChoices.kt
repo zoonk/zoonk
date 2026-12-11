@@ -45,8 +45,6 @@ import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.statusLink
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatList
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.GoalAudience
 
@@ -119,8 +117,9 @@ fun ExamChoicePicks(
 }
 
 /**
- * Main's `ExamOptionChecks`: a choice's options as check rows, up to `take` that combine or one fixed pick whole, which
- * a tap swaps for the rest. An option taken only in a fixed pick says so under its name.
+ * Main's `ExamOptionChecks`: one check row per pick a tap makes, up to `take` that combine or one fixed pick whole,
+ * which a tap swaps for the rest. Options taken only together share a row ("A + B"), and an option that fills every
+ * place alone says so.
  */
 @Composable
 fun ExamOptionChecks(
@@ -129,20 +128,23 @@ fun ExamOptionChecks(
     onChange: (List<String>) -> Unit,
     readOnly: Boolean,
 ) {
-    val alone = stringResource(R.string.exam_choice_taken_alone)
+    val fillsAll =
+        if (choice.take == 2L) {
+            stringResource(R.string.exam_choice_counts_as_both)
+        } else {
+            stringResource(R.string.exam_choice_counts_as_all, choice.take)
+        }
     val labelOf = { name: String -> choice.options.find { it.name == name }?.let { it.shortName ?: it.name } ?: name }
 
     CheckList(
         choices =
-            choice.options.map { option ->
-                val others = option.fixedPick?.filter { it != option.name }?.map(labelOf)
-                val note =
-                    when {
-                        others == null -> null
-                        others.isEmpty() -> alone
-                        else -> stringResource(R.string.exam_choice_taken_with, formatList(others, currentLocale()))
-                    }
-                Choice(option.name, option.shortName ?: option.name, description = note)
+            choice.options.mapNotNull { option ->
+                val pick = option.fixedPick
+                when {
+                    pick != null && pick.size > 1 ->
+                        Choice(option.name, pick.joinToString(" + ") { labelOf(it) }).takeIf { pick.first() == option.name }
+                    else -> Choice(option.name, labelOf(option.name), description = fillsAll.takeIf { pick != null })
+                }
             },
         value = value,
         label = choice.group,

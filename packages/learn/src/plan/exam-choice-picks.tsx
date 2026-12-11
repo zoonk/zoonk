@@ -2,7 +2,7 @@
 
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { CheckList, type Choice } from "../onboarding/choice-list";
 import { toggleExamOption } from "./exam-option-toggle";
@@ -52,47 +52,44 @@ function Picks({ choice, onSave, pending, saveVariant = "default" }: ExamChoiceP
   );
 }
 
-/** Each option's words, an option candidates take only in a fixed pick saying so. */
+/**
+ * One row per pick a tap makes: options taken only together share a row ("A + B"), and an option
+ * that fills every place alone says so, since picking it replaces the rest.
+ */
 function useExamOptionChoices(choice: ExamChoiceView): Choice<string>[] {
   const t = useExtracted();
-  const format = useFormatter();
 
   const labelOf = (name: string) => {
     const option = choice.options.find((item) => item.name === name);
     return option?.shortName ?? option?.name ?? name;
   };
 
-  const describe = (option: ExamChoiceView["options"][number]) => {
-    if (!option.fixedPick) {
-      return null;
+  return choice.options.flatMap((option) => {
+    const pick = option.fixedPick;
+
+    if (pick && pick.length > 1) {
+      const label = pick.map((name) => labelOf(name)).join(" + ");
+      return pick[0] === option.name ? [{ label, value: option.name }] : [];
     }
 
-    const others = option.fixedPick.filter((name) => name !== option.name);
+    const fillsAll =
+      choice.take === 2
+        ? t({
+            description:
+              "Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others",
+            message: "Counts as both",
+          })
+        : t({
+            description:
+              "Under an exam option that takes every place of a choice whose candidates take {take} options, so picking it replaces the others. {take} is 3 or more",
+            message: "Counts as all {take, number}",
+            values: { take: choice.take },
+          });
 
-    return others.length === 0
-      ? t({
-          description:
-            "Under an exam option, such as a double-length module, that candidates take alone, never with any other option of the same choice",
-          message: "Taken on its own",
-        })
-      : t({
-          description:
-            "Under an exam option, such as a general module, that candidates take only together with the options named in {options} and with no other",
-          message: "Taken together with {options}",
-          values: {
-            options: format.list(
-              others.map((name) => labelOf(name)),
-              { type: "conjunction" },
-            ),
-          },
-        });
-  };
-
-  return choice.options.map((option) => ({
-    description: describe(option),
-    label: option.shortName ?? option.name,
-    value: option.name,
-  }));
+    return [
+      { ...(pick && { description: fillsAll }), label: labelOf(option.name), value: option.name },
+    ];
+  });
 }
 
 /**
