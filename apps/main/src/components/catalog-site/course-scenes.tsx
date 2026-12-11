@@ -305,6 +305,7 @@ export async function CourseScenes({
           name: names[slug].name,
           slug,
         }))}
+        stacked
       />
     );
 

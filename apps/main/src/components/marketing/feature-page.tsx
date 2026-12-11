@@ -79,6 +79,7 @@ async function SeeAlsoRows({ slugs }: { slugs: readonly FeatureSlug[] }) {
       </h2>
       <FeatureRows
         rows={slugs.map((slug) => ({ line: names[slug].line, name: names[slug].name, slug }))}
+        stacked
       />
     </section>
   );

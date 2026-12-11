@@ -1340,6 +1340,19 @@
     & a span {
       font-size: 15px;
     }
+
+    &[data-stacked] a {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      min-height: 72px;
+      padding: 12px 0;
+
+      & span {
+        text-align: left;
+      }
+    }
   }
 }
 
