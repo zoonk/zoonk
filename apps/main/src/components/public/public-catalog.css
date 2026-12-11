@@ -79,8 +79,10 @@
 
 /* ================= first screen ================= */
 .st-chero {
-  & .st-display {
-    text-wrap: balance;
+  @media (width >= 64rem) {
+    & .st-display[data-large] {
+      font-size: clamp(76px, 7.778vw, 112px);
+    }
   }
 
   & .st-chero-lead {
@@ -1375,4 +1377,18 @@
   display: flex;
   flex-wrap: wrap;
   column-gap: 24px;
+}
+
+/*
+ * A course's closing line can be long ("Keep going with" and the course's name): it wraps before
+ * the room Zu stands in. A learner's own line, "Your plan follows this course", is a step smaller so
+ * it keeps one line there.
+ */
+.st-cclose-title {
+  max-width: 1000px;
+  margin-inline: auto;
+
+  & .st-cclose-plan {
+    font-size: 0.75em;
+  }
 }

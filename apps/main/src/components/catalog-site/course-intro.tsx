@@ -5,7 +5,6 @@ import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { CheckIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { CatalogMark } from "./catalog-mark";
-import { type CourseKind } from "./course-kind";
 
 type Course = LibraryCourseRoute["course"];
 type Outline = LibraryCourseRoute["outline"];
@@ -16,7 +15,7 @@ type Outline = LibraryCourseRoute["outline"];
  * in several of the ten languages (Polish and French drop the verb in the app's own phrase), so no
  * page builds a sentence around a title.
  */
-export async function CourseTitle({ course, kind }: { course: Course; kind: CourseKind }) {
+export async function CourseTitle({ course }: { course: Course }) {
   const t = await getExtracted("marketing");
 
   if (course.format === "exam") {
@@ -30,7 +29,7 @@ export async function CourseTitle({ course, kind }: { course: Course; kind: Cour
 
   return (
     <>
-      {kind !== "new" && <CatalogMark className="st-cmark-title" course={course} />}
+      <CatalogMark className="st-cmark-title" course={course} />
       {course.title}
     </>
   );

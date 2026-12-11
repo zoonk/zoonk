@@ -92,9 +92,11 @@ export async function CourseClosing({
 
   return (
     <section aria-labelledby="closing-title" className="st-close st-wrap">
-      <h2 className="st-display st-trim" id="closing-title">
+      <h2 className="st-display st-cclose-title st-trim" id="closing-title">
         <CourseGoalSwitch
-          continueLink={t("Your plan follows this course")}
+          continueLink={
+            <span className="st-cclose-plan">{t("Your plan follows this course")}</span>
+          }
           courseId={course.id}
           startLinks={question}
         />

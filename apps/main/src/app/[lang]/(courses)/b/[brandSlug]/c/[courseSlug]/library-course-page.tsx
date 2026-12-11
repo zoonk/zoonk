@@ -33,6 +33,9 @@ type Course = LibraryCourseRoute["course"];
 type Outline = LibraryCourseRoute["outline"];
 
 const TREE_LESSONS = 3;
+
+/** A course name this short (German, React) takes the larger headline. */
+const LARGE_TITLE_LENGTH = 12;
 const NOTE_ID = "course-note";
 
 /**
@@ -265,8 +268,9 @@ export async function LibraryCoursePage({
         <CatalogHero
           crumbs={crumbs}
           id={`course-title-${course.id}`}
+          large={course.format !== "exam" && course.title.length <= LARGE_TITLE_LENGTH}
           lead={getCoursePromise(course)}
-          title={<CourseTitle course={course} kind={kind} />}
+          title={<CourseTitle course={course} />}
         >
           <CourseFacts course={course} outline={outline} />
           <CourseBar course={course} />

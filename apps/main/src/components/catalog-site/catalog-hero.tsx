@@ -33,19 +33,22 @@ export function CatalogHero({
   children,
   crumbs,
   id,
+  large = false,
   lead,
   title,
 }: {
   children: ReactNode;
   crumbs: readonly Crumb[];
   id: string;
+  /** A short name (a course of up to a dozen letters) is drawn a size larger. */
+  large?: boolean;
   lead?: string | null;
   title: ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className="st-hero st-chero st-wrap">
       <CatalogCrumbs crumbs={crumbs} />
-      <h1 className="st-display st-trim" id={id}>
+      <h1 className="st-display st-trim" data-large={large || undefined} id={id}>
         {title}
       </h1>
       {lead && <p className="st-lead st-chero-lead st-trim">{lead}</p>}
