@@ -8,6 +8,19 @@ enum MaterialIntent: Hashable {
   case questions
 }
 
+/// What a send in a `MaterialBox` calls to put the caret in its words.
+struct FocusesBoxWords {
+  let focus: () -> Void
+
+  func callAsFunction() {
+    focus()
+  }
+}
+
+extension EnvironmentValues {
+  @Entry var focusesBoxWords: FocusesBoxWords?
+}
+
 /// Main's composer: the words, then the material as chips under them, then the paperclip and the
 /// send. A long paste or a lone link becomes a chip instead of words, and a pasted or dropped file
 /// or photo is added. With room for one piece, as an answer to an ask, the words give way to its
@@ -75,7 +88,9 @@ struct MaterialBox<Send: View>: View {
 
         Spacer(minLength: 0)
 
+        // A send pressed with nothing to send puts the caret in the words, as main's does.
         send
+          .environment(\.focusesBoxWords, FocusesBoxWords { isFocused = true })
       }
     }
     .padding(12)
@@ -1004,12 +1019,12 @@ struct MaterialBoxNotes: View {
           ? LocalizedStringResource(
             "to add it.", table: "Onboarding",
             comment:
-              "After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big)."
+              "After the link “Create a free account”, under material a visitor without one added to the box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file."
           )
           : LocalizedStringResource(
             "to add them.", table: "Onboarding",
             comment:
-              "After the link “Create a free account”, under files a visitor without one attached that are past what a visitor can add (more than one page, too much text or too big)."
+              "After the link “Create a free account”, under pieces of material a visitor without one added to the box (files, photos or pasted text) that are past what a visitor can add: more than one page, too much text or too big. “Them” are those pieces, whatever their kind, so never call them files."
           )),
       action: String(
         localized: "Create a free account", table: "Onboarding",

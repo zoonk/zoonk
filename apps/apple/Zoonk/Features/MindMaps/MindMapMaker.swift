@@ -130,7 +130,6 @@ struct MindMapMakerBox: View {
         }
         .buttonStyle(.mainAction)
         .controlSize(.large)
-        .disabled(!maker.canMake)
       }
       .onAppear {
         if focusesOnAppear {
@@ -196,7 +195,13 @@ struct MindMapMakerBox: View {
       comment: "Opens sign-up from a mind map's ask for an account")
   }
 
+  /// Pressed with nothing to make a map of, it puts the caret in the words, as main's does.
   private func make() {
+    guard maker.canMake else {
+      maker.composer.focus = .words
+      return
+    }
+
     maker.make(with: store, onboarding: onboarding, then: onMade)
   }
 }

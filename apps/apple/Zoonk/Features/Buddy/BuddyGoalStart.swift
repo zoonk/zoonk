@@ -62,7 +62,6 @@ struct BuddyGoalStart: View {
           }
           .buttonStyle(.mainAction)
           .buttonSizing(isStacked ? .flexible : .automatic)
-          .disabled(!GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: false))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
@@ -77,8 +76,10 @@ struct BuddyGoalStart: View {
     goal.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
+  /// Pressed with nothing typed, it puts the caret in the words, as main's does.
   private func start() {
     guard GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: false) else {
+      isFocused = true
       return
     }
 
