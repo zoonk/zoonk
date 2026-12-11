@@ -18,33 +18,51 @@ extension GoalPlan.ExamChoice {
   }
 }
 
-/// Main's `CheckList` rule for a choice whose candidates take several options: at most `take` on,
-/// kept in the notice's order.
+/// Main's `toggleExamOption` for a choice whose candidates take several options: up to `take`
+/// that combine, or one fixed pick whole, which a tap swaps for the rest; kept in the notice's
+/// order.
 struct ExamOptionPicks: Equatable {
-  let options: [String]
+  let options: [GoalPlan.ExamChoice.Option]
   let take: Int
   private(set) var names: [String]
 
-  init(options: [String], take: Int, names: [String]) {
+  init(options: [GoalPlan.ExamChoice.Option], take: Int, names: [String]) {
     self.options = options
     self.take = take
-    self.names = options.filter(names.contains)
+    self.names = options.map(\.name).filter(names.contains)
+  }
+
+  private func fixedPick(of name: String) -> [String]? {
+    options.first { $0.name == name }?.fixedPick
+  }
+
+  private var combined: [String] {
+    names.filter { fixedPick(of: $0) == nil }
   }
 
   func canPick(_ name: String) -> Bool {
-    names.contains(name) || names.count < take
+    fixedPick(of: name) != nil || combined.contains(name) || combined.count < take
   }
 
-  mutating func set(_ name: String, picked: Bool) {
-    guard canPick(name) else {
+  mutating func toggle(_ name: String) {
+    if let fixed = fixedPick(of: name) {
+      names = fixed.allSatisfy(names.contains) ? [] : fixed
       return
     }
 
-    names = options.filter { $0 == name ? picked : names.contains($0) }
+    let others = combined
+
+    guard others.contains(name) || others.count < take else {
+      return
+    }
+
+    names = options.map(\.name).filter {
+      $0 == name ? !others.contains(name) : others.contains($0)
+    }
   }
 
   func canSave(over saved: [String]) -> Bool {
-    !names.isEmpty && names != options.filter(saved.contains)
+    !names.isEmpty && names != options.map(\.name).filter(saved.contains)
   }
 }
 
@@ -91,27 +109,53 @@ struct ExamPickLimit: View {
   }
 }
 
-/// Main's `CheckList` with its `max`: an exam choice's options, each with a square; once `take` are
-/// ticked, the others dim until one is unticked.
+/// Main's `ExamOptionChecks`: an exam choice's options, each with a square; once `take` that
+/// combine are ticked, the others dim until one is unticked. An option taken only in a fixed pick
+/// says so under its name.
 struct ExamOptionChecks: View {
   let options: [GoalPlan.ExamChoice.Option]
   let take: Int
   @Binding var picked: [String]
 
   var body: some View {
-    let picks = ExamOptionPicks(options: options.map(\.name), take: take, names: picked)
+    let picks = ExamOptionPicks(options: options, take: take, names: picked)
 
     ForEach(options, id: \.name) { option in
-      let isPicked = picks.names.contains(option.name)
-
       ChoiceRow(
-        Text(verbatim: option.shortName ?? option.name), picks: .several, isPicked: isPicked,
+        Text(verbatim: option.shortName ?? option.name), detail: fixedPickNote(option),
+        picks: .several, isPicked: picks.names.contains(option.name),
         canPick: picks.canPick(option.name)
       ) {
         var next = picks
-        next.set(option.name, picked: !isPicked)
+        next.toggle(option.name)
         picked = next.names
       }
     }
+  }
+
+  private func fixedPickNote(_ option: GoalPlan.ExamChoice.Option) -> Text? {
+    guard let fixed = option.fixedPick else {
+      return nil
+    }
+
+    let others = fixed.filter { $0 != option.name }.map { name in
+      options.first { $0.name == name }.map { $0.shortName ?? $0.name } ?? name
+    }
+
+    if others.isEmpty {
+      return Text(
+        "Taken on its own", tableName: "Plan",
+        comment:
+          "Under an exam option, such as a double-length module, that candidates take alone, never with any other option of the same choice"
+      )
+    }
+
+    let names = others.formatted(.list(type: .and))
+
+    return Text(
+      "Taken together with \(names)", tableName: "Plan",
+      comment:
+        "Under an exam option, such as a general module, that candidates take only together with the options named in {options} and with no other"
+    )
   }
 }
