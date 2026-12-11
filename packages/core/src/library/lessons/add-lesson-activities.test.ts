@@ -117,7 +117,7 @@ function mockWrite(content: object, template = "codeRunner") {
 function mockReview(issues: ReviewIssue[] = []) {
   vi.mocked(checkLessonQuality).mockResolvedValueOnce({
     data: { issues },
-    provenance: provenance("openai/gpt-6-astra"),
+    provenance: provenance("openai/gpt-6.3-astra"),
     systemPrompt: "",
     usage: {} as never,
     userPrompt: "",
