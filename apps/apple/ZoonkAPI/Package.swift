@@ -1,6 +1,10 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
+// The app's make targets set it, as they do the project's own SWIFT_TREAT_WARNINGS_AS_ERRORS.
+let warnings: [SwiftSetting] =
+  Context.environment["ZOONK_WARNINGS_AS_ERRORS"] == "YES" ? [.treatAllWarnings(as: .error)] : []
+
 let package = Package(
   name: "ZoonkAPI",
   platforms: [.iOS(.v26)],
@@ -18,9 +22,10 @@ let package = Package(
         .product(name: "HTTPTypes", package: "swift-http-types"),
       ],
       resources: [.copy("code-languages.json")],
+      swiftSettings: warnings,
       plugins: [.plugin(name: "GenerateAPIClient")]
     ),
-    .executableTarget(name: "GenerateSplitSources"),
+    .executableTarget(name: "GenerateSplitSources", swiftSettings: warnings),
     .plugin(
       name: "GenerateAPIClient",
       capability: .buildTool(),

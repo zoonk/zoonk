@@ -12,8 +12,10 @@ XCODEBUILD_ARGUMENTS ?=
 XCODEBUILD_COMMAND := xcodebuild -quiet -skipPackagePluginValidation -packageAuthorizationProvider netrc -derivedDataPath DerivedData/Make $(XCODEBUILD_ARGUMENTS) -project "$(PROJECT)"
 XCODEBUILD := $(if $(CI),,node ../../scripts/dev/queue.mts node scripts/xcodebuild-args.mts --derived-data DerivedData/Make --configuration "$(CONFIGURATION)") $(XCODEBUILD_COMMAND)
 # A Swift warning in our targets fails these builds, the ones checks and CI run, as a Kotlin warning
-# fails Android's. The project reads this setting, so Swift packages, which Xcode builds with their
-# warnings suppressed, keep building; Xcode's own build and `pnpm iphone` leave it a warning.
+# fails Android's. The project and ZoonkAPI's manifest read this switch, so other Swift packages,
+# which Xcode builds with their warnings suppressed, keep building; Xcode's own build and
+# `pnpm iphone` leave it a warning.
+export ZOONK_WARNINGS_AS_ERRORS := YES
 WARNINGS_AS_ERRORS := ZOONK_WARNINGS_AS_ERRORS=YES
 BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS)
 # A lease boots its simulator before the build, to hold it on a Mac that agents share. CI's runner
