@@ -414,6 +414,54 @@ describe(mergeBlueprintContent, () => {
     expect(recounted.changes.map((change) => change.field)).toStrictEqual(["choiceGroups"]);
   });
 
+  it("keeps the count a re-read misses for a choice whose options stay the same", () => {
+    const current = content({
+      structure: {
+        ...content().structure,
+        choiceGroups: [
+          { name: "Módulos", take: 2 },
+          { name: "Laboratorios", take: 2 },
+        ],
+        subjects: [
+          { ...withTopics("Administración", ["Gestión"]), choiceGroup: "Módulos" },
+          { ...withTopics("Aritmética", ["Fracciones"]), choiceGroup: "Módulos" },
+          { ...withTopics("Biología", ["Células"]), choiceGroup: "Módulos" },
+          { ...withTopics("Óptica", ["Lentes"]), choiceGroup: "Laboratorios" },
+          { ...withTopics("Circuitos", ["Ohm"]), choiceGroup: "Laboratorios" },
+          { ...withTopics("Titulación", ["Ácidos"]), choiceGroup: "Laboratorios" },
+        ],
+      },
+    });
+
+    const missedOne = content({
+      structure: { ...current.structure, choiceGroups: [{ name: "Laboratorios", take: 2 }] },
+    });
+
+    const newTopics = content({
+      structure: {
+        ...current.structure,
+        choiceGroups: undefined,
+        subjects: current.structure.subjects.map((subject) =>
+          subject.name === "Biología" ? { ...subject, topics: ["Genética"] } : subject,
+        ),
+      },
+    });
+
+    const reordered = content({
+      structure: {
+        ...current.structure,
+        choiceGroups: current.structure.choiceGroups?.toReversed(),
+      },
+    });
+
+    for (const next of [missedOne, newTopics, reordered]) {
+      const merged = mergeBlueprintContent({ current, next });
+
+      expect(merged.content.structure.choiceGroups).toStrictEqual(current.structure.choiceGroups);
+      expect(merged.changes.map((change) => change.field)).not.toContain("choiceGroups");
+    }
+  });
+
   it("compares stored JSON regardless of key order", () => {
     const current = content();
 

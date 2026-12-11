@@ -1,5 +1,6 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { type BlueprintContent, type ExamEdition, type ExamStructure } from "./blueprint-contract";
+import { mergeChoiceCounts } from "./choice-counts";
 import { countsEverySubject } from "./subject-questions";
 import { toTopicKey } from "./topic-key";
 import { withWrittenTaskKeys } from "./written-tasks";
@@ -46,7 +47,6 @@ function getSections({
 }): Section[] {
   const pairs: [string, unknown, unknown][] = [
     ["subjects", current.structure.subjects, next.structure.subjects],
-    ["choiceGroups", current.structure.choiceGroups ?? [], next.structure.choiceGroups ?? []],
     ["formats", current.structure.formats, next.structure.formats],
     ["rules", current.structure.rules, next.structure.rules],
     ["mock", current.structure.mock, next.structure.mock],
@@ -254,7 +254,7 @@ export function mergeBlueprintContent({
         structure: withWrittenTaskKeys({ current: current.structure, next: read.structure }),
       };
 
-  const changes = getSections({ current, next })
+  const sections = getSections({ current, next })
     .filter((section) => isChanged(section))
     .map(({ after, before, field }) => ({
       after: withoutRestatements(after),
@@ -262,28 +262,30 @@ export function mergeBlueprintContent({
       field,
     }));
 
-  const changedFields = new Set(changes.map((change) => change.field));
-  const has = (field: string) => changedFields.has(field);
-
   const subjects = pick({
-    changed: has("subjects"),
+    changed: sections.some((section) => section.field === "subjects"),
     current: current.structure.subjects,
     next: next.structure.subjects,
   });
 
-  // How many options a choice takes belongs to the subject list it counts.
-  const choiceGroups = pick({
-    changed: has("subjects") || has("choiceGroups"),
-    current: current.structure.choiceGroups,
-    next: next.structure.choiceGroups,
+  const counts = mergeChoiceCounts({
+    current: current.structure,
+    merged: subjects,
+    next: next.structure,
   });
+
+  const changes = [...sections, ...counts.changes];
+  const { choiceGroups } = counts;
+
+  const changedFields = new Set(changes.map((change) => change.field));
+  const has = (field: string) => changedFields.has(field);
 
   return {
     changes,
     content: {
       edition: mergeEdition({ changedFields, current: current.edition, next: next.edition }),
       structure: {
-        ...(choiceGroups && choiceGroups.length > 0 && { choiceGroups }),
+        ...(choiceGroups.length > 0 && { choiceGroups }),
         formats: pick({
           changed: has("formats"),
           current: current.structure.formats,
