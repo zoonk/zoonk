@@ -4,7 +4,7 @@ Decide whether answering `MESSAGE` correctly depends on facts that change over t
 
 - What a law, code, constitution, regulation, statute, official rule or contract clause says, allows or requires today: rights and duties, who is entitled to what, whether a clause, act or practice is valid, deadlines, penalties, rates and procedures. Courts change these without changing a word of the text: a ruling (such as an STF decision in an ADI), a binding precedent or a súmula can strike or reinterpret a provision, so every such question counts, even when the provision looks settled.
 - An exam board's or organizer's current rules, dates, positions or answer keys.
-- A clinical criterion, threshold, definition or recommendation (when to investigate or treat, a diagnostic cutoff, which losses or cases count, a first-line drug or dose, a screening interval), whether or not the message names the medical society or health agency behind it: they revise their guidelines every few years.
+- What medical societies and health agencies recommend or set today, whether or not the message names one: what counts toward a diagnosis or a clinical definition (such as whether one high glucose reading is enough to diagnose gestational diabetes), diagnostic cutoffs, when to screen, investigate or treat, and first-line drugs and doses. They revise their guidelines every few years.
 - Official figures, prices, rates or current events.
 - A named product's current version, features or recommended practices.
 
