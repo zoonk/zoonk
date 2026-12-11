@@ -12,7 +12,6 @@ function namePart({ task, taskIndex }: { task: Task; taskIndex: number }): strin
   return own ? `the recording part quoted as "${own.passage}"` : `recording part ${taskIndex + 1}`;
 }
 
-/** Formats a written test's answers can take; a matching format may quote a line its task cut short. */
 const WRITTEN_FORMATS = new Set<BlueprintExtraction["formats"][number]["kind"]>([
   "essay",
   "numeric",
