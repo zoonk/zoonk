@@ -143,15 +143,16 @@ async function storeFieldItemsStep({
   return created.length;
 }
 
-export async function prepareSkillFieldItems(input: FieldItemsWrite): Promise<number> {
+/** With `guideline`, the questions are written from what the caller read instead. */
+export async function prepareSkillFieldItems(
+  input: FieldItemsWrite & { guideline?: ItemGuideline | null },
+): Promise<number> {
   const { analytics, target, workflowRunId } = input;
 
-  const guideline = await readItemGuideline({
-    analytics,
-    skills: [target.skill],
-    wait: "soon",
-    workflowRunId,
-  });
+  const guideline =
+    input.guideline === undefined
+      ? await readItemGuideline({ analytics, skills: [target.skill], wait: "soon", workflowRunId })
+      : input.guideline;
 
   const first = await writeFieldItemsStep({ ...input, guideline });
 

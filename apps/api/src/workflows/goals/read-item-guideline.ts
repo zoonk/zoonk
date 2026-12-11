@@ -1,15 +1,18 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type LessonGuideline, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
-import { type ItemGuideline, loadItemGuideline } from "@zoonk/core/library/items/item-guideline";
-import { canLookUpSource } from "@zoonk/core/library/sources/source-lookup-identity";
+import {
+  type ItemGuideline,
+  loadItemGuideline,
+  loadLinkedItemGuideline,
+} from "@zoonk/core/library/items/item-guideline";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
 import { lookUpSource } from "../research/look-up-source";
 import { fromGuideline } from "../research/named-sources";
-import { readSourceLookupStep } from "../research/steps/source-lookup-steps";
 
 type GuidelineSkill = Parameters<typeof toContentAnalytics>[0]["scope"] & {
   description: string;
   exam?: { name: string | null } | null;
+  id: string;
   language: string;
   name: string;
   ownerId: string | null;
@@ -20,6 +23,8 @@ type ItemGuidelineRequest = {
   analytics?: ContentAnalytics;
   /** The first is the set's most central skill. */
   skills: readonly GuidelineSkill[];
+  /** A flagged question's rewrite reads the edition its notice is about. */
+  sourceId?: string | null;
   wait: CallWait;
   workflowRunId: string;
 };
@@ -63,40 +68,15 @@ async function loadItemGuidelineStep(
   return loadItemGuideline(input);
 }
 
-/** A learner waiting on the questions gets only a guideline already looked up, never a search. */
-async function findGuidelineSource({
-  guideline,
-  wait,
-}: {
-  guideline: LessonGuideline;
-  wait: CallWait;
-}): Promise<string | null> {
-  const { lookup } = fromGuideline(guideline);
-
-  if (wait !== "learner") {
-    return lookUpSource(lookup);
-  }
-
-  if (!canLookUpSource(lookup)) {
-    return null;
-  }
-
-  const known = await readSourceLookupStep(lookup);
-  return known?.sourceId ?? null;
+async function loadLinkedItemGuidelineStep(
+  input: Parameters<typeof loadLinkedItemGuideline>[0],
+): Promise<ItemGuideline | null> {
+  "use step";
+  return loadLinkedItemGuideline(input);
 }
 
-/**
- * The current edition of the guideline a set's or a skill's questions rest on, read by the same
- * naming and lookup as lessons. Null when the skills teach no health body's recommendation or it
- * can't be found: the questions are still written, without saying whose rule it is.
- */
-export async function readItemGuideline(
-  request: ItemGuidelineRequest,
-): Promise<ItemGuideline | null> {
-  if (request.skills.some((skill) => skill.targetLanguage)) {
-    return null;
-  }
-
+/** Names the guideline and looks up its current edition, searching for it when it's not known. */
+async function findItemGuideline(request: ItemGuidelineRequest): Promise<ItemGuideline | null> {
   // oxlint-disable-next-line zoonk/no-silent-catch -- The guideline only grounds the writer: without it the questions are written without naming whose rule it is.
   const [named] = await Promise.allSettled([nameItemGuidelineStep(request)]);
   const guideline = named.status === "fulfilled" ? named.value : null;
@@ -106,10 +86,7 @@ export async function readItemGuideline(
   }
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- A guideline that can't be found leaves the questions to be written without it.
-  const [found] = await Promise.allSettled([
-    findGuidelineSource({ guideline, wait: request.wait }),
-  ]);
-
+  const [found] = await Promise.allSettled([lookUpSource(fromGuideline(guideline).lookup)]);
   const sourceId = found.status === "fulfilled" ? found.value : null;
 
   if (!sourceId) {
@@ -121,4 +98,31 @@ export async function readItemGuideline(
     searchTerms: guideline.passageTerms,
     sourceId,
   });
+}
+
+/**
+ * The current edition of the guideline a set's or a skill's questions rest on. Questions a learner
+ * waits on, or may soon, read the one the skills' lessons already link, with no model call; those
+ * written ahead name it and look it up as lessons do. Null when the skills teach no health body's
+ * recommendation or it can't be found: the questions are still written, without saying whose rule
+ * it is.
+ */
+export async function readItemGuideline(
+  request: ItemGuidelineRequest,
+): Promise<ItemGuideline | null> {
+  const { skills, sourceId, wait } = request;
+
+  if (skills.length === 0 || skills.some((skill) => skill.targetLanguage)) {
+    return null;
+  }
+
+  if (sourceId || wait !== "later") {
+    return loadLinkedItemGuidelineStep({
+      query: toQuery(skills),
+      skillIds: skills.map((skill) => skill.id),
+      sourceId,
+    });
+  }
+
+  return findItemGuideline(request);
 }

@@ -82,6 +82,7 @@ describe(generatePlacementItems, () => {
       formats: ["multipleChoice"],
       language: "pt",
       languageGoal: false,
+      sources: false,
       usedSituations: false,
     });
 
@@ -129,6 +130,7 @@ describe(generatePlacementItems, () => {
       formats: ["trueFalse", "matchPairs", "order"],
       language: "pt",
       languageGoal: true,
+      sources: false,
       usedSituations: false,
     });
 

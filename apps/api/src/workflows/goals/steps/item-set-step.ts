@@ -135,14 +135,20 @@ async function writeSet(write: SetWrite): Promise<ItemSetToStore<WrittenSetItem>
   return drawn.prepared;
 }
 
-/** The stored set's id; null when none passed its checks. */
+/**
+ * The stored set's id; null when none passed its checks. With `guideline`, the set is written from
+ * what the caller read instead.
+ */
 export async function prepareItemSet({
   analytics,
   target,
   workflowRunId,
   goalId,
+  guideline: read,
   wait = "later",
-}: ItemSetWrite & { goalId?: string; wait?: CallWait }): Promise<string | null> {
+}: ItemSetWrite & { goalId?: string; guideline?: ItemGuideline | null; wait?: CallWait }): Promise<
+  string | null
+> {
   const [first] = target.skills;
 
   if (!first) {
@@ -154,7 +160,9 @@ export async function prepareItemSet({
 
   const [tables, guideline] = await Promise.all([
     readItemSetData({ analytics, target, wait, workflowRunId }),
-    readItemGuideline({ analytics, skills: target.skills, wait, workflowRunId }),
+    read === undefined
+      ? readItemGuideline({ analytics, skills: target.skills, wait, workflowRunId })
+      : read,
   ]);
 
   const written = await writeSet({
