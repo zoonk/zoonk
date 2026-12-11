@@ -14,6 +14,7 @@ import { type TaskStats, getStatsFromResults } from "@/lib/stats";
 import { getBaseTestCaseId, getTestCaseRunIds } from "@/lib/test-case-runs";
 import { type RegisteredTask } from "@/lib/types";
 import { TASK_GROUPS } from "@/tasks";
+import { JEV_MODEL_ID } from "@zoonk/ai/evaluate/evaluation-models";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 
 const TASKS_DIR = path.resolve("src/tasks");
@@ -44,11 +45,53 @@ type ModelRuns = {
 
 type Evidence = { compared: ChainModel[]; ran: ModelRuns[]; saved: string[] };
 
+/** A decision model id, or Jev's constant. */
+function readDecisionModel(match: RegExpExecArray | null): string | undefined {
+  return match?.groups?.id ?? (match ? JEV_MODEL_ID : undefined);
+}
+
+/**
+ * A task that decides through `evaluateQuestions` or `classify` runs its decision chain in
+ * production (`EVALUATION_MODEL` or `DECISION_MODEL`, else Jev, then its fallback), even when it
+ * also keeps a text chain for evals.
+ */
+function readDecisionChain(source: string): ChainModel[] | null {
+  if (!/\b(?:evaluateQuestions|classify)\(/u.test(source)) {
+    return null;
+  }
+
+  const model =
+    readDecisionModel(
+      /const (?:EVALUATION_MODEL|DECISION_MODEL)\b[^=]*=\s*(?:"(?<id>[^"]+)"|JEV_MODEL_ID)/u.exec(
+        source,
+      ),
+    ) ?? JEV_MODEL_ID;
+
+  const fallback =
+    readDecisionModel(/fallbackModel:\s*JEV_MODEL_ID/u.exec(source)) ??
+    readDecisionModel(
+      /const (?:FALLBACK_EVALUATION_MODEL|fallbackModel)\b[^=]*=\s*(?:"(?<id>[^"]+)"|JEV_MODEL_ID)/u.exec(
+        source,
+      ),
+    );
+
+  return [model, ...(fallback ? [fallback] : [])].map((id) => ({
+    model: id,
+    reasoning: DEFAULT_REASONING,
+  }));
+}
+
 /**
  * A chain as its AI task declares it (`defaultModel`, `defaultReasoning`, and `fallbackModels` or
  * `defaultFallbackModels`). A fallback runs at the call's reasoning unless the chain gives it its own.
  */
 function readChain(source: string): ChainModel[] | null {
+  const decisionChain = readDecisionChain(source);
+
+  if (decisionChain) {
+    return decisionChain;
+  }
+
   const defaultModel = /const defaultModel\b[^=]*=\s*"(?<id>[^"]+)"/u.exec(source)?.groups?.id;
 
   if (!defaultModel) {
@@ -255,6 +298,14 @@ function describe(entry: ModelRuns): string {
   return `${entry.modelId}: ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatSeconds(latencyP50)} p50`;
 }
 
+/** A tie on quality goes to the faster model when it costs no more. */
+function isFasterForNoMore({ ours, theirs }: { ours: TaskStats; theirs: TaskStats }): boolean {
+  return (
+    (theirs.costPer1000Runs ?? Infinity) <= (ours.costPer1000Runs ?? 0) &&
+    (theirs.latencyP50 ?? Infinity) < (ours.latencyP50 ?? 0)
+  );
+}
+
 /** What the task's comparison trade takes from a rival whose verdicts were checked by code. */
 function tradeTakes({
   ours,
@@ -274,6 +325,10 @@ function tradeTakes({
     return accuracyGap > 0 && (worthIt || accuracyGap * 100 > trade.majorIncreasePer100);
   }
 
+  if (isFasterForNoMore({ ours, theirs })) {
+    return true;
+  }
+
   if (task.priorities?.first === "latency" && trade.saveSeconds !== null) {
     return (ours.latencyP50 ?? 0) - (theirs.latencyP50 ?? Infinity) >= trade.saveSeconds;
   }
@@ -284,8 +339,8 @@ function tradeTakes({
 /**
  * A code-checked rival of the same kind, run at least twice per case, that the trade takes: more
  * right than the default by more than the trade lets a cheaper model miss (any gain when quality
- * comes first or the rival costs no more), or as right and saving the trade's share of the cost, or
- * its seconds when the learner waits. Judge scores never decide, so other tasks get no such lead.
+ * comes first or the rival costs no more), as right and faster for no more, or as right and saving
+ * the trade's share of the cost, or its seconds when the learner waits. Judge scores never decide, so other tasks get no such lead.
  */
 function isLead({
   defaultModel,
