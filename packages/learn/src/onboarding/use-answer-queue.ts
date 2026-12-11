@@ -59,6 +59,12 @@ export function useAnswerQueue({
     [],
   );
 
+  const leave = () => {
+    if (!goBackToApp()) {
+      navigation.toToday();
+    }
+  };
+
   // The answer out now, so a re-run effect never sends it twice; and the visit replies belong to.
   const out = useRef<number | null>(null);
   const visit = useRef(0);
@@ -87,6 +93,11 @@ export function useAnswerQueue({
           saveAnswer({ id: answer.id, state: previous, view: outcome.onboarding }),
         );
 
+        // A Close pressed while answers went out leaves with the last of them saved.
+        if (leaveRequested.current && state.queue.answers.every(({ id }) => id === answer.id)) {
+          leave();
+        }
+
         return;
       }
 
@@ -114,16 +125,12 @@ export function useAnswerQueue({
     void send({ answer, goalId: state.view.goal.id });
   }, [state.queue, state.view.goal.id]);
 
-  const leave = useEffectEvent(() => {
-    if (!goBackToApp()) {
-      navigation.toToday();
-    }
-  });
-
   // Answers go out only while setup is on screen, so leaving waits for them; after a failed or
   // refused save it goes at once and drops what didn't save, which the next visit asks again.
   const requestLeave = (control: LeaveControl) => {
-    if (state.queue.failed || state.queue.refused) {
+    const dropped = state.queue.failed || state.queue.refused;
+
+    if (dropped) {
       visit.current += 1;
       out.current = null;
       setState((previous) => ({ ...previous, queue: EMPTY_QUEUE }));
@@ -131,15 +138,11 @@ export function useAnswerQueue({
 
     leaveRequested.current = true;
     setLeaving(control);
-  };
 
-  const drained = state.queue.answers.length === 0;
-
-  useEffect(() => {
-    if (leaving && drained && leaveRequested.current) {
+    if (dropped || state.queue.answers.length === 0) {
       leave();
     }
-  }, [drained, leaving]);
+  };
 
   return {
     /** Takes the answer for the screen shown; one that decides what follows keeps its screen until it's saved. */
