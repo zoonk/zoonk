@@ -44,7 +44,7 @@ catalog:
   "@types/react-dom": ^19.3.0
   "@types/react": ^19.3.3
   "@vercel/analytics": 2.0.1
-  "@vercel/functions": 3.12.1
+  "@vercel/functions": 4.0.0
   "@vitejs/plugin-react": 6.3.1
   ai: 7.1.1
   fast-check: 4.11.0
