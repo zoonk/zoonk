@@ -14,7 +14,6 @@ export const OFFICE_TYPES = new Set<string>([DOCX_CONTENT_TYPE, PPTX_CONTENT_TYP
 
 type CopiedSource = { contentHash: string; id: string };
 
-/** A source's copy is named by the content its row records, so a reader never gets another edition. */
 function toPathname({ contentHash, id }: CopiedSource): string {
   return `public-sources/${id}/${contentHash}`;
 }

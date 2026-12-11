@@ -57,7 +57,6 @@ function toGetResult({
   };
 }
 
-/** The private store as `put` writes it and `get` reads it back, by pathname or by URL. */
 export function keepPrivateBlobsInMemory(
   seeded: Record<string, { bytes: Uint8Array; contentType: string }> = {},
 ) {

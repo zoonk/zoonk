@@ -161,7 +161,6 @@ export async function writeScenarioState({
     return;
   }
 
-  // As research leaves an exam whose documents it couldn't read or match: Today asks for the notice.
   if (state === "notice-unconfirmed") {
     await prisma.goal.update({
       data: { researchUploadReason: "unverified" },
