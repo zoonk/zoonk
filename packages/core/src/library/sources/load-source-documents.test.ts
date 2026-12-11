@@ -126,12 +126,10 @@ describe(loadSourceDocuments, () => {
       });
 
       refuseDownloads();
-      const [document] = await loadSourceDocuments([source.id]);
 
-      expect(document?.file).toStrictEqual({
-        data: new Uint8Array(bytes),
-        mediaType: PDF_CONTENT_TYPE,
-      });
+      await expect(loadSourceDocuments([source.id])).resolves.toMatchObject([
+        { file: { data: new Uint8Array(bytes), mediaType: PDF_CONTENT_TYPE } },
+      ]);
     });
 
     it("is read in the edition a freshness check stored last", async () => {
