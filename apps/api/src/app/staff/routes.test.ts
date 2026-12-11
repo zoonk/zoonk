@@ -6,6 +6,7 @@ import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cl
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
 import { GET as getModels } from "./models/route";
+import { POST as repairPictureBackgrounds } from "./picture-background-repair/route";
 import { POST as countRecords } from "./records/count/route";
 import { POST as getRecord } from "./records/get/route";
 import { POST as groupRecords } from "./records/groups/route";
@@ -15,6 +16,17 @@ import { POST as searchUsers } from "./users/search/route";
 
 const routes = [
   { call: () => getModels(), path: "/staff/models" },
+  {
+    // After the last possible id, so the page reads no stored picture.
+    call: () =>
+      repairPictureBackgrounds(
+        staffRequest({
+          body: { after: "ffffffff-ffff-7fff-bfff-ffffffffffff" },
+          path: "/staff/picture-background-repair",
+        }),
+      ),
+    path: "/staff/picture-background-repair",
+  },
   {
     call: () =>
       getRecord(

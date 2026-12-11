@@ -816,6 +816,7 @@
     "./staff/models": "./src/staff/models.ts",
     "./staff/read": "./src/staff/read.ts",
     "./staff/records": "./src/staff/records.ts",
+    "./staff/repair-picture-backgrounds": "./src/staff/repair-picture-backgrounds.ts",
     "./staff/staff-write-approval": "./src/staff/staff-write-approval.ts",
     "./staff/staff-write-hold": "./src/staff/staff-write-hold.ts",
     "./staff/user-account-writes": "./src/staff/user-account-writes.ts",
