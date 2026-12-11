@@ -380,8 +380,8 @@ struct TodayUploadRequestSection: View {
     case (.unverified, _), (.noOfficialSource, _):
       isNotice
         ? String(
-          localized: "Upload the official notice so your plan follows the real exam.", table: "Today",
-          comment: "Why the exam notice is asked for")
+          localized: "Upload the official notice so your plan follows the real exam.",
+          table: "Today", comment: "Why the exam notice is asked for")
         : String(
           localized: "Upload the official guide so your plan follows the real exam.",
           table: "Today", comment: "Why a language certificate's official guide is asked for")
