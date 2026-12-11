@@ -44,7 +44,6 @@ function guideline(definition: string) {
   });
 }
 
-/** A lesson and a practice question written from the 2012 edition, with a tutor answer shared on its screen. */
 async function builtOnOldEdition() {
   const [old, next, skill, lesson] = await Promise.all([
     guideline("two or more failed clinical pregnancies, seen on ultrasound."),
@@ -185,24 +184,8 @@ describe(replaceSourceEdition, () => {
 });
 
 describe("content saved from an edition a newer one replaced", () => {
-  it("keeps a question flagged when it's saved again from the old edition", async () => {
+  it("keeps a flagged question flagged, and flags a new one, when either is saved from the old edition", async () => {
     const { item, next, old } = await builtOnOldEdition();
-    await replaceSourceEdition({ notice: NOTICE, previousSourceId: old.id, sourceId: next.id });
-
-    await prisma.$transaction((tx) =>
-      reconcileItemReviewFlags(tx, {
-        itemIds: [item.id],
-        source: { contentHash: old.contentHash, sourceId: old.id },
-      }),
-    );
-
-    await expect(listOpenFlags({ itemId: item.id })).resolves.toMatchObject([
-      { notice: { sourceId: next.id } },
-    ]);
-  });
-
-  it("flags a question written from the old edition and saved after it was replaced", async () => {
-    const { next, old } = await builtOnOldEdition();
     await replaceSourceEdition({ notice: NOTICE, previousSourceId: old.id, sourceId: next.id });
 
     const skill = await skillFixture();
@@ -215,13 +198,19 @@ describe("content saved from an edition a newer one replaced", () => {
 
     await prisma.$transaction((tx) =>
       reconcileItemReviewFlags(tx, {
-        itemIds: [late.id],
+        itemIds: [item.id, late.id],
         source: { contentHash: old.contentHash, sourceId: old.id },
       }),
     );
 
-    await expect(listOpenFlags({ itemId: late.id })).resolves.toMatchObject([
-      { notice: { sourceId: next.id } },
+    const flagged = await Promise.all([
+      listOpenFlags({ itemId: item.id }),
+      listOpenFlags({ itemId: late.id }),
+    ]);
+
+    expect(flagged).toMatchObject([
+      [{ notice: { sourceId: next.id } }],
+      [{ notice: { sourceId: next.id } }],
     ]);
   });
 

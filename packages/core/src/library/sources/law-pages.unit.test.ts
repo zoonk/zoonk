@@ -35,7 +35,6 @@ const DEFINITION = [
   "Pregnancy losses both after spontaneous conception and after ART treatments should be included in the definition, at any gestational age before viability.",
 ].join("\n");
 
-/** A page of the guideline's body: about recurrent pregnancy loss, but not about its definition. */
 function bodyPage(topic: string): string {
   return Array.from(
     { length: 12 },
@@ -83,8 +82,7 @@ const PASSAGE_TERMS = [
   "biochemical pregnancy loss",
 ];
 
-/** In the lesson's language, which shares words with the Spanish abstract but not with the guideline. */
-const LESSON_QUERY =
+const PORTUGUESE_LESSON_QUERY =
   "Caracterização de perdas gestacionais recorrentes: número, documentação e idade gestacional das perdas";
 
 function pageTexts({ labels, pages }: { labels: readonly string[]; pages: readonly LawPage[] }) {
@@ -98,7 +96,7 @@ describe(selectLawArticles, () => {
     const [labels = []] = selectLawArticles({
       laws: [{ hints: [], isGuideline: true, pages, terms: PASSAGE_TERMS }],
       maxCharacters: 4000,
-      query: LESSON_QUERY,
+      query: PORTUGUESE_LESSON_QUERY,
     });
 
     const texts = pageTexts({ labels, pages });
@@ -118,7 +116,7 @@ describe(selectLawArticles, () => {
         { hints: [], isGuideline: true, pages: asrm, terms: PASSAGE_TERMS },
         { hints: [], isGuideline: true, pages: eshre, terms: PASSAGE_TERMS },
       ],
-      query: LESSON_QUERY,
+      query: PORTUGUESE_LESSON_QUERY,
     });
 
     const read = interleaveLinkedPages([

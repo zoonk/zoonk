@@ -150,7 +150,6 @@ describe(linkLessonSources, () => {
   });
 
   it("reads a guideline's section with the lesson's terms and the section after it", async () => {
-    // Untied by its terms, the continuation is read only because it follows the matching section.
     const sections = [
       ...Array.from({ length: 6 }, (_, index) => filler(`history ${index}`)),
       `Definition. Recurrent pregnancy loss is two or more pregnancy losses. ${filler("terms")}`,
@@ -211,8 +210,7 @@ describe(linkLessonSources, () => {
     const replacing = Promise.withResolvers<null>();
     const replaced = Promise.withResolvers<null>();
 
-    // A replacement holds the old edition until it commits, as replaceSourceEdition does.
-    const replacement = prisma.$transaction(async (tx) => {
+    const uncommittedReplacement = prisma.$transaction(async (tx) => {
       await tx.source.update({ data: { replacedById: next.id }, where: { id: old.id } });
       replaced.resolve(null);
       await replacing.promise;
@@ -235,7 +233,7 @@ describe(linkLessonSources, () => {
 
     await Promise.race([linking, delay(300)]);
     replacing.resolve(null);
-    await Promise.all([replacement, linking]);
+    await Promise.all([uncommittedReplacement, linking]);
 
     const links = await prisma.lessonSource.findMany({ where: { lessonId: lesson.id } });
 
