@@ -2251,6 +2251,7 @@ msgstr "I want to understand {topic} in depth"
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 #: src/app/auth/callback/route.ts
 #: src/components/public/course-start-failure.tsx
+#: src/components/tools/map-maker.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Try again"
@@ -4905,6 +4906,7 @@ msgstr "Make my map"
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/mind-maps.tsx
+#: src/components/tools/tool-heroes.tsx
 msgctxt "marketing.wCRb2p"
 msgid "A mind map of"
 msgstr "A mind map of"
@@ -8447,6 +8449,11 @@ msgstr "A mind map of"
 msgctxt "mindMapMaker.tUT7pH"
 msgid "Make my map"
 msgstr "Make my map"
+
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.wsfjKw"
+msgid "The file this map came from isn't in your library anymore. Add it again to make the map."
+msgstr "The file this map came from isn't in your library anymore. Add it again to make the map."
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.w16BF2"
