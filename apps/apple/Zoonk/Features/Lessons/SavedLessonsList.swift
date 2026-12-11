@@ -4,6 +4,7 @@ import SwiftUI
 /// the learner tapped keeps its place until they leave the page.
 struct SavedLessonsList: View {
   @Environment(SavedLessonsStore.self) private var store
+  @Environment(CompletedLessonsStore.self) private var completed
   @Environment(SaveVisit<LessonSaveTarget>.self) private var visit
   @State private var shownCount = Self.pageSize
 
@@ -16,9 +17,18 @@ struct SavedLessonsList: View {
 
   var body: some View {
     let lessons = store.lessons(goalId: goalId)
+    let finished = completed.lessons(CompletedLessonsQuery(goalId: goalId))
 
-    content(lessons)
-      .loads(lessons)
+    PaneBeside(
+      isAvailable: finished.value?.filter != nil, paneEdge: .trailing,
+      primaryShare: LessonsScreen.listShare
+    ) {
+      Color.clear
+    } content: { _ in
+      content(lessons)
+    }
+    .loads(lessons)
+    .loads(finished, refreshable: false)
   }
 
   @ViewBuilder
@@ -101,7 +111,7 @@ struct SavedLessonsList: View {
   }
 }
 
-/// Main's `NothingSaved`: where saving happens, drawn, over the one thing to do.
+/// Main's `NothingSaved`: the one thing to do, over where saving happens, drawn.
 private struct NothingSaved: View {
   @Environment(CompletedLessonsStore.self) private var completed
 
@@ -117,21 +127,23 @@ private struct NothingSaved: View {
       }
 
       Section {
-        BookmarkHint(title: finished.value?.lessons.first?.title)
-          .listRowBackground(Color.clear)
-          .listRowSeparator(.hidden)
-
         Text(
           "Tap the bookmark in any lesson.", tableName: "SavedLessons",
           comment:
-            "On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed."
+            "On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed."
         )
+        .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
+
+      Section {
+        BookmarkHint(title: finished.value?.lessons.first?.title)
+          .listRowBackground(Color.clear)
+          .listRowSeparator(.hidden)
+      }
     }
-    .loads(finished, refreshable: false)
   }
 }
 

@@ -19,7 +19,9 @@ struct CompletedLessonsList: View {
     let lessons = store.lessons(query)
     let filter = lessons.value?.filter ?? every.value?.filter
 
-    PaneBeside(isAvailable: filter != nil, paneEdge: .trailing, primaryShare: 0.66) {
+    PaneBeside(
+      isAvailable: filter != nil, paneEdge: .trailing, primaryShare: LessonsScreen.listShare
+    ) {
       if let filter {
         ZoonkList {
           CompletedLessonGroupsSection(filter: filter, selection: $group)

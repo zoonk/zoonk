@@ -12,6 +12,9 @@ struct LessonsScreen: View {
   @State private var tab: LessonsTab
   @State private var keptSaves = KeptRows<SavedLesson>()
 
+  /// Either tab's list beside the Completed tab's filter pane, which the Saved tab keeps empty.
+  static let listShare: CGFloat = 0.66
+
   init(opensOnSaved: Bool) {
     _tab = State(initialValue: opensOnSaved ? .saved : .completed)
   }
