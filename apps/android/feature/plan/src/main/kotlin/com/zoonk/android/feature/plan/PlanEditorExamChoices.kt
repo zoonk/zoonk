@@ -30,8 +30,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
@@ -47,6 +45,8 @@ import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.statusLink
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.GoalAudience
 

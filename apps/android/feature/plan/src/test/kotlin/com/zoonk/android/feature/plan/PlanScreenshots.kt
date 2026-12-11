@@ -281,7 +281,17 @@ class PlanScreenshots {
             ExamChoice(
                 group = group,
                 leftOut = ExamChoiceLeftOut(examPoints = null, examQuestions = null, name = group, points = null, questions = 24 * take),
-                options = options.map { ExamChoiceOptionsInner(fixedPick = fixedPicks.find { pick -> it in pick }, name = it, shortName = null) },
+                options =
+                    options.map {
+                        ExamChoiceOptionsInner(
+                            fixedPick =
+                                fixedPicks.find { pick ->
+                                    it in pick
+                                },
+                            name = it,
+                            shortName = null,
+                        )
+                    },
                 required = false,
                 subjects = emptyList(),
                 take = take,
