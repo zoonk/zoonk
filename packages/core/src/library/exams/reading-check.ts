@@ -28,8 +28,14 @@ function isNamed({
   );
 }
 
+/** By its exact name first: two versions of one discipline ("Raciocínio Lógico (TI)") share words. */
 function findSubject({ content, name }: { content: BlueprintContent; name: string }) {
-  return content.structure.subjects.find((subject) => isNamed({ name, subject }));
+  const { subjects } = content.structure;
+  const named = subjects.filter((subject) => isNamed({ name, subject }));
+
+  return (
+    subjects.find((subject) => subject.name === name) ?? (named.length === 1 ? named[0] : undefined)
+  );
 }
 
 /**

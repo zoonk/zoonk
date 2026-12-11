@@ -86,16 +86,18 @@ function listStatedCounts({
  * options sit: every option is the same size.
  */
 function describeLeftOut({
+  examSubjects = [],
   group,
   structure,
 }: {
+  examSubjects?: readonly string[];
   group: ChoiceGroup<Subject>;
   structure: ExamStructure;
 }): ExamChoiceView["leftOut"] {
   const first = group.options.slice(0, group.take).map((option) => option.name);
 
   const taken = toChosenStructure({
-    picks: { examChoices: [{ group: group.name, subjects: first }], examSubjects: [] },
+    picks: { examChoices: [{ group: group.name, subjects: first }], examSubjects },
     structure,
   });
 
@@ -104,7 +106,8 @@ function describeLeftOut({
   );
 
   const options = taken.subjects.filter((subject) => first.includes(subject.name));
-  const counts = listStatedCounts({ structure, subjects: group.options }).slice(0, group.take);
+  const take = options.length > 0 ? group.take : 0;
+  const counts = listStatedCounts({ structure, subjects: group.options }).slice(0, take);
   const tiedCounts = listStatedCounts({ structure, subjects: tied });
 
   const counted = statesPoints(structure);
@@ -116,7 +119,7 @@ function describeLeftOut({
     name: findOptionsTest({ group, structure }) ?? group.name,
     points: counted ? sumPoints({ structure: taken, subjects: [...options, ...tied] }) : null,
     questions:
-      counts.length === group.take && tiedCounts.length === tied.length
+      counts.length === take && tiedCounts.length === tied.length
         ? [...counts, ...tiedCounts].reduce((sum, count) => sum + count, 0)
         : null,
   };
@@ -156,18 +159,34 @@ export function listExamChoiceViews({
   structure: ExamStructure;
 }): ExamChoiceView[] {
   const structure = scopeExamStructure({ examSubjects: picks.examSubjects, structure: whole });
+  const own = listChoiceGroups(structure);
 
-  return listChoiceGroups(structure).map((group) => {
+  // A learner who studies only part of the exam still picks a choice that decides which of its subjects they sit.
+  const tying = listChoiceGroups(whole).filter(
+    (group) =>
+      !own.some(({ name }) => name === group.name) &&
+      structure.subjects.some((subject) => isTiedTo({ group, subject })),
+  );
+
+  const toView = (group: ChoiceGroup<Subject>, isOwn: boolean): ExamChoiceView => {
+    const exam = isOwn ? structure : whole;
     const choice = picks.examChoices.find((item) => item.group === group.name);
-    const chosen = choice ? findChosenOptions({ choice, structure }) : null;
+    const chosen = choice ? findChosenOptions({ choice, structure: exam }) : null;
 
     return {
       group: group.name,
-      leftOut: describeLeftOut({ group, structure }),
+      leftOut: isOwn
+        ? describeLeftOut({ group, structure })
+        : describeLeftOut({ examSubjects: picks.examSubjects, group, structure: whole }),
       options: listOptions(group.options),
       required: isRequiredChoice({ group, structure }),
       subjects: (chosen ?? []).map((option) => option.name),
       take: group.take,
     };
-  });
+  };
+
+  return [
+    ...own.map((group) => toView(group, true)),
+    ...tying.map((group) => toView(group, false)),
+  ];
 }

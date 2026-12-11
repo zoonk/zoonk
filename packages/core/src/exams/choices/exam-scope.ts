@@ -8,6 +8,7 @@ import {
 } from "../../library/exams/subject-questions";
 import { sumKnown } from "../_utils/sum-known";
 import { findPartSections, findSubjectSections } from "../mocks/exam-parts";
+import { isWrittenOnly } from "../mocks/written-subject";
 import { listCountedSubjects } from "./choice-groups";
 import { listNamedParts, scopeToParts } from "./exam-part-scope";
 
@@ -166,7 +167,7 @@ function scaleBy(value: number | null, share: number): number | null {
  * The sections that ask a kept subject, a shared one cut to the kept subjects' share of its
  * questions and time; null when no section is found to ask one.
  */
-function scopeSections({
+export function scopeSections({
   kept,
   structure,
 }: {
@@ -175,7 +176,17 @@ function scopeSections({
 }): Section[] | null {
   const sections = structure.mock?.sections ?? [];
   const names = sections.map((section) => section.name);
-  const asking = (subject: Subject) => findSubjectSections({ sections: names, structure, subject });
+  const objective = sections.filter((section) => section.kind === "objective");
+
+  // An exam's only objective section asks every subject answered as questions.
+  const asking = (subject: Subject) => {
+    const found = findSubjectSections({ sections: names, structure, subject });
+    const isOnly = found.length === 0 && objective.length === 1;
+
+    return isOnly && !isWrittenOnly({ structure, subject })
+      ? objective.map(({ name }) => name)
+      : found;
+  };
 
   if (!structure.subjects.some((subject) => kept.has(subject.name) && asking(subject).length > 0)) {
     return null;
