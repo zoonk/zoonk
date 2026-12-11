@@ -19,7 +19,7 @@ import { UserAvatar } from "./user-avatar";
 function AccountIdentity({ account }: { account: LearnerSummary["account"] }) {
   return (
     <>
-      <div className="flex items-center gap-2.5 px-2 py-2">
+      <div className="flex items-center gap-2.5 px-3 py-2">
         <span className="flex size-8 shrink-0 overflow-hidden rounded-full">
           <UserAvatar image={account.image} name={account.name || account.email} />
         </span>
@@ -111,6 +111,7 @@ export function UserDropdownMenu({
     <DropdownMenuContent align={align} className="w-64" keepMounted side={side}>
       {isAccount && <AccountIdentity account={summary.account} />}
       {publicBar && <SearchDropdownItem />}
+      {status !== "visitor" && <MenuPageItem page="stats">{t("Statistics")}</MenuPageItem>}
       {status !== "visitor" && <MenuPageItem page="certificates">{t("Certificates")}</MenuPageItem>}
       <MenuPageItem page="settings">{t("Settings")}</MenuPageItem>
       {(isAccount || !publicBar) && (

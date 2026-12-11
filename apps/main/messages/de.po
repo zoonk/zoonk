@@ -253,7 +253,6 @@ msgid "badges, trophy, medal"
 msgstr "Abzeichen, Trophäe, Medaille"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "phAZoj"
 msgid "Collection"
@@ -303,6 +302,7 @@ msgid "Weekly summary"
 msgstr "Wochenrückblick"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
@@ -3014,19 +3014,19 @@ msgstr "Ein Taxi nehmen"
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.fI59Ds"
 msgid "With someone you've just met, the polite words do the work your tone can't: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don't mean it."
-msgstr ""
+msgstr "Bei jemandem, den du gerade erst kennengelernt hast, übernehmen höfliche Worte, was dein Ton nicht ausdrücken kann: eine Begrüßung und ein *bitte*. Lässt du beides weg, kann eine kurze Antwort unhöflich klingen, auch wenn du es nicht so meinst."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.gCDFgH"
 msgid "At a café it's the same: greet, say what you'd like, then add *please*. The greeting changes with the time of day, the rest stays."
-msgstr ""
+msgstr "Im Café ist es genauso: Begrüße die Person, sag, was du möchtest, und füge dann ein *bitte* hinzu. Die Begrüßung ändert sich je nach Tageszeit, der Rest bleibt gleich."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.Yjwabi"
 msgid "With a driver you've just met, say hello, say where you're going and add *please*. That's polite without sounding stiff."
-msgstr ""
+msgstr "Bei einer Person am Steuer, die du gerade erst kennengelernt hast, sag Hallo, sag, wohin du möchtest, und füge ein *bitte* hinzu. So bist du höflich, ohne steif zu klingen."
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-story.ts
@@ -3104,19 +3104,19 @@ msgstr "Was passiert, wenn man beobachtet, durch welchen Spalt jedes Elektron ge
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.KhlfPG"
 msgid "A percent change always compares with **where it started**. That's why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
-msgstr ""
+msgstr "Eine prozentuale Veränderung wird immer mit dem **Ausgangswert** verglichen. Deshalb liegst du nach einem Anstieg um {step} und einem anschließenden Rückgang um {step} unter dem Ausgangswert: Der Rückgang wird vom höheren Wert berechnet."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.4Zld8x"
 msgid "A ticket costs {before} and goes up to {after}. The change is {change}, and it started at {before}: {change} ÷ {before} = {share}. The price rose **{percent}**."
-msgstr ""
+msgstr "Ein Ticket kostet {before} und steigt auf {after}. Die Veränderung beträgt {change}, der Ausgangswert ist {before}: {change} ÷ {before} = {share}. Der Preis ist um **{percent}** gestiegen."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.aolBA_"
 msgid "A percent change asks how big the change is **next to where you started**. Take the change, divide it by the starting number, and write it as a percent."
-msgstr ""
+msgstr "Bei einer prozentualen Veränderung geht es darum, wie groß die Veränderung **im Verhältnis zum Ausgangswert** ist. Teile die Veränderung durch den Ausgangswert und gib das Ergebnis als Prozentzahl an."
 
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
@@ -3247,19 +3247,19 @@ msgstr "Zeilen aus zwei Tabellen zuordnen"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UTRtpv"
 msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
-msgstr ""
+msgstr "`JOIN` behält nur die Zeilen, für die es einen Treffer gibt. Kunden, die nie bestellt haben, fallen deshalb heraus. Wenn du alle Kunden behalten möchtest, setze die Kundentabelle an den Anfang und verwende `LEFT JOIN`: Bei ihnen bleiben die Bestellungen leer."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.toAPlP"
 msgid "Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts each book's author next to its title."
-msgstr ""
+msgstr "Nehmen wir an, du hast `books` und `authors`. `JOIN authors ON authors.id = books.author_id` zeigt neben jedem Buchtitel den Namen des Autors oder der Autorin."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.OSMVM1"
 msgid "`JOIN` puts two tables side by side and lines up the rows that belong together. `ON` says how to tell: an order's `customer_id` is the same as its customer's `id`."
-msgstr ""
+msgstr "`JOIN` stellt zwei Tabellen nebeneinander und ordnet die zusammengehörigen Zeilen einander zu. Mit `ON` legst du fest, woran sie zu erkennen sind: Die `customer_id` einer Bestellung ist dieselbe wie die `id` des zugehörigen Kunden."
 
 #. Where an example small business's customers found it, on a chart in a lesson on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3320,19 +3320,19 @@ msgstr "Wo sie bereits suchen"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.7eHlwp"
 msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
-msgstr ""
+msgstr "Die ersten Kunden kommen eher durch Vertrauen als durch große Reichweite. Frag die ersten paar, **wer sonst noch** dasselbe Problem hat und wo diese Personen Hilfe suchen. Jede Antwort zeigt dir, wo du als Nächstes sein solltest."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.Ht6O5p"
 msgid "A dog walker starts with the neighbors on their street, puts a note up at the vet and asks each happy owner to tell one friend. Soon most new clients come from those friends."
-msgstr ""
+msgstr "Ein Hundesitter fängt mit den Nachbarn in der Straße an, hängt einen Zettel in der Tierarztpraxis auf und bittet zufriedene Kunden, jeweils einem Freund davon zu erzählen. Schon bald kommen die meisten neuen Kunden über diese Empfehlungen."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.LvyxzC"
 msgid "Most first customers already know you or someone close to you. So start where people already see you: friends, a local fair, the social media you already use."
-msgstr ""
+msgstr "Die meisten ersten Kunden kennen dich bereits oder kennen jemanden, der dir nahesteht. Fang also dort an, wo dich die Leute schon sehen: bei Freunden, auf einem lokalen Fest oder in den sozialen Medien, die du ohnehin nutzt."
 
 #. Why an answer is right, in an example lesson about light on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3387,19 +3387,19 @@ msgstr "Beides zugleich"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.dHds9D"
 msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
-msgstr ""
+msgstr "Schick Lichtteilchen einzeln durch zwei Spalte, und trotzdem entsteht ein Streifenmuster wie bei Wellen. Doch jedes Teilchen landet auf **einem Punkt**, wie es Teilchen tun. Licht ist also beides."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UicOVs"
 msgid "Electrons do it too. Fired through two slits, they build the same stripes as light, even though each electron lands as a single dot."
-msgstr ""
+msgstr "Bei Elektronen passiert dasselbe. Schickt man sie durch zwei Spalte, entsteht das gleiche Streifenmuster wie bei Licht, obwohl jedes Elektron als einzelner Punkt auftrifft."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.uAZ-4E"
 msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
-msgstr ""
+msgstr "Licht breitet sich auf seinem Weg wie eine Welle aus und trifft in winzigen Portionen wie ein Teilchen auf etwas. Je nachdem, wie man es betrachtet, zeigt es die eine oder die andere Seite."
 
 #. The title of an example practice exam's result.
 #: src/components/demo/demo-mock.ts
@@ -4134,7 +4134,7 @@ msgstr "Warum teilen wir durch den Ausgangswert?"
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.VNX4uM"
 msgid "This lesson is an example, so here I can only answer the questions I suggest. In your own lessons, ask me anything about what's on your screen."
-msgstr ""
+msgstr "Diese Lektion ist ein Beispiel. Deshalb kann ich hier nur die Fragen beantworten, die ich vorschlage. In deinen eigenen Lektionen kannst du mich alles zu dem fragen, was auf deiner Seite steht."
 
 #. Something the study buddy remembers about an example learner, on a public page.
 #: src/components/demo/demo-tutor-story.ts

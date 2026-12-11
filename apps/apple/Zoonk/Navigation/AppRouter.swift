@@ -124,7 +124,7 @@ final class AppRouter {
         return
       }
 
-      if let tab = route.sidebarTab, sidebarTabs.contains(tab) {
+      if let tab = route.studyTab, sidebarTabs.contains(tab) {
         showRoot(of: tab)
         return
       }
@@ -234,10 +234,10 @@ final class AppRouter {
       return stack.routes.map { (tab, $0) }
     }
 
-    let places = AppTab.sidebarPlaces.compactMap(\.studyRoute) + [.statistics()]
+    let places = AppTab.sidebarPlaces.compactMap(\.studyRoute)
 
     if let index = stack.top.lastIndex(where: { places.contains($0) }) {
-      return stack.top[index].sidebarTab.map { ($0, Array(stack.top[(index + 1)...])) }
+      return stack.top[index].studyTab.map { ($0, Array(stack.top[(index + 1)...])) }
     }
 
     // A place a link pushed, which the stack doesn't know.
@@ -254,7 +254,7 @@ final class AppRouter {
       return candidate == stack.path
     }
 
-    return place?.sidebarTab.map { ($0, []) }
+    return place?.studyTab.map { ($0, []) }
   }
 
   @discardableResult

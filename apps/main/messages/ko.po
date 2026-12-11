@@ -253,7 +253,6 @@ msgid "badges, trophy, medal"
 msgstr "배지, 트로피, 메달"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "phAZoj"
 msgid "Collection"
@@ -303,6 +302,7 @@ msgid "Weekly summary"
 msgstr "주간 요약"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
@@ -3014,19 +3014,19 @@ msgstr "택시 타기"
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.fI59Ds"
 msgid "With someone you've just met, the polite words do the work your tone can't: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don't mean it."
-msgstr ""
+msgstr "처음 만난 사람과 이야기할 때는 말투만으로 전하기 어려운 예의를 인사와 *please*가 채워 줘요. 이 말을 빼면 짧은 대답이 무례하게 들릴 수 있어요. 그런 뜻이 아니더라도요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.gCDFgH"
 msgid "At a café it's the same: greet, say what you'd like, then add *please*. The greeting changes with the time of day, the rest stays."
-msgstr ""
+msgstr "카페에서도 마찬가지예요. 먼저 인사하고, 원하는 걸 말한 다음 *please*를 덧붙여요. 인사는 시간대에 따라 달라지고, 나머지는 그대로예요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.Yjwabi"
 msgid "With a driver you've just met, say hello, say where you're going and add *please*. That's polite without sounding stiff."
-msgstr ""
+msgstr "처음 만난 운전기사에게 인사하고, 어디로 가는지 말한 다음 *please*를 덧붙여요. 그러면 딱딱하지 않으면서도 예의 있게 들려요."
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-story.ts
@@ -3104,19 +3104,19 @@ msgstr "각 전자가 어느 슬릿을 통과하는지 관찰하면 어떻게 �
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.KhlfPG"
 msgid "A percent change always compares with **where it started**. That's why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
-msgstr ""
+msgstr "퍼센트 변화는 항상 **처음 값**을 기준으로 비교해요. 그래서 {step}만큼 올랐다가 다시 {step}만큼 내려가면 처음보다 낮아져요. 더 큰 숫자를 기준으로 감소분을 계산하기 때문이에요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.4Zld8x"
 msgid "A ticket costs {before} and goes up to {after}. The change is {change}, and it started at {before}: {change} ÷ {before} = {share}. The price rose **{percent}**."
-msgstr ""
+msgstr "티켓 가격이 {before}에서 {after}로 올랐다고 해 볼게요. 변화량은 {change}이고, 처음 가격은 {before}예요. 따라서 {change} ÷ {before} = {share}예요. 가격은 **{percent}** 올랐어요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.aolBA_"
 msgid "A percent change asks how big the change is **next to where you started**. Take the change, divide it by the starting number, and write it as a percent."
-msgstr ""
+msgstr "퍼센트 변화는 변화량이 **처음 값에 비해 얼마나 큰지**를 나타내요. 변화량을 처음 숫자로 나눈 다음 퍼센트로 쓰면 돼요."
 
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
@@ -3247,19 +3247,19 @@ msgstr "두 테이블의 행 매칭하기"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UTRtpv"
 msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
-msgstr ""
+msgstr "`JOIN`은 일치하는 행만 남기기 때문에 주문한 적 없는 고객은 빠져요. 모든 고객을 포함하려면 고객을 앞에 두고 `LEFT JOIN`을 사용하세요. 주문이 없는 고객의 주문 정보는 비어 있어요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.toAPlP"
 msgid "Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts each book's author next to its title."
-msgstr ""
+msgstr "`books`와 `authors` 테이블이 있다고 해 볼게요. `JOIN authors ON authors.id = books.author_id`를 쓰면 각 책의 제목 옆에 저자가 표시돼요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.OSMVM1"
 msgid "`JOIN` puts two tables side by side and lines up the rows that belong together. `ON` says how to tell: an order's `customer_id` is the same as its customer's `id`."
-msgstr ""
+msgstr "`JOIN`은 두 테이블을 나란히 놓고 서로 관련 있는 행을 맞춰 줘요. `ON`은 무엇을 기준으로 맞출지 알려 줘요. 예를 들어 주문의 `customer_id`는 해당 고객의 `id`와 같아요."
 
 #. Where an example small business's customers found it, on a chart in a lesson on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3320,19 +3320,19 @@ msgstr "고객이 이미 찾아보는 곳"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.7eHlwp"
 msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
-msgstr ""
+msgstr "처음 고객을 얻을 때는 도달 범위보다 신뢰가 더 중요해요. 처음 몇 명에게 **같은 필요가 있는 사람이 또 누구인지**, 어디서 도움을 찾는지 물어보세요. 답변마다 다음에 찾아갈 곳을 알 수 있어요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.Ht6O5p"
 msgid "A dog walker starts with the neighbors on their street, puts a note up at the vet and asks each happy owner to tell one friend. Soon most new clients come from those friends."
-msgstr ""
+msgstr "반려견 산책 도우미는 동네 이웃부터 시작하고, 동물병원에 안내문을 붙인 뒤 만족한 고객에게 친구 한 명에게 소개해 달라고 부탁해요. 얼마 지나지 않아 새 고객 대부분이 그 친구들의 소개로 찾아와요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.LvyxzC"
 msgid "Most first customers already know you or someone close to you. So start where people already see you: friends, a local fair, the social media you already use."
-msgstr ""
+msgstr "처음 고객은 대부분 이미 나를 알거나 가까운 사람을 통해 나를 알아요. 그러니 사람들이 이미 나를 볼 수 있는 곳부터 시작해요. 친구, 동네 장터, 평소에 쓰는 소셜 미디어가 좋아요."
 
 #. Why an answer is right, in an example lesson about light on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3387,19 +3387,19 @@ msgstr "둘 다 동시에"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.dHds9D"
 msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
-msgstr ""
+msgstr "입자를 한 번에 하나씩 두 개의 틈으로 통과시켜 빛을 보내도 파동처럼 줄무늬가 생겨요. 하지만 각 입자는 입자처럼 **한 지점**에 도달해요. 빛은 두 가지 성질을 모두 지닌 셈이에요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UicOVs"
 msgid "Electrons do it too. Fired through two slits, they build the same stripes as light, even though each electron lands as a single dot."
-msgstr ""
+msgstr "전자도 마찬가지예요. 두 개의 틈으로 쏘아 보내면 빛과 똑같은 줄무늬가 생겨요. 전자 하나하나는 하나의 점으로 도달하는데도요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.uAZ-4E"
 msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
-msgstr ""
+msgstr "빛은 이동하는 동안 파동처럼 퍼지고, 무언가에 부딪힐 때는 입자처럼 작은 알갱이로 도달해요. 어떻게 관찰하느냐에 따라 어느 한쪽 성질이 드러나요."
 
 #. The title of an example practice exam's result.
 #: src/components/demo/demo-mock.ts
@@ -4134,7 +4134,7 @@ msgstr "왜 처음 값으로 나누나요?"
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.VNX4uM"
 msgid "This lesson is an example, so here I can only answer the questions I suggest. In your own lessons, ask me anything about what's on your screen."
-msgstr ""
+msgstr "이 레슨은 예시라서 여기서는 제가 제안하는 질문에만 답할 수 있어요. 직접 듣는 레슨에서는 화면에 보이는 내용이라면 무엇이든 물어보세요."
 
 #. Something the study buddy remembers about an example learner, on a public page.
 #: src/components/demo/demo-tutor-story.ts

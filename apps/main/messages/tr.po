@@ -253,7 +253,6 @@ msgid "badges, trophy, medal"
 msgstr "rozetler, kupa, madalya"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "phAZoj"
 msgid "Collection"
@@ -303,6 +302,7 @@ msgid "Weekly summary"
 msgstr "Haftalık özet"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
@@ -3014,19 +3014,19 @@ msgstr "Taksiye binmek"
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.fI59Ds"
 msgid "With someone you've just met, the polite words do the work your tone can't: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don't mean it."
-msgstr ""
+msgstr "Yeni tanıştığın biriyle konuşurken ses tonunun anlatamadığını nazik ifadeler anlatır: selam vermek ve *lütfen* demek. Bunları kullanmazsan kısa bir cevap, kaba olmak istemesen bile kaba gelebilir."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.gCDFgH"
 msgid "At a café it's the same: greet, say what you'd like, then add *please*. The greeting changes with the time of day, the rest stays."
-msgstr ""
+msgstr "Kafede de durum aynı: selam ver, ne istediğini söyle, sonra *lütfen* de. Selamlaşma günün saatine göre değişir, geri kalanı aynı kalır."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.Yjwabi"
 msgid "With a driver you've just met, say hello, say where you're going and add *please*. That's polite without sounding stiff."
-msgstr ""
+msgstr "Yeni tanıştığın bir şoföre selam ver, nereye gittiğini söyle ve *lütfen* de. Böylece yapmacık olmadan nazik davranmış olursun."
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-story.ts
@@ -3104,19 +3104,19 @@ msgstr "Her elektronun hangi yarıktan geçtiğini gözlemlersen ne olur?"
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.KhlfPG"
 msgid "A percent change always compares with **where it started**. That's why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
-msgstr ""
+msgstr "Yüzde değişim her zaman **başlangıç değerine** göre hesaplanır. Bu yüzden {step} artıp sonra {step} azalınca başlangıç değerinin altında kalırsın: azalma daha büyük sayı üzerinden hesaplanır."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.4Zld8x"
 msgid "A ticket costs {before} and goes up to {after}. The change is {change}, and it started at {before}: {change} ÷ {before} = {share}. The price rose **{percent}**."
-msgstr ""
+msgstr "Bir biletin fiyatı {before} ve {after} oluyor. Değişim {change}; başlangıç fiyatı {before}: {change} ÷ {before} = {share}. Fiyat **%{percent}** arttı."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.aolBA_"
 msgid "A percent change asks how big the change is **next to where you started**. Take the change, divide it by the starting number, and write it as a percent."
-msgstr ""
+msgstr "Yüzde değişim, değişimin **başlangıç değerine kıyasla** ne kadar büyük olduğunu gösterir. Değişimi başlangıç sayısına böl ve yüzde olarak yaz."
 
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
@@ -3247,19 +3247,19 @@ msgstr "İki tablodaki eşleşen satırlar"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UTRtpv"
 msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
-msgstr ""
+msgstr "`JOIN` yalnızca eşleşen satırları tutar; bu yüzden hiç sipariş vermemiş bir müşteri sonuçta görünmez. Tüm müşterileri tutmak için müşterileri ilk sıraya koyup `LEFT JOIN` kullan: siparişleri boş görünür."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.toAPlP"
 msgid "Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts each book's author next to its title."
-msgstr ""
+msgstr "Diyelim ki `books` ve `authors` tabloların var. `JOIN authors ON authors.id = books.author_id`, her kitabın yazarını başlığının yanına getirir."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.OSMVM1"
 msgid "`JOIN` puts two tables side by side and lines up the rows that belong together. `ON` says how to tell: an order's `customer_id` is the same as its customer's `id`."
-msgstr ""
+msgstr "`JOIN`, iki tabloyu yan yana getirir ve birbiriyle ilişkili satırları eşleştirir. `ON`, eşleşmenin nasıl bulunacağını söyler: bir siparişin `customer_id` değeri, müşterisinin `id` değeriyle aynıdır."
 
 #. Where an example small business's customers found it, on a chart in a lesson on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3320,19 +3320,19 @@ msgstr "Zaten nerelere bakıyorlar?"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.7eHlwp"
 msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
-msgstr ""
+msgstr "İlk müşterilerini bulurken erişim alanından çok güven önemlidir. İlk birkaç müşterine aynı ihtiyacı olan **başka kimlerin** olduğunu ve nereden yardım aldıklarını sor. Her cevap, sıradaki adımını gösterir."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.Ht6O5p"
 msgid "A dog walker starts with the neighbors on their street, puts a note up at the vet and asks each happy owner to tell one friend. Soon most new clients come from those friends."
-msgstr ""
+msgstr "Bir köpek gezdiricisi önce sokağındaki komşularla işe başlar, veterinere bir ilan asar ve memnun kalan her müşterisinden bir arkadaşına söylemesini ister. Çok geçmeden yeni müşterilerinin çoğu bu arkadaşlar aracılığıyla gelir."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.LvyxzC"
 msgid "Most first customers already know you or someone close to you. So start where people already see you: friends, a local fair, the social media you already use."
-msgstr ""
+msgstr "İlk müşterilerinin çoğu seni ya da yakınlarından birini zaten tanır. Bu yüzden insanların seni zaten görebildiği yerlerden başla: arkadaşların, yerel bir panayır, kullandığın sosyal medya."
 
 #. Why an answer is right, in an example lesson about light on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3387,19 +3387,19 @@ msgstr "İkisi birden"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.dHds9D"
 msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
-msgstr ""
+msgstr "Işığı iki yarıktan teker teker parçacıklar hâlinde gönder; yine de dalgalar gibi çizgiler oluşturur. Ama her parçacık, parçacıkların yaptığı gibi **tek bir noktaya** düşer. Demek ki ışık ikisi birden."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UicOVs"
 msgid "Electrons do it too. Fired through two slits, they build the same stripes as light, even though each electron lands as a single dot."
-msgstr ""
+msgstr "Elektronlar da aynı şeyi yapar. İki yarıktan gönderildiklerinde, her elektron tek bir nokta olarak düşse de ışıkla aynı çizgileri oluştururlar."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.uAZ-4E"
 msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
-msgstr ""
+msgstr "Işık yol alırken dalga gibi yayılır, bir şeye çarptığında ise parçacık gibi minicik paketler hâlinde ulaşır. Ona nasıl baktığına bağlı olarak bu iki özelliğinden birini görürsün."
 
 #. The title of an example practice exam's result.
 #: src/components/demo/demo-mock.ts
@@ -4134,7 +4134,7 @@ msgstr "Neden başlangıçtaki değere bölüyoruz?"
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.VNX4uM"
 msgid "This lesson is an example, so here I can only answer the questions I suggest. In your own lessons, ask me anything about what's on your screen."
-msgstr ""
+msgstr "Bu ders bir örnek olduğu için burada yalnızca önerdiğim soruları cevaplayabilirim. Kendi derslerinde, ekranında gördüğün her şeyi bana sorabilirsin."
 
 #. Something the study buddy remembers about an example learner, on a public page.
 #: src/components/demo/demo-tutor-story.ts

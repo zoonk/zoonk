@@ -253,7 +253,6 @@ msgid "badges, trophy, medal"
 msgstr "バッジ、トロフィー、メダル"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "phAZoj"
 msgid "Collection"
@@ -303,6 +302,7 @@ msgid "Weekly summary"
 msgstr "週間まとめ"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
@@ -3014,19 +3014,19 @@ msgstr "タクシーに乗る"
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.fI59Ds"
 msgid "With someone you've just met, the polite words do the work your tone can't: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don't mean it."
-msgstr ""
+msgstr "初対面の人には、丁寧な言葉で口調だけでは伝わらないことを補えます。あいさつと「*お願いします*」です。これらを省くと、そんなつもりがなくても、短い返事が失礼に聞こえることがあります。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.gCDFgH"
 msgid "At a café it's the same: greet, say what you'd like, then add *please*. The greeting changes with the time of day, the rest stays."
-msgstr ""
+msgstr "カフェでも同じです。あいさつをして、注文したいものを伝え、最後に「*お願いします*」を添えます。あいさつは時間帯によって変わりますが、ほかは同じです。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.Yjwabi"
 msgid "With a driver you've just met, say hello, say where you're going and add *please*. That's polite without sounding stiff."
-msgstr ""
+msgstr "初対面の運転手には、あいさつをして、行き先を伝え、「*お願いします*」を添えます。そうすれば、堅苦しくならずに丁寧に伝えられます。"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-story.ts
@@ -3104,19 +3104,19 @@ msgstr "電子がどちらのスリットを通るか観察すると、どうな
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.KhlfPG"
 msgid "A percent change always compares with **where it started**. That's why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
-msgstr ""
+msgstr "パーセントの変化は、必ず**最初の値**と比べます。そのため、{step}上がってから{step}下がると、最初の値より低くなります。下がるときは、より大きい数から差し引くからです。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.4Zld8x"
 msgid "A ticket costs {before} and goes up to {after}. The change is {change}, and it started at {before}: {change} ÷ {before} = {share}. The price rose **{percent}**."
-msgstr ""
+msgstr "チケットの価格が{before}から{after}に上がったとします。変化量は{change}で、最初の価格は{before}です。{change} ÷ {before} = {share}。価格は**{percent}**上がりました。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.aolBA_"
 msgid "A percent change asks how big the change is **next to where you started**. Take the change, divide it by the starting number, and write it as a percent."
-msgstr ""
+msgstr "パーセントの変化では、変化の大きさを**最初の値と比べて**表します。変化量を最初の数で割り、パーセントで表します。"
 
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
@@ -3247,19 +3247,19 @@ msgstr "2つのテーブルの行を照合する"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UTRtpv"
 msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
-msgstr ""
+msgstr "`JOIN`では一致する行だけが残るため、一度も注文していない顧客は結果から外れます。すべての顧客を残すには、顧客を先にして`LEFT JOIN`を使います。注文がない場合、注文の情報は空欄になります。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.toAPlP"
 msgid "Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts each book's author next to its title."
-msgstr ""
+msgstr "`books`と`authors`があるとします。`JOIN authors ON authors.id = books.author_id`を使うと、それぞれの本のタイトルの横に著者が表示されます。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.OSMVM1"
 msgid "`JOIN` puts two tables side by side and lines up the rows that belong together. `ON` says how to tell: an order's `customer_id` is the same as its customer's `id`."
-msgstr ""
+msgstr "`JOIN`は2つのテーブルを横に並べ、関連する行を対応させます。対応のしかたは`ON`で指定します。たとえば、注文の`customer_id`は、その注文をした顧客の`id`と同じです。"
 
 #. Where an example small business's customers found it, on a chart in a lesson on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3320,19 +3320,19 @@ msgstr "お客さんがすでに探している場所"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.7eHlwp"
 msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
-msgstr ""
+msgstr "最初の顧客を見つけるには、広く知らせることより信頼が大切です。まず数人の顧客に、同じニーズを持つ人がほかに誰か、どこに助けを求めるかを聞いてみましょう。答えを聞くたびに、次に行く場所が見えてきます。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.Ht6O5p"
 msgid "A dog walker starts with the neighbors on their street, puts a note up at the vet and asks each happy owner to tell one friend. Soon most new clients come from those friends."
-msgstr ""
+msgstr "ある犬の散歩代行業者は、近所の人から始め、動物病院に案内を貼り、満足した飼い主には友人を1人紹介してもらいます。やがて、新しい顧客のほとんどが紹介で来るようになります。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.LvyxzC"
 msgid "Most first customers already know you or someone close to you. So start where people already see you: friends, a local fair, the social media you already use."
-msgstr ""
+msgstr "最初の顧客の多くは、すでにあなたを知っているか、身近な人の知り合いです。だから、すでに人の目に触れる場所から始めましょう。友人、地域のお祭り、いつも使っているSNSなどです。"
 
 #. Why an answer is right, in an example lesson about light on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3387,19 +3387,19 @@ msgstr "両方同時に"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.dHds9D"
 msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
-msgstr ""
+msgstr "光を1粒子ずつ2つのスリットに通すと、波のような縞模様ができます。それでも各粒子は、粒子らしく**1つの点**に到達します。つまり、光は波でもあり粒子でもあります。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UicOVs"
 msgid "Electrons do it too. Fired through two slits, they build the same stripes as light, even though each electron lands as a single dot."
-msgstr ""
+msgstr "電子も同じです。2つのスリットに通すと、光と同じ縞模様ができます。それぞれの電子は、1つの点として到達するのにです。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.uAZ-4E"
 msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
-msgstr ""
+msgstr "光は進む間は波のように広がり、何かに当たると粒子のような小さなかたまりとして届きます。見方によって、どちらか一方の性質が現れます。"
 
 #. The title of an example practice exam's result.
 #: src/components/demo/demo-mock.ts
@@ -4134,7 +4134,7 @@ msgstr "なぜ最初の値で割るのですか？"
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.VNX4uM"
 msgid "This lesson is an example, so here I can only answer the questions I suggest. In your own lessons, ask me anything about what's on your screen."
-msgstr ""
+msgstr "このレッスンは見本なので、ここではこちらから提案する質問にだけ答えられます。自分のレッスンでは、画面に表示されていることについて何でも聞いてください。"
 
 #. Something the study buddy remembers about an example learner, on a public page.
 #: src/components/demo/demo-tutor-story.ts

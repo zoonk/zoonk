@@ -145,7 +145,7 @@ private struct LevelButton: View {
     let belt = level.belt
 
     Button {
-      router.open(.statistics(section: .level))
+      router.open(.statistics())
     } label: {
       LevelLabel(belt: belt, level: level.level, inWords: inWords)
     }
@@ -154,8 +154,10 @@ private struct LevelButton: View {
         "\(String(localized: belt.localizedTitle)), Level \(level.level.formatted(.number.locale(.appLanguage)))",
         tableName: "Progress",
         comment:
-          "Accessible label of the chip that opens Level. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation."
-      ))
+          "Accessible label of the chip that opens Statistics. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation."
+      )
+    )
+    .accessibilityHint(Text(AppTab.statistics.title))
   }
 }
 

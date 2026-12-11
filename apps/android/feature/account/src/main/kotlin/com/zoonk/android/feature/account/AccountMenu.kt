@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenuItem
@@ -91,6 +92,7 @@ fun AccountMenu(
             }
 
             if (signedIn != null) {
+                MenuItem(stringResource(R.string.navigation_statistics), PlaceIcon.Statistics.icon) { go(AppRoute.Statistics) }
                 MenuItem(stringResource(R.string.certificates_title), PlaceIcon.Certificates.icon) { go(AppRoute.Certificates) }
             }
             MenuItem(stringResource(R.string.account_menu_settings), R.drawable.ic_settings) { go(AppRoute.Settings) }
@@ -146,7 +148,7 @@ fun AccountMenu(
 @Composable
 private fun Identity(user: MeUser) {
     Row(
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

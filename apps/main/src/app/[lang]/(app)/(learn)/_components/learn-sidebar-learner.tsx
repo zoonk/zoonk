@@ -64,10 +64,7 @@ function StudyLinksView({ places }: { places: LearnerSummaryPlaces }) {
   );
 }
 
-/**
- * Every number on these pages covers all of the learner's goals, so the group never changes with the
- * goal. The collection, the buddy's glasses and the challenges won, is the learner's for every goal too.
- */
+/** Every number on these pages covers all of the learner's goals, so the group never changes with the goal. */
 function StatsLinks() {
   const t = useExtracted();
   const pages = useStatsPages();
@@ -77,7 +74,6 @@ function StatsLinks() {
       {pages.map((page) => (
         <LearnSidebarLink key={page.menu} label={page.label} menu={page.menu} />
       ))}
-      <LearnSidebarLink label={t("Collection")} menu="collection" />
     </SidebarSection>
   );
 }
