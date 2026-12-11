@@ -57,14 +57,15 @@ sealed interface CodeRunUpdate {
 }
 
 /**
- * Runs a program in a language the app has no interpreter for ([ProgramLanguage.interpreter]) on our servers, as the session current when it starts.
- * [requestId] names one tap: asking again with it, after a lost connection, never runs or charges twice.
+ * Runs a program in a language the app has no interpreter for ([ProgramLanguage.interpreter]) on our servers, as the session current when it starts,
+ * feeding it [input]'s lines in order. [requestId] names one tap: asking again with it, after a lost connection, never runs or charges twice.
  */
 fun interface CodeRuns {
     fun run(
         requestId: UUID,
         language: String,
         code: String,
+        input: List<String>,
     ): Flow<CodeRunUpdate>
 }
 
@@ -83,12 +84,13 @@ class LiveCodeRuns(
         requestId: UUID,
         language: String,
         code: String,
+        input: List<String>,
     ): Flow<CodeRunUpdate> =
         channelFlow {
             val result =
                 cache.mutate(invalidating = setOf(DataDomain.Allowance), explained = { it.code == CODE_TOO_LONG }) { session ->
                     var finished: ProgramRun? = null
-                    admitted(session, requestId, language, code).collect { event ->
+                    admitted(session, requestId, language, code, input).collect { event ->
                         when (event) {
                             is CodeRunEvent.Phase -> send(CodeRunUpdate.Phase(event.phase))
                             is CodeRunEvent.Finished -> finished = event.run
@@ -104,11 +106,12 @@ class LiveCodeRuns(
         requestId: UUID,
         language: String,
         code: String,
+        input: List<String>,
     ): Flow<CodeRunEvent> =
         flow {
             while (true) {
                 try {
-                    emitAll(api.codeRunEvents(session, requestId, language, code))
+                    emitAll(api.codeRunEvents(session, requestId, language, code, input))
                     return@flow
                 } catch (e: ApiException) {
                     if (e.status != ALREADY_RUNNING) throw e
@@ -144,9 +147,10 @@ internal fun ApiClients.codeRunEvents(
     requestId: UUID,
     language: String,
     code: String,
+    input: List<String>,
 ): Flow<CodeRunEvent> =
     callbackFlow {
-        val body = ApiRequestJson.encodeToString(RunCodeRequest.serializer(), RunCodeRequest(code, language, requestId))
+        val body = ApiRequestJson.encodeToString(RunCodeRequest.serializer(), RunCodeRequest(code, language, requestId, input))
         val request =
             Request
                 .Builder()
