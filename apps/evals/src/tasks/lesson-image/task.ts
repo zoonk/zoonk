@@ -90,6 +90,7 @@ async function generate({
   });
 
   const imagePath = await saveEvalImage({
+    background: "white",
     image: data.image.uint8Array,
     modelId: model,
     runId,

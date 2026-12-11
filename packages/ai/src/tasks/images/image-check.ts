@@ -11,10 +11,15 @@ import { type ImageScene, describeImageScene } from "./image-scene-schema";
 /**
  * Claude Haiku 5.5 matched Luna on the image-check eval at 1.9s p50 against 3.1s (7 Oct 2026);
  * listing problems first, it passed all 15 good images and caught 12 of 13 bad ones (8 Oct 2026).
+ * Over 39 cases × 3 runs without reasoning (11 Dec 2026), GPT-6.1 Terra caught all 60 bad runs
+ * and passed 51 of 57 good ones in 2.2s p50. Luna rejected correct numbered diagrams for a pointer
+ * on a piece of its part (a canal through a region, a tire for its wheel), passing 46 of 57, and
+ * neither a reworded rule nor low reasoning fixed it. Gemini passed every good run but let 3 bad
+ * ones through in 7.6s, so it stays last.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.8-flash"] as const;
+const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-3.8-flash"] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: with thinking off, the model names what fails before it rules on it. */
 const schema = z.object({
