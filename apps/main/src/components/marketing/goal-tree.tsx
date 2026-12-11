@@ -1,6 +1,7 @@
 "use client";
 
 import { fillGoalForm, findGoalField } from "@/components/public/goal-form";
+import { Link } from "@/i18n/navigation";
 import { getGoalStartHref } from "@/lib/public/public-hrefs";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { useEffect, useState } from "react";
@@ -78,12 +79,12 @@ export function GoalTree({
 
       <div aria-label={label} className="st-tree-row" role="group">
         {examples.map((example, index) => (
-          <a
+          <Link
             className="st-tree-t"
             data-on={active === index || undefined}
             href={getGoalStartHref(example.words)}
             key={example.id}
-            // oxlint-disable-next-line zoonk/held-press-control -- A plain press fills the box in place; a modified press or a page without scripts keeps the link's own navigation to the start.
+            prefetch={false}
             onClick={(event) => {
               if (!event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
                 event.preventDefault();
@@ -95,7 +96,7 @@ export function GoalTree({
           >
             {example.kind && <span className="st-tree-kind st-trim">{example.kind}</span>}
             <span className="st-tree-words st-trim">{example.words}</span>
-          </a>
+          </Link>
         ))}
       </div>
     </div>
