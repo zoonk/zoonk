@@ -35,7 +35,7 @@ const UNESP_SECOND = "Conhecimentos Específicos e Redação";
 const UNESP_AREAS = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 
 /** The documents production's FE reading read, which it read as five compulsory subjects. */
-const FE_DOCUMENTS = [
+export const FE_DOCUMENTS = [
   {
     title: "NCEES Examinee Guide (November 2026)",
     url: "https://ncees.org/wp-content/uploads/2026/11/NCEESExamGuide_November-2026_3.pdf",
@@ -60,6 +60,38 @@ const FE_DOCUMENTS = [
   {
     title: "FE Other Disciplines CBT Exam Specifications",
     url: "https://ncees.org/wp-content/uploads/2022/09/FE-Other-Disciplines-CBT-specs.pdf",
+  },
+];
+
+/** The documents production's SAT readings read, with the domain tables in the framework and overview. */
+export const SAT_DOCUMENTS = [
+  {
+    title: "SAT Weekend Student Guide",
+    url: "https://satsuite.collegeboard.org/media/pdf/sat-student-guide.pdf",
+  },
+  {
+    title: "Assessment Framework for the Digital SAT Suite",
+    url: "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf",
+  },
+  {
+    title: "The Digital SAT Suite of Assessments Specifications Overview",
+    url: "https://satsuite.collegeboard.org/media/pdf/digital-sat-test-spec-overview.pdf",
+  },
+  {
+    title: "SAT Suite Test Dates and Deadlines – SAT Suite | College Board",
+    url: "https://satsuite.collegeboard.org/sat/dates-deadlines",
+  },
+  {
+    title: "How the SAT Is Structured – SAT Suite | College Board",
+    url: "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+  },
+  {
+    title: "SAT Registration and Test Day Checklist",
+    url: "https://satsuite.collegeboard.org/media/pdf/digital-sat-registration-test-day-guide.pdf",
+  },
+  {
+    title: "SAT Suite Important Dates Flyer",
+    url: "https://satsuite.collegeboard.org/media/pdf/sat-suite-calendar-flyer.pdf",
   },
 ];
 
@@ -731,23 +763,32 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { format: "multipleChoice", kind: "format" },
         { date: "2027-03-06", dateKind: "exam", kind: "date" },
         { date: "2027-02-19", dateKind: "registrationEnd", kind: "date" },
+        {
+          domains: [
+            "Information and Ideas",
+            "Craft and Structure",
+            "Expression of Ideas",
+            "Standard English Conventions",
+          ],
+          kind: "domains",
+          part: "Reading and Writing",
+        },
+        {
+          domains: [
+            "Algebra",
+            "Advanced Math",
+            "Problem-Solving and Data Analysis",
+            "Geometry and Trigonometry",
+          ],
+          kind: "domains",
+          part: "Math",
+        },
       ],
     },
     id: "sat",
     language: "en",
-    userInput: {
-      documents: [
-        {
-          title: "SAT Test Structure",
-          url: "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
-        },
-        {
-          title: "SAT Suite Test Dates and Deadlines",
-          url: "https://satsuite.collegeboard.org/sat/dates-deadlines",
-        },
-      ],
-      exam: "SAT",
-    },
+    origin: "production",
+    userInput: { documents: SAT_DOCUMENTS, exam: "SAT" },
   },
   {
     expected: {
