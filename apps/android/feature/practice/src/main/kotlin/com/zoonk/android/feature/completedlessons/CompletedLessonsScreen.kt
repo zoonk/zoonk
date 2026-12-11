@@ -219,7 +219,7 @@ private fun groupTabs(
     val shown = filter.groups.firstOrNull { it.key == group }?.key
     val all = FilterTab(null, stringResource(R.string.completed_lessons_all), filter.total, selected = shown == null)
     return listOf(all) +
-        filter.groups.map { FilterTab(it.key, it.name, it.lessons, selected = it.key == shown, ) }
+        filter.groups.map { FilterTab(it.key, it.name, it.lessons, selected = it.key == shown) }
 }
 
 /** The plan's own word for its groups, as its Plan page titles them. */
