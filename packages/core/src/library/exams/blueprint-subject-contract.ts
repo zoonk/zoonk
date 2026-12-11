@@ -3,6 +3,11 @@ import { citationSchema } from "./written-grading";
 
 const TOPIC_SHARE_BASES = ["marks", "questions"] as const;
 
+const questionRangeSchema = z.object({
+  max: z.number().int().min(0),
+  min: z.number().int().min(0),
+});
+
 const topicGroupSchema = z.object({
   basis: z
     .enum(TOPIC_SHARE_BASES)
@@ -12,8 +17,7 @@ const topicGroupSchema = z.object({
     .optional()
     .meta({ description: "The official passage that states this heading's share" }),
   name: z.string(),
-  questions: z
-    .object({ max: z.number().int().min(0), min: z.number().int().min(0) })
+  questions: questionRangeSchema
     .optional()
     .meta({ description: "The official range of the subject's questions on this heading" }),
   share: z
@@ -46,6 +50,27 @@ const partNumbersSchema = z.object({
     .meta({ description: "The subject's questions in the part; null when the notice doesn't say" }),
 });
 
+const partShareSchema = z.object({
+  basis: z
+    .enum(TOPIC_SHARE_BASES)
+    .meta({ description: "Whether `share` counts the part's marks or its questions" }),
+  citation: citationSchema.meta({
+    description: "The official passage that states the subject's share of the part",
+  }),
+  part: z.string().min(1).meta({ description: "One of the subject's `group` or `otherGroups`" }),
+  questions: questionRangeSchema
+    .optional()
+    .meta({ description: "The official range of the part's questions on the subject" }),
+  share: z
+    .number()
+    .min(0)
+    .max(1)
+    .meta({
+      description:
+        "Its official part of the part; set on every subject the part seats or on none, adding up to 1",
+    }),
+});
+
 export const blueprintSubjectSchema = z.object({
   choiceGroup: z.string().nullable().optional(),
   citation: citationSchema,
@@ -70,6 +95,14 @@ export const blueprintSubjectSchema = z.object({
         "What the notice states for the subject in each counted part it sits in, one entry per part",
     }),
   partOf: z.string().nullable().optional(),
+  partShares: z
+    .array(partShareSchema)
+    .min(1)
+    .optional()
+    .meta({
+      description:
+        "Its official share of each scored part whose domains are the subjects it seats, one entry per part",
+    }),
   questions: z.number().int().nullable(),
   shortName: z.string().nullable().optional(),
   topicGroups: z.array(topicGroupSchema).optional(),

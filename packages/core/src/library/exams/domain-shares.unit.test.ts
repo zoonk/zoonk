@@ -2,6 +2,7 @@ import { type DomainShareFinding } from "@zoonk/ai/tasks/research/find-domain-sh
 import { describe, expect, it } from "vitest";
 import { type BlueprintContent } from "./blueprint-contract";
 import { applyDomainShares } from "./domain-shares";
+import { getPlannedSubjectQuestions } from "./subject-questions";
 
 type Row = { heading: string; max: number; min: number };
 
@@ -52,7 +53,12 @@ function subject(name: string, headings: string[], questions: number | null = nu
   };
 }
 
-function content(subjects: BlueprintContent["structure"]["subjects"]): BlueprintContent {
+type Structure = BlueprintContent["structure"];
+
+function content(
+  subjects: Structure["subjects"],
+  mock: Structure["mock"] = null,
+): BlueprintContent {
   return {
     edition: {
       check: null,
@@ -64,7 +70,7 @@ function content(subjects: BlueprintContent["structure"]["subjects"]): Blueprint
       timeZone: null,
       year: null,
     },
-    structure: { formats: [], mock: null, rules: [], subjects },
+    structure: { formats: [], mock, rules: [], subjects },
     topicFrequency: [],
   };
 }
@@ -101,6 +107,12 @@ function countFindings({
   }));
 }
 
+function rowNumbered(first: number): DomainShareFinding[] {
+  return countFindings({ document: 2, rows: MECHANICAL, subjectNumber: first }).map(
+    (item, index) => ({ ...item, subject: index + first }),
+  );
+}
+
 function finding(heading: string, percent: number, passage: string): DomainShareFinding {
   return {
     basis: "questions",
@@ -113,7 +125,7 @@ function finding(heading: string, percent: number, passage: string): DomainShare
   };
 }
 
-function shares(read: BlueprintContent) {
+function shares({ content: read }: { content: BlueprintContent }) {
   return read.structure.subjects.map((item) =>
     (item.topicGroups ?? []).map((group) => group.share),
   );
@@ -132,7 +144,7 @@ describe(applyDomainShares, () => {
 
     expect(shares(read)).toStrictEqual([[0.35, 0.35, 0.15, 0.15], []]);
 
-    expect(read.structure.subjects[0]?.topicGroups?.[0]).toMatchObject({
+    expect(read.content.structure.subjects[0]?.topicGroups?.[0]).toMatchObject({
       basis: "questions",
       citation: { passage: "Algebra ≈35% of the section's questions", sourceId: "spec" },
     });
@@ -156,7 +168,7 @@ describe(applyDomainShares, () => {
       [10 / 31.5, 14 / 31.5, 7.5 / 31.5],
     ]);
 
-    expect(read.structure.subjects[1]?.topicGroups?.[2]?.questions).toStrictEqual({
+    expect(read.content.structure.subjects[1]?.topicGroups?.[2]?.questions).toStrictEqual({
       max: 9,
       min: 6,
     });
@@ -232,5 +244,141 @@ describe(applyDomainShares, () => {
     });
 
     expect(shares(read)).toStrictEqual(NO_SHARES);
+  });
+
+  it("finds a heading's subject when the read numbers it by the heading's row", () => {
+    const alone = applyDomainShares({
+      content: content([subject("Mechanical", ["Mathematics", "Statics", "Thermodynamics"], 30)]),
+      documents,
+      findings: rowNumbered(1),
+    });
+
+    expect(shares(alone)).toStrictEqual([[7.5 / 31.5, 11.5 / 31.5, 12.5 / 31.5]]);
+
+    const sharedNames = applyDomainShares({
+      content: content([
+        subject("Mechanical", ["Mathematics", "Statics", "Thermodynamics"], 30),
+        subject("Civil", ["Mathematics", "Statics", "Surveying"], 30),
+      ]),
+      documents,
+      findings: rowNumbered(2),
+    });
+
+    expect(shares(sharedNames)).toStrictEqual([
+      [undefined, undefined, undefined],
+      [undefined, undefined, undefined],
+    ]);
+  });
+
+  it("checks a passage in the document that holds it when the read names another", () => {
+    const read = applyDomainShares({
+      content: content([subject("Math", MATH_HEADINGS)]),
+      documents,
+      findings: percentFindings(MATH).map((item) => ({ ...item, document: 3 })),
+    });
+
+    expect(shares(read)).toStrictEqual([[0.35, 0.35, 0.15, 0.15]]);
+
+    expect(read.content.structure.subjects[0]?.topicGroups?.[0]?.citation).toStrictEqual({
+      passage: "Algebra ≈35% of the section's questions",
+      sourceId: "spec",
+    });
+  });
+
+  it("reads a heading whose name the page wraps after its hyphen", () => {
+    const rows = [
+      "| Algebra | Linear functions | ≈35% / 13-15 questions |",
+      "| Advanced Math | Nonlinear functions | ≈35% / 13-15 questions |",
+      "| Problem- Solving and Data Analysis | Percentages | ≈15% / 5-7 questions |",
+      "| Geometry and Trigonometry | Circles | ≈15% / 5-7 questions |",
+    ];
+
+    const read = applyDomainShares({
+      content: content([subject("Math", MATH_HEADINGS)]),
+      documents: [{ sourceId: "overview", text: rows.join("\n") }],
+      findings: MATH.map((row) => finding(row.heading, row.min, `${row.heading} … ≈${row.min}%`)),
+    });
+
+    expect(shares(read)).toStrictEqual([[0.35, 0.35, 0.15, 0.15]]);
+    expect(read.unkept).toStrictEqual([]);
+  });
+
+  it("says why it dropped shares the read named for every heading, and only then", () => {
+    const math = content([subject("Math", MATH_HEADINGS)]);
+    const [algebra, advanced, data, geometry] = percentFindings(MATH);
+    const named = [algebra, advanced, data, geometry && { ...geometry, passage: "Geometry" }];
+
+    const apply = (findings: (DomainShareFinding | undefined)[]) =>
+      applyDomainShares({
+        content: math,
+        documents,
+        findings: findings.filter((item) => item !== undefined),
+      }).unkept;
+
+    expect(apply(named)).toStrictEqual([
+      "Math: no stated number beside Geometry and Trigonometry where the quoted passage sits",
+    ]);
+
+    expect(apply([algebra, advanced, data])).toStrictEqual([]);
+  });
+});
+
+describe("domain shares of a scored section's subjects", () => {
+  const SECTION = "Reading and Writing";
+
+  const EXPRESSION: Row = { heading: "Expression of Ideas", max: 20, min: 20 };
+
+  const ROWS: Row[] = [
+    { heading: "Craft and Structure", max: 28, min: 28 },
+    { heading: "Information and Ideas", max: 26, min: 26 },
+    { heading: "Standard English Conventions", max: 26, min: 26 },
+    EXPRESSION,
+  ];
+
+  const mock: Structure["mock"] = {
+    adaptive: false,
+    citations: [],
+    order: null,
+    scoring: { description: "", method: "scaled" },
+    sections: [{ day: 1, kind: "objective", minutes: 64, name: SECTION, questions: 54 }],
+    timeLimitMinutes: 64,
+    totalQuestions: 54,
+  };
+
+  const read = content(
+    ROWS.map((row) => ({ ...subject(row.heading, []), group: SECTION })),
+    mock,
+  );
+
+  const sharesText = ROWS.map((row) => percentLine(row)).join("\n");
+
+  it("sizes each subject by its stated share of the section's questions", () => {
+    const applied = applyDomainShares({
+      content: read,
+      documents: [{ sourceId: "spec", text: sharesText }],
+      findings: percentFindings(ROWS),
+    });
+
+    const { structure } = applied.content;
+
+    const planned = structure.subjects.map((item) =>
+      getPlannedSubjectQuestions({ structure, subject: item }),
+    );
+
+    expect(planned.map((count) => count?.toFixed(2))).toStrictEqual([
+      "15.12",
+      "14.04",
+      "14.04",
+      "10.80",
+    ]);
+
+    expect(structure.subjects[3]?.partShares).toStrictEqual([
+      {
+        basis: "questions",
+        citation: { passage: percentLine(EXPRESSION), sourceId: "spec" },
+        part: SECTION,
+        share: 0.2,
+      },
+    ]);
   });
 });
