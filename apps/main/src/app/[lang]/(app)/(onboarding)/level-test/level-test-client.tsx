@@ -3,7 +3,7 @@
 import { getLanguagePlanTestActions } from "@/app/[lang]/(app)/(onboarding)/start/language-plan-test-client-actions";
 import { useRouter } from "@/i18n/navigation";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
-import { levelTestOutLevelSchema } from "@zoonk/core/language/level-test/level-test-contract";
+import { isLevelTestOutLevel } from "@zoonk/core/language/level-test/level-test-out-levels";
 import { LanguagePlanTestFlow } from "@zoonk/learn/language/level-test/level-test-flow";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 
@@ -39,7 +39,7 @@ export function LevelTestClient({
         onLeave={() => leaveTo("/plan")}
         onStartLesson={(lessonId) => leaveTo(`/learn/${lessonId}`)}
         onStartTestOut={async (picked) => {
-          const level = levelTestOutLevelSchema.safeParse(picked).data;
+          const level = isLevelTestOutLevel(picked) ? picked : null;
           const started = level && (await startTestOut({ goalId, scope: { level } }));
           return started?.status === "started" || started?.status === "nothingToSkip";
         }}

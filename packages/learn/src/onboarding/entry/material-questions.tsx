@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_MATERIAL_QUESTION_LENGTH } from "@zoonk/core/library/sources/material-question-contract";
+import { MAX_MATERIAL_QUESTION_LENGTH } from "@zoonk/core/library/sources/material-question-length";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Textarea } from "@zoonk/ui/components/textarea";

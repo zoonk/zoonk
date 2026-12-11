@@ -1,7 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
-import { refusedLimitSchema } from "@/lib/api/refused-limit";
+import { refusedLimitSchema } from "@/lib/api/refused-limit-schema";
 import { logRefusedInput } from "@/lib/refused-input";
 import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { z } from "zod";

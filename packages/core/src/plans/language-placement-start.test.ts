@@ -9,7 +9,7 @@ import { answerLanguageLevelTest } from "../language/level-test/answer-language-
 import { finishLanguageLevelTest } from "../language/level-test/finish-language-level-test";
 import { startLanguageLevelTest } from "../language/level-test/start-language-level-test";
 import { addSkillEvidence } from "../language/levels/record-language-evidence";
-import { LEVEL_WINDOW_ANSWERS } from "../sessions/_utils/living-plan-window";
+import { LEVEL_WINDOW_ANSWERS } from "../sessions/_utils/level-window";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { refreshGoalPath } from "./refresh-goal-path";

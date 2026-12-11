@@ -1,6 +1,6 @@
 import { writingNeedsChoiceSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
-import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document-schema";
 import {
   type MockOptionView,
   type MockOptionsView,

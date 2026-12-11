@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SOURCE_READ_STATUSES } from "./source-read-status";
 
 const BYTES_PER_MB = 1024 * 1024;
 
@@ -51,7 +52,7 @@ export function isSourceUploadContentType(value: string): value is SourceUploadC
 }
 
 export const sourceReadStatusSchema = z
-  .enum(["reading", "readable", "unreadable"])
+  .enum(SOURCE_READ_STATUSES)
   .meta({
     description:
       "Whether the source is still being read, has readable text, or has no readable text",

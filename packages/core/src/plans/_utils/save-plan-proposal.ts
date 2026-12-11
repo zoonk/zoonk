@@ -4,9 +4,9 @@ import {
   getProposedAreas,
   loadFocusOwnership,
 } from "../../learner/placement/_utils/focus-proposal-facts";
-import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
 import { isSameFocus } from "../../learner/placement/focus-test-summary";
+import { FOCUS_TEST_SOURCE } from "../../plans/plan-change-sources";
 import { type PlanOperation } from "../plan-contract";
 import { type StoredPlanChangePayload } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";

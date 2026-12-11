@@ -1,6 +1,6 @@
 "use client";
 
-import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
+import { getTargetDateBounds } from "@zoonk/core/plans/target-date-bounds";
 import {
   Drawer,
   DrawerContent,

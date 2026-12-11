@@ -1,8 +1,8 @@
 import "server-only";
 import { type Goal, type PlanChange } from "@zoonk/db";
 import { getExamDocument } from "../../exams/exam-document";
-import { OWN_LEVEL_SOURCE } from "../own-level-contract";
 import { isPathOperation, isPathProposal } from "../path/path-operations";
+import { OWN_LEVEL_SOURCE } from "../plan-change-sources";
 import { type PlanChangeView } from "../plan-view-contract";
 import { isUndoableChange, parsePlanChangePayload, readChangeEffect } from "./plan-change-payload";
 import { getPathQuote } from "./plan-change-quote";

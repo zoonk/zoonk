@@ -1,7 +1,7 @@
 "use client";
 
 import { type NoSitting } from "@zoonk/core/plans/plan-view-contract";
-import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
+import { getTargetDateBounds } from "@zoonk/core/plans/target-date-bounds";
 import { type OnboardingDateProblem } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { Input, InputError } from "@zoonk/ui/components/input";

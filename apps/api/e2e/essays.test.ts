@@ -1,10 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import {
-  MAX_ESSAY_CHARACTERS,
-  writingResultSchema,
-  writingStartSchema,
-} from "@zoonk/core/exams/essays/writing-contract";
+import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
+import { writingResultSchema, writingStartSchema } from "@zoonk/core/exams/essays/writing-contract";
 import {
   WRITING_CHARACTERS_PER_LINE,
   WRITING_MAX_CHARACTERS_PER_LINE,

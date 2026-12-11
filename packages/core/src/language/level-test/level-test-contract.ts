@@ -8,13 +8,16 @@ import { COURSE_QUESTION_LIMIT } from "../../learner/placement/course-search";
 import { FIRST_FOCUS_QUESTIONS } from "../../learner/placement/focus-test-rules";
 import { getTestMinutes } from "../../learner/placement/test-minutes";
 import { LANGUAGE_SKILLS } from "../levels/skill-level-rules";
+import { LEVEL_TEST_OUT_LEVELS } from "./level-test-out-levels";
+import { LEVEL_TEST_QUESTION_SKILLS } from "./level-test-ranges";
+import { LEVEL_TEST_BLOCK_SIZE, LEVEL_TEST_CHECK_PER_SKILL } from "./level-test-size";
 
 const OPTIONS = 4;
 const CONFIRMATION_OPTIONS = 5;
 
 const levelTestLengthSchema = z.enum(["quick", "wholeCourse"]);
 
-export const levelTestOutLevelSchema = z.enum(["B2", "C1", "C2"]);
+export const levelTestOutLevelSchema = z.enum(LEVEL_TEST_OUT_LEVELS);
 
 export const startLanguageLevelTestInputSchema = z
   .object({ length: levelTestLengthSchema.optional() })
@@ -26,7 +29,7 @@ export const finishLanguageLevelTestInputSchema = z
   .strict()
   .meta({ id: "FinishLanguageLevelTestInput" });
 
-const questionSkillSchema = z.enum(["reading", "listening"]);
+const questionSkillSchema = z.enum(LEVEL_TEST_QUESTION_SKILLS);
 
 const levelTestQuestionSchema = z.object({
   answerIndex: z
@@ -239,8 +242,6 @@ const levelResultSchema = z.object({
 
 export const LEVEL_TEST_PREPARING_SECONDS = 120;
 
-export const LEVEL_TEST_BLOCK_SIZE = 4;
-export const LEVEL_TEST_CHECK_PER_SKILL = 2;
 const total = 2 * (LEVEL_TEST_BLOCK_SIZE + LEVEL_TEST_CHECK_PER_SKILL);
 export const LANGUAGE_LEVEL_TEST_OFFER = { estimatedMinutes: getTestMinutes(total), total };
 

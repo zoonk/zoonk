@@ -8,7 +8,7 @@ import { getExamCalendarDay, getPlanExamDays } from "../exams/_utils/plan-exam-d
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { fromIsoDate, toIsoDate } from "../plans/path/plan-date";
-import { getTargetDateBounds } from "../plans/target-date-range";
+import { getTargetDateBounds } from "../plans/target-date-bounds";
 import { getSession } from "../users/get-session";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { hasOnboardingQuestions } from "../view-models/onboarding/onboarding-steps";

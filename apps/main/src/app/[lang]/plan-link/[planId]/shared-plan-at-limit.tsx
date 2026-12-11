@@ -11,7 +11,8 @@ import {
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
 import { GoalMark } from "@zoonk/learn/shell/goal-mark";
-import { MakeRoomSheet, useMakeRoom } from "@zoonk/learn/shell/make-room-sheet";
+import { useMakeRoom } from "@zoonk/learn/shell/make-room";
+import { MakeRoomSheet } from "@zoonk/learn/shell/make-room-sheet";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

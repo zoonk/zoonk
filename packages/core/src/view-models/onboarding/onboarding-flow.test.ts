@@ -24,7 +24,7 @@ import { examTestGoalFixture } from "../../learner/_test-utils/exam-test-goal";
 import { lowGuessTapItems } from "../../learner/_test-utils/placement-tap-items";
 import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
 import { proposeOnboardingMemory, rememberMemoryCandidate } from "../../memory/memory-follow-ups";
-import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { getPathOnboarding } from "./get-onboarding";

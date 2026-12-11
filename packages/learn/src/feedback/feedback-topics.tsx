@@ -1,6 +1,7 @@
 "use client";
 
-import { type FeedbackTopic, feedbackTopicSchema } from "@zoonk/core/feedback/contract";
+import { type FeedbackTopic } from "@zoonk/core/feedback/contract";
+import { FEEDBACK_TOPICS } from "@zoonk/core/feedback/feedback-fields";
 import { RadioInput } from "@zoonk/ui/components/radio-input";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BugIcon, LightbulbIcon, MessageCircleIcon } from "lucide-react";
@@ -13,7 +14,7 @@ const TOPIC_ICONS: Record<FeedbackTopic, React.ReactNode> = {
 };
 
 export function readFeedbackTopic(value: FormDataEntryValue | null): FeedbackTopic | undefined {
-  return feedbackTopicSchema.safeParse(value).data;
+  return FEEDBACK_TOPICS.find((topic) => topic === value);
 }
 
 function useTopicWords() {
@@ -70,7 +71,7 @@ export function FeedbackTopics({
         })}
       </legend>
 
-      {feedbackTopicSchema.options.map((topic) => (
+      {FEEDBACK_TOPICS.map((topic) => (
         <label
           className={cn(
             "border-input hover:bg-muted has-focus-visible:ring-ring/50 relative flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-medium transition-colors has-focus-visible:ring-[3px] sm:min-h-9 [&_svg]:size-4",

@@ -1,6 +1,12 @@
 import { type Source } from "@zoonk/db";
 import { type SourceReadStatus } from "./source-contract";
 
+export const SOURCE_READ_STATUSES = ["reading", "readable", "unreadable"] as const;
+
+export function isSourceReadStatus(value: unknown): value is SourceReadStatus {
+  return SOURCE_READ_STATUSES.some((status) => status === value);
+}
+
 export function hasWords(text: string | null): text is string {
   return (
     text !== null &&
