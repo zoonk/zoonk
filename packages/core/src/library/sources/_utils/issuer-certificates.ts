@@ -3,7 +3,7 @@ import { type LookupFunction } from "node:net";
 import { addAbortSignal } from "node:stream";
 import { connect } from "node:tls";
 import { Agent, type Response, fetch } from "undici";
-import { isPublicUrl, publicLookup } from "./public-url";
+import { documentIdleTimeouts, isPublicUrl, publicLookup } from "./public-url";
 import { readLimitedBody } from "./read-limited-body";
 import { trustedRootsFor } from "./trusted-roots";
 
@@ -228,7 +228,7 @@ export async function fetchCompletingChain({
   const ca = [...trustedRoots, ...issuers.map((issuer) => issuer.toString())];
 
   return fetch(url, {
-    dispatcher: new Agent({ connect: { ca, lookup } }),
+    dispatcher: new Agent({ ...documentIdleTimeouts, connect: { ca, lookup } }),
     headers,
     redirect: "manual",
     signal,

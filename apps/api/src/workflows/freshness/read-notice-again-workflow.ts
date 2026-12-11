@@ -2,6 +2,7 @@ import { getWorkflowMetadata } from "workflow";
 import { toResearchAnalytics } from "../research/_utils/research-analytics";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
 import { loadBlueprintNoticeStep } from "./steps/load-blueprint-notice-step";
+import { refreshOlderExamPdfsStep } from "./steps/refresh-older-exam-pdfs-step";
 
 /** The only way a reading is redone: a prompt or code change never reads one again on its own. */
 export async function readNoticeAgainWorkflow({
@@ -17,6 +18,8 @@ export async function readNoticeAgainWorkflow({
   if (!notice) {
     return { status: "notFound" };
   }
+
+  await refreshOlderExamPdfsStep(notice.sourceIds);
 
   await readExamBlueprint({
     analytics: toResearchAnalytics({ goal: null, runId: workflowRunId }),
