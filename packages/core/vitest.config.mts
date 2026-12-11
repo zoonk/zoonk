@@ -62,9 +62,15 @@ const MISSION_TEST_GROUP = 2;
 /** Vitest runs a project's global setup only when the run selects one of its files. */
 const AI_PROVIDER = "../ai/setup-test-provider.ts";
 
+/**
+ * `attachDatabasePool` copies the pool's `connect` when `@zoonk/db` loads, so the counter must patch
+ * pg before then, or queries waiting for a connection count toward whoever released it.
+ */
+const STATEMENT_COUNTER = "@zoonk/testing/statement-counter";
+
 const DATABASE = {
   globalSetup: ["./global-setup.mts"],
-  setupFiles: [AI_PROVIDER, "./setup-tests.ts"],
+  setupFiles: [STATEMENT_COUNTER, AI_PROVIDER, "./setup-tests.ts"],
 };
 
 const UNIT_SETUP = [AI_PROVIDER, "./setup-unit-tests.ts"];
