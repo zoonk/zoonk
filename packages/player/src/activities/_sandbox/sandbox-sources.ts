@@ -1,5 +1,9 @@
 import { CONSOLE_VALUE_SOURCE } from "@zoonk/core/library/activities/programs/console-values";
 import {
+  JAVASCRIPT_INPUT_SOURCE,
+  PYTHON_INPUT_SOURCE,
+} from "@zoonk/core/library/activities/programs/program-input";
+import {
   SQL_JS_CONFIG,
   SQL_LAST_TABLE_SOURCE,
 } from "@zoonk/core/library/activities/programs/sql-setup";
@@ -47,6 +51,7 @@ const nativeClearInterval = self.clearInterval.bind(self);
 const AsyncFunction = (async () => {}).constructor;
 const state = { failed: false, finished: false, id: null, mainDone: false, pending: new Set() };
 ${CONSOLE_VALUE_SOURCE}
+${JAVASCRIPT_INPUT_SOURCE}
 function send(stream, args) {
   if (!state.finished) {
     post({ args: args.map((arg) => toCloneable(arg, 0, [])), id: state.id, stream, type: "log" });
@@ -117,6 +122,7 @@ lockDown();
 
 self.onmessage = (event) => {
   state.id = event.data.id;
+  __zoonkFeed(event.data.input);
   let main;
   try {
     main = new AsyncFunction(event.data.code);
@@ -135,8 +141,9 @@ post({ type: "ready" });
 export const PYTHON_WORKER_SOURCE = `
 ${LOCK_DOWN}
 const INDEX_URL = ${JSON.stringify(PYODIDE_INDEX_URL)};
+const INPUT_SOURCE = ${JSON.stringify(PYTHON_INPUT_SOURCE)};
 const post = (message) => self.postMessage(message);
-const state = { decoders: {}, id: null };
+const state = { decoders: {}, id: null, input: null };
 
 function writer(stream) {
   return {
@@ -154,6 +161,8 @@ const ready = import(INDEX_URL + "pyodide.mjs")
     pyodide.setStdout(writer("stdout"));
     pyodide.setStderr(writer("stderr"));
     pyodide.setStdin({ stdin: () => null });
+    state.input = pyodide.globals.get("dict")();
+    pyodide.runPython(INPUT_SOURCE, { globals: state.input });
     lockDown();
     post({ type: "ready" });
     return pyodide;
@@ -166,9 +175,10 @@ const ready = import(INDEX_URL + "pyodide.mjs")
 self.onmessage = async (event) => {
   const pyodide = await ready;
   if (!pyodide) return;
-  const { code, id } = event.data;
+  const { code, id, input } = event.data;
   state.id = id;
   state.decoders = { stderr: new TextDecoder(), stdout: new TextDecoder() };
+  state.input.get("feed")(JSON.stringify(input ?? []));
   const globals = pyodide.globals.get("dict")();
   globals.set("__name__", "__main__");
   try {

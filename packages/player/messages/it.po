@@ -739,6 +739,17 @@ msgctxt "X268UI"
 msgid "Line {number}, yours to edit"
 msgstr "Riga {number}, modificabile"
 
+#: src/activities/code-runner/code-runner-input.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "it6Lig"
+msgid "Input"
+msgstr "Input"
+
+#: src/activities/code-runner/code-runner-input.tsx
+msgctxt "19RdXe"
+msgid "Reset input"
+msgstr "Reimposta l’input"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -790,9 +801,19 @@ msgid "Expected"
 msgstr "Atteso"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Ds4y2J"
+msgid "You changed the input. Run it again to see the new output."
+msgstr "Hai modificato l’input. Eseguilo di nuovo per vedere il nuovo output."
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "Hai modificato il codice. Eseguilo di nuovo per vedere il nuovo risultato."
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "lcg1gh"
+msgid "This output is for your input. Reset the input to check your answer."
+msgstr "Questo output corrisponde al tuo input. Reimposta l’input per controllare la tua risposta."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -808,6 +829,21 @@ msgstr "L’esecuzione finisce qui."
 msgctxt "PZfuUl"
 msgid "That's the whole run. Check your predictions when you're ready."
 msgstr "L’esecuzione finisce qui. Controlla le tue previsioni quando vuoi."
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "ZyQ9Lj"
+msgid "Line {line} ran."
+msgstr "La riga {line} è stata eseguita."
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "gDRpaK"
+msgid "{name} is {value}"
+msgstr "{name} vale {value}"
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "IgXZty"
+msgid "{read} of {total} input lines read."
+msgstr "{read} righe di input su {total} lette."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "vRrYUS"
@@ -829,16 +865,6 @@ msgctxt "OsfnDf"
 msgid "Step forward to see if you're right."
 msgstr "Vai avanti per vedere se hai ragione."
 
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "ZyQ9Lj"
-msgid "Line {line} ran."
-msgstr "La riga {line} è stata eseguita."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "gDRpaK"
-msgid "{name} is {value}"
-msgstr "{name} vale {value}"
-
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
 msgid "Variables"
@@ -853,6 +879,21 @@ msgstr "{value} →"
 msgctxt "KCIwJ3"
 msgid "not set"
 msgstr "non assegnato"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "I-ece6"
+msgid "Empty line"
+msgstr "Riga vuota"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "filwqD"
+msgid "Read"
+msgstr "Letta"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "U-tnkA"
+msgid "Read on this step"
+msgstr "Letta in questo passaggio"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "nKNuOk"

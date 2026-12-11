@@ -1,4 +1,7 @@
-import { activityContentFixtures as fixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures as fixtures,
+  programInputFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { checkActivityAnswer } from "../activity-answers";
 import { type ActivityStepContent, activityContentSchema } from "../activity-templates";
@@ -78,7 +81,81 @@ const pythonDivisionTrace = (value: number | string) =>
     watch: ["result"],
   });
 
+const productRunner = content(programInputFixtures.codeRunner);
+const productTracer = content(programInputFixtures.codeTracer);
+
 describe(verifyActivityPrograms, () => {
+  it("runs programs on the input lines a lesson gives, as a terminal shows them", async () => {
+    const promptRunner = withFields(javascriptRunner, {
+      expectedOutput: "Hi Ana\nnull",
+      input: ["Ana"],
+      solution: 'console.log("Hi " + prompt("Name?"));\nconsole.log(prompt("Again?"));',
+      starterCode: 'console.log("Hello " + prompt("Name?"));\nconsole.log(prompt("Again?"));',
+    });
+
+    const [runner, tracer, javascript, withoutInput] = await verifyActivityPrograms([
+      productRunner,
+      productTracer,
+      promptRunner,
+      withFields(productRunner, { input: [] }),
+    ]);
+
+    expect([runner, tracer, javascript]).toStrictEqual([[], [], []]);
+
+    expect(withoutInput).toStrictEqual([
+      expect.objectContaining({ code: "programFails", path: "fields.solution" }),
+    ]);
+
+    expect(withoutInput?.[0]?.message).toMatch(/EOFError/u);
+  });
+
+  it("holds back a trace that ends before the program reads its input, since nothing would show as read", async () => {
+    const [issues] = await verifyActivityPrograms([
+      withFields(productTracer, {
+        code: 'total = 3\ntotal = total * 2\nproduct = input("Product: ")',
+        input: ["tea"],
+        pauses: [{ ...programInputFixtures.codeTracer.fields.pauses[0], step: 1 }],
+        trace: [
+          { line: 1, values: [{ name: "total", value: 3 }] },
+          { line: 2, values: [{ name: "total", value: 6 }] },
+        ],
+        watch: ["total"],
+      }),
+    ]);
+
+    expect(issues?.map((item) => item.message)).toContainEqual(
+      expect.stringMatching(/reads 1 input line, but the trace's steps read 0 input lines/u),
+    );
+  });
+
+  it("holds back a trace that skips a step reading input, since the screen marks lines read from the steps", async () => {
+    const [issues] = await verifyActivityPrograms([
+      withFields(productTracer, {
+        pauses: [
+          {
+            options: [
+              { id: "a", text: "6" },
+              { id: "b", text: "33" },
+            ],
+            question: "What's the total?",
+            step: 1,
+            variable: "total",
+          },
+        ],
+        trace: [
+          { line: 1, values: [{ name: "product", value: "tea" }] },
+          { line: 3, values: [{ name: "total", value: 6 }] },
+        ],
+      }),
+    ]);
+
+    expect(issues).toStrictEqual([
+      expect.objectContaining({ code: "answerMismatch", path: "fields.trace.1" }),
+    ]);
+
+    expect(issues?.[0]?.message).toMatch(/has read 2 input lines, but the steps up to it read 1/u);
+  });
+
   it("passes code activities whose answers match real runs, and skips other templates", async () => {
     await expect(
       verifyActivityPrograms([

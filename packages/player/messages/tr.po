@@ -739,6 +739,17 @@ msgctxt "X268UI"
 msgid "Line {number}, yours to edit"
 msgstr "{number} numaralı satırı düzenleyebilirsin"
 
+#: src/activities/code-runner/code-runner-input.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "it6Lig"
+msgid "Input"
+msgstr "Girdi"
+
+#: src/activities/code-runner/code-runner-input.tsx
+msgctxt "19RdXe"
+msgid "Reset input"
+msgstr "Girdiyi sıfırla"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -790,9 +801,19 @@ msgid "Expected"
 msgstr "Beklenen"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Ds4y2J"
+msgid "You changed the input. Run it again to see the new output."
+msgstr "Girdiyi değiştirdin. Yeni çıktıyı görmek için yeniden çalıştır."
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "Kodu değiştirdin. Yeni çıktıyı görmek için tekrar çalıştır."
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "lcg1gh"
+msgid "This output is for your input. Reset the input to check your answer."
+msgstr "Bu çıktı girdin için. Cevabını kontrol etmek için girdiyi sıfırla."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -808,6 +829,21 @@ msgstr "Çalıştırma tamamlandı."
 msgctxt "PZfuUl"
 msgid "That's the whole run. Check your predictions when you're ready."
 msgstr "Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et."
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "ZyQ9Lj"
+msgid "Line {line} ran."
+msgstr "{line}. satır çalıştırıldı."
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "gDRpaK"
+msgid "{name} is {value}"
+msgstr "{name} değişkeninin değeri {value}"
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "IgXZty"
+msgid "{read} of {total} input lines read."
+msgstr "{read} / {total} girdi satırı okundu."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "vRrYUS"
@@ -829,16 +865,6 @@ msgctxt "OsfnDf"
 msgid "Step forward to see if you're right."
 msgstr "Tahmininin doğru olup olmadığını görmek için bir adım ilerle."
 
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "ZyQ9Lj"
-msgid "Line {line} ran."
-msgstr "{line}. satır çalıştırıldı."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "gDRpaK"
-msgid "{name} is {value}"
-msgstr "{name} değişkeninin değeri {value}"
-
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
 msgid "Variables"
@@ -853,6 +879,21 @@ msgstr "{value} →"
 msgctxt "KCIwJ3"
 msgid "not set"
 msgstr "değer atanmadı"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "I-ece6"
+msgid "Empty line"
+msgstr "Boş satır"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "filwqD"
+msgid "Read"
+msgstr "Okundu"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "U-tnkA"
+msgid "Read on this step"
+msgstr "Bu adımda okundu"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "nKNuOk"

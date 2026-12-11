@@ -739,6 +739,17 @@ msgctxt "X268UI"
 msgid "Line {number}, yours to edit"
 msgstr "{number}行目、編集できます"
 
+#: src/activities/code-runner/code-runner-input.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "it6Lig"
+msgid "Input"
+msgstr "入力"
+
+#: src/activities/code-runner/code-runner-input.tsx
+msgctxt "19RdXe"
+msgid "Reset input"
+msgstr "入力をリセット"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -790,9 +801,19 @@ msgid "Expected"
 msgstr "期待される出力"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Ds4y2J"
+msgid "You changed the input. Run it again to see the new output."
+msgstr "入力を変更しました。新しい出力を見るには、もう一度実行してください。"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "コードを変更しました。もう一度実行して、新しい出力を見てみましょう。"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "lcg1gh"
+msgid "This output is for your input. Reset the input to check your answer."
+msgstr "この出力は入力内容に対するものです。答え合わせをするには、入力をリセットしてください。"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -808,6 +829,21 @@ msgstr "実行の流れはここまでです。"
 msgctxt "PZfuUl"
 msgid "That's the whole run. Check your predictions when you're ready."
 msgstr "実行の流れはここまでです。準備ができたら、予想の答え合わせをしましょう。"
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "ZyQ9Lj"
+msgid "Line {line} ran."
+msgstr "{line}行目を実行しました。"
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "gDRpaK"
+msgid "{name} is {value}"
+msgstr "{name}の値は{value}です"
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "IgXZty"
+msgid "{read} of {total} input lines read."
+msgstr "入力行を{total}行中{read}行読み込みました。"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "vRrYUS"
@@ -829,16 +865,6 @@ msgctxt "OsfnDf"
 msgid "Step forward to see if you're right."
 msgstr "次のステップに進んで、予想が合っているか確かめましょう。"
 
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "ZyQ9Lj"
-msgid "Line {line} ran."
-msgstr "{line}行目を実行しました。"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "gDRpaK"
-msgid "{name} is {value}"
-msgstr "{name}の値は{value}です"
-
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
 msgid "Variables"
@@ -853,6 +879,21 @@ msgstr "{value} →"
 msgctxt "KCIwJ3"
 msgid "not set"
 msgstr "未設定"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "I-ece6"
+msgid "Empty line"
+msgstr "空行"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "filwqD"
+msgid "Read"
+msgstr "読み込み済み"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "U-tnkA"
+msgid "Read on this step"
+msgstr "このステップで読み込む"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "nKNuOk"

@@ -345,6 +345,25 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
   },
   {
     expectations: `
+      - MUST be in US English, for beginners who have printed values in Python but never read input
+      - The code tracer's program reads the lesson's two typed lines (tea and 3) through input(), its \`input\` lists those lines, and its trace and pause match a real run: total is 6, with 33 as the tempting option
+      - The code runner's program reads its typed line through input(), its \`input\` holds that line, the learner fixes the conversion line, and the expected output is exactly what the solution prints, prompt and typed line included (Cups: 3, then 6)
+      - The runner gives feedback for the unconverted output (33)
+      - Neither activity becomes a plain check because its program reads input
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-python-input-beginner",
+    userInput: toInput({
+      chapterTitle: "Input and output",
+      courseTitle: "Python programming",
+      language: "en",
+      level: "beginner",
+      spec: ACTIVITY_LESSON_SPECS["en-python-input-beginner"],
+    }),
+  },
+  {
+    expectations: `
       - MUST be in US English, for beginners who have written a line of Python but no loops yet
       - range(start, stop) is explained as stopping before stop, with the count being stop minus start, before the learner is asked to use it
       - The code runner's starter loop really stops one number early, the solution changes only the loop line, and the expected output is exactly what the solution prints (1 to 5, one per line)

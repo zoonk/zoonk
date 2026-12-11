@@ -107,13 +107,21 @@ describe(resolveMeasuredOutput, () => {
     { case: "another language", finished: true, language: "cpp", owned: true, stop: "done" },
     { case: "an active run", finished: false, language: "java", owned: true, stop: null },
     {
+      case: "a run on other input than the activity's",
+      finished: true,
+      input: ["Ana"],
+      language: "java",
+      owned: true,
+      stop: "done",
+    },
+    {
       case: "an unavailable run",
       finished: true,
       language: "java",
       owned: true,
       stop: "unavailable",
     },
-  ] as const)("rejects $case", async ({ finished, language, owned, stop }) => {
+  ] as const)("rejects $case", async ({ finished, language, owned, stop, ...run }) => {
     const [viewer, differentOwner] = await Promise.all([userFixture(), userFixture()]);
     const id = randomUUID();
 
@@ -121,6 +129,7 @@ describe(resolveMeasuredOutput, () => {
       data: {
         finishedAt: finished ? new Date() : null,
         id,
+        input: "input" in run && run.input ? [...run.input] : [],
         language,
         output: "hello",
         requestId: randomUUID(),

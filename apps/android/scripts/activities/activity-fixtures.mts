@@ -16,6 +16,7 @@ import { missedActivity } from "@zoonk/player/preview/activity-answers";
 import {
   activityContentFixtures,
   engineModeFixtures,
+  programInputFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
 
 export const ACTIVITY_FIXTURES_FILE = new URL(
@@ -29,77 +30,83 @@ export async function activityFixtures() {
     Object.entries(byMode).map(([mode, fixture]) => [`${template}.${mode}`, fixture] as const),
   );
 
+  const reading = Object.entries(programInputFixtures).map(
+    ([template, fixture]) => [`${template}.input`, fixture] as const,
+  );
+
   const entries = await Promise.all(
-    [...Object.entries(activityContentFixtures), ...modes].map(async ([name, fixture]) => {
-      const content = activityContentSchema.parse(fixture);
+    [...Object.entries(activityContentFixtures), ...modes, ...reading].map(
+      async ([name, fixture]) => {
+        const content = activityContentSchema.parse(fixture);
 
-      const value =
-        getActivityTemplate(content.template)?.computeValue(content.fields, {
-          inputs: {},
-          output: null,
-        }) ?? null;
+        const value =
+          getActivityTemplate(content.template)?.computeValue(content.fields, {
+            inputs: {},
+            output: null,
+          }) ?? null;
 
-      const explore = isExploreTemplate(content.template)
-        ? exploreActivitySchema.parse({
-            data: content.data,
-            fields: content.fields,
-            template: content.template,
-          })
-        : null;
+        const explore = isExploreTemplate(content.template)
+          ? exploreActivitySchema.parse({
+              data: content.data,
+              fields: content.fields,
+              template: content.template,
+            })
+          : null;
 
-      const rules = getActivityAnswerRules(content);
-      const sampleMiss = missedActivity(content);
-      const places = rules.roundedAnswer?.places;
+        const rules = getActivityAnswerRules(content);
+        const sampleMiss = missedActivity(content);
+        const places = rules.roundedAnswer?.places;
 
-      const missed =
-        sampleMiss?.kind === "numeric" && typeof places === "number"
-          ? { ...sampleMiss, value: Number(sampleMiss.value.toFixed(places)) }
-          : sampleMiss;
+        const missed =
+          sampleMiss?.kind === "numeric" && typeof places === "number"
+            ? { ...sampleMiss, value: Number(sampleMiss.value.toFixed(places)) }
+            : sampleMiss;
 
-      const missedCheck =
-        missed &&
-        gradeStepAnswer({
-          answer: { answer: missed, kind: "activity" },
-          language: "en",
-          step: {
-            citation: null,
+        const missedCheck =
+          missed &&
+          gradeStepAnswer({
+            answer: { answer: missed, kind: "activity" },
+            language: "en",
+            step: {
+              citation: null,
+              content,
+              id: name,
+              image: null,
+              imagePending: false,
+              kind: "activity",
+              marks: null,
+              position: 0,
+              skillId: null,
+              ...rules,
+            },
+          });
+
+        const baseMap =
+          content.template === "mapExplorer" ? await getBaseMapView(content.fields) : null;
+
+        return [
+          name,
+          {
+            baseMap,
             content,
-            id: name,
-            image: null,
-            imagePending: false,
-            kind: "activity",
-            marks: null,
-            position: 0,
-            skillId: null,
+            expected: getActivityExpected(content),
+            explore: explore && {
+              content: explore,
+              expected: getExploreExpected(explore),
+              picture: getScreenPicture({ content: { explore, text: name }, kind: "explanation" }),
+            },
+            picture: getScreenPicture({ content, kind: "activity" }),
             ...rules,
+            missed,
+            missedCheck: missedCheck && {
+              correctAnswer: missedCheck.correctAnswer,
+              feedback: missedCheck.feedback,
+            },
+            value,
           },
-        });
-
-      const baseMap =
-        content.template === "mapExplorer" ? await getBaseMapView(content.fields) : null;
-
-      return [
-        name,
-        {
-          baseMap,
-          content,
-          expected: getActivityExpected(content),
-          explore: explore && {
-            content: explore,
-            expected: getExploreExpected(explore),
-            picture: getScreenPicture({ content: { explore, text: name }, kind: "explanation" }),
-          },
-          picture: getScreenPicture({ content, kind: "activity" }),
-          ...rules,
-          missed,
-          missedCheck: missedCheck && {
-            correctAnswer: missedCheck.correctAnswer,
-            feedback: missedCheck.feedback,
-          },
-          value,
-        },
-      ] as const;
-    }),
+        ] as const;
+      },
+    ),
   );
 
   return Object.fromEntries(entries);

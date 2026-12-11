@@ -2086,6 +2086,15 @@
                     "type": "string",
                     "maxLength": 65536
                   },
+                  "input": {
+                    "description": "The lines the program reads on standard input, in order, each without its line break; after the last one, input ends",
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1000
+                    }
+                  },
                   "language": {
                     "type": "string"
                   },
@@ -69484,6 +69493,14 @@
                 "minLength": 1,
                 "description": "Aim for 40 characters or fewer."
               },
+              "input": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "description": "Aim for 4 or fewer."
+              },
               "language": {
                 "type": "string"
               },
@@ -69596,6 +69613,14 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Aim for 2000 characters or fewer."
+              },
+              "input": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "description": "Aim for 4 or fewer."
               },
               "language": {
                 "type": "string"
@@ -76402,6 +76427,14 @@
                 "minLength": 1,
                 "description": "Aim for 40 characters or fewer."
               },
+              "input": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "description": "Aim for 4 or fewer."
+              },
               "language": {
                 "type": "string"
               },
@@ -76476,6 +76509,14 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Aim for 2000 characters or fewer."
+              },
+              "input": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "description": "Aim for 4 or fewer."
               },
               "language": {
                 "type": "string"
