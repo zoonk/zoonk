@@ -23,7 +23,8 @@ export type SignupRetentionRow = {
 
 /**
  * A learner counts for a day only once that day has passed, so young cohorts don't read as churned.
- * Signup days and "today" are the staff zone's.
+ * Weeks and "today" are the staff zone's. Study days are learner-local, so the signup day they're
+ * compared with is too: in their first goal's zone, or the staff zone when they have none.
  */
 export const getSignupRetention = cacheAdminData(
   async (start: Date, end: Date, timeZone: string) => {
@@ -32,12 +33,21 @@ export const getSignupRetention = cacheAdminData(
     const createdAtSql = getZonedTimestampSql({ column: sql`users.created_at`, timeZone });
 
     return prisma.$queryRaw<SignupRetentionRow[]>`
-    WITH cohort AS (
+    WITH valid_zones AS MATERIALIZED (SELECT name FROM pg_timezone_names),
+    cohort AS (
       SELECT
         users.id AS user_id,
-        ${createdAtSql}::date AS signup_date,
+        (users.created_at AT TIME ZONE 'UTC' AT TIME ZONE COALESCE(learner_zone.name, ${timeZone}))::date AS signup_date,
         DATE_TRUNC('week', ${createdAtSql})::date AS signup_week
       FROM users
+      LEFT JOIN LATERAL (
+        SELECT valid_zones.name
+        FROM goals
+        JOIN valid_zones ON valid_zones.name = goals.timezone
+        WHERE goals.user_id = users.id
+        ORDER BY goals.created_at
+        LIMIT 1
+      ) learner_zone ON TRUE
       WHERE
         ${trackedAnalyticsUserSql}
         AND users.created_at >= ${range.start}
