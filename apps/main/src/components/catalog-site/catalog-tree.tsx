@@ -8,19 +8,20 @@ type LinkHref = ComponentProps<typeof Link>["href"];
 /**
  * A node of the tree: its small line over its words, and where it goes. `href` opens a page,
  * `anchor` moves down this page, neither leaves it as words (a step that happens after the press).
+ * A subject's own page leaves `kind` out, since every course there would repeat the subject.
  */
 export type CatalogTreeNode = {
   anchor?: string;
   href?: LinkHref;
   id: string;
-  kind: string;
+  kind?: string;
   words: string;
 };
 
 function NodeWords({ node }: { node: CatalogTreeNode }) {
   return (
     <>
-      <span className="st-tree-kind st-trim">{node.kind}</span>
+      {node.kind && <span className="st-tree-kind st-trim">{node.kind}</span>}
       <span className="st-tree-words st-trim">{node.words}</span>
     </>
   );

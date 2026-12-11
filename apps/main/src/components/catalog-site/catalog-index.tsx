@@ -215,7 +215,7 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
   const nodes: CatalogTreeNode[] = treeCourses.map((card) => ({
     href: card.href,
     id: card.id,
-    kind: card.subjectName ?? "",
+    kind: category ? undefined : (card.subjectName ?? undefined),
     words: card.title,
   }));
 
