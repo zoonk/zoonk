@@ -48,6 +48,7 @@ export function toExamOutline(
           ...takenOf(subject.choiceGroup),
           group: getGroupLabel({ structure, subject }),
           name: subject.name,
+          ...(subject.onlyFor && { onlyFor: subject.onlyFor }),
           questions: getSubjectQuestions({ structure, subject }),
           shortName: subject.shortName ?? null,
           ...(topicGroups.length > 0 && { topicGroups }),

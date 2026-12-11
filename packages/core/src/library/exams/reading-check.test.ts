@@ -223,6 +223,36 @@ describe(findReadingProblems, () => {
     ).toStrictEqual([]);
   });
 
+  it("adds up each specialty's test when its general part has subjects of its own", () => {
+    const content = reading([]);
+    const specialty = { choiceGroup: "Especialidade" };
+
+    const check = (computing: string[]) =>
+      findReadingProblems({
+        checked: [],
+        content: {
+          ...content,
+          edition: { ...content.edition, questionCount: 60 },
+          structure: {
+            ...content.structure,
+            subjects: [
+              noticeSubject("Língua Portuguesa", 10),
+              noticeSubject("Ética", 5, { onlyFor: ["Judiciária"] }),
+              noticeSubject("Informática", 5, { onlyFor: computing }),
+              noticeSubject("Raciocínio Lógico", 5, { onlyFor: ["Contabilidade"] }),
+              noticeSubject("Judiciária", 40, specialty),
+              noticeSubject("Contabilidade", 40, specialty),
+            ],
+          },
+        },
+        documents,
+        findings: { missingSubjects: [], statedCounts: [] },
+      });
+
+    expect(check(["Judiciária", "Contabilidade"])).toStrictEqual([]);
+    expect(check(["Judiciária"])).toStrictEqual([{ kind: "countsOffTotal", sum: 55, total: 60 }]);
+  });
+
   it("names subjects that each hold the whole exam, an exam taken in one of several versions", () => {
     const content = reading([]);
 

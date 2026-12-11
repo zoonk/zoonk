@@ -16,6 +16,11 @@ import { scopeExamStructure } from "./exam-scope";
 
 type Subject = ExamStructure["subjects"][number];
 
+function isTiedTo({ group, subject }: { group: ChoiceGroup<Subject>; subject: Subject }): boolean {
+  return group.options.some((option) => subject.onlyFor?.includes(option.name));
+}
+
+/** The options' own test, when they make it up and nothing outside it waits for the pick too. */
 function findOptionsTest({
   group,
   structure,
@@ -29,7 +34,9 @@ function findOptionsTest({
     test &&
     others.length === 0 &&
     structure.subjects.every(
-      (subject) => subject.group !== test || subject.choiceGroup === group.name,
+      (subject) =>
+        (subject.group !== test || subject.choiceGroup === group.name) &&
+        !isTiedTo({ group, subject }),
     );
 
   return isWhole ? test : null;
@@ -61,7 +68,23 @@ function sumPoints({
   return points === null ? null : Math.round(points);
 }
 
-/** Counted as a learner who picked the first `take` options takes it: every option is the same size. */
+function listStatedCounts({
+  structure,
+  subjects,
+}: {
+  structure: ExamStructure;
+  subjects: readonly Subject[];
+}): number[] {
+  return subjects.flatMap((subject) => {
+    const count = getSubjectQuestions({ structure, subject });
+    return count === null ? [] : [count];
+  });
+}
+
+/**
+ * Counted as a learner who picked the first `take` options takes it, with the subjects only those
+ * options sit: every option is the same size.
+ */
 function describeLeftOut({
   group,
   structure,
@@ -71,19 +94,19 @@ function describeLeftOut({
 }): ExamChoiceView["leftOut"] {
   const first = group.options.slice(0, group.take).map((option) => option.name);
 
-  const stated = group.options.flatMap((option) => {
-    const count = getSubjectQuestions({ structure, subject: option });
-    return count === null ? [] : [count];
-  });
-
-  const counts = stated.slice(0, group.take);
-
   const taken = toChosenStructure({
     picks: { examChoices: [{ group: group.name, subjects: first }], examSubjects: [] },
     structure,
   });
 
+  const tied = taken.subjects.filter((subject) =>
+    subject.onlyFor?.some((name) => first.includes(name)),
+  );
+
   const options = taken.subjects.filter((subject) => first.includes(subject.name));
+  const counts = listStatedCounts({ structure, subjects: group.options }).slice(0, group.take);
+  const tiedCounts = listStatedCounts({ structure, subjects: tied });
+
   const counted = statesPoints(structure);
 
   return {
@@ -91,8 +114,11 @@ function describeLeftOut({
     examQuestions:
       findExamQuestions({ noticeQuestions: null, structure: taken })?.questions ?? null,
     name: findOptionsTest({ group, structure }) ?? group.name,
-    points: counted ? sumPoints({ structure: taken, subjects: options }) : null,
-    questions: counts.length === group.take ? counts.reduce((sum, count) => sum + count, 0) : null,
+    points: counted ? sumPoints({ structure: taken, subjects: [...options, ...tied] }) : null,
+    questions:
+      counts.length === group.take && tiedCounts.length === tied.length
+        ? [...counts, ...tiedCounts].reduce((sum, count) => sum + count, 0)
+        : null,
   };
 }
 

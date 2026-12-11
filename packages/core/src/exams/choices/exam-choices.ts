@@ -3,7 +3,7 @@ import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
 import { getWritingScope } from "../essays/_utils/writing-scope";
-import { findChosenOptions, listChoiceGroups } from "./choice-groups";
+import { findChosenOptions, isTakenWith, listChoiceGroups } from "./choice-groups";
 import { examChoicePickSchema } from "./exam-choice-contract";
 import { scopeExamStructure } from "./exam-scope";
 
@@ -33,6 +33,7 @@ export function isSamePick(first: ExamChoice, second: ExamChoice): boolean {
   );
 }
 
+/** The options the learner didn't pick, and the subjects only options they didn't pick sit. */
 function listUnchosenOptions({
   choices,
   structure,
@@ -46,11 +47,21 @@ function listUnchosenOptions({
     ),
   );
 
-  return new Set(
+  const unchosen = new Set(
     listChoiceGroups(structure).flatMap((group) =>
       group.options.flatMap((option) => (chosen.has(option.name) ? [] : [option.name])),
     ),
   );
+
+  const names = new Set(structure.subjects.map((subject) => subject.name));
+  const taken = new Set([...names].filter((name) => !unchosen.has(name)));
+
+  return new Set([
+    ...unchosen,
+    ...structure.subjects.flatMap((subject) =>
+      isTakenWith({ names, subject, taken }) ? [] : [subject.name],
+    ),
+  ]);
 }
 
 /** The subjects the learner doesn't take: outside what they prepare, or options they didn't pick. */

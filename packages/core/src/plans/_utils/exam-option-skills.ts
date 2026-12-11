@@ -50,10 +50,11 @@ function listTakenOptions({
   structure: ExamStructure;
   untaken: ReadonlySet<string>;
 }): Set<string> {
+  const options = listChoiceGroups(structure).flatMap((group) => group.options);
+  const tied = structure.subjects.filter((subject) => subject.onlyFor);
+
   return new Set(
-    listChoiceGroups(structure).flatMap((group) =>
-      group.options.flatMap((option) => (untaken.has(option.name) ? [] : [option.name])),
-    ),
+    [...options, ...tied].flatMap((subject) => (untaken.has(subject.name) ? [] : [subject.name])),
   );
 }
 

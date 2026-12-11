@@ -4,7 +4,7 @@ import { type FormatCount } from "@zoonk/ai/tasks/research/extract-question-form
 import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit";
 import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { normalizeString } from "@zoonk/utils/string";
-import { choiceFacts, describeChoice } from "./blueprint-choices";
+import { choiceFacts, describeChoice, onlyForFacts } from "./blueprint-choices";
 import { FORMAT_WORDS, type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
 import { testedLanguageFacts } from "./blueprint-language";
 import { mockFacts } from "./blueprint-mock-facts";
@@ -126,7 +126,9 @@ function subjectFacts({ documents, extraction, found, material }: FactSource): F
       }),
     );
 
-    return [...claims, ...groups];
+    const onlyFor = onlyForFacts({ documents, extraction, found, id, name, passages, subject });
+
+    return [...claims, ...groups, ...onlyFor];
   });
 }
 

@@ -56,6 +56,7 @@ function describeSubject(subject: TopicSubject): string {
   const details = [
     subject.group ? `group: ${subject.group}` : null,
     subject.choiceGroup ? `choiceGroup: ${subject.choiceGroup}` : null,
+    subject.onlyFor?.length ? `onlyFor: ${subject.onlyFor.join(", ")}` : null,
   ].filter(Boolean);
 
   return details.length > 0 ? `${subject.name} (${details.join("; ")})` : subject.name;

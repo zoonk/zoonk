@@ -6,7 +6,7 @@ import { findSubjectSections, getObjectiveSectionNames } from "./exam-parts";
 
 type Subject = ExamStructure["subjects"][number];
 
-/** `days` is empty when no section names the choice's subjects: it's then left out of every day. */
+/** `days` is empty when no section names the choice's subjects (its options and the subjects only they sit): it's then left out of every day. */
 export type UnpickedChoice = { days: number[]; name: string };
 
 function findAskedDays({
@@ -46,7 +46,18 @@ export function listUnpickedChoices({
     }
 
     const options = groups.find((group) => group.name === view.group)?.options ?? [];
-    return [{ days: findAskedDays({ options, structure }), name: view.leftOut.name }];
+    const names = new Set(options.map((option) => option.name));
+
+    const tied = structure.subjects.filter((subject) =>
+      subject.onlyFor?.some((name) => names.has(name)),
+    );
+
+    return [
+      {
+        days: findAskedDays({ options: [...options, ...tied], structure }),
+        name: view.leftOut.name,
+      },
+    ];
   });
 }
 

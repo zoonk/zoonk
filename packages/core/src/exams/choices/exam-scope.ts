@@ -130,9 +130,11 @@ function countQuestions({
   subjects: readonly Subject[];
 }): number | null {
   return sumKnown(
-    listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects }).map((subject) =>
-      countSectionQuestions({ section, structure, subject }),
-    ),
+    listCountedSubjects({
+      all: structure.subjects,
+      choiceGroups: structure.choiceGroups,
+      subjects,
+    }).map((subject) => countSectionQuestions({ section, structure, subject })),
     0,
   );
 }

@@ -2,7 +2,7 @@ import { type ExamReadingFindings } from "@zoonk/ai/tasks/research/check-exam-re
 import { type ReadingCorrection } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { toNameWords } from "@zoonk/utils/name-words";
 import { nameOverlap, namesMatch } from "../../exams/_utils/name-match";
-import { listCountedSubjects } from "../../exams/choices/choice-groups";
+import { listChoiceGroups, listCountedSubjects } from "../../exams/choices/choice-groups";
 import { isWrittenOnly, isWrittenSubject } from "../../exams/mocks/written-subject";
 import {
   type BlueprintContent,
@@ -161,15 +161,47 @@ export function findWholeExamSubjects(content: BlueprintContent): ReadingProblem
 function findCountsOffTotal(content: BlueprintContent): ReadingProblem | null {
   const { edition, structure } = content;
   const total = structure.mock?.totalQuestions ?? edition.questionCount;
-  const counts = listObjectiveCounts(structure).map((subject) => subject.questions);
-  const sum = counts.reduce<number>((all, count) => all + (count ?? 0), 0);
 
-  if (total === null || counts.length === 0 || findWholeExamSubjects(content)) {
+  if (total === null || findWholeExamSubjects(content)) {
     return null;
   }
 
-  const isOff = counts.includes(null) ? sum > total : sum !== total;
-  return isOff ? { kind: "countsOffTotal", sum, total } : null;
+  const sums = listCandidateSubjects(structure).flatMap((subjects) => {
+    const counts = subjects.map((subject) => subject.questions);
+    const sum = counts.reduce<number>((all, count) => all + (count ?? 0), 0);
+    const isOff = counts.length > 0 && (counts.includes(null) ? sum > total : sum !== total);
+    return isOff ? [sum] : [];
+  });
+
+  const [sum] = sums;
+  return sum === undefined ? null : { kind: "countsOffTotal", sum, total };
+}
+
+/**
+ * The subjects each candidate sits: one list per option of a choice that changes what else its
+ * candidates sit (`onlyFor`), so a subject that leaves out an option that sits it falls short.
+ */
+function listCandidateSubjects(structure: BlueprintContent["structure"]): Subject[][] {
+  const tying = listChoiceGroups(structure).filter(
+    (group) =>
+      group.take === 1 &&
+      structure.subjects.some((subject) =>
+        group.options.some((option) => subject.onlyFor?.includes(option.name)),
+      ),
+  );
+
+  if (tying.length === 0) {
+    return [listObjectiveCounts(structure)];
+  }
+
+  return tying.flatMap((group) =>
+    group.options.map((option) =>
+      listObjectiveCounts({
+        ...structure,
+        subjects: [option, ...structure.subjects.filter((subject) => subject !== option)],
+      }),
+    ),
+  );
 }
 
 function findTotalProblems(content: BlueprintContent): ReadingProblem[] {
