@@ -120,7 +120,7 @@ export function GoalForm({
             {t("I want to")}
           </GoalFieldLabel>
 
-          <div className="st-bar-words">
+          <div className="st-bar-words group/goal">
             <GoalFieldExample id={exampleId}>{example}</GoalFieldExample>
 
             <GoalFieldText

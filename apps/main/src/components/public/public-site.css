@@ -2116,6 +2116,10 @@
   letter-spacing: -0.012em;
   white-space: nowrap;
 
+  @media (width < 64rem) {
+    font-size: 13px;
+  }
+
   & b {
     font-weight: 600;
   }
@@ -2211,27 +2215,19 @@
   }
 }
 
-/* A tool's box over the map it made; a map alone, fitted to its row. */
+/* A tool's box over the map it made; a map alone, in the middle of its row. */
 .st-plate-tool,
 .st-plate-map {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 12px;
   padding: 12px;
+}
 
-  & .st-map {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    place-items: center;
-  }
-
-  & .st-map img {
-    width: auto;
-    max-width: 100%;
-    max-height: 100%;
-    aspect-ratio: 1;
-  }
+.st-plate-map .st-map {
+  width: min(100%, 480px);
+  margin-inline: auto;
 }
 
 /* On a tablet the column is wider than a scene: plates keep the laptop's width and capture. */

@@ -106,8 +106,10 @@ export async function capturePlate({
 
   const edge = Number.isFinite(lastLine) ? Math.min(natural, lastLine + PART_MARGIN) : natural;
 
-  const height = throughBox
-    ? throughBox.y + throughBox.height + PART_MARGIN - box.y
+  const throughEnd = throughBox && throughBox.y + throughBox.height + PART_MARGIN - box.y;
+
+  const height = throughEnd
+    ? clearBelow({ edge: Math.min(throughEnd, size.cut ?? throughEnd), lines })
     : clearBelow({ edge, lines });
 
   const clip = partBox
