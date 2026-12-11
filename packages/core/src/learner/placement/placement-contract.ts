@@ -1,6 +1,6 @@
 import { type Goal } from "@zoonk/db";
 import { CEFR_LEVELS, parseCefrScore } from "@zoonk/utils/cefr";
-import { isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readCourseStart } from "../../goals/course-start-details";
@@ -218,7 +218,5 @@ export function isLevelNoneOpen(
 export function getKnownSubjects(goal: Pick<Goal, "details">): string[] {
   const known = isJsonObject(goal.details) ? goal.details.knownSubjects : null;
 
-  return Array.isArray(known)
-    ? known.filter((item): item is string => typeof item === "string")
-    : [];
+  return readStringArray(known);
 }

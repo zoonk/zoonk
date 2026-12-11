@@ -1,7 +1,6 @@
-const regionNames = new Intl.DisplayNames("en", { type: "region" });
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
 
-/** `ZZ` is what an exam with no country of its own is stored under. */
-const ANY_COUNTRY = "ZZ";
+const regionNames = new Intl.DisplayNames("en", { type: "region" });
 
 export function countryName(code: string): string {
   return code === ANY_COUNTRY ? "Any country" : (regionNames.of(code) ?? code);

@@ -135,7 +135,7 @@ function mergeRepeatedLaws(laws: readonly LessonLaw[]): LessonLaw[] {
   );
 }
 
-const YEAR = /\b(?:19|20)\d{2}\b/gu;
+export const YEAR = /\b(?:19|20)\d{2}\b/gu;
 
 /**
  * @internal "Recurrent pregnancy loss (2012)" reads "Recurrent pregnancy loss": a remembered year

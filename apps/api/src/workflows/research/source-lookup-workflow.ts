@@ -4,6 +4,7 @@ import {
   getLookupTopic,
   isOfficialSite,
 } from "@zoonk/core/library/sources/source-lookup-identity";
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getWorkflowMetadata } from "workflow";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
 import { findSourcesStep } from "./steps/find-sources-step";
@@ -22,7 +23,6 @@ import { storeSource } from "./steps/store-sources-step";
 const MAX_ADDRESSES = 3;
 
 /** A guideline is published by a body, not a country. */
-const ANY_COUNTRY = "ZZ";
 
 type Lookup = { analytics: ResearchAnalytics; replaces?: ReplacedSource; source: SourceToLookUp };
 

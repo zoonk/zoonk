@@ -3,6 +3,7 @@ import { type TaskScorer } from "@/lib/types";
 import {
   type LessonGuideline,
   type LessonLaw,
+  YEAR,
   toArticleNumber,
 } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { normalizeString } from "@zoonk/utils/string";
@@ -97,8 +98,6 @@ function checkLaw({ expected, laws }: { expected: ExpectedLaw; laws: LessonLaw[]
   ];
 }
 
-const YEAR = /\b(?:19|20)\d{2}\b/u;
-
 function checkGuideline({
   expected,
   guidelines,
@@ -150,7 +149,7 @@ function checkGuidelines({
     ...expected.flatMap((guideline) => checkGuideline({ expected: guideline, guidelines })),
     {
       label: "no edition year",
-      passed: guidelines.every((guideline) => !YEAR.test(JSON.stringify(guideline))),
+      passed: guidelines.every((guideline) => JSON.stringify(guideline).search(YEAR) === -1),
     },
   ];
 }

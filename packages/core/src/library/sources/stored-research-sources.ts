@@ -8,6 +8,7 @@ import {
   type LibraryIdentitySubject,
 } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { prisma, sql } from "@zoonk/db";
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { SOURCE_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
@@ -19,7 +20,7 @@ export type ResearchSourceTopic = "guideline" | "regulation" | "syllabus";
 export type ReplacedEdition = { opening: string | null; title: string };
 
 export type StoredSourcesRequest = {
-  /** ISO 3166-1 alpha-2, or "ZZ" when any country fits (a product, most syllabi). */
+  /** ISO 3166-1 alpha-2, or `ANY_COUNTRY` when any country fits (a product, most syllabi). */
   country: string;
   language: string;
   name: string;
@@ -29,8 +30,6 @@ export type StoredSourcesRequest = {
   /** Only a newer edition of this one is wanted, never this one again. */
   replaces?: { edition: ReplacedEdition; sourceId: string };
 };
-
-const ANY_COUNTRY = "ZZ";
 
 const NO_SOURCE = "00000000-0000-0000-0000-000000000000";
 

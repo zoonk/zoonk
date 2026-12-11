@@ -1,12 +1,12 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type PlacementQuickFormat } from "../../learner/placement/placement-quick-format";
 import { toItemExam } from "../../lookahead/item-exam";
 import { type ItemSetTarget } from "../../lookahead/item-set-targets";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { loadLearnerBlueprint } from "../exams/words/learner-exam";
 import { type FieldItemTarget } from "../items/field-items";
+import { readItemSetTitle } from "../items/item-set-content";
 import { ITEM_WRITING_SKILL_SELECT } from "../items/item-writing-skill";
 
 const MAX_ITEM_REWRITES = 5;
@@ -49,10 +49,6 @@ type FlaggedItem = {
 /** The guideline edition the group's latest flag is about. */
 function readNoticeSource(items: readonly FlaggedItem[]): string | null {
   return items.find((item) => item.sourceId)?.sourceId ?? null;
-}
-
-function readTitle(content: unknown): string | null {
-  return isJsonObject(content) && typeof content.title === "string" ? content.title : null;
 }
 
 async function toSetRewrite({
@@ -110,7 +106,7 @@ async function toSetRewrite({
         const skill = skills.find((candidate) => candidate.id === skillId);
         return skill ? [{ ...skill, exam, usedSituations: [] }] : [];
       }),
-      usedTitles: [readTitle(set.content) ?? ""].filter(Boolean),
+      usedTitles: [readItemSetTitle(set.content) ?? ""].filter(Boolean),
     },
   };
 }

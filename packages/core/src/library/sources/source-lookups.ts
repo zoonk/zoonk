@@ -1,6 +1,7 @@
 import "server-only";
 import { type SourceLookup, prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
+import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { getSourceValidUntil } from "./freshness-schedule";
 import { getMaxTextLength } from "./parse-document";
 import { retitleFileNameSource } from "./retitle-source";
@@ -21,8 +22,6 @@ import {
   loadResearchSourceCandidates,
   searchStoredResearchSources,
 } from "./stored-research-sources";
-
-const ANY_COUNTRY = "ZZ";
 
 function isFresh(lookup: Pick<SourceLookup, "checkedAt" | "kind">): boolean {
   return (
@@ -106,12 +105,6 @@ export async function recordSourceLookup({
   }
 }
 
-function readStrings(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((entry): entry is string => typeof entry === "string")
-    : [];
-}
-
 /** What a check needs to look the lookup up again; null for a law lookup kept from before plans. */
 export function toLookupToRepeat(
   lookup: Pick<SourceLookup, "issuer" | "kind" | "language" | "name" | "searchPlan">,
@@ -127,9 +120,9 @@ export function toLookupToRepeat(
     kind: lookup.kind,
     language: lookup.language,
     name: lookup.name,
-    officialDomains: readStrings(plan.officialDomains),
-    queries: readStrings(plan.queries),
-    searchTerms: readStrings(plan.searchTerms),
+    officialDomains: readStringArray(plan.officialDomains),
+    queries: readStringArray(plan.queries),
+    searchTerms: readStringArray(plan.searchTerms),
   };
 }
 
