@@ -19,6 +19,7 @@ import {
   kilobytes,
   nextApps,
   outOfOrder,
+  unscannedSheets,
 } from "./styles.mts";
 
 const USAGE = `Usage: pnpm perf:styles [--built <app> --dist <folder>]
@@ -88,7 +89,7 @@ async function pageSheetProblems({ app, work }: { app: string; work: string }) {
   });
 
   const markers = findMarkers(join(appRoot, "src", "app")).filter((marker) => !marker.root);
-  const plans = await planPageStyles({ appRoot, markers });
+  const plans = await planPageStyles({ appRoot, fullSheet: "src/app/globals.css", markers });
 
   const sheets = await inBatches(plans, async (plan) => {
     const index = plans.indexOf(plan);
@@ -111,7 +112,7 @@ async function pageSheetProblems({ app, work }: { app: string; work: string }) {
     return [
       ...(bytes > BLOCKING_CSS_BUDGET
         ? [
-            `${where} blocks on ${kilobytes(bytes)} of CSS, over ${kilobytes(BLOCKING_CSS_BUDGET)}: mark an import() that only serves a later tap with /* page-styles: later */, or split what the page draws.`,
+            `${where} blocks on ${kilobytes(bytes)} of CSS, over ${kilobytes(BLOCKING_CSS_BUDGET)}: wrap an import() that only serves a later tap in withFullStyles(), or split what the page draws.`,
           ]
         : []),
       ...(misplaced.length > 0
@@ -171,7 +172,7 @@ async function main() {
   }
 
   const apps = await nextApps();
-  const problems = [...(await sharedThemeProblems())];
+  const problems = [...(await sharedThemeProblems()), ...(await unscannedSheets())];
 
   for (const app of apps) {
     // oxlint-disable-next-line no-await-in-loop -- One app at a time keeps the compiles to a batch.

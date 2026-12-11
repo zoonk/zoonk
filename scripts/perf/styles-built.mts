@@ -112,6 +112,13 @@ export async function builtDocumentProblems({
     return text;
   };
 
+  const media = await readdir(join(root, "static", "media")).catch(() => []);
+  const fullAsset = media.find((file) => /^globals\.[^/]+\.css$/u.test(file));
+
+  const fullClasses = fullAsset
+    ? sheetClasses(await read(`/_next/static/media/${fullAsset}`))
+    : new Set();
+
   const problems = await Promise.all(
     documents.map(async (document) => {
       const html = await readFile(document, "utf8");
@@ -120,8 +127,16 @@ export async function builtDocumentProblems({
       const where = document.slice(join(root, "server", "app").length + 1);
       const found: string[] = [];
 
-      // The error document loads its styles with its content, since every page ships it.
-      if (pageStyles && !html.includes("data-page-styles=") && !where.startsWith("_global-error")) {
+      // The error document loads its styles with its content, since every page ships it, and Next's
+      // own documents draw with inline styles, so only a document drawing the app's classes counts.
+      const drawsAppClasses = [...documentClasses(html)].some((name) => fullClasses.has(name));
+
+      if (
+        pageStyles &&
+        drawsAppClasses &&
+        !html.includes("data-page-styles=") &&
+        !where.startsWith("_global-error")
+      ) {
         found.push(
           `${where} links none of the app's sheets, so it draws unstyled: check that the build wrote .page-styles/manifest.js and that the root layout renders <PageStylesRoot>.`,
         );
@@ -164,7 +179,7 @@ export async function builtDocumentProblems({
 
         if (missing.length > 0) {
           found.push(
-            `${where} draws ${missing.slice(0, LISTED_CLASSES).join(", ")} without its own sheet's rules: the file using them isn't in the page's imports, or its import() is marked page-styles: later.`,
+            `${where} draws ${missing.slice(0, LISTED_CLASSES).join(", ")} without its own sheet's rules: the file using them isn't in the page's imports, or its import() is wrapped in withFullStyles.`,
           );
         }
       }
@@ -173,5 +188,12 @@ export async function builtDocumentProblems({
     }),
   );
 
-  return problems.flat();
+  const missingFull =
+    pageStyles && !fullAsset
+      ? [
+          `${dist} has no full sheet in static/media: check that the build wrote .page-styles/manifest.js.`,
+        ]
+      : [];
+
+  return [...missingFull, ...problems.flat()];
 }

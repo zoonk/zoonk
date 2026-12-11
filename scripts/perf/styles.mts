@@ -194,3 +194,54 @@ export async function foreignSources(app: string): Promise<string[]> {
 
   return problems.flat();
 }
+
+const SHARED_THEME_IMPORT = '@import "@zoonk/ui/styles/globals.css"';
+
+async function workspaceSheets() {
+  const workspaces = await Promise.all(
+    ["apps", "packages"].map(async (group) => {
+      const names = await readdir(join(ROOT, group));
+      return names.map((name) => join(ROOT, group, name, "src"));
+    }),
+  );
+
+  const sheets = await Promise.all(
+    workspaces.flat().map(async (src) => {
+      const files = await readdir(src, { recursive: true }).catch(() => []);
+      return files.filter((file) => file.endsWith(".css")).map((file) => join(src, file));
+    }),
+  );
+
+  return sheets.flat();
+}
+
+/**
+ * Each stylesheet that imports the shared theme but scans no files, so it draws without any
+ * utility: the theme scans nothing, and each entry lists its own folder and the packages it renders.
+ * A sheet another sheet imports, such as Main's theme, gets its sources from that one.
+ */
+export async function unscannedSheets(): Promise<string[]> {
+  const sheets = await workspaceSheets();
+
+  const texts = new Map(
+    await Promise.all(sheets.map(async (sheet) => [sheet, await readFile(sheet, "utf8")] as const)),
+  );
+
+  const imported = new Set(
+    [...texts].flatMap(([sheet, text]) =>
+      [...text.matchAll(/@import\s+"(?<path>\.[^"]+)"/gu)].map((match) =>
+        resolve(dirname(sheet), match.groups?.path ?? ""),
+      ),
+    ),
+  );
+
+  return [...texts]
+    .filter(
+      ([sheet, text]) =>
+        text.includes(SHARED_THEME_IMPORT) && !text.includes("@source") && !imported.has(sheet),
+    )
+    .map(
+      ([sheet]) =>
+        `${relative(ROOT, sheet)} imports the shared theme but scans no files, so it has no utilities: add @source lines for its own folder and the packages it renders.`,
+    );
+}
