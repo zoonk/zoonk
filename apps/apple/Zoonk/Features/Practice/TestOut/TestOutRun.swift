@@ -78,7 +78,7 @@ struct TestOutRun: View {
               : LocalizedStringResource(
                 "Next", table: "Practice",
                 comment: "[navigation-action] Moves to a test's next question."),
-            isBusy: isPending && ended && sentBy == .check,
+            isBusy: isPending && ended && sentBy != .notSure,
             isDisabled: picked == nil || locked
           ) {
             if let picked { answer(picked, to: question, by: .check) }

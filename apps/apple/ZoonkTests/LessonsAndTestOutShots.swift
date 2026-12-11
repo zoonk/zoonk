@@ -6,7 +6,8 @@ import XCTest
 @testable import Zoonk
 
 /// Review pictures of Your lessons on both tabs, with a plan's subjects as the Completed tab's
-/// filter, and of a test-out's first question, written only on demand:
+/// filter, of a test-out's first question, and of one reopened with every answer saved but no
+/// result, written only on demand:
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test-mac ONLY_TESTING=ZoonkTests/LessonsAndTestOutShots`.
 @MainActor
 final class LessonsAndTestOutShots: XCTestCase {
@@ -46,6 +47,13 @@ final class LessonsAndTestOutShots: XCTestCase {
           onReport: {}, onAnswer: { _ in }, onRetry: {}, onStop: {}),
         to: folder.appending(path: "ios-test-out-first-question-\(lessons).png"))
     }
+
+    try await write(
+      TestOutRun(
+        title: "Test: Cells", sittingID: "sitting", questions: [question, question],
+        labels: .trueFalse, lessonsAhead: 4, given: 2, isPending: false, failures: 1,
+        onReport: {}, onAnswer: { _ in }, onRetry: {}, onStop: {}),
+      to: folder.appending(path: "ios-test-out-reopened-unfinished.png"))
   }
 
   private func write(_ view: some View, to file: URL) async throws {
