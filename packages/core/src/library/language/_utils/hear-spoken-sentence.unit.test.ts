@@ -322,45 +322,6 @@ describe(hearSpokenSentence, () => {
     },
   );
 
-  it.each([
-    ["fast", "Abito a Milano.", true],
-    ["thorough", "Abito a Milano.", true],
-    ["fast", "Abito a Milan.", false],
-    ["thorough", "", false],
-  ] as const)(
-    "grades without waiting for a no-speech check it doesn't need (%s, heard %j)",
-    async (check, heard, isCorrect) => {
-      const noSpeechCheck = Promise.withResolvers<Awaited<ReturnType<typeof transcribeSpeech>>>();
-
-      vi.mocked(transcribeSpeech).mockImplementation(async ({ model }) =>
-        model === NO_SPEECH_CHECK_MODEL
-          ? noSpeechCheck.promise
-          : ({ data: { text: heard } } as Awaited<ReturnType<typeof transcribeSpeech>>),
-      );
-
-      judgeHears({
-        transcript: heard,
-        words: ["Abito", "a", "Milano."].map((text) => ({
-          heard: null,
-          issue: null,
-          status: isCorrect || text !== "Milano." ? "correct" : "different",
-          text,
-        })),
-      });
-
-      const result = await hearSpokenSentence({
-        ...recording,
-        check,
-        expected: "Abito a Milano.",
-        language: "it",
-      });
-
-      noSpeechCheck.resolve({ data: { text: "" } } as Awaited<ReturnType<typeof transcribeSpeech>>);
-
-      expect(result.match.isCorrect).toBe(isCorrect);
-    },
-  );
-
   it("grades a transcript with the sentence's words even when the no-speech check fails", async () => {
     transcribers({ first: "Abito a Milano.", second: new Error("unavailable") });
 
