@@ -15,7 +15,7 @@ A new model is worth checking only where it could win. For each task, compare th
 
 - Cheaper than the incumbent and not much weaker: check it, since a tie goes to the cheaper model.
 - Pricier: check it only for a task whose priorities put quality first and where the incumbent has known weaknesses.
-- Same price, same tier: check it only where its family has shown a strength the task needs.
+- Same price, same tier: check it only where its family has shown a strength the task needs, or where it is a newer version of a model in the task's chain, which wins a tie on speed or, failing that, on being newer.
 - A task whose output code fully checks (classifiers, extractors) needs only its code checks, never a reader.
 
 Write the list of tasks you'll check and the reason for each skip in your report.

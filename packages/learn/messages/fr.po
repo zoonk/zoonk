@@ -11593,19 +11593,14 @@ msgid "{document, select, notice {Upload the notice} other {Upload the official 
 msgstr "{document, select, notice {Importer l’avis} other {Importer le guide officiel}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "cB_KEz"
-msgid "{document, select, notice {What we found didn't match the exam's details. Upload the official notice so your plan follows the real exam.} other {What we found didn't match the exam's details. Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {Ce que nous avons trouvé ne correspondait pas aux détails de l’examen. Importe l’avis officiel pour que ton plan corresponde à l’examen réel.} other {Ce que nous avons trouvé ne correspondait pas aux détails de l’examen. Importe le guide officiel pour que ton plan corresponde à l’examen réel.}}"
+msgctxt "RZpl4N"
+msgid "{document, select, notice {Upload the official notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
+msgstr "{document, select, notice {Importe l’avis officiel pour que ton plan corresponde à l’examen réel.} other {Importe le guide officiel pour que ton plan corresponde à l’examen réel.}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "A41MLb"
 msgid "We couldn't confirm the exam's details"
 msgstr "Nous n’avons pas pu confirmer les détails de l’examen"
-
-#: src/research/upload-request-card.tsx
-msgctxt "OqDyDx"
-msgid "{document, select, notice {Upload the notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {Importe l’avis pour que ton plan corresponde à l’examen réel.} other {Importe le guide officiel pour que ton plan corresponde à l’examen réel.}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "zCVbez"

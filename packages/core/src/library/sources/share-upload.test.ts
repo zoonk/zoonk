@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { del, get } from "@vercel/blob";
+import { del } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -13,6 +13,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getOnboardingDraft } from "../../view-models/onboarding/get-onboarding-draft";
 import { linkGoalToResearchSources } from "../exams/exam-learners";
@@ -136,7 +137,7 @@ describe(shareSourceUpload, () => {
     expect(del).not.toHaveBeenCalled();
   });
 
-  it("reads a shared image from the publisher's address, so research reads it as updated there", async () => {
+  it("reads a shared image as its publisher serves it now, never the learner's file", async () => {
     const user = await userFixture();
     const learnerBytes = new TextEncoder().encode(`PNG ${randomUUID()}`);
     const contentHash = hashDocument({ bytes: learnerBytes, text: null });
@@ -155,22 +156,7 @@ describe(shareSourceUpload, () => {
       visibility: "private",
     });
 
-    vi.mocked(get).mockImplementation(async () => ({
-      blob: {
-        cacheControl: "",
-        contentDisposition: "",
-        contentType: "image/png",
-        downloadUrl: blobUrl,
-        etag: "etag",
-        pathname: blobUrl,
-        size: learnerBytes.byteLength,
-        uploadedAt: new Date(),
-        url: blobUrl,
-      },
-      headers: new Headers(),
-      statusCode: 200,
-      stream: new Response(learnerBytes).body!,
-    }));
+    keepPrivateBlobsInMemory({ [blobUrl]: { bytes: learnerBytes, contentType: "image/png" } });
 
     servePublisherImage(learnerBytes);
 

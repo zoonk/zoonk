@@ -1,7 +1,6 @@
 import "server-only";
 import { decideBoolean } from "../../evaluate/decisions";
 import { type EvaluationRunDetails, evaluateQuestions } from "../../evaluate/evaluate-questions";
-import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import chapterLessonRules from "./library-identity-chapter-lesson.prompt.md";
 import courseItemRules from "./library-identity-course-items.prompt.md";
@@ -23,10 +22,11 @@ import {
 export const LIBRARY_IDENTITY_MIN_PROBABILITY = 0.6;
 
 /**
- * On 43 cases (8 Nov 2026), Jev got 42 (EN 21/21, PT 21/22) at $0.1310 per 1k decisions; Elephant
- * kept all 22 rejections and 19 of 21 reuses. Decider Flash cost $0.0292 but missed one more reuse,
- * and each miss writes content the Library already has.
+ * On 48 cases × 3 runs (11 Dec 2026), Decider V1.3 and Elephant got 141 of 144 (EN 63/63, PT 78/81)
+ * at $0.0655 and $0.1177 per 1k decisions, Jev 140 at $0.1476 and Decider Flash V1.3 138. Each
+ * missed reuse writes content the Library already has.
  */
+const EVALUATION_MODEL = "perplexity/pplx-decider-v1.3";
 const FALLBACK_EVALUATION_MODEL = "baseten/elephant-1";
 
 const REUSE_CRITERIA: Readonly<Record<LibraryIdentityKind, { false: string; true: string }>> = {
@@ -109,7 +109,7 @@ export async function evaluateLibraryIdentityCandidates({
   analytics,
   candidates,
   fallbackModel = FALLBACK_EVALUATION_MODEL,
-  model = JEV_MODEL_ID,
+  model = EVALUATION_MODEL,
   subject,
 }: {
   analytics?: AiGenerationContext;

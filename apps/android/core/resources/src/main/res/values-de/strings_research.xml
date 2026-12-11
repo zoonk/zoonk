@@ -10,13 +10,11 @@
   "research_guide_title": "8af0d488bd7057c3457551c6d7f26318c00fae90a9dc24aa075f81bd28d61964",
   "research_not_now": "7829d3cd1e71513744ff61c0a182675de356e8319e2ce92e7f8aa5cc0a89e621",
   "research_notice_action": "08d8ca579c489e9c990c6273b0b0abb504f72aa74d84079e9e1b29bb0b0ccd95",
-  "research_notice_body": "da5fa39549c11604d48a456bc6d10e7c5eee9e30d78918b0e07ded04959da08a",
+  "research_notice_body": "7c73f20ca40720222de7b14660542bcd4ca3b7e52b71079af65a7375c12a1f25",
   "research_notice_title": "21f14f7f7af366a82649ed58323fea8cd31e1c475b06cd826e059e9a0aba3724",
   "research_source_action": "5e20b981beb53bbebeed1037836e846a61c25fd97a7fde59585b775533936ca4",
   "research_source_body": "4243d6690c5ef84d7e999435d4470e77ebfff91902bd571c197c14562f783a91",
   "research_source_title": "36889f66a4a822a99fe2da05baceb6ddfa361abe6e15538ef5452d050cf2b733",
-  "research_unverified_guide_body": "ee5e224b100124842c3d38082e1cedba5ce59953bc85dd87454db44a4519bc42",
-  "research_unverified_notice_body": "1c24f3ad378a6a45675a37c26e838be2fab00fcf44bd52523fc10ce8f39ed991",
   "research_unverified_title": "37409c7c2043ad087a22f0ba3b5fa0908a892106a154db77bba667912c2a520a",
   "research_upload_label": "b6ca929ec292d5a2f7fc95f15da93cbe0e121d33b8d460f48f03e5eabe94ad33",
   "research_upload_open": "3f8c3b773efe967d87043ab786da22f19542f47d9d7597e723535e9e482f2d2a",
@@ -41,14 +39,12 @@
     <string name="research_source_action">Dokument hochladen</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">Wir konnten die offizielle Prüfungsankündigung nicht finden</string>
-    <string name="research_notice_body">Lad die Prüfungsausschreibung hoch, damit dein Plan zur tatsächlichen Prüfung passt.</string>
+    <string name="research_notice_body">Lade die offizielle Ausschreibung hoch, damit dein Plan zur tatsächlichen Prüfung passt.</string>
     <string name="research_notice_action">Prüfungsausschreibung hochladen</string>
     <string name="research_guide_title">Wir konnten den offiziellen Leitfaden nicht finden</string>
     <string name="research_guide_body">Lad den offiziellen Prüfungsleitfaden hoch, damit dein Plan zur tatsächlichen Prüfung passt.</string>
     <string name="research_guide_action">Offiziellen Leitfaden hochladen</string>
     <string name="research_unverified_title">Wir konnten die Angaben zur Prüfung nicht bestätigen</string>
-    <string name="research_unverified_notice_body">Was wir gefunden haben, passte nicht zu den Angaben zur Prüfung. Lad die offizielle Prüfungsausschreibung hoch, damit dein Plan zur tatsächlichen Prüfung passt.</string>
-    <string name="research_unverified_guide_body">Was wir gefunden haben, passte nicht zu den Angaben zur Prüfung. Lad den offiziellen Prüfungsleitfaden hoch, damit dein Plan zur tatsächlichen Prüfung passt.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Was sich geändert hat</string>
 </resources>
