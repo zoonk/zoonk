@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Locator, type Page, expect } from "@playwright/test";
-import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { prisma } from "@zoonk/db";
 import {
   goalFixture,

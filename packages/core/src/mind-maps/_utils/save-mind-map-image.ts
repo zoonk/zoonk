@@ -3,7 +3,7 @@ import { getPrivateImageFolder } from "@zoonk/utils/user-blobs";
 import sharp from "sharp";
 import { optimizeImage } from "../../images/optimize-image";
 import { uploadImage } from "../../images/upload-image";
-import { MIND_MAP_THUMBNAIL_WIDTH } from "../mind-map-contract";
+import { MIND_MAP_THUMBNAIL_WIDTH } from "../mind-map-thumbnail";
 
 export type SavedMindMapImage = {
   height: number;

@@ -13,7 +13,7 @@ import { updateMemoryFact } from "../memory/update-memory-fact";
 import { updateMemorySettings } from "../memory/update-memory-settings";
 import { changeOwnLevel } from "../plans/change-own-level";
 import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
-import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-rules";
 import { skipProfileQuestions } from "../profile/questions/skip-profile-questions";
 import { loadGoalCountryViews } from "./_utils/goal-country-views";
 import { judgeGoalAudience, saveGoalAudienceVerdict } from "./goal-audience-judgment";

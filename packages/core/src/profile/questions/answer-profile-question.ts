@@ -23,12 +23,8 @@ import {
 } from "./_utils/profile-question-state";
 import { writeProfileAnswer } from "./_utils/write-profile-answer";
 import { parseProfileAnswer, reconcileToolAnswer } from "./profile-answer-normalization";
-import {
-  PROFILE_QUESTION_VERSIONS,
-  type ProfileAnswerInput,
-  type ProfileQuestionView,
-  isBiographyQuestion,
-} from "./profile-question-contract";
+import { type ProfileAnswerInput, type ProfileQuestionView } from "./profile-question-contract";
+import { PROFILE_QUESTION_VERSIONS, isBiographyQuestion } from "./profile-question-rules";
 
 export type ProfileAnswerResult =
   | { status: "saved"; changed: boolean; question: ProfileQuestionView }

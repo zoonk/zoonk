@@ -1,4 +1,4 @@
-import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { type OnboardingAnswer } from "../onboarding-actions";

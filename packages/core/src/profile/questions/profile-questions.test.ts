@@ -23,7 +23,8 @@ import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answe
 import { getPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { answerProfileQuestion } from "./answer-profile-question";
 import { getProfileQuestions } from "./get-profile-questions";
-import { PROFILE_QUESTIONS, profileAnswerInputSchema } from "./profile-question-contract";
+import { profileAnswerInputSchema } from "./profile-question-contract";
+import { PROFILE_QUESTIONS } from "./profile-question-rules";
 import { skipProfileQuestions } from "./skip-profile-questions";
 
 async function learner() {

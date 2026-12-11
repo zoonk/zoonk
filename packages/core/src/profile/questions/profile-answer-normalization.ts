@@ -3,11 +3,11 @@ import { normalizeProfileFavorites, splitProfileFavorites } from "./profile-favo
 import { GENERAL_TOOL_IDS } from "./profile-option-ids";
 import { PROFILE_CONTENT } from "./profile-options";
 import {
-  MAX_PROFILE_TOOL_PICKS,
   type ProfileAnswerInput,
   type ProfileQuestionView,
   profileAnswerInputSchema,
 } from "./profile-question-contract";
+import { MAX_PROFILE_TOOL_PICKS } from "./profile-question-rules";
 
 type ToolAnswer = Extract<ProfileAnswerInput, { question: "tools" }>;
 

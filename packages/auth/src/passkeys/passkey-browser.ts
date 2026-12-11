@@ -1,10 +1,6 @@
 import { startAuthentication } from "@simplewebauthn/browser";
 import { safeAsync } from "@zoonk/utils/error";
-import {
-  type PasskeyApprovalOptions,
-  type PasskeyAssertion,
-  passkeyAssertionSchema,
-} from "./passkey-approval-contract";
+import { type PasskeyApprovalOptions, type PasskeyAssertion } from "./passkey-approval-contract";
 
 /**
  * Asks the browser for one of the person's passkeys to sign `options`' challenge. Null when they
@@ -13,9 +9,13 @@ import {
 export async function signWithPasskey(
   options: PasskeyApprovalOptions,
 ): Promise<PasskeyAssertion | null> {
+  // The check loads while the browser's prompt is open; awaiting it first could cost the prompt its tap.
+  const contract = safeAsync(() => import("./passkey-approval-contract"));
+
   // oxlint-disable-next-line zoonk/no-silent-catch -- A person who cancels or has no passkey here answers null, as documented above.
   const { data } = await safeAsync(() => startAuthentication({ optionsJSON: options }));
+  const { data: schemas } = await contract;
 
-  const assertion = passkeyAssertionSchema.safeParse(data);
-  return assertion.success ? assertion.data : null;
+  const assertion = schemas?.passkeyAssertionSchema.safeParse(data);
+  return assertion?.success ? assertion.data : null;
 }

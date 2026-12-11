@@ -4,7 +4,7 @@ import { type CourseStart, readCourseStart } from "../../goals/course-start-deta
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { isPlacementSkipped } from "../../learner/placement/placement-contract";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { isProfileQuestion } from "../../profile/questions/profile-question-contract";
+import { isProfileQuestion } from "../../profile/questions/profile-question-rules";
 import {
   ONBOARDING_QUESTIONS,
   type OnboardingDateProblem,
