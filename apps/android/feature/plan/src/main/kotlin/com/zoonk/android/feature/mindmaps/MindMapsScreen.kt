@@ -55,6 +55,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -66,6 +67,7 @@ import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.OpeningDay
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
@@ -119,10 +121,12 @@ fun MindMapsScreen(
     }
     val yours =
         own.value?.let { listed ->
-            YoursTab(listed.mindMaps, open = { navigator.open(AppRoute.OwnMindMap(it.toString())) }, maker = makerBox, newMap = {
-                newMap =
-                    true
-            })
+            YoursTab(
+                listed.mindMaps,
+                open = { navigator.open(AppRoute.OwnMindMap(it.toString())) },
+                maker = makerBox,
+                newMap = { newMap = true },
+            )
         }
     FollowOwnWhileOnItsWay(
         app.ownMindMaps.list,
@@ -189,9 +193,9 @@ internal fun OwnMindMapsPage(
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         columnWidth = DETAIL_PAGE_WIDTH,
     ) { padding ->
-        MapsColumn(yours.newMapBar(), Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) { column ->
+        MapsColumn(null, Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) { column ->
             LazyColumn(column, contentPadding = pagePadding()) {
-                item(key = "hero", contentType = "hero") { PageTitleRow(title) }
+                item(key = "hero", contentType = "hero") { MindMapsTitle(title, yours.newMap.takeIf { yours.maps.isNotEmpty() }) }
                 yoursTab(yours)
             }
         }
@@ -216,19 +220,27 @@ private fun MapsColumn(
     }
 }
 
-/** New map, the page's main action once the learner has maps; before that the box itself is the page. */
-internal fun YoursTab.newMapBar(): (@Composable ColumnScope.() -> Unit)? =
-    if (maps.isEmpty()) {
-        null
-    } else {
-        {
-            TaskActions { main ->
-                Button(onClick = newMap, modifier = main, leadingIcon = { ButtonIcon(R.drawable.ic_add) }) {
-                    Text(stringResource(R.string.mindmaps_new_map))
-                }
-            }
+/**
+ * Main's `MindMapsTitle`: the page's title, and New map at its end, small, as a page's own action is where no bar holds
+ * it; [newMap] is null where the maker's box shows under the title, which makes it needless.
+ */
+@Composable
+internal fun MindMapsTitle(
+    title: String,
+    newMap: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    PageTitleRow(title, modifier, verticalAlignment = Alignment.CenterVertically) {
+        newMap?.let {
+            OutlinedButton(
+                onClick = it,
+                Modifier.weight(1f, fill = false),
+                size = ButtonSize.Small,
+                leadingIcon = { ButtonIcon(R.drawable.ic_add) },
+            ) { Text(stringResource(R.string.mindmaps_new_map)) }
         }
     }
+}
 
 @Composable
 internal fun MindMapsContent(
@@ -411,14 +423,10 @@ internal fun MindMapsPage(
 
     val study = { actions.study(tab, null) }.takeIf { !showsYours && mindMaps.listedSaves(state.saves).deck(tab).isNotEmpty() }
     val studyBar: (@Composable ColumnScope.() -> Unit)? =
-        if (showsYours) {
-            yours.newMapBar()
-        } else {
-            study?.let {
-                {
-                    TaskActions { main ->
-                        Button(onClick = it, modifier = main) { Text(stringResource(R.string.mindmaps_study)) }
-                    }
+        study?.let {
+            {
+                TaskActions { main ->
+                    Button(onClick = it, modifier = main) { Text(stringResource(R.string.mindmaps_study)) }
                 }
             }
         }
@@ -454,7 +462,11 @@ internal fun MindMapsPage(
             MapsColumn(studyBar, Modifier.fillMaxSize()) { column ->
                 LazyColumn(column, listState, pagePadding()) {
                     item(key = "hero", contentType = "hero") {
-                        PageTitleRow(title, Modifier.padding(bottom = 16.dp))
+                        MindMapsTitle(
+                            title,
+                            yours?.newMap.takeIf { !(showsYours && yours.maps.isEmpty()) },
+                            Modifier.padding(bottom = 16.dp),
+                        )
                     }
                     stickyHeader(key = "tabs", contentType = "tabs") {
                         MindMapsTabs(tab.takeUnless { showsYours }, mindMaps.tabCounts(state.saves), yours?.maps?.size) { picked = it }

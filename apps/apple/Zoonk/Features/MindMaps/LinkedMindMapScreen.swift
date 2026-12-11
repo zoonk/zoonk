@@ -178,7 +178,7 @@ private struct LinkedMapPage: View {
   }
 
   private func pictureButton(_ url: URL) -> some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
 
     return Button {
       zoom(url)
@@ -187,6 +187,10 @@ private struct LinkedMapPage: View {
         .aspectRatio(1, contentMode: .fit)
         .clipShape(shape)
         .overlay(shape.strokeBorder(.border))
+        .overlay(alignment: .bottomTrailing) {
+          OpensFullSizeMark()
+            .padding(12)
+        }
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
     }

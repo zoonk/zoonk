@@ -15,6 +15,8 @@
     <string name="mindmaps_alt">Mind map: %1$s. %2$s</string>
     <string name="mindmaps_alt_sentence">Mind map: %1$s %2$s</string>
     <string name="mindmaps_as_text">As text</string>
+    <!-- A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them. -->
+    <string name="mindmaps_read_as_text">Read as text</string>
     <string name="mindmaps_row_title">Mind map</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">A mind map of its main ideas</string>
@@ -65,8 +67,8 @@
     <!-- Button on the Mind maps page that starts studying its maps. -->
     <string name="mindmaps_study">Study maps</string>
     <string name="mindmaps_create_all">Create all</string>
-    <!-- Heading over the chapters whose mind map hasn't been made yet. -->
-    <string name="mindmaps_other_chapters">No map yet</string>
+    <!-- Heading over the chapters whose mind map hasn't been made yet, each with a button that makes it. -->
+    <string name="mindmaps_other_chapters">Chapters without a map</string>
     <!-- A tab's name: the mind maps of the goal's chapters, one per chapter. -->
     <string name="mindmaps_tab_chapters">Chapter maps</string>
     <!-- A tab's name: the small mind maps of single lessons, grouped by chapter. -->
@@ -148,8 +150,6 @@
     <string name="mindmaps_maker_placeholder">photosynthesis</string>
     <string name="mindmaps_make">Make my map</string>
     <string name="mindmaps_your_map">Your mind map</string>
-    <!-- Read by TalkBack on the lock over a map's thumbnail: only the learner can open it. -->
-    <string name="mindmaps_private">Private</string>
     <string name="mindmaps_link_copied">Link copied</string>
     <string name="mindmaps_share">Share</string>
     <string name="mindmaps_share_title">Share this map</string>
@@ -164,6 +164,10 @@
     <string name="mindmaps_not_drawn">We haven\'t drawn this one yet</string>
     <!-- Under a mind map in the learner's list while it's still being made. -->
     <string name="mindmaps_own_being_made">Being made</string>
+    <!-- Under a mind map in the learner's list made from their own material: only they can open it. -->
+    <string name="mindmaps_only_you">Only you can see it</string>
+    <!-- Under a mind map in the learner's list that only they can open, made from their own material, whose link they shared: anyone with the link can see it. -->
+    <string name="mindmaps_shared_by_link">Shared by link</string>
     <!-- A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill. Sits under a third of a phone's width. -->
     <string name="mindmaps_stage_understanding">Understanding</string>
     <!-- A step under a progress bar while a mind map is made: its outline of ideas is being written. Not a school subject or a language skill. Sits under a third of a phone's width. -->
@@ -176,10 +180,14 @@
     <string name="mindmaps_download_png">Download as PNG</string>
     <!-- After the link “Create a free account”, under a mind map a visitor made without one. -->
     <string name="mindmaps_to_keep_it">to keep it.</string>
-    <!-- After the link “Create a free account”, when a visitor without one asks for another new mind map or their map isn't drawn yet. -->
+    <!-- After the link “Create a free account”, when a visitor without one asks for another new mind map. -->
     <string name="mindmaps_to_make_more">to make more maps.</string>
-    <!-- After the link “Subscribe”, when a learner's map isn't drawn yet. -->
-    <string name="mindmaps_to_make_more_now">to make more maps now.</string>
+    <!-- Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows. -->
+    <string name="mindmaps_used_up">You\'ve used your mind maps. Subscribe to make this one now.</string>
+    <!-- Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can. -->
+    <string name="mindmaps_used_up_guest">You\'ve made all the maps you can without an account.</string>
+    <!-- Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made. -->
+    <string name="mindmaps_open_now">Maps you can open now</string>
     <string name="mindmaps_subscribe">Subscribe</string>
     <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
     <string name="mindmaps_no_more_for_now">No more new mind maps for now.</string>
@@ -196,6 +204,8 @@
     <string name="mindmaps_link_stopped">The link no longer opens this map.</string>
     <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
     <string name="mindmaps_understand_title">understand %1$s</string>
+    <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””. -->
+    <string name="mindmaps_learn_about_question">learn about “%1$s”</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">Make your own</string>
 </resources>

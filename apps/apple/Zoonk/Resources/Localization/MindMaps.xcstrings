@@ -60,71 +60,6 @@
         }
       }
     },
-    "%@ %@" : {
-      "comment" : "[joined-parts] A private mind map's title, then a lock that says only the learner can see it",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        }
-      }
-    },
     "%lld chapters with no map" : {
       "comment" : "The one row the chapters without a map fold behind once no new map can start",
       "localizations" : {
@@ -1595,7 +1530,6 @@
       }
     },
     "As text" : {
-      "comment" : "Shows a mind map as text under it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1944,6 +1878,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ünite haritaları %lld"
+          }
+        }
+      }
+    },
+    "Chapters without a map" : {
+      "comment" : "Heading over the chapters whose mind map hasn't been made yet, each with a button that makes it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapitel ohne Mindmap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capítulos sin mapa mental"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapitres sans carte mentale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitoli senza mappa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マップがまだない章"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마인드맵이 없는 챕터"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozdziały bez mapy myśli"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capítulos sem mapa mental"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haritası olmayan üniteler"
           }
         }
       }
@@ -3178,6 +3171,65 @@
         }
       }
     },
+    "learn about “%@”" : {
+      "comment" : "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwas über „%@“ lernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aprender sobre “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en apprendre plus sur « %@ »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "approfondire “%@”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」について学ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”에 대해 배우기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zgłębić temat „%@”"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aprender sobre “%@”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” hakkında öğrenmek"
+          }
+        }
+      }
+    },
     "Lesson maps %lld" : {
       "comment" : "Tab of lesson maps, with how many open",
       "localizations" : {
@@ -3532,61 +3584,61 @@
         }
       }
     },
-    "Maps close to it" : {
-      "comment" : "Public maps close to one not drawn, free to open",
+    "Maps you can open now" : {
+      "comment" : "Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ähnliche Mindmaps"
+            "value" : "Jetzt verfügbare Mindmaps"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapas parecidos"
+            "value" : "Mapas que puedes abrir ahora"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cartes similaires"
+            "value" : "Cartes mentales disponibles"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappe simili"
+            "value" : "Mappe che puoi aprire ora"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "似ているマインドマップ"
+            "value" : "今すぐ開けるマップ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비슷한 마인드맵"
+            "value" : "지금 열어 볼 수 있는 마인드맵"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podobne mapy"
+            "value" : "Mapy dostępne teraz"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapas parecidos com este"
+            "value" : "Mapas que você pode abrir agora"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benzer haritalar"
+            "value" : "Şimdi açabileceğin haritalar"
           }
         }
       }
@@ -4125,65 +4177,6 @@
         }
       }
     },
-    "No map yet" : {
-      "comment" : "Heading over the chapters whose mind map hasn't been made yet.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine Mindmap"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay mapa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore de carte mentale"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna mappa per ora"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マップはまだありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 마인드맵 없음"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie ma jeszcze mapy"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda sem mapa"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz harita yok"
-          }
-        }
-      }
-    },
     "No mind maps to study here yet." : {
       "comment" : "The reader opened on a tab without maps that open",
       "localizations" : {
@@ -4416,6 +4409,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz kaydedilmiş bir şey yok"
+          }
+        }
+      }
+    },
+    "Only you can see it" : {
+      "comment" : "Under a mind map in the learner's list made from their own material: only they can open it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur du kannst sie sehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tú puedes verlo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toi seul peux la voir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visibile solo a te"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分だけが見られます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나만 볼 수 있어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko ty możesz ją zobaczyć"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só você pode ver"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca sen görebilirsin"
           }
         }
       }
@@ -4884,6 +4936,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öncekine dön"
+          }
+        }
+      }
+    },
+    "Read as text" : {
+      "comment" : "A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Text lesen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer como texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire en texte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggi come testo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストで読む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트로 보기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czytaj jako tekst"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ler como texto"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin olarak oku"
           }
         }
       }
@@ -5531,6 +5642,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu haritayı paylaş"
+          }
+        }
+      }
+    },
+    "Shared by link" : {
+      "comment" : "Under a mind map in the learner's list that only they can open, made from their own material, whose link they shared: anyone with the link can see it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per Link geteilt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartido mediante enlace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagée par lien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condivisa tramite link"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクで共有中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크로 공유됨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępniono przez link"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhado por link"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantısı paylaşıldı"
           }
         }
       }
@@ -6357,7 +6527,7 @@
       }
     },
     "to make more maps." : {
-      "comment" : "After the link “Create a free account”, when a visitor without one asks for another new mind map.\nAfter the link “Create a free account”, when a visitor's map isn't drawn yet and they have no account.",
+      "comment" : "After the link “Create a free account”, when a visitor without one asks for another new mind map.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7408,6 +7578,124 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "You've made all the maps you can without an account." : {
+      "comment" : "Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast alle Mindmaps erstellt, die ohne Konto möglich sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya creaste todos los mapas mentales que puedes sin una cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as créé toutes les cartes mentales possibles sans compte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai creato tutte le mappe che puoi senza un account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントなしで作れるマップはすべて作成しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 없이 만들 수 있는 마인드맵을 모두 만들었어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utworzono już wszystkie mapy myśli dostępne bez konta."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você já criou todos os mapas mentais que pode sem ter uma conta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap açmadan oluşturabileceğin tüm haritaları oluşturdun."
+          }
+        }
+      }
+    },
+    "You've used your mind maps. Subscribe to make this one now." : {
+      "comment" : "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast dein Mindmap-Kontingent aufgebraucht. Abonniere, um diese jetzt zu erstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya usaste tus mapas mentales. Suscríbete para crear este mapa ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as utilisé tes cartes mentales. Abonne-toi pour créer celle-ci maintenant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai usato tutte le mappe mentali a tua disposizione. Abbonati per crearla ora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成できるマップをすべて作成しました。今すぐこのマップを作るには、サブスクリプションに登録してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마인드맵 이용 횟수를 모두 썼어요. 지금 이 마인드맵을 만들려면 구독해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykorzystano limit map myśli. Wykup pakiet, aby utworzyć tę mapę teraz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você atingiu o limite de mapas mentais. Assine para criar este agora."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harita hakkını kullandın. Bunu şimdi oluşturmak için abone ol."
           }
         }
       }

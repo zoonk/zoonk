@@ -3,12 +3,9 @@ package com.zoonk.android.feature.mindmaps
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,10 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -85,49 +80,36 @@ internal fun LazyListScope.yoursTab(yours: YoursTab) {
 internal fun ownMapTitle(map: OwnMindMap): String =
     map.title ?: map.outline?.title ?: map.words ?: stringResource(R.string.mindmaps_your_map)
 
-/** A map of the learner's: its picture or a quiet square, its title with a lock when it's private, and "Being made" while it's on its way. */
+/** A map of the learner's: its picture or a quiet square, its title, and under it what [ownMapState] says. */
 @Composable
 internal fun OwnMindMapRow(
     map: OwnMindMap,
     onClick: () -> Unit,
 ) {
-    val isPrivate = map.visibility == OwnMindMap.Visibility.PRIVATE
+    val state = ownMapState(map)
     ListRow(
-        headline = {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(ownMapTitle(map), Modifier.weight(1f, fill = false))
-                if (isPrivate) PrivateLock(Modifier.size(14.dp))
-            }
-        },
+        headline = { Text(ownMapTitle(map)) },
         onClick = onClick,
         leading = { OwnMapMark(map) },
-        supporting = if (map.onItsWay) ({ Text(stringResource(R.string.mindmaps_own_being_made)) }) else null,
+        supporting = state?.let { { Text(it) } },
     )
 }
 
-/** The map's picture, or until it has one a filled square, holding a lock on a private map. */
+/** What a row says under its title: that the map is on its way, or who can open it when only the learner can. */
+@Composable
+internal fun ownMapState(map: OwnMindMap): String? =
+    when {
+        map.onItsWay -> stringResource(R.string.mindmaps_own_being_made)
+        map.visibility != OwnMindMap.Visibility.PRIVATE -> null
+        map.shareCode != null -> stringResource(R.string.mindmaps_shared_by_link)
+        else -> stringResource(R.string.mindmaps_only_you)
+    }
+
+/** The map's picture, or until it has one a filled square. */
 @Composable
 internal fun OwnMapMark(map: OwnMindMap) {
     val thumbnail = map.image?.thumbnailUrl
-    if (thumbnail != null) {
-        MapMark(thumbnail, MindMapShown.Ready)
-    } else {
-        FilledMapMark { if (map.visibility == OwnMindMap.Visibility.PRIVATE) PrivateLock(Modifier.size(16.dp), spoken = false) }
-    }
-}
-
-/** Only the learner opens a private map, unless they share its link. */
-@Composable
-internal fun PrivateLock(
-    modifier: Modifier = Modifier,
-    spoken: Boolean = true,
-) {
-    Icon(
-        painterResource(R.drawable.ic_lock),
-        contentDescription = if (spoken) stringResource(R.string.mindmaps_private) else null,
-        modifier = modifier,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    if (thumbnail != null) MapMark(thumbnail, MindMapShown.Ready) else FilledMapMark()
 }
 
 /** The maker's view model for a screen that shows its box, for the session that screen shows. */
