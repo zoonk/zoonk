@@ -15,8 +15,8 @@ enum CodeWorkerSources {
   private static let pyodideIndexURL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
   private static let sqlJsBaseURL = "https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/"
 
-  /// The page that hosts the language's worker. `warmUp()` loads the runtime; `run({ code })`
-  /// resolves with how the run ended and what it printed.
+  /// The page that hosts the language's worker. `warmUp()` loads the runtime; `run({ code, input })`
+  /// resolves with how the run ended and what it printed, `input` being the lines it reads.
   static func page(_ interpreter: DeviceInterpreter, timeLimit: TimeInterval) -> String {
     interpreter == .python
       ? page(kind: "python", worker: python, runtime: pyodideIndexURL, timeLimit: timeLimit)
@@ -273,6 +273,7 @@ enum CodeWorkerSources {
       }
     }
 
+    \#(javascriptInput)
     console.log = console.info = console.debug = console.table = (...args) => send("stdout", args);
     console.error = console.warn = (...args) => send("stderr", args);
 
@@ -309,6 +310,7 @@ enum CodeWorkerSources {
 
     self.onmessage = (event) => {
       state.id = event.data.id;
+      __zoonkFeed(event.data.input);
       let main;
       try {
         main = new AsyncFunction(event.data.code);
@@ -398,14 +400,56 @@ enum CodeWorkerSources {
     };
     """#
 
+  /// Core's `JAVASCRIPT_INPUT_SOURCE`: `prompt()` returns the next input line, or null past the
+  /// last, and `__zoonkFeed(lines)` sets the lines for the next run.
+  private static let javascriptInput = #"""
+    const __zoonkInput = { lines: [], read: 0 };
+    globalThis.__zoonkFeed = (lines) => {
+      __zoonkInput.lines = Array.isArray(lines) ? lines.map(String) : [];
+      __zoonkInput.read = 0;
+    };
+    globalThis.prompt = () => (__zoonkInput.read < __zoonkInput.lines.length ? __zoonkInput.lines[__zoonkInput.read++] : null);
+    """#
+
+  /// Core's `PYTHON_INPUT_SOURCE`: `sys.stdin` is a text stream holding the input lines, so it
+  /// reads as a terminal does, and it echoes what it reads to stdout as a terminal shows typing;
+  /// `feed(json)` sets the lines for the next run.
+  private static let pythonInput = #"""
+    import io as _zoonk_io
+    import json as _zoonk_json
+    import sys as _zoonk_sys
+
+    class _ZoonkInput(_zoonk_io.StringIO):
+        def _echo(self, text):
+            _zoonk_sys.stdout.write(text)
+            return text
+
+        def read(self, size=-1):
+            return self._echo(super().read(size))
+
+        def readline(self, size=-1):
+            return self._echo(super().readline(size))
+
+        @property
+        def read_count(self):
+            return self.getvalue()[: self.tell()].count("\n")
+
+    def feed(text):
+        _zoonk_sys.stdin = _ZoonkInput("".join(line + "\n" for line in _zoonk_json.loads(text)))
+
+    def read_count():
+        return getattr(_zoonk_sys.stdin, "read_count", 0)
+    """#
+
   /// Python through Pyodide, in a module worker. Booting takes a few seconds, so one worker is
   /// kept and every run gets fresh globals. The `js` module sees an empty object instead of the
   /// worker's globals.
   private static let python = #"""
     \#(lockDown)
     const INDEX_URL = \#(json(pyodideIndexURL));
+    const INPUT_SOURCE = \#(json(pythonInput));
     const post = (message) => self.postMessage(message);
-    const state = { decoders: {}, id: null };
+    const state = { decoders: {}, id: null, input: null };
 
     function writer(stream) {
       return {
@@ -423,6 +467,8 @@ enum CodeWorkerSources {
         pyodide.setStdout(writer("stdout"));
         pyodide.setStderr(writer("stderr"));
         pyodide.setStdin({ stdin: () => null });
+        state.input = pyodide.globals.get("dict")();
+        pyodide.runPython(INPUT_SOURCE, { globals: state.input });
         lockDown();
         post({ type: "ready" });
         return pyodide;
@@ -435,9 +481,10 @@ enum CodeWorkerSources {
     self.onmessage = async (event) => {
       const pyodide = await ready;
       if (!pyodide) return;
-      const { code, id } = event.data;
+      const { code, id, input } = event.data;
       state.id = id;
       state.decoders = { stderr: new TextDecoder(), stdout: new TextDecoder() };
+      state.input.get("feed")(JSON.stringify(input ?? []));
       const globals = pyodide.globals.get("dict")();
       globals.set("__name__", "__main__");
       try {

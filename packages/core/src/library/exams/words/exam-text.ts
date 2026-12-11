@@ -110,6 +110,8 @@ function mapSubject(subject: Subject, name: Namer): Subject {
     partNumbers: (entries) =>
       entries.map((entry) => ({ ...entry, part: name("group")(entry.part) })),
     partOf: name("subject"),
+    partShares: (entries) =>
+      entries.map((entry) => ({ ...entry, part: name("group")(entry.part) })),
     shortName: name("shortName"),
     topicGroups: (groups) =>
       groups.map((group) => ({

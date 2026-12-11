@@ -38,6 +38,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -406,6 +407,21 @@ fun CodeLineText(
     )
 }
 
+/**
+ * Main's `EDITABLE_CODE_CLASS`: code the learner can change sits on the page's ground in an accent outline, which turns
+ * into the focus ring while they type in it.
+ */
+@Composable
+fun Modifier.editableCode(
+    focused: Boolean = false,
+    shape: Shape = RoundedCornerShape(ZoonkRadius.md),
+): Modifier {
+    val colors = MaterialTheme.colorScheme
+    val edge = if (LocalMoreContrast.current) 1f else EDGE_ALPHA
+    val line = if (focused) colors.primary else MaterialTheme.zoonk.vizAccent.copy(alpha = edge)
+    return background(colors.surface, shape).border(if (focused) 2.dp else 1.dp, line, shape)
+}
+
 /** What a [CodeFrame] that scrolls gives its lines: its scroll, the ground under its numbers, and where they end. */
 private class CodeScroll(
     val state: ScrollState,
@@ -427,6 +443,7 @@ fun CodeLine(
     digits: Int,
     modifier: Modifier = Modifier,
     tone: CodeLineTone = CodeLineTone.Plain,
+    focused: Boolean = false,
     state: String? = null,
     spoken: String? = null,
     style: TextStyle = MaterialTheme.zoonkType.code,
@@ -454,8 +471,7 @@ fun CodeLine(
             }
 
             CodeLineTone.Editable -> {
-                val edge = if (LocalMoreContrast.current) 1f else EDGE_ALPHA
-                Modifier.background(colors.surface, shape).border(1.dp, MaterialTheme.zoonk.vizAccent.copy(alpha = edge), shape)
+                Modifier.editableCode(focused, shape)
             }
 
             CodeLineTone.Error -> {

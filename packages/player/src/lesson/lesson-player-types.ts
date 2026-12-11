@@ -139,8 +139,10 @@ export type CodeRunOutcome =
   | { status: "unavailable" }
   | HelpLimit;
 
+/** `input` is the lines the program reads on standard input, in order. */
 export type RunCode = (input: {
   code: string;
+  input: readonly string[];
   language: SandboxLanguage;
   onPhase: (phase: CodeRunPhase) => void;
   requestId: string;

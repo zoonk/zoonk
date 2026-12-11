@@ -40,7 +40,7 @@ class CodeSandboxTest {
     fun `opens one page on the first request and sends to it once it loads`() =
         runTest {
             val sandbox = sandbox()
-            val run = async { sandbox.runProgram("console.log([1, 2])", SandboxLanguage.JavaScript) }
+            val run = async { sandbox.runProgram("console.log([1, 2])", SandboxLanguage.JavaScript, input = listOf("tea", "3")) }
             runCurrent()
             val page = pages.single()
             assertEquals(emptyList<JsonObject>(), page.sent)
@@ -48,7 +48,7 @@ class CodeSandboxTest {
             page.load()
             runCurrent()
             assertEquals(
-                json("""{"id":1,"type":"runProgram","code":"console.log([1, 2])","language":"javascript"}"""),
+                json("""{"id":1,"type":"runProgram","code":"console.log([1, 2])","input":["tea","3"],"language":"javascript"}"""),
                 page.sent.single(),
             )
 

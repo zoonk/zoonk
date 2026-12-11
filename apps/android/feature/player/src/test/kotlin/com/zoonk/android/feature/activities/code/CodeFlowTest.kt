@@ -36,6 +36,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -262,6 +263,43 @@ class CodeFlowTest {
         shows(appString(R.string.player_verdict_correct))
         assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n")), graded)
     }
+
+    @Test
+    fun aRunOnTheLearnersOwnInputShowsWhatItPrintsButOnlyTheActivitysInputAnswers() {
+        playFixture("codeRunner.input", isCorrect = true) { request ->
+            val (product, quantity) = request.getValue("input").jsonArray.map { it.jsonPrimitive.content }
+            val order = if ("{quantity} x {product}" in request.code) "$quantity x $product" else "$product x $quantity"
+            ScriptedSandbox.printed("Product: $product\nQuantity: $quantity\n$order\n")
+        }
+        val check = appString(R.string.player_action_check)
+
+        line(3).performTextReplacement("print(f\"{quantity} x {product}\")")
+        rule.onNode(hasContentDescription(appString(R.string.activities_code_input))).performTextReplacement("milk\n2")
+        tap(appString(R.string.activities_code_run))
+        shows("2 x milk")
+        shows(appString(R.string.activities_code_own_input))
+        rule.onNodeWithText(check).assertIsNotEnabled()
+
+        tap(appString(R.string.activities_code_reset_input))
+        shows(appString(R.string.activities_code_changed_input))
+        rule.onNodeWithText(check).assertIsNotEnabled()
+
+        tap(appString(R.string.activities_code_run))
+        shows("3 x tea")
+        waitForCheckEnabled()
+        harness.tap(check)
+        shows(appString(R.string.player_verdict_correct))
+        assertEquals(
+            listOf("milk", "2"),
+            scripted.requests
+                .filter { it["type"]?.jsonPrimitive?.content == "runProgram" }
+                .first()
+                .inputLines(),
+        )
+        assertEquals(listOf(outputAnswer("Product: tea\nQuantity: 3\n3 x tea\n")), graded)
+    }
+
+    private fun JsonObject.inputLines() = getValue("input").jsonArray.map { it.jsonPrimitive.content }
 
     private companion object {
         const val WAIT_MS = 5_000L

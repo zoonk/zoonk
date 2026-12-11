@@ -1,17 +1,11 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { normalizeString } from "@zoonk/utils/string";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
-import {
-  type ExtractionDocument,
-  type Passage,
-  toPartPassages,
-  uniquePassages,
-} from "./blueprint-passages";
+import { type Passage, keepFound, toPartPassages, uniquePassages } from "./blueprint-passages";
 import { pointsFacts } from "./blueprint-points-facts";
-import { writtenRuleFacts } from "./blueprint-written-facts";
+import { taskFacts } from "./blueprint-task-facts";
 
 type Mock = NonNullable<BlueprintExtraction["mock"]>;
-type Task = Mock["sections"][number]["tasks"][number];
 
 const SCORING_WORDS: Record<Exclude<Mock["scoring"]["method"], "other">, string> = {
   itemResponseTheory: "scored with item response theory",
@@ -63,72 +57,6 @@ function describeNavigation(
   return `${name}: ${rules.join("; ")}`;
 }
 
-function namePart({ task, taskIndex }: { task: Task; taskIndex: number }): string {
-  const own = task.passages[0];
-  return own ? `the recording part quoted as "${own.passage}"` : `recording part ${taskIndex + 1}`;
-}
-
-function taskFacts({
-  documents,
-  id,
-  name,
-  passages,
-  section,
-}: {
-  documents: ExtractionDocument[];
-  id: string;
-  name: string;
-  passages: Passage[];
-  section: Mock["sections"][number];
-}): FactEntry[] {
-  const isListening = section.kind === "listening";
-
-  return section.tasks.flatMap((task, taskIndex) => {
-    const taskId = `${id}.tasks.${taskIndex}`;
-    const part = `${name}: ${namePart({ task, taskIndex })}`;
-
-    const facts = toFacts({
-      claims: [
-        isListening
-          ? { id: taskId, statement: `${part} has ${task.count} questions` }
-          : { id: taskId, statement: `${name} asks ${task.count} × ${task.description}` },
-        isListening && {
-          id: `${taskId}.description`,
-          statement: `${name} has a recording part: ${task.description}`,
-        },
-        Boolean(task.officialIdentifier) && {
-          id: `${taskId}.officialIdentifier`,
-          statement: `${task.description} is identified as "${task.officialIdentifier}"`,
-        },
-        typeof task.lines === "number" && {
-          id: `${taskId}.lines`,
-          statement: `${task.description} has a maximum of ${task.lines} lines per answer`,
-        },
-        typeof task.points === "number" && {
-          id: `${taskId}.points`,
-          statement: `${task.description} is worth ${task.points} points per answer`,
-        },
-        Boolean(task.subjects?.length) && {
-          id: `${taskId}.subjects`,
-          statement: `${task.description} asks about: ${task.subjects?.join("; ")}`,
-        },
-        typeof task.handwritten === "boolean" && {
-          id: `${taskId}.handwritten`,
-          statement: `${task.description} ${task.handwritten ? "is handwritten" : "is explicitly not handwritten"}`,
-        },
-        task.plays !== null && {
-          id: `${taskId}.plays`,
-          statement: `${part} is played ${task.plays} time${task.plays === 1 ? "" : "s"}`,
-        },
-      ],
-      documents,
-      passages: uniquePassages([...task.passages, ...passages]),
-    });
-
-    return [...facts, ...writtenRuleFacts({ documents, id: taskId, task })];
-  });
-}
-
 /** A written test timed with the objective questions shares their section's name: the sitting's. */
 function listWrittenParts({
   section,
@@ -145,13 +73,6 @@ function listWrittenParts({
           normalizeString(other.name) === normalizeString(section.name),
       )
     : [];
-}
-
-/** Lines read from other parts of the reading back a claim only when they're in the documents. */
-function keepFound({ found, passages }: { found: Passage[]; passages: Passage[] }): Passage[] {
-  return passages.filter((passage) =>
-    found.some((item) => item.document === passage.document && item.passage === passage.passage),
-  );
 }
 
 /** A day number counts the notice's exam dates, so its claim reads them all. */
@@ -237,7 +158,11 @@ function sectionFacts({
       passages,
     });
 
-    return [...claims, ...dayClaims, ...taskFacts({ documents, id, name, passages, section })];
+    return [
+      ...claims,
+      ...dayClaims,
+      ...taskFacts({ documents, extraction, found, id, name, passages, section }),
+    ];
   });
 }
 

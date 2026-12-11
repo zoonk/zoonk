@@ -1,11 +1,12 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
+import { stdinText } from "./program-input";
 import { PROGRAM_LANGUAGES, type SandboxLanguage } from "./program-languages";
 import { MAX_PROGRAM_OUTPUT_LENGTH } from "./program-limits";
 import { type CodeRunPhase, type CodeRunResult } from "./sandbox-contract";
 import { type ProgramSandbox } from "./sandbox-driver";
 import { SANDBOX_TOOLCHAINS, compileSeconds, runSeconds } from "./sandbox-languages";
-import { SANDBOX_STAGING_DIR, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
+import { SANDBOX_STAGING_DIR, SANDBOX_STDIN_FILE, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
 
 type Phase = (phase: CodeRunPhase) => void;
 type CommandPhase = "compile" | "run";
@@ -152,12 +153,14 @@ function sandboxCommand(sandbox: ProgramSandbox, args: string[]) {
 
 export async function executeSandboxProgram({
   code,
+  input = [],
   language,
   onPhase,
   runId,
   sandbox,
 }: {
   code: string;
+  input?: readonly string[];
   language: SandboxLanguage;
   onPhase?: Phase;
   runId: string;
@@ -168,12 +171,13 @@ export async function executeSandboxProgram({
   const files = Object.entries({ ...toolchain.files, [fileName]: code });
 
   const executed = await safeAsync(async () => {
-    await sandbox.write(
-      files.map(([name, content]) => ({
+    await sandbox.write([
+      ...files.map(([name, content]) => ({
         content,
         path: `${SANDBOX_STAGING_DIR}/${runId}/${name}`,
       })),
-    );
+      { content: stdinText(input), path: `${SANDBOX_STAGING_DIR}/${runId}/${SANDBOX_STDIN_FILE}` },
+    ]);
 
     if ((await sandboxCommand(sandbox, ["prepare", runId, ...files.map(([name]) => name)])) !== 0) {
       throw new Error("Program sandbox could not prepare the working directory");
