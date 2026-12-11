@@ -33,10 +33,11 @@ enum ProgramInput {
   }
 
   /// A field's text as the lines a run sends: each line as typed, cut to what a run may send.
+  /// The server counts a line's length in UTF-16 units, as JavaScript does.
   static func lines(_ text: String) -> [String] {
     text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
       .prefix(maxLines)
-      .map { String($0.prefix(maxLineLength)) }
+      .map { String(decoding: $0.utf16.prefix(maxLineLength), as: UTF16.self) }
   }
 
   /// The lines a run sends for what the field holds: blank lines at the end, such as a Return

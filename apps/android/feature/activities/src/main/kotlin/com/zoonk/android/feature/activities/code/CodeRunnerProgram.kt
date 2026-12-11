@@ -124,16 +124,20 @@ data class RunSource(
 /** A run counts only for the code and input it ran, so either one changing makes it stale. */
 internal fun runKey(source: RunSource): String = sandboxJson.encodeToString(RunSource.serializer(), source)
 
+/** Core's `MAX_INPUT_LINES` and `MAX_INPUT_LINE_LENGTH`: the most input a run may send. */
+internal const val MAX_INPUT_LINES = 100
+internal const val MAX_INPUT_LINE_LENGTH = 1000
+
 /**
- * The input field holds one line per row, so an activity that reads nothing has no lines at all. Blank rows at the end,
- * such as a Return pressed after the last line, leave the activity's own lines.
+ * The input field holds one line per row, cut to what a run may send, so an activity that reads nothing has no lines at
+ * all. Blank rows at the end, such as a Return pressed after the last line, leave the activity's own lines.
  */
 internal fun inputLines(
     text: String,
     activityInput: List<String>,
 ): List<String> {
     if (activityInput.isEmpty()) return activityInput
-    val lines = text.split("\n")
+    val lines = text.split("\n").take(MAX_INPUT_LINES).map { it.take(MAX_INPUT_LINE_LENGTH) }
     return if (lines.dropLastWhile(String::isEmpty) == activityInput.dropLastWhile(String::isEmpty)) activityInput else lines
 }
 

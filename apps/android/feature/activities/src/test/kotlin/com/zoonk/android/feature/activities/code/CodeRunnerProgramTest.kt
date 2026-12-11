@@ -76,4 +76,12 @@ class CodeRunnerProgramTest {
         assertEquals(listOf("tea"), inputLines("tea", activity))
         assertEquals(emptyList<String>(), inputLines("tea\n", emptyList()))
     }
+
+    @Test
+    fun cutsTheInputToWhatARunMaySend() {
+        val activity = listOf("tea", "3")
+
+        assertEquals(MAX_INPUT_LINES, inputLines(List(150) { "x" }.joinToString("\n"), activity).size)
+        assertEquals(listOf("x".repeat(MAX_INPUT_LINE_LENGTH)), inputLines("x".repeat(1500), activity))
+    }
 }

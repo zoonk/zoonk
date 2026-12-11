@@ -1,6 +1,10 @@
 "use client";
 
-import { sameInput } from "@zoonk/core/library/activities/programs/program-input";
+import {
+  MAX_INPUT_LINES,
+  MAX_INPUT_LINE_LENGTH,
+  sameInput,
+} from "@zoonk/core/library/activities/programs/program-input";
 import { useState } from "react";
 
 function withoutTrailingBlanks(lines: readonly string[]): readonly string[] {
@@ -9,15 +13,19 @@ function withoutTrailingBlanks(lines: readonly string[]): readonly string[] {
 }
 
 /**
- * The field holds one line per row, so an activity that reads nothing has no lines at all. Blank
- * rows at the end, such as a Return pressed after the last line, leave the activity's own lines.
+ * The field holds one line per row, cut to what a run may send, so an activity that reads nothing
+ * has no lines at all. Blank rows at the end, such as a Return pressed after the last line, leave
+ * the activity's own lines.
  */
 function inputLines(text: string, activityInput: readonly string[]): readonly string[] {
   if (activityInput.length === 0) {
     return activityInput;
   }
 
-  const lines = text.split("\n");
+  const lines = text
+    .split("\n")
+    .slice(0, MAX_INPUT_LINES)
+    .map((line) => line.slice(0, MAX_INPUT_LINE_LENGTH));
 
   const isActivityInput = sameInput(
     withoutTrailingBlanks(lines),

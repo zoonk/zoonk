@@ -90,6 +90,7 @@ struct ProgramInputTests {
       ProgramInput.lines(String(repeating: "x", count: 1500)) == [
         String(repeating: "x", count: 1000)
       ])
+    #expect(ProgramInput.lines(String(repeating: "😀", count: 600)).first?.utf16.count == 1000)
   }
 
   /// A Return pressed after the last line leaves the activity's input, so its run still answers;
