@@ -114,23 +114,18 @@ function useAskCopy({
     { document },
   );
 
+  const body = t(
+    "{document, select, notice {Upload the official notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}",
+    { document },
+  );
+
   if (reason === "unverified") {
-    return {
-      action,
-      body: t(
-        "{document, select, notice {What we found didn't match the exam's details. Upload the official notice so your plan follows the real exam.} other {What we found didn't match the exam's details. Upload the official guide so your plan follows the real exam.}}",
-        { document },
-      ),
-      title: t("We couldn't confirm the exam's details"),
-    };
+    return { action, body, title: t("We couldn't confirm the exam's details") };
   }
 
   return {
     action,
-    body: t(
-      "{document, select, notice {Upload the notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}",
-      { document },
-    ),
+    body,
     title: t(
       "{document, select, notice {We couldn't find the official notice} other {We couldn't find the official guide}}",
       { document },

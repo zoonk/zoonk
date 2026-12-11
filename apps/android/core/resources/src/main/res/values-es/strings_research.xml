@@ -10,13 +10,11 @@
   "research_guide_title": "503b6bb5389ca9973923fa1b24bb90b42bb6fb173bfdda5f48e001e55b97501a",
   "research_not_now": "418352728bf8327b3d72a02bb2be33c958eca862286fe46017dfc1ce16952272",
   "research_notice_action": "868591843038bf8b66b4569ca0be7b02c6bc2c1a02061036d2e22d96b8e826fc",
-  "research_notice_body": "060141d04d06d0b66075a64e33adbfc9c5b7adb22edf37a5c9bd795c381f0de6",
+  "research_notice_body": "45c268fc7751865d5dbcc535b79876812099afc753d7823acc24eca522008c19",
   "research_notice_title": "8dc7de9d5f29e337fdb972776023549c3910b082f24657dce717a87adb5e0ef9",
   "research_source_action": "26f31b58e6fbf7bc22f0dc5c6f7a8a7e8702b4eaa5cf9cbe8f827d12de95f437",
   "research_source_body": "cfe43da058ac6329e01d38ced61daef25cb7247f2b806f50db7d4bf714f4763f",
   "research_source_title": "95475c30d0d4790ca02050bb7f4dc8150b89321d45eaf8a1d5cebc830cbc123f",
-  "research_unverified_guide_body": "dc6df5d6f56b93a54a65b59f82bdce1b55d1f7097354a4f2a712a30f6bbb5140",
-  "research_unverified_notice_body": "25694a833abcdc078f63fad49e55cb5389496c52160d095c51b6a0c431cc940a",
   "research_unverified_title": "245810dec103cf81adf3a1ba9dcc34ba23fff39848605e64b37d95ea065d0b33",
   "research_upload_label": "2a9d04c7438fd153f50451fc92958f35a9bfc5f4e05d2b7a99b4f44d63e469f8",
   "research_upload_open": "f0387cc8e68a53e0a00bb269c1e0a88b5b773fa9237ba04ad3c6cb4719b0b719",
@@ -41,14 +39,12 @@
     <string name="research_source_action">Subir un documento</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">No pudimos encontrar la convocatoria oficial</string>
-    <string name="research_notice_body">Sube la convocatoria para que tu plan se ajuste al examen real.</string>
+    <string name="research_notice_body">Sube la convocatoria oficial para que tu plan se ajuste al examen real.</string>
     <string name="research_notice_action">Subir la convocatoria</string>
     <string name="research_guide_title">No pudimos encontrar la guía oficial</string>
     <string name="research_guide_body">Sube la guía oficial para que tu plan se ajuste al examen real.</string>
     <string name="research_guide_action">Subir la guía oficial</string>
     <string name="research_unverified_title">No pudimos confirmar los detalles del examen</string>
-    <string name="research_unverified_notice_body">Lo que encontramos no coincidió con los detalles del examen. Sube la convocatoria oficial para que tu plan se ajuste al examen real.</string>
-    <string name="research_unverified_guide_body">Lo que encontramos no coincidió con los detalles del examen. Sube la guía oficial para que tu plan se ajuste al examen real.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Qué cambió</string>
 </resources>

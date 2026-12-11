@@ -11593,19 +11593,14 @@ msgid "{document, select, notice {Upload the notice} other {Upload the official 
 msgstr "{document, select, notice {Carica il bando} other {Carica la guida ufficiale}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "cB_KEz"
-msgid "{document, select, notice {What we found didn't match the exam's details. Upload the official notice so your plan follows the real exam.} other {What we found didn't match the exam's details. Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {Le informazioni trovate non corrispondono ai dettagli dell’esame. Carica il bando ufficiale per avere un piano basato sull’esame che dovrai sostenere.} other {Le informazioni trovate non corrispondono ai dettagli dell’esame. Carica la guida ufficiale per avere un piano basato sull’esame che dovrai sostenere.}}"
+msgctxt "RZpl4N"
+msgid "{document, select, notice {Upload the official notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
+msgstr "{document, select, notice {Carica il bando ufficiale per avere un piano basato sull’esame che dovrai sostenere.} other {Carica la guida ufficiale per avere un piano basato sull’esame che dovrai sostenere.}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "A41MLb"
 msgid "We couldn't confirm the exam's details"
 msgstr "Non siamo riusciti a confermare i dettagli dell’esame"
-
-#: src/research/upload-request-card.tsx
-msgctxt "OqDyDx"
-msgid "{document, select, notice {Upload the notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {Carica il bando per avere un piano basato sull’esame che dovrai sostenere.} other {Carica la guida ufficiale per avere un piano basato sull’esame che dovrai sostenere.}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "zCVbez"

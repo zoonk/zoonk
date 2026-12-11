@@ -1720,6 +1720,23 @@ describe(researchWorkflow, () => {
     });
   });
 
+  it("asks the learner for the notice when its reading keeps failing, instead of leaving their plan without it", async () => {
+    const { goal } = await examGoal();
+    await replayTcdfResearch();
+
+    vi.mocked(extractExamBlueprint).mockRejectedValue(new Error("Fetching the notice failed"));
+    vi.mocked(extractQuestionFormats).mockResolvedValue({ ...TASK_RESULT, data: [] });
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
+      reason: "unverified",
+      status: "needsUpload",
+    });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      researchUploadReason: "unverified",
+    });
+  });
+
   it("never builds a shared notice from a curriculum that only lists what to study", async () => {
     const { goal } = await examGoal();
     const { extraction, plan } = await replayTcdfResearch();
