@@ -33,12 +33,6 @@ function describeFixedPick({ group, options }: { group: string; options: string[
     : `${list} are taken only together, and with no other option of "${group}"`;
 }
 
-/** A choice with fixed picks has candidates who take fewer options, so its count claims no more than the rest. */
-function describeCount(group: Extraction["choiceGroups"][number]): string {
-  const count = `Each candidate takes ${group.take} of the options of "${group.name}"`;
-  return group.fixedPicks.length > 0 ? `${count}, apart from options taken as a whole pick` : count;
-}
-
 /** A fixed pick cites its own passages and each of its options', since a line can name them only as "these two". */
 function toFixedPickPassages({
   extraction,
@@ -59,13 +53,39 @@ function toFixedPickPassages({
   ]);
 }
 
+/**
+ * A choice where one option fills every place alone states that exception, since a passage that
+ * names it contradicts "each candidate takes two"; it cites the exception's passages too, since a
+ * claim that adds what its passages don't say fails the other way.
+ */
+function countFacts({
+  documents,
+  extraction,
+  found,
+  group,
+  index,
+}: FactSource & { group: Extraction["choiceGroups"][number]; index: number }): FactEntry[] {
+  const lone = group.fixedPicks.filter((pick) => pick.options.length < group.take);
+  const own = toPartPassages({ found, name: group.name, own: group.passages });
+
+  const statement =
+    lone.length > 0
+      ? `Each candidate's test has ${group.take} places for the options of "${group.name}", which an option can fill alone`
+      : `Each candidate takes ${group.take} of the options of "${group.name}"`;
+
+  return toFacts({
+    claims: [{ id: `choiceGroups.${index}`, statement }],
+    documents,
+    passages: uniquePassages([
+      ...own,
+      ...lone.flatMap((pick) => toFixedPickPassages({ extraction, found, group, pick })),
+    ]),
+  });
+}
+
 export function choiceFacts({ documents, extraction, found }: FactSource): FactEntry[] {
   return extraction.choiceGroups.flatMap((group, index) => [
-    ...toFacts({
-      claims: [{ id: `choiceGroups.${index}`, statement: describeCount(group) }],
-      documents,
-      passages: toPartPassages({ found, name: group.name, own: group.passages }),
-    }),
+    ...countFacts({ documents, extraction, found, group, index }),
     ...group.fixedPicks.flatMap((pick, pickIndex) =>
       toFacts({
         claims: [
