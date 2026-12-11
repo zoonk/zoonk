@@ -801,17 +801,19 @@ private struct ExamFormatRow: View {
   }
 }
 
-private struct ExamFormatSection: View {
+struct ExamFormatSection: View {
   let exam: ExamView
 
   var body: some View {
     Section {
       ForEach(exam.format, id: \.day) { day in
         ListRow(
-          Text("Day \(day.day)", tableName: "Exam", comment: "An exam day"),
-          description: parts(day),
-          descriptionFacts: dayFacts(day)
+          title(day),
+          descriptionFacts: facts(day),
+          footnote: papers(day)
         ) {
+          EmptyView()
+        } trailing: {
           EmptyView()
         }
       }
@@ -826,29 +828,56 @@ private struct ExamFormatSection: View {
     }
   }
 
-  private func dayFacts(_ day: ExamView.FormatDay) -> [String] {
+  /// "Day 2 · Sun, Nov 14 at 1:30 PM", as main's day row: its number only when there are several.
+  private func title(_ day: ExamView.FormatDay) -> String {
+    let dated = day.date.map {
+      let text = PlanDate.text($0, today: PlanDate.today(), weekday: !exam.daysEstimated)
+      return exam.daysEstimated
+        ? String(
+          localized: "~\(text)", table: "Plan",
+          comment: "An estimated day or month, like '~Nov 20'")
+        : text
+    }
+    let start = exam.days.first { $0.date == day.date }?.startTime.flatMap(examTimeOfDay)
     let date =
-      day.date.map {
-        PlanDate.text($0, today: PlanDate.today(), weekday: !exam.daysEstimated)
-      } ?? String(localized: "Date to be confirmed", table: "Exam")
-    guard let minutes = day.minutes, minutes > 0 else { return [date] }
-    return [date, MockLabels.duration(minutes: minutes)]
+      if let dated, let start {
+        String(
+          localized: "\(dated) at \(start)", table: "Exam",
+          comment: "An exam day's date and the time it starts")
+      } else {
+        dated ?? String(localized: "Date to be confirmed", table: "Exam")
+      }
+
+    guard exam.format.count > 1 else { return date }
+    let number = String(localized: "Day \(day.day)", table: "Exam", comment: "An exam day")
+    return [number, date].joined(separator: " · ")
   }
 
-  private func parts(_ day: ExamView.FormatDay) -> Text {
-    let names = day.parts.map(\.name).formatted(.list(type: .and))
+  /// How long the day lasts in words, so it never reads as the hour it starts, and its questions.
+  private func facts(_ day: ExamView.FormatDay) -> [String] {
     let questions = day.parts.reduce(0) { $0 + ($1.written ? 0 : $1.questions ?? 0) }
-
-    guard questions > 0 else {
-      return Text(verbatim: names)
+    let length = day.minutes.flatMap { minutes in
+      minutes > 0
+        ? String(
+          localized: "\(MockLabels.duration(minutes: minutes)) long", table: "Exam",
+          comment: "[duration] How long an exam day lasts, beside its date and start time")
+        : nil
     }
+    let count =
+      questions > 0
+      ? String(
+        localized: "\(questions) questions", table: "Exam",
+        comment: "[assessment-count] The number of questions in an exam or a mock exam.")
+      : nil
 
-    let count = Text(
-      "\(questions) questions", tableName: "Exam",
-      comment: "[assessment-count] The number of questions in an exam or a mock exam.")
-    return Text(
-      "\(names)\u{00A0}· \(count)", tableName: "Exam",
-      comment: "An exam day's parts, then how many questions they have")
+    return [length, count].compactMap(\.self)
+  }
+
+  /// Each paper on a line of its own, so their names never run together into one sentence.
+  private func papers(_ day: ExamView.FormatDay) -> Text {
+    var seen = Set<String>()
+    let names = day.parts.map(\.name).filter { seen.insert($0).inserted }
+    return Text(verbatim: names.joined(separator: "\n"))
   }
 }
 

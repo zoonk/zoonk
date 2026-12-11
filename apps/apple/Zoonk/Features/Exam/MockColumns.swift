@@ -22,7 +22,7 @@ struct MockColumns: View {
     let taken = exam.mocks.sorted { $0.finishedAt < $1.finishedAt }
     let labeled = taken.count + exam.runningMocks.count <= Self.labeledColumns
 
-    HStack(alignment: .bottom, spacing: 10) {
+    HStack(alignment: .top, spacing: 10) {
       ForEach(taken) { mock in
         TakenColumn(
           mock: mock, labeled: labeled || mock.id == taken.last?.id, metrics: metrics, open: open)
@@ -47,12 +47,16 @@ struct MockColumns: View {
   private func flag(_ day: ExamView.Day) -> some View {
     let today = PlanDate.today()
     let dayText = PlanDate.text(day.date, today: today)
-    let shown =
-      exam.daysEstimated && !exam.namedMonth
-      ? String(
-        localized: "~\(dayText)", table: "Plan",
-        comment: "An estimated day or month, like '~Nov 20'")
-      : dayText
+    let axis = PlanDate.date(day.date).map { AxisDate($0, timeZone: .gmt) }
+    let shown = axis.map {
+      exam.daysEstimated
+        ? AxisDate(
+          day: String(
+            localized: "~\($0.day)", table: "Plan",
+            comment: "An estimated day or month, like '~Nov 20'"),
+          year: $0.year)
+        : $0
+    }
     let date =
       exam.namedMonth
       ? PlanDate.monthText(day.date, today: today)
@@ -61,7 +65,7 @@ struct MockColumns: View {
           localized: "About \(dayText)", table: "Plan",
           comment:
             "[date-estimate] An estimated day, read aloud; the argument is a day like 'Nov 20'")
-        : shown
+        : dayText
 
     return VStack(spacing: 6) {
       Color.clear.frame(height: labelHeight)
@@ -70,11 +74,29 @@ struct MockColumns: View {
         .foregroundStyle(Color(.foreground))
         .padding(.bottom, 20)
         .frame(height: barHeight, alignment: .bottom)
-      ColumnLabel(text: exam.namedMonth ? nil : shown, height: labelHeight)
+      ColumnLabel(
+        text: exam.namedMonth ? nil : shown?.day, year: exam.namedMonth ? nil : shown?.year,
+        height: labelHeight)
     }
     .fixedSize(horizontal: true, vertical: false)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(verbatim: date))
+  }
+}
+
+/// Main's axis date: the day in figures ("3/28", "28/03"), so it fits under its column in any
+/// language, and its year on a line of its own once it isn't this year's.
+private struct AxisDate {
+  let day: String
+  let year: String?
+
+  init(day: String, year: String?) {
+    self.day = day
+    self.year = year
+  }
+
+  init(_ date: Date, timeZone: TimeZone = .current) {
+    (day, year) = PlanDate.axis(date, timeZone: timeZone)
   }
 }
 
@@ -85,18 +107,27 @@ private struct ColumnMetrics {
 
 private struct ColumnLabel: View {
   var text: String?
+  /// A date's year, on a line of its own under the day.
+  var year: String?
   var isStrong = false
   var isSans = false
   let height: Double
 
   var body: some View {
-    Text(verbatim: text ?? "")
+    VStack(spacing: 0) {
+      line(text ?? "")
+      if let year { line(year) }
+    }
+    .frame(minHeight: height, alignment: .top)
+  }
+
+  private func line(_ text: String) -> some View {
+    Text(verbatim: text)
       .typeStyle(isSans ? .meta : .data)
       .fontWeight(isStrong ? .medium : nil)
       .foregroundStyle(isStrong ? Color(.foreground) : .mutedForeground)
       .lineLimit(1)
       .fixedSize()
-      .frame(height: height)
   }
 }
 
@@ -133,11 +164,13 @@ private struct TakenColumn: View {
     let share = share
     let percent = share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
     let date = PlanDate.moment(mock.finishedAt)
+    let axis = AxisDate(mock.finishedAt)
     let subject = mock.shape?.kind == .area ? mock.shape?.area : nil
 
     let column = ColumnBody(
       top: ColumnLabel(text: labeled ? percent : nil, isStrong: true, height: metrics.label),
-      bottom: ColumnLabel(text: labeled ? date : nil, height: metrics.label),
+      bottom: ColumnLabel(
+        text: labeled ? axis.day : nil, year: labeled ? axis.year : nil, height: metrics.label),
       metrics: metrics
     ) {
       ZStack(alignment: .bottom) {

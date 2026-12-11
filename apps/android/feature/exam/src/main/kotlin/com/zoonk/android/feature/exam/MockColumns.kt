@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,11 +45,11 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockDate
 import com.zoonk.android.feature.mock.mockSubject
 import com.zoonk.android.feature.mock.mockTitle
+import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.feature.plan.isInAnotherYear
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -62,6 +61,9 @@ import com.zoonk.api.models.ExamViewRunningMocksInner
 import com.zoonk.api.models.ExamViewScoring
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
+import kotlin.time.toJavaInstant
 
 internal val ExamView.hasMockColumns: Boolean get() = mocks.isNotEmpty() || runningMocks.isNotEmpty()
 
@@ -188,6 +190,14 @@ private fun TakenColumn(
     val locale = currentLocale()
     val percent = formatPercent(mock.share.toDouble(), locale)
     val date = mockDate(mock.finishedAt)
+    val axis =
+        axisDate(
+            mock.finishedAt
+                .toJavaInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate(),
+            locale,
+        )
     val label = listOf(mockTitle(mock.number), mockSubject(mock.shape), percent, date).filter { it.isNotEmpty() }.joinToString()
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
     val fill = MaterialTheme.colorScheme.tertiary
@@ -215,7 +225,7 @@ private fun TakenColumn(
                     .background(fill),
             )
         }
-        ColumnLabel(if (labeled) date else "")
+        AxisLabel(axis.takeIf { labeled })
     }
 }
 
@@ -263,12 +273,14 @@ private fun ExamFlag(
     val locale = currentLocale()
     val today = LocalDate.now()
     val shown = date?.let { formatDate(it, locale, DateStyle.Day, today).replace('\u00A0', ' ') }
-    val day = shown?.let { if (estimated) stringResource(R.string.plan_date_estimate, it) else it }
     val spoken = shown?.let { if (estimated) stringResource(R.string.plan_date_estimate_spoken, it) else it }
-    val maxWidth = if (date != null && isInAnotherYear(date, today)) 96.dp else 64.dp
+    val axis =
+        date?.let { axisDate(it, locale, today) }?.let {
+            if (estimated) it.copy(day = stringResource(R.string.plan_date_estimate, it.day)) else it
+        }
 
     Column(
-        Modifier.widthIn(max = maxWidth).clearAndSetSemantics { if (spoken != null) contentDescription = spoken },
+        Modifier.widthIn(max = 96.dp).clearAndSetSemantics { if (spoken != null) contentDescription = spoken },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -276,16 +288,32 @@ private fun ExamFlag(
         Box(Modifier.barBottom().height(BAR_HEIGHT).padding(bottom = 20.dp), contentAlignment = Alignment.BottomCenter) {
             Icon(painterResource(R.drawable.ic_flag), contentDescription = null, modifier = Modifier.size(20.dp))
         }
-        if (day != null) {
-            WholeWordsText(
-                day,
-                style = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        } else {
-            ColumnLabel("")
-        }
+        AxisLabel(axis)
+    }
+}
+
+/** Main's axis date: the day in figures ("3/28", "28/03"), so it fits under its column in any language. */
+private data class AxisDate(
+    val day: String,
+    val year: String?,
+)
+
+private fun axisDate(
+    date: LocalDate,
+    locale: Locale,
+    today: LocalDate = LocalDate.now(),
+): AxisDate =
+    AxisDate(
+        day = formatDate(date, locale, DateStyle.Axis, today),
+        year = if (isInAnotherYear(date, today)) formatPlanDate(date, today, locale, year = true) else null,
+    )
+
+/** The day under a column, and its year on a line of its own once it isn't this year's. */
+@Composable
+private fun AxisLabel(date: AxisDate?) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        ColumnLabel(date?.day.orEmpty())
+        date?.year?.let { ColumnLabel(it) }
     }
 }
 

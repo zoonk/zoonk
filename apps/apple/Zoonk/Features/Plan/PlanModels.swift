@@ -948,6 +948,21 @@ enum PlanDate {
     return moment.formatted((thisYear ? style : style.year()).locale(.appLanguage))
   }
 
+  /// A chart's axis (main's `axis` role): the day in figures ("3/28", "28/03"), so it fits under a
+  /// column in any language, and its year apart once it isn't this year's, for a line of its own.
+  static func axis(
+    _ date: Date, timeZone: TimeZone = .current, now: Date = .now, locale: Locale = .appLanguage
+  ) -> (day: String, year: String?) {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    let style = Date.FormatStyle(locale: locale, timeZone: timeZone)
+    let thisYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+    return (
+      date.formatted(style.day().month(.defaultDigits)),
+      thisYear ? nil : date.formatted(style.year())
+    )
+  }
+
   /// "November", with the year when it isn't this year's.
   static func monthText(_ isoDate: String, today: String) -> String {
     format(isoDate, .sentenceMonth, today: today)

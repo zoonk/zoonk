@@ -33,6 +33,8 @@
   "exam_days": "c8d186a3f4f5b66304bd919072dc848d5601bd361c05e08e1e4aee450599ae18",
   "exam_did_you_pass": "87f9c7fcc2b418481dd1cd20021637db3bf96f7ddb228554f1cd8e0cad18ac37",
   "exam_format_day": "8327ae9359266af08689ec5f2682c52eade04e7303f12d1d6493c58074a551a7",
+  "exam_format_day_length": "31dc874ce5bdf09bf39c5a0ad843c4f0646eb8bdded8977c5ca0c04aae690cf6",
+  "exam_format_day_start": "e08b214df51bc005090d632690836361b53eb8c46bed89a8dfc31732479f058a",
   "exam_format_days": "863fca541206548f9817b464fde4ea109032997aba462c743f748782f71268bd",
   "exam_format_one_day": "57913ce075937c8cff821d7b6291229adc08c9c52dd390fcb214c5bdb2d571eb",
   "exam_format_two_days": "7f4a6a842003a56a77499c342120a2f85b064ed73248b6def152f750842b6082",
@@ -182,6 +184,10 @@
         <item quantity="other">%d日間</item>
     </plurals>
     <string name="exam_format_day">%1$d日目</string>
+    <!-- %1$s is an exam day's date, %2$s the time it starts. -->
+    <string name="exam_format_day_start">%1$s %2$s</string>
+    <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
+    <string name="exam_format_day_length">所要時間は%1$s</string>
     <string name="exam_about">試験について</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">現在</string>

@@ -26,6 +26,7 @@ final class ExamShots: XCTestCase {
       ("exam-speaking-opened-dark", DeleExamTransport.json, true, true),
       ("exam-map", try DeleExamTransport.mapJSON(), false, false),
       ("exam-map-dark", try DeleExamTransport.mapJSON(), false, true),
+      ("exam-phased-top", try DeleExamTransport.phasedJSON(), false, false),
     ]
 
     for (shot, json, opensAtSpeaking, dark) in shots {
@@ -47,6 +48,21 @@ final class ExamShots: XCTestCase {
       try writeRender(scenario: name, named: name, in: folder)
       window.isHidden = true
     }
+
+    let dependencies = AppDependencies.hosted(
+      transport: DeleExamTransport(json: try DeleExamTransport.phasedJSON()))
+    let phased = dependencies.examStore.exam(goalId: DeleExamTransport.goalId)
+    await phased.load()
+    let view = try XCTUnwrap(phased.value, "\(phased.state)")
+    let window = try show(
+      ZoonkList { ExamFormatSection(exam: view) }
+        .appDependencies(dependencies)
+        .environment(AppRouter())
+        .zoonkStyles())
+    try await waitForLayout(in: window)
+    let name = "exam-phased-days-\(size)"
+    try writeRender(scenario: name, named: name, in: folder)
+    window.isHidden = true
   }
 }
 
@@ -65,6 +81,39 @@ private struct DeleExamTransport: ClientTransport {
       HTTPBody(json)
     )
   }
+
+  /// A phased exam: five days months apart, two written papers on some, and mocks a year apart.
+  static func phasedJSON() throws -> String {
+    var exam = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+    exam["speaking"] = NSNull()
+    exam["days"] = try JSONSerialization.jsonObject(with: Data(phasedDays.utf8))
+    exam["format"] = try JSONSerialization.jsonObject(with: Data(phasedFormat.utf8))
+    exam["mocks"] = try JSONSerialization.jsonObject(with: Data(phasedMocks.utf8))
+    return String(decoding: try JSONSerialization.data(withJSONObject: exam), as: UTF8.self)
+  }
+
+  private static let phasedDays = #"""
+    [{"date":"2027-03-28","label":null,"startTime":"09:00"},{"date":"2027-05-02","label":null,"startTime":"09:00"},
+     {"date":"2027-05-09","label":null,"startTime":"09:00"},{"date":"2027-08-15","label":null,"startTime":"09:00"},
+     {"date":"2027-08-22","label":null,"startTime":"09:00"}]
+    """#
+
+  private static let phasedFormat = #"""
+    [{"date":"2027-03-28","day":1,"minutes":330,"parts":[{"name":"Multiple-choice test","questions":73,"written":false}]},
+     {"date":"2027-05-02","day":2,"minutes":300,"parts":[{"name":"English written paper","questions":null,"written":true}]},
+     {"date":"2027-05-09","day":3,"minutes":300,"parts":[{"name":"International Politics written paper","questions":null,"written":true},
+      {"name":"Geography written paper","questions":null,"written":true}]},
+     {"date":"2027-08-15","day":4,"minutes":300,"parts":[{"name":"Economics written paper","questions":null,"written":true},
+      {"name":"Law written paper","questions":null,"written":true}]},
+     {"date":"2027-08-22","day":5,"minutes":300,"parts":[{"name":"Portuguese written paper","questions":null,"written":true},
+      {"name":"Brazilian History written paper","questions":null,"written":true}]}]
+    """#
+
+  private static let phasedMocks = #"""
+    [{"blockId":"d0790c31-d96e-8a01-823f-778161887c13","correct":38,"examQuestions":73,"finishedAt":"2025-12-07T12:00:00.000Z","measure":38,"number":1,"purpose":"planned","scoring":"raw","shape":null,"total":73},
+     {"blockId":"d0790c31-d96e-8a01-823f-778161887c14","correct":51,"examQuestions":73,"finishedAt":"2026-12-07T12:00:00.000Z","measure":51,"number":2,"purpose":"planned","scoring":"raw","shape":null,"total":73}]
+    """#
 
   /// The DELE exam with no format and no speaking paper: its map shows instead.
   static func mapJSON() throws -> String {

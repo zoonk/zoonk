@@ -33,6 +33,8 @@
   "exam_days": "3674b507e88e844fe86b1583296c4d91320de761c8e49c63ec3dee97e74d8140",
   "exam_did_you_pass": "c9d0fe38805066376220275d602ddbaaeb0b73196ec94e91f6c033374aa9d3e2",
   "exam_format_day": "601b2b9df2522f75ec55cfc26512306b59cb1392f91bb1514ed8b7ffa52d1d02",
+  "exam_format_day_length": "9dbbb26b2d06b508c0a7fe417fb042800c66ba25f79ac06350c536567f11f08f",
+  "exam_format_day_start": "113ff1f801473765de5ffa18305b2459abb41efc2df546ff6cabadf0a29b3b0e",
   "exam_format_days": "5a38159c3e208279e0a2c09b17aa7282574bfbb53dadecf61040aa2899e24cab",
   "exam_format_one_day": "760415b759a530eef091cceea1a70a2bae355f6dbf268737f05eb3ff697c501c",
   "exam_format_two_days": "122eec85e7a97093c97d755891214268ebf288d02efd546009423f337bd42f5d",
@@ -189,6 +191,10 @@
         <item quantity="other">%d gün</item>
     </plurals>
     <string name="exam_format_day">%1$d. gün</string>
+    <!-- %1$s is an exam day's date, %2$s the time it starts. -->
+    <string name="exam_format_day_start">%1$s saat %2$s</string>
+    <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
+    <string name="exam_format_day_length">%1$s sürer</string>
     <string name="exam_about">Sınav hakkında</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Şu anki</string>

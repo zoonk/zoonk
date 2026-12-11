@@ -33,6 +33,8 @@
   "exam_days": "e520e6e8f47dce5b00f2a390a068ce0c0e621416b2dbd388f5f3d72c0fd5e843",
   "exam_did_you_pass": "b08c0b74f17fa2f714140d4779cc875a303d95f76b7e604df5632ac52e6fd15f",
   "exam_format_day": "0d951be16af8812a6b7332babb9f4500b65a00bc313aa96f1624391af000e20c",
+  "exam_format_day_length": "3d2f9b937a574b813d697692399c95307d78c61d6750d371f2e5e8cff26db51c",
+  "exam_format_day_start": "5f695560ab669ef33be72da9d85249cf01e7fab2456966143b0dc1147cb6e050",
   "exam_format_days": "2e7d99e382687f3f66d679e15d48ea9c971a68d6a1a4d9299bc3db63cec2a573",
   "exam_format_one_day": "d06cbd296299bf7fdf298845ba2de24d6e962ab167d39d240c63e4c86686675b",
   "exam_format_two_days": "cf2916e23876ea00498ce5a9e9aab15ed6c132d0cf40ca8d3ab8612c40fdf2b2",
@@ -182,6 +184,10 @@
         <item quantity="other">%d일간의 시험 일정</item>
     </plurals>
     <string name="exam_format_day">%1$d일 차</string>
+    <!-- %1$s is an exam day's date, %2$s the time it starts. -->
+    <string name="exam_format_day_start">%1$s %2$s</string>
+    <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
+    <string name="exam_format_day_length">%1$s 소요</string>
     <string name="exam_about">시험 정보</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">현재</string>

@@ -33,6 +33,8 @@
   "exam_days": "43adba4f27e40b1e4b659971fa2081d893dceef370906b4aabc8231872d7b2a2",
   "exam_did_you_pass": "7addad7da85406db26c6605548c7b0f9c7cfe4e1ec7d88c1c6c63d3634240a04",
   "exam_format_day": "841706d73cb0ccd946c83c1e2781ddf35575557c4eeadb05a50d314ab3065c78",
+  "exam_format_day_length": "4f153ae6788e43ee6275ce1a8ea4aa6afc6f3dcad41367a42aec1348d538f188",
+  "exam_format_day_start": "898de82d2da8e94341008f7e38413eb7c052b128e3ac1170a817cb6ae4492312",
   "exam_format_days": "24a2949a2fa20c5e8b6afb9da5bab59743a56333b1e07e93dbaa6345fbad968b",
   "exam_format_one_day": "47eb82b4136f22920703cad85f9c730d6442067bddbebe784762a4162f832afc",
   "exam_format_two_days": "da17cd79d2f62d8d9cf5b3c4e1ff41130fe611e64e8b61e08e72e2631a8e8c0c",
@@ -196,6 +198,10 @@
         <item quantity="other">%d jours d’examen</item>
     </plurals>
     <string name="exam_format_day">Jour %1$d</string>
+    <!-- %1$s is an exam day's date, %2$s the time it starts. -->
+    <string name="exam_format_day_start">%1$s à %2$s</string>
+    <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
+    <string name="exam_format_day_length">%1$s au total</string>
     <string name="exam_about">À propos de l’examen</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Actuel</string>
