@@ -1297,10 +1297,16 @@
       border-bottom: 1px solid var(--st-line);
     }
 
+    /* When a row runs short, the line under the name wraps first: a long language's name stays whole. */
+    & b {
+      flex: 0 0.25 auto;
+    }
+
     & span {
       color: var(--st-muted);
       font-weight: 400;
       text-align: right;
+      text-wrap: pretty;
     }
 
     &:hover b,

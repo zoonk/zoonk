@@ -297,9 +297,13 @@
 }
 
 /* ================= headlines ================= */
-/* Each sentence of a two-sentence headline starts its own line. */
+/*
+ * Each sentence of a two-sentence headline starts its own line, and one that has to wrap in a long
+ * language splits evenly, so no word ends up alone under it.
+ */
 .st .st-display .st-line {
   display: block;
+  text-wrap: balance;
 }
 
 /*
