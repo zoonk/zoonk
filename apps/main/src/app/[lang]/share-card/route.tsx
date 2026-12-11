@@ -123,7 +123,8 @@ function GoalField({ action, example, lead }: { action: string; example: string;
 export async function GET(_request: Request, { params }: RouteContext<"/[lang]/share-card">) {
   const { lang } = await params;
   const locale = isValidLocale(lang) ? lang : DEFAULT_LOCALE;
-  const [t, goals] = await Promise.all([getExtracted({ locale }), getLocaleExampleGoals(locale)]);
+  const t = await getExtracted({ locale });
+  const goals = getLocaleExampleGoals(locale);
   const lead = t("I want to");
 
   const question = t({

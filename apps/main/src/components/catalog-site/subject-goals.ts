@@ -6,7 +6,7 @@ import { getExtracted } from "next-intl/server";
 /**
  * The goal box's example on a subject's page, about that subject, so a page of law courses never
  * suggests learning Spanish. A subject the Solutions pages' own per-language examples already cover
- * uses that example; exams write their own, since that one names a month.
+ * uses that example.
  */
 export async function getSubjectGoal(category: CourseCategory): Promise<string> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
@@ -38,11 +38,7 @@ export async function getSubjectGoal(category: CourseCategory): Promise<string> 
         "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.",
       message: "understand how bridges stay up",
     }),
-    exams: t({
-      description:
-        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.",
-      message: "get ready for my entrance exam",
-    }),
+    exams: goals["exam-prep"],
     geography: t({
       description:
         "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.",

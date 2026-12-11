@@ -14,7 +14,7 @@ export const fr: ExampleSet = {
     ],
   },
   exam: {
-    goal: (month) => `me préparer au bac en ${month}`,
+    goal: "me préparer au bac",
     headline: "Réussir le bac",
     lessons: {
       next: "Suites",
@@ -29,8 +29,6 @@ export const fr: ExampleSet = {
       review: ["Dérivation", "Suites"],
       scores: [{ label: "Mathématiques", range: "13–15/20" }],
     },
-    sittings: ["2027-06-14"],
-    timeZone: "Europe/Paris",
     topics: [
       "Dérivation",
       "Probabilités",

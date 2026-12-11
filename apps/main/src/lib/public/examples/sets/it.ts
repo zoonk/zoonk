@@ -14,7 +14,7 @@ export const it: ExampleSet = {
     ],
   },
   exam: {
-    goal: (month) => `prepararmi alla maturità di ${month}`,
+    goal: "prepararmi alla maturità",
     headline: "Passare la maturità",
     lessons: {
       next: "Studio di funzione",
@@ -33,8 +33,6 @@ export const it: ExampleSet = {
       review: ["Derivate", "Limiti"],
       scores: [{ label: "Seconda prova", range: "14–16/20" }],
     },
-    sittings: ["2027-06-16"],
-    timeZone: "Europe/Rome",
     topics: [
       "Derivate",
       "Limiti",

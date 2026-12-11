@@ -7,7 +7,6 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { getCourseExamDays } from "../catalog/course-exam-days";
-import { getCourseExamDaysByRoute } from "../catalog/course-exam-days-by-route";
 import { getLibraryCourse } from "../library/courses/get-library-course";
 import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
 import { getChapterHomeRoute, getLessonHomeRoute } from "../library/routes/get-home-route";
@@ -23,7 +22,6 @@ describe("public catalog render reads", () => {
     "count",
     "list",
     "editions",
-    "exam days",
     "course",
     "chapter home",
     "lesson home",
@@ -38,7 +36,7 @@ describe("public catalog render reads", () => {
       lessonCounts: [2, 1],
     });
 
-    if (name === "exam days" || name === "course exam days") {
+    if (name === "course exam days") {
       freezeClock();
       vi.setSystemTime(new Date("2026-10-14T12:00:00Z"));
 
@@ -87,8 +85,6 @@ describe("public catalog render reads", () => {
       course: () => getCourse({ brandSlug: organization.slug, courseSlug: course.slug }),
       "course exam days": () => getCourseExamDays(course.id),
       editions: () => listPublishedCourseEditions({ courseId: course.id }),
-      "exam days": () =>
-        getCourseExamDaysByRoute({ brandSlug: organization.slug, courseSlug: course.slug }),
       lesson: () => getPublicLibraryLesson({ lessonId: lessons[0]![0]!.id }),
       "lesson home": () => getLessonHomeRoute({ lessonId: lessons[0]![0]!.id }),
       list: () => listCourses({ language }),
@@ -105,7 +101,6 @@ describe("public catalog render reads", () => {
       course: { id: course.id },
       "course exam days": { days: ["2026-12-18"], estimated: false },
       editions: [{ id: course.id }],
-      "exam days": { days: ["2026-12-18"], estimated: false },
       lesson: { id: lessons[0]![0]!.id },
       "lesson home": { courseSlug: course.slug, lessonSlug: lessons[0]![0]!.slug },
       list: [{ id: course.id }],
