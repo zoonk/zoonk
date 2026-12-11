@@ -254,31 +254,29 @@ async function mindMapDetails(manifest: Manifest) {
 }
 
 /**
- * Plate captures of the screens just taken that no plate asks for any more (a plate removed, or
- * its width or cut changed), out of the manifest and the folder.
+ * The files in the folders of the screens just taken that the manifest no longer lists: a plate
+ * removed, or one whose width or cut changed. Each run writes a screen's captures afresh.
  */
-async function dropUnusedPlates(manifest: Manifest, screens: ReadonlySet<string>) {
-  const wanted = new Set(plateJobs(null).map((job) => `${job.screen} ${getPlateCrop(job.size)}`));
-
-  const unused = Object.entries(manifest)
-    .filter(([screen]) => screens.has(screen))
-    .flatMap(([screen, locales]) =>
+async function dropUnlisted(manifest: Manifest, screens: readonly string[]) {
+  const listed = new Set(
+    Object.values(manifest).flatMap((locales) =>
       Object.values(locales).flatMap((shots) =>
         [shots.light, shots.dark].flatMap((crops) =>
-          Object.keys(crops)
-            .filter((crop) => /^w\d/u.test(crop) && !wanted.has(`${screen} ${crop}`))
-            .map((crop) => ({ crop, crops })),
+          Object.values(crops).flatMap((file) => (file ? [file.src] : [])),
         ),
       ),
-    );
+    ),
+  );
 
-  const files = unused.flatMap(({ crop, crops }) => {
-    const file = crops[crop];
-    Reflect.deleteProperty(crops, crop);
-    return file ? [join(MAIN, "public", file.src)] : [];
-  });
+  const folders = await Promise.all(
+    screens.map(async (screen) => {
+      const files = await readdir(join(STILLS, screen)).catch((): string[] => []);
+      return files.map((file) => `${screen}/${file}`);
+    }),
+  );
 
-  await Promise.all(files.map((file) => rm(file, { force: true })));
+  const unlisted = folders.flat().filter((file) => !listed.has(`/marketing/stills/${file}`));
+  await Promise.all(unlisted.map((file) => rm(join(STILLS, file), { force: true })));
 }
 
 async function folderBytes(): Promise<number> {
@@ -364,7 +362,7 @@ async function main() {
   );
 
   await browser.close();
-  await dropUnusedPlates(manifest, new Set(screens));
+  await dropUnlisted(manifest, screens);
   await whitenMindMaps();
   await mindMapDetails(manifest);
 
