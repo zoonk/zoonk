@@ -1,8 +1,8 @@
 import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { GOAL_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { getWorkflowMetadata, sleep } from "workflow";
-import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken, waitForRunToken } from "../_shared/run-token";
+import { waitOutResearch } from "./goal-content-inputs";
 import {
   type GoalContentInput,
   getGoalContentToken,
@@ -17,11 +17,6 @@ import {
 } from "./steps/goal-build-outcome-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 import { recordGoalRunStep } from "./steps/record-goal-run-step";
-
-const RESEARCH_POLL = "10s";
-const MAX_RESEARCH_POLLS = 60;
-const LATE_RESEARCH_POLL = "30s";
-const MAX_LATE_RESEARCH_POLLS = 50;
 
 export type RebuildGoalCurriculumInput = GoalContentInput & { followUp: GoalRebuildFollowUp };
 
@@ -49,40 +44,6 @@ async function waitForSavedGraph(goalId: string) {
 }
 /* oxlint-enable no-await-in-loop */
 
-function pollGoalResearch({
-  goalId,
-  poll,
-  times,
-}: {
-  goalId: string;
-  poll: typeof LATE_RESEARCH_POLL | typeof RESEARCH_POLL;
-  times: number;
-}): Promise<boolean> {
-  return repeatUntil({
-    done: (pending) => !pending,
-    run: () => isGoalResearchPendingStep(goalId),
-    times,
-    wait: () => sleep(poll),
-  });
-}
-
-/**
- * Research owed alongside this rebuild (a changed exam country, a repair) links the exam's notice,
- * and only a graph built after it sits under the notice's sections. The learner keeps the saved plan
- * meanwhile, so the rebuild waits as long as a first build keeps waiting to reconcile with it.
- */
-async function waitForGoalResearch(goalId: string): Promise<void> {
-  const pending = await pollGoalResearch({
-    goalId,
-    poll: RESEARCH_POLL,
-    times: MAX_RESEARCH_POLLS,
-  });
-
-  if (pending) {
-    await pollGoalResearch({ goalId, poll: LATE_RESEARCH_POLL, times: MAX_LATE_RESEARCH_POLLS });
-  }
-}
-
 /**
  * A run can start for an ask that was just done or replaced (a retry that read the row as its run
  * ended). A rebuild whose ask is no longer owed, or whose allowance ran out, leaves the saved plan ready.
@@ -97,7 +58,9 @@ export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculum
   try {
     await recordGoalRunStep({ clearFailure: false, followUp, generationId, goalId });
     const state = await waitForSavedGraph(goalId);
-    await waitForGoalResearch(goalId);
+    // A new exam country owes research with this rebuild, and only a graph built after that research
+    // links the exam's notice sits under the notice's sections.
+    await waitOutResearch(() => isGoalResearchPendingStep(goalId));
     const work = await admitGoalRebuildStep({ followUp, goalId });
 
     if (work === "missing") {
