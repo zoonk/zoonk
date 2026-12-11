@@ -28,25 +28,23 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let correct: Int
     let total: Int
     let netScore: Int?
-    let seconds: Int?
     let taskKind: TaskKind
     var marks: [Mark]?
     var mistakesFixed: Int?
 
     private enum CodingKeys: String, CodingKey {
-      case id, brainPower, correct, total, netScore, seconds, taskKind, marks, mistakesFixed
+      case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed
     }
 
     init(
-      id: String, brainPower: Int, correct: Int, total: Int, netScore: Int?, seconds: Int?,
-      taskKind: TaskKind, marks: [Mark]? = nil, mistakesFixed: Int? = nil
+      id: String, brainPower: Int, correct: Int, total: Int, netScore: Int?, taskKind: TaskKind,
+      marks: [Mark]? = nil, mistakesFixed: Int? = nil
     ) {
       self.id = id
       self.brainPower = brainPower
       self.correct = correct
       self.total = total
       self.netScore = netScore
-      self.seconds = seconds
       self.taskKind = taskKind
       self.marks = marks
       self.mistakesFixed = mistakesFixed
@@ -59,7 +57,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
       correct = try fields.decode(Int.self, forKey: .correct)
       total = try fields.decode(Int.self, forKey: .total)
       netScore = try fields.decodeIfPresent(Int.self, forKey: .netScore)
-      seconds = try fields.decodeIfPresent(Int.self, forKey: .seconds)
       taskKind =
         TaskKind(rawValue: try fields.decode(String.self, forKey: .taskKind)) ?? .practice
       marks = try fields.decodeIfPresent([String].self, forKey: .marks)?.compactMap(Mark.init)

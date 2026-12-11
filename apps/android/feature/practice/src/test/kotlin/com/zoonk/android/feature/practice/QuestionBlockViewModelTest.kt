@@ -92,7 +92,6 @@ class QuestionBlockViewModelTest {
             "itemId" to id,
             "answered" to
                 if (id in answered) JsonObject(mapOf("blank" to JsonPrimitive(false), "isCorrect" to JsonPrimitive(true))) else null,
-            "placement" to false,
         )
 
     private fun detail(): StudyBlockDetail =

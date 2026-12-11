@@ -32,17 +32,33 @@ enum StudyAnswerOutcome: Equatable {
   case blockNotActive
 }
 
-struct TestOutTest: Equatable {
-  var chapterTitle: String
-  var needsItems: [String]
-  var passMark: Double
-  var questions: [PracticeQuestion]
-  var trueFalseLabels: PracticeTrueFalseLabels
+/// What a test-out covers: a chapter's topics, or a language level's.
+enum TestOutScope: Hashable, Sendable {
+  case chapter(String)
+  case level(String)
+
+  fileprivate var body: [String: String] {
+    switch self {
+    case .chapter(let id): ["chapterId": id]
+    case .level(let level): ["level": level]
+    }
+  }
 }
 
-enum TestOutLoad: Equatable {
+/// A test-out's sitting as the API answers it: its questions are the next ones to ask from
+/// `answered` on, and `result` is set once it finished.
+struct TestOutSitting: Equatable, Sendable {
+  var sitting: Components.Schemas.TestOut
+  var questions: [PracticeQuestion]
+
+  var id: String { sitting.id }
+  var labels: PracticeTrueFalseLabels { .init(sitting.trueFalseLabels) }
+}
+
+enum TestOutStart: Equatable, Sendable {
   case nothingToSkip
-  case test(TestOutTest)
+  /// `generationId` while its questions are being written.
+  case started(TestOutSitting, generationId: String?)
 }
 
 struct MistakeLessonReplay: Equatable, Decodable {
@@ -370,57 +386,21 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func testOut(token: String, goalId: String, chapterId: String) async throws -> TestOutLoad {
-    try await perform(token) { client in
-      switch try await client.getChapterTestOut(path: .init(goalId: goalId, chapterId: chapterId)) {
-      case .ok(let response):
-        guard case .ChapterTestOut(let test) = try response.body.json else {
-          return .nothingToSkip
-        }
-
-        return .test(
-          TestOutTest(
-            chapterTitle: test.chapterTitle, needsItems: test.needsItems, passMark: test.passMark,
-            questions: try test.questions.map { try PracticeJSON.recode($0) },
-            trueFalseLabels: .init(test.trueFalseLabels)))
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  /// Nil for a test-out never sent: the chapter's test opens instead.
-  func recordedTestOut(token: String, goalId: String, chapterId: String, requestId: String)
-    async throws -> Components.Schemas.ChapterTestOutRecord?
+  /// Opens the learner's test-out of `scope`, or goes on with their open one. For a chapter it
+  /// counts as AI help, so it can be refused.
+  func startTestOut(token: String, goalId: String, scope: TestOutScope) async throws
+    -> TestOutStart
   {
-    try await perform(token) { client in
-      switch try await client.getChapterTestOutResult(
-        path: .init(goalId: goalId, chapterId: chapterId, requestId: requestId))
-      {
-      case .ok(let response): return try response.body.json
-      case .notFound, .badRequest: return nil
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
+    let body = try PracticeJSON.recode(scope.body, as: Components.Schemas.TestOutScope.self)
 
-  func writeTestOut(token: String, goalId: String, chapterId: String) async throws
-    -> PracticeGenerationStart
-  {
-    try await perform(token) { client in
-      switch try await client.createChapterTestOutGeneration(
-        path: .init(goalId: goalId, chapterId: chapterId))
-      {
+    return try await perform(token) { client in
+      switch try await client.startTestOut(path: .init(goalId: goalId), body: .json(body)) {
       case .ok(let response):
-        guard case .TestOutGeneration(let generation) = try response.body.json else {
-          return .nothingToSkip
-        }
-        return generation.status == .ready
-          ? .ready : .generating(generationId: generation.generationId)
+        guard case .TestOut(let sitting) = try response.body.json else { return .nothingToSkip }
+        return .started(try TestOutSitting(sitting), generationId: sitting.generationId)
       case .accepted(let response):
-        return .generating(generationId: try response.body.json.generationId)
+        let sitting = try response.body.json
+        return .started(try TestOutSitting(sitting), generationId: sitting.generationId)
       case .code402(let response):
         throw PracticeAPIError(
           writingRefused: voiceRefusal(status: 402, error: try? response.body.json))
@@ -431,26 +411,51 @@ struct PracticeAPI: Sendable {
         throw PracticeAPIError(
           writingRefused: voiceRefusal(status: 429, error: try? response.body.json))
       case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
       }
     }
   }
 
-  func submitTestOut(
-    token: String, goalId: String, chapterId: String, answers: [PracticeChoiceAnswer],
-    requestId: String
-  ) async throws -> Components.Schemas.ChapterTestOutResult? {
-    let body = try PracticeJSON.recode(
-      ChapterTestOutBody(answers: answers.map(\.sent), requestId: requestId, timeZone: timeZone),
-      as: Components.Schemas.ChapterTestOutInput.self)
+  func testOut(token: String, goalId: String, testOutId: String) async throws -> TestOutSitting {
+    try await perform(token) { client in
+      switch try await client.getTestOut(path: .init(goalId: goalId, testOutId: testOutId)) {
+      case .ok(let response): return try TestOutSitting(try response.body.json)
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound, .badRequest: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
 
-    return try await perform(token) { client in
-      switch try await client.submitChapterTestOut(
-        path: .init(goalId: goalId, chapterId: chapterId), body: .json(body))
+  /// Saves one answer without a verdict; the same answer sent again changes nothing.
+  func answerTestOut(
+    token: String, goalId: String, testOutId: String, answer: PracticeChoiceAnswer
+  ) async throws {
+    let sent = answer.sent
+    let body = try PracticeJSON.recode(
+      TestOutAnswerBody(
+        answer: sent.answer, durationMs: sent.durationMs, itemId: sent.itemId, timeZone: timeZone),
+      as: Components.Schemas.TestOutAnswerInput.self)
+
+    try await perform(token) { client in
+      switch try await client.answerTestOut(
+        path: .init(goalId: goalId, testOutId: testOutId), body: .json(body))
       {
-      case .ok(let response):
-        guard case .ChapterTestOutResult(let result) = try response.body.json else { return nil }
-        return result
+      case .ok: return
+      case .unauthorized: throw APIError.unauthorized
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  /// Ends the sitting with the answers it has; finishing again answers with the same result.
+  func finishTestOut(token: String, goalId: String, testOutId: String) async throws
+    -> TestOutSitting
+  {
+    try await perform(token) { client in
+      switch try await client.finishTestOut(path: .init(goalId: goalId, testOutId: testOutId)) {
+      case .ok(let response): return try TestOutSitting(try response.body.json)
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }
@@ -595,10 +600,18 @@ struct PracticeChoiceAnswer: Equatable, Codable {
   }
 }
 
-private struct ChapterTestOutBody: Encodable {
-  let answers: [PracticeChoiceAnswer]
-  let requestId: String
+private struct TestOutAnswerBody: Encodable {
+  let answer: PracticeAnswer
+  let durationMs: Int
+  let itemId: String
   let timeZone: String
+}
+
+extension TestOutSitting {
+  init(_ sitting: Components.Schemas.TestOut) throws {
+    self.init(
+      sitting: sitting, questions: try sitting.questions.map { try PracticeJSON.recode($0) })
+  }
 }
 
 extension PracticeTrueFalseLabels {

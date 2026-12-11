@@ -3,6 +3,7 @@
 {
   "catalog_after_this_chapter": "a4579816e47b60b4d93115dd99cd1ebbd119d1b161759092e0bdf2c90ca7304e",
   "catalog_all": "43b58d2471eeb171aa90d107377c4ca9a5566dd69b083124a42d9667008ba450",
+  "catalog_answer_starts_lesson": "c134ef123e1914ebd73794d132b27e9cbd32507212c6395a6f6f5a9e4394b354",
   "catalog_audience": "3e5d64321a24f1e45d65969670642032a160bbcc3a76c1498f051d3d44ee1114",
   "catalog_build_plan": "aa48286b08fcfcd67d08aa25882f4ca0f0632ce5d66c2ac3edf3d8b706002b9d",
   "catalog_categories": "50b823803c7dd65f73a8141c3c2603f55ca7eb904cff1690c3806d30c94f8556",
@@ -36,10 +37,8 @@
   "catalog_goal_example": "7f436a908b07aac038d9584cce5e169195b51adbdb686238d85308380ccbaf8f",
   "catalog_goal_example_enem": "02ea9464f8e544e8c421bed666a4f8b1f2d2681b9dd7ca3362eb0d17f3b533ff",
   "catalog_guess_chip": "5cc405ec6ab43314d23e2a6e24b7704ccf2907c964c6bb45fb494732f0485663",
-  "catalog_guess_note": "2e9b71899d2b6e8c220cdc11f86ca9471169620cab660d5f11f8adc93fe8553e",
   "catalog_ideas": "e758ae988b93c0ec40288cef0288ce6d512bb9cb239350cbf7e4ad5d3897c2fb",
   "catalog_keep_going_with": "a940f0fad49fece783c1feea32317357a80c1b5643f4a1e56520579138c49a8e",
-  "catalog_lesson_minutes": "fbaaf5df373a11b88eacfefd2636c7d1202093ee46298ef9fa3e1d06e5906a04",
   "catalog_lesson_started": "f77e757632d74defa9571abef786168ca1fe9c0fe08bd60b843f8608008791c3",
   "catalog_lessons": "66629b3387784851d660d45fcead4757f6df0d8d283be27ee72c35f590f33a06",
   "catalog_level_advanced": "e1d1e05bf778c9d9c73bb3ccd7347dcf41ecbf7b00d386d33c81cf5228993d01",
@@ -85,9 +84,9 @@
   "catalog_subtitle": "87b13381dcca593086f433fc9717d92a93eb0e903960429d31cd188e3708122a",
   "catalog_this_chapter": "f53f7fb3e2d767d0b0abb1ee804838a7b560796cd6159f0fcc7aedd5fe28c2b6",
   "catalog_title": "156f645f096c7171eb6508235e5f3aff9a463ef353ac284c2cdfbedfa339a00a",
+  "catalog_try_free": "012066659f8bb4f7797db298b725614132eb5bdfd366aaf6ecc88a2499f3b055",
   "catalog_try_lesson": "dede8d9e137709061210b0a4e2f9300dbde7cc1f86af0233e5a45879a1117059",
   "catalog_try_place": "7ea7ba86fbf2b2b69f01a54e066e1a355aabaeccb1389b68585054d3b95c11bc",
-  "catalog_try_title": "bc5f08c3465f997ae757bcb8ffa41966cdc72aaaf107eb6169f7ae341234d8d4",
   "catalog_what_you_learn": "28f3efecec319204e18b427bd0b9f0d8ca5b423bfbf8ae9ed7e899dd3c20ed42",
   "catalog_you_are_here": "3187f92b5719d4f5dc4aec46e8e1b473f986a953713dab4f3ce5da29da5793e4"
 }
@@ -145,12 +144,12 @@
     <string name="catalog_continue_plan">Planına devam et</string>
     <string name="catalog_try_lesson">Bir ders dene</string>
     <string name="catalog_start_free">Ücretsiz başla, hesap gerekmez.</string>
-    <string name="catalog_try_title">Bir ders dene · ücretsiz · %1$s</string>
+    <string name="catalog_try_free">Bir ders dene · ücretsiz</string>
     <string name="catalog_try_place">%1$s · ders %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">Sadece bir tahmin, puanlanmaz</string>
     <string name="catalog_quick_question">Kısa bir soru</string>
-    <string name="catalog_guess_note">Cevabın %1$s dakikalık dersi başlatır.</string>
+    <string name="catalog_answer_starts_lesson">Cevapladığında ders başlar.</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">Her seferinde birkaç ders</string>
     <string name="catalog_plan_how">Sonraki birkaç dersi çalışırsın, ardından bunlarla ilgili kısa bir alıştırma yaparsın. Planın zaten bildiklerini atlar.</string>
@@ -201,10 +200,6 @@
     <string name="catalog_start_lesson">Derse başla</string>
     <string name="catalog_start_this_lesson">Bu derse başla</string>
     <string name="catalog_open_course">Kursu aç</string>
-    <plurals name="catalog_lesson_minutes">
-        <item quantity="one">%1$d dakika.</item>
-        <item quantity="other">%1$d dakika.</item>
-    </plurals>
     <plurals name="catalog_ideas">
         <item quantity="one">%1$d fikir</item>
         <item quantity="other">%1$d fikir</item>

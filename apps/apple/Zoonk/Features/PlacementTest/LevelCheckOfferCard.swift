@@ -27,7 +27,8 @@ struct LevelCheckOfferCard: View {
               comment: "A lesson end's offer to test out of a language level, such as B2")
           } else {
             Text(
-              "A quick test can skip lessons you already know.", tableName: "Onboarding",
+              "A quick test of the whole course can skip lessons you already know.",
+              tableName: "Onboarding",
               comment: "A lesson end's offer to take the quick test of what the learner knows")
           }
         }

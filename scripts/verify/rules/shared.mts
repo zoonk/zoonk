@@ -25,3 +25,5 @@ export const SOURCE =
 export const SERVER_SOURCE =
   /^(?:apps\/(?:api|main)|packages\/(?:ai|auth|core|db|utils))\/src\/(?!.*\.test\.).*\.(?:mts|tsx?)$/u;
 export const UI = /\.tsx$/u;
+export const TEST_FILE =
+  /(?:\.(?:test|spec)\.[cm]?[jt]sx?|\/Zoonk\w*Tests\/.+\.swift|\/src\/\w*[tT]est\w*\/.+\.kt)$/u;

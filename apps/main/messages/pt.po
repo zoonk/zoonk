@@ -176,17 +176,10 @@ msgstr "Novo objetivo"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/saved-lessons/page.tsx
-msgctxt "BwmLVN"
-msgid "Saved lessons"
-msgstr "Aulas salvas"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/completed-lessons/page.tsx
-msgctxt "odE1Ih"
-msgid "Completed lessons"
-msgstr "Aulas concluídas"
+#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Suas aulas"
 
 #. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
@@ -512,11 +505,6 @@ msgid "Keep going with {course}"
 msgstr "Continue com {course}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-first-screen.tsx
-msgctxt "QNnsRX"
-msgid "{minutes, plural, one {# minute} other {# minutes}}."
-msgstr "{minutes, plural, one {# minuto} other {# minutos}}."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-first-screen.tsx
 #: src/components/catalog/first-question.tsx
 msgctxt "1aiBvA"
 msgid "No account needed."
@@ -834,11 +822,6 @@ msgctxt "7Cr6_0"
 msgid "Glasses for your buddy and a medal for every challenge you win."
 msgstr "Óculos para seu colega e uma medalha por cada desafio que você vencer."
 
-#: src/app/[lang]/(app)/(learn)/completed-lessons/page.tsx
-msgctxt "1ZQwwl"
-msgid "The lessons you've finished, ready to do again anytime."
-msgstr "As aulas que você concluiu, prontas para você fazer de novo quando quiser."
-
 #: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
 msgctxt "dOgCSN"
 msgid "Chapter"
@@ -863,6 +846,11 @@ msgstr "Uma unidade do seu plano de idiomas, com as aulas e seu progresso."
 msgctxt "KixPd0"
 msgid "Your exam's areas, how ready you are for each, and its mock exams."
 msgstr "As áreas da sua prova, seu preparo em cada uma e os simulados."
+
+#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
+msgctxt "6i9xFK"
+msgid "The lessons you finish and save, ready to do again anytime."
+msgstr "As aulas que você conclui ficam salvas, prontas para fazer de novo quando quiser."
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
 msgctxt "JKdNG-"
@@ -909,11 +897,6 @@ msgstr "Montar meu plano"
 msgctxt "wRaHK-"
 msgid "Your plan at a glance"
 msgstr "Resumo do seu plano"
-
-#: src/app/[lang]/(app)/(learn)/saved-lessons/page.tsx
-msgctxt "FH8mtx"
-msgid "The lessons you save, ready to do again anytime."
-msgstr "As aulas que você salva ficam prontas para fazer de novo quando quiser."
 
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "LdUCtG"
@@ -1006,9 +989,9 @@ msgid "Quick questions that find where your study time should go"
 msgstr "Perguntas rápidas para descobrir o que priorizar nos estudos"
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "Teste de nível"
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr "Teste de nível do idioma"
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
 msgctxt "Ye4GUJ"
@@ -2542,16 +2525,23 @@ msgctxt "UhkSyx"
 msgid "Terms of Use"
 msgstr "Termos de uso"
 
-#: src/app/[lang]/test-out/[chapterId]/page.tsx
-msgctxt "su55__"
-msgid "Chapter test"
-msgstr "Teste do capítulo"
+#. [step-kind] A test-out page's title in the browser.
+#: src/app/[lang]/test-out/[testOutId]/page.tsx
+msgctxt "stepKinds.xu6eM8"
+msgid "Test"
+msgstr "Teste"
 
-#: src/app/[lang]/test-out/[chapterId]/page.tsx
+#: src/app/[lang]/test-out/[testOutId]/page.tsx
 #: src/components/catalog/chapter-strip.tsx
 msgctxt "KGN7UU"
 msgid "This chapter"
 msgstr "Este capítulo"
+
+#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
+#: src/app/[lang]/test-out/[testOutId]/page.tsx
+msgctxt "ZP9lOu"
+msgid "{language} {level}"
+msgstr "{language} {level}"
 
 #: src/app/[lang]/usage-data-notice.tsx
 msgctxt "publicFrame.zNLs8L"
@@ -2708,11 +2698,6 @@ msgid "Quick question"
 msgstr "Pergunta rápida"
 
 #: src/components/catalog/first-question.tsx
-msgctxt "Ekbc8q"
-msgid "Your answer starts the {minutes}-minute lesson."
-msgstr "Sua resposta inicia a aula de {minutes} minutos."
-
-#: src/components/catalog/first-question.tsx
 msgctxt "_RN6WO"
 msgid "Your answer starts the lesson."
 msgstr "Ao responder, você começa a aula."
@@ -2728,9 +2713,9 @@ msgid "You've started this lesson. It picks up where you left off."
 msgstr "Você já começou esta aula. Ela continua de onde você parou."
 
 #: src/components/catalog/try-lesson.tsx
-msgctxt "iHnKCj"
-msgid "Try a lesson · free · {time}"
-msgstr "Experimente uma aula · grátis · {time}"
+msgctxt "0oYQ6C"
+msgid "Try a lesson · free"
+msgstr "Experimente uma aula · grátis"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
@@ -4893,9 +4878,9 @@ msgid "I never know if I got it."
 msgstr "Nunca sei se acertei."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3NYKvC"
-msgid "Your plan gives you about three lessons at a time, with the minutes each one takes, so you know before you start."
-msgstr "Seu plano mostra cerca de três aulas por vez e quanto tempo cada uma leva, para você saber antes de começar."
+msgctxt "marketing.d2c9Wo"
+msgid "Your plan gives you about three lessons at a time."
+msgstr "Seu plano oferece cerca de três aulas por vez."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.I56vjT"
@@ -4933,9 +4918,9 @@ msgid "Each lesson takes a few minutes and gives you something to do on every sc
 msgstr "Cada aula leva poucos minutos e tem algo para fazer em cada tela, com cada resposta conferida enquanto você avança."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.Er-57s"
-msgid "A few minutes. Your plan shows the minutes for each one."
-msgstr "Poucos minutos. Seu plano mostra quantos minutos cada aula leva."
+msgctxt "marketing.Sgh35E"
+msgid "A few minutes."
+msgstr "Poucos minutos."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.ONIzu8"
@@ -5227,9 +5212,9 @@ msgid "Study plan: a few lessons at a time, at your pace | Zoonk"
 msgstr "Plano de estudos: algumas aulas por vez, no seu ritmo | Zoonk"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.RoLQlH"
-msgid "Open Zoonk and your next lessons are there, with the minutes each one takes."
-msgstr "Abra o Zoonk e encontre suas próximas aulas, com o tempo que cada uma leva."
+msgctxt "marketing.IlfBlF"
+msgid "Open Zoonk and your next lessons are there."
+msgstr "Abra o Zoonk e as próximas aulas já estarão lá."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.6Q1Odj"
@@ -6158,9 +6143,9 @@ msgid "Test out of a chapter"
 msgstr "Teste de um capítulo"
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "marketing.Z05RU-"
-msgid "Level test"
-msgstr "Teste de nível"
+msgctxt "marketing.2n6ZiC"
+msgid "Language level test"
+msgstr "Teste de nível do idioma"
 
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.p3xJ23"
@@ -7016,7 +7001,7 @@ msgctxt "oDI_Rp"
 msgid "and {count} more"
 msgstr "e mais {count}"
 
-#. A certificate's fact: the day the learner finished the course or level.
+#. [certificate-fact] A certificate's fact: the day the learner finished the course or level.
 #: src/lib/certificates/certificate-study-view.ts
 msgctxt "95stPq"
 msgid "Completed"
@@ -7120,3 +7105,9 @@ msgstr "Iniciante"
 msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "Intermediário"
+
+#. The learner opened a test to skip lessons, but their plan already skips all of them.
+#: src/lib/test-out/use-start-test-out.ts
+msgctxt "EptiEN"
+msgid "Nothing to skip: your plan already skips these lessons."
+msgstr "Nada para pular: seu plano já pula estas aulas."

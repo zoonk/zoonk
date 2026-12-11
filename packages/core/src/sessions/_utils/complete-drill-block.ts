@@ -5,10 +5,12 @@ import { oweBlockCompletion } from "../settle-owed-session-day";
 import { type StoryFacts } from "../story-facts";
 import { pausedBlockTiming } from "./block-timing";
 
+/** `brainPower` is what the drill's run credited, kept on the block for its set's total. */
 export async function completeDrillBlock(
   tx: TransactionClient,
   {
     block,
+    brainPower,
     now,
     settledBySkip,
     startedAt,
@@ -17,6 +19,7 @@ export async function completeDrillBlock(
     userId,
   }: {
     block: StudySessionBlock;
+    brainPower: number;
     now: Date;
     settledBySkip?: true;
     startedAt?: Date;
@@ -33,8 +36,8 @@ export async function completeDrillBlock(
   };
 
   const { count } = await tx.studySessionBlock.updateMany({
-    data: { completedAt: now, payload, startedAt, status: "completed" },
-    where: { id: block.id, status: { in: ["active", "pending"] } },
+    data: { brainPower, completedAt: now, payload, startedAt, status: "completed" },
+    where: { id: block.id, status: "active" },
   });
 
   if (count > 0) {

@@ -33,9 +33,7 @@ function mockInsight(output: Partial<MemoryInsightOutput>) {
   vi.mocked(generateMemoryInsight).mockResolvedValue({
     data: {
       kind: "tip",
-      lessonFocus: null,
       message: "You miss the last questions more often. Try a short break before them.",
-      skill: null,
       ...output,
     },
     provenance: PROVENANCE,
@@ -110,10 +108,8 @@ describe("memory after a session", () => {
     expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         goal: "ENEM 2026",
-        kinds: ["tip"],
         language: "en",
         signals: expect.stringContaining("Answers in the last 7 days: 14 on 2 days, 50% right."),
-        skills: [],
       }),
     );
 
@@ -153,7 +149,7 @@ describe("memory after a session", () => {
 
   it("keeps the day's check without an insight when the coach has nothing valid to say", async () => {
     const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
-    mockInsight({ kind: "planChange", lessonFocus: "Fractions", skill: 1 });
+    mockInsight({ message: "   " });
 
     await endSessionFor({ goalId: goal.id, userId: user.id });
 

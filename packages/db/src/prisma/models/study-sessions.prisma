@@ -7,7 +7,7 @@ enum StudyBlockKind {
 }
 
 enum StudyBlockStatus {
-  /// Legacy blocks can still be pending when an earlier essay link is reopened.
+  /// Unused: the plan no longer lays out blocks ahead of their start.
   pending
   active
   completed
@@ -22,8 +22,8 @@ model StudySession {
   goalId          String?             @map("goal_id") @db.Uuid
   goal            Goal?               @relation(fields: [goalId], references: [id], onDelete: SetNull)
   localDate       DateTime            @map("local_date") @db.Date
-  /// The saved reward basis for session settlement queued by the previous release.
-  startSnapshot   Json?               @map("start_snapshot")
+  /// Unused.
+  startSnapshot   Json?               @map("start_snapshot") @ignore
   /// Empty until the day's missions are picked.
   missions        Json                @default("{}")
   startedAt       DateTime?           @map("started_at")
@@ -40,6 +40,7 @@ model StudySession {
   @@map("study_sessions")
 }
 
+/// Unused.
 model StudySummaryVisit {
   userId    String   @map("user_id") @db.Uuid
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -48,6 +49,7 @@ model StudySummaryVisit {
 
   @@id([userId, localDate], name: "userDate")
   @@map("study_summary_visits")
+  @@ignore
 }
 
 /// `payload` holds what the block needs (items, capsule skills) as plain ids.

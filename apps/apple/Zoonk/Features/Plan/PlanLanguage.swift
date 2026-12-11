@@ -121,8 +121,6 @@ struct PlanAlphabetRow: View {
   let skip: VisitRequest<Bool>
 
   var body: some View {
-    let time = planDurationText(minutes: Double(alphabet.minutes))
-
     PlanRouteLink(route: .lesson(lessonId: alphabet.lessonId)) {
       Label {
         VStack(alignment: .leading, spacing: 2) {
@@ -130,11 +128,11 @@ struct PlanAlphabetRow: View {
           Group {
             if alphabet.pending {
               Text(
-                "Your first lesson\u{00A0}· \(time)", tableName: "Plan",
+                "Your first lesson", tableName: "Plan",
                 comment: "The alphabet lesson comes first in the plan")
             } else {
               Text(
-                "Practice anytime\u{00A0}· \(time)", tableName: "Plan",
+                "Practice anytime", tableName: "Plan",
                 comment: "The alphabet lesson can be practiced anytime")
             }
           }

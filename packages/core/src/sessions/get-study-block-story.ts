@@ -5,7 +5,6 @@ import {
 } from "../language/reading-script/_utils/learner-script";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
-import { readFocusedBlockSeconds } from "./_utils/block-timing";
 import { withLiveAwards } from "./_utils/completion-story";
 import { findLessonFinish } from "./_utils/lesson-block";
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
@@ -35,7 +34,6 @@ async function readLegacyStory({
         brainPower: block.brainPower,
         completionId: block.id,
         correct: run?.correctAnswers ?? 0,
-        seconds: run?.seconds ?? null,
         taskKind: block.kind,
         total: (run?.correctAnswers ?? 0) + (run?.incorrectAnswers ?? 0),
       }),
@@ -63,7 +61,6 @@ async function readLegacyStory({
       completionId: block.id,
       correct: answers.filter(({ isCorrect }) => isCorrect).length,
       netScore,
-      seconds: readFocusedBlockSeconds(block),
       taskKind: block.kind,
       total: answers.length,
     }),

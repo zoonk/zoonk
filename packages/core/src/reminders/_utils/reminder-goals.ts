@@ -25,14 +25,14 @@ function toGoalWithNext({ goal, next }: { goal: Goal; next: GoalNext | null }): 
     return [];
   }
 
-  const { kind, minutes, status, title } = stop;
+  const { kind, status, title } = stop;
 
   return [
     {
       daysToExam: next.exam?.daysLeft ?? null,
       goalId: goal.id,
       goalTitle: goal.displayName,
-      next: { kind, minutes, title },
+      next: { kind, title },
       started: status === "active",
     },
   ];

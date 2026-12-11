@@ -39,7 +39,7 @@ type SkipOutcome =
 async function skipBlock(tx: TransactionClient, { blockId, now }: { blockId: string; now: Date }) {
   const block = await tx.studySessionBlock.findUnique({ where: { id: blockId } });
 
-  if (!block || (block.status !== "active" && block.status !== "pending")) {
+  if (!block || block.status !== "active") {
     return;
   }
 

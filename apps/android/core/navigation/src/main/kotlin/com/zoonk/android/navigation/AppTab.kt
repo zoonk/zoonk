@@ -24,8 +24,7 @@ enum class StudyPlace(
     MockExam(AppRoute.MockChooser, R.string.navigation_mock_exam, PlaceIcon.MockExam),
     Exam(AppRoute.Exam(), R.string.navigation_exam, PlaceIcon.Exam),
     Speaking(AppRoute.Speaking(), R.string.navigation_speaking, PlaceIcon.Speaking),
-    SavedLessons(AppRoute.SavedLessons, R.string.navigation_saved_lessons, PlaceIcon.SavedLessons),
-    CompletedLessons(AppRoute.CompletedLessons, R.string.navigation_completed_lessons, PlaceIcon.CompletedLessons),
+    Lessons(AppRoute.Lessons(), R.string.navigation_lessons, PlaceIcon.Lessons),
     ;
 
     fun isShowing(route: AppRoute): Boolean =
@@ -33,6 +32,7 @@ enum class StudyPlace(
             Speaking -> route is AppRoute.Speaking
             MindMaps -> route is AppRoute.MindMaps
             Exam -> route is AppRoute.Exam
+            Lessons -> route is AppRoute.Lessons
             else -> route == this.route
         }
 }

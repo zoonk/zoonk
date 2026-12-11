@@ -106,7 +106,6 @@
   "plan_change_own_level_first": "02319e62017d74c689e6b0e84571f1d4f72e29112849c4cffc056dbdfedd64a8",
   "plan_change_relearn_topics": "91a8ca38bd4fb4b558e6ef98a32ace74c37f8b06f3e3dcfc4cd2b50fda26dbe3",
   "plan_change_skipped_and_back": "5384742f933ff0aea1c8a108464178a5c2e82242e65c9e04a9a1b2b3cea0169c",
-  "plan_change_skipped_calls_reason": "406ea75d0712c86f39b8912559d9d1b098d2df79191b5d707d1b3fe8df1fcad7",
   "plan_change_start_past_basics": "5f27a990169eb5449b7e7bddb1860e5d3a2e06440fa6a9b62799969e9a8637c2",
   "plan_change_tested_out": "7feabcdf21d498b509570550ddf238765a8eb0f67b6be766893205c3f77ab71a",
   "plan_change_tool_have": "7a401c6ad70992e0070328d5f669cd65399397b1f66f40c0eefa2cce45bcd861",
@@ -142,11 +141,7 @@
   "plan_done_suffix": "0663106d6c80ebdcef1e2dc726420f229178074942d614bd817c80aaadb928b8",
   "plan_editor_close": "07b00516bd1196af47da2bc897d63e06b86ec9e57d66eb779606479e872ea560",
   "plan_effect_audience_general": "47aa04d754ec9724f25cd3e8f4aa3313d18553234738b0f12f30e1b261ea6e47",
-  "plan_effect_audience_general_background": "92c62abf71d1543ae93a7d039aa6dce018fbe3568031d5f77b4207ef889714a3",
-  "plan_effect_audience_general_hard_lessons": "066703ef1ce0a961decd8c400b68d83d01d54fe646e6d4784bd91f246aeeb802",
   "plan_effect_audience_practitioner": "51d7cbaa1bd1095a91c0ed96333b735744d5f3426cc258319c403ea17120d8ae",
-  "plan_effect_audience_practitioner_background": "48465fb8be73dc9997135e72cece24a0e6c7b61813c64d433193f007bb14d5d1",
-  "plan_effect_audience_practitioner_go_deeper": "563f24a4ad995430725565cd72d1e345ca05d5ad9c15ae25501177bdc1764726",
   "plan_effect_lessons_added": "6ea0975694462d015b0d0ef80ffe77ba451daff29e035108a7a7f417941270e0",
   "plan_effect_lessons_removed": "5b010bd3053f79f6c2e67fbd881de548fdd1c184f4eaee4b309b35a3cc7db8c2",
   "plan_effect_numbers_different": "482c81a9e592304546c9eca56d606a9f66ae84485372fa1d33c463d739e0d35a",
@@ -269,7 +264,6 @@
   "plan_suggestion_next": "f58517b5b5126fc468a55b89249ec54a4499cd6142847a2ce298e2853175c4bd",
   "plan_suggestion_position": "985507c040237444c8713764f0b3bd42a8f9e53f851175d943ca3115d9ad25ee",
   "plan_suggestion_previous": "ddcc2149242e9bee0e0e868a646b0cf7617e9779da3392f34bf1e8d2bb1eb4b2",
-  "plan_suggestion_withdrawn": "fc2afcc125376e045eb5da211cad10ef9863261e2eea23033691805e8f88f610",
   "plan_system_phone": "5a45c58e0b4dd5531591940871e38a83f12370c0e50fca1c30e9cc341a24853a",
   "plan_test_result": "bf6c397f554041b2fd7cc6947fdb380116e6729d4ffa7aa870575a70cc299bb4",
   "plan_tests_taken": "ef3aa72320b9afd898788202dd6ef72e1e27275522346c4d2da34b3eabeddd9f",
@@ -746,14 +740,6 @@
     <string name="plan_effect_audience_practitioner">Bundan sonraki derslerde alanın terimleri ve vaka örnekleri kullanılacak. Tamamladığın dersler tamamlanmış kalacak.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
     <string name="plan_effect_audience_general">Bundan sonraki derslerde alanın terimleri geçtikçe açıklanacak. Tamamladığın dersler tamamlanmış kalacak.</string>
-    <!-- Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does -->
-    <string name="plan_effect_audience_practitioner_background">İşin hakkında anlattıklarından yola çıkarak sonraki derslerinde alanın terimleri ve örnekleri kullanılacak. Tamamladığın dersler tamamlanmış olarak kalacak.</string>
-    <!-- Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does -->
-    <string name="plan_effect_audience_general_background">İşin hakkında anlattıklarından yola çıkarak sonraki derslerinde alanın terimleri, karşına çıktıkça açıklanacak. Tamamladığın dersler tamamlanmış olarak kalacak.</string>
-    <!-- Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does -->
-    <string name="plan_effect_audience_practitioner_go_deeper">Birkaç kez konuyu daha derinlemesine işlemesini istedin; bu yüzden sonraki derslerinde alanına özgü terimler ve örnek olaylar kullanılacak. Tamamladığın dersler tamamlanmış olarak kalır.</string>
-    <!-- Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does -->
-    <string name="plan_effect_audience_general_hard_lessons">İlk derslerin zor geldiği için sonraki derslerde alanın terimleri, karşına çıktıkça açıklanacak. Tamamladığın dersler tamamlanmış olarak kalacak.</string>
     <!-- [single-topic] Says one topic or subject joined the plan. %1$s is its name. -->
     <string name="plan_change_topic_added">%1$s planına eklendi.</string>
     <!-- [topic-list] Says several topics or subjects joined the plan. %1$s lists them. -->
@@ -795,8 +781,6 @@
     <string name="plan_ask_lessons_everyone">Herkese yönelik dersler?</string>
     <!-- Title of a choice between lessons written for someone who works in the goal's field or for someone new to it -->
     <string name="plan_audience_section">Derslerin kimlere yönelik</string>
-    <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
-    <string name="plan_suggestion_withdrawn">Bu öneri artık geçerli değil.</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">Derslerde alanın terimleri ve vaka örnekleri kullanılır</string>
     <!-- Under the choice of being new to the goal's field -->
@@ -836,8 +820,6 @@
     <string name="plan_ask_balanced_focus">Okuma, dinleme, yazma ve konuşma eşit ölçüde çalışılsın mı?</string>
     <string name="plan_change_conversation_focus">Planında artık en çok konuşma pratiği yapılıyor.</string>
     <string name="plan_change_balanced_focus">Planında artık okuma, dinleme, yazma ve konuşma eşit ölçüde çalışılıyor.</string>
-    <!-- Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units. -->
-    <string name="plan_change_skipped_calls_reason">Son zamanlarda sohbetlerinin çoğunu atladın.</string>
     <!-- Beside the share of a plan done: how many lessons that share counts, such as "12 lessons". -->
     <plurals name="plan_lesson_count">
         <item quantity="one">%d ders</item>

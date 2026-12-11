@@ -29,7 +29,6 @@ final class PlacementTestContractTests: XCTestCase {
     XCTAssertEqual(result.chapter, "Why prices move")
     XCTAssertEqual(result.course?.chapters.map(\.start), [false, true])
     XCTAssertEqual(result.course?.chapters.map(\.done), [0, 1])
-    XCTAssertEqual(result.nextLesson?.estimatedMinutes, 5)
     XCTAssertEqual(
       PlacementTestCopy.rowEnd(test), "Result", "The plan's row opens what the last test found")
   }
@@ -95,18 +94,25 @@ final class PlacementTestContractTests: XCTestCase {
     XCTAssertNil(direct.courseOffer)
   }
 
-  func testALevelTestOutsResultReads() throws {
-    let testOut = try read(
-      #"""
-      {"answered":4,"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba","level":"B2","next":null,
-       "preparing":false,"total":4,
-       "result":{"changeId":"c367d72f-4d87-408a-ba10-6bbcddca31ba",
-                 "finishedAt":"2026-11-21T16:23:39Z","lessonsSkipped":6,"topicsSkipped":[]}}
-      """#, as: Components.Schemas.LanguageLevelTestOut.self, then: LevelTestOut.self)
+  func testAFinishedLevelTestOutReadsItsResult() throws {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    let testOut = try TestOutSitting(
+      decoder.decode(
+        Components.Schemas.TestOut.self,
+        from: Data(
+          #"""
+          {"answered":4,"celebration":null,"chapterId":null,"chapterTitle":null,
+           "generationId":null,"id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","lessonsAhead":0,
+           "level":"B2","questions":[],"targetLanguage":"es","total":4,
+           "trueFalseLabels":"trueFalse",
+           "result":{"answered":4,"changeId":"c367d72f-4d87-408a-ba10-6bbcddca31ba","correct":4,
+                     "lessonsSkipped":6,"passed":true,"total":4,"undone":false,"week":null}}
+          """#.utf8)))
 
-    XCTAssertEqual(testOut.result?.changeId, "c367d72f-4d87-408a-ba10-6bbcddca31ba")
-    XCTAssertEqual(testOut.result?.lessonsSkipped, 6)
-    XCTAssertEqual(testOut.result?.finishedAt, finishedAt)
+    XCTAssertEqual(testOut.sitting.level?.rawValue, "B2")
+    XCTAssertEqual(testOut.sitting.result?.value1.changeId, "c367d72f-4d87-408a-ba10-6bbcddca31ba")
+    XCTAssertEqual(testOut.sitting.result?.value1.lessonsSkipped, 6)
   }
 
   @MainActor

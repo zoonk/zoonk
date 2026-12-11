@@ -6,7 +6,7 @@ import XCTest
 /// Review pictures of the statistics, exam and account screens with made-up data, written only on
 /// demand: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test
 /// ONLY_TESTING=ZoonkTests/AccountScreenShots`. With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the
-/// Statistics overview, Activity and Patterns are measured too, for `pr:media adopt`.
+/// Statistics overview, Activity and Patterns are measured too, for `pnpm verify:alignment`.
 @MainActor
 final class AccountScreenShots: XCTestCase {
   func testWritesStatistics() async throws {

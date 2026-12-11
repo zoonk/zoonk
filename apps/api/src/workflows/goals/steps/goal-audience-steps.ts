@@ -1,6 +1,5 @@
 import {
   judgeGoalAudience,
-  offerSavedGoalAudience,
   saveGoalAudienceVerdict,
 } from "@zoonk/core/goals/goal-audience-judgment";
 import { readGoalAudienceWait, startGoalAudienceBuild } from "@zoonk/core/goals/goal-audience-wait";
@@ -26,12 +25,6 @@ export async function saveGoalAudienceVerdictStep(
   "use step";
 
   await saveGoalAudienceVerdict(input);
-}
-
-export async function offerSavedGoalAudienceStep(goalId: string) {
-  "use step";
-
-  await offerSavedGoalAudience(goalId);
 }
 
 export async function startGoalAudienceBuildStep(

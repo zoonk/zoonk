@@ -461,7 +461,7 @@ describe(disputeSpokenTake, () => {
 
     await expect(sayReview({ ...take, heard: "hent" })).rejects.toThrow("slowDown");
 
-    await prisma.testSubmissionClaim.updateMany({
+    await prisma.workClaim.updateMany({
       data: { createdAt: new Date(Date.now() - MS_PER_HOUR) },
       where: { userId: user.id },
     });
@@ -703,8 +703,8 @@ function expireGradeClaimOnceHeld(userId: string) {
       return callback(
         new Proxy(tx, {
           get: (target, key, receiver): unknown =>
-            key === "testSubmissionClaim"
-              ? { ...target.testSubmissionClaim, deleteMany: async () => ({ count: 0 }) }
+            key === "workClaim"
+              ? { ...target.workClaim, deleteMany: async () => ({ count: 0 }) }
               : Reflect.get(target, key, receiver),
         }),
       );

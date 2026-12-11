@@ -22,7 +22,6 @@ import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.StudyWeek
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -53,10 +52,7 @@ sealed interface TodayRead {
         val week: StudyWeek,
     ) : TodayRead
 
-    /** Only quick explanations, or nothing: a course from before goals may be offered first. */
-    data class NoGoal(
-        val suggestedGoal: SuggestedGoal?,
-    ) : TodayRead
+    data object NoGoal : TodayRead
 
     /** The plan is still being built after onboarding. */
     data class Preparing(
@@ -110,24 +106,11 @@ interface TodayApi {
         goalId: UUID,
     )
 
-    /**
-     * Accepting a plan change applies it and accepting a tip acknowledges it; dismissing an applied change undoes
-     * it. A plan change's [quote] is the one the learner saw: when its numbers moved, nothing applies and the
-     * insight comes back pending with today's.
-     */
+    /** Acknowledges a tip. */
     suspend fun answerInsight(
         session: AuthenticatedSession,
         insightId: UUID,
-        accepted: Boolean,
-        quote: String?,
     ): MemoryInsight
-
-    /** The answer as saved: answered elsewhere first, it may differ. */
-    suspend fun answerSuggestedGoal(
-        session: AuthenticatedSession,
-        suggestionId: UUID,
-        accepted: Boolean,
-    ): SuggestedGoal
 }
 
 class TodayStore(
@@ -210,18 +193,9 @@ class TodayStore(
             }
         }
 
-    suspend fun answer(
-        suggestion: SuggestedGoal,
-        accepted: Boolean,
-    ): MutationResult<SuggestedGoal> =
-        cache.mutate(invalidating = setOf(DataDomain.Goals)) { api.answerSuggestedGoal(it, suggestion.id, accepted) }
-
-    suspend fun answerInsight(
-        insight: MemoryInsight,
-        accepted: Boolean,
-    ): MutationResult<MemoryInsight> =
+    suspend fun answerInsight(insight: MemoryInsight): MutationResult<MemoryInsight> =
         cache.mutate(invalidating = setOf(DataDomain.Memory, DataDomain.Goals, DataDomain.UserSession)) {
-            api.answerInsight(it, insight.id, accepted, insight.planChange?.quote)
+            api.answerInsight(it, insight.id)
         }
 
     init {
@@ -268,7 +242,7 @@ suspend fun read(
     } catch (e: ApiException) {
         when (e.code) {
             "NO_ACTIVE_GOAL" -> {
-                TodayRead.NoGoal(e.details.decode<NoGoalDetails>()?.suggestedGoal)
+                TodayRead.NoGoal
             }
 
             "GOAL_NOT_ACTIVE" -> {
@@ -304,11 +278,6 @@ private inline fun <reified T> JsonElement?.decode(): T? =
             null
         }
     }
-
-@Serializable
-private data class NoGoalDetails(
-    val suggestedGoal: SuggestedGoal? = null,
-)
 
 @Serializable
 private data class PreparingDetails(

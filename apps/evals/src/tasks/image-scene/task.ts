@@ -1,49 +1,41 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
-import { defineScoreCategories } from "@/lib/score-categories";
-import { type Task, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type Task, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type ImageSceneInput, generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { getString } from "@zoonk/utils/json";
-import { readCriteria } from "../plain-language-criterion";
 import { type ImageSceneExpected, TEST_CASES } from "./test-cases";
 
 type ImageSceneOutput = Awaited<ReturnType<typeof generateImageScene>>["data"];
 
 const NUMBER_PATTERN = /\d+(?:[.,]\d+)?/gu;
 
-const scoreCategories = defineScoreCategories([
+const CRITERIA: Criterion[] = [
   {
     expectations:
       "The scene shows what the screen says, so the picture teaches the idea at a glance. Objects are concrete and drawable, never abstract words. Nothing contradicts the screen text.",
     id: "teaches",
     label: "Teaches the idea",
-    weight: 35,
   },
   {
     expectations:
       "One focal object, at most two small supporting objects, one idea. An overloaded request is cut down to the screen's idea. A screen that names the parts of a whole (the lobes of the brain, the stages of a cycle, places on a map) gets the whole with those parts, and nothing the screen doesn't name.",
     id: "simplicity",
     label: "One idea, simply",
-    weight: 25,
   },
   {
     expectations:
-      "Labels appear only when a word, number or price makes the idea readable, and a whole shown with its parts labels each part its screen names; each is at most four words, in the lesson's language, spelled right, and numbers match the screen exactly. None for language courses. Labels that repeat the obvious or act as captions cap this at 6.",
+      "Labels appear only when a word, number or price makes the idea readable, and a whole shown with its parts labels each part its screen names; each is at most four words, in the lesson's language, spelled right, and numbers match the screen exactly. None for language courses. Labels that repeat the obvious or act as captions clutter the picture.",
     id: "labels",
     label: "Labels",
-    readerExpectations:
-      "Labels appear only when a word, number or price makes the idea readable, and a whole shown with its parts labels each part its screen names; each is at most four words, in the lesson's language, spelled right, and numbers match the screen exactly. None for language courses. Labels that repeat the obvious or act as captions clutter the picture.",
-    weight: 25,
   },
   {
     expectations:
       "Every field except label texts is written in English, and each label's target says where it goes (next to an object, or on it).",
     id: "fields",
     label: "English fields and placement",
-    weight: 15,
   },
-]);
+];
 
 function checkLabelCount({ expected, scene }: { expected: ImageSceneExpected; scene: ImageScene }) {
   if (expected.labels === "none" && scene.labels.length > 0) {
@@ -104,17 +96,17 @@ const checkScene: TaskCodeChecks<ImageSceneExpected> = ({ output, testCase }) =>
   };
 };
 
-const scoreImageScene: TaskScorer<ImageSceneExpected> = ({ output, testCase }) =>
+const scoreImageScene: TaskScorer<ImageSceneExpected> = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkScene({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories,
     testCase,
   });
 
 export const imageSceneTask: Task<ImageSceneInput, ImageSceneOutput, ImageSceneExpected> = {
   codeChecks: checkScene,
-  criteria: readCriteria(scoreCategories),
+  criteria: CRITERIA,
   description: "Plan one lesson picture as a structured scene",
   generate: generateImageScene,
   id: "image-scene",
@@ -133,6 +125,5 @@ export const imageSceneTask: Task<ImageSceneInput, ImageSceneOutput, ImageSceneE
     waits: "Prepared ahead in a workflow, before a learner needs it",
   },
   score: scoreImageScene,
-  scoreCategories,
   testCases: TEST_CASES,
 };

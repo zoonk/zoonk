@@ -333,24 +333,15 @@ fun LessonCompletionView(
 }
 
 @Composable
-internal fun LessonReadouts(
-    state: LessonPlayerState,
-    withFacts: Boolean = true,
-) {
+internal fun LessonReadouts(state: LessonPlayerState) {
     val result = state.completion?.result ?: return
     val segments = state.screen().segments
     val correct = segments.count { it == TaskSegment.Right }
     val answered = correct + segments.count { it == TaskSegment.Wrong || it == TaskSegment.Almost }
     val block = result.studyBlock
     val brainPower = block?.brainPower ?: result.brainPower
-    val locale = currentLocale()
 
-    val studied =
-        result.seconds.takeIf { withFacts && it > 0 }?.let { seconds ->
-            stringResource(R.string.player_time_studied, formatDuration(seconds, locale))
-        }
-
-    MomentReadouts(brainPower, score = MomentScore(answered, correct), facts = listOfNotNull(studied))
+    MomentReadouts(brainPower, score = MomentScore(answered, correct))
 }
 
 internal fun completionMainAction(

@@ -10,8 +10,8 @@ enum AppRoute: Hashable, Identifiable {
   case exam(speaking: Bool = false)
   case mockChooser
   case mistakes
-  case completedLessons
-  case savedLessons
+  /// `saved` opens it on its Saved tab.
+  case lessons(saved: Bool = false)
   case speaking
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
@@ -33,15 +33,14 @@ enum AppRoute: Hashable, Identifiable {
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
   case pattern(patternId: String)
-  /// `resultId` opens a test-out already sent, as it was recorded.
-  case testOut(chapterId: String, resultId: String? = nil)
+  case testOut(TestOutOpening)
   /// `startsTest` opens on the first question, for a learner who already chose to start.
   case focusTest(goalId: String, startsTest: Bool = false)
   /// A learn course's test of what the learner knows, or a language course's walk through its
   /// topics.
   case placementTest(goalId: String)
-  /// A language course's level test and its level test-outs; `testOutFirst` picks the test-out,
-  /// as a lesson's "Test out of" offer does.
+  /// A language course's level test, beside the next level's test-out; `testOutFirst` picks the
+  /// test-out, as a lesson's "Test out of" offer does.
   case levelTest(goalId: String, testOutFirst: Bool = false)
   case challenge(planItemId: String, sessionId: String? = nil, blockId: String? = nil)
   case checkpoint(blockId: String, sessionId: String? = nil)
@@ -81,7 +80,7 @@ enum AppRoute: Hashable, Identifiable {
   var presentation: Presentation {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
-      .completedLessons, .savedLessons, .speaking, .statistics, .certificates, .certificate,
+      .lessons, .speaking, .statistics, .certificates, .certificate,
       .catalog, .course, .collection:
       .push
     default:
@@ -93,8 +92,7 @@ enum AppRoute: Hashable, Identifiable {
   /// `AuthGateScreen`).
   var requirement: Requirement {
     switch self {
-    case .subject, .mindMaps, .exam, .mockChooser, .mistakes, .completedLessons, .savedLessons,
-      .speaking:
+    case .subject, .mindMaps, .exam, .mockChooser, .mistakes, .lessons, .speaking:
       .goal
     case .chapter, .languageUnit, .statistics, .certificates, .certificate, .collection:
       .account

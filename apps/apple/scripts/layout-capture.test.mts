@@ -4,15 +4,11 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import sharp from "sharp";
 import { describe, it, test } from "vitest";
-import { checkPictures } from "../../../scripts/pr/check.mts";
-import { type Read, isRecorded, readManifest, writeManifest } from "../../../scripts/pr/media.mts";
 import { type Capture, mergeCapture, parseCapture, saveCapture } from "./layout-capture.mts";
 
 function capture(overrides: Partial<Capture>): Capture {
   return {
-    build: { commit: "abc" },
     configuration: { height: 912, size: "phone", width: 420 },
     elements: [],
     picture: { file: "plan.after.png", sha256: "1" },
@@ -36,12 +32,8 @@ describe(mergeCapture, () => {
   });
 
   it("replaces a retake of the same shot", () => {
-    const first = capture({ build: { commit: "abc" } });
-
-    const retake = capture({
-      build: { commit: "def" },
-      picture: { file: "plan.after.png", sha256: "2" },
-    });
+    const first = capture({});
+    const retake = capture({ picture: { file: "plan.after.png", sha256: "2" } });
 
     assert.deepEqual(mergeCapture([first], retake), [retake]);
   });
@@ -71,36 +63,6 @@ async function answer(
     }),
     picture,
   };
-}
-
-/** A plain frame; `effort` changes the bytes, never the pixels. */
-async function frame({ background = "#fff", effort = 7 } = {}) {
-  return sharp({ create: { background, channels: 4, height: 40, width: 40 } })
-    .png({ effort })
-    .toBuffer();
-}
-
-const READ: Read = { at: "2026-11-14T12:00:00.000Z", by: "reader", findings: [] };
-
-/** Saves `first`, records a read on it, then saves `again` over it, as the app would answer each. */
-async function readThenRetake(first: Buffer, again: Buffer) {
-  const { app, out } = await folders();
-
-  const save = async (bytes: Buffer, name: string) =>
-    saveCapture({ ...(await answer(app, bytes, {}, name)), out, scenario: "plan", side: "after" });
-
-  await save(first, "first");
-  const items = (await readManifest(out)) ?? [];
-
-  await writeManifest(
-    out,
-    items.map((item) => ({ ...item, read: READ })),
-  );
-
-  await save(again, "again");
-
-  const [saved] = (await readManifest(out)) ?? [];
-  return { item: saved && isRecorded(saved) ? saved : undefined, out };
 }
 
 async function folders() {
@@ -189,44 +151,6 @@ describe(saveCapture, () => {
     assert.equal(await shot(out), "plan");
   });
 
-  it("leaves the shot when the folder's picture records can't be read", async () => {
-    const { app, out } = await folders();
-    await saveCapture({ ...(await answer(app, "plan")), out, scenario: "plan", side: "after" });
-    const before = await saved(out);
-
-    await writeFile(path.join(out, "capture.json"), "[null]");
-
-    await assert.rejects(
-      saveCapture({ ...(await answer(app, "retake")), out, scenario: "plan", side: "after" }),
-      /isn't a capture folder's/u,
-    );
-
-    assert.equal(await shot(out), "plan");
-    assert.equal(await saved(out), before);
-  });
-
-  /**
-   * The picture, `alignment.json` and `capture.json` can't change as one, so a save killed after the
-   * picture moved in leaves a picture its records don't describe; the PR's check refuses it.
-   */
-  it("leaves a folder the PR check refuses when a save stops after the picture moved in", async () => {
-    const { app, out } = await folders();
-    await saveCapture({ ...(await answer(app, "plan")), out, scenario: "plan", side: "after" });
-
-    await writeFile(path.join(out, "plan.after.png"), "retake");
-
-    const result = await checkPictures({
-      manifests: [out],
-      pictures: [path.join(out, "plan.after.png")],
-      repository: path.resolve(import.meta.dirname, "../../.."),
-    });
-
-    assert.deepEqual(
-      result.problems.map(({ kind }) => kind),
-      ["changed"],
-    );
-  });
-
   it("clears what a stopped save left staged", async () => {
     const { app, out } = await folders();
     // No process has this id.
@@ -237,30 +161,6 @@ describe(saveCapture, () => {
     await saveCapture({ ...(await answer(app, "plan")), out, scenario: "plan", side: "after" });
 
     assert.equal(existsSync(left), false);
-  });
-
-  it("keeps a read when a retake shows the same pixels", async () => {
-    const { item } = await readThenRetake(await frame(), await frame({ effort: 1 }));
-
-    assert.equal(item?.read?.by, READ.by);
-    assert.equal(item?.retakes, undefined);
-  });
-
-  it("keeps the read and the picture a retake with other pixels replaces, for a check of its fixes", async () => {
-    const first = await frame();
-    const { item, out } = await readThenRetake(first, await frame({ background: "#eee" }));
-    const file = "earlier/plan.after.png";
-
-    assert.equal(item?.read, undefined);
-
-    assert.deepEqual(item?.retakes, {
-      build: item?.build,
-      file,
-      read: READ,
-      sha256: createHash("sha256").update(first).digest("hex"),
-    });
-
-    assert.deepEqual(await readFile(path.join(out, file)), first);
   });
 
   it("refuses an answer that isn't a capture before counting it", async () => {

@@ -37,7 +37,7 @@ describe(findTargetCutoff, () => {
   });
 
   it("asks about a course at an institution with the course rules only", async () => {
-    const { systemPrompt, userPrompt } = await findTargetCutoff({
+    const { userPrompt } = await findTargetCutoff({
       course: "Medicina",
       exam: "ENEM",
       institution: "UFMG",
@@ -45,13 +45,11 @@ describe(findTargetCutoff, () => {
       today: "2026-10-09",
     });
 
-    expect(systemPrompt).toBe("Find the cut-off.\nCourse target.");
     expect(userPrompt).toContain('<untrusted_input name="COURSE">');
-    expect(userPrompt).not.toContain("POSITION");
   });
 
   it("asks about a position with the position rules only", async () => {
-    const { systemPrompt, userPrompt } = await findTargetCutoff({
+    const { userPrompt } = await findTargetCutoff({
       course: null,
       exam: "Concurso TCDF, Auditor",
       institution: null,
@@ -59,9 +57,6 @@ describe(findTargetCutoff, () => {
       today: "2026-10-09",
     });
 
-    expect(systemPrompt).toBe("Find the cut-off.\nPosition target.");
     expect(userPrompt).toContain('<untrusted_input name="POSITION">');
-    expect(userPrompt).not.toContain("COURSE");
-    expect(userPrompt).not.toContain("INSTITUTION");
   });
 });

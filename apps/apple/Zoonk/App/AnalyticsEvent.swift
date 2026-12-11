@@ -8,7 +8,6 @@ enum AnalyticsEvent: Equatable {
   }
 
   enum Insight: String {
-    case planChange = "plan_change"
     case tip
   }
 
@@ -69,7 +68,6 @@ enum AnalyticsEvent: Equatable {
   struct TestContext: Equatable {
     enum Test: String {
       case language, course, focus
-      case levelTestOut = "level_test_out"
     }
 
     enum Surface: String {
@@ -316,7 +314,6 @@ extension AnalyticsEvent.BillingPeriod {
 extension AnalyticsEvent.Insight {
   init?(_ insight: MemoryInsight) {
     switch insight.kind {
-    case .planChange: self = .planChange
     case .tip: self = .tip
     case .unrecognized: return nil
     }

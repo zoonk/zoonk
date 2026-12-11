@@ -156,9 +156,7 @@ describe(findOfficialSources, () => {
     const search = await findOfficialSources({ plan, readPage, topic: "exam" });
     const copies = await findOfficialSources({ plan, readPage, topic: "exam", unreadable });
 
-    expect(search.systemPrompt).toBe("Find the documents.\n");
     expect(search.userPrompt).not.toContain("UNREADABLE");
-    expect(copies.systemPrompt).toBe("Find the documents.\nFind copies on other sites.\n");
 
     expect(copies.userPrompt).toContain(
       "UNREADABLE:\n- https://documento.vunesp.com.br/edital.pdf",

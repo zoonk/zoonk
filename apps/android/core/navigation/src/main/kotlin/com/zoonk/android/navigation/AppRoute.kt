@@ -70,11 +70,11 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object Mistakes : AppRoute
 
+    /** [saved] opens it on its Saved tab, as main's `?tab=saved` does. */
     @Serializable
-    data object SavedLessons : AppRoute
-
-    @Serializable
-    data object CompletedLessons : AppRoute
+    data class Lessons(
+        val saved: Boolean = false,
+    ) : AppRoute
 
     @Serializable
     data object Certificates : AppRoute
@@ -95,10 +95,6 @@ sealed interface AppRoute : NavKey {
     data class Speaking(
         val task: String? = null,
     ) : AppRoute
-
-    // A Buddy stack saved by an older app can still contain this key.
-    @Serializable
-    data object EarlierQuestions : AppRoute
 
     @Serializable
     data object Settings : AppRoute
@@ -263,9 +259,15 @@ sealed interface AppRoute : NavKey {
         val blockId: String? = null,
     ) : AppRoute
 
+    /**
+     * `/test-out/{testOutId}`: a test-out's sitting. An offer's tap opens it by what it covers instead, a [chapterId] or a
+     * language [level], which starts it (or goes on with the open one of that scope).
+     */
     @Serializable
     data class TestOut(
-        val chapterId: String,
+        val testOutId: String? = null,
+        val chapterId: String? = null,
+        val level: String? = null,
         val sessionId: String? = null,
     ) : AppRoute
 
@@ -448,8 +450,8 @@ val AppRoute.presentation: Presentation
             is AppRoute.Buddy -> Presentation.Tab(AppTab.Buddy)
 
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, is AppRoute.Exam,
-            AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons,
-            is AppRoute.Speaking, AppRoute.EarlierQuestions, AppRoute.Collection,
+            AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
+            is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
@@ -485,13 +487,13 @@ val AppRoute.requirement: Requirement
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.MindMap, is AppRoute.MindMapStudy,
-            AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons, is AppRoute.Speaking, is AppRoute.TestOut,
+            AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.Speaking, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.Goal
 
             // Main's Plan without a goal offers its own goal box.
             is AppRoute.Plan,
-            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
+            is AppRoute.Buddy, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
             AppRoute.Reminders, AppRoute.Profile,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
@@ -519,7 +521,7 @@ val AppRoute.homeTab: AppTab
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps,
             -> AppTab.Plan
 
-            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection -> AppTab.Buddy
+            is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy
 
             else -> AppTab.Today
         }

@@ -16,7 +16,6 @@ import { describe, expect, it, vi } from "vitest";
 import { COURSE_LIST_CACHE_TAG, getCourseCurriculumCacheTag } from "../cache/tags";
 import { listCatalogChapterLessons } from "../catalog/chapter-lessons";
 import { listCatalogCourseChapters } from "../catalog/course-chapters";
-import { getCatalogLesson } from "../catalog/lesson";
 import { listCourses, listCoursesPage } from "./list-courses";
 
 function createTestLanguage() {
@@ -169,13 +168,17 @@ describe(listCourses, () => {
     }
   });
 
-  it("paginates without returning the cursor again", async () => {
+  it("paginates by newest course first, using IDs to break ties", async () => {
     const language = createTestLanguage();
     const organization = await organizationFixture({ kind: "brand" });
 
+    const ids = Array.from({ length: 5 }, () => randomUUID()).toSorted();
+
     await prisma.course.createMany({
-      data: Array.from({ length: 5 }, (_, index) => ({
+      data: ids.map((id, index) => ({
+        createdAt: new Date(index === 4 ? "2026-04-01T00:00:00Z" : "2026-04-02T00:00:00Z"),
         description: `Cursor course ${index}`,
+        id,
         imageUrl: null,
         isPublished: true,
         language,
@@ -191,12 +194,15 @@ describe(listCourses, () => {
 
     expect(cursor).toBeDefined();
 
-    const secondPage = await listCourses({ cursor: cursor?.id, language, limit: 3 });
-    const firstPageIds = new Set(firstPage.map((course) => course.id));
+    const [secondPage, offsetPage] = await Promise.all([
+      listCourses({ cursor: cursor?.id, language, limit: 3 }),
+      listCoursesPage({ language, limit: 3, offset: 3 }),
+    ]);
 
-    expect(firstPage).toHaveLength(3);
-    expect(secondPage).toHaveLength(2);
-    expect(secondPage.some((course) => firstPageIds.has(course.id))).toBe(false);
+    expect(firstPage.map((course) => course.id)).toStrictEqual([ids[3], ids[2], ids[1]]);
+    expect(secondPage.map((course) => course.id)).toStrictEqual([ids[0], ids[4]]);
+    expect(offsetPage.courses.map((course) => course.id)).toStrictEqual([ids[0], ids[4]]);
+    expect(offsetPage.hasMore).toBe(false);
   });
 
   it("counts each course's shared lessons and adds up their estimated minutes", async () => {
@@ -234,7 +240,7 @@ describe(listCourses, () => {
     expect(totals(page.courses)).toStrictEqual(expected);
   });
 
-  it("adds the minutes shown on each lesson page, including language lessons and dedicated activities", async () => {
+  it("adds each lesson's minutes to its chapter and course, including language lessons and dedicated activities", async () => {
     const language = createTestLanguage();
     const { chapters, course } = await catalogCourseFixture({ language, lessonCounts: [0] });
     const chapterId = chapters[0]!.id;
@@ -258,13 +264,10 @@ describe(listCourses, () => {
       ),
     );
 
-    const [listing, outline, chapter, pages] = await Promise.all([
+    const [listing, outline, chapter] = await Promise.all([
       listCourses({ language }),
       listCatalogCourseChapters({ courseId: course.id }),
       listCatalogChapterLessons({ chapterId, courseId: course.id }),
-      Promise.all(
-        lessons.map((lesson) => getCatalogLesson({ courseId: course.id, lessonId: lesson.id })),
-      ),
     ]);
 
     const minutes = [3, 3, 5, 5, 6];
@@ -276,6 +279,5 @@ describe(listCourses, () => {
     );
 
     expect(chapter?.lessons.map((lesson) => lesson.estimatedMinutes)).toStrictEqual(minutes);
-    expect(pages.map((lesson) => lesson?.estimatedMinutes)).toStrictEqual(minutes);
   });
 });

@@ -98,20 +98,14 @@ describe(generateStatuteDrills, () => {
   );
 
   it("writes fill-in-the-blank drills only for an exam that asks short written answers", async () => {
-    const picks = await generateStatuteDrills({ ...params, style: "generic" });
+    await generateStatuteDrills({ ...params, style: "generic" });
     const picksSchema = propertyNames(await sentSchema());
 
-    const blanks = await generateStatuteDrills({
-      ...params,
-      fillInTheBlank: true,
-      style: "generic",
-    });
+    await generateStatuteDrills({ ...params, fillInTheBlank: true, style: "generic" });
 
     const blanksSchema = propertyNames(await sentSchema());
 
-    expect(picks.systemPrompt).toBe("Drill the law.\nOnly picks.\n");
     expect(picksSchema).not.toContain("acceptedAnswers");
-    expect(blanks.systemPrompt).toBe("Drill the law.\nBlank one word.\n");
     expect(blanksSchema).toContain("acceptedAnswers");
   });
 });

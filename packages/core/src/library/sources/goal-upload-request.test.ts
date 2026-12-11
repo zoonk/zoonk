@@ -9,7 +9,6 @@ import { mockSession } from "../../_test-utils/mock-session";
 import {
   answerGoalUploadRequest,
   dismissGoalUploadRequest,
-  getGoalUploadRequest,
   recordGoalResearchOutcome,
   recordGoalResearchRun,
 } from "./goal-upload-request";
@@ -83,56 +82,6 @@ function readReason(goalId: string) {
     .findUniqueOrThrow({ select: { researchUploadReason: true }, where: { id: goalId } })
     .then((goal) => goal.researchUploadReason);
 }
-
-describe(getGoalUploadRequest, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
-  it("returns what research asked the learner to upload, and nothing once it needs nothing", async () => {
-    const { goal, user } = await examGoalWaitingForNotice();
-    mockSession(user.id);
-
-    await expect(getGoalUploadRequest({ goalId: goal.id })).resolves.toStrictEqual({
-      request: {
-        examDocument: "notice",
-        goalId: goal.id,
-        goalKind: "exam",
-        language: "en",
-        reason: "noOfficialSource",
-        unreadableUpload: null,
-      },
-      status: "ready",
-    });
-
-    await recordGoalResearchOutcome({ goalId: goal.id, uploadReason: null });
-
-    await expect(getGoalUploadRequest({ goalId: goal.id })).resolves.toStrictEqual({
-      request: null,
-      status: "ready",
-    });
-  });
-
-  it("never shows another learner's ask", async () => {
-    const [{ goal }, other] = await Promise.all([examGoalWaitingForNotice(), userFixture()]);
-
-    await expect(getGoalUploadRequest({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "unauthorized",
-    });
-
-    mockSession(other.id);
-
-    await expect(getGoalUploadRequest({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "notFound",
-    });
-
-    await expect(dismissGoalUploadRequest({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "notFound",
-    });
-
-    await expect(readReason(goal.id)).resolves.toBe("noOfficialSource");
-  });
-});
 
 describe(dismissGoalUploadRequest, () => {
   it("takes the ask off the learner's goal", async () => {

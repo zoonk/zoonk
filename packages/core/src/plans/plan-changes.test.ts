@@ -98,7 +98,7 @@ describe("plan changes", () => {
     await expect(
       changeGoalPath({
         goalId: goal.id,
-        input: { operations: [{ kind: "setDailyMinutes", minutes: 30 }] },
+        input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }] },
       }),
     ).resolves.toStrictEqual({ status: "notFound" });
   });

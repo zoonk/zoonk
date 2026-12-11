@@ -1,6 +1,4 @@
 import { memoryCategorySchema, memorySourceSchema } from "@zoonk/core/memory/memory-contract";
-import { pathEffectSchema } from "@zoonk/core/plans/path/path-effect-contract";
-import { planChangeQuoteSchema } from "@zoonk/core/plans/plan-decision-contract";
 import { MemoryFactStatus, MemoryInsightKind, MemoryInsightStatus, MemoryOrigin } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -101,30 +99,8 @@ export const memoryInsightSchema = z
     createdAt: z.iso.datetime(),
     goalId: uuidSchema().nullable(),
     id: uuidSchema(),
-    kind: z.enum(MemoryInsightKind).meta({ description: "A study tip or a plan change offer" }),
+    kind: z.enum(["tip"]).meta({ description: "A study tip" }),
     message: z.string().meta({ description: "One or two sentences in the learner's language" }),
-    planChange: z
-      .object({
-        canApply: z
-          .boolean()
-          .meta({
-            description:
-              "True for a proposed change that has an `effect`. Accepting the insight works the change out against today's plan: when that differs from `effect`, nothing is applied and the insight comes back still `pending`, with today's `effect`",
-          }),
-        effect: pathEffectSchema
-          .nullable()
-          .meta({ description: "The lessons and topics the change adds or takes out" }),
-        id: uuidSchema(),
-        quote: planChangeQuoteSchema,
-        status: z
-          .enum(["applied", "proposed"])
-          .meta({
-            description:
-              "applied: its one lesson is already in the plan (accepting keeps it, dismissing undoes it). proposed: a bigger gap (a few lessons or a chapter) waits for the learner's OK",
-          }),
-      })
-      .nullable()
-      .meta({ description: "The plan change behind a plan change insight" }),
     status: z.enum(MemoryInsightStatus),
   })
   .meta({ id: "MemoryInsight" });

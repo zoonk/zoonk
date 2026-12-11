@@ -4,11 +4,17 @@
   "completed_lessons_all": "af6ebd33f2a36caf73883e0581e31f3d12e004b220c8d173578d56aeffc52885",
   "completed_lessons_empty_description": "a41588b0559bac9ba1b94c2efa7798bd72d5087bc6cfa366a808a3df1ad00aa1",
   "completed_lessons_load_more_failed": "750d04c253aa1bc55397384c59edd1511b340f7f82a531695107f12ba722786d",
-  "completed_lessons_loading_more": "cb388eba3774f920f0800a6cd1434d6319e1f34c7274ea0db9c330fc2ad2bd02"
+  "completed_lessons_loading_more": "cb388eba3774f920f0800a6cd1434d6319e1f34c7274ea0db9c330fc2ad2bd02",
+  "lessons_tab_completed": "1fe1452b4832b41eb5e2c6d009c1084af4c89c6479faf56d126aee5617605e7f",
+  "lessons_tab_saved": "707b66b5934c29b0568d2715620333bd91facd80c9565416fe61eff22c0fe275"
 }
 -->
 <resources>
-    <!-- [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson. -->
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner finished. -->
+    <string name="lessons_tab_completed">Concluídas</string>
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner saved. -->
+    <string name="lessons_tab_saved">Salvas</string>
+    <!-- [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson. -->
     <string name="completed_lessons_all">Todas</string>
     <string name="completed_lessons_empty_description">As aulas que você conclui aparecem aqui para você fazer de novo quando quiser.</string>
     <!-- Read aloud while the next lessons load at the end of the list. -->

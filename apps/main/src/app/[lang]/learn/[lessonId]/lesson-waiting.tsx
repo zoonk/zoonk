@@ -40,7 +40,7 @@ import {
 } from "./lesson-wait-note";
 import { useOpenWhenReady } from "./use-open-when-ready";
 
-type LessonOutline = { description: string; estimatedMinutes: number; id: string; title: string };
+type LessonOutline = { description: string; id: string; title: string };
 
 type SavedLesson = Extract<LessonWaitingResult, { status: "ready" }>["state"]["status"] | null;
 

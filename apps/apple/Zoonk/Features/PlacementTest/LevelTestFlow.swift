@@ -2,8 +2,6 @@ import SwiftUI
 
 /// What a language's level test shows. Main's `useLanguagePlanTest` phases.
 enum LanguageTestPhase: Equatable {
-  enum Completion { case levelTest, testOut }
-
   case loading
   case loadFailed
   /// No test is open: the offer, with the test's facts.
@@ -14,12 +12,8 @@ enum LanguageTestPhase: Equatable {
   case question(
     attemptID: String, LevelTest.Question, selectsAll: Bool, number: Int, total: Int,
     canStop: Bool)
-  case finish(attemptID: String, completion: Completion = .levelTest)
+  case finish(attemptID: String)
   case result(PlacementTestResult?)
-  /// A level's test-out whose questions are still being written.
-  case testOutPreparing(LevelTestOut)
-  case testOut(LevelTestOut, PracticeQuestion)
-  case testOutResult(LevelTestOut)
 
   /// A test opened from a read goes on where it stopped; onboarding comes back to its result;
   /// otherwise the learner is offered the test.
@@ -50,24 +44,11 @@ enum LanguageTestPhase: Equatable {
       attemptID: attemptID, question, selectsAll: next.kind == "confirmation",
       number: (test.answered ?? 0) + 1, total: test.total, canStop: test.canStop == true)
   }
-
-  init(testOut: LevelTestOut) {
-    if testOut.preparing {
-      self = .testOutPreparing(testOut)
-    } else if let next = testOut.next, next.question.format != .typed,
-      next.question.format != .numeric
-    {
-      self = .testOut(testOut, next.question)
-    } else if testOut.next == nil, testOut.result == nil, testOut.total > 0 {
-      self = .finish(attemptID: testOut.attemptId, completion: .testOut)
-    } else {
-      self = .testOutResult(testOut)
-    }
-  }
 }
 
-/// A language's level test, in onboarding and from the plan: the offer, its questions, the levels
-/// it found and, on the plan, the level test-outs. Main's `LanguagePlanTestFlow`.
+/// A language's level test, in onboarding and from the plan: the offer, its questions and the levels
+/// it found. On the plan it offers the next level's test-out, which opens on its own screen. Main's
+/// `LanguagePlanTestFlow`.
 struct LevelTestFlow: View {
   enum Opening: Equatable {
     case read
@@ -84,6 +65,8 @@ struct LevelTestFlow: View {
   var opening = Opening.read
   /// The plan's result opens the next lesson.
   var onStartLesson: ((String) -> Void)?
+  /// The plan's: opens the test-out of a level on its own screen.
+  var onTestOut: ((String) -> Void)?
   /// Onboarding's: the learner's own language, which the result offers to switch the app to.
   var appLanguage: String?
   /// Onboarding's first lesson by its name, where it's known.
@@ -125,25 +108,19 @@ struct LevelTestFlow: View {
 
   private var context: AnalyticsEvent.TestContext {
     var attemptID: String?
-    var test = AnalyticsEvent.TestContext.Test.language
-    var questions = total
 
     switch phase {
-    case .preparing(let id, _), .question(let id, _, _, _, _, _), .finish(let id, _):
+    case .preparing(let id, _), .question(let id, _, _, _, _, _), .finish(let id):
       attemptID = id
     case .result(let result):
       attemptID = result?.attemptId
-    case .testOutPreparing(let view), .testOut(let view, _), .testOutResult(let view):
-      attemptID = view.attemptId
-      test = .levelTestOut
-      questions = view.total
     case .loading, .loadFailed, .offer:
       break
     }
 
     return AnalyticsEvent.TestContext(
-      goalID: goalID, test: test, surface: isOnboarding ? .onboarding : .plan,
-      questions: questions, attemptID: attemptID)
+      goalID: goalID, test: .language, surface: isOnboarding ? .onboarding : .plan,
+      questions: total, attemptID: attemptID)
   }
 
   @ViewBuilder
@@ -178,14 +155,14 @@ struct LevelTestFlow: View {
         visit.firstQuestion(context, number: number, sitting: attemptID).map(UsageAnalytics.track)
       }
       .task(id: question.id) { await waitForAudio(question, attemptID: attemptID) }
-    case .finish(let attemptID, let completion):
+    case .finish(let attemptID):
       TestOutcome(
         title: Text(TestCopy.answersSaved),
         failureMessage: LocalizedStringResource(
           "That didn't go through. Try again in a moment.", table: "Plan"),
         isSaving: isAnswering || pressed != nil, failed: failed
       ) {
-        save(.main) { try await finish(attemptID, completion: completion) }
+        save(.main) { try await finish(attemptID) }
       }
     case .result(let result):
       let undo = undo(changeId: result?.changeId, lessons: result?.lessonsSkipped ?? 0)
@@ -205,41 +182,6 @@ struct LevelTestFlow: View {
       } onTestOut: {
         testOut()
       }
-    case .testOutPreparing(let view):
-      PlacementWaitScreen(
-        onboarding: nil, goalID: goalID, run: GenerationWait(kind: .placementQuestions).started,
-        failure: nil, holding: nil, isActing: false,
-        skip: .init(
-          label: Text(PlacementTestCopy.notNow), note: nil, isBusy: pressed != nil,
-          failed: failed
-        ) {
-          save(.other) { try await goOnUnlessLeft(onDone) }
-        },
-        onRetry: { _ in }
-      )
-      .task(id: view.attemptId) { await waitForTestOut(view) }
-    case .testOut(let view, let question):
-      PlacementQuestionScreen(
-        subject: PlacementTestCopy.testOut(view.level), number: view.answered + 1,
-        total: view.total, question: question, askedIn: "\(view.attemptId):\(question.itemId)",
-        labels: .trueFalse, isSaving: isAnswering, failures: answerFailures, context: context,
-        onReport: { showsSaveReport = true },
-        onAnswer: { answerTestOut($0, view: view, question: question) },
-        onStop: { stopTestOut(view) }
-      )
-      .id(question.itemId)
-      .onAppear {
-        shownAt = .now
-        visit.firstQuestion(context, number: view.answered + 1, sitting: view.attemptId)
-          .map(UsageAnalytics.track)
-      }
-    case .testOutResult(let view):
-      LevelTestOutResult(
-        view: view, isSaving: pressed != nil || undoRequest.isRunning, failed: failed,
-        undo: undo(changeId: view.result?.changeId, lessons: view.result?.lessonsSkipped ?? 0)
-      ) {
-        save(.main) { try await goOnUnlessLeft(onDone) }
-      }
     }
   }
 
@@ -247,7 +189,8 @@ struct LevelTestFlow: View {
   /// test-out beside it when there is one.
   private func offer(_ test: LevelTest) -> some View {
     let levelTest = TestCopy.testCard(
-      label: String(localized: PlacementTestCopy.languageName), questions: test.total,
+      label: String(localized: PlacementTestCopy.levelTestName(targetLanguage)),
+      questions: test.total,
       minutes: test.estimatedMinutes)
     let testOutCard = testOutLevel.map { level in
       TestOfferCard(
@@ -403,18 +346,6 @@ struct LevelTestFlow: View {
       canStop: canStop)
   }
 
-  private func waitForTestOut(_ view: LevelTestOut) async {
-    while case .testOutPreparing = phase, !Task.isCancelled {
-      try? await Task.sleep(for: .seconds(3))
-
-      if let read = try? await store.levelTestOut(goalID: goalID, attemptID: view.attemptId),
-        case .testOutPreparing = phase
-      {
-        phase = LanguageTestPhase(testOut: read)
-      }
-    }
-  }
-
   // MARK: - Saves
 
   /// A button's save: it spins, the other waits, and a save that fails stays on screen to try again.
@@ -488,24 +419,16 @@ struct LevelTestFlow: View {
     }
   }
 
-  private func finish(
-    _ attemptID: String, completion: LanguageTestPhase.Completion = .levelTest
-  ) async throws {
-    switch completion {
-    case .levelTest:
-      do {
-        let result = try await store.finishLanguageTest(goalID: goalID, attemptID: attemptID)
-        undoRequest.leave()
-        phase = .result(result)
-      } catch is CancellationError {
-        throw CancellationError()
-      } catch {
-        phase = .finish(attemptID: attemptID)
-        failed = true
-      }
-    case .testOut:
-      phase = LanguageTestPhase(
-        testOut: try await store.finishLevelTestOut(goalID: goalID, attemptID: attemptID))
+  private func finish(_ attemptID: String) async throws {
+    do {
+      let result = try await store.finishLanguageTest(goalID: goalID, attemptID: attemptID)
+      undoRequest.leave()
+      phase = .result(result)
+    } catch is CancellationError {
+      throw CancellationError()
+    } catch {
+      phase = .finish(attemptID: attemptID)
+      failed = true
     }
   }
 
@@ -545,74 +468,13 @@ struct LevelTestFlow: View {
   }
 
   private func testOut() {
-    guard let testOutLevel else {
-      return
-    }
-
-    save(.other) {
-      undoRequest.leave()
-      visit.started()
-      phase = LanguageTestPhase(
-        testOut: try await store.startLevelTestOut(goalID: goalID, level: testOutLevel))
-    }
-  }
-
-  private func answerTestOut(
-    _ answer: PracticeAnswer, view: LevelTestOut, question: PracticeQuestion
-  ) {
-    guard !isAnswering else {
-      return
-    }
-
-    isAnswering = true
-    let sent = SentAnswer(
-      answer: answer, sender: answer.isDontKnow ? .notSure : .check,
-      measuredMs: Int(shownAt.duration(to: .now).components.seconds * 1000), failed: failedAnswer)
-
-    tasks.run {
-      defer { isAnswering = false }
-
-      do {
-        let answered = try await store.answerLevelTestOut(
-          goalID: goalID, attemptID: view.attemptId, itemID: question.itemId, answer: answer,
-          duration: .milliseconds(sent.durationMs))
-        answerFailures = 0
-        failedAnswer = nil
-        phase = LanguageTestPhase(testOut: answered)
-        if case .finish(let attemptID, let completion) = phase {
-          isAnswering = false
-          save(.main) { try await finish(attemptID, completion: completion) }
-        }
-      } catch is CancellationError {
-      } catch {
-        failedAnswer = sent
-        answerFailures += 1
-      }
-    }
-  }
-
-  private func stopTestOut(_ view: LevelTestOut) {
-    guard !isAnswering else {
-      return
-    }
-
-    isAnswering = true
-
-    tasks.run {
-      defer { isAnswering = false }
-
-      do {
-        try await finish(view.attemptId, completion: .testOut)
-        answerFailures = 0
-      } catch is CancellationError {
-      } catch {
-        answerFailures += 1
-      }
+    if let testOutLevel {
+      onTestOut?(testOutLevel)
     }
   }
 }
 
-/// A language's level test and its level test-outs, taken from the plan.
+/// A language's level test, taken from the plan.
 struct LevelTestScreen: View {
   let goalId: String
   var testOutFirst = false
@@ -644,6 +506,10 @@ struct LevelTestScreen: View {
             onStartLesson: { lessonId in
               dismiss()
               router.open(.lesson(lessonId: lessonId))
+            },
+            onTestOut: { level in
+              dismiss()
+              router.open(.testOut(.start(.level(level))))
             }
           ) {
             dismiss()
@@ -657,7 +523,9 @@ struct LevelTestScreen: View {
           StepLoading()
         }
       }
-      .testTask(name: Text(PlacementTestCopy.languageName)) { dismiss() }
+      .testTask(name: Text(PlacementTestCopy.levelTestName(standing.value?.goal.targetLanguage))) {
+        dismiss()
+      }
     }
     .loads(plan, standing, refreshable: false)
   }

@@ -3,16 +3,7 @@ import { z } from "zod";
 export const audienceMoveSchema = z.object({
   after: z.enum(["general", "practitioner"]),
   before: z.enum(["general", "practitioner"]),
-  cause: z
-    .enum(["background", "goDeeper", "hardLessons"])
-    .optional()
-    .meta({
-      description:
-        "What an offer to switch came from: what the learner said about their work (`background`), the first lessons going hard (`hardLessons`), or asking the tutor to go deeper on several screens (`goDeeper`); absent for the learner's own choice",
-    }),
 });
-
-export type AudienceMove = z.infer<typeof audienceMoveSchema>;
 
 export const pathEffectSchema = z
   .object({

@@ -70,14 +70,12 @@ function toGraphPlan({
 export async function createGoalPlanStep({
   followUp,
   initialCourseStart,
-  membersChecked,
   replacementOpening,
   waitsForNotice,
   ...input
 }: GraphPlanInput & {
   followUp?: GoalRebuildFollowUp;
   initialCourseStart?: boolean;
-  membersChecked: boolean;
   replacementOpening?: AudienceOpening;
   waitsForNotice: boolean;
 }): Promise<PlanStepOutcome<PlanSetupTask[]>> {
@@ -90,7 +88,6 @@ export async function createGoalPlanStep({
       ...plan,
       followUp,
       graph: initialCourseStart ? { ...plan.graph, editionCandidate: true } : plan.graph,
-      membersCheckedAt: membersChecked ? new Date() : null,
       replacementOpening,
       waitsForNotice,
     });

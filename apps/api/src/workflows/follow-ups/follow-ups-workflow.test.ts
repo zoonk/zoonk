@@ -432,24 +432,6 @@ describe(followUpsWorkflow, () => {
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
-  it("acknowledges an owed time suggestion without running it", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-
-    await prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "refreshPlanSuggestion",
-        userId: user.id,
-      },
-    });
-
-    await followUpsWorkflow({ userId: user.id });
-
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
-  });
-
   it("runs and acknowledges the mock re-plan an opened day owes after a plan conflict", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ kind: "exam", userId: user.id });

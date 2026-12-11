@@ -11,7 +11,6 @@ import {
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { LANGUAGE_LESSON_SCORE_CATEGORIES } from "./score-categories";
 import { type LanguageLessonInput } from "./test-cases";
 
 function checkDefinitions(lesson: LanguageLessonContent): CodeCheckResult {
@@ -128,22 +127,22 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
   };
 };
 
-export const scoreLanguageLesson: TaskScorer = ({ output, testCase }) => {
+export const scoreLanguageLesson: TaskScorer = ({ criteria, output, testCase }) => {
   const input = testCase.userInput as LanguageLessonInput;
 
   if (isSameLanguage(input)) {
     return scoreWithCodeChecks({
       check: (value) => checkLanguageLessonOutput({ output: value, testCase }),
+      criteria,
       output,
-      scoreCategories: LANGUAGE_LESSON_SCORE_CATEGORIES,
       testCase,
     });
   }
 
   return generateScore({
+    criteria,
     expectations: getJudgeExpectations(testCase),
     output,
     prompt: JSON.stringify(testCase.userInput, null, 2),
-    scoreCategories: LANGUAGE_LESSON_SCORE_CATEGORIES,
   });
 };

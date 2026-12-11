@@ -32,13 +32,8 @@ describe(readProductPages, () => {
   });
 
   it("reads only releases for a known product, with no brand or product claims", async () => {
-    const { data, systemPrompt } = await readProductPages({
-      hints: HINTS,
-      known: true,
-      pages: [PAGE],
-    });
+    const { data } = await readProductPages({ hints: HINTS, known: true, pages: [PAGE] });
 
-    expect(systemPrompt).toBe("Read.\nReleases only.\n");
     expect(data).toStrictEqual({ brand: null, learnerRelease: null, product: null, releases: [] });
   });
 

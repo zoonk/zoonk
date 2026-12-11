@@ -37,8 +37,7 @@
   "session_stop_real_paper": "3b1b973b67d912d04b81f2a0faa375dc71b84f49f746e674f0f646912e6a7a01",
   "session_stop_test": "963e28409e542a9c698097d8ffe239a51b556e64a590e97863c0565cb7a9985d",
   "session_stop_test_every_topic": "209a1dfb1b6d0a9ecbb85b26e326331637a9bd1a70fc931797d0084270ca11d1",
-  "session_summary_tomorrow": "5845b56f33287f1a6d377cbf843784306ecf5b646d544d6e6cc69a203c040956",
-  "session_test_out_this_chapter": "568044a0dea59f6e3f2f74c2df847a34c37d94ea394146f6a3afe3723ce8f4bf"
+  "session_summary_tomorrow": "5845b56f33287f1a6d377cbf843784306ecf5b646d544d6e6cc69a203c040956"
 }
 -->
 <resources>
@@ -84,8 +83,6 @@
     <string name="session_review_intro_early">전에 공부한 내용을 잊지 않게 복습하는 문제예요.</string>
     <string name="session_next_writing_note">레슨은 보통 몇 분 안에 준비돼요.</string>
     <string name="session_next_lesson_ready">레슨이 준비됐어요.</string>
-    <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
-    <string name="session_test_out_this_chapter">이 챕터 내용을 이미 알고 있나요?</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">지금 복습하기</string>
     <!-- [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done. -->

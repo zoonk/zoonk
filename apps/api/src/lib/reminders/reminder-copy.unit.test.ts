@@ -25,7 +25,7 @@ function reminder(overrides: Partial<ReminderMessage> = {}): ReminderMessage {
     daysToExam: null,
     goalId: "goal",
     goalTitle: "Italian",
-    next: { kind: "lesson", minutes: 6, title: "Ordering coffee" },
+    next: { kind: "lesson", title: "Ordering coffee" },
     otherGoals: 0,
     situation: "next",
     titleVariant: 0,
@@ -40,22 +40,22 @@ describe(writeReminderText, () => {
     words = await loadReminderWords("en");
   });
 
-  it("names the next lesson in the title and the goal with the lesson's minutes in the body", () => {
+  it("names the next lesson in the title and the goal in the body", () => {
     expect(writeReminderText({ message: reminder(), words })).toStrictEqual({
-      body: "About 6 minutes in your Italian plan.",
+      body: "The next step in your Italian plan.",
       title: "Next up: Ordering coffee",
     });
   });
 
   it("names a stop without a title by its kind", () => {
-    const next = { kind: "trickster", minutes: 4, title: null } as const;
+    const next = { kind: "trickster", title: null } as const;
 
     expect(writeReminderText({ message: reminder({ next }), words }).title).toBe(
       "Next up: The Trickster",
     );
   });
 
-  it("invites a started stop back without counting its minutes", () => {
+  it("invites a started stop back", () => {
     const text = writeReminderText({ message: reminder({ situation: "continue" }), words });
 
     expect(text).toStrictEqual({
@@ -68,7 +68,7 @@ describe(writeReminderText, () => {
     const exam = reminder({ daysToExam: 12, goalTitle: "ENEM", situation: "exam" });
 
     expect(writeReminderText({ message: exam, words }).body).toBe(
-      "ENEM is in 12 days. This step takes about 6 minutes.",
+      "ENEM is in 12 days. Your next step of prep is ready.",
     );
   });
 

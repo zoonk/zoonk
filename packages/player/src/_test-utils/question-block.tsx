@@ -22,7 +22,6 @@ const ASKED = {
   key: null,
   left: null,
   mistakeId: null,
-  placement: false,
   quoted: false,
   right: null,
   set: null,

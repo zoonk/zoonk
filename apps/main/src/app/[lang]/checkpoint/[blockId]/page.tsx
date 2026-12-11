@@ -105,7 +105,6 @@ async function CheckpointContent({ params, searchParams }: Props) {
 
   if (
     call.status === "plusRequired" ||
-    checkpoint.status === "pending" ||
     (checkpoint.status === "skipped" && !checkpoint.endedWithoutQuestions)
   ) {
     if (!checkpoint.planItemId) {

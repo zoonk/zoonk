@@ -10,6 +10,7 @@ import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-t
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
 import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
+import { isGoalFocusTestAsking } from "@zoonk/core/lookahead/focus-test-asking";
 import { type PlacementChoice } from "@zoonk/core/lookahead/item-exam";
 import {
   type PlacementItemFormat,
@@ -18,7 +19,6 @@ import {
   isTapWorthStoring,
   pickPlacementItemSkills,
 } from "@zoonk/core/lookahead/placement-item-skills";
-import { isGoalInPlacementWeek } from "@zoonk/core/lookahead/placement-week";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { settle } from "../../_shared/workflow-report";
 import { startPictureChecks } from "../../images/start-picture-checks";
@@ -324,11 +324,8 @@ export async function storePlacementBatchStep({
   });
 }
 
-export async function isGoalInPlacementWeekStep(input: {
-  goalId: string;
-  timeZone: string;
-}): Promise<boolean> {
+export async function isGoalFocusTestAskingStep(goalId: string): Promise<boolean> {
   "use step";
 
-  return isGoalInPlacementWeek(input);
+  return isGoalFocusTestAsking(goalId);
 }

@@ -50,14 +50,14 @@ This file holds the owner's principles, the rules every task needs and [where to
 
 - Run the [verify skill](.agents/skills/verify/SKILL.md) when you finish work, before each commit and before handing off; [checks for a change](.agents/guides/checks.md) says what runs locally and what CI covers. A failing check, an intermittent one included, is investigated and fixed, never rerun until green.
 - Judge performance by what a learner waits for. A count of statements or requests is a lead, never a limit to hold in a test.
-- Write tests with [zoonk-testing](.agents/skills/zoonk-testing/SKILL.md). No React component unit tests, and no tests for `admin`, `evals` or `blog`.
+- Before writing a test, answer [the keep bar](.agents/skills/zoonk-testing/SKILL.md#the-keep-bar)'s question: when it fails, what goes wrong for a learner? No React component unit tests, and no tests for `admin`, `evals` or `blog`.
 - A PR with code changes beyond a small, obvious fix gets one adversarial review from the other model family before it's marked ready ([cross-model review](.agents/guides/cross-model-review.md)).
 
 ## Finishing a task
 
 - **A task ends with one pull request,** however many areas it spans; only the user can ask for more than one. The agent that owns the task opens it and hands it back ready, green and reviewed ([zoonk-pull-request](.agents/skills/zoonk-pull-request/SKILL.md)). **Merging is the user's call:** never merge it or bring merging up, and when they ask, say what has settled and what's still open. Green says only that checks and reviews settled, not that the change is the right one.
 - Commit each change's own paths as it lands ([zoonk-commit](.agents/skills/zoonk-commit/SKILL.md)). A command guard blocks the git and `gh` commands we never run (staging everything, amend, force-push, skipping hooks, merging) and says why.
-- The PR shows what changed for a learner: screenshots before and after, a video for a flow or a wait, numbers for performance. `pnpm pr:prove` runs both sides the same way, a bug's test included ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
+- The PR shows what changed for a learner: screenshots before and after, a video for a flow or a wait, numbers for performance. `pnpm pr:prove` runs both sides the same way, a bug's test included, committed or not ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
 
 ## Where to read
 

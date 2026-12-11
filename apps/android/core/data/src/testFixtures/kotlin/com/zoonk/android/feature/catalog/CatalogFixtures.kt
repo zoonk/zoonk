@@ -46,7 +46,7 @@ fun course(): CourseResource =
             "generationStatus":"completed","id":"$COURSE","language":"en","levels":[{"level":"overview","written":true}],"quickTestMinutes":2,"slug":"atoms","title":"Atoms",
             "landingPage":{"audience":["Curious people"],"outcomes":["Explain what an atom is"],"valueProposition":"See what matter is made of."},
             "examplePlan":{"chapterAreas":null,"exam":null},
-            "tryLesson":{"chapterTitle":"Inside the atom","lessonId":"$LESSON_TWO","minutes":7,"number":2,"screen":$QUESTION},
+            "tryLesson":{"chapterTitle":"Inside the atom","lessonId":"$LESSON_TWO","number":2,"screen":$QUESTION},
             "organization":{"id":"$ORG","name":"Zoonk","slug":"zoonk"}}""",
     )
 
@@ -75,12 +75,12 @@ private fun chapterResource(id: String): ChapterResource =
     ApiJson.decodeFromString(
         """{"courseId":"$COURSE","description":"d","generationStatus":"completed","id":"$id","language":"en","level":"beginner",
             "objectives":[],"position":1,"slug":"c","title":"Bonds",
-            "tryLesson":{"chapterTitle":"Bonds","lessonId":"$LESSON_THREE","minutes":7,"number":1,"screen":$QUESTION}}""",
+            "tryLesson":{"chapterTitle":"Bonds","lessonId":"$LESSON_THREE","number":1,"screen":$QUESTION}}""",
     )
 
 private fun catalogLesson(id: String): CatalogLesson =
     ApiJson.decodeFromString(
-        """{"description":"Why the planet picture fails.","estimatedMinutes":7,"firstScreen":$QUESTION,"id":"$id","language":"en",
+        """{"description":"Why the planet picture fails.","firstScreen":$QUESTION,"id":"$id","language":"en",
             "summary":{"ideas":[{"text":"The electron is a cloud."}],"shape":"hub"},"title":"The cloud"}""",
     )
 

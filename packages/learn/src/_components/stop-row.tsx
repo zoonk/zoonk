@@ -38,6 +38,9 @@ const OPEN_CLASS =
 
 const VALUE_CLASS = "text-muted-foreground flex items-center font-mono text-xs tabular-nums";
 
+/** A value with no minutes takes room only for the spinner a press shows. */
+const BUSY_ONLY_CLASS = "hidden group-has-[[data-slot=stop-open][aria-busy=true]]/stop:flex";
+
 /** What a press on the row does: a page to open, or a start that resolves to false only for a failure to show. */
 export type StopOpen =
   | { href: string; lessonWritten?: boolean }
@@ -159,7 +162,7 @@ function Open({ children, open }: { children: React.ReactNode; open: StopOpen | 
   );
 }
 
-/** The minutes, which a press on the row turns into its spinner; a lock where it can't start. */
+/** A long task's minutes, which a press on the row turns into its spinner; a lock where it can't start. */
 function StopValue({ isTile, locked, stop }: { isTile: boolean; locked: boolean; stop: GoalStop }) {
   const formatDuration = useFormatDuration();
   const valueClass = cn(VALUE_CLASS, isTile ? "h-6" : "h-5");
@@ -177,17 +180,17 @@ function StopValue({ isTile, locked, stop }: { isTile: boolean; locked: boolean;
   }
 
   return (
-    stop.minutes && (
-      <span className={cn(valueClass, "relative")}>
+    <span className={cn(valueClass, "relative", !stop.minutes && `w-3.5 ${BUSY_ONLY_CLASS}`)}>
+      {stop.minutes && (
         <span className="group-has-[[data-slot=stop-open][aria-busy=true]]/stop:invisible">
           {formatDuration(stop.minutes)}
         </span>
-        <Loader2Icon
-          aria-hidden="true"
-          className="absolute inset-y-0 right-0 my-auto hidden size-3.5 animate-spin group-has-[[data-slot=stop-open][aria-busy=true]]/stop:block"
-        />
-      </span>
-    )
+      )}
+      <Loader2Icon
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 my-auto hidden size-3.5 animate-spin group-has-[[data-slot=stop-open][aria-busy=true]]/stop:block"
+      />
+    </span>
   );
 }
 
@@ -244,7 +247,7 @@ function TileDetail({ stop }: { stop: GoalStop }) {
 }
 
 type StopLineProps = {
-  /** The row's own control, such as its menu, after the minutes. */
+  /** The row's own control, such as its menu, at the row's end. */
   end?: React.ReactNode;
   /** A lesson past the free ones. */
   locked?: boolean;
@@ -278,7 +281,7 @@ function StopLine({
 }
 
 /**
- * One stop of a set: its kind's mark, its title and its minutes; once it's over, its mark and a
+ * One stop of a set: its kind's mark, its title and a long task's minutes; once it's over, its mark and a
  * muted title. `current` is the stop that comes next: the large tile a screen leads with, or the
  * highlighted row of a list beside the stop itself.
  */

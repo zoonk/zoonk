@@ -101,7 +101,7 @@ async function findCourses({
   take: number;
 }) {
   const courses = await prisma.course.findMany({
-    orderBy: [{ userCount: "desc" }, { id: "desc" }],
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     ...(offset !== undefined && { skip: Math.max(Math.trunc(offset), 0) }),
     select: COURSE_CARD_SELECT,

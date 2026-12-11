@@ -1,10 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { loadPlanChangeView } from "../../../plans/_utils/owned-plan";
 import { proposePathChange } from "../../../plans/propose-plan-change";
 import { loadPlacementPlan } from "../../_utils/goal-skill-graph";
-import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { FOCUS_TEST_SOURCE } from "../focus-test-contract";
 import { type SittingOffer } from "../focus-test-sitting";
 import { toFocus } from "../focus-test-view";
@@ -93,34 +91,4 @@ export async function settleFocusTest({
       },
     },
   };
-}
-
-/** A session that asked the test's questions settles the test when it ends, never while it asks. */
-export async function settleFocusTestAfterSession({
-  goalId,
-  sessionId,
-  timeZone: requestedTimeZone,
-  userId,
-}: {
-  goalId: string | null;
-  sessionId: string;
-  timeZone?: string;
-  userId: string;
-}): Promise<void> {
-  if (!goalId) {
-    return;
-  }
-
-  const [goal, answers] = await Promise.all([
-    prisma.goal.findUnique({ select: { kind: true, timezone: true }, where: { id: goalId } }),
-    prisma.attempt.count({ where: { isPlacement: true, studySessionId: sessionId, userId } }),
-  ]);
-
-  if (goal?.kind !== "exam" || answers === 0) {
-    return;
-  }
-
-  const timeZone = getAnswerTimeZone({ goal, timeZone: requestedTimeZone });
-  const today = getDateInTimeZone({ date: new Date(), timeZone });
-  await settleFocusTest({ goalId, timeZone, today, userId });
 }

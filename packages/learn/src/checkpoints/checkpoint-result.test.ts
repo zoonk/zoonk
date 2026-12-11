@@ -10,7 +10,6 @@ const DONE: StoryBeat = {
   id: "done:block",
   kind: "done",
   netScore: null,
-  seconds: 45,
   taskKind: "checkpoint",
   total: 5,
 };
@@ -24,7 +23,6 @@ const SHOWDOWN: StoryBeat = {
   kind: "duelOutcome",
   outcome: "won",
   passMark: 5,
-  seconds: null,
 };
 
 const GLASSES: StoryBeat = {

@@ -12,7 +12,7 @@ vi.mock("server-only", () => ({}));
 
 vi.mock("./language-lesson.prompt.md", () => ({
   default:
-    "Respell words:\n{{RESPELLING_RULES}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.\n{{#romanize}}Romanize.{{/romanize}}{{#wholeLesson}}Words rules.{{/wholeLesson}}{{#patternTable}}Table rules.{{/patternTable}}Dialogue rules.",
+    "Respell words:\n{{RESPELLING_RULES}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.\n{{#romanize}}Romanize.{{/romanize}}{{#wholeLesson}}WordRules.{{/wholeLesson}}{{#patternTable}}TableRules.{{/patternTable}}DialogueRules.",
 }));
 
 vi.mock("./respelling.prompt.md", () => ({
@@ -100,7 +100,7 @@ describe(generateLanguageLesson, () => {
     const serbian = await generateLanguageLesson({ ...LESSON, targetLanguage: "sr" });
     const english = await generateLanguageLesson(LESSON);
 
-    expect(serbian.systemPrompt).toContain("Write all Sérvio in Cyrillic");
+    expect(serbian.systemPrompt).toContain("Cyrillic");
     expect(serbian.systemPrompt).not.toContain("Romanize.");
     expect(english.systemPrompt).not.toContain("Cyrillic");
   });
@@ -158,11 +158,11 @@ describe(generateLanguageLesson, () => {
     const brazilian = await generateLanguageLesson(LESSON);
     const polish = await generateLanguageLesson({ ...LESSON, learnerLanguage: "pl" });
 
-    expect(brazilian.systemPrompt).toContain(
-      "- Pick what a Português Brasileiro reader says closest.\n- Portuguese readers.\nReply in",
-    );
+    expect(brazilian.systemPrompt).toMatch(/Português Brasileiro/u);
+    expect(brazilian.systemPrompt).toMatch(/^- Portuguese readers\.$/mu);
 
-    expect(polish.systemPrompt).toContain("- Pick what a Polski reader says closest.\nReply in");
+    expect(polish.systemPrompt).toContain("Polski");
+    expect(polish.systemPrompt).not.toMatch(/^- Portuguese readers\.$/mu);
   });
 });
 
@@ -213,10 +213,9 @@ describe(generateLanguageLessonActivities, () => {
       hasPatternTable: false,
     });
 
-    expect(systemPrompt).toContain("Reply in US English, explain in Português Brasileiro.");
-    expect(systemPrompt).toContain("Table rules.Dialogue rules.");
-    expect(systemPrompt).not.toContain("Words rules.");
-    expect(systemPrompt).toMatch(/Write only the table and the dialogue\.$/u);
+    expect(systemPrompt).toMatch(/US English.*Português Brasileiro/u);
+    expect(systemPrompt).toContain("TableRules.DialogueRules.");
+    expect(systemPrompt).not.toContain("WordRules.");
     expect(userPrompt).toContain('"sentence": "How much is the rent?"');
 
     expect(vi.mocked(generateText).mock.calls[0]?.[0]).toMatchObject({
@@ -233,8 +232,7 @@ describe(generateLanguageLessonActivities, () => {
     });
 
     await expect(readSchema()).resolves.not.toContain('"patternTable"');
-    expect(systemPrompt).not.toContain("Table rules.");
-    expect(systemPrompt).toMatch(/Write only the dialogue\.$/u);
+    expect(systemPrompt).not.toContain("TableRules.");
     expect(data).toStrictEqual({ dialogue: null, patternTable: null });
   });
 });

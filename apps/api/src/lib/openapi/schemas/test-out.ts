@@ -1,104 +1,110 @@
+import { levelTestOutLevelSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { activityWeekBeatSchema } from "@zoonk/core/progress/studied-day-contract";
 import { finishedChapterSchema } from "@zoonk/core/sessions/completion-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { placementQuestionSchema, probabilitySchema, skillIdSchema } from "./learner";
+import { itemSetSchema } from "./item-set";
+import { placementQuestionSchema } from "./learner";
 
 export const nothingToSkipSchema = z
   .object({ status: z.literal("nothingToSkip") })
   .meta({
-    description: "No lessons remain for a test-out to skip. Open the chapter instead.",
+    description: "No lessons ahead are left for a test-out of this chapter or level to skip",
     id: "NothingToSkip",
   });
 
-export const chapterTestOutResponseSchema = z
+const testOutQuestionSchema = z
+  .intersection(
+    placementQuestionSchema,
+    z.object({
+      set: itemSetSchema
+        .nullable()
+        .meta({
+          description: "The recording or passage the question asks about; null without one",
+        }),
+    }),
+  )
+  .meta({ description: "A test-out question without its answer", id: "TestOutQuestion" });
+
+const testOutResultSchema = z
   .object({
-    chapterId: uuidSchema(),
-    chapterTitle: z.string().meta({ description: "The chapter's name" }),
-    needsItems: z
-      .array(skillIdSchema)
-      .meta({
-        description:
-          "Sampled skills without their share of questions yet: POST .../test-out/generations writes them when the learner asks",
-      }),
-    passMark: probabilitySchema,
-    questions: z
-      .array(placementQuestionSchema)
-      .meta({
-        description:
-          "One quick choice and three low-guess taps for each sampled skill. Empty while needsItems lists any skills",
-      }),
-    questionsPerSkill: z
+    answered: z
       .int()
       .min(0)
-      .meta({ description: "How many questions each sampled skill gets" }),
-    trueFalseLabels: trueFalseLabelsSchema,
-  })
-  .meta({ id: "ChapterTestOut" });
-
-export const testOutGenerationSchema = z
-  .object({
-    generationId: z
-      .string()
-      .nullable()
-      .meta({
-        description: "The run writing the questions: stream GET /generations/{generationId}/events",
-      }),
-    status: z
-      .enum(["ready", "generating"])
-      .meta({
-        description:
-          "`ready`: GET the test-out now. `generating`: follow the run's stream until `testOutQuestionsReady`",
-      }),
-  })
-  .meta({ id: "TestOutGeneration" });
-
-export const chapterTestOutRecordSchema = z
-  .object({
-    canUndo: z
-      .boolean()
-      .meta({
-        description:
-          "Whether its plan change can still be undone through the goal's plan changes: the plan is exactly as the skip left it",
-      }),
+      .meta({ description: "The questions answered: fewer than `total` when stopped early" }),
     changeId: uuidSchema()
       .nullable()
-      .meta({ description: "The plan change that skipped its lessons; null when it skipped none" }),
+      .meta({
+        description:
+          "The plan change that skipped its lessons while it can still be undone through the goal's plan changes; null otherwise",
+      }),
     correct: z.int().min(0),
     lessonsSkipped: z
       .int()
       .min(0)
-      .meta({ description: "The lessons its result said were off the plan" }),
-    passed: z.boolean(),
-    total: z.int().min(0),
+      .meta({ description: "The lessons its plan change took out of the plan" }),
+    passed: z
+      .boolean()
+      .meta({ description: "Whether its answers confirmed every topic it asked about" }),
+    total: z.int().min(0).meta({ description: "The questions the test asked" }),
     undone: z
       .boolean()
       .meta({ description: "The learner undid the skip: its lessons are back in the plan" }),
+    week: activityWeekBeatSchema.nullable(),
   })
-  .extend({ week: activityWeekBeatSchema.nullable().optional() })
-  .meta({ id: "ChapterTestOutRecord" });
+  .meta({ id: "TestOutResult" });
 
-export const chapterTestOutResultSchema = z
+export const testOutSchema = z
   .object({
-    ...progressCelebrationShape,
-    changeId: uuidSchema()
+    answered: z
+      .int()
+      .min(0)
+      .meta({
+        description: "Questions answered so far, in order: the next is `questions[answered]`",
+      }),
+    celebration: z
+      .object({ ...progressCelebrationShape, finishedChapter: finishedChapterSchema })
       .nullable()
       .meta({
         description:
-          "The plan change that skipped the lessons; undo it through the goal's plan changes. Null when nothing was skipped or the plan isn't built yet.",
+          "What finishing earned, on the request that finished the sitting; null on every other response",
       }),
-    correct: z.number().int().min(0),
-    finishedChapter: finishedChapterSchema,
-    lessonsSkipped: z
+    chapterId: uuidSchema().nullable().meta({ description: "The chapter it covers, if it does" }),
+    chapterTitle: z.string().nullable().meta({ description: "That chapter's name" }),
+    generationId: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "Set by a start whose questions are being written: follow GET /generations/{generationId}/events until `testOutQuestionsReady`, then GET the sitting",
+      }),
+    id: uuidSchema(),
+    lessonsAhead: z
       .int()
       .min(0)
       .meta({
         description:
-          "The lessons it skipped, the count its plan change says: a topic still being written counts the lessons the plan teaches in its place",
+          "Lessons ahead in the plan that teach only the topics it asks about: confirming every topic skips them. 0 once finished",
       }),
-    passed: z.boolean(),
-    total: z.number().int().min(0),
+    level: levelTestOutLevelSchema
+      .nullable()
+      .meta({ description: "The language level it covers, if it does" }),
+    questions: z
+      .array(testOutQuestionSchema)
+      .meta({
+        description:
+          "One quick choice and three low-guess questions per topic, in the order asked. Empty while being written and once finished",
+      }),
+    result: testOutResultSchema
+      .nullable()
+      .meta({ description: "Set once finished: what its answers confirmed and skipped" }),
+    targetLanguage: z
+      .string()
+      .nullable()
+      .meta({ description: "For a level, the language whose level it is" }),
+    total: z.int().min(0).meta({ description: "How many questions it asks" }),
+    trueFalseLabels: trueFalseLabelsSchema,
   })
-  .meta({ id: "ChapterTestOutResult" });
+  .meta({ id: "TestOut" });

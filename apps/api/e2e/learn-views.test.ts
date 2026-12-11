@@ -69,12 +69,11 @@ test.describe("Learning tab views API", () => {
 
     const unauthorized = await Promise.all([
       anonymous.get(`/v1/goals/${goalId}/progress`),
-      anonymous.get(`/v1/goals/${goalId}/content`),
       anonymous.get(`/v1/goals/${goalId}/syllabus`),
       anonymous.post(`/v1/goals/${goalId}/area-practice`, { data: { areaId: "any" } }),
     ]);
 
-    expect(unauthorized.map((response) => response.status())).toStrictEqual([401, 401, 401, 401]);
+    expect(unauthorized.map((response) => response.status())).toStrictEqual([401, 401, 401]);
 
     await anonymous.dispose();
 
@@ -85,16 +84,15 @@ test.describe("Learning tab views API", () => {
 
     const { goal } = await createGoal(owner.id);
 
-    const [progress, content, syllabus, invalid] = await Promise.all([
+    const [progress, syllabus, invalid] = await Promise.all([
       apiContext.get(`/v1/goals/${goal.id}/progress`),
-      apiContext.get(`/v1/goals/${goal.id}/content`),
       apiContext.get(`/v1/goals/${goal.id}/syllabus`),
       apiContext.get("/v1/goals/not-a-uuid/syllabus"),
     ]);
 
-    expect(
-      [progress, content, syllabus, invalid].map((response) => response.status()),
-    ).toStrictEqual([404, 404, 404, 400]);
+    expect([progress, syllabus, invalid].map((response) => response.status())).toStrictEqual([
+      404, 404, 400,
+    ]);
 
     await apiContext.dispose();
   });

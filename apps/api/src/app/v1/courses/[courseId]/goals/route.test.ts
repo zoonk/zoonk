@@ -48,21 +48,6 @@ describe("POST /v1/courses/{courseId}/goals", () => {
     );
   });
 
-  it("accepts the learner's language and passes it to the course start", async () => {
-    createdGoal({ examBlueprintId: null, kind: "learn", primaryCourseId: null });
-
-    const response = await startRequest({ language: "pt-BR" });
-
-    expect(response.status).toBe(201);
-
-    expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId: GOAL_ID }], expect.any(Object));
-
-    expect(startCoursePath).toHaveBeenCalledWith({
-      courseId: COURSE_ID,
-      input: { language: "pt" },
-    });
-  });
-
   it("reads the notice of an exam course nobody stored an exam for before writing its plan", async () => {
     createdGoal({ examBlueprintId: null, kind: "exam" });
 

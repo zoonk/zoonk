@@ -184,7 +184,7 @@ internal fun ChapterContent(
                 ChapterActions(
                     back = back,
                     openLesson = { navigator.open(AppRoute.Lesson(it.toString())) },
-                    testOut = { navigator.open(AppRoute.TestOut(key.chapterId.toString())) },
+                    testOut = { navigator.open(AppRoute.TestOut(chapterId = key.chapterId.toString())) },
                     practice = practice::practice,
                     openChapter = { navigator.open(AppRoute.Chapter(it.toString())) },
                 ),

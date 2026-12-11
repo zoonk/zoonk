@@ -324,7 +324,6 @@ msgstr "Continue"
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
 #: src/today/today-action.tsx
-#: src/today/today-suggested-goal.tsx
 #: src/week/logbook-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -866,11 +865,11 @@ msgstr "{done, plural, =0 {# of {total, number} done} one {# of {total, number} 
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/test-ways-out.tsx
 #: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -1109,7 +1108,6 @@ msgstr "View"
 
 #: src/_components/task-close.tsx
 #: src/mock/mock-runner-view.tsx
-#: src/onboarding/onboarding-task.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "fnihsY"
 msgid "Leave"
@@ -1136,18 +1134,6 @@ msgid "The test didn't open. Try again."
 msgstr "The test didn't open. Try again."
 
 #: src/_components/test-out-start-link.tsx
-msgctxt "M-RtUs"
-msgid "Already know this chapter?"
-msgstr "Already know this chapter?"
-
-#: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "Take the test"
-
-#: src/_components/test-out-start-link.tsx
 #: src/questions/test-out-preparing.tsx
 msgctxt "27gMHa"
 msgid "Already know this?"
@@ -1157,6 +1143,34 @@ msgstr "Already know this?"
 msgctxt "osZ9ZA"
 msgid "Opening the test…"
 msgstr "Opening the test…"
+
+#: src/_components/test-out-start-link.tsx
+#: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "Take the test"
+
+#: src/_components/test-ways-out.tsx
+msgctxt "RR9rGR"
+msgid "Leave the test?"
+msgstr "Leave the test?"
+
+#: src/_components/test-ways-out.tsx
+msgctxt "jT-5QR"
+msgid "If you stop now, questions you haven't answered won't count."
+msgstr "If you stop now, questions you haven't answered won't count."
+
+#: src/_components/test-ways-out.tsx
+#: src/onboarding/start-over-menu.tsx
+msgctxt "c6IvRW"
+msgid "Finish later"
+msgstr "Finish later"
+
+#: src/_components/test-ways-out.tsx
+msgctxt "8Zf--i"
+msgid "Stop and use my answers"
+msgstr "Stop and use my answers"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -1530,9 +1544,9 @@ msgstr "Couldn't load more conversations. Try again."
 
 #. A button under a list that loads more of its rows.
 #: src/buddies/buddy-conversations.tsx
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/mistakes/mistakes-notebook.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "aWpBzj"
 msgid "Show more"
 msgstr "Show more"
@@ -1989,6 +2003,7 @@ msgctxt "y1Qr81"
 msgid "Level"
 msgstr "Level"
 
+#. [certificate-fact] A certificate's fact: the day the learner finished the course or level.
 #: src/certificates/certificate-details.tsx
 msgctxt "95stPq"
 msgid "Completed"
@@ -2888,40 +2903,32 @@ msgctxt "IYHV78"
 msgid "Challenge wins"
 msgstr "Challenge wins"
 
-#: src/completed-lessons/completed-lessons-row.tsx
-#: src/completed-lessons/completed-lessons-screen.tsx
-#: src/journey/plan-sections.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
-msgctxt "odE1Ih"
-msgid "Completed lessons"
-msgstr "Completed lessons"
-
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
 msgid "Subjects"
 msgstr "Subjects"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "TwcPrx"
 msgid "Modules"
 msgstr "Modules"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/plan/shared-plan-path.tsx
 msgctxt "P7djTu"
 msgid "Phases"
 msgstr "Phases"
 
-#. [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson.
-#: src/completed-lessons/completed-lessons-screen.tsx
+#. [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson.
+#: src/completed-lessons/completed-lessons-view.tsx
 msgctxt "completedLessonsAll"
 msgid "All"
 msgstr "All"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Lessons you finish show up here, so you can do them again anytime."
@@ -3179,12 +3186,6 @@ msgid "Practice"
 msgstr "Practice"
 
 #: src/conversation/tutor-plan-change.tsx
-#: src/plan/plan-rebuild-notice.tsx
-msgctxt "pTY-Gt"
-msgid "Getting your new plan ready"
-msgstr "Getting your new plan ready"
-
-#: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
 msgctxt "PxpLj-"
 msgid "Your plan stays as it was."
@@ -3197,11 +3198,6 @@ msgstr "Your plan stays as it was."
 msgctxt "nzNqsl"
 msgid "Undone. Your plan is back as it was."
 msgstr "Undone. Your plan is back as it was."
-
-#: src/conversation/tutor-plan-change.tsx
-msgctxt "KoauMa"
-msgid "This suggestion no longer applies."
-msgstr "This suggestion no longer applies."
 
 #: src/conversation/tutor-plan-change.tsx
 msgctxt "k6RpkN"
@@ -3229,14 +3225,12 @@ msgstr "Keep official date"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-out-screens.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/session/story/story-bar.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "Not now"
@@ -3873,7 +3867,6 @@ msgstr "Questions"
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
-#: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
@@ -4115,6 +4108,7 @@ msgstr "{count, plural, one {Your plan also skips # lesson you already know.} ot
 
 #: src/focus-test/focus-test-screens.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/questions/test-out-run.tsx
 msgctxt "n4uIps"
 msgid "Your answers are saved"
 msgstr "Your answers are saved"
@@ -4762,11 +4756,6 @@ msgid "Checking the facts…"
 msgstr "Checking the facts…"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "84wriC"
-msgid "Writing questions on this chapter"
-msgstr "Writing questions on this chapter"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
 msgid "Writing questions on what you studied"
 msgstr "Writing questions on what you studied"
@@ -5034,11 +5023,11 @@ msgid "More"
 msgstr "More"
 
 #: src/journey/plan-sections.tsx
-#: src/saved-lessons/saved-lessons-row.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
-msgctxt "BwmLVN"
-msgid "Saved lessons"
-msgstr "Saved lessons"
+#: src/lessons/lessons-row.tsx
+#: src/lessons/lessons-screen.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Your lessons"
 
 #. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
@@ -6531,16 +6520,8 @@ msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "Correct version"
 
-#: src/language/level-test/level-test-offer.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/plan/plan-placement-test.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "Level test"
-
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-out-screens.tsx
 #: src/language/level-test/level-test-results.tsx
 #: src/session/level-check-offer.tsx
 msgctxt "h5ZSCC"
@@ -6619,15 +6600,16 @@ msgctxt "pdcoIY"
 msgid "Your lessons keep adjusting as you answer."
 msgstr "Your lessons keep adjusting as you answer."
 
-#: src/language/level-test/level-test-results.tsx
-msgctxt "Jrp0gH"
-msgid "There aren't enough questions for {level} yet."
-msgstr "There aren't enough questions for {level} yet."
+#. The test that finds a learner's level in a language, such as "English level test".
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "cOFsvz"
+msgid "{language} level test"
+msgstr "{language} level test"
 
-#: src/language/level-test/level-test-results.tsx
-msgctxt "8CPaDq"
-msgid "{level} stays in your plan"
-msgstr "{level} stays in your plan"
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr "Language level test"
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -6758,16 +6740,16 @@ msgid "Writing went up to {level}"
 msgstr "Writing went up to {level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "Dy0WBR"
-msgid "up since the level test"
-msgstr "up since the level test"
+msgctxt "p8_2vf"
+msgid "up since you started"
+msgstr "up since you started"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "LPKiOF"
-msgid "down since the level test"
-msgstr "down since the level test"
+msgctxt "-OMMIa"
+msgid "down since you started"
+msgstr "down since you started"
 
-#. Two or more skills' levels rose since the level test. {skills} lists them: "Speaking and Writing".
+#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "4DuYAS"
 msgid "{skills} went up"
@@ -6977,19 +6959,33 @@ msgid "and {count, number} more"
 msgstr "and {count, number} more"
 
 #: src/language/units/alphabet-row.tsx
-msgctxt "1Y0zuD"
-msgid "Your first lesson · {time}"
-msgstr "Your first lesson · {time}"
+#: src/wait/first-lesson-row.tsx
+msgctxt "22HeK6"
+msgid "Your first lesson"
+msgstr "Your first lesson"
 
 #: src/language/units/alphabet-row.tsx
-msgctxt "p3fcZv"
-msgid "Practice anytime · {time}"
-msgstr "Practice anytime · {time}"
+#: src/today/today-practice.tsx
+msgctxt "8Ax9BM"
+msgid "Practice anytime"
+msgstr "Practice anytime"
 
 #: src/language/units/alphabet-row.tsx
 msgctxt "PvuXWm"
 msgid "I can already read it"
 msgstr "I can already read it"
+
+#. [lessons-tab] A tab's name on Your lessons: the lessons the learner finished.
+#: src/lessons/lessons-screen.tsx
+msgctxt "lessonsCompletedTab"
+msgid "Completed"
+msgstr "Completed"
+
+#. [lessons-tab] A tab's name on Your lessons: the lessons the learner saved.
+#: src/lessons/lessons-screen.tsx
+msgctxt "lessonsSavedTab"
+msgid "Saved"
+msgstr "Saved"
 
 #: src/listening/listening-player.tsx
 msgctxt "jKT4no"
@@ -7340,7 +7336,7 @@ msgstr "Remove {title} from saved maps"
 
 #. [unsave] Remove a mind map or lesson from the learner’s saved items.
 #: src/mind-maps/mind-map-index-rows.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "G_yZLu"
 msgid "Remove"
 msgstr "Remove"
@@ -7416,7 +7412,7 @@ msgid "Saved maps"
 msgstr "Saved maps"
 
 #: src/mind-maps/mind-maps-screen.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "g41uEF"
 msgid "No longer available"
 msgstr "No longer available"
@@ -9314,17 +9310,6 @@ msgctxt "EKtClK"
 msgid "Getting started"
 msgstr "Getting started"
 
-#: src/onboarding/onboarding-task.tsx
-#: src/onboarding/start-over-menu.tsx
-msgctxt "c6IvRW"
-msgid "Finish later"
-msgstr "Finish later"
-
-#: src/onboarding/onboarding-task.tsx
-msgctxt "8Zf--i"
-msgid "Stop and use my answers"
-msgstr "Stop and use my answers"
-
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -9595,9 +9580,9 @@ msgid "Reading the official documents"
 msgstr "Reading the official documents"
 
 #: src/onboarding/steps/placement-screens.tsx
-msgctxt "rxz4rg"
-msgid "We'll see what you know in your first few days"
-msgstr "We'll see what you know in your first few days"
+msgctxt "XoyADp"
+msgid "Let's start with your lessons"
+msgstr "Let's start with your lessons"
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "MwxYjr"
@@ -10129,30 +10114,6 @@ msgctxt "wZi8IG"
 msgid "{count, plural, one {−# lesson} other {−# lessons}}"
 msgstr "{count, plural, one {−# lesson} other {−# lessons}}"
 
-#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "wEr1sG"
-msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
-
-#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "lHx69x"
-msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-
-#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "iuXLr1"
-msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
-
-#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "Jo3L0d"
-msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
-
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-audience-text.ts
 msgctxt "ftO1OT"
@@ -10426,6 +10387,11 @@ msgid "Keep studying this one until then."
 msgstr "Keep studying this one until then."
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "pTY-Gt"
+msgid "Getting your new plan ready"
+msgstr "Getting your new plan ready"
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
 msgid "Your new plan is ready."
 msgstr "Your new plan is ready."
@@ -10593,12 +10559,6 @@ msgstr "{count, plural, one {# prerequisite} other {# prerequisites}} · first l
 msgctxt "vTRlTp"
 msgid "Set your exam date to around {date}?"
 msgstr "Set your exam date to around {date}?"
-
-#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
-#: src/plan/use-change-sentence.ts
-msgctxt "8CYih_"
-msgid "You skipped most of your calls lately."
-msgstr "You skipped most of your calls lately."
 
 #: src/plan/use-change-sentence.ts
 msgctxt "r84WhO"
@@ -11469,15 +11429,16 @@ msgctxt "vT9wr2"
 msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, one {Choose # option.} other {Choose # options.}}"
 
+#. Over a test's first question: getting every answer right takes this many lessons off the learner's plan.
 #: src/questions/test-out-aside.tsx
-msgctxt "r3SOxo"
-msgid "{passMark, number}% right skips the chapter"
-msgstr "{passMark, number}% right skips the chapter"
+msgctxt "LscJpM"
+msgid "{count, plural, one {100% right skips # lesson} other {100% right skips # lessons}}"
+msgstr "{count, plural, one {100% right skips # lesson} other {100% right skips # lessons}}"
 
 #: src/questions/test-out-aside.tsx
-msgctxt "4x1wtn"
-msgid "{passMark, number}% right skips the chapter. No feedback until the end."
-msgstr "{passMark, number}% right skips the chapter. No feedback until the end."
+msgctxt "xj4RJ5"
+msgid "Lessons on what you already know come off your plan. No feedback until the end."
+msgstr "Lessons on what you already know come off your plan. No feedback until the end."
 
 #: src/questions/test-out-aside.tsx
 msgctxt "LzwC46"
@@ -11485,9 +11446,9 @@ msgid "What a pass skips"
 msgstr "What a pass skips"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "2L2enW"
-msgid "A few questions on this chapter. Do well, and your plan skips what you already know."
-msgstr "A few questions on this chapter. Do well, and your plan skips what you already know."
+msgctxt "njfY_F"
+msgid "Questions on {topic}. Your plan skips what you already know."
+msgstr "Questions on {topic}. Your plan skips what you already know."
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11495,17 +11456,12 @@ msgctxt "SKxNcp"
 msgid "Start the test"
 msgstr "Start the test"
 
-#: src/questions/test-out-preparing.tsx
-msgctxt "gb32bG"
-msgid "We're writing a few questions on this chapter. The test opens here when they're ready."
-msgstr "We're writing a few questions on this chapter. The test opens here when they're ready."
-
 #: src/questions/test-out-run.tsx
-msgctxt "1ovpGI"
-msgid "The chapter stays in your plan, and your answers help it start at the right level."
-msgstr "The chapter stays in your plan, and your answers help it start at the right level."
+msgctxt "7mpxE_"
+msgid "These lessons stay in your plan, and your answers help them start in the right place."
+msgstr "These lessons stay in your plan, and your answers help them start in the right place."
 
-#. The learner passed this chapter's test. "It" is the chapter.
+#. The learner passed this test. "It" is what the test covered: a chapter or a level.
 #: src/questions/test-out-run.tsx
 msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
@@ -11520,6 +11476,16 @@ msgstr "You passed the test"
 msgctxt "ABnCBH"
 msgid "Not yet, and that's fine"
 msgstr "Not yet, and that's fine"
+
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr "{answered, number} of {total, number} answered"
+
+#: src/questions/test-out-run.tsx
+msgctxt "Gc9Inh"
+msgid "{correct, number} right"
+msgstr "{correct, number} right"
 
 #: src/questions/use-true-false-labels.ts
 msgctxt "L-_WP4"
@@ -11747,16 +11713,21 @@ msgid "Saved"
 msgstr "Saved"
 
 #. What screen readers say for Remove, naming the lesson.
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "mezuKn"
 msgid "Remove {title} from saved lessons"
 msgstr "Remove {title} from saved lessons"
 
-#. Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
-#: src/saved-lessons/saved-lessons-screen.tsx
+#. On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "feDKq9"
 msgid "Tap the bookmark in any lesson."
 msgstr "Tap the bookmark in any lesson."
+
+#: src/saved-lessons/saved-lessons-view.tsx
+msgctxt "BwmLVN"
+msgid "Saved lessons"
+msgstr "Saved lessons"
 
 #. Taking the lesson out of the saved lessons didn't work, so it's still saved.
 #: src/saved-lessons/use-lesson-saves.ts
@@ -11791,9 +11762,9 @@ msgid "A short test can skip {level} if you already know it."
 msgstr "A short test can skip {level} if you already know it."
 
 #: src/session/level-check-offer.tsx
-msgctxt "gAcanw"
-msgid "A quick test can skip lessons you already know."
-msgstr "A quick test can skip lessons you already know."
+msgctxt "xnA9Dx"
+msgid "A quick test of the whole course can skip lessons you already know."
+msgstr "A quick test of the whole course can skip lessons you already know."
 
 #: src/session/moment-header.tsx
 msgctxt "uPG65F"
@@ -11883,11 +11854,6 @@ msgstr "Drag the steps into order."
 msgctxt "YPgZJh"
 msgid "Steps, in your order"
 msgstr "Steps, in your order"
-
-#: src/session/question-block/placement-note.tsx
-msgctxt "LlY4Wv"
-msgid "Checking what you already know"
-msgstr "Checking what you already know"
 
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"
@@ -12030,12 +11996,6 @@ msgctxt "62a7NR"
 msgid "{correct} of {total} right"
 msgstr "{correct} of {total} right"
 
-#. Under a duration such as "6 min": how long the task just finished took.
-#: src/session/story/story-done.tsx
-msgctxt "nTBG1b"
-msgid "time"
-msgstr "time"
-
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
 msgid "{count, plural, one {Mission done} other {# missions done}}"
@@ -12167,11 +12127,6 @@ msgstr "Practice now"
 msgctxt "RBw4AC"
 msgid "Start {title}"
 msgstr "Start {title}"
-
-#: src/session/use-block-copy.ts
-msgctxt "z0XIiH"
-msgid "What you already know"
-msgstr "What you already know"
 
 #: src/session/use-block-copy.ts
 msgctxt "n1W87b"
@@ -12905,11 +12860,6 @@ msgctxt "FAEHQ7"
 msgid "Your next lessons"
 msgstr "Your next lessons"
 
-#: src/today/today-practice.tsx
-msgctxt "8Ax9BM"
-msgid "Practice anytime"
-msgstr "Practice anytime"
-
 #: src/today/today-preparing.tsx
 msgctxt "xE9m04"
 msgid "Building your {goal} plan"
@@ -12931,26 +12881,6 @@ msgstr "Your week"
 msgctxt "4JBtJN"
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, one {# left} other {# left}}"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "wF_58q"
-msgid "Continue {course}?"
-msgstr "Continue {course}?"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Vr1VPb"
-msgid "Suggested goal"
-msgstr "Suggested goal"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "DwjT1H"
-msgid "Answer"
-msgstr "Answer"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Ie2Ije"
-msgid "Build a plan in 1 minute."
-msgstr "Build a plan in 1 minute."
 
 #: src/topic-outline/far-topic-sheet.tsx
 msgctxt "xYCwcS"
@@ -13007,11 +12937,6 @@ msgstr "Reference lines"
 msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
-
-#: src/wait/first-lesson-row.tsx
-msgctxt "22HeK6"
-msgid "Your first lesson"
-msgstr "Your first lesson"
 
 #: src/wait/first-lesson-row.tsx
 msgctxt "zbkRbA"

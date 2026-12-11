@@ -55,7 +55,6 @@ import com.zoonk.android.ui.components.colors
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.LocalMoreContrast
@@ -518,7 +517,6 @@ internal fun ChapterLessonRows(
                         style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
                     )
                 },
-                meta = { Text(formatMinutes(lesson.estimatedMinutes.toInt(), locale)) },
                 chevronSpace = true,
             )
         }

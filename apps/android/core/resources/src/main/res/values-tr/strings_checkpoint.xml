@@ -6,7 +6,6 @@
   "checkpoint_beat": "47b31a45fe7e464375fc26b7200ec19a2b1e0ae739ca8573ad72a3e22fc386aa",
   "checkpoint_blocked": "001da65df308977d54d3c4fded809c1604047b18fdadcca762a867d519b59220",
   "checkpoint_every_answered": "c7eab8ee130d4d1f81968db4cd2666874371a9354af653cb0d9b791046a65dda",
-  "checkpoint_final": "ac63c4e51583637da016a62efc3fe6e566b15ba4f175bf87e670ee1b7f3b39f9",
   "checkpoint_finishing": "82c95546b48eeae2df3d607ed9aa2b89d5537f82b80f1a9481e7002108171fdd",
   "checkpoint_he_won": "46104cdd440dde132efdf3e99c90e354a493726c0e7bcce43d96fcd6fa9c9b6a",
   "checkpoint_hit": "993d0936c8ba641052bf8c91cc7fbce6864c878f71420717b81a86c9eb558c22",
@@ -17,8 +16,6 @@
   "checkpoint_more_to_win": "6db8b7427663e0b531408547eb5d1f84fe520d01b320754c237b21ca07432b5b",
   "checkpoint_no_questions_left": "813ba353daa5862462377be824b3d210620dad6917d8bbdadd69d64758df3408",
   "checkpoint_not_this_time": "ca0860ff4b5d6c8dee52c89541d7f7aa251b46b4ce68dcc6c79de144ca4c072c",
-  "checkpoint_phase": "20f8405c8627b3301aeb1e1b612aa23f55793f9c8968514c83d0dfaa1cb27b08",
-  "checkpoint_phase_plain": "2957a6bc281e5aa03b3337e5f810f3dc0ef79dc422d9484c48ed4ac65cea7d43",
   "checkpoint_prize": "17392c3b5f90326166de8377ba8f740fca93ec197166e298d28ef9a60ee0bdba",
   "checkpoint_questions_left": "96560c0c7019b26c4bd6d93688b545493de6b06c81dcb099aa5f55dd80fbda45",
   "checkpoint_rematch_won": "914acd7540a6fcb167938c1864350fa9b3833ee457d4933433044fa477a1fb93",
@@ -40,10 +37,6 @@
 <resources>
     <string name="checkpoint_trickster">Hilebaz</string>
     <string name="checkpoint_weekly">Meydan okuma</string>
-    <string name="checkpoint_final">Son meydan okuma</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase">%1$s. aşama meydan okuması</string>
-    <string name="checkpoint_phase_plain">Aşama meydan okuması</string>
     <string name="checkpoint_every_answered">Tüm sorular cevaplandı.</string>
     <string name="checkpoint_shield">Hilebaz’ın kalkanı</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->

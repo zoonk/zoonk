@@ -1,24 +1,16 @@
 import { type GoalKind, type GoalSetStop, type StudySessionBlock } from "@zoonk/db";
-import { getCheckpointMinutes } from "../../checkpoints/checkpoint-minutes";
 import {
   CHECKPOINT_QUESTIONS,
   SHORT_TRICKSTER_QUESTIONS,
 } from "../../checkpoints/checkpoint-rules";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
-import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../../sessions/block-minutes";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalStop, type StopKind } from "../set-contract";
 import { type PlannedStop } from "./planned-set";
 import { SET_PRACTICE_QUESTIONS } from "./set-practice-rules";
 
-export type StopLesson = {
-  description: string;
-  estimatedMinutes: number;
-  title: string;
-  writing: boolean;
-};
+export type StopLesson = { description: string; title: string; writing: boolean };
 
 export type StopBlock = Pick<
   StudySessionBlock,
@@ -52,7 +44,7 @@ function getStartedQuestions(block: StopBlock | null): number | null {
 }
 
 function sizeQuestions(kind: StopKind, questions: number): StopSize {
-  return { ...PLAIN, kind, minutes: getCheckpointMinutes(questions), questions };
+  return { ...PLAIN, kind, minutes: null, questions };
 }
 
 function sizeLongTask({ context, stop }: { context: StopContext; stop: StopSource }): StopSize {
@@ -92,22 +84,13 @@ function sizePhaseEvent({ block, goalKind }: StopContext): StopSize {
 }
 
 function getStopSize({ context, stop }: { context: StopContext; stop: StopSource }): StopSize {
-  const { block, lesson } = context;
-  const started = getStartedQuestions(block);
+  const started = getStartedQuestions(context.block);
 
   switch (stop.kind) {
     case "lesson":
-      return {
-        ...PLAIN,
-        kind: "lesson",
-        minutes: lesson?.estimatedMinutes || DEFAULT_LESSON_MINUTES,
-        questions: null,
-      };
-    case "practice": {
-      const questions = started ?? SET_PRACTICE_QUESTIONS;
-      const minutes = toMinutes(questions * PRACTICE_MINUTES_PER_QUESTION);
-      return { ...PLAIN, kind: "practice", minutes, questions };
-    }
+      return { ...PLAIN, kind: "lesson", minutes: null, questions: null };
+    case "practice":
+      return sizeQuestions("practice", started ?? SET_PRACTICE_QUESTIONS);
     case "trickster":
       return sizeQuestions("trickster", started ?? SHORT_TRICKSTER_QUESTIONS);
     case "phaseEvent":

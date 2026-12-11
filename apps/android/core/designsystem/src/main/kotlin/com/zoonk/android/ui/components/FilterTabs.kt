@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
@@ -18,14 +19,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonkType
+import kotlin.math.min
 
 /** One of the groups a list narrows to: null [key] is every group. */
 @Immutable
@@ -112,7 +121,7 @@ fun FilterChips(
             }
         }
         LazyRow(
-            modifier = group,
+            modifier = group.fadeCutEdges(row),
             state = row,
             contentPadding = PaddingValues(horizontal = LIST_ITEM_INSET),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -121,6 +130,29 @@ fun FilterChips(
         }
     }
 }
+
+/** Main's `HorizontalScroll`: a chip cut by the row's edge fades out, so the row reads as one that scrolls. */
+private fun Modifier.fadeCutEdges(row: LazyListState): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            val width = size.width
+            val fade = min(CHIP_FADE.toPx(), width / 4)
+            val start = if (row.canScrollBackward) fade else 0f
+            val end = if (row.canScrollForward) fade else 0f
+            if (width <= 0f || (start == 0f && end == 0f)) return@drawWithContent
+            val (left, right) = if (layoutDirection == LayoutDirection.Rtl) end to start else start to end
+            val stops =
+                buildList {
+                    if (left > 0f) add(0f to Color.Transparent)
+                    add(left / width to Color.Black)
+                    add((width - right) / width to Color.Black)
+                    if (right > 0f) add(1f to Color.Transparent)
+                }
+            drawRect(Brush.horizontalGradient(*stops.toTypedArray()), blendMode = BlendMode.DstIn)
+        }
+
+private val CHIP_FADE = 64.dp
 
 /** Main's column of the same tabs, where there's room beside the list: the group shown on `muted`, each with its count. */
 @Composable

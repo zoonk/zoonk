@@ -10,8 +10,6 @@ import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.MemoryInsightAnswer
 import com.zoonk.api.models.PlanWatch
-import com.zoonk.api.models.SuggestedGoal
-import com.zoonk.api.models.SuggestedGoalAnswer
 import com.zoonk.api.models.Today
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -58,31 +56,18 @@ class LiveTodayApi(
     override suspend fun answerInsight(
         session: AuthenticatedSession,
         insightId: UUID,
-        accepted: Boolean,
-        quote: String?,
-    ): MemoryInsight {
-        val status = if (accepted) MemoryInsightAnswer.Status.ACCEPTED else MemoryInsightAnswer.Status.DISMISSED
-        return perform {
+    ): MemoryInsight =
+        perform {
             api
                 .clients(
                     session,
                 ).memory
-                .answerMemoryInsight(insightId, MemoryInsightAnswer(quote = quote, status = status))
+                .answerMemoryInsight(insightId, MemoryInsightAnswer(status = MemoryInsightAnswer.Status.ACCEPTED))
         }.insight
-    }
 
     override suspend fun todayChanged(
         session: AuthenticatedSession,
         goalId: UUID,
         since: Instant,
     ) = perform { api.clients(session).plans.getPlanChangedSince(goalId, since, PlanWatch.TODAY) }.changed
-
-    override suspend fun answerSuggestedGoal(
-        session: AuthenticatedSession,
-        suggestionId: UUID,
-        accepted: Boolean,
-    ): SuggestedGoal {
-        val status = if (accepted) SuggestedGoalAnswer.Status.ACCEPTED else SuggestedGoalAnswer.Status.DISMISSED
-        return perform { api.clients(session).studySessions.answerSuggestedGoal(suggestionId, SuggestedGoalAnswer(status)) }.suggestedGoal
-    }
 }

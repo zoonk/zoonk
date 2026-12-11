@@ -33,7 +33,6 @@ async function loadLessons({
             contentRunId: true,
             contentStatus: true,
             description: true,
-            estimatedMinutes: true,
             id: true,
             title: true,
           },

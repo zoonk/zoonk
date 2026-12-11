@@ -12,15 +12,12 @@ import {
   findWhatsNewChapterStep,
   loadCourseReleaseStep,
   loadReleaseComparisonStep,
-  offerWhatsNewStep,
   outlineWhatsNewChapterStep,
   recordUncomparableReleaseStep,
   refreshReleasePagesStep,
   saveWhatsNewChapterStep,
   saveWhatsNewSkillsStep,
 } from "./steps/course-release-steps";
-
-type WhatsNewChapter = NonNullable<Awaited<ReturnType<typeof findWhatsNewChapterStep>>>;
 
 /** The most lessons `flaggedContentWorkflow` prepares in one run. */
 const FLAGS_PER_REWRITE = 10;
@@ -56,14 +53,14 @@ async function startRewrites(flagIds: readonly string[]): Promise<void> {
   await Promise.all(batches.map((batch) => start(flaggedContentWorkflow, [{ flagIds: batch }])));
 }
 
-/** Null when the model can't outline the chapter, so the course moves without it. */
+/** When the model can't outline the chapter, the course moves without it. */
 async function writeWhatsNewChapter({
   courseId,
   provenance,
   releaseId,
   whatsNew,
   workflowRunId,
-}: ReleaseRun & Parameters<typeof saveWhatsNewSkillsStep>[0]): Promise<WhatsNewChapter | null> {
+}: ReleaseRun & Parameters<typeof saveWhatsNewSkillsStep>[0]): Promise<void> {
   const skills = await saveWhatsNewSkillsStep({ courseId, provenance, releaseId, whatsNew });
 
   const outline = await outlineWhatsNewChapterStep({
@@ -80,10 +77,10 @@ async function writeWhatsNewChapter({
   });
 
   if (!outline) {
-    return null;
+    return;
   }
 
-  const { lessonIds } = await deliverCourseContent(
+  await deliverCourseContent(
     saveWhatsNewChapterStep({
       chapter: outline.chapter,
       courseId,
@@ -94,13 +91,11 @@ async function writeWhatsNewChapter({
       workflowRunId,
     }),
   );
-
-  return { lessonIds, skills };
 }
 
 /**
  * Before the course moves, so a failure a later run can fix leaves it behind and the next run does
- * it again; that run offers the chapter an earlier one saved instead of writing another.
+ * it again; that run keeps the chapter an earlier one saved instead of writing another.
  */
 async function addWhatsNew({
   comparison,
@@ -116,31 +111,11 @@ async function addWhatsNew({
 
   const releaseId = state.toReleaseId;
 
-  const chapter =
-    (await findWhatsNewChapterStep({ courseId, releaseId })) ??
-    (await writeWhatsNewChapter({ courseId, provenance, releaseId, whatsNew, workflowRunId }));
-
-  if (!chapter) {
+  if (await findWhatsNewChapterStep({ courseId, releaseId })) {
     return;
   }
 
-  const { lessonIds, skills } = chapter;
-
-  const offer = {
-    courseId,
-    lessons: Math.max(1, Math.round(lessonIds.length / skills.length)),
-    offer: whatsNew.offer,
-    provenance,
-    releaseId,
-    skills,
-  };
-
-  let after: string | null = null;
-
-  do {
-    // oxlint-disable-next-line no-await-in-loop -- Each page starts after the last one's goal.
-    after = await offerWhatsNewStep({ ...offer, after });
-  } while (after);
+  await writeWhatsNewChapter({ courseId, provenance, releaseId, whatsNew, workflowRunId });
 }
 
 /**
@@ -204,9 +179,9 @@ async function applyRelease({
 
 /**
  * Moves a product's main course to its current release, one release at a time: one comparison of
- * the release notes with the course's lessons, a "What's new" chapter offered to learners already
- * past the course's start, then the move itself, with the changed lessons rewritten in place. System work no learner
- * waits on; one run per course (`startCourseReleases`).
+ * the release notes with the course's lessons, a "What's new" chapter added to the course, then
+ * the move itself, with the changed lessons rewritten in place. System work no learner waits on;
+ * one run per course (`startCourseReleases`).
  */
 export async function courseReleaseWorkflow({
   courseId,

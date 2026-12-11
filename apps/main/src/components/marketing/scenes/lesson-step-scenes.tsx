@@ -1,11 +1,8 @@
 import { ProductWindow } from "@/components/public/product-window";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
-import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { Mono, SceneBar, SceneBody } from "./scene-kit";
-
-const STEP_MINUTES = 4;
+import { SceneBar, SceneBody } from "./scene-kit";
 
 async function LessonStepCard({
   lang,
@@ -20,17 +17,12 @@ async function LessonStepCard({
   question: string;
   quote?: string;
 }) {
-  const [t, minutes] = await Promise.all([getExtracted("marketing"), getMinutesFormatter()]);
+  const t = await getExtracted("marketing");
 
   return (
     <ProductWindow>
       <SceneBody>
-        <div className="flex items-center gap-3">
-          <span className="grow">
-            <SceneBar share={0.45} />
-          </span>
-          <Mono>{minutes(STEP_MINUTES)}</Mono>
-        </div>
+        <SceneBar share={0.45} />
         <p className="mt-6 text-lg leading-6 font-semibold tracking-[-0.02em]">{question}</p>
         {quote && (
           <p className="text-muted-foreground mt-2 text-base" lang={lang}>

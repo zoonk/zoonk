@@ -54,7 +54,6 @@ import {
   getGoalConnectionsToken,
   goalConnectionsWorkflow,
 } from "../plans/goal-connections-workflow";
-import { getMemberCheckToken, memberCheckWorkflow } from "../plans/member-check-workflow";
 import { courseReleaseWorkflow } from "../products/course-release-workflow";
 import { examNoticePlansWorkflow } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
@@ -682,39 +681,6 @@ describe(dailySweepsWorkflow, () => {
     expect(wait).toBe("later");
     expect(options).toStrictEqual({ hook: { token: "skill-levels:sweep" } });
     expect(result.skillLevels).toBe(skillIds.length);
-  });
-
-  it("starts the member check of each active learn plan that still owes one, once per plan", async () => {
-    const user = await userFixture();
-    const skill = await skillFixture();
-    const graph = { skills: plannedSkills([skill]) };
-
-    const [owedGoal, checkedGoal, examGoal] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      goalFixture({ userId: user.id }),
-      goalFixture({ kind: "exam", userId: user.id }),
-    ]);
-
-    const [owed, checked, exam] = await Promise.all([
-      planFixture({ goalId: owedGoal.id, graph }),
-      planFixture({ goalId: checkedGoal.id, graph, membersCheckedAt: new Date() }),
-      planFixture({ goalId: examGoal.id, graph }),
-    ]);
-
-    const result = await dailySweepsWorkflow(scheduledRun());
-    assert(result.status === "swept");
-
-    const planIds = getStartMock()
-      .mock.calls.filter(([workflow]) => workflow === memberCheckWorkflow)
-      .map(([, args]) => (args as [{ planId: string }])[0].planId);
-
-    expect(planIds).toContain(owed.id);
-    expect(planIds).not.toContain(checked.id);
-    expect(planIds).not.toContain(exam.id);
-
-    expect(getStartMock()).toHaveBeenCalledWith(memberCheckWorkflow, [{ planId: owed.id }], {
-      hook: { token: getMemberCheckToken(owed.id) },
-    });
   });
 
   it("starts writing the sentences each narrow goal's plan still owes, once per goal", async () => {

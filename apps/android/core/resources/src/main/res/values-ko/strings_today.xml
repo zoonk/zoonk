@@ -28,11 +28,9 @@
   "today_mistakes_ready": "3e61d8036af566a7ca0089175004f046799b239f72cf4927ac9ce8dcd5a97577",
   "today_next_lessons": "75774bf7025aed8fcfaaa9c2e42459baae0c5a092630581b17bf53d11aaf008a",
   "today_next_preparing": "d356d71116e25c8341d23c08729cb02bb21d65fb643444743acaf0007363737d",
-  "today_not_now": "d60f3cd2d143c86612730720fbbf746012457742cc8d4d54a9b1ed9f982306a6",
   "today_noted": "9f49c729c008e3487a100054c65a6d1275aa40421b31b33a233e8e8924106c1e",
   "today_notice_exam": "df6fbc3f823203f766a4030f1451913ed79f9c60372dc370ea8d3858badc6ece",
   "today_notice_exam_choice": "8c34912f6f41ca69d01e84d1d9a97dfee38d1989a508e1bcbf41b0eb892b5d99",
-  "today_notice_suggested_goal": "20a413c91eba60d3f2ab0362552891877b14031f5157a6ef98a81a1d3aaad124",
   "today_open_failed": "49c36bb3905fff33030eb302fb63e588769d3f35bf64846de597a0217970fe66",
   "today_paused_title": "f096746cf6ff7ec2c040898ace0447d3e20fae7ca70f1e14f19d6fa8f770d3fa",
   "today_plan_finished": "93cce32e8494680ebc650e8cc975c9bd0077997752d8d5db9329b5b27a08487a",
@@ -53,9 +51,6 @@
   "today_step_next": "317052c506c42893e1b6bd18e50c9b8bdbdd8277d7a0130bcc6a9f0be8a9af89",
   "today_step_open_failed": "aaaab4b249fef3513e8ac1aaab9468ab2dba6786adf6d2dbec8c8c46218fe01d",
   "today_step_skipped": "267b6025019b0fba857c29c3dedcb32770c0676fa8c4a6a449c92349f0af0f1e",
-  "today_suggested_goal_accept": "cad4dad2705ce5643480fb8de0820f00c67e5a735c1273136dfa4a1e326f497a",
-  "today_suggested_goal_detail": "c47747c81cc15048e37b2526cb42681b343050918f21946dcfea20a9e5c06150",
-  "today_suggested_goal_question": "22d91f106113f3ca4765512731736d8b13af5daa9e5c809e9576308239f405d4",
   "today_take_mock": "efba5cd58fa863bff4d14a11909b72766da565ab8d137123d38dd01dc0a6e715",
   "today_title": "719025c4339875f2d1bd6e752656015e789f87ef5af3ed78c00a2b97039d94d8",
   "today_undo": "9631335eaaa3cda6e2f70ce96f80d08a20d9b48341ba0b0687044d68c73f1297",
@@ -98,12 +93,6 @@
     <string name="today_get_lessons">레슨 준비하기</string>
     <string name="today_open_failed">다음 단계를 열지 못했어요. 다시 시도해 보세요.</string>
     <string name="today_step_open_failed">이 단계를 열지 못했어요. 다시 시도해 보세요.</string>
-    <!-- %1$s is a course's title. -->
-    <string name="today_suggested_goal_question">%1$s 학습을 이어 갈까요?</string>
-    <string name="today_suggested_goal_detail">1분이면 계획을 만들 수 있어요.</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="today_suggested_goal_accept">시작</string>
-    <string name="today_not_now">나중에</string>
     <string name="today_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">%1$s 목표를 완료했어요.</string>
@@ -126,7 +115,6 @@
     <string name="today_take_mock">모의고사 보기</string>
     <string name="today_continue_mock">모의고사 이어서 하기</string>
     <string name="today_notice_exam">내 시험</string>
-    <string name="today_notice_suggested_goal">추천 목표</string>
     <string name="today_insight_label">최근 답변을 바탕으로</string>
     <string name="today_insight_got_it">확인</string>
     <string name="today_noted">확인했어요.</string>

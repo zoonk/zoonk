@@ -9,7 +9,7 @@ A model check answers one question per task: should the challenger (a new model,
 
 ## 1. Triage: skip most tasks
 
-Start from `pnpm --filter evals eval:audit`, which lists the choices whose evidence falls short: a chain model never evaluated on its task, a missing family, a code-checked rival as good as the default for less. A choice like that stays wrong until someone reruns it, so settle the code-checked leads in every round (they cost cents), and the others whenever the round touches their task. On every task you check, the incumbent's whole chain is in the field: the default and each fallback, at the reasoning it runs with.
+Start from `pnpm --filter evals eval:audit`, which lists the choices whose evidence falls short: a chain model never run on its task, a missing family, a code-checked rival as good as the default for less. A choice like that stays wrong until someone reruns it, so settle the code-checked leads in every round (they cost cents), and the others whenever the round touches their task, never with judge scores. On every task you check, the incumbent's whole chain is in the field: the default and each fallback, at the reasoning it runs with.
 
 A new model is worth checking only where it could win. For each task, compare the challenger's tier and price with the incumbent's:
 

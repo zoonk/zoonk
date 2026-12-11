@@ -30,7 +30,7 @@ async function saveLesson({
 }
 
 /**
- * Any save can add or take away Saved lessons in the frame's places, even when they already list it:
+ * Any save can add or take away Your lessons in the frame's places, even when they already list it:
  * a read sent before this save, for a removal, may still be on its way.
  */
 export function saveLessonIn(goalId: string): SaveLesson {

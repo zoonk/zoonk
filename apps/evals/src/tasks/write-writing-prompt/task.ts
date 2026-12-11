@@ -4,9 +4,8 @@ import {
   type WritingPromptOutput,
   writeWritingPrompt,
 } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { readCriteria } from "../plain-language-criterion";
 import {
-  WRITE_WRITING_PROMPT_SCORE_CATEGORIES,
+  WRITE_WRITING_PROMPT_CRITERIA,
   checkWriteWritingPrompt,
   scoreWriteWritingPrompt,
 } from "./scorer";
@@ -16,7 +15,7 @@ const NO_USAGE = { inputTokens: 0, outputTokens: 0 };
 
 export const writeWritingPromptTask: Task<WriteWritingPromptInput, WritingPromptOutput> = {
   codeChecks: checkWriteWritingPrompt,
-  criteria: readCriteria(WRITE_WRITING_PROMPT_SCORE_CATEGORIES),
+  criteria: WRITE_WRITING_PROMPT_CRITERIA,
   description:
     "Write a shared practice question for one written task of an exam (or a drill on one skill), with its private keyed aspects: code checks (the production validator, aspect points adding up, unused title, ENEM competences), then a judge on board realism, key accuracy and skill fit",
   generate: async ({ model, reasoning, useFallback, ...input }) => {
@@ -48,6 +47,5 @@ export const writeWritingPromptTask: Task<WriteWritingPromptInput, WritingPrompt
   },
   requiresAnswerKeyCheck: true,
   score: scoreWriteWritingPrompt,
-  scoreCategories: WRITE_WRITING_PROMPT_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

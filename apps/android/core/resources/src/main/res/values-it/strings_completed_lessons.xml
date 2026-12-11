@@ -4,11 +4,17 @@
   "completed_lessons_all": "3f2b9e1c02e70727769d83875b004833667ce3f9311987d48729b4037d76fb14",
   "completed_lessons_empty_description": "a7857401ac071eb94894cd4f87be750e408233ce022e1a8fffd62c220ff669ee",
   "completed_lessons_load_more_failed": "b5c9453e1ea525fbe22dd3b1b18e42f575dea39dff187d46f50b68ae24f78484",
-  "completed_lessons_loading_more": "9e31270ed84aaa1d6d1c5cbe47a54dfe54c6800b0e37f1eff5672ac58d88e190"
+  "completed_lessons_loading_more": "9e31270ed84aaa1d6d1c5cbe47a54dfe54c6800b0e37f1eff5672ac58d88e190",
+  "lessons_tab_completed": "bdcfa6627d1c49c2d7222a9db0e8f875ed354a4e4fe606989d51b567ed40dbd5",
+  "lessons_tab_saved": "699c8edf962f758ceb273ae3e7454b0c7cb0745131512b0a25dc0011b183b74e"
 }
 -->
 <resources>
-    <!-- [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson. -->
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner finished. -->
+    <string name="lessons_tab_completed">Completate</string>
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner saved. -->
+    <string name="lessons_tab_saved">Salvate</string>
+    <!-- [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson. -->
     <string name="completed_lessons_all">Tutte</string>
     <string name="completed_lessons_empty_description">Le lezioni che completi compaiono qui, così puoi rifarle quando vuoi.</string>
     <!-- Read aloud while the next lessons load at the end of the list. -->

@@ -249,7 +249,7 @@ describe("the day's Review", () => {
     const { missions, next } = today.today;
     const review = next.status === "set" ? next.review : null;
 
-    expect(review).toMatchObject({ minutes: expect.any(Number), status: "later" });
+    expect(review).toMatchObject({ minutes: null, status: "later" });
     expect(review?.questions).toBeGreaterThan(0);
 
     expect(missions).toContainEqual(

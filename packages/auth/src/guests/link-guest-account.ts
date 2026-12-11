@@ -76,6 +76,11 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
     transaction.studySession.updateMany({ data: toAccount, where: fromGuest }),
     transaction.writingAdmission.updateMany({ data: toAccount, where: fromGuest }),
     transaction.attempt.updateMany({ data: toAccount, where: fromGuest }),
+    transaction.testOut.updateMany({ data: toAccount, where: fromGuest }),
+    transaction.followUp.updateMany({
+      data: { ...toAccount, revision: { increment: 1 } },
+      where: { ...fromGuest, kind: "settleTestOutPlans" },
+    }),
     transaction.mistake.updateMany({ data: toAccount, where: fromGuest }),
     transaction.memoryFact.updateMany({ data: toAccount, where: fromGuest }),
     transaction.learningEvent.updateMany({ data: toAccount, where: fromGuest }),

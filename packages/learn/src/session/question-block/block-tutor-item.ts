@@ -23,7 +23,7 @@ export function getBlockTutorItem({
     return getIdeaTutorItem({ drill: blockDrill.drill, position: index });
   }
 
-  if (!question || question.placement) {
+  if (!question) {
     return null;
   }
 

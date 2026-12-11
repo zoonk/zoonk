@@ -2,7 +2,6 @@
 
 import { FOCUS_TEST_SOURCE } from "@zoonk/core/learner/placement/focus-test-contract";
 import { OWN_LEVEL_SOURCE } from "@zoonk/core/plans/own-level-contract";
-import { BALANCED_LANGUAGE_SOURCE } from "@zoonk/core/plans/plan-change-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
@@ -26,20 +25,6 @@ function useEstimatedDateQuestion() {
 
     return day?.kind === "setNoticeDate" && day.estimated
       ? t("Set your exam date to around {date}?", { date: formatDate(day.targetDate, "sentence") })
-      : null;
-  };
-}
-
-function useSourceReason() {
-  const t = useExtracted();
-
-  return function sourceReason(change: Pick<PlanChangeContent, "source">): string | null {
-    return change.source === BALANCED_LANGUAGE_SOURCE
-      ? t({
-          description:
-            "Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.",
-          message: "You skipped most of your calls lately.",
-        })
       : null;
   };
 }
@@ -76,7 +61,6 @@ export function useChangeWords() {
   const estimatedDateQuestion = useEstimatedDateQuestion();
   const systemSentence = useSystemChangeSentence();
   const space = useSentenceSpace();
-  const sourceReason = useSourceReason();
 
   const statements = (change: PlanChangeContent): string =>
     change.operations
@@ -94,7 +78,7 @@ export function useChangeWords() {
     const own = first && others.length === 0 ? question(first) : null;
 
     if (own) {
-      return { title: own, why: change.reason ?? sourceReason(change) };
+      return { title: own, why: change.reason };
     }
 
     return {

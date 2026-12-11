@@ -39,7 +39,7 @@ export async function getCurrentMemoryInsight(
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     where: {
       createdAt: { gte: new Date(now.getTime() - SHOWN_FOR_DAYS * MS_PER_DAY) },
-      kind: { not: null },
+      kind: "tip",
       message: { not: null },
       userId,
       ...(input.goalId && { OR: [{ goalId: input.goalId }, { goalId: null }] }),
@@ -47,7 +47,7 @@ export async function getCurrentMemoryInsight(
   });
 
   return {
-    insight: insight?.status === "pending" ? await toMemoryInsightView(insight) : null,
+    insight: insight?.status === "pending" ? toMemoryInsightView(insight) : null,
     status: "ready",
   };
 }

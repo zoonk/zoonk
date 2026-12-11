@@ -1,10 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
+import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { toKey } from "../../../view-models/syllabus/_utils/syllabus-subjects";
@@ -249,7 +246,7 @@ describe(addExamWords, () => {
       },
     });
 
-    const [applied, thread, session] = await Promise.all([
+    const [applied, thread] = await Promise.all([
       prisma.planChange.create({
         data: {
           kind: "edit",
@@ -262,15 +259,7 @@ describe(addExamWords, () => {
       prisma.lessonQuestionThread.create({
         data: { kind: "subject", subjectGoalId: goal.id, subjectKey: toKey("Алгебра"), userId },
       }),
-      studySessionFixture({ goalId: goal.id, userId }),
     ]);
-
-    const block = await studySessionBlockFixture({
-      kind: "practice",
-      payload: { areas: ["Алгебра"], title: "Часть 1" },
-      sessionId: session.id,
-      status: "pending",
-    });
 
     await addExamWords({ exam: EGE, examBlueprintId, language: "en", words: EGE_WORDS });
 
@@ -302,10 +291,6 @@ describe(addExamWords, () => {
     await expect(
       prisma.lessonQuestionThread.findUnique({ where: { id: thread.id } }),
     ).resolves.toMatchObject({ subjectKey: toKey("Algebra") });
-
-    await expect(
-      prisma.studySessionBlock.findUnique({ where: { id: block.id } }),
-    ).resolves.toMatchObject({ payload: { areas: ["Algebra"], title: "Part 1" } });
   });
 
   it("leaves a subject's thread under its old key when the learner has one under the new key", async () => {

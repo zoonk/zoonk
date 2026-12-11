@@ -201,7 +201,7 @@ private struct ChapterContent: View {
       Section {
         if chapter.testOut.available {
           Button {
-            router.open(.testOut(chapterId: chapter.chapter.chapterId))
+            router.open(.testOut(.start(.chapter(chapter.chapter.chapterId))))
           } label: {
             ListRow(
               Text(

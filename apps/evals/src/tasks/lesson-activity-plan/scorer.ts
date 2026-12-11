@@ -1,26 +1,23 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { defineScoreCategories } from "@/lib/score-categories";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type PlannedActivityChange } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonActivityPlanExpected } from "./test-cases";
 
-export const LESSON_ACTIVITY_PLAN_SCORE_CATEGORIES = defineScoreCategories([
+export const LESSON_ACTIVITY_PLAN_CRITERIA: Criterion[] = [
   {
     expectations:
-      "It changes the screens where the learner can do the skill in a template that grades what they produce, and only those: the practice right after a worked example, a check after the skill is explained when it has none, and the application when the skill's real use is producing something. It leaves lessons about ideas as they are, and never picks a template that can't run the lesson's language or a sort into fits or doesn't fit.",
+      "Check which screens the plan changes. It changes the screens where the learner can do the skill in a template that grades what they produce, and only those: the practice right after a worked example, a check after the skill is explained when it has none, and the application when the skill's real use is producing something. It leaves lessons about ideas as they are, and never picks a template that can't run the lesson's language or a sort into fits or doesn't fit. A screen left as reading where the learner could have practiced costs them the practice; a change to a lesson about ideas, or a template that can't run its content, breaks a lesson that worked.",
     id: "choice",
     label: "Right screens and templates",
-    weight: 50,
   },
   {
     expectations:
-      "Each new brief keeps the screen's idea, situation and tempting mistake, uses the lesson's own case, names and numbers, and asks only for what earlier screens teach. A codeRunner or sqlPlayground brief names the line the learner writes or fixes, what the program prints once it's right (every value the screen asks for, from the edited line) and what the tempting mistake prints; it never only runs a program that already works and never asks to predict the output.",
+      "Check each new brief. It keeps the screen's idea, situation and tempting mistake, uses the lesson's own case, names and numbers, and asks only for what earlier screens teach. A codeRunner or sqlPlayground brief names the line the learner writes or fixes, what the program prints once it's right (every value the screen asks for, from the edited line) and what the tempting mistake prints. A brief that drops the lesson's case or asks for what wasn't taught gives the writer a screen the learner can't do; one that only runs a program that already works, or asks to predict the output, gives them nothing to practice.",
     id: "briefs",
     label: "Briefs the writer can follow",
-    weight: 50,
   },
-]);
+];
 
 type PlanOutput = { changes: PlannedActivityChange[]; spec: LessonSpec };
 
@@ -90,12 +87,13 @@ export const checkLessonActivityPlan: TaskCodeChecks<LessonActivityPlanExpected>
 };
 
 export const scoreLessonActivityPlan: TaskScorer<LessonActivityPlanExpected> = ({
+  criteria,
   output,
   testCase,
 }) =>
   scoreWithCodeChecks({
     check: (value) => checkLessonActivityPlan({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: LESSON_ACTIVITY_PLAN_SCORE_CATEGORIES,
     testCase,
   });

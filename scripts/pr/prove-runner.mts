@@ -33,7 +33,7 @@ export function runnerFor({
   if (/^apps\/(?:apple|android)\//u.test(file)) {
     return {
       problem:
-        "pr:prove runs web tests. For the Apple or Android app, take the before side from `pnpm pr:prove base`'s checkout and adopt it with `pnpm pr:media adopt before`.",
+        "pr:prove runs web tests. For the Apple or Android app, take the before side in `pnpm pr:prove base`'s checkout with the app's layout capture.",
     };
   }
 

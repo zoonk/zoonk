@@ -1,6 +1,5 @@
 "use client";
 
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import {
   type MemoryInsightAnswerInput,
   type MemoryInsightView,
@@ -31,10 +30,6 @@ export type TodayActions = {
   answerInsight: (
     input: MemoryInsightAnswerInput & { insightId: string },
   ) => Promise<MemoryInsightView | null>;
-  answerSuggestedGoal: (input: {
-    status: "accepted" | "dismissed";
-    suggestion: SuggestedGoalView;
-  }) => Promise<boolean>;
   /** Today reads itself again once the goal is archived, and shows the learner's next goal. */
   archiveGoal: () => Promise<boolean>;
   /** Null when it wasn't saved. */
@@ -42,12 +37,12 @@ export type TodayActions = {
     group: string;
     subjects: string[];
   }) => Promise<{ change: ExamChoiceChange | null } | null>;
-  completedLessonsHref: string;
   courseHref: (course: NextCourse) => string;
   dismissFocusTest: () => Promise<boolean>;
   examHref: string;
   /** After the exam's day: goes on with the lessons left. */
   keepStudying: () => Promise<boolean>;
+  lessonsHref: string;
   missionLinks: MissionLinks;
   mistakesHref: string;
   /** A written lesson opens its page at once; any other stop starts first. */
@@ -60,7 +55,6 @@ export type TodayActions = {
   reread: () => void;
   /** Starts the goal's stopped rebuild again; resolves to whether it started. */
   retryRebuild: () => Promise<boolean>;
-  savedLessonsHref: string;
   skip: (shown: ShownStop) => Promise<boolean>;
   /** Starts the Focus test and opens its first question; false when it didn't start. */
   startFocusTest: () => Promise<boolean>;

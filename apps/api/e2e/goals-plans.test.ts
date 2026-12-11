@@ -127,7 +127,6 @@ test.describe("Goals and plans API", () => {
       apiContext.post("/v1/goals", {
         data: { goals: [{ kind: "learn", language: "en", prompt: "AI", title: "AI" }] },
       }),
-      apiContext.get(`/v1/goals/${goalId}`),
       apiContext.patch(`/v1/goals/${goalId}`, { data: { title: "x" } }),
       apiContext.get(`/v1/goals/${goalId}/plan`),
       apiContext.get(`/v1/goals/${goalId}/plan/changed-since?since=${new Date().toISOString()}`),
@@ -355,13 +354,6 @@ test.describe("Goals and plans API", () => {
 
     expect(blank.status()).toBe(400);
 
-    await expect(
-      readBody({
-        response: await apiContext.get(`/v1/goals/${goal.id}`),
-        schema: goalResponseSchema,
-      }),
-    ).resolves.toMatchObject({ displayName: "My markets", title: goal.title });
-
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       goalId: before.goalId,
       graph: before.graph,
@@ -391,19 +383,12 @@ test.describe("Goals and plans API", () => {
     // A plan reaches 3,650 days ahead: eleven years is past it.
     const tooFar = `${new Date().getUTCFullYear() + 11}-01-01`;
 
-    const [read, hidden, hiddenPlan, pastDate, farDate] = await Promise.all([
-      apiContext.get(`/v1/goals/${goal.id}`),
-      apiContext.get(`/v1/goals/${other.goal.id}`),
+    const [hiddenPlan, pastDate, farDate] = await Promise.all([
       apiContext.get(`/v1/goals/${other.goal.id}/plan`),
       apiContext.patch(`/v1/goals/${goal.id}`, { data: { targetDate: "2020-01-01" } }),
       apiContext.patch(`/v1/goals/${goal.id}`, { data: { targetDate: tooFar } }),
     ]);
 
-    await expect(readBody({ response: read, schema: goalResponseSchema })).resolves.toMatchObject({
-      title: "Markets",
-    });
-
-    expect(hidden.status()).toBe(404);
     expect(hiddenPlan.status()).toBe(404);
     expect(pastDate.status()).toBe(422);
     expect(farDate.status()).toBe(422);

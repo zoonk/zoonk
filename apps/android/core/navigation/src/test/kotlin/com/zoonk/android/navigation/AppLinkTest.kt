@@ -28,8 +28,10 @@ class AppLinkTest {
             "/mind-maps#natural-sciences" to AppRoute.MindMaps(subject = "natural-sciences"),
             "/pt/mind-maps#ci%C3%AAncias" to AppRoute.MindMaps(subject = "ciências"),
             "/mistakes" to AppRoute.Mistakes,
-            "/saved-lessons" to AppRoute.SavedLessons,
-            "/completed-lessons" to AppRoute.CompletedLessons,
+            "/lessons" to AppRoute.Lessons(),
+            "/lessons?tab=saved" to AppRoute.Lessons(saved = true),
+            "/saved-lessons" to AppRoute.Lessons(saved = true),
+            "/completed-lessons" to AppRoute.Lessons(),
             "/certificates" to AppRoute.Certificates,
             "/c/K7QF2M9XHD4P" to AppRoute.Certificate("K7QF2M9XHD4P"),
             "/speaking" to AppRoute.Speaking(),
@@ -78,8 +80,8 @@ class AppLinkTest {
             "/mistakes/practice?blockId=block-1" to AppRoute.MistakePractice(blockId = "block-1"),
             "/mistakes/practice?mockId=mock-1" to AppRoute.MistakePractice(mockId = "mock-1"),
             "/pattern/pattern-1" to AppRoute.Pattern("pattern-1"),
-            "/test-out/chapter-1" to AppRoute.TestOut("chapter-1"),
-            "/test-out/chapter-1?session=session-1" to AppRoute.TestOut("chapter-1", "session-1"),
+            "/test-out/test-out-1" to AppRoute.TestOut(testOutId = "test-out-1"),
+            "/test-out/test-out-1?session=session-1" to AppRoute.TestOut(testOutId = "test-out-1", sessionId = "session-1"),
             "/focus-test" to AppRoute.FocusTest(),
             "/focus-test?goal=goal-1" to AppRoute.FocusTest("goal-1"),
             "/placement-test" to AppRoute.PlacementTest(),
@@ -109,7 +111,6 @@ class AppLinkTest {
     private val routesWithoutMainPages =
         setOf(
             // An old Buddy stack can restore this key, but links open Buddy directly.
-            AppRoute.EarlierQuestions::class.java,
             AppRoute.QuestionBlock::class.java,
             AppRoute.MindMap::class.java,
             // The study reader opens from the Mind maps page; no link leads to it.

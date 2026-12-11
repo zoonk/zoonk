@@ -153,7 +153,7 @@ export const fieldMapViewSchema = z
           )
           .meta({ description: "Skills fading now, most faded first" }),
       })
-      .meta({ description: "Refresh mode: what's fading, which `refresh-practice` brings back" }),
+      .meta({ description: "Refresh mode and the skills fading now" }),
   })
   .meta({ id: "FieldMap" });
 

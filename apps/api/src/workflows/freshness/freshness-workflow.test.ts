@@ -1052,26 +1052,6 @@ describe(freshnessWorkflow, () => {
     );
   });
 
-  it("writes one line when a law learners rely on changed", async () => {
-    const source = await lawWithLearner(LAW_BEFORE);
-    serveNotice(LAW_AFTER);
-    writeLawNotice();
-
-    await freshnessWorkflow({ kind: "source", sourceId: source.id });
-
-    expect(generateSourceChangeNotice).toHaveBeenCalledWith(
-      expect.objectContaining({
-        changes: LAW_CHANGES,
-        serviceTier: chooseServiceTier({ wait: "later" }),
-        source: "Lei nº 99.999/2026",
-      }),
-    );
-
-    await expect(
-      prisma.sourceChangeNotice.findMany({ where: { sourceId: source.id } }),
-    ).resolves.toMatchObject([{ examBlueprintId: null, message: LAW_NOTICE }]);
-  });
-
   it("writes the line at the next check when the run that saw the law change failed", async () => {
     const source = await lawWithLearner(LAW_BEFORE);
     serveNotice(LAW_AFTER);

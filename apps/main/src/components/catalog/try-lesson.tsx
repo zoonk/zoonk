@@ -1,5 +1,4 @@
 import { getLessonPlayerPath } from "@/lib/public/public-hrefs";
-import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { type TryLessonPick } from "@zoonk/core/catalog/try-lesson";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
@@ -28,7 +27,6 @@ export async function TryLesson({
   pick: TryLessonPick;
 }) {
   const t = await getExtracted();
-  const minutesText = await getMinutesFormatter();
   const titleId = `${id}-title`;
 
   return (
@@ -39,13 +37,10 @@ export async function TryLesson({
     >
       <ScrollToAnchor id={id} />
 
-      <Eyebrow id={titleId}>
-        {t("Try a lesson · free · {time}", { time: minutesText(pick.minutes) })}
-      </Eyebrow>
+      <Eyebrow id={titleId}>{t("Try a lesson · free")}</Eyebrow>
 
       <FirstQuestion
         lessonId={pick.lessonId}
-        minutes={pick.minutes}
         origin={`${origin}#${id}`}
         playerPath={getLessonPlayerPath({ lessonId: pick.lessonId, locale })}
         screen={pick.screen}

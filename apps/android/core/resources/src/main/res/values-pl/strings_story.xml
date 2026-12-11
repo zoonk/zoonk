@@ -29,7 +29,6 @@
   "story_reminder_title": "bcd733aca28e691410ee73e680f13a2b16c040c05f35e04e879833d76f576ab6",
   "story_review_complete": "76ca6947651ae285f90e6df12d021ae4041b1f29080c85d9c2d456ef65c7412c",
   "story_score": "bfe54c2c0efd687cad794b7b9a89060dbbdf6660433699f77864a9a15ddcd516",
-  "story_time": "2a2398d9ff2b2b5d47a478d8fe048b29a24a5e18ec8661e17f4a5a3bfd52dc1b",
   "story_view": "c8fec9ffa593e4d3c0f699486724aa6a66b6ab0cb01fa6b74ea3be6d3619e6b5",
   "story_writing_complete": "ee6ba791c3df01dce6664d8a38e83888da453cd0e7f6b16598cd46dbe43a3f73"
 }
@@ -47,8 +46,6 @@
     </plurals>
     <!-- Under a number: a swipe round's score, its right answers minus its wrong. -->
     <string name="story_score">wynik</string>
-    <!-- Under a duration such as "6 min": how long the task just finished took. -->
-    <string name="story_time">czas</string>
     <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s pkt Mocy Umysłu</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->

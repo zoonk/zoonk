@@ -50,8 +50,9 @@ enum AppLink: Equatable {
     case (1, "mind-maps", _, _): return .route(.mindMaps())
     case (1, "exam", _, _): return .route(.exam(speaking: value("section") == "speaking"))
     case (1, "mistakes", _, _): return .route(.mistakes)
-    case (1, "completed-lessons", _, _): return .route(.completedLessons)
-    case (1, "saved-lessons", _, _): return .route(.savedLessons)
+    case (1, "lessons", _, _): return .route(.lessons(saved: value("tab") == "saved"))
+    case (1, "completed-lessons", _, _): return .route(.lessons())
+    case (1, "saved-lessons", _, _): return .route(.lessons(saved: true))
     case (1, "speaking", _, _): return .route(.speaking)
     case (2, "buddy", "earlier-questions", _): return .tab(.buddy)
     case (2, "buddy", "new", _): return .buddy(.new(ask: value("ask")))
@@ -86,8 +87,8 @@ enum AppLink: Equatable {
           MistakePracticeScope(
             skillId: value("skill"), blockId: value("blockId"), mockId: value("mockId"))))
     case (2, "pattern", let patternId, _): return .route(.pattern(patternId: patternId))
-    case (2, "test-out", let chapterId, _):
-      return .route(.testOut(chapterId: chapterId, resultId: value("result")))
+    case (2, "test-out", let testOutId, _):
+      return .route(.testOut(.sitting(id: testOutId)))
     case (1, "focus-test", _, _):
       return value("goal").map { .route(.focusTest(goalId: $0)) }
     case (1, "placement-test", _, _):

@@ -74,7 +74,7 @@ private const val RECAP =
     """["Sunlight holds every color.","Air scatters blue light the most.",
        "So blue reaches your eyes from every direction."]"""
 private const val LESSON =
-    """{"id":"$LESSON_ID","title":"Why is the sky blue?","description":"Light and air.","estimatedMinutes":5,"language":"en",
+    """{"id":"$LESSON_ID","title":"Why is the sky blue?","description":"Light and air.","language":"en",
        "level":"overview","skills":[],"steps":[],"summary":null,"targetLanguage":null,"canDo":null,"chapter":null}"""
 
 private fun explanation(

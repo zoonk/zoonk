@@ -1,81 +1,21 @@
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { assert, double, property } from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   type FocusCandidate,
-  getPaceMs,
-  getSittingMinutes,
   getSittingQuestions,
   hasUnknownStreak,
-  isFocusTestAsking,
   rankFocus,
 } from "./focus-test-rules";
 
-function firstSitting(quickSubjects: number, paceMs = MS_PER_MINUTE) {
-  const questions = getSittingQuestions({ kind: "first", paceMs, quickSubjects });
-  return { minutes: getSittingMinutes({ paceMs, questions }), questions };
-}
-
 describe("a sitting's promised count", () => {
-  it("offers six questions at a minute each", () => {
-    expect(firstSitting(24)).toStrictEqual({ minutes: 6, questions: 6 });
-    expect(firstSitting(40)).toStrictEqual({ minutes: 6, questions: 6 });
+  it("asks six questions first and ten in each further sitting", () => {
+    expect(getSittingQuestions({ kind: "first", quickSubjects: 24 })).toBe(6);
+    expect(getSittingQuestions({ kind: "continuation", quickSubjects: 24 })).toBe(10);
   });
 
   it("asks at most four questions a subject when the exam has few", () => {
-    expect(firstSitting(3)).toStrictEqual({ minutes: 6, questions: 6 });
-    expect(firstSitting(2)).toStrictEqual({ minutes: 6, questions: 6 });
-    expect(firstSitting(1)).toStrictEqual({ minutes: 4, questions: 4 });
-  });
-
-  it("keeps the first sitting at six for a fast learner", () => {
-    const fast = 20_000;
-
-    expect(firstSitting(12, fast).questions).toBe(6);
-    expect(firstSitting(24, fast).questions).toBe(6);
-    expect(firstSitting(40, fast).questions).toBe(6);
-  });
-
-  it("offers a further sitting of up to ten questions, timed from the same count", () => {
-    const questions = getSittingQuestions({
-      kind: "continuation",
-      paceMs: MS_PER_MINUTE,
-      quickSubjects: 24,
-    });
-
-    expect(questions).toBe(10);
-    expect(getSittingMinutes({ paceMs: MS_PER_MINUTE, questions })).toBe(10);
-    expect(getSittingMinutes({ paceMs: 45_000, questions })).toBe(8);
-  });
-
-  it("shortens a further sitting for a learner who takes longer", () => {
-    expect(
-      getSittingQuestions({ kind: "continuation", paceMs: 2 * MS_PER_MINUTE, quickSubjects: 24 }),
-    ).toBe(7);
-  });
-
-  it("never promises a minute for no questions, and at least one for any", () => {
-    expect(getSittingMinutes({ paceMs: MS_PER_MINUTE, questions: 0 })).toBe(0);
-    expect(getSittingMinutes({ paceMs: 8000, questions: 2 })).toBe(1);
-  });
-});
-
-describe("the learner's pace", () => {
-  it("starts at a minute a question until five answers say otherwise", () => {
-    expect(getPaceMs({ answers: 0, durationMs: 0 })).toBe(MS_PER_MINUTE);
-    expect(getPaceMs({ answers: 4, durationMs: 32_000 })).toBe(MS_PER_MINUTE);
-  });
-
-  it("is the mean of their answers, quick taps included", () => {
-    expect(getPaceMs({ answers: 5, durationMs: 226_000 })).toBe(45_200);
-  });
-
-  it("keeps a twenty-second floor for fast chosen answers", () => {
-    const paceMs = getPaceMs({ answers: 5, durationMs: 750 });
-
-    expect(paceMs).toBe(20_000);
-    expect(getSittingMinutes({ paceMs, questions: 10 })).toBe(3);
-    expect(getPaceMs({ answers: 5, durationMs: 100_000 })).toBe(20_000);
+    expect(getSittingQuestions({ kind: "first", quickSubjects: 1 })).toBe(4);
+    expect(getSittingQuestions({ kind: "continuation", quickSubjects: 2 })).toBe(8);
   });
 });
 
@@ -171,26 +111,5 @@ describe("the suggested focus", () => {
     expect(
       rankFocus([candidate({ belief: 1, key: "known" }), candidate({ key: "other" })]),
     ).toStrictEqual([{ key: "other" }]);
-  });
-});
-
-describe("whether the test keeps asking", () => {
-  const started = { complete: false, goalDay: 2, started: true, unaskedSubjects: true };
-
-  it("is no until the learner starts the test", () => {
-    expect(isFocusTestAsking({ ...started, started: false })).toBe(false);
-  });
-
-  it("is yes through the first week", () => {
-    expect(isFocusTestAsking({ ...started, unaskedSubjects: false })).toBe(true);
-  });
-
-  it("goes on past the first week while a subject has no answer, then stops", () => {
-    expect(isFocusTestAsking({ ...started, goalDay: 20 })).toBe(true);
-    expect(isFocusTestAsking({ ...started, goalDay: 20, unaskedSubjects: false })).toBe(false);
-  });
-
-  it("stops once nothing useful is left to ask", () => {
-    expect(isFocusTestAsking({ ...started, complete: true })).toBe(false);
   });
 });

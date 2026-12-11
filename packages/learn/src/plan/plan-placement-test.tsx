@@ -12,6 +12,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import { useLevelTestName } from "../language/level-test/use-level-test-name";
 import { useTestFacts } from "../placement-test/use-test-facts";
 import { usePlanScreen } from "./plan-context";
 
@@ -55,6 +56,8 @@ export function PlanPlacementTest({
 }) {
   const t = useExtracted();
   const rowEnd = useRowEnd();
+  const levelTestName = useLevelTestName();
+  const { languageAim } = usePlanScreen().plan;
   const test = usePlacementTestRow();
 
   if (!test) {
@@ -73,7 +76,9 @@ export function PlanPlacementTest({
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>
-            {test.kind === "language" ? t("Level test") : t("Test what you know")}
+            {test.kind === "language"
+              ? levelTestName(languageAim?.targetLanguage ?? null)
+              : t("Test what you know")}
           </ListRowTitle>
         </ListRowContent>
         {end && <ListRowTrailing className="font-sans">{end}</ListRowTrailing>}

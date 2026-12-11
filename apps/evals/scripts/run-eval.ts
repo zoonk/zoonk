@@ -15,6 +15,8 @@ import {
   type EvalSummary,
   HISTORICAL_ATTEMPTS_NOTE,
   aggregateEvalResults,
+  formatAverageScore,
+  formatCodeChecks,
   formatFailureCounts,
   formatKeyFlaws,
 } from "@/lib/eval-summary";
@@ -380,8 +382,9 @@ function formatRow({
   return [
     model ? getModelDisplayName(model) : row.modelId,
     model?.kind ?? "",
-    row.summary.averageScore?.toFixed(2) ?? "unscored",
+    formatAverageScore(row.summary),
     accuracy,
+    formatCodeChecks(row.summary),
     formatKeyFlaws(row.summary),
     formatDollars(row.stats.costPer1000Runs),
     formatSeconds(row.stats.latencyP50),
@@ -405,6 +408,7 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
     "Kind",
     "Avg score (scored outputs)",
     "Accuracy",
+    "Code checks",
     "Judge-flagged key flaws",
     "Cost / 1k runs",
     "p50",
@@ -505,7 +509,7 @@ async function runTask({
     process.stdout.write(`${model.modelId} · Needs a listen: ${needsListening.length}\n`);
 
     for (const result of evalResults.results) {
-      const conclusion = result.listeningReview?.conclusion ?? result.steps[0]?.conclusion ?? "";
+      const conclusion = result.listeningReview?.conclusion ?? result.steps?.[0]?.conclusion ?? "";
 
       if (conclusion.startsWith("Needs a listen:") || conclusion.startsWith("Confirmed misread:")) {
         process.stdout.write(`${model.modelId} · ${conclusion}\n`);
@@ -651,7 +655,20 @@ async function savedModelIds(taskId: string): Promise<string[]> {
 
 function caseNote(result: EvalResult): string {
   const score = hasValidScore(result) ? calculateScore(result).toFixed(2) : "needs a look";
-  const notes = result.steps.map((step) => `${step.kind}: ${step.conclusion}`);
+  const { codeCheck } = result;
+
+  const notes = [
+    ...(codeCheck
+      ? [
+          `code checks: ${codeCheck.passed}/${codeCheck.total} parts passed. ${codeCheck.problems.join(" ")}`,
+        ]
+      : []),
+    ...(result.problems ?? []).map(
+      (problem) => `${problem.severity} (${problem.criterion}): ${problem.problem}`,
+    ),
+    ...(result.steps ?? []).map((step) => `${step.kind}: ${step.conclusion}`),
+  ];
+
   return [`- ${result.testCase.id} · ${score}`, ...notes.map((note) => `  - ${note}`)].join("\n");
 }
 

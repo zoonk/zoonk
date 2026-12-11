@@ -1,12 +1,9 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
-import { useSentenceSpace } from "../_utils/locale";
-import { SENTENCE_WITH_ACTION_CLASS } from "../_utils/sentence-action";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { type HelpLimit, HelpLimitNotice } from "./help-limit-notice";
@@ -22,7 +19,7 @@ import { StatusRegion } from "./status-region";
 
 export type TestOutStart =
   | { limit: HelpLimit; status: "refused" }
-  | { status: "failed" | "started" };
+  | { status: "failed" | "nothingToSkip" | "started" };
 
 export function useTestOutStart(onStart: () => Promise<TestOutStart>) {
   const [result, setResult] = useState<TestOutStart | null>(null);
@@ -66,39 +63,6 @@ export function TestOutStartStatus({
         </p>
       )}
     </StatusRegion>
-  );
-}
-
-/** Always a chapter's test, so it says so wherever it shows. */
-export function TestOutStartLink({
-  compact = false,
-  onStart,
-}: {
-  compact?: boolean;
-  onStart: () => Promise<TestOutStart>;
-}) {
-  const t = useExtracted();
-  const { isPending, opening, result, start } = useTestOutStart(onStart);
-  const space = useSentenceSpace();
-
-  return (
-    <div className={cn("flex flex-col items-start", compact ? "relative gap-px" : "gap-2")}>
-      <p
-        className={cn(
-          "text-muted-foreground",
-          compact ? "text-xs leading-4" : "text-sm",
-          SENTENCE_WITH_ACTION_CLASS,
-        )}
-      >
-        {t("Already know this chapter?")}
-        {space}
-        <Button busy={opening} className="text-[length:inherit]" onClick={start} variant="link">
-          {t("Take the test")}
-        </Button>
-      </p>
-
-      <TestOutStartStatus compact={compact} isPending={isPending} result={result} />
-    </div>
   );
 }
 

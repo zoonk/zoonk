@@ -2,18 +2,17 @@ import "server-only";
 import { type LearningEvent, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
-import { getLearnerLocalTime } from "../../learner/_utils/local-time";
 import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
-import {
-  type ProgressChange,
-  type ProgressLock,
-  applySessionProgress,
-} from "../../sessions/_utils/session-progress";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { getReached } from "../../sessions/reached";
 import { doneBeat, storyProgressSchema } from "../../sessions/story-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
-import { recordLearningEvent } from "../../stats/record-learning-event";
+import {
+  type ProgressChange,
+  type ProgressLock,
+  creditActivity,
+} from "../../stats/credit-activity";
+import { mergeLearningEventContentIds } from "../../stats/record-learning-event";
 import {
   MISTAKE_PRACTICE_EVENT,
   type PracticeAnswer,
@@ -57,7 +56,7 @@ type SettleInput = {
 type WriteRunInput = Omit<SettleInput, "answers"> & {
   fresh: readonly PracticeAnswer[];
   lock: ProgressLock;
-  run: Pick<LearningEvent, "brainPower" | "contentIds" | "id" | "seconds"> | null;
+  run: Pick<LearningEvent, "brainPower" | "contentIds" | "endedAt" | "id" | "seconds"> | null;
   runAnswers: readonly PracticeAnswer[];
 };
 
@@ -85,16 +84,32 @@ async function writeRun(
   const brainPower = Math.max(0, totals.brainPower - (run?.brainPower ?? 0));
   const seconds = Math.max(0, totals.seconds - (run?.seconds ?? 0));
 
-  const progress = await applySessionProgress(tx, {
-    completion: run === null,
-    delta: {
-      brainPower,
-      correctAnswers: correct,
-      energyDelta,
-      incorrectAnswers: incorrect,
-      seconds,
-    },
+  const outcome = {
+    brainPower,
+    contentIds: toRunContentIds(runAnswers),
+    correctAnswers: correct,
+    energyDelta,
+    incorrectAnswers: incorrect,
+    seconds,
+  };
+
+  const {
+    events: [event],
+    progress,
+  } = await creditActivity(tx, {
     lock,
+    rows: [
+      run
+        ? { ...outcome, endedAt: run.endedAt, id: run.id }
+        : {
+            ...MISTAKE_PRACTICE_EVENT,
+            ...outcome,
+            goalId,
+            startedAt: totals.startedAt,
+            titleSnapshot: null,
+          },
+    ],
+    timeZone,
     userId,
   });
 
@@ -102,15 +117,9 @@ async function writeRun(
   const prior = readStoryProgress(run?.contentIds);
   const storyProgress = reached.level || reached.energy !== null ? [...prior, progress] : prior;
 
-  const counts = {
-    contentIds: {
-      ...toRunContentIds(runAnswers),
-      ...(storyProgress.length > 0 && { storyProgress }),
-    },
-    correctAnswers: totals.correct,
-    endedAt: lock.completedAt,
-    incorrectAnswers: totals.total - totals.correct,
-  };
+  if (storyProgress.length > 0) {
+    await mergeLearningEventContentIds(tx, event.id, { storyProgress });
+  }
 
   const result = {
     brainPower: (run?.brainPower ?? 0) + brainPower,
@@ -119,35 +128,24 @@ async function writeRun(
     total: totals.total,
   };
 
-  if (run) {
-    await tx.learningEvent.update({
-      data: {
-        ...counts,
-        brainPower: run.brainPower + brainPower,
-        energyDelta: { increment: energyDelta },
-        seconds: run.seconds + seconds,
-        ...getLearnerLocalTime({ date: lock.completedAt, timeZone }),
-      },
-      where: { id: run.id },
-    });
-
-    return { completedAt: lock.completedAt, progress, result, runId: run.id, storyProgress };
-  }
-
-  const event = await recordLearningEvent(tx, {
-    ...MISTAKE_PRACTICE_EVENT,
-    ...counts,
-    brainPower,
-    energyDelta,
-    goalId,
-    seconds,
-    startedAt: totals.startedAt,
-    timeZone,
-    titleSnapshot: null,
-    userId,
-  });
-
   return { completedAt: lock.completedAt, progress, result, runId: event.id, storyProgress };
+}
+
+/** A run stays on the learner-local day it was counted on; answers after midnight start a new one. */
+function getRunToExtend<Run extends { localDate: Date }>({
+  fresh,
+  lock,
+  run,
+  runAnswers,
+}: {
+  fresh: readonly PracticeAnswer[];
+  lock: ProgressLock;
+  run: Run | null;
+  runAnswers: readonly PracticeAnswer[];
+}) {
+  return run?.localDate.getTime() === lock.completionDate.getTime()
+    ? { run, runAnswers }
+    : { run: null, runAnswers: fresh };
 }
 
 /** Extends a single run row with uncounted answers; an unchanged finish replays its totals. */
@@ -185,7 +183,13 @@ export async function settleLockedPracticeRun(
     };
   }
 
-  const recorded = await writeRun(tx, { ...input, fresh, lock, run, runAnswers });
+  const recorded = await writeRun(tx, {
+    ...input,
+    fresh,
+    lock,
+    ...getRunToExtend({ fresh, lock, run, runAnswers }),
+  });
+
   return { counted: true, runAnswers, ...recorded };
 }
 
@@ -200,7 +204,7 @@ export function getPracticeStoryOpening({
   completionId: string;
   settled: SettledPracticeRun;
 }) {
-  const { result, runAnswers, runId } = settled;
+  const { result, runAnswers } = settled;
 
   const practiced = [
     ...new Map([...runAnswers, ...answers].map((answer) => [answer.id, answer])).values(),
@@ -211,7 +215,6 @@ export function getPracticeStoryOpening({
       brainPower: result.brainPower,
       completionId,
       correct: practiced.filter(({ isCorrect }) => isCorrect).length,
-      seconds: runId ? result.seconds : null,
       taskKind: "practice",
       total: practiced.length,
     }),
@@ -239,6 +242,7 @@ export async function settleMistakePracticeBlock(
 
   return completeDrillBlock(tx, {
     block,
+    brainPower: settled.result.brainPower,
     now: new Date(),
     settledBySkip,
     storyFacts: {

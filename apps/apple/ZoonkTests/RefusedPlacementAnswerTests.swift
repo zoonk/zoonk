@@ -75,7 +75,7 @@ private actor StoppedElsewhereServer: ClientTransport {
 
   private var asking: String {
     #"""
-    {"answered":1,"areas":[],"complete":false,"dayBudgetSpent":0,"dayBudgetUsed":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"asking",
+    {"answered":1,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"asking",
      "next":{"context":null,"image":null,"itemId":"\#(goalID)","skillId":"\#(goalID)","visual":null,"format":"multipleChoice","options":["1/2","1/3"],"question":"Which fraction is smaller?","select":1},
      "attempt":{"answered":1,"chapter":"Fractions","estimatedMinutes":4,"id":"\#(goalID)","length":"quick","part":1,"partComplete":false,"questions":8}}
     """#
@@ -83,7 +83,7 @@ private actor StoppedElsewhereServer: ClientTransport {
 
   private var stopped: String {
     #"""
-    {"answered":1,"areas":[],"complete":true,"dayBudgetSpent":0,"dayBudgetUsed":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"status":"unavailable","next":null,"attempt":null,
+    {"answered":1,"areas":[],"complete":true,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"status":"unavailable","next":null,"attempt":null,
      "result":{"attemptId":"\#(goalID)","finishedAt":"2026-11-27T10:00:00.000Z","lessonsSkipped":2,"chapter":"Why prices move","course":null,"nextLesson":null}}
     """#
   }

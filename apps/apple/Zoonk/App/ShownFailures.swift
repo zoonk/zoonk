@@ -19,11 +19,10 @@ enum FailureScreen: String, Sendable {
   case certificate = "c"
   case certificates, challenge, checkpoint,
     collection
-  case completedLessons = "completed-lessons"
   case content, conversation, energy, essay, exam,
     explain
   case focusTest = "focus-test"
-  case learn, level
+  case learn, lessons, level
   case levelTest = "level-test"
   case login, logbook
   case
@@ -34,7 +33,6 @@ enum FailureScreen: String, Sendable {
     plan
   case planLink = "plan-link"
   case pronunciation
-  case savedLessons = "saved-lessons"
   case score, search,
     session, settings, speaking, start, stats, subscription, support
   case testOut = "test-out"
@@ -122,8 +120,7 @@ extension AppRoute {
     case .exam: .exam
     case .mockChooser, .mock: .mock
     case .mistakes, .mistakePractice: .mistakes
-    case .completedLessons: .completedLessons
-    case .savedLessons: .savedLessons
+    case .lessons: .lessons
     case .speaking: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
     case .certificates: .certificates

@@ -12,7 +12,7 @@ import XCTest
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/SpokenDisputeShots`
 /// on an iPhone, or `test-mac` for renders at a phone's width. With
 /// `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the iPhone's pictures are also measured into the folder's
-/// `measured/`, as `pr:media adopt` takes a render.
+/// `measured/`, as `pnpm verify:alignment` reads a render.
 @MainActor
 final class SpokenDisputeShots: XCTestCase {
   func testWritesPictures() async throws {
@@ -228,7 +228,7 @@ private struct SpokenServer: ClientTransport {
   private static let lesson = #"""
     {"status": "ready", "tutorSuggestions": [], "lesson": {
       "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Visitar um apartamento",
-      "description": "", "estimatedMinutes": 5, "language": "pt", "canDo": null, "chapter": null,
+      "description": "", "language": "pt", "canDo": null, "chapter": null,
       "level": "beginner", "skills": [], "summary": null, "targetLanguage": "en", "steps": [
         {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0, "kind": "spokenAnswer",
          "content": {"language": "en", "prompt": "Fale em voz alta",

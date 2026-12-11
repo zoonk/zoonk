@@ -3,11 +3,11 @@ import { type StudySessionBlock } from "@zoonk/db";
 import { loadUnshownCertificates } from "../../certificates/_utils/unshown-certificates";
 import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
-import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
 import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
 import { openFinishDay } from "../../sets/_utils/day-record";
 import { getNextHold } from "../../sets/_utils/next-hold";
+import { type ProgressChange } from "../../stats/credit-activity";
 import { type BlockPayload } from "../block-payload";
 import { isTricksterDuel } from "../brain-power";
 import { type StudyBlockCompletion } from "../completion-contract";
@@ -15,7 +15,6 @@ import { type MissionCompletionSource, settleMissions } from "../missions/settle
 import { NOTHING_REACHED, getReached } from "../reached";
 import { basicStory, doneBeat } from "../story-facts";
 import { keepBlockStory, withLiveAwards } from "./completion-story";
-import { type ProgressChange } from "./session-progress";
 
 type BlockResult = Pick<
   StudyBlockCompletion,
@@ -25,7 +24,6 @@ type BlockResult = Pick<
   | "correct"
   | "finishedChapter"
   | "netScore"
-  | "testOutOffer"
   | "topHyperdrive"
   | "total"
 >;
@@ -33,11 +31,9 @@ type BlockResult = Pick<
 type MilestoneReward = NonNullable<BlockPayload["milestoneReward"]>;
 
 export function getBlockMilestoneAwards({
-  bonusReward,
   payload,
   reward,
 }: {
-  bonusReward: BrainPowerReward | null;
   payload: BlockPayload | null;
   reward?: MilestoneReward | null;
 }): Omit<Parameters<typeof awardMilestones>[0], "userId"> {
@@ -52,10 +48,7 @@ export function getBlockMilestoneAwards({
         ? [getTrapHunterBadge(planItemId)]
         : [],
     brainPower: reward?.brainPower ?? story?.brainPower ?? null,
-    brainPowerRewards: [
-      ...(story?.progress ?? []).map(({ brainPower }) => brainPower),
-      ...(bonusReward ? [bonusReward] : []),
-    ],
+    brainPowerRewards: (story?.progress ?? []).map(({ brainPower }) => brainPower),
   };
 }
 
@@ -66,7 +59,6 @@ export async function completeBlockMoment({
   energy,
   payload,
   result,
-  seconds = null,
   sessionId,
   source,
   timeZone,
@@ -78,7 +70,6 @@ export async function completeBlockMoment({
   energy: ProgressChange | null;
   payload: BlockPayload;
   result: BlockResult;
-  seconds?: number | null;
   sessionId: string;
   source?: MissionCompletionSource;
   timeZone: string;
@@ -105,7 +96,7 @@ export async function completeBlockMoment({
   };
 
   const milestones = await awardMilestones({
-    ...getBlockMilestoneAwards({ bonusReward: null, payload, reward }),
+    ...getBlockMilestoneAwards({ payload, reward }),
     userId,
   });
 
@@ -121,7 +112,7 @@ export async function completeBlockMoment({
     basicStory({
       chapter: result.finishedChapter,
       completionId: blockId,
-      opening: doneBeat({ ...result, completionId: blockId, seconds, taskKind: block.kind }),
+      opening: doneBeat({ ...result, completionId: blockId, taskKind: block.kind }),
     });
 
   const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;

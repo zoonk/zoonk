@@ -1,16 +1,11 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
-import {
-  type ReadingScript,
-  getStoredScript,
-  isReadingScriptOf,
-} from "@zoonk/utils/reading-script";
+import { type ReadingScript, isReadingScriptOf } from "@zoonk/utils/reading-script";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { getAlphabetIdentityKey } from "../../library/language/alphabet/alphabet-identity";
 import { getSession } from "../../users/get-session";
 import { type LearnerReadingScript, type ReadingScriptInput } from "./reading-script-contract";
 
@@ -18,36 +13,6 @@ export type SetReadingScriptResult =
   | { readingScript: LearnerReadingScript; status: "saved" }
   | { status: "notOffered" }
   | { status: "unauthorized" };
-
-/**
- * A reader of another script has no alphabet to learn, so the day's alphabet blocks leave it, on
- * every goal in the language, a country's (`sr-ME`) included. The goal records no skip: switching
- * back offers the alphabet again.
- */
-async function releaseAlphabetBlocks(
-  tx: TransactionClient,
-  { language, userId }: { language: string; userId: string },
-): Promise<void> {
-  const blocks = await tx.$queryRaw<{ id: string; sessionId: string }[]>`
-    SELECT block.id, block.session_id AS "sessionId" FROM study_session_blocks AS block
-    JOIN study_sessions AS session ON session.id = block.session_id
-    JOIN library_lessons AS lesson ON lesson.id = block.lesson_id
-    JOIN goals AS goal ON goal.id = session.goal_id
-    WHERE block.status = 'pending' AND session.user_id = ${userId}::uuid
-      AND lesson.identity_key = ${getAlphabetIdentityKey(language)}
-      AND (goal.target_language = ${language} OR goal.target_language LIKE ${`${language}-%`})
-    ORDER BY block.id FOR UPDATE OF block
-  `;
-
-  if (blocks.length === 0) {
-    return;
-  }
-
-  await tx.studySessionBlock.updateMany({
-    data: { status: "skipped" },
-    where: { id: { in: blocks.map((block) => block.id) }, status: "pending" },
-  });
-}
 
 /** One script per language, whichever country's goal (`sr-ME`) saves it. */
 async function saveReadingScript(
@@ -65,10 +30,6 @@ async function saveReadingScript(
     update: { readingScript },
     where: { userId_language: { language, userId } },
   });
-
-  if (readingScript !== getStoredScript(language)) {
-    await releaseAlphabetBlocks(tx, { language, userId });
-  }
 }
 
 /** A goal that names a script saves it as the learner's; one that names none changes nothing. */

@@ -84,7 +84,8 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
         setHomeCountry: (country) => apply(() => applyHomeCountryAction(country)),
         startConversation: ({ chapterId, goalId: callGoalId, minutes }) =>
           startConversation({ chapterId, goalId: callGoalId, kind: "practice", minutes }),
-        startTestOut,
+        startTestOut: ({ chapterId, goalId: testGoalId }) =>
+          startTestOut({ goalId: testGoalId, scope: { chapterId } }),
       },
     };
   }, [goalId, goals, homeCountry, router, sendGoal, startConversation, startTestOut]);

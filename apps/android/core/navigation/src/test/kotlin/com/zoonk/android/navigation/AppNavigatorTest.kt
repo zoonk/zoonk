@@ -121,7 +121,7 @@ class AppNavigatorTest {
     @Test
     fun openingATabRouteShowsItsRootWithItsParameters() {
         navigator.select(AppTab.Buddy)
-        navigator.open(AppRoute.EarlierQuestions)
+        navigator.open(AppRoute.Buddy(ask = "What is inertia?"))
         navigator.select(AppTab.Today)
         navigator.open(AppRoute.Lesson("lesson-1"))
         navigator.open(AppRoute.Buddy(ask = "Why?"))

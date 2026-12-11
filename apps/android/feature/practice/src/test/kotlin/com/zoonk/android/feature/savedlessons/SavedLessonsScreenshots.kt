@@ -20,6 +20,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.completedlessons.CompletedLessonsStore
+import com.zoonk.android.feature.lessons.LessonsHeader
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appString
@@ -44,7 +45,7 @@ import java.io.File
 import java.util.UUID
 
 /**
- * Review screenshots of Saved lessons, written only on demand:
+ * Review screenshots of Your lessons' Saved tab, written only on demand:
  * `./gradlew :feature:practice:testDebugUnitTest --tests '*SavedLessonsScreenshots*' --rerun -Pzoonk.shots=<folder>`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -94,10 +95,13 @@ class SavedLessonsScreenshots {
         rule.setContent {
             ZoonkTheme(darkTheme = dark) {
                 Surface {
-                    PageScaffold(onBack = {}, title = { Text("Saved lessons") }) { padding ->
+                    PageScaffold(onBack = {}, title = { Text("Your lessons") }) { padding ->
                         Box(
                             Modifier.fillMaxSize().padding(padding),
-                        ) { SavedLessons(goalId, store, completed, AppSnackbars(), onCompleted = {}) {} }
+                        ) {
+                            val saves = rememberLessonSaves(store, goalId, AppSnackbars())
+                            SavedLessons(goalId, store, completed, saves, { LessonsHeader(saved = true) {} }) {}
+                        }
                     }
                 }
             }

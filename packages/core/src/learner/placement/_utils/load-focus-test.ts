@@ -60,7 +60,6 @@ async function loadTurnFocusTest({
 }: FocusTestRead & { turn: TestTurn }): Promise<FocusTestLoad> {
   const { progress, setup, subjectOf } = turn;
   const { goal, record } = setup;
-  const dated = goal.targetDate !== null;
   const settled = found.openSubjects === 0;
 
   const ownership = await loadFocusOwnership({
@@ -79,7 +78,7 @@ async function loadTurnFocusTest({
   });
 
   const facts = await loadFocusProposalFacts({
-    asks: dated && progress.answers > 0 && rows.length > 0,
+    asks: progress.answers > 0 && rows.length > 0,
     goal,
     ownership,
     plan: setup.plan,
@@ -115,18 +114,10 @@ async function loadTurnFocusTest({
     sittingId: progress.sitting?.id ?? null,
     sittingOver: isSittingOver({ asking, progress }),
     subjects: progress.subjects,
-    summary: toFocusTestSummary({
-      dated,
-      inputsKey: setup.inputsKey,
-      offer,
-      progress,
-      rows,
-      settled,
-    }),
+    summary: toFocusTestSummary({ inputsKey: setup.inputsKey, offer, progress, rows, settled }),
     view: toFocusTestView({
       asking,
       colorFor: setup.colorFor,
-      dated,
       lessonsSkipped: plan.items.filter((item) => item.status === "testedOut").length,
       offer,
       plan: focusPlan,

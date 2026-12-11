@@ -7,9 +7,7 @@ import {
 import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
 import { isSameFocus } from "../../learner/placement/focus-test-summary";
-import { BALANCED_LANGUAGE_SOURCE } from "../plan-change-contract";
 import { type PlanOperation } from "../plan-contract";
-import { isBalancedLanguageDue } from "./balanced-language-due";
 import { type StoredPlanChangePayload } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
 import { writePlanMetadata } from "./plan-metadata-write";
@@ -129,13 +127,6 @@ export async function savePlanProposal({
       }
 
       if (source === FOCUS_TEST_SOURCE && !(await isPathFocusDue({ context, payload, tx }))) {
-        return null;
-      }
-
-      if (
-        source === BALANCED_LANGUAGE_SOURCE &&
-        !(await isBalancedLanguageDue({ db: tx, goal: context.goal, now: new Date() }))
-      ) {
         return null;
       }
 

@@ -4,54 +4,17 @@ import SwiftUI
 /// topics they're from, or whom the lessons ahead are written for.
 enum PlanChangeEffect {
   static func audienceText(_ audience: PlanEffect.AudienceMove) -> String {
-    let practitioner = audience.after == "practitioner"
-
-    switch audience.cause {
-    case "background" where practitioner:
-      return String(
+    audience.after == "practitioner"
+      ? String(
         localized:
-          "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done.",
+          "Your next lessons will use the field's terms and cases. Finished lessons stay done.",
         table: "Plan",
-        comment:
-          "Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does"
-      )
-    case "background":
-      return String(
+        comment: "What switching to lessons for someone who works in the goal's field does")
+      : String(
         localized:
-          "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
+          "Your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
         table: "Plan",
-        comment:
-          "Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does"
-      )
-    case "goDeeper" where practitioner:
-      return String(
-        localized:
-          "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done.",
-        table: "Plan",
-        comment:
-          "Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does"
-      )
-    case "hardLessons" where !practitioner:
-      return String(
-        localized:
-          "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done.",
-        table: "Plan",
-        comment:
-          "Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does"
-      )
-    default:
-      return practitioner
-        ? String(
-          localized:
-            "Your next lessons will use the field's terms and cases. Finished lessons stay done.",
-          table: "Plan",
-          comment: "What switching to lessons for someone who works in the goal's field does")
-        : String(
-          localized:
-            "Your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
-          table: "Plan",
-          comment: "What switching to lessons for someone new to the goal's field does")
-    }
+        comment: "What switching to lessons for someone new to the goal's field does")
   }
 
   /// "+3 lessons", "−2 lessons": each count a change moves, as signed counts.

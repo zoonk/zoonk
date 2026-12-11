@@ -148,7 +148,7 @@ struct CheckpointDuelState: Equatable {
         .done(
           StoryBeat.Done(
             id: "done:\(id)", brainPower: brainPower, correct: correct, total: total,
-            netScore: nil, seconds: nil, taskKind: .checkpoint))
+            netScore: nil, taskKind: .checkpoint))
       ]
     }
 

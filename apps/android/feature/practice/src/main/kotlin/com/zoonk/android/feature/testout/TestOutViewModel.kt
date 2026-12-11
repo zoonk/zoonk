@@ -4,31 +4,22 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.GenerationFollower
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.practice.AnswersDraft
-import com.zoonk.android.feature.practice.GradedAnswer
 import com.zoonk.android.feature.practice.UndoState
-import com.zoonk.android.feature.practice.resumableAnswers
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.Limit
-import com.zoonk.api.models.ChapterTestOutRecord
-import com.zoonk.api.models.ChapterTestOutResult
-import com.zoonk.api.models.CreateChapterTestOutGeneration200Response
 import com.zoonk.api.models.FinishedChapter
 import com.zoonk.api.models.Milestone
 import com.zoonk.api.models.OwnedCertificateFacts
-import com.zoonk.api.models.SubmitChapterTestOut200Response
-import com.zoonk.api.models.TestOutGeneration
+import com.zoonk.api.models.StartTestOut200Response
+import com.zoonk.api.models.TestOut
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,13 +27,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
-import com.zoonk.api.models.CreateChapterTestOutGeneration200Response.CreateChapterTestOutGenerationResponses200ContentApplicationJsonUnknownValue as UnknownTestOutGeneration
 
 /** A test-out's result; one opened again after it was sent celebrates nothing. */
 @Immutable
 data class TestOutOutcome(
     val passed: Boolean,
     val correct: Int,
+    /** Fewer than [total] when the learner stopped early. */
+    val answered: Int,
+    /** The test's questions. */
     val total: Int,
     val skippedLessons: Int,
     /** For its Undo; null when nothing was skipped or the skip can't be undone anymore. */
@@ -56,101 +49,103 @@ data class TestOutOutcome(
 
 @Immutable
 data class TestOutUi(
+    /** The sitting, once the learner's tap opened it or a link named it. */
+    val testOutId: UUID? = null,
     val starting: Boolean = false,
     val writing: Boolean = false,
     val refused: Limit? = null,
     val startFailed: Boolean = false,
-    /** Null until the answers kept on the device are read. */
-    val answers: List<GradedAnswer>? = null,
-    val sending: Boolean = false,
-    val sendFailures: Int = 0,
+    val nothingToSkip: Boolean = false,
+    /** Answers given, saved or on their way: the next question is `questions[given]`. Null until the sitting is read. */
+    val given: Int? = null,
+    /** The last answer's save or the finish is on its way. */
+    val pending: Boolean = false,
+    val failures: Int = 0,
     val outcome: TestOutOutcome? = null,
     val celebrate: Boolean = false,
     val undo: UndoState = UndoState.Idle,
-    val nothingToSkip: Boolean = false,
-    /** The test the learner sent, until its result shows: reopened, the screen reads what it recorded. */
-    val sent: String? = null,
 )
 
 /**
- * A chapter's test-out (main's `TestOutRun`): Start writes its questions, the answers stay on the
- * device until graded, and a sent test's id outlives the process, so reopening shows its result.
+ * A test-out of a chapter or a language level (main's `TestOutRun`). The learner's tap on an offer opens this screen,
+ * which starts the sitting once; its id outlives the process, so a restore reads the sitting instead of starting
+ * again. Each answer is saved in order as it's given, so leaving keeps them, and "Stop and use my answers" ends it
+ * with the ones saved.
  */
 class TestOutViewModel(
-    private val key: TestOutKey,
+    private val goalId: UUID,
+    private val subject: TestOutSubject?,
+    opened: UUID?,
     private val store: TestOutStore,
     private val plans: PlanStore,
-    private val answersDraft: DraftHandle<AnswersDraft>?,
     generations: GenerationSource,
     private val saved: SavedStateHandle,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
-    private val mutableUi = MutableStateFlow(TestOutUi(sent = saved[SENT]))
+    private val mutableUi = MutableStateFlow(TestOutUi(testOutId = saved.get<String>(SITTING)?.let(UUID::fromString) ?: opened))
     val ui: StateFlow<TestOutUi> = mutableUi.asStateFlow()
 
-    val testOut get() = store.testOuts[key]
-
-    fun record(requestId: String) = store.records[RecordKey(key, UUID.fromString(requestId))]
+    fun testOut(id: UUID) = store.testOuts[TestOutKey(goalId, id)]
 
     private val follower =
         GenerationFollower(
             kind = GenerationKind.TestOutQuestions,
             scope = viewModelScope,
             source = generations,
-            restart = ::rewriteQuestions,
+            restart = ::restartWriting,
         )
     val run: StateFlow<GenerationRun> = follower.run
     val canRestart: Boolean get() = follower.canRestart
 
-    private var requestId = UUID.randomUUID().toString()
+    private val queue = ArrayDeque<Pair<String, Pair<Answer, Long>>>()
+    private var saving = false
+    private var finishesWhenSaved = false
+    private var finishing = false
+    private var saveFailures = 0
+    private var finishFailures = 0
     private var shownAt = now()
 
+    init {
+        // The tap that opened this screen asked for the sitting; a restore already has its id.
+        if (mutableUi.value.testOutId == null && subject != null) start()
+    }
+
+    /** Opens the sitting: from the offer's tap, or Start again after it failed or was refused. */
     fun start() {
+        val subject = subject ?: return
         val ui = mutableUi.value
         if (ui.starting || ui.writing) return
         mutableUi.update { it.copy(starting = true, startFailed = false, refused = null) }
         viewModelScope.launch {
-            when (val written = writeQuestions()) {
-                is Written.Following -> follow(written.generationId)
-                Written.Ready -> testOut.refresh().also { mutableUi.update { it.copy(starting = false) } }
-                Written.Failed -> mutableUi.update { it.copy(starting = false, startFailed = true) }
-                else -> stopWriting(written)
+            when (val started = startSitting(subject)) {
+                is Started.Writing -> follow(started.generationId)
+                else -> mutableUi.update { it.copy(starting = false) }
             }
         }
     }
 
     fun retryWriting() = follower.retry()
 
-    /** The follower's restart: the new run's id, null once the questions are ready, or a throw when it didn't start. */
-    private suspend fun rewriteQuestions(): String? =
-        when (val written = writeQuestions()) {
-            is Written.Following -> written.generationId
-            Written.Ready -> null
-            Written.Failed -> error("The questions weren't written")
-            else -> null.also { stopWriting(written) }
-        }
+    /** Goes on from the sitting as read: its saved answers, or its recorded result. Reading never finishes it. */
+    fun begin(sitting: TestOut) {
+        val result = sitting.result
+        val ui = mutableUi.value
+        when {
+            ui.outcome != null -> {}
 
-    private fun stopWriting(written: Written) {
-        mutableUi.update {
-            it.copy(
-                starting = false,
-                writing = false,
-                nothingToSkip = written == Written.NothingToSkip,
-                refused = (written as? Written.Refused)?.limit,
-            )
-        }
-    }
+            result != null -> {
+                mutableUi.update {
+                    it.copy(outcome = result.outcome(), undo = if (result.undone) UndoState.Done else UndoState.Idle)
+                }
+            }
 
-    /** Starts the run once its questions show, from the answers kept on the device. */
-    fun begin(questions: List<Question>) {
-        if (mutableUi.value.answers != null) return
-        viewModelScope.launch {
-            val kept = answersDraft?.value?.first()
-            val answers = resumableAnswers(kept?.answers.orEmpty(), questions.map { it.itemId }, questions.size)
-            // A new attempt gets its own id: an old one could already have its grade on the server.
-            if (answers.isNotEmpty()) kept?.requestId?.let { requestId = it }
-            shownAt = now()
-            mutableUi.update { it.copy(answers = answers) }
+            ui.given == null -> {
+                shownAt = now()
+                // Every answer saved without a result: the finish didn't arrive, so it opens on its Try again.
+                if (sitting.total > 0 && sitting.answered >= sitting.total) finishFailures = 1
+                mutableUi.update { it.copy(given = sitting.answered.toInt()) }
+                publish()
+            }
         }
     }
 
@@ -160,21 +155,24 @@ class TestOutViewModel(
         answer: Answer,
     ) {
         val ui = mutableUi.value
-        val answers = ui.answers ?: return
-        if (ui.sending || answers.any { it.itemId == question.itemId }) return
-        val next = answers + GradedAnswer(question.itemId, answer, now() - shownAt)
+        val given = ui.given ?: return
+        if (ui.failures > 0 || ui.pending || questions.getOrNull(given)?.itemId != question.itemId) return
+        queue.addLast(question.itemId to (answer to now() - shownAt))
         shownAt = now()
-        mutableUi.update { it.copy(answers = next) }
-        answersDraft?.saveDebounced(AnswersDraft(requestId, next))
-        if (next.size >= questions.size) send(next)
+        if (given + 1 >= questions.size) finishesWhenSaved = true
+        mutableUi.update { it.copy(given = given + 1) }
+        saveQueued()
     }
 
-    fun onStop() {
-        viewModelScope.launch { answersDraft?.flush() }
+    /** "Stop and use my answers": it ends once the answers given are saved. */
+    fun stop() {
+        finishesWhenSaved = true
+        if (!saving && queue.isEmpty()) finish() else publish()
     }
 
-    fun retrySend() {
-        mutableUi.value.answers?.let(::send)
+    /** Try again: the answer that didn't save, or the finish. */
+    fun retry() {
+        if (saveFailures > 0) saveQueued() else finish()
     }
 
     fun undo() {
@@ -182,69 +180,91 @@ class TestOutViewModel(
         if (mutableUi.value.undo == UndoState.Pending) return
         mutableUi.update { it.copy(undo = UndoState.Pending) }
         viewModelScope.launch {
-            val undone = plans.undo(key.goalId, changeId)
+            val undone = plans.undo(goalId, changeId)
             mutableUi.update { it.copy(undo = if (undone is MutationResult.Done) UndoState.Done else UndoState.Failed) }
         }
     }
 
-    /** A recorded result read again after the process ended; one the server never got opens the test again. */
-    fun showRecorded(read: LoadState<ChapterTestOutRecord>) {
-        if (mutableUi.value.outcome != null) return
-        when {
-            read is LoadState.Loaded -> {
-                val undo = if (read.value.undone) UndoState.Done else UndoState.Idle
-                mutableUi.update { it.copy(outcome = read.value.outcome(), undo = undo) }
-                viewModelScope.launch { answersDraft?.remove() }
-            }
+    private fun saveQueued() {
+        val id = mutableUi.value.testOutId ?: return
+        if (saving) return
+        saving = true
+        saveFailures = 0
+        publish()
+        viewModelScope.launch {
+            while (queue.isNotEmpty()) {
+                val (itemId, given) = queue.first()
+                when (store.answer(TestOutKey(goalId, id), itemId, given.first, given.second)) {
+                    is MutationResult.Done -> {
+                        queue.removeFirst()
+                    }
 
-            read is LoadState.Failed && read.error == ApiError.NotFound -> {
-                keepSent(null)
+                    is MutationResult.Failed -> {
+                        saving = false
+                        saveFailures++
+                        publish()
+                        return@launch
+                    }
+
+                    MutationResult.Obsolete -> {
+                        saving = false
+                        publish()
+                        return@launch
+                    }
+                }
             }
+            saving = false
+            publish()
+            if (finishesWhenSaved) finish()
         }
     }
 
-    private fun send(answers: List<GradedAnswer>) {
-        if (mutableUi.value.sending) return
-        mutableUi.update { it.copy(sending = true) }
-        keepSent(requestId)
+    private fun finish() {
+        val id = mutableUi.value.testOutId ?: return
+        if (finishing) return
+        finishing = true
+        finishFailures = 0
+        publish()
         viewModelScope.launch {
-            when (val result = store.submit(key, AnswersDraft(requestId, answers))) {
+            when (val finished = store.finish(TestOutKey(goalId, id))) {
                 is MutationResult.Done -> {
-                    when (val graded = result.value) {
-                        is SubmitChapterTestOut200Response.ChapterTestOutResultValue -> {
-                            mutableUi.update {
-                                it.copy(
-                                    sending = false,
-                                    sendFailures = 0,
-                                    outcome = graded.value.outcome(),
-                                    celebrate = true,
-                                )
-                            }
-                        }
-
-                        is SubmitChapterTestOut200Response.NothingToSkipValue -> {
-                            mutableUi.update { it.copy(sending = false, sendFailures = 0, nothingToSkip = true) }
-                        }
-                    }
-                    answersDraft?.remove()
+                    finishing = false
+                    val outcome = finished.value.result?.outcome(finished.value)
+                    mutableUi.update { it.copy(outcome = outcome, celebrate = outcome != null) }
+                    publish()
                 }
 
                 is MutationResult.Failed -> {
-                    keepSent(null)
-                    mutableUi.update { it.copy(sending = false, sendFailures = it.sendFailures + 1) }
+                    finishing = false
+                    finishFailures++
+                    publish()
                 }
 
                 MutationResult.Obsolete -> {
-                    keepSent(null)
-                    mutableUi.update { it.copy(sending = false) }
+                    finishing = false
+                    publish()
                 }
             }
         }
     }
 
-    private fun keepSent(requestId: String?) {
-        saved[SENT] = requestId
-        mutableUi.update { it.copy(sent = requestId) }
+    private fun publish() {
+        mutableUi.update {
+            it.copy(
+                pending = finishing || (finishesWhenSaved && saving),
+                failures = maxOf(saveFailures, finishFailures),
+            )
+        }
+    }
+
+    /** The follower's restart: the new run's id, null once the questions are ready, or a throw when it didn't start. */
+    private suspend fun restartWriting(): String? {
+        val subject = subject ?: error("A sitting opened by its id can't start again")
+        return when (val started = startSitting(subject)) {
+            is Started.Writing -> started.generationId
+            Started.Ready, Started.Stopped -> null
+            Started.Failed -> error("The questions weren't written")
+        }
     }
 
     private fun follow(generationId: String) {
@@ -252,82 +272,69 @@ class TestOutViewModel(
         follower.follow(generationId)
         viewModelScope.launch {
             follower.run.first { it.status == GenerationRun.Status.Ready }
-            testOut.refresh()
+            mutableUi.value.testOutId?.let { testOut(it).refresh() }
             mutableUi.update { it.copy(writing = false) }
         }
     }
 
-    private sealed interface Written {
-        data class Following(
+    private sealed interface Started {
+        data class Writing(
             val generationId: String,
-        ) : Written
+        ) : Started
 
-        data object Ready : Written
+        data object Ready : Started
 
-        data object NothingToSkip : Written
+        /** Nothing to skip, or refused: the screen says which. */
+        data object Stopped : Started
 
-        data class Refused(
-            val limit: Limit,
-        ) : Written
-
-        data object Failed : Written
+        data object Failed : Started
     }
 
-    private suspend fun writeQuestions(): Written =
-        when (val result = store.writeQuestions(key)) {
+    private suspend fun startSitting(subject: TestOutSubject): Started =
+        when (val result = store.start(goalId, subject)) {
             is MutationResult.Done -> {
-                when (val writing = result.value) {
-                    is UnknownTestOutGeneration -> {
-                        Written.Failed
+                when (val started = result.value) {
+                    is StartTestOut200Response.TestOutValue -> {
+                        saved[SITTING] = started.value.id.toString()
+                        mutableUi.update { it.copy(testOutId = started.value.id) }
+                        started.value.generationId?.let(Started::Writing) ?: Started.Ready
                     }
 
-                    is CreateChapterTestOutGeneration200Response.TestOutGenerationValue -> {
-                        val generationId = writing.value.generationId
-                        if (writing.value.status == TestOutGeneration.Status.GENERATING && generationId != null) {
-                            Written.Following(generationId)
-                        } else {
-                            Written.Ready
-                        }
-                    }
-
-                    is CreateChapterTestOutGeneration200Response.NothingToSkipValue -> {
-                        Written.NothingToSkip
+                    is StartTestOut200Response.NothingToSkipValue -> {
+                        mutableUi.update { it.copy(nothingToSkip = true) }
+                        Started.Stopped
                     }
                 }
             }
 
             is MutationResult.Failed -> {
-                Limit.of(result)?.let(Written::Refused) ?: Written.Failed
+                val limit = Limit.of(result)
+                mutableUi.update { it.copy(refused = limit, startFailed = limit == null) }
+                if (limit == null) Started.Failed else Started.Stopped
             }
 
             MutationResult.Obsolete -> {
-                Written.Failed
+                Started.Stopped
             }
         }
 
     private companion object {
-        const val SENT = "sentRequestId"
+        const val SITTING = "testOutId"
     }
 }
 
-private fun ChapterTestOutResult.outcome() =
-    TestOutOutcome(
+private fun com.zoonk.api.models.TestOutResult.outcome(finished: TestOut? = null): TestOutOutcome {
+    val celebration = finished?.celebration
+    return TestOutOutcome(
         passed = passed,
         correct = correct.toInt(),
+        answered = answered.toInt(),
         total = total.toInt(),
         skippedLessons = lessonsSkipped.toInt(),
         changeId = changeId,
-        ceremony = ceremony,
-        reached = ReachedFacts(reached.level, reached.energy),
-        certificates = certificates,
-        finishedChapter = finishedChapter,
+        ceremony = celebration?.ceremony,
+        reached = celebration?.let { ReachedFacts(it.reached.level, it.reached.energy) },
+        certificates = celebration?.certificates.orEmpty(),
+        finishedChapter = celebration?.finishedChapter,
     )
-
-private fun ChapterTestOutRecord.outcome() =
-    TestOutOutcome(
-        passed = passed,
-        correct = correct.toInt(),
-        total = total.toInt(),
-        skippedLessons = lessonsSkipped.toInt(),
-        changeId = changeId?.takeIf { canUndo },
-    )
+}

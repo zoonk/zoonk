@@ -296,65 +296,6 @@
         }
       }
     },
-    "Completed lessons" : {
-      "comment" : "Study place listing the lessons the learner finished, to do them again",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abgeschlossene Lektionen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecciones completadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leçons terminées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lezioni completate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完了したレッスン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "완료한 레슨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończone lekcje"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aulas concluídas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamamlanan dersler"
-          }
-        }
-      }
-    },
     "Current goal. Switch goal" : {
       "comment" : "Spoken hint of the goal switcher, after the current goal's title",
       "localizations" : {
@@ -1594,64 +1535,6 @@
         }
       }
     },
-    "Saved lessons" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gespeicherte Lektionen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecciones guardadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leçons enregistrées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lezioni salvate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存したレッスン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "저장한 레슨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapisane lekcje"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aulas salvas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaydedilen dersler"
-          }
-        }
-      }
-    },
     "Search" : {
       "comment" : "Tab for searching the plan and the catalog",
       "localizations" : {
@@ -2242,119 +2125,61 @@
         }
       }
     },
-    "The lessons you save, ready to do again anytime." : {
+    "The lessons you finish and save, ready to do again anytime." : {
+      "comment" : "What Your lessons shows, under its title until it can open",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine gespeicherten Lektionen kannst du jederzeit wiederholen."
+            "value" : "Abgeschlossene und gespeicherte Lektionen kannst du jederzeit wiederholen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las lecciones que guardes estarán listas para repetirlas cuando quieras."
+            "value" : "Las lecciones que terminas y guardas, listas para volver a hacerlas cuando quieras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les leçons que tu enregistres, prêtes à refaire quand tu veux."
+            "value" : "Les leçons que tu termines et enregistres, prêtes à refaire quand tu veux."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le lezioni che salvi, pronte da rifare quando vuoi."
+            "value" : "Le lezioni che completi e salvi, pronte da rifare quando vuoi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存したレッスンは、いつでももう一度取り組めます。"
+            "value" : "完了して保存したレッスンは、いつでももう一度学べます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장한 레슨은 언제든 다시 할 수 있어요."
+            "value" : "완료하고 저장한 레슨은 언제든 다시 할 수 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lekcje, które zapisujesz, możesz powtarzać w dowolnym momencie."
+            "value" : "Lekcje, które ukończysz i zapiszesz, gotowe do ponownego wykonania w dowolnym momencie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As aulas que você salva ficam prontas para fazer de novo quando quiser."
+            "value" : "As aulas que você conclui ficam salvas, prontas para fazer de novo quando quiser."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydettiğin dersleri istediğin zaman yeniden yapabilirsin."
-          }
-        }
-      }
-    },
-    "The lessons you've finished, ready to do again anytime." : {
-      "comment" : "What the completed lessons page shows, under its title until it can open",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine abgeschlossenen Lektionen, die du jederzeit noch einmal machen kannst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las lecciones que completaste, listas para repetir cuando quieras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les leçons que tu as terminées, à refaire quand tu veux."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le lezioni che hai completato, pronte da rifare quando vuoi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完了したレッスンに、いつでももう一度取り組めます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "완료한 레슨을 언제든 다시 학습할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończone lekcje, które możesz powtórzyć w każdej chwili."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As aulas que você concluiu, prontas para você fazer de novo quando quiser."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamamladığın dersleri istediğin zaman tekrar yapabilirsin."
+            "value" : "Tamamlayıp kaydettiğin dersleri istediğin zaman yeniden çalışabilirsin."
           }
         }
       }
@@ -3122,6 +2947,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedeflerin yüklenemedi. Tekrar dene"
+          }
+        }
+      }
+    },
+    "Your lessons" : {
+      "comment" : "Study place listing the lessons the learner finished or saved, to do them again",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Lektionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスン一覧"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 레슨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerin"
           }
         }
       }

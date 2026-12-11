@@ -109,7 +109,6 @@ export async function finishMistakeBlock(
       correct: 0,
       finishedChapter: null,
       netScore: null,
-      testOutOffer: null,
       topHyperdrive: 0,
       total: 0,
     },

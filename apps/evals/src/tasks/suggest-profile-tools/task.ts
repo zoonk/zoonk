@@ -4,7 +4,7 @@ import {
   type SuggestProfileToolsSchema,
   suggestProfileTools,
 } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
-import { SUGGEST_PROFILE_TOOLS_SCORE_CATEGORIES } from "./score-categories";
+import { SUGGEST_PROFILE_TOOLS_CRITERIA } from "./criteria";
 import {
   type SuggestProfileToolsExpected,
   checkSuggestProfileTools,
@@ -18,12 +18,12 @@ export const suggestProfileToolsTask: Task<
   SuggestProfileToolsExpected
 > = {
   codeChecks: checkSuggestProfileTools,
+  criteria: SUGGEST_PROFILE_TOOLS_CRITERIA,
   description:
     "Suggest the apps and tools a learner most likely uses, from their job, studies, goals and country",
   generate: suggestProfileTools,
   id: "suggest-profile-tools",
   name: "Suggest profile tools",
   score: scoreSuggestProfileTools,
-  scoreCategories: SUGGEST_PROFILE_TOOLS_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

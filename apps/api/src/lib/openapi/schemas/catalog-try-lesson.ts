@@ -32,7 +32,6 @@ export const catalogTryLessonSchema = z
   .object({
     chapterTitle: z.string(),
     lessonId: uuidSchema(),
-    minutes: z.int().nonnegative(),
     number: z.int().min(1).meta({ description: "The lesson's number in its chapter" }),
     screen: firstQuestionSchema,
   })

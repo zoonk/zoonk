@@ -343,7 +343,7 @@ struct LanguageUnitContent: View {
 
         if unit.canTestOut {
           Button {
-            router.open(.testOut(chapterId: unit.unit.chapterId))
+            router.open(.testOut(.start(.chapter(unit.unit.chapterId))))
           } label: {
             ListRow(
               Text(

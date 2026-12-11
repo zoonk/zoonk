@@ -4,7 +4,7 @@ import { answerTimeZoneSchema } from "../learner/contract";
 const MAX_QUOTE_LENGTH = 64;
 
 /** Names the numbers a proposal shows: it changes whenever its `effect` does, whoever wrote it. */
-export const planChangeQuoteSchema = z
+const planChangeQuoteSchema = z
   .string()
   .max(MAX_QUOTE_LENGTH)
   .meta({
@@ -13,7 +13,7 @@ export const planChangeQuoteSchema = z
     id: "PlanChangeQuote",
   });
 
-export type PlanChangeQuote = z.infer<typeof planChangeQuoteSchema>;
+type PlanChangeQuote = z.infer<typeof planChangeQuoteSchema>;
 
 /**
  * swift-openapi-generator clients leave out a required key whose value is null, so an absent quote

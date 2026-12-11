@@ -31,7 +31,6 @@ describe(getPublicLibraryLesson, () => {
 
     expect(result).toMatchObject({
       description: lesson.description,
-      estimatedMinutes: lesson.estimatedMinutes,
       firstScreen: {
         guess: true,
         kind: "choice",

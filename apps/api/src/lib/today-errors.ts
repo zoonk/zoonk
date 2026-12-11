@@ -1,4 +1,3 @@
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { type GoalTodayResult } from "@zoonk/core/view-models/today/get-today";
 import { createErrorResponse, httpStatus } from "./api-errors";
 import { studySessionError } from "./study-session-errors";
@@ -7,13 +6,11 @@ export const todayErrorCodes = {
   /** A learner with no active goal has no Today yet: native apps open onboarding on this code. */
   noGoal: "NO_ACTIVE_GOAL",
   planNotReady: "PLAN_NOT_READY",
-  suggestedGoalAlreadyAnswered: "SUGGESTED_GOAL_ALREADY_ANSWERED",
 } as const;
 
-function noGoalError(suggestedGoal: SuggestedGoalView | null) {
+function noGoalError() {
   return createErrorResponse({
     code: todayErrorCodes.noGoal,
-    details: { suggestedGoal },
     message: "Start a goal to plan your days",
     status: httpStatus.notFound,
   });
@@ -30,7 +27,7 @@ function planNotReadyError(goal: Extract<GoalTodayResult, { status: "preparing" 
 
 export function todayUnavailableError(result: Exclude<GoalTodayResult, { status: "ready" }>) {
   if (result.status === "noGoal") {
-    return noGoalError(result.suggestedGoal);
+    return noGoalError();
   }
 
   if (result.status === "preparing") {

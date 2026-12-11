@@ -193,11 +193,11 @@ describe("Saved lessons", () => {
 
     const input = { goalId: goal.id, lessonId: lesson.id };
 
-    await expect(getLearnerSummary()).resolves.toMatchObject({ places: { savedLessons: false } });
+    await expect(getLearnerSummary()).resolves.toMatchObject({ places: { lessons: false } });
 
     await saveLesson({ ...input, saved: true });
 
-    await expect(getLearnerSummary()).resolves.toMatchObject({ places: { savedLessons: true } });
+    await expect(getLearnerSummary()).resolves.toMatchObject({ places: { lessons: true } });
 
     await Promise.all([
       prisma.savedLesson.create({ data: { ...input, title: "Another save", userId: stranger.id } }),
@@ -221,6 +221,6 @@ describe("Saved lessons", () => {
     ).resolves.toStrictEqual([expect.objectContaining({ userId: stranger.id })]);
 
     await expect(prisma.savedLesson.count({ where: { userId: user.id } })).resolves.toBe(0);
-    await expect(getLearnerSummary()).resolves.toMatchObject({ places: { savedLessons: false } });
+    await expect(getLearnerSummary()).resolves.toMatchObject({ places: { lessons: false } });
   });
 });

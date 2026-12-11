@@ -78,8 +78,7 @@ extension CourseChapter {
     language: "en",
     lessonCount: 2,
     lessons: [
-      CourseOutlineLesson(
-        estimatedMinutes: 6, id: "00000000-0000-7000-8000-000000000005", title: "The Sun")
+      CourseOutlineLesson(id: "00000000-0000-7000-8000-000000000005", title: "The Sun")
     ],
     level: .beginner,
     objectives: ["Name the planets"],

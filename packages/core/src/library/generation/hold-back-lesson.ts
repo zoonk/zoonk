@@ -77,10 +77,7 @@ export async function moveOnWithoutLesson(
 export async function readHeldPlanIds(tx: TransactionClient, holdKey: string): Promise<string[]> {
   const losses = await tx.planChange.findMany({
     select: { planId: true },
-    where: {
-      kind: { in: ["coverageChanged", "estimateUpdated"] },
-      payload: { equals: holdKey, path: ["lessonHoldKey"] },
-    },
+    where: { kind: "coverageChanged", payload: { equals: holdKey, path: ["lessonHoldKey"] } },
   });
 
   return [...new Set(losses.map((loss) => loss.planId))];

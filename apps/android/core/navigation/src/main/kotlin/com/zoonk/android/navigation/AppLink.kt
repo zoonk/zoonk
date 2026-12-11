@@ -130,12 +130,16 @@ object AppLink {
                         AppRoute.Mistakes
                     }
 
+                    "lessons" -> {
+                        AppRoute.Lessons(saved = query["tab"] == "saved")
+                    }
+
                     "saved-lessons" -> {
-                        AppRoute.SavedLessons
+                        AppRoute.Lessons(saved = true)
                     }
 
                     "completed-lessons" -> {
-                        AppRoute.CompletedLessons
+                        AppRoute.Lessons()
                     }
 
                     "certificates" -> {
@@ -300,7 +304,7 @@ object AppLink {
                     }
 
                     "test-out" -> {
-                        AppRoute.TestOut(chapterId = second, sessionId = session)
+                        AppRoute.TestOut(testOutId = second, sessionId = session)
                     }
 
                     "challenge" -> {

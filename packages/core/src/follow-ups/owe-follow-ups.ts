@@ -10,16 +10,11 @@ function getFollowUpKey(followUp: FollowUp): string {
   switch (followUp.kind) {
     case "placeExamSkills":
       return followUp.input.id;
-    case "settleSessionPlan":
-      return followUp.input.sessionId;
+    case "settleTestOutPlans":
+      return followUp.input.testOutId;
     case "settleSessionDay":
       return followUp.input.blockId ?? followUp.input.removalId ?? followUp.input.sessionId;
     case "judgeGoalAudience":
-      return followUp.input.offerAt
-        ? `${followUp.input.goalId}:offer:${followUp.input.offerAt}`
-        : followUp.input.goalId;
-    case "refreshPlanSuggestion":
-      return followUp.input.focus ? `balanced:${followUp.input.goalId}` : followUp.input.goalId;
     case "prepareGoalWarmUp":
     case "prepareMockSupply":
     case "catchUpMockReplan":
@@ -33,8 +28,6 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.goalId;
     case "replenishLevelTestChecks":
       return `${followUp.input.goalId}:${followUp.input.level}`;
-    case "prepareLevelTestOut":
-      return followUp.input.attemptId;
     case "preparePlacementItems":
       return followUp.input.goalId;
     case "writeSecondTake":

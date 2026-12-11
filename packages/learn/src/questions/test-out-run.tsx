@@ -6,8 +6,7 @@ import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebrat
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useExtracted } from "next-intl";
-import { useMemo, useState, useTransition } from "react";
-import { type UnsentAnswers } from "../_components/save-error";
+import { useState, useTransition } from "react";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps } from "../_components/steps";
 import { TaskMeta } from "../_components/task-meta";
@@ -16,23 +15,26 @@ import { useSkippedLessonsSentences } from "../plan/use-skipped-lessons-sentence
 import { ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
-import { clearAnswerDraft, keepDraftRequestId } from "./_utils/answer-draft";
 import {
   type ChoiceQuestionAnswer,
   type ChoiceQuestionView,
   ChoiceQuestionsRun,
 } from "./choice-questions-run";
+import { ItemSetStimulus } from "./item-set-stimulus";
 import { useTestOutAside, useTestOutRule } from "./test-out-aside";
 import { UndoButton } from "./undo-button";
 
 export type TestOutOutcome =
   | (ProgressCelebration & {
+      /** Fewer than `total` when the learner stopped early. */
+      answered: number;
       /** For its undo; null when nothing was skipped. */
       changeId: string | null;
       correct: number;
       finishedChapter: FinishedChapter | null;
       passed: boolean;
       skippedLessons: number;
+      /** The test's questions. */
       total: number;
     })
   | null;
@@ -44,7 +46,9 @@ export type TestOutRecord = Omit<GradedTestOut, keyof ProgressCelebration | "fin
 };
 
 export type TestOutTest = {
-  passMark: number;
+  /** Answers already saved. */
+  answered: number;
+  id: string;
   questions: ChoiceQuestionView[];
   trueFalseLabels: TrueFalseLabels;
 };
@@ -53,43 +57,68 @@ function useResultDetail({ outcome, undone }: { outcome: GradedTestOut; undone: 
   const t = useExtracted();
   const { back } = useSkippedLessonsSentences();
 
-  if (!outcome.passed) {
-    return t("The chapter stays in your plan, and your answers help it start at the right level.");
-  }
-
   if (undone) {
     return back(outcome.skippedLessons);
   }
 
+  if (!outcome.passed && outcome.skippedLessons === 0) {
+    return t(
+      "These lessons stay in your plan, and your answers help them start in the right place.",
+    );
+  }
+
   return t({
-    description: 'The learner passed this chapter\'s test. "It" is the chapter.',
+    description:
+      'The learner passed this test. "It" is what the test covered: a chapter or a level.',
     message:
       "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}",
     values: { lessons: outcome.skippedLessons },
   });
 }
 
-function ResultStep({ outcome, undone }: { outcome: GradedTestOut; undone: boolean }) {
+function useResultTitle(outcome: GradedTestOut) {
   const t = useExtracted();
+
+  if (outcome.passed) {
+    return t("You passed the test");
+  }
+
+  return outcome.answered < outcome.total
+    ? t("Your answers are saved")
+    : t("Not yet, and that's fine");
+}
+
+function useResultFacts({ answered, correct, total }: GradedTestOut) {
+  const t = useExtracted();
+
+  if (answered < total) {
+    return [
+      t("{answered, number} of {total, number} answered", { answered, total }),
+      t("{correct, number} right", { correct }),
+    ];
+  }
+
+  return [
+    t(
+      "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}",
+      { correct, total },
+    ),
+  ];
+}
+
+function ResultStep({ outcome, undone }: { outcome: GradedTestOut; undone: boolean }) {
   const detail = useResultDetail({ outcome, undone });
+  const title = useResultTitle(outcome);
+  const facts = useResultFacts(outcome);
 
   return (
     <StepCard aria-live="polite" role="status">
       <StepHeader>
-        <StepTitle>
-          {outcome.passed ? t("You passed the test") : t("Not yet, and that's fine")}
-        </StepTitle>
+        <StepTitle>{title}</StepTitle>
         <StepDetail>{detail}</StepDetail>
       </StepHeader>
 
-      <TaskMeta
-        facts={[
-          t(
-            "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}",
-            { correct: outcome.correct, total: outcome.total },
-          ),
-        ]}
-      />
+      <TaskMeta facts={facts} />
     </StepCard>
   );
 }
@@ -166,92 +195,87 @@ function TestOutResult({
 }
 
 function TestOutQuestions({
-  chapterTitle,
   closeHref,
-  draftKey,
-  lessonsLeft,
+  finishFailures,
+  finishing,
+  lessonsAhead,
+  onAnswer,
   onFinish,
-  pending,
   test,
-  unsent,
+  title,
 }: {
-  chapterTitle: string;
   closeHref: string;
-  draftKey?: string;
-  lessonsLeft: number | null;
-  onFinish: (answers: ChoiceQuestionAnswer[]) => void;
-  pending: boolean;
+  finishFailures: number;
+  finishing: boolean;
+  lessonsAhead: number;
+  onAnswer: (answer: ChoiceQuestionAnswer) => Promise<boolean>;
+  onFinish: () => void;
   test: TestOutTest;
-  unsent: UnsentAnswers<ChoiceQuestionAnswer[]> | null;
+  /** What the test covers: a chapter's name, or a language and its level. */
+  title: string;
 }) {
   const t = useExtracted();
-  const { label, rule } = useTestOutRule(test.passMark);
-  const aside = useTestOutAside({ chapterTitle, lessonsLeft, rule });
+  const { label, rule } = useTestOutRule(lessonsAhead);
+  const aside = useTestOutAside({ lessonsAhead, rule, title });
 
   return (
     <ChoiceQuestionsRun
+      answered={test.answered}
       aside={aside}
-      draftKey={draftKey}
-      header={{
-        closeHref,
-        screen: "test-out",
-        title: t("Test: {chapter}", { chapter: chapterTitle }),
-      }}
+      finishFailures={finishFailures}
+      finishing={finishing}
+      header={{ closeHref, screen: "test-out", title: t("Test: {chapter}", { chapter: title }) }}
       hint={(question) => (question === test.questions[0] ? label : null)}
+      renderMedia={(question) =>
+        question.set && (
+          <ItemSetStimulus askedIn={`${test.id}:${question.itemId}`} set={question.set} />
+        )
+      }
+      onAnswer={onAnswer}
       onFinish={onFinish}
-      pending={pending}
       questions={test.questions}
       trueFalseLabels={test.trueFalseLabels}
-      unsent={unsent}
     />
   );
 }
 
 export function TestOutRun({
   buddy,
-  chapterTitle,
   closeHref,
-  draftKey,
-  lessonsLeft = null,
-  onSubmit,
+  lessonsAhead = 0,
+  onAnswer,
+  onFinish,
   onUndo,
   recorded = null,
   test,
+  title,
 }: {
   buddy?: LearnBuddy | null;
-  chapterTitle: string;
   closeHref: string;
-  draftKey?: string;
-  lessonsLeft?: number | null;
-  /**
-   * `requestId` is kept with the answers until graded, so a retry, even after a reload, counts the
-   * test once.
-   */
-  onSubmit: (input: {
-    answers: ChoiceQuestionAnswer[];
-    requestId: string;
-  }) => Promise<TestOutOutcome>;
+  lessonsAhead?: number;
+  /** Saves one answer; false when it wasn't saved. */
+  onAnswer: (answer: ChoiceQuestionAnswer) => Promise<boolean>;
+  /** Ends the test with the answers saved; null when it couldn't. */
+  onFinish: () => Promise<TestOutOutcome>;
   /** False when it didn't work. */
   onUndo: (changeId: string) => Promise<boolean>;
   recorded?: TestOutRecord | null;
   test: TestOutTest | null;
+  title: string;
 }) {
   const [outcome, setOutcome] = useState<GradedTestOut | null>(null);
-  const [unsent, setUnsent] = useState<UnsentAnswers<ChoiceQuestionAnswer[]> | null>(null);
+
+  // Every answer saved without a result: the finish didn't arrive, so it opens on its Try again.
+  const [failures, setFailures] = useState(() =>
+    test && test.answered >= test.questions.length ? 1 : 0,
+  );
+
   const [isPending, startTransition] = useTransition();
-  const ownId = useMemo(() => crypto.randomUUID(), []);
 
-  const submit = (answers: ChoiceQuestionAnswer[]) =>
+  const finish = () =>
     startTransition(async () => {
-      const requestId = draftKey ? keepDraftRequestId({ fallback: ownId, key: draftKey }) : ownId;
-      const graded = await onSubmit({ answers, requestId }).catch(() => null);
-
-      // Only graded answers clear the draft and its id, so a failed send retries as the same test.
-      if (graded && draftKey) {
-        clearAnswerDraft(draftKey);
-      }
-
-      setUnsent((last) => (graded ? null : { answers, failures: (last?.failures ?? 0) + 1 }));
+      const graded = await onFinish().catch(() => null);
+      setFailures((count) => (graded ? 0 : count + 1));
       setOutcome(graded);
     });
 
@@ -280,18 +304,20 @@ export function TestOutRun({
     );
   }
 
+  if (!test) {
+    return null;
+  }
+
   return (
-    test && (
-      <TestOutQuestions
-        chapterTitle={chapterTitle}
-        closeHref={closeHref}
-        draftKey={draftKey}
-        lessonsLeft={lessonsLeft}
-        onFinish={submit}
-        pending={isPending}
-        test={test}
-        unsent={unsent}
-      />
-    )
+    <TestOutQuestions
+      closeHref={closeHref}
+      finishFailures={failures}
+      finishing={isPending}
+      lessonsAhead={lessonsAhead}
+      onAnswer={onAnswer}
+      onFinish={finish}
+      test={test}
+      title={title}
+    />
   );
 }
