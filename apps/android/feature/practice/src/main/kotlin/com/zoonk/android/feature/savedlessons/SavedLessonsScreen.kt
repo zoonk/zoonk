@@ -158,7 +158,7 @@ private fun SavedLessonRow(
     }
 }
 
-/** Main's `NothingSaved`: where saving happens, drawn, over the one thing to do. */
+/** Main's `NothingSaved`: the one thing to do, over where saving happens, drawn. */
 @Composable
 private fun NothingSaved(
     store: CompletedLessonsStore,
@@ -166,17 +166,17 @@ private fun NothingSaved(
 ) {
     val completed by store.lessons[CompletedLessonsQuery(goalId)].collectShown()
 
-    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+        Text(
+            stringResource(R.string.savedlessons_empty),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         BookmarkHint(
             completed.value
                 ?.`data`
                 ?.firstOrNull()
                 ?.title,
-        )
-        Text(
-            stringResource(R.string.savedlessons_empty),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }

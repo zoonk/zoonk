@@ -24,7 +24,7 @@
     <string name="savedlessons_saved_named">%1$s 저장됨</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">저장 해제</string>
-    <!-- On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed. -->
+    <!-- On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">아무 레슨에서나 북마크를 눌러 보세요.</string>
     <string name="savedlessons_no_longer_available">더 이상 이용할 수 없음</string>
     <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->

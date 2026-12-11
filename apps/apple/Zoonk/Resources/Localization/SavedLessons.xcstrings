@@ -647,7 +647,7 @@
       }
     },
     "Tap the bookmark in any lesson." : {
-      "comment" : "On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed.",
+      "comment" : "On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

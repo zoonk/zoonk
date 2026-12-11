@@ -24,7 +24,7 @@
     <string name="savedlessons_saved_named">「%1$s」は保存済み</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">保存を解除する</string>
-    <!-- On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed. -->
+    <!-- On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">どのレッスンでもブックマークをタップしてください。</string>
     <string name="savedlessons_no_longer_available">利用できなくなりました</string>
     <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->
