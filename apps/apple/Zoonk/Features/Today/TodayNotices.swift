@@ -377,17 +377,7 @@ struct TodayUploadRequestSection: View {
       String(
         localized: "Upload the official text or guide you study from so your lessons follow it.",
         table: "Today", comment: "Why the goal's official source is asked for")
-    case (.unverified, _):
-      isNotice
-        ? String(
-          localized:
-            "What we found didn't match the exam's details. Upload the official notice so your plan follows the real exam.",
-          table: "Today", comment: "Why the exam notice is asked for")
-        : String(
-          localized:
-            "What we found didn't match the exam's details. Upload the official guide so your plan follows the real exam.",
-          table: "Today", comment: "Why a language certificate's official guide is asked for")
-    case (.noOfficialSource, _):
+    case (.unverified, _), (.noOfficialSource, _):
       isNotice
         ? String(
           localized: "Upload the notice so your plan follows the real exam.", table: "Today",

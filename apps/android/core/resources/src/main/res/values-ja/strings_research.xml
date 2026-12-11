@@ -15,8 +15,6 @@
   "research_source_action": "12508eade39b3ab67f75b2c313d950286c8c0a9957625bd263f57d2572531b7d",
   "research_source_body": "968bd98beddb510f900a762185b875fe5cbf161d8eb0f411c20a3f2ceb5ba58a",
   "research_source_title": "626d4dd90d20d5b31bcd5af6fad69b75d669e2d60fdef1a170c2fc867eb8cb17",
-  "research_unverified_guide_body": "dbb454bf3ebb9e5fd460f01302d80b0ce2dd95fb494818594d50628dc4e69fca",
-  "research_unverified_notice_body": "afabf7cdebe68f4d6aba6f9048bba0c7a531be262b8183e6f6157d657d2eeb76",
   "research_unverified_title": "7f3862f9db800e63dfb27504488900a1c28c8b377873633c62e5ed4ab3f0a6d3",
   "research_upload_label": "0c0e75ed0e1b9238a275522810da540f2192e85b6a6a83a8ba83900d85a6bd66",
   "research_upload_open": "77dbb6f71fa431056fe61753813c3f327a4bc657434281a6b226deef4f340881",
@@ -47,8 +45,6 @@
     <string name="research_guide_body">実際の試験に沿った学習計画にするため、公式ガイドをアップロードしてください。</string>
     <string name="research_guide_action">公式ガイドをアップロードする</string>
     <string name="research_unverified_title">試験の詳細を確認できませんでした</string>
-    <string name="research_unverified_notice_body">見つかった情報は、試験の詳細と一致しませんでした。実際の試験に沿った学習計画にするため、公式の要項をアップロードしてください。</string>
-    <string name="research_unverified_guide_body">見つかった情報は、試験の詳細と一致しませんでした。実際の試験に沿った学習計画にするため、公式ガイドをアップロードしてください。</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">変更点</string>
 </resources>

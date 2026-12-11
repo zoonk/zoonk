@@ -11593,19 +11593,14 @@ msgid "{document, select, notice {Upload the notice} other {Upload the official 
 msgstr "{document, select, notice {要項をアップロードする} other {公式ガイドをアップロードする}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "cB_KEz"
-msgid "{document, select, notice {What we found didn't match the exam's details. Upload the official notice so your plan follows the real exam.} other {What we found didn't match the exam's details. Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {見つかった情報が試験の詳細と一致しませんでした。実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。} other {見つかった情報が試験の詳細と一致しませんでした。実際の試験に沿った学習計画にするために、公式ガイドをアップロードしてください。}}"
+msgctxt "OqDyDx"
+msgid "{document, select, notice {Upload the notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
+msgstr "{document, select, notice {実際の試験に沿った学習計画にするために、要項をアップロードしてください。} other {実際の試験に沿った学習計画にするために、公式ガイドをアップロードしてください。}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "A41MLb"
 msgid "We couldn't confirm the exam's details"
 msgstr "試験の詳細を確認できませんでした"
-
-#: src/research/upload-request-card.tsx
-msgctxt "OqDyDx"
-msgid "{document, select, notice {Upload the notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {実際の試験に沿った学習計画にするために、要項をアップロードしてください。} other {実際の試験に沿った学習計画にするために、公式ガイドをアップロードしてください。}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "zCVbez"

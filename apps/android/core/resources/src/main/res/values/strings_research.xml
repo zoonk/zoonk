@@ -22,8 +22,6 @@
     <string name="research_guide_body">Upload the official guide so your plan follows the real exam.</string>
     <string name="research_guide_action">Upload the official guide</string>
     <string name="research_unverified_title">We couldn\'t confirm the exam\'s details</string>
-    <string name="research_unverified_notice_body">What we found didn\'t match the exam\'s details. Upload the official notice so your plan follows the real exam.</string>
-    <string name="research_unverified_guide_body">What we found didn\'t match the exam\'s details. Upload the official guide so your plan follows the real exam.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">What changed</string>
 </resources>

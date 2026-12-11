@@ -15,8 +15,6 @@
   "research_source_action": "809140b2ad87e6358ac7724cdf144ee2deaa8917a1234c3642eae5f4536a30b7",
   "research_source_body": "1a907fbe86ddfaa79172950cfe56e2f9d98f6da57c7d31fdc6cd1a3df2f07ff1",
   "research_source_title": "57240de621a72d5265cf84d147f00f7bf81adbd959dd9417a35bb0f85da40124",
-  "research_unverified_guide_body": "ae626932b8661836ae8741e906a64b65b4768af2c826fe136d92590434748c81",
-  "research_unverified_notice_body": "42543ec8d96102e3d8a070c838089338147ac015c1d4e051babfec01840a21fa",
   "research_unverified_title": "9eee45462c2dc40990f695c7d7cc81f74436232deb5250c65f0f6e142024cdfb",
   "research_upload_label": "fa1fd2a2e1df3397170325b9a9e7c9471d2eaa05a76033184e96d904f148942a",
   "research_upload_open": "92a94c5dc03abd6b3a80dc494a3084aa923032a54422b059a7b740240f317506",
@@ -47,8 +45,6 @@
     <string name="research_guide_body">Importe le guide officiel pour que ton plan corresponde à l’examen réel.</string>
     <string name="research_guide_action">Importer le guide officiel</string>
     <string name="research_unverified_title">Nous n’avons pas pu confirmer les détails de l’examen</string>
-    <string name="research_unverified_notice_body">Ce que nous avons trouvé ne correspond pas aux détails de l’examen. Importe l’avis officiel pour que ton plan corresponde à l’examen réel.</string>
-    <string name="research_unverified_guide_body">Ce que nous avons trouvé ne correspond pas aux détails de l’examen. Importe le guide officiel pour que ton plan corresponde à l’examen réel.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Ce qui a changé</string>
 </resources>

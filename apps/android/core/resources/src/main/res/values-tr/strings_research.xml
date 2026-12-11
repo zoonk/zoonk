@@ -15,8 +15,6 @@
   "research_source_action": "faf282a1c5cd7871a26fa66af0192cefb7ff764ee114707e09b17c5fb8066404",
   "research_source_body": "6f0cf201d04aacae6338e5e52e6a4050658c3954384fef03b31e9e668144c0d7",
   "research_source_title": "c90c409535638ed555f632b03e912952794e4baf454d4b4bf5bfcb7de494ef9b",
-  "research_unverified_guide_body": "7adee235e1d383e2fd7c8b510e1fc6a9a1e9f2bb499b4e2c5fad1f8094010012",
-  "research_unverified_notice_body": "c912b34ce1e080d584e3e27e3c873d240a9d5bffd02cbfe5834d532a42913e20",
   "research_unverified_title": "ffaeb2eeab20a26ef919f532a8507e9b3adda56b3d3f05e06bbc85266f9cf3f9",
   "research_upload_label": "b35df3052490ce78d1ace6f63c8b735afee5a65726e597f8cf27ee74cee6065e",
   "research_upload_open": "a0d785463f8e0ac2ab58ca337e30cfaac11c26f30cec7be2112f8305af2b9527",
@@ -47,8 +45,6 @@
     <string name="research_guide_body">Planının gerçek sınava uygun olması için resmî kılavuzu yükle.</string>
     <string name="research_guide_action">Resmî kılavuzu yükle</string>
     <string name="research_unverified_title">Sınavın ayrıntılarını doğrulayamadık</string>
-    <string name="research_unverified_notice_body">Bulduğumuz bilgiler sınavın ayrıntılarıyla uyuşmadı. Planının gerçek sınava uygun olması için resmî ilanı yükle.</string>
-    <string name="research_unverified_guide_body">Bulduğumuz bilgiler sınavın ayrıntılarıyla uyuşmadı. Planının gerçek sınava uygun olması için resmî kılavuzu yükle.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Neler değişti</string>
 </resources>

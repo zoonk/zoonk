@@ -15,8 +15,6 @@
   "research_source_action": "3669874040d1afac0528d372206400423e1b9cffce40539dbc6572291082d591",
   "research_source_body": "53b35150ac0a7739668b3eb0d4bb96ec6f0ce1a6c2d4b327c7eca90d922451df",
   "research_source_title": "3682a7e04c8af7f598554d06e7c5931a5e6660b9e46be81b4fb701e8fd0a0d34",
-  "research_unverified_guide_body": "7c97ef3052cd66a3f0e0080b628d9742a13b37d280c632f1fe2e3d934b95ce5b",
-  "research_unverified_notice_body": "2abffd39b1e5293b601ca6cefefcd882de2f3e2f7cb0718d844e087c76d8a858",
   "research_unverified_title": "bace9b7eaface638cf362f93c15c706eac882b6af8eb4e7d4690c706f1092680",
   "research_upload_label": "434bbde7256a59d2c828f32511ba0bc21eed38989890c0ac097313ff6dcbb2a9",
   "research_upload_open": "c124f941aff606aa4f3c64dde5dc0d06b7b19bf63d73539baf14f66972f40347",
@@ -47,8 +45,6 @@
     <string name="research_guide_body">Prześlij oficjalny informator, żeby twój plan był zgodny z wymaganiami egzaminu.</string>
     <string name="research_guide_action">Prześlij oficjalny informator</string>
     <string name="research_unverified_title">Nie udało nam się potwierdzić szczegółów egzaminu</string>
-    <string name="research_unverified_notice_body">To, co znaleźliśmy, nie zgadzało się ze szczegółami egzaminu. Prześlij oficjalne ogłoszenie, żeby twój plan był zgodny z wymaganiami egzaminu.</string>
-    <string name="research_unverified_guide_body">To, co znaleźliśmy, nie zgadzało się ze szczegółami egzaminu. Prześlij oficjalny informator, żeby twój plan był zgodny z wymaganiami egzaminu.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Co się zmieniło</string>
 </resources>

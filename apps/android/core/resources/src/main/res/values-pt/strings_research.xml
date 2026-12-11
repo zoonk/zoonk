@@ -15,8 +15,6 @@
   "research_source_action": "2b5b2d22c251a4f84e7eb09f5f75d9dfb3a2b0e35a10bac8c52c5a141f03c5c4",
   "research_source_body": "a1c9e05211e3a8533dc68cce7a7227afdba9cc99ece9f4286ecd2efea0152336",
   "research_source_title": "8f3553f098ac403ec94aa3315345ba5803a144a29897528a32859f8f0dbbb503",
-  "research_unverified_guide_body": "4f839ca5bf10c38fc1b8f3f169fad103fc9a4b3a1403d382c7b2137fc14600c4",
-  "research_unverified_notice_body": "0ad3ccc245e97a0219114cdffbab3d7a7c1cb610cb59efe70ec92687057e3fbc",
   "research_unverified_title": "2333093f409f6eff4d71b9c607545cc5a90ee3f909b4f6a3cf0d945d88ec4964",
   "research_upload_label": "8a07cd54f512ac3e23bfd4feb781d22879531842fbb0f10849d9e0dd9d970469",
   "research_upload_open": "6baacff59dc284ebdc7101f021dc6035b25b8d7171ab610cc9d74e0a5ba104c9",
@@ -47,8 +45,6 @@
     <string name="research_guide_body">Envie o guia oficial para que seu plano siga a prova real.</string>
     <string name="research_guide_action">Enviar o guia oficial</string>
     <string name="research_unverified_title">A gente não conseguiu confirmar os detalhes da prova</string>
-    <string name="research_unverified_notice_body">O que a gente encontrou não corresponde aos detalhes da prova. Envie o edital para que seu plano siga a prova real.</string>
-    <string name="research_unverified_guide_body">O que a gente encontrou não corresponde aos detalhes da prova. Envie o guia oficial para que seu plano siga a prova real.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">O que mudou</string>
 </resources>

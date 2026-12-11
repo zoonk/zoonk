@@ -15,8 +15,6 @@
   "research_source_action": "5ecfcaf5804e87bd497904082991eda928cfa8dfaf1813fbf948d0c9522edd3e",
   "research_source_body": "653110f94a231a849c2e9090f7b7e9d7db584855a87454e2884bfaeb3585e097",
   "research_source_title": "c726c941fd7e347566da9ffce260b76fcd56631c1634db9ebf6fe69e8008f140",
-  "research_unverified_guide_body": "dfd3368bef0e1625397d6007519bba7cb0c37458d3b8a41dea2a143cc0f5ce24",
-  "research_unverified_notice_body": "7a2b898ebd89b1c0fbabff0e46a74ae9045d77ef7280bc91516cb54fc29666cc",
   "research_unverified_title": "b98d52e7af3c051f452e91de55491c314cc16c10bfe045bc1ef4af150f309a26",
   "research_upload_label": "923fbaca86a9c535433682c2ee031435dea76d6d0e8eff52f179786c95385e34",
   "research_upload_open": "00035ae0ecab1cfcbdc8ac6470f7b033534251d44cf18f93f69733e6d2be3209",
@@ -47,8 +45,6 @@
     <string name="research_guide_body">Carica la guida ufficiale per avere un piano in linea con l’esame.</string>
     <string name="research_guide_action">Carica la guida ufficiale</string>
     <string name="research_unverified_title">Non siamo riusciti a confermare i dettagli dell’esame</string>
-    <string name="research_unverified_notice_body">Quello che abbiamo trovato non corrispondeva ai dettagli dell’esame. Carica il bando ufficiale per avere un piano in linea con l’esame.</string>
-    <string name="research_unverified_guide_body">Quello che abbiamo trovato non corrispondeva ai dettagli dell’esame. Carica la guida ufficiale per avere un piano in linea con l’esame.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Cos’è cambiato</string>
 </resources>
