@@ -135,6 +135,17 @@ const TJPB_TI_SPECIALTIES = [
 
 const TJPB_SPECIALTIES = ["Judiciária", ...TJPB_TI_SPECIALTIES, "Contabilidade"];
 
+/** CACD 2026's written tests of the second phase, each with two tasks (item 6.2). */
+const CACD_WRITTEN_TESTS = [
+  "Língua Portuguesa",
+  "Língua Inglesa",
+  "História do Brasil",
+  "Geografia",
+  "Política Internacional",
+  "Economia",
+  "Direito",
+];
+
 /** The documents production read for the Canadian private pilot exam, which it saved with no sections or formats. */
 const TRANSPORT_CANADA_DOCUMENTS = [
   {
@@ -199,6 +210,14 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         // A later item of the block the notice gives every TI specialty, so each one keeps all of it.
         { kind: "topic", subject: "Infraestrutura de TI", topic: "Engenharia de requisitos" },
         { kind: "topic", subject: "Governança de TI", topic: "Engenharia de requisitos" },
+        // Item 10.7: the case study is on the specific knowledge of each candidate's own specialty.
+        {
+          count: 1,
+          drawsOn: "Conhecimentos Específicos",
+          kind: "writtenTask",
+          lines: 30,
+          points: 40,
+        },
       ],
     },
     id: "tjpb-2026-analista-specialties",
@@ -572,8 +591,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { group: "P2", kind: "group", subject: "Linguística" },
         { group: "P2", kind: "group", subject: "Ciência Política" },
         { kind: "noChoice" },
-        { count: 2, kind: "writtenTask", lines: 20, points: 15 },
-        { count: 1, kind: "writtenTask", lines: 50, points: 30 },
+        // Both are on "conhecimentos específicos do cargo", the subjects of P2.
+        { count: 2, drawsOn: "P2", kind: "writtenTask", lines: 20, points: 15 },
+        { count: 1, drawsOn: "P2", kind: "writtenTask", lines: 50, points: 30 },
         { count: 3, kind: "writtenTasks" },
         {
           kind: "topic",
@@ -1007,6 +1027,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { count: 2, kind: "writtenTask", lines: 60, points: 30 },
         { count: 2, kind: "writtenTask", lines: 40, points: 20 },
         { count: 1, kind: "writtenTask", lines: 60, points: 50 },
+        ...CACD_WRITTEN_TESTS.map((name) => ({ kind: "writtenTest" as const, name, tasks: 2 })),
       ],
     },
     id: "cacd-2026-full-notice",
