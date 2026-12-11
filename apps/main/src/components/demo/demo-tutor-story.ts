@@ -18,9 +18,12 @@ const ASKED_AT = "2026-11-18T18:30:00.000Z";
 
 const NUMBERS = { added: 5, class: 20, grown: 10_000, start: 40_000 };
 
-type Asked = "another" | "customers" | "practice" | "why";
+type Asked = "another" | "customers" | "light" | "practice" | "why";
 
-/** One learner on their percent change lesson: why it works, another example, more practice. */
+/**
+ * One learner on their percent change lesson (why it works, another example, more practice), one
+ * on a lesson about light, and one starting a business.
+ */
 export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
   const number = new Intl.NumberFormat(getFormattingLocale(locale));
@@ -64,6 +67,19 @@ export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
       question: t({
         description: "An example question a learner asks the study buddy, on a public page.",
         message: "I bake cakes at home. How do I find my first customers?",
+      }),
+    },
+    light: {
+      answer: t({
+        description:
+          "An example answer from the study buddy on a public page, in the conversation shown there, beside a lesson asking whether light is a wave or a particle. Markdown is allowed.",
+        message:
+          "Sure. Electrons do it too. Send them through two slits one at a time, and each lands as a single dot, like a particle. After thousands, the dots form **stripes**, the way waves do.",
+      }),
+      planChange: null,
+      question: t({
+        description: "An example question a learner asks the study buddy, on a public page.",
+        message: "Can you give me another example?",
       }),
     },
     practice: {

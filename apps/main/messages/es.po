@@ -4398,6 +4398,42 @@ msgctxt "marketing.K6MS1P"
 msgid "A jacket costs 80 after a 20% discount. What did it cost before?"
 msgstr "Una chaqueta cuesta 80 después de un descuento del 20%. ¿Cuánto costaba antes?"
 
+#. The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.
+#: src/components/demo/demo-practice-story.ts
+msgctxt "marketing.gyCrH8"
+msgid "2 × 4"
+msgstr ""
+
+#. An answer in an example linear algebra practice exam on a public page.
+#: src/components/demo/demo-practice-story.ts
+msgctxt "marketing.oUWADl"
+msgid "No"
+msgstr ""
+
+#. Why an answer is right, in an example linear algebra practice exam's review on a public page.
+#: src/components/demo/demo-practice-story.ts
+msgctxt "marketing.6WpqPq"
+msgid "Multiply the main diagonal and subtract the other one: 2 × 3 − 1 × 4 = 2."
+msgstr ""
+
+#. An example question in a linear algebra class's practice exam, on a public page.
+#: src/components/demo/demo-practice-story.ts
+msgctxt "marketing.q2WS-z"
+msgid "What is the determinant of the 2 × 2 matrix with rows (2, 1) and (4, 3)?"
+msgstr ""
+
+#. An example question in a linear algebra class's practice exam, on a public page.
+#: src/components/demo/demo-practice-story.ts
+msgctxt "marketing.gWWcs4"
+msgid "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
+msgstr ""
+
+#. An example question in a linear algebra class's practice exam, on a public page.
+#: src/components/demo/demo-practice-story.ts
+msgctxt "marketing.TlaYCz"
+msgid "Can three vectors in a plane be linearly independent?"
+msgstr ""
+
 #. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
 #: src/components/demo/demo-study-story.ts
 msgctxt "marketing.Z5ayrt"
@@ -4501,6 +4537,12 @@ msgstr "Empieza por las personas que ya confían en ti: amistades, vecinos y ant
 msgctxt "marketing.ukQZsp"
 msgid "I bake cakes at home. How do I find my first customers?"
 msgstr "Horneo pasteles en casa. ¿Cómo encuentro a mis primeros clientes?"
+
+#. An example answer from the study buddy on a public page, in the conversation shown there, beside a lesson asking whether light is a wave or a particle. Markdown is allowed.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.xIM_2q"
+msgid "Sure. Electrons do it too. Send them through two slits one at a time, and each lands as a single dot, like a particle. After thousands, the dots form **stripes**, the way waves do."
+msgstr ""
 
 #. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
 #: src/components/demo/demo-tutor-story.ts
@@ -4712,25 +4754,8 @@ msgctxt "p4N05H"
 msgid "Upload"
 msgstr "Subir"
 
-#. Describes a mind map picture for screen readers: {title} is its title, {ideas} its numbered parts.
-#: src/components/marketing/example-mind-map.tsx
-msgctxt "marketing.0i9cX-"
-msgid "A hand-drawn mind map of {title}: {ideas}."
-msgstr "Un mapa mental dibujado a mano sobre {title}: {ideas}."
-
-#: src/components/marketing/example-switch.tsx
-msgctxt "jzFcrt"
-msgid "Scroll left"
-msgstr "Desplazar hacia la izquierda"
-
-#: src/components/marketing/example-switch.tsx
-msgctxt "-lsh8v"
-msgid "Scroll right"
-msgstr "Desplazar hacia la derecha"
-
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/feature-tree.tsx
-#: src/components/marketing/marketing-page.tsx
 #: src/components/marketing/solution-page.tsx
 #: src/components/marketing/solutions-index.tsx
 #: src/components/pricing/studio-plans.tsx
@@ -4739,9 +4764,7 @@ msgctxt "marketing.npIkqE"
 msgid "Start free, no account needed."
 msgstr "Empieza gratis, sin necesidad de una cuenta."
 
-#. Heading above cards linking to other features.
 #: src/components/marketing/feature-page.tsx
-#: src/components/marketing/marketing-sections.tsx
 msgctxt "marketing.RiVjCF"
 msgid "See also"
 msgstr "Ver también"
@@ -4750,14 +4773,12 @@ msgstr "Ver también"
 #: src/components/marketing/feature-tree.tsx
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-page.tsx
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.ZXp0z1"
 msgid "Features"
 msgstr "Funciones"
 
 #: src/components/marketing/feature-page.tsx
-#: src/components/marketing/marketing-page.tsx
 #: src/components/marketing/solution-page.tsx
 msgctxt "marketing.iES0bT"
 msgid "See prices"
@@ -5088,12 +5109,6 @@ msgctxt "marketing.OWvbBp"
 msgid "Career change: what do I need to learn?"
 msgstr "Cambio de carrera: ¿qué necesito aprender?"
 
-#. The Career change page's headline, under the page's name, as a visitor changing careers would ask it.
-#: src/components/marketing/marketing-heroes.ts
-msgctxt "marketing.yai9Lj"
-msgid "What do I need to learn?"
-msgstr "¿Qué necesito aprender?"
-
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.L3HTxE"
 msgid "Certificates for each course and level you finish."
@@ -5115,23 +5130,11 @@ msgctxt "marketing.o2mCCf"
 msgid "Exam prep: where do I even start?"
 msgstr "Preparación para el examen: ¿por dónde empiezo?"
 
-#. The Exam prep page's headline, under the page's name, as a visitor studying for an exam would ask it.
-#: src/components/marketing/marketing-heroes.ts
-msgctxt "marketing.-dNxQg"
-msgid "Where do I even start?"
-msgstr "¿Por dónde empiezo?"
-
 #. The Grow your business page's headline, as a business owner would ask it.
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.0AO6c0"
 msgid "Grow your business: what should I learn first?"
 msgstr "Hacer crecer mi negocio: ¿qué debería aprender primero?"
-
-#. The Grow your business page's headline, under the page's name, as a business owner would ask it.
-#: src/components/marketing/marketing-heroes.ts
-msgctxt "marketing.wvF5Ex"
-msgid "What should I learn first?"
-msgstr "¿Qué debería aprender primero?"
 
 #. The Language learning page's headline, as a visitor learning a language would ask it.
 #: src/components/marketing/marketing-heroes.ts
@@ -5139,23 +5142,11 @@ msgctxt "marketing.q7TSts"
 msgid "Language learning: when will I actually speak?"
 msgstr "Aprender un idioma: ¿cuándo podré hablarlo de verdad?"
 
-#. The Language learning page's headline, under the page's name, as a visitor learning a language would ask it.
-#: src/components/marketing/marketing-heroes.ts
-msgctxt "marketing.zsTgVX"
-msgid "When will I actually speak?"
-msgstr "¿Cuándo voy a hablar de verdad?"
-
 #. The page's headline for learning any subject, as a curious visitor would ask it.
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.amnVpB"
 msgid "Learn any subject: where do I begin?"
 msgstr "Aprender cualquier materia: ¿por dónde empiezo?"
-
-#. The headline of the page for learning any subject, under the page's name, as a curious visitor would ask it.
-#: src/components/marketing/marketing-heroes.ts
-msgctxt "marketing.WFAi8m"
-msgid "Where do I begin?"
-msgstr "¿Por dónde empiezo?"
 
 #. The Mind map maker page's headline, over the box where a visitor types a topic or adds their notes to get a mind map.
 #: src/components/marketing/marketing-heroes.ts
@@ -5184,12 +5175,6 @@ msgstr "Un tutor personal para el ejercicio que estás resolviendo."
 msgctxt "marketing.TkxW1q"
 msgid "School and college: how do I keep up?"
 msgstr "Escuela y universidad: ¿cómo puedo seguir el ritmo?"
-
-#. The School and college page's headline, under the page's name, as a student would ask it.
-#: src/components/marketing/marketing-heroes.ts
-msgctxt "marketing.X3o3IC"
-msgid "How do I keep up?"
-msgstr "¿Cómo sigo el ritmo?"
 
 #. The Ask a question page's headline, over the box where a visitor types a question or adds a photo of a page; the answer is a short lesson.
 #: src/components/marketing/marketing-heroes.ts
@@ -5234,7 +5219,6 @@ msgid "Menu"
 msgstr "Menú"
 
 #: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-page.tsx
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/solution-page.tsx
 #: src/components/marketing/solutions-index.tsx
@@ -5559,11 +5543,6 @@ msgctxt "marketing.nUT0Lv"
 msgid "Tools"
 msgstr ""
 
-#: src/components/marketing/marketing-sections.tsx
-msgctxt "marketing.AhtRHB"
-msgid "Explore the features"
-msgstr "Explorar las funciones"
-
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/solutions-index.tsx
 #: src/components/public/goal-form.tsx
@@ -5575,12 +5554,6 @@ msgstr "Quiero"
 msgctxt "marketing.rbrahO"
 msgid "Close"
 msgstr "Cerrar"
-
-#. Under a picture of the app on a public page: says the picture is an example, then what it shows, such as “Example · Physics”.
-#: src/components/marketing/marketing-stage.tsx
-msgctxt "marketing.02TuzS"
-msgid "Example · {what}"
-msgstr "Ejemplo · {what}"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.0l4U_E"
