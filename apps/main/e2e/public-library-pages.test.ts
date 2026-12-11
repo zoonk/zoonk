@@ -174,23 +174,28 @@ async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; p
 test.describe("public Library chapter page", () => {
   test("keeps the way back's chevron once the title scrolls under the bar", async ({ page }) => {
     const { chapterPath, id } = await createLibraryCourse();
+    const title = page.getByRole("heading", { level: 1, name: `Inside the atom ${id}` });
 
     await page.setViewportSize({ height: 400, width: 390 });
     await page.goto(chapterPath);
-    await expect(
-      page.getByRole("heading", { level: 1, name: `Inside the atom ${id}` }),
-    ).toBeVisible();
+
+    await expect(title).toBeVisible();
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
     const bar = page.locator('[data-slot="page-top-bar"]');
+
     await expect(bar.getByText(`Inside the atom ${id}`)).toBeVisible();
 
-    const chevron = bar
-      .getByRole("link", { name: /^Back to/ })
-      .locator(":scope > span")
-      .first();
-    await expect.poll(async () => (await chevron.boundingBox())?.width ?? 0).toBeGreaterThan(8);
+    const back = bar.getByRole("link", { name: /^Back to/u });
+    const chevron = back.locator(":scope > span").first();
+
+    async function chevronWidth() {
+      const box = await chevron.boundingBox();
+      return box?.width ?? 0;
+    }
+
+    await expect.poll(chevronWidth).toBeGreaterThan(8);
   });
 });
 
