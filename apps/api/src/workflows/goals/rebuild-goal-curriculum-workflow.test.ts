@@ -37,7 +37,7 @@ describe(rebuildGoalCurriculumWorkflow, () => {
     ).resolves.toMatchObject({ buildFailedAt: expect.any(Date) });
   });
 
-  it("waits for the research owed with it before rebuilding", async () => {
+  it("doesn't rebuild while research owed with it is still running after ten minutes", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ kind: "exam", planRevealedAt: null, userId: user.id });
     await planFixture({ goalId: goal.id });
@@ -55,15 +55,27 @@ describe(rebuildGoalCurriculumWorkflow, () => {
       data: { input: { goalId: goal.id }, key: goal.id, kind: "researchGoal", userId: user.id },
     });
 
-    vi.mocked(sleep).mockImplementationOnce(async () => {
-      await prisma.followUp.deleteMany({ where: { userId: user.id } });
+    let waitedMs = 0;
+
+    vi.mocked(sleep).mockImplementation(async (duration) => {
+      waitedMs += Number(String(duration).slice(0, -1)) * 1000;
+
+      // Research ends 20 minutes in, and a newer ask replaces this one, so its run ends there.
+      if (waitedMs >= 20 * 60 * 1000) {
+        await prisma.followUp.deleteMany({ where: { kind: "researchGoal", userId: user.id } });
+
+        await prisma.followUp.update({
+          data: { revision: { increment: 1 } },
+          where: { id: followUp.id },
+        });
+      }
     });
 
     await expect(
       rebuildGoalCurriculumWorkflow({ followUp, goalId: goal.id }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    expect(sleep).toHaveBeenCalledExactlyOnceWith("10s");
+    expect(waitedMs).toBeGreaterThanOrEqual(20 * 60 * 1000);
   });
 
   it.each(["done", "replaced"] as const)(

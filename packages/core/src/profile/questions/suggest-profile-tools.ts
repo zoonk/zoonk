@@ -9,7 +9,7 @@ import { type OwedFollowUp } from "../../follow-ups/follow-up-contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { loadProfileQuestionState, savedProfileAnswer } from "./_utils/profile-question-state";
 import { PROFILE_CONTENT } from "./profile-options";
-import { MAX_PROFILE_FAVORITES_LENGTH } from "./profile-question-contract";
+import { MAX_PROFILE_FAVORITES_LENGTH } from "./profile-question-rules";
 
 type ToolsTask = Extract<OwedFollowUp, { kind: "suggestProfileTools" }>;
 

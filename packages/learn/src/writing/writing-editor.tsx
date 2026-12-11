@@ -1,9 +1,7 @@
 "use client";
 
-import {
-  MAX_ESSAY_CHARACTERS,
-  type WritingPrompt,
-} from "@zoonk/core/exams/essays/writing-contract";
+import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
+import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
 import { countWritingLines } from "@zoonk/core/exams/essays/writing-lines";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";

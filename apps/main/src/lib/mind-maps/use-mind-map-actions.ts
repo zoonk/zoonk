@@ -9,11 +9,6 @@ import {
   type GoalMindMapsView,
   type MindMapStatus,
   type SaveMindMapInput,
-  chapterMindMapSchema,
-  chapterMindMapStatusSchema,
-  goalMindMapGenerationsSchema,
-  goalMindMapsSchema,
-  savedMindMapStateSchema,
 } from "@zoonk/core/mind-maps/mind-map-contract";
 import {
   type MindMapActions,
@@ -22,6 +17,7 @@ import {
   type MindMapRequestOutcome,
 } from "@zoonk/learn/mind-maps/mind-maps-screen";
 import { type MindMapReaderActions } from "@zoonk/player/mind-maps/mind-map-reader";
+import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { useMemo } from "react";
@@ -85,74 +81,77 @@ async function requestMindMap(target: {
   return { status: "failed" };
 }
 
-async function readMindMap(target: {
+/** The answers' checks load with a request, so a page that only links to a map doesn't carry them. */
+function loadMindMapContract() {
+  return safeAsync(() => import("@zoonk/core/mind-maps/mind-map-contract"));
+}
+
+type MindMapContract = NonNullable<Awaited<ReturnType<typeof loadMindMapContract>>["data"]>;
+
+async function readChecked<Answer>({
+  read,
+  request,
+}: {
+  read: (contract: MindMapContract, json: unknown) => Answer | undefined;
+  request: () => Promise<Response | null>;
+}): Promise<Answer | null> {
+  const contract = loadMindMapContract();
+  const response = await request();
+
+  if (!response?.ok) {
+    return null;
+  }
+
+  const json: unknown = await response.json().catch(() => null);
+  const { data: loaded } = await contract;
+  return (loaded && read(loaded, json)) ?? null;
+}
+
+function readMindMap(target: {
   chapterId: string;
   goalId: string;
 }): Promise<ChapterMindMapView | null> {
-  const response = await getFromBrowser(chapterPath(target));
-
-  if (!response?.ok) {
-    return null;
-  }
-
-  const json: unknown = await response.json().catch(() => null);
-  return chapterMindMapSchema.safeParse(json).data ?? null;
+  return readChecked({
+    read: (contract, json) => contract.chapterMindMapSchema.safeParse(json).data,
+    request: () => getFromBrowser(chapterPath(target)),
+  });
 }
 
-async function readMindMapStatus(target: {
+function readMindMapStatus(target: {
   chapterId: string;
   goalId: string;
 }): Promise<MindMapStatus | null> {
-  const response = await getFromBrowser(`${chapterPath(target)}/status`);
-
-  if (!response?.ok) {
-    return null;
-  }
-
-  const json: unknown = await response.json().catch(() => null);
-  return chapterMindMapStatusSchema.safeParse(json).data?.status ?? null;
+  return readChecked({
+    read: (contract, json) => contract.chapterMindMapStatusSchema.safeParse(json).data?.status,
+    request: () => getFromBrowser(`${chapterPath(target)}/status`),
+  });
 }
 
-async function listMindMaps(goalId: string): Promise<GoalMindMapsView | null> {
-  const response = await getFromBrowser(`${goalPath(goalId)}/mind-maps`);
-
-  if (!response?.ok) {
-    return null;
-  }
-
-  const json: unknown = await response.json().catch(() => null);
-  return goalMindMapsSchema.safeParse(json).data ?? null;
+function listMindMaps(goalId: string): Promise<GoalMindMapsView | null> {
+  return readChecked({
+    read: (contract, json) => contract.goalMindMapsSchema.safeParse(json).data,
+    request: () => getFromBrowser(`${goalPath(goalId)}/mind-maps`),
+  });
 }
 
-async function requestAllMindMaps(goalId: string): Promise<GoalMindMapGenerations | null> {
-  const response = await postFromBrowser({ path: `${goalPath(goalId)}/mind-maps/generations` });
-
-  if (!response?.ok) {
-    return null;
-  }
-
-  const json: unknown = await response.json().catch(() => null);
-  return goalMindMapGenerationsSchema.safeParse(json).data ?? null;
+function requestAllMindMaps(goalId: string): Promise<GoalMindMapGenerations | null> {
+  return readChecked({
+    read: (contract, json) => contract.goalMindMapGenerationsSchema.safeParse(json).data,
+    request: () => postFromBrowser({ path: `${goalPath(goalId)}/mind-maps/generations` }),
+  });
 }
 
-async function saveMindMap({
+function saveMindMap({
   goalId,
   input,
 }: {
   goalId: string;
   input: SaveMindMapInput;
 }): Promise<boolean | null> {
-  const response = await postFromBrowser({
-    body: input,
-    path: `${goalPath(goalId)}/mind-maps/saved`,
+  return readChecked({
+    read: (contract, json) => contract.savedMindMapStateSchema.safeParse(json).data?.saved,
+    request: () => postFromBrowser({ body: input, path: `${goalPath(goalId)}/mind-maps/saved` }),
   });
-
-  if (!response?.ok) {
-    return null;
-  }
-
-  const json: unknown = await response.json().catch(() => null);
-  return savedMindMapStateSchema.safeParse(json).data?.saved ?? null;
 }
 
 async function readLessonMaps(target: {

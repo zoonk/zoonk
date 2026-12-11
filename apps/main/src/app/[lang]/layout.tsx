@@ -11,6 +11,7 @@ import {
 } from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
 import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
+import { TimeZoneCookieScript } from "@zoonk/ui/components/time-zone-cookie-script";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { PageStyles, PageStylesRoot } from "@zoonk/ui/page-styles/page-styles-root";
@@ -27,7 +28,6 @@ import { AuthChangeReload } from "./auth-change-reload";
 import { LearnerSummarySync } from "./learner-summary-sync";
 import { PaletteRequestReset } from "./palette-request-reset";
 import { SignedInHintScript } from "./signed-in-hint-script";
-import { TimeZoneCookieScript } from "./time-zone-cookie-script";
 import { UsageNoticeScript } from "./usage-notice-script";
 import "#dev-styles";
 

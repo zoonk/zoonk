@@ -1,8 +1,10 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import { type NumericEntry, type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
+import { type DomainShareSubject } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit";
 import { isUsableBlueprint } from "@zoonk/core/library/exams/blueprint-content";
+import { listShareSubjects } from "@zoonk/core/library/exams/domain-shares";
 import { getFormatShares } from "@zoonk/core/library/exams/format-shares";
 import { getMarkingPenalty } from "@zoonk/core/library/exams/marking-penalty";
 import { toMaterialTopicName } from "@zoonk/core/library/exams/material-topics";
@@ -35,6 +37,11 @@ type ExpectedFact =
   | { kind: "group"; subject: string; group: string }
   | { kind: "subjectGroups"; subject: string; groups: string[] }
   | { kind: "groupedSubjects"; groups: string[] }
+  /**
+   * The part's official domains sit where the domain-share read asks about them, as the part's
+   * headings or as the subjects it seats, whichever level the reading picked.
+   */
+  | { kind: "domains"; domains: string[]; part: string }
   | { kind: "choice"; options: string[]; partOf?: string; take?: number }
   /** Every candidate sits every subject: no subject is an option of a choice. */
   | { kind: "noChoice" }
@@ -71,6 +78,8 @@ type ExpectedFact =
   | { kind: "sharedClock" }
   /** Every written section's tasks added up. */
   | { kind: "writtenTasks"; count: number }
+  /** The written test named so keeps at least this many of its tasks. */
+  | { kind: "writtenTest"; name: string; tasks: number }
   | WrittenTaskFact;
 
 type WrittenTask = {
@@ -129,6 +138,7 @@ type Reading = {
       })
     | null;
   questionCount: number | null;
+  shareSubjects: DomainShareSubject[];
   subjects: (Pick<ExtractionEvalOutput["subjects"][number], "name" | "questions" | "topics"> & {
     choiceGroup?: string | null;
     group?: string | null;
@@ -286,6 +296,24 @@ function hasGroupedSubjects({
   );
 }
 
+function hasDomains({
+  fact,
+  reading,
+}: {
+  fact: Extract<ExpectedFact, { kind: "domains" }>;
+  reading: Reading;
+}): boolean {
+  const part = normalizeString(fact.part);
+
+  return reading.shareSubjects.some(
+    ({ headings, name }) =>
+      normalizeString(name).includes(part) &&
+      fact.domains.every((domain) =>
+        headings.some((heading) => normalizeString(heading) === normalizeString(domain)),
+      ),
+  );
+}
+
 function hasChoice({
   fact,
   reading,
@@ -344,6 +372,7 @@ const MOCK_FACT_KINDS = [
   "sharedClock",
   "writtenTask",
   "writtenTasks",
+  "writtenTest",
   "finalShare",
   "listeningParts",
   "markingRow",
@@ -534,7 +563,7 @@ function drawsOn({
   const found = findTaskSubjects({ names: task.subjects ?? [], subjects: reading.subjects });
 
   if (fact.drawsOn === null) {
-    return found.length === 0;
+    return found.every((subject) => subject.questions === null);
   }
 
   const wanted = normalizeString(fact.drawsOn);
@@ -609,6 +638,13 @@ function isMockFactFound({ fact, reading }: { fact: MockFact; reading: Reading }
           .flatMap((section) => section.tasks ?? [])
           .reduce((total, task) => total + task.count, 0) === fact.count
       );
+    case "writtenTest":
+      return sections.some(
+        (section) =>
+          section.kind === "written" &&
+          normalizeString(section.name).includes(normalizeString(fact.name)) &&
+          (section.tasks ?? []).length >= fact.tasks,
+      );
     case "tools":
       return sections.some((section) =>
         normalizeString(section.tools ?? "").includes(normalizeString(fact.mentions)),
@@ -680,6 +716,8 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
       return reading.subjects.every((subject) => !subject.choiceGroup);
     case "groupedSubjects":
       return hasGroupedSubjects({ fact, reading });
+    case "domains":
+      return hasDomains({ fact, reading });
     case "format":
       return hasFormat({ fact, reading });
     case "testedLanguage":
@@ -698,6 +736,8 @@ function fromExtraction(output: ExtractionEvalOutput): Reading {
     ...output,
     formats: output.formats.map((format, index) => ({ ...format, share: shares[index] })),
     questionCount: output.edition.questionCount,
+    // Where the share read finds a part's domains is decided on the checked reading.
+    shareSubjects: listShareSubjects(output.kept),
     testedLanguage: output.testedLanguage?.language ?? null,
   };
 }
@@ -709,6 +749,7 @@ function fromKept({ kept }: ExtractionEvalOutput): Reading {
     formats: kept.structure.formats,
     mock: kept.structure.mock,
     questionCount: kept.edition.questionCount,
+    shareSubjects: listShareSubjects(kept),
     subjects: kept.structure.subjects,
     testedLanguage: kept.structure.testedLanguage?.language ?? null,
   };

@@ -201,6 +201,31 @@ describe("a code runner in a language our servers run", () => {
     expect(requests[2]).not.toBe(requests[0]);
   });
 
+  it("sends the input lines, and asks under a new request once the input changed", async () => {
+    const sent: { input: readonly string[]; requestId: string }[] = [];
+    const outcomes: CodeRunOutcome[] = [{ status: "offline" }];
+
+    openJava(
+      async ({ input, requestId }) => {
+        sent.push({ input, requestId });
+        return outcomes.shift() ?? printed("Hello\n");
+      },
+      { ...javaRunner, fields: { ...javaRunner.fields, input: ["Ana"] } },
+    );
+
+    await runButton().click();
+
+    await expect.element(page.getByText("Running Java code needs a connection.")).toBeVisible();
+
+    await page.getByRole("textbox", { name: "Input" }).fill("Bo");
+    await page.getByRole("button", { name: "Try again" }).click();
+
+    await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+
+    expect(sent.map((request) => request.input)).toStrictEqual([["Ana"], ["Bo"]]);
+    expect(sent[1]?.requestId).not.toBe(sent[0]?.requestId);
+  });
+
   it("asks again under the same request after the server failed, and under a new one once it answered", async () => {
     const requests: string[] = [];
     const outcomes: CodeRunOutcome[] = [{ status: "serverError" }, { status: "unavailable" }];

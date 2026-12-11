@@ -7,7 +7,6 @@ import { useOpenStop } from "@/lib/session/use-stop-taps";
 import {
   type CollectionOpens,
   type MilestoneWinsPage,
-  milestoneWinsResponseSchema,
 } from "@zoonk/core/milestones/collection-contract";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import {
@@ -41,6 +40,8 @@ function hrefOf(opens: Exclude<CollectionOpens, { kind: "stop" }>): string {
 }
 
 async function readWins(cursor: string): Promise<MilestoneWinsPage | null> {
+  const contract = safeAsync(() => import("@zoonk/core/milestones/collection-contract"));
+
   const response = await getFromBrowser(
     `/v1/me/milestones/wins?cursor=${encodeURIComponent(cursor)}`,
   );
@@ -49,11 +50,9 @@ async function readWins(cursor: string): Promise<MilestoneWinsPage | null> {
     return null;
   }
 
-  const { data } = await safeAsync(async () =>
-    milestoneWinsResponseSchema.parse(await response.json()),
-  );
-
-  return data ?? null;
+  const { data: body } = await safeAsync<unknown>(() => response.json());
+  const { data: schemas } = await contract;
+  return schemas?.milestoneWinsResponseSchema.safeParse(body).data ?? null;
 }
 
 export function CollectionClient({

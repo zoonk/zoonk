@@ -13,6 +13,7 @@
       "entry": [
         "scripts/agents/guard-command.mts",
         "scripts/agents/guard-delegation.mts",
+        "scripts/agents/guard-pr-push.mts",
         "scripts/pr/prove-reporter-playwright.mts",
         "scripts/pr/prove-reporter-vitest.mts",
         "scripts/worktree/claude-create.mts",

@@ -1,5 +1,6 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { type UserMemory, listUserMemory } from "@/data/users/list-user-memory";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDay, toWords } from "@/lib/format";
 import { type MemoryCategory } from "@zoonk/db/enums";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
@@ -49,7 +50,8 @@ function FactStatement({ fact }: { fact: MemoryFactRow }) {
   );
 }
 
-function FactRow({ fact, userId }: { fact: MemoryFactRow; userId: string }) {
+async function FactRow({ fact, userId }: { fact: MemoryFactRow; userId: string }) {
+  const timeZone = await getAdminTimeZone();
   const origin = ORIGINS[fact.origin];
 
   return (
@@ -62,8 +64,8 @@ function FactRow({ fact, userId }: { fact: MemoryFactRow; userId: string }) {
             facts={[
               origin.label,
               fact.status !== "active" && toWords(fact.status),
-              formatDate(fact.createdAt),
-              fact.expiresAt && `expires ${formatDate(fact.expiresAt)}`,
+              formatDate(fact.createdAt, { timeZone }),
+              fact.expiresAt && `expires ${formatDate(fact.expiresAt, { timeZone })}`,
             ]}
           />
         </span>

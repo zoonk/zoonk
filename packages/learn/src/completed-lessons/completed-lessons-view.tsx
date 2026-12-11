@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  COMPLETED_LESSON_PAGE_SIZE,
   type CompletedLesson,
   type CompletedLessonFilter,
 } from "@zoonk/core/completed-lessons/contract";
+import { COMPLETED_LESSON_PAGE_SIZE } from "@zoonk/core/completed-lessons/page-size";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

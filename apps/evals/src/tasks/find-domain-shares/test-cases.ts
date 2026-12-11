@@ -1,70 +1,13 @@
 import { type TestCase } from "@/lib/types";
+import { FE_DOCUMENTS, SAT_DOCUMENTS } from "../extract-exam-blueprint/test-cases";
 import { type DomainSharesEvalInput, type ShareSubject } from "./generate";
+import { FE_READING, SAT_HEADINGS_READING, SAT_SUBJECTS_READING } from "./stored-readings";
 import { type DomainSharesExpected } from "./task";
 
 type DomainSharesCase = TestCase<DomainSharesExpected, DomainSharesEvalInput>;
 
 /** Each heading with its stated range: the midpoint is its weight. */
 type Range = [heading: string, min: number, max: number];
-
-const SAT_DOCUMENTS = [
-  {
-    title: "SAT Weekend Student Guide",
-    url: "https://satsuite.collegeboard.org/media/pdf/sat-student-guide.pdf",
-  },
-  {
-    title: "Assessment Framework for the Digital SAT Suite",
-    url: "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf",
-  },
-  {
-    title: "The Digital SAT Suite of Assessments Specifications Overview",
-    url: "https://satsuite.collegeboard.org/media/pdf/digital-sat-test-spec-overview.pdf",
-  },
-  {
-    title: "SAT Suite Test Dates and Deadlines – SAT Suite | College Board",
-    url: "https://satsuite.collegeboard.org/sat/dates-deadlines",
-  },
-  {
-    title: "How the SAT Is Structured – SAT Suite | College Board",
-    url: "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
-  },
-  {
-    title: "SAT Registration and Test Day Checklist",
-    url: "https://satsuite.collegeboard.org/media/pdf/digital-sat-registration-test-day-guide.pdf",
-  },
-  {
-    title: "SAT Suite Important Dates Flyer",
-    url: "https://satsuite.collegeboard.org/media/pdf/sat-suite-calendar-flyer.pdf",
-  },
-];
-
-const FE_DOCUMENTS = [
-  {
-    title: "NCEES Examinee Guide (November 2026)",
-    url: "https://ncees.org/wp-content/uploads/2026/11/NCEESExamGuide_November-2026_3.pdf",
-  },
-  { title: "FE Exam | NCEES", url: "https://ncees.org/exams/fe-exam/" },
-  {
-    title: "FE Civil CBT Exam Specifications",
-    url: "https://ncees.org/wp-content/uploads/2022/09/FE-Civil-CBT-specs-1.pdf",
-  },
-  {
-    title: "FE Mechanical CBT Exam Specifications",
-    url: "https://ncees.org/wp-content/uploads/FE-Mechanical-CBT-specs.pdf",
-  },
-  {
-    title: "FE Electrical and Computer CBT Exam Specifications",
-    url: "https://ncees.org/wp-content/uploads/FE-Electrical-and-Computer-CBT-specs.pdf",
-  },
-  {
-    title: "FE Chemical CBT Exam Specifications",
-    url: "https://ncees.org/wp-content/uploads/FE-Che-CBT-specs.pdf",
-  },
-  {
-    title: "FE Other Disciplines CBT Exam Specifications",
-    url: "https://ncees.org/wp-content/uploads/2022/09/FE-Other-Disciplines-CBT-specs.pdf",
-  },
-];
 
 const FE_CIVIL: Range[] = [
   ["Mathematics and Statistics", 8, 12],
@@ -233,14 +176,19 @@ export const TEST_CASES: DomainSharesCase[] = [
       documents: SAT_DOCUMENTS,
       exam: "SAT",
       language: "en",
-      subjects: [
-        toSubject({
-          name: "Reading and Writing",
-          questions: null,
-          weights: SAT_SHARES["Reading and Writing"],
-        }),
-        toSubject({ name: "Math", questions: null, weights: SAT_SHARES.Math }),
-      ],
+      reading: SAT_HEADINGS_READING,
+    },
+  },
+  {
+    expected: SAT_SHARES,
+    id: "sat-domains-as-subjects",
+    language: "en",
+    origin: "production",
+    userInput: {
+      documents: SAT_DOCUMENTS,
+      exam: "SAT",
+      language: "en",
+      reading: SAT_SUBJECTS_READING,
     },
   },
   {
@@ -256,6 +204,13 @@ export const TEST_CASES: DomainSharesCase[] = [
         toSubject({ name, questions: 110, weights: toWeights(ranges) }),
       ),
     },
+  },
+  {
+    expected: { Mechanical: toWeights(FE_MECHANICAL) },
+    id: "fe-stored-reading",
+    language: "en",
+    origin: "production",
+    userInput: { documents: FE_DOCUMENTS, exam: "FE Exam", language: "en", reading: FE_READING },
   },
   {
     expected: SPLIT_POINTS_SHARES,

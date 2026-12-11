@@ -1,0 +1,1 @@
+export const MAX_LESSON_QUESTION_LENGTH = 2000;

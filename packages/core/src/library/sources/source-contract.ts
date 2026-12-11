@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SOURCE_READ_STATUSES } from "./source-read-status";
 
 const BYTES_PER_MB = 1024 * 1024;
 
@@ -9,7 +10,7 @@ export const MAX_SOURCE_UPLOAD_BYTES = MAX_UPLOAD_SIZE_MB * BYTES_PER_MB;
 export const PAGE_BREAK = "\f";
 
 /** Moves on when a change to how pages are read changes their text, not what the page says. */
-export const SOURCE_READ_VERSION = 1;
+export const SOURCE_READ_VERSION = 2;
 
 export const DOCX_CONTENT_TYPE =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -51,7 +52,7 @@ export function isSourceUploadContentType(value: string): value is SourceUploadC
 }
 
 export const sourceReadStatusSchema = z
-  .enum(["reading", "readable", "unreadable"])
+  .enum(SOURCE_READ_STATUSES)
   .meta({
     description:
       "Whether the source is still being read, has readable text, or has no readable text",

@@ -1,6 +1,7 @@
 import {
   activityContentFixtures,
   engineModeFixtures,
+  programInputFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -143,6 +144,80 @@ describe("computing activities", () => {
 
     await expect.element(page.getByText("You said 6, and it was.")).toBeVisible();
 
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
+  it("code tracer: marks each input line as the step that reads it runs", async () => {
+    openActivity({ content: programInputFixtures.codeTracer, template: "codeTracer" });
+    const rows = page.getByRole("list", { name: "Input" }).getByRole("listitem");
+
+    await expect.element(page.getByText("Before the first line", { exact: true })).toBeVisible();
+    await expect.element(rows.nth(0)).not.toHaveTextContent("Read");
+
+    await stepForward(1);
+
+    await expect.element(rows.nth(0)).toHaveTextContent("teaRead on this step");
+    await expect.element(rows.nth(1)).not.toHaveTextContent("Read");
+
+    await stepForward(1);
+
+    await expect.element(rows.nth(0)).toHaveTextContent("teaRead");
+    await expect.element(rows.nth(1)).toHaveTextContent("3Read on this step");
+
+    await page.getByRole("button", { name: "Step back" }).click();
+
+    await expect.element(rows.nth(0)).toHaveTextContent("teaRead on this step");
+    await expect.element(rows.nth(1)).not.toHaveTextContent("Read");
+
+    await page.getByRole("button", { name: "Step back" }).click();
+
+    await expect.element(page.getByText("Before the first line", { exact: true })).toBeVisible();
+    await expect.element(rows.nth(0)).not.toHaveTextContent("Read");
+  });
+
+  it("code runner: a run on the learner's own input answers nothing until the input is reset", async () => {
+    openActivity({ content: programInputFixtures.codeRunner, template: "codeRunner" });
+    const input = page.getByRole("textbox", { name: "Input" });
+
+    await editableLine(3).fill('print(f"{quantity} x {product}")');
+    await input.fill("milk\n2");
+    await page.getByRole("button", { name: "Run" }).click();
+
+    await expect.element(page.getByText("2 x milk")).toBeVisible();
+
+    await expect
+      .element(
+        page.getByText("This output is for your input. Reset the input to check your answer."),
+      )
+      .toBeVisible();
+
+    await expect.element(page.getByRole("button", { name: "Check" })).toBeDisabled();
+
+    await page.getByRole("button", { name: "Reset input" }).click();
+
+    await expect.element(input).toHaveValue("tea\n3");
+
+    await expect
+      .element(page.getByText("You changed the input. Run it again to see the new output."))
+      .toBeVisible();
+
+    await page.getByRole("button", { name: "Run" }).click();
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
+  it("code runner: blank lines after the activity's input still check the answer", async () => {
+    openActivity({ content: programInputFixtures.codeRunner, template: "codeRunner" });
+    const input = page.getByRole("textbox", { name: "Input" });
+
+    await editableLine(3).fill('print(f"{quantity} x {product}")');
+    await input.fill("tea\n3\n\n");
+
+    await expect.element(input).toHaveValue("tea\n3\n\n");
+    await expect.element(page.getByRole("button", { name: "Reset input" })).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "Run" }).click();
     await checkActivity();
     await expectVerdict("Correct!");
   });

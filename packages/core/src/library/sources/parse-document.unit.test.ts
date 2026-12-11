@@ -51,6 +51,17 @@ function rewriteName({ from, to, zip }: { from: string; to: number[]; zip: Uint8
 }
 
 describe(parseDocument, () => {
+  it("keeps stacked PDF table counts separate and preserves a number on one line", async () => {
+    const parsed = await parseDocument({
+      bytes: await readFixture("stacked-counts.pdf"),
+      contentType: PDF_CONTENT_TYPE,
+    });
+
+    expect(parsed.text).toContain("| Physics Chemistry Biology | 14 13 13 |");
+    expect(parsed.text).toContain("| Same line | 123456 |");
+    expect(parsed.text).toContain("| 10 | Wrapped row number |");
+  });
+
   it("reads a Word file as text", async () => {
     const parsed = await parseDocument({
       bytes: await readFixture("notice.docx"),

@@ -1,6 +1,6 @@
 "use client";
 
-import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { AboutYouQuestionSkeleton } from "@zoonk/learn/profile-questions/about-you-question-screen";
 import { useParams } from "next/navigation";
 

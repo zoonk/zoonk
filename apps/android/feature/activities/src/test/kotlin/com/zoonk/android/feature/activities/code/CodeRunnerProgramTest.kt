@@ -62,4 +62,26 @@ class CodeRunnerProgramTest {
     fun marksSupplementaryCharactersWithoutSplittingASurrogatePair() {
         assertEquals(OutputDifference(1..2, 1..2), firstOutputDifference("a😀b", "a😁b"))
     }
+
+    @Test
+    fun blankLinesAtTheEndLeaveTheActivitysInput() {
+        val activity = listOf("tea", "3")
+
+        assertEquals(activity, inputLines("tea\n3", activity))
+        assertEquals(activity, inputLines("tea\n3\n", activity))
+        assertEquals(activity, inputLines("tea\n3\n\n", activity))
+        assertEquals(listOf("tea", "", "3"), inputLines("tea\n\n3", activity))
+        assertEquals(listOf("", "tea", "3"), inputLines("\ntea\n3", activity))
+        assertEquals(listOf("tea", "3", " "), inputLines("tea\n3\n ", activity))
+        assertEquals(listOf("tea"), inputLines("tea", activity))
+        assertEquals(emptyList<String>(), inputLines("tea\n", emptyList()))
+    }
+
+    @Test
+    fun cutsTheInputToWhatARunMaySend() {
+        val activity = listOf("tea", "3")
+
+        assertEquals(MAX_INPUT_LINES, inputLines(List(150) { "x" }.joinToString("\n"), activity).size)
+        assertEquals(listOf("x".repeat(MAX_INPUT_LINE_LENGTH)), inputLines("x".repeat(1500), activity))
+    }
 }

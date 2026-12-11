@@ -4,7 +4,7 @@ import {
   getUsageRule,
 } from "../../../packages/core/src/entitlements/limits.ts";
 /* oxlint-disable no-console -- The runner reads the seeded route from stdout. */
-import { PROFILE_QUESTIONS } from "../../../packages/core/src/profile/questions/profile-question-contract.ts";
+import { PROFILE_QUESTIONS } from "../../../packages/core/src/profile/questions/profile-question-rules.ts";
 import { type Goal, type Plan, prisma } from "../../../packages/db/src/index.ts";
 import { goalFixture, planFixture } from "../../../packages/testing/src/fixtures/goals.ts";
 import {

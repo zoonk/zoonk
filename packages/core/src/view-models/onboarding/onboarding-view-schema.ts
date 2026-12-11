@@ -8,7 +8,7 @@ import {
   languageAimViewSchema,
   languageReasonViewSchema,
 } from "../../language/aims/language-aim-schemas";
-import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { profileQuestionsResponseSchema } from "../../profile/questions/profile-question-view-schemas";
 import {
   ONBOARDING_QUESTIONS,

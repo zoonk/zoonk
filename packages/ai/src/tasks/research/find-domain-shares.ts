@@ -11,7 +11,13 @@ import { type ResearchDocument, toDocumentParts } from "./research-documents";
  * Its own read, since the blueprint reading's schema is at the most states Gemini serves. On the
  * SAT, FE and a points-split notice run three times (28 Nov 2026), Flash-Lite and Luna read every
  * share right (Haiku 5.5 too, once), at $15.44/1k and $29.42/1k. Again at low, twice each (9 Dec
- * 2026), both read every share right, at $20.95/1k and $29.35/1k.
+ * 2026), both read every share right, at $20.95/1k and $29.35/1k. Reading the documents' text, as
+ * production does since 11 Dec 2026, on five cases three times (stored SAT and FE readings, the SAT's
+ * domains as subjects included), Flash-Lite read every share right and Luna missed one FE
+ * discipline once, at $11.39/1k and $4.44/1k. Sending each text whole, so a table at a long
+ * document's end is read (11 Dec 2026), the SAT case reads about 137k input tokens instead of 51k:
+ * Flash-Lite missed the SAT section's domains once in 20 runs and Luna one FE discipline once in
+ * 15, at $25.01/1k and $10.81/1k.
  */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna"] as const;
@@ -88,7 +94,14 @@ export async function findDomainShares({
         model,
         output: Output.object({ schema }),
         prompt: [
-          { content: [{ text: intro, type: "text" }, ...toDocumentParts(documents)], role: "user" },
+          {
+            content: [
+              { text: intro, type: "text" },
+              // A notice's domain table can sit at its end, past the usual length.
+              ...toDocumentParts(documents, { wholeText: true }),
+            ],
+            role: "user",
+          },
         ],
         providerOptions: buildProviderOptions({ fallbackModels, model, serviceTier, useFallback }),
         reasoning,

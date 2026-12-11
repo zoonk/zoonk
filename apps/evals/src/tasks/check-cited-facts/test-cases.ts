@@ -72,6 +72,15 @@ const EGE_MARKING_LINE =
 const EGE_NOT_WRITTEN =
   ", not counting its written tasks (essays, worked solutions and other long answers)";
 
+const CACD_PHASES =
+  "Primeira Fase: prova objetiva, constituída de questões do tipo CERTO ou ERRADO de Língua Portuguesa, História do Brasil, História Mundial, Geografia, Língua Inglesa, Política Internacional, Economia e Direito, de caráter eliminatório; … Segunda Fase: provas escritas de Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito e um idioma adicional (Língua Espanhola ou Língua Francesa), de caráter eliminatório e classificatório. … Primeira Fase: prova objetiva, constituída de questões do tipo CERTO ou ERRADO de Língua Portuguesa, História do Brasil, História Mundial, Geografia, Língua Inglesa, Política Internacional, Economia e Direito, de caráter eliminatório";
+
+const CACD_POLITICS =
+  "Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Política Internacional | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
+
+const CACD_LAW =
+  "Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Direito | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
+
 export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams>[] = [
   {
     expected: {
@@ -726,6 +735,82 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           passage:
             "Candidates sit two of the four science subjects (Biology, Chemistry, Physics, Earth Science), chosen at registration.",
           statement: 'Each candidate takes 3 of the options of "Science"',
+        },
+      ],
+    },
+  },
+  {
+    expected: {
+      supportedIds: [
+        "mock.sections.0",
+        "mock.sections.5.day",
+        "mock.sections.5.minutes",
+        "mock.sections.7.day",
+        "mock.sections.7.minutes",
+      ],
+    },
+    id: "multi-day-schedule-by-date-and-an-untimed-part",
+    language: "pt",
+    origin: "production",
+    userInput: {
+      facts: [
+        {
+          id: "mock.sections.0",
+          passage: CACD_PHASES,
+          statement: 'Part of the exam "Primeira Fase"',
+        },
+        {
+          id: "mock.sections.1",
+          passage: CACD_PHASES,
+          statement: 'Part of the exam "Terceira Fase"',
+        },
+        {
+          id: "mock.sections.5.day",
+          passage: CACD_POLITICS,
+          statement:
+            'Timed part of the exam "Prova escrita de Política Internacional" is on exam day 4: it takes place on 2026-05-02, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-04-26, 2026-05-02, 2026-05-03',
+        },
+        {
+          id: "mock.sections.5.minutes",
+          passage: CACD_POLITICS,
+          statement:
+            'Timed part of the exam "Prova escrita de Política Internacional" on 2026-05-02 lasts 300 minutes',
+        },
+        {
+          id: "mock.sections.6.day",
+          passage: CACD_POLITICS,
+          statement:
+            'Timed part of the exam "Prova escrita de Política Internacional" is on exam day 3: it takes place on 2026-04-26, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-04-26, 2026-05-02, 2026-05-03',
+        },
+        {
+          id: "mock.sections.6.minutes",
+          passage: CACD_POLITICS,
+          statement:
+            'Timed part of the exam "Prova escrita de Política Internacional" on 2026-05-02 lasts 240 minutes',
+        },
+        {
+          id: "mock.sections.7.day",
+          passage: CACD_LAW,
+          statement:
+            'Timed part of the exam "Prova escrita de Direito" is on exam day 5: it takes place on 2026-05-03, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-04-26, 2026-05-02, 2026-05-03',
+        },
+        {
+          id: "mock.sections.7.minutes",
+          passage: CACD_LAW,
+          statement:
+            'Timed part of the exam "Prova escrita de Direito" on 2026-05-03 lasts 300 minutes',
+        },
+        {
+          id: "mock.sections.8.day",
+          passage: CACD_LAW,
+          statement:
+            'Timed part of the exam "Prova escrita de Direito" is on exam day 5: it takes place on 2026-05-03, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-05-03',
+        },
+        {
+          id: "mock.sections.8.minutes",
+          passage: CACD_LAW,
+          statement:
+            'Timed part of the exam "Prova escrita de Direito" on 2026-05-02 lasts 300 minutes',
         },
       ],
     },

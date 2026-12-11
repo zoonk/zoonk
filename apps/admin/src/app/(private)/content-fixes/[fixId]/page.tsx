@@ -7,12 +7,11 @@ import {
 } from "@/components/admin-detail";
 import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
-import { StateMark } from "@/components/state-mark";
 import { getContentFix, rowKeyOf } from "@/data/content-fixes/get-content-fix";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
+import { formatDate } from "@/lib/format";
 import { languagePairName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -24,14 +23,14 @@ import { ReviewBar, ReviewBarSkeleton } from "../_components/content-fix-decisio
 import { ContentFixEffects } from "../_components/content-fix-effects";
 import { ContentFixTechnicalDetails, proposalFacts } from "../_components/content-fix-facts";
 import { ContentFixMedia, MediaWaitingNote } from "../_components/content-fix-media";
-import { RevertForm } from "../_components/content-fix-revert";
+import { ContentFixOutcome } from "../_components/content-fix-outcome";
 import {
   contentFixEffectsTitles,
   contentFixState,
   contentFixStatusLabels,
   contentFixStatusTones,
 } from "../content-fix-status";
-import { type ContentFixViewer, readContentFixViewer } from "../content-fix-viewer";
+import { readContentFixViewer } from "../content-fix-viewer";
 
 type Props = PageProps<"/content-fixes/[fixId]">;
 
@@ -151,7 +150,7 @@ function Where({ fix }: { fix: ContentFixDetail }) {
   );
 }
 
-function Why({ fix }: { fix: ContentFixDetail }) {
+function Why({ fix, timeZone }: { fix: ContentFixDetail; timeZone: string }) {
   return (
     <AdminSection title="Why">
       <p className="max-w-2xl text-sm leading-6 wrap-break-word whitespace-pre-wrap">
@@ -179,7 +178,7 @@ function Why({ fix }: { fix: ContentFixDetail }) {
           {fix.feedback && (
             <DetailField label="A learner wrote">
               <Link className={LINK_CLASS} href={`/feedback/messages/${fix.feedback.id}`} prefetch>
-                Message from {formatDate(fix.feedback.createdAt)}
+                Message from {formatDate(fix.feedback.createdAt, { timeZone })}
               </Link>
               <span className="text-muted-foreground mt-1 line-clamp-4 block whitespace-pre-wrap">
                 {fix.feedback.message}
@@ -192,75 +191,13 @@ function Why({ fix }: { fix: ContentFixDetail }) {
   );
 }
 
-const OUTCOMES = {
-  applied: "Applied. Learners get the changed content.",
-  approved: "Approved with a passkey. It hasn't applied yet.",
-  rejected: "Rejected. Nothing changed.",
-  reverted: "Applied, then undone. Learners get the content from before this fix.",
-  stale: "Out of date. Nothing changed.",
-  withdrawn: "Withdrawn by whoever proposed it. Nothing changed.",
-} as const;
-
-/** What was decided, by whom, and the fixes that undo it. */
-function Outcome({ fix, viewer }: { fix: ContentFixDetail; viewer: ContentFixViewer }) {
-  const state = contentFixState(fix);
-
-  if (state === "proposed") {
-    return null;
-  }
-
-  const canUndo = state === "applied" && !fix.changes.some((change) => change.op === "mergeInto");
-
-  const undoing = fix.revertedBy.filter(
-    (revert) => revert.status !== "rejected" && revert.status !== "withdrawn",
-  );
-
-  return (
-    <AdminSection title="Decision">
-      <div className="flex flex-col gap-1 text-sm">
-        <StateMark className="font-medium" state={state} tone={contentFixStatusTones[state]}>
-          {OUTCOMES[state]}
-        </StateMark>
-        <p className="text-muted-foreground">
-          <FactSegments
-            facts={[
-              fix.status === "stale" ? fix.staleReason : null,
-              fix.decider?.name,
-              fix.decidedAt ? formatDateTime(fix.decidedAt) : null,
-            ]}
-          />
-        </p>
-      </div>
-
-      {undoing.length > 0 && (
-        <ul className="flex flex-col gap-1 text-sm">
-          {undoing.map((revert) => (
-            <li key={revert.id}>
-              <Link className={LINK_CLASS} href={`/content-fixes/${revert.id}`} prefetch>
-                The fix that undoes it
-              </Link>{" "}
-              <span className="text-muted-foreground">
-                · {contentFixStatusLabels[revert.status]}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {canUndo && <RevertForm fixId={fix.id} />}
-      {fix.status === "approved" && (
-        <p className="text-muted-foreground max-w-2xl text-sm">
-          {fix.deciderId === viewer.id
-            ? "Applying stopped before it finished. Finishing needs no passkey."
-            : `Applying stopped before it finished. Only ${fix.decider?.name ?? "whoever approved it"} can finish it.`}
-        </p>
-      )}
-    </AdminSection>
-  );
-}
-
 async function ContentFixContent({ params }: Pick<Props, "params">) {
-  const [fix, viewer] = await Promise.all([readFix(params), readContentFixViewer()]);
+  const [fix, viewer, timeZone] = await Promise.all([
+    readFix(params),
+    readContentFixViewer(),
+    getAdminTimeZone(),
+  ]);
+
   const isProposed = fix.status === "proposed";
   const mediaOwed = isProposed && fix.mediaOwedAt !== null;
   const state = contentFixState(fix);
@@ -273,7 +210,7 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
           state,
           tone: contentFixStatusTones[state],
         }}
-        facts={proposalFacts(fix)}
+        facts={proposalFacts({ fix, timeZone })}
         parents={FIX_PARENTS}
         title={getTitle(fix)}
       />
@@ -297,8 +234,8 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
         }
       >
         <AdminDetailColumns aside={<Where fix={fix} />}>
-          <Outcome fix={fix} viewer={viewer} />
-          <Why fix={fix} />
+          <ContentFixOutcome fix={fix} viewer={viewer} />
+          <Why fix={fix} timeZone={timeZone} />
 
           <AdminSection title="Changes">
             <ContentFixChanges fix={fix} />

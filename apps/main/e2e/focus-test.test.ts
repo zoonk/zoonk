@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { prisma } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";

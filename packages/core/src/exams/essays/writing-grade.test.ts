@@ -26,7 +26,8 @@ import savedCalibration from "./_utils/writing-calibration-data.json";
 import { applyWritingArithmetic, buildWritingFeedback } from "./_utils/writing-feedback";
 import { createWritingQuoteLookup } from "./_utils/writing-quotes";
 import { getWritingTaskBasis, matchesWritingTaskBasis } from "./_utils/writing-task-basis";
-import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS, essaySubmissionInputSchema } from "./essay-contract";
+import { essaySubmissionInputSchema } from "./essay-contract";
+import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "./essay-limits";
 import { getWritingAttempt } from "./get-writing-attempt";
 import {
   type WritingConditions,

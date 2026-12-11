@@ -1,6 +1,7 @@
 "use client";
 
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { sameInput } from "@zoonk/core/library/activities/programs/program-input";
 import {
   type ProgramLanguage,
   isCodeTooLong,
@@ -21,9 +22,17 @@ import { type ServerRunProblem } from "../_sandbox/sandbox-run-bar";
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
 
+/** What a run ran: the code and the lines it read. */
+export type RunSource = { code: string; input: readonly string[] };
+
 type RunOutcome =
   | { result: ProgramRun & { runId?: string }; status: "finished" }
   | Exclude<CodeRunOutcome, { status: "alreadyRunning" | "finished" }>;
+
+/** A run counts only for the code and input it ran, so either one changing makes it stale. */
+function runKey({ code, input }: RunSource): string {
+  return JSON.stringify([code, input]);
+}
 
 function runFromAnswer(answer: ActivityAnswer | null): ProgramRun | null {
   return answer?.kind === "output"
@@ -35,14 +44,17 @@ function runFromAnswer(answer: ActivityAnswer | null): ProgramRun | null {
  * Runs the learner's program on this device, or on our servers for a language that needs them.
  * There, `phase` is what the run is doing, `problem` why it didn't come back, and `limit` a refused
  * run, which holds the next run back until it ends; a run whose answer never arrived is sent again
- * under its request, so the server answers it once.
+ * under its request, so the server answers it once. A run on input other than the activity's
+ * (`activityInput`) gives no answer: its output isn't the one the activity asks for.
  */
 export function useCodeRun({
+  activityInput,
   answer,
   isChecked,
   language,
   onAnswerChange,
 }: {
+  activityInput: readonly string[];
   answer: ActivityAnswer | null;
   isChecked: boolean;
   language: ProgramLanguage;
@@ -56,22 +68,27 @@ export function useCodeRun({
   const [problem, setProblem] = useState<ServerRunProblem | null>(null);
   const [refusal, setRefusal] = useState<HelpLimit | null>(null);
   const limit = useLiveLimit(refusal);
-  const retry = useRef<{ code: string; requestId: string } | null>(null);
+  const [ran, setRan] = useState<RunSource | null>(null);
+  const retry = useRef<{ key: string; requestId: string } | null>(null);
   const editorRun = useEditorRun({ isChecked, onAnswerChange });
 
-  async function runProgramOnce(code: string, started: number): Promise<RunOutcome> {
+  async function runProgramOnce(source: RunSource, started: number): Promise<RunOutcome> {
+    const { code, input } = source;
+
     if (!isSandboxLanguage(language)) {
-      return { result: await runProgram({ code, language }), status: "finished" };
+      return { result: await runProgram({ code, input, language }), status: "finished" };
     }
 
     if (isCodeTooLong(code)) {
       return { status: "tooLong" };
     }
 
-    const requestId = retry.current?.code === code ? retry.current.requestId : crypto.randomUUID();
+    const key = runKey(source);
+    const requestId = retry.current?.key === key ? retry.current.requestId : crypto.randomUUID();
 
     const outcome = await runOnServer({
       code,
+      input,
       keepWaiting: () => editorRun.isActive(started),
       language,
       onPhase: setPhase,
@@ -80,11 +97,11 @@ export function useCodeRun({
     });
 
     const mayHaveRun = outcome.status === "offline" || outcome.status === "serverError";
-    retry.current = mayHaveRun ? { code, requestId } : null;
+    retry.current = mayHaveRun ? { key, requestId } : null;
     return outcome;
   }
 
-  async function start(code: string) {
+  async function start(source: RunSource) {
     const started = isChecked || limit ? null : editorRun.start();
 
     if (started === null) {
@@ -95,7 +112,7 @@ export function useCodeRun({
     setProblem(null);
     setRefusal(null);
 
-    const outcome = await runProgramOnce(code, started);
+    const outcome = await runProgramOnce(source, started);
 
     if (!editorRun.finish(started)) {
       return;
@@ -118,28 +135,35 @@ export function useCodeRun({
 
     const { result } = outcome;
     setRun(result);
+    setRan(source);
 
     editorRun.show(
-      code,
-      result.stop === "unavailable"
+      runKey(source),
+      result.stop === "unavailable" || !sameInput(source.input, activityInput)
         ? null
         : { kind: "output", output: result.output, ...(result.runId && { runId: result.runId }) },
     );
   }
 
+  function edit(source: RunSource) {
+    editorRun.edit(runKey(source));
+  }
+
   function reset() {
     editorRun.reset();
     setRun(null);
+    setRan(null);
     setProblem(null);
   }
 
   return {
-    edit: editorRun.edit,
+    edit,
     isRunning: editorRun.isRunning,
     isStale: editorRun.isStale,
     limit,
     phase: runsOnServer ? phase : undefined,
     problem,
+    ran,
     reset,
     retryRuntime: runtime.retry,
     run,

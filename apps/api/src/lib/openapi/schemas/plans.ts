@@ -1,5 +1,5 @@
 import { examChoiceViewSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
-import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document-schema";
 import { LANGUAGE_ACTIVITY_TYPES } from "@zoonk/core/language/activities/language-activities";
 import { languageAimViewSchema } from "@zoonk/core/language/aims/language-aim-schemas";
 import { focusTestSummarySchema } from "@zoonk/core/learner/placement/focus-test-contract";

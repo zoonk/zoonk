@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-contract";
+import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-limits";
 import {
   MAX_OBJECTIVE_ANSWER_DURATION_MS,
   MOCK_ANSWER_DEADLINE_GRACE_MS,

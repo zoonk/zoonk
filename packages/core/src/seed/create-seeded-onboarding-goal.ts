@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { insertGoalWithPlan, setActiveGoal } from "../goals/_utils/create-goal-records";
 import { saveMetadataInTransaction } from "../goals/_utils/goal-metadata";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-rules";
 import { personaRunId } from "./persona-run-id";
 
 export async function createSeededOnboardingGoal({

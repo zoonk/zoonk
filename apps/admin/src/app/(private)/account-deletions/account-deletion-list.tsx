@@ -5,6 +5,7 @@ import {
 } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { listPendingAccountDeletions } from "@/data/account-deletions/list-pending-account-deletions";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
 import { MarkAnalyticsRemovedForm } from "./mark-analytics-removed-form";
@@ -16,6 +17,7 @@ const COLUMNS: AdminTableColumn[] = [
 ];
 
 export async function AccountDeletionList() {
+  const timeZone = await getAdminTimeZone();
   const deletions = await listPendingAccountDeletions();
 
   return (
@@ -30,7 +32,7 @@ export async function AccountDeletionList() {
             {deletion.userId}
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDateTime(deletion.deletedAt)}
+            {formatDateTime(deletion.deletedAt, { timeZone })}
           </TableCell>
           <TableCell className="text-right">
             <MarkAnalyticsRemovedForm deletionId={deletion.id} distinctId={deletion.userId} />

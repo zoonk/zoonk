@@ -2,6 +2,7 @@ import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { ProvenanceFields } from "@/components/provenance";
 import { type AdminSkill } from "@/data/skills/get-skill";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
@@ -47,7 +48,9 @@ export function SkillUsedIn({ skill }: { skill: AdminSkill }) {
   );
 }
 
-export function SkillDetails({ skill }: { skill: AdminSkill }) {
+export async function SkillDetails({ skill }: { skill: AdminSkill }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminSection title="Details">
       <DetailFields>
@@ -67,8 +70,8 @@ export function SkillDetails({ skill }: { skill: AdminSkill }) {
         <DetailField label="Merged into this skill">
           <SkillLinks skills={skill.mergedSkills} />
         </DetailField>
-        <DetailField label="Created">{formatDateTime(skill.createdAt)}</DetailField>
-        <DetailField label="Updated">{formatDateTime(skill.updatedAt)}</DetailField>
+        <DetailField label="Created">{formatDateTime(skill.createdAt, { timeZone })}</DetailField>
+        <DetailField label="Updated">{formatDateTime(skill.updatedAt, { timeZone })}</DetailField>
       </DetailFields>
     </AdminSection>
   );

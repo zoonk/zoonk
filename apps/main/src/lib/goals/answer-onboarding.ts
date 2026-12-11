@@ -1,22 +1,15 @@
 "use client";
 
 import { getPageLanguage } from "@/i18n/page-language";
-import { pathGoalSchema } from "@zoonk/core/goals/goal-view-schema";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import {
   type AnswerOutcome,
   type OnboardingAnswer,
 } from "@zoonk/learn/onboarding/onboarding-actions";
-import { type z } from "zod";
+import { safeAsync } from "@zoonk/utils/error";
 import { sendFromBrowser } from "../api/browser-api";
 
 /** Past this, a stalled connection says it didn't save instead of spinning: the API answers in about 3 s at worst. */
 const ANSWER_DEADLINE_MS = 15_000;
-
-const pathOnboardingViewSchema = onboardingViewSchema.extend({
-  goal: pathGoalSchema,
-}) satisfies z.ZodType<PathOnboardingView>;
 
 const BAD_REQUEST = 400;
 const UNAUTHORIZED = 401;
@@ -46,6 +39,7 @@ export async function answerOnboarding({
   input: OnboardingAnswer;
 }): Promise<AnswerOutcome> {
   const signal = AbortSignal.timeout(ANSWER_DEADLINE_MS);
+  const viewCheck = safeAsync(() => import("./path-onboarding-view-schema"));
 
   const response = await sendFromBrowser({
     body: input,
@@ -67,8 +61,9 @@ export async function answerOnboarding({
   }
 
   if (response.ok) {
-    const view = pathOnboardingViewSchema.safeParse(body);
-    return view.success ? { onboarding: view.data, status: "saved" } : { status: "failed" };
+    const { data: check } = await viewCheck;
+    const view = check?.pathOnboardingViewSchema.safeParse(body);
+    return view?.success ? { onboarding: view.data, status: "saved" } : { status: "failed" };
   }
 
   return isRefusal(response.status) ? { status: "refused" } : { status: "failed" };

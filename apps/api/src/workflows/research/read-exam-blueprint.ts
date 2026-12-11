@@ -177,12 +177,18 @@ export async function readExamBlueprint({
   }
 
   // Shares only refine the plan, so a reading whose share read fails is saved without them.
-  const withShares = await readDomainSharesStep({ ...read, reading }).catch(
-    async (error: unknown) => {
-      await reportFromWorkflow("Reading an exam's domain shares failed", { error });
-      return reading;
-    },
-  );
+  const shares = await readDomainSharesStep({ ...read, reading }).catch(async (error: unknown) => {
+    await reportFromWorkflow("Reading an exam's domain shares failed", { error });
+    return { reading, unkept: [] };
+  });
+
+  if (shares.unkept.length > 0) {
+    await reportFromWorkflow("An exam's stated domain shares failed their checks", {
+      error: new Error(shares.unkept.join("; ")),
+    });
+  }
+
+  const withShares = shares.reading;
 
   // A subject's numbers per part only refine its share, so a reading whose read of them fails after
   // its retries is saved without them, with the failure on record.
