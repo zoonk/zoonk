@@ -492,7 +492,7 @@
     <string name="onboarding_over_bound_characters">Trop de texte</string>
     <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
     <string name="onboarding_over_bound_size">Plus de 5 Mo</string>
-    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
+    <!-- After the link “Create a free account”, under material a visitor without one added to the box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. -->
     <plurals name="onboarding_to_add_material" tools:ignore="ImpliedQuantity">
         <item quantity="one">pour l’ajouter.</item>
         <item quantity="many">pour les ajouter.</item>
