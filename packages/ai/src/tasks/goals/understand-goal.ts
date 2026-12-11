@@ -16,9 +16,11 @@ import { type RawGoalUnderstanding } from "./understood-goal";
 export type { GoalUnderstanding, UnderstoodGoal } from "./understood-goal";
 
 /**
- * The first wait a new learner sees: Flash Lite passed every check on 53 of 58 goals in 1.59 s p50
- * at $1.41/1k (stored current-prompt run), Luna at minimal reasoning on 55 in 3.98 s at $0.16/1k,
- * and Haiku 5.5 without reasoning on 46, dropping a learner's second goal (8 Nov 2026).
+ * The first wait a new learner sees, so the fastest whose misses the private trade allows. Ten runs
+ * of 187 goals at the priority tier this call runs at (11 Dec 2026): Flash Lite failed a check on
+ * about 140 of 1,870 in 1.44 s p50 at $2.90-3.50/1k, Luna at minimal reasoning on 63 in 2.60 s at
+ * $0.41/1k, and Luna without reasoning on 137 in 1.62 s at $0.29/1k. Haiku 5.5 without reasoning
+ * failed 102 of 561 (three runs).
  */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
