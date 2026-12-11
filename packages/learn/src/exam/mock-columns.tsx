@@ -6,6 +6,7 @@ import {
   type ExamView,
 } from "@zoonk/core/exams/view/exam-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isInAnotherYear } from "@zoonk/utils/calendar-day";
 import { FlagIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
@@ -14,7 +15,12 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "../_components/page";
-import { useFormatIsoDate, useFormatMomentDate } from "../_utils/iso-date";
+import {
+  useFormatIsoDate,
+  useFormatMomentDate,
+  useIsoToday,
+  useMomentDays,
+} from "../_utils/iso-date";
 import { LearnLink } from "../learn-link";
 import { getMockSubject, useMockTitle } from "../mock/mock-labels";
 import { useExamScreen } from "./exam-context";
@@ -54,8 +60,30 @@ function ColumnLabel({ children, className }: { children?: React.ReactNode; clas
 
 const COLUMN_CLASS = "flex min-w-0 shrink basis-12";
 
-const AXIS_LABEL_CLASS =
-  "block h-auto min-h-5 max-w-full text-center text-balance whitespace-normal";
+const AXIS_LABEL_CLASS = "h-auto min-h-5 flex-col";
+
+/**
+ * A day under the chart in figures ("28/03"), so it fits under its column in any language, and its
+ * year on a line of its own once it isn't this year's.
+ */
+function useAxisDate() {
+  const formatDate = useFormatIsoDate();
+  const today = useIsoToday();
+
+  return (isoDate: string): { day: string; year: string | null } => ({
+    day: formatDate(isoDate, "axis"),
+    year: isInAnotherYear({ isoDate, today }) ? formatDate(isoDate, "year") : null,
+  });
+}
+
+function AxisDate({ day, year }: { day: string; year: string | null }) {
+  return (
+    <>
+      <span>{day}</span>
+      {year && <span>{year}</span>}
+    </>
+  );
+}
 
 const COLUMN_BODY_CLASS = "group/column flex w-full flex-col items-center gap-1.5 outline-none";
 
@@ -66,6 +94,8 @@ function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummar
   const t = useExtracted();
   const { hrefs } = useExamScreen();
   const formatDay = useFormatMomentDate();
+  const axisDate = useAxisDate();
+  const { dayOf } = useMomentDays();
   const share = getMockShare(mock);
   const percent = `${Math.round(share * PERCENT)}%`;
   const date = formatDay(mock.finishedAt);
@@ -82,7 +112,9 @@ function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummar
           style={{ height: `${Math.max(share * PERCENT, LEAST_FILL)}%` }}
         />
       </span>
-      <ColumnLabel className={AXIS_LABEL_CLASS}>{labeled && date}</ColumnLabel>
+      <ColumnLabel className={AXIS_LABEL_CLASS}>
+        {labeled && <AxisDate {...axisDate(dayOf(mock.finishedAt))} />}
+      </ColumnLabel>
     </>
   );
 
@@ -131,21 +163,36 @@ function RunningColumn({ running }: { running: ExamRunningMock }) {
 function ExamFlag() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
+  const axisDate = useAxisDate();
   const { exam } = useExamScreen();
   const [first] = exam.days;
-  const day = first && !exam.namedMonth ? formatDate(first.date) : null;
-  const date = day && exam.daysEstimated ? t("~{date}", { date: day }) : day;
+  const shown = first && !exam.namedMonth ? first.date : null;
+  const day = shown ? formatDate(shown) : null;
+  const spoken = day && exam.daysEstimated ? t("~{date}", { date: day }) : day;
+  const axis = shown ? axisDate(shown) : null;
 
   return (
     <li
-      aria-hidden={date ? undefined : true}
+      aria-hidden={spoken ? undefined : true}
       className="ms-auto flex max-w-1/3 shrink-0 flex-col items-center gap-1.5"
     >
       <ColumnLabel />
       <span className="flex h-24 items-end pb-5">
         <FlagIcon className="text-foreground size-5" />
       </span>
-      <ColumnLabel className={AXIS_LABEL_CLASS}>{date}</ColumnLabel>
+      <ColumnLabel className={AXIS_LABEL_CLASS}>
+        {axis && (
+          <>
+            <span aria-hidden="true" className="contents">
+              <AxisDate
+                day={exam.daysEstimated ? t("~{date}", { date: axis.day }) : axis.day}
+                year={axis.year}
+              />
+            </span>
+            <span className="sr-only">{spoken}</span>
+          </>
+        )}
+      </ColumnLabel>
     </li>
   );
 }
