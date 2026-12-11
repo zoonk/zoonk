@@ -3,9 +3,9 @@ import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-
 import { type FormatCount } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit";
 import { splitEvenly } from "@zoonk/utils/split-evenly";
-import { normalizeString } from "@zoonk/utils/string";
 import { choiceFacts, describeChoice, onlyForFacts } from "./blueprint-choices";
 import { FORMAT_WORDS, type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
+import { groupFacts, namesEither } from "./blueprint-group-facts";
 import { testedLanguageFacts } from "./blueprint-language";
 import { mockFacts } from "./blueprint-mock-facts";
 import {
@@ -40,11 +40,6 @@ function describeParts(parts: (string | false | null)[]): string {
 
 type Subject = Extraction["subjects"][number];
 
-function namesEither(first: string, second: string): boolean {
-  const [one, other] = [normalizeString(first), normalizeString(second)];
-  return one.length > 0 && other.length > 0 && (one.includes(other) || other.includes(one));
-}
-
 /** A written or oral test is one of the subjects, but the check reads "subject" as a discipline. */
 function isTestSubject({ extraction, subject }: { extraction: Extraction; subject: Subject }) {
   return (extraction.mock?.sections ?? []).some(
@@ -70,10 +65,6 @@ function describeSubjectKind({
   }
 
   return subject.choiceGroup ? "Option" : "Subject";
-}
-
-function describeGroup({ group, name, subject }: { group: string; name: string; subject: string }) {
-  return namesEither(group, subject) ? `${name} is "${group}"` : `${name} is part of "${group}"`;
 }
 
 function subjectFacts({ documents, extraction, found, material }: FactSource): FactEntry[] {
@@ -107,24 +98,7 @@ function subjectFacts({ documents, extraction, found, material }: FactSource): F
       passages,
     });
 
-    const groups = [
-      ...(subject.group ? [{ group: subject.group, id: `${id}.group` }] : []),
-      ...(subject.otherGroups ?? []).map((group, other) => ({
-        group,
-        id: `${id}.otherGroups.${other}`,
-      })),
-    ].flatMap((group) =>
-      toFacts({
-        claims: [
-          {
-            id: group.id,
-            statement: describeGroup({ group: group.group, name, subject: subject.name }),
-          },
-        ],
-        documents,
-        passages: toPartPassages({ found, name: group.group, own: passages }),
-      }),
-    );
+    const groups = groupFacts({ documents, extraction, found, id, name, passages, subject });
 
     const onlyFor = onlyForFacts({ documents, extraction, found, id, name, passages, subject });
 

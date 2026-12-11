@@ -1,6 +1,6 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { type Citation } from "./blueprint-contract";
-import { findNamesInDocument, isPassageInDocument } from "./passage-check";
+import { findNamesInDocument, isPassageInDocument, normalizeText } from "./passage-check";
 
 export type ExtractionDocument = { sourceId: string; text: string | null };
 
@@ -223,6 +223,55 @@ export function isInLearnerNotes({
   subject: BlueprintSubject;
 }) {
   return isNameQuoted({ documents, ...subject }) || hasStatedTopic({ documents, subject });
+}
+
+const TABLE_ROW = /^\s*\|/u;
+const OPEN_FIRST_CELL = /^\s*\|\s*\|/u;
+const MAX_ROW_TEXT = 2000;
+
+function toRowBlock({ index, lines }: { index: number; lines: readonly string[] }): string {
+  let start = index;
+
+  while (
+    start > 0 &&
+    OPEN_FIRST_CELL.test(lines[start] ?? "") &&
+    TABLE_ROW.test(lines[start - 1] ?? "")
+  ) {
+    start -= 1;
+  }
+
+  return lines.slice(start, index + 1).join("\n");
+}
+
+/**
+ * A table row quoted alone can miss the cell naming its part, which a merged cell prints only on the
+ * part's first row ("| Língua Portuguesa | 4 horas | Redação… |" then "|  |  | Resumo… |"), so a
+ * row is cited whole, from the row that fills that cell.
+ */
+export function toTableRows({
+  documents,
+  passage,
+}: {
+  documents: ExtractionDocument[];
+  passage: Passage;
+}): Passage[] {
+  const text = documents[passage.document - 1]?.text;
+  const quote = normalizeText(passage.passage);
+
+  if (!text || quote.length === 0) {
+    return [passage];
+  }
+
+  const lines = text.split("\n");
+
+  const rows = lines.flatMap((line, index) =>
+    TABLE_ROW.test(line) && normalizeText(line).includes(quote)
+      ? [{ document: passage.document, passage: toRowBlock({ index, lines }) }]
+      : [],
+  );
+
+  const length = rows.reduce((total, row) => total + row.passage.length, 0);
+  return rows.length > 0 && length <= MAX_ROW_TEXT ? rows : [passage];
 }
 
 /** Lines read from other parts of the reading back a claim only when they're in the documents. */

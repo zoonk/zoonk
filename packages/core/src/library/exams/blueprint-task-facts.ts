@@ -1,8 +1,16 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { normalizeString } from "@zoonk/utils/string";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
-import { type Passage, keepFound, toPartPassages, uniquePassages } from "./blueprint-passages";
+import { withoutPartCode } from "./blueprint-group-facts";
+import {
+  type Passage,
+  keepFound,
+  toPartPassages,
+  toTableRows,
+  uniquePassages,
+} from "./blueprint-passages";
 import { writtenRuleFacts } from "./blueprint-written-facts";
+import { findTaskSubjects } from "./written-task-subjects";
 
 type Section = NonNullable<BlueprintExtraction["mock"]>["sections"][number];
 type Task = Section["tasks"][number];
@@ -38,6 +46,32 @@ function listFormatPassages({
 }
 
 /**
+ * A group's label can carry the code of the objective test that asks about it ("(P2)"): the check
+ * kept a written task's link to it on 6 of 9 tries with the code and 9 of 9 without. The group's own
+ * claims check the code.
+ */
+function nameGroup({
+  label,
+  subjects,
+}: {
+  label: string;
+  subjects: BlueprintExtraction["subjects"];
+}) {
+  const area = withoutPartCode(label);
+
+  const sharesArea = subjects.some((subject) =>
+    [subject.group, ...(subject.otherGroups ?? [])].some(
+      (group) =>
+        group &&
+        normalizeString(group) !== normalizeString(label) &&
+        normalizeString(withoutPartCode(group)) === normalizeString(area),
+    ),
+  );
+
+  return area && !sharesArea ? area : label;
+}
+
+/**
  * The reading answers with a part's, a choice's or a discipline's own label ("Conhecimentos
  * complementares (P2)"), which the notice may word another way, so the claim names it as the part
  * it's about: the check judges the link, and the part's own claim checks its name.
@@ -62,7 +96,48 @@ function nameTaskSubject({
     return `Choice "${label}" (each candidate's own option)`;
   }
 
-  return `Subject group "${label}"`;
+  return `Subject group "${nameGroup({ label, subjects })}"`;
+}
+
+/** What a label is: its own lines and those of the subjects it stands for. */
+function listLabelPassages({
+  extraction,
+  found,
+  label,
+}: Pick<FactSource, "extraction" | "found"> & { label: string }): Passage[] {
+  const members = findTaskSubjects({ names: [label], subjects: extraction.subjects });
+
+  return toPartPassages({
+    found,
+    name: label,
+    own: keepFound({ found, passages: members.flatMap((subject) => subject.passages) }),
+  });
+}
+
+/**
+ * Subjects named one by one that make up one whole group are claimed as that group: the check kept
+ * a task "on conhecimentos específicos do cargo" tied to them 1 time in 3, and 3 in 3 as the group.
+ * Each subject's own claim checks that it's in it.
+ */
+function toClaimLabels({
+  labels,
+  subjects,
+}: {
+  labels: readonly string[];
+  subjects: BlueprintExtraction["subjects"];
+}): readonly string[] {
+  const named = findTaskSubjects({ names: labels, subjects });
+  const groups = new Set(named.map((subject) => subject.group));
+  const [group] = groups;
+
+  const isWholeGroup =
+    groups.size === 1 &&
+    Boolean(group) &&
+    labels.length > 1 &&
+    named.length === labels.length &&
+    subjects.filter((subject) => subject.group === group).length === named.length;
+
+  return isWholeGroup && group ? [group] : labels;
 }
 
 export function taskFacts({
@@ -86,11 +161,17 @@ export function taskFacts({
     const taskId = `${id}.tasks.${taskIndex}`;
     const part = `${name}: ${namePart({ task, taskIndex })}`;
 
-    const subjects = (task.subjects ?? []).map((label) =>
+    const labels = toClaimLabels({ labels: task.subjects ?? [], subjects: extraction.subjects });
+
+    const subjects = labels.map((label) =>
       nameTaskSubject({ label, subjects: extraction.subjects }),
     );
 
-    const own = uniquePassages([...task.passages, ...passages, ...formatPassages]);
+    const lines = uniquePassages(
+      task.passages.flatMap((passage) => toTableRows({ documents, passage })),
+    );
+
+    const own = uniquePassages([...lines, ...passages, ...formatPassages]);
 
     const facts = toFacts({
       claims: [
@@ -111,7 +192,8 @@ export function taskFacts({
         },
         typeof task.lines === "number" && {
           id: `${taskId}.lines`,
-          statement: `${task.description} has a maximum of ${task.lines} lines per answer`,
+          // "com 30 linhas" gives an answer 30 lines, which the check didn't read as a maximum.
+          statement: `${task.description}: an answer may take up to ${task.lines} lines`,
         },
         typeof task.points === "number" && {
           id: `${taskId}.points`,
@@ -130,7 +212,7 @@ export function taskFacts({
       passages: own,
     });
 
-    // The lines that name each label back it ("Prova objetiva (P2) | Conhecimentos complementares").
+    // Judged on the task's own lines and what each label is, without the timing and scoring lines.
     const subjectFacts = toFacts({
       claims: [
         subjects.length > 0 && {
@@ -140,10 +222,8 @@ export function taskFacts({
       ],
       documents,
       passages: uniquePassages([
-        ...own,
-        ...(task.subjects ?? []).flatMap((label) =>
-          toPartPassages({ found, name: label, own: [] }),
-        ),
+        ...lines,
+        ...labels.flatMap((label) => listLabelPassages({ extraction, found, label })),
       ]),
     });
 
