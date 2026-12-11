@@ -253,6 +253,32 @@ async function mindMapDetails(manifest: Manifest) {
   }
 }
 
+/**
+ * The files in the folders of the screens just taken that the manifest no longer lists: a plate
+ * removed, or one whose width or cut changed. Each run writes a screen's captures afresh.
+ */
+async function dropUnlisted(manifest: Manifest, screens: readonly string[]) {
+  const listed = new Set(
+    Object.values(manifest).flatMap((locales) =>
+      Object.values(locales).flatMap((shots) =>
+        [shots.light, shots.dark].flatMap((crops) =>
+          Object.values(crops).flatMap((file) => (file ? [file.src] : [])),
+        ),
+      ),
+    ),
+  );
+
+  const folders = await Promise.all(
+    screens.map(async (screen) => {
+      const files = await readdir(join(STILLS, screen)).catch((): string[] => []);
+      return files.map((file) => `${screen}/${file}`);
+    }),
+  );
+
+  const unlisted = folders.flat().filter((file) => !listed.has(`/marketing/stills/${file}`));
+  await Promise.all(unlisted.map((file) => rm(join(STILLS, file), { force: true })));
+}
+
 async function folderBytes(): Promise<number> {
   const files = await readdir(STILLS, { recursive: true });
   const stats = await Promise.all(files.map((file) => stat(join(STILLS, file))));
@@ -336,6 +362,7 @@ async function main() {
   );
 
   await browser.close();
+  await dropUnlisted(manifest, screens);
   await whitenMindMaps();
   await mindMapDetails(manifest);
 

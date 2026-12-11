@@ -11,6 +11,7 @@ import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
+import { TOOL_BAR_CLASS_NAMES, ToolBar } from "./tool-bar";
 import { ToolNoteSlot } from "./tool-note-slot";
 import { ToolAttachmentsSlot } from "./use-tool-attachments";
 
@@ -82,11 +83,14 @@ function RefusalLine({ refusal, standalone }: { refusal: Refusal; standalone: bo
  * material brings the app's catalog with it.
  */
 export function MapMaker({
+  bar = false,
   defaultWords,
   id,
   note,
   standalone = false,
 }: {
+  /** Drawn as the public site's bar. */
+  bar?: boolean;
   defaultWords?: string | null;
   id?: string;
   /** The page's line under the box, whose place a refusal takes. */
@@ -146,26 +150,29 @@ export function MapMaker({
 
   return (
     <div className="flex w-full flex-col gap-3" data-slot="map-maker">
-      <ToolBox
-        attachLabel={t("Add a file or a photo")}
-        box={box}
-        chips={<ToolAttachmentsSlot box={box} part="chips" standalone={standalone} />}
-        example={t({
-          description:
-            "The example in the mind map maker's box, after “A mind map of”: a school topic.",
-          message: "photosynthesis",
-        })}
-        id={id}
-        label={t({
-          description:
-            "The mind map maker's box starts with these words; the visitor types a topic after them, as in “A mind map of photosynthesis”.",
-          message: "A mind map of",
-        })}
-        submit={t({
-          description: "The mind map maker's button, which makes the map from the box.",
-          message: "Make my map",
-        })}
-      />
+      <ToolBar bar={bar}>
+        <ToolBox
+          attachLabel={t("Add a file or a photo")}
+          box={box}
+          classNames={bar ? TOOL_BAR_CLASS_NAMES : undefined}
+          chips={<ToolAttachmentsSlot box={box} part="chips" standalone={standalone} />}
+          example={t({
+            description:
+              "The example in the mind map maker's box, after “A mind map of”: a school topic.",
+            message: "photosynthesis",
+          })}
+          id={id}
+          label={t({
+            description:
+              "The mind map maker's box starts with these words; the visitor types a topic after them, as in “A mind map of photosynthesis”.",
+            message: "A mind map of",
+          })}
+          submit={t({
+            description: "The mind map maker's button, which makes the map from the box.",
+            message: "Make my map",
+          })}
+        />
+      </ToolBar>
 
       <ToolNoteSlot
         note={note}

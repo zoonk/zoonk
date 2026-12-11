@@ -1,3 +1,5 @@
+import { FEATURE_PLATES } from "./plate-stills-features.ts";
+
 /**
  * The plates the public site draws: each is a real product screen captured at the width its plate
  * gives it, so the text inside is the size the product draws it, on a laptop and on a phone. The stills script reads this list, so it imports
@@ -54,6 +56,7 @@ function plate<const Extra extends Partial<Omit<PlateSpec, "laptop" | "screen">>
 }
 
 export const PLATES = {
+  ...FEATURE_PLATES,
   anythingDone: plate("lesson-done", { width: SCENE }, { part: RESULT }),
   anythingDuel: plate("duel", { width: SCENE }, { through: CHALLENGE_QUESTION }),
   anythingLight: plate("lesson-light", { width: SCENE }, { through: LESSON_STAGE }),
@@ -298,7 +301,7 @@ export const PLATES = {
 
 export type PlateName = keyof typeof PLATES;
 
-/** A capture's name in the stills manifest, from its width: `w470`. */
-export function getPlateCrop({ width }: Pick<PlateSize, "width">): `w${number}` {
-  return `w${width}`;
+/** A capture's name in the stills manifest, from its size: `w470`, or `w470x400` when it's cut. */
+export function getPlateCrop({ cut, width }: PlateSize): `w${number}` | `w${number}x${number}` {
+  return cut ? `w${width}x${cut}` : `w${width}`;
 }

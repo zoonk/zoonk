@@ -3,6 +3,7 @@
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { takeKeptPastes } from "@zoonk/ui/hooks/use-kept-typing";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import {
@@ -89,10 +90,20 @@ function useWordsLimit({
   return mounted ? MAX_GOAL_PROMPT_LENGTH : undefined;
 }
 
+/** A page that draws the box in its own look names its parts' classes. */
+export type ComposerBoxClassNames = {
+  controls?: string;
+  form?: string;
+  label?: string;
+  say?: string;
+  words?: string;
+};
+
 type ComposerBoxProps = {
   /** Takes focus as it shows, with a fine pointer only. */
   autoFocusOnPointer?: boolean;
   children?: React.ReactNode;
+  classNames?: ComposerBoxClassNames;
   defaultValue?: string;
   example: React.ReactNode;
   goal: Pick<GoalAction, "action" | "field" | "replace">;
@@ -118,6 +129,7 @@ type ComposerBoxProps = {
 export function ComposerBox({
   autoFocusOnPointer = false,
   children,
+  classNames,
   defaultValue,
   example,
   goal,
@@ -138,7 +150,10 @@ export function ComposerBox({
     <GoalField
       action={goal.action}
       aria-busy={readOnly || undefined}
-      className="data-dragging:inset-ring-ring data-dragging:ring-ring/50 @container grid grid-cols-[minmax(0,1fr)_auto] data-dragging:ring-[3px]"
+      className={cn(
+        "data-dragging:inset-ring-ring data-dragging:ring-ring/50 @container grid grid-cols-[minmax(0,1fr)_auto] data-dragging:ring-[3px]",
+        classNames?.form,
+      )}
       data-dragging={dragging || undefined}
       id={id}
       onDragLeave={(event) => {
@@ -163,10 +178,17 @@ export function ComposerBox({
         }
       }}
     >
-      <div className="col-span-2 row-start-1 flex min-w-0 flex-wrap items-start gap-x-2 @xl:col-span-1">
-        <GoalFieldLabel htmlFor={inputId}>{label}</GoalFieldLabel>
+      <div
+        className={cn(
+          "col-span-2 row-start-1 flex min-w-0 flex-wrap items-start gap-x-2 @xl:col-span-1",
+          classNames?.say,
+        )}
+      >
+        <GoalFieldLabel className={classNames?.label} htmlFor={inputId}>
+          {label}
+        </GoalFieldLabel>
 
-        <div className="group/goal grid min-w-0 grow basis-3/5">
+        <div className={cn("group/goal grid min-w-0 grow basis-3/5", classNames?.words)}>
           <GoalFieldExample id={exampleId}>{example}</GoalFieldExample>
           <GoalFieldText
             aria-describedby={exampleId}
@@ -201,7 +223,12 @@ export function ComposerBox({
         {material}
       </div>
 
-      <div className="col-span-2 row-start-3 flex items-center justify-end gap-1 empty:hidden @xl:col-span-1 @xl:col-start-2 @xl:row-start-1">
+      <div
+        className={cn(
+          "col-span-2 row-start-3 flex items-center justify-end gap-1 empty:hidden @xl:col-span-1 @xl:col-start-2 @xl:row-start-1",
+          classNames?.controls,
+        )}
+      >
         {children}
       </div>
     </GoalField>

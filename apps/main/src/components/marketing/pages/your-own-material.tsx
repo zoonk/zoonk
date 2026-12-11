@@ -1,87 +1,104 @@
+import { getUnderstoodStory } from "@/components/demo/demo-study-story";
+import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { ExampleSwitch } from "../example-switch";
-import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
-import { HERO_SWITCH_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
-import { getSampleFiles } from "./sample-files";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
-export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
-  const [t, files, freeQuestion] = await Promise.all([
+export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
+  const [t, goals, biology, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
-    getSampleFiles(),
+    getExampleGoals(),
+    getUnderstoodStory("biology"),
     getFreeQuestion(),
   ]);
 
-  const [first] = files;
-
   return {
-    art: null,
-    beats: [
-      {
-        art: (
-          <PhoneScreens
-            screens={[
-              {
-                alt: t({
-                  description:
-                    "Describes a picture of the app for screen readers: a study plan built from a file.",
-                  message:
-                    "A study plan built from a biology chapter: its first lessons and the next chapter.",
-                }),
-                screen: "plan-material",
-              },
-            ]}
-          />
-        ),
-        body: t("Its lessons follow your file, in its order and with its terms."),
-        caption: t({
-          description: "What an example shows: the plan built from an attached file.",
-          message: "The plan from that file",
-        }),
-        headline: t("A plan that follows your material."),
-      },
-    ],
+    closing: goals["school-and-college"],
     description: t(
       "Attach your notes, a syllabus or a PDF, and Zoonk builds a study plan from it: short lessons that follow your material. Start free.",
     ),
-    example: first?.goal ?? "",
+    example: biology.goal,
+    headline: t.rich({
+      description:
+        "The Your own material page's headline: a study plan made from the visitor's own notes. <em> marks the highlighted word.",
+      message: "A plan from <em>your</em> notes.",
+      values: { em },
+    }),
     hero: (
-      <ExampleSwitch
-        examples={files.map((file) => ({ id: file.screen, label: file.label, words: file.goal }))}
-        formId={GOAL_FORM_ID}
-        label={t({
-          description: "Before an example goal on a chip that writes it into the goal box.",
-          message: "Try:",
-        })}
-        slides={files.map((file, index) => (
-          <SceneBlock
-            key={file.screen}
-            scene={{
-              art: (
-                <PhoneScreens
-                  priority={index === 0}
-                  screens={[
-                    {
-                      alt: t({
-                        description:
-                          "Describes a picture of the app for screen readers: what Zoonk read from an attached file.",
-                        message:
-                          "What Zoonk read from {file}: the goal, and the file the plan will follow.",
-                        values: { file: file.label },
-                      }),
-                      screen: file.screen,
-                    },
-                  ]}
-                />
-              ),
-              caption: file.label,
-            }}
-            slug="your-own-material"
-            stageClassName={HERO_SWITCH_STAGE_CLASS}
-          />
-        ))}
-      />
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.3, side: "left", text: t("Your goal, read back") },
+            { at: 0.52, side: "left", text: t("Your file, by name") },
+            { at: 0.84, side: "left", text: t("Fix anything we got wrong") },
+            { at: 0.45, side: "right", text: t("Lessons from your file") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t({
+                  description:
+                    "Describes a picture of the app for screen readers: what Zoonk read from an attached file.",
+                  message:
+                    "What we understood from {file}: the goal, the file it came from, and buttons to fix something or confirm.",
+                  values: { file: biology.file },
+                })}
+                key="understood"
+                name="materialUnderstood"
+              />,
+              <Plate
+                alt={t("Today's lessons in the plan made from that biology chapter.")}
+                key="plan"
+                name="materialPlan"
+              />,
+            ]}
+          </Pair>
+        </Stage>
+      </>
     ),
+    ideas: [
+      {
+        headline: t("Notes, slides or a photo of the board."),
+        label: t({
+          description: "The word beside an idea's number: the kinds of files a learner can attach.",
+          message: "Any file",
+        }),
+        lead: t(
+          "Attach a PDF, Word or PowerPoint file, a photo or a scanned page, or paste your own text.",
+        ),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "What we understood from a learner's math class notes, before their plan is made.",
+            )}
+            name="materialNotes"
+          />
+        ),
+      },
+      {
+        headline: t("Or a course's syllabus."),
+        label: t({
+          description: "The word beside an idea's number: a course's or an exam's syllabus.",
+          message: "Syllabus",
+        }),
+        lead: t("Upload the syllabus, and your plan follows the course."),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "What we understood from a marketing course's syllabus, before the plan is made.",
+            )}
+            name="materialSyllabus"
+          />
+        ),
+      },
+    ],
+    mood: "happy",
     questions: [
       {
         answer: t(
@@ -99,7 +116,14 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
       },
       freeQuestion,
     ],
-    related: ["mind-maps", "study-plan", "short-lessons"],
+    related: ["study-plan", "mind-maps", "personal-tutor"],
+    statement: t.rich({
+      description:
+        "The Your own material page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>Your class has its own order and its own words.</b> A course made for everyone won't follow them. <b>Your plan will.</b>",
+      values: { b },
+    }),
     title: t("Your own material: a study plan from your PDFs and notes | Zoonk"),
   };
 }
