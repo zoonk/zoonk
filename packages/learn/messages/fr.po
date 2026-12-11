@@ -1154,7 +1154,7 @@ msgstr "Passer le test"
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
 msgid "Leave the test?"
-msgstr "Quitter le test0?"
+msgstr "Quitter le test ?"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "jT-5QR"
@@ -11438,7 +11438,7 @@ msgstr "{count, plural, one {Choisis # option.} other {Choisis # options.}}"
 #: src/questions/test-out-aside.tsx
 msgctxt "FAMJ5L"
 msgid "100% right skips it all"
-msgstr "1000% de bonnes réponses et tu sautes tout"
+msgstr "100 % de bonnes réponses et tu sautes tout"
 
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"
