@@ -5,7 +5,7 @@ describe(getLessonCheckModels, () => {
   it("uses Astra then Sol for Opus, and Opus for OpenAI writers", () => {
     expect(getLessonCheckModels({ writerModel: "anthropic/claude-opus-5.5" })).toStrictEqual({
       fallbackModels: ["openai/gpt-6.1-sol"],
-      model: "openai/gpt-6.3-astra",
+      model: "openai/gpt-6-astra",
     });
 
     expect(getLessonCheckModels({ writerModel: "openai/gpt-6.1-terra" })).toStrictEqual({

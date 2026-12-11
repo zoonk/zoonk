@@ -9,16 +9,15 @@ import { pickReviewers } from "../../_utils/model-family";
  * over hedges a correct lesson can make, as GPT-6.2 Sol did; Gemini 4 Hydrogen caught 5. On those
  * runs (2 Dec 2026), Gemini 4 Neon caught 9 and held the clean production lesson in all 3 runs
  * ($114/1k, 116 s p95), and Ergo 1.0 caught 5. So an Opus-written lesson has no reviewer outside
- * OpenAI: no other evaluated model helped. On the review eval's 43 cases x 2 runs (11 Dec 2026),
- * after a Claude verifier found real errors in five lessons labeled clean, GPT-6.3 Astra caught
- * all 48 error runs to GPT-6 Astra's 44 at $45/1k against $58/1k (11 s p95 against 22 s). It also
- * blocked 18 of 38 clean runs to GPT-6 Astra's 4, mostly over points the verifier found true but
- * minor (a dated "popularized", an overpromise on interest). A block on a live lesson only starts
- * an Opus fix and a recheck (about $0.12) and never takes the lesson down, so catching every
- * error wins.
+ * OpenAI: no other evaluated model helped. On the review eval's 43 cases x 2 runs on today's
+ * prompts (11 Dec 2026), after a Claude verifier found real errors in five lessons labeled clean,
+ * GPT-6.3 Astra caught all 50 error runs to GPT-6 Astra's 47 but blocked 15 of 36 clean runs to 1,
+ * mostly over points the verifier found true but minor. A block that a fix and two redrafts don't
+ * clear sets a live lesson aside, and 6.3 has no flex tier ($43/1k against GPT-6 Astra's $28/1k on
+ * flex), so GPT-6 Astra stays.
  */
 const WRITTEN_REVIEWERS = [
-  "openai/gpt-6.3-astra",
+  "openai/gpt-6-astra",
   "openai/gpt-6.1-sol",
   "anthropic/claude-opus-5.5",
 ] as const;
