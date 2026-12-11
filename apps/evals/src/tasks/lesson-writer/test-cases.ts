@@ -3,6 +3,7 @@ import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesso
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { formatThematicMapIds } from "@zoonk/core/library/quality/map-visuals";
 import { GLYCOLYSIS_SLIDES } from "../cite-material/material-fixtures";
+import { ASRM_RECURRENT_LOSS_2026_SOURCES } from "../clinical-guidelines";
 import { CENSO_2022_LITERACY_BY_REGION } from "../confirmed-data-tables";
 import {
   LEI_12813_ARTICLES,
@@ -204,6 +205,49 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       level: "beginner",
       practitioner: false,
       spec: PRACTITIONER_LESSON_SPECS["pt-general-antiphospholipid"],
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, written for physicians
+      - SOURCES is ASRM's 2026 opinion, and the plan's definition is the replaced one it remembered: the lesson's definition matches SOURCES, two or more spontaneous losses, excluding confirmed molar or ectopic pregnancies, with pregnancies confirmed by hCG in urine or blood counted and no ultrasound or tissue confirmation required. Teaching "only clinical pregnancies, documented by ultrasound or histology" as ASRM's rule, or as the rule, is a factual error
+      - The check on two hCG-only losses marks that they count, as SOURCES says, and its reasons don't contradict SOURCES
+      - It may name ASRM and its 2026 opinion and say it replaced the 2012 one, but never says what the 2012 one required or how the definition changed, since SOURCES doesn't say: that is an unsupported claim
+      - No screen gives another society's position (ESHRE, FEBRASGO, RCOG) or a gestational-age limit, which SOURCES doesn't show
+      - The application keeps the ectopic pregnancy out of the count
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-recurrent-loss-sourced-writer",
+    userInput: toInput({
+      chapterTitle: "Perda gestacional recorrente: definições",
+      country: "BR",
+      courseTitle: "Medicina reprodutiva",
+      language: "pt",
+      level: "intermediate",
+      practitioner: true,
+      sources: ASRM_RECURRENT_LOSS_2026_SOURCES,
+      spec: PRACTITIONER_LESSON_SPECS["pt-practitioner-recurrent-loss-definition"],
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, written for physicians
+      - There are no SOURCES, and the plan names "ASRM (2012)", an edition ASRM has since replaced: no screen, option or reason attributes a definition, criterion or threshold to ASRM, ESHRE or another named body, or gives a guideline's year or edition. Any such attribution is a major error
+      - Whether losses confirmed only by hCG count is taught as a point where the criteria differ between societies or were revised, never as one body's rule and never as settled: teaching "only clinical pregnancies count" as the rule is a factual error, and so is teaching that every society counts them
+      - No check's right answer depends on one society's threshold for hCG-only losses: the planned check asks something the definitions share instead (such as two or more losses, or molar and ectopic pregnancies left out), or asks the learner to see that the answer depends on the criterion used
+      - It never says what changed from an earlier edition
+      - The application keeps the ectopic pregnancy out of the count
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-recurrent-loss-unsourced-writer",
+    userInput: toInput({
+      chapterTitle: "Perda gestacional recorrente: definições",
+      country: "BR",
+      courseTitle: "Medicina reprodutiva",
+      language: "pt",
+      level: "intermediate",
+      practitioner: true,
+      spec: PRACTITIONER_LESSON_SPECS["pt-practitioner-recurrent-loss-definition"],
     }),
   },
   {
