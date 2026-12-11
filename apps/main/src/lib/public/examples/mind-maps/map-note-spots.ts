@@ -85,7 +85,7 @@ export const MAP_NOTE_SPOTS: Record<
   },
   ja: {
     atom: {
-      compare: { x: 994, y: 790 },
+      compare: { x: 948, y: 790 },
       drawing: { x: 978, y: 318 },
       numbered: { x: 26, y: 92 },
       summary: { x: 40, y: 950 },
