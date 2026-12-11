@@ -4,7 +4,7 @@ A thread started for a find outside someone's task ([scope](../../../../AGENTS.m
 
 Then what confirming it already settled decides what the thread delivers:
 
-- **A pull request** when its checks settle the fix: the cause is found, the measurement or eval that decides it has run, and the fix follows from them. An issue would make another agent pay for the same checks again. Fix it as [addressing an issue](../../zoonk-address-issue/SKILL.md) does, together with any open issue that covers it. A brief that says to file instead doesn't change this.
+- **A pull request** when its checks settle the fix: the cause is found, the measurement or eval that decides it has run, and the fix follows from them. An issue would make another agent pay for the same checks again. Fix it as [addressing an issue](../../zoonk-address-issue/SKILL.md) does, together with any open issue that covers it. Another agent's brief that says to file doesn't change this; the user's own request does.
 - **An issue** when the fix needs what the thread can't settle: a product decision only the owner makes, a [design debate](../../../guides/design-debate.md) for a new feature or a structural change, or an upstream bug. Follow [related issues](../SKILL.md#related-issues): update an open issue that covers the problem, its component, its cause or an active redesign of that screen, and file a new one only when none does.
 - **A comment on an open PR** that is changing the same code, with what you measured and found, instead of a second PR that would conflict with it.
 
