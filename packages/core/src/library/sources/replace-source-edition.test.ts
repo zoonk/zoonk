@@ -159,11 +159,28 @@ describe(replaceSourceEdition, () => {
 
     const results = await Promise.all([replaceSourceEdition(input), replaceSourceEdition(input)]);
 
-    expect(results.filter(Boolean)).toHaveLength(1);
+    expect(results.filter((result) => result.noticeId)).toHaveLength(1);
 
     await expect(prisma.sourceChangeNotice.count({ where: { sourceId: next.id } })).resolves.toBe(
       1,
     );
+  });
+
+  it("answers both checks with the edition that won when they find different copies at once", async () => {
+    const { next, old } = await builtOnOldEdition();
+    const copy = await guideline("two or more pregnancy losses confirmed by hCG.");
+
+    const results = await Promise.all([
+      replaceSourceEdition({ notice: NOTICE, previousSourceId: old.id, sourceId: next.id }),
+      replaceSourceEdition({ notice: NOTICE, previousSourceId: old.id, sourceId: copy.id }),
+    ]);
+
+    const stored = await prisma.source.findUniqueOrThrow({ where: { id: old.id } });
+
+    expect(results.map((result) => result.sourceId)).toStrictEqual([
+      stored.replacedById,
+      stored.replacedById,
+    ]);
   });
 });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { LINKED_SOURCE_SELECT, moveLessonSourceLinks } from "../lessons/lesson-laws";
@@ -12,12 +12,23 @@ export type SourceEditionNotice = {
   provenance: LibraryProvenance;
 };
 
+/** The edition that stands for `sourceId` now: the one that replaced it, or itself. */
+async function readCurrentEdition(tx: TransactionClient, sourceId: string): Promise<string> {
+  const source = await tx.source.findUnique({
+    select: { replacedById: true },
+    where: { id: sourceId },
+  });
+
+  return source?.replacedById ?? sourceId;
+}
+
 /**
  * Internal workflow bridge: `sourceId` is a newer edition of the same document that a lookup found
  * and its judge accepted. In one transaction, the old edition stops being checked and points at the
  * new one, every lookup and lesson link moves to the new one, and the notice flags the lessons and
- * questions written from the old one, whose shared tutor answers go with it. Null when another run
- * already replaced it.
+ * questions written from the old one, whose shared tutor answers go with it. Returns the edition
+ * that now stands for the old one, which is another run's when that run replaced it first, so every
+ * lookup records the same one; `noticeId` is null then.
  */
 export async function replaceSourceEdition({
   notice,
@@ -27,9 +38,9 @@ export async function replaceSourceEdition({
   notice: SourceEditionNotice;
   previousSourceId: string;
   sourceId: string;
-}): Promise<{ noticeId: string } | null> {
+}): Promise<{ noticeId: string | null; sourceId: string }> {
   if (previousSourceId === sourceId) {
-    return null;
+    return { noticeId: null, sourceId };
   }
 
   return prisma.$transaction(async (tx) => {
@@ -38,20 +49,19 @@ export async function replaceSourceEdition({
       where: { id: sourceId },
     });
 
-    if (!next || next.replacedById) {
-      return null;
-    }
-
-    const claimed = await tx.source.updateManyAndReturn({
-      data: { nextCheckAt: null, replacedById: sourceId },
-      select: { contentHash: true },
-      where: { id: previousSourceId, replacedById: null },
-    });
+    const claimed =
+      next && !next.replacedById
+        ? await tx.source.updateManyAndReturn({
+            data: { nextCheckAt: null, replacedById: sourceId },
+            select: { contentHash: true },
+            where: { id: previousSourceId, replacedById: null },
+          })
+        : [];
 
     const [previous] = claimed;
 
-    if (!previous) {
-      return null;
+    if (!next || !previous) {
+      return { noticeId: null, sourceId: await readCurrentEdition(tx, previousSourceId) };
     }
 
     // Editions the old one replaced point at the newest, so every replaced edition is one step from it.
@@ -97,6 +107,6 @@ export async function replaceSourceEdition({
 
     await scheduleFreshnessChecks({ db: tx, targets: [{ kind: "source", sourceId }] });
 
-    return { noticeId: created.id };
+    return { noticeId: created.id, sourceId };
   });
 }

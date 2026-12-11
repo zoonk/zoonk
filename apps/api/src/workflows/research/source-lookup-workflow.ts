@@ -114,7 +114,8 @@ async function findSource(lookup: Lookup): Promise<string | null> {
 
 /**
  * A guideline found before is searched again for a newer edition, which replaces it everywhere; the
- * stored edition stays when none is found.
+ * stored edition stays when none is found. A lookup by another name that replaced it first decides
+ * which edition both record.
  */
 async function findNewerEdition({
   analytics,
@@ -123,11 +124,11 @@ async function findNewerEdition({
 }: Lookup & { replaces: ReplacedSource }): Promise<string> {
   const newer = await findSource({ analytics, replaces, source });
 
-  if (newer) {
-    await replaceSourceEditionStep({ analytics, replaced: replaces, source, sourceId: newer });
+  if (!newer) {
+    return replaces.sourceId;
   }
 
-  return newer ?? replaces.sourceId;
+  return replaceSourceEditionStep({ analytics, replaced: replaces, source, sourceId: newer });
 }
 
 /**

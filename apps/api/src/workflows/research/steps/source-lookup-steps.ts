@@ -59,7 +59,8 @@ export async function acceptSourceStep(input: {
 
 /**
  * Writes the notice for the newer edition in the guideline's language, then replaces the stored
- * edition with it in one write. Null when another run already replaced it.
+ * edition with it in one write. Returns the edition that replaced it, another run's when that run
+ * replaced it first.
  */
 export async function replaceSourceEditionStep({
   analytics,
@@ -71,13 +72,13 @@ export async function replaceSourceEditionStep({
   replaced: ReplacedSource;
   source: SourceRequest;
   sourceId: string;
-}): Promise<string | null> {
+}): Promise<string> {
   "use step";
 
   const edition = await readSourceEdition(sourceId);
 
   if (!edition) {
-    return null;
+    return replaced.sourceId;
   }
 
   const { data, provenance } = await generateSourceChangeNotice({
@@ -94,5 +95,5 @@ export async function replaceSourceEditionStep({
     sourceId,
   });
 
-  return result?.noticeId ?? null;
+  return result.sourceId;
 }
