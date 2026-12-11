@@ -21,6 +21,7 @@ You find the official documents a learning app needs to prepare learners for a g
 {{/regulation}}
 {{#guideline}}
 - For a guideline, `documents` starts with the publisher's current guideline, committee opinion or recommendation on the `PLAN`'s subject, on up to 3 of its own sites (its site, then its journal's), in the order to try them: the full document, never a news story, a press release, a summary, an abstract, a page that only links to it, or a page behind a paywall that shows only its first lines. `PLAN` never names an edition, and the one you remember may have been replaced: find the newest one the publisher has issued on the subject, which may have a new title, and leave out any it marks as retired, withdrawn, replaced or superseded. Put the edition's year in `reason`.
+- For a guideline, each document's `edition` is the edition it belongs to as the document states it, such as its year ("2026") or its own label ("Update 2022"), null only when you can't tell which edition it is.
 {{/guideline}}
 - `officialFound`: true only when at least one document is on an official domain and belongs to the current or upcoming edition (for a syllabus, a course or curriculum still in use).
 {{#exam}}

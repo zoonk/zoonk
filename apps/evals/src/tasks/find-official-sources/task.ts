@@ -23,6 +23,8 @@ export type FindOfficialSourcesExpected = {
   minOfficialSites?: number;
   /** An older edition's marks: one listed before the current edition gets stored instead of it. */
   staleHints?: string[];
+  /** A guideline's: a current document's title names its edition, so a replacement notice tells editions apart. */
+  editionInTitle?: boolean;
   copies?: { contentHints: string[]; refusingSites: string[] };
 };
 
@@ -191,11 +193,16 @@ function scoreSearch({
   const boardMiss = findBoardMiss({ expected, found });
   const sites = countSites(current);
 
+  const titledEdition = current.some((document) =>
+    expected.noticeHints.some((hint) => document.title.toLowerCase().includes(hint.toLowerCase())),
+  );
+
   const gaps = [
     ...(missing.length > 0 ? [`No official document found for: ${missing.join(", ")}`] : []),
     ...(boardMiss ? [boardMiss] : []),
     ...(sites < (expected.minOfficialSites ?? 0) ? [`The text on ${sites} official site`] : []),
     ...(staleFirst ? [`An older edition comes first: ${staleFirst}`] : []),
+    ...(expected.editionInTitle && !titledEdition ? ["No current title names its edition"] : []),
   ];
 
   if (current.length > 0) {

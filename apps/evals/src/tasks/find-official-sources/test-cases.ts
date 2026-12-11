@@ -385,6 +385,7 @@ const UPLOADS: Exam[] = [
 const GUIDELINES: Exam[] = [
   {
     expected: {
+      editionInTitle: true,
       noticeHints: ["2026"],
       officialDomains: ["asrm.org", "fertstert.org"],
       staleHints: ["2012"],
@@ -403,6 +404,7 @@ const GUIDELINES: Exam[] = [
   },
   {
     expected: {
+      editionInTitle: true,
       noticeHints: ["2025"],
       officialDomains: ["cardiol.br", "abccardiol.org", "scielo.br"],
       staleHints: ["2020"],
@@ -416,6 +418,25 @@ const GUIDELINES: Exam[] = [
       queries: [
         "Diretriz Brasileira de Hipertensão Arterial SBC",
         "Sociedade Brasileira de Cardiologia diretriz hipertensão arterial texto completo",
+      ],
+    },
+  },
+  {
+    expected: {
+      editionInTitle: true,
+      noticeHints: ["2022"],
+      officialDomains: ["eshre.eu", "academic.oup.com"],
+      staleHints: ["2017"],
+    },
+    id: "eshre-recurrent-pregnancy-loss",
+    language: "en",
+    plan: {
+      country: "ZZ",
+      name: "ESHRE: Recurrent pregnancy loss",
+      officialDomains: ["eshre.eu", "academic.oup.com"],
+      queries: [
+        "ESHRE recurrent pregnancy loss guideline",
+        "ESHRE recurrent pregnancy loss recommendations official",
       ],
     },
   },

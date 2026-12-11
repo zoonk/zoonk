@@ -1,4 +1,5 @@
 import "server-only";
+import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
@@ -53,14 +54,40 @@ const schema = z.object({
   officialFound: z.boolean(),
 });
 
+/** The edition as the document states it, such as "2026" or "Update 2022". */
+const guidelineDocumentSchema = documentSchema.extend({ edition: z.string().nullable() });
+
 type Answer = z.infer<typeof schema>;
 
-/** Only an exam has a board to name. */
+/** Only an exam has a board to name, and only a guideline an edition the code adds to its title. */
 function answerSchema(topic?: ResearchTopic) {
-  return schema.omit({ ...(topic !== "exam" && { board: true }) });
+  const answer =
+    topic === "guideline" ? schema.extend({ documents: z.array(guidelineDocumentSchema) }) : schema;
+
+  return answer.omit({ ...(topic !== "exam" && { board: true }) });
 }
 
 export type FoundSourceDocument = z.infer<typeof documentSchema>;
+
+/**
+ * A guideline's title often stays the same across editions ("Recurrent pregnancy loss"), so it ends
+ * with its edition and a replacement notice never names two editions alike.
+ */
+function titleEdition({
+  edition,
+  ...document
+}: FoundSourceDocument & { edition?: string | null }): FoundSourceDocument {
+  const named = edition?.trim();
+  const title = normalizeString(document.title);
+  const numbers = named?.match(/\d+/gu) ?? [];
+
+  const isNamed =
+    !named ||
+    title.includes(normalizeString(named)) ||
+    (numbers.length > 0 && numbers.every((number) => title.includes(number)));
+
+  return isNamed ? document : { ...document, title: `${document.title} (${named})` };
+}
 
 /** The reading needs all of a notice: a correction or annex left out loses its counts or dates. */
 const NOTICE_PARTS: ReadonlySet<FoundSourceDocument["documentType"]> = new Set([
@@ -172,7 +199,9 @@ export async function findOfficialSources({
   const answer: Omit<Answer, "board"> & Partial<Pick<Answer, "board">> = output;
 
   const documents = keepNoticeParts(
-    answer.documents.filter((document) => isSearched(document.url)),
+    answer.documents
+      .filter((document) => isSearched(document.url))
+      .map((document) => titleEdition(document)),
   );
 
   return {

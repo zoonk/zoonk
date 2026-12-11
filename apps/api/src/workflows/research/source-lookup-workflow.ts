@@ -53,7 +53,7 @@ async function storeText({
     storeSource({
       analytics,
       // Learners see a law's title in citations, and a page's own can be just "L9784". A guideline
-      // keeps its document's title, which names its edition.
+      // keeps its document's title, which the finder ends with its edition.
       document: source.kind === "law" ? { ...document, title: source.name } : document,
       language: source.language,
       officialDomains: [...source.officialDomains],
