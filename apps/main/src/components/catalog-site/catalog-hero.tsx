@@ -27,7 +27,8 @@ function CatalogCrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
 
 /**
  * A catalog page's first screen: where it sits, its headline, one line under it, then the box and
- * the tree hanging from it (`children`). `id` names the section by its headline.
+ * the tree hanging from it (`children`). Centered on a laptop; on a phone every line starts at the
+ * left margin, as a paragraph reads. `id` names the section by its headline.
  */
 export function CatalogHero({
   children,

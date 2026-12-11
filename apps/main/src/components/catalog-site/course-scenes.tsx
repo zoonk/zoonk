@@ -1,26 +1,42 @@
+import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
+import { DemoPlan } from "@/components/demo/demo-plan";
+import { toFirstToday } from "@/components/demo/demo-plan-story";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
 import {
   Chapter,
   FeatureRows,
-  Plate,
   Scene,
   SectionNumber,
   Statement,
 } from "@/components/marketing/site-pieces";
+import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { type FeatureSlug } from "@/lib/public/marketing-pages";
-import { type PlateName } from "@/lib/public/plate-stills";
+import { getLessonHref, getLessonPlayerPath } from "@/lib/public/public-hrefs";
+import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { type CourseKind } from "./course-kind";
+import { LessonOpeningPlate } from "./lesson-opening";
+
+type Params = { brandSlug: string; courseSlug: string };
+
+/**
+ * What a scene pictures, from the course itself: its plan's first lessons as Today lists them, or
+ * one of its first lessons as it opens. A scene the course has nothing real for has no picture.
+ */
+type ScenePicture = "lesson" | "plan" | null;
 
 type SceneContent = {
-  alt: string;
   headline: string;
   lead: string;
   name: string;
-  plate: PlateName;
+  picture: ScenePicture;
   rows: FeatureSlug[];
 };
+
+/** A plan's first set holds three lessons, as the product cuts it. */
+const FIRST_LESSONS = 3;
 
 const bold = (chunks: ReactNode) => <b>{chunks}</b>;
 
@@ -72,113 +88,103 @@ async function getScenes({
   const t = await getExtracted("marketing");
 
   const lessons: SceneContent = {
-    alt: t("A lesson's question with three answers to pick from."),
     headline: t("Something to do on every screen."),
     lead: t(
       "A lesson takes a few minutes: a short explanation, then you try it. A question you miss comes back on another day, until you get it right.",
     ),
     name: t("The lessons"),
-    plate: "homeQuestion",
+    picture: "lesson",
     rows: ["short-lessons", "mistake-review", "spaced-review"],
   };
 
   const scenes: Record<CourseKind, SceneContent[]> = {
     course: [
       {
-        alt: t("Today's lessons in a plan about quantum physics, the next one ready to start."),
         headline: t("Skip what you already know."),
         lead: t(
           "{count, plural, one {Your plan starts at your level and shows the next few lessons, never the whole course at once.} other {Your plan starts at your level and shows the next few lessons, never all # at once.}}",
           { count: lessonCount },
         ),
         name: t("Your plan"),
-        plate: "homePlan",
+        picture: "plan",
         rows: ["study-plan", "skip-what-you-know", "study-reminders"],
       },
       lessons,
       {
-        alt: t("The personal tutor answering a question about that same exercise."),
         headline: t("Stuck? Ask about it."),
         lead: t(
           "Your personal tutor sees the question you're on, so the answer is about that exact question.",
         ),
         name: t("Your tutor"),
-        plate: "homeTutor",
+        picture: null,
         rows: ["personal-tutor", "mind-maps"],
       },
     ],
     exam: [
       {
-        alt: t("Today's lessons in a plan for an exam."),
         headline: t("Everything on the test, in order."),
         lead: t(
           "We read the exam's official documents and turn every part of it into short lessons, starting from what you already know.",
         ),
         name: t("Your plan"),
-        plate: "catalogExamPlan",
+        picture: "plan",
         rows: ["study-plan", "skip-what-you-know", "study-reminders"],
       },
       {
-        alt: t("An exam-style question with its answers."),
         headline: t("Questions like the ones you'll get."),
         lead: t(
           "Short lessons ask questions the way your exam does, and show why each answer is right.",
         ),
         name: t("The lessons"),
-        plate: "catalogExamQuestion",
+        picture: "lesson",
         rows: ["short-lessons", "mistake-review", "personal-tutor"],
       },
       {
-        alt: t("A mock exam's estimated score, overall and by subject."),
         headline: t("See where you stand before it counts."),
         lead: t(
           "A mock exam timed like the real one gives you an estimated range, overall and for each part.",
         ),
         name: t("The mock exam"),
-        plate: "catalogMock",
+        picture: null,
         rows: ["mock-exams", "spaced-review"],
       },
     ],
     language: [
       {
-        alt: t("A level result, and the lessons it lets you skip."),
         headline: t("Start at your level."),
         lead: t(
           "A short test finds what you already know. Your plan starts there and skips the rest.",
         ),
         name: t("Your level"),
-        plate: "catalogLevel",
+        picture: "plan",
         rows: ["skip-what-you-know", "study-plan", "study-reminders"],
       },
       {
-        alt: t("A lesson with a short scene to answer."),
         headline: t("Words for where you'll use them."),
         lead: t(
           "Lessons put you in the situations you'll be in and show what people there would say.",
         ),
         name: t("The lessons"),
-        plate: "catalogDialogue",
+        picture: "lesson",
         rows: ["short-lessons", "personal-tutor", "spaced-review"],
       },
       {
-        alt: t("A practice call about to start, with what to get across."),
         headline: t("Say it out loud before you need it."),
         lead: t("Talk out loud with a character before you have the conversation for real."),
         name: t("Speaking"),
-        plate: "catalogCall",
+        picture: null,
         rows: ["conversation-practice", "mind-maps"],
       },
     ],
     new: [
       {
-        alt: t("Today's lessons in a plan about quantum physics, the next one ready to start."),
         headline: t("Written for where you are."),
         lead: t(
           "A few quick questions, then your plan and your first lesson. You always see the next few, never the whole course at once.",
         ),
         name: t("Your plan"),
-        plate: "homePlan",
-        rows: ["study-plan", "skip-what-you-know", "your-own-material"],
+        picture: "plan",
+        rows: ["study-plan", "skip-what-you-know", "study-reminders"],
       },
       { ...lessons, rows: ["short-lessons", "personal-tutor", "mistake-review"] },
     ],
@@ -187,29 +193,112 @@ async function getScenes({
   return scenes[kind];
 }
 
-/** How learning the course here works, in two or three scenes of the real product. */
+type Outline = LibraryCourseRoute["outline"];
+
+/**
+ * The course's own pictures: its first lessons as a new plan's Today lists them, and the first of
+ * them that opens with a question (else with words, else by its description) as it opens. Nothing
+ * when the course has no lessons.
+ */
+async function getCoursePictures({
+  courseId,
+  locale,
+  outline,
+  params,
+}: {
+  courseId: string;
+  locale: SupportedLocale;
+  outline: Outline;
+  params: Params;
+}): Promise<Record<Exclude<ScenePicture, null>, ReactNode>> {
+  const t = await getExtracted("marketing");
+  const chapters = outline.levels.flatMap((band) => band.chapters);
+  const firstChapter = chapters.find((chapter) => chapter.lessons.length > 0);
+
+  const first = chapters
+    .flatMap((chapter) => chapter.lessons.map((lesson) => ({ chapter, lesson })))
+    .slice(0, FIRST_LESSONS);
+
+  const opened = await Promise.all(
+    first.map(async (item) => ({
+      ...item,
+      read: await getPublicLibraryLesson({ lessonId: item.lesson.id }),
+    })),
+  );
+
+  const sample =
+    opened.find((item) => item.read?.firstScreen?.kind === "choice") ??
+    opened.find((item) => item.read?.firstScreen?.kind === "text") ??
+    opened.find((item) => item.read?.description);
+
+  return {
+    lesson: sample?.read ? (
+      <LessonOpeningPlate
+        courseId={courseId}
+        headingId="course-sample-lesson"
+        lesson={sample.read}
+        minutes={sample.lesson.estimatedMinutes}
+        origin={getLessonHref({
+          ...params,
+          chapterSlug: sample.chapter.slug,
+          lessonSlug: sample.lesson.slug,
+        })}
+        playerPath={getLessonPlayerPath({ lessonId: sample.read.id, locale })}
+      />
+    ) : null,
+    plan: firstChapter ? (
+      <div
+        aria-label={t("This course's first lessons in a new plan, the first one ready to start.")}
+        className="st-plate st-today"
+        role="img"
+      >
+        <div inert>
+          <DemoLearnProvider>
+            <DemoPlan
+              today={toFirstToday({
+                lessons: firstChapter.lessons.slice(0, FIRST_LESSONS),
+                title: firstChapter.title,
+              })}
+            />
+          </DemoLearnProvider>
+        </div>
+      </div>
+    ) : null,
+  };
+}
+
+/**
+ * How learning the course here works, in two or three scenes. A scene pictures this course only;
+ * where the course has nothing real to show for it, its feature rows take the picture's side.
+ */
 export async function CourseScenes({
+  courseId,
   kind,
   lessonCount,
+  locale,
+  outline,
+  params,
 }: {
+  courseId: string;
   kind: CourseKind;
   lessonCount: number;
+  locale: SupportedLocale;
+  outline: Outline;
+  params: Params;
 }) {
-  const [scenes, names] = await Promise.all([getScenes({ kind, lessonCount }), getFeatureNames()]);
+  const [scenes, names, pictures] = await Promise.all([
+    getScenes({ kind, lessonCount }),
+    getFeatureNames(),
+    getCoursePictures({ courseId, locale, outline, params }),
+  ]);
 
-  return scenes.map((scene, index) => (
-    <Chapter
-      flip={index % 2 === 1}
-      key={scene.plate}
-      scene={
-        <Scene>
-          <Plate alt={scene.alt} name={scene.plate} />
-        </Scene>
-      }
-    >
-      <SectionNumber name={scene.name} number={String(index + 1).padStart(2, "0")} />
-      <h2 className="st-h2 st-trim">{scene.headline}</h2>
-      <p className="st-lead st-trim">{scene.lead}</p>
+  const shown = scenes.map((scene) => (scene.picture ? pictures[scene.picture] : null));
+
+  return scenes.map((scene, index) => {
+    const picture = shown[index];
+    const flip = Boolean(picture) && shown.slice(0, index).filter(Boolean).length % 2 === 1;
+
+    const rows = (
       <FeatureRows
         rows={scene.rows.map((slug) => ({
           line: names[slug].short ?? names[slug].line,
@@ -217,6 +306,19 @@ export async function CourseScenes({
           slug,
         }))}
       />
-    </Chapter>
-  ));
+    );
+
+    return (
+      <Chapter
+        flip={flip}
+        key={scene.rows.join(" ")}
+        scene={picture ? <Scene>{picture}</Scene> : <Scene className="st-scene-rows">{rows}</Scene>}
+      >
+        <SectionNumber name={scene.name} number={String(index + 1).padStart(2, "0")} />
+        <h2 className="st-h2 st-trim">{scene.headline}</h2>
+        <p className="st-lead st-trim">{scene.lead}</p>
+        {picture && rows}
+      </Chapter>
+    );
+  });
 }

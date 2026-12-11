@@ -3,23 +3,14 @@
 import { Link } from "@/i18n/navigation";
 import { TaskClose } from "@zoonk/learn/_components/task-close";
 import { TaskHeader, TaskHeaderBar, TaskHeaderSide } from "@zoonk/learn/_components/task-header";
-import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
-import { PreviewLink } from "@zoonk/player/preview/preview-link";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
-
-/** Nothing on a demo goes anywhere or tracks anything: its links stay put, and only ✕ leaves. */
-const DEMO_ADAPTERS: LearnAdapters = {
-  analytics: { track: () => null },
-  linkComponent: PreviewLink,
-  loadCountries: () => Promise.resolve(null),
-  routes: { buddy: "#", journey: "#", signUp: "/start", today: "#", upgrade: "/pricing" },
-};
+import { DemoLearnProvider } from "./demo-learn-provider";
 
 /**
- * A real screen of the product with example data, as a page of its own. `back` is the page that
+ * A real screen of the product with example data, as a page of its own; only ✕ leaves it. `back` is the page that
  * shows it, which ✕ returns to, also when a visitor opened the demo directly.
  */
 export function DemoHost({
@@ -41,7 +32,7 @@ export function DemoHost({
   title?: string;
 }) {
   return (
-    <LearnProvider adapters={DEMO_ADAPTERS}>
+    <DemoLearnProvider>
       <div className="bg-background flex min-h-dvh flex-col" data-slot="demo">
         {heading && <h1 className="sr-only">{heading}</h1>}
         {/* The task header's own ✕, so it sits where a lesson's or a call's does. */}
@@ -66,7 +57,7 @@ export function DemoHost({
           {children}
         </div>
       </div>
-    </LearnProvider>
+    </DemoLearnProvider>
   );
 }
 

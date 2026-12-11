@@ -19,8 +19,9 @@ export type BarCourse = {
 const GO_ICON = <ChevronRightIcon aria-hidden="true" className="st-cbar-chevron" />;
 
 /**
- * The box of a course's pages, holding the course itself: its mark, its name and "Build my plan",
- * which opens the course's start (a few questions, then the plan) exactly as the catalog always
+ * The box of a course's pages, holding the course itself: its mark and its name (or, under a headline
+ * that already names it, `words` that say more about it) and "Build my plan", which opens the
+ * course's start (a few questions, then the plan) exactly as the catalog always
  * has. Opening that page creates nothing, so a crawler or a prefetch spends nothing; `nofollow` keeps
  * crawlers on the indexed pages. A learner whose plan follows the course gets "Continue your plan".
  * `chapterId` starts the plan from that chapter.
@@ -29,11 +30,13 @@ export async function CourseBar({
   chapterId,
   course,
   floating = true,
+  words,
 }: {
   chapterId?: string | null;
   course: BarCourse;
   /** The phone's floating start goes where this bar goes; only the page's first bar tells it. */
   floating?: boolean;
+  words?: string;
 }) {
   const t = await getExtracted();
   const href = getCourseStartHref({ chapterId, courseId: course.id });
@@ -45,8 +48,14 @@ export async function CourseBar({
 
       <div className="st-bar-form">
         <p className="st-bar-say">
-          <CatalogMark course={course} />
-          <span className="st-bar-label">{course.title}</span>
+          {words ? (
+            <span className="st-bar-label st-cbar-words">{words}</span>
+          ) : (
+            <>
+              <CatalogMark course={course} />
+              <span className="st-bar-label">{course.title}</span>
+            </>
+          )}
         </p>
 
         <CourseGoalSwitch

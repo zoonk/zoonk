@@ -79,6 +79,17 @@
 
 /* ================= first screen ================= */
 .st-chero {
+  /* Japanese keeps its line-start rules strict; on a phone a long German compound breaks with a hyphen before it leaves the column. */
+  & .st-display[data-name] {
+    overflow-wrap: break-word;
+    line-break: strict;
+
+    @media (width < 64rem) {
+      hyphens: auto;
+      hyphenate-limit-chars: 12 5 5;
+    }
+  }
+
   /*
    * A course's, chapter's or lesson's own name has no highlighted words to keep together, and names
    * of every length and language land here: its lines are balanced, so none ends on one word alone.
@@ -109,6 +120,26 @@
   @media (width < 64rem) {
     & .st-chero-lead {
       margin-top: 28px;
+    }
+  }
+}
+
+/* A catalog page's first screen on a phone: one left edge for its lines, the box and the rail. */
+@media (width < 64rem) {
+  .st-chero {
+    text-align: left;
+
+    & .st-crumbs {
+      justify-content: flex-start;
+    }
+
+    & .st-chero-lead {
+      max-width: none;
+      margin-inline: 0;
+    }
+
+    & .st-tree-note {
+      text-align: left;
     }
   }
 }
@@ -1051,6 +1082,35 @@
       margin-top: 48px;
     }
   }
+}
+
+/* A course's plan as a new learner's Today lists it: the product's own screen, read-only. */
+.st-today {
+  padding: 24px 24px 0;
+  text-align: left;
+
+  @media (width < 64rem) {
+    padding: 16px 16px 0;
+  }
+}
+
+/* A scene with nothing of the course to picture: its rows take the picture's side, level with the lead's end. */
+.st-chapter > .st-scene.st-scene-rows {
+  align-self: end;
+
+  & .st-links {
+    margin-top: 0;
+  }
+
+  @media (width < 64rem) {
+    align-self: stretch;
+    margin-top: 32px;
+  }
+}
+
+/* Words in a course's box under a headline that already names the course. */
+.st-cbar .st-cbar-words {
+  font-weight: 400;
 }
 
 .st-opening {
