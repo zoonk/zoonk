@@ -22,9 +22,9 @@ import {
 export const LIBRARY_IDENTITY_MIN_PROBABILITY = 0.6;
 
 /**
- * On 48 cases × 3 runs (11 Dec 2026), Decider V1.3 got 141 of 144 (EN 63/63, PT 78/81) at $0.0655
- * per 1k decisions; Jev and Elephant got 140 at $0.1421 and $0.1154, and Decider Flash V1.3 138.
- * Each missed reuse writes content the Library already has.
+ * On 48 cases × 3 runs (11 Dec 2026), Decider V1.3 and Elephant got 141 of 144 (EN 63/63, PT 78/81)
+ * at $0.0655 and $0.1177 per 1k decisions, Jev 140 at $0.1476 and Decider Flash V1.3 138. Each
+ * missed reuse writes content the Library already has.
  */
 const EVALUATION_MODEL = "perplexity/pplx-decider-v1.3";
 const FALLBACK_EVALUATION_MODEL = "baseten/elephant-1";

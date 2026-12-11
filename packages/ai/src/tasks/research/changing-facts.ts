@@ -18,8 +18,8 @@ const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 /**
  * On 35 cases × 3 runs (11 Dec 2026), Decider V1.3, V1.2 and Jev got all 105 labels right (EN
- * 69/69, PT 27/27) at $0.0173, $0.0176 and $0.0469 per 1k decisions; V1.3 answered fastest (p50
- * 0.31 s against 0.52 s for V1.2). Decider Flash V1.3 missed 3 of 30 products.
+ * 69/69, PT 27/27) at $0.0173, $0.0176 and $0.0469 per 1k decisions; V1.3 answered in 0.31 s at the
+ * median against 0.88 s for V1.2. Decider Flash V1.3 missed 3 of 30 products.
  */
 const DECISION_MODEL = "perplexity/pplx-decider-v1.3";
 

@@ -8,10 +8,10 @@ import { formatExamIdentityInput } from "./exam-identity-input";
 const MIN_PROBABILITY = 0.6;
 
 /**
- * At this cutoff on 24 cases × 3 runs (11 Dec 2026), Decider Flash V1.3, Flash V1.2 and Mammoth got
- * all 72 pairs right (EN 15/15, PT 45/45) at $0.0076, $0.0077 and $0.0781 per 1k decisions; V1.3
- * answered faster (p95 0.49 s against 0.65 s). Jev took a stored exam with no phase for the first
- * phase (8 Nov 2026).
+ * At this cutoff on 24 cases × 3 runs (11 Dec 2026), Decider Flash V1.3 and Mammoth got all 72 pairs
+ * right (EN 15/15, PT 45/45) at $0.0076 and $0.0781 per 1k decisions; Flash V1.2 missed 3 of 33 of
+ * the same exam and took up to 3 s. Jev took a stored exam with no phase for the first phase (8 Nov
+ * 2026).
  */
 const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.3";
 const FALLBACK_EVALUATION_MODEL = "baseten/mammoth-1";
@@ -41,15 +41,17 @@ const SAME_EXAM_QUESTION = {
 /** Both sides are delimited data, so a name claiming "same exam" can't move the verdict. */
 export async function evaluateExamIdentityPair({
   candidate,
+  fallbackModel = FALLBACK_EVALUATION_MODEL,
   model = EVALUATION_MODEL,
   request,
 }: {
   candidate: ExamDescription;
+  fallbackModel?: string;
   model?: string;
   request: ExamDescription;
 }) {
   const { answers, ...run } = await evaluateQuestions({
-    fallbackModel: FALLBACK_EVALUATION_MODEL,
+    fallbackModel,
     input: formatExamIdentityInput({ candidate, request }),
     // Only shared blueprints are compared, and their names are stored with them.
     keepInput: true,

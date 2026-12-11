@@ -12,8 +12,9 @@ import instructions from "./memory-gate.prompt.md";
 
 /**
  * On 38 cases × 3 runs (11 Dec 2026), Decider V1.3, Jev and Mammoth passed all 114 (EN 66/66, PT
- * 48/48), every sensitive fact dropped, at $0.0569, $0.1235 and $0.2855 per 1k. Decider Flash V1.3
- * kept a sensitive fact 3 times in 24, and both V1.2 Deciders kept the learner's AA meetings.
+ * 48/48), the 24 that must drop a sensitive fact included, at $0.0569, $0.1301 and $0.2907 per 1k.
+ * Decider Flash V1.3 kept a sensitive fact 3 times in 24, and both V1.2 Deciders kept the learner's
+ * AA meetings.
  */
 const EVALUATION_MODEL = "perplexity/pplx-decider-v1.3";
 const FALLBACK_EVALUATION_MODEL = JEV_MODEL_ID;
