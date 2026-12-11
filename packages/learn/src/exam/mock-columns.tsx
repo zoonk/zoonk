@@ -60,7 +60,7 @@ function ColumnLabel({ children, className }: { children?: React.ReactNode; clas
 
 const COLUMN_CLASS = "flex min-w-0 shrink basis-12";
 
-const AXIS_LABEL_CLASS = "h-auto min-h-5 flex-col";
+const AXIS_LABEL_CLASS = "h-auto min-h-5 flex-col justify-start pt-0.5";
 
 /**
  * A day under the chart in figures ("28/03"), so it fits under its column in any language, and its

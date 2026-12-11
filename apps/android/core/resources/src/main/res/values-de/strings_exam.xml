@@ -35,7 +35,7 @@
   "exam_format_day": "57fc70ad17709d2f9c01a2b15f743895b6e13293dc10689270a5d54cc2ab70c2",
   "exam_format_day_length": "6fc26e31ba19d4be424afa13a58200f1b74cc31d4e115856c044fe9296c5e806",
   "exam_format_day_start": "03ff4559fb8dc1d0947faf51ca16dcbec409c753bfbe50781ac4f3a02add4cb2",
-  "exam_format_days": "9df1073956392b578278df728cb6aafabcf86d09ae9c56f23714dea135429671",
+  "exam_format_days": "15a81b4624e5b2a37b100fbd2498d7c11f096a7daa44b114b430b8e34a04d3ee",
   "exam_format_one_day": "4b63448509889fa360b07e51d177a3fcca1d81f7f62d7bd20abc1660800cac0b",
   "exam_format_two_days": "18232aa52650e8950b791e8fa10cca3670f2b729346833c2b4b43748713ad0f4",
   "exam_how_did_it_go": "c37488c83bb7978abbeccf2670f91e308b6e84061457de860ab974c91ad22f13",
@@ -187,8 +187,8 @@
     <string name="exam_format_two_days">Die zwei Prüfungstage</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
     <plurals name="exam_format_days">
-        <item quantity="one">%d Prüfungstag</item>
-        <item quantity="other">%d Prüfungstage</item>
+        <item quantity="one">Die %d Prüfungstage</item>
+        <item quantity="other">Die %d Prüfungstage</item>
     </plurals>
     <string name="exam_format_day">Tag %1$d</string>
     <!-- %1$s is an exam day's date, %2$s the time it starts. -->

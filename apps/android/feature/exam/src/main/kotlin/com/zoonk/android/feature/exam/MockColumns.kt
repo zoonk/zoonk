@@ -3,6 +3,8 @@ package com.zoonk.android.feature.exam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,12 +15,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -112,12 +117,17 @@ internal fun MockColumnsChart(
             listOf(
                 {
                     taken.forEachIndexed { index, mock ->
-                        TakenColumn(mock, labeled = labeled || index == taken.lastIndex) {
+                        TakenColumn(
+                            mock,
+                            labeled = labeled || index == taken.lastIndex,
+                            dated = labeled || exam.runningMocks.isEmpty(),
+                            crowded = !labeled,
+                        ) {
                             mock.blockId?.let { navigator.open(AppRoute.Mock(it.toString())) }
                         }
                     }
                     exam.runningMocks.forEach { mock ->
-                        RunningColumn(mock) { navigator.open(AppRoute.Mock(mock.id.toString())) }
+                        RunningColumn(mock, crowded = !labeled) { navigator.open(AppRoute.Mock(mock.id.toString())) }
                     }
                 },
                 {
@@ -185,8 +195,11 @@ private val ExamMockSummary.share: Float
 private fun TakenColumn(
     mock: ExamMockSummary,
     labeled: Boolean,
+    dated: Boolean,
+    crowded: Boolean,
     onOpen: () -> Unit,
 ) {
+    val interactions = remember { MutableInteractionSource() }
     val locale = currentLocale()
     val percent = formatPercent(mock.share.toDouble(), locale)
     val date = mockDate(mock.finishedAt)
@@ -203,17 +216,18 @@ private fun TakenColumn(
     val fill = MaterialTheme.colorScheme.tertiary
 
     Column(
-        Modifier.mockColumn(label, if (mock.blockId != null) onOpen else null),
+        Modifier.mockColumn(label, if (mock.blockId != null) onOpen else null, interactions),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ColumnLabel(if (labeled) percent else "", strong = true)
+        ColumnLabel(if (labeled) percent else "", strong = true, crowded = crowded)
         Box(
             Modifier
                 .barBottom()
                 .fillMaxWidth()
                 .height(BAR_HEIGHT)
                 .clip(BAR_SHAPE)
+                .indication(interactions, ripple())
                 .background(track),
             contentAlignment = Alignment.BottomCenter,
         ) {
@@ -225,22 +239,24 @@ private fun TakenColumn(
                     .background(fill),
             )
         }
-        AxisLabel(axis.takeIf { labeled })
+        AxisLabel(axis.takeIf { labeled && dated }, crowded = crowded)
     }
 }
 
 @Composable
 private fun RunningColumn(
     mock: ExamViewRunningMocksInner,
+    crowded: Boolean,
     onOpen: () -> Unit,
 ) {
+    val interactions = remember { MutableInteractionSource() }
     val ink = MaterialTheme.colorScheme.onSurface
     val questions = mock.questions.toInt()
     val label =
         pluralStringResource(R.plurals.exam_mock_continue_label, questions, mockTitle(mock.number), mock.answered.toInt(), questions)
 
     Column(
-        Modifier.mockColumn(label, onOpen),
+        Modifier.mockColumn(label, onOpen, interactions),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -251,6 +267,7 @@ private fun RunningColumn(
                 .fillMaxWidth()
                 .height(BAR_HEIGHT)
                 .clip(BAR_SHAPE)
+                .indication(interactions, ripple())
                 .border(2.dp, ink, BAR_SHAPE),
             contentAlignment = Alignment.BottomCenter,
         ) {
@@ -261,7 +278,7 @@ private fun RunningColumn(
                 tint = ink,
             )
         }
-        ColumnLabel(stringResource(R.string.exam_continue), strong = true, sans = true)
+        ColumnLabel(stringResource(R.string.exam_continue), strong = true, sans = true, crowded = crowded)
     }
 }
 
@@ -310,19 +327,23 @@ private fun axisDate(
 
 /** The day under a column, and its year on a line of its own once it isn't this year's. */
 @Composable
-private fun AxisLabel(date: AxisDate?) {
+private fun AxisLabel(
+    date: AxisDate?,
+    crowded: Boolean = false,
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        ColumnLabel(date?.day.orEmpty())
-        date?.year?.let { ColumnLabel(it) }
+        ColumnLabel(date?.day.orEmpty(), crowded = crowded)
+        date?.year?.let { ColumnLabel(it, crowded = crowded) }
     }
 }
 
+/** The whole column opens its mock; the press shows on its bar, so a crowded row's words may run past the column. */
 private fun Modifier.mockColumn(
     label: String,
     onOpen: (() -> Unit)?,
+    interactions: MutableInteractionSource,
 ): Modifier =
-    clip(RoundedCornerShape(BAR_CORNER))
-        .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
+    then(if (onOpen != null) Modifier.clickable(interactions, indication = null, onClick = onOpen) else Modifier)
         .clearAndSetSemantics {
             contentDescription = label
             if (onOpen != null) role = Role.Button
@@ -333,6 +354,7 @@ private fun ColumnLabel(
     text: String,
     strong: Boolean = false,
     sans: Boolean = false,
+    crowded: Boolean = false,
 ) {
     val weight = if (strong) FontWeight.Medium else null
     val style: TextStyle =
@@ -346,13 +368,29 @@ private fun ColumnLabel(
             MaterialTheme.typography.labelMedium.lineHeight
                 .toDp()
         }
+    val color = if (strong) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+    // Main's crowded row: the one labeled column keeps its words whole, ending on its edge and running back over the
+    // unlabeled columns, never into the next column's words.
+    if (crowded) {
+        Box(Modifier.fillMaxWidth().height(maxOf(LABEL_HEIGHT, line)), contentAlignment = Alignment.CenterEnd) {
+            Text(
+                text,
+                Modifier.wrapContentWidth(Alignment.End, unbounded = true),
+                color = color,
+                style = style,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+        return
+    }
     BoxWithConstraints(Modifier.height(maxOf(LABEL_HEIGHT, line)), contentAlignment = Alignment.Center) {
         val fits =
             measurer.measure(text, style.copy(fontSize = LABEL_MIN_SIZE), maxLines = 1, softWrap = false).size.width <=
                 constraints.maxWidth
         Text(
             if (fits) text else "",
-            color = if (strong) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = color,
             style = style,
             maxLines = 1,
             softWrap = false,

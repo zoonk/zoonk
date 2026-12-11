@@ -35,7 +35,7 @@
   "exam_format_day": "4f63a66a8d04718072ee554360debda857d53b52ac9a1584e0961fb58137c264",
   "exam_format_day_length": "df0c9a74652e84a89d3b7d4b404952a212bafe2999f3b6bac5153d9f43ef7924",
   "exam_format_day_start": "62fcfe09d30fb256fa36c27729acd1d0050e360e0c83bd3bb4b3fb048c8bf9a6",
-  "exam_format_days": "9887afad5992f39b8ec1283e36a02278f872fbd3684cb95ea70f2b143c092507",
+  "exam_format_days": "d6336eb5c615e181ca7d11e9aaf99f13505ad366b2129939b82f296b3f16cc00",
   "exam_format_one_day": "61e077111c9fa7f6f30000c0186831958b3591595617359527cf43c9173c45ff",
   "exam_format_two_days": "44c4cf65f7605eeeacb58f2fe6525bdb890ca8e6991d9f35246f352cf0ebe23b",
   "exam_how_did_it_go": "5b618b1a919c6f31a56cc916b1d3a76a02f5b78d69b7712c0e2409c8b105fc31",
@@ -193,9 +193,9 @@
     <string name="exam_format_two_days">Los dos días</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
     <plurals name="exam_format_days">
-        <item quantity="one">%d día de examen</item>
-        <item quantity="many">%d días de examen</item>
-        <item quantity="other">%d días de examen</item>
+        <item quantity="one">Los %d días</item>
+        <item quantity="many">Los %d días</item>
+        <item quantity="other">Los %d días</item>
     </plurals>
     <string name="exam_format_day">Día %1$d</string>
     <!-- %1$s is an exam day's date, %2$s the time it starts. -->

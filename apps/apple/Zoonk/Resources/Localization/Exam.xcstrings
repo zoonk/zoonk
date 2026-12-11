@@ -4334,13 +4334,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Prüfungstag"
+                  "value" : "Die %lld Prüfungstage"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Prüfungstage"
+                  "value" : "Die %lld Prüfungstage"
                 }
               }
             }
@@ -4370,13 +4370,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld día de examen"
+                  "value" : "Los %lld días"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld días de examen"
+                  "value" : "Los %lld días"
                 }
               }
             }
@@ -4388,13 +4388,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jour d’examen"
+                  "value" : "Les %lld jours"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jours d’examen"
+                  "value" : "Les %lld jours"
                 }
               }
             }
@@ -4406,13 +4406,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld giorno"
+                  "value" : "Le %lld giornate"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld giorni"
+                  "value" : "Le %lld giornate"
                 }
               }
             }
@@ -4424,7 +4424,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld日間"
+                  "value" : "%lld日間の日程"
                 }
               }
             }
@@ -4436,7 +4436,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld일간의 시험 일정"
+                  "value" : "%lld일간의 시험"
                 }
               }
             }
@@ -4448,13 +4448,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dzień"
+                  "value" : "%lld dni egzaminu"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dni"
+                  "value" : "%lld dni egzaminu"
                 }
               }
             }
@@ -4466,13 +4466,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dia de prova"
+                  "value" : "Os %lld dias"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dias de prova"
+                  "value" : "Os %lld dias"
                 }
               }
             }

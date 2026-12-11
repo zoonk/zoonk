@@ -160,7 +160,9 @@ private struct ColumnBody<Bar: View>: View {
 extension ColumnBody {
   @ViewBuilder fileprivate func placed(_ label: ColumnLabel) -> some View {
     if crowded {
-      label.frame(maxWidth: .infinity, alignment: .trailing)
+      // Out of layout, so wider words never widen the column: they end on its trailing edge.
+      label.hidden().frame(width: 0).frame(maxWidth: .infinity)
+        .overlay(alignment: .topTrailing) { label }
     } else {
       label.frame(width: 0)
     }

@@ -118,6 +118,11 @@ class ExamScreenshots {
     @Config(qualifiers = "pt-rBR-w411dp-h2800dp-xxhdpi")
     fun phasedPhoneInPortuguese() = capture("exam-phased-phone-pt", exam = PHASED)
 
+    /** Ten mocks taken and one running: a crowded row keeps one column's words, whole. */
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h2800dp-xxhdpi")
+    fun crowdedPhoneInPortuguese() = capture("exam-crowded-phone-pt", exam = CROWDED)
+
     @Test
     @Config(qualifiers = "pt-rBR-w411dp-h2800dp-xxhdpi")
     fun phasedDaysInPortuguese() =
@@ -320,6 +325,17 @@ class ExamScreenshots {
                     {"date":"2027-08-22","day":5,"minutes":300,"parts":[{"name":"Prova escrita de Língua Portuguesa","questions":null,"written":true},
                      {"name":"Prova escrita de História do Brasil","questions":null,"written":true}]}]""",
                 )
+
+        val CROWDED =
+            PHASED.replace(
+                """"mocks":[""" + PHASED.substringAfter(""""mocks":[""").substringBefore("}],") + "}]",
+                (1..10).joinToString(",", """"mocks":[""", "]") { number ->
+                    val score = 30 + number * 3
+                    """{"blockId":"$BLOCK","correct":$score,"examQuestions":90,""" +
+                        """"finishedAt":"2026-0${number % 9 + 1}-1${number % 9}T15:00:00Z","measure":$score,""" +
+                        """"number":$number,"purpose":"practice","scoring":"irt","shape":null,"total":90}"""
+                },
+            )
 
         /** A DELE B1 goal: its speaking paper's four tasks, the first tried once. */
         val SPEAKING =
