@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { findChosenOptions } from "../../exams/choices/choice-groups";
 import { type BlueprintContent } from "./blueprint-contract";
 import { mergeBlueprintContent } from "./blueprint-diff";
 
@@ -346,6 +347,71 @@ describe(mergeBlueprintContent, () => {
 
     expect(merged.content.structure).toMatchObject(reading);
     expect(merged.changes.map((change) => change.field)).toStrictEqual(["subjects", "formats"]);
+  });
+
+  it("keeps a choice's take-two count when a re-read lists the same subjects", () => {
+    const current = content({
+      structure: {
+        ...content().structure,
+        choiceGroups: [{ name: "Módulos", take: 2 }],
+        subjects: [
+          { ...withTopics("Administración", ["Gestión"]), choiceGroup: "Módulos" },
+          { ...withTopics("Aritmética", ["Fracciones"]), choiceGroup: "Módulos" },
+          { ...withTopics("Biología", ["Células"]), choiceGroup: "Módulos" },
+        ],
+      },
+    });
+
+    const reread = content({ structure: { ...current.structure, choiceGroups: undefined } });
+
+    for (const next of [current, reread]) {
+      const merged = mergeBlueprintContent({ current, next }).content;
+
+      expect(merged.structure.choiceGroups).toStrictEqual([{ name: "Módulos", take: 2 }]);
+
+      expect(
+        findChosenOptions({
+          choice: { group: "Módulos", subjects: ["Administración", "Aritmética"] },
+          structure: merged.structure,
+        })?.map((subject) => subject.name),
+      ).toStrictEqual(["Administración", "Aritmética"]);
+    }
+  });
+
+  it("takes a re-read's choice counts with the subjects it changes, or with a count it restates", () => {
+    const subjects = [
+      { ...withTopics("Física", ["Cinemática"]), choiceGroup: "Optativas" },
+      { ...withTopics("Química", ["Enlaces"]), choiceGroup: "Optativas" },
+      { ...withTopics("Dibujo", ["Perspectiva"]), choiceGroup: "Optativas" },
+    ];
+
+    const current = content({
+      structure: {
+        ...content().structure,
+        choiceGroups: [{ name: "Optativas", take: 2 }],
+        subjects,
+      },
+    });
+
+    const newSubjects = content({
+      structure: { ...current.structure, choiceGroups: undefined, subjects: subjects.slice(0, 2) },
+    });
+
+    const newCount = content({
+      structure: { ...current.structure, choiceGroups: [{ name: "Optativas", take: 3 }] },
+    });
+
+    expect(
+      mergeBlueprintContent({ current, next: newSubjects }).content.structure.choiceGroups,
+    ).toBeUndefined();
+
+    const recounted = mergeBlueprintContent({ current, next: newCount });
+
+    expect(recounted.content.structure.choiceGroups).toStrictEqual([
+      { name: "Optativas", take: 3 },
+    ]);
+
+    expect(recounted.changes.map((change) => change.field)).toStrictEqual(["choiceGroups"]);
   });
 
   it("compares stored JSON regardless of key order", () => {
