@@ -421,6 +421,21 @@ export const TEST_CASES: TestCase<
     }),
   },
   {
+    expected: { screen: 11, verdict: "fail" },
+    id: "pt-regra-fewer-ovens",
+    userInput: plant(regra, 11, {
+      ...(screenOf(regra, 11) as Extract<WrittenScreen, { kind: "mathCheck" }>),
+      math: {
+        ...(screenOf(regra, 11) as Extract<WrittenScreen, { kind: "mathCheck" }>).math,
+        variables: (
+          screenOf(regra, 11) as Extract<WrittenScreen, { kind: "mathCheck" }>
+        ).math.variables.map((variable) =>
+          variable.name === "fornosAntigos" ? { ...variable, max: 4 } : variable,
+        ),
+      },
+    }),
+  },
+  {
     expected: { screen: 5, verdict: "fail" },
     id: "pt-regra-wrong-answer-key",
     userInput: plant(regra, 5, {
