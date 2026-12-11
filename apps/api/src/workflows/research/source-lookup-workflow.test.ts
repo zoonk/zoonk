@@ -38,6 +38,20 @@ function lawToLookUp(): SourceToLookUp {
   };
 }
 
+function guidelineToLookUp(): SourceToLookUp {
+  const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;
+
+  return {
+    issuer: "ASRM",
+    kind: "guideline",
+    language: "en",
+    name: `Recurrent pregnancy loss ${word}`,
+    officialDomains: ["asrm.org"],
+    queries: [`asrm recurrent pregnancy loss ${word}`],
+    searchTerms: [word],
+  };
+}
+
 function lawAddress(document: Partial<FoundSourceDocument>): FoundSourceDocument {
   return {
     documentType: "law",
@@ -208,17 +222,7 @@ describe(sourceLookupWorkflow, () => {
   });
 
   it("replaces a guideline's stored edition everywhere when a recheck finds a newer one", async () => {
-    const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;
-
-    const guideline: SourceToLookUp = {
-      issuer: "ASRM",
-      kind: "guideline",
-      language: "en",
-      name: `Recurrent pregnancy loss ${word}`,
-      officialDomains: ["asrm.org"],
-      queries: [`asrm recurrent pregnancy loss ${word}`],
-      searchTerms: [word],
-    };
+    const guideline = guidelineToLookUp();
 
     const [old, lesson] = await Promise.all([
       sourceFixture({
@@ -241,7 +245,12 @@ describe(sourceLookupWorkflow, () => {
         where: { sourceId: old.id },
       }),
       prisma.lessonSource.create({
-        data: { articles: [], lessonId: lesson.id, searchTerms: [word], sourceId: old.id },
+        data: {
+          articles: [],
+          lessonId: lesson.id,
+          searchTerms: [...guideline.searchTerms],
+          sourceId: old.id,
+        },
       }),
     ]);
 
@@ -284,17 +293,7 @@ describe(sourceLookupWorkflow, () => {
   });
 
   it("keeps a guideline's stored edition when a recheck finds no newer one", async () => {
-    const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;
-
-    const guideline: SourceToLookUp = {
-      issuer: "ASRM",
-      kind: "guideline",
-      language: "en",
-      name: `Recurrent pregnancy loss ${word}`,
-      officialDomains: ["asrm.org"],
-      queries: [`asrm recurrent pregnancy loss ${word}`],
-      searchTerms: [word],
-    };
+    const guideline = guidelineToLookUp();
 
     const old = await sourceFixture({
       extractedText: "Recurrent pregnancy loss: a committee opinion (2026).",

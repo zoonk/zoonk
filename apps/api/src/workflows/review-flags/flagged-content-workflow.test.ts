@@ -3,7 +3,6 @@ import { writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { replaceSourceEdition } from "@zoonk/core/library/sources/replace-source-edition";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
-import { recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
 import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -243,30 +242,11 @@ describe(flaggedContentWorkflow, () => {
   });
 
   it("writes a flagged practice set again from a guideline's newer edition and retires the old one", async () => {
-    const guidelineName = `Recurrent pregnancy loss ${crypto.randomUUID()}`;
-
-    const guideline = {
-      language: "en",
-      name: guidelineName,
-      officialDomains: ["asrm.org"],
-      passageTerms: ["recurrent pregnancy loss definition"],
-      publisher: "ASRM",
-      queries: ["asrm recurrent pregnancy loss"],
-      searchTerms: [guidelineName],
-    };
-
     const [old, next, first, second] = await Promise.all([
-      sourceFixture({
-        extractedText: "Definition. Two failed clinical pregnancies seen on ultrasound.",
-        language: "en",
-        structure: { images: 0, pages: null, topic: "guideline" },
-      }),
-      sourceFixture({
-        extractedText:
-          "Definition. Recurrent pregnancy loss is two pregnancy losses confirmed by hCG; ultrasound is not required.",
-        language: "en",
-        structure: { images: 0, pages: null, topic: "guideline" },
-      }),
+      guidelineFixture("Definition. Two failed clinical pregnancies seen on ultrasound."),
+      guidelineFixture(
+        "Definition. Recurrent pregnancy loss is two pregnancy losses confirmed by hCG; ultrasound is not required.",
+      ),
       skillFixture({ description: "When losses count toward recurrent pregnancy loss" }),
       skillFixture({ description: "When to start investigating recurrent loss" }),
     ]);
@@ -285,32 +265,8 @@ describe(flaggedContentWorkflow, () => {
       ),
     );
 
-    await recordSourceLookup({
-      source: {
-        issuer: guideline.publisher,
-        kind: "guideline",
-        language: guideline.language,
-        name: guideline.name,
-        officialDomains: guideline.officialDomains,
-        queries: guideline.queries,
-        searchTerms: guideline.searchTerms,
-      },
-      sourceId: old.id,
-    });
-
-    const replaced = await replaceSourceEdition({
-      notice: {
-        language: "en",
-        message: "A newer edition replaced the guideline.",
-        provenance: { generatedAt: new Date(), model: "test", promptVersion: "v1", runId: "r1" },
-      },
-      previousSourceId: old.id,
-      sourceId: next.id,
-    });
-
-    const flags = await prisma.contentReviewFlag.findMany({
-      where: { noticeId: replaced?.noticeId ?? "" },
-    });
+    const { noticeId } = await replaceGuideline({ next, old });
+    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: noticeId ?? "" } });
 
     vi.mocked(writeItemSet).mockResolvedValueOnce(
       taskResult({
