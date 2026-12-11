@@ -4904,7 +4904,7 @@ msgstr "Meine Mindmap erstellen"
 #: src/components/tools/tool-heroes.tsx
 msgctxt "marketing.wCRb2p"
 msgid "A mind map of"
-msgstr "Eine Mindmap zu"
+msgstr "Eine Mindmap zum Thema"
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.eC3oN0"
@@ -5040,7 +5040,7 @@ msgstr "Ein Abschlusszertifikat mit dem Namen der lernenden Person."
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0lj9a7"
 msgid "Everything it takes to <em>finish</em> what you start."
-msgstr "Alles, was du brauchst, um Angefangenes <em>zu Ende zu bringen</em>."
+msgstr "Alles, damit du <em>zu Ende bringst</em>, was du anfängst."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "e7V4J9"
@@ -5175,7 +5175,7 @@ msgstr "Meine Mindmap erstellen"
 #: src/components/marketing/home-chapters.tsx
 msgctxt "wCRb2p"
 msgid "A mind map of"
-msgstr "Eine Mindmap zu"
+msgstr "Eine Mindmap zum Thema"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "eC3oN0"
@@ -5678,7 +5678,7 @@ msgstr "Schließe einen Kurs oder ein Sprachlevel bei Zoonk ab und erhalte ein Z
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.g8AlOF"
 msgid "Proof for <em>each course you finish.</em>"
-msgstr "Ein Nachweis für <em>jeden Kurs, den du abschließt.</em>"
+msgstr "Ein Nachweis für <em>jeden Kursabschluss.</em>"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.vlKhIl"
@@ -7630,7 +7630,7 @@ msgstr "Eine falsch beantwortete Frage kommt an einem anderen Tag wieder und ble
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.L2QgN7"
 msgid "<line>Your exam has a date.</line> <line>Now it has <em>a plan.</em></line>"
-msgstr "<line>Deine Prüfung hat einen Termin.</line> <line>Jetzt hat sie auch <em>einen Plan.</em></line>"
+msgstr "<line>Der Prüfungstermin steht.</line> <line>Jetzt steht auch <em>der Plan.</em></line>"
 
 #. The Exam prep page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -8437,7 +8437,7 @@ msgstr "Photosynthese"
 #: src/components/tools/map-maker.tsx
 msgctxt "mindMapMaker.wCRb2p"
 msgid "A mind map of"
-msgstr "Eine Mindmap zu"
+msgstr "Eine Mindmap zum Thema"
 
 #. The mind map maker's button, which makes the map from the box.
 #: src/components/tools/map-maker.tsx

@@ -5678,7 +5678,7 @@ msgstr "Conclua um curso ou nível de idioma no Zoonk e ganhe um certificado com
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.g8AlOF"
 msgid "Proof for <em>each course you finish.</em>"
-msgstr "Um certificado para <em>cada curso que você concluir.</em>"
+msgstr "Um certificado <em>por curso concluído.</em>"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.vlKhIl"
@@ -7877,7 +7877,7 @@ msgstr "Um teste rápido descobre o que você já sabe, e seu plano pula essa pa
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.cB3917"
 msgid "Learn the language <em>you'll actually use.</em>"
-msgstr "Aprenda o idioma <em>que você vai usar de verdade.</em>"
+msgstr "Aprenda o idioma <em>que você vai usar.</em>"
 
 #. The Language learning page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/language-learning.tsx

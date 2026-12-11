@@ -7877,7 +7877,7 @@ msgstr "Krótki test sprawdza, co już wiesz, a plan pomija te lekcje."
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.cB3917"
 msgid "Learn the language <em>you'll actually use.</em>"
-msgstr "Ucz się języka, <em>którego naprawdę będziesz używać.</em>"
+msgstr "Ucz się języka, <em>który się przyda.</em>"
 
 #. The Language learning page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/language-learning.tsx

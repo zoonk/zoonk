@@ -47,7 +47,7 @@
   "mindmaps_link_stopped": "d6ffcf87baad53d4449409b0b72f46b1b11fd3088ae1cbedb89dc7f8f8c80718",
   "mindmaps_make": "2317e383e31908f6967c8605527c43af4c3a014f73883afb0cb363c2a52c5854",
   "mindmaps_make_your_own": "656115460f6bbd2396021b4069a6611368bce21584d7d85ba6c506981daf86b0",
-  "mindmaps_maker_label": "212f8ce5a4f3bd9e0dffdaa79bd6383e27cd1e0175c8a80acef32c8f4f00d69b",
+  "mindmaps_maker_label": "d3092859db9a640ba3ff4a387486c4136d1557c9425ab234aa6492a67f4a2d5b",
   "mindmaps_maker_placeholder": "ad43acedca4a64855f42f54686f19e37961c156ff0c909264d83cf9cf03549a6",
   "mindmaps_map_gone": "1b56bc26c227a731e76e56df3633e310a5cc6ca312de82dcc054732aac299390",
   "mindmaps_more": "57dba1482126c3711f2c6d4bfde45bc3afede172b45e2146702f203057c2b24e",
@@ -278,7 +278,7 @@
     <string name="mindmaps_tab_yours">Deine</string>
     <string name="mindmaps_new_map">Neue Mindmap</string>
     <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
-    <string name="mindmaps_maker_label">Eine Mindmap zu</string>
+    <string name="mindmaps_maker_label">Eine Mindmap zum Thema</string>
     <string name="mindmaps_maker_placeholder">Photosynthese</string>
     <string name="mindmaps_make">Meine Mindmap erstellen</string>
     <string name="mindmaps_your_map">Deine Mindmap</string>

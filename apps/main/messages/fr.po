@@ -6096,7 +6096,7 @@ msgstr "Toutes les questions auxquelles tu réponds faux sur Zoonk reviennent un
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.LAzKcL"
 msgid "Every miss comes back <em>until it's fixed.</em>"
-msgstr "Chaque erreur revient <em>jusqu’à ce qu’elle soit corrigée.</em>"
+msgstr "Chaque erreur revient <em>jusqu’à être corrigée.</em>"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.1cC8H1"
@@ -7877,7 +7877,7 @@ msgstr "Un petit test repère ce que tu connais déjà, et ton plan saute ces le
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.cB3917"
 msgid "Learn the language <em>you'll actually use.</em>"
-msgstr "Apprends la langue <em>dont tu auras vraiment besoin.</em>"
+msgstr "Apprends la langue <em>qui te servira vraiment.</em>"
 
 #. The Language learning page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/language-learning.tsx

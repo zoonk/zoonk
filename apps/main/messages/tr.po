@@ -5261,7 +5261,7 @@ msgstr "Herhangi bir konuyu öğrenmek: Nereden başlamalıyım?"
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.BAI84G"
 msgid "Make a mind map of any topic."
-msgstr "Herhangi bir konunun zihin haritasını oluştur."
+msgstr "Her konunun zihin haritasını çıkar."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.KkekIS"
@@ -6006,7 +6006,7 @@ msgstr "Zihin haritası oluşturucu: Bir konu yaz ya da notlarını, bir PDF’y
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.AgsIZC"
 msgid "Make a mind map of <em>any topic.</em>"
-msgstr "Herhangi bir <em>konunun zihin haritasını oluştur.</em>"
+msgstr "<em>Her konunun</em> zihin haritasını çıkar."
 
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/solutions/school-and-college.tsx
@@ -7978,7 +7978,7 @@ msgstr "Bir kompozisyonun sıradaki adımı: giriş bölümünde nereye varacağ
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.8eZVyC"
 msgid "A plan that follows <em>your class.</em>"
-msgstr "<em>Ders programına göre şekillenen</em> bir plan."
+msgstr "<em>Dersine göre</em> şekillenen bir plan."
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.0eGUwd"

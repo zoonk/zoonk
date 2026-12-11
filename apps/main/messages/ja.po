@@ -7497,7 +7497,7 @@ msgstr "コースを終えると、名前入りの証明書がもらえます。
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.cx1Dtp"
 msgid "Get ready for <em>your next job.</em>"
-msgstr "<em>次の仕事に向けて準備しましょう。</em>"
+msgstr "<em>次の仕事</em>に向けて準備しよう。"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.GZLc4o"
