@@ -662,7 +662,6 @@ internal object LayoutCapture {
             }
         }
 
-        /** Where a text's lines sit in its box, by the paragraph's own direction. */
         private fun align(layout: TextLayoutResult): String {
             val rtl = layout.multiParagraph.getParagraphDirection(0) == ResolvedTextDirection.Rtl
             return when (layout.layoutInput.style.textAlign) {

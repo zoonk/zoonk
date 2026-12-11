@@ -1601,7 +1601,6 @@ export function readAlignment({
     };
   }
 
-  /** Where a text's lines sit in its box, by its own direction: `left` starts a left-to-right text. */
   function alignOf(element: Element): CaptureElement["align"] {
     const { direction, textAlign } = getComputedStyle(element);
 

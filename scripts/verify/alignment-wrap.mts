@@ -13,7 +13,6 @@ function texts(context: Context): CaptureElement[] {
   return context.capture.elements.filter((element) => element.part === "text" && element.lineTexts);
 }
 
-/** Whether a text misses what a wrap rule reads: its lines, and its alignment for centered lines. */
 export function missesLines(rule: string, text: CaptureElement) {
   return !text.lineTexts || (rule === "centered-lines" && !text.align);
 }
@@ -156,7 +155,6 @@ function centeredLeads(context: Context): AlignmentFinding[] {
   });
 }
 
-/** How a text's lines wrap and sit: no separator at a line's end, no lone word, no centered lines in one column. */
 export function wrapLeads(context: Context): AlignmentFinding[] {
   return [...lineEndLeads(context), ...loneWordLeads(context), ...centeredLeads(context)];
 }
