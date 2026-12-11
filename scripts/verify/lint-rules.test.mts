@@ -275,6 +275,8 @@ const FIXTURES: Fixture[] = [
       'export function F() { useEffect(() => { history.replaceState(null, "", "/start"); }, []); }',
       'export function G({ venue }) { useEffect(() => { venue.location = "Room A"; }, [venue]); }',
       'export function H({ location }) { useEffect(() => { location.replace("A", "B"); }, [location]); }',
+      'export function I() { let href; useEffect(() => { href = "Room A"; }, []); return href; }',
+      'export function J({ document }) { useEffect(() => { document.location = "Room A"; }, [document]); }',
     ],
     rule: "no-effect-navigation",
   },

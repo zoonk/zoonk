@@ -41,20 +41,22 @@ function isRouter({ node, sourceCode }) {
   return init?.type === "CallExpression" && getName(init.callee) === "useRouter";
 }
 
-/** `location`, `window.location`, `globalThis.location`, `document.location`. */
 const BROWSER_GLOBALS = new Set(["document", "globalThis", "self", "window"]);
 
-/** The browser's `location`: bare and not a local name, or on `window`, `globalThis`, `document`. */
+function isGlobal({ name, node, sourceCode }) {
+  return node?.type === "Identifier" && name(node.name) && !findDefinition({ node, sourceCode });
+}
+
+/** The browser's `location`: the global, or on `window`, `globalThis`, `self` or `document`. */
 function isLocation({ node, sourceCode }) {
-  if (node.type === "Identifier") {
-    return node.name === "location" && !findDefinition({ node, sourceCode });
+  if (node?.type === "MemberExpression") {
+    return (
+      getName(node) === "location" &&
+      isGlobal({ name: (name) => BROWSER_GLOBALS.has(name), node: node.object, sourceCode })
+    );
   }
 
-  return (
-    getName(node) === "location" &&
-    node.object.type === "Identifier" &&
-    BROWSER_GLOBALS.has(node.object.name)
-  );
+  return isGlobal({ name: (name) => name === "location", node, sourceCode });
 }
 
 function isNavigation({ node, sourceCode }) {
@@ -63,7 +65,9 @@ function isNavigation({ node, sourceCode }) {
 
     return (
       isLocation({ node: left, sourceCode }) ||
-      (getName(left) === "href" && isLocation({ node: left.object, sourceCode }))
+      (left.type === "MemberExpression" &&
+        getName(left) === "href" &&
+        isLocation({ node: left.object, sourceCode }))
     );
   }
 
