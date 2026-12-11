@@ -27,11 +27,11 @@
   "diff_line_spoken": "1c8d908c8cf2552355e1372675ab709208b248c486a30b2fb3dba671244fa8f8",
   "disclosure_collapsed": "3a5b8f3c38d6ec60582c762a9b958932eea9e888d70596b76caf59c6f859b701",
   "disclosure_expanded": "89c693d6d632d4c8a44361f10842fe6558e328de911c3004d1b72106e15d156a",
+  "exam_choice_counts_as_all": "9cc5a8c48ed16f3131a0cdb764a88ddc96bba5d76e5f3a36bffcbd7ba35c8c61",
+  "exam_choice_counts_as_both": "526e7d099c87ac0cdc80bf94557cc69c2997f748e2592301e2a0b3a75d3590b2",
   "exam_choice_left_out": "8969c04b4c6ac86e5c95cd2431a1f693405f518de0ff5f1b95473246b3247186",
   "exam_choice_left_out_several": "56be4c65439379a915f2fcfd082478c4e94bc6953bf6c266e75f7be254339df2",
   "exam_choice_pick_up_to": "53ca83b6ccfe1bd091f1934dbf7c2bcf71d3444007a22a3f81e0e6afb3b8bc0e",
-  "exam_choice_taken_alone": "c4fa3138c94dda84fcdc74eb63af8cdcefb14396541c865f9654a1945d6e66c1",
-  "exam_choice_taken_with": "009f821976b55411d729d0a748e82f07e333948d2d3282a09da096e5c4d7542c",
   "field_characters_left": "e4c109268c2b9a8fce96670fd9ccb02a623c6d048f5bdfc94cca67724e3d87a9",
   "field_no_characters_left": "b88d872f6979c7bbf5a49cd6e8eaae90c6afcc2feaac2e4e519d37376d5fd2ea",
   "gate_build_plan": "20f75d4c0bb7ec85fcf20ee8464c404ceb43fef5c893e3af321acb4efd592d8e",
@@ -148,10 +148,10 @@
     <string name="exam_choice_left_out">学習計画に含めるものを1つ選んでください。</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">最大%1$d個まで選ぶと、学習計画に含まれます。</string>
-    <!-- Under an exam option, such as a double-length module, that candidates take alone, never with any other option of the same choice -->
-    <string name="exam_choice_taken_alone">単独で受験</string>
-    <!-- Under an exam option, such as a general module, that candidates take only together with the options named in %1$s and with no other -->
-    <string name="exam_choice_taken_with">%1$sと一緒に受験</string>
+    <!-- Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others -->
+    <string name="exam_choice_counts_as_both">両方分として数える</string>
+    <!-- Under an exam option that takes every place of a choice whose candidates take %1$d options, so picking it replaces the others. %1$d is 3 or more -->
+    <string name="exam_choice_counts_as_all">%1$d個すべてとして数える</string>
     <string name="disclosure_expanded">展開されています</string>
     <string name="disclosure_collapsed">折りたたまれています</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->

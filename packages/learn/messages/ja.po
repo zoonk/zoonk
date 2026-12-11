@@ -10150,17 +10150,17 @@ msgctxt "i0qFNZ"
 msgid "Lessons for everyone from now on."
 msgstr "今後は誰でも学べるレッスンです。"
 
-#. Under an exam option, such as a double-length module, that candidates take alone, never with any other option of the same choice
+#. Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others
 #: src/plan/exam-choice-picks.tsx
-msgctxt "oda4YQ"
-msgid "Taken on its own"
-msgstr "単独で受験"
+msgctxt "3kyDaO"
+msgid "Counts as both"
+msgstr "両方分として数える"
 
-#. Under an exam option, such as a general module, that candidates take only together with the options named in {options} and with no other
+#. Under an exam option that takes every place of a choice whose candidates take {take} options, so picking it replaces the others. {take} is 3 or more
 #: src/plan/exam-choice-picks.tsx
-msgctxt "Yfft9n"
-msgid "Taken together with {options}"
-msgstr "{options}と一緒に受験"
+msgctxt "KA7er6"
+msgid "Counts as all {take, number}"
+msgstr "{take, number}個すべてとして数える"
 
 #: src/plan/exam-choice-picks.tsx
 msgctxt "cIh6nO"

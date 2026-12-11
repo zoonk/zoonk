@@ -10150,17 +10150,17 @@ msgctxt "i0qFNZ"
 msgid "Lessons for everyone from now on."
 msgstr "Od teraz lekcje dla wszystkich."
 
-#. Under an exam option, such as a double-length module, that candidates take alone, never with any other option of the same choice
+#. Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others
 #: src/plan/exam-choice-picks.tsx
-msgctxt "oda4YQ"
-msgid "Taken on its own"
-msgstr "Samodzielnie"
+msgctxt "3kyDaO"
+msgid "Counts as both"
+msgstr "Zajmuje oba miejsca"
 
-#. Under an exam option, such as a general module, that candidates take only together with the options named in {options} and with no other
+#. Under an exam option that takes every place of a choice whose candidates take {take} options, so picking it replaces the others. {take} is 3 or more
 #: src/plan/exam-choice-picks.tsx
-msgctxt "Yfft9n"
-msgid "Taken together with {options}"
-msgstr "Razem z {options}"
+msgctxt "KA7er6"
+msgid "Counts as all {take, number}"
+msgstr "Zajmuje wszystkie {take, number} miejsca"
 
 #: src/plan/exam-choice-picks.tsx
 msgctxt "cIh6nO"

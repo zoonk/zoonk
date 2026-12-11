@@ -27,11 +27,11 @@
   "diff_line_spoken": "72d5183bb3969077300a2d941de21642eb51091a638ba25df24f1fd4a177396f",
   "disclosure_collapsed": "d919b4cd7501cded9ddb5849851b0292626c7d09e657da035aa127cbfb4526e7",
   "disclosure_expanded": "fa5a77bcac5608e2989489e2a6285ecf1567c6ca5888b0b5df3b54f7e8c48078",
+  "exam_choice_counts_as_all": "e6d0efbaa9381d1f57e23997cfd3e796c6d6a23fdf518cbcd8d8d7371c115ecf",
+  "exam_choice_counts_as_both": "cd856c68a2149cbb66cceacf3d1f5d10b04bb50c2d99a8909505e84311eab3b5",
   "exam_choice_left_out": "d953fdf14a53315d637dc2c925885873100b6320c844113ac0f90f986f57fc10",
   "exam_choice_left_out_several": "b3a55316adaad32440de976a059664efc4ce255805f6d272bf39c93a51b26c8b",
   "exam_choice_pick_up_to": "b0a8619068e4877e7d03cd48d4529181ab86567520592855d0b568cbef7af0fc",
-  "exam_choice_taken_alone": "0a8ede12b703136d25330022c4f50c10f5d6a469c51a0ab8c4510cca92905beb",
-  "exam_choice_taken_with": "1e6375f6431d3a2761bb3290feec13ea434a4fea1559dee40658d72467feabcc",
   "field_characters_left": "759c3cb841164d15550fc96814c4b889c009beb3c4f2e4c2005a04ac6a5e04ca",
   "field_no_characters_left": "97598d3ec2e29246bf2dac0379d508bcc5da6876a2cba9884676c201485523a1",
   "gate_build_plan": "e754babd029181186b8f05df8547c5e74f1e95e9ce03353a3d85ce77c7bdae4e",
@@ -148,10 +148,10 @@
     <string name="exam_choice_left_out">Wähl eine Option aus, damit sie in deinen Plan kommt.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">Wähle bis zu %1$d aus, damit sie in deinem Plan stehen.</string>
-    <!-- Under an exam option, such as a double-length module, that candidates take alone, never with any other option of the same choice -->
-    <string name="exam_choice_taken_alone">Allein belegt</string>
-    <!-- Under an exam option, such as a general module, that candidates take only together with the options named in %1$s and with no other -->
-    <string name="exam_choice_taken_with">Zusammen mit %1$s belegt</string>
+    <!-- Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others -->
+    <string name="exam_choice_counts_as_both">Deckt beide Plätze ab</string>
+    <!-- Under an exam option that takes every place of a choice whose candidates take %1$d options, so picking it replaces the others. %1$d is 3 or more -->
+    <string name="exam_choice_counts_as_all">Deckt alle %1$d Plätze ab</string>
     <string name="disclosure_expanded">Ausgeklappt</string>
     <string name="disclosure_collapsed">Eingeklappt</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
