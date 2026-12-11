@@ -170,20 +170,19 @@ export function GoalForm({
         onSubmit={(event) => {
           event.preventDefault();
           const words = fieldRef.current?.value ?? "";
-          const paste = takeEarlyPaste(words);
+          const goal = words.trim();
 
-          if (paste && !sending && carryPastedMaterial(paste)) {
-            router.push("/start");
+          if (!goal || sending) {
             return;
           }
 
-          const goal = words.trim();
+          const paste = takeEarlyPaste(words);
+          reset.done();
+          setHasGoal(false);
 
-          if (goal && !sending) {
-            reset.done();
-            setHasGoal(false);
-            startSending(() => send(goal));
-          }
+          startSending(() =>
+            paste && carryPastedMaterial(paste) ? router.push("/start") : send(goal),
+          );
         }}
       >
         <div className="flex min-w-0 flex-auto flex-wrap items-start gap-x-2">

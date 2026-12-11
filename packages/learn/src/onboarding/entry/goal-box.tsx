@@ -147,17 +147,17 @@ export function GoalBox({
 
   return (
     <GoalField
-      action={goal.action}
+      // A press made while the page loaded is replayed into the action, not `onSubmit`.
+      action={(data) => {
+        if (readOnly || !sendEarlyPaste()) {
+          goal.action(data);
+        }
+      }}
       className="data-dragging:inset-ring-ring data-dragging:ring-ring/50 @container grid grid-cols-[minmax(0,1fr)_auto] data-dragging:ring-[3px]"
       data-dragging={dragging || undefined}
       id={id}
       // Words that arrived before the limit did can be past it; sending them carries them to Start.
       noValidate
-      onSubmit={(event) => {
-        if (!readOnly && sendEarlyPaste()) {
-          event.preventDefault();
-        }
-      }}
       onDragLeave={(event) => {
         const into = event.relatedTarget;
 

@@ -158,6 +158,21 @@ test("a syllabus pasted in the Plan's box before its code arrives stays put, the
   await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue("");
 });
 
+test("a syllabus pasted in the Plan's box and sent before its code arrives opens Start with it as material", async ({
+  userWithoutProgress: page,
+}) => {
+  const release = await holdScripts(page);
+
+  await page.goto("/plan", { waitUntil: "domcontentloaded" });
+  await page.getByRole("textbox", { name: "I want to" }).fill(LONG_NOTES);
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await release();
+
+  await expect(page).toHaveURL(/\/start$/u);
+  await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
+  await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue("");
+});
+
 test.describe("Material sent with the learner's words, or without any", () => {
   test("asks what the material is for when it goes without words, and sends the choice with it", async ({
     noProgressUser: user,
