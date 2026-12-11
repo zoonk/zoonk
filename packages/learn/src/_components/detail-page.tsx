@@ -24,6 +24,7 @@ export function DetailLayout({
   bottomBar,
   children,
   className,
+  keepsAsideRoom = false,
   measure,
   ...props
 }: React.ComponentProps<"article"> & {
@@ -32,12 +33,15 @@ export function DetailLayout({
   asideLabel?: string;
   bar?: React.ReactNode;
   bottomBar?: React.ReactNode;
+  keepsAsideRoom?: boolean;
   measure?: PageMeasure;
 }) {
+  const beside = Boolean(aside) || keepsAsideRoom;
+
   const page = (
     <article
       // Under 72rem the aside follows it in one column, so it can't take the room a short page leaves.
-      className={cn("flex min-w-0 flex-col", aside ? "min-[72rem]:flex-1" : "flex-1")}
+      className={cn("flex min-w-0 flex-col", beside ? "min-[72rem]:flex-1" : "flex-1")}
       {...props}
     >
       {bar}
@@ -55,12 +59,13 @@ export function DetailLayout({
     </article>
   );
 
-  const layout = aside ? (
+  const layout = beside ? (
     <PageWithAside
       aside={aside}
       asideClassName={asideClassName}
       asideLabel={asideLabel}
       bottomBar={bottomBar}
+      keepsAsideRoom={keepsAsideRoom}
     >
       {page}
     </PageWithAside>
