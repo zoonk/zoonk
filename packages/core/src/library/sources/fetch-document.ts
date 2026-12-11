@@ -4,10 +4,11 @@ import { normalizeContentType } from "@zoonk/utils/upload";
 import { type Response, fetch } from "undici";
 import { fetchCompletingChain, isMissingIssuerError } from "./_utils/issuer-certificates";
 import { isPublicUrl, publicAgentFor } from "./_utils/public-url";
-import { readLimitedBody } from "./_utils/read-limited-body";
+import { PARTIAL_CONTENT_STATUS, readDocumentBody } from "./_utils/read-document-body";
 import { MAX_SOURCE_UPLOAD_BYTES } from "./source-contract";
 
-const FETCH_TIMEOUT_MS = 30_000;
+// Leave room in the workflow invocation for parsing and storing the document.
+const DOCUMENT_DEADLINE_MS = 120_000;
 const MAX_REDIRECTS = 5;
 const RETRYABLE_CLIENT_STATUSES = new Set(["408", "425", "429"]);
 const REDIRECT_STATUSES = new Set(["301", "302", "303", "307", "308"]);
@@ -44,9 +45,16 @@ export function toSourceUrl(value: string): string | null {
 }
 
 /** Retry only a missing intermediate certificate; chain validation must still reach a trusted root. */
-async function requestPage(url: string): Promise<Response> {
-  const headers = { "user-agent": USER_AGENT };
-  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+async function requestPage({
+  headers: extraHeaders,
+  signal,
+  url,
+}: {
+  headers?: Record<string, string>;
+  signal: AbortSignal;
+  url: string;
+}): Promise<Response> {
+  const headers = { ...extraHeaders, "user-agent": USER_AGENT };
 
   const { data: response, error } = await safeAsync(() =>
     fetch(url, { dispatcher: publicAgentFor(url), headers, redirect: "manual", signal }),
@@ -64,14 +72,22 @@ async function requestPage(url: string): Promise<Response> {
 }
 
 /** Validate each redirect so a public page cannot send a request to a private address. */
-async function fetchPublicUrl({ redirects, url }: { redirects: number; url: string }) {
+async function fetchPublicUrl({
+  redirects,
+  signal,
+  url,
+}: {
+  redirects: number;
+  signal: AbortSignal;
+  url: string;
+}) {
   const sourceUrl = toSourceUrl(url);
 
   if (!sourceUrl) {
     throw new PermanentDocumentError(`Refusing to fetch a non-public address: ${url}`);
   }
 
-  const response = await requestPage(sourceUrl);
+  const response = await requestPage({ signal, url: sourceUrl });
   const location = response.headers.get("location");
 
   if (REDIRECT_STATUSES.has(String(response.status)) && location) {
@@ -84,6 +100,7 @@ async function fetchPublicUrl({ redirects, url }: { redirects: number; url: stri
 
     return fetchPublicUrl({
       redirects: redirects + 1,
+      signal,
       url: new URL(location, sourceUrl).toString(),
     });
   }
@@ -93,9 +110,10 @@ async function fetchPublicUrl({ redirects, url }: { redirects: number; url: stri
 
 /** Throws on failed HTTP status so the workflow step can retry. */
 export async function fetchDocument(url: string): Promise<FetchedDocument> {
-  const fetched = await fetchPublicUrl({ redirects: 0, url });
+  const signal = AbortSignal.timeout(DOCUMENT_DEADLINE_MS);
+  const fetched = await fetchPublicUrl({ redirects: 0, signal, url });
 
-  if (!fetched.response.ok) {
+  if (!fetched.response.ok || fetched.response.status === PARTIAL_CONTENT_STATUS) {
     await fetched.response.body?.cancel();
     const status = fetched.response.status;
 
@@ -110,7 +128,11 @@ export async function fetchDocument(url: string): Promise<FetchedDocument> {
   const contentType = fetched.response.headers.get("content-type") ?? "";
 
   return {
-    bytes: await readLimitedBody({ maxBytes: MAX_SOURCE_UPLOAD_BYTES, response: fetched.response }),
+    bytes: await readDocumentBody({
+      maxBytes: MAX_SOURCE_UPLOAD_BYTES,
+      requestRemainder: (headers) => requestPage({ headers, signal, url: fetched.url }),
+      response: fetched.response,
+    }),
     charset: CHARSET.exec(contentType)?.groups?.charset ?? null,
     contentType: normalizeContentType(contentType),
     url: fetched.url,
