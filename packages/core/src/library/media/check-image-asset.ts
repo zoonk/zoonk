@@ -193,8 +193,8 @@ export async function redrawImageAsset({
 
 /**
  * Writes the change to the picture, and to the screens and questions that show it so they're read
- * again, only while the picture is still at the file it was read at (or at `url`), so a newer file
- * is kept. A private picture's old file is deleted once nothing shows it: one moved from a guest
+ * again. With `url`, only while the picture is still at that file, so a newer file is kept; the
+ * row lock makes a concurrent change wait for this one to commit. A private picture's old file is deleted once nothing shows it: one moved from a guest
  * stays in the guest's folder, which deleting the account only finds through the picture's url.
  */
 async function changeImageAsset({
@@ -210,18 +210,18 @@ async function changeImageAsset({
   const now = new Date();
 
   const changed = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM media_assets WHERE id = ${assetId}::uuid FOR UPDATE`;
+
     const current = await tx.mediaAsset.findUnique({
       select: { ownerId: true, url: true },
       where: { id: assetId },
     });
 
-    const replacing = url ?? current?.url;
-
-    if (!current || current.url !== replacing) {
+    if (!current || (url !== undefined && current.url !== url)) {
       return null;
     }
 
-    await tx.mediaAsset.updateMany({ data, where: { id: assetId, url: replacing } });
+    await tx.mediaAsset.update({ data, where: { id: assetId } });
     await tx.step.updateMany({ data: { updatedAt: now }, where: usesPicture(assetId) });
     await tx.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } });
     return current;
