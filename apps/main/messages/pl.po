@@ -1790,7 +1790,7 @@ msgstr ""
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.m7iCH6"
 msgid "See what it covers"
-msgstr ""
+msgstr "Zobacz, czego dotyczy"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/components/catalog-site/course-whole.tsx
@@ -1821,7 +1821,7 @@ msgstr ""
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.22HeK6"
 msgid "Your first lesson"
-msgstr ""
+msgstr "Twoja pierwsza lekcja"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.1HUhI3"
@@ -1902,7 +1902,7 @@ msgstr ""
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "3GLH-d"
 msgid "Examples"
-msgstr ""
+msgstr "Przykłady"
 
 #. The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/app/[lang]/(home)/page.tsx
@@ -2694,7 +2694,7 @@ msgstr ""
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "0p-SAZ"
 msgid "{shown, number} of {total, number}"
-msgstr ""
+msgstr "{shown, number} z {total, number}"
 
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "qciqZO"
@@ -2730,12 +2730,12 @@ msgstr ""
 #: src/components/catalog-site/chapter-lesson-nodes.ts
 msgctxt "marketing.LUjAhE"
 msgid "{number} · {duration}"
-msgstr ""
+msgstr "{number} · {duration}"
 
 #: src/components/catalog-site/chapter-lesson-nodes.ts
 msgctxt "marketing.n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr ""
+msgstr "{count, plural, one {# lekcja} few {# lekcje} other {# lekcji}}"
 
 #: src/components/catalog-site/chapter-lesson-nodes.ts
 msgctxt "marketing.j_7RA-"
@@ -2756,7 +2756,7 @@ msgstr ""
 #: src/components/catalog-site/course-intro.tsx
 msgctxt "marketing.fIvfRs"
 msgid "Who it's for"
-msgstr ""
+msgstr "Dla kogo"
 
 #: src/components/catalog-site/course-intro.tsx
 msgctxt "marketing.eSV3S4"
@@ -2767,7 +2767,7 @@ msgstr ""
 #: src/components/catalog-site/course-intro.tsx
 msgctxt "MgRkLo"
 msgid "For professionals"
-msgstr ""
+msgstr "Dla profesjonalistów"
 
 #. {country} is a country's name. It always follows the colon, so it never needs an article or a case.
 #: src/components/catalog-site/course-intro.tsx
@@ -2788,7 +2788,7 @@ msgstr ""
 #: src/components/catalog-site/course-outline-section.tsx
 msgctxt "marketing.PllRqz"
 msgid "What it covers"
-msgstr ""
+msgstr "Co zawiera"
 
 #: src/components/catalog-site/course-outline-section.tsx
 msgctxt "marketing.9zT_hN"
@@ -2968,7 +2968,7 @@ msgstr ""
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.ChuNUI"
 msgid "Your plan"
-msgstr ""
+msgstr "Twój plan"
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.5l5Y7q"
@@ -3034,7 +3034,7 @@ msgstr ""
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.DejB0r"
 msgid "Your level"
-msgstr ""
+msgstr "Twój poziom"
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.9-KHRJ"
@@ -3054,7 +3054,7 @@ msgstr ""
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.ONqlu6"
 msgid "Speaking"
-msgstr ""
+msgstr "Mówienie"
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.VywOzJ"
@@ -3079,17 +3079,17 @@ msgstr ""
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.Do1Pfd"
 msgid "Chapters"
-msgstr ""
+msgstr "Rozdziały"
 
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.iqLF8D"
 msgid "Lessons"
-msgstr ""
+msgstr "Lekcje"
 
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.ug01Mk"
 msgid "Time"
-msgstr ""
+msgstr "Godzina"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"
@@ -3124,12 +3124,6 @@ msgstr ""
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing._m5bN9"
 msgid "understand how bridges stay up"
-msgstr ""
-
-#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
-#: src/components/catalog-site/subject-goals.ts
-msgctxt "marketing.Xlutf0"
-msgid "get ready for my entrance exam"
 msgstr ""
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
@@ -4901,13 +4895,13 @@ msgstr ""
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.tUT7pH"
 msgid "Make my map"
-msgstr ""
+msgstr "Utwórz moją mapę"
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.wCRb2p"
 msgid "A mind map of"
-msgstr ""
+msgstr "Mapa myśli na temat"
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.eC3oN0"
@@ -5173,12 +5167,12 @@ msgstr ""
 #: src/components/marketing/home-chapters.tsx
 msgctxt "tUT7pH"
 msgid "Make my map"
-msgstr ""
+msgstr "Utwórz moją mapę"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "wCRb2p"
 msgid "A mind map of"
-msgstr ""
+msgstr "Mapa myśli na temat"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "eC3oN0"
@@ -5709,7 +5703,7 @@ msgstr ""
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.GsBRWL"
 msgid "Languages"
-msgstr ""
+msgstr "Języki"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.kw99Kx"
@@ -5782,7 +5776,7 @@ msgstr ""
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing._N9GlC"
 msgid "Beat the Trickster"
-msgstr ""
+msgstr "Pokonaj Spryciarza"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.gROREF"
@@ -5870,17 +5864,17 @@ msgstr ""
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.oTjSo7"
 msgid "What to get across"
-msgstr ""
+msgstr "Co przekazać"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.emrMOH"
 msgid "What went well"
-msgstr ""
+msgstr "Co poszło dobrze"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.sCsjxI"
 msgid "Phrases you said well"
-msgstr ""
+msgstr "Dobrze wypowiedziane zwroty"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.ZJjE7E"
@@ -5901,7 +5895,7 @@ msgstr ""
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.aTYLZQ"
 msgid "Exams"
-msgstr ""
+msgstr "Egzaminy"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.pIIIkf"
@@ -6247,7 +6241,7 @@ msgstr ""
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.IIe6nO"
 msgid "To review"
-msgstr ""
+msgstr "Do powtórki"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.G4AvL8"
@@ -6299,7 +6293,7 @@ msgstr "Egzaminy próbne z takim samym limitem czasu jak na prawdziwym egzaminie
 #: src/components/marketing/solution-page.tsx
 msgctxt "marketing.3GLH-d"
 msgid "Examples"
-msgstr ""
+msgstr "Przykłady"
 
 #. A tab that shows an example question a learner asks the tutor.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6531,7 +6525,7 @@ msgstr ""
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.HGdgPP"
 msgid "Explain"
-msgstr ""
+msgstr "Wyjaśnienie"
 
 #. An example question someone asked the Ask a question box, after “Explain”.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -6634,7 +6628,7 @@ msgstr ""
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.lnZvgd"
 msgid "I want to"
-msgstr ""
+msgstr "Chcę"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.L110w1"
@@ -6748,7 +6742,7 @@ msgstr ""
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing._rKJc5"
 msgid "Timing"
-msgstr ""
+msgstr "Tempo"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.3_ZseZ"
@@ -7030,7 +7024,7 @@ msgstr ""
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.xZdNA0"
 msgid "Criteria"
-msgstr ""
+msgstr "Kryteria"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.NeRG3M"
@@ -7305,7 +7299,7 @@ msgstr "Powiedz Zoonkowi, co cię ciekawi. Otrzymasz kurs od podstaw, złożony 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.SBEyRG"
 msgid "learn to draw portraits"
-msgstr ""
+msgstr "nauczyć się rysować portrety"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.EByJAi"
@@ -7327,7 +7321,7 @@ msgstr ""
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.n-6wcY"
 msgid "Explain it"
-msgstr ""
+msgstr "Wyjaśnij to"
 
 #. An example in the Ask a question box, after “Explain”: something a curious visitor asks.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -7473,7 +7467,7 @@ msgstr ""
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.TdP-3q"
 msgid "What you know"
-msgstr ""
+msgstr "Co już wiesz"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.aQ9bpR"
@@ -7718,7 +7712,7 @@ msgstr ""
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.2d2ZJ4"
 msgid "Your material"
-msgstr ""
+msgstr "Twoje materiały"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.vGFH3c"
@@ -8493,7 +8487,7 @@ msgstr "Stwórz własną mapę myśli"
 #: src/components/tools/tool-heroes.tsx
 msgctxt "marketing.1aiBvA"
 msgid "No account needed."
-msgstr ""
+msgstr "Nie potrzebujesz konta."
 
 #. Describes a mind map the maker drew, for screen readers; the link opens the map's own page.
 #: src/components/tools/tool-heroes.tsx

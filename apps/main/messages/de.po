@@ -1747,19 +1747,19 @@ msgstr "Lektionen in {chapter}"
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 msgctxt "e4TQpo"
 msgid "{minutes, plural, one {# minute. No account needed.} other {# minutes. No account needed.}}"
-msgstr ""
+msgstr "{minutes, plural, one {# Minute. Kein Konto nötig.} other {# Minuten. Kein Konto nötig.}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "marketing.F07KQT"
 msgid "{minutes, plural, one {After this minute} other {After these # minutes}}"
-msgstr ""
+msgstr "{minutes, plural, one {Nach dieser Minute} other {Nach diesen # Minuten}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.qBLsIO"
 msgid "Start at your level."
-msgstr ""
+msgstr "Starte auf deinem Niveau."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
@@ -1785,68 +1785,68 @@ msgstr "Diesen Kurs gibt es auch auf {language}."
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.o9QvTP"
 msgid "Before you start"
-msgstr ""
+msgstr "Vor dem Start"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.m7iCH6"
 msgid "See what it covers"
-msgstr ""
+msgstr "Inhalt ansehen"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
-msgstr ""
+msgstr "Den ganzen Kurs ansehen"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.S45aoc"
 msgid "First"
-msgstr ""
+msgstr "Zuerst"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.Ldg8sV"
 msgid "A few quick questions"
-msgstr ""
+msgstr "Ein paar kurze Fragen"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.yfODku"
 msgid "Then"
-msgstr ""
+msgstr "Dann"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.QoZw11"
 msgid "Your plan, at your level"
-msgstr ""
+msgstr "Dein Plan auf deinem Niveau"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.22HeK6"
 msgid "Your first lesson"
-msgstr ""
+msgstr "Deine erste Lektion"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.1HUhI3"
 msgid "{lessons, plural, one {Part {number} · # lesson} other {Part {number} · # lessons}}"
-msgstr ""
+msgstr "{lessons, plural, one {Teil {number} · # Lektion} other {Teil {number} · # Lektionen}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.HY_O62"
 msgid "Lesson {number} · {duration}"
-msgstr ""
+msgstr "Lektion {number} · {duration}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.es-KvT"
 msgid "A plan of short lessons, starting at your level"
-msgstr ""
+msgstr "Ein Plan mit kurzen Lektionen, passend zu deinem Niveau"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.EIzcf-"
 msgid "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}"
-msgstr ""
+msgstr "{count, plural, one {# Lektion, passend zu deinem Niveau} other {# Lektionen, passend zu deinem Niveau}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.J6erL0"
 msgid "What happens next"
-msgstr ""
+msgstr "Was passiert als Nächstes"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
 msgctxt "ZgXJH0"
@@ -1897,23 +1897,23 @@ msgstr "Zoonk: Sag uns dein Ziel und erhalte deinen Plan"
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "O-0kQs"
 msgid "What's your <em>goal?</em>"
-msgstr ""
+msgstr "Was ist dein <em>Ziel?</em>"
 
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "3GLH-d"
 msgid "Examples"
-msgstr ""
+msgstr "Beispiele"
 
 #. The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "LxmFpq"
 msgid "<ink>You already know what you want to learn.</ink> What to study first, what to skip and how to tell you're ready: that's the hard part. <ink>We do that part.</ink>"
-msgstr ""
+msgstr "<ink>Du weißt schon, was du lernen möchtest.</ink> Was du zuerst lernen, was du überspringen und woran du erkennen sollst, dass du bereit bist: Das ist der schwierige Teil. <ink>Wir kümmern uns darum.</ink>"
 
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "Mfk1bt"
 msgid "So, what's your goal?"
-msgstr ""
+msgstr "Also, was ist dein Ziel?"
 
 #: src/app/[lang]/account-deleted-toast.tsx
 msgctxt "shell.H30ctc"
@@ -2631,7 +2631,7 @@ msgstr "Kurskategorien"
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "m0TXM9"
 msgid "All courses"
-msgstr ""
+msgstr "Alle Kurse"
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "g3A2Pq"
@@ -2647,100 +2647,100 @@ msgstr "Schreib oben in das Feld, was du lernen möchtest, und wir erstellen ein
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "FZhDOV"
 msgid "In every course"
-msgstr ""
+msgstr "In jedem Kurs"
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "fWSnJE"
 msgid "A question explained step by step, as a short lesson."
-msgstr ""
+msgstr "Eine Frage Schritt für Schritt erklärt, in einer kurzen Lektion."
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "h_s6L2"
 msgid "The personal tutor answering a question about the exercise on screen."
-msgstr ""
+msgstr "Der persönliche Tutor beantwortet eine Frage zur Übung auf dem Bildschirm."
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "9msrtS"
 msgid "A mind map of how small an atom is, a whole lesson on one page."
-msgstr ""
+msgstr "Eine Mindmap dazu, wie klein ein Atom ist: eine ganze Lektion auf einer Seite."
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "tfE3Zu"
 msgid "The courses below are examples. Say what you want to learn and we build a plan for it, starting from what you already know."
-msgstr ""
+msgstr "Die Kurse unten sind Beispiele. Sag uns, was du lernen möchtest, und wir erstellen einen Plan dafür, der bei dem ansetzt, was du schon weißt."
 
 #. Explore courses' headline. <em> marks the one highlighted word, drawn in the accent color.
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "a6cgWE"
 msgid "A course for <em>anything</em> you want to learn."
-msgstr ""
+msgstr "Ein Kurs für <em>alles</em>, was du lernen möchtest."
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "HtSqLE"
 msgid "Example courses"
-msgstr ""
+msgstr "Beispielkurse"
 
 #. A two-tone statement: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "jaQGDs"
 msgid "<b>Most courses start everyone at lesson one.</b> You sit through what you already know to reach the part you came for. <b>Your plan skips it.</b>"
-msgstr ""
+msgstr "<b>Die meisten Kurse beginnen für alle mit Lektion eins.</b> Du arbeitest dich durch das, was du schon weißt, bis du beim gewünschten Stoff ankommst. <b>Dein Plan überspringt das.</b>"
 
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "-7-zru"
 msgid "Show more courses"
-msgstr ""
+msgstr "Mehr Kurse anzeigen"
 
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "0p-SAZ"
 msgid "{shown, number} of {total, number}"
-msgstr ""
+msgstr "{shown, number} von {total, number}"
 
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "qciqZO"
 msgid "Not on the list?"
-msgstr ""
+msgstr "Nicht in der Liste?"
 
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "UBtLka"
 msgid "Build a plan for anything"
-msgstr ""
+msgstr "Plan für alles erstellen"
 
 #. Shown when no course in the catalog matches what the visitor typed in its search. {query} is what they typed.
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "QVAalO"
 msgid "No course for “{query}” yet."
-msgstr ""
+msgstr "Noch kein Kurs für „{query}“."
 
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "xuw9KK"
 msgid "We don't need one. Say it as a goal, and we build your plan and its lessons for you."
-msgstr ""
+msgstr "Das brauchen wir nicht. Formuliere es als Ziel, und wir erstellen deinen Plan und die passenden Lektionen für dich."
 
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "CFlKFC"
 msgid "Search courses"
-msgstr ""
+msgstr "Kurse suchen"
 
 #: src/components/catalog-site/chapter-lesson-nodes.ts
 msgctxt "marketing.nAHIB1"
 msgid "This lesson · {duration}"
-msgstr ""
+msgstr "Diese Lektion · {duration}"
 
 #: src/components/catalog-site/chapter-lesson-nodes.ts
 msgctxt "marketing.LUjAhE"
 msgid "{number} · {duration}"
-msgstr ""
+msgstr "{number} · {duration}"
 
 #: src/components/catalog-site/chapter-lesson-nodes.ts
 msgctxt "marketing.n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr ""
+msgstr "{count, plural, one {# Lektion} other {# Lektionen}}"
 
 #: src/components/catalog-site/chapter-lesson-nodes.ts
 msgctxt "marketing.j_7RA-"
 msgid "All lessons"
-msgstr ""
+msgstr "Alle Lektionen"
 
 #: src/components/catalog-site/course-bar.tsx
 msgctxt "vZu-i7"
@@ -2751,23 +2751,23 @@ msgstr "Dein Plan folgt diesem Kurs"
 #: src/components/catalog-site/course-intro.tsx
 msgctxt "marketing.EmwXRU"
 msgid "Get ready for the <em>{exam}</em>"
-msgstr ""
+msgstr "Deine <em>{exam}</em>-Vorbereitung"
 
 #: src/components/catalog-site/course-intro.tsx
 msgctxt "marketing.fIvfRs"
 msgid "Who it's for"
-msgstr ""
+msgstr "Für wen der Kurs ist"
 
 #: src/components/catalog-site/course-intro.tsx
 msgctxt "marketing.eSV3S4"
 msgid "Where it gets you"
-msgstr ""
+msgstr "Was du damit erreichst"
 
 #. Marks lessons or a course written for people who work in its field, such as doctors, beside another course with the same title for everyone.
 #: src/components/catalog-site/course-intro.tsx
 msgctxt "MgRkLo"
 msgid "For professionals"
-msgstr ""
+msgstr "Für Fachleute"
 
 #. {country} is a country's name. It always follows the colon, so it never needs an article or a case.
 #: src/components/catalog-site/course-intro.tsx
@@ -2778,22 +2778,22 @@ msgstr "Land für deine Inhalte: {country}"
 #: src/components/catalog-site/course-outline-section.tsx
 msgctxt "marketing.jmnbDf"
 msgid "The whole course"
-msgstr ""
+msgstr "Der ganze Kurs"
 
 #: src/components/catalog-site/course-outline-section.tsx
 msgctxt "marketing.RhQ6_3"
 msgid "What's on the test"
-msgstr ""
+msgstr "Prüfungsinhalte"
 
 #: src/components/catalog-site/course-outline-section.tsx
 msgctxt "marketing.PllRqz"
 msgid "What it covers"
-msgstr ""
+msgstr "Das sind die Inhalte"
 
 #: src/components/catalog-site/course-outline-section.tsx
 msgctxt "marketing.9zT_hN"
 msgid "Lessons are written when you build your plan"
-msgstr ""
+msgstr "Die Lektionen werden erstellt, wenn du deinen Plan zusammenstellst"
 
 #. How many chapters a finished course's plan held.
 #: src/components/catalog-site/course-outline-section.tsx
@@ -2828,37 +2828,37 @@ msgstr "Teil von {course}"
 #: src/components/catalog-site/course-place.tsx
 msgctxt "-n8ivB"
 msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr ""
+msgstr "{count, plural, one {Kapitel ansehen} other {Alle # Kapitel ansehen}}"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.h9-lci"
 msgid "{count, plural, one {# lesson of a few minutes, {duration} in all.} other {# lessons of a few minutes each, {duration} in all.}} Your plan skips what you already know, so yours can be shorter."
-msgstr ""
+msgstr "{count, plural, one {# Lektion dauert nur ein paar Minuten, insgesamt {duration};} other {# Lektionen dauern jeweils nur ein paar Minuten, insgesamt {duration};}} Dein Plan überspringt, was du schon weißt, und kann deshalb kürzer sein."
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.FRZE4X"
 msgid "How long does the course take?"
-msgstr ""
+msgstr "Wie lange dauert mein Kurs?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"
 msgid "No. A few quick questions find what you already know, and your plan starts after it."
-msgstr ""
+msgstr "Nein. Ein paar kurze Fragen zeigen, was du schon weißt, und dein Plan beginnt danach."
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.gSRe62"
 msgid "Do I have to start from the beginning?"
-msgstr ""
+msgstr "Muss ich von vorn anfangen?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.qxsyyq"
 msgid "This course's lessons are written when you build your plan, so they start from what you already know. You see your first lessons right after a few quick questions."
-msgstr ""
+msgstr "Die Lektionen dieses Kurses werden erstellt, wenn du deinen Plan zusammenstellst. Sie beginnen bei dem, was du schon weißt. Deine ersten Lektionen siehst du direkt nach ein paar kurzen Fragen."
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.JdBWv-"
 msgid "Why is there no list of lessons yet?"
-msgstr ""
+msgstr "Warum gibt es noch keine Liste mit Lektionen?"
 
 #: src/components/catalog-site/course-questions.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -2875,12 +2875,12 @@ msgstr "Ist der geschätzte Score mein echter Score?"
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
 msgid "At your level. A short test finds what you already know, and your plan skips the lessons below it."
-msgstr ""
+msgstr "Auf deinem Level. Ein kurzer Test zeigt, was du schon weißt, und dein Plan überspringt die Lektionen darunter."
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.ua7Ny1"
 msgid "I already know some of the language. Where do I start?"
-msgstr ""
+msgstr "Ich kenne schon einen Teil der Sprache. Wo fange ich an?"
 
 #: src/components/catalog-site/course-questions.tsx
 #: src/components/catalog-site/course-scenes.tsx
@@ -2903,36 +2903,36 @@ msgstr "Preise ansehen"
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.yIJqf2"
 msgid "<b>You don't have to start at page one.</b> A few questions find what you already know, and <b>your plan starts after it.</b>"
-msgstr ""
+msgstr "<b>Du musst nicht auf Seite eins anfangen.</b> Ein paar Fragen zeigen, was du schon weißt, und <b>dein Plan beginnt danach.</b>"
 
 #. A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Xt-p7V"
 msgid "<b>An exam asks the same kinds of questions every time.</b> Your plan covers each kind, what counts most first, and <b>a mock exam shows where you stand.</b>"
-msgstr ""
+msgstr "<b>In einer Prüfung kommen immer dieselben Arten von Fragen dran.</b> Dein Plan deckt jede Art ab und behandelt zuerst das Wichtigste. <b>In einer Probeprüfung siehst du, wo du stehst.</b>"
 
 #. A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.FJPARq"
 msgid "<b>Knowing the words isn't the same as saying them.</b> Here you practice the situations you'll be in, out loud, <b>before you're standing in them.</b>"
-msgstr ""
+msgstr "<b>Die Wörter zu kennen heißt nicht, sie auch auszusprechen.</b> Hier übst du laut Situationen, in denen du später sein wirst, <b>bevor du sie wirklich erlebst.</b>"
 
 #. A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.ZncmYD"
 msgid "<b>No two people start a subject alike.</b> So this course's lessons are written when you build your plan, <b>for where you are.</b>"
-msgstr ""
+msgstr "<b>Niemand fängt ein Fach auf dieselbe Weise an.</b> Deshalb werden die Lektionen dieses Kurses erstellt, wenn du deinen Plan zusammenstellst, <b>passend zu deinem Kenntnisstand.</b>"
 
 #: src/components/catalog-site/course-scenes.tsx
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.7aA1aM"
 msgid "Something to do on every screen."
-msgstr ""
+msgstr "Auf jeder Seite gibt es etwas zu tun."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.dLr30Z"
 msgid "A lesson takes a few minutes: a short explanation, then you try it. A question you miss comes back on another day, until you get it right."
-msgstr ""
+msgstr "Eine Lektion dauert nur ein paar Minuten: erst eine kurze Erklärung, dann probierst du es aus. Eine Frage, die du falsch beantwortest, kommt an einem anderen Tag wieder, bis du sie richtig beantwortest."
 
 #. An idea's label on the Exam prep page.
 #. An idea's label on the Grow your business page.
@@ -2941,19 +2941,19 @@ msgstr ""
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.gKz7K-"
 msgid "The lessons"
-msgstr ""
+msgstr "Die Lektionen"
 
 #: src/components/catalog-site/course-scenes.tsx
 #: src/components/marketing/pages/study-plan.tsx
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.ucXduQ"
 msgid "Skip what you already know."
-msgstr ""
+msgstr "Überspringe, was du schon kennst."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.tnqlqk"
 msgid "{count, plural, one {Your plan starts at your level and shows the next few lessons, never the whole course at once.} other {Your plan starts at your level and shows the next few lessons, never all # at once.}}"
-msgstr ""
+msgstr "{count, plural, one {Dein Plan setzt bei deinem Kenntnisstand an und zeigt dir die nächsten Lektionen, nie den ganzen Kurs auf einmal.} other {Dein Plan setzt bei deinem Kenntnisstand an und zeigt dir die nächsten Lektionen, nie alle # Lektionen auf einmal.}}"
 
 #. The word beside an idea's number: practice calls placed in the study plan.
 #. The word beside an idea's number: mock exams placed in the study plan.
@@ -2968,38 +2968,38 @@ msgstr ""
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.ChuNUI"
 msgid "Your plan"
-msgstr ""
+msgstr "Dein Plan"
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.5l5Y7q"
 msgid "Stuck? Ask about it."
-msgstr ""
+msgstr "Kommst du nicht weiter? Frag nach."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.7PG0kX"
 msgid "Your personal tutor sees the question you're on, so the answer is about that exact question."
-msgstr ""
+msgstr "Dein persönlicher Tutor sieht, bei welcher Frage du gerade bist, und antwortet genau dazu."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.rA9kfi"
 msgid "Your tutor"
-msgstr ""
+msgstr "Dein Tutor"
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ivfq-_"
 msgid "Everything on the test, in order."
-msgstr ""
+msgstr "Alles, was in der Prüfung drankommt, der Reihe nach."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.PqoFgK"
 msgid "We read the exam's official documents and turn every part of it into short lessons, starting from what you already know."
-msgstr ""
+msgstr "Wir lesen die offiziellen Prüfungsunterlagen und machen aus jedem Teil kurze Lektionen, angefangen bei dem, was du schon weißt."
 
 #: src/components/catalog-site/course-scenes.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.OXiTDn"
 msgid "Questions like the ones you'll get."
-msgstr ""
+msgstr "Fragen, wie sie in deiner Prüfung vorkommen."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.y2d1IU"
@@ -3010,7 +3010,7 @@ msgstr "In kurzen Lektionen kommen Fragen wie in deiner Prüfung vor. Zu jeder A
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.VQBweC"
 msgid "See where you stand before it counts."
-msgstr ""
+msgstr "Sieh, wo du stehst, bevor es darauf ankommt."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.coA_xJ"
@@ -3022,24 +3022,24 @@ msgstr "Eine Probeprüfung unter Zeitbedingungen wie bei der echten Prüfung lie
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.COXBao"
 msgid "The mock exam"
-msgstr ""
+msgstr "Die Probeprüfung"
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.N7ZYiz"
 msgid "A short test finds what you already know. Your plan starts there and skips the rest."
-msgstr ""
+msgstr "Ein kurzer Test zeigt, was du schon weißt. Dein Plan beginnt dort und überspringt den Rest."
 
 #. An idea's label on the Language learning page.
 #: src/components/catalog-site/course-scenes.tsx
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.DejB0r"
 msgid "Your level"
-msgstr ""
+msgstr "Dein Level"
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.9-KHRJ"
 msgid "Words for where you'll use them."
-msgstr ""
+msgstr "Wörter für Situationen, in denen du sie brauchst."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.AENvrp"
@@ -3049,47 +3049,47 @@ msgstr "In den Lektionen übst du Situationen, die dir begegnen werden, und lern
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Id37Km"
 msgid "Say it out loud before you need it."
-msgstr ""
+msgstr "Sprich es laut aus, bevor du es brauchst."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.ONqlu6"
 msgid "Speaking"
-msgstr ""
+msgstr "Sprechen"
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.VywOzJ"
 msgid "Written for where you are."
-msgstr ""
+msgstr "Für deinen aktuellen Stand geschrieben."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.4sWeDD"
 msgid "A few quick questions, then your plan and your first lesson. You always see the next few, never the whole course at once."
-msgstr ""
+msgstr "Ein paar kurze Fragen, dann dein Plan und deine erste Lektion. Du siehst immer die nächsten Lektionen, nie den ganzen Kurs auf einmal."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.MInvOF"
 msgid "This course's first lessons in a new plan, the first one ready to start."
-msgstr ""
+msgstr "Die ersten Lektionen dieses Kurses in einem neuen Plan, die erste davon startklar."
 
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.UVX8AI"
 msgid "One lesson of a whole course."
-msgstr ""
+msgstr "Eine Lektion aus einem ganzen Kurs."
 
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.Do1Pfd"
 msgid "Chapters"
-msgstr ""
+msgstr "Kapitel"
 
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.iqLF8D"
 msgid "Lessons"
-msgstr ""
+msgstr "Lektionen"
 
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.ug01Mk"
 msgid "Time"
-msgstr ""
+msgstr "Uhrzeit"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"
@@ -3100,67 +3100,61 @@ msgstr "Lektion starten"
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.WezLu4"
 msgid "learn to draw people"
-msgstr ""
+msgstr "Menschen zeichnen lernen"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.Me38mN"
 msgid "speak with confidence in meetings"
-msgstr ""
+msgstr "in Meetings selbstsicher sprechen"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing._Sw34Q"
 msgid "understand the world's religions"
-msgstr ""
+msgstr "die Religionen der Welt verstehen"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.Il-JVv"
 msgid "understand why prices go up"
-msgstr ""
+msgstr "verstehen, warum Preise steigen"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing._m5bN9"
 msgid "understand how bridges stay up"
-msgstr ""
-
-#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
-#: src/components/catalog-site/subject-goals.ts
-msgctxt "marketing.Xlutf0"
-msgid "get ready for my entrance exam"
-msgstr ""
+msgstr "verstehen, wie Brücken halten"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.Bco4e5"
 msgid "understand how climate zones work"
-msgstr ""
+msgstr "verstehen, wie Klimazonen funktionieren"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.yaEHRd"
 msgid "understand nutrition labels"
-msgstr ""
+msgstr "Nährwertangaben verstehen"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.6FdlyD"
 msgid "understand the Cold War"
-msgstr ""
+msgstr "den Kalten Krieg verstehen"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.VSYJyE"
 msgid "understand how contracts work"
-msgstr ""
+msgstr "verstehen, wie Verträge funktionieren"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.Jb2QC_"
 msgid "understand how elections work"
-msgstr ""
+msgstr "verstehen, wie Wahlen funktionieren"
 
 #: src/components/catalog/course-progress.tsx
 msgctxt "YdCF9O"
@@ -3292,7 +3286,7 @@ msgstr "Lena Schneider"
 #: src/components/demo/demo-certificate-story.ts
 msgctxt "marketing.zfDq-e"
 msgid "Quantum physics"
-msgstr ""
+msgstr "Quantenphysik"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-certificate-story.ts
@@ -3312,7 +3306,7 @@ msgstr "Licht in Teilchenform"
 #: src/components/demo/demo-certificate-story.ts
 msgctxt "marketing.PG5R6e"
 msgid "The Bohr model of the atom"
-msgstr ""
+msgstr "Das Bohrsche Atommodell"
 
 #. The title of an example course on a certificate on a public page.
 #: src/components/demo/demo-certificate-story.ts
@@ -3830,25 +3824,25 @@ msgstr "Licht breitet sich auf seinem Weg wie eine Welle aus und trifft in winzi
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.r6V9La"
 msgid "Right: a row holds one equation's numbers, x's, then y's, then the answer."
-msgstr ""
+msgstr "Richtig: In einer Zeile stehen die Zahlen einer Gleichung: zuerst die x-Werte, dann die y-Werte und zuletzt das Ergebnis."
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.W8GZsz"
 msgid "That takes x from both equations. A row holds one equation."
-msgstr ""
+msgstr "Dabei wird x aus beiden Gleichungen übernommen. Eine Zeile steht für eine Gleichung."
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.4h0JLm"
 msgid "That's the first equation backwards. Keep x, then y, then the answer."
-msgstr ""
+msgstr "Das ist die erste Gleichung rückwärts. Erst x, dann y, dann das Ergebnis."
 
 #. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.bpPigB"
 msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
-msgstr ""
+msgstr "x + 2y = 5 und 3x − y = 4. Was ist die erste Zeile ihrer Matrix?"
 
 #. [noun] The title of a review session in an example study plan on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3861,37 +3855,37 @@ msgstr "Wiederholung"
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.dX9CBb"
 msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you'd work on the equations."
-msgstr ""
+msgstr "Jede Zeile steht für eine Gleichung und jede Spalte für eine Unbekannte. Deshalb stehen die Ergebnisse in der letzten Spalte. Beim Gauß-Verfahren bearbeitest du die Zeilen genauso wie die Gleichungen."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UGoSVn"
 msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
-msgstr ""
+msgstr "Nehmen wir 2x + y = 7. Die Zeile dazu lautet **(2, 1, 7)**: 2 für x, 1 für y und das Ergebnis 7."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.AxWk9_"
 msgid "Write down only the numbers of each equation, in the same order every time: x's number, y's number, then the answer."
-msgstr ""
+msgstr "Schreib nur die Zahlen jeder Gleichung auf, immer in derselben Reihenfolge: zuerst die Zahl vor x, dann die vor y und zuletzt das Ergebnis."
 
 #. A chapter's title in an example science study plan, on a public page.
 #: src/components/demo/demo-mind-maps-story.ts
 msgctxt "marketing.Bf_90o"
 msgid "Atoms and matter"
-msgstr ""
+msgstr "Atome und Materie"
 
 #. A chapter's title in an example science study plan, on a public page.
 #: src/components/demo/demo-mind-maps-story.ts
 msgctxt "marketing.MN_rzu"
 msgid "Elements and the periodic table"
-msgstr ""
+msgstr "Elemente und das Periodensystem"
 
 #. A chapter's title in an example science study plan, on a public page.
 #: src/components/demo/demo-mind-maps-story.ts
 msgctxt "marketing.jv5SuO"
 msgid "How atoms bond"
-msgstr ""
+msgstr "Wie Atome Bindungen eingehen"
 
 #. The title of an example practice exam's result.
 #: src/components/demo/demo-mock.ts
@@ -4489,37 +4483,37 @@ msgstr "Eine Jacke kostet nach einem Rabatt von 20 % noch 80. Was hat sie vorher
 #: src/components/demo/demo-practice-story.ts
 msgctxt "marketing.uVClUQ"
 msgid "2 × 4"
-msgstr ""
+msgstr "2 × 4"
 
 #. An answer in an example linear algebra practice exam on a public page.
 #: src/components/demo/demo-practice-story.ts
 msgctxt "marketing.oUWADl"
 msgid "No"
-msgstr ""
+msgstr "Nein"
 
 #. Why an answer is right, in an example linear algebra practice exam's review on a public page.
 #: src/components/demo/demo-practice-story.ts
 msgctxt "marketing.6WpqPq"
 msgid "Multiply the main diagonal and subtract the other one: 2 × 3 − 1 × 4 = 2."
-msgstr ""
+msgstr "Multiplizier die Elemente der Hauptdiagonale und zieh das Produkt der anderen Diagonale ab: 2 × 3 − 1 × 4 = 2."
 
 #. An example question in a linear algebra class's practice exam, on a public page.
 #: src/components/demo/demo-practice-story.ts
 msgctxt "marketing.ByJXAi"
 msgid "What is the determinant of the matrix with rows (2, 1) and (4, 3)?"
-msgstr ""
+msgstr "Wie lautet die Determinante der Matrix mit den Zeilen (2, 1) und (4, 3)?"
 
 #. An example question in a linear algebra class's practice exam, on a public page.
 #: src/components/demo/demo-practice-story.ts
 msgctxt "marketing.m7qetK"
 msgid "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
-msgstr ""
+msgstr "Welche Größe hat das Produkt einer 2 × 3-Matrix und einer 3 × 4-Matrix?"
 
 #. An example question in a linear algebra class's practice exam, on a public page.
 #: src/components/demo/demo-practice-story.ts
 msgctxt "marketing.TlaYCz"
 msgid "Can three vectors in a plane be linearly independent?"
-msgstr ""
+msgstr "Können drei Vektoren in einer Ebene linear unabhängig sein?"
 
 #. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
 #: src/components/demo/demo-study-story.ts
@@ -4581,13 +4575,13 @@ msgstr "Prozentrechnung"
 #: src/components/demo/demo-study-story.ts
 msgctxt "marketing.h05OpU"
 msgid "Linear algebra - lecture notes.pdf"
-msgstr ""
+msgstr "Lineare Algebra – Vorlesungsnotizen.pdf"
 
 #. The title of an example study plan built from a document, on a public page.
 #: src/components/demo/demo-study-story.ts
 msgctxt "marketing.X5XXVF"
 msgid "Linear algebra"
-msgstr ""
+msgstr "Lineare Algebra"
 
 #. An example exam question that a learner later got right, on a public page.
 #: src/components/demo/demo-study-story.ts
@@ -4629,7 +4623,7 @@ msgstr "Ich backe zu Hause Kuchen. Wie finde ich meine ersten Kunden?"
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.xIM_2q"
 msgid "Sure. Electrons do it too. Send them through two slits one at a time, and each lands as a single dot, like a particle. After thousands, the dots form **stripes**, the way waves do."
-msgstr ""
+msgstr "Klar. Bei Elektronen ist es genauso. Schick sie einzeln durch zwei Spalte, und jedes landet als einzelner Punkt, wie ein Teilchen. Nach Tausenden bilden die Punkte **Streifen**, wie bei Wellen."
 
 #. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
 #: src/components/demo/demo-tutor-story.ts
@@ -4647,19 +4641,19 @@ msgstr "Ich verwechsle prozentuale Veränderungen immer wieder. Kann ich sie öf
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.924qtL"
 msgid "Because each row is one equation. Swapping two only changes the order you write them in, so the equations, and **their solutions**, stay the same."
-msgstr ""
+msgstr "Weil jede Zeile für eine Gleichung steht. Wenn du zwei Zeilen vertauschst, ändert sich nur die Reihenfolge, in der du die Gleichungen aufschreibst. Die Gleichungen und **ihre Lösungen** bleiben gleich."
 
 #. An example question a learner asks the study buddy, on a public page.
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.ubVX7O"
 msgid "Why can I swap two rows?"
-msgstr ""
+msgstr "Warum kann ich zwei Zeilen vertauschen?"
 
 #. An example answer from the study buddy on a public page, in the conversation shown there, beside an SQL lesson on joining two tables. Keep the SQL as written. Markdown is allowed.
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.l7i-b_"
 msgid "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book's author** next to its title."
-msgstr ""
+msgstr "Klar. Angenommen, du hast `books` und `authors`. `JOIN authors ON authors.id = books.author_id` setzt **den Autor jedes Buchs** neben den Titel."
 
 #. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
 #: src/components/demo/demo-tutor-story.ts
@@ -4810,19 +4804,19 @@ msgstr "Sollten Städte ihre Innenstädte für Autos sperren?"
 #: src/components/demo/demo-writing-target-story.ts
 msgctxt "marketing.Q4UhQL"
 msgid "Swap “{from}” for “{to}”, and end with “{end}”."
-msgstr ""
+msgstr "Ersetze „{from}“ durch „{to}“ und beende den Satz mit „{end}“."
 
 #. A comment on a language learner's sentence on a public page: it's right, and a softer verb is more polite with a stranger.
 #: src/components/demo/demo-writing-target-story.ts
 msgctxt "marketing.TkZo8H"
 msgid "Clear and correct. With someone you don't know, a softer verb sounds more polite."
-msgstr ""
+msgstr "Klar und korrekt. Bei jemandem, den du nicht kennst, klingt ein weniger direktes Verb höflicher."
 
 #. The title of a comment on a language learner's sentence, on a public page: ask more politely.
 #: src/components/demo/demo-writing-target-story.ts
 msgctxt "marketing.vZa8Q4"
 msgid "Soften the request"
-msgstr ""
+msgstr "Die Bitte höflicher formulieren"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
@@ -4896,101 +4890,101 @@ msgstr "Funktionen: Alles, was dein Lernplan für dich erledigt | Zoonk"
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.fThFyt"
 msgid "Try one thing right now. No account needed."
-msgstr ""
+msgstr "Probier jetzt gleich etwas aus. Kein Konto nötig."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.tUT7pH"
 msgid "Make my map"
-msgstr ""
+msgstr "Meine Mindmap erstellen"
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.wCRb2p"
 msgid "A mind map of"
-msgstr ""
+msgstr "Eine Mindmap zu"
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.eC3oN0"
 msgid "percent change"
-msgstr ""
+msgstr "prozentuale Veränderung"
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.b7sKA3"
 msgid "A mind map of percent change, drawn on one page."
-msgstr ""
+msgstr "Eine Mindmap zur prozentualen Veränderung auf einer Seite."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.fWSnJE"
 msgid "A question explained step by step, as a short lesson."
-msgstr ""
+msgstr "Eine Frage Schritt für Schritt erklärt, in einer kurzen Lektion."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.cXw8Th"
 msgid "The first lessons of a plan to become a data analyst."
-msgstr ""
+msgstr "Die ersten Lektionen eines Plans, mit dem du Datenanalyst wirst."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.wopnk-"
 msgid "Know what to study today."
-msgstr ""
+msgstr "Weißt du, was du heute lernen sollst?"
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.RO1X7y"
 msgid "Today's lessons in a plan for the SAT."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Abiturplan."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.R2ESzV"
 msgid "A level result, and the lessons it lets you skip."
-msgstr ""
+msgstr "Ein Level-Ergebnis und die Lektionen, die du dadurch überspringen kannst."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.WjDp-Z"
 msgid "What we understood from a file you attached."
-msgstr ""
+msgstr "Was wir aus der von dir angehängten Datei verstanden haben."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/any-subject.tsx
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.VC-W3F"
 msgid "An email reminder set for the time you picked."
-msgstr ""
+msgstr "Eine E-Mail-Erinnerung für die von dir gewählte Uhrzeit."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.vmcjS_"
 msgid "Lessons you'll actually finish."
-msgstr ""
+msgstr "Lektionen, die du wirklich abschließt."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing._YPucZ"
 msgid "A lesson's question with three answers."
-msgstr ""
+msgstr "Die Frage einer Lektion mit drei Antwortmöglichkeiten."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.rzAzHr"
 msgid "A finished lesson, with the Brain Power it earned."
-msgstr ""
+msgstr "Eine abgeschlossene Lektion mit verdienter Brain Power."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.9msrtS"
 msgid "A mind map of how small an atom is, a whole lesson on one page."
-msgstr ""
+msgstr "Eine Mindmap dazu, wie klein ein Atom ist: eine ganze Lektion auf einer Seite."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.h_s6L2"
 msgid "The personal tutor answering a question about the exercise on screen."
-msgstr ""
+msgstr "Der persönliche Tutor beantwortet eine Frage zur Übung auf dem Bildschirm."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/short-lessons.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.XwbdRz"
 msgid "The mistakes notebook, with the questions you fixed."
-msgstr ""
+msgstr "Das Fehlerheft mit den korrigierten Fragen."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/mind-maps.tsx
@@ -4998,67 +4992,67 @@ msgstr ""
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.aF4KXO"
 msgid "A review question from an earlier lesson."
-msgstr ""
+msgstr "Eine Wiederholungsfrage aus einer früheren Lektion."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.BkpgO4"
 msgid "See if you're ready before it counts."
-msgstr ""
+msgstr "Finde heraus, ob du bereit bist, bevor es zählt."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.y83SIe"
 msgid "A mock exam's estimated score, overall and by subject."
-msgstr ""
+msgstr "Der geschätzte Score einer Probeprüfung, insgesamt und je Fach."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.3u75Ll"
 msgid "A practice call about to start, with what to get across."
-msgstr ""
+msgstr "Ein gleich startendes Übungsgespräch mit den wichtigsten Punkten."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.wkNWDd"
 msgid "An essay's next step to improve, with its criteria."
-msgstr ""
+msgstr "Der nächste Schritt zur Verbesserung eines Aufsatzes mit den Bewertungskriterien."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.zbgelI"
 msgid "A challenge question against the Trickster."
-msgstr ""
+msgstr "Eine Frage der Herausforderung gegen den Trickser."
 
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.Gcv4Hg"
 msgid "The challenge won."
-msgstr ""
+msgstr "Die gewonnene Herausforderung."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.16zY-B"
 msgid "A certificate of completion with the learner's name."
-msgstr ""
+msgstr "Ein Abschlusszertifikat mit dem Namen der lernenden Person."
 
 #. The Features page's headline. <em> marks the one highlighted word or phrase, drawn in the accent color.
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0lj9a7"
 msgid "Everything it takes to <em>finish</em> what you start."
-msgstr ""
+msgstr "Alles, was du brauchst, um Angefangenes <em>zu Ende zu bringen</em>."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "e7V4J9"
 msgid "Today's lessons in a plan about quantum physics, the next one ready to start."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan zur Quantenphysik, die nächste schon startklar."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "wopnk-"
 msgid "Know what to study today."
-msgstr ""
+msgstr "Weißt du, was du heute lernen sollst?"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "oGaVq3"
 msgid "Your goal becomes a plan of short lessons, a few at a time, starting from what you already know."
-msgstr ""
+msgstr "Aus deinem Ziel wird ein Plan mit kurzen Lektionen, ein paar auf einmal, ausgehend von dem, was du schon weißt."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "50XZFA"
@@ -5068,152 +5062,152 @@ msgstr "Ein paar Lektionen auf einmal"
 #: src/components/marketing/home-chapters.tsx
 msgctxt "TPPQJj"
 msgid "A short test finds it"
-msgstr ""
+msgstr "Ein kurzer Test findet heraus, was du schon weißt"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "qu0YzO"
 msgid "From your PDF or notes"
-msgstr ""
+msgstr "Aus deinem PDF oder deinen Notizen"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "wSRO8d"
 msgid "At the time you pick"
-msgstr ""
+msgstr "Zu der Uhrzeit, die du auswählst"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "sJDJlD"
 msgid "A lesson's question with three answers to pick from."
-msgstr ""
+msgstr "Eine Frage aus einer Lektion mit drei Antwortmöglichkeiten."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "J7OovC"
 msgid "The personal tutor answering a question about that same exercise."
-msgstr ""
+msgstr "Der persönliche Tutor beantwortet eine Frage zu derselben Übung."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "vmcjS_"
 msgid "Lessons you'll actually finish."
-msgstr ""
+msgstr "Lektionen, die du wirklich abschließt."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "uhqLcc"
 msgid "Each one takes a few minutes and gives you something to do on every screen. Stuck? Ask about the question you're on."
-msgstr ""
+msgstr "Jede dauert nur ein paar Minuten und bietet auf jeder Seite etwas zum Mitmachen. Kommst du nicht weiter? Frag etwas zu der Frage, bei der du gerade bist."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "8oDYVp"
 msgid "A few minutes each"
-msgstr ""
+msgstr "Nur ein paar Minuten pro Lektion"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "BSiX6m"
 msgid "Ask where you're stuck"
-msgstr ""
+msgstr "Frag, wenn du nicht weiterkommst"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "_3_A0t"
 msgid "A lesson on one page"
-msgstr ""
+msgstr "Eine Lektion auf einer Seite"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "XeiIiU"
 msgid "Every miss comes back"
-msgstr ""
+msgstr "Jeder Fehler kommt wieder dran"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "nGHCIH"
 msgid "Before you forget it"
-msgstr ""
+msgstr "Bevor du es vergisst"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "v9xaB0"
 msgid "A challenge won against the Trickster, a rival along the way."
-msgstr ""
+msgstr "Eine gewonnene Herausforderung gegen den Trickser, einen Rivalen auf deinem Weg."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "16zY-B"
 msgid "A certificate of completion with the learner's name."
-msgstr ""
+msgstr "Ein Abschlusszertifikat mit dem Namen der lernenden Person."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "BkpgO4"
 msgid "See if you're ready before it counts."
-msgstr ""
+msgstr "Finde heraus, ob du bereit bist, bevor es zählt."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "1pO1Jt"
 msgid "Mock exams, conversations out loud, essays with feedback and a rival to beat. Then a certificate with your name on it."
-msgstr ""
+msgstr "Probeprüfungen, Gespräche laut geführt, Aufsätze mit Feedback und ein Rivale, den es zu schlagen gilt. Danach ein Zertifikat mit deinem Namen."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "Kam6CV"
 msgid "Timed like the real one"
-msgstr ""
+msgstr "Mit Zeitlimit wie bei der echten Prüfung"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "zSECE5"
 msgid "Out loud"
-msgstr ""
+msgstr "Laut gesprochen"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "zOupXz"
 msgid "By your exam's criteria"
-msgstr ""
+msgstr "Nach den Kriterien deiner Prüfung"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "XnzXh6"
 msgid "A rival to beat"
-msgstr ""
+msgstr "Ein Rivale, den es zu schlagen gilt"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "MaP4_m"
 msgid "For each course you finish"
-msgstr ""
+msgstr "Für jeden Kurs, den du abschließt"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "tUT7pH"
 msgid "Make my map"
-msgstr ""
+msgstr "Meine Mindmap erstellen"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "wCRb2p"
 msgid "A mind map of"
-msgstr ""
+msgstr "Eine Mindmap zu"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "eC3oN0"
 msgid "percent change"
-msgstr ""
+msgstr "prozentuale Veränderung"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "b7sKA3"
 msgid "A mind map of percent change, drawn on one page."
-msgstr ""
+msgstr "Eine Mindmap zur prozentualen Veränderung auf einer Seite."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "soqpwk"
 msgid "Or start with one thing."
-msgstr ""
+msgstr "Oder fang mit einer Sache an."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "b_gCxN"
 msgid "Make a mind map of any topic, get one question explained, or see your plan before you sign up."
-msgstr ""
+msgstr "Erstelle eine Mindmap zu einem beliebigen Thema, lass dir eine Frage erklären oder sieh dir deinen Plan an, bevor du dich anmeldest."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "YL23TR"
 msgid "Any topic on one page"
-msgstr ""
+msgstr "Jedes Thema auf einer Seite"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "eWAhzs"
 msgid "Explained as a short lesson"
-msgstr ""
+msgstr "Als kurze Lektion erklärt"
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "DJPPMA"
 msgid "Type a goal, see the plan"
-msgstr ""
+msgstr "Gib ein Ziel ein und sieh dir den Plan an"
 
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts
@@ -5354,7 +5348,7 @@ msgstr "Alle Lösungen"
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.m0TXM9"
 msgid "All courses"
-msgstr ""
+msgstr "Alle Kurse"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
@@ -5433,7 +5427,7 @@ msgstr "Schule und Uni"
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.bCZ8zl"
 msgid "Every goal starts with <em>one sentence.</em>"
-msgstr ""
+msgstr "Jedes Ziel beginnt mit <em>einem Satz.</em>"
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/solutions/any-subject.tsx
@@ -5460,7 +5454,7 @@ msgstr "Herausforderungen"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.ubnQUt"
 msgid "Real situations, out loud"
-msgstr ""
+msgstr "Echte Situationen, laut gesprochen"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.4e70Tf"
@@ -5470,7 +5464,7 @@ msgstr "Gesprächsübungen"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.HS5GWM"
 msgid "A whole lesson or chapter on one page"
-msgstr ""
+msgstr "Eine ganze Lektion oder ein Kapitel auf einer Seite"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.Z9Sg5E"
@@ -5482,7 +5476,7 @@ msgstr "Mindmaps"
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.k8P63a"
 msgid "Every miss comes back until you get it right"
-msgstr "Jede falsche Antwort kommt wieder, bis du sie richtig beantwortest"
+msgstr "Falsche Antworten kommen wieder, bis sie sitzen"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.98f6fh"
@@ -5515,12 +5509,12 @@ msgstr "Frag zu der Aufgabe, an der du gerade arbeitest"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.dMsWDu"
 msgid "Personal tutor"
-msgstr "Persönliche Lernhilfe"
+msgstr "Persönlicher Tutor"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.re1yrk"
 msgid "A few minutes, with something to do on every screen"
-msgstr ""
+msgstr "Ein paar Minuten, auf jeder Seite etwas zum Mitmachen"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.KML7BU"
@@ -5531,7 +5525,7 @@ msgstr "Kurze Lektionen"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.Sn7tku"
 msgid "Something to do on every screen"
-msgstr ""
+msgstr "Auf jeder Seite etwas zum Mitmachen"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.VfZo1_"
@@ -5559,7 +5553,7 @@ msgstr "Verteilte Wiederholung"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.i6pnbD"
 msgid "The next few lessons, always ready"
-msgstr ""
+msgstr "Die nächsten Lektionen sind immer startklar"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.XrXXG_"
@@ -5591,7 +5585,7 @@ msgstr "Feedback zu deinem Aufsatz"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.7tN02d"
 msgid "A plan built from your PDF or notes"
-msgstr ""
+msgstr "Ein Plan aus deinem PDF oder deinen Notizen"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.b9h2qd"
@@ -5619,7 +5613,7 @@ msgstr "Übung"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.cgmLQQ"
 msgid "Any topic, drawn on one page"
-msgstr ""
+msgstr "Jedes Thema, auf einer Seite dargestellt"
 
 #. A tool's name in the menu: it makes a mind map from a topic or the visitor's notes, with no account.
 #: src/components/marketing/marketing-names.ts
@@ -5630,7 +5624,7 @@ msgstr "Mindmap erstellen"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.HhU8bi"
 msgid "One question, explained as a short lesson"
-msgstr ""
+msgstr "Eine Frage, als kurze Lektion erklärt"
 
 #. A tool's name in the menu: the visitor asks a question or sends a photo of a page and gets it explained.
 #: src/components/marketing/marketing-names.ts
@@ -5641,7 +5635,7 @@ msgstr "Stell eine Frage"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.UxDrPx"
 msgid "Type a goal and see the plan"
-msgstr ""
+msgstr "Gib ein Ziel ein und sieh dir den Plan an"
 
 #. A tool's name in the menu: it makes a study plan from the visitor's goal.
 #: src/components/marketing/marketing-names.ts
@@ -5653,7 +5647,7 @@ msgstr "Lernplan erstellen"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.nUT0Lv"
 msgid "Tools"
-msgstr ""
+msgstr "Tools"
 
 #: src/components/marketing/marketing-questions.tsx
 msgctxt "marketing.iES0bT"
@@ -5681,7 +5675,7 @@ msgstr "Schließe einen Kurs oder ein Sprachlevel bei Zoonk ab und erhalte ein Z
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.g8AlOF"
 msgid "Proof for <em>each course you finish.</em>"
-msgstr ""
+msgstr "Ein Nachweis für <em>jeden Kurs, den du abschließt.</em>"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.vlKhIl"
@@ -5691,17 +5685,17 @@ msgstr "Dein Name"
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.8qdbAM"
 msgid "The course you finished, and its level"
-msgstr ""
+msgstr "Der abgeschlossene Kurs und sein Level"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.ay2HAp"
 msgid "A certificate of completion for Sam Rivera in Data analysis with SQL, beginner level."
-msgstr ""
+msgstr "Abschlusszertifikat für Sam Rivera: Datenanalyse mit SQL, Level für Anfänger."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.VX68z4"
 msgid "For each language level, too."
-msgstr ""
+msgstr "Auch für jedes Sprachniveau."
 
 #. The word beside an idea's number: certificates for a language level.
 #. The word beside an idea's number: spaced review in a language plan.
@@ -5709,17 +5703,17 @@ msgstr ""
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.GsBRWL"
 msgid "Languages"
-msgstr ""
+msgstr "Sprachen"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.kw99Kx"
 msgid "Finish a level of a language and get its certificate, with what you can do at that level."
-msgstr ""
+msgstr "Schließ ein Sprachniveau ab und erhalte ein Zertifikat, das zeigt, was du auf diesem Niveau kannst."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.ovRRDG"
 msgid "A verified certificate for Spanish B1, with what the learner can do at that level."
-msgstr ""
+msgstr "Ein verifiziertes Zertifikat für Spanisch B1 mit den Fähigkeiten, die man auf diesem Niveau hat."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.zeNCJH"
@@ -5745,7 +5739,7 @@ msgstr "Kann ich mein Zertifikat zu LinkedIn hinzufügen?"
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.aQB29t"
 msgid "<b>Finishing a course should count for something.</b> Weeks of work, and nothing to show anyone. <b>Now there's a page with your name on it.</b>"
-msgstr ""
+msgstr "<b>Ein Kursabschluss sollte etwas zählen.</b> Wochenlang gearbeitet und niemandem etwas vorzuzeigen. <b>Jetzt gibt es eine Seite mit deinem Namen darauf.</b>"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.Quq4lj"
@@ -5756,7 +5750,7 @@ msgstr "Zertifikate für jeden abgeschlossenen Kurs und jedes Niveau | Zoonk"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.bOcY88"
 msgid "understand how light works"
-msgstr ""
+msgstr "verstehen, wie Licht funktioniert"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.VUH8g3"
@@ -5767,58 +5761,58 @@ msgstr "In jedem Zoonk-Plan gibt es Herausforderungen: ein paar Fragen zum gerad
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.dw0rsK"
 msgid "A rival <em>to beat.</em>"
-msgstr ""
+msgstr "Ein Rivale, <em>den es zu schlagen gilt.</em>"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.qA2raf"
 msgid "You and your rival"
-msgstr ""
+msgstr "Du und dein Rivale"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.gnN-Jo"
 msgid "Questions on what you just learned"
-msgstr ""
+msgstr "Fragen zu dem, was du gerade gelernt hast"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing._N9GlC"
 msgid "Beat the Trickster"
-msgstr ""
+msgstr "Den Trickser besiegen"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.gROREF"
 msgid "Brain Power for the win"
-msgstr ""
+msgstr "Brain Power für den Sieg"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.IMMca7"
 msgid "A challenge against the Trickster: what the double-slit experiment shows about light, with three answers."
-msgstr ""
+msgstr "Eine Herausforderung gegen den Trickser: Was das Doppelspaltexperiment über Licht zeigt, mit drei Antwortmöglichkeiten."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.mn3-Vd"
 msgid "The challenge won: you beat the Trickster, with the Brain Power and the answers it took."
-msgstr ""
+msgstr "Herausforderung gewonnen: Du hast den Trickser besiegt, mit Brain Power und den nötigen Antworten."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.NpEL-p"
 msgid "Every few lessons, and after each part."
-msgstr ""
+msgstr "Alle paar Lektionen und nach jedem Abschnitt."
 
 #. The word beside an idea's number: where challenges come in a study plan.
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.DeSQnD"
 msgid "Along the way"
-msgstr ""
+msgstr "Zwischendurch"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.wghi21"
 msgid "The Trickster waits in your plan, after the lessons it asks about."
-msgstr ""
+msgstr "Der Trickser wartet in deinem Plan nach den Lektionen, zu denen er Fragen stellt."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.YMPds_"
 msgid "Today's lessons in a plan about light, with the Trickster after them."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan über Licht, danach der Trickser."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.1xA7MT"
@@ -5844,7 +5838,7 @@ msgstr "Wer ist mein Gegner?"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.lWLAFR"
 msgid "<b>Reading it once feels like knowing it.</b> The day it counts is the worst time to find out it isn't. <b>A rival finds out first.</b>"
-msgstr ""
+msgstr "<b>Einmal lesen fühlt sich an, als hätte man es verstanden.</b> Wenn es darauf ankommt, ist der schlimmste Moment, um festzustellen, dass du es doch nicht kannst. <b>Ein Rivale findet es vorher heraus.</b>"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.tlAnam"
@@ -5860,73 +5854,73 @@ msgstr "Sprich laut mit einer Figur in Situationen, die dir begegnen werden, und
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.GJk3AP"
 msgid "Say it out loud <em>first.</em>"
-msgstr ""
+msgstr "Sprich es zuerst <em>laut aus.</em>"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.wX0JlV"
 msgid "A situation you'll be in"
-msgstr ""
+msgstr "Eine Situation, in die du kommst"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.oTjSo7"
 msgid "What to get across"
-msgstr ""
+msgstr "Was du vermitteln sollst"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.emrMOH"
 msgid "What went well"
-msgstr ""
+msgstr "Was gut lief"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.sCsjxI"
 msgid "Phrases you said well"
-msgstr ""
+msgstr "Gelungene Formulierungen"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.ZJjE7E"
 msgid "A practice call about renting a flat, with the landlord's name and what to get across."
-msgstr ""
+msgstr "Ein Übungsgespräch über das Mieten einer Wohnung, mit dem Namen des Vermieters und den Punkten, die du ansprechen sollst."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.wJSSTZ"
 msgid "After the call: what went well, and the phrases you said well."
-msgstr ""
+msgstr "Nach dem Gespräch: Was gut lief und welche Formulierungen dir gut gelungen sind."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.NS8TjE"
 msgid "Your exam's speaking tasks too."
-msgstr ""
+msgstr "Auch die Sprechaufgaben deiner Prüfung."
 
 #. The word beside an idea's number: language exams with a speaking part.
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.aTYLZQ"
 msgid "Exams"
-msgstr ""
+msgstr "Prüfungen"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.pIIIkf"
 msgid "Preparing for a language exam? Practice its speaking tasks and see an estimate for each of its criteria."
-msgstr ""
+msgstr "Bereitest du dich auf eine Sprachprüfung vor? Übe die Sprechaufgaben und sieh dir eine Einschätzung zu jedem Bewertungskriterium an."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.Sm3cGs"
 msgid "A speaking task's result by criterion: fluency, vocabulary, grammar and pronunciation, each with an estimated band."
-msgstr ""
+msgstr "Ergebnis einer Sprechaufgabe nach Bewertungskriterium: Redefluss, Wortschatz, Grammatik und Aussprache, jeweils mit geschätztem Bandwert."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.wlRYJK"
 msgid "Calls come with your lessons."
-msgstr ""
+msgstr "Gespräche gehören zu deinen Lektionen."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.mmDd0K"
 msgid "After a few lessons on a situation, a call puts them to use."
-msgstr ""
+msgstr "Nach ein paar Lektionen zu einer Situation kannst du das Gelernte in einem Gespräch anwenden."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.WpqROQ"
 msgid "Today's lessons in a Spanish plan, with a practice call after them."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Spanischplan, danach ein Übungsgespräch."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.XgvP-C"
@@ -5941,7 +5935,7 @@ msgstr "Kann ich statt zu sprechen auch schreiben?"
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.vMiJCp"
 msgid "The language you're learning, in the situations you'll be in. Tell us the country, and calls follow how people speak there."
-msgstr ""
+msgstr "Die Sprache, die du lernst, in Situationen, die dir begegnen. Sag uns, in welchem Land du üben möchtest, und die Gespräche orientieren sich daran, wie die Menschen dort sprechen."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.E-fkP4"
@@ -5952,7 +5946,7 @@ msgstr "Welche Sprachen kann ich üben?"
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.pIO16A"
 msgid "<b>Speaking is the part most people never practice.</b> In a real conversation, you have a moment to answer, out loud. <b>Practice that moment here first.</b>"
-msgstr ""
+msgstr "<b>Sprechen ist der Teil, den die meisten nie üben.</b> In einem echten Gespräch hast du einen Moment Zeit, laut zu antworten. <b>Übe diesen Moment hier zuerst.</b>"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.dDDp0-"
@@ -5962,22 +5956,22 @@ msgstr "Gespräche laut üben, bevor es ernst wird | Zoonk"
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.Ch5oKM"
 msgid "Side by side when two things compare"
-msgstr ""
+msgstr "Gegenüberstellung zweier Dinge"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.POHw1H"
 msgid "A drawing where words fall short"
-msgstr ""
+msgstr "Eine Zeichnung, wenn Worte nicht ausreichen"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.Lx8jds"
 msgid "Numbered in the order to read it"
-msgstr ""
+msgstr "In Lesereihenfolge nummeriert"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.HzgzVd"
 msgid "The whole idea in one line"
-msgstr ""
+msgstr "Die ganze Idee in einer Zeile"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.kVtucC"
@@ -5992,72 +5986,72 @@ msgstr "Eine Lektion mit einem Säulendiagramm zu den monatlichen Verkaufszahlen
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.epxdtu"
 msgid "Today's lessons in a plan made from a biology chapter."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan, der auf einem Biologiekapitel basiert."
 
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.hhTaLU"
 msgid "understand quantum physics"
-msgstr ""
+msgstr "Quantenphysik verstehen"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.jXg59v"
 msgid "A mind map maker: type a topic or add your notes, a PDF or a photo of a page, and get a drawn mind map to download or share. No account needed."
-msgstr ""
+msgstr "Mindmaps erstellen: Gib ein Thema ein oder füge deine Notizen, ein PDF oder ein Foto einer Seite hinzu. Du erhältst eine gezeichnete Mindmap zum Herunterladen oder Teilen. Kein Konto erforderlich."
 
 #. The Mind map maker page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.AgsIZC"
 msgid "Make a mind map of <em>any topic.</em>"
-msgstr ""
+msgstr "Erstelle eine Mindmap zu <em>jedem Thema.</em>"
 
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.93oxTF"
 msgid "Start from your own notes."
-msgstr ""
+msgstr "Beginne mit deinen eigenen Notizen."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.XATsyV"
 msgid "Attach class notes or a photo of the board, and we draw a map that's yours alone."
-msgstr ""
+msgstr "Füge Unterrichtsnotizen oder ein Foto der Tafel hinzu, und wir zeichnen eine Mindmap, die nur dir gehört."
 
 #. What a learner gave the mind map maker in an example: their own notes from class.
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.3hIl6P"
 msgid "my math notes"
-msgstr ""
+msgstr "meine Mathe-Notizen"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.aVu3ZE"
 msgid "A mind map of percent change, drawn from a learner's math notes."
-msgstr ""
+msgstr "Eine Mindmap zur prozentualen Veränderung, erstellt aus den Mathe-Notizen eines Lernenden."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.XIpZFf"
 msgid "In a plan, every lesson has one."
-msgstr ""
+msgstr "In einem Plan hat jede Lektion eine eigene."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.5TV-KN"
 msgid "Start a study plan and every lesson and chapter comes with its own map."
-msgstr ""
+msgstr "Starte einen Lernplan, und zu jeder Lektion und jedem Kapitel gehört eine eigene Mindmap."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.1WlN8x"
 msgid "The Mind maps page of a study plan, with a map for each lesson."
-msgstr ""
+msgstr "Die Mindmaps-Seite eines Lernplans mit einer Mindmap für jede Lektion."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.G3fiqS"
 msgid "No. Type a topic or add your notes, and we make your map."
-msgstr ""
+msgstr "Nein. Gib ein Thema ein oder füge deine Notizen hinzu, und wir erstellen deine Mindmap."
 
 #: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.XW9RGA"
 msgid "Do I need an account?"
-msgstr ""
+msgstr "Brauche ich ein Konto?"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.fbyjXy"
@@ -6083,12 +6077,12 @@ msgstr "Sind meine Dateien privat?"
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.fGjM4R"
 msgid "<b>Notes run for pages.</b> The night before a test, you need the whole topic in one look. <b>A map gives you that.</b>"
-msgstr ""
+msgstr "<b>Deine Notizen füllen Seiten.</b> Am Abend vor einer Prüfung musst du das ganze Thema auf einen Blick erfassen. <b>Eine Mindmap hilft dir dabei.</b>"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.ir72G6"
 msgid "Mind map maker, from any topic or your notes | Zoonk"
-msgstr ""
+msgstr "Mindmaps zu jedem Thema oder aus deinen Notizen | Zoonk"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.Ryazcw"
@@ -6099,42 +6093,42 @@ msgstr "Jede Frage, die du bei Zoonk falsch beantwortest, kommt an einem anderen
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.LAzKcL"
 msgid "Every miss comes back <em>until it's fixed.</em>"
-msgstr ""
+msgstr "Jeder Fehler kommt wieder, <em>bis er sitzt.</em>"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.y7X_cD"
 msgid "The question you missed, on another day"
-msgstr ""
+msgstr "Die falsch beantwortete Frage, an einem anderen Tag"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.fDdCGH"
 msgid "Right this time"
-msgstr ""
+msgstr "Diesmal richtig"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.uQJ6Bh"
 msgid "Fixed, in your notebook"
-msgstr ""
+msgstr "Korrigiert, in deinem Fehlerheft"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.h97eNG"
 msgid "Grouped by lesson"
-msgstr ""
+msgstr "Nach Lektion gruppiert"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.0iiJ6X"
 msgid "A question missed earlier, on percent change, answered right on a later day."
-msgstr ""
+msgstr "Eine Frage zur prozentualen Veränderung, die du zuvor falsch beantwortet hast und an einem späteren Tag richtig beantwortest."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.2RhE0Q"
 msgid "The mistakes notebook: three fixed, each with a link to its lesson."
-msgstr ""
+msgstr "Das Fehlerheft: drei korrigierte Fragen, jede mit einem Link zur passenden Lektion."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.UnGsyI"
 msgid "It comes back on another day."
-msgstr ""
+msgstr "Sie kommt an einem anderen Tag wieder."
 
 #. The word beside an idea's number: when a missed question returns.
 #. The word beside an idea's number: testing out of part of a plan later on.
@@ -6142,34 +6136,34 @@ msgstr ""
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.uQDRsY"
 msgid "Later"
-msgstr ""
+msgstr "Später"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing._dbuBn"
 msgid "A question you miss returns in your review on a later day, so you know the fix stuck."
-msgstr ""
+msgstr "Eine Frage, die du falsch beantwortest, kommt an einem späteren Tag in deiner Wiederholung wieder. So weißt du, dass du sie jetzt kannst."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.JL6-Bs"
 msgid "Today's lessons in a study plan, with a review among them."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Lernplan, darunter eine Wiederholung."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.xadx1w"
 msgid "What you missed in a mock exam."
-msgstr ""
+msgstr "Deine falschen Antworten in einer Probeprüfung."
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.P9ttQw"
 msgid "Every question you got wrong waits in one list, to practice whenever you like."
-msgstr ""
+msgstr "Alle Fragen, die du falsch beantwortet hast, stehen auf einer Liste und du kannst sie üben, wann immer du möchtest."
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.PeNHWr"
 msgid "A mock exam's questions to review, each one a question you got wrong."
-msgstr ""
+msgstr "Die Fragen aus einer Probeprüfung zur Wiederholung – jede davon hast du falsch beantwortet."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.Ub3GSs"
@@ -6195,7 +6189,7 @@ msgstr "Muss ich etwas tun, damit ein Fehler gespeichert wird?"
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.4ezU86"
 msgid "<b>A wrong answer shows you exactly what to learn next.</b> Most of the time you see the right one and move on. <b>We bring it back until you get it.</b>"
-msgstr ""
+msgstr "<b>Eine falsche Antwort zeigt dir genau, was du als Nächstes lernen solltest.</b> Meistens siehst du die richtige Antwort und machst weiter. <b>Wir bringen die Frage zurück, bis du sie richtig beantwortest.</b>"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.veGOeC"
@@ -6211,58 +6205,58 @@ msgstr "Mach Probeprüfungen unter denselben Zeitbedingungen wie die echte Prüf
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.TVpTvt"
 msgid "The real exam, <em>before the real exam.</em>"
-msgstr ""
+msgstr "Die echte Prüfung, <em>vor der echten Prüfung.</em>"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.5MZ30r"
 msgid "Your estimated score, as a range"
-msgstr ""
+msgstr "Dein geschätzter Score als Spanne"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.oepwms"
 msgid "Your strongest part, and what to work on"
-msgstr ""
+msgstr "Dein stärkster Teil und woran du noch arbeiten kannst"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.G2uPA5"
 msgid "Every answer counted"
-msgstr ""
+msgstr "Jede Antwort zählt"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.L0HxlW"
 msgid "A range for each part"
-msgstr ""
+msgstr "Eine Spanne für jeden Teil"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.tFWXWP"
 msgid "A mock exam's result: an estimated score range, the strongest part and the one to work on, the answers, and a range for each part."
-msgstr ""
+msgstr "Das Ergebnis einer Probeprüfung: eine geschätzte Score-Spanne, dein stärkster Teil und der Teil, an dem du arbeiten kannst, deine Antworten und eine Spanne für jeden Teil."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.IwR6xI"
 msgid "Then go over what you missed."
-msgstr ""
+msgstr "Sieh dir danach deine falschen Antworten an."
 
 #. The word beside an idea's number: the questions to review after a mock exam.
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.IIe6nO"
 msgid "To review"
-msgstr ""
+msgstr "Zum Wiederholen"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.G4AvL8"
 msgid "Already in your plan."
-msgstr ""
+msgstr "Schon in deinem Plan."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.jb6jSx"
 msgid "Mock exams come up between your lessons, so you see where you stand as you go."
-msgstr ""
+msgstr "Probeprüfungen kommen zwischen deinen Lektionen. So siehst du unterwegs, wo du stehst."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.6HmhgV"
 msgid "Today's lessons in an exam plan, with a mock exam after them."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Prüfungsplan, danach eine Probeprüfung."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.gMaMlL"
@@ -6288,7 +6282,7 @@ msgstr "Für welche Prüfungen gibt es Probeprüfungen?"
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.eVJEuq"
 msgid "<b>The first time you sit the real exam shouldn't be the first time you see it.</b> Its sections, its pace and its clock all take getting used to. <b>A mock exam is that first time.</b>"
-msgstr ""
+msgstr "<b>Deine erste echte Prüfung sollte nicht das erste Mal sein, dass du sie erlebst.</b> An die Abschnitte, das Tempo und die Zeit musst du dich erst gewöhnen. <b>Eine Probeprüfung gibt dir dieses erste Mal.</b>"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.NddFuf"
@@ -6299,7 +6293,7 @@ msgstr "Probeprüfungen mit denselben Zeitvorgaben wie in der echten Prüfung | 
 #: src/components/marketing/solution-page.tsx
 msgctxt "marketing.3GLH-d"
 msgid "Examples"
-msgstr ""
+msgstr "Beispiele"
 
 #. A tab that shows an example question a learner asks the tutor.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6311,131 +6305,131 @@ msgstr "Warum funktioniert das?"
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.R6rSHI"
 msgid "What about my business?"
-msgstr ""
+msgstr "Und was ist mit meinem Unternehmen?"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.OaqQMU"
 msgid "It sees the question you're on"
-msgstr ""
+msgstr "Der Tutor sieht die Frage, an der du gerade arbeitest"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.7CSnIu"
 msgid "And the answer you picked"
-msgstr ""
+msgstr "Und die Antwort, die du ausgewählt hast"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.mWeqO2"
 msgid "It explains with the same numbers"
-msgstr ""
+msgstr "Er erklärt es mit denselben Zahlen"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.tjaAZG"
 msgid "Then ask whatever comes next"
-msgstr ""
+msgstr "Frag dann, was dir als Nächstes einfällt"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.GsuB4G"
 msgid "A lesson's question on percent change, a town growing from 40,000 to 50,000 people, with the learner's answer picked."
-msgstr ""
+msgstr "Eine Frage in einer Lektion zur prozentualen Veränderung: Eine Stadt wächst von 40.000 auf 50.000 Einwohner. Die Antwort des Lernenden ist ausgewählt."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.S5RnYQ"
 msgid "The tutor answering why a percent change divides by where it started, with the same town's numbers."
-msgstr ""
+msgstr "Der Tutor erklärt, warum man bei der prozentualen Veränderung durch den Ausgangswert teilt, und verwendet dafür dieselben Zahlen zur Stadt."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.gGMbUj"
 msgid "It sees the lesson you're on"
-msgstr ""
+msgstr "Der Tutor sieht, in welcher Lektion du gerade bist"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.K_7u_G"
 msgid "It answers about your own case"
-msgstr ""
+msgstr "Er antwortet auf deinen konkreten Fall"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.GRp3Yb"
 msgid "A lesson's screen on where a business's first customers come from."
-msgstr ""
+msgstr "Eine Lektionseite dazu, wo ein Unternehmen seine ersten Kunden findet."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.hxCSyW"
 msgid "A learner who bakes cakes at home asks how to find first customers, and the tutor answers about their bakery."
-msgstr ""
+msgstr "Ein Lernender, der zu Hause Kuchen backt, fragt, wie er erste Kunden findet. Der Tutor gibt Tipps für die eigene Bäckerei."
 
 #. The goal box's example on the Personal tutor page, after “I want to”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.HR-z6e"
 msgid "get better at math"
-msgstr ""
+msgstr "besser in Mathe werden"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Ok40AX"
 msgid "Ask Zoonk's personal tutor about the exercise you're on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free."
-msgstr "Frag Zoonks persönliches Tutorium jederzeit zu der Übung, an der du gerade arbeitest. Es antwortet auf Grundlage deiner Lektion und deines Plans und merkt sich, was dir hilft. Kostenlos starten."
+msgstr "Frag Zoonks persönlichen Tutor jederzeit zu der Übung, an der du gerade arbeitest. Er antwortet auf Grundlage deiner Lektion und deines Plans und merkt sich, was dir hilft. Kostenlos starten."
 
 #. The Personal tutor page's headline: in a lesson, you can ask about the exercise on screen. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.g_8o59"
 msgid "Ask about the question <em>you're on.</em>"
-msgstr ""
+msgstr "Frag zur Aufgabe, <em>an der du gerade bist.</em>"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.owH9qJ"
 msgid "Didn't click? Ask it another way."
-msgstr ""
+msgstr "Nicht verstanden? Frag anders."
 
 #. The word beside an idea's number: asking the tutor again, differently.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.VPlnPK"
 msgid "Another way"
-msgstr ""
+msgstr "Anders gefragt"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Ul0o0H"
 msgid "Ask for another example, a simpler explanation or the next step."
-msgstr ""
+msgstr "Frag nach einem weiteren Beispiel, einer einfacheren Erklärung oder dem nächsten Schritt."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.h_H1j9"
 msgid "A learner asks for another example, and the tutor gives one with a class of students."
-msgstr ""
+msgstr "Ein Lernender bittet um ein weiteres Beispiel. Der Tutor erklärt es anhand einer Schulklasse."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.BjxPYZ"
 msgid "It can change your plan, when you ask."
-msgstr "Auf deine Bitte hin kann der Buddy deinen Plan ändern."
+msgstr "Er ändert deinen Plan, wenn du darum bittest."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.38lo6y"
 msgid "Ask for more practice on something, and it offers the change for you to accept."
-msgstr "Bitte um mehr Übung zu einem Thema, und der Buddy schlägt eine Änderung vor, die du annehmen kannst."
+msgstr "Bitte um mehr Übung zu einem Thema, und der Tutor schlägt eine Änderung vor, die du annehmen kannst."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.x5cX89"
 msgid "The tutor offering more practice on percentages, with buttons to change the plan or not now."
-msgstr ""
+msgstr "Der Tutor schlägt weitere Übungen zu Prozenten vor. Dazu gibt es Schaltflächen, um den Plan zu ändern oder es später zu entscheiden."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Rhm1ws"
 msgid "It remembers what helps you."
-msgstr "Der Buddy merkt sich, was dir hilft."
+msgstr "Er merkt sich, was dir hilft."
 
 #. The word beside an idea's number: what the tutor remembers about the learner.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing._HOKYw"
 msgid "Your memory"
-msgstr ""
+msgstr "Dein Gedächtnis"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.hCtzg2"
 msgid "See what it remembers about you, change any of it, or turn memory off."
-msgstr "Sieh dir an, was der Buddy sich über dich merkt, ändere Einträge oder schalte das Gedächtnis aus."
+msgstr "Sieh dir an, was sich der Tutor über dich merkt, ändere Einträge oder schalte das Gedächtnis aus."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.zYAqmw"
 msgid "What the tutor remembers about a learner: their goals, how they learn best and what they like, with memory switched on."
-msgstr ""
+msgstr "Was der Tutor über einen Lernenden weiß: Ziele, wie das Lernen am besten klappt und was gefällt. Das Gedächtnis ist eingeschaltet."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.xaZmqf"
@@ -6461,7 +6455,7 @@ msgstr "Kann ich rückgängig machen, woran es sich erinnert?"
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.oL15vH"
 msgid "<b>Getting stuck is where most people stop.</b> A textbook can't tell which line lost you, and at 11 pm there's nobody to ask. <b>Now there is.</b>"
-msgstr ""
+msgstr "<b>Wenn man nicht weiterkommt, hören die meisten auf.</b> Ein Lehrbuch merkt nicht, an welcher Stelle du den Faden verlierst. Und um 23 Uhr ist niemand da, den du fragen kannst. <b>Jetzt schon.</b>"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.7-2iSm"
@@ -6491,39 +6485,39 @@ msgstr "Ist es kostenlos?"
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.qKNSZi"
 msgid "Today's lessons in a plan to become a data analyst."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan, Datenanalyst zu werden."
 
 #. The closing goal box's example on the Ask a question page, after “I want to”.
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.S26HfR"
 msgid "understand how the stock market works"
-msgstr ""
+msgstr "verstehen, wie der Aktienmarkt funktioniert"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.g-4kKT"
 msgid "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. No account needed."
-msgstr ""
+msgstr "Stell eine beliebige Frage oder schick ein Foto von einer Seite und lass sie dir in einer kurzen Lektion erklären, auf jeder Seite mit einer kleinen Aufgabe. Kein Konto nötig."
 
 #. The Ask a question page's headline: a question becomes a short lesson. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.of04RL"
 msgid "A lesson you'll <em>actually finish.</em>"
-msgstr ""
+msgstr "Eine Lektion, die du <em>wirklich abschließt.</em>"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.3eXIsT"
 msgid "Worked out one step at a time"
-msgstr ""
+msgstr "Schritt für Schritt gelöst"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.yojhEY"
 msgid "Ending on the answer"
-msgstr ""
+msgstr "Am Ende steht die Antwort"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.Nz4nZU"
 msgid "Done in a few minutes"
-msgstr ""
+msgstr "In wenigen Minuten erledigt"
 
 #. The Ask a question box's first word, before what the visitor asked, as in “Explain how percent change works”.
 #. The Ask a question box starts with this word; the visitor types what to explain after it, as in “Explain how inflation works”.
@@ -6531,13 +6525,13 @@ msgstr ""
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.HGdgPP"
 msgid "Explain"
-msgstr ""
+msgstr "Erklärung"
 
 #. An example question someone asked the Ask a question box, after “Explain”.
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.lFWOG2"
 msgid "how percent change works"
-msgstr ""
+msgstr "wie prozentuale Änderungen funktionieren"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.T5er9D"
@@ -6547,7 +6541,7 @@ msgstr "Ein Rechenbeispiel: eine prozentuale Veränderung Schritt für Schritt b
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.h8FCC4"
 msgid "The lesson complete, with the Brain Power it earned."
-msgstr ""
+msgstr "Die Lektion ist abgeschlossen, inklusive der verdienten Brain Power."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.RbY1tz"
@@ -6562,17 +6556,17 @@ msgstr "Eine kurze Lektion mit einer Frage zur prozentualen Veränderung und dre
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.k_FY0E"
 msgid "A plan of them, for your goal."
-msgstr ""
+msgstr "Ein Plan mit diesen Lektionen für dein Ziel."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.LHnfJ9"
 msgid "Tell us your goal and get a study plan of short lessons, a few at a time."
-msgstr ""
+msgstr "Sag uns dein Ziel und erhalte einen Lernplan mit kurzen Lektionen, immer ein paar auf einmal."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.HQbQMu"
 msgid "Today's lessons in a plan about supply and demand, the next one ready."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan zu Angebot und Nachfrage, die nächste Lektion steht bereit."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.wJbacb"
@@ -6587,13 +6581,13 @@ msgstr "Kann ich zu einer Seite aus meinem Buch Fragen stellen?"
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.ORO6dm"
 msgid "No. Type your question, or send a photo of a page, and we explain it in a short lesson."
-msgstr ""
+msgstr "Nein. Schreib deine Frage oder schick ein Foto von einer Seite, und wir erklären dir den Inhalt in einer kurzen Lektion."
 
 #. The Ask a question page's statement: the pain, then what a short lesson does. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.Il9YGg"
 msgid "<b>A search gives you ten tabs and a long video.</b> You wanted one thing explained, and you wanted to be sure you got it. <b>A short lesson does both.</b>"
-msgstr ""
+msgstr "<b>Eine Suche liefert dir zehn Tabs und ein langes Video.</b> Du wolltest, dass dir eine Sache erklärt wird und du sicher sein kannst, sie verstanden zu haben. <b>Eine kurze Lektion schafft beides.</b>"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.if7YYG"
@@ -6609,22 +6603,22 @@ msgstr "Ein kurzer Test am Anfang findet heraus, was du schon kannst, und dein P
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.IYpyoX"
 msgid "Don't study what <em>you know.</em>"
-msgstr ""
+msgstr "Lerne nicht, was du <em>schon kannst.</em>"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.O2vYVX"
 msgid "Your level in each skill"
-msgstr ""
+msgstr "Dein Level in jeder Fertigkeit"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.r4LNoG"
 msgid "What you already know, skipped"
-msgstr ""
+msgstr "Was du schon kannst, wird übersprungen"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.jAv9O7"
 msgid "Where you start"
-msgstr ""
+msgstr "Wo du startest"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 #: src/components/marketing/pages/study-plan.tsx
@@ -6634,12 +6628,12 @@ msgstr ""
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.lnZvgd"
 msgid "I want to"
-msgstr ""
+msgstr "Ich möchte"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.L110w1"
 msgid "A language level result: a level for reading and for listening, the lessons it skips and the lesson you start with."
-msgstr ""
+msgstr "Ein Ergebnis zur Sprachstufe: dein Level im Lesen und Hören, die Lektionen, die übersprungen werden, und die Lektion, mit der du startest."
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.of6p48"
@@ -6655,22 +6649,22 @@ msgstr "Kennst du einen späteren Teil deines Plans schon? Mach den Test dazu, d
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.8V8vGH"
 msgid "A test passed, and the lessons it lets the plan skip."
-msgstr ""
+msgstr "Ein Test, den du bestanden hast, und die Lektionen, die dadurch im Plan übersprungen werden."
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.Z1ZM1r"
 msgid "Start on what's new to you."
-msgstr ""
+msgstr "Fang mit dem an, was neu für dich ist."
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.L-A3pt"
 msgid "Your first lessons are the ones you don't know yet, and the next ones follow."
-msgstr ""
+msgstr "Deine ersten Lektionen behandeln Dinge, die du noch nicht kennst. Danach geht es weiter."
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.44oVMo"
 msgid "Today's lessons in a language plan that starts at the learner's level."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Sprachplan, der auf deinem Level beginnt."
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.WA_pPn"
@@ -6685,18 +6679,18 @@ msgstr "Funktioniert das auch für Sprachen?"
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.GpDx3o"
 msgid "Take its test whenever you like. Pass it and its lessons come off your plan."
-msgstr ""
+msgstr "Mach den Test, wann immer du möchtest. Bestehst du ihn, werden die entsprechenden Lektionen aus deinem Plan genommen."
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.HRQQBH"
 msgid "What if I already know a later part?"
-msgstr ""
+msgstr "Was ist, wenn ich einen späteren Teil schon kenne?"
 
 #. The Skip what you know page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.ELGl_r"
 msgid "<b>Starting at lesson one wastes the time you have.</b> You'd sit through what you know before you reach what you don't. <b>We start where you are.</b>"
-msgstr ""
+msgstr "<b>Mit Lektion eins anzufangen, kostet dich Zeit.</b> Du müsstest erst das durchgehen, was du schon kennst, bevor du zu dem kommst, was du noch nicht kennst. <b>Wir fangen da an, wo du stehst.</b>"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.WIwbaO"
@@ -6712,68 +6706,68 @@ msgstr "Zoonk bringt das Gelernte zurück, kurz bevor du es vergessen würdest. 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.4qjFSL"
 msgid "Reviewed right before <em>you'd forget.</em>"
-msgstr ""
+msgstr "Wiederholt, kurz bevor du es <em>vergisst.</em>"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.WOeuHK"
 msgid "A review among your lessons"
-msgstr ""
+msgstr "Eine Wiederholung zwischen deinen Lektionen"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.08bHb_"
 msgid "On something you learned before"
-msgstr ""
+msgstr "Zu etwas, das du schon gelernt hast"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.d-Ypyv"
 msgid "Answer it from memory"
-msgstr ""
+msgstr "Beantworte die Frage aus dem Gedächtnis"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.guP7I1"
 msgid "Today's lessons in a plan on percentages, with a review among them."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan zu Prozentrechnung, mit einer Wiederholung dazwischen."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.lrKA2O"
 msgid "A review question from an earlier lesson: a shirt's price after a 10% rise."
-msgstr ""
+msgstr "Eine Wiederholungsfrage aus einer früheren Lektion: der Preis eines Hemds nach einer Erhöhung um 10 %."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.eUahzk"
 msgid "Sooner when you miss it."
-msgstr ""
+msgstr "Früher, wenn du falsch antwortest."
 
 #. The word beside an idea's number: how often something comes back.
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing._rKJc5"
 msgid "Timing"
-msgstr ""
+msgstr "Zeiteinteilung"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.3_ZseZ"
 msgid "Get it right and it comes back later each time. Miss it and it comes back sooner."
-msgstr ""
+msgstr "Wenn du richtig antwortest, kommt es jedes Mal später wieder. Wenn du falsch antwortest, kommt es früher wieder."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.St2y2-"
 msgid "Today's lessons in a study plan, with a short review in among them."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Lernplan, mit einer kurzen Wiederholung dazwischen."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.ENeXT8"
 msgid "Words and grammar too."
-msgstr ""
+msgstr "Auch Wörter und Grammatik."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.UA1exT"
 msgid "Learning a language? The words and grammar you learned come back the same way."
-msgstr ""
+msgstr "Du lernst eine Sprache? Die Wörter und die Grammatik, die du gelernt hast, kommen genauso wieder."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.t00zUa"
 msgid "A Spanish lesson set in a taxi, asking what you'd answer the driver."
-msgstr ""
+msgstr "Eine Spanischlektion im Taxi, in der gefragt wird, was du dem Fahrer antworten würdest."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FaDC9F"
@@ -6788,18 +6782,18 @@ msgstr "Wie oft kommt etwas wieder?"
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.8BR2Yu"
 msgid "No. Reviews are already in your plan, among your lessons."
-msgstr ""
+msgstr "Nein. Wiederholungen sind bereits zwischen deinen Lektionen in deinem Plan eingeplant."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.r94aqD"
 msgid "Do I have to plan my reviews?"
-msgstr ""
+msgstr "Muss ich meine Wiederholungen selbst planen?"
 
 #. The Spaced review page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.XSLVkj"
 msgid "<b>Most of what you learn this week is gone by next month.</b> Not because you didn't learn it, but because nothing brought it back. <b>We bring it back.</b>"
-msgstr ""
+msgstr "<b>Das meiste, was du diese Woche lernst, hast du nächsten Monat schon wieder vergessen.</b> Nicht, weil du es nicht gelernt hast, sondern weil nichts es wieder aufgegriffen hat. <b>Wir bringen es zurück.</b>"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.j0vKdM"
@@ -6809,22 +6803,22 @@ msgstr "Verteilte Wiederholung: Gelerntes behalten | Zoonk"
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.4UFBu3"
 msgid "The next lesson, ready to start"
-msgstr ""
+msgstr "Die nächste Lektion, bereit zum Start"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.5wlh5W"
 msgid "A review mixed in"
-msgstr ""
+msgstr "Eine Wiederholung dazwischen"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.tOU8Nx"
 msgid "Practice on what you learned"
-msgstr ""
+msgstr "Übung zu dem, was du gelernt hast"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.6CIMnF"
 msgid "What comes after"
-msgstr ""
+msgstr "Was danach kommt"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.MQX6ea"
@@ -6835,40 +6829,40 @@ msgstr "Sag Zoonk, was dein Ziel ist. Zoonk erstellt einen Lernplan, der alles o
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.Kg6Me3"
 msgid "Know what to study <em>today.</em>"
-msgstr ""
+msgstr "Weißt du, was du <em>heute</em> lernen sollst?"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.-suPrU"
 msgid "Example goals"
-msgstr ""
+msgstr "Beispielziele"
 
 #. Describes a picture of the app for screen readers: today's lessons in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.LY1mtP"
 msgid "Today's lessons in a plan to {goal}: one done, the next ready, a review and a practice among them, and what comes after."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan für {goal}: eine Lektion abgeschlossen, die nächste bereit, eine Wiederholung und eine Übung dazwischen und das, was danach kommt."
 
 #: src/components/marketing/pages/study-plan.tsx
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.-76VrC"
 msgid "A short test finds what you know, and your plan skips those lessons."
-msgstr ""
+msgstr "Ein kurzer Test zeigt, was du schon kannst, und dein Plan überspringt diese Lektionen."
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.VJGd7Z"
 msgid "Or build it from your own material."
-msgstr ""
+msgstr "Oder erstelle deinen Plan aus eigenen Unterlagen."
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.0eE8-A"
 msgid "Attach your notes, a syllabus or a PDF, and your plan follows it."
-msgstr ""
+msgstr "Füge deine Notizen, einen Lehrplan oder ein PDF hinzu, und dein Plan richtet sich danach."
 
 #: src/components/marketing/pages/study-plan.tsx
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.aLPLpk"
 msgid "What we understood from a learner's math class notes, before their plan is made."
-msgstr ""
+msgstr "Was wir aus den Mathe-Notizen einer lernenden Person verstanden haben, bevor ihr Plan erstellt wird."
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.O-bkG8"
@@ -6895,7 +6889,7 @@ msgstr "Wie viel muss ich lernen?"
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.z_goSN"
 msgid "<b>A big goal doesn't tell you where to start.</b> Each day you'd have to work out what comes next and what to go over again. <b>Your plan does.</b>"
-msgstr ""
+msgstr "<b>Ein großes Ziel sagt dir nicht, wo du anfangen sollst.</b> Jeden Tag müsstest du herausfinden, was als Nächstes kommt und was du noch einmal durchgehen solltest. <b>Das übernimmt dein Plan.</b>"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.18Zblf"
@@ -6911,48 +6905,48 @@ msgstr "Wähle eine Uhrzeit aus und Zoonk erinnert dich ans Lernen. Deine nächs
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.aDfmkw"
 msgid "A nudge at <em>your</em> time."
-msgstr ""
+msgstr "Ein kleiner Anstoß zu <em>deiner</em> Zeit."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.1IJgYS"
 msgid "The time you pick"
-msgstr ""
+msgstr "Die Uhrzeit, die du auswählst"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.s5Alzi"
 msgid "On or off in one tap"
-msgstr ""
+msgstr "Mit einem Tippen ein- oder ausschalten"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.CHLOY0"
 msgid "Email reminders turned on, every day at 7:00 PM, with a button to change the time."
-msgstr ""
+msgstr "E-Mail-Erinnerungen aktiviert, jeden Tag um 19:00 Uhr, mit einer Schaltfläche zum Ändern der Uhrzeit."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.PYWsoD"
 msgid "Straight back to your lesson."
-msgstr ""
+msgstr "Direkt zurück zu deiner Lektion."
 
 #. The word beside an idea's number: the reminder email itself.
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.buAmPt"
 msgid "One email"
-msgstr ""
+msgstr "Eine E-Mail"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.z3zAhL"
 msgid "The email opens the lesson you're on. On a day you've already studied, it doesn't come."
-msgstr ""
+msgstr "Die E-Mail öffnet die Lektion, bei der du gerade bist. An Tagen, an denen du schon gelernt hast, erhältst du keine."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.pzDKCk"
 msgid "Today's lessons in a study plan, the next one ready to open."
-msgstr ""
+msgstr "Die heutigen Lektionen im Plan, die nächste kann geöffnet werden."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.LXW65O"
 msgid "At the time you pick. Change it or turn them off whenever you like."
-msgstr ""
+msgstr "Zur ausgewählten Uhrzeit. Du kannst die Uhrzeit ändern oder die Erinnerungen jederzeit ausschalten."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.7DIiIm"
@@ -6973,7 +6967,7 @@ msgstr "Bekomme ich Benachrichtigungen auf mein Handy?"
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.vIRZbd"
 msgid "<b>The day fills up, and studying slips away.</b> It isn't that you stopped wanting to learn. <b>A reminder at your time brings you back.</b>"
-msgstr ""
+msgstr "<b>Der Tag ist schnell voll, und das Lernen geht unter.</b> Es liegt nicht daran, dass du nicht mehr lernen möchtest. <b>Eine Erinnerung zur passenden Zeit bringt dich zurück.</b>"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.aUW6BE"
@@ -6989,73 +6983,73 @@ msgstr "Schreib den Aufsatz für deine Prüfung und erhalte Feedback zu den einz
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.Eu6Vqs"
 msgid "Know what to fix <em>next.</em>"
-msgstr ""
+msgstr "Sieh, woran du <em>als Nächstes arbeitest.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.r-rtp1"
 msgid "What you fixed since last time"
-msgstr ""
+msgstr "Was du seit dem letzten Mal verbessert hast"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.fy_2Zu"
 msgid "The one thing to do next"
-msgstr ""
+msgstr "Der nächste wichtige Schritt"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.SsVp9s"
 msgid "Your own sentence, quoted"
-msgstr ""
+msgstr "Dein Satz im Wortlaut"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing._bsteC"
 msgid "How to fix it, with an example"
-msgstr ""
+msgstr "So verbesserst du es, mit einem Beispiel"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.n71ggE"
 msgid "An essay's result: the next step, quoted from the essay, and a level for each criterion."
-msgstr ""
+msgstr "Das Ergebnis deines Aufsatzes: der nächste Schritt, ein Zitat aus deinem Aufsatz und ein Level für jedes Bewertungskriterium."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.nscl5l"
 msgid "One criterion's comment: say where the essay is going, with the learner's sentence and an example."
-msgstr ""
+msgstr "Kommentar zu einem Bewertungskriterium: Wohin entwickelt sich dein Aufsatz? Mit einem Satz von dir und einem Beispiel."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.du8-2a"
 msgid "Scored by your exam's own criteria."
-msgstr ""
+msgstr "Bewertet nach den Kriterien deiner Prüfung."
 
 #. The word beside an idea's number: the exam's criteria for essays.
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.xZdNA0"
 msgid "Criteria"
-msgstr ""
+msgstr "Kriterien"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.NeRG3M"
 msgid "Your essay is read the way your exam reads it, criterion by criterion, from your own sentences."
-msgstr ""
+msgstr "Dein Aufsatz wird nach den Kriterien deiner Prüfung bewertet, Schritt für Schritt und anhand deiner eigenen Sätze."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.aQ5oQp"
 msgid "The comment on arguments and evidence: back up the answer to the objection, with the learner's sentence."
-msgstr ""
+msgstr "Der Kommentar zu Argumenten und Belegen: Untermauere deine Antwort auf den Einwand mit deinem eigenen Satz."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.HytGnz"
 msgid "Essays come with your lessons."
-msgstr ""
+msgstr "Zu deinen Lektionen gehören Aufsätze."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing._B326O"
 msgid "After a few lessons, write one and get your next step."
-msgstr ""
+msgstr "Schreib nach ein paar Lektionen einen Aufsatz und erfahre deinen nächsten Schritt."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.dDdAHX"
 msgid "Today's lessons in an exam plan, with an essay to write after them."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Prüfungsplan, danach schreibst du einen Aufsatz."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.P3U2XF"
@@ -7081,7 +7075,7 @@ msgstr "Ist die Bewertung offiziell?"
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.qJglLq"
 msgid "<b>A grade doesn't tell you what to change.</b> Without someone reading every essay, you write the next one the same way. <b>We read it and tell you.</b>"
-msgstr ""
+msgstr "<b>Eine Note sagt dir nicht, was du ändern solltest.</b> Wenn niemand jeden Aufsatz liest, schreibst du den nächsten genauso wie den letzten. <b>Wir lesen ihn und sagen dir, was du ändern kannst.</b>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.fui3JK"
@@ -7097,75 +7091,75 @@ msgstr "Füge deine Notizen, einen Lehrplan oder eine PDF-Datei hinzu. Zoonk ers
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.x82HO2"
 msgid "A plan from <em>your</em> notes."
-msgstr ""
+msgstr "Ein Plan aus <em>deinen</em> Notizen."
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.gl_LjS"
 msgid "Your goal, read back"
-msgstr ""
+msgstr "Dein Ziel, noch einmal gelesen"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.FYVtCf"
 msgid "Your file, by name"
-msgstr ""
+msgstr "Deine Datei, mit Dateinamen"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.4__F0O"
 msgid "Fix anything we got wrong"
-msgstr ""
+msgstr "Korrigiere, was wir falsch verstanden haben"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.FJ_S9e"
 msgid "Lessons from your file"
-msgstr ""
+msgstr "Lektionen aus deiner Datei"
 
 #. Describes a picture of the app for screen readers: what Zoonk read from an attached file.
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.iH0Thj"
 msgid "What we understood from {file}: the goal, the file it came from, and buttons to fix something or confirm."
-msgstr ""
+msgstr "Was wir aus {file} herausgelesen haben: dein Ziel, die Quelldatei und Schaltflächen zum Korrigieren oder Bestätigen."
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing._L4pNL"
 msgid "Today's lessons in the plan made from that biology chapter."
-msgstr ""
+msgstr "Die heutigen Lektionen in dem Plan, der aus diesem Biologiekapitel erstellt wurde."
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.FJL2dk"
 msgid "Notes, slides or a photo of the board."
-msgstr ""
+msgstr "Notizen, Folien oder ein Foto der Tafel."
 
 #. The word beside an idea's number: the kinds of files a learner can attach.
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.MnBkkg"
 msgid "Any file"
-msgstr ""
+msgstr "Beliebige Datei"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.RKiOxL"
 msgid "Attach a PDF, Word or PowerPoint file, a photo or a scanned page, or paste your own text."
-msgstr ""
+msgstr "Füge eine PDF-, Word- oder PowerPoint-Datei, ein Foto oder einen Scan ein oder füge deinen eigenen Text ein."
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.vg2uTI"
 msgid "Or a course's syllabus."
-msgstr ""
+msgstr "Oder der Lehrplan eines Kurses."
 
 #. The word beside an idea's number: a course's or an exam's syllabus.
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.l4W_2V"
 msgid "Syllabus"
-msgstr ""
+msgstr "Lehrplan"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.2JOmRW"
 msgid "Upload the syllabus, and your plan follows the course."
-msgstr ""
+msgstr "Lade den Lehrplan hoch, und dein Plan richtet sich nach dem Kurs."
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.OziAo3"
 msgid "What we understood from a marketing course's syllabus, before the plan is made."
-msgstr ""
+msgstr "Was wir aus dem Lehrplan eines Marketingkurses herausgelesen haben, bevor der Plan erstellt wird."
 
 #: src/components/marketing/pages/your-own-material.tsx
 #: src/components/marketing/solutions/school-and-college.tsx
@@ -7193,7 +7187,7 @@ msgstr "Kann ich den Lehrplan einer Prüfung verwenden?"
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.JMcBfK"
 msgid "<b>Your class has its own order and its own words.</b> A course made for everyone won't follow them. <b>Your plan will.</b>"
-msgstr ""
+msgstr "<b>Dein Unterricht hat eine eigene Reihenfolge und eigene Begriffe.</b> Ein Kurs für alle richtet sich nicht danach. <b>Dein Plan schon.</b>"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.tyem9A"
@@ -7204,7 +7198,7 @@ msgstr "Dein eigenes Material: ein Lernplan aus deinen PDFs und Notizen | Zoonk"
 #: src/components/marketing/solution-page.tsx
 msgctxt "marketing.viO9ZX"
 msgid "Also in your plan"
-msgstr ""
+msgstr "Außerdem in deinem Plan"
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.ihH9Lx"
@@ -7220,60 +7214,60 @@ msgstr "Lösungen: ein Plan für alles, was du lernst | Zoonk"
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.LUJbQk"
 msgid "A lesson step that joins two tables with SQL, and its result."
-msgstr ""
+msgstr "Ein Schritt in einer Lektion, bei dem zwei Tabellen mit SQL verknüpft werden, samt Ergebnis."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.WLyns7"
 msgid "What the job asks for, in order, minus what you already know. A certificate for each course you finish."
-msgstr ""
+msgstr "Was du für den Job der Reihe nach wissen musst, abzüglich dessen, was du schon weißt. Für jeden Kurs, den du abschließt, gibt es ein Zertifikat."
 
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.u9_XTj"
 msgid "A mock exam's questions to go over, starting with the one answered wrong."
-msgstr ""
+msgstr "Fragen einer Probeprüfung zur Wiederholung, beginnend mit der falsch beantworteten Frage."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.tzDXdh"
 msgid "Everything on your exam in one plan, and a mock exam that shows what to go over."
-msgstr ""
+msgstr "Alles für deine Prüfung in einem Plan und eine Probeprüfung, die zeigt, was du wiederholen solltest."
 
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.ziY6WJ"
 msgid "A lesson step with a chart of where a business's first customers came from."
-msgstr ""
+msgstr "Ein Schritt in einer Lektion mit einem Diagramm dazu, woher ein Unternehmen seine ersten Kunden gewonnen hat."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.e8-hVg"
 msgid "One step at a time, with examples from businesses like yours and answers about your own."
-msgstr ""
+msgstr "Schritt für Schritt, mit Beispielen von Unternehmen wie deinem und Antworten auf deine Fragen zum eigenen Unternehmen."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.fSzPGg"
 msgid "A practice call in Spanish about to start, with what to get across."
-msgstr ""
+msgstr "Ein Spanisch-Übungsgespräch kurz vor dem Start, mit den Punkten, die du vermitteln möchtest."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.xRBSzr"
 msgid "The words for the situations you'll be in, and someone to say them to first."
-msgstr ""
+msgstr "Die passenden Wörter für Situationen, in denen du dich wiederfinden wirst, und jemand, mit dem du sie vorher üben kannst."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.SsO8QG"
 msgid "Start from what you'd wonder about and learn it a few minutes at a time."
-msgstr ""
+msgstr "Beginne mit dem, worüber du mehr wissen möchtest, und lerne in kurzen Einheiten von ein paar Minuten."
 
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.Q5qW1q"
 msgid "What we understood from a student's linear algebra lecture notes."
-msgstr ""
+msgstr "Was wir aus den Mitschriften eines Studenten zur linearen Algebra verstanden haben."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.QE3CpN"
 msgid "Attach your notes, slides or syllabus, and the plan follows your class."
-msgstr ""
+msgstr "Füge deine Mitschriften, Folien oder den Lehrplan hinzu, und dein Plan richtet sich nach deinem Unterricht."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.13hsS4"
@@ -7294,7 +7288,7 @@ msgstr "Wie viel Zeit brauche ich dafür?"
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.B7-pVM"
 msgid "A certificate for a quantum physics course, with the learner's name."
-msgstr ""
+msgstr "Ein Zertifikat für einen Kurs in Quantenphysik mit dem Namen der lernenden Person."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.ZTAZvY"
@@ -7305,35 +7299,35 @@ msgstr "Erzähl Zoonk, wofür du dich interessierst. Du bekommst einen ganz neue
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.SBEyRG"
 msgid "learn to draw portraits"
-msgstr ""
+msgstr "Porträts zeichnen lernen"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.EByJAi"
 msgid "Start from what you wonder about."
-msgstr ""
+msgstr "Beginne mit dem, worüber du mehr wissen möchtest."
 
 #. An idea's label on the Any subject page: where learning starts.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jiHBbA"
 msgid "A question"
-msgstr ""
+msgstr "Eine Frage"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.mT4_ys"
 msgid "Ask one question and get it explained as a short lesson, no account needed."
-msgstr ""
+msgstr "Stell eine Frage und lass sie dir in einer kurzen Lektion erklären – ganz ohne Konto."
 
 #. The Ask a question box's button.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.n-6wcY"
 msgid "Explain it"
-msgstr ""
+msgstr "Erklären"
 
 #. An example in the Ask a question box, after “Explain”: something a curious visitor asks.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.hCZjzP"
 msgid "whether light is a wave or a particle"
-msgstr ""
+msgstr "ob Licht eine Welle oder ein Teilchen ist"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.eM8_C5"
@@ -7343,72 +7337,72 @@ msgstr "Frage in einer kurzen Lektion: Ist Licht eine Welle oder ein Teilchen?"
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.u6n3YR"
 msgid "Then a whole course, bit by bit."
-msgstr ""
+msgstr "Dann ein ganzer Kurs, Schritt für Schritt."
 
 #. An idea's label on the Any subject page.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.ODyoWw"
 msgid "The course"
-msgstr ""
+msgstr "Der Kurs"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.ft64va"
 msgid "Tell us what you want to understand, and your plan starts from scratch."
-msgstr ""
+msgstr "Sag uns, was du verstehen möchtest, und dein Plan wird von Grund auf erstellt."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.e7V4J9"
 msgid "Today's lessons in a plan about quantum physics, the next one ready to start."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan zur Quantenphysik; die nächste Lektion ist startklar."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jtIvVM"
 msgid "Ask whatever comes next."
-msgstr ""
+msgstr "Frag, was dir als Nächstes einfällt."
 
 #. An idea's label on the Any subject page.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.hX85Fp"
 msgid "Your questions"
-msgstr ""
+msgstr "Deine Fragen"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.HWDnQI"
 msgid "Didn't click? Ask for another example, a simpler explanation or the next step."
-msgstr ""
+msgstr "Noch nicht klar? Frag nach einem anderen Beispiel, einer einfacheren Erklärung oder dem nächsten Schritt."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.AwcRwl"
 msgid "The personal tutor giving another example for the exercise on screen."
-msgstr ""
+msgstr "Der persönliche Tutor, der ein weiteres Beispiel zur angezeigten Aufgabe gibt."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.pHoBCV"
 msgid "A rival to beat along the way."
-msgstr ""
+msgstr "Ein Gegner, den du unterwegs besiegen kannst."
 
 #. An idea's label on the Any subject page.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.kEbHE-"
 msgid "The fun part"
-msgstr ""
+msgstr "Der spaßige Teil"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.6rwDux"
 msgid "Every few topics, a rival challenges you on what you've learned."
-msgstr ""
+msgstr "Alle paar Themen fordert dich ein Gegner mit Fragen zu dem heraus, was du gelernt hast."
 
 #. The Any subject page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.UWdIqo"
 msgid "Learn what you're <em>curious about.</em>"
-msgstr ""
+msgstr "Lerne, was dich <em>neugierig macht.</em>"
 
 #. The Any subject page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.UlpyYB"
 msgid "<ink>You've always wanted to understand it.</ink> A thick book is hard to start, and a video is gone before it sticks. <ink>Short lessons get you going.</ink>"
-msgstr ""
+msgstr "<ink>Du wolltest es schon immer verstehen.</ink> Ein dickes Buch ist schwer anzufangen, und ein Video ist vorbei, bevor etwas hängen bleibt. <ink>Kurze Lektionen bringen dich in Schwung.</ink>"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.eUiz52"
@@ -7419,12 +7413,12 @@ msgstr "Alles lernen: ein Kurs von Grund auf, ein paar Minuten auf einmal | Zoon
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.GEnqtl"
 msgid "A question answered wrong in an earlier lesson, back to try again."
-msgstr ""
+msgstr "Eine Frage aus einer früheren Lektion, die falsch beantwortet wurde und jetzt noch einmal dran ist."
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.88r71L"
 msgid "The personal tutor giving another example of joining two tables with SQL."
-msgstr ""
+msgstr "Der persönliche Tutor zeigt ein weiteres Beispiel dafür, wie man mit SQL zwei Tabellen verknüpft."
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.shZawa"
@@ -7435,72 +7429,72 @@ msgstr "Sag Zoonk, welchen Beruf du ergreifen möchtest. Zoonk erstellt einen Pl
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.uRA1-p"
 msgid "become a project manager"
-msgstr ""
+msgstr "Projektmanager werden"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.n6nd5t"
 msgid "What the job asks for, in order."
-msgstr ""
+msgstr "Was der Beruf verlangt, der Reihe nach."
 
 #. An idea's label on the Career change page: what a new job asks you to know.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.-BNOQH"
 msgid "The job"
-msgstr ""
+msgstr "Der Beruf"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.NXxFY-"
 msgid "Tell us the job you want. Your plan covers what it asks for, a few short lessons at a time."
-msgstr ""
+msgstr "Sag uns, welchen Beruf du ausüben möchtest. Dein Plan deckt Schritt für Schritt ab, was dafür nötig ist, mit ein paar kurzen Lektionen auf einmal."
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.Cg1YJq"
 msgid "Learn with the work itself."
-msgstr ""
+msgstr "Lerne direkt mit der Arbeit."
 
 #. An idea's label on the Career change page: learning by doing the job's work.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.NHnRry"
 msgid "The work"
-msgstr ""
+msgstr "Die Arbeit"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.DEfdB7"
 msgid "Lessons use what the job uses, like a real query and the table it returns."
-msgstr ""
+msgstr "In den Lektionen geht es um das, was im Beruf gebraucht wird, zum Beispiel eine echte Abfrage und die Tabelle, die sie zurückgibt."
 
 #. An idea's label on the Career change page: what the learner already knows.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.TdP-3q"
 msgid "What you know"
-msgstr ""
+msgstr "Was du schon weißt"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.aQ9bpR"
 msgid "A short test passed, and the lessons it lets you skip."
-msgstr ""
+msgstr "Ein kurzer Test zeigt, was du schon kannst, und welche Lektionen du deshalb überspringen kannst."
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.1XJa0z"
 msgid "Proof of what you learned."
-msgstr ""
+msgstr "Ein Nachweis für das, was du gelernt hast."
 
 #. An idea's label on the Career change page: something to show an employer.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.qM826A"
 msgid "The proof"
-msgstr ""
+msgstr "Der Nachweis"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.ZTcMOT"
 msgid "Finish a course and get a certificate with your name on it, on a page you can share."
-msgstr ""
+msgstr "Schließ einen Kurs ab und erhalte ein Zertifikat mit deinem Namen auf einer Seite, die du teilen kannst."
 
 #. The Career change page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.cx1Dtp"
 msgid "Get ready for <em>your next job.</em>"
-msgstr ""
+msgstr "Mach dich bereit für <em>deinen nächsten Job.</em>"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.GZLc4o"
@@ -7526,7 +7520,7 @@ msgstr "Kann ich damit einen Job bekommen?"
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.OjdAfh"
 msgid "<ink>You know the job you want.</ink> What to learn first, and what you can skip, is the hard part. <ink>Your plan works that out.</ink>"
-msgstr ""
+msgstr "<ink>Du weißt, welchen Job du willst.</ink> Herauszufinden, was du zuerst lernen solltest und was du überspringen kannst, ist der schwierige Teil. <ink>Dein Plan nimmt dir das ab.</ink>"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.BRfbGK"
@@ -7547,17 +7541,17 @@ msgstr "Für welche Prüfungen kann ich lernen?"
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.j-YWVp"
 msgid "The personal tutor offering to give percentages more room in a plan."
-msgstr ""
+msgstr "Der persönliche Tutor schlägt vor, der Prozentrechnung im Plan mehr Raum zu geben."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.OT7bMz"
 msgid "A speaking task's estimated band for each criterion."
-msgstr ""
+msgstr "Geschätzter Bandwert für jedes Bewertungskriterium einer Sprechaufgabe."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.YB0o86"
 msgid "Your exam's speaking tasks, out loud"
-msgstr ""
+msgstr "Die Sprechaufgaben deiner Prüfung zum lauten Üben"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.bfEXz9"
@@ -7568,12 +7562,12 @@ msgstr "Sag Zoonk, welche Prüfung du machst. Zoonk nimmt alle Prüfungsinhalte 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.gtMw8l"
 msgid "get a 7 on the IELTS"
-msgstr ""
+msgstr "im IELTS Band 7 erreichen"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.dIQtyS"
 msgid "Everything on your exam, in order."
-msgstr ""
+msgstr "Alles zu deiner Prüfung, der Reihe nach."
 
 #. An idea's label on the Exam prep page.
 #. An idea's label on the School and college page.
@@ -7581,27 +7575,27 @@ msgstr ""
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.Eg5ZdD"
 msgid "The plan"
-msgstr ""
+msgstr "Der Plan"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.mjab7U"
 msgid "We read your exam's official documents and turn every subject into short lessons, with what counts most first."
-msgstr ""
+msgstr "Wir lesen die offiziellen Prüfungsunterlagen und machen aus jedem Fach kurze Lektionen. Was am meisten zählt, kommt zuerst."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.dVen9Z"
 msgid "Today's lessons in a study plan for {exam}."
-msgstr ""
+msgstr "Die heutigen Lektionen im Lernplan für {exam}."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.2CS6MJ"
 msgid "Each lesson works through an example, then asks you one the way your exam would."
-msgstr ""
+msgstr "Jede Lektion geht ein Beispiel durch und stellt dir dann eine Aufgabe wie in deiner Prüfung."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.L74rlu"
 msgid "A worked example that finds a percent change in three steps."
-msgstr ""
+msgstr "Ein durchgerechnetes Beispiel, das eine prozentuale Veränderung in drei Schritten ermittelt."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.MlLVai"
@@ -7611,35 +7605,35 @@ msgstr "Eine Übungsfrage zur prozentualen Veränderung mit drei Antwortmöglich
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.MR-WWw"
 msgid "A full mock exam with the real sections and clock gives you an estimated score, overall and for each part."
-msgstr ""
+msgstr "Eine vollständige Probeprüfung mit den echten Abschnitten und Zeitvorgaben liefert dir einen geschätzten Score für die gesamte Prüfung und jeden Teil."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.6cLwaP"
 msgid "Every miss returns until it's fixed."
-msgstr ""
+msgstr "Jeder Fehler taucht wieder auf, bis du ihn korrigiert hast."
 
 #. An idea's label on the Exam prep page.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.hvxwPN"
 msgid "The mistakes"
-msgstr ""
+msgstr "Die Fehler"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.NoECGm"
 msgid "A question you get wrong returns on another day, and stays in your notebook until you get it right."
-msgstr ""
+msgstr "Eine falsch beantwortete Frage kommt an einem anderen Tag wieder und bleibt in deinem Fehlerheft, bis du sie richtig beantwortest."
 
 #. The Exam prep page's headline. <line> marks each sentence, which starts its own line. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.L2QgN7"
 msgid "<line>Your exam has a date.</line> <line>Now it has <em>a plan.</em></line>"
-msgstr ""
+msgstr "<line>Deine Prüfung hat einen Termin.</line> <line>Jetzt hat sie auch <em>einen Plan.</em></line>"
 
 #. The Exam prep page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.gr1qk2"
 msgid "<ink>The date is set and the syllabus is huge.</ink> Nobody tells you what to study tonight, or where you stand. <ink>Your plan does.</ink>"
-msgstr ""
+msgstr "<ink>Der Termin steht fest und der Prüfungsstoff ist umfangreich.</ink> Niemand sagt dir, was du heute Abend lernen sollst oder wo du stehst. <ink>Dein Plan schon.</ink>"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.nlwhm6"
@@ -7655,49 +7649,49 @@ msgstr "Sag Zoonk, was dein nächster Schritt ist, zum Beispiel deine ersten Kun
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.w9tjMH"
 msgid "bring more people to my hair salon"
-msgstr ""
+msgstr "mehr Menschen in meinen Friseursalon bringen"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.KqOnck"
 msgid "Your next step, a few lessons at a time."
-msgstr ""
+msgstr "Dein nächster Schritt, in ein paar Lektionen."
 
 #. An idea's label on the Grow your business page.
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.pIkUSD"
 msgid "One step at a time"
-msgstr ""
+msgstr "Ein Schritt nach dem anderen"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.XUCnuZ"
 msgid "Tell us the step you're on, like your first customers. Your plan gives you a few short lessons on what it takes."
-msgstr ""
+msgstr "Erzähl uns, wo du gerade stehst, zum Beispiel bei deinen ersten Kunden. Dein Plan zeigt dir mit ein paar kurzen Lektionen, worauf es ankommt."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.btVNeR"
 msgid "Today's lessons in a plan to find a business's first customers."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan, mit dem ein Unternehmen seine ersten Kunden findet."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.beN_6c"
 msgid "Situations your business will meet."
-msgstr ""
+msgstr "Situationen, denen dein Unternehmen begegnet."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.ivDVml"
 msgid "Lessons work through what a business like yours runs into, like where its first customers come from."
-msgstr ""
+msgstr "In den Lektionen geht es um Herausforderungen, die Unternehmen wie deines kennen, zum Beispiel darum, woher die ersten Kunden kommen."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.18D3RN"
 msgid "Ask about your own business."
-msgstr ""
+msgstr "Frag nach deinem eigenen Unternehmen."
 
 #. An idea's label on the Grow your business page.
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.JdTmNl"
 msgid "Your business"
-msgstr ""
+msgstr "Dein Unternehmen"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.tuLUcL"
@@ -7707,34 +7701,34 @@ msgstr "Frag etwas zu deinem eigenen Unternehmen und erhalte eine passende Antwo
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.wzcdVa"
 msgid "A learner asks how to find first customers for a home bakery, and the personal tutor answers."
-msgstr ""
+msgstr "Jemand fragt, wie eine Bäckerei von zu Hause aus ihre ersten Kunden findet, und der persönliche Tutor antwortet."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.FUEaRW"
 msgid "Learn from what you're reading."
-msgstr ""
+msgstr "Lerne aus dem, was du gerade liest."
 
 #. An idea's label on the Grow your business page.
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.2d2ZJ4"
 msgid "Your material"
-msgstr ""
+msgstr "Dein Material"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.vGFH3c"
 msgid "Attach a course, a guide or your own notes, and your plan and lessons follow it."
-msgstr ""
+msgstr "Füge einen Kurs, einen Leitfaden oder deine eigenen Notizen hinzu. Dein Plan und deine Lektionen richten sich danach."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.-zz9zA"
 msgid "What we understood from a marketing course's syllabus."
-msgstr ""
+msgstr "Was wir aus dem Lehrplan eines Marketingkurses herausgelesen haben."
 
 #. The Grow your business page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.WPLYXk"
 msgid "Grow your business <em>step by step.</em>"
-msgstr ""
+msgstr "Bau dein Unternehmen <em>Schritt für Schritt auf.</em>"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.2f1vQA"
@@ -7755,7 +7749,7 @@ msgstr "Bekomme ich dadurch Kunden?"
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.zF-sju"
 msgid "<ink>You know your business.</ink> Customers, prices and the numbers are a lot to learn while you run it. <ink>Take them one step at a time.</ink>"
-msgstr ""
+msgstr "<ink>Du kennst dein Unternehmen.</ink> Kunden, Preise und Zahlen sind eine Menge, die du lernen musst, während du es führst. <ink>Geh alles Schritt für Schritt an.</ink>"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.-hU_Y4"
@@ -7785,12 +7779,12 @@ msgstr "Ich bin kein Anfänger. Muss ich ganz von vorn anfangen?"
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.D1nIm6"
 msgid "A certificate of completion for a language level, with the learner's name."
-msgstr ""
+msgstr "Ein Abschlusszertifikat für ein Sprachniveau mit dem Namen des Lernenden."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.tzxg5Q"
 msgid "One for each level you finish"
-msgstr ""
+msgstr "Ein Zertifikat für jedes abgeschlossene Level"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.wJkAon"
@@ -7801,23 +7795,23 @@ msgstr "Sag Zoonk, warum du eine Sprache lernst. Zoonk erstellt einen Plan rund 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.btjA5T"
 msgid "speak {language} with my in-laws"
-msgstr ""
+msgstr "mit meinen Schwiegereltern {language} sprechen"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing._VnF7r"
 msgid "Lessons set where you'll be."
-msgstr ""
+msgstr "Lektionen bereiten dich auf Situationen vor, in denen du dich wiederfindest."
 
 #. An idea's label on the Language learning page.
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.iW4vEC"
 msgid "The situations"
-msgstr ""
+msgstr "Die Situationen"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.VulgFb"
 msgid "Tell us why you're learning. Lessons put you in those situations and show what people there would say."
-msgstr ""
+msgstr "Erzähl uns, warum du lernst. Die Lektionen versetzen dich in solche Situationen und zeigen dir, was die Menschen dort sagen würden."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.WtTAWx"
@@ -7827,49 +7821,49 @@ msgstr "Ein Taxifahrer fragt, wohin es gehen soll. Du kannst aus drei Antworten 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.6AFmGv"
 msgid "Say it out loud before the real one."
-msgstr ""
+msgstr "Sprich es laut aus, bevor es darauf ankommt."
 
 #. An idea's label on the Language learning page.
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.8wANzh"
 msgid "The conversation"
-msgstr ""
+msgstr "Das Gespräch"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.h1ykIp"
 msgid "Call a character and talk through the situation. Then see what went well and which words to say again."
-msgstr ""
+msgstr "Ruf eine Figur an und übe mit ihr die Situation. Danach siehst du, was gut lief und welche Wörter du noch einmal sagen solltest."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.1dKGuj"
 msgid "After a practice call about renting a flat: what went well, and the phrases said well."
-msgstr ""
+msgstr "Nach einem Übungsgespräch über die Wohnungssuche: Was gut lief und welche Formulierungen gut geklappt haben."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.ynFqw7"
 msgid "Write it, and see what to fix next."
-msgstr ""
+msgstr "Schreib es auf und finde heraus, was du als Nächstes verbessern kannst."
 
 #. An idea's label on the Language learning page.
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.axyDXz"
 msgid "The writing"
-msgstr ""
+msgstr "Das Schreiben"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.BKo6st"
 msgid "Write in the language you're learning and get one thing to improve, with an example of how."
-msgstr ""
+msgstr "Schreib in der Sprache, die du lernst, und erfahre, was du verbessern kannst – mit einem Beispiel dazu."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.es-ILN"
 msgid "A sentence in the language being learned, with one thing to improve and an example."
-msgstr ""
+msgstr "Ein Satz in der Sprache, die gelernt wird, mit einem Verbesserungsvorschlag und einem Beispiel."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.iAQ-6m"
 msgid "Start at your level, not at lesson one."
-msgstr ""
+msgstr "Starte auf deinem Level, nicht mit Lektion eins."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.ouK1no"
@@ -7880,13 +7874,13 @@ msgstr "Ein kurzer Test findet heraus, was du schon kannst, und dein Plan übers
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.cB3917"
 msgid "Learn the language <em>you'll actually use.</em>"
-msgstr ""
+msgstr "Lerne die Sprache, <em>die du wirklich brauchst.</em>"
 
 #. The Language learning page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.OhZK12"
 msgid "<ink>You know the words. Then someone answers back.</ink> Picking the right answer on a screen isn't the same as holding a conversation. <ink>We start there.</ink>"
-msgstr ""
+msgstr "<ink>Du kennst die Wörter. Dann antwortet jemand.</ink> Auf einem Bildschirm die richtige Antwort auszuwählen ist nicht dasselbe wie ein Gespräch zu führen. <ink>Genau da setzen wir an.</ink>"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.F6g4Rs"
@@ -7896,12 +7890,12 @@ msgstr "Sprachen lernen für echte Gespräche | Zoonk"
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.dFlXdG"
 msgid "The personal tutor explaining why swapping two rows of a matrix is allowed."
-msgstr ""
+msgstr "Der persönliche Tutor erklärt, warum man die Zeilen einer Matrix vertauschen darf."
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.iHvLVd"
 msgid "A review question from an earlier lesson on writing equations as a matrix."
-msgstr ""
+msgstr "Eine Wiederholungsfrage aus einer früheren Lektion zum Schreiben von Gleichungen als Matrix."
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.qmOepa"
@@ -7912,76 +7906,76 @@ msgstr "Lade deine Unterrichtsfolien, Notizen oder den Lehrplan hoch. Zoonk erst
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.4vwhUC"
 msgid "keep up with my calculus class"
-msgstr ""
+msgstr "in meinem Analysis-Kurs mithalten"
 
 #. An idea's label on the School and college page.
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.ZImfAw"
 msgid "Your class"
-msgstr ""
+msgstr "Dein Kurs"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.PEncgl"
 msgid "Attach your slides, notes or syllabus, and your lessons follow your class."
-msgstr ""
+msgstr "Lade deine Folien, Notizen oder den Lehrplan hoch, und deine Lektionen orientieren sich an deinem Kurs."
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.smEUcL"
 msgid "A few lessons at a time."
-msgstr ""
+msgstr "Ein paar Lektionen auf einmal."
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.LW8zUj"
 msgid "Each one takes a few minutes, so studying fits between classes."
-msgstr ""
+msgstr "Jede dauert nur ein paar Minuten, so passt das Lernen zwischen die Kurse."
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.WFPtFH"
 msgid "Today's lessons in a plan for a linear algebra exam."
-msgstr ""
+msgstr "Die heutigen Lektionen in einem Plan für eine Prüfung in linearer Algebra."
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.XCfA9R"
 msgid "Know what to go over before the test."
-msgstr ""
+msgstr "Weiß, was du vor der Prüfung wiederholen solltest."
 
 #. An idea's label on the School and college page.
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.et1bnw"
 msgid "Before the test"
-msgstr ""
+msgstr "Vor der Prüfung"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.Z8EBKt"
 msgid "A practice exam shows which questions to go over, starting with the ones you missed."
-msgstr ""
+msgstr "Eine Probeprüfung zeigt, welche Fragen du noch einmal durchgehen solltest, angefangen mit den falsch beantworteten."
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.PH2YQW"
 msgid "Feedback on your essays."
-msgstr ""
+msgstr "Feedback zu deinen Aufsätzen."
 
 #. An idea's label on the School and college page.
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.TTvGYq"
 msgid "Your essays"
-msgstr ""
+msgstr "Deine Aufsätze"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.u6nhQt"
 msgid "Write an essay and get the next thing to improve, with an example of how."
-msgstr ""
+msgstr "Schreib einen Aufsatz und erfahre, was du als Nächstes verbessern kannst, mit einem Beispiel dazu."
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.1oL_mD"
 msgid "An essay's next step: how to make its opening say where it's going."
-msgstr ""
+msgstr "Der nächste Schritt für einen Aufsatz: So wird im Einstieg klar, worauf er hinauswill."
 
 #. The School and college page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.8eZVyC"
 msgid "A plan that follows <em>your class.</em>"
-msgstr ""
+msgstr "Ein Plan, der sich nach <em>deinem Kurs richtet.</em>"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.0eGUwd"
@@ -7997,7 +7991,7 @@ msgstr "Kann ich es auch an der Uni nutzen?"
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.3LvKek"
 msgid "<ink>The class moves fast.</ink> Slides, notes and readings pile up, and it's hard to tell what to go over first. <ink>Your plan sorts it out.</ink>"
-msgstr ""
+msgstr "<ink>Im Unterricht geht es schnell voran.</ink> Folien, Notizen und Lesestoff sammeln sich an, und es ist schwer zu erkennen, womit du anfangen solltest. <ink>Dein Plan bringt Ordnung hinein.</ink>"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.6ynLKW"
@@ -8191,7 +8185,7 @@ msgstr "Du kannst <link>uns schreiben</link> und wir schauen es uns an. Für Kä
 #: src/components/pricing/pricing-page.tsx
 msgctxt "marketing.qKJDOd"
 msgid "<line>Start free.</line> <line>Keep going with <em>Plus.</em></line>"
-msgstr ""
+msgstr "<line>Kostenlos starten.</line> <line>Mit <em>Plus</em> weitermachen.</line>"
 
 #: src/components/pricing/pricing-words.ts
 msgctxt "kTr3m7"
@@ -8206,12 +8200,12 @@ msgstr "Jedes Ziel · jede Lektion"
 #: src/components/pricing/studio-month.tsx
 msgctxt "8TB4CG"
 msgid "Study as much as you want."
-msgstr ""
+msgstr "Lern so viel du möchtest."
 
 #: src/components/pricing/studio-month.tsx
 msgctxt "C-0LvR"
 msgid "A free account has {count, plural, one {# lesson} other {# lessons}} a month. Plus has no monthly limit, so you can keep going whenever you want to study more."
-msgstr ""
+msgstr "Ein kostenloses Konto umfasst {count, plural, one {# Lektion} other {# Lektionen}} pro Monat. Mit Plus gibt es kein monatliches Limit. Du kannst also immer dann weitermachen, wenn du mehr lernen möchtest."
 
 #: src/components/pricing/studio-month.tsx
 msgctxt "RYNUZm"
@@ -8346,7 +8340,7 @@ msgstr "Nutzungsbedingungen"
 #: src/components/public/public-questions.tsx
 msgctxt "KV_9Hv"
 msgid "Questions"
-msgstr ""
+msgstr "Fragen"
 
 #: src/components/public/public-questions.tsx
 #: src/components/public/questions-heading.tsx
@@ -8493,13 +8487,13 @@ msgstr "Eigene Mindmap erstellen"
 #: src/components/tools/tool-heroes.tsx
 msgctxt "marketing.1aiBvA"
 msgid "No account needed."
-msgstr ""
+msgstr "Kein Konto nötig."
 
 #. Describes a mind map the maker drew, for screen readers; the link opens the map's own page.
 #: src/components/tools/tool-heroes.tsx
 msgctxt "marketing.Dr-YLG"
 msgid "A mind map of {title}. Open the map"
-msgstr ""
+msgstr "Eine Mindmap zu {title}. Mindmap öffnen"
 
 #: src/i18n/characters-left-text.tsx
 msgctxt "shell.GgsIdU"
