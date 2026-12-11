@@ -23,9 +23,10 @@ type ExpectedFact =
   | { kind: "questionCount"; value: number; in?: "mock" }
   /**
    * `onlyFor`: the options whose candidates alone sit it, each matched by part of its name; empty
-   * when every candidate does. Without it, who sits the subject isn't checked.
+   * when every candidate does. Without it, who sits the subject isn't checked. `compulsory`: every
+   * candidate sits it, so it's no option of a choice.
    */
-  | { kind: "subject"; name: string; onlyFor?: string[]; questions?: number }
+  | { kind: "subject"; name: string; compulsory?: true; onlyFor?: string[]; questions?: number }
   | { kind: "noSubject"; name: string }
   /** Without `subject`, any subject may hold the topic; `onlyFor` tells apart subjects of one name. */
   | { kind: "topic"; onlyFor?: string[]; subject?: string; topic: string }
@@ -649,7 +650,8 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
         (subject) =>
           normalizeString(subject.name).includes(normalizeString(fact.name)) &&
           (fact.questions === undefined || subject.questions === fact.questions) &&
-          isSatBy({ onlyFor: fact.onlyFor, subject }),
+          isSatBy({ onlyFor: fact.onlyFor, subject }) &&
+          (!fact.compulsory || !subject.choiceGroup),
       );
     case "noSubject":
       return !reading.subjects.some(
