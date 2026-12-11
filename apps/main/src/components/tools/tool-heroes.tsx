@@ -1,4 +1,3 @@
-import { CHIP_CLASS } from "@/components/marketing/chip-class";
 import { NoSessionNote } from "@/components/public/no-account-note";
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
@@ -6,70 +5,88 @@ import {
   type ExampleMindMapId,
   getExampleMindMap,
 } from "@/lib/public/examples/mind-maps/example-mind-maps";
-import { cn } from "@zoonk/ui/lib/utils";
 import { toSlug } from "@zoonk/utils/string";
-import { NetworkIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import Image from "next/image";
 import { AskBox, MapMaker } from "./lazy-tool-boxes";
 
-const EXAMPLE_MAPS: readonly ExampleMindMapId[] = ["atom", "percent"];
-
-/** The chip's mark is the map itself, small; the icon stands in where its picture failed its check. */
-function MapThumbnail({ url }: { url: string | null }) {
-  if (!url) {
-    return <NetworkIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />;
-  }
-
-  return (
-    <Image
-      alt=""
-      className="bg-background ring-border size-8 shrink-0 rounded-sm object-cover ring-1"
-      height={32}
-      // In the hero, beside the box: on screen from the first frame.
-      loading="eager"
-      sizes="32px"
-      src={url}
-      width={32}
-    />
-  );
-}
-
 /** A guest's free maps and questions run out, so only a visitor reads it, from the first frame. */
 function ToolNote({ children }: { children: string }) {
-  return <NoSessionNote className="text-muted-foreground text-compact">{children}</NoSessionNote>;
+  return <NoSessionNote className="st-note">{children}</NoSessionNote>;
 }
 
-/**
- * The Mind map maker page's hero: the box, then real maps anyone can open, as links, so a visitor
- * sees a finished map before they make one and a crawler reaches the map pages.
- */
+/** The Mind map maker page's box, as the bar, with its note on the stem under it. */
 export async function MapMakerHero() {
-  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
-  const maps = EXAMPLE_MAPS.map((id) => getExampleMindMap({ id, locale }));
+  const t = await getExtracted("marketing");
 
   return (
-    <div className="flex flex-col gap-4">
-      <MapMaker id="map-maker" note={<ToolNote>{t("No account needed.")}</ToolNote>} standalone />
-      <nav aria-label={t("Example maps")} className="flex flex-wrap items-center gap-2">
-        {maps.map(({ outline: { title }, picture }) => (
-          <Link
-            className={cn(CHIP_CLASS, "gap-2", picture && "ps-1.5")}
-            href={`/map/${encodeURIComponent(toSlug(title))}`}
-            key={title}
-          >
-            <MapThumbnail url={picture?.url ?? null} />
-            <span className="min-w-0 truncate">{title}</span>
-          </Link>
-        ))}
-      </nav>
+    <div className="st-tool-hero">
+      <MapMaker
+        bar
+        id="map-maker"
+        note={<ToolNote>{t("No account needed.")}</ToolNote>}
+        standalone
+      />
     </div>
   );
 }
 
-/** The Ask a question page's hero: a question or a photo of a page, explained as a short lesson. */
+/** The Ask a question page's box: a question or a photo of a page, explained as a short lesson. */
 export async function AskHero() {
   const t = await getExtracted("marketing");
 
-  return <AskBox id="ask-box" note={<ToolNote>{t("No account needed.")}</ToolNote>} />;
+  return (
+    <div className="st-tool-hero">
+      <AskBox bar id="ask-box" note={<ToolNote>{t("No account needed.")}</ToolNote>} />
+    </div>
+  );
+}
+
+/**
+ * A real map the maker drew, at the stage's width and never past its pixels. It opens the map's
+ * own page, so a visitor can look closer and a crawler reaches it.
+ */
+export async function HeroMap({
+  id,
+  priority = false,
+}: {
+  id: ExampleMindMapId;
+  priority?: boolean;
+}) {
+  const t = await getExtracted("marketing");
+  const { outline, picture } = getExampleMindMap({ id, locale: await getAppLocale() });
+
+  if (!picture) {
+    return null;
+  }
+
+  return (
+    <Link className="st-map" href={`/map/${encodeURIComponent(toSlug(outline.title))}`}>
+      <Image
+        alt={t({
+          description:
+            "Describes a mind map the maker drew, for screen readers; the link opens the map's own page.",
+          message: "A mind map of {title}. Open the map",
+          values: { title: outline.title },
+        })}
+        height={picture.height}
+        // In the hero: on screen from the first frame.
+        loading={priority ? "eager" : undefined}
+        fetchPriority={priority ? "high" : undefined}
+        sizes="(width < 64rem) 100vw, 792px"
+        src={picture.url}
+        width={picture.width}
+      />
+    </Link>
+  );
+}
+
+/** The two example maps' titles, for the tabs over them. */
+export async function getExampleMapTitles(): Promise<Record<ExampleMindMapId, string>> {
+  const locale = await getAppLocale();
+
+  return {
+    atom: getExampleMindMap({ id: "atom", locale }).outline.title,
+    percent: getExampleMindMap({ id: "percent", locale }).outline.title,
+  };
 }

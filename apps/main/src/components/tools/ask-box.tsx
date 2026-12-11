@@ -18,6 +18,7 @@ import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useState } from "react";
+import { TOOL_BAR_CLASS_NAMES, ToolBar } from "./tool-bar";
 import { ToolNoteSlot } from "./tool-note-slot";
 import { ToolAttachmentsSlot } from "./use-tool-attachments";
 
@@ -71,7 +72,16 @@ function Refused({ refusal }: { refusal: Refusal }) {
  * The goal is named by the question's first line, cut to a title's length; the whole question is
  * what gets explained.
  */
-export function AskBox({ id, note }: { id?: string; note?: ReactNode }) {
+export function AskBox({
+  bar = false,
+  id,
+  note,
+}: {
+  /** Drawn as the public site's bar. */
+  bar?: boolean;
+  id?: string;
+  note?: ReactNode;
+}) {
   const t = useExtracted("askBox");
   const locale = useAppLocale();
   const router = useRouter();
@@ -126,23 +136,26 @@ export function AskBox({ id, note }: { id?: string; note?: ReactNode }) {
 
   return (
     <div className="flex w-full flex-col gap-3" data-slot="ask-box">
-      <ToolBox
-        attachLabel={t("Add a photo or a file")}
-        box={box}
-        chips={<ToolAttachmentsSlot box={box} part="chips" standalone />}
-        example={t({
-          description:
-            "The example in the Ask a question box, after “Explain”: something a student asks.",
-          message: "how inflation works",
-        })}
-        id={id}
-        label={t({
-          description:
-            "The Ask a question box starts with this word; the visitor types what to explain after it, as in “Explain how inflation works”.",
-          message: "Explain",
-        })}
-        submit={t({ description: "The Ask a question box's button.", message: "Explain it" })}
-      />
+      <ToolBar bar={bar}>
+        <ToolBox
+          attachLabel={t("Add a photo or a file")}
+          box={box}
+          classNames={bar ? TOOL_BAR_CLASS_NAMES : undefined}
+          chips={<ToolAttachmentsSlot box={box} part="chips" standalone />}
+          example={t({
+            description:
+              "The example in the Ask a question box, after “Explain”: something a student asks.",
+            message: "how inflation works",
+          })}
+          id={id}
+          label={t({
+            description:
+              "The Ask a question box starts with this word; the visitor types what to explain after it, as in “Explain how inflation works”.",
+            message: "Explain",
+          })}
+          submit={t({ description: "The Ask a question box's button.", message: "Explain it" })}
+        />
+      </ToolBar>
 
       <ToolNoteSlot
         note={note}

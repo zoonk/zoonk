@@ -1,3 +1,5 @@
+import { FEATURE_PLATES } from "./plate-stills-features.ts";
+
 /**
  * The plates the public site draws: each is a real product screen captured at the width its plate
  * gives it, so the text inside is the size the product draws it, on a laptop and on a phone. The stills script reads this list, so it imports
@@ -45,6 +47,7 @@ const TABLET = 624;
 const TABLET_RAIL = 596;
 
 export const PLATES = {
+  ...FEATURE_PLATES,
   featuresCall: {
     laptop: { cut: 500, width: CELL },
     phone: { cut: 600, width: PHONE },

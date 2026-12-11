@@ -5,12 +5,14 @@ import { type LanguageConversationView } from "@zoonk/core/language/conversation
 import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+import { type MindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
 import { getCallStory, getSpeakingTaskStory } from "./demo-call-story";
 import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
 import { getCustomersLesson, getLightLesson, getSqlLesson } from "./demo-lesson-stories";
+import { getMindMapsStory } from "./demo-mind-maps-story";
 import { type DemoMockStory, getMockStory } from "./demo-mock";
 import { getPercentScreens, getReviewLesson } from "./demo-percent-story";
 import { getExamPlan, getSolutionPlan, toToday } from "./demo-plan-story";
@@ -63,6 +65,7 @@ export type DemoStory =
   | { kind: "level"; level: DemoLevelStory }
   | { kind: "mockReview"; review: DemoReviewStory }
   | { kind: "memory"; memory: MemoryView }
+  | { kind: "mindMaps"; mindMaps: MindMapsPage }
   | { kind: "mock"; mock: DemoMockStory }
   | { kind: "notebook"; notebook: DemoNotebookStory }
   | { kind: "plan"; today: GoalTodayView }
@@ -130,17 +133,23 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-try": async () => lessonStory(await getExamLesson()),
   "lesson-worked": async () => lessonStory(await getPercentLesson("worked")),
   "level-result": async () => ({ kind: "level", level: await getLevelStory() }),
+  "mind-maps-page": async () => ({ kind: "mindMaps", mindMaps: await getMindMapsStory() }),
   mistake: async () => lessonStory(await getExamLesson(), { answered: true }),
   "mistake-try": async () => lessonStory(await getExamLesson()),
   "mock-result": async () => ({ kind: "mock", mock: await getMockStory() }),
   "mock-review": async () => ({ kind: "mockReview", review: await getMockReviewStory() }),
   notebook: async () => ({ kind: "notebook", notebook: await getNotebookStory() }),
+  "plan-call": async () => ({
+    kind: "plan",
+    today: toToday(await getSolutionPlan("language-learning"), "call"),
+  }),
   "plan-career-change": async () => ({
     kind: "plan",
     today: toToday(await getSolutionPlan("career-change")),
   }),
   "plan-career-change-1": () => getMorePlanStory("career-change", 0),
   "plan-career-change-2": () => getMorePlanStory("career-change", 1),
+  "plan-essay": async () => ({ kind: "plan", today: toToday(await getExamPlan(1), "essay") }),
   "plan-exam-0": async () => ({ kind: "plan", today: toToday(await getExamPlan(0)) }),
   "plan-exam-1": async () => ({ kind: "plan", today: toToday(await getExamPlan(1)) }),
   "plan-exam-2": async () => ({ kind: "plan", today: toToday(await getExamPlan(2)) }),
@@ -163,12 +172,17 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "plan-learn-anything-1": () => getMorePlanStory("learn-anything", 0),
   "plan-learn-anything-2": () => getMorePlanStory("learn-anything", 1),
   "plan-material": getMaterialPlanStory,
+  "plan-mock": async () => ({ kind: "plan", today: toToday(await getExamPlan(0), "mock") }),
   "plan-school-and-college": async () => ({
     kind: "plan",
     today: toToday(await getSolutionPlan("school-and-college")),
   }),
   "plan-school-and-college-1": () => getMorePlanStory("school-and-college", 0),
   "plan-school-and-college-2": () => getMorePlanStory("school-and-college", 1),
+  "plan-trickster": async () => ({
+    kind: "plan",
+    today: toToday(await getSolutionPlan("learn-anything"), "trickster"),
+  }),
   reminders: async () => ({ kind: "reminders", reminder: await getReminderStory() }),
   "review-question": async () => lessonStory(await getReviewLesson()),
   "test-out": () => Promise.resolve({ kind: "testOut", testOut: getTestOutStory() }),

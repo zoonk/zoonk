@@ -16,11 +16,15 @@ export type DemoPlan = { goal: string; lessons: ExampleLessons };
 
 export type PlanSolution = Exclude<SolutionSlug, "exam-prep">;
 
+/** What can end a set in place of its practice: the Trickster's fight, a mock, a call or an essay. */
+export type DemoSetEnd = "call" | "essay" | "mock" | "trickster";
+
 /**
  * The Today every platform's tests draw (core's `today.json`, a learner partway through a set),
- * with this example's lessons in it: the first done, the second next, a practice after the third.
+ * with this example's lessons in it: the first done, the second next, a practice after the third,
+ * or what `end` names in the practice's place.
  */
-export function toToday({ goal, lessons }: DemoPlan): GoalTodayView {
+export function toToday({ goal, lessons }: DemoPlan, end?: DemoSetEnd): GoalTodayView {
   const fixture = todayFixtures["mid-set"];
   const base = todayViewSchema.parse(fixture);
   const next = goalNextSchema.parse(fixture.next);
@@ -31,6 +35,7 @@ export function toToday({ goal, lessons }: DemoPlan): GoalTodayView {
 
   const stops = next.set.stops.map((stop, index) => ({
     ...stop,
+    ...(end && stop.kind === "practice" ? { key: end, kind: end, questions: null } : {}),
     summary: null,
     title: stop.kind === "lesson" ? (lessons.titles[index] ?? stop.title) : stop.title,
   }));

@@ -1,110 +1,103 @@
-import { getWritingStory } from "@/components/demo/demo-writing-story";
 import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExampleExam } from "@/lib/public/examples/exams";
 import { getExtracted } from "next-intl/server";
-import { ExampleSwitch } from "../example-switch";
-import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
-import { PhoneScreens, SceneBlock } from "../marketing-stage";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
-const CRITERION_SCREENS = {
-  arguments: "writing-arguments",
-  language: "writing-language",
-  structure: "writing-structure",
-} as const;
-
-function isCriterion(id: string): id is keyof typeof CRITERION_SCREENS {
-  return Object.hasOwn(CRITERION_SCREENS, id);
-}
-
-export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
-  const [t, locale, goals, writing, freeQuestion] = await Promise.all([
+export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
+  const [t, locale, goals, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getAppLocale(),
     getExampleGoals(),
-    getWritingStory(),
     getFreeQuestion(),
   ]);
 
   const exam = getExampleExam({ firstGoal: goals["exam-prep"], locale, part: "essay" });
-  // The hero already shows the next step's comment, so this section opens on another criterion's.
-  const focus = writing.grade.nextStep?.criterionId;
-
-  const cards = writing.cards
-    .filter((card) => isCriterion(card.id))
-    .toSorted((first, second) => Number(first.id === focus) - Number(second.id === focus));
-
-  const criterionAlt = (name: string) =>
-    t({
-      description:
-        "Describes a picture of the app for screen readers: the comment on one criterion of an essay.",
-      message: "The comment on {criterion}: the passage it's about and what would make it better.",
-      values: { criterion: name },
-    });
 
   return {
-    art: (
-      <PhoneScreens
-        priority
-        screens={[
-          {
-            alt: t({
-              description: "Describes a picture of the app for screen readers: an essay's result.",
-              message:
-                "An essay's result: what improved since the last version, the next step and a level for each criterion.",
-            }),
-            screen: "writing-result",
-          },
-        ]}
-      />
-    ),
-    beats: [
-      {
-        art: null,
-        body: t("Each comment quotes your own sentence and shows a way to write it better."),
-        headline: t("Your own sentences, and how to improve them."),
-        stage: (
-          <ExampleSwitch
-            examples={cards.map((card) => ({ id: card.id, label: card.name }))}
-            formId={GOAL_FORM_ID}
-            label={t({
-              description:
-                "Before chips that each show the comment on one criterion of an example essay.",
-              message: "See:",
-            })}
-            slides={cards.map((card) => (
-              <SceneBlock
-                key={card.id}
-                scene={{
-                  art: (
-                    <PhoneScreens
-                      screens={[
-                        {
-                          alt: criterionAlt(card.name),
-                          screen: isCriterion(card.id) ? CRITERION_SCREENS[card.id] : card.id,
-                        },
-                      ]}
-                    />
-                  ),
-                  caption: card.name,
-                }}
-                slug="writing-feedback"
-                stageClassName="h-[24rem] sm:h-[28rem]"
-              />
-            ))}
-          />
-        ),
-      },
-    ],
-    caption: t({
-      description: "What an example shows: an essay's graded result.",
-      message: "An essay, graded",
-    }),
+    closing: exam.goal,
     description: t(
       "Write your exam's essay and get feedback by its criteria: what improved, what to work on next, quoted from your own text. Start free.",
     ),
     example: exam.goal,
+    headline: t.rich({
+      description:
+        "The Writing feedback page's headline: after each essay, the one thing to improve next. <em> marks the highlighted word.",
+      message: "Know what to fix <em>next.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.36, side: "left", text: t("The one thing to do next") },
+            { at: 0.47, side: "left", text: t("Your own sentence, quoted") },
+            { at: 0.88, side: "left", text: t("Your exam's criteria") },
+            { at: 0.5, side: "right", text: t("How to fix it, with an example") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t(
+                  "An essay's result: the next step, quoted from the essay, and a level for each criterion.",
+                )}
+                key="result"
+                name="writingHeroResult"
+              />,
+              <Plate
+                alt={t(
+                  "One criterion's comment: say where the essay is going, with the learner's sentence and an example.",
+                )}
+                key="structure"
+                name="writingHeroStructure"
+              />,
+            ]}
+          </Pair>
+        </Stage>
+      </>
+    ),
+    ideas: [
+      {
+        headline: t("Scored by your exam's own criteria."),
+        label: t({
+          description: "The word beside an idea's number: the exam's criteria for essays.",
+          message: "Criteria",
+        }),
+        lead: t(
+          "Your essay is read the way your exam reads it, criterion by criterion, from your own sentences.",
+        ),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "The comment on arguments and evidence: back up the answer to the objection, with the learner's sentence.",
+            )}
+            name="writingArguments"
+          />
+        ),
+      },
+      {
+        headline: t("Essays come with your lessons."),
+        label: t({
+          description: "The word beside an idea's number: essays placed in the study plan.",
+          message: "Your plan",
+        }),
+        lead: t("After a few lessons, write one and get your next step."),
+        scene: (
+          <IdeaPlate
+            alt={t("Today's lessons in an exam plan, with an essay to write after them.")}
+            name="writingPlan"
+          />
+        ),
+      },
+    ],
+    mood: "think",
     questions: [
       {
         answer: t(
@@ -122,7 +115,14 @@ export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
       },
       freeQuestion,
     ],
-    related: ["mock-exams", "mistake-review", "personal-tutor"],
+    related: ["mock-exams", "conversation-practice", "personal-tutor"],
+    statement: t.rich({
+      description:
+        "The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>A grade doesn't tell you what to change.</b> Without someone reading every essay, you write the next one the same way. <b>We read it and tell you.</b>",
+      values: { b },
+    }),
     title: t("Writing feedback by your exam's own criteria | Zoonk"),
   };
 }

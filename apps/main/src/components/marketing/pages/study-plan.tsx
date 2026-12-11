@@ -1,98 +1,108 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { type PlateName } from "@/lib/public/plate-stills";
 import { getExtracted } from "next-intl/server";
-import { ExampleSwitch } from "../example-switch";
-import { getSolutionNames } from "../marketing-names";
-import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
-import { HERO_SWITCH_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
+import { ExampleTabs } from "../example-tabs";
+import { FEATURE_FORM_ID, type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { getFeatureNames, getSolutionNames } from "../marketing-names";
+import { Plate, Said, Scene, Stem } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 const EXAMPLES = [
-  { screen: "plan-exam-0", slug: "exam-prep" },
-  { screen: "plan-language-learning", slug: "language-learning" },
-  { screen: "plan-career-change", slug: "career-change" },
-] as const;
+  { plate: "planExam", slug: "exam-prep" },
+  { plate: "planLanguage", slug: "language-learning" },
+  { plate: "planCareer", slug: "career-change" },
+] as const satisfies readonly { plate: PlateName; slug: string }[];
 
-export async function getStudyPlanPage(): Promise<MarketingPageContent> {
-  const [t, goals, names, freeQuestion] = await Promise.all([
+export async function getStudyPlanPage(): Promise<FeaturePageContent> {
+  const [t, goals, solutions, names, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getSolutionNames(),
+    getFeatureNames(),
     getFreeQuestion(),
   ]);
 
-  const planAlt = (goal: string) =>
-    t({
-      description:
-        "Describes a picture of the app for screen readers: a study plan's next lessons.",
-      message:
-        "A study plan to {goal}: one lesson done, the next one ready, and a practice after them.",
-      values: { goal },
-    });
-
-  const slides = EXAMPLES.map((example, index) => (
-    <SceneBlock
-      key={example.slug}
-      scene={{
-        art: (
-          <PhoneScreens
-            priority={index === 0}
-            screens={[{ alt: planAlt(goals[example.slug]), screen: example.screen }]}
-          />
-        ),
-        caption: names[example.slug].name,
-      }}
-      slug="study-plan"
-      stageClassName={HERO_SWITCH_STAGE_CLASS}
-    />
-  ));
+  const notes = [
+    { at: 0.5, side: "left", text: t("The next lesson, ready to start") },
+    { at: 0.6, side: "right", text: t("A review mixed in") },
+    { at: 0.76, side: "left", text: t("Practice on what you learned") },
+    { at: 0.86, side: "right", text: t("What comes after") },
+  ] as const;
 
   return {
-    art: null,
-    beats: [
-      {
-        art: (
-          <PhoneScreens
-            screens={[
-              {
-                alt: t(
-                  "A short lesson's question on percent change, with three answers to choose from.",
-                ),
-                screen: "exam-question",
-              },
-              {
-                alt: t("A finished lesson, with the Brain Power it earned."),
-                screen: "lesson-done",
-              },
-            ]}
-          />
-        ),
-        body: t("Each lesson takes a few minutes, and the next one is ready when you finish."),
-        caption: t({
-          description: "What an example shows: a lesson and its end.",
-          message: "A lesson, start to finish",
-        }),
-        headline: t("Finish one, and the next is ready."),
-      },
-    ],
+    closing: goals["career-change"],
     description: t(
       "Tell Zoonk your goal. It builds a study plan that puts everything in order and gives you a few short lessons at a time, with reviews built in. Start free.",
     ),
     example: goals["exam-prep"],
+    headline: t.rich({
+      description:
+        "The Study plan page's headline. <em> marks the highlighted word, drawn in the accent color.",
+      message: "Know what to study <em>today.</em>",
+      values: { em },
+    }),
     hero: (
-      <ExampleSwitch
-        examples={EXAMPLES.map((example) => ({
-          id: example.slug,
-          label: names[example.slug].name,
-          words: goals[example.slug],
+      <ExampleTabs
+        formId={FEATURE_FORM_ID}
+        label={t("Example goals")}
+        tabs={EXAMPLES.map(({ slug }) => ({
+          fill: goals[slug],
+          id: slug,
+          name: solutions[slug].name,
         }))}
-        formId={GOAL_FORM_ID}
-        label={t({
-          description: "Before an example goal on a chip that writes it into the goal box.",
-          message: "Try:",
-        })}
-        slides={slides}
-      />
+      >
+        {EXAMPLES.map(({ plate, slug }) => (
+          <Stage key={slug} notes={notes} solo>
+            <Scene>
+              <Said lead={t("I want to")} words={goals[slug]} />
+              <Stem center />
+              <Plate
+                alt={t({
+                  description:
+                    "Describes a picture of the app for screen readers: today's lessons in a study plan.",
+                  message:
+                    "Today's lessons in a plan to {goal}: one done, the next ready, a review and a practice among them, and what comes after.",
+                  values: { goal: goals[slug] },
+                })}
+                name={plate}
+              />
+            </Scene>
+          </Stage>
+        ))}
+      </ExampleTabs>
     ),
+    ideas: [
+      {
+        headline: t("Skip what you already know."),
+        label: names["skip-what-you-know"].name,
+        lead: t("A short test finds what you know, and your plan skips those lessons."),
+        link: { name: names["skip-what-you-know"].name, slug: "skip-what-you-know" },
+        scene: (
+          <IdeaPlate
+            alt={t("A test passed, and the lessons it lets the plan skip.")}
+            name="planTestOut"
+          />
+        ),
+      },
+      {
+        headline: t("Or build it from your own material."),
+        label: names["your-own-material"].name,
+        lead: t("Attach your notes, a syllabus or a PDF, and your plan follows it."),
+        link: { name: names["your-own-material"].name, slug: "your-own-material" },
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "What we understood from a learner's math class notes, before their plan is made.",
+            )}
+            name="planNotes"
+          />
+        ),
+      },
+    ],
+    mood: "happy",
     questions: [
       {
         answer: t(
@@ -110,7 +120,14 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
       },
       freeQuestion,
     ],
-    related: ["short-lessons", "skip-what-you-know", "study-reminders"],
+    related: ["short-lessons", "spaced-review", "study-reminders"],
+    statement: t.rich({
+      description:
+        "The Study plan page's statement: the pain, then what the plan does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>A big goal doesn't tell you where to start.</b> Each day you'd have to work out what comes next and what to go over again. <b>Your plan does that for you.</b>",
+      values: { b },
+    }),
     title: t("Study plan: a few lessons at a time, as often as you like | Zoonk"),
   };
 }

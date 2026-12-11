@@ -1,10 +1,13 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { PhoneScreens } from "../marketing-stage";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
-export async function getConversationPracticePage(): Promise<MarketingPageContent> {
+export async function getConversationPracticePage(): Promise<FeaturePageContent> {
   const [t, goals, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
@@ -12,93 +15,105 @@ export async function getConversationPracticePage(): Promise<MarketingPageConten
   ]);
 
   return {
-    art: (
-      <PhoneScreens
-        priority
-        screens={[
-          {
-            alt: t({
-              description:
-                "Describes a picture of the app for screen readers: a practice call before it starts.",
-              message:
-                "A practice call with a landlord: the situation and three things to get across.",
-            }),
-            screen: "call",
-          },
-        ]}
-      />
-    ),
-    beats: [
-      {
-        art: (
-          <PhoneScreens
-            screens={[
-              {
-                alt: t({
-                  description:
-                    "Describes a picture of the app for screen readers: a practice call's feedback.",
-                  message: "After the call: the goals reached and the phrases said well.",
-                }),
-                screen: "call-feedback",
-              },
-            ]}
-          />
-        ),
-        body: t("After each call, see what went well and what to say next time."),
-        caption: t({
-          description: "What an example shows: feedback after a practice call.",
-          message: "After the call",
-        }),
-        headline: t("Feedback on what you said."),
-      },
-      {
-        art: (
-          <PhoneScreens
-            screens={[
-              {
-                alt: t({
-                  description:
-                    "Describes a picture of the app for screen readers: an IELTS speaking practice's result.",
-                  message:
-                    "An IELTS speaking practice's result: an estimated band for each criterion.",
-                }),
-                screen: "call-speaking-task",
-              },
-            ]}
-          />
-        ),
-        body: t("Practice an exam's speaking test and get an estimated band for each criterion."),
-        caption: t({
-          description: "What an example shows: an exam's speaking test practice.",
-          message: "IELTS speaking",
-        }),
-        headline: t("Your exam's speaking test, too."),
-      },
-    ],
-    caption: t({
-      description: "What an example shows: a practice call before it starts.",
-      message: "A practice call",
-    }),
+    closing: goals["language-learning"],
     description: t(
       "Talk out loud with a character in the situations you'll be in, and get feedback on what you said. Start free.",
     ),
     example: goals["language-learning"],
-    questions: [
+    headline: t.rich({
+      description:
+        "The Conversation practice page's headline: practice speaking a language out loud before the real conversation. <em> marks the highlighted word.",
+      message: "Say it out loud <em>first.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.24, side: "left", text: t("A situation you'll be in") },
+            { at: 0.56, side: "left", text: t("What to get across") },
+            { at: 0.24, side: "right", text: t("What went well") },
+            { at: 0.5, side: "right", text: t("Phrases you said well") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t(
+                  "A practice call about renting a flat, with the landlord's name and what to get across.",
+                )}
+                key="call"
+                name="callHeroCall"
+              />,
+              <Plate
+                alt={t("After the call: what went well, and the phrases you said well.")}
+                key="feedback"
+                name="callHeroFeedback"
+              />,
+            ]}
+          </Pair>
+        </Stage>
+      </>
+    ),
+    ideas: [
       {
-        answer: t(
-          "The language you're learning, in the situations your plan covers. Tell us the country, and calls follow how people speak there.",
+        headline: t("Your exam's speaking tasks too."),
+        label: t({
+          description: "The word beside an idea's number: language exams with a speaking part.",
+          message: "Exams",
+        }),
+        lead: t(
+          "Preparing for a language exam? Practice its speaking tasks and see an estimate for each of its criteria.",
         ),
-        id: "languages",
-        question: t("Which languages can I practice?"),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "A speaking task's result by criterion: fluency, vocabulary, grammar and pronunciation, each with an estimated band.",
+            )}
+            name="callSpeakingTask"
+          />
+        ),
       },
+      {
+        headline: t("Calls come with your lessons."),
+        label: t({
+          description: "The word beside an idea's number: practice calls placed in the study plan.",
+          message: "Your plan",
+        }),
+        lead: t("After a few lessons on a situation, a call puts them to use."),
+        scene: (
+          <IdeaPlate
+            alt={t("Today's lessons in a Spanish plan, with a practice call after them.")}
+            name="callPlan"
+          />
+        ),
+      },
+    ],
+    mood: "cheer",
+    questions: [
       {
         answer: t("Yes. You can type in any conversation."),
         id: "type",
         question: t("Can I type instead of speaking?"),
       },
+      {
+        answer: t(
+          "The language you're learning, in the situations you'll be in. Tell us the country, and calls follow how people speak there.",
+        ),
+        id: "languages",
+        question: t("Which languages can I practice?"),
+      },
       freeQuestion,
     ],
-    related: ["mistake-review", "spaced-review", "certificates"],
+    related: ["writing-feedback", "spaced-review", "certificates"],
+    statement: t.rich({
+      description:
+        "The Conversation practice page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>Speaking is the part most people never practice.</b> In a real conversation, you have a moment to answer, out loud. <b>Practice that moment here first.</b>",
+      values: { b },
+    }),
     title: t("Conversation practice out loud, before the real one | Zoonk"),
   };
 }

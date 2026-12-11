@@ -3,6 +3,7 @@ import { DemoCertificatePage } from "@/components/demo/demo-certificate";
 import { DemoDuel } from "@/components/demo/demo-duel";
 import { DemoHost, OnDevice } from "@/components/demo/demo-host";
 import { DemoLesson } from "@/components/demo/demo-lesson";
+import { DemoMindMaps } from "@/components/demo/demo-mind-maps";
 import { DemoLevel, DemoMockReview, DemoTestOut } from "@/components/demo/demo-practice";
 import { DemoMockResult, DemoPlan } from "@/components/demo/demo-screens";
 import { type DemoStory, getDemoStory } from "@/components/demo/demo-stories";
@@ -64,6 +65,8 @@ function DemoContent({
       return <DemoLevel level={story.level} />;
     case "memory":
       return <DemoMemory memory={story.memory} />;
+    case "mindMaps":
+      return <DemoMindMaps mindMaps={story.mindMaps} />;
     case "mock":
       return <DemoMockResult mock={story.mock} />;
     case "mockReview":
@@ -91,12 +94,19 @@ function DemoContent({
 const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
   "certificate",
   "memory",
+  "mindMaps",
   "tutor",
   "understood",
 ]);
 
 /** Screens that bring their own bar and ✕, as the product draws them. */
-const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set(["call", "duel", "lesson", "notebook"]);
+const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set([
+  "call",
+  "duel",
+  "lesson",
+  "mindMaps",
+  "notebook",
+]);
 
 export default async function Demo({ params }: Props) {
   const { screen } = await params;
@@ -124,6 +134,7 @@ export default async function Demo({ params }: Props) {
       message: "An example certificate",
     }),
     lesson: story.kind === "lesson" ? story.lesson.title : undefined,
+    mindMaps: page.name,
     mockReview: page.name,
     reminders: page.name,
     tutor: t({

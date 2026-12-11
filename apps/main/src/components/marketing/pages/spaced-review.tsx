@@ -1,10 +1,13 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { PhoneScreens } from "../marketing-stage";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
-export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
+export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
   const [t, goals, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
@@ -12,53 +15,79 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
   ]);
 
   return {
-    art: (
-      <PhoneScreens
-        priority
-        screens={[
-          {
-            alt: t({
-              description: "Describes a picture of the app for screen readers: a review question.",
-              message: "A review question from an earlier lesson on percents.",
-            }),
-            screen: "review-question",
-          },
-        ]}
-      />
-    ),
-    beats: [
-      {
-        art: (
-          <PhoneScreens
-            screens={[
-              {
-                alt: t({
-                  description:
-                    "Describes a picture of the app for screen readers: a study plan's next lessons.",
-                  message: "A study plan's next lessons, with a short review among them.",
-                }),
-                screen: "plan-exam-0",
-              },
-            ]}
-          />
-        ),
-        body: t("Reviews sit between your lessons, so there's nothing extra to plan."),
-        caption: t({
-          description:
-            "What an example shows: the next lessons in a study plan, a review among them.",
-          message: "A review in your plan",
-        }),
-        headline: t("Reviews come with your lessons."),
-      },
-    ],
-    caption: t({
-      description: "What an example shows: a question from an earlier lesson in a review.",
-      message: "A review question",
-    }),
+    closing: goals["learn-anything"],
     description: t(
       "Zoonk brings back what you learned right before you'd forget it, with short reviews between your lessons. Start free.",
     ),
     example: goals["exam-prep"],
+    headline: t.rich({
+      description:
+        "The Spaced review page's headline: what you learned comes back just before you'd forget it. <em> marks the highlighted phrase.",
+      message: "Reviewed right before <em>you'd forget.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.58, side: "left", text: t("A review among your lessons") },
+            { at: 0.3, side: "right", text: t("On something you learned before") },
+            { at: 0.6, side: "right", text: t("Answer it from memory") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t("Today's lessons in a plan on percentages, with a review among them.")}
+                key="plan"
+                name="reviewHeroPlan"
+              />,
+              <Plate
+                alt={t(
+                  "A review question from an earlier lesson: a shirt's price after a 10% rise.",
+                )}
+                key="question"
+                name="reviewHeroQuestion"
+              />,
+            ]}
+          </Pair>
+        </Stage>
+      </>
+    ),
+    ideas: [
+      {
+        headline: t("Sooner when you miss it."),
+        label: t({
+          description: "The word beside an idea's number: how often something comes back.",
+          message: "Timing",
+        }),
+        lead: t(
+          "Get it right and it comes back later each time. Miss it and it comes back sooner.",
+        ),
+        scene: (
+          <IdeaPlate
+            alt={t("Today's lessons in a study plan, with a short review in among them.")}
+            name="reviewPlan"
+          />
+        ),
+      },
+      {
+        headline: t("Words and grammar too."),
+        label: t({
+          description: "The word beside an idea's number: spaced review in a language plan.",
+          message: "Languages",
+        }),
+        lead: t("Learning a language? The words and grammar you learned come back the same way."),
+        scene: (
+          <IdeaPlate
+            alt={t("A Spanish lesson set in a taxi, asking what you'd answer the driver.")}
+            name="reviewDialogue"
+          />
+        ),
+      },
+    ],
+    mood: "happy",
     questions: [
       {
         answer: t("Later each time you get it right, and sooner when you miss it."),
@@ -66,13 +95,20 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
         question: t("How often does something come back?"),
       },
       {
-        answer: t("Yes. Words and grammar come back the same way."),
-        id: "languages",
-        question: t("Does it work for languages?"),
+        answer: t("No. Reviews are already in your plan, among your lessons."),
+        id: "schedule",
+        question: t("Do I have to plan my reviews?"),
       },
       freeQuestion,
     ],
-    related: ["mistake-review", "study-plan", "short-lessons"],
+    related: ["mistake-review", "study-plan", "mind-maps"],
+    statement: t.rich({
+      description:
+        "The Spaced review page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>Most of what you learn this week is gone by next month.</b> Not because you didn't learn it, but because nothing brought it back. <b>We bring it back.</b>",
+      values: { b },
+    }),
     title: t("Spaced review: remember what you learn | Zoonk"),
   };
 }
