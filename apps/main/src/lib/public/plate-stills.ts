@@ -45,6 +45,44 @@ const TABLET = 624;
 const TABLET_RAIL = 596;
 
 export const PLATES = {
+  catalogCall: {
+    laptop: { cut: 520, width: SCENE },
+    phone: { cut: 600, width: PHONE },
+    screen: "call",
+    tablet: { cut: 600, width: TABLET },
+  },
+  catalogDialogue: {
+    laptop: { width: SCENE },
+    phone: { width: PHONE },
+    screen: "lesson-dialogue",
+    tablet: { width: TABLET },
+    through: LESSON_STAGE,
+  },
+  catalogExamPlan: {
+    laptop: { width: SCENE },
+    phone: { width: PHONE },
+    screen: "plan-exam-0",
+    tablet: { width: TABLET },
+  },
+  catalogExamQuestion: {
+    laptop: { width: SCENE },
+    phone: { width: PHONE },
+    screen: "exam-question",
+    tablet: { width: TABLET },
+    through: LESSON_STAGE,
+  },
+  catalogLevel: {
+    laptop: { width: SCENE },
+    phone: { width: PHONE },
+    screen: "level-result",
+    tablet: { width: TABLET },
+  },
+  catalogMock: {
+    laptop: { width: SCENE },
+    phone: { width: PHONE },
+    screen: "mock-result",
+    tablet: { width: TABLET },
+  },
   featuresCall: {
     laptop: { cut: 500, width: CELL },
     phone: { cut: 600, width: PHONE },

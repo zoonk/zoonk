@@ -1,7 +1,6 @@
 "use client";
 
 import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
-import { VisitorLook } from "@/components/learner/visitor-look";
 import {
   getSecondaryStartControlClassName,
   getStartControlClassName,
@@ -10,9 +9,6 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { type LearnerSummaryGoal } from "@zoonk/core/learner/summary/learner-summary-contract";
-import { type CourseLevel } from "@zoonk/db/enums";
-import { RouteZone } from "@zoonk/learn/_components/route-line";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -20,7 +16,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
 import {
-  type ComponentProps,
   type ReactNode,
   createContext,
   use,
@@ -29,7 +24,6 @@ import {
   useTransition,
 } from "react";
 import { type CourseProgress } from "./course-progress-contract";
-import { ShowMore } from "./show-more";
 
 type ProgressScope = { courseId: string; lessonId: string | null };
 
@@ -138,9 +132,15 @@ function useCourseGoal(courseId: string, forStart = false): LearnerSummaryGoal |
  * are left, or Today, after making the goal the one the tabs show.
  */
 export function CourseContinueLink({
+  children,
+  className,
   courseId,
   secondary = false,
 }: {
+  /** What follows the label, such as the public site's chevron. */
+  children?: ReactNode;
+  /** In place of the app's start control, as the public site's bar draws its button. */
+  className?: string;
   courseId: string;
   /** Beside the page's own main action, such as a lesson's start. */
   secondary?: boolean;
@@ -157,13 +157,14 @@ export function CourseContinueLink({
 
   const label = t("Continue your plan");
 
+  const controlClassName =
+    className ?? (secondary ? getSecondaryStartControlClassName() : getStartControlClassName());
+
   if (goal.isSettingUp || goal.isActive) {
     return (
-      <Link
-        className={secondary ? getSecondaryStartControlClassName() : getStartControlClassName()}
-        href={goal.isSettingUp ? `/start/${goal.id}` : "/today"}
-      >
+      <Link className={controlClassName} href={goal.isSettingUp ? `/start/${goal.id}` : "/today"}>
         {label}
+        {children}
       </Link>
     );
   }
@@ -189,62 +190,15 @@ export function CourseContinueLink({
   return (
     <Button
       busy={isPending}
-      className={secondary ? getSecondaryStartControlClassName() : getStartControlClassName()}
+      className={controlClassName}
       onClick={continueGoal}
       size="lg"
       variant={secondary ? "outline" : "default"}
     >
       {label}
+      {children}
     </Button>
   );
-}
-
-/**
- * Marks the chapter of the next lesson in the learner's plan, or its level while that lesson isn't
- * written into a chapter yet.
- */
-export function CourseHere({
-  chapterId = null,
-  courseId,
-  level = null,
-}: {
-  chapterId?: string | null;
-  courseId: string;
-  level?: CourseLevel | null;
-}) {
-  const t = useExtracted();
-  const goal = useCourseGoal(courseId);
-
-  const isHere =
-    goal !== null &&
-    (chapterId
-      ? goal.courseChapterId === chapterId
-      : goal.courseChapterId === null && goal.courseLevel === level);
-
-  if (!isHere) {
-    return null;
-  }
-
-  return (
-    <span
-      className="text-success-text inline-flex flex-none items-center gap-1.5 font-mono text-xs font-normal tabular-nums"
-      data-slot="course-here"
-    >
-      <StatusMark status="next" />
-      {t("You are here")}
-    </span>
-  );
-}
-
-/** Opens on its own when it hides the chapter the learner's plan is at. */
-export function CourseChapterFold({
-  chapterIds,
-  courseId,
-  ...fold
-}: Omit<ComponentProps<typeof ShowMore>, "open"> & { chapterIds: string[]; courseId: string }) {
-  const here = useCourseGoal(courseId)?.courseChapterId;
-
-  return <ShowMore {...fold} open={here ? chapterIds.includes(here) : false} />;
 }
 
 /**
@@ -271,48 +225,6 @@ export function CourseGoalSwitch({
     <span className={cn("contents", learner.status === "not-loaded" && "signed-in:invisible")}>
       {startLinks}
     </span>
-  );
-}
-
-/**
- * Opens the level the learner's plan is at, or the first one when no plan follows the course. Until
- * the summary answers, a browser with a session keeps every level closed, so the learner's level
- * opens without another one closing above it.
- */
-export function CourseLevelZone({
-  children,
-  courseId,
-  isFirst,
-  level,
-  ...zone
-}: Omit<ComponentProps<typeof RouteZone>, "open"> & {
-  courseId: string;
-  isFirst: boolean;
-  level: CourseLevel;
-}) {
-  const learner = useLearnerSummary();
-  const learnerLevel = useCourseGoal(courseId)?.courseLevel;
-
-  if (learner.status === "not-loaded" && isFirst) {
-    return (
-      <>
-        <VisitorLook>
-          <RouteZone {...zone} open>
-            {children}
-          </RouteZone>
-        </VisitorLook>
-
-        <div aria-hidden="true" className="signed-in:contents hidden" inert>
-          <RouteZone {...zone}>{null}</RouteZone>
-        </div>
-      </>
-    );
-  }
-
-  return (
-    <RouteZone {...zone} open={learnerLevel ? learnerLevel === level : isFirst}>
-      {children}
-    </RouteZone>
   );
 }
 

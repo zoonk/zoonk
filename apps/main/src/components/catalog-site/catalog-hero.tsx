@@ -1,0 +1,55 @@
+import { Link } from "@/i18n/navigation";
+import { type ComponentProps, type ReactNode } from "react";
+
+type LinkHref = ComponentProps<typeof Link>["href"];
+
+/** One step of the way back in the line over a headline; the last is where the visitor is. */
+export type Crumb = { href?: LinkHref; label: string };
+
+/** The line over a catalog headline: where the page sits ("Courses / Science"), the way back in it. */
+function CatalogCrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
+  return (
+    <p className="st-eyebrow st-crumbs st-trim">
+      {crumbs.map((crumb) => (
+        <span className="st-crumb-step" key={crumb.label}>
+          {crumb.href ? (
+            <Link className="st-crumb" href={crumb.href}>
+              {crumb.label}
+            </Link>
+          ) : (
+            crumb.label
+          )}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/**
+ * A catalog page's first screen: where it sits, its headline, one line under it, then the box and
+ * the tree hanging from it (`children`). `id` names the section by its headline.
+ */
+export function CatalogHero({
+  children,
+  crumbs,
+  id,
+  lead,
+  title,
+}: {
+  children: ReactNode;
+  crumbs: readonly Crumb[];
+  id: string;
+  lead?: string | null;
+  title: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="st-hero st-chero st-wrap">
+      <CatalogCrumbs crumbs={crumbs} />
+      <h1 className="st-display st-trim" id={id}>
+        {title}
+      </h1>
+      {lead && <p className="st-lead st-chero-lead st-trim">{lead}</p>}
+      {children}
+    </section>
+  );
+}

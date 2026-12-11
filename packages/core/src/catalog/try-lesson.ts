@@ -18,9 +18,7 @@ const CANDIDATES = 8;
  * A lesson that opens with a guess, else one that opens with a question, among the first lessons of
  * `chapters` in order. Each lesson's read is cached, so a page can look before it decides to show it.
  */
-export async function pickTryLesson(
-  chapters: readonly OutlineChapter[],
-): Promise<TryLessonPick | null> {
+async function pickTryLesson(chapters: readonly OutlineChapter[]): Promise<TryLessonPick | null> {
   const candidates = chapters
     .flatMap((chapter) =>
       chapter.lessons.map((lesson, index) => ({

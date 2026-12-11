@@ -2,9 +2,8 @@ import "server-only";
 import { type Course } from "@zoonk/db";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { reportFailure } from "@zoonk/utils/logger";
-import { cacheLife, cacheTag, io } from "next/cache";
+import { io } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
-import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
 import { readExamChapterAreas } from "./_utils/exam-chapter-areas";
 import { getCourseExamDays } from "./course-exam-days";
 import { type CourseExamDays } from "./course-exam-days-contract";
@@ -89,29 +88,5 @@ export async function getCoursePathExample(
 ): Promise<CoursePathExample> {
   return withoutFailure(course.id, () =>
     readCoursePathExample({ course, ...(examDays !== undefined && { examDays }) }),
-  );
-}
-
-async function getCachedPageCoursePathExample(course: ExampleCourse): Promise<CoursePathExample> {
-  "use cache";
-  // An exam's days left count down, so its page is worked out again daily.
-  if (course.format === "exam") {
-    cacheLife("days");
-  } else {
-    cacheLife("catalog");
-  }
-
-  cacheTag(getCourseCacheTag(course.id), getCourseCurriculumCacheTag(course.id));
-
-  return readCoursePathExample({ course });
-}
-
-/**
- * For a page prerendered as long as its reads: the example is as old as the page (up to a day for an
- * exam course), so the page counts the days left again in the browser.
- */
-export async function getPageCoursePathExample(course: ExampleCourse): Promise<CoursePathExample> {
-  return withoutFailure(course.id, () =>
-    getCachedPageCoursePathExample({ format: course.format, id: course.id }),
   );
 }

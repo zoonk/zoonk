@@ -21,7 +21,13 @@ function SheetHead({ children }: { children: ReactNode }) {
   );
 }
 
-function SheetAll({ children, href }: { children: ReactNode; href: "/features" | "/solutions" }) {
+function SheetAll({
+  children,
+  href,
+}: {
+  children: ReactNode;
+  href: "/courses" | "/features" | "/solutions";
+}) {
   return (
     <Link className="st-more" href={href}>
       {children}
@@ -66,7 +72,10 @@ async function SheetSolutions({ current }: { current?: MarketingSlug }) {
           </span>
         </Link>
       ))}
-      <SheetAll href="/solutions">{t("All solutions")}</SheetAll>
+      <div className="st-sheet-alls">
+        <SheetAll href="/solutions">{t("All solutions")}</SheetAll>
+        <SheetAll href="/courses">{t("All courses")}</SheetAll>
+      </div>
     </div>
   );
 }
