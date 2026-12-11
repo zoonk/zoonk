@@ -6122,8 +6122,8 @@ msgid "Fixed, in your notebook"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.VK9spS"
-msgid "Its lesson, one tap away"
+msgctxt "marketing.h97eNG"
+msgid "Grouped by lesson"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
@@ -7080,6 +7080,11 @@ msgid "Know what to fix <em>next.</em>"
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.r-rtp1"
+msgid "What you fixed since last time"
+msgstr ""
+
+#: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.fy_2Zu"
 msgid "The one thing to do next"
 msgstr ""
@@ -7087,11 +7092,6 @@ msgstr ""
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.SsVp9s"
 msgid "Your own sentence, quoted"
-msgstr ""
-
-#: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.gXetBd"
-msgid "Your exam's criteria"
 msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
