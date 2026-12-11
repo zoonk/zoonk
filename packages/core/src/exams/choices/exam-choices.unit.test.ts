@@ -410,17 +410,17 @@ describe("an exam in phases with a language to pick", () => {
     ]);
   });
 
-  it("waits for the language only on the paper that asks it", () => {
-    const structure = cacd([{ day: 1, name: "Prova objetiva da Primeira Fase" }]);
+  it("keeps only the phase a learner prepares, even one the reading's sections don't name", () => {
+    const structure = cacd([
+      { day: 1, name: "Primeiro período da Prova Objetiva" },
+      { day: 1, name: "Segundo período da Prova Objetiva" },
+    ]);
 
-    const missing = (paperName: string) =>
-      getWritingScope({
-        picks: NO_EXAM_PICKS,
-        structure,
-        task: { description: paperName, paper: paperName, subjects: null },
-      }).missingChoices;
+    const secondPhase = toChosenStructure({
+      picks: { examChoices: [], examSubjects: ["Segunda Fase"] },
+      structure,
+    });
 
-    expect(missing("Prova escrita de História do Brasil")).toStrictEqual([]);
-    expect(missing(LANGUAGE_PAPER)).toStrictEqual([LANGUAGE]);
+    expect(secondPhase.mock?.sections.map((section) => section.day)).toStrictEqual([2, 3, 4, 5]);
   });
 });

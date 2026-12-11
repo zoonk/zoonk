@@ -28,17 +28,11 @@ export function writingNeedsChoice(groups: Iterable<string>): WritingNeedsChoice
   return choiceGroups.length > 0 ? { choiceGroups, status: "needsChoice" } : undefined;
 }
 
-function namesSubject({ label, subject }: { label: string; subject: Subject }): boolean {
-  return [subject.name, subject.group, subject.partOf].some(
-    (name) => name && namesMatch(name, label),
-  );
-}
-
 function findNamedSubjects({ structure, task }: { structure: ExamStructure; task: Task }) {
-  return structure.subjects.filter(
-    (subject) =>
-      namesSubject({ label: task.paper, subject }) ||
-      namesSubject({ label: task.description, subject }),
+  return structure.subjects.filter(({ group, name, partOf }) =>
+    [name, group, partOf].some(
+      (label) => label && (namesMatch(label, task.paper) || namesMatch(label, task.description)),
+    ),
   );
 }
 
@@ -77,20 +71,16 @@ export function getWritingScope({
   const scoped = linked || named.length > 0;
   const candidates = scoped ? named : findNamedSubjects({ structure, task });
 
-  // An unlinked task can depend on any choice in the exam, unless its paper is named after the
-  // subjects it asks ("Prova escrita de História do Brasil").
-  const namesPaper = candidates.some((subject) => namesSubject({ label: task.paper, subject }));
-
-  const relevant =
-    scoped || namesPaper
-      ? groups.filter((group) =>
-          group.options.some(
-            (option) =>
-              candidates.includes(option) ||
-              candidates.some((subject) => subject.onlyFor?.includes(option.name)),
-          ),
-        )
-      : groups;
+  // An unlinked task that names no subject group can still depend on any choice in the exam.
+  const relevant = scoped
+    ? groups.filter((group) =>
+        group.options.some(
+          (option) =>
+            candidates.includes(option) ||
+            candidates.some((subject) => subject.onlyFor?.includes(option.name)),
+        ),
+      )
+    : groups;
 
   const choices = relevant.flatMap((group) => {
     const choice = picks.examChoices.find((pick) => pick.group === group.name);
