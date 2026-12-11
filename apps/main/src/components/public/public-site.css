@@ -2104,13 +2104,10 @@
     gap: 12px 28px;
   }
 
+  /* The footer's own links: the language menu that opens over them keeps its own colors. */
   & > nav > :is(a, button) {
     @apply hit-area;
     position: relative;
-  }
-
-  & a,
-  & button {
     border-radius: 4px;
     outline: none;
 
