@@ -86,6 +86,24 @@ export function carryPastedMaterial(paste: GoalPaste): boolean {
   return true;
 }
 
+/**
+ * What a box held before its code arrived, kept as the paste it was until the words are sent: the
+ * paste goes on as one would, and words typed beside it stay words. Null once it was changed.
+ */
+export function toEarlyPaste({
+  early,
+  words,
+}: {
+  early: string | null;
+  words: string;
+}): GoalPaste | null {
+  if (!early || !words.includes(early)) {
+    return null;
+  }
+
+  return { files: [], selectionLength: 0, text: early, words: words.replace(early, "").trim() };
+}
+
 /** The paste handler of a box that carries material to Start; `onCarried` opens Start. */
 export function getCarryingPaste(onCarried: () => void) {
   return (paste: GoalPaste): boolean => {
