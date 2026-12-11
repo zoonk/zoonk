@@ -1,4 +1,4 @@
-import { examDocumentSchema } from "../exams/exam-document";
+import { examDocumentSchema } from "../exams/exam-document-schema";
 import { deepenCardSchema } from "./deepen-card-contract";
 import { pathChangeViewSchema } from "./plan-path-view-contract";
 

@@ -1,10 +1,10 @@
 import { splitProfileFavorites } from "@zoonk/core/profile/questions/profile-favorites";
 import {
-  MAX_PROFILE_JOB_LENGTH,
   type ProfileAnswerInput,
   type ProfileQuestionView,
   profileAnswerInputSchema,
 } from "@zoonk/core/profile/questions/profile-question-contract";
+import { MAX_PROFILE_JOB_LENGTH } from "@zoonk/core/profile/questions/profile-question-rules";
 import { TYPED_SEPARATOR, addTypedTools } from "./typed-tools";
 
 export type ProfileQuestion = ProfileQuestionView["id"];

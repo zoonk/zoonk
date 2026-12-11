@@ -1,6 +1,6 @@
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";

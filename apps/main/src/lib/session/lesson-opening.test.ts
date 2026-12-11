@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getStopLessonHref, readLessonOpening } from "./lesson-opening";
+import { readLessonOpening } from "./lesson-opening";
+import { getStopLessonHref } from "./stop-lesson-href";
 
 const LESSON = "766616a9-d57d-40b3-891f-067742f5837e";
 const GOAL = "c2f261a8-b154-47f5-ac96-a832828857c7";

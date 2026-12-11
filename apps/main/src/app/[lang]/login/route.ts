@@ -1,5 +1,9 @@
 import { getPathname } from "@/i18n/navigation";
-import { getBrowserOrigin, startOneTimeTokenLogin } from "@zoonk/core/auth/ott-login-route";
+import {
+  getBrowserOrigin,
+  getUsageDataSharing,
+  startOneTimeTokenLogin,
+} from "@zoonk/core/auth/ott-login-route";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { SUPPORTED_LOCALES, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type NextRequest } from "next/server";
@@ -42,5 +46,6 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[lang
     expired: searchParams.get("error") === "auth",
     locale,
     request,
+    shareUsageData: getUsageDataSharing(request),
   });
 }

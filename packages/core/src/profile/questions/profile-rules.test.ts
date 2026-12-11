@@ -5,11 +5,8 @@ import { describe, expect, it } from "vitest";
 import { parseProfileAnswer } from "./profile-answer-normalization";
 import { normalizeProfileFavorites, splitProfileFavorites } from "./profile-favorites";
 import { PROFILE_CONTENT } from "./profile-options";
-import {
-  PROFILE_QUESTIONS,
-  getProfileSteps,
-  profileAnswerInputSchema,
-} from "./profile-question-contract";
+import { profileAnswerInputSchema } from "./profile-question-contract";
+import { PROFILE_QUESTIONS, getProfileSteps } from "./profile-question-rules";
 import { toProfileFacts } from "./profile-statements";
 
 const goal: Pick<Goal, "details" | "kind" | "language" | "planRevealedAt" | "replacesGoalId"> = {

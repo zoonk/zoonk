@@ -7,18 +7,34 @@ import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ExplanationView } from "@zoonk/core/view-models/explain/explanation-contract";
-import { ExplainEnding } from "@zoonk/learn/explain/explain-ending";
+import { type ExplainEnding } from "@zoonk/learn/explain/explain-ending";
 import { ExplainDeeperLink, ExplainWaiting } from "@zoonk/learn/explain/explain-waiting";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
 import { getLessonStoryBeats } from "@zoonk/learn/session/story/story-beats";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
-import { type ComponentProps, startTransition, useEffect, useMemo, useState } from "react";
+import {
+  type ComponentProps,
+  Suspense,
+  startTransition,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { retryExplanationAction } from "./explain-actions";
 import { LazyLessonPlayer } from "./lazy-lesson-player";
 import { preloadLessonPlayer } from "./lesson-player-code";
 
 type EndingSlots = NonNullable<ComponentProps<typeof LazyLessonPlayer>["endingSlots"]>;
+
+/** The ending shows only after the lesson, so it loads while the lesson plays. */
+const explainEnding = createOnDemand(() => import("@zoonk/learn/explain/explain-ending"));
+
+function LoadedExplainEnding(props: ComponentProps<typeof ExplainEnding>) {
+  const Ending = explainEnding.useRequiredModule().ExplainEnding;
+  return <Ending {...props} />;
+}
 
 /** The course to go further is linked a few seconds after the explanation can be read. */
 function GoFurtherRefresh() {
@@ -99,20 +115,22 @@ function createExplainEnding({
       return (
         <>
           {!course && <GoFurtherRefresh />}
-          <ExplainEnding
-            buddy={buddy}
-            deeper={<DeeperStart explanation={explanation} />}
-            doneHref={getHomeHref(explanation)}
-            explanation={explanation}
-            questionHref={getGoalStartHref}
-            result={{
-              answered: answers.total,
-              brainPower: done?.brainPower ?? 0,
-              correct: answers.correct,
-              earned: beats.filter((beat) => beat.kind !== "done"),
-            }}
-            saving={slot.completion.status === "saving"}
-          />
+          <Suspense>
+            <LoadedExplainEnding
+              buddy={buddy}
+              deeper={<DeeperStart explanation={explanation} />}
+              doneHref={getHomeHref(explanation)}
+              explanation={explanation}
+              questionHref={getGoalStartHref}
+              result={{
+                answered: answers.total,
+                brainPower: done?.brainPower ?? 0,
+                correct: answers.correct,
+                earned: beats.filter((beat) => beat.kind !== "done"),
+              }}
+              saving={slot.completion.status === "saving"}
+            />
+          </Suspense>
         </>
       );
     },
@@ -171,6 +189,8 @@ export function ExplainClient({
     if (isWaiting) {
       preloadLessonPlayer();
     }
+
+    void explainEnding.load();
   }, [isWaiting]);
 
   const progress = useWorkflowRun({

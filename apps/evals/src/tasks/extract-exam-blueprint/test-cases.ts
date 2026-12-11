@@ -34,6 +34,28 @@ const UNESP_SECOND = "Conhecimentos Específicos e Redação";
 
 const UNESP_AREAS = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 
+/** Every module Ceneval's EXANI-II page lists: the university sets two of them for each degree. */
+const EXANI_MODULES = [
+  "Administración",
+  "Aritmética",
+  "Biología",
+  "Cálculo diferencial e integral",
+  "Ciencias de la salud",
+  "Derecho",
+  "Economía",
+  "Filosofía",
+  "Física",
+  "Historia",
+  "Literatura",
+  "Matemáticas financieras",
+  "Premedicina",
+  "Probabilidad y estadística",
+  "Psicología",
+  "Química",
+  "Ciencias experimentales",
+  "Ciencias sociales",
+];
+
 /** The documents production's FE reading read, which it read as five compulsory subjects. */
 const FE_DOCUMENTS = [
   {
@@ -1093,6 +1115,50 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         {
           title: "Guía para el sustentante EXANI-II",
           url: "https://ingreso.uady.mx/licenciatura/docs/2_EXANI_II_guia_sustente_2023.pdf",
+        },
+      ],
+      exam: "EXANI-II",
+    },
+  },
+  {
+    expected: {
+      facts: [
+        { compulsory: true, kind: "subject", name: "Comprensión lectora", questions: 30 },
+        { compulsory: true, kind: "subject", name: "Redacción indirecta", questions: 30 },
+        { compulsory: true, kind: "subject", name: "Pensamiento matemático", questions: 30 },
+        { kind: "choice", options: EXANI_MODULES, take: 2 },
+      ],
+    },
+    id: "exani-ii-modules-ceneval-page",
+    language: "es",
+    origin: "production",
+    userInput: {
+      documents: [
+        {
+          title: "Nivel Superior EXANI II - Ceneval",
+          url: "https://ceneval.edu.mx/examenes-ingreso-exani_ii/",
+        },
+        {
+          title:
+            "Temario de las áreas transversales Examen Nacional de Ingreso a la Educación Superior EXANI-II",
+          url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/Temario-de-las-areas-transversales-EXANI-II-1.pdf",
+        },
+        {
+          title: "Guía para el sustentante EXANI-II",
+          url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/EXANI-II_Guia-para-el-sustentante_2023_Universidad-Veracruzana_V2.pdf",
+        },
+        {
+          title: "guias ceneval - Ceneval",
+          url: "https://ceneval.edu.mx/instituciones-guias_ceneval/",
+        },
+        {
+          title:
+            "Módulo de conocimientos disciplinares generales de Ciencias experimentales EXANI-II",
+          url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/17_Modulos-especificos-del-EXANI-II_Ciencias_experimentales.pdf",
+        },
+        {
+          title: "EXANI-instituciones - Ceneval",
+          url: "https://ceneval.edu.mx/instituciones-exani/",
         },
       ],
       exam: "EXANI-II",

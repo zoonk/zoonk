@@ -5,7 +5,6 @@ import { getFromBrowser } from "@/lib/api/browser-api";
 import {
   type BuddyConversations,
   type LessonQuestionResource,
-  buddyConversationsSchema,
 } from "@zoonk/core/lesson-questions/contract";
 import {
   type BuddyConversation,
@@ -33,6 +32,8 @@ async function readOlder({
   cursor: string;
   goalId: string;
 }): Promise<OlderConversations | null> {
+  const contract = safeAsync(() => import("@zoonk/core/lesson-questions/contract"));
+
   const response = await getFromBrowser(
     `/v1/goals/${encodeURIComponent(goalId)}/buddy/conversations?cursor=${encodeURIComponent(cursor)}`,
   );
@@ -41,11 +42,9 @@ async function readOlder({
     return null;
   }
 
-  const { data } = await safeAsync(async () =>
-    buddyConversationsSchema.parse(await response.json()),
-  );
-
-  return data ?? null;
+  const { data: body } = await safeAsync<unknown>(() => response.json());
+  const { data: schemas } = await contract;
+  return schemas?.buddyConversationsSchema.safeParse(body).data ?? null;
 }
 
 function newestFirst(left: BuddyConversation, right: BuddyConversation) {

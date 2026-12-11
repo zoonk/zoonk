@@ -3,10 +3,8 @@ import {
   normalizeProfileFavorites,
   splitProfileFavorites,
 } from "@zoonk/core/profile/questions/profile-favorites";
-import {
-  MAX_PROFILE_FAVORITES_LENGTH,
-  type ProfileQuestionView,
-} from "@zoonk/core/profile/questions/profile-question-contract";
+import { type ProfileQuestionView } from "@zoonk/core/profile/questions/profile-question-contract";
+import { MAX_PROFILE_FAVORITES_LENGTH } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type ProfileDraft } from "./profile-draft";
 
 /** Joins typed tools as the server saves them, so their length counts as it does. */

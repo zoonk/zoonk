@@ -1,7 +1,6 @@
 "use client";
 
-import { FOCUS_TEST_SOURCE } from "@zoonk/core/learner/placement/focus-test-contract";
-import { OWN_LEVEL_SOURCE } from "@zoonk/core/plans/own-level-contract";
+import { FOCUS_TEST_SOURCE, OWN_LEVEL_SOURCE } from "@zoonk/core/plans/plan-change-sources";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";

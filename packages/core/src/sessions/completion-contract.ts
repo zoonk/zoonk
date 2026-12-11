@@ -15,7 +15,8 @@ import { missionSchema } from "./mission-contract";
 import { type Mission } from "./missions";
 import { MISSION_KINDS } from "./missions/catalog";
 import { type HeldStart, studyNextHoldSchema } from "./next-hold-contract";
-import { type Reached, reachedSchema } from "./reached";
+import { type Reached } from "./reached";
+import { reachedSchema } from "./reached-schema";
 
 export type CheckpointResultView = CheckpointOutcome & {
   answers: {

@@ -4,9 +4,6 @@ import { planChangeSchema } from "../../plans/plan-change-contract";
 import { answerTimeZoneSchema } from "../contract";
 import { placementLengthSchema } from "./placement-contract";
 
-/** The `source` of the plan changes the test proposes. */
-export const FOCUS_TEST_SOURCE = "focusTest";
-
 const countSchema = z.int().min(0);
 
 const UNCHECKED_PARTS = ["written", "listening", "speaking", "practical"] as const;

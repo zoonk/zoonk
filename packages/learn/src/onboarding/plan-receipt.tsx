@@ -2,10 +2,8 @@
 
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { toLanguageAimView } from "@zoonk/core/language/aims/language-aims";
-import {
-  type LevelTestRanges,
-  levelTestResultSchema,
-} from "@zoonk/core/language/level-test/level-test-contract";
+import { type LevelTestRanges } from "@zoonk/core/language/level-test/level-test-contract";
+import { readLevelTestRanges } from "@zoonk/core/language/level-test/level-test-ranges";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isJsonObject } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
@@ -17,8 +15,6 @@ import { readSetupLevel } from "./_utils/setup-level";
 import { OnboardingRailSection } from "./onboarding-rail";
 import { useOwnLevelLabels } from "./steps/level-choices";
 import { useDetailRows, useLanguageRows } from "./understood/use-understood-rows";
-
-const levelTestRangesSchema = levelTestResultSchema.pick({ ranges: true });
 
 type ReceiptFact = { id: string; label: string; note?: string; value: string };
 
@@ -44,9 +40,7 @@ function useLevelText() {
 function readSavedTestRanges(details: GoalPathView["details"]): LevelTestRanges | undefined {
   const test = details.levelTest;
 
-  return isJsonObject(test)
-    ? levelTestRangesSchema.safeParse(test.lastResult).data?.ranges
-    : undefined;
+  return isJsonObject(test) ? readLevelTestRanges(test.lastResult) : undefined;
 }
 
 function useLevelFact(goal: GoalPathView, testRanges?: LevelTestRanges | null): ReceiptFact | null {
