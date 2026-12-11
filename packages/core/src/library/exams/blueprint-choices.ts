@@ -97,6 +97,7 @@ function countFacts({
   index,
 }: FactSource & { group: Extraction["choiceGroups"][number]; index: number }): FactEntry[] {
   const lone = group.fixedPicks.filter((pick) => pick.options.length < group.take);
+
   const own = toPartPassages({
     found,
     name: group.name,
