@@ -27,6 +27,26 @@ function countedFormat({
 }
 
 describe(listBlueprintFacts, () => {
+  it("checks a choice's count in the whole line it was quoted from, which says what it counts", () => {
+    const line =
+      "Candidates sit two of the optional papers. They are set by the course each candidate applies to.";
+
+    const facts = listBlueprintFacts({
+      documents: [{ sourceId: "notice", text: `Optional papers\n${line}\n• Geography` }],
+      extraction: blueprintExtraction({
+        choiceGroups: [
+          {
+            name: "Optional papers",
+            passages: [{ document: 1, passage: "set by the course each candidate applies to" }],
+            take: 2,
+          },
+        ],
+      }),
+    });
+
+    expect(toCitedFacts(facts).find((fact) => fact.id === "choiceGroups.0")?.passage).toBe(line);
+  });
+
   it("marks facts whose passage isn't in the cited document, or cite a missing one", () => {
     const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction: blueprintExtraction() });
     const found = Object.fromEntries(facts.map((fact) => [fact.id, fact.found]));

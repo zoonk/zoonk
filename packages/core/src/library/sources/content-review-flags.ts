@@ -1,5 +1,5 @@
 import "server-only";
-import { type SourceChangeNotice, type TransactionClient } from "@zoonk/db";
+import { type SourceChangeNotice, type TransactionClient, sql } from "@zoonk/db";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 
 /** The `contentHash` of a source as a writer read it, captured in the query that read its text. */
@@ -36,23 +36,56 @@ async function lockSourcesForNotice(tx: TransactionClient, sourceIds: readonly s
   `;
 }
 
+type ReadSourceState = { contentHash: string; replacedById: string | null };
+
 /** Sources deleted since they were read, such as an upload merged into its public copy, are left out. */
 async function lockReadSources(
   tx: TransactionClient,
   sourceIds: readonly string[],
-): Promise<Map<string, string>> {
+  forWrite: boolean,
+): Promise<Map<string, ReadSourceState>> {
   const ids = [...new Set(sourceIds)];
 
   if (ids.length === 0) {
     return new Map();
   }
 
-  const sources = await tx.$queryRaw<{ content_hash: string; id: string }[]>`
-    SELECT id, content_hash FROM sources WHERE id = ANY(${ids}::uuid[])
-    ORDER BY id FOR SHARE
+  const sources = await tx.$queryRaw<
+    { content_hash: string; id: string; replaced_by_id: string | null }[]
+  >`
+    SELECT id, content_hash, replaced_by_id FROM sources WHERE id = ANY(${ids}::uuid[])
+    ORDER BY id ${forWrite ? sql`FOR NO KEY UPDATE` : sql`FOR SHARE`}
   `;
 
-  return new Map(sources.map((source) => [source.id, source.content_hash]));
+  return new Map(
+    sources.map((source) => [
+      source.id,
+      { contentHash: source.content_hash, replacedById: source.replaced_by_id },
+    ]),
+  );
+}
+
+/**
+ * Locks the editions that replaced the ones read too, so a notice or a replacement waits for us. A
+ * writer that will also update these rows, such as scheduling their checks, locks them `forWrite`:
+ * two that share-lock a row and then update it deadlock.
+ */
+export async function lockReadEditions(
+  tx: TransactionClient,
+  sourceIds: readonly string[],
+  { forWrite = false }: { forWrite?: boolean } = {},
+): Promise<Map<string, ReadSourceState>> {
+  const read = await lockReadSources(tx, sourceIds, forWrite);
+
+  const successors = await lockReadSources(
+    tx,
+    [...read.values()].flatMap((source) =>
+      source.replacedById && !read.has(source.replacedById) ? [source.replacedById] : [],
+    ),
+    forWrite,
+  );
+
+  return new Map([...read, ...successors]);
 }
 
 export async function saveStepSources(
@@ -62,6 +95,7 @@ export async function saveStepSources(
   const read = await lockReadSources(
     tx,
     steps.flatMap((step) => (step.sources ?? []).map((source) => source.sourceId)),
+    false,
   );
 
   await tx.stepSource.createMany({
@@ -144,29 +178,39 @@ export async function createSourceChangeNotice({
   return notice;
 }
 
+/**
+ * The sources whose notices cover content written from `reads`: a source read at an older text, and
+ * for a source a newer edition replaced, that edition, whatever text was read.
+ */
 function listStaleSources({
   current,
   reads,
 }: {
-  current: ReadonlyMap<string, string>;
+  current: ReadonlyMap<string, ReadSourceState>;
   reads: readonly SourceRead[];
-}): string[] {
-  return [
-    ...new Set(
-      reads
-        .filter(({ contentHash, sourceId }) => {
-          const now = current.get(sourceId);
-          return now !== undefined && contentHash !== now;
-        })
-        .map(({ sourceId }) => sourceId),
-    ),
-  ];
+}): { noticed: string[]; stale: string[] } {
+  const stale = reads.flatMap(({ contentHash, sourceId }) => {
+    const now = current.get(sourceId);
+
+    if (now?.replacedById) {
+      return [{ noticed: now.replacedById, sourceId }];
+    }
+
+    return now && contentHash !== now.contentHash ? [{ noticed: sourceId, sourceId }] : [];
+  });
+
+  return {
+    noticed: [...new Set(stale.map((source) => source.noticed))],
+    stale: [...new Set(stale.flatMap((source) => [source.sourceId, source.noticed]))],
+  };
 }
 
 /**
  * Content saved from a source's older text is flagged with the notice of the current text, or by
- * that notice when it's still owed. A flag resolves only once the content reads no older text of
- * the notice's source, so a rewrite whose source changed during its call stays flagged.
+ * that notice when it's still owed, and content saved from an edition a newer one replaced with the
+ * newer one's notice. A flag resolves only once the content reads no older text of the notice's
+ * source and no edition it replaced, so a rewrite whose source changed during its call stays
+ * flagged.
  */
 async function reconcileReviewFlags({
   reads,
@@ -181,15 +225,15 @@ async function reconcileReviewFlags({
     return;
   }
 
-  const current = await lockReadSources(
+  const current = await lockReadEditions(
     tx,
     reads.map((read) => read.sourceId),
   );
 
-  const stale = listStaleSources({ current, reads });
+  const { noticed: noticedSources, stale } = listStaleSources({ current, reads });
 
   const latest = await Promise.all(
-    stale.map((sourceId) =>
+    noticedSources.map((sourceId) =>
       tx.sourceChangeNotice.findFirst({
         orderBy: { createdAt: "desc" },
         select: { contentHash: true, id: true, sourceId: true },
@@ -199,7 +243,7 @@ async function reconcileReviewFlags({
   );
 
   const noticed = latest.filter(
-    (notice) => notice && notice.contentHash === current.get(notice.sourceId),
+    (notice) => notice && notice.contentHash === current.get(notice.sourceId)?.contentHash,
   );
 
   await tx.contentReviewFlag.createMany({

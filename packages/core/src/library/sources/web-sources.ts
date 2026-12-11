@@ -29,6 +29,8 @@ export type StoreWebSourceInput = {
   publisher: string | null;
   title: string;
   topic: SourceTopic;
+  /** A guideline's edition when its title doesn't name it, which a later reading of new text drops. */
+  edition?: string | null;
   /** Checks the address the fetch ended at, after redirects; a page it rejects is never stored. */
   acceptUrl?: (url: string) => boolean;
 };
@@ -73,21 +75,25 @@ function hashStoredReading(
 }
 
 function toStructure({
+  edition,
   parsed,
   topic,
 }: {
+  edition?: string | null;
   parsed: { images: unknown[]; pages: number | null };
   topic: SourceTopic;
 }): SourceStructure {
-  return { images: parsed.images.length, pages: parsed.pages, topic };
+  return { ...(edition && { edition }), images: parsed.images.length, pages: parsed.pages, topic };
 }
 
 function toSourceContent({
+  edition,
   fetched,
   now,
   topic,
   validUntil,
 }: {
+  edition?: string | null;
   fetched: Awaited<ReturnType<typeof fetchAndParse>>;
   now: Date;
   topic: SourceTopic;
@@ -99,7 +105,7 @@ function toSourceContent({
     fetchedAt: now,
     mimeType: fetched.contentType,
     readVersion: SOURCE_READ_VERSION,
-    structure: toStructure({ parsed: fetched.parsed, topic }),
+    structure: toStructure({ edition, parsed: fetched.parsed, topic }),
     validUntil,
   };
 }
@@ -151,6 +157,7 @@ export async function storeWebSource(
   const now = new Date();
 
   const content = toSourceContent({
+    edition: input.edition,
     fetched,
     now,
     topic: input.topic,

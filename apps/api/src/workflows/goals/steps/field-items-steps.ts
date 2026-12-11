@@ -10,10 +10,12 @@ import {
   listLessonFieldItemTargets,
 } from "@zoonk/core/library/items/field-items";
 import { resolveGoalField } from "@zoonk/core/library/items/goal-field";
+import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
 import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { startPictureChecks } from "../../images/start-picture-checks";
 import { writeItemsWithDrawings } from "../item-drawings";
+import { readItemGuideline } from "../read-item-guideline";
 import { checkItemKeysStep } from "./item-keys-step";
 
 type FieldItemsWrite = {
@@ -71,9 +73,10 @@ export async function listLessonFieldItemTargetsStep(input: {
 async function writeFieldItemsStep({
   analytics,
   drawing,
+  guideline,
   target,
   workflowRunId,
-}: FieldItemsWrite & { drawing?: ItemDrawing }): Promise<{
+}: FieldItemsWrite & { drawing?: ItemDrawing; guideline: ItemGuideline | null }): Promise<{
   items: GeneratedItem[];
   provenance: WrittenItems["provenance"];
   requests: DrawingRequest[];
@@ -95,6 +98,7 @@ async function writeFieldItemsStep({
     level: skill.level ?? "beginner",
     practitioner: skill.audience === "practitioner",
     skill: { description: skill.description, example: skill.example, name: skill.name },
+    sources: guideline?.sources,
     usedSituations,
   });
 
@@ -107,11 +111,13 @@ async function writeFieldItemsStep({
 
 async function storeFieldItemsStep({
   analytics,
+  guideline,
   items,
   provenance,
   target,
   workflowRunId,
 }: FieldItemsWrite & {
+  guideline: ItemGuideline | null;
   items: KeyCheckedItem[];
   provenance: WrittenItems["provenance"];
 }): Promise<number> {
@@ -128,6 +134,7 @@ async function storeFieldItemsStep({
     language: skill.language,
     provenance,
     skillId: skill.id,
+    source: guideline?.source,
     tables: await loadSkillDataTables([skill.id]),
   });
 
@@ -136,13 +143,22 @@ async function storeFieldItemsStep({
   return created.length;
 }
 
-export async function prepareSkillFieldItems(input: FieldItemsWrite): Promise<number> {
+/** With `guideline`, the questions are written from what the caller read instead. */
+export async function prepareSkillFieldItems(
+  input: FieldItemsWrite & { guideline?: ItemGuideline | null },
+): Promise<number> {
   const { analytics, target, workflowRunId } = input;
-  const first = await writeFieldItemsStep(input);
+
+  const guideline =
+    input.guideline === undefined
+      ? await readItemGuideline({ analytics, skills: [target.skill], wait: "soon", workflowRunId })
+      : input.guideline;
+
+  const first = await writeFieldItemsStep({ ...input, guideline });
 
   const written = await writeItemsWithDrawings({
     first,
-    writeDrawing: (drawing) => writeFieldItemsStep({ ...input, drawing }),
+    writeDrawing: (drawing) => writeFieldItemsStep({ ...input, drawing, guideline }),
   });
 
   const { kept } = await checkItemKeysStep({
@@ -154,6 +170,7 @@ export async function prepareSkillFieldItems(input: FieldItemsWrite): Promise<nu
 
   return storeFieldItemsStep({
     ...input,
+    guideline,
     items: kept.map(({ item }) => item),
     provenance: written.provenance,
   });

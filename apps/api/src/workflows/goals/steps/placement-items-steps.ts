@@ -9,6 +9,7 @@ import {
 import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
+import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
 import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
 import { isGoalFocusTestAsking } from "@zoonk/core/lookahead/focus-test-asking";
 import { type PlacementChoice } from "@zoonk/core/lookahead/item-exam";
@@ -36,6 +37,8 @@ type PlacementQuickFormat = PlacementItemPicks["quickFormat"];
 type PlacementProvenance = Awaited<ReturnType<typeof generatePlacementItems>>["provenance"];
 
 type PlacementAnalytics = ReturnType<typeof toContentAnalytics>;
+
+type SourceVersion = ItemGuideline["source"];
 
 export type PlacementSkillBatch = PlacementSkillWrite<PlacementItemPick>[];
 
@@ -65,6 +68,7 @@ async function storeSkillItems({
   optionCount,
   provenance,
   skill,
+  source,
   tables,
   ...written
 }: SkillItems & {
@@ -72,6 +76,7 @@ async function storeSkillItems({
   optionCount: number | null;
   provenance: PlacementProvenance;
   skill: PlacementItemPick;
+  source: SourceVersion | null;
   tables: ConfirmedDataTable[];
 }): Promise<number> {
   if (written.items.length === 0) {
@@ -87,6 +92,7 @@ async function storeSkillItems({
     optionLanguage: skill.targetLanguage,
     provenance,
     skillId: skill.id,
+    source,
     tables,
   });
 
@@ -101,6 +107,7 @@ async function storePlacementItems({
   provenance,
   quickFormat,
   skill,
+  source,
   tables,
 }: {
   analytics: PlacementAnalytics;
@@ -108,9 +115,10 @@ async function storePlacementItems({
   provenance: PlacementProvenance;
   quickFormat: PlacementQuickFormat;
   skill: PlacementItemPick;
+  source: SourceVersion | null;
   tables: ConfirmedDataTable[];
 }): Promise<boolean> {
-  const shared = { analytics, provenance, skill, tables };
+  const shared = { analytics, provenance, skill, source, tables };
 
   const tapsOf = (format: "matchPairs" | "order") =>
     items.taps.filter((item) => item.format === format);
@@ -192,14 +200,17 @@ export type PlacementBatch = WriteContext & {
   wait?: CallWait;
 };
 
+type BatchSources = { sources?: string | null };
+
 /** Null for a batch without skills; otherwise each skill's questions in the batch's order. */
 export async function writePlacementBatchStep({
   analytics,
   quickFormat,
   skills,
+  sources,
   wait = "soon",
   workflowRunId,
-}: PlacementBatch): Promise<{
+}: PlacementBatch & BatchSources): Promise<{
   items: PlacementSkillItems[];
   provenance: PlacementProvenance;
 } | null> {
@@ -230,6 +241,7 @@ export async function writePlacementBatchStep({
       tapCount: skill.tapCount,
       usedSituations: skill.usedSituations,
     })),
+    sources,
     targetLanguage: first.targetLanguage,
   });
 
@@ -252,15 +264,17 @@ export async function writePlacementDrawingStep({
   drawing,
   quickFormat,
   skill,
+  sources,
   wait = "soon",
   workflowRunId,
-}: WriteContext & {
-  batchSkillIds: string[];
-  drawing: ItemDrawing;
-  quickFormat: PlacementQuickFormat;
-  skill: PlacementSkillBatch[number];
-  wait?: CallWait;
-}): Promise<{ items: GeneratedItem[]; provenance: PlacementProvenance }> {
+}: WriteContext &
+  BatchSources & {
+    batchSkillIds: string[];
+    drawing: ItemDrawing;
+    quickFormat: PlacementQuickFormat;
+    skill: PlacementSkillBatch[number];
+    wait?: CallWait;
+  }): Promise<{ items: GeneratedItem[]; provenance: PlacementProvenance }> {
   "use step";
 
   const tables = await loadSkillDataTables(batchSkillIds);
@@ -278,6 +292,7 @@ export async function writePlacementDrawingStep({
     reasoning: PLACEMENT_REASONING,
     serviceTier: chooseServiceTier({ wait }),
     skill: { description: skill.description, name: skill.name },
+    sources,
     targetLanguage: skill.targetLanguage,
     typical: skill.quickCount === 1,
     usedSituations: skill.usedSituations,
@@ -293,12 +308,15 @@ export async function storePlacementBatchStep({
   provenance,
   quickFormat,
   skills,
+  source = null,
   workflowRunId,
 }: WriteContext & {
   items: CheckedSkillItems[];
   provenance: PlacementProvenance;
   quickFormat: PlacementQuickFormat;
   skills: PlacementSkillBatch;
+  /** The guideline edition the batch was written from, so a newer one flags its questions. */
+  source?: SourceVersion | null;
 }): Promise<string[]> {
   "use step";
 
@@ -313,6 +331,7 @@ export async function storePlacementBatchStep({
         provenance,
         quickFormat,
         skill,
+        source,
         tables,
       }),
     ),

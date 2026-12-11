@@ -10,6 +10,47 @@ type BlueprintSubject = BlueprintExtraction["subjects"][number];
 
 const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 
+const LIST_ITEM_PATTERN = /^(?:[•·▪◦‣●○■□*–-]|\d{1,2}[.)])\s+\S/u;
+
+type PageLines = { lines: string[]; normalized: string[] };
+
+let lastLines: { page: PageLines; text: string } | null = null;
+
+function toPageLines(text: string): PageLines {
+  if (lastLines?.text !== text) {
+    const lines = text.split("\n").map((line) => line.trim());
+    lastLines = { page: { lines, normalized: lines.map((line) => normalizeText(line)) }, text };
+  }
+
+  return lastLines.page;
+}
+
+/**
+ * The line that introduces the list a quoted list item sits in, such as "Optional papers:" above
+ * "• Geography": the item alone doesn't say what it lists, so the check couldn't tell it's part of
+ * the exam. None when the page holds the item in more than one place, since it can't tell which
+ * list the quote came from.
+ */
+function findListHeading({ passage, text }: { passage: string; text: string }): string | null {
+  if (!LIST_ITEM_PATTERN.test(passage.trim())) {
+    return null;
+  }
+
+  const target = normalizeText(passage);
+  const { lines, normalized } = toPageLines(text);
+  const at = normalized.indexOf(target);
+
+  if (at === -1 || normalized.includes(target, at + 1)) {
+    return null;
+  }
+
+  const heading = lines
+    .slice(0, at)
+    .findLast((line) => line.length > 0 && !LIST_ITEM_PATTERN.test(line));
+
+  return heading ?? null;
+}
+
 function resolvePassage({
   documents,
   passage,
@@ -27,7 +68,17 @@ function resolvePassage({
     ? isPassageInDocument({ passage: passage.passage, text: document.text })
     : true;
 
-  return { citation: { passage: passage.passage, sourceId: document.sourceId }, found };
+  const heading = document.text
+    ? findListHeading({ passage: passage.passage, text: document.text })
+    : null;
+
+  return {
+    citations: [passage.passage, ...(heading ? [heading] : [])].map((quote) => ({
+      passage: quote,
+      sourceId: document.sourceId,
+    })),
+    found,
+  };
 }
 
 /** The name is in the document's own text, inside a passage quoted from it. */
@@ -68,7 +119,13 @@ export function toClaimSource({
   const valid = resolved.filter((item) => item !== null);
 
   return {
-    citations: valid.map((item) => item.citation),
+    citations: [
+      ...new Map(
+        valid
+          .flatMap((item) => item.citations)
+          .map((citation) => [JSON.stringify(citation), citation]),
+      ).values(),
+    ],
     found:
       valid.length > 0 && valid.length === resolved.length && valid.every((item) => item.found),
   };

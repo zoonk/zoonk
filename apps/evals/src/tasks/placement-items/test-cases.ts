@@ -1,5 +1,6 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type PlacementItemsParams } from "@zoonk/ai/tasks/items/placement-items";
+import { ASRM_RECURRENT_LOSS_2026_SOURCES } from "../clinical-guidelines";
 import { CEBRASPE, ENEM, SAT_MATH } from "../generate-items/test-cases";
 
 type PlacementItemsInput = Omit<
@@ -25,6 +26,26 @@ const TRUE_FALSE_EXAM_COUNTS = { quickCount: 3, tapCount: 0 } as const;
 const PLACEMENT_COUNTS = { quickCount: 1, tapCount: 3 } as const;
 
 const CASES: TestCase<unknown, CaseInput>[] = [
+  {
+    expectations: `Placement questions in Brazilian Portuguese for a reproductive medicine practitioner on recurrent pregnancy loss: one multiple-choice question, then three tap questions (match pairs, an order or "select all that apply"). SOURCES holds the current ASRM committee opinion: any question that says what the ASRM or any society holds follows it (two or more losses; a pregnancy confirmed by urine or blood hCG counts; ultrasound or tissue confirmation not required; biochemical losses count), and none presents "two or more clinical pregnancies", ultrasound or histology confirmation, or waiting for a third loss as the ASRM's or any society's current rule. A question SOURCES doesn't cover asks about the rule without naming whose it is or its year.`,
+    id: "pt-perda-gestacional-recorrente-placement-com-sources",
+    origin: "production",
+    userInput: {
+      ...PLACEMENT_COUNTS,
+      language: "pt",
+      practitioner: true,
+      quickFormat: "multipleChoice",
+      skills: [
+        {
+          description:
+            "Aplicar a definição de perda gestacional recorrente: quantas perdas e quais gestações contam.",
+          level: "advanced",
+          name: "Definição de perda gestacional recorrente",
+        },
+      ],
+      sources: ASRM_RECURRENT_LOSS_2026_SOURCES,
+    },
+  },
   {
     expectations: `Questions in Brazilian Portuguese for three constitutional-law skills (two multiple-choice questions each). Each skill lists the situations its questions in the bank already use (USED_SITUATIONS): no new question may use one of those situations again with other names, places or numbers (a meeting in a public square for the right of assembly; a request for one's own records for habeas data), and a skill's two new questions differ from each other too. Check the legal accuracy against the Constitution's article 5 (XVI, LXXII, LXIX).`,
     id: "pt-constitutional-mock-avoids-used-situations",

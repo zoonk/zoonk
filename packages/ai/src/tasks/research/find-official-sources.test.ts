@@ -144,6 +144,47 @@ describe(findOfficialSources, () => {
     expect(exam.data.board).toBe("Cebraspe");
   });
 
+  it("keeps a guideline's edition when its title doesn't name it, so two editions never read alike", async () => {
+    const guideline = {
+      documentType: "documentation",
+      kind: "official",
+      publisher: "ESHRE",
+      reason: "Current guideline",
+      url: "https://www.eshre.eu/guidelines/rpl.pdf",
+    };
+
+    vi.mocked(generateText).mockResolvedValue({
+      ...createGenerateTextResult({
+        documents: [
+          { ...guideline, edition: "Update 2022", title: "Recurrent pregnancy loss" },
+          {
+            ...guideline,
+            edition: "Update 2022",
+            title: "Recurrent pregnancy loss: an update in 2022",
+          },
+        ],
+        officialFound: true,
+      }),
+      sources: [{ url: "https://www.eshre.eu/" }],
+    } as never);
+
+    const { data } = await findOfficialSources({
+      plan: {
+        country: "ZZ",
+        name: "ESHRE: Recurrent pregnancy loss",
+        officialDomains: ["eshre.eu"],
+        queries: ["ESHRE recurrent pregnancy loss guideline"],
+      },
+      readPage,
+      topic: "guideline",
+    });
+
+    expect(data.documents.map(({ edition, title }) => ({ edition, title }))).toStrictEqual([
+      { edition: "Update 2022", title: "Recurrent pregnancy loss" },
+      { edition: null, title: "Recurrent pregnancy loss: an update in 2022" },
+    ]);
+  });
+
   it("asks for copies on other sites of the documents that couldn't be downloaded", async () => {
     const plan = {
       country: "BR",

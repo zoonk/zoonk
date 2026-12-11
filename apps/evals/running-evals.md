@@ -249,11 +249,12 @@ Classifiers still need about 85% accuracy in English and in Portuguese. Case cou
 
 ## Latency Budgets
 
-A model can win a task only when it meets the task's latency budget, which the task's `priorities` reuse. Budgets are tight where learners wait on the answer and absent for work made ahead of time:
+A model can win a task only when it meets the task's latency budget, which the task's `priorities` reuse. Within the budget the wait never holds a model back: a slower one that's more right, or as right for less, wins, and seconds saved only buy misses through the trade. Budgets are tight where learners wait on the answer and absent for work made ahead of time:
 
 | Task                | p50  | p95  | Why                                                                                                                |
 | ------------------- | ---- | ---- | ------------------------------------------------------------------------------------------------------------------ |
 | `quick-explanation` | 12 s | 18 s | The first screen should show in about 20 seconds, and the generality check, the save and the page load come on top |
+| `understand-goal`   | 3 s  | 5 s  | The first wait after a new learner types their goal; a wrong reading costs them more than a second does            |
 
 Measure latency with `--fresh` when nothing else is running.
 

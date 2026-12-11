@@ -5,10 +5,11 @@ import {
   formatMaterialPages,
   rankPages,
   toSourcePages,
+  toTerms,
 } from "./material-pages";
 
-/** What a lesson's planner, writer, reviewer and fixer read of its laws, labels included. */
-const LESSON_LAW_CHARACTERS = 12_000;
+/** What a lesson's planner, writer, reviewer and fixer read of its laws and guidelines, labels included. */
+export const LESSON_LAW_CHARACTERS = 12_000;
 
 export type LawPage = {
   /** Null for a text that isn't written in articles. */
@@ -45,6 +46,27 @@ function toPageLabel(page: MaterialPage): string {
   return `${page.unit} ${page.ref.split(":").at(-1)}`;
 }
 
+/** A guideline isn't written in articles, so a numbered list in it is never read as one. */
+function toGuidelinePages({ index, source }: { index: number; source: MaterialSource }): LawPage[] {
+  return toSourcePages({ index, source }).map((page) => ({
+    article: null,
+    label: toPageLabel(page),
+    page,
+  }));
+}
+
+export function toLinkedSourcePages({
+  index,
+  isGuideline,
+  source,
+}: {
+  index: number;
+  isGuideline: boolean;
+  source: MaterialSource;
+}): LawPage[] {
+  return isGuideline ? toGuidelinePages({ index, source }) : toLawPages({ index, source });
+}
+
 /** A law's article pages, or its ordinary pages when it isn't written in articles. */
 export function toLawPages({
   index,
@@ -65,10 +87,11 @@ export function toLawPages({
 }
 
 export type LawToSelect = {
+  isGuideline?: boolean;
   /** Articles the lesson is about, such as "Art. 4º"; they only pick text. */
   hints: readonly string[];
   pages: readonly LawPage[];
-  /** In the law's language, which can differ from the lesson's. */
+  /** In the source's language, which can differ from the lesson's. */
   terms: readonly string[];
 };
 
@@ -97,6 +120,8 @@ function toUnits({ law, pages }: { law: number; pages: readonly LawPage[] }): La
   );
 }
 
+type RankedUnit = { score: number; unit: LabeledUnit };
+
 function rankUnits({ query, units }: { query: string; units: readonly LabeledUnit[] }) {
   return rankPages({ minShared: 0, pages: units, query }).map(({ page, score }) => ({
     score,
@@ -104,14 +129,92 @@ function rankUnits({ query, units }: { query: string; units: readonly LabeledUni
   }));
 }
 
-function add({ selection, units }: { selection: Selection; units: readonly LabeledUnit[] }) {
-  return units.reduce<Selection>(
-    (current, unit) =>
-      current.chosen.has(unit) || unit.cost > current.left
-        ? current
-        : { chosen: new Set([...current.chosen, unit]), left: current.left - unit.cost },
-    selection,
+/** Below this share of the best page's score, a guideline's page states little the lesson needs. */
+const MIN_GUIDELINE_SHARE = 0.25;
+
+/**
+ * A word counts more the fewer pages hold it, so a cover, a contents page or an abstract in another
+ * language never wins on the subject's name.
+ */
+function rankGuidelineUnits({
+  query,
+  terms,
+  units,
+}: {
+  query: string;
+  terms: readonly string[];
+  units: readonly LabeledUnit[];
+}): RankedUnit[] {
+  const pageWords = units.map((unit) => toTerms(unit.text));
+
+  const weights = [...toTerms(terms.length > 0 ? terms.join(" ") : query)].flatMap((word) => {
+    const holding = pageWords.filter((words) => words.has(word)).length;
+    return holding > 0 ? [{ weight: Math.log((units.length + 1) / holding), word }] : [];
+  });
+
+  const scored = units.map((unit, index) => ({
+    score: weights
+      .filter(({ word }) => pageWords[index]?.has(word))
+      .reduce((sum, { weight }) => sum + weight, 0),
+    unit,
+  }));
+
+  const best = Math.max(0, ...scored.map(({ score }) => score));
+
+  return scored
+    .filter(({ score }) => score > 0 && score >= best * MIN_GUIDELINE_SHARE)
+    .toSorted((first, second) => second.score - first.score);
+}
+
+/** Each text's scores as shares of its best, so every linked text's best pages come first. */
+function toShares(ranked: readonly RankedUnit[]): RankedUnit[] {
+  const best = Math.max(0, ...ranked.map(({ score }) => score));
+  return ranked.map(({ score, unit }) => ({ score: best > 0 ? score / best : 0, unit }));
+}
+
+function toQuery({ law, query }: { law: LawToSelect; query: string }): string {
+  return [query, ...law.terms].join(" ");
+}
+
+function rankLaw({
+  law,
+  query,
+  units,
+}: {
+  law: LawToSelect;
+  query: string;
+  units: readonly LabeledUnit[];
+}): RankedUnit[] {
+  return toShares(
+    law.isGuideline
+      ? rankGuidelineUnits({ query, terms: law.terms, units })
+      : rankUnits({ query: toQuery({ law, query }), units }),
   );
+}
+
+type FollowUnit = (unit: LabeledUnit) => LabeledUnit | null;
+
+function addOne({ selection, unit }: { selection: Selection; unit: LabeledUnit }): Selection {
+  return selection.chosen.has(unit) || unit.cost > selection.left
+    ? selection
+    : { chosen: new Set([...selection.chosen, unit]), left: selection.left - unit.cost };
+}
+
+function add({
+  follow = () => null,
+  selection,
+  units,
+}: {
+  follow?: FollowUnit;
+  selection: Selection;
+  units: readonly LabeledUnit[];
+}) {
+  return units.reduce<Selection>((current, unit) => {
+    const added = addOne({ selection: current, unit });
+    const next = added === current ? null : follow(unit);
+
+    return next ? addOne({ selection: added, unit: next }) : added;
+  }, selection);
 }
 
 /** The hinted article in the text's first part that has it: "Art. 1" of the law, not of an amendment. */
@@ -148,13 +251,10 @@ function addHinted({
   return add({ selection, units: rankUnits({ query, units }).map(({ unit }) => unit) });
 }
 
-function toQuery({ law, query }: { law: LawToSelect; query: string }): string {
-  return [query, ...law.terms].join(" ");
-}
-
 /**
- * The labels each law's lesson reads: its hinted articles whole first, then the pages sharing the
- * most terms with the lesson, within the lesson's budget.
+ * The labels each law's lesson reads, in the order picked: its hinted articles whole first, then
+ * its pages ranked by the lesson's terms, every text's best before any text's next, within the
+ * lesson's budget.
  */
 export function selectLawArticles({
   laws,
@@ -182,9 +282,7 @@ export function selectLawArticles({
   );
 
   const ranked = laws
-    .flatMap((law, index) =>
-      rankUnits({ query: toQuery({ law, query }), units: units[index] ?? [] }),
-    )
+    .flatMap((law, index) => rankLaw({ law, query, units: units[index] ?? [] }))
     .toSorted(
       (first, second) =>
         second.score - first.score ||
@@ -192,21 +290,27 @@ export function selectLawArticles({
         first.unit.position - second.unit.position,
     );
 
-  const { chosen } = add({ selection: hinted, units: ranked.map(({ unit }) => unit) });
+  // A guideline's recommendation often continues past the page its terms are on.
+  const follow: FollowUnit = (unit) =>
+    laws[unit.law]?.isGuideline ? (units[unit.law]?.[unit.position + 1] ?? null) : null;
 
-  return units.map((lawUnits) =>
-    lawUnits.filter((unit) => chosen.has(unit)).map((unit) => unit.label),
+  const { chosen } = add({ follow, selection: hinted, units: ranked.map(({ unit }) => unit) });
+  const picked = [...chosen];
+
+  return laws.map((_, index) =>
+    picked.filter((unit) => unit.law === index).map((unit) => unit.label),
   );
 }
 
-/** The pages of `labels`, read from the law's current text. */
-export function pickLawPages({
+/** How much of the lesson's budget the pages of `labels` take, as `selectLawArticles` counts it. */
+export function measureLawPages({
   labels,
   pages,
 }: {
   labels: readonly string[];
   pages: readonly LawPage[];
-}): MaterialPage[] {
-  const picked = new Set(labels);
-  return pages.filter((page) => picked.has(page.label)).map((page) => page.page);
+}): number {
+  return toUnits({ law: 0, pages })
+    .filter((unit) => labels.includes(unit.label))
+    .reduce((total, unit) => total + unit.cost, 0);
 }

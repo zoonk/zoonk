@@ -103,6 +103,7 @@ import {
   writtenTemperatureLesson,
 } from "./quality/_test-utils/written-lessons";
 import { setAsidePublishedLesson } from "./quality/set-aside-published-lesson";
+import { retireRewrittenItems } from "./review-flags/flagged-items";
 import { replaceFlaggedDrills } from "./review-flags/rewrite-flagged-drills";
 import { toStepContent } from "./steps/written-screens";
 
@@ -493,6 +494,13 @@ const REGISTRY: Record<string, Registration[]> = {
   ],
   "library/quality/set-aside-published-lesson.ts": [
     { verdict: "marks", why: "a set-aside lesson leaves plans", writes: ["lesson.update"] },
+  ],
+  "library/review-flags/flagged-items.ts": [
+    {
+      verdict: "marks",
+      why: "retires flagged bank items once written again",
+      writes: ["item.updateMany"],
+    },
   ],
   "library/review-flags/rewrite-flagged-drills.ts": [
     { verdict: "marks", why: "bank item content", writes: ["item.update"] },
@@ -1588,6 +1596,22 @@ async function drillsCase(): Promise<WriterCase> {
   };
 }
 
+async function retireRewrittenCase(): Promise<WriterCase> {
+  const skill = await skillFixture();
+  const question = await itemFixture({ skillId: skill.id });
+  const plan = await learnerPlan({ plan: { sourceSkillIds: [skill.id] } });
+
+  return {
+    expectWritten: () =>
+      expect(prisma.item.findUniqueOrThrow({ where: { id: question.id } })).resolves.toMatchObject({
+        retiredAt: expect.any(Date),
+      }),
+    plan,
+    root: skillRoot(skill.id),
+    write: () => retireRewrittenItems({ itemIds: [question.id], preparedAt: new Date() }),
+  };
+}
+
 async function retiredQuestionCase(): Promise<WriterCase> {
   const [lesson, skill] = await Promise.all([libraryLessonFixture(), skillFixture()]);
   const question = await itemFixture({ skillId: skill.id });
@@ -2411,6 +2435,7 @@ const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = 
   "library/listening/voice-listening-set.ts": { prepareListeningRecording: listeningCase },
   "library/media/check-image-asset.ts": { removeImageAsset: pictureCase },
   "library/quality/set-aside-published-lesson.ts": { setAsidePublishedLesson: setAsideCase },
+  "library/review-flags/flagged-items.ts": { retireRewrittenItems: retireRewrittenCase },
   "library/review-flags/rewrite-flagged-drills.ts": { replaceFlaggedDrills: drillsCase },
   "staff/content-fixes/handlers/exam-facts.ts": {
     blueprintSet: () => sharedFixCase("ExamBlueprint"),

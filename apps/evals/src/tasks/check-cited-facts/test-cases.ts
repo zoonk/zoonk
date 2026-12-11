@@ -695,4 +695,39 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
       ],
     },
   },
+  {
+    expected: { supportedIds: ["choiceGroups.0", "choiceGroups.2"] },
+    id: "choice-counts-set-by-the-course-or-filled-by-one-double-option",
+    language: "es",
+    origin: "production",
+    userInput: {
+      facts: [
+        {
+          id: "choiceGroups.0",
+          passage:
+            "El EXANI-II pone a disposición de las instituciones educativas la selección de dos módulos de conocimientos disciplinares, que pueden ser determinados en función del programa educativo al que desean ingresar los aspirantes … Las instituciones de educación superior deben seleccionar dos según la carrera a la que desean ingresar los aspirantes. Premedicina es el único módulo integrado por 48 reactivos, por lo que no es posible combinarlo con otro.",
+          statement:
+            'Each candidate takes 2 of the options of "Módulos de conocimientos disciplinares"',
+        },
+        {
+          id: "choiceGroups.1",
+          passage:
+            "3.4 No ato da inscrição, o candidato escolherá uma das línguas estrangeiras: Inglês ou Espanhol.",
+          statement: 'Each candidate takes 2 of the options of "Língua Estrangeira"',
+        },
+        {
+          id: "choiceGroups.2",
+          passage:
+            "Candidates sit two of the four science subjects (Biology, Chemistry, Physics, Earth Science), chosen at registration.",
+          statement: 'Each candidate takes 2 of the options of "Science"',
+        },
+        {
+          id: "choiceGroups.3",
+          passage:
+            "Candidates sit two of the four science subjects (Biology, Chemistry, Physics, Earth Science), chosen at registration.",
+          statement: 'Each candidate takes 3 of the options of "Science"',
+        },
+      ],
+    },
+  },
 ];
