@@ -1,5 +1,8 @@
 {
-  "compilerOptions": { "paths": { "@zoonk/ui/*": ["./src/*"] } },
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "paths": { "@zoonk/ui/*": ["./src/*"] }
+  },
   "exclude": ["node_modules", "dist"],
   "extends": "@zoonk/tsconfig/react-library.json",
   "include": ["."]

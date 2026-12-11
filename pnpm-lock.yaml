@@ -1695,6 +1695,9 @@ importers:
       cn:
         specifier: 0.5.2
         version: 0.5.2
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       flag-icons:
         specifier: 7.6.0
         version: 7.6.0
@@ -10160,7 +10163,7 @@ snapshots:
     dependencies:
       '@neon/config': 1.14.17
       '@vercel/nft': 1.11.20(rollup@4.70.0)(supports-color@10.2.2)
-      esbuild: 0.28.1
+      esbuild: 0.28.2
       fflate: 0.8.3
     transitivePeerDependencies:
       - encoding
@@ -13564,6 +13567,7 @@ snapshots:
       '@esbuild/win32-arm64': 0.28.1
       '@esbuild/win32-ia32': 0.28.1
       '@esbuild/win32-x64': 0.28.1
+    optional: true
 
   esbuild@0.28.2:
     optionalDependencies:

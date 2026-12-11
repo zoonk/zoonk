@@ -1,0 +1,117 @@
+import { createHash } from "node:crypto";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { importGraph, reachableSources } from "./graph.ts";
+import { type Marker, findMarkers, toPosix } from "./markers.ts";
+
+export { findMarkers } from "./markers.ts";
+
+/** Where a production build writes each marked page's stylesheet and the manifest the server reads. */
+export const PAGE_STYLES_DIR = ".page-styles";
+
+const NAME_HASH_LENGTH = 8;
+
+/** The workspace files each marked page or layout can render, as absolute paths. */
+export async function planPageStyles({ appRoot, markers }: { appRoot: string; markers: Marker[] }) {
+  const appDir = join(appRoot, "src", "app");
+  const entryOf = (routeFile: string) => toPosix(relative(appRoot, join(appDir, routeFile)));
+  const routeFiles = new Set(markers.flatMap((marker) => marker.routeFiles));
+  const entries = [...routeFiles].map((file) => entryOf(file));
+  const metafile = await importGraph({ appRoot, entries });
+  const texts = new Map<string, string>();
+
+  return markers.map((marker) => {
+    const sources = marker.routeFiles.flatMap((routeFile) =>
+      reachableSources({ appRoot, entry: entryOf(routeFile), metafile, texts }),
+    );
+
+    return { file: marker.file, sources: [...new Set(sources)].toSorted() };
+  });
+}
+
+/** A stylesheet with the app's theme and only these files' classes, so its rules come in the full sheet's order. */
+export function sheetEntry({
+  from,
+  sources,
+  theme,
+}: {
+  from: string;
+  sources: string[];
+  theme: string;
+}) {
+  const lines = sources.map((file) => `@source "${toPosix(relative(from, file))}";`);
+  return [`@import "${toPosix(relative(from, theme))}";`, "", ...lines, ""].join("\n");
+}
+
+function sheetName(file: string) {
+  const readable = file
+    .replace(/\/(?:page|layout)\.tsx$/u, "")
+    .replaceAll(/[^a-z0-9]+/giu, "-")
+    .replaceAll(/^-|-$/gu, "");
+
+  const hash = createHash("sha256").update(file).digest("hex").slice(0, NAME_HASH_LENGTH);
+  return `${readable || "root"}-${hash}.css`;
+}
+
+type PageStylesOptions = {
+  /** The app's folder, holding `next.config.ts`. */
+  appRoot: string;
+  /** The stylesheet every screen of the app uses, with the theme and every source. */
+  fullSheet: string;
+  /** The same stylesheet without its sources: each page's sheet starts from it. */
+  theme: string;
+};
+
+/**
+ * Writes one stylesheet per `<PageStyles>` marker, holding only the classes its route files can
+ * render, and a manifest the server reads to link it. Runs in a production build; `next dev` keeps
+ * the full sheet.
+ */
+export async function writePageStyles({ appRoot, fullSheet, theme }: PageStylesOptions) {
+  const outDir = join(appRoot, PAGE_STYLES_DIR);
+  const markers = findMarkers(join(appRoot, "src", "app"));
+  const pages = markers.filter((marker) => !marker.root);
+  const plans = await planPageStyles({ appRoot, markers: pages });
+
+  rmSync(outDir, { force: true, recursive: true });
+  mkdirSync(outDir, { recursive: true });
+
+  const sheets = plans.map((plan) => {
+    const name = sheetName(plan.file);
+    const entry = sheetEntry({ from: outDir, sources: plan.sources, theme: join(appRoot, theme) });
+    writeFileSync(join(outDir, name), entry);
+    return { file: plan.file, name };
+  });
+
+  const fullImport = toPosix(relative(outDir, join(appRoot, fullSheet)));
+  const roots = markers.filter((marker) => marker.root);
+
+  const manifest = [
+    `import fullSheet from "${fullImport}?url";`,
+    ...sheets.map((sheet, index) => `import sheet${index} from "./${sheet.name}?url";`),
+    "",
+    "export const FULL_SHEET = fullSheet;",
+    "export const PAGE_SHEETS = {",
+    ...roots.map((marker) => `  ${JSON.stringify(marker.file)}: fullSheet,`),
+    ...sheets.map((sheet, index) => `  ${JSON.stringify(sheet.file)}: sheet${index},`),
+    "};",
+    "",
+  ];
+
+  writeFileSync(join(outDir, "manifest.js"), manifest.join("\n"));
+  return sheets;
+}
+
+/**
+ * Aliases for an app that renders `PageStylesRoot`: `next dev` links every screen's sheet the usual
+ * way, through `import "#dev-styles"` in the root layout, and a build links the sheets
+ * `writePageStyles` made.
+ */
+export function pageStylesAliases({ dev, fullSheet }: { dev: boolean; fullSheet: string }) {
+  const empty = "@zoonk/ui/page-styles/empty";
+
+  return {
+    "#dev-styles": dev ? fullSheet : empty,
+    "#page-styles": dev ? empty : `./${PAGE_STYLES_DIR}/manifest.js`,
+  };
+}

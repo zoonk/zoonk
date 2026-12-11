@@ -26,6 +26,9 @@
     "./hooks/use-tick-count": "./src/hooks/use-tick-count.ts",
     "./hooks/use-voice-recorder": "./src/hooks/use-voice-recorder.ts",
     "./lib/*": "./src/lib/*.ts",
+    "./page-styles": "./src/page-styles/page-styles.tsx",
+    "./page-styles/build": "./src/page-styles/build.ts",
+    "./page-styles/empty": "./src/page-styles/empty.ts",
     "./patterns/buttons/submit-button": "./src/patterns/buttons/submit-button.tsx",
     "./patterns/links/pending-link": "./src/patterns/links/pending-link.tsx",
     "./styles/globals.css": "./src/styles/globals.css",
@@ -42,6 +45,7 @@
     "@zoonk/utils": "workspace:*",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
+    "esbuild": "0.28.2",
     "flag-icons": "7.6.0",
     "input-otp": "1.5.0",
     "react-infinite-scroll-hook": "6.0.1"

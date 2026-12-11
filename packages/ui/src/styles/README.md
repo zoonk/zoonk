@@ -13,6 +13,10 @@ Shared styles for all our applications.
 @source "../../../../packages/ui/src";
 ```
 
+## Each page's own sheet
+
+A first visit waits for every stylesheet in the head, so a page must not block on other screens' styles. An app whose full sheet is over the budget in `scripts/perf/styles.mts` (Main) renders `PageStylesRoot` (`../page-styles`) in its root layout, and each page renders `<PageStyles file="<its path under src/app>" />` in its shell, outside any `Suspense`. Its build writes a sheet per page from the files the page imports; a hard load blocks only on that one, and every screen's sheet loads right behind it for the pages and parts that come later. An `import()` that only loads code for a later tap (a dialog, a menu, a preload) is written `import(/* page-styles: later */ "…")`, so the page's sheet leaves it out. `next dev` links the full sheet as usual. `pnpm perf:styles` checks every app's sheets, and with `--built` what each document of a build blocks on and preloads.
+
 ## Themes
 
 There is one visual language. Its semantic tokens live in `globals.css`, with light and dark values; the `dark:` variant and the dark tokens follow the device's theme.
