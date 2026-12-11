@@ -38,7 +38,7 @@ function statedQuestions(section: StructureSection): number {
  * A notice can state only the exam's total ("240 itens" over two sittings): the objective
  * sections without their own count share what the stated counts leave, by their minutes.
  */
-function listCountedSections(structure: ExamStructure | null): StructureSection[] {
+export function listCountedSections(structure: ExamStructure | null): StructureSection[] {
   const sections = structure?.mock?.sections ?? [];
   const total = structure?.mock?.totalQuestions ?? null;
 
