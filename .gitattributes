@@ -51,3 +51,6 @@ apps/android/gradle/wrapper/gradle-wrapper.jar linguist-generated=true
 .agents/skills/vercel-optimize/** -whitespace linguist-generated=true
 .agents/skills/vercel-react-best-practices/** -whitespace linguist-generated=true
 .agents/skills/workflow/** -whitespace linguist-generated=true
+
+# PDFs are binary even when their bytes are ASCII; their cross-reference lines end in a space.
+*.pdf binary
