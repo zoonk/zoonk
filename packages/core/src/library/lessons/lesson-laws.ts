@@ -186,8 +186,8 @@ export async function linkLessonSources({
 
     const articles = selectLawArticles({
       laws: texts.map(({ found, source }, index) => ({
-        bringsNext: found.kind === "guideline",
         hints: found.articles,
+        isGuideline: found.kind === "guideline",
         pages: toLinkedPages({ index, source }),
         terms: found.searchTerms,
       })),
@@ -283,7 +283,7 @@ export async function moveLessonSourceLinks({
       );
 
     const [articles = []] = selectLawArticles({
-      laws: [{ bringsNext: isGuidelineSource(source), hints: [], pages, terms: link.searchTerms }],
+      laws: [{ hints: [], isGuideline: isGuidelineSource(source), pages, terms: link.searchTerms }],
       maxCharacters: Math.max(0, LESSON_LAW_CHARACTERS - used),
       query: toLessonQuery({
         lessonCanDo: link.lesson.canDo ?? undefined,

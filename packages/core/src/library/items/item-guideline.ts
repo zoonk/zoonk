@@ -42,7 +42,7 @@ export async function loadItemGuideline({
   });
 
   const [labels = []] = selectLawArticles({
-    laws: [{ bringsNext: true, hints: [], pages, terms: searchTerms }],
+    laws: [{ hints: [], isGuideline: true, pages, terms: searchTerms }],
     maxCharacters: ITEM_GUIDELINE_CHARACTERS,
     query,
   });

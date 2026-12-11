@@ -5,6 +5,7 @@ import {
   formatMaterialPages,
   rankPages,
   toSourcePages,
+  toTerms,
 } from "./material-pages";
 
 /** What a lesson's planner, writer, reviewer and fixer read of its laws and guidelines, labels included. */
@@ -91,10 +92,12 @@ export function toLawPages({
 
 export type LawToSelect = {
   /**
-   * Each picked page brings the one after it: a guideline's recommendation often continues past
-   * the section its terms are in.
+   * A guideline is read by its terms alone, which are in its language, and each word counts more
+   * the fewer of its pages hold it, so a cover, a contents page or an abstract in another language
+   * never wins on the subject's name. Only pages close to its best are read, and each brings the
+   * one after it: a recommendation often continues past the page its terms are on.
    */
-  bringsNext?: boolean;
+  isGuideline?: boolean;
   /** Articles the lesson is about, such as "Art. 4º"; they only pick text. */
   hints: readonly string[];
   pages: readonly LawPage[];
@@ -127,11 +130,75 @@ function toUnits({ law, pages }: { law: number; pages: readonly LawPage[] }): La
   );
 }
 
+type RankedUnit = { score: number; unit: LabeledUnit };
+
 function rankUnits({ query, units }: { query: string; units: readonly LabeledUnit[] }) {
   return rankPages({ minShared: 0, pages: units, query }).map(({ page, score }) => ({
     score,
     unit: page,
   }));
+}
+
+/** Below this share of the best page's score, a guideline's page states little the lesson needs. */
+const MIN_GUIDELINE_SHARE = 0.25;
+
+/**
+ * Each word's weight is how much it tells the pages apart: near nothing for a word on every page.
+ */
+function rankGuidelineUnits({
+  query,
+  terms,
+  units,
+}: {
+  query: string;
+  terms: readonly string[];
+  units: readonly LabeledUnit[];
+}): RankedUnit[] {
+  const pageWords = units.map((unit) => toTerms(unit.text));
+
+  const weights = [...toTerms(terms.length > 0 ? terms.join(" ") : query)].flatMap((word) => {
+    const holding = pageWords.filter((words) => words.has(word)).length;
+    return holding > 0 ? [{ weight: Math.log((units.length + 1) / holding), word }] : [];
+  });
+
+  const scored = units.map((unit, index) => ({
+    score: weights
+      .filter(({ word }) => pageWords[index]?.has(word))
+      .reduce((sum, { weight }) => sum + weight, 0),
+    unit,
+  }));
+
+  const best = Math.max(0, ...scored.map(({ score }) => score));
+
+  return scored
+    .filter(({ score }) => score > 0 && score >= best * MIN_GUIDELINE_SHARE)
+    .toSorted((first, second) => second.score - first.score);
+}
+
+/** Each text's scores as shares of its best, so every linked text's best pages come first. */
+function toShares(ranked: readonly RankedUnit[]): RankedUnit[] {
+  const best = Math.max(0, ...ranked.map(({ score }) => score));
+  return ranked.map(({ score, unit }) => ({ score: best > 0 ? score / best : 0, unit }));
+}
+
+function toQuery({ law, query }: { law: LawToSelect; query: string }): string {
+  return [query, ...law.terms].join(" ");
+}
+
+function rankLaw({
+  law,
+  query,
+  units,
+}: {
+  law: LawToSelect;
+  query: string;
+  units: readonly LabeledUnit[];
+}): RankedUnit[] {
+  return toShares(
+    law.isGuideline
+      ? rankGuidelineUnits({ query, terms: law.terms, units })
+      : rankUnits({ query: toQuery({ law, query }), units }),
+  );
 }
 
 type FollowUnit = (unit: LabeledUnit) => LabeledUnit | null;
@@ -193,13 +260,10 @@ function addHinted({
   return add({ selection, units: rankUnits({ query, units }).map(({ unit }) => unit) });
 }
 
-function toQuery({ law, query }: { law: LawToSelect; query: string }): string {
-  return [query, ...law.terms].join(" ");
-}
-
 /**
- * The labels each law's lesson reads: its hinted articles whole first, then the pages sharing the
- * most terms with the lesson, within the lesson's budget.
+ * The labels each law's lesson reads, in the order picked: its hinted articles whole first, then
+ * its pages ranked by the lesson's terms, every text's best before any text's next, within the
+ * lesson's budget.
  */
 export function selectLawArticles({
   laws,
@@ -227,9 +291,7 @@ export function selectLawArticles({
   );
 
   const ranked = laws
-    .flatMap((law, index) =>
-      rankUnits({ query: toQuery({ law, query }), units: units[index] ?? [] }),
-    )
+    .flatMap((law, index) => rankLaw({ law, query, units: units[index] ?? [] }))
     .toSorted(
       (first, second) =>
         second.score - first.score ||
@@ -238,12 +300,13 @@ export function selectLawArticles({
     );
 
   const follow: FollowUnit = (unit) =>
-    laws[unit.law]?.bringsNext ? (units[unit.law]?.[unit.position + 1] ?? null) : null;
+    laws[unit.law]?.isGuideline ? (units[unit.law]?.[unit.position + 1] ?? null) : null;
 
   const { chosen } = add({ follow, selection: hinted, units: ranked.map(({ unit }) => unit) });
+  const picked = [...chosen];
 
-  return units.map((lawUnits) =>
-    lawUnits.filter((unit) => chosen.has(unit)).map((unit) => unit.label),
+  return laws.map((_, index) =>
+    picked.filter((unit) => unit.law === index).map((unit) => unit.label),
   );
 }
 
@@ -260,7 +323,7 @@ export function measureLawPages({
     .reduce((total, unit) => total + unit.cost, 0);
 }
 
-/** The pages of `labels`, read from the law's current text. */
+/** The pages of `labels`, read from the law's current text in the order they were picked. */
 export function pickLawPages({
   labels,
   pages,
@@ -268,6 +331,18 @@ export function pickLawPages({
   labels: readonly string[];
   pages: readonly LawPage[];
 }): MaterialPage[] {
-  const picked = new Set(labels);
-  return pages.filter((page) => picked.has(page.label)).map((page) => page.page);
+  return [...new Set(labels)].flatMap((label) =>
+    pages.filter((page) => page.label === label).map((page) => page.page),
+  );
+}
+
+/** Each linked text's first pick, then each one's second, so a short read keeps every text's best. */
+export function interleaveLinkedPages(
+  linked: readonly (readonly MaterialPage[])[],
+): MaterialPage[] {
+  const longest = Math.max(0, ...linked.map((pages) => pages.length));
+
+  return Array.from({ length: longest }, (_, position) =>
+    linked.flatMap((pages) => pages[position] ?? []),
+  ).flat();
 }

@@ -2,7 +2,12 @@ import "server-only";
 import { DbNull, type Source, prisma } from "@zoonk/db";
 import { listProductPageIds } from "../../products/product-pages";
 import { lessonGoalsFilter, loadLessonMaterialPages } from "../../sources/goal-material";
-import { pickLawPages, toLawPages, toLinkedSourcePages } from "../../sources/law-pages";
+import {
+  interleaveLinkedPages,
+  pickLawPages,
+  toLawPages,
+  toLinkedSourcePages,
+} from "../../sources/law-pages";
 import {
   type MaterialPage,
   type MaterialSource,
@@ -124,11 +129,13 @@ async function loadLessonSourcePages({
     }),
   ]);
 
-  const lawPages = laws.flatMap(({ articles, source }, index) =>
-    pickLawPages({
-      labels: articles,
-      pages: toLinkedSourcePages({ index, isGuideline: source.topic === "guideline", source }),
-    }),
+  const lawPages = interleaveLinkedPages(
+    laws.map(({ articles, source }, index) =>
+      pickLawPages({
+        labels: articles,
+        pages: toLinkedSourcePages({ index, isGuideline: source.topic === "guideline", source }),
+      }),
+    ),
   );
 
   const pages = sources.flatMap((source, index) =>
