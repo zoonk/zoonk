@@ -85,11 +85,11 @@ export type LearnerSummaryDay = { goalId: string; localDate: string };
 export type LearnerSummaryPlaces = {
   /** Account-wide, unlike the active goal's places. */
   certificates: boolean;
-  completedLessons: boolean;
   exam: boolean;
+  /** The active goal has a completed or a saved lesson to list. */
+  lessons: boolean;
   mindMaps: boolean;
   readyMistakes: number;
-  savedLessons: boolean;
   speaking: boolean;
 };
 

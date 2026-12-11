@@ -14,13 +14,12 @@ import {
   TaskBody,
   getTaskAsideRootProps,
 } from "@zoonk/learn/_components/task-layout";
-import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
 import { WaitTopBarBack } from "@zoonk/learn/wait/wait-screen";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
-type LessonAbout = { description: string; estimatedMinutes?: number; title: string };
+type LessonAbout = { description: string; title: string };
 
 export function LessonRouteFrame({
   children,
@@ -36,11 +35,7 @@ export function LessonRouteFrame({
   lesson: LessonAbout;
 }) {
   const t = useExtracted();
-  const formatDuration = useFormatDuration();
   const asideRoot = getTaskAsideRootProps();
-
-  const minutes =
-    lesson.estimatedMinutes === undefined ? undefined : formatDuration(lesson.estimatedMinutes);
 
   return (
     <div
@@ -79,7 +74,7 @@ export function LessonRouteFrame({
 
       {footer}
 
-      <TaskAside label={t("About this lesson")} meta={minutes} title={t("About this lesson")} />
+      <TaskAside label={t("About this lesson")} title={t("About this lesson")} />
     </div>
   );
 }

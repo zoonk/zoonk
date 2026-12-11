@@ -156,38 +156,3 @@ private struct LevelRangeBar: View {
     .accessibilityHidden(true)
   }
 }
-
-/// Main's `TestOutResult`: what a level's test-out skipped, or that the level stays.
-struct LevelTestOutResult: View {
-  let view: LevelTestOut
-  let isSaving: Bool
-  let failed: Bool
-  var undo: PlacementResultUndo?
-  let onDone: () -> Void
-
-  var body: some View {
-    let lessons = view.result?.lessonsSkipped ?? 0
-
-    TestOutcome(
-      title: lessons > 0
-        ? Text(PlacementTestCopy.lessonsSkipped(undo?.restored == nil ? lessons : 0))
-        : Text(
-          "\(view.level) stays in your plan", tableName: "Onboarding",
-          comment:
-            "After a level's test-out that skipped nothing, such as \"B2 stays in your plan\""
-        ),
-      description: undo?.restored
-        ?? (view.total == 0
-          ? Text(
-            "There aren't enough questions for \(view.level) yet.", tableName: "Onboarding",
-            comment: "After a level's test-out that had too few questions to check, such as B2")
-          : lessons > 0
-            ? Text(PlacementTestCopy.knownLessons(lessons))
-            : Text(
-              "Your lessons keep adjusting as you answer.", tableName: "Onboarding")),
-      continueLabel: Text(TestCopy.done),
-      undo: undo, isSaving: isSaving, failed: failed, onContinue: onDone
-    )
-    .announcesStatus(undo?.announcement)
-  }
-}

@@ -23,7 +23,7 @@ type StudyBlockKind = "checkpoint" | "learn" | "practice" | "produce" | "review"
 type MasteryState = "learning" | "mastered" | "new" | "solid";
 type MistakeCause = "gap" | "guess" | "misread" | "time" | "trap";
 type MemoryCategory = "background" | "context" | "goals" | "learning" | "preferences" | "routine";
-type InsightKind = "plan_change" | "tip";
+type InsightKind = "tip";
 type SpokenTakeSurface = "lesson" | "replay" | "review";
 type ConversationKind = "checkpoint" | "exam_speaking" | "practice" | "speaking_mock";
 
@@ -174,8 +174,6 @@ type LearningEvents = {
     skill_id: string;
   };
   "Skill Level Changed": { from_state: MasteryState; skill_id: string; to_state: MasteryState };
-  /** `score` is the percent of answers right. */
-  "Test-out Taken": { chapter_id: string; passed: boolean; score: number };
   "Tutor Asked":
     | { chapter_id: string; scope: "chapter" }
     | { goal_id: string; scope: "plan" }
@@ -194,7 +192,6 @@ type LearningEvents = {
 
 type MemoryEvents = {
   "Insight Shown": { insight: InsightKind };
-  "Insight Undone": { insight: InsightKind };
   "Memory Updated": {
     category: MemoryCategory;
     change: "added" | "deleted" | "updated";
@@ -325,7 +322,7 @@ export type ServerAnalyticsEvent =
 
 export type TrackEvent = (event: AnalyticsEvent, options?: TrackOptions) => void;
 
-export const INSIGHT_EVENT_KINDS = { planChange: "plan_change", tip: "tip" } as const;
+export const INSIGHT_EVENT_KINDS = { tip: "tip" } as const;
 
 /** A call's kind as its events name it. */
 export const CONVERSATION_EVENT_KINDS = {

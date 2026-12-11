@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "language_alphabet_anytime": "082f58734130631b412053dcdf2f576cfe0c405e6551144a2dd57268f87dc939",
-  "language_alphabet_first_lesson": "775e3745420d5fc6f92ea15d78f7b176bd777faf48b928707493776834c34939",
+  "language_alphabet_anytime": "d8286df46f56ba9e0f081425bb604d53214c7779b1bffb963d951b78c7228a83",
+  "language_alphabet_first_lesson": "caddbaf2f9254274a6dd00cbf0218cb4c2d1cecbece872613dcef0a758fd170c",
   "language_alphabet_skip": "24c929d940b9746258715ce027de885115f02b73599606efdd826328137025a4",
   "language_alphabet_skip_failed": "479b49a890ea9a15e946b6907ecb64522e71ca7300b279245e568fb51564a511",
   "language_can_already": "639d161e6ab0910dc590a5ea22647fa09c4d7b71f77a04474b4387a9b159e7c5",
@@ -18,10 +18,10 @@
   "language_estimate_writing": "59429239dba07b40ae536c17264fe5659b2737d5fcbce3e0b299d46ca9e69b9d",
   "language_estimates_note": "74c51b0dabd711d4a6c3cf4447d0f669016daecf1f73f8bec44e238afaf84afd",
   "language_estimates_rose": "312176d0d5f9410b392daf3f27bc0463cadf24cb6a4764b1d6b361d2cbd23167",
-  "language_level_down": "b4d8766e4117a9e16b76b83be22aece019398c9a201bddc9ffc9c9a066744625",
+  "language_level_down": "d427ede34c55f2d478ac10c143fd8b54f1115b03548256d673dc145780f858b4",
   "language_level_goal": "4f8b07bb983c8b2f6941b4fa64cec3dbc100ee95a16566707dd5a60782333519",
   "language_level_toward_goal": "6b7d9da9fa0d720701c192134338c1fa21c63f656fdabbd43ab8f27a2e6e0142",
-  "language_level_up": "ee7db36529f4552d4a758dece6aa2bbf91d04a936e5eeb701c85990de190feb9",
+  "language_level_up": "0835803a587ed5377dc5ffe144354764ad3355a36b0320000be449a4ea6ca7da",
   "language_levels_move": "19a1ef9440cc84f14517d366b679ff9817b3954a8ecd0886fe3865570ae8a7a5",
   "language_pattern_noticed": "9642a1748adf301c121d6854f75f930e97167a90c01baf2ee2838e827870c283",
   "language_pattern_typos": "940d9d0fd9d278cc04d979a227d87f75bd72d55fad57a874a271e1c39cd7419a",
@@ -84,21 +84,21 @@
     <string name="language_estimate_listening">Geschätztes Level im Hören: %1$s</string>
     <string name="language_estimate_speaking">Geschätztes Level im Sprechen: %1$s</string>
     <string name="language_estimate_writing">Geschätztes Level im Schreiben: %1$s</string>
-    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since the level test". -->
+    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started". -->
     <string name="language_estimate_trend">%1$s, %2$s</string>
-    <!-- Read by TalkBack after a skill's level that went up since the learner's first level test. -->
-    <string name="language_level_up">seit dem Einstufungstest gestiegen</string>
-    <!-- Read by TalkBack after a skill's level that went down since the learner's first level test. -->
-    <string name="language_level_down">seit dem Einstufungstest gesunken</string>
+    <!-- Read by TalkBack after a skill's level that went up since the learner started. -->
+    <string name="language_level_up">seit deinem Start gestiegen</string>
+    <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
+    <string name="language_level_down">seit deinem Start gesunken</string>
     <string name="language_levels_move">Deine Level verändern sich beim Üben. Sie werden jede Woche genauer.</string>
     <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
     <string name="language_estimates_note">Diese Einschätzungen bestimmen, wie schwer die Übungen sind. Für Zertifikate zählen die abgeschlossenen Lektionen in deinem Plan.</string>
-    <!-- One skill's estimate rose since the level test. %1$s is a CEFR level, such as "B2". -->
+    <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
     <string name="language_estimate_rose_reading">Dein geschätztes Level im Lesen ist auf %1$s gestiegen</string>
     <string name="language_estimate_rose_listening">Dein geschätztes Level im Hören ist auf %1$s gestiegen</string>
     <string name="language_estimate_rose_speaking">Dein geschätztes Level im Sprechen ist auf %1$s gestiegen</string>
     <string name="language_estimate_rose_writing">Dein geschätztes Level im Schreiben ist auf %1$s gestiegen</string>
-    <!-- The count is how many skills' estimates rose since the level test, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
+    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
     <plurals name="language_estimates_rose">
         <item quantity="one">Die geschätzten Level für %1$s sind gestiegen</item>
         <item quantity="other">Die geschätzten Level für %1$s sind gestiegen</item>
@@ -117,11 +117,9 @@
         <item quantity="one">Sag %d Wort noch einmal</item>
         <item quantity="other">Sag %d Wörter noch einmal</item>
     </plurals>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_lesson">Deine erste Lektion · %1$s</string>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_anytime">Jederzeit üben · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
+    <string name="language_alphabet_first_lesson">Deine erste Lektion</string>
+    <string name="language_alphabet_anytime">Jederzeit üben</string>
     <string name="language_alphabet_skip">Ich kann das schon lesen</string>
     <string name="language_alphabet_skip_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->

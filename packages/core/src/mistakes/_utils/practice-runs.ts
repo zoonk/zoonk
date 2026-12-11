@@ -160,6 +160,7 @@ export function loadCountedRuns(
       endedAt: true,
       id: true,
       incorrectAnswers: true,
+      localDate: true,
       seconds: true,
     },
     where: { endedAt: { gte: since }, lessonKind: MISTAKE_PRACTICE_LEDGER_KIND, userId },
@@ -168,7 +169,7 @@ export function loadCountedRuns(
 
 type CountedRun = Awaited<ReturnType<typeof loadCountedRuns>>[number];
 
-/** Counted answers are excluded; overlapping answers identify the existing run to extend. */
+/** Counted answers are excluded; the newest run sharing an answer is the one to extend. */
 export async function matchRun(
   tx: TransactionClient,
   {
@@ -180,7 +181,7 @@ export async function matchRun(
   const credited = answers.filter((answer) => answer.evidence === "replay");
   const ids = new Set(credited.map((answer) => answer.id));
   const counted = new Set(runs.flatMap((run) => readRunAnswerIds(run)));
-  const run = runs.find((candidate) => readRunAnswerIds(candidate).some((id) => ids.has(id)));
+  const run = runs.findLast((candidate) => readRunAnswerIds(candidate).some((id) => ids.has(id)));
   const fresh = credited.filter((answer) => !counted.has(answer.id));
   const members = new Set([...(run ? readRunAnswerIds(run) : []), ...fresh.map(({ id }) => id)]);
 

@@ -8,7 +8,6 @@ import { type WrittenLesson, type WrittenScreen } from "./written-lesson-schema"
 import type * as Ai from "ai";
 
 /** Where the schema the answer follows starts, after the fix's rules. */
-const OUTPUT_FORMAT = "\n\n# Output format";
 
 vi.mock("./lesson-writer.prompt.md", () => ({ default: "" }));
 vi.mock("../items/item-rules/typed-question.prompt.md", () => ({ default: "" }));
@@ -134,10 +133,8 @@ describe(fixLessonDraft, () => {
       }),
     );
 
-    const { data, userPrompt } = await fix({ screenCount: 3 });
+    const { data } = await fix({ screenCount: 3 });
 
-    expect(userPrompt).toContain("Screen 2 (automatic check): Too long.");
-    expect(userPrompt).toContain("\nMONEY: $2,400.00 or $2,400\n");
     expect(data.changedScreens).toStrictEqual([1]);
 
     expect(data.lesson).toStrictEqual({
@@ -168,7 +165,7 @@ describe(fixLessonDraft, () => {
     });
   });
 
-  it("reads the typed answers' rules and schema only for a lesson whose learners' exams ask written answers", async () => {
+  it("asks for typed answers only for a lesson whose learners' exams ask written answers", async () => {
     vi.mocked(generateText).mockResolvedValue(
       createGenerateTextResult({ screens: [], summary: null }),
     );
@@ -178,39 +175,8 @@ describe(fixLessonDraft, () => {
       fix({ screenCount: 3, shortAnswers: true }),
     ]);
 
-    expect(picked.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe("Fix the lesson.\nKeep the rest.");
-
-    expect(written.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Fix the lesson.\nFix typed answers.\nKeep the rest.",
-    );
-
     expect(picked.systemPrompt).not.toContain('"const":"typedAnswer"');
     expect(written.systemPrompt).toContain('"const":"typedAnswer"');
-  });
-
-  it("tells the fix the mock's cases only when there are some", async () => {
-    vi.mocked(generateText).mockResolvedValue(
-      createGenerateTextResult({ screens: [], summary: null }),
-    );
-
-    const [plain, noneUsed, used] = await Promise.all([
-      fix({ screenCount: 3 }),
-      fix({ screenCount: 3, usedSituations: [] }),
-      fix({ screenCount: 3, usedSituations: ["Ana splits a bill."] }),
-    ]);
-
-    expect([noneUsed.systemPrompt, noneUsed.userPrompt]).toStrictEqual([
-      plain.systemPrompt,
-      plain.userPrompt,
-    ]);
-
-    expect(plain.userPrompt).not.toContain("USED_SITUATIONS");
-
-    expect(used.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Fix the lesson.\nAvoid the mock's cases.\nKeep the rest.",
-    );
-
-    expect(used.userPrompt).toContain("\nUSED_SITUATIONS:\n  - Ana splits a bill.\n");
   });
 
   it("drops a check's extra wrong option instead of failing the fix", async () => {

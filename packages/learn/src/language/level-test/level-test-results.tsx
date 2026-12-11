@@ -19,7 +19,6 @@ import { type TestPressed } from "../../placement-test/test-offer";
 import { useSkippedLessonsSentences } from "../../plan/use-skipped-lessons-sentences";
 import { useResultUndo } from "../../questions/undo-button";
 import { LevelRanges } from "./level-test-parts";
-import { type TestOutView } from "./level-test-phase";
 
 export type OwnLanguage = { language: string; onSwitch: (language: string) => void };
 
@@ -146,54 +145,5 @@ function LevelResultLead({ result, undone }: { result: LevelTestResult | null; u
     <OnboardingDescription role="status">
       {undone ? back(result?.lessonsSkipped ?? 0) : sentence(result)}
     </OnboardingDescription>
-  );
-}
-
-export function TestOutResult({
-  onDone,
-  onUndo,
-  pressed,
-  view,
-}: {
-  onDone: () => void;
-  onUndo: (changeId: string) => Promise<boolean>;
-  pressed: TestPressed;
-  view: TestOutView;
-}) {
-  const t = useExtracted();
-  const lessons = view.result?.lessonsSkipped ?? 0;
-  const sentences = useSkippedLessonsSentences();
-  const unchecked = view.total === 0;
-
-  const { button, pending, undone } = useResultUndo({
-    changeId: lessons > 0 ? view.result?.changeId : null,
-    onUndo,
-  });
-
-  return (
-    <TestOutcome
-      busy={pressed === "main"}
-      continueLabel={t({
-        description:
-          "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
-        message: "Done",
-      })}
-      disabled={pending}
-      lead={
-        <OnboardingDescription role="status">
-          {undone && sentences.back(lessons)}
-          {unchecked && t("There aren't enough questions for {level} yet.", { level: view.level })}
-          {!undone && !unchecked && lessons > 0 && sentences.known(lessons)}
-          {!unchecked && lessons === 0 && t("Your lessons keep adjusting as you answer.")}
-        </OnboardingDescription>
-      }
-      onContinue={onDone}
-      other={button(pressed !== null)}
-      title={
-        lessons > 0
-          ? sentences.skipped(undone ? 0 : lessons)
-          : t("{level} stays in your plan", { level: view.level })
-      }
-    />
   );
 }

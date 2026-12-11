@@ -133,7 +133,7 @@ struct LessonCompletionView: View {
     let id = summary.block?.blockId ?? lesson?.id ?? "lesson"
     let done = StoryBeat.Done(
       id: "done:\(id)", brainPower: summary.brainPower, correct: correct, total: answered,
-      netScore: nil, seconds: summary.seconds, taskKind: .learn)
+      netScore: nil, taskKind: .learn)
 
     return [.done(done)]
       + StoryBeat.earned(
@@ -142,15 +142,13 @@ struct LessonCompletionView: View {
   }
 
   private var hasLeads: Bool {
-    block?.testOutOffer != nil
-      || (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
+    (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
       || planReveal != nil || guestEnding != nil
   }
 
   /// The page after the story when the lesson leads somewhere: its offers over the way on.
   private func leads(_ end: StoryEnd) -> some View {
     page {
-      testOut
       levelCheckOffer
       planRevealRow
       guestEndingView
@@ -212,7 +210,6 @@ struct LessonCompletionView: View {
       }
     } secondary: {
       page {
-        testOut
         levelCheckOffer
         planRevealRow
         guestEndingView
@@ -221,7 +218,6 @@ struct LessonCompletionView: View {
     } single: {
       page {
         moment
-        testOut
         levelCheckOffer
         planRevealRow
         guestEndingView
@@ -307,21 +303,6 @@ struct LessonCompletionView: View {
         "Finish to see how it went.", tableName: "Player"
       )
       .foregroundStyle(.mutedForeground)
-    }
-  }
-
-  private var block: BlockMoment? {
-    completion.status == .saved ? completion.summary?.block : nil
-  }
-
-  /// The chapter test's line, the one thing about what's next the end shows: Continue opens it.
-  @ViewBuilder
-  private var testOut: some View {
-    if let chapterID = block?.testOutOffer?.chapterId {
-      TestOutLine {
-        router.dismissTask()
-        router.open(.testOut(chapterId: chapterID))
-      }
     }
   }
 

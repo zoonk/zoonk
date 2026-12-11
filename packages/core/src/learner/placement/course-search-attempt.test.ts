@@ -109,7 +109,7 @@ describe("course placement contracts", () => {
     expect(result.completion.result).toMatchObject({
       course: { chapters: [{ lessons: 8, skipped, start: true }], lessons: 8 },
       lessonsSkipped: skipped,
-      nextLesson: { estimatedMinutes: expect.any(Number), title: expect.any(String) },
+      nextLesson: { title: expect.any(String) },
     });
 
     const events = await loadClaimEvents({

@@ -77,8 +77,7 @@ export function useBlockTitle() {
   const reviewTitle = useReviewTitle();
   const writingTitle = useWritingTaskTitle();
 
-  /** `placementOnly`: every question checks the learner's level, so the block reviews nothing. */
-  return (block: BlockCopyInput, { placementOnly = false } = {}): string => {
+  return (block: BlockCopyInput): string => {
     if (block.checkpoint) {
       return checkpointTitle(block);
     }
@@ -88,10 +87,6 @@ export function useBlockTitle() {
         description: "The name of a study step that reviews mind maps the day before an exam.",
         message: "Mind maps",
       });
-    }
-
-    if (block.kind === "review" && placementOnly) {
-      return t("What you already know");
     }
 
     if (block.kind === "review" || block.fullReview) {

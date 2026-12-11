@@ -12,4 +12,4 @@ For each new or changed entry point (action, route, API endpoint), send:
 
 Then count what was charged, recorded, started and published: each happens once, and a refusal comes before anything is spent.
 
-Turn each hole into a regression test at the cheapest layer that reproduces it ([zoonk-testing](../../zoonk-testing/SKILL.md)). For a race in core, `holdLearnerLock` and `waitForBlockedStatement` (`packages/core/src/_test-utils/learner-lock.ts`) hold the requests at the learner's lock until all of them wait there.
+Fix each hole where the decision lives, with one test at the capability that claims or checks, whichever entry point found it ([the keep bar](../../zoonk-testing/SKILL.md#the-keep-bar)). For a race in core, `holdLearnerLock` and `waitForBlockedStatement` (`packages/core/src/_test-utils/learner-lock.ts`) hold the requests at the learner's lock until all of them wait there.

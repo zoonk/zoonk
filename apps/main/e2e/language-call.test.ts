@@ -407,7 +407,7 @@ test.describe("Language practice in the plan", () => {
 
     await page.goto(`/start/${goal.id}`);
 
-    await expect(page.getByRole("radio", { name: /Level test/u })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /English level test/u })).toBeChecked();
 
     await page.getByRole("button", { exact: true, name: "Start" }).click();
 

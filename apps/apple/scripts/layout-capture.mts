@@ -1,10 +1,9 @@
 /**
  * Asks a Debug build with layout capture enabled for a capture of what's on screen. The
  * app draws its window once, measures that frame and returns it as the picture, so the picture and
- * the capture are one frame of one build. Adds the capture to a capture folder's `alignment.json`
- * and the picture's item to its `capture.json`. One process writes a folder at a time: two saves
- * into one folder at once can leave a picture its records don't describe, which `pnpm pr:media
- * check` refuses ("changed since its capture"); a retake fixes it.
+ * the capture are one frame of one build. Adds the capture, with its alignment verdict, to a
+ * capture folder's `alignment.json`. One process writes a folder at a time: two saves into one
+ * folder at once can leave a picture another frame's measurement describes; a retake fixes it.
  *
  * node apps/apple/scripts/layout-capture.mts --udid <simulator> --scenario <id> --side before|after
  *   --out <folder> [--screen <path or name>] [--orientation portrait|landscape]
@@ -16,10 +15,9 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { isProcessRunning } from "../../../packages/utils/src/process.ts";
-import { withVerdict } from "../../../scripts/pr/alignment-report.mts";
-import { carryReads } from "../../../scripts/pr/carry.mts";
-import { type CaptureItem } from "../../../scripts/pr/media.mts";
 import { type Capture as AlignmentCapture } from "../../../scripts/verify/alignment-capture.mts";
+import { readCaptures } from "../../../scripts/verify/alignment-validate.mts";
+import { evaluateFile } from "../../../scripts/verify/alignment.mts";
 import {
   enableLayoutCapture,
   relaunchCommand,
@@ -41,7 +39,6 @@ export type Capture = {
   configuration: Record<string, unknown> & { size: string; width: number; height: number };
   orientation?: Orientation | "unknown";
   scale: number;
-  build: { commit: string; dirty?: boolean; changesDigest?: string };
   picture: { file: string; sha256: string; pixels?: number[] };
   measured?: { parts: number; notMeasured: number };
 };
@@ -133,10 +130,9 @@ async function main() {
   });
 
   const { measured } = capture;
-  const dirty = capture.build.dirty ? ", uncommitted changes" : "";
 
   process.stdout.write(
-    `${scenario} (${side}): ${measured?.parts ?? 0} parts measured, ${measured?.notMeasured ?? 0} not measured; build ${capture.build.commit.slice(0, 10)}${dirty}\n`,
+    `${scenario} (${side}): ${measured?.parts ?? 0} parts measured, ${measured?.notMeasured ?? 0} not measured\n`,
   );
 }
 
@@ -154,17 +150,8 @@ export function parseCapture(value: unknown): Capture {
     throw missing("not an object");
   }
 
-  const {
-    build,
-    configuration,
-    elements,
-    orientation,
-    picture,
-    platform,
-    scale,
-    scenario,
-    screen,
-  } = value;
+  const { configuration, elements, orientation, picture, platform, scale, scenario, screen } =
+    value;
 
   if ((value.version !== 1 && value.version !== 2) || platform !== "apple" || value.unit !== "pt") {
     throw missing("its version, platform or unit isn't 1 or 2, apple and pt");
@@ -189,13 +176,11 @@ export function parseCapture(value: unknown): Capture {
   }
 
   if (
-    !isJsonObject(build) ||
-    typeof build.commit !== "string" ||
     !isJsonObject(picture) ||
     typeof picture.file !== "string" ||
     typeof picture.sha256 !== "string"
   ) {
-    throw missing("no build or picture");
+    throw missing("no picture");
   }
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Its fields are checked above.
@@ -262,9 +247,8 @@ export async function saveCapture({
   const capture: Capture = { ...checked, picture: { ...checked.picture, file }, side };
 
   const alignmentFile = path.join(out, "alignment.json");
-  const manifestFile = path.join(out, "capture.json");
 
-  // The merge reads each capture's picture, screen and configuration, and each record's file.
+  // The merge reads each capture's picture, screen and configuration.
   const alignment = await readFolderFile<{ captures: Capture[] }>(
     alignmentFile,
     { captures: [] },
@@ -281,16 +265,10 @@ export async function saveCapture({
       ),
   );
 
-  const manifest = await readFolderFile<Record<string, unknown>[]>(
-    manifestFile,
-    [],
-    (value) =>
-      Array.isArray(value) &&
-      value.every((existing) => isJsonObject(existing) && typeof existing.file === "string"),
-  );
-
   const captures = mergeCapture(alignment.captures, capture);
-  const alignmentText = `${JSON.stringify(withVerdict({ ...alignment, captures }), null, 2)}\n`;
+  const judged = readCaptures({ captures });
+  const verdict = judged.kind === "captures" ? evaluateFile(judged.file) : {};
+  const alignmentText = `${JSON.stringify({ captures, ...verdict }, null, 2)}\n`;
   await mkdir(out, { recursive: true });
 
   // A save stopped before it moved its picture in left its staged copy behind, named by its process.
@@ -307,7 +285,6 @@ export async function saveCapture({
 
   // The picture is the app's own drawing of the frame it measured; its hash proves it is that one.
   const staged = path.join(out, `.${file}.${process.pid}.staged`);
-  let manifestText = "";
 
   try {
     await copyFile(picture, staged);
@@ -316,52 +293,14 @@ export async function saveCapture({
       throw new Error(`${file} isn't the frame the capture measured; capture it again.`);
     }
 
-    // While the earlier picture is still here: a retake keeps its read, or it and its picture.
-    const items = await carryReads({
-      folder: out,
-      items: asItems([manifestItem(capture)]),
-      now: () => staged,
-      previous: asItems(manifest.filter((existing) => existing.file === file)),
-      previousFolder: out,
-    });
-
-    const kept = manifest.filter((existing) => existing.file !== file);
-    manifestText = `${JSON.stringify([...kept, ...items], null, 2)}\n`;
     await rename(staged, path.join(out, file));
   } finally {
     await rm(staged, { force: true });
   }
 
   await writeFile(alignmentFile, alignmentText);
-  await writeFile(manifestFile, manifestText);
 
   return capture;
-}
-
-/** The folder's records, typed as `pr:media` reads them: only `pr:media` writes their reads. */
-function asItems(records: object[]): CaptureItem[] {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
-  return records as CaptureItem[];
-}
-
-/** The picture's record in the folder's `capture.json`. */
-function manifestItem({ build, configuration, picture, scale, scenario, screen, side }: Capture) {
-  return {
-    build,
-    file: picture.file,
-    kind: "shot",
-    locale: configuration.locale,
-    name: scenario,
-    platform: "apple",
-    pointer: configuration.pointer,
-    scale,
-    scenario,
-    scheme: configuration.scheme,
-    screen,
-    sha256: picture.sha256,
-    side,
-    viewport: `${configuration.size} ${configuration.width}×${configuration.height}`,
-  };
 }
 
 if (import.meta.main) {

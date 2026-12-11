@@ -5,6 +5,7 @@ import { readFinishedChapter } from "../../../mind-maps/finished-chapters";
 import { type FinishedChapter } from "../../../sessions/completion-contract";
 
 export type TestOutReceipt = {
+  answered: number;
   /** The plan change that skipped its lessons; null when it skipped none. */
   changeId: string | null;
   correct: number;
@@ -14,7 +15,6 @@ export type TestOutReceipt = {
   passed: boolean;
   /** Undo requires this resulting plan version; null when no lessons were skipped. */
   planVersion: number | null;
-  total: number;
 };
 
 export async function readTestOutReceipt(event: LearningEvent): Promise<TestOutReceipt> {
@@ -22,6 +22,7 @@ export async function readTestOutReceipt(event: LearningEvent): Promise<TestOutR
   const planVersion = Number(content.planVersion);
 
   return {
+    answered: event.correctAnswers + event.incorrectAnswers,
     changeId: typeof content.planChangeId === "string" ? content.planChangeId : null,
     correct: event.correctAnswers,
     eventId: event.id,
@@ -29,41 +30,27 @@ export async function readTestOutReceipt(event: LearningEvent): Promise<TestOutR
     lessonsSkipped: Number(content.lessonsSkipped) || 0,
     passed: content.testOutPassed === "true",
     planVersion: Number.isInteger(planVersion) ? planVersion : null,
-    total: event.correctAnswers + event.incorrectAnswers,
   };
 }
 
-/** A requestId is scoped to learner, goal, and chapter; another chapter's receipt is not reusable. */
+/** A sitting's result: the `testOut` learning event its finish recorded, none when it had no answers. */
 export function findTestOutEvent({
-  chapterId,
   goalId,
-  requestId,
+  testOutId,
   tx = prisma,
   userId,
 }: {
-  chapterId: string;
   goalId: string;
-  requestId: string;
+  testOutId: string;
   tx?: TransactionClient;
   userId: string;
 }) {
   return tx.learningEvent.findFirst({
     where: {
-      AND: [
-        { contentIds: { equals: requestId, path: ["testOutId"] } },
-        { contentIds: { equals: chapterId, path: ["chapterId"] } },
-      ],
+      contentIds: { equals: testOutId, path: ["testOutId"] },
       goalId,
       lessonKind: "testOut",
       userId,
     },
   });
-}
-
-export async function findTestOutReceipt(input: Parameters<typeof findTestOutEvent>[0]) {
-  const event = await findTestOutEvent(input);
-
-  return event && !(isJsonObject(event.contentIds) && event.contentIds.pendingPlans)
-    ? readTestOutReceipt(event)
-    : null;
 }

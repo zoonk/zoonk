@@ -22,7 +22,6 @@ export type BuiltBlock = {
     chapterId: string | null;
     drills: readonly { itemIds: readonly string[] }[];
     itemIds: readonly string[];
-    placementItemIds: readonly string[];
     title: string | null;
   };
 };
@@ -151,7 +150,7 @@ function placeBlocks(
   });
 }
 
-/** Clears earlier sessions, answers and mocks, so the session builder reads today as it began. */
+/** Clears earlier sessions, answers, mocks and writing admissions, so the session builder reads today as it began. */
 export async function clearSessions(scope: LearnerScope, goalId: string): Promise<void> {
   const { learner, prisma, userId } = scope;
 
@@ -168,6 +167,7 @@ export async function clearSessions(scope: LearnerScope, goalId: string): Promis
   });
 
   await prisma.mockExam.deleteMany({ where: { goalId } });
+  await prisma.writingAdmission.deleteMany({ where: { userId } });
   await prisma.studySession.deleteMany({ where: sessions });
 }
 
@@ -177,12 +177,11 @@ function toBlockAttempts(
 ): Prisma.AttemptCreateManyInput[] {
   const { learner, userId } = scope;
 
-  return blocks.flatMap(({ answers, completedAt, payload, startedAt }) => {
+  return blocks.flatMap(({ answers, completedAt, startedAt }) => {
     const step = (completedAt.getTime() - startedAt.getTime()) / (answers.length + 1);
 
     return answers.map(({ answer, evidence, itemId, skillId }, index) => {
       const answeredAt = new Date(startedAt.getTime() + step * (index + 1));
-      const isPlacement = payload.placementItemIds.includes(itemId);
 
       return {
         answer,
@@ -191,7 +190,6 @@ function toBlockAttempts(
         evidence,
         fromLesson: false,
         isCorrect: true,
-        isPlacement,
         itemId,
         skillId,
         studySessionId: sessionId,

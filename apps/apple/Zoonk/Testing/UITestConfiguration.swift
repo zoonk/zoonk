@@ -170,9 +170,7 @@
 
     func wear(_ glasses: BuddyGlasses, token: String) async throws {}
 
-    func answer(insightId: String, accepted: Bool, quote: PlanChangeQuote?, token: String)
-      async throws -> MemoryInsight?
-    {
+    func answer(insightId: String, token: String) async throws -> MemoryInsight? {
       nil
     }
   }

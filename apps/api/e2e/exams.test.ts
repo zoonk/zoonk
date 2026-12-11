@@ -49,7 +49,6 @@ test.describe("Exams API", () => {
     const responses = await Promise.all([
       api.get(`/v1/goals/${id}/exam`),
       api.put(`/v1/goals/${id}/exam-result`, { data: REPORT }),
-      api.post(`/v1/goals/${id}/exam-moves`),
       api.get(`/v1/mocks/${id}`),
       api.post(`/v1/mocks/${id}/finishes`, { data: {} }),
       api.post(`/v1/mocks/${id}/break-ends`),

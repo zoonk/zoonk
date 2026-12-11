@@ -11,6 +11,7 @@ import {
   schedulePronunciationReviews,
 } from "../language/pronunciation/schedule-pronunciation-reviews";
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
+import { releaseWorkClaim } from "../learner/_utils/work-claim";
 import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
 import {
   type SpokenAudio,
@@ -22,7 +23,7 @@ import {
   type SpokenAnswerGrade,
   recordingGradeSchema,
 } from "../library/language/spoken-answer-contract";
-import { claimSayItGrade, releaseSayItGrade } from "./_utils/claim-say-it-grade";
+import { claimSayItGrade } from "./_utils/claim-say-it-grade";
 import { recordSessionAttempt } from "./_utils/record-session-attempt";
 import { type FoundSayIt, findSayIt, toSayItAnswer, trackSayIt } from "./_utils/say-it-answer";
 
@@ -267,6 +268,6 @@ export async function gradeSayIt({
 
     return result;
   } finally {
-    await releaseSayItGrade({ ...claim, userId });
+    await releaseWorkClaim(prisma, { claimedAt: claim.createdAt, key: claim.key });
   }
 }

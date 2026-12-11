@@ -1,10 +1,9 @@
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
-import { getWorkflowMetadata, sleep } from "workflow";
+import { getWorkflowMetadata } from "workflow";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { prepareGoalWarmUp } from "../goals/goal-warm-up";
-import { offerSavedGoalAudienceStep } from "../goals/steps/goal-audience-steps";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
@@ -40,15 +39,13 @@ export type BackgroundTask = Exclude<
       | "placeExamSkills"
       | "preparePlacementItems"
       | "prepareLevelTestBank"
-      | "prepareLevelTestOut"
       | "replenishLevelTestChecks"
       | "rebuildGoalCurriculum"
       | "repairExamGraphPlans"
       | "researchGoal"
       | "catchUpMockReplan"
       | "refreshPath"
-      | "refreshPlanSuggestion"
-      | "settleSessionPlan"
+      | "settleTestOutPlans"
       | "reviewAlphabetLesson"
       | "writeLesson"
       | "writeSecondTake"
@@ -100,16 +97,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
   switch (task.kind) {
     case "classifyMistakeCause":
       return resolveMistakeCauseStep({ ...task.input, userId });
-    case "judgeGoalAudience": {
-      const { goalId, offerAt } = task.input;
-
-      if (offerAt) {
-        await sleep(new Date(offerAt));
-        return offerSavedGoalAudienceStep(goalId);
-      }
-
-      return judgeGoalAudience({ analytics: { distinctId: userId }, goalId });
-    }
+    case "judgeGoalAudience":
+      return judgeGoalAudience({ analytics: { distinctId: userId }, goalId: task.input.goalId });
     case "findMistakePattern":
       return checkMistakePatternStep({ ...task.input, userId });
     case "rememberOnboarding":

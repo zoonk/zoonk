@@ -101,14 +101,14 @@ private actor LostFinishServer: ClientTransport {
 
   private var over: String {
     #"""
-    {"answered":8,"areas":[],"complete":false,"dayBudgetSpent":0,"dayBudgetUsed":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"done","next":null,
+    {"answered":8,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"done","next":null,
      "attempt":{"answered":8,"chapter":"Fractions","estimatedMinutes":4,"id":"\#(goalID)","length":"quick","part":1,"partComplete":false,"questions":8}}
     """#
   }
 
   private var finished: String {
     #"""
-    {"answered":8,"areas":[],"complete":true,"dayBudgetSpent":0,"dayBudgetUsed":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"status":"unavailable","next":null,"attempt":null,
+    {"answered":8,"areas":[],"complete":true,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"status":"unavailable","next":null,"attempt":null,
      "result":{"attemptId":"\#(goalID)","changeId":"\#(goalID)","finishedAt":"2026-11-27T10:00:00.000Z","lessonsSkipped":3,"chapter":"Why prices move","course":null,"nextLesson":{"id":"00000000-0000-4000-8000-0000000000b2","title":"News, results and expectations","estimatedMinutes":4,"chapter":"Why prices move"}}}
     """#
   }

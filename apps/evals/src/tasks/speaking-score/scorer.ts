@@ -5,7 +5,6 @@ import {
   type SpeakingGrade,
   listRatedCriteria,
 } from "@zoonk/ai/tasks/language/speaking-bands";
-import { SPEAKING_SCORE_CATEGORIES } from "./score-categories";
 import { type SpeakingScoreInput } from "./test-inputs";
 
 type BandWindow = { bandLow: number; bandHigh: number };
@@ -118,10 +117,14 @@ export const checkSpeakingOutput: TaskCodeChecks<SpeakingScoreExpected> = ({
   return checkGrade({ criteria, expected, output });
 };
 
-export const scoreSpeakingOutput: TaskScorer<SpeakingScoreExpected> = ({ output, testCase }) =>
+export const scoreSpeakingOutput: TaskScorer<SpeakingScoreExpected> = ({
+  criteria,
+  output,
+  testCase,
+}) =>
   scoreWithCodeChecks({
     check: (value) => checkSpeakingOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: SPEAKING_SCORE_CATEGORIES,
     testCase,
   });

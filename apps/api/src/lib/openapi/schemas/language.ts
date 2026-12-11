@@ -1,16 +1,11 @@
 import { completedLanguageConversationSchema } from "@zoonk/core/language/conversations/conversation-contract";
-import {
-  languageLevelTestViewSchema,
-  levelTestOutLevelSchema,
-  levelTestResultSchema,
-} from "@zoonk/core/language/level-test/level-test-contract";
+import { levelTestResultSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { spokenAnswerFieldsSchema } from "@zoonk/core/library/language/spoken-answer-contract";
 import { noticedPatternSchema } from "@zoonk/core/view-models/language/language-view-contract";
 import { LiveCallEndReason } from "@zoonk/db/live-call-enums";
 import { MAX_CEFR_SCORE } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { studyBlockQuestionSchema } from "./study-block-question";
 import { studyWeekBeatSchema } from "./study-week-beat";
 
 /** Only documents the multipart form: the route reads its fields with `spokenAnswerFieldsSchema`. */
@@ -67,37 +62,9 @@ export const languageUnitQuerySchema = z
   })
   .meta({ id: "LanguageUnitQuery" });
 
-export const levelTestSpokenAnswerRequestSchema = z
-  .object({
-    audio: z
-      .file()
-      .meta({
-        description:
-          "The recording: WebM (Opus) or MP4 and M4A (AAC), up to 2 MB and a minute. Never kept.",
-      }),
-  })
-  .meta({ id: "LanguageLevelTestSpokenAnswerRequest" });
-
 export const languageConversationCreatedSchema = z
   .object({ conversationId: uuidSchema() })
   .meta({ id: "LanguageConversationCreated" });
-
-export const languageLevelTestSpokenResultSchema = z
-  .object({
-    heard: z.object({
-      score: z.number().min(0).max(1),
-      transcript: z.string(),
-      words: z.array(
-        z.object({
-          heard: z.string().nullable(),
-          status: z.enum(["correct", "different", "missed"]),
-          text: z.string(),
-        }),
-      ),
-    }),
-    test: languageLevelTestViewSchema,
-  })
-  .meta({ id: "LanguageLevelTestSpokenResult" });
 
 export const languageLevelTestResultSchema = z
   .object({
@@ -145,47 +112,6 @@ export const goalMistakePatternSchema = z
       }),
   })
   .meta({ id: "GoalMistakePattern" });
-
-export const languageLevelTestOutViewSchema = z
-  .object({
-    answered: z.int().nonnegative(),
-    attemptId: uuidSchema(),
-    level: levelTestOutLevelSchema,
-    next: studyBlockQuestionSchema
-      .pick({
-        context: true,
-        format: true,
-        image: true,
-        itemId: true,
-        key: true,
-        left: true,
-        options: true,
-        question: true,
-        right: true,
-        select: true,
-        set: true,
-        skillId: true,
-        visual: true,
-      })
-      .extend({ skill: z.enum(["reading", "listening"]) })
-      .nullable(),
-    preparing: z
-      .boolean()
-      .meta({
-        description:
-          "Whether questions are still being prepared. A zero total after preparation means there were insufficient questions.",
-      }),
-    result: z
-      .object({
-        changeId: uuidSchema().nullable(),
-        finishedAt: z.iso.datetime(),
-        lessonsSkipped: z.int().nonnegative(),
-        topicsSkipped: z.array(uuidSchema()),
-      })
-      .nullable(),
-    total: z.int().nonnegative(),
-  })
-  .meta({ id: "LanguageLevelTestOut" });
 
 export const callCompletionResponseSchema = completedLanguageConversationSchema
   .extend({ week: studyWeekBeatSchema.nullable().optional() })

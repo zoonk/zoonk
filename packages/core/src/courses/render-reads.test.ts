@@ -1,13 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { estimateCoursePath } from "../catalog/course-estimate";
 import { getCourseExamDays } from "../catalog/course-exam-days";
 import { getCourseExamDaysByRoute } from "../catalog/course-exam-days-by-route";
 import { getLibraryCourse } from "../library/courses/get-library-course";
@@ -27,7 +25,6 @@ describe("public catalog render reads", () => {
     "editions",
     "exam days",
     "course",
-    "estimate",
     "chapter home",
     "lesson home",
     "course exam days",
@@ -38,24 +35,8 @@ describe("public catalog render reads", () => {
     const { chapters, course, organization, lessons } = await catalogCourseFixture({
       familyId: family.id,
       language,
-      lessonCounts: name === "estimate" ? [2, 1, 1] : [2, 1],
+      lessonCounts: [2, 1],
     });
-
-    if (name === "estimate") {
-      const levels = ["beginner", "intermediate", "advanced"] as const;
-
-      await Promise.all(
-        chapters.map(async (chapter, index) => {
-          const skill = await skillFixture();
-          await prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } });
-
-          await prisma.courseChapter.updateMany({
-            data: { level: levels[index] },
-            where: { chapterId: chapter.id, courseId: course.id },
-          });
-        }),
-      );
-    }
 
     if (name === "exam days" || name === "course exam days") {
       freezeClock();
@@ -106,7 +87,6 @@ describe("public catalog render reads", () => {
       course: () => getCourse({ brandSlug: organization.slug, courseSlug: course.slug }),
       "course exam days": () => getCourseExamDays(course.id),
       editions: () => listPublishedCourseEditions({ courseId: course.id }),
-      estimate: () => estimateCoursePath(course.id),
       "exam days": () =>
         getCourseExamDaysByRoute({ brandSlug: organization.slug, courseSlug: course.slug }),
       lesson: () => getPublicLibraryLesson({ lessonId: lessons[0]![0]!.id }),
@@ -125,7 +105,6 @@ describe("public catalog render reads", () => {
       course: { id: course.id },
       "course exam days": { days: ["2026-12-18"], estimated: false },
       editions: [{ id: course.id }],
-      estimate: expect.any(Object),
       "exam days": { days: ["2026-12-18"], estimated: false },
       lesson: { id: lessons[0]![0]!.id },
       "lesson home": { courseSlug: course.slug, lessonSlug: lessons[0]![0]!.slug },

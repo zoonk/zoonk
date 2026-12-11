@@ -355,12 +355,11 @@ internal fun TryLessonCard(
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
-    val minutes = tryLesson.minutes
 
     OutlinedCard(modifier.widthIn(max = COLUMN_WIDTH)) {
         Column(Modifier.padding(20.dp)) {
             // Main's `text-label`: uppercase for the eye, as written for TalkBack.
-            val title = stringResource(R.string.catalog_try_title, formatMinutes(minutes.toInt(), locale))
+            val title = stringResource(R.string.catalog_try_free)
             Text(
                 text = title.uppercase(locale),
                 modifier =
@@ -383,7 +382,7 @@ internal fun TryLessonCard(
                 style = MaterialTheme.typography.bodySmall,
             )
             Spacer(Modifier.size(20.dp))
-            FirstQuestion(app, navigator, tryLesson.lessonId.toString(), minutes, tryLesson.screen, started, secondary = true)
+            FirstQuestion(app, navigator, tryLesson.lessonId.toString(), tryLesson.screen, started, secondary = true)
         }
     }
 }
@@ -394,7 +393,6 @@ internal fun FirstQuestion(
     app: AppContainer,
     navigator: AppNavigator,
     lessonId: String,
-    minutes: Long,
     screen: CatalogFirstQuestion,
     started: Boolean,
     modifier: Modifier = Modifier,
@@ -409,15 +407,15 @@ internal fun FirstQuestion(
         return
     }
 
-    val locale = currentLocale()
-    val minutesText = formatNumber(minutes.toDouble(), locale)
-
     Column(modifier) {
-        LineWithIcon(
-            icon = R.drawable.ic_auto_awesome,
-            text = stringResource(if (screen.guess) R.string.catalog_guess_chip else R.string.catalog_quick_question),
-            style = MaterialTheme.typography.labelLarge,
-        )
+        // Inside "Try a lesson" the card's own title says what this is.
+        if (!secondary) {
+            LineWithIcon(
+                icon = R.drawable.ic_auto_awesome,
+                text = stringResource(if (screen.guess) R.string.catalog_guess_chip else R.string.catalog_quick_question),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
 
         screen.context?.let { context ->
             Spacer(Modifier.size(12.dp))
@@ -454,7 +452,7 @@ internal fun FirstQuestion(
 
         Spacer(Modifier.size(20.dp))
 
-        val note = stringResource(R.string.catalog_guess_note, minutesText)
+        val note = stringResource(R.string.catalog_answer_starts_lesson)
         Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -484,7 +482,6 @@ internal data class DayStep(
     val id: String,
     val title: String,
     val detail: String?,
-    val minutes: Double,
     val state: DayStepState,
 )
 
@@ -494,8 +491,6 @@ internal fun DayList(
     steps: List<DayStep>,
     modifier: Modifier = Modifier,
 ) {
-    val locale = currentLocale()
-
     Column(modifier.fillMaxWidth()) {
         steps.forEachIndexed { index, step ->
             val done = step.state == DayStepState.Done
@@ -508,7 +503,6 @@ internal fun DayList(
                 highlighted = step.state == DayStepState.Current,
                 leading = { if (done) DoneMark() else KindMark(LearnKind.Lesson) },
                 supporting = step.detail?.takeUnless { done }?.let { detail -> { Text(detail) } },
-                meta = if (done) null else ({ Text(formatTotalDuration(step.minutes, locale)) }),
             )
         }
     }

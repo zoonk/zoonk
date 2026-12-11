@@ -26,6 +26,7 @@ import com.zoonk.android.feature.onboarding.start.UnderstoodRows
 import com.zoonk.android.feature.onboarding.start.facts
 import com.zoonk.android.feature.onboarding.start.text
 import com.zoonk.android.feature.plan.levelRangeFacts
+import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -107,7 +108,7 @@ private fun levelFact(goal: PathGoal): PlanFact? {
         }
     val ranges = result?.let { levelRangeFacts(it.ranges) }.orEmpty()
     return ranges.takeIf { it.isNotEmpty() }?.let {
-        PlanFact(stringResource(R.string.placementtest_level_title), it.joinToString(" · "))
+        PlanFact(levelTestName(goal.targetLanguage), it.joinToString(" · "))
     }
 }
 

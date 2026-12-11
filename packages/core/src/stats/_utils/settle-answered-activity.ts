@@ -1,9 +1,8 @@
 import { type TransactionClient } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type JsonObject } from "@zoonk/utils/json";
-import { type ProgressLock, applySessionProgress } from "../../sessions/_utils/session-progress";
 import { getAnswersEnergyDelta } from "../../sessions/brain-power";
-import { recordLearningEvent } from "../record-learning-event";
+import { type ProgressLock, creditActivity } from "../credit-activity";
 
 /** Questions left open while the learner was away do not count the whole absence as study. */
 const MAX_QUESTION_SECONDS = 300;
@@ -43,35 +42,26 @@ export async function settleAnsweredActivity(
 
   const energyDelta = getAnswersEnergyDelta({ correct, incorrect });
 
-  const progress = await applySessionProgress(transaction, {
-    completion: true,
-    delta: {
-      brainPower: 0,
-      correctAnswers: correct,
-      energyDelta,
-      incorrectAnswers: incorrect,
-      seconds,
-    },
+  const { events, progress } = await creditActivity(transaction, {
     lock,
-    userId,
-  });
-
-  const event = await recordLearningEvent(transaction, {
-    brainPower: 0,
-    contentIds,
-    correctAnswers: correct,
-    endedAt: lock.completedAt,
-    energyDelta,
-    goalId,
-    incorrectAnswers: incorrect,
-    kind: "questions",
-    lessonKind,
-    seconds,
-    startedAt: new Date(lock.completedAt.getTime() - seconds * MS_PER_SECOND),
+    rows: [
+      {
+        brainPower: 0,
+        contentIds,
+        correctAnswers: correct,
+        energyDelta,
+        goalId,
+        incorrectAnswers: incorrect,
+        kind: "questions",
+        lessonKind,
+        seconds,
+        startedAt: new Date(lock.completedAt.getTime() - seconds * MS_PER_SECOND),
+        titleSnapshot: null,
+      },
+    ],
     timeZone,
-    titleSnapshot: null,
     userId,
   });
 
-  return { event, progress };
+  return { event: events[0], progress };
 }

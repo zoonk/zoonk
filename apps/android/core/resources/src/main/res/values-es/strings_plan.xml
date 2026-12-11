@@ -106,7 +106,6 @@
   "plan_change_own_level_first": "902d43b383a23bf6569309c65c2b140cbab140fdc64c00fe52cc2625b3e3fdf1",
   "plan_change_relearn_topics": "c906aa35ab2278a90911945c7adb83bac649577b1f969b5d8bf260b9b2f9caba",
   "plan_change_skipped_and_back": "b3fdb3e346392e9e572833595b795ec77e5ec8ce8f2044922b8e703a6d143b50",
-  "plan_change_skipped_calls_reason": "4a3c142a8b05fd14f02c29229fdcccdcb24a0f420ab2fc59d04fd042201a4568",
   "plan_change_start_past_basics": "8dd0b10f6157533140115bc55f2bacc0fdc16b71504dfe1313f4e274fc6b2df9",
   "plan_change_tested_out": "b3999f7da4feece1fd17a528256b2aa3e6309a6c693f0317bc7d20b655e10a3e",
   "plan_change_tool_have": "595b77f918ee42f5c051bd887fb161bbed694abb5af113e04ed06423b3940fc6",
@@ -142,11 +141,7 @@
   "plan_done_suffix": "14871c459873a97d8a59979fca4d0a644716c814b18dd4360142cabca6739a62",
   "plan_editor_close": "f3a80f744a169ff2271caee361cd283e33d1efa6a6e897ca6c1a090c9897df70",
   "plan_effect_audience_general": "6b1b396a3c85025ac561e9644eac98df5f5185c0bd8f1835b56366822a92f010",
-  "plan_effect_audience_general_background": "9760f05aa4dd2a60e3fae44881cd01c7c16de60978b7b76957f012babfe37edb",
-  "plan_effect_audience_general_hard_lessons": "9205fd5dce20eb917d8b61a9364959e5bddd68c8bacea1df05de68582099dc3b",
   "plan_effect_audience_practitioner": "c269efb71ae6c729d940de0a4f28c7deb1005632ce2d1e5c9ddc497124402106",
-  "plan_effect_audience_practitioner_background": "f63ec3a7ed515f0c0d8c0d83701964e0adb3a551f2e504eb5b766f33c4684aa3",
-  "plan_effect_audience_practitioner_go_deeper": "38c71e3d297fc28bd91eef72a77c4ea7724d11c63895e7d7edacfaae5f5567e2",
   "plan_effect_lessons_added": "7eeb3793167cc295faf56fcb2407bbbae2a55bbe97ea5a3ef7e11325c8c8bafd",
   "plan_effect_lessons_removed": "9fb59b86b0000f7a9c230681fb2b26d96f3d43bab9ad4126506d720285e5eab5",
   "plan_effect_numbers_different": "faea427edcf3833ff5538e05dcdb639c46a05de095440420d14bcfe9a60a4129",
@@ -269,7 +264,6 @@
   "plan_suggestion_next": "69cba2a5a19d1721fb74c2109ddf559f273260bde79e91c25444d2a813120375",
   "plan_suggestion_position": "ab967893d5cc74217c4cca505b5f545e0d7a87da330fe891c322b0ebcead1727",
   "plan_suggestion_previous": "7818b78dbca5bcbecaf41d47a4e1029a6202b6845099aceaafaa89a5686d6db9",
-  "plan_suggestion_withdrawn": "84ef4c79be2f5e62ac4a43402069e843d8a36a729ae499b7cc45e1a1c5f3757a",
   "plan_system_phone": "64996f07be84c345378463afcf41cd697a187bdf46225c986f05b61221dbaa61",
   "plan_test_result": "0af0962f4622113491676a97273fd676a1bb4166ab8c441ca12bbfc5a88aadd4",
   "plan_tests_taken": "f51966187371229629b0a7c6af2157af2fd6c8d4451893e78f8b2b5f2f3cec1c",
@@ -777,14 +771,6 @@
     <string name="plan_effect_audience_practitioner">Tus próximas lecciones usarán los términos y casos del campo. Las lecciones que ya completaste no cambian.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
     <string name="plan_effect_audience_general">Tus próximas lecciones explicarán los términos del campo a medida que aparezcan. Las lecciones que ya completaste no cambian.</string>
-    <!-- Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does -->
-    <string name="plan_effect_audience_practitioner_background">Por lo que nos contaste sobre tu trabajo, tus próximas lecciones usarán los términos y situaciones propias del campo. Las lecciones que ya completaste seguirán completadas.</string>
-    <!-- Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does -->
-    <string name="plan_effect_audience_general_background">Por lo que nos contaste sobre tu trabajo, tus próximas lecciones explicarán los términos del campo conforme aparezcan. Las lecciones que ya completaste seguirán completadas.</string>
-    <!-- Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does -->
-    <string name="plan_effect_audience_practitioner_go_deeper">Pediste profundizar varias veces, así que tus próximas lecciones usarán los términos y casos de este campo. Las lecciones que ya completaste seguirán completadas.</string>
-    <!-- Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does -->
-    <string name="plan_effect_audience_general_hard_lessons">Como tus primeras lecciones fueron difíciles, las siguientes explicarán los términos del campo conforme aparezcan. Las lecciones que ya completaste seguirán completadas.</string>
     <!-- [single-topic] Says one topic or subject joined the plan. %1$s is its name. -->
     <string name="plan_change_topic_added">Se agregó %1$s a tu plan.</string>
     <!-- [topic-list] Says several topics or subjects joined the plan. %1$s lists them. -->
@@ -826,8 +812,6 @@
     <string name="plan_ask_lessons_everyone">¿Lecciones para cualquier persona?</string>
     <!-- Title of a choice between lessons written for someone who works in the goal's field or for someone new to it -->
     <string name="plan_audience_section">Público de tus lecciones</string>
-    <!-- After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn -->
-    <string name="plan_suggestion_withdrawn">Esta sugerencia ya no aplica.</string>
     <!-- Under the choice of working in the goal's field -->
     <string name="plan_audience_practitioner_detail">Las lecciones usan los términos y casos del campo</string>
     <!-- Under the choice of being new to the goal's field -->
@@ -867,8 +851,6 @@
     <string name="plan_ask_balanced_focus">¿Practicar por igual la lectura, la escucha, la expresión escrita y la expresión oral?</string>
     <string name="plan_change_conversation_focus">Ahora tu plan se enfoca más en la conversación.</string>
     <string name="plan_change_balanced_focus">Ahora tu plan practica por igual la lectura, la escucha, la expresión escrita y la expresión oral.</string>
-    <!-- Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units. -->
-    <string name="plan_change_skipped_calls_reason">Últimamente te saltaste la mayoría de tus llamadas.</string>
     <!-- Beside the share of a plan done: how many lessons that share counts, such as "12 lessons". -->
     <plurals name="plan_lesson_count">
         <item quantity="one">%d lección</item>

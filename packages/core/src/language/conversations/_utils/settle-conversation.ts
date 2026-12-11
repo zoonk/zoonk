@@ -7,15 +7,11 @@ import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-lea
 import { grantGlasses } from "../../../milestones/grant-glasses";
 import { getBlockElapsedMs, pausedBlockTiming } from "../../../sessions/_utils/block-timing";
 import { completePlanItem } from "../../../sessions/_utils/plan-items";
-import {
-  type ProgressChange,
-  applySessionProgress,
-} from "../../../sessions/_utils/session-progress";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { type CheckpointKind, getAnswersEnergyDelta } from "../../../sessions/brain-power";
 import { oweBlockCompletion } from "../../../sessions/settle-owed-session-day";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
-import { recordLearningEvent } from "../../../stats/record-learning-event";
+import { type ProgressChange, creditActivity } from "../../../stats/credit-activity";
 import { type SkillEvidence, addSkillEvidence } from "../../levels/record-language-evidence";
 import { getConversationBrainPower } from "../conversation-rules";
 import { type WrittenFeedback } from "./conversation-feedback";
@@ -119,16 +115,6 @@ async function settleFulfilledUnitCall(
 
   if (item) {
     await completePlanItem(tx, { now, planItemId: item.id, userId });
-
-    await tx.studySessionBlock.updateMany({
-      data: { status: "skipped" },
-      where: {
-        kind: "checkpoint",
-        payload: { equals: item.id, path: ["planItemId"] },
-        session: { goalId: row.goalId, userId },
-        status: "pending",
-      },
-    });
   }
 }
 
@@ -204,35 +190,26 @@ export async function settleConversation(
 
     const glasses = await grantGlasses(tx, { glasses: "heart", userId });
 
-    const progress = await applySessionProgress(tx, {
-      completion: true,
-      delta: {
-        brainPower,
-        correctAnswers: objectivesMet.length,
-        energyDelta: getAnswersEnergyDelta({ correct: objectivesMet.length, incorrect: missed }),
-        incorrectAnswers: missed,
-        seconds,
-      },
-      lock,
-      userId,
-    });
-
     const planItemId = block ? readPlanItemId(block.payload) : null;
 
-    await recordLearningEvent(tx, {
-      brainPower,
-      contentIds: getLedgerContentIds({ block, glasses, planItemId, row }),
-      correctAnswers: objectivesMet.length,
-      endedAt: lock.completedAt,
-      energyDelta: getAnswersEnergyDelta({ correct: objectivesMet.length, incorrect: missed }),
-      goalId: row.goalId,
-      incorrectAnswers: missed,
-      kind: LEDGER_KINDS[row.kind],
-      lessonKind: getLessonKind({ checkpointKind, row }),
-      seconds,
-      startedAt: row.startedAt ?? lock.completedAt,
+    const credit = await creditActivity(tx, {
+      lock,
+      rows: [
+        {
+          brainPower,
+          contentIds: getLedgerContentIds({ block, glasses, planItemId, row }),
+          correctAnswers: objectivesMet.length,
+          energyDelta: getAnswersEnergyDelta({ correct: objectivesMet.length, incorrect: missed }),
+          goalId: row.goalId,
+          incorrectAnswers: missed,
+          kind: LEDGER_KINDS[row.kind],
+          lessonKind: getLessonKind({ checkpointKind, row }),
+          seconds,
+          startedAt: row.startedAt ?? lock.completedAt,
+          titleSnapshot: row.titleSnapshot,
+        },
+      ],
       timeZone,
-      titleSnapshot: row.titleSnapshot,
       userId,
     });
 
@@ -240,21 +217,21 @@ export async function settleConversation(
       block &&
       (await tx.studySessionBlock.updateMany({
         data: {
-          brainPower,
+          brainPower: credit.brainPower,
           completedAt: lock.completedAt,
           ...(payload && {
             payload: {
               ...payload,
               milestoneReward: {
                 bossWon: checkpoint !== null && checkpoint.kind !== "weekly" && checkpoint.passed,
-                brainPower: progress.brainPower,
+                brainPower: credit.progress.brainPower,
               },
               timing: pausedBlockTiming({ block, now: lock.completedAt }),
             },
           }),
           status: "completed",
         },
-        where: { id: block.id, status: { in: ["active", "pending"] } },
+        where: { id: block.id, status: "active" },
       }));
 
     await finishConversationPlanItem(tx, {
@@ -277,6 +254,6 @@ export async function settleConversation(
       await addSkillEvidence(tx, input.speakingEvidence);
     }
 
-    return progress;
+    return credit.progress;
   });
 }

@@ -72,7 +72,6 @@ function toUnsavedDone(score: { answered: number; correct: number; fixed: number
     kind: "done",
     mistakesFixed: score.fixed,
     netScore: null,
-    seconds: null,
     taskKind: "practice",
     total: score.answered,
   };

@@ -6,7 +6,6 @@
   "checkpoint_beat": "c161e106bdd62fb1136c51789ba8a78e65107eb80adb02756207004566a64f2a",
   "checkpoint_blocked": "caf882d3fc66c7ddfdda434c428cee0843fcbc5e098a1ed7533d0532961c00a7",
   "checkpoint_every_answered": "c04e7407a03368d2c56bab9d15b5118139b425faff13be6e7c1ef3c933a3e8d7",
-  "checkpoint_final": "d1947843e96559e1c3da8e7a0bb03f2a72be28b4f6d01573289ca68646b60a9b",
   "checkpoint_finishing": "ceed9c44badc8bcafeea513f80d2409958018e6c4c67d3d0e9b1188200220f62",
   "checkpoint_he_won": "5e6cfd35033fce6a262b2ce5c383874f31090d52cb836065d145f4247d8a62f9",
   "checkpoint_hit": "dff92405068e689e1d5d85235bcc2d108939d8e387224bc879ed251a0e47cd73",
@@ -17,8 +16,6 @@
   "checkpoint_more_to_win": "93d8b745ce91d1ad102df9d54b2a4d45a04eb6a43437fab602cf286a7c061ef1",
   "checkpoint_no_questions_left": "7328a529b340216b96e0aef758fad6aee1c298cfaa29f8450b94d0d0aa74ebb8",
   "checkpoint_not_this_time": "b78897645a0779b1a5f46613bac16c9e171098af3b541b8e857b8eee5793bf1d",
-  "checkpoint_phase": "93d0b670326bf88305aea63ea68f585bd0f0e1e61696b8c07cfb0ec968a74445",
-  "checkpoint_phase_plain": "b2f5330aee2c98a80db0e81efe943c5a270ae931bae88098525b30c20d55344e",
   "checkpoint_prize": "66cf98a83dc2c857156df385cc834f1ecfaf5326eefe2f191e4a73c27cfb497a",
   "checkpoint_questions_left": "b19abb61382ade1ab1b8da85f7408cee4fe914587707200af8c4b14417ac3cbf",
   "checkpoint_rematch_won": "9dfb82e3fbf812c69b73768293356b20fde87ffb69e877f195442c867ccd1892",
@@ -40,10 +37,6 @@
 <resources>
     <string name="checkpoint_trickster">Der Trickser</string>
     <string name="checkpoint_weekly">Herausforderung</string>
-    <string name="checkpoint_final">Letzte Herausforderung</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase">Herausforderung von Phase %1$s</string>
-    <string name="checkpoint_phase_plain">Phasen-Herausforderung</string>
     <string name="checkpoint_every_answered">Alle Fragen sind beantwortet.</string>
     <string name="checkpoint_shield">Der Schild des Tricksers</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->

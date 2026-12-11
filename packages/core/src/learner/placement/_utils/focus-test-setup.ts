@@ -69,7 +69,6 @@ export function summaryInputsKey({ goal, graph, settings }: SummaryInputs): stri
         ),
       ),
     ].toSorted(),
-    dated: goal.targetDate !== null,
     examBlueprintId: goal.examBlueprintId,
     focusAreas: settings.focusAreas,
     knownAreas: [...new Set(getKnownSubjects(goal))].toSorted(),
@@ -167,6 +166,11 @@ export function startTestTurn({
     skills: skills.map((skill) => ({ ...skill, sectionTitle: places.get(skill.id)?.area ?? null })),
     subjectOf: (skillId) => places.get(skillId)?.subject ?? null,
   };
+}
+
+/** An exam goal's Focus test asks only inside a sitting, until its promised count. */
+export function isAskable(turn: TestTurn | null): boolean {
+  return turn ? (turn.progress.sitting?.left ?? 0) > 0 : true;
 }
 
 /** The subjects quick questions can check that still have something to ask; none left settles the test. */

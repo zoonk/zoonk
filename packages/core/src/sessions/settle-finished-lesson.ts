@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { type ProgressChange } from "./_utils/session-progress";
+import { type ProgressChange } from "../stats/credit-activity";
 import { STUDY_SESSION_INCLUDE } from "./_utils/study-session-access";
 import { type StudyBlockCompletion } from "./completion-contract";
 import { finishLessonBlock } from "./finish-study-block";

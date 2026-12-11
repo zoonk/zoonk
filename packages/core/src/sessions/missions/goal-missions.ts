@@ -42,7 +42,8 @@ type MissionReads = {
 type GoalMissionInput = MissionReads & {
   goal: Goal;
   items?: readonly PathItem[];
-  next: GoalAgenda;
+  /** A GET passes the stops while they're read: only the picking waits for them. */
+  next: GoalAgenda | Promise<GoalAgenda | null>;
   now: Date;
 };
 
@@ -149,20 +150,22 @@ export async function loadMissionDocument({
   items: knownItems,
   ...input
 }: GoalMissionInput): Promise<MissionDocument> {
-  const { goal, next, now } = input;
+  const { goal, now } = input;
 
-  if (goal.status !== "active" || next.status === "finished") {
+  if (goal.status !== "active") {
     return { picks: [], source: "path", version: 1 };
   }
 
-  const items =
+  const listed = (async () =>
     knownItems ??
     (input.readItems ? await input.readItems() : await loadPathItems({ goalId: goal.id })) ??
-    [];
+    [])();
 
-  const [firstStepsLeft, outside, recent] = await Promise.all([
+  const [next, items, firstStepsLeft, outside, recent] = await Promise.all([
+    input.next,
+    listed,
     loadFirstStepsLeft(input),
-    loadOutsideCandidates({ ...input, items }),
+    listed.then((read) => loadOutsideCandidates({ ...input, items: read })),
     prisma.studySession.findMany({
       orderBy: { localDate: "desc" },
       select: { missions: true },
@@ -174,6 +177,10 @@ export async function loadMissionDocument({
       },
     }),
   ]);
+
+  if (!next || next.status === "finished") {
+    return { picks: [], source: "path", version: 1 };
+  }
 
   const picks = await pickMissions(
     {
@@ -202,12 +209,16 @@ export async function loadGoalMissionPicks(input: GoalMissionInput): Promise<Day
   const { goal, now } = input;
   const localDate = getActivityDay({ finishedAt: now, goal });
 
-  const record = await prisma.studySession.findUnique({
-    select: { missions: true },
-    where: { userGoalDate: { goalId: goal.id, localDate, userId: goal.userId } },
-  });
+  const readDocument = async () => {
+    const record = await prisma.studySession.findUnique({
+      select: { missions: true },
+      where: { userGoalDate: { goalId: goal.id, localDate, userId: goal.userId } },
+    });
 
-  const { picks } = readMissionDocument(record?.missions) ?? (await loadMissionDocument(input));
+    return readMissionDocument(record?.missions) ?? loadMissionDocument(input);
+  };
+
+  const [{ picks }] = await Promise.all([readDocument(), input.next]);
 
   if (picks.length === 0) {
     return [];
@@ -232,8 +243,8 @@ export function toGoalMissions({
 
 /** Internal. The goal's missions on `now`'s day, the same before and after its first write saves them. */
 export async function loadGoalMissions(input: GoalMissionInput): Promise<GoalMission[]> {
-  const picks = await loadGoalMissionPicks(input);
-  return toGoalMissions({ goalId: input.goal.id, next: input.next, picks });
+  const [picks, next] = await Promise.all([loadGoalMissionPicks(input), input.next]);
+  return next ? toGoalMissions({ goalId: input.goal.id, next, picks }) : [];
 }
 
 /** Each saved pick with how much of it was done that day, for settling and for what a finish says. */

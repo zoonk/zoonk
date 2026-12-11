@@ -56,7 +56,7 @@ async function declinePlacement(goal: Goal) {
   const { attempt } = readPlacementAttempt(declined);
 
   const questions =
-    attempt?.search?.questions ?? getCourseOffer(topics?.length ?? 0)?.questions ?? null;
+    attempt?.search.questions ?? getCourseOffer(topics?.length ?? 0)?.questions ?? null;
 
   trackTestEvents(declined, [
     {
@@ -64,7 +64,6 @@ async function declinePlacement(goal: Goal) {
       properties: {
         ...testEventContext(declined, {
           attemptId: attempt?.id,
-          part: attempt?.part,
           parts: 1,
           questions,
           test: "course",

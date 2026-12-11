@@ -64,24 +64,14 @@ struct TodayPracticeSection: View {
         }
       }
 
-      if places?.savedLessons == true {
-        PageLink(route: .savedLessons) {
-          ListRow(Text("Saved lessons", tableName: "Today")) {
-            Image(systemName: AppTab.savedLessons.systemImage)
-          } trailing: {
-            EmptyView()
-          }
-        }
-      }
-
-      if places?.completedLessons == true {
-        PageLink(route: .completedLessons) {
+      if places?.lessons == true {
+        PageLink(route: .lessons()) {
           ListRow(
             Text(
-              "Completed lessons", tableName: "Today",
-              comment: "Opens the page of the lessons the learner finished")
+              "Your lessons", tableName: "Today",
+              comment: "Opens the page of the lessons the learner finished or saved")
           ) {
-            Image(systemName: AppTab.completedLessons.systemImage)
+            Image(systemName: AppTab.lessons.systemImage)
           } trailing: {
             EmptyView()
           }

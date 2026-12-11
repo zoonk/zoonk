@@ -1,10 +1,6 @@
 import { areaPracticeInputSchema } from "@zoonk/core/sessions/contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
-import {
-  areaPracticeResponseSchema,
-  goalContentResponseSchema,
-  goalProgressResponseSchema,
-} from "../schemas/learn-views";
+import { areaPracticeResponseSchema, goalProgressResponseSchema } from "../schemas/learn-views";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -43,26 +39,6 @@ export const learnViewPaths = {
       security: AUTHENTICATED_SECURITY,
       summary: "Practice an area",
       tags: ["Study sessions"],
-    },
-  },
-  "/goals/{goalId}/content": {
-    get: {
-      description:
-        "The Content tab: every skill of the goal as a study card grouped by chapter, with its state and whether it's fading, counts for the filters, today's reviews and the latest lesson summary cards.",
-      operationId: "getGoalContent",
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: goalContentResponseSchema } },
-          description: "The goal's content",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Get a goal's content",
-      tags: ["Learner"],
     },
   },
   "/goals/{goalId}/progress": {

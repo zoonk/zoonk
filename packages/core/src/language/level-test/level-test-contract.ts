@@ -5,7 +5,8 @@ import { z } from "zod";
 import { speechClipSchema } from "../../audio/speech-clip-contract";
 import { answerDurationSchema } from "../../learner/contract";
 import { COURSE_QUESTION_LIMIT } from "../../learner/placement/course-search";
-import { DAY_PLACEMENT_MINUTES, getCourseMinutes } from "../../learner/placement/placement-budget";
+import { FIRST_FOCUS_QUESTIONS } from "../../learner/placement/focus-test-rules";
+import { getTestMinutes } from "../../learner/placement/test-minutes";
 import { LANGUAGE_SKILLS } from "../levels/skill-level-rules";
 
 const OPTIONS = 4;
@@ -19,11 +20,6 @@ export const startLanguageLevelTestInputSchema = z
   .object({ length: levelTestLengthSchema.optional() })
   .strict()
   .meta({ id: "StartLanguageLevelTestInput" });
-
-export const startLanguageLevelTestOutInputSchema = z
-  .object({ level: levelTestOutLevelSchema })
-  .strict()
-  .meta({ id: "StartLanguageLevelTestOutInput" });
 
 export const finishLanguageLevelTestInputSchema = z
   .object({ attemptId: uuidSchema().optional() })
@@ -142,9 +138,7 @@ export const levelTestProgressSchema = z.object({
   attemptId: uuidSchema().optional(),
   counted: z.int().min(0).default(0),
   firstBand: z.int().min(0).max(MAX_CEFR_SCORE).optional(),
-  placement: z
-    .object({ placed: z.boolean(), unannounced: z.array(uuidSchema()).optional() })
-    .optional(),
+  placement: z.object({ placed: z.boolean() }).optional(),
   /** The test's row in `anonymous_level_tests`, made on its first answer. */
   recordId: uuidSchema().optional(),
   result: levelTestResultSchema.optional(),
@@ -237,12 +231,6 @@ const attemptViewFields = {
   total: z.int().positive(),
 };
 
-const speakingViewSchema = z.object({
-  level: z.enum(CEFR_LEVELS),
-  sentence: z.string(),
-  translation: z.string(),
-});
-
 const levelResultSchema = z.object({
   label: z.string(),
   score: z.number().min(0).max(MAX_CEFR_SCORE),
@@ -253,12 +241,8 @@ export const LEVEL_TEST_PREPARING_SECONDS = 120;
 
 export const LEVEL_TEST_BLOCK_SIZE = 4;
 export const LEVEL_TEST_CHECK_PER_SKILL = 2;
-const SECONDS_PER_QUESTION = 31;
 const total = 2 * (LEVEL_TEST_BLOCK_SIZE + LEVEL_TEST_CHECK_PER_SKILL);
-export const LANGUAGE_LEVEL_TEST_OFFER = {
-  estimatedMinutes: Math.round((total * SECONDS_PER_QUESTION) / 60),
-  total,
-};
+export const LANGUAGE_LEVEL_TEST_OFFER = { estimatedMinutes: getTestMinutes(total), total };
 
 /** How long the level question's quick test takes: a language goal's is its level test. */
 export function getQuickTestMinutes(kind: GoalKind): number {
@@ -266,7 +250,7 @@ export function getQuickTestMinutes(kind: GoalKind): number {
     return LANGUAGE_LEVEL_TEST_OFFER.estimatedMinutes;
   }
 
-  return kind === "learn" ? getCourseMinutes(COURSE_QUESTION_LIMIT) : DAY_PLACEMENT_MINUTES;
+  return getTestMinutes(kind === "learn" ? COURSE_QUESTION_LIMIT : FIRST_FOCUS_QUESTIONS);
 }
 
 export const languageLevelTestViewSchema = z
@@ -306,7 +290,6 @@ export const languageLevelTestViewSchema = z
       next: z.discriminatedUnion("kind", [
         z.object({ kind: z.literal("question"), question: questionViewSchema }),
         z.object({ kind: z.literal("confirmation"), question: confirmationViewSchema }),
-        z.object({ kind: z.literal("speaking"), speaking: speakingViewSchema }),
         z.object({ kind: z.literal("done") }),
       ]),
       showAlphabetNote: z.boolean(),

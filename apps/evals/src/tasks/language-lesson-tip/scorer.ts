@@ -1,31 +1,27 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { defineScoreCategories } from "@/lib/score-categories";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type LanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson";
 import { cleanLanguageTip } from "@zoonk/core/library/language/_utils/clean-language-lesson";
 import { toMarkedParts } from "@zoonk/core/library/language/_utils/grammar-tip";
 import { type LanguageLessonTipInput } from "./test-cases";
 
-export const LANGUAGE_LESSON_TIP_SCORE_CATEGORIES = defineScoreCategories([
+export const LANGUAGE_LESSON_TIP_CRITERIA: Criterion[] = [
   {
     expectations: `Every target-language sentence is grammatical, natural and in the lesson's variant, every translation has exactly its meaning, and every step line says only true things about both languages. A crossed-out mistake is really wrong in the target language and its sentence corrects only that. Score at most 5 for a false rule, a wrong translation, or a crossed-out sentence that is in fact acceptable.`,
     id: "accuracy",
     label: "Accuracy",
-    weight: 40,
   },
   {
     expectations: `The steps teach the same pattern and facts as the published tip, including its mistake, and what the practice asks, nothing more; each step says one thing its sentence shows, with the pattern's part marked (for an ending, the whole word that carries it, its line naming the ending), and sentences come from the tip's examples or the lesson where one fits. Score at most 6 for a dropped fact the practice needs, an added rule, or a mark on the wrong words.`,
     id: "sameTip",
     label: "Same tip, as steps",
-    weight: 40,
   },
   {
     expectations: `Read on a phone, each step is one short line in the learner's language, in everyday words, that a tired learner takes in at a glance; the sentence, not the line, carries the example. Score at most 6 when a step line runs to two sentences or explains with jargon.`,
     id: "glance",
     label: "Reads at a glance",
-    weight: 20,
   },
-]);
+];
 
 function parseTip(output: string): LanguageLessonTip | null {
   try {
@@ -72,10 +68,10 @@ export const checkLanguageLessonTip: TaskCodeChecks = ({ output, testCase }) => 
   return { judgedOutput: output, passed: 4 - Math.min(problems.length, 4), problems, total: 4 };
 };
 
-export const scoreLanguageLessonTip: TaskScorer = ({ output, testCase }) =>
+export const scoreLanguageLessonTip: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkLanguageLessonTip({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: LANGUAGE_LESSON_TIP_SCORE_CATEGORIES,
     testCase,
   });

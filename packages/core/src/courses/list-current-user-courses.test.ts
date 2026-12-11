@@ -8,7 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { listCurrentUserCoursesPage } from "./list-current-user-courses";
+import { listCurrentUserCourses } from "./list-current-user-courses";
 
 function hoursAgo(hours: number) {
   return new Date(Date.now() - hours * MS_PER_HOUR);
@@ -46,13 +46,13 @@ function startedLessonFixture({
   });
 }
 
-describe(listCurrentUserCoursesPage, () => {
+describe(listCurrentUserCourses, () => {
   beforeEach(() => {
     mockSession(null);
   });
 
   it("returns null without a session", async () => {
-    await expect(listCurrentUserCoursesPage({ limit: 10 })).resolves.toBeNull();
+    await expect(listCurrentUserCourses()).resolves.toBeNull();
   });
 
   it("lists goal courses and courses of started lessons, most recent activity first", async () => {
@@ -89,8 +89,7 @@ describe(listCurrentUserCoursesPage, () => {
 
     mockSession(learner.id);
 
-    const page = await listCurrentUserCoursesPage({ limit: 100 });
-    const courses = page?.courses ?? [];
+    const courses = (await listCurrentUserCourses()) ?? [];
 
     expect(courses.map((course) => course.id)).toStrictEqual([
       latestCourse.course.id,
@@ -130,43 +129,10 @@ describe(listCurrentUserCoursesPage, () => {
 
     mockSession(learner.id);
 
-    const page = await listCurrentUserCoursesPage({ limit: 100 });
-    const courses = page?.courses ?? [];
+    const courses = (await listCurrentUserCourses()) ?? [];
 
     expect(
       courses.map((course) => ({ id: course.id, organization: course.organization })),
     ).toStrictEqual([{ id: ownCourse.id, organization: null }]);
-  });
-
-  it("filters by title or description before paginating", async () => {
-    const [learner, titleMatch, descriptionMatch, unrelated] = await Promise.all([
-      userFixture(),
-      courseWithChapterFixture({ title: "Ocean habitats" }),
-      courseWithChapterFixture({ description: "Explore ocean ecosystems", title: "Marine life" }),
-      courseWithChapterFixture({ description: "Numbers", title: "Math" }),
-    ]);
-
-    await Promise.all(
-      [titleMatch, descriptionMatch, unrelated].map(({ course }, index) =>
-        goalFixture({ primaryCourseId: course.id, updatedAt: hoursAgo(index), userId: learner.id }),
-      ),
-    );
-
-    mockSession(learner.id);
-
-    const [firstPage, secondPage, allCourses] = await Promise.all([
-      listCurrentUserCoursesPage({ limit: 1, query: "  OCEAN " }),
-      listCurrentUserCoursesPage({ limit: 1, offset: 1, query: "ocean" }),
-      listCurrentUserCoursesPage({ limit: 10 }),
-    ]);
-
-    expect(firstPage).toMatchObject({ courses: [{ id: titleMatch.course.id }], hasMore: true });
-
-    expect(secondPage).toMatchObject({
-      courses: [{ id: descriptionMatch.course.id }],
-      hasMore: false,
-    });
-
-    expect(allCourses?.courses).toHaveLength(3);
   });
 });

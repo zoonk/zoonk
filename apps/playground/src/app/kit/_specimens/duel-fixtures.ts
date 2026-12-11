@@ -90,7 +90,6 @@ function question(index: number, answered: boolean | undefined): Question {
     left: null,
     mistakeId: null,
     options: asked?.options ?? [],
-    placement: false,
     question: asked?.question ?? "",
     quoted: false,
     right: null,
@@ -206,7 +205,6 @@ export function duelCompletion({
     netScore: null,
     reached: { energy: null, level: null },
     sessionId: checkpoint.sessionId,
-    testOutOffer: null,
     topHyperdrive: 0,
     total: verdicts.length,
   };

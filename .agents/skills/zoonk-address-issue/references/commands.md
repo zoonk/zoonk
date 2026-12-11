@@ -4,10 +4,10 @@ The `gh` commands [addressing an issue](../SKILL.md) uses, in its order. Use you
 
 ## Read an issue
 
-Its comments, then its state, author, type, priority, status and links:
+Its title, body and comments, then its state, author, type, priority, status and links. Without a terminal, `gh issue view --comments` prints only the comments, so ask for the fields:
 
 ```sh
-gh issue view <n> --repo zoonk/zoonk --comments
+gh issue view <n> --repo zoonk/zoonk --json title,body,comments
 
 gh api graphql -F n=<n> -f query='
 query($n: Int!) {

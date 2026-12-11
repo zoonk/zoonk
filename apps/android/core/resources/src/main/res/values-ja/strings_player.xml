@@ -152,7 +152,6 @@
   "player_stated": "4ae12e5f8f24b8b56e145bd6b59ae6fa593da673658aa61650220927e6e901c2",
   "player_summary": "662e443f1c50af361c3b3a3ef31819590792d7092b92938e7d2e658db059be66",
   "player_summary_ideas": "1693857678708108e9bde80eacae9c9432860ee9ab55def2f5928f61a3428820",
-  "player_time_studied": "de809d138f482b1ab33389771eebbdf8d9351f3b123c45d02dfb518835869ec7",
   "player_try_again": "98c42e59730cf58e9c534343d929414f919eb4b3d2e66179d23be4828287cd4e",
   "player_turn_back_on": "872169422f9fba93d783be85a9daf1e2824482bbf8e608159f3200d4146cbc9e",
   "player_unchecked_already_checked": "7a5102af10bfb2f22b8fb4b393552eee9ef36e5dd5c7b4ef07f82c3f08185d09",
@@ -399,8 +398,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_saving_progress">学習の進捗を保存しています…</string>
     <string name="player_save_failed">送信できませんでした。回答はそのまま残っています。</string>
     <string name="player_lesson_not_saved">レッスンはまだ保存されていません</string>
-    <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
-    <string name="player_time_studied">%1$s学習済み</string>
     <string name="player_next_lesson">次のレッスン</string>
     <string name="player_back_to_chapter">章に戻る</string>
     <string name="player_back_to_unit">ユニットに戻る</string>

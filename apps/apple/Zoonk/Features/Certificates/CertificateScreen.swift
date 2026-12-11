@@ -429,7 +429,8 @@ private struct CertificateDetails<Name: View, Link: View, Footer: View>: View {
         label: Text(
           "Completed", tableName: "Certificates",
           comment:
-            "A certificate's fact: the day the learner finished the course or level."),
+            "[certificate-fact] A certificate's fact: the day the learner finished the course or level."
+        ),
         isData: true
       ) {
         Text(facts.completedOnDay)

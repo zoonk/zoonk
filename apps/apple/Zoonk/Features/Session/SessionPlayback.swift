@@ -9,8 +9,6 @@ struct ToldStory: Hashable, Identifiable, Sendable {
   let next: GoalNext?
   var held: HelpLimit?
   var soundsEnabled: Bool?
-  /// The chapter whose test the end offers, after a run of easy lessons.
-  var testOutChapterID: String?
 }
 
 extension ToldStory {
@@ -18,8 +16,7 @@ extension ToldStory {
     self.init(
       id: moment.blockId, beats: beats ?? moment.storyBeats(),
       goalID: moment.goalId ?? moment.finishedChapter?.goalId, next: moment.goalNext,
-      held: moment.held?.helpLimit, soundsEnabled: soundsEnabled,
-      testOutChapterID: moment.testOutOffer?.chapterId)
+      held: moment.held?.helpLimit, soundsEnabled: soundsEnabled)
   }
 }
 

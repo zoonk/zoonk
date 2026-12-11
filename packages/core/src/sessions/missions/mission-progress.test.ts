@@ -105,56 +105,6 @@ describe("progress of missions done outside the day's blocks", () => {
   });
 });
 
-describe("a day saved with fixMistake and pattern missions, which are no longer offered", () => {
-  it("shows and completes the day without them", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-    const patternId = crypto.randomUUID();
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      missions: {
-        picks: [
-          { anchor: {}, kind: "fixMistake", opens: { kind: "mistakesPractice" }, total: 3 },
-          {
-            anchor: { patternId },
-            detail: { patternTitle: "Ser and estar" },
-            kind: "pattern",
-            opens: { kind: "pattern", patternId },
-            total: 1,
-          },
-          { anchor: { blockKind: "review" }, kind: "review", total: 1 },
-        ],
-        version: 1,
-      },
-      userId: user.id,
-    });
-
-    const block = await studySessionBlockFixture({
-      kind: "review",
-      payload: { missionResult: { completed: ["fixMistake", "pattern"] } },
-      sessionId: session.id,
-    });
-
-    await expect(readMissions(session.id)).resolves.toStrictEqual([
-      expect.objectContaining({ kind: "review", status: "todo" }),
-    ]);
-
-    await prisma.studySessionBlock.update({
-      data: { completedAt: new Date(), finishedOn: session.localDate, status: "completed" },
-      where: { id: block.id },
-    });
-
-    await expect(
-      settleMissions({ revalidation: "skip", sessionId: session.id, userId: user.id }),
-    ).resolves.toMatchObject({ newlyDone: [{ kind: "review" }] });
-
-    await expect(readMissions(session.id)).resolves.toStrictEqual([
-      expect.objectContaining({ kind: "review", status: "done" }),
-    ]);
-  });
-});
-
 describe("progress of saved missions", () => {
   it.each([
     ["review", "review"],

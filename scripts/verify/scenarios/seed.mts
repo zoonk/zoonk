@@ -6,11 +6,7 @@ import {
 /* oxlint-disable no-console -- The runner reads the seeded route from stdout. */
 import { PROFILE_QUESTIONS } from "../../../packages/core/src/profile/questions/profile-question-contract.ts";
 import { type Goal, type Plan, prisma } from "../../../packages/db/src/index.ts";
-import {
-  goalFixture,
-  planFixture,
-  suggestedGoalFixture,
-} from "../../../packages/testing/src/fixtures/goals.ts";
+import { goalFixture, planFixture } from "../../../packages/testing/src/fixtures/goals.ts";
 import {
   RENTING_SCENARIO,
   languageGoalFixture,
@@ -124,13 +120,6 @@ async function seedGoalLimit({ goal, userId }: SeedContext) {
   );
 
   return `/plan-link/${shared.id}`;
-}
-
-async function seedSuggested({ userId }: SeedContext) {
-  const course = await prisma.course.findFirstOrThrow();
-  await prisma.goal.deleteMany({ where: { userId } });
-  await suggestedGoalFixture({ courseId: course.id, title: "Physics", userId });
-  return "/today";
 }
 
 async function seedUploads({ userId }: SeedContext) {
@@ -267,7 +256,6 @@ const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
   lost: seedChallenge,
   mistakes: seedMistakes,
   paused: seedPaused,
-  suggested: seedSuggested,
   understood: seedUnderstood,
   unit: seedUnit,
   uploads: seedUploads,

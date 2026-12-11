@@ -113,11 +113,11 @@ struct CheckpointScreen: View {
     return CheckpointCopy.title(loaded.checkpoint)
   }
 
-  /// As main: a challenge not started yet or moved to another day (its block skipped), or a call
-  /// that needs Plus, opens the challenge's intro.
+  /// As main: a challenge moved to another day (its block skipped), or a call that needs Plus,
+  /// opens the challenge's intro.
   private func opening(_ checkpoint: Components.Schemas.Checkpoint) -> Opening {
     let notOpen =
-      call == .plusRequired || checkpoint.status == .pending
+      call == .plusRequired
       || (checkpoint.status == .skipped && checkpoint.endedWithoutQuestions != true)
 
     if notOpen {
@@ -425,8 +425,7 @@ struct CheckpointResultView: View {
         SessionStory(
           story: ToldStory(
             id: checkpoint.sessionId, beats: state.resultBeats(for: checkpoint, moment: moment),
-            goalID: moment?.goalId, next: moment?.goalNext, held: moment?.held?.helpLimit,
-            testOutChapterID: moment?.testOutOffer?.chapterId),
+            goalID: moment?.goalId, next: moment?.goalNext, held: moment?.held?.helpLimit),
           rematch: state.passed(checkpoint) ? nil : rematch, live: state.completion != nil,
           secondAction: { beat in review(beat) }, onLeave: close)
       }

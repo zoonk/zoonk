@@ -266,15 +266,21 @@ describe("persona command", () => {
         }),
     );
 
-    it("leaves a running mock's own questions until removing its copy frees them", async () => {
+    it("leaves its mocks' own questions and prompts until removing its copy frees them", async () => {
       const { email, userId } = await createPersona({ name: "ana", state: "mock-in-progress" });
-      const held = await prisma.mockItemUse.count({ where: { userId } });
+
+      const [uses, admissions] = await Promise.all([
+        prisma.mockItemUse.count({ where: { userId } }),
+        prisma.writingAdmission.findMany({ select: { itemIds: true }, where: { userId } }),
+      ]);
+
+      const held = uses + admissions.flatMap(({ itemIds }) => itemIds).length;
       const before = await countTestLeftovers();
 
       await removeTestLearner({ email, id: userId, name: "Ana" });
       const after = await countTestLeftovers();
 
-      expect(held).toBeGreaterThan(0);
+      expect(admissions).not.toHaveLength(0);
       expect(after.mockQuestions - before.mockQuestions).toBe(held);
     });
   });

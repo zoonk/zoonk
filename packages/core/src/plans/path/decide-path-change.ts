@@ -5,7 +5,6 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
-import { acceptAudience, findAudienceOperation } from "../_utils/audience-change";
 import { proposesNoticeGraph } from "../_utils/notice-graph-proposal";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
@@ -177,17 +176,13 @@ async function answerPathChange({
 
   if (
     change.status !== "proposed" ||
-    !isPathProposal({ goalKind, kind: change.kind, operations: payload.operations })
+    !isPathProposal({ goalKind, operations: payload.operations })
   ) {
     return { status: "gone" as const };
   }
 
   if (decision.status === "applied") {
-    const audience = findAudienceOperation(payload.operations);
-
-    return audience
-      ? acceptAudience({ audience: audience.audience, change, context })
-      : acceptChange({ change, context, onLessonStates, quote: decision.quote });
+    return acceptChange({ change, context, onLessonStates, quote: decision.quote });
   }
 
   const { count } = await prisma.planChange.updateMany({
@@ -225,8 +220,7 @@ export async function decidePathChange({
 
       const outcome = await answerPathChange({ change, context, decision, onLessonStates });
 
-      // A withdrawn proposal is answered with the change as it now stands.
-      if (outcome && outcome.status !== "withdrawn") {
+      if (outcome) {
         return outcome;
       }
 

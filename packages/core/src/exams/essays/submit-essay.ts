@@ -5,7 +5,6 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { startStudyBlock } from "../../sessions/start-study-block";
 import { claimEssayGrades, releaseEssayGradeClaims } from "./_utils/essay-grade-claims";
 import {
   type EssayGradeConditions,
@@ -61,15 +60,10 @@ export async function submitEssay({
 
   const timeZone = getAnswerTimeZone({ goal, timeZone: input.timeZone });
 
-  const started =
-    block.status === "pending"
-      ? await startStudyBlock({ blockId: block.id, input: { timeZone }, sessionId })
-      : null;
-
   const rewrite = admissionId !== getWritingAdmissionId({ blockId: block.id });
   const completedRewrite = rewrite && block.status === "completed";
 
-  if (!completedRewrite && block.status !== "active" && started?.status !== "ready") {
+  if (!completedRewrite && block.status !== "active") {
     return { status: "blockNotActive" };
   }
 
@@ -96,7 +90,7 @@ export async function submitEssay({
       timeZone,
     });
   } finally {
-    await releaseEssayGradeClaims({ attemptIds: [attemptId], userId });
+    await releaseEssayGradeClaims([claim]);
   }
 }
 

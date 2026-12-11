@@ -46,7 +46,6 @@ import com.zoonk.android.feature.onboarding.placementOf
 import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.questions.PlacementNote
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
@@ -89,7 +88,7 @@ class FocusTestScreenshots(
     @Test
     fun offer() = shoot("offer", FakeOnboardingApi().apply { placement = NOT_STARTED })
 
-    /** An exam whose answers only set where each subject starts: no date, or one subject. */
+    /** An exam whose answers only set where each subject starts: it has one subject. */
     @Test
     fun offerStart() =
         shoot(
@@ -217,10 +216,6 @@ class FocusTestScreenshots(
             seeResult()
             tap(appString(R.string.focustest_not_now))
         }
-
-    /** Over a placement question. */
-    @Test
-    fun placementNote() = sheet("placement-note") { PlacementNote() }
 
     private fun sheet(
         name: String,

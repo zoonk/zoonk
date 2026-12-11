@@ -14,7 +14,6 @@ const DONE: StoryBeat = {
   id: "done",
   kind: "done",
   netScore: null,
-  seconds: 360,
   taskKind: "learn",
   total: 10,
 };

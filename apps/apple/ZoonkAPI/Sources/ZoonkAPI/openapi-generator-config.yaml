@@ -25,12 +25,10 @@ filter:
     - adaptPlanFromMock
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
-    - answerLanguageLevelTestOut
-    - answerLanguageLevelTestOutLoud
     - answerMemoryInsight
     - answerOnboardingQuestion
     - answerPronunciationReview
-    - answerSuggestedGoal
+    - answerTestOut
     - askMaterialQuestion
     - cancelStripeSubscription
     - checkLanguageConversationObjectives
@@ -48,11 +46,9 @@ filter:
     - createChallengeGeneration
     - createChapterMindMapGeneration
     - createChapterQuestion
-    - createChapterTestOutGeneration
     - createEmailCodeSession
     - createEmailSignInCode
     - createFeedback
-    - createGenerationWait
     - createGoalFromPlanLink
     - createGoalGeneration
     - createGoalMindMapGenerations
@@ -103,12 +99,10 @@ filter:
     - disputeSpokenTake
     - endLanguageConversationConnection
     - endMockBreak
-    - estimateCoursePlan
     - exportCurrentUserData
-    - exportCurrentUserMemory
     - finishLanguageLevelTest
-    - finishLanguageLevelTestOut
     - finishMock
+    - finishTestOut
     - getBaseMap
     - getBuddyConversationQuestionThread
     - getCatalogLesson
@@ -118,8 +112,6 @@ filter:
     - getChapterMindMap
     - getChapterMindMapStatus
     - getChapterQuestionThread
-    - getChapterTestOut
-    - getChapterTestOutResult
     - getCheckpoint
     - getCourse
     - getCurrentMemoryInsight
@@ -152,17 +144,14 @@ filter:
     - getGoalNext
     - getGoalPlacement
     - getGoalPlan
-    - getGoalPreparation
     - getGoalProgress
     - getGoalSyllabus
     - getGoalUnderstanding
-    - getGoalUploadRequest
     - getItemQuestionThread
     - getLanguageCheckpointCall
     - getLanguageConversation
     - getLanguageConversationQuestionThread
     - getLanguageLevelTest
-    - getLanguageLevelTestOut
     - getLanguageProgress
     - getLanguageToday
     - getLanguageUnit
@@ -190,6 +179,7 @@ filter:
     - getStudyBlock
     - getStudyBlockStory
     - getSubjectQuestionThread
+    - getTestOut
     - getToday
     - getUsernameAvailability
     - getWarmUp
@@ -217,7 +207,6 @@ filter:
     - listOwnMindMaps
     - listPronunciationReviews
     - listSavedLessons
-    - listSourceChangeNotices
     - markCertificateShown
     - markPlanRevealed
     - openMistakeLesson
@@ -249,12 +238,11 @@ filter:
     - startGoalStop
     - startLanguageConversation
     - startLanguageLevelTest
-    - startLanguageLevelTestOut
     - startMockSpeaking
+    - startTestOut
     - startWriting
     - stopSharingMindMap
     - streamGenerationEvents
-    - submitChapterTestOut
     - submitEssay
     - submitMockSection
     - updateCurrentUser

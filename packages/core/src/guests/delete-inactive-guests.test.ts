@@ -5,9 +5,7 @@ import { prisma } from "@zoonk/db";
 import { feedbackFixture } from "@zoonk/testing/fixtures/feedback";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
-import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -117,11 +115,10 @@ describe(deleteInactiveGuests, () => {
   });
 
   it("keeps what an inactive guest's study teaches everyone, with nothing pointing at them", async () => {
-    const [guest, returningGuest, skill, lesson] = await Promise.all([
+    const [guest, returningGuest, skill] = await Promise.all([
       createUser({ createdDaysAgo: 45, isAnonymous: true, sessionUsedDaysAgo: 40 }),
       createUser({ createdDaysAgo: 45, isAnonymous: true, sessionUsedDaysAgo: 2 }),
       skillFixture(),
-      libraryLessonFixture(),
     ]);
 
     const [item, returningItem] = await Promise.all([
@@ -133,12 +130,6 @@ describe(deleteInactiveGuests, () => {
       feedbackFixture({ email: "guest@example.test", message: "Loved the map", userId: guest.id }),
       attemptFixture({ isCorrect: true, itemId: returningItem.id, userId: returningGuest.id }),
       attemptFixture({ isCorrect: false, itemId: item.id, userId: guest.id }),
-      learningEventFixture({
-        contentIds: { lessonId: lesson.id },
-        endedAt: daysAgo(40),
-        seconds: 150,
-        userId: guest.id,
-      }),
     ]);
 
     await deleteInactiveGuests();
@@ -146,15 +137,10 @@ describe(deleteInactiveGuests, () => {
     await expect(
       Promise.all([
         prisma.anonymousFirstAnswer.findMany({ omit: { id: true }, where: { itemId: item.id } }),
-        prisma.anonymousLessonPace.findMany({
-          select: { seconds: true },
-          where: { lessonId: lesson.id },
-        }),
         prisma.feedback.findUnique({ where: { id: feedback.id } }),
       ]),
     ).resolves.toMatchObject([
       [{ isCorrect: false, itemId: item.id }],
-      [{ seconds: 150 }],
       { email: null, message: "Loved the map", userId: null },
     ]);
 

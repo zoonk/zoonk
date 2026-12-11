@@ -3,7 +3,7 @@ import { type Attempt, type StudySessionBlock, prisma } from "@zoonk/db";
 import { getSessionAttemptTarget } from "../checkpoints/_utils/checkpoint-answer-evidence";
 import { isBlockDuelDecided } from "../checkpoints/_utils/checkpoint-outcome";
 import { loadCheckpointReinforcement } from "../checkpoints/_utils/checkpoint-reinforcement";
-import { loadClaimEvents, loadSkippedRecheckSkills } from "../learner/_utils/load-skill-claims";
+import { loadClaimEvents } from "../learner/_utils/load-skill-claims";
 import { listPassedOverToRelearn } from "../learner/_utils/skill-claims";
 import { gradeTypedItemAnswer } from "../learner/_utils/typed-grading";
 import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
@@ -27,47 +27,16 @@ import { getBlockItemIds, readBlockPayload } from "./block-payload";
 import { getHyperdriveLevel, scoreAnswers } from "./brain-power";
 import { type StudyAnswerInput, type StudyAnswerResult } from "./contract";
 
-async function isSkippedRecheck({
-  item,
-  placement,
-  recheckItemIds,
-  session,
-}: {
-  item: SessionItem;
-  placement: boolean;
-  recheckItemIds: readonly string[] | undefined;
-  session: StudySessionRow;
-}): Promise<boolean> {
-  if (!placement || !session.goalId || !item.skillId) {
-    return false;
-  }
-
-  if (recheckItemIds) {
-    return recheckItemIds.includes(item.id);
-  }
-
-  const due = await loadSkippedRecheckSkills({
-    goalId: session.goalId,
-    localDate: session.localDate,
-    skillIds: [item.skillId],
-    userId: session.userId,
-  });
-
-  return due.has(item.skillId);
-}
-
 async function isPassedOverMiss({
   isCorrect,
   item,
-  placement,
   session,
 }: {
   isCorrect: boolean;
   item: SessionItem;
-  placement: boolean;
   session: StudySessionRow;
 }): Promise<boolean> {
-  if (placement || isCorrect || !session.goalId || !item.skillId) {
+  if (isCorrect || !session.goalId || !item.skillId) {
     return false;
   }
 
@@ -234,8 +203,6 @@ export async function answerStudyQuestion({
     misconception: graded.snapshot.misconception ?? null,
   });
 
-  const placement = payload.placementItemIds.includes(item.id);
-
   const result = await recordStudyAnswer({
     blank: isLeftBlank({ answer: input.answer, itemId: item.id, payload }),
     block,
@@ -243,19 +210,7 @@ export async function answerStudyQuestion({
     graded,
     input,
     item,
-    passedOverMiss: await isPassedOverMiss({
-      isCorrect: drilled.isCorrect,
-      item,
-      placement,
-      session,
-    }),
-    placement,
-    recheck: await isSkippedRecheck({
-      item,
-      placement,
-      recheckItemIds: payload.placementRecheckItemIds,
-      session,
-    }),
+    passedOverMiss: await isPassedOverMiss({ isCorrect: drilled.isCorrect, item, session }),
     session,
     sessionId,
     userId,

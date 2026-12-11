@@ -125,7 +125,7 @@ function SourceDetailSkeleton() {
       <AdminDetailBody>
         <div className={STAT_TILES_CLASS}>
           {Array.from({ length: 4 }, (_, index) => (
-            <StatTileSkeleton key={index} />
+            <StatTileSkeleton detail={index >= 2} key={index} />
           ))}
         </div>
         <AdminSectionSkeleton />

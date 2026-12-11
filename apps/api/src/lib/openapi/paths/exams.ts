@@ -6,7 +6,6 @@ import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { essayViewResponseSchema } from "../schemas/essays";
 import { examResultResponseSchema, examViewResponseSchema } from "../schemas/exams";
-import { replacementGoalResponseSchema } from "../schemas/goals";
 import { essayPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
 import { planChangeResultSchema } from "../schemas/plan-change-results";
 import { planChangeInvalidResponse, planChangedWhileSavingResponse } from "../schemas/plan-errors";
@@ -90,33 +89,6 @@ export const examPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get the exam screen",
-      tags: TAGS,
-    },
-  },
-  "/goals/{goalId}/exam-moves": {
-    post: {
-      description:
-        '"Pass an exam" inside a language goal: when the goal\'s reason names a language certificate (IELTS, TOEFL, DELE, Celpe-Bras…), it moves to an exam goal for it with the same language, details and schedule; research and the curriculum start, and the language goal is archived. Answering the reason question in onboarding (`POST /goals/{goalId}/onboarding/answers`) already does this, so onboarding never needs this call.',
-      operationId: "moveLanguageGoalToExam",
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: replacementGoalResponseSchema } },
-          description:
-            "The goal had already moved: its exam goal, even one the learner archived since, with nothing started again. A goal moves once",
-        },
-        "201": {
-          content: { "application/json": { schema: replacementGoalResponseSchema } },
-          description: "The new exam goal",
-        },
-        ...commonErrors,
-        "422": {
-          ...unprocessableEntityResponse,
-          description: "Not a language goal whose reason names an exam",
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Move a language goal to its exam",
       tags: TAGS,
     },
   },

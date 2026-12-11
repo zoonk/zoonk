@@ -6,7 +6,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { type ProgressChange } from "../../sessions/_utils/session-progress";
+import { type ProgressChange } from "../../stats/credit-activity";
 import { getExamTaskEvidence } from "../exam-speaking/speaking-evidence";
 import { loadLanguageSkillEvidence } from "../levels/record-language-evidence";
 import { type LevelEvidence } from "../levels/skill-level-rules";

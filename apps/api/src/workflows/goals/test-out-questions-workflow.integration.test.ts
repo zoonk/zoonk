@@ -26,7 +26,7 @@ describe(testOutQuestionsWorkflow, () => {
     vi.mocked(generatePlacementItems).mockRejectedValue(new FatalError("Provider unavailable"));
 
     const run = await start(testOutQuestionsWorkflow, [
-      { chapterId: "chapter-id", goalId: goal.id, skillIds: [skill.id] },
+      { goalId: goal.id, listening: false, skillIds: [skill.id], testOutId: crypto.randomUUID() },
     ]);
 
     const failure = await run.returnValue.then(

@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { ROOT_ENTRIES } from "../committed-source.mts";
 import { installedSkills } from "../third-party-skills.mts";
-import { CODE, type Rule, SERVER_SOURCE, SOURCE, UI } from "./shared.mts";
+import { CODE, type Rule, SERVER_SOURCE, SOURCE, TEST_FILE, UI } from "./shared.mts";
 
 const KNOWN_ROOT = [...ROOT_ENTRIES].map((entry) => RegExp.escape(entry)).join("|");
 
@@ -241,12 +241,11 @@ export const ENGINEERING_RULES: Rule[] = [
     role: "security",
   },
   {
-    files:
-      /(?:\.(?:test|spec)\.[cm]?[jt]sx?|\/Zoonk\w*Tests\/.+\.swift|\/src\/\w*[tT]est\w*\/.+\.kt)$/u,
+    files: TEST_FILE,
     line: /^\s*(?:(?:it|test)(?:\.(?:each|only|skip|todo|concurrent|fails|for))*\s*[(<]|@Test\b|func test[A-Z_])/u,
     name: "New test",
     question:
-      "Which realistic bug, one a learner, our data, our money or our security would suffer, does it catch that no existing test does? A regression test proves a fix and stays only when it clears the keep bar (`.agents/skills/zoonk-testing/SKILL.md`); otherwise add a row or an assertion to the test that already covers the behavior, or delete it once it has proved the fix.",
+      "When it fails, what goes wrong for a learner (lost data or progress, a wrong charge or access, unadmitted AI spend, another learner's data, a broken contract or gate), and does no test already fail for it? Is this the lowest layer that owns the decision? With no answer, add a row to the test that covers the behavior, or prove the fix with `pnpm pr:prove` and leave the test out (the keep bar, `.agents/skills/zoonk-testing/SKILL.md`).",
     role: "engineering",
   },
   {

@@ -1,12 +1,13 @@
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
-import { getChapterTestOut } from "@zoonk/core/learner/test-out/get-chapter-test-out";
-import { submitChapterTestOut } from "@zoonk/core/learner/test-out/submit-chapter-test-out";
+import { getTestOut } from "@zoonk/core/learner/test-out/get-test-out";
+import { startTestOut } from "@zoonk/core/learner/test-out/start-test-out";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_test-utils/learner-goal";
 import { lowGuessTapItems } from "../../../../../packages/core/src/learner/_test-utils/placement-tap-items";
+import { takeTestOut } from "../../../../../packages/core/src/learner/_test-utils/test-out";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { taskResult } from "../_test-utils/recorded-outputs";
@@ -65,9 +66,20 @@ async function chapterNeedingQuestions() {
   return { path: { chapterId: chapters[0]?.id ?? "", goalId: goal.id }, withoutItems };
 }
 
-async function neededSkills(path: { chapterId: string; goalId: string }) {
-  const result = await getChapterTestOut(path);
-  return result.status === "ready" ? result.testOut.needsItems : [];
+/** The learner's start, which opens an empty sitting and says what the run must write. */
+async function startWriting({ chapterId, goalId }: { chapterId: string; goalId: string }) {
+  const started = await startTestOut({ goalId, scope: { chapterId } });
+
+  if (started.status !== "write") {
+    throw new Error(`Expected questions to write, got ${started.status}`);
+  }
+
+  return { goalId, testOutId: started.testOutId, ...started.write };
+}
+
+async function readQuestions(request: { goalId: string; testOutId: string }) {
+  const read = await getTestOut(request);
+  return read.status === "ready" ? read.testOut.questions : [];
 }
 
 function orderTaps(count: number) {
@@ -98,9 +110,9 @@ describe(testOutQuestionsWorkflow, () => {
       }),
     );
 
-    await expect(
-      testOutQuestionsWorkflow({ ...path, skillIds: await neededSkills(path) }),
-    ).resolves.toStrictEqual({ status: "written" });
+    const request = await startWriting(path);
+
+    await expect(testOutQuestionsWorkflow(request)).resolves.toStrictEqual({ status: "written" });
 
     const batches = vi
       .mocked(generatePlacementItems)
@@ -123,9 +135,7 @@ describe(testOutQuestionsWorkflow, () => {
       "testOutQuestionsReady:completed",
     ]);
 
-    await expect(getChapterTestOut(path)).resolves.toMatchObject({
-      testOut: { needsItems: [], questions: expect.arrayContaining([expect.anything()]) },
-    });
+    await expect(readQuestions(request)).resolves.toHaveLength(8);
   });
 
   it("fails, keeping what it wrote, when the test still can't start", async () => {
@@ -141,11 +151,9 @@ describe(testOutQuestionsWorkflow, () => {
       }),
     );
 
-    const skillIds = await neededSkills(path);
+    const request = await startWriting(path);
 
-    await expect(testOutQuestionsWorkflow({ ...path, skillIds })).rejects.toThrow(
-      StreamedRunFailureError,
-    );
+    await expect(testOutQuestionsWorkflow(request)).rejects.toThrow(StreamedRunFailureError);
 
     expect(streamedSteps()).toStrictEqual(["writeTestOutQuestions:started", "workflowError:error"]);
 
@@ -153,9 +161,7 @@ describe(testOutQuestionsWorkflow, () => {
       prisma.item.count({ where: { format: "multipleChoice", skillId: withoutItems.id } }),
     ).resolves.toBe(1);
 
-    await expect(getChapterTestOut(path)).resolves.toMatchObject({
-      testOut: { needsItems: skillIds, questions: [] },
-    });
+    await expect(readQuestions(request)).resolves.toStrictEqual([]);
   });
 
   it("replaces consumed taps after a failed chapter test and keeps the unused quick question", async () => {
@@ -171,29 +177,22 @@ describe(testOutQuestionsWorkflow, () => {
     const path = { chapterId: chapters[0]!.id, goalId: goal.id };
     const skillId = skills[0]!.id;
     await lowGuessTapItems(skillId);
-    const first = await getChapterTestOut(path);
 
-    if (first.status !== "ready") {
-      throw new Error("Expected the chapter test");
-    }
+    const first = await takeTestOut({
+      answer: () => ({ dontKnow: true }),
+      goalId: goal.id,
+      scope: { chapterId: path.chapterId },
+    });
+
+    expect(first.finished).toMatchObject({ testOut: { result: { passed: false } } });
 
     const used = first.testOut.questions.map(({ itemId }) => itemId);
 
     expect(used).toHaveLength(4);
 
-    await expect(
-      submitChapterTestOut({
-        ...path,
-        input: {
-          answers: used.map((itemId) => ({ answer: { dontKnow: true }, durationMs: 1000, itemId })),
-          requestId: crypto.randomUUID(),
-        },
-      }),
-    ).resolves.toMatchObject({ outcome: { passed: false }, status: "ready" });
+    const request = await startWriting(path);
 
-    await expect(getChapterTestOut(path)).resolves.toMatchObject({
-      testOut: { needsItems: [skillId], questions: [] },
-    });
+    expect(request.skillIds).toStrictEqual([skillId]);
 
     vi.mocked(generatePlacementItems).mockImplementation(async ({ skills: picks }) =>
       taskResult({
@@ -205,13 +204,8 @@ describe(testOutQuestionsWorkflow, () => {
       }),
     );
 
-    const request = { ...path, skillIds: [skillId] };
     await testOutQuestionsWorkflow(request);
-    const retake = await getChapterTestOut(path);
-
-    expect(retake).toMatchObject({ testOut: { needsItems: [] } });
-
-    const fresh = retake.status === "ready" ? retake.testOut.questions : [];
+    const fresh = await readQuestions(request);
 
     expect(fresh).toHaveLength(4);
     expect(fresh.every(({ itemId }) => !used.includes(itemId))).toBe(true);
@@ -227,9 +221,9 @@ describe(testOutQuestionsWorkflow, () => {
     const { path } = await chapterNeedingQuestions();
     vi.mocked(generatePlacementItems).mockRejectedValue(new Error("Provider unavailable"));
 
-    await expect(
-      testOutQuestionsWorkflow({ ...path, skillIds: await neededSkills(path) }),
-    ).rejects.toThrow(StreamedRunFailureError);
+    await expect(testOutQuestionsWorkflow(await startWriting(path))).rejects.toThrow(
+      StreamedRunFailureError,
+    );
 
     expect(streamedSteps()).toStrictEqual(["writeTestOutQuestions:started", "workflowError:error"]);
   });

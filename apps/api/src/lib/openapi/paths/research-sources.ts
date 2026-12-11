@@ -1,15 +1,10 @@
 import { materialQuestionInputSchema } from "@zoonk/core/library/sources/material-question-contract";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
-  changeNoticesQuerySchema,
-  changeNoticesResponseSchema,
   createResearchRequestSchema,
   createUploadRequestSchema,
   freshnessCommandRequestSchema,
   freshnessCommandResponseSchema,
-  goalUploadRequestResponseSchema,
-  learnerSourcesQuerySchema,
-  learnerSourcesResponseSchema,
   materialQuestionAnswerSchema,
   researchPathParamsSchema,
   researchResourceSchema,
@@ -76,24 +71,6 @@ export const researchSourcePaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Dismiss what research asked to upload",
-      tags: TAGS,
-    },
-    get: {
-      description:
-        "What research is waiting for on one of the learner's goals: the official notice or source it couldn't find or verify, or the class's material for a teacher's test. Plan and Today show it until the learner answers with `POST /v1/research` and the uploaded `sourceIds`, which clears it and rebuilds the goal's curriculum once research has read the upload.",
-      operationId: "getGoalUploadRequest",
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: goalUploadRequestResponseSchema } },
-          description: "The upload research asked for, or null",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Get what research asked to upload",
       tags: TAGS,
     },
   },
@@ -172,41 +149,6 @@ export const researchSourcePaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Get a research run",
-      tags: TAGS,
-    },
-  },
-  "/source-change-notices": {
-    get: {
-      operationId: "listSourceChangeNotices",
-      requestParams: { query: changeNoticesQuerySchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: changeNoticesResponseSchema } },
-          description: "Recent changes to what the goal studies, one line each",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "List change notices for a goal",
-      tags: TAGS,
-    },
-  },
-  "/sources": {
-    get: {
-      operationId: "listLearnerSources",
-      requestParams: { query: learnerSourcesQuerySchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: learnerSourcesResponseSchema } },
-          description: "The learner's uploads and the sources research found for their goals",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "List the learner's material",
       tags: TAGS,
     },
   },

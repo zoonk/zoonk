@@ -44,7 +44,6 @@ sealed interface StoryBeat {
         val correct: Int,
         val total: Int,
         val netScore: Long? = null,
-        val seconds: Long? = null,
         val marks: List<AnswerMark>? = null,
         val mistakesFixed: Int = 0,
     ) : StoryBeat
@@ -278,7 +277,6 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
         correct = correct.toInt(),
         total = total.toInt(),
         netScore = netScore,
-        seconds = seconds,
         marks =
             marks?.mapNotNull { mark ->
                 when (mark) {
@@ -372,7 +370,6 @@ fun storyBeats(
 
 fun StudyBlockCompletion.storyBeats(
     task: StoryTask,
-    seconds: Long? = null,
     correct: Int = this.correct.toInt(),
     total: Int = this.total.toInt(),
     finished: FinishedChapter? = finishedChapter,
@@ -381,7 +378,7 @@ fun StudyBlockCompletion.storyBeats(
     val id = blockId.toString()
     return storyBeats(
         story ?: fallback,
-        StoryBeat.Done("done:$id", task, brainPower, correct, total, netScore, seconds),
+        StoryBeat.Done("done:$id", task, brainPower, correct, total, netScore),
         Earned(
             id = id,
             ceremony = ceremony,
@@ -402,7 +399,6 @@ fun LibraryLessonCompletion.storyBeats(
     studyBlock?.let { block ->
         return block.storyBeats(
             StoryTask.Learn,
-            seconds = seconds,
             correct = correct,
             total = total,
             finished = block.finishedChapter ?: finishedChapter,
@@ -411,7 +407,7 @@ fun LibraryLessonCompletion.storyBeats(
     }
     return storyBeats(
         story,
-        StoryBeat.Done("done:$lessonId", StoryTask.Learn, brainPower, correct, total, seconds = seconds),
+        StoryBeat.Done("done:$lessonId", StoryTask.Learn, brainPower, correct, total),
         Earned(
             id = lessonId,
             ceremony = ceremony,

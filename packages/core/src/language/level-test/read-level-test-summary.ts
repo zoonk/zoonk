@@ -8,13 +8,11 @@ import {
   levelTestProgressSchema,
   levelTestResultSchema,
 } from "./level-test-contract";
-import { isOpenLevelTestOut, levelTestOutProgressSchema } from "./level-test-out-contract";
 
 const attemptStateSchema = z.object({
   attempt: levelTestProgressSchema.optional(),
   completedAttempt: levelTestProgressSchema.optional(),
   lastResult: levelTestResultSchema.optional(),
-  testOut: levelTestOutProgressSchema.optional(),
   usedConfirmations: z.array(z.string()).default([]),
 });
 
@@ -27,17 +25,13 @@ export function readLevelTestAttempts(goal: Pick<Goal, "details">) {
   return attemptStateSchema.safeParse(readLevelTestDetails(goal)).data ?? { usedConfirmations: [] };
 }
 
-function readOpenAttempt({ attempt, testOut }: ReturnType<typeof readLevelTestAttempts>) {
-  if (attempt?.attemptId && !attempt.result) {
-    return {
-      answered: attempt.answers.length,
-      id: attempt.attemptId,
-      testOutLevel: attempt.testOutLevel,
-    };
-  }
-
-  return testOut && !testOut.result && (testOut.preparingUntil || testOut.questions.length > 0)
-    ? { id: testOut.id, testOutLevel: testOut.level }
+function readOpenAttempt({ attempt }: ReturnType<typeof readLevelTestAttempts>) {
+  return attempt?.attemptId && !attempt.result
+    ? {
+        answered: attempt.answers.length,
+        id: attempt.attemptId,
+        testOutLevel: attempt.testOutLevel,
+      }
     : null;
 }
 
@@ -59,20 +53,12 @@ export function readLevelTestSummary(goal: Pick<Goal, "details">) {
   );
 
   const eligibleTestOutLevels =
-    current === null
+    current === null || (progress.attempt && !progress.attempt.result)
       ? []
       : levelTestOutLevelSchema.options.filter((level) => {
           const index = CEFR_LEVELS.indexOf(level);
           return index >= current && index <= highestKnown + 1 && !skipped.includes(level);
         });
 
-  return {
-    attempt: readOpenAttempt(progress),
-    eligibleTestOutLevels,
-    /** Offered whatever happened since it started, so the learner can always go back to it. */
-    openTestOutLevel: isOpenLevelTestOut(progress.testOut)
-      ? (progress.testOut?.level ?? null)
-      : null,
-    result: lastResult ?? null,
-  };
+  return { attempt: readOpenAttempt(progress), eligibleTestOutLevels, result: lastResult ?? null };
 }

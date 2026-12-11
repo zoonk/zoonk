@@ -1,3 +1,6 @@
+// `attachDatabasePool` copies pg's `connect` when `@zoonk/db` loads, so the counter patches pg first,
+// or a query waiting for a connection counts toward whoever released it.
+import "@zoonk/testing/statement-counter";
 import { allowOneConnectionPerTransaction } from "@zoonk/testing/one-connection-per-transaction";
 import { skipAfterTimeout } from "@zoonk/testing/skip-after-timeout";
 import { installTestClock } from "@zoonk/testing/test-clock";

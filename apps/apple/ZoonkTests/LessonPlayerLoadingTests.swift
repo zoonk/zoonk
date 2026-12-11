@@ -891,7 +891,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0
     let outline = LessonOutline(
-      id: "lesson", title: "A lesson", description: "", estimatedMinutes: 5)
+      id: "lesson", title: "A lesson", description: "")
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       reads += 1
       return .sessionRequired(outline)
@@ -910,7 +910,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   func testGenerationCompletionRefreshesTheCachedOutline() async {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0
-    let outline = LessonOutline(id: "lesson", title: "Before", description: "", estimatedMinutes: 5)
+    let outline = LessonOutline(id: "lesson", title: "Before", description: "")
     let ready = PlayableLesson(
       id: "lesson", title: "Ready", language: "en", targetLanguage: nil, chapterTitle: nil,
       steps: [], summary: nil, tutorSuggestions: [])
@@ -927,13 +927,13 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(reads, 2)
     XCTAssertEqual(
       store.screen,
-      .sessionRequired(.init(id: "lesson", title: "Ready", description: "", estimatedMinutes: 0)))
+      .sessionRequired(.init(id: "lesson", title: "Ready", description: "")))
   }
 
   func testFailedGenerationRefreshDoesNotReuseTheUnwrittenOutline() async {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0
-    let outline = LessonOutline(id: "lesson", title: "Before", description: "", estimatedMinutes: 5)
+    let outline = LessonOutline(id: "lesson", title: "Before", description: "")
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       reads += 1
       if reads > 1 { throw APIError.network }
@@ -1117,7 +1117,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   func testAFirstLessonWrittenDuringItsWarmUpWaitsForTheWaitBeforeItStarts() async {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
-    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "", estimatedMinutes: 5)
+    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "")
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       .notGenerated(outline)
     }
@@ -1133,7 +1133,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   func testOpeningALessonItsChecksSetAsideSaysWhyInsteadOfOfferingToTryAgain() async {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
-    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "", estimatedMinutes: 5)
+    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "")
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       .notGenerated(outline)
     }
@@ -1293,7 +1293,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
           body: #"""
             {"status": "ready", "tutorSuggestions": [], "lesson": {
               "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Adding numbers",
-              "description": "", "estimatedMinutes": 5, "language": "en", "canDo": null,
+              "description": "", "language": "en", "canDo": null,
               "chapter": null, "level": "beginner", "skills": [], "summary": null,
               "targetLanguage": null, "readingScript": null, "scriptChoices": [], "steps": [
                 {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0,
@@ -1326,7 +1326,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
             body: #"""
               {"status": "ready", "goalConnection": \#(goalConnection), "tutorSuggestions": [],
                "lesson": {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Ferritin",
-                 "description": "", "estimatedMinutes": 4, "language": "en", "canDo": null,
+                 "description": "", "language": "en", "canDo": null,
                  "chapter": null, "level": "beginner", "skills": [], "summary": null,
                  "targetLanguage": null, "readingScript": null, "scriptChoices": [],
                  "steps": []}}
@@ -1974,7 +1974,7 @@ private let sessionLessonCompletion = #"""
           {"date": "2026-09-30", "studied": true}, {"date": "2026-10-01", "studied": false},
           {"date": "2026-10-02", "studied": false}, {"date": "2026-10-03", "studied": false},
           {"date": "2026-10-04", "studied": false}]}]},
-     "testOutOffer": null, "topHyperdrive": 0, "total": 1}}
+     "topHyperdrive": 0, "total": 1}}
   """#
 
 private actor OpeningStartTransport: ClientTransport {

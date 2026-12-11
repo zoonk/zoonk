@@ -3,6 +3,7 @@
 {
   "catalog_after_this_chapter": "25556a6d73980a3e2c2a3a594b1ec6d89299310c930ee37bf2b54e4a88eccc4a",
   "catalog_all": "24cf3b505c001343bcac181a19f0dc024b30dc484e2c25a58df3f58f3c541b07",
+  "catalog_answer_starts_lesson": "6cf72f8919be6a0de97b3c9dfec57cb494e1f2d2ff1312e9f26d6020780f0a98",
   "catalog_audience": "25691e71ab1bca00158e6afda39ddfa6b46b67248f17e3acd93322578e1f61a3",
   "catalog_build_plan": "652b2d422cd3b66eb2eb129fa26596af026e448189b85b5e4a7ce6718506df2a",
   "catalog_categories": "79c0bfd943588d9027f9909cd14e489f0f69c2c7c775e0079527a1c6f641888c",
@@ -36,10 +37,8 @@
   "catalog_goal_example": "01a341adc151c40c2cea579aea1941fd97cf5f054cfb41024a39c4981432ab09",
   "catalog_goal_example_enem": "c83c08f7c337e206f2b1157197fa23199d60ac0a39813de708e180fe0189619c",
   "catalog_guess_chip": "26504c6f1f27fb1f1796269e1dc16fde445d9bf281288191d287c9e64cba73a4",
-  "catalog_guess_note": "25c79e71456a361e73f042160e682a39b05c87e2c056ccb36ec86b227c8fe711",
   "catalog_ideas": "bd936f7b72ec5a7505040a3230db07cf454df6ece5e0f9488c0fb11cdeb91023",
   "catalog_keep_going_with": "2c5db1ed37c09564a6cd38ee5bb475a77430794c77abeb534afec811a83da86f",
-  "catalog_lesson_minutes": "42a41372c66f85761e2e3987b355f7405610d434902d1076cca5370e69d8c5c5",
   "catalog_lesson_started": "57d9f3623a044e5a932175d14936d769f19c0d3e392d19ad8f0a2c3a2ec12c47",
   "catalog_lessons": "c520e9cf649e9768100605de82c9d6843ea85755599a3f3bc122648159f28821",
   "catalog_level_advanced": "942cacab06e6a7c4f4e3d158ca2a58e68cd73c72245a3c4a5c58adbc35a042ef",
@@ -85,9 +84,9 @@
   "catalog_subtitle": "2111ec2e0ffddb9509951688c0f4a15afb7db00ff12eb8ab62e2729aa65c4274",
   "catalog_this_chapter": "82b20db91edb508f25517474a37486389f5df93d8ab6ca4e97a8fef26d53f21b",
   "catalog_title": "2c0e7dddd50159bc4cfb721de9a0b003031dca7cdce2d5ec4ace3575a2f50a58",
+  "catalog_try_free": "ae0530630460c8c0401cbc0bf0fc3a70e16aa8b20c7d7b27a8c61e156373d336",
   "catalog_try_lesson": "c665f5f56db2cc9e073676fbc627fd1a57fa53c782590008ff24a84fec748644",
   "catalog_try_place": "5c745ad4bfba89ad322d04fe30a3d84d88e8d0fd816379bd1df79580a7b641e8",
-  "catalog_try_title": "d67e8913329b0b3fc6fdbb67ac6a63add2df5fc3c75e18316bbf051945b30021",
   "catalog_what_you_learn": "71acf3ce1b0176beebe66fabb3499789b38b9886c70d565708d3b1410bad27f6",
   "catalog_you_are_here": "79b97d5426dc7eea32131cc053b4b3f29451ad46958ebad99f65d4bff7bced4e"
 }
@@ -148,12 +147,12 @@
     <string name="catalog_continue_plan">Continuer ton plan</string>
     <string name="catalog_try_lesson">Essayer une leçon</string>
     <string name="catalog_start_free">Commence gratuitement, sans compte.</string>
-    <string name="catalog_try_title">Essaie une leçon · c’est gratuit · %1$s</string>
+    <string name="catalog_try_free">Essayer une leçon · gratuite</string>
     <string name="catalog_try_place">%1$s · leçon %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">Tente une réponse, ça ne compte pas</string>
     <string name="catalog_quick_question">Petite question</string>
-    <string name="catalog_guess_note">Ta réponse lance la leçon de %1$s min.</string>
+    <string name="catalog_answer_starts_lesson">Ta réponse lance la leçon.</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">Quelques leçons à la fois</string>
     <string name="catalog_plan_how">Tu étudies les prochaines leçons, puis tu fais un petit exercice dessus. Ton plan écarte ce que tu connais déjà.</string>
@@ -207,11 +206,6 @@
     <string name="catalog_start_lesson">Commencer la leçon</string>
     <string name="catalog_start_this_lesson">Commencer cette leçon</string>
     <string name="catalog_open_course">Ouvrir le cours</string>
-    <plurals name="catalog_lesson_minutes">
-        <item quantity="one">%1$d minute.</item>
-        <item quantity="many">%1$d minutes.</item>
-        <item quantity="other">%1$d minutes.</item>
-    </plurals>
     <plurals name="catalog_ideas">
         <item quantity="one">%1$d idée</item>
         <item quantity="many">%1$d idées</item>

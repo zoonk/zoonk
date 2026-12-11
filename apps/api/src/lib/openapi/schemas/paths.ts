@@ -53,13 +53,11 @@ export const goalChapterPathParamsSchema = goalPathParamsSchema
   })
   .meta({ id: "GoalChapterPathParams" });
 
-export const goalChapterTestOutResultPathParamsSchema = goalChapterPathParamsSchema
+export const goalTestOutPathParamsSchema = goalPathParamsSchema
   .extend({
-    requestId: uuidSchema().meta({
-      description: "The test-out's own id, the `requestId` its answers were sent with",
-    }),
+    testOutId: uuidSchema().meta({ description: "A test-out sitting, as its start returned it" }),
   })
-  .meta({ id: "GoalChapterTestOutResultPathParams" });
+  .meta({ id: "GoalTestOutPathParams" });
 
 export const itemPathParamsSchema = z
   .object({
@@ -118,10 +116,6 @@ export const planChangePathParamsSchema = goalPathParamsSchema
 export const planLinkPathParamsSchema = z
   .object({ planId: uuidSchema().meta({ description: "Plan ID from a shared plan link" }) })
   .meta({ id: "PlanLinkPathParams" });
-
-export const suggestedGoalPathParamsSchema = z
-  .object({ suggestionId: uuidSchema().meta({ description: "Suggested goal ID" }) })
-  .meta({ id: "SuggestedGoalPathParams" });
 
 const studySessionPathParamsSchema = z
   .object({ sessionId: uuidSchema().meta({ description: "Study session ID" }) })

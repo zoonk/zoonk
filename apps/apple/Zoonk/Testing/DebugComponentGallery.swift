@@ -20,8 +20,6 @@
               DebugLessonGate(opensIn: section == "lessonGate" ? 20 : 5 * 86_400)
             } else if section == "limits" {
               DebugLimits()
-            } else if section == "todayNotices" {
-              DebugTodayNotices()
             } else if section == "rowStack" {
               DebugRowStack()
             } else if section == "challenge" {
@@ -1004,21 +1002,6 @@
 
   /// `ZOONK_DEBUG_GALLERY=limits` opens the buddy's and the explanations' monthly gates, free and
   /// subscribed, as their screens draw them.
-  /// A goal suggested from an earlier course, which no persona reaches on demand.
-  private struct DebugTodayNotices: View {
-    @State private var answer = SuggestedGoalAnswer()
-
-    var body: some View {
-      ZoonkList {
-        SuggestedGoalSection(
-          suggestion: SuggestedGoal(courseId: nil, id: "s1", title: "Microeconomics"),
-          answer: answer)
-      }
-      .navigationTitle(Text(verbatim: "Today's notices"))
-      .navigationBarTitleDisplayMode(.inline)
-    }
-  }
-
   private struct DebugLimits: View {
     static let later = Date.now.addingTimeInterval(5 * 86_400)
 
@@ -1149,8 +1132,8 @@
     private let outline = LessonOutline(
       id: "debug", title: "Porcentagem e descontos",
       description:
-        "Quanto você paga de verdade numa promoção, e o desconto real por trás do “leve 3, pague 2”.",
-      estimatedMinutes: 5)
+        "Quanto você paga de verdade numa promoção, e o desconto real por trás do “leve 3, pague 2”."
+    )
 
     var body: some View {
       LessonWaitingView(

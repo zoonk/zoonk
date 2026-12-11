@@ -495,7 +495,6 @@ private val BIOLOGY =
         id = LESSON_ID,
         title = "Características dos seres vivos",
         description = "O que faz algo estar vivo.",
-        estimatedMinutes = 8,
         language = "pt",
         targetLanguage = null,
         chapterId = CHAPTER_ID,

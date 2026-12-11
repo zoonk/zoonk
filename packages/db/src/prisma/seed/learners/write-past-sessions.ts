@@ -19,7 +19,6 @@ export type PastCheckpoint = {
   correct: number;
   kind: "boss" | "mock";
   localDate: Date;
-  mockExamId: string;
   planItemId: string | null;
   sessionId: string;
   startedAt: Date;
@@ -123,7 +122,6 @@ function toPastCheckpoint(
       correct: event.correct,
       kind: event.kind === "mock" ? "mock" : "boss",
       localDate: scopeDay(scope, day),
-      mockExamId: seedId(`learner:${scope.learner.key}:mock:${day}`),
       planItemId: event.contentIds.planItemId ?? null,
       sessionId: block.sessionId,
       startedAt: event.startedAt,

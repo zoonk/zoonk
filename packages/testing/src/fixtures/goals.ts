@@ -1,11 +1,4 @@
-import {
-  type Goal,
-  type Plan,
-  type PlanChange,
-  type PlanItem,
-  type SuggestedGoal,
-  prisma,
-} from "@zoonk/db";
+import { type Goal, type Plan, type PlanChange, type PlanItem, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -323,12 +316,4 @@ export async function planChangeFixture(
   }
 
   return change;
-}
-
-export async function suggestedGoalFixture(
-  attrs: FixtureAttrs<SuggestedGoal> & Pick<SuggestedGoal, "userId">,
-) {
-  return prisma.suggestedGoal.create({
-    data: { courseId: crypto.randomUUID(), lastActiveAt: new Date(), title: "Physics", ...attrs },
-  });
 }

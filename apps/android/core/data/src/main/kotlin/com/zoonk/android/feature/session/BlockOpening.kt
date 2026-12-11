@@ -18,10 +18,6 @@ fun StudyBlockOpening.route(): AppRoute? =
             AppRoute.Session(blockId = value.blockId.toString(), sessionId = value.sessionId.toString())
         }
 
-        is StudyBlockOpening.StudyBlockOpeningPreparingLessonValue -> {
-            AppRoute.Today
-        }
-
         is StudyBlockOpening.StudyBlockOpeningEssayValue -> {
             AppRoute.Essay(value.blockId.toString())
         }

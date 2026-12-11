@@ -14,22 +14,6 @@ import {
 
 const generationStatusSchema = z.enum(["completed", "failed", "pending", "running"]);
 
-const DEFAULT_RESOURCE_PAGE_SIZE = 20;
-
-export const resourcePageQuerySchema = z
-  .object({
-    cursor: z.string().optional().meta({ description: "Pagination cursor" }),
-    limit: z.coerce
-      .number()
-      .int()
-      .min(1)
-      .max(100)
-      .optional()
-      .default(DEFAULT_RESOURCE_PAGE_SIZE)
-      .meta({ description: "Results per page" }),
-  })
-  .meta({ id: "ResourcePageQuery" });
-
 export const catalogSearchQuerySchema = z
   .object({
     language: z
@@ -69,7 +53,7 @@ export const organizationSummarySchema = z
   })
   .meta({ id: "OrganizationSummary" });
 
-export const nullableOrganizationSummarySchema = organizationSummarySchema
+const nullableOrganizationSummarySchema = organizationSummarySchema
   .nullable()
   .meta({
     description: "Null for a learner's private course, which has no organization or public page",
@@ -275,7 +259,6 @@ export const chapterLessonListResponseSchema = z
 export const catalogLessonSchema = z
   .object({
     description: z.string(),
-    estimatedMinutes: z.int().nonnegative(),
     firstScreen: z
       .discriminatedUnion("kind", [
         firstQuestionSchema,

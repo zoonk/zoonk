@@ -1,8 +1,8 @@
 import "server-only";
 import { type BuddyGlasses } from "@zoonk/db";
-import { type ProgressChange } from "../sessions/_utils/session-progress";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
 import { NOTHING_REACHED, getReached } from "../sessions/reached";
+import { type ProgressChange } from "../stats/credit-activity";
 import { awardMilestones } from "./award-milestones";
 import { loadResultMoments } from "./load-ceremony";
 import { type BrainPowerReward } from "./milestone-reward";

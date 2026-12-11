@@ -102,7 +102,7 @@ export async function findPlanMock({
 
   const payload = block ? readBlockPayload(block) : null;
 
-  if (!block || block.status === "pending" || !payload?.checkpoint?.mock) {
+  if (!block || !payload?.checkpoint?.mock) {
     return null;
   }
 

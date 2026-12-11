@@ -1,6 +1,6 @@
 package com.zoonk.android.feature.goalcontent
 
-import com.zoonk.api.models.GoalContentGoal
+import com.zoonk.api.models.GoalProgressGoal
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusChapter
 import com.zoonk.api.models.PathSyllabusSubject
@@ -11,11 +11,11 @@ internal val List<PathSyllabusChapter>.doneChapters: List<PathSyllabusChapter>
 
 /** An exam's plan lists subjects; any other plan lists modules, and its pages call each one a module. */
 internal val PathSyllabus.isExam: Boolean
-    get() = goal.kind == GoalContentGoal.Kind.EXAM
+    get() = goal.kind == GoalProgressGoal.Kind.EXAM
 
 /** Language units and single-course paths keep the plan's path; exams and multi-module plans have subject pages. */
 val PathSyllabus.hasSubjectPages: Boolean
-    get() = goal.kind != GoalContentGoal.Kind.LANGUAGE && (kind == PathSyllabus.Kind.NOTICE || subjects.size > 1)
+    get() = goal.kind != GoalProgressGoal.Kind.LANGUAGE && (kind == PathSyllabus.Kind.NOTICE || subjects.size > 1)
 
 /** Shares from 0 to 1: an exam subject's preparation, or its lessons studied and known. */
 data class SubjectBar(

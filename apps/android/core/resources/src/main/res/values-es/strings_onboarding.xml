@@ -148,7 +148,7 @@
   "onboarding_placement_dont_know": "3898cb46142d870539179e3e00df7ec460d425c640d0665d4d64239981768bd0",
   "onboarding_placement_ready": "c62f059c8c3fc06090e9d7b189f20529af468aa16edc51d2f60e358023ba9d44",
   "onboarding_placement_stop": "04671bb698b6386c164d439c3e68d5b9234214110e334ddde1e083e31994cd98",
-  "onboarding_placement_unavailable_title": "d9dc2cb5ef75252fb659b681f0837c93d4ced5c40c77ceb64dbf2e20e93ce2bd",
+  "onboarding_placement_unavailable_title": "263a43d70ad03e5556a17482eab8b157939a81150de4022c0f917f8e5955abda",
   "onboarding_placement_waiting_material": "b2b41cee381ad5f4d325afe920b812accc6ca261386bf153ad850be15f2e756b",
   "onboarding_placement_waiting_time": "4c490a151acee280003c6f895c02c3816c44404e251660bff6e4413bf2ee57ff",
   "onboarding_plan_answers_saved": "3210c04386487e2000da60301bd4208a7fcb6b053d932c361f0d298dce5cb9c3",
@@ -542,7 +542,7 @@
     <string name="onboarding_placement_confirm">Confirmar</string>
     <string name="onboarding_placement_stop">Parar y usar mis respuestas</string>
     <string name="onboarding_placement_answer_failed">No se pudo guardar. Conservamos tus respuestas.</string>
-    <string name="onboarding_placement_unavailable_title">Veremos qué sabes durante tus primeros días</string>
+    <string name="onboarding_placement_unavailable_title">Empecemos por tus lecciones</string>
     <string name="onboarding_language_test_use_app_in">Usar la aplicación en %1$s</string>
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">No entendí</string>

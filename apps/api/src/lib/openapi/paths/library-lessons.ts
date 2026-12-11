@@ -1,7 +1,4 @@
-import {
-  libraryLessonCompletionInputSchema,
-  libraryLessonStoryQuerySchema,
-} from "@zoonk/core/lesson-player/completion-input-contract";
+import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
 import {
   answerExplanationInputSchema,
   answerExplanationSchema,
@@ -16,7 +13,6 @@ import {
   lessonClockResultSchema,
 } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import { challengeTeamSchema } from "@zoonk/core/library/challenges/challenge-team";
-import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import {
   lessonFitSchema,
   libraryLessonProgressSchema,
@@ -26,7 +22,6 @@ import { lessonPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
   forbiddenResponse,
-  jsonResponse,
   notFoundResponse,
   paymentRequiredResponse,
   smallAiHelpRefusalResponses,
@@ -104,19 +99,6 @@ export const libraryLessonPaths = {
     },
   },
   "/library/lessons/{lessonId}/completions": {
-    get: {
-      operationId: "getLibraryLessonStory",
-      requestParams: { path: lessonPathParamsSchema, query: libraryLessonStoryQuerySchema },
-      responses: {
-        "200": jsonResponse(completionStorySchema, "The settled lesson run's story"),
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Read a settled Library lesson story",
-      tags: ["Library lessons"],
-    },
     post: {
       description:
         "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A screen the app can't show (a step kind or value newer than the build), sent in `unplayableStepIds` after the learner passed it, isn't needed either and gets no grade, answer or mistake. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",

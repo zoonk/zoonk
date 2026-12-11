@@ -9,7 +9,7 @@ import { chapterLessonFixture, lessonSkillFixture, libraryLessonFixture } from "
 import { choiceItemContent, itemFixture, skillFixture } from "./skills";
 
 export async function studySessionFixture(
-  attrs: FixtureAttrs<StudySession, "startSnapshot" | "missions"> & Pick<StudySession, "userId">,
+  attrs: FixtureAttrs<StudySession, "missions"> & Pick<StudySession, "userId">,
 ) {
   const { missions = { picks: [], version: 1 }, ...data } = attrs;
 

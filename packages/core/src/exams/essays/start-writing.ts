@@ -165,7 +165,7 @@ export async function startWriting({
         return { status: "notFound" as const };
       }
 
-      if (block.status === "pending" || (block.status === "skipped" && writing.admissionId)) {
+      if (block.status === "skipped" && writing.admissionId) {
         return { status: "blockNotActive" as const, unit: writing.unit };
       }
 

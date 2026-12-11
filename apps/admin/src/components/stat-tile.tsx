@@ -207,9 +207,15 @@ export function StatTile({
 }
 
 /** `periods` keeps room for the names under a trend split in two. */
-export function StatTileSkeleton({ trend = false }: { trend?: boolean | "periods" }) {
+export function StatTileSkeleton({
+  detail = true,
+  trend = false,
+}: {
+  detail?: boolean;
+  trend?: boolean | "periods";
+}) {
   return (
-    <StatSkeleton detailLines={1}>
+    <StatSkeleton detailLines={detail ? 1 : 0}>
       {trend ? <span className={cn("block", trend === "periods" ? "h-13" : "h-9")} /> : null}
     </StatSkeleton>
   );

@@ -51,7 +51,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/audio/check-clip-ending": {
     checkClipEnding: vi.fn(async () => ({ data: { added: "none" as const, heard: "" } })),
   },
-  "@zoonk/ai/tasks/audio/check-clip-reading": { checkClipReading: vi.fn() },
   "@zoonk/ai/tasks/audio/generate-language-audio": { generateLanguageAudio: vi.fn() },
   "@zoonk/ai/tasks/audio/voice-clip-with-model": { voiceClipWithModel: vi.fn() },
   "@zoonk/ai/tasks/audio/voice-listening-script": {

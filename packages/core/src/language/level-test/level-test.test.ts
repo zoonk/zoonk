@@ -1074,7 +1074,7 @@ async function completeTapTest({
   goalId: string;
   test: LanguageLevelTestView;
 }): Promise<void> {
-  if (test.status !== "ready" || test.next.kind === "speaking") {
+  if (test.status !== "ready") {
     throw new Error("Expected a tap question or a completed test");
   }
 

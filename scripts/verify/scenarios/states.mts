@@ -60,18 +60,7 @@ export const STATE_SCENARIOS: Scenario[] = [
   // A detail page's placeholder draws its bar and title where the page does, and nothing the
   // page then moves or removes (S1's rule; S2's back link the shell drew and the page hid).
   ...detailPair({ id: "exam.detail", persona: "ana", proof: "Mock exams", screen: "/exam" }),
-  ...detailPair({
-    id: "completed-lessons",
-    persona: "maya",
-    proof: "Completed lessons",
-    screen: "/completed-lessons",
-  }),
-  ...detailPair({
-    id: "saved-lessons",
-    persona: "maya",
-    proof: "Saved lessons",
-    screen: "/saved-lessons",
-  }),
+  ...detailPair({ id: "lessons", persona: "maya", proof: "Your lessons", screen: "/lessons" }),
   {
     anchors: [PINNED_ACTION],
     evidence: [

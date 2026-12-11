@@ -42,12 +42,12 @@ describe(scoreTestOut, () => {
     const confirmed = confirmation("a");
     const short = confirmation("b").slice(0, 3);
 
-    expect(
-      scoreTestOut({ chapterSkillIds: ["a", "b"], results: [...confirmed, ...short] }),
-    ).toMatchObject({ knownSkillIds: ["a"], passed: false });
+    expect(scoreTestOut({ results: [...confirmed, ...short], skillIds: ["a", "b"] })).toMatchObject(
+      { knownSkillIds: ["a"], passed: false },
+    );
 
     expect(
-      scoreTestOut({ chapterSkillIds: ["a", "b"], results: [...confirmed, ...confirmation("b")] }),
+      scoreTestOut({ results: [...confirmed, ...confirmation("b")], skillIds: ["a", "b"] }),
     ).toMatchObject({ knownSkillIds: ["a", "b"], passed: true });
   });
 });

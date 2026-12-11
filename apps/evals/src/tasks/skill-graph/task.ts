@@ -1,9 +1,8 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
-import { readCriteria } from "../plain-language-criterion";
+import { SKILL_GRAPH_CRITERIA } from "./criteria";
 import { type SkillGraphCase, toLibraryLookup } from "./library-cases";
-import { SKILL_GRAPH_SCORE_CATEGORIES } from "./score-categories";
 import { type SkillGraphOutput, checkSkillGraphOutput, scoreSkillGraph } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -35,7 +34,7 @@ async function generate({ library, libraryCourses, ...params }: SkillGraphCase) 
 
 export const skillGraphTask: Task<SkillGraphCase, SkillGraphOutput> = {
   codeChecks: checkSkillGraphOutput,
-  criteria: readCriteria(SKILL_GRAPH_SCORE_CATEGORIES),
+  criteria: SKILL_GRAPH_CRITERIA,
   description:
     "Turn a goal into a skill graph: skills with prerequisites, the courses that teach them and phases sized in hours",
   generate,
@@ -62,6 +61,5 @@ export const skillGraphTask: Task<SkillGraphCase, SkillGraphOutput> = {
     waits: "A learner waits: skills stream as they're named",
   },
   score: scoreSkillGraph,
-  scoreCategories: SKILL_GRAPH_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

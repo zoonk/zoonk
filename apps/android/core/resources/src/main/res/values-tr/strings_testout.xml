@@ -2,51 +2,68 @@
 <!-- eloqnt-fingerprints-v1
 {
   "testout_already_skipped": "621d13dd771ceb8158226979595f285bc482cf0c61205aadf09ee71fd103ea34",
+  "testout_answered": "00991eacbde971fc70f4b3dfb1337fd67fd49f979445dc97ac0e6e51d6fa21d2",
   "testout_aside_title": "679ffc0424849f722bfd988aca814e7b94c004f8577986a38c9c2903660ad173",
   "testout_continue": "442e7f0243316ee148c7945767569e1e4c456911d8fc623f699aa94d8f29a1f9",
-  "testout_intro_detail": "17309230fe001f8cceebb8c9bae6c6f174146fac962546acc3355316431dd274",
+  "testout_intro_detail": "5c89e3dee8c242e2289432708ec22ca0de1538ecac6ca838d4d44bbcffdae4dc",
   "testout_intro_title": "70ad76e57738e45ae67b9be85ff890bb5cef1c7cd516927859d519c3b2a41cf7",
   "testout_lessons_back_one": "f8ab161ed697002ff71176bf897d4a818a3a9530be753ebc6acce623ca59853a",
   "testout_lessons_back_other": "fe8cfb234c939bce33ade33b5ea1431d88ea2944e679fde721c7f3bdb784ddbd",
-  "testout_lessons_left": "153a3e035fd830fea9e767036d77aa004cb7adb19afe2657ab70e113ab744aa2",
+  "testout_lessons_left": "2ecaff6842402c5ba055bb30a087e2ee1754b43451bf7bfbfa91e8c13d35bee3",
   "testout_lessons_off": "5000c4131bc4d4b4b19ee0fc41dddaf029e8b650809732bb7b4db9660b011e6a",
   "testout_not_passed": "cce217b46c4c84ea174b62d17579a137f7ae3bf7eb8701cf0448f8908293d432",
-  "testout_not_passed_detail": "97ae929cd9f6ed159bb3150446c26270cfb8b2018912b7c2f1efda6ef717642a",
+  "testout_not_passed_detail": "5b7195d7c7ed313152811c206ee470a987577046393bd87105ea127b73fe90eb",
+  "testout_nothing_to_skip": "6986f1153f2c7658b4d87849abd586d97b59f5172183c66c442c3f0d69efba3d",
   "testout_passed": "03b7105682dae75a93f571d8876f59a90fa01792eced8e763197f25c6c03398c",
-  "testout_rule": "34946f08f7d166ac661bfc590ae2e33381eb4a91d654a5c9fedebaa8f9678e59",
+  "testout_right": "9b8cd99aa17f4ea671e2a02bbe1e7935e1fc283b5f38fc247d169f2e6f378968",
+  "testout_rule": "7b67dd7b01cb3c6ec102346a3a0e114805d168a71e4a3ff9f4e3778345afdc3c",
+  "testout_skips_lessons": "656786e36a26e416581b609069f1834234c10f34a43acdcb7f07caf45b738c10",
   "testout_start": "8598ce9c1cb3ec2cabf029de508796207cd54c1580f2cc8f99f0ffbf354f3ffc",
+  "testout_stopped": "fb7bcee7f7260d0fc61bab56ccd9834b9af022af486869a1dc5650ce18baae29",
   "testout_title": "d71b50bed0ecadade31482370ef199029edb7fe06c638ffdf25229979d10d16d",
   "testout_writing": "17e1d9c3c89cbaa887313d91f71d89a6dda951f171f50486b225c233033aac9e",
-  "testout_writing_detail": "93074cad75decdcdc023c22a79d023424466dded5a594b038c3807288e921ad5",
   "testout_writing_line": "9d8d92d156b7de056e63d88a08641ecdf5b47dcc7ee8e3a4137f3fec837d5fc4",
-  "testout_writing_questions": "3f1f5eea3df5be2312197a2ccb3991c6da3812d6c1e72cd6f7c309c098aa5367",
   "testout_writing_title": "c0fba7436295404af98e9e3094b49466a634713d01beacf0827321ad2dc804b1"
 }
 -->
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">Test: %1$s</string>
     <string name="testout_intro_title">Bunu zaten biliyor musun?</string>
-    <string name="testout_intro_detail">Bu üniteden birkaç soru. İyi yaparsan planın zaten bildiğin konuları atlar.</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
+    <string name="testout_intro_detail">%1$s konusundaki sorular. Planında zaten bildiğin konular atlanır.</string>
     <string name="testout_start">Teste başla</string>
     <string name="testout_writing">Sorularını hazırlıyoruz</string>
-    <string name="testout_writing_questions">Bu üniteyle ilgili sorular hazırlıyoruz</string>
     <string name="testout_writing_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
     <string name="testout_writing_title">Testini hazırlıyoruz</string>
-    <string name="testout_writing_detail">Bu üniteyle ilgili birkaç soru hazırlıyoruz. Sorular hazır olduğunda test burada açılacak.</string>
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">%%%1$d doğru cevapla ünite atlanır</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
+    <plurals name="testout_skips_lessons">
+        <item quantity="one">100%% doğru cevapla %d ders atlanır</item>
+        <item quantity="other">Tüm cevaplar %%100 doğruysa plandan %d ders çıkarılır</item>
+    </plurals>
+    <string name="testout_rule">Zaten bildiğin konularla ilgili dersler planından çıkarılır. Test bitene kadar geri bildirim verilmez.</string>
     <string name="testout_aside_title">Testi geçince atlanacaklar</string>
     <plurals name="testout_lessons_left">
-        <item quantity="one">%d ders kaldı</item>
-        <item quantity="other">%d ders kaldı</item>
+        <item quantity="one">%d ders</item>
+        <item quantity="other">%d ders</item>
     </plurals>
     <string name="testout_passed">Testi geçtin</string>
     <string name="testout_not_passed">Henüz olmadı, sorun değil</string>
-    <string name="testout_not_passed_detail">Ünite planında kalıyor ve cevapların sana uygun seviyeden başlamasına yardımcı oluyor.</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <!-- A test's result after the learner stopped it early. -->
+    <string name="testout_stopped">Cevapların kaydedildi</string>
+    <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
+    <string name="testout_answered">%1$s %2$s sorudan cevaplandı</string>
+    <!-- A test stopped early: how many of its answers were right. -->
+    <plurals name="testout_right">
+        <item quantity="one">%1$s doğru</item>
+        <item quantity="other">%1$s doğru</item>
+    </plurals>
+    <string name="testout_not_passed_detail">Bu dersler planında kalır. Cevapların, derslerin doğru yerden başlamasına yardımcı olur.</string>
+    <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
+    <string name="testout_nothing_to_skip">Atlanacak ders yok</string>
+    <!-- The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">Planın bu üniteyi zaten atlıyor.</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="one">Planın zaten bildiğin %d dersi atlıyor.</item>
         <item quantity="other">Planın zaten bildiğin %d dersi atlıyor.</item>

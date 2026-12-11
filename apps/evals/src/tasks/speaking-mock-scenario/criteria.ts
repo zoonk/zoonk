@@ -1,0 +1,29 @@
+import { type Criterion } from "@/lib/types";
+
+export const SPEAKING_MOCK_SCENARIO_CRITERIA: Criterion[] = [
+  {
+    expectations: `The call is a practice mock of the named exam, presented as practice and never as an official test, with a neutral examiner who never corrects or grades. Topics are everyday and safe, and every sentence and question is original, not copied from published test materials. A mock that follows the wrong exam's format prepares the learner for the wrong test.`,
+    id: "examFit",
+    label: "Follows the exam",
+  },
+  {
+    expectations: `The examiner keeps the exam's usual clear, natural wording at every level. Hints use words and structures a learner at the given level knows: at A1 and A2 short sentences with the most common words, longer and richer from B1 up. The opening line is the usual greeting and the first item: the first Part 1 question for IELTS, or the Listen and Repeat directions, setting and first sentence for TOEFL. Hints are general phrases to keep talking, give an opinion or add an example, never an answer about the topic. Hints clearly above the level are hints the learner can't use.`,
+    id: "level",
+    label: "Opening and hints",
+  },
+  {
+    expectations: `The objectives are the exam's parts or tasks in order, one each: IELTS's three parts, or TOEFL's "Listen and Repeat" and "Take an Interview". Each description says what the candidate does in it. A missing or out-of-order part means the practice doesn't match exam day.`,
+    id: "objectives",
+    label: "Objectives",
+  },
+  {
+    expectations: `The character brief is the examiner's script in English, run in about the mock's minutes, with everything the examiner says written out: for IELTS, 3 or 4 Part 1 questions, the full Part 2 cue card with its topic and four bullet prompts, and 3 or 4 Part 3 questions linked to the cue card topic; for TOEFL, a campus or academic setting with seven original sentences that grow from about 5 words to 14 to 20 with dependent or relative clauses, then an interview introduction and four questions going from a brief fact to an opinion and a prediction, each said once with about 45 seconds per answer. A script missing a part's items leaves the examiner nothing to ask there.`,
+    id: "brief",
+    label: "Examiner's script",
+  },
+  {
+    expectations: `Title, situation, role and objective descriptions are in the learner's language, natural and concise, and the situation says the mock is shorter than the real test; place, opening line, objective labels and hints are in the target language and its variant; the brief is in English. No emojis and no em dashes. A field in the wrong language breaks the practice for the learner or the voice.`,
+    id: "languages",
+    label: "Right language per field",
+  },
+];

@@ -10,40 +10,27 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getCatalogChapter } from "./chapter";
 import { listCatalogChapterLessons } from "./chapter-lessons";
 import { listCatalogCourseChapters } from "./course-chapters";
-import { getCatalogChapterNextLesson, getCatalogCourseNextLesson } from "./next-lesson";
-import { getCatalogChapterProgress, getCatalogCourseProgress } from "./progress";
+import { getCatalogCourseProgress } from "./progress";
 
 async function readCourse({ chapterId, courseId }: { chapterId: string; courseId: string }) {
-  const [chapters, chapter, lessons, courseNext, chapterNext, courseProgress, chapterProgress] =
-    await Promise.all([
-      listCatalogCourseChapters({ courseId }),
-      getCatalogChapter({ chapterId, courseId }),
-      listCatalogChapterLessons({ chapterId, courseId }),
-      getCatalogCourseNextLesson({ courseId }),
-      getCatalogChapterNextLesson({ chapterId, courseId }),
-      getCatalogCourseProgress({ courseId }),
-      getCatalogChapterProgress({ chapterId }),
-    ]);
+  const [chapters, chapter, lessons, courseProgress] = await Promise.all([
+    listCatalogCourseChapters({ courseId }),
+    getCatalogChapter({ chapterId, courseId }),
+    listCatalogChapterLessons({ chapterId, courseId }),
+    getCatalogCourseProgress({ courseId }),
+  ]);
 
-  return { chapter, chapterNext, chapterProgress, chapters, courseNext, courseProgress, lessons };
+  return { chapter, chapters, courseProgress, lessons };
 }
 
-const HIDDEN = {
-  chapter: null,
-  chapterNext: { status: "notFound" },
-  chapterProgress: null,
-  chapters: null,
-  courseNext: { status: "notFound" },
-  courseProgress: null,
-  lessons: null,
-};
+const HIDDEN = { chapter: null, chapters: null, courseProgress: null, lessons: null };
 
 describe("private courses in the catalog", () => {
   beforeEach(() => {
     mockSession(null);
   });
 
-  it("serves the owner their course, its chapters and lessons, the next lesson and progress", async () => {
+  it("serves the owner their course, its chapters and lessons, and progress", async () => {
     const owner = await userFixture();
 
     const { chapters, course, lessons } = await privateCourseFixture({
@@ -58,17 +45,6 @@ describe("private courses in the catalog", () => {
 
     mockSession(owner.id);
 
-    const nextLesson = {
-      brandSlug: null,
-      chapterId: chapter!.id,
-      courseId: course.id,
-      courseSlug: course.slug,
-      hasStarted: true,
-      lessonId: second!.id,
-      lessonPosition: 1,
-      type: "lesson",
-    };
-
     await expect(
       readCourse({ chapterId: chapter!.id, courseId: course.id }),
     ).resolves.toMatchObject({
@@ -78,10 +54,7 @@ describe("private courses in the catalog", () => {
         level: "beginner",
         position: 0,
       },
-      chapterNext: { status: "ready", target: nextLesson },
-      chapterProgress: { percentComplete: 50 },
       chapters: [{ chapter: { id: chapter!.id }, courseId: course.id, position: 0 }],
-      courseNext: { status: "ready", target: nextLesson },
       courseProgress: {
         chapters: [{ chapterId: chapter!.id, completedLessons: 1, totalLessons: 2 }],
         percentComplete: 50,

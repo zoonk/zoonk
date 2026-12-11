@@ -149,7 +149,7 @@
     <string name="certificates_recipient_name">성명</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">레벨</string>
-    <!-- Labels the day a certificate was earned. -->
+    <!-- [certificate-fact] Labels the day a certificate was earned. -->
     <string name="certificates_detail_completed">완료일</string>
     <string name="certificates_detail_lessons_studied">학습한 레슨</string>
     <!-- Labels how many of a certificate's lessons the learner skipped by passing their test. -->

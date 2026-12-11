@@ -299,33 +299,6 @@ msgctxt "TMLja4"
 msgid "You get this because you turned on study reminders in Zoonk."
 msgstr "Recibes este correo porque activaste los recordatorios de estudio en Zoonk."
 
-#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "wCiR23"
-msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {{goal} is in # days.}} This step takes about {minutes, plural, one {# minute} other {# minutes}}."
-msgstr "{days, plural, =0 {{goal} es hoy.} one {{goal} es mañana.} other {Faltan # días para {goal}.}} Este paso toma aproximadamente {minutes, plural, one {# minuto} other {# minutos}}."
-
-#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "9Le-rb"
-msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {# days to {goal}.}} About {minutes, plural, one {# minute} other {# minutes}} of prep, ready when you are."
-msgstr "{days, plural, =0 {{goal} es hoy.} one {{goal} es mañana.} other {Faltan # días para {goal}.}} Hay aproximadamente {minutes, plural, one {# minuto} other {# minutos}} de preparación, listo cuando tú quieras."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "Wr-bsI"
-msgid "About {minutes, plural, one {# minute} other {# minutes}} in your {goal} plan."
-msgstr "Aproximadamente {minutes, plural, one {# minuto} other {# minutos}} en tu plan de {goal}."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "zPRNPD"
-msgid "{minutes, plural, one {# minute} other {# minutes}} is all it takes to move your {goal} plan forward."
-msgstr "Solo necesitas {minutes, plural, one {# minuto} other {# minutos}} para avanzar con tu plan de {goal}."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "OQoIlG"
-msgid "The next step in your {goal} plan, about {minutes, plural, one {# minute} other {# minutes}}."
-msgstr "El siguiente paso de tu plan de {goal}: aproximadamente {minutes, plural, one {# minuto} other {# minutos}}."
-
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "jAIq7s"
 msgid "The next step in your {goal} plan."

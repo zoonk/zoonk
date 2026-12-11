@@ -4,7 +4,7 @@ import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LessonWaiting } from "./lesson-waiting";
 
-type LessonOutline = { description: string; estimatedMinutes: number; id: string; title: string };
+type LessonOutline = { description: string; id: string; title: string };
 
 export function LessonWaitingView({
   goalId,

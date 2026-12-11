@@ -10,8 +10,6 @@ export type StudyBlockQuestion = SessionQuestion & {
   citation: ItemCitation | null;
   drill: DrillView | null;
   mistakeId: string | null;
-  /** Diagnostic only: does not grade learning and accepts I don't know yet. */
-  placement: boolean;
   /** Reproduced past questions must show their permitted source before answering. */
   quoted: boolean;
   /** Shared stimulus; null for standalone questions. */

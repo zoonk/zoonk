@@ -41,7 +41,6 @@ import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.LanguageTodayPronunciation
 import com.zoonk.api.models.LanguageUnitsAlphabet
 import kotlinx.coroutines.launch
@@ -92,8 +91,6 @@ internal fun AlphabetRow(
     open: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val time = formatMinutes(alphabet.minutes.toInt(), currentLocale())
-
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ListRow(
             headline = { Text(alphabet.title) },
@@ -101,7 +98,6 @@ internal fun AlphabetRow(
                 Text(
                     stringResource(
                         if (alphabet.pending) R.string.language_alphabet_first_lesson else R.string.language_alphabet_anytime,
-                        time,
                     ),
                 )
             },

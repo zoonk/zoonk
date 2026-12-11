@@ -31,7 +31,7 @@ export function toPathChangeView({
   return {
     canApply:
       change.status === "proposed" &&
-      isPathProposal({ goalKind: goal.kind, kind: change.kind, operations: payload.operations }),
+      isPathProposal({ goalKind: goal.kind, operations: payload.operations }),
     canUndo:
       hasSnapshot &&
       canUndoChange({ change, planVersion }) &&
@@ -57,10 +57,7 @@ export function isVisiblePathChange(change: PlanChangeRow, context: PlanContext)
   const goalKind = context.goal.kind;
 
   if (change.status === "proposed") {
-    return (
-      !proposesNoticeGraph(operations) &&
-      isPathProposal({ goalKind, kind: change.kind, operations })
-    );
+    return !proposesNoticeGraph(operations) && isPathProposal({ goalKind, operations });
   }
 
   return operations.length > 0

@@ -116,11 +116,7 @@ private fun statusLine(
         }
 
         PlanChange.Status.APPLIED -> {
-            if (change.effect?.audience != null) {
-                stringResource(R.string.country_rebuild_title)
-            } else {
-                planChangeAppliedLine(change.effect)
-            }
+            planChangeAppliedLine(change.effect)
         }
 
         PlanChange.Status.DECLINED -> {
@@ -132,9 +128,7 @@ private fun statusLine(
         }
 
         PlanChange.Status.REPLACED -> {
-            stringResource(
-                if (change.effect?.audience != null) R.string.plan_suggestion_withdrawn else R.string.tutor_plan_change_replaced,
-            )
+            stringResource(R.string.tutor_plan_change_replaced)
         }
 
         PlanChange.Status.PROPOSED -> {

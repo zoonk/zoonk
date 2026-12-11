@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "language_alphabet_anytime": "6684dc5f98831fd2cbd61915628a4d2e36e385cfd2aaaec8a08994dba9ab2ebb",
-  "language_alphabet_first_lesson": "fc330602a9bbd69f5040d0abadd3adb585bab138c65b27cb437c01191a716789",
+  "language_alphabet_anytime": "a2891563e98b439050d9c4ed7d301a4d2285a8a2be7da4a25fa48b2ff9e75db3",
+  "language_alphabet_first_lesson": "8b83f1797b8f368923f78da1e84095c6ff47d49a3a56f2babefeb4208608f7d7",
   "language_alphabet_skip": "703a90b50d231a4100648e4d1c535bf86a55bb0460e6cdc27cb81d9212cd2401",
   "language_alphabet_skip_failed": "55c593315b4e9f7d6d8be682530fd439e27bbdffd2fd4992ca21ad98080c5e95",
   "language_can_already": "b2031a458c18ce6691f0e3ef73c196bc838f2444fb907a1b1716ff1656b3628f",
@@ -18,10 +18,10 @@
   "language_estimate_writing": "e98428c0e533a474919ce4a3f24e0e89707fd1c7758809fa9b0b21b5fb93d7b6",
   "language_estimates_note": "b42974d14d0c8d89c471490d20e66774d5b6b1cb0d93b2acfa99e670877bcf8d",
   "language_estimates_rose": "cf41c32aa87aa8ddb28897bb515ea8352654ca490528e578d7f01ec847c03739",
-  "language_level_down": "c149f52ebc71324b500c01f91dd134120a87c6a5897ef338ab1bc4195a28b48c",
+  "language_level_down": "f3ebeee02d5947c5ea75098ccbb74c06ecc53bb7cf070d710e49270a05f0e725",
   "language_level_goal": "45fe4b27a6163c8eb7418d5758e0d4dada7205efb37de94edbb72f78f2880171",
   "language_level_toward_goal": "807341cf2633e295850bd165f875ad85c4e1cf1c718de1e9690157d57e1dfdfa",
-  "language_level_up": "c2f76de9d2d276340db5525e0c9cac11eec4f8ee2c9872afc90684a13cf2b7d5",
+  "language_level_up": "672c80ca44e85a382dc5a1cf2e5f49b69f46fb57d9fc2cdf9a7649853ca02c17",
   "language_levels_move": "f2974907a65bc6c4e7b59210388781970fd5f30f37426674e6840dd0184ee83e",
   "language_pattern_noticed": "261e97ac353e6b79aa1151ac85e9654767b7cfa0c0108378ae646a0d2fd8f214",
   "language_pattern_typos": "7b1dea4069590381b982d69350ad6aff92ca41e940ac7cf677b299705312ae03",
@@ -84,21 +84,21 @@
     <string name="language_estimate_listening">듣기 수준 추정치: %1$s</string>
     <string name="language_estimate_speaking">말하기 수준 추정치: %1$s</string>
     <string name="language_estimate_writing">쓰기 수준 추정치: %1$s</string>
-    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since the level test". -->
+    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started". -->
     <string name="language_estimate_trend">%1$s, %2$s</string>
-    <!-- Read by TalkBack after a skill's level that went up since the learner's first level test. -->
-    <string name="language_level_up">레벨 테스트 때보다 올랐어요</string>
-    <!-- Read by TalkBack after a skill's level that went down since the learner's first level test. -->
-    <string name="language_level_down">레벨 테스트 때보다 내려갔어요</string>
+    <!-- Read by TalkBack after a skill's level that went up since the learner started. -->
+    <string name="language_level_up">시작한 뒤로 상승</string>
+    <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
+    <string name="language_level_down">시작한 뒤로 하락</string>
     <string name="language_levels_move">연습하면서 레벨이 바뀌어요. 매주 더 정확해져요.</string>
     <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
     <string name="language_estimates_note">이 추정치에 맞춰 연습 난이도를 정해요. 인증서는 계획에서 완료한 레슨을 기준으로 발급돼요.</string>
-    <!-- One skill's estimate rose since the level test. %1$s is a CEFR level, such as "B2". -->
+    <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
     <string name="language_estimate_rose_reading">읽기 수준 추정치가 %1$s까지 올랐어요</string>
     <string name="language_estimate_rose_listening">듣기 수준 추정치가 %1$s까지 올랐어요</string>
     <string name="language_estimate_rose_speaking">말하기 수준 추정치가 %1$s까지 올랐어요</string>
     <string name="language_estimate_rose_writing">쓰기 수준 추정치가 %1$s까지 올랐어요</string>
-    <!-- The count is how many skills' estimates rose since the level test, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
+    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
     <plurals name="language_estimates_rose">
         <item quantity="other">%1$s 수준 추정치가 올랐어요</item>
     </plurals>
@@ -115,11 +115,9 @@
     <plurals name="language_say_again">
         <item quantity="other">단어 %d개 다시 소리 내어 말하기</item>
     </plurals>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_lesson">첫 레슨 · %1$s</string>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_anytime">언제든 연습 가능 · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
+    <string name="language_alphabet_first_lesson">첫 레슨</string>
+    <string name="language_alphabet_anytime">언제든 연습하기</string>
     <string name="language_alphabet_skip">이미 읽을 수 있어요</string>
     <string name="language_alphabet_skip_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->

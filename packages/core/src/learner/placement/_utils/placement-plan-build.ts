@@ -15,7 +15,7 @@ const QUESTION_WRITING_WINDOW_MS = 10 * 60 * 1000;
 
 export function coursePreparationFailed(attempt: PlacementAttempt) {
   return (
-    attempt.search?.topics === null &&
+    attempt.search.topics === null &&
     (attempt.search.failed === true ||
       Date.now() - Date.parse(attempt.partStartedAt) > QUESTION_WRITING_WINDOW_MS)
   );

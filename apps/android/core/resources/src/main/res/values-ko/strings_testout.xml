@@ -2,50 +2,65 @@
 <!-- eloqnt-fingerprints-v1
 {
   "testout_already_skipped": "25ec930102d744e5229d0d8e271e432c369563945e391dc07a0d0c9adc0e51a4",
+  "testout_answered": "0895eca47e84e06f45499ca64db13b1fc03e8a5557f2d9463ecdec1dc9a8c27a",
   "testout_aside_title": "a9af4f260e456d338d46e917c6e050fbde0d2efc73a40004f2b31f6231720dab",
   "testout_continue": "3cd74b462dc6f90461968b802612ab6eeef2e1a5fa3e6fa91842877cef128c16",
-  "testout_intro_detail": "7974f68e33cc54bc72cda6b6b637e08e5a3527e28144fdae83767f0aa08cfc4b",
+  "testout_intro_detail": "ca7c5aa57fdeac34f268c244d01e3f437d160d9807c4428915cf66b7ee915628",
   "testout_intro_title": "abc671b2b9457ec40d882f83f1805112649de7cdc8d4db8d1d6bde78bdefb57c",
   "testout_lessons_back_one": "184a9f31cc32d21ad6226cea3fa3a0dfbbbafc423a32184df767bad0dd21dcef",
   "testout_lessons_back_other": "b01a1a42ab775d095a23a3944d434dedce826fb9e77593b5c87cc6c701a19fe1",
-  "testout_lessons_left": "daf709cacc89d11d0d5d487faa37568803317db94aca4707134493fe05a2e0c1",
+  "testout_lessons_left": "30dc1e098d7a855086552e12a04acd0d81a43b8814b686203abc4e0f13c2e912",
   "testout_lessons_off": "150563e29bca53a5167a2e2323266c2cc2b9e5dd8b52f0e5f040d33f14cc0d97",
   "testout_not_passed": "d9f443afcae5cd08aa0b1fad272877e284ffe1f3f5d9fb60eed08e5595152156",
-  "testout_not_passed_detail": "1337422e88bc4cde9168191d8bf6d51adb717fef57ef06a96f4cc57f6cd369aa",
+  "testout_not_passed_detail": "77a9f39928c701b4fde87bc8840660ad4ffc928cd229887afdeb382efa853e1a",
+  "testout_nothing_to_skip": "7d7e1d50e7a4c1b6cab475fb49f9e59237b683979a10846d55e3265a75adc870",
   "testout_passed": "1a223c5d1a5d7af9d3b62e9fe0a949cd77d17347288b49675902fa70b731cff8",
-  "testout_rule": "8a6f8e21f5d0cd8045d42249fbfc66c89fc46a0fee77a320c6cb92b2be255b60",
+  "testout_right": "b455bf17cf8b4fcff630ddd22cc88fb4ca341fe73796b9b0a9a485a3d1f4e94a",
+  "testout_rule": "f8dc611019e51f1db430b24fe16c52638bd3c6c0cf61f948f574b5913025d31c",
+  "testout_skips_lessons": "e386c174c02f8f2d50dc5cd0b994864b59811f16b21d1bfe120b9e3eef0c3b23",
   "testout_start": "b4e04bebaa3174b1e10c18763bed95c8699a2bb126449a2b87566e6bc58978cc",
+  "testout_stopped": "5897378c52b6e3e4189754d225049346bac03bb3bd1848c48b8a9694eddb5370",
   "testout_title": "4d2975c183eebdc1a1afa03f5cf6e94aef21af25ec467782bdf4fb1857d96db8",
   "testout_writing": "97d81b3d9c0f962562ae7e183e93c2c2d4d3dabacb3d46b13909fbaa7066db54",
-  "testout_writing_detail": "0a70e0784f622dec5cfd5aaff6cfe29174009e4cb475cabdf1f8d5cd6a70fb63",
   "testout_writing_line": "50b8e6d35ec17071f8a931dd44deb823a52ee3cb2d06cedd8f21e080067de700",
-  "testout_writing_questions": "84b364f030dffd5cbc235116a3e7557b1e40ca168b2fdcd7ee3e9830d3fad7e2",
   "testout_writing_title": "d2a974385752c5d381e6b8925b0e2d5aae4ad3173ff6e41e25d2b911824c8b0c"
 }
 -->
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">테스트: %1$s</string>
     <string name="testout_intro_title">이미 아는 내용인가요?</string>
-    <string name="testout_intro_detail">이 챕터에 관한 문제 몇 개를 풀어요. 잘 풀면 이미 아는 내용은 계획에서 건너뛰어요.</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
+    <string name="testout_intro_detail">%1$s 문제예요. 이미 아는 내용은 계획에서 건너뛰어요.</string>
     <string name="testout_start">테스트 시작하기</string>
     <string name="testout_writing">문제를 만들고 있어요</string>
-    <string name="testout_writing_questions">이 챕터의 문제를 만들고 있어요</string>
     <string name="testout_writing_line">문제로 확인할 스킬을 고르고 있어요…</string>
     <string name="testout_writing_title">테스트를 준비하고 있어요</string>
-    <string name="testout_writing_detail">이 챕터에 관한 문제를 몇 개 만들고 있어요. 준비되면 여기서 테스트가 열려요.</string>
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">정답률 %1$d%% 이상이면 챕터 건너뜀</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
+    <plurals name="testout_skips_lessons">
+        <item quantity="other">100%% 맞히면 레슨 %d개 건너뜀</item>
+    </plurals>
+    <string name="testout_rule">이미 아는 내용의 레슨은 계획에서 빠져요. 끝날 때까지 피드백은 없어요.</string>
     <string name="testout_aside_title">통과하면 건너뛰는 내용</string>
     <plurals name="testout_lessons_left">
-        <item quantity="other">레슨 %d개 남음</item>
+        <item quantity="other">레슨 %d개</item>
     </plurals>
     <string name="testout_passed">테스트를 통과했어요</string>
     <string name="testout_not_passed">아직은 아니지만 괜찮아요</string>
-    <string name="testout_not_passed_detail">챕터는 계획에 그대로 남고, 답안을 바탕으로 알맞은 수준에서 시작해요.</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <!-- A test's result after the learner stopped it early. -->
+    <string name="testout_stopped">답변이 저장됐어요</string>
+    <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
+    <string name="testout_answered">%1$s / %2$s개 응답</string>
+    <!-- A test stopped early: how many of its answers were right. -->
+    <plurals name="testout_right">
+        <item quantity="other">%1$s개 정답</item>
+    </plurals>
+    <string name="testout_not_passed_detail">이 레슨은 계획에 그대로 있고, 답변을 바탕으로 알맞은 곳부터 시작해요.</string>
+    <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
+    <string name="testout_nothing_to_skip">건너뛸 레슨이 없어요</string>
+    <!-- The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">계획에서 이미 건너뛴 챕터예요.</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="other">이미 아는 레슨 %d개는 계획에서 건너뛰어요.</item>
     </plurals>

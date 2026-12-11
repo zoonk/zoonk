@@ -698,7 +698,7 @@ private struct PracticeDoneView: View {
       .done(
         StoryBeat.Done(
           id: "done:mistakes", brainPower: summary?.brainPower ?? 0, correct: right,
-          total: answered, netScore: nil, seconds: nil, taskKind: .practice))
+          total: answered, netScore: nil, taskKind: .practice))
     ]
   }
 

@@ -149,7 +149,7 @@
     <string name="certificates_recipient_name">氏名</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">レベル</string>
-    <!-- Labels the day a certificate was earned. -->
+    <!-- [certificate-fact] Labels the day a certificate was earned. -->
     <string name="certificates_detail_completed">修了日</string>
     <string name="certificates_detail_lessons_studied">学習したレッスン数</string>
     <!-- Labels how many of a certificate's lessons the learner skipped by passing their test. -->

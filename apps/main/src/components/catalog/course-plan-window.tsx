@@ -1,6 +1,5 @@
 import { StepList, type StepListItem } from "@/components/public/step-list";
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
-import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { ROUTE_ROWS_CLASS, RouteMark, RouteTitle } from "@zoonk/learn/_components/route-line";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -25,17 +24,10 @@ type Chapter = LibraryOutline["levels"][number]["chapters"][number];
 
 async function FirstLessons({ chapter }: { chapter: Chapter }) {
   const t = await getExtracted();
-  const minutesText = await getMinutesFormatter();
 
   const steps: StepListItem[] = chapter.lessons
     .slice(0, FIRST_LESSONS)
-    .map((lesson) => ({
-      id: lesson.id,
-      kind: "lesson",
-      minutes: lesson.estimatedMinutes,
-      state: "ahead",
-      title: lesson.title,
-    }));
+    .map((lesson) => ({ id: lesson.id, kind: "lesson", state: "ahead", title: lesson.title }));
 
   return (
     // From `@3xl` it's the plan's second column, off the route's edge.
@@ -47,7 +39,7 @@ async function FirstLessons({ chapter }: { chapter: Chapter }) {
         })}
       </p>
 
-      <StepList minutesText={minutesText} steps={steps} />
+      <StepList steps={steps} />
     </div>
   );
 }

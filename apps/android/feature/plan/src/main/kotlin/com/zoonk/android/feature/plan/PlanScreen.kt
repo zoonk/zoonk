@@ -448,8 +448,7 @@ private fun PlanNoGoal(
             if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) {
                 MoreSection(
                     navigator::open,
-                    savedLessons = false,
-                    completedLessons = false,
+                    lessons = false,
                     mindMaps = true,
                     exam = false,
                     modifier = Modifier.padding(top = 24.dp),

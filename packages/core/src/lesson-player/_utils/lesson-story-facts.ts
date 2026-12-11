@@ -1,8 +1,8 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { finishLessonChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
-import { type ProgressChange } from "../../sessions/_utils/session-progress";
 import { type StoryFacts, basicStory, doneBeat } from "../../sessions/story-facts";
+import { type ProgressChange } from "../../stats/credit-activity";
 import { mergeLearningEventContentIds } from "../../stats/record-learning-event";
 
 export async function recordLessonStoryFacts(
@@ -41,7 +41,6 @@ export async function recordLessonStoryFacts(
     brainPower: earned.outcome.brainPower,
     completionId,
     correct: earned.outcome.correctAnswers,
-    seconds: earned.outcome.seconds,
     taskKind: "learn",
     total: earned.outcome.correctAnswers + earned.outcome.incorrectAnswers,
   });

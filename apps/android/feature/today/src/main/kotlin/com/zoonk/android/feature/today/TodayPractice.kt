@@ -40,8 +40,7 @@ internal fun TodayPractice(
     goalId: UUID,
     isExam: Boolean,
     isLanguage: Boolean,
-    completedLessons: Boolean,
-    savedLessons: Boolean = false,
+    lessons: Boolean,
     mockIsNext: Boolean = false,
     navigate: (AppRoute) -> Unit,
 ) {
@@ -65,7 +64,7 @@ internal fun TodayPractice(
             null
         }
 
-    TodayPracticeRows(mistakes.value?.availability, mocks, speaking, completedLessons, savedLessons, navigate)
+    TodayPracticeRows(mistakes.value?.availability, mocks, speaking, lessons, navigate)
 }
 
 @Composable
@@ -73,30 +72,22 @@ fun TodayPracticeRows(
     mistakes: MistakeListAvailability?,
     mocks: MockOptions?,
     speaking: LanguageTodaySpeaking?,
-    completedLessons: Boolean,
-    savedLessons: Boolean = false,
+    lessons: Boolean,
     navigate: (AppRoute) -> Unit,
 ) {
     val mock = mocks?.takeIf { it.running != null || it.options.isNotEmpty() }
     val ready = mistakes?.ready?.toInt() ?: 0
-    if (mock == null && speaking == null && ready == 0 && !completedLessons && !savedLessons) return
+    if (mock == null && speaking == null && ready == 0 && !lessons) return
 
     val rows =
         buildList<@Composable () -> Unit> {
             mock?.let { add { MockRow(it, navigate) } }
             if (speaking != null) add { SpeakingRow(navigate) }
             if (ready > 0) add { MistakesRow(ready, navigate) }
-            if (savedLessons) {
+            if (lessons) {
                 add {
-                    PracticeRow(PlaceIcon.SavedLessons.icon, stringResource(R.string.navigation_saved_lessons)) {
-                        navigate(AppRoute.SavedLessons)
-                    }
-                }
-            }
-            if (completedLessons) {
-                add {
-                    PracticeRow(PlaceIcon.CompletedLessons.icon, stringResource(R.string.navigation_completed_lessons)) {
-                        navigate(AppRoute.CompletedLessons)
+                    PracticeRow(PlaceIcon.Lessons.icon, stringResource(R.string.navigation_lessons)) {
+                        navigate(AppRoute.Lessons())
                     }
                 }
             }

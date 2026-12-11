@@ -1,9 +1,9 @@
 import { type Task } from "@/lib/types";
 import { type LanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson";
 import { generateLanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson-tip";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import {
-  LANGUAGE_LESSON_TIP_SCORE_CATEGORIES,
+  LANGUAGE_LESSON_TIP_CRITERIA,
   checkLanguageLessonTip,
   scoreLanguageLessonTip,
 } from "./scorer";
@@ -11,7 +11,7 @@ import { type LanguageLessonTipInput, TEST_CASES } from "./test-cases";
 
 export const languageLessonTipTask: Task<LanguageLessonTipInput, LanguageLessonTip> = {
   codeChecks: checkLanguageLessonTip,
-  criteria: readCriteria(LANGUAGE_LESSON_TIP_SCORE_CATEGORIES, PLAIN_LANGUAGE_CRITERION),
+  criteria: [...LANGUAGE_LESSON_TIP_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "Write a published language lesson's paragraph tip again as numbered steps, keeping its pattern and facts",
   generate: generateLanguageLessonTip,
@@ -26,6 +26,5 @@ export const languageLessonTipTask: Task<LanguageLessonTipInput, LanguageLessonT
     waits: "A staff person drafting a batch of fixes",
   },
   score: scoreLanguageLessonTip,
-  scoreCategories: LANGUAGE_LESSON_TIP_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

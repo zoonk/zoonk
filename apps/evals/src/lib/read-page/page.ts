@@ -48,13 +48,11 @@ function pageBody({
 }
 
 function buildPage({
-  build,
   images,
   packets,
   pageLabel,
   taskId,
 }: {
-  build: string;
   images: Map<string, string>;
   packets: SealedPacket[];
   pageLabel: string;
@@ -75,7 +73,6 @@ function buildPage({
     cases: data.cases.length,
     ...packPage({
       body: pageBody({ images, packets, pageLabel, taskId }),
-      build,
       script: clientScript(data),
       title: "Blind read",
     }),
@@ -121,12 +118,10 @@ function groupPackets(packets: SealedPacket[], images: Map<string, string>): Sea
  * portable single file with the PNG inside. Nothing names a model, the comparison or a side.
  */
 export function buildReadPages({
-  build,
   images,
   packets,
   taskId,
 }: {
-  build: string;
   images: Map<string, string>;
   packets: SealedPacket[];
   taskId: string;
@@ -135,7 +130,6 @@ export function buildReadPages({
 
   return groups.map((group, index) =>
     buildPage({
-      build,
       images,
       packets: group,
       pageLabel:

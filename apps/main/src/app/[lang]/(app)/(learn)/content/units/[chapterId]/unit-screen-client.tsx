@@ -33,7 +33,7 @@ export function UnitScreenClient({
         startConversation: (minutes) =>
           startConversation({ chapterId, goalId, kind: "practice", minutes }),
         startTestOut: async () =>
-          goalId ? startTestOut({ chapterId, goalId }) : { status: "failed" },
+          goalId ? startTestOut({ goalId, scope: { chapterId } }) : { status: "failed" },
       }}
       ask={<MainAskTutor {...tutor} size="task" target={target} />}
       hrefs={{

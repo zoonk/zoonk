@@ -77,7 +77,6 @@ describe(gradeWritingEvidence, () => {
 
     expect(getWritingGrader().promptVersion).toBe(grade.provenance?.promptVersion);
     expect(grade.systemPrompt).not.toContain("{{");
-    expect(grade.systemPrompt).toContain("## Counted parts");
     expect(grade.systemPrompt).toContain("## Limits");
     expect(grade.systemPrompt).toContain("## Zero");
     expect(grade.userPrompt).toContain("O tema é relevante.");
@@ -108,7 +107,6 @@ describe(gradeWritingEvidence, () => {
 
     expect(grade.provenance?.promptVersion).toBe(getWritingGrader().promptVersion);
     expect(grade.systemPrompt).not.toContain("{{");
-    expect(grade.systemPrompt).not.toContain("## Counted parts");
     expect(grade.systemPrompt).not.toContain("## Limits");
     expect(grade.systemPrompt).not.toContain("## Zero");
     expect(grade.userPrompt).not.toContain("LIMITS");

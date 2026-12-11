@@ -18,11 +18,10 @@ export function getPlaces({
   if (!goal || !activeGoal) {
     return {
       certificates: facts.hasCertificates,
-      completedLessons: false,
       exam: false,
+      lessons: false,
       mindMaps: true,
       readyMistakes: 0,
-      savedLessons: false,
       speaking: false,
     };
   }
@@ -33,11 +32,10 @@ export function getPlaces({
 
   return {
     certificates: facts.hasCertificates,
-    completedLessons: facts.completedLessonGoalIds.includes(goal.id),
     exam: goal.kind === "exam",
+    lessons: facts.lessonGoalIds.includes(goal.id),
     mindMaps: true,
     readyMistakes,
-    savedLessons: facts.savedLessonGoalIds.includes(goal.id),
     speaking: hasSpeakingPaper({
       blueprintName: facts.blueprintNames[activeGoal.id] ?? null,
       goal: activeGoal,

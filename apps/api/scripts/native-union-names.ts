@@ -57,7 +57,6 @@ const TAG_FIELDS = [
 
 const SHAPE_NAMES: Record<string, (branch: Node, required: string[]) => string> = {
   AnytimeMockInputShape: () => "Practice",
-  CoursePlanEstimate: (_, required) => (required.includes("firstDay") ? "Calendar" : "Areas"),
   MistakePracticeAnswerInput: (_, required) => (required.includes("stepId") ? "Step" : "Item"),
   PathOnboardingDraftEdit: (fields) => {
     const names = object(fields.field)?.enum;

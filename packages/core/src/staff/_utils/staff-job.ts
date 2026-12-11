@@ -76,13 +76,8 @@ export function admitStaffJob({
   proposerId: string;
   reserve: (db: TransactionClient, jobId: string) => Promise<string | null>;
 }) {
-  const lock = {
-    clipAudit: "staff_jobs:clip_audit",
-    lessonActivities: "staff_jobs:lesson_activities",
-  }[kind];
-
   return prisma.$transaction(async (db): Promise<Admission> => {
-    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lock}))`;
+    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('staff_jobs:lesson_activities'))`;
 
     const running = await db.staffJob.findFirst({
       select: { id: true, key: true, proposerId: true },

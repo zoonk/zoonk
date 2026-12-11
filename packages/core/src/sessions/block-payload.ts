@@ -131,9 +131,6 @@ const blockPayloadSchema = z.object({
   /** Wrong answers cancel right ones and blanks are allowed; swipe capsules score net separately. */
   netScored: z.boolean().default(false),
   patternId: uuidSchema().nullable().default(null),
-  /** Unsettled placement questions lead the first week's sessions. */
-  placementItemIds: z.array(z.string()).default([]),
-  placementRecheckItemIds: z.array(z.string()).optional(),
   planItemId: z.string().nullable().default(null),
   planItemKey: z.string().nullable().default(null),
   /** Retain the subject when re-planning removes the original plan item. */
@@ -253,7 +250,6 @@ export function getBlockItemIds(payload: BlockPayload): string[] {
   const drills = payload.drills.flatMap((drill) => drill.itemIds);
 
   return [
-    ...payload.placementItemIds,
     ...(payload.daily ? [...drills, ...capsules] : [...capsules, ...drills]),
     ...payload.itemIds,
   ];

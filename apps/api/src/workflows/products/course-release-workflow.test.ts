@@ -24,7 +24,6 @@ import { taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import { courseReleaseWorkflow } from "./course-release-workflow";
-import * as releaseSteps from "./steps/course-release-steps";
 
 const UNCHANGED: ReleaseComparison = { changed: [], whatsNew: null };
 
@@ -149,13 +148,12 @@ describe(courseReleaseWorkflow, () => {
     );
   });
 
-  it("compares the lessons of a course that taught no release, with no What's new chapter or offer", async () => {
+  it("compares the lessons of a course that taught no release, with no What's new chapter", async () => {
     const { course, releases } = await productCourse();
     await prisma.course.update({ data: { productReleaseId: null }, where: { id: course.id } });
     await follow(course.id);
     await homedLessons(course.id, 1);
     compareWith({ changed: [{ change: "Moved.", lesson: 1 }], whatsNew: WHATS_NEW });
-    const offers = vi.spyOn(releaseSteps, "offerWhatsNewStep");
 
     await expect(courseReleaseWorkflow({ courseId: course.id })).resolves.toStrictEqual({
       releasesApplied: 1,
@@ -164,7 +162,6 @@ describe(courseReleaseWorkflow, () => {
 
     expect(vi.mocked(compareReleaseLessons).mock.calls[0]?.[0].from).toBeNull();
     expect(generateCourseOutline).not.toHaveBeenCalled();
-    expect(offers).not.toHaveBeenCalled();
 
     await expect(
       prisma.contentReviewFlag.count({
@@ -175,26 +172,6 @@ describe(courseReleaseWorkflow, () => {
     await expect(
       prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
     ).resolves.toMatchObject({ productReleaseId: releases[2]?.id });
-  });
-
-  it("offers What's new to every page of followers, however many", async () => {
-    const { course } = await productCourse();
-    await follow(course.id);
-    compareWith({ changed: [], whatsNew: WHATS_NEW }, UNCHANGED);
-    vi.mocked(generateCourseOutline).mockImplementation(async () => exportOutline() as never);
-
-    const pages = 250;
-
-    const offers = vi
-      .spyOn(releaseSteps, "offerWhatsNewStep")
-      .mockImplementation(async ({ after }) => {
-        const page = after ? Number(after) + 1 : 0;
-        return page < pages - 1 ? String(page) : null;
-      });
-
-    await courseReleaseWorkflow({ courseId: course.id });
-
-    expect(offers).toHaveBeenCalledTimes(pages);
   });
 
   it("applies each release in turn until the course teaches the current one", async () => {
@@ -266,7 +243,6 @@ describe(courseReleaseWorkflow, () => {
       await follow(course.id);
       compareWith({ changed: [], whatsNew: WHATS_NEW }, UNCHANGED);
       outline();
-      const offers = vi.spyOn(releaseSteps, "offerWhatsNewStep");
 
       const current = { releasesApplied: 2, status: "current" };
       const run = () => courseReleaseWorkflow({ courseId: course.id });
@@ -276,7 +252,6 @@ describe(courseReleaseWorkflow, () => {
 
       expect(compareReleaseLessons).toHaveBeenCalledTimes(2);
       expect(generateCourseOutline).toHaveBeenCalledOnce();
-      expect(offers).not.toHaveBeenCalled();
 
       await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(0);
 
@@ -301,7 +276,7 @@ describe(courseReleaseWorkflow, () => {
     ).resolves.toMatchObject({ productReleaseId: releases[0]?.id });
   });
 
-  it("offers the chapter an earlier run saved, instead of writing a second one, when that run failed before the move", async () => {
+  it("keeps the chapter an earlier run saved, instead of writing a second one, when that run failed before the move", async () => {
     const { course, releases } = await productCourse();
     await follow(course.id);
     vi.mocked(generateCourseOutline).mockImplementation(async () => exportOutline() as never);

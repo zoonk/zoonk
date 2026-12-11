@@ -6,7 +6,6 @@
   "checkpoint_beat": "0c38bca6f74653eb1146debd47757692b152760789ef7c686ea49724a167f2a8",
   "checkpoint_blocked": "583ba43e838f45a65a427210d375788d938605944968daa58a1e7b4be3780ce2",
   "checkpoint_every_answered": "ead2e452026fce18a7cc9ce8c791e40665a37aa90e1696821b5c8893a2d86b04",
-  "checkpoint_final": "782f1cf0c2208ec39f27f8e3b9d510cb3f3a5a41143161358758f8102354644c",
   "checkpoint_finishing": "a2690c8c1601e0bd59cbde101c82d16ed9abcf11a74de5db29c6ea8673e48ab1",
   "checkpoint_he_won": "d6bfee1a99eff163dfe2aefad545e095d356d69b7345286c78632a206ca22c13",
   "checkpoint_hit": "16e217c0361f47a339c03252b030ec793a264f91a8a1ab5fb83179310e409a74",
@@ -17,8 +16,6 @@
   "checkpoint_more_to_win": "db8dfcb0af9460561f12cd8ff239449fadd333acb109a2eafb064146a655e633",
   "checkpoint_no_questions_left": "ae345aa4436582e4d2963cf81d02422d9f0b192a0a0ccb900d76258f08885359",
   "checkpoint_not_this_time": "637fecd4e1be9f6f72aa071b864cc33b9987ad13c3cc7508d922082a733e0a5e",
-  "checkpoint_phase": "66c748395953bb1421d254584d8c4d1471189c70c8e4b5c2d67d08904d51713b",
-  "checkpoint_phase_plain": "5ab894052cbe5369f1bd5ec8a426674314005c9e23ee11c59a0660ac19cc5942",
   "checkpoint_prize": "1fa52690794ace1caa66538df626ca90f0c582c321431ef541700d3661930d08",
   "checkpoint_questions_left": "ed23fb75dce31eeeb5f01b5d39ed475a15c5709ac83e2e2ddc8c2bcec3200519",
   "checkpoint_rematch_won": "a4d06cedccaaeee4d95bf1b44a552d789466f0439516a9b22ec5acbf5533909a",
@@ -40,10 +37,6 @@
 <resources>
     <string name="checkpoint_trickster">トリックスター</string>
     <string name="checkpoint_weekly">チャレンジ</string>
-    <string name="checkpoint_final">最終チャレンジ</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase">フェーズ%1$sチャレンジ</string>
-    <string name="checkpoint_phase_plain">フェーズチャレンジ</string>
     <string name="checkpoint_every_answered">すべての問題に答えました。</string>
     <string name="checkpoint_shield">トリックスターの盾</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->

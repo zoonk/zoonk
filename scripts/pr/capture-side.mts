@@ -1,5 +1,4 @@
 /* oxlint-disable no-console -- Says when FFmpeg is missing, as the capture runs. */
-import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertBrowserLaunchAllowed } from "../../packages/testing/src/browser-preflight.ts";
@@ -7,11 +6,9 @@ import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
 import { launchCaptureBrowser } from "../verify/screenshot.mts";
 import { signIn } from "../verify/sign-in.mts";
 import { SCHEMES, VIEWPORT_NAMES, pick } from "../verify/viewports.mts";
-import { type CaptureItem, type Side } from "./media.mts";
+import { type Side } from "./media.mts";
 import { capturePersonaWait } from "./persona-wait.mts";
-import { readCheckoutBuild } from "./provenance.mts";
 import { type Steps, type VideoFormat, captureSide, hasFfmpeg, visitPaths } from "./record.mts";
-import { capturedBy } from "./redraw.mts";
 
 export type CaptureOptions = {
   app: string;
@@ -49,7 +46,6 @@ async function videoFormat(): Promise<VideoFormat> {
   return "webm";
 }
 
-/** Each picture records the served checkout's build, so a before taken from the base names the base's. */
 export async function captureFrom({
   checkout,
   options,
@@ -60,7 +56,7 @@ export async function captureFrom({
   options: CaptureOptions;
   out: string;
   side: Side;
-}): Promise<{ baseUrl: string; items: CaptureItem[] }> {
+}) {
   const { app, email, paths, steps: stepsFile, wait } = options;
   const [path] = paths;
 
@@ -75,15 +71,6 @@ export async function captureFrom({
   const visit = wait && path ? capturePersonaWait(path) : visitPaths(paths);
   const steps = stepsFile ? await readSteps(stepsFile) : visit;
 
-  const stepsDigest = capturedBy({
-    email,
-    steps: stepsFile
-      ? await readFile(stepsFile, "utf8")
-      : JSON.stringify(wait ? { paths, wait: true } : paths),
-  });
-
-  const build = await readCheckoutBuild({ app, repository: checkout });
-
   const signedIn = email
     ? await signIn({
         app,
@@ -97,19 +84,18 @@ export async function captureFrom({
 
   const browser = await launchCaptureBrowser();
 
-  const items = await captureSide({
+  const captured = await captureSide({
+    app,
     baseUrl,
     browser,
-    checkout: build,
     out,
     schemes: pick(options.schemes, SCHEMES, "scheme"),
     side,
     steps,
-    stepsDigest,
     storageState: signedIn?.storageState,
     video,
     viewports: pick(options.viewports, VIEWPORT_NAMES, "viewport"),
   }).finally(async () => browser.close());
 
-  return { baseUrl, items };
+  return { baseUrl, ...captured };
 }

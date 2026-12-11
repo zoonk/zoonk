@@ -20,20 +20,19 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanSteering
 
 /**
- * Main's "More": an exam's mock exams, the lessons saved and already done and the mind maps, which the drawer lists on wide
+ * Main's "More": an exam's mock exams, the lessons done and saved and the mind maps, which the drawer lists on wide
  * windows instead, then the exam's page, which the page's menu holds beside the aside.
  */
 @Composable
 internal fun MoreSection(
     open: (AppRoute) -> Unit,
-    savedLessons: Boolean,
-    completedLessons: Boolean,
+    lessons: Boolean,
     mindMaps: Boolean,
     exam: Boolean,
     modifier: Modifier = Modifier,
     tests: (@Composable () -> Unit)? = null,
 ) {
-    if (tests == null && !savedLessons && !completedLessons && !mindMaps && !exam) return
+    if (tests == null && !lessons && !mindMaps && !exam) return
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_more))
@@ -41,19 +40,7 @@ internal fun MoreSection(
             buildList<@Composable () -> Unit> {
                 tests?.let(::add)
                 if (exam) add { LinkRow(R.drawable.ic_timer, stringResource(R.string.plan_mock_exams)) { open(AppRoute.MockChooser) } }
-                if (savedLessons) {
-                    add {
-                        LinkRow(R.drawable.ic_bookmark, stringResource(R.string.navigation_saved_lessons)) { open(AppRoute.SavedLessons) }
-                    }
-                }
-                if (completedLessons) {
-                    add {
-                        LinkRow(
-                            R.drawable.ic_history,
-                            stringResource(R.string.navigation_completed_lessons),
-                        ) { open(AppRoute.CompletedLessons) }
-                    }
-                }
+                if (lessons) add { LinkRow(R.drawable.ic_history, stringResource(R.string.navigation_lessons)) { open(AppRoute.Lessons()) } }
                 if (mindMaps) add { LinkRow(R.drawable.ic_lan, stringResource(R.string.plan_mind_maps)) { open(AppRoute.MindMaps()) } }
                 if (exam) add { LinkRow(R.drawable.ic_school, stringResource(R.string.plan_about_exam)) { open(AppRoute.Exam()) } }
             }

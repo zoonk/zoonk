@@ -111,12 +111,12 @@ function trackAnswer({
 }
 
 /**
- * Re-plans a goal after its answer was saved: the learner's answer, or staff filling one the
- * learner's words already gave. Until the time answer, the plan isn't saved again: the time answer
- * re-plans from every answer. It settles every goal typed with this one, so sending it again after
- * a lost reply still settles a goal whose shared time the first send already wrote.
+ * Re-plans a goal after the learner's answer was saved. Until the time answer, the plan isn't saved
+ * again: the time answer re-plans from every answer. It settles every goal typed with this one, so
+ * sending it again after a lost reply still settles a goal whose shared time the first send already
+ * wrote.
  */
-export async function settleGoalAnswer({
+async function settleGoalAnswer({
   goal,
   input,
 }: {

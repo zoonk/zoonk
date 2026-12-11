@@ -126,10 +126,6 @@ async function answerDontKnow(goalId: string) {
   });
 }
 
-function setTargetDate(goalId: string, targetDate: string) {
-  return changeGoalPath({ goalId, input: { operations: [{ kind: "setTargetDate", targetDate }] } });
-}
-
 /**
  * An exam plan with two topics in A and one in B, short of time, that a learner answered: right
  * once on A's first topic, "I don't know" on the others. Focusing a part of A asks its topic twice.
@@ -358,24 +354,15 @@ describe("the saved Focus test summary", () => {
     await expect(readSummary(goal.id)).resolves.toStrictEqual(summary);
   });
 
-  it("suggests subjects to focus only while the goal has an exam date", async () => {
+  it("suggests subjects to focus without an exam date", async () => {
     const { goal } = await shortPlanExamGoalFixture({ goal: { ...PLAN_SHOWN, targetDate: null } });
 
     await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
 
     const undated = await readSummary(goal.id);
 
-    expect(undated?.suggested).toStrictEqual([]);
+    expect(undated?.suggested.length).toBeGreaterThan(0);
     expect(undated).toStrictEqual(await computeSummary(goal));
-
-    const date = new Date(Date.now() + 30 * MS_PER_DAY).toISOString().slice(0, 10);
-
-    await expect(setTargetDate(goal.id, date)).resolves.toMatchObject({ status: "applied" });
-
-    const dated = await readSummary(goal.id);
-
-    expect(dated?.suggested.length).toBeGreaterThan(0);
-    expect(dated).toStrictEqual(await computeSummary(goal));
   });
 
   it("keeps a numeric answer settled when the focused part changes", async () => {

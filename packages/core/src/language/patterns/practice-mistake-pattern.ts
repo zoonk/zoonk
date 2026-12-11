@@ -8,9 +8,7 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
-import { readFocusedBlockSeconds } from "../../sessions/_utils/block-timing";
 import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
-import { type ProgressChange, applySessionProgress } from "../../sessions/_utils/session-progress";
 import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
@@ -18,7 +16,7 @@ import { settleLearnerMissions } from "../../sessions/missions/settle-learner-mi
 import { findActivityGoal, saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
 import { doneBeat } from "../../sessions/story-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
-import { recordLearningEvent } from "../../stats/record-learning-event";
+import { type ProgressChange, creditActivity } from "../../stats/credit-activity";
 import { getSession } from "../../users/get-session";
 import { findOwnedPattern } from "./get-mistake-pattern";
 import {
@@ -90,7 +88,7 @@ async function completePatternBlock(
       kind: "practice",
       payload: { equals: patternId, path: ["patternId"] },
       session: { goalId: event.goalId, localDate: { in: [today, yesterday] }, userId },
-      status: { in: ["active", "pending"] },
+      status: "active",
     },
   });
 
@@ -102,6 +100,7 @@ async function completePatternBlock(
 
   await completeDrillBlock(tx, {
     block,
+    brainPower: event.brainPower,
     now,
     startedAt: block.startedAt ?? now,
     storyFacts: {
@@ -111,7 +110,6 @@ async function completePatternBlock(
         brainPower: event.brainPower,
         completionId: block.id,
         correct: event.correctAnswers,
-        seconds: readFocusedBlockSeconds(block, now),
         taskKind: block.kind,
         total: event.correctAnswers + event.incorrectAnswers,
       }),
@@ -190,33 +188,27 @@ export async function practiceMistakePattern({
 
     const energyDelta = getAnswersEnergyDelta({ correct, incorrect });
 
-    const progress = await applySessionProgress(tx, {
-      completion: true,
-      delta: {
-        brainPower,
-        correctAnswers: correct,
-        energyDelta,
-        incorrectAnswers: incorrect,
-        seconds: PATTERN_DRILL_SECONDS,
-      },
+    const {
+      events: [recorded],
+      progress,
+    } = await creditActivity(tx, {
       lock,
-      userId,
-    });
-
-    const recorded = await recordLearningEvent(tx, {
-      brainPower,
-      contentIds: { mistakePatternId: row.id, patternDrillId: input.requestId },
-      correctAnswers: correct,
-      endedAt: lock.completedAt,
-      energyDelta,
-      goalId,
-      incorrectAnswers: incorrect,
-      kind: "questions",
-      lessonKind: "patternDrill",
-      seconds: PATTERN_DRILL_SECONDS,
-      startedAt: lock.completedAt,
+      rows: [
+        {
+          brainPower,
+          contentIds: { mistakePatternId: row.id, patternDrillId: input.requestId },
+          correctAnswers: correct,
+          energyDelta,
+          goalId,
+          incorrectAnswers: incorrect,
+          kind: "questions",
+          lessonKind: "patternDrill",
+          seconds: PATTERN_DRILL_SECONDS,
+          startedAt: lock.completedAt,
+          titleSnapshot: row.title,
+        },
+      ],
       timeZone,
-      titleSnapshot: row.title,
       userId,
     });
 

@@ -1,10 +1,12 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { announceTestedOutItems } from "../../../plans/announce-tested-out-items";
 import { refreshGoalPath } from "../../../plans/refresh-goal-path";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
+import { findTestOutEvent } from "./test-out-receipt";
 
 const pendingPlan = z.object({
   goalId: z.string(),
@@ -59,12 +61,14 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
   const plans = pendingPlansSchema.parse(pendingPlans);
   const [plan, ...remaining] = plans;
 
-  const save = (
+  const settled = new Error("The test-out plan was already settled");
+
+  const save = async (
     tx: TransactionClient,
     changeId: string | null,
     outcome?: { lessonsSkipped: number; planVersion: number },
-  ) =>
-    tx.learningEvent.update({
+  ) => {
+    const { count } = await tx.learningEvent.updateMany({
       data: {
         contentIds: {
           ...content,
@@ -80,23 +84,50 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
       where: { contentIds: { equals: plans, path: ["pendingPlans"] }, id: event.id },
     });
 
-  if (plan.itemIds.length === 0) {
-    await refreshGoalPath({ goalId: plan.goalId });
-    return save(prisma, null);
-  }
+    if (count === 0) {
+      throw settled;
+    }
+  };
 
-  const announced = await announceTestedOutItems({
-    extraWrites: save,
-    goalId: plan.goalId,
-    now: new Date(),
-    planItemIds: plan.itemIds,
-    testedOutAt: event.endedAt ?? event.createdAt,
-    timeZone: plan.timeZone,
+  const { error } = await safeAsync(async () => {
+    if (plan.itemIds.length === 0) {
+      await refreshGoalPath({ goalId: plan.goalId });
+      await save(prisma, null);
+      return;
+    }
+
+    const announced = await announceTestedOutItems({
+      extraWrites: save,
+      goalId: plan.goalId,
+      now: new Date(),
+      planItemIds: plan.itemIds,
+      testedOutAt: event.endedAt ?? event.createdAt,
+      timeZone: plan.timeZone,
+    });
+
+    if (!announced) {
+      await save(prisma, null);
+    }
   });
 
-  const updated = announced
-    ? await prisma.learningEvent.findUniqueOrThrow({ where: { id: event.id } })
-    : await save(prisma, null);
+  if (error && error !== settled) {
+    throw error;
+  }
 
-  return finishTestOutPlans(updated);
+  return finishTestOutPlans(
+    await prisma.learningEvent.findUniqueOrThrow({ where: { id: event.id } }),
+  );
+}
+
+/** Internal: settle the result for a sitting recorded by the learner's finish. */
+export async function settleTestOutPlans(input: {
+  goalId: string;
+  testOutId: string;
+  userId: string;
+}): Promise<void> {
+  const event = await findTestOutEvent(input);
+
+  if (event) {
+    await finishTestOutPlans(event);
+  }
 }

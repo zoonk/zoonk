@@ -1,11 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getSource } from "./get-source";
-import { listLearnerSources } from "./list-learner-sources";
 
 function privateSourceFixture(ownerId: string) {
   const contentHash = `hash-${randomUUID()}`;
@@ -52,43 +50,5 @@ describe(getSource, () => {
   it("returns null for ids that aren't sources", async () => {
     await expect(getSource({ sourceId: "not-a-uuid" })).resolves.toBeNull();
     await expect(getSource({ sourceId: randomUUID() })).resolves.toBeNull();
-  });
-});
-
-describe(listLearnerSources, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
-  it("lists only the learner's own material, newest first, optionally for one goal", async () => {
-    const [user, other] = await Promise.all([userFixture(), userFixture()]);
-    const goal = await goalFixture({ userId: user.id });
-
-    const [older, newer, othersSource] = await Promise.all([
-      sourceFixture(),
-      privateSourceFixture(user.id),
-      privateSourceFixture(other.id),
-    ]);
-
-    await learnerSourceFixture({
-      createdAt: new Date(Date.now() - 60_000),
-      sourceId: older.id,
-      userId: user.id,
-    });
-
-    await learnerSourceFixture({ goalId: goal.id, sourceId: newer.id, userId: user.id });
-    await learnerSourceFixture({ sourceId: othersSource.id, userId: other.id });
-
-    await expect(listLearnerSources()).resolves.toBeNull();
-
-    mockSession(user.id);
-
-    const all = await listLearnerSources();
-
-    expect(all?.map((link) => link.source.id)).toStrictEqual([newer.id, older.id]);
-
-    const forGoal = await listLearnerSources({ goalId: goal.id });
-
-    expect(forGoal?.map((link) => link.source.id)).toStrictEqual([newer.id]);
   });
 });

@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { testEventContext, trackTestEvents } from "../../../analytics/test-events";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../../cache/tags";
@@ -8,41 +7,23 @@ import { owePlanStartLessons } from "../../../follow-ups/owe-goal-lessons";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
 import { placementPartReceipt } from "../../../plans/_utils/test-out-receipt";
 import { recordTestOutChange } from "../../../plans/record-test-out-change";
-import { loadPlacementPlan } from "../../_utils/goal-skill-graph";
 import { unchanged, writeLearnerChange } from "../../_utils/write-learner-change";
-import { applyLegacyPlacement } from "./apply-legacy-placement";
 import { type PlacementCompletion } from "./complete-placement";
-import { makeReceipt, storeFinishedResult } from "./course-placement-receipt";
+import {
+  type PlacementReceipt,
+  makeReceipt,
+  storeFinishedResult,
+} from "./course-placement-receipt";
 import { applyCourseStart } from "./course-start-items";
 import { loadPlacementWithSummary } from "./load-placement-state";
-import { savePlacementAttempt } from "./placement-attempt";
 import { readAttemptQuestions } from "./placement-attempt-questions";
 import { type PlacementRecord, readPlacementAttempt } from "./placement-attempt-record";
 import { loadCourseAnswers } from "./placement-evidence";
 import { coursePreparationFailed } from "./placement-plan-build";
 import { readPlacementChange } from "./placement-result";
 
-function findAppliedReceipt({
-  answered,
-  complete,
-  receipts,
-}: {
-  answered: number;
-  complete: boolean;
-  receipts: PlacementRecord["finishedParts"];
-}) {
-  return receipts.findLast(
-    (receipt) =>
-      receipt.finish?.answered === answered && (receipt.finish.end !== "stopped" || !complete),
-  );
-}
-
 function currentAttemptId(record: PlacementRecord) {
   return record.attempt?.id ?? record.result?.attemptId;
-}
-
-function isFinishedLegacyPart(attempt: PlacementRecord["attempt"]) {
-  return attempt && !attempt.search && attempt.partComplete;
 }
 
 async function readCompletedCourseReceipt({
@@ -62,10 +43,10 @@ async function readCompletedCourseReceipt({
     return null;
   }
 
-  const change = await readPlacementChange({ attemptId, db: tx, finish, goalId, part });
+  const change = await readPlacementChange({ attemptId, db: tx, finish, goalId });
   const active = parsePlanChangePayload(change?.payload);
 
-  const receipt: PlacementRecord["finishedParts"][number] = {
+  const receipt: PlacementReceipt = {
     finish,
     knownSkillIds: [],
     lessonsSkipped: active.lessonsSkipped ?? 0,
@@ -83,7 +64,6 @@ type FinishInput = {
   now: Date;
   part: number;
   timeZone: string;
-  today: Date;
   tx: TransactionClient;
 };
 
@@ -97,7 +77,7 @@ async function savePart(input: FinishInput) {
     return unchanged(null);
   }
 
-  if (!record.attempt && record.result?.courseStart) {
+  if (!record.attempt && record.result) {
     const receipt = await readCompletedCourseReceipt({ goalId, part, result: record.result, tx });
     return unchanged({ event: null, receipt });
   }
@@ -106,41 +86,18 @@ async function savePart(input: FinishInput) {
 }
 
 async function finishActivePart(
-  { answered, attemptId, goal, now, part, timeZone, today, tx }: FinishInput,
+  { answered, attemptId, goal, now, part, timeZone, tx }: FinishInput,
   current: Goal,
-  record: PlacementRecord,
+  { attempt }: PlacementRecord,
 ) {
   const { id: goalId, userId } = goal;
-  const { attempt, finishedParts } = record;
-  const receipts = finishedParts.filter((finished) => finished.part === part);
-  const last = receipts.at(-1);
 
-  if (isFinishedLegacyPart(attempt)) {
-    await savePlacementAttempt({ goal: current, record: { ...record, attempt: null }, tx });
-    return { event: null, receipt: last ?? finishedParts.at(-1) ?? null };
-  }
-
-  if (attempt?.part !== part || attempt.partComplete) {
-    return unchanged({ event: null, receipt: last ?? null });
-  }
-
-  if (coursePreparationFailed(attempt)) {
+  if (!attempt || part !== 1 || coursePreparationFailed(attempt)) {
     return unchanged(null);
   }
 
-  const legacyPlan = attempt.search ? undefined : await loadPlacementPlan(goalId, tx);
   const attempts = await loadCourseAnswers(attempt.id, userId, tx);
-  const attemptQuestions = readAttemptQuestions({ attempt, attempts, plan: legacyPlan });
-
-  const previous = findAppliedReceipt({
-    answered: answered ?? attemptQuestions.answered,
-    complete: attemptQuestions.complete,
-    receipts,
-  });
-
-  if (previous) {
-    return unchanged({ event: null, receipt: previous });
-  }
+  const attemptQuestions = readAttemptQuestions({ attempt, attempts });
 
   if ((answered ?? attemptQuestions.answered) !== attemptQuestions.answered) {
     return unchanged(null);
@@ -152,61 +109,31 @@ async function finishActivePart(
     attemptQuestions.complete ? undefined : attemptQuestions.answered,
   );
 
-  const { confirmed, heldUntilTomorrow, partLessonsSkipped, testedOutPlanItemIds, sharedItemIds } =
-    legacyPlan
-      ? await applyLegacyPlacement({
-          attempt,
-          goal,
-          now,
-          plan: legacyPlan,
-          skillIds: attemptQuestions.knownSkillIds,
-          timeZone,
-          today,
-          tx,
-        })
-      : await applyCourseStart({
-          goalId,
-          lineSkillIds: attempt.search?.topics?.map((topic) => topic.id),
-          now,
-          startedPastSkillIds: attemptQuestions.startedPastSkillIds,
-          tx,
-        });
+  const { heldUntilTomorrow, partLessonsSkipped, testedOutPlanItemIds, sharedItemIds } =
+    await applyCourseStart({
+      goalId,
+      lineSkillIds: attempt.search.topics?.map((topic) => topic.id),
+      now,
+      startedPastSkillIds: attemptQuestions.startedPastSkillIds,
+      tx,
+    });
 
-  const { finish, held, lessonsSkipped, receipt } = makeReceipt({
-    attempt,
+  const { finish, receipt } = makeReceipt({
     attemptQuestions,
-    confirmed,
     heldUntilTomorrow,
-    last,
-    part,
     partLessonsSkipped,
     testedOutPlanItemIds,
   });
 
-  await storeFinishedResult({
-    attempt,
-    attemptQuestions,
-    current,
-    finish,
-    goalId,
-    held,
-    lessonsSkipped,
-    now,
-    receipt,
-    record,
-    testedOutPlanItemIds,
-    tx,
-  });
+  await storeFinishedResult({ attempt, attemptQuestions, current, finish, now, tx });
 
   await recordTestOutChange({
     goalId,
     itemIds: [...testedOutPlanItemIds, ...sharedItemIds],
+    lineSkillIds: attempt.search.topics?.map((topic) => topic.id),
     now,
     receipt: receiptKey,
-    ...(attempt.search && {
-      lineSkillIds: attempt.search.topics?.map((topic) => topic.id),
-      startedPastSkillIds: attemptQuestions.startedPastSkillIds,
-    }),
+    startedPastSkillIds: attemptQuestions.startedPastSkillIds,
     timeZone,
     tx,
     userId,
@@ -253,16 +180,9 @@ export async function finishPlacementAttempt({
 }): Promise<PlacementCompletion | null> {
   const { id: goalId, userId } = goal;
   const now = new Date();
-  const today = getDateInTimeZone({ date: now, timeZone });
-
-  const { attempt: previous, result } = readPlacementAttempt(goal);
-  const courseStart = previous ? Boolean(previous.search) : result?.courseStart;
-
-  const storedPart =
-    previous && previous.id === attemptId && !previous.search ? previous.part : part;
 
   const finished = await writeLearnerChange({ planInputs: true, userId }, (tx) =>
-    savePart({ answered, attemptId, goal, now, part: storedPart, timeZone, today, tx }),
+    savePart({ answered, attemptId, goal, now, part, timeZone, tx }),
   );
 
   if (!finished?.receipt) {
@@ -277,25 +197,18 @@ export async function finishPlacementAttempt({
 
   revalidateCacheTags([getGoalsCacheTag(userId)]);
 
-  const [legacyChange, { state }] = await Promise.all([
-    courseStart
-      ? null
-      : readPlacementChange({ attemptId, finish: saved.finish, goalId, part: saved.part }),
-    loadPlacementWithSummary({ goalId, userId }),
-  ]);
-
-  const courseResult = courseStart ? state.result : null;
+  const { state } = await loadPlacementWithSummary({ goalId, userId });
 
   return {
     areas: state.areas,
     attempt: state.attempt,
-    changeId: courseResult?.changeId ?? legacyChange?.id ?? null,
+    changeId: state.result?.changeId ?? null,
     complete: !state.attempt,
     finish: saved.finish,
     focusTest: null,
     ...(saved.heldUntilTomorrow && { heldUntilTomorrow: saved.heldUntilTomorrow }),
     knownSkillIds: saved.knownSkillIds,
-    lessonsSkipped: courseResult?.lessonsSkipped ?? saved.lessonsSkipped,
+    lessonsSkipped: state.result?.lessonsSkipped ?? saved.lessonsSkipped,
     phases: state.phases,
     result: state.result,
     testedOutPlanItemIds: saved.testedOutPlanItemIds,

@@ -1,6 +1,5 @@
 import { type AttemptEvidence, type StudySessionBlock } from "@zoonk/db";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { applyPlacement } from "../../learner/placement/_utils/apply-placement";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
 import { type applyDrillRules } from "../../mistakes/drill-answer";
 import { type StudyAnswerInput } from "../contract";
@@ -18,23 +17,19 @@ type StudyAnswerRecord = {
   input: StudyAnswerInput;
   item: SessionItem;
   passedOverMiss: boolean;
-  /** A placement question of the goal's first week, rather than a learning question. */
-  placement: boolean;
-  recheck: boolean;
   session: StudySessionRow;
   sessionId: string;
   userId: string;
 };
 
-/** A placement question or a net-scored blank says nothing about what the learner can do alone. */
+/** A net-scored blank says nothing about what the learner can do alone. */
 export function getStudyAnswerEvidence({
   blank,
-  placement,
-}: Pick<StudyAnswerRecord, "blank" | "placement">): AttemptEvidence | null {
-  return blank || placement ? null : "independent";
+}: Pick<StudyAnswerRecord, "blank">): AttemptEvidence | null {
+  return blank ? null : "independent";
 }
 
-/** Placement answers skip notebook writes; learning misses on unconfirmed known topics restore their lessons. */
+/** Learning misses on unconfirmed known topics restore their lessons. */
 export async function recordStudyAnswer({
   blank,
   block,
@@ -43,8 +38,6 @@ export async function recordStudyAnswer({
   input,
   item,
   passedOverMiss,
-  placement,
-  recheck,
   session,
   sessionId,
   userId,
@@ -52,18 +45,13 @@ export async function recordStudyAnswer({
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
   const learnerAnswer = {
-    answer: {
-      ...graded.recorded,
-      ...(passedOverMiss && { passedOverMiss: true }),
-      ...(recheck && { placementRecheck: true }),
-    },
-    evidence: getStudyAnswerEvidence({ blank, placement }),
+    answer: { ...graded.recorded, ...(passedOverMiss && { passedOverMiss: true }) },
+    evidence: getStudyAnswerEvidence({ blank }),
     graded: { durationMs: input.durationMs, isCorrect: drilled.isCorrect },
-    isPlacement: placement,
     itemId: item.id,
     language: item.language,
     mistake: getAnswerMistake({ blank, graded }),
-    purpose: placement ? "diagnostic" : "learning",
+    purpose: "learning",
     skillId: item.skillId,
     studySessionId: sessionId,
     timeZone,
@@ -82,11 +70,7 @@ export async function recordStudyAnswer({
 
   const { recorded } = claimed;
 
-  if (placement && !recheck && session.goalId) {
-    await applyPlacement({ goalId: session.goalId, now: new Date(), timeZone, userId });
-  }
-
-  if (recheck || passedOverMiss) {
+  if (passedOverMiss) {
     await settleSavedSessionRecheck({ attempt: recorded.attempt, session });
   }
 

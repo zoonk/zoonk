@@ -22,14 +22,9 @@ protocol StudyAPIClient: Sendable {
   func answerUploadRequest(token: String, goalID: String, sourceIDs: [String]) async throws
     -> UploadAnswer
   func dismissUploadRequest(token: String, goalID: String) async throws
-  func answerSuggestedGoal(token: String, suggestionID: String, accepted: Bool) async throws
   func markMilestoneShown(token: String, milestoneID: String) async throws
   func getWeeklyRecap(token: String, goalID: String?) async throws -> WeeklyRecap
   func getLanguageToday(token: String, goalID: String) async throws -> LanguageTodayView
-}
-
-private struct StatusBody: Encodable {
-  let status: String
 }
 
 struct StudyAPI: StudyAPIClient {
@@ -47,7 +42,7 @@ struct StudyAPI: StudyAPIClient {
           throw APIError.notFound
         }
 
-        return .noGoal(suggestedGoal: problem.error.details?.suggestedGoal)
+        return .noGoal
       case .conflict(let response):
         let problem: TodayProblem = try StudyJSON.recode(try response.body.json)
 
@@ -192,24 +187,6 @@ struct StudyAPI: StudyAPIClient {
     -> Components.Schemas.LessonReadiness
   {
     try await LessonPlayerAPI(clients: clients).getReadiness(id: lessonID, token: token)
-  }
-
-  func answerSuggestedGoal(token: String, suggestionID: String, accepted: Bool) async throws {
-    let body = StatusBody(status: accepted ? "accepted" : "dismissed")
-
-    try await clients.perform(token: token) { client in
-      switch try await client.answerSuggestedGoal(
-        path: .init(suggestionId: suggestionID), body: .json(try StudyJSON.recode(body)))
-      {
-      case .ok, .conflict:
-        // Already answered elsewhere: the suggestion is closed either way.
-        return
-      case .unauthorized:
-        throw APIError.unauthorized
-      default:
-        throw APIError.unavailable
-      }
-    }
   }
 
   func startWriting(token: String, blockID: String) async throws -> WritingStart {

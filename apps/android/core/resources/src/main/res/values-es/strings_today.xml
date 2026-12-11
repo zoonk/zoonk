@@ -28,11 +28,9 @@
   "today_mistakes_ready": "c7bc5414ca9e7d40bd949114869d4058dc07d3cc8c99b5d5c03fba6362f7642e",
   "today_next_lessons": "bf5167f6db1770255fd1b7a913fa029b5dc6d5a0d6ac12fc1a36017cf0a92afa",
   "today_next_preparing": "db44872ef20dea55b4488ebc54eded4dfd8487a74499260abe35c1aa11d1e786",
-  "today_not_now": "7d15274e66116674b7318ba10a1ff04723a59308f80d69b10c568a6e06c22031",
   "today_noted": "78476c1191852cb25fc59f2b93803dfb672bf329a73e07712eff238b0f314ec4",
   "today_notice_exam": "103b67cdf149265749a023d617fe7caa8ff659cbb5353f8518d13c704984034e",
   "today_notice_exam_choice": "f74343068f462af0c31f2b55f23f58a32a12ee244908bce4c4ba0f84e86fe84f",
-  "today_notice_suggested_goal": "ac360e7e9546fc1a04eea8eaa20f18594cad0dbc212a2018b23c9db47d63facd",
   "today_open_failed": "8974f3395e0fa290e11cddf7d2d616cf7aafb537cd0a18238acfa9c5cef41dcb",
   "today_paused_title": "c2f3e36a38f4dd37443477e3c60dbfcedb683a716b599dcafd6f0cfa6b892122",
   "today_plan_finished": "583216178247203ce7a81c6a8b02325f9a29bb3dea42e58c16c7c793572f34f9",
@@ -53,9 +51,6 @@
   "today_step_next": "72ccd4cf0ff18a254daa5494a789d1ad5f1c8c7a1dd5cb3e4f6f7d97f00a842f",
   "today_step_open_failed": "71fc9d85c8cce0970111f797c170896883d0deac22f8e5b6e2572fe33654b89a",
   "today_step_skipped": "04e87915e7cae6d21b0c9ceaaa29d4e85b499c017c9e31eef66863dbd4f5d9a8",
-  "today_suggested_goal_accept": "e86b2bd8abc082bb064659f4e051c51f0199f39a3c86d7b9d3482e3c735c9652",
-  "today_suggested_goal_detail": "9f90bce81538ee512ef2b8ee700a5cdf174394402049cf9f2c15149323690fec",
-  "today_suggested_goal_question": "d8ef6263274c557838bbff15eaea095c36058e353517cdef74b2d5b6de88b304",
   "today_take_mock": "b65e83961d6113cbc3a21fc03a1ad6bdd4fe041fe8b790e9aa6ea46e95dea946",
   "today_title": "aad21e290bd4e5efcfc1d41cb8041f7b69b70346b6b474c3cd08bab1449da86f",
   "today_undo": "3c776fd3df00ce3975ac6b1dbac36a4adaa99d0b9759a7803e17abb1d1d834e1",
@@ -102,12 +97,6 @@
     <string name="today_get_lessons">Preparar lecciones</string>
     <string name="today_open_failed">No pudimos abrir el siguiente paso. Inténtalo de nuevo.</string>
     <string name="today_step_open_failed">No pudimos abrir este paso. Inténtalo de nuevo.</string>
-    <!-- %1$s is a course's title. -->
-    <string name="today_suggested_goal_question">¿Continuar con %1$s?</string>
-    <string name="today_suggested_goal_detail">Crea un plan en 1 minuto.</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="today_suggested_goal_accept">Empezar</string>
-    <string name="today_not_now">Ahora no</string>
     <string name="today_save_failed">No se guardó. Inténtalo de nuevo.</string>
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">Completaste tu objetivo de %1$s.</string>
@@ -132,7 +121,6 @@
     <string name="today_take_mock">Hacer un simulacro</string>
     <string name="today_continue_mock">Continuar tu simulacro</string>
     <string name="today_notice_exam">Tu examen</string>
-    <string name="today_notice_suggested_goal">Objetivo sugerido</string>
     <string name="today_insight_label">Según tus respuestas recientes</string>
     <string name="today_insight_got_it">Entendido</string>
     <string name="today_noted">Anotado.</string>

@@ -40,12 +40,18 @@ const oldStartRedirects = localePrefixes.flatMap((prefix) => [
   },
 ]);
 
-/** `/help` is the address people guess for `/support`. */
+/** `/help` is the address people guess for `/support`; Your lessons took over the saved and completed lessons pages. */
 const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/settings/appearance`, permanent: true, source: `${prefix}/language` },
   { destination: `${prefix}/today`, permanent: true, source: `${prefix}/my` },
   { destination: `${prefix}/support`, permanent: true, source: `${prefix}/help` },
   { destination: `${prefix}/buddy`, permanent: true, source: `${prefix}/buddy/earlier-questions` },
+  { destination: `${prefix}/lessons`, permanent: true, source: `${prefix}/completed-lessons` },
+  {
+    destination: `${prefix}/lessons?tab=saved`,
+    permanent: true,
+    source: `${prefix}/saved-lessons`,
+  },
 ]);
 
 /** Link previews made before share cards moved still hold their old addresses. */

@@ -39,27 +39,25 @@ function StartNote({ children, className }: { children: ReactNode; className?: s
 
 type FirstQuestionProps = {
   lessonId: string;
-  minutes: number;
   origin: string;
   playerPath: string;
   screen: FirstChoiceScreen;
 };
 
-/** Inside "Try a lesson" the card's own chip says what this is and how long the lesson takes. */
+/** Inside "Try a lesson" the card's own chip says what this is. */
 async function QuestionScreen({
   lessonId,
-  minutes,
   origin,
   playerPath,
   screen,
-  timed,
-}: FirstQuestionProps & { timed: boolean }) {
+  titled,
+}: FirstQuestionProps & { titled: boolean }) {
   const t = await getExtracted();
   const space = getSentenceSpace(await getAppLocale());
 
   return (
     <>
-      {timed && (
+      {titled && (
         <Eyebrow icon={<SparklesIcon aria-hidden="true" />}>
           {screen.guess
             ? t({
@@ -89,9 +87,7 @@ async function QuestionScreen({
       />
 
       <StartNote>
-        {timed
-          ? t("Your answer starts the {minutes}-minute lesson.", { minutes: String(minutes) })
-          : t("Your answer starts the lesson.")}
+        {t("Your answer starts the lesson.")}
         {space}
         <NoSessionNote>{t("No account needed.")}</NoSessionNote>
       </StartNote>
@@ -134,7 +130,7 @@ export function FirstQuestion({
       continueLesson={
         <ContinueLesson href={withOrigin(props.playerPath, props.origin)} secondary={secondary} />
       }
-      question={<QuestionScreen {...props} timed={!secondary} />}
+      question={<QuestionScreen {...props} titled={!secondary} />}
     />
   );
 }

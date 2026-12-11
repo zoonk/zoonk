@@ -1,14 +1,13 @@
-import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
+import { join, relative } from "node:path";
 import { z } from "zod";
 import { chunk } from "../../packages/utils/src/chunk.ts";
+import { type AlignmentFinding } from "../verify/alignment-capture.mts";
+import { type Summary, alignmentLines, summaryLine } from "../verify/alignment-summary.mts";
 import { shellQuote } from "../verify/plan-check.mts";
-import { checkPictures } from "./check.mts";
 import { compareSides, describeChange } from "./compare.mts";
-import { SIDES, SKETCHES, readCapture, renderMedia } from "./media.mts";
-import { commitIncludes } from "./provenance.mts";
-import { type CheckResult, formatCheck } from "./report.mts";
+import { SIDES, readShots, renderMedia } from "./media.mts";
+import { commitIncludes } from "./prove-shell.mts";
 
 const ATTACHMENTS_PER_COMMAND = 50;
 
@@ -55,6 +54,12 @@ export type PagesComparison = z.infer<typeof pagesComparison>;
 
 export const PAGES_COMPARISON = "proof/pages.json";
 
+/** The verdict `pnpm pr:capture` stored beside the after pictures, as far as this reads it. */
+const afterAlignment = z.object({
+  findings: z.array(z.custom<AlignmentFinding>()),
+  summary: z.custom<Summary>(),
+});
+
 async function readSaved<Schema extends z.ZodType>(
   path: string,
   schema: Schema,
@@ -83,9 +88,20 @@ function proofMarkdown(proof: ProofSummary): string {
   ].join("\n");
 }
 
+async function alignmentReport(out: string): Promise<string[]> {
+  const report = await readSaved(join(out, "after", "alignment.json"), afterAlignment);
+
+  if (!report) {
+    return [];
+  }
+
+  const failing = alignmentLines(report.findings.filter(({ level }) => level === "fail"));
+  return ["Alignment of the after pictures:", ...failing, summaryLine(report.summary)];
+}
+
 /**
- * A verdict or a measurement holds while this branch still has the commit it ran on: a later fix
- * or merge doesn't owe a rerun. One from a commit the branch doesn't hold says nothing about it.
+ * A verdict or a measurement holds while this branch has the commit it ran on, so a later fix or
+ * merge doesn't owe a rerun; one from another branch's commit says nothing about this one.
  */
 async function readProven({ out, repository }: { out: string; repository: string }) {
   const [proof, pages] = await Promise.all([
@@ -97,69 +113,42 @@ async function readProven({ out, repository }: { out: string; repository: string
     head !== undefined && commitIncludes({ ancestor: head, commit: "HEAD", repository });
 
   const [proofHeld, pagesHeld] = await Promise.all([held(proof?.head), held(pages?.head)]);
-  const freshProof = proofHeld ? proof : undefined;
-  const freshPages = pagesHeld ? pages : undefined;
-
-  const stale = [
-    proof &&
-      !freshProof &&
-      "The test's proof ran on a commit this branch doesn't hold: run pnpm pr:prove --test again.",
-    pages &&
-      !freshPages &&
-      "The pages were measured on a commit this branch doesn't hold: run pnpm pr:prove --measure again.",
-  ].filter(Boolean);
-
-  return { freshPages, freshProof, stale };
+  return { pages: pagesHeld ? pages : undefined, proof: proofHeld ? proof : undefined };
 }
 
-/**
- * Writes `media.md` only when every file it links passes the check, and removes an older one
- * otherwise, so the section on disk is always attachable.
- */
+/** Writes `media.md` from what `tmp/pr-media` holds: the proof, the measurement and the pictures. */
 export async function writeSection({ out, repository }: { out: string; repository: string }) {
-  const [before, after] = await Promise.all(
-    SIDES.map(async (side) => readCapture(join(out, side))),
+  const [before = [], after = []] = await Promise.all(
+    SIDES.map(async (side) => readShots(join(out, side))),
   );
+
+  const { pages, proof } = await readProven({ out, repository });
 
   const sides = { after, before };
   const changes = await compareSides(out, sides);
   const unchanged = new Set(changes.filter(({ change }) => !change.box).map(({ row }) => row));
-  const root = relative(repository, out);
-  const media = renderMedia({ root, sides, unchanged });
+  const media = renderMedia({ root: relative(repository, out), sides, unchanged });
   const path = join(out, "media.md");
 
-  const { freshPages, freshProof, stale } = await readProven({ out, repository });
-
   const markdown = [
-    freshProof && proofMarkdown(freshProof),
-    freshPages && `Measured on ${shortSha(freshPages.head)}.\n\n${freshPages.markdown}`,
+    proof && proofMarkdown(proof),
+    pages && `Measured on ${shortSha(pages.head)}.\n\n${pages.markdown}`,
     media.attachments.length > 0 && media.markdown,
   ]
     .filter(Boolean)
     .join("\n\n");
 
-  const check: CheckResult = await checkPictures({
-    manifests: [...SIDES, SKETCHES]
-      .map((side) => join(out, side))
-      .filter((folder) => existsSync(folder)),
-    pictures: media.attachments.map((file) => resolve(repository, file)),
-    repository,
-  });
-
-  const written = check.problems.length === 0 && markdown.length > 0;
-
-  await (written ? writeFile(path, `${markdown}\n`) : rm(path, { force: true }));
+  await (markdown.length > 0 ? writeFile(path, `${markdown}\n`) : rm(path, { force: true }));
 
   const lines = [
-    ...stale,
     ...(changes.length > 0
       ? ["What changed in each pair:", ...changes.map((change) => `  ${describeChange(change)}`)]
       : []),
-    formatCheck(check, out),
-    written
+    ...(await alignmentReport(out)),
+    ...(markdown.length > 0
       ? [
-          `Proof section: ${relative(repository, path)}${media.attachments.length === 0 || (before && after) ? "" : " (one side so far)"}`,
-          freshProof || freshPages
+          `Proof section: ${relative(repository, path)}${media.attachments.length === 0 || (before.length > 0 && after.length > 0) ? "" : " (one side so far)"}`,
+          proof || pages
             ? "Write the line that shows the difference above it, in the learner's words, and paste it under ## Proof."
             : "",
           media.attachments.length > 0
@@ -167,10 +156,8 @@ export async function writeSection({ out, repository }: { out: string; repositor
             : "",
           ...(media.attachments.length > 0 ? attachmentSteps(media.attachments) : []),
         ]
-          .filter(Boolean)
-          .join("\n")
-      : "No media.md until the check passes.",
-  ];
+      : []),
+  ].filter(Boolean);
 
-  return { report: lines.join("\n"), written };
+  return lines.join("\n");
 }

@@ -7,12 +7,6 @@ import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 
-// The real instructions: a check must read only the rules and fill only the fields of its goal.
-vi.mock("./coverage-check.prompt.md", async () => {
-  const { readFileSync } = await import("node:fs");
-  return { default: readFileSync(new URL("coverage-check.prompt.md", import.meta.url), "utf8") };
-});
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };
@@ -87,7 +81,7 @@ describe(checkCoverage, () => {
     });
 
     expect(prompt).toContain("VARIETY: English (Canada)");
-    expect(prompt).toContain("- tax: Personal income tax (country)");
+    expect(prompt).toContain("(country)");
     expect(prompt).toContain("- statistics: Statistics\n");
     expect(instructions).toContain("`VARIETY`");
     expect(instructions).not.toContain("{{");
@@ -109,10 +103,8 @@ describe(checkCoverage, () => {
   it("checks a learn goal for missing skills alone, with no exam rules or fields", async () => {
     vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ missing: [MISSING] }));
 
-    const { data, instructions, schema } = await sendCheck({ goalKind: "learn" });
+    const { data, schema } = await sendCheck({ goalKind: "learn" });
 
-    expect(instructions).not.toMatch(/# Exam notice|# Exam weights|`examWeight`|`placements`/u);
-    expect(instructions).not.toContain("{{");
     expect(schema).not.toMatch(/examWeights|placements|"area"|"topics"/u);
 
     expect(data).toMatchObject({
@@ -125,27 +117,10 @@ describe(checkCoverage, () => {
   it("shows the graph's sizes and sizes each missing skill in lessons", async () => {
     vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ missing: [MISSING] }));
 
-    const { data, prompt, schema } = await sendCheck({ goalKind: "learn" });
+    const { data, schema } = await sendCheck({ goalKind: "learn" });
 
-    expect(prompt).toContain("- center: Describe the center. Mean and median. (8 lessons)");
     expect(schema).toContain("estimatedLessons");
     expect(data.missing[0]?.estimatedLessons).toBe(4);
-  });
-
-  it("judges a one-band learn path's coverage only up to the band it stops at", async () => {
-    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ missing: [] }));
-
-    const banded = await sendCheck({ courseLevel: "beginner", goalKind: "learn" });
-
-    expect(banded.prompt).toContain("COURSE_LEVEL: beginner");
-    expect(banded.instructions).toContain("# One band");
-    expect(banded.instructions).not.toContain("{{");
-
-    vi.mocked(generateText).mockClear();
-    const whole = await sendCheck({ goalKind: "learn" });
-
-    expect(whole.prompt).not.toContain("COURSE_LEVEL");
-    expect(whole.instructions).not.toMatch(/COURSE_LEVEL|# One band/u);
   });
 
   it("weighs an exam's skills without placing them when its notice isn't known", async () => {
@@ -156,10 +131,8 @@ describe(checkCoverage, () => {
       }),
     );
 
-    const { data, instructions, schema } = await sendCheck({ goalKind: "exam" });
+    const { data, schema } = await sendCheck({ goalKind: "exam" });
 
-    expect(instructions).toContain("# Exam weights");
-    expect(instructions).not.toMatch(/# Exam notice|`EXAM_NOTICE`|`placements`/u);
     expect(schema).toContain("examWeights");
     expect(schema).toContain('"examWeight":{"type":"number"}');
     expect(schema).not.toMatch(/placements|"area"|"topics"/u);
@@ -176,10 +149,8 @@ describe(checkCoverage, () => {
       }),
     );
 
-    const { instructions, schema } = await sendCheck({ examOutline: NOTICE, goalKind: "exam" });
+    const { schema } = await sendCheck({ examOutline: NOTICE, goalKind: "exam" });
 
-    expect(instructions).toContain("# Exam notice");
-    expect(instructions).toContain("# Exam weights");
     expect(schema).toMatch(/placements/u);
     expect(schema).toContain('"examWeight":{"type":"number"}');
   });

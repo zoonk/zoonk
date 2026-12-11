@@ -224,10 +224,7 @@ describe("a learn goal's opening", () => {
 
     expect(judgePractitionerAudience).toHaveBeenCalledOnce();
 
-    const [judged] = vi.mocked(judgePractitionerAudience).mock.invocationCallOrder;
-
     for (const task of [generateGoalOpening, generateWarmUpCards, generateWholeSkillGraph]) {
-      expect(vi.mocked(task).mock.invocationCallOrder[0]).toBeGreaterThan(judged ?? Infinity);
       expect(task).toHaveBeenCalledWith(expect.objectContaining({ practitioner: true }));
     }
 
