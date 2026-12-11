@@ -2,16 +2,13 @@ import { normalizeString } from "@zoonk/utils/string";
 
 export type SourceLookupKind = "law" | "guideline";
 
-/** The research topic a lookup searches and stores its document under. */
 export function getLookupTopic(kind: SourceLookupKind): "guideline" | "regulation" {
   return kind === "law" ? "regulation" : "guideline";
 }
 
 /**
- * A document a lookup finds once for every lesson and practice set that names it: a law, by the
- * ISO 3166-1 alpha-2 code of the country that enacted it, or a health body's guideline on a subject,
- * by its publisher. `language` is the document's, and a guideline's `name` is its subject, never an
- * edition, so the lookup finds whichever edition is current.
+ * A law's `issuer` is its country's ISO 3166-1 alpha-2 code; a guideline's is its publisher, and its
+ * `name` is its subject, never an edition, so the lookup finds whichever edition is current.
  */
 export type SourceRequest = {
   issuer: string;
@@ -22,7 +19,6 @@ export type SourceRequest = {
   searchTerms: readonly string[];
 };
 
-/** What a later check needs to search for a newer edition. */
 export type SourceSearchPlan = Pick<SourceRequest, "officialDomains" | "searchTerms"> & {
   queries: readonly string[];
 };
@@ -54,7 +50,6 @@ export function getSourceLookupToken(
   return `source-lookup:${kind}:${issuer}:${language}:${name}`;
 }
 
-/** A document can be looked up only with who issued it, its language and where it's published. */
 export function canLookUpSource(source: SourceRequest): boolean {
   const { issuer, name } = toSourceLookupKey(source);
 

@@ -31,7 +31,6 @@ type WritingPick = Omit<ExamFormatPick, "answerFormat"> & {
 type ExamFormatWrite = {
   mock?: MockWritingSkill;
   analytics?: ContentAnalytics;
-  /** The guideline edition the skill's questions rest on (`readItemGuideline`). */
   guideline: ItemGuideline | null;
   pick: WritingPick;
   workflowRunId: string;

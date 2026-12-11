@@ -16,7 +16,6 @@ import { splitLawArticles } from "./law-articles";
 
 export type ResearchSourceTopic = "guideline" | "regulation" | "syllabus";
 
-/** The stored edition a search for a newer one must replace, as the judge reads it. */
 export type ReplacedEdition = { opening: string | null; title: string };
 
 export type StoredSourcesRequest = {
@@ -68,7 +67,6 @@ const LEAD_CHARACTERS = 20_000;
 export type ResearchSourceCandidate = LibraryIdentityCandidate & {
   length: number | null;
   readVersion: number;
-  /** A replaced edition is never current, whatever it reads. */
   replacedById: string | null;
   url: string | null;
 };

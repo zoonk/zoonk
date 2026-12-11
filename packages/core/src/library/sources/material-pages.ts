@@ -89,7 +89,6 @@ export function toMaterialPages(sources: readonly MaterialSource[]): MaterialPag
   return sources.flatMap((source, index) => toSourcePages({ index, source }));
 }
 
-/** The words of `text` long enough to tell passages apart, accents and case ignored. */
 export function toTerms(text: string): Set<string> {
   return new Set(
     normalizeString(text)

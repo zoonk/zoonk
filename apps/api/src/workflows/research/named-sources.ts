@@ -3,7 +3,6 @@ import { type FoundLessonSource } from "@zoonk/core/library/lessons/lesson-laws"
 import { type SourceToLookUp } from "@zoonk/core/library/sources/source-lookup-identity";
 import { lookUpSource } from "./look-up-source";
 
-/** What a lookup needs, and the hints and terms in the document's language that pick its passages. */
 type NamedSource = { lookup: SourceToLookUp; picks: Omit<FoundLessonSource, "sourceId"> };
 
 function fromLaw(law: LessonLaw): NamedSource {
@@ -49,7 +48,6 @@ export function toNamedSources({
   ];
 }
 
-/** Each named document that was found, in the order named; one that wasn't is left out. */
 export async function lookUpNamedSources(
   named: readonly NamedSource[],
 ): Promise<FoundLessonSource[]> {

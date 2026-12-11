@@ -41,10 +41,6 @@ function toFactSource(source: LessonSourceRow): FactSource[] {
   return source.extractedText ? [{ ...source, text: source.extractedText, topic }] : [];
 }
 
-/**
- * Linked laws and guidelines, read only in the articles and passages picked for the lesson,
- * whatever the other sources hold.
- */
 async function findLinkedLaws(lessonId: string) {
   const links = await prisma.lessonSource.findMany({
     orderBy: { createdAt: "asc" },

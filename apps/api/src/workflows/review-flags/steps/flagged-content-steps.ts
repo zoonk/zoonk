@@ -120,9 +120,8 @@ async function retireRewrittenItemsStep(rewrite: FlaggedItemRewrite): Promise<vo
 type WrittenRewrite = Exclude<FlaggedItemRewrite, { kind: "retire" }>;
 
 /**
- * The edition the flags' notice is about, read without naming the guideline again; undefined for a
- * notice on another kind of source, whose writer reads as it always does. Throws when the edition
- * can't be read, so the flags stay open instead of closing on questions written without it.
+ * Undefined for a notice on another kind of source, whose writer reads as it always does. Throws when
+ * the edition can't be read, so the flags stay open instead of closing on questions written without it.
  */
 async function readRewriteGuideline({
   rewrite,
@@ -149,7 +148,6 @@ async function readRewriteGuideline({
   return guideline;
 }
 
-/** Whether the ordinary writer stored new questions in place of the flagged ones. */
 async function writeReplacement({
   rewrite,
   workflowRunId,
@@ -170,11 +168,7 @@ async function writeReplacement({
   return (await prepareSkillFieldItems({ guideline, target: rewrite.target, workflowRunId })) > 0;
 }
 
-/**
- * Writes flagged practice questions again through the writer that wrote them, from the guideline
- * edition their notice is about, then retires the flagged ones. Throws when nothing was written, so
- * the sweep records the failure and doesn't pay for it again.
- */
+/** Throws when nothing was written, so the sweep records the failure and doesn't pay for it again. */
 export async function rewriteFlaggedItems({
   rewrite,
   workflowRunId,

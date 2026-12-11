@@ -110,10 +110,7 @@ async function addRequestedDrawings({
   return { items, provenance };
 }
 
-/**
- * The batch's key checks run at the batch's own wait, so the first question stays a learner's call.
- * Its questions are written from the guideline edition the skills rest on, as practice is.
- */
+/** The batch's key checks run at the batch's own wait, so the first question stays a learner's call. */
 async function preparePlacementBatch(
   batch: PlacementBatch & { wait: CallWait },
 ): Promise<string[]> {

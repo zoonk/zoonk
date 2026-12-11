@@ -6,11 +6,7 @@ import {
   replanUnsourcedLessonStep,
 } from "./steps/lesson-laws-step";
 
-/**
- * Links the official text of the laws and the current edition of the clinical guidelines a lesson
- * teaches before it's planned or written. One that can't be named, found or read leaves the lesson
- * to go on without it.
- */
+/** A law or guideline that can't be named, found or read leaves the lesson to go on without it. */
 export async function readLessonLaws(input: {
   analytics?: ContentAnalytics;
   lessonId: string;

@@ -9,11 +9,7 @@ import { type LibraryQuestionLesson } from "./question-access";
  */
 const TUTOR_SOURCE_CHARACTERS = 10_000;
 
-/**
- * The official passages the lesson was written from, best first (each linked text's best page
- * before any one's next), so the tutor states a law's or a guideline's rule as they do instead of
- * as it remembers.
- */
+/** The passages the lesson was written from, so the tutor states a rule as written, not as it remembers. */
 export async function loadTutorSources(
   lesson: LibraryQuestionLesson,
 ): Promise<Pick<LessonScopeContext, "sources">> {

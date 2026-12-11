@@ -5,7 +5,6 @@ import { type SourceVersion } from "../sources/content-review-flags";
 import { pickLawPages, selectLawArticles, toLinkedSourcePages } from "../sources/law-pages";
 import { formatMaterialPages } from "../sources/material-pages";
 
-/** What a set's or a skill's questions read of a guideline, labels included: a few sections. */
 const ITEM_GUIDELINE_CHARACTERS = 6000;
 
 export type ItemGuideline = {
@@ -14,11 +13,7 @@ export type ItemGuideline = {
   sources: string;
 };
 
-/**
- * Internal workflow bridge: the passages of a guideline's current edition that questions on these
- * skills are written from, picked by its passage terms and the skills' own words. Null when the
- * guideline has no readable text.
- */
+/** Internal workflow bridge: reads the current edition; null when it has no readable text. */
 export async function loadItemGuideline({
   query,
   searchTerms,
@@ -59,11 +54,7 @@ export async function loadItemGuideline({
   };
 }
 
-/**
- * The guideline link of a lesson teaching these skills, the most central skill's first: the
- * current edition, with the terms that picked the lesson's passages. With `sourceId`, a link to
- * that edition, for its terms.
- */
+/** The most central skill's link first; with `sourceId`, a link to that edition, for its terms. */
 async function findSkillGuidelineLink({
   skillIds,
   sourceId,
@@ -94,9 +85,8 @@ async function findSkillGuidelineLink({
 }
 
 /**
- * Internal workflow bridge: the guideline questions on these skills are written from without a
- * model call, read as `loadItemGuideline` reads it. With `sourceId`, that edition (or the one that
- * replaced it); otherwise the one a lesson teaching the skills links, null when none does.
+ * Internal workflow bridge, with no model call. With `sourceId`, that edition (or the one that
+ * replaced it); otherwise the one a lesson teaching the skills links.
  */
 export async function loadLinkedItemGuideline({
   query,

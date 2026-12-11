@@ -161,7 +161,6 @@ export const TEST_CASES: TestCase<GoalTutorSearchExpected, GoalTutorSearchInput>
     needsCurrentSource: false,
     question: "and can you give me an easy way to remember it?",
   }),
-  // A society's criterion, asked without naming it: a tutor answered with ASRM's replaced 2012 rule (issue #3966).
   searchCase({
     goal: TEGO_GOAL,
     id: "pt-clinical-threshold-no-screen",

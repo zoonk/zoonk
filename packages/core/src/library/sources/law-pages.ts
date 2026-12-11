@@ -46,10 +46,7 @@ function toPageLabel(page: MaterialPage): string {
   return `${page.unit} ${page.ref.split(":").at(-1)}`;
 }
 
-/**
- * A guideline's sections: it isn't written in articles, so a numbered list in it is never read as
- * one.
- */
+/** A guideline isn't written in articles, so a numbered list in it is never read as one. */
 function toGuidelinePages({ index, source }: { index: number; source: MaterialSource }): LawPage[] {
   return toSourcePages({ index, source }).map((page) => ({
     article: null,
@@ -58,7 +55,6 @@ function toGuidelinePages({ index, source }: { index: number; source: MaterialSo
   }));
 }
 
-/** The pages of a source linked to a lesson: a guideline's sections or a law's articles. */
 export function toLinkedSourcePages({
   index,
   isGuideline,
@@ -91,12 +87,6 @@ export function toLawPages({
 }
 
 export type LawToSelect = {
-  /**
-   * A guideline is read by its terms alone, which are in its language, and each word counts more
-   * the fewer of its pages hold it, so a cover, a contents page or an abstract in another language
-   * never wins on the subject's name. Only pages close to its best are read, and each brings the
-   * one after it: a recommendation often continues past the page its terms are on.
-   */
   isGuideline?: boolean;
   /** Articles the lesson is about, such as "Art. 4º"; they only pick text. */
   hints: readonly string[];
@@ -143,7 +133,8 @@ function rankUnits({ query, units }: { query: string; units: readonly LabeledUni
 const MIN_GUIDELINE_SHARE = 0.25;
 
 /**
- * Each word's weight is how much it tells the pages apart: near nothing for a word on every page.
+ * A word counts more the fewer pages hold it, so a cover, a contents page or an abstract in another
+ * language never wins on the subject's name.
  */
 function rankGuidelineUnits({
   query,
@@ -299,6 +290,7 @@ export function selectLawArticles({
         first.unit.position - second.unit.position,
     );
 
+  // A guideline's recommendation often continues past the page its terms are on.
   const follow: FollowUnit = (unit) =>
     laws[unit.law]?.isGuideline ? (units[unit.law]?.[unit.position + 1] ?? null) : null;
 

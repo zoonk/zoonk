@@ -57,9 +57,8 @@ const schema = z.object({ guidelines: z.array(guidelineSchema), laws: z.array(la
 export type LessonLaw = z.infer<typeof lawSchema>;
 
 /**
- * A health body's guideline on a subject, never an edition: the lookup finds whichever edition is
- * current. `language` is the guideline's and `passageTerms`, in that language, pick the passages a
- * lesson reads.
+ * Named by its subject, never an edition, so the lookup finds whichever edition is current.
+ * `passageTerms` are in the guideline's `language`.
  */
 export type LessonGuideline = z.infer<typeof guidelineSchema>;
 
@@ -184,7 +183,6 @@ function getGuidelineKey(guideline: LessonGuideline): string {
   ].join(":");
 }
 
-/** A guideline written twice is one guideline with both lists of passage terms. */
 function mergeRepeatedGuidelines(guidelines: readonly LessonGuideline[]): LessonGuideline[] {
   return [...Map.groupBy(guidelines, (guideline) => getGuidelineKey(guideline)).values()].flatMap(
     ([first, ...repeats]) =>

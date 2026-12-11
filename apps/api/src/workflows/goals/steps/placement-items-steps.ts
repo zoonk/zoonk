@@ -200,7 +200,6 @@ export type PlacementBatch = WriteContext & {
   wait?: CallWait;
 };
 
-/** Passages of the guideline edition the batch's skills rest on (`readItemGuideline`). */
 type BatchSources = { sources?: string | null };
 
 /** Null for a batch without skills; otherwise each skill's questions in the batch's order. */

@@ -89,8 +89,6 @@ async function storeBatch({
       skillIds: [skillId],
     });
 
-    // A drill cites its law; other questions are flagged by the table they draw, or else the
-    // guideline they were written from.
     const sources = entries.map((entry) =>
       shared.sourceCitation ? source : (entry.tableSource ?? source),
     );

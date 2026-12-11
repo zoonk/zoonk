@@ -12,7 +12,6 @@ export const ASRM_RECURRENT_LOSS_2026 = {
   title: "Recurrent pregnancy loss: a committee opinion (ASRM Practice Committee, 2026)",
 };
 
-/** The same passages as a lesson writer's `SOURCES` block. */
 export const ASRM_RECURRENT_LOSS_2026_SOURCES = `<page ref="S1:1" of="${ASRM_RECURRENT_LOSS_2026.title}">
 ${ASRM_RECURRENT_LOSS_2026.text}
 </page>`;

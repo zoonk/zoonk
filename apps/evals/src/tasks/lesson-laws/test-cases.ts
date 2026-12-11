@@ -16,7 +16,6 @@ const BRAZILIAN_DOMAINS = [
 /** Brazil's federal laws are published on all five, and the law lookup tries up to 3 of them. */
 const MIN_BRAZILIAN_DOMAINS = 3;
 
-/** A lesson on recurrent pregnancy loss's criteria or workup reads the society guideline the field follows on it. */
 const RECURRENT_LOSS_GUIDELINE = {
   domains: ["asrm.org", "fertstert.org", "eshre.eu", "academic.oup.com"],
   language: "en",

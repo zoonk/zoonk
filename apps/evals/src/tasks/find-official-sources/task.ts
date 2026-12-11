@@ -23,7 +23,7 @@ export type FindOfficialSourcesExpected = {
   minOfficialSites?: number;
   /** An older edition's marks: one listed before the current edition gets stored instead of it. */
   staleHints?: string[];
-  /** A guideline's: a current document's title names its edition, so a replacement notice tells editions apart. */
+  /** A guideline's title names its edition, so a replacement notice tells editions apart. */
   editionInTitle?: boolean;
   copies?: { contentHints: string[]; refusingSites: string[] };
 };

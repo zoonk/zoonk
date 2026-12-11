@@ -80,7 +80,6 @@ const ACRONYMS = [
   "unam ipn ceneval exani egel enarm scjn",
 ] as const;
 
-/** Medical societies and health agencies, as their guidelines name them. */
 const HEALTH_BODIES = [
   "asrm acog eshre rcog figo nice who oms opas paho cdc fda nih uspstf aha acc esc ada eular acr",
   "kdigo gina gold idsa febrasgo sbc sbd sbp sbem anvisa cfm",

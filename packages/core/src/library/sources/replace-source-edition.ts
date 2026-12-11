@@ -12,7 +12,6 @@ export type SourceEditionNotice = {
   provenance: LibraryProvenance;
 };
 
-/** The edition that stands for `sourceId` now: the one that replaced it, or itself. */
 async function readCurrentEdition(tx: TransactionClient, sourceId: string): Promise<string> {
   const source = await tx.source.findUnique({
     select: { replacedById: true },
@@ -23,12 +22,9 @@ async function readCurrentEdition(tx: TransactionClient, sourceId: string): Prom
 }
 
 /**
- * Internal workflow bridge: `sourceId` is a newer edition of the same document that a lookup found
- * and its judge accepted. In one transaction, the old edition stops being checked and points at the
- * new one, every lookup and lesson link moves to the new one, and the notice flags the lessons and
- * questions written from the old one, whose shared tutor answers go with it. Returns the edition
- * that now stands for the old one, which is another run's when that run replaced it first, so every
- * lookup records the same one; `noticeId` is null then.
+ * Internal workflow bridge: `sourceId` must be a newer edition of the same document that a lookup's
+ * judge accepted. Returns the edition that now stands for the old one, another run's when that run
+ * replaced it first (`noticeId` is null then), so every lookup records the same one.
  */
 export async function replaceSourceEdition({
   notice,

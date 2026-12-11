@@ -45,11 +45,7 @@ export async function readSourceLookup(
   return lookup && isFresh(lookup) ? { sourceId: lookup.sourceId } : null;
 }
 
-/**
- * Internal workflow bridge: the edition a guideline's lookup found before its 30 days ran out, which
- * a new lookup searches past for a newer one. Null for a law, for a guideline found nowhere and for
- * a lookup still fresh.
- */
+/** Internal workflow bridge: null for a law, a guideline found nowhere and a lookup still fresh. */
 export async function readStaleGuidelineEdition(
   source: Pick<SourceRequest, "issuer" | "kind" | "language" | "name">,
 ): Promise<{ edition: ReplacedEdition; sourceId: string } | null> {
@@ -67,7 +63,7 @@ export async function readStaleGuidelineEdition(
   return edition ? { edition, sourceId: lookup.sourceId } : null;
 }
 
-/** Internal workflow bridge: a stored edition's title and opening, as the judge reads them. */
+/** Internal workflow bridge, not an app authorization boundary. */
 export async function readSourceEdition(sourceId: string): Promise<ReplacedEdition | null> {
   const [stored] = await loadResearchSourceCandidates([sourceId]);
   return stored ? { opening: stored.item.opening ?? null, title: stored.item.title } : null;
@@ -105,7 +101,7 @@ export async function recordSourceLookup({
   }
 }
 
-/** What a check needs to look the lookup up again; null for a law lookup kept from before plans. */
+/** Null for a law lookup kept from before search plans were stored. */
 export function toLookupToRepeat(
   lookup: Pick<SourceLookup, "issuer" | "kind" | "language" | "name" | "searchPlan">,
 ): SourceToLookUp | null {
@@ -127,10 +123,8 @@ export function toLookupToRepeat(
 }
 
 /**
- * A law is read from its official site's whole text, read by the current reader: a cut text loses
- * its last articles, and an older reader cut laws sooner and kept their revoked wording. A guideline
- * cut at the length limit is kept: its opening sections, read from the current edition, beat a
- * writer's memory.
+ * A cut law loses its last articles, and an older reader kept revoked wording. A guideline cut at the
+ * length limit is kept: its opening sections, from the current edition, beat a writer's memory.
  */
 function isAcceptableText({
   candidate,

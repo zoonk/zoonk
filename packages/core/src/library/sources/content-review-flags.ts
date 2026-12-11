@@ -64,10 +64,7 @@ async function lockReadSources(
   );
 }
 
-/**
- * The sources read, with the newer edition of each replaced one, locked so a notice or a
- * replacement waits for the transaction, and it for them.
- */
+/** Locks the editions that replaced the ones read too, so a notice or a replacement waits for us. */
 export async function lockReadEditions(
   tx: TransactionClient,
   sourceIds: readonly string[],

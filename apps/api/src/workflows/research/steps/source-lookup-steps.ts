@@ -57,11 +57,7 @@ export async function acceptSourceStep(input: {
   return isAcceptedSource(input);
 }
 
-/**
- * Writes the notice for the newer edition in the guideline's language, then replaces the stored
- * edition with it in one write. Returns the edition that replaced it, another run's when that run
- * replaced it first.
- */
+/** Returns the edition that replaced it: another run's when that run replaced it first. */
 export async function replaceSourceEditionStep({
   analytics,
   replaced,

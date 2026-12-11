@@ -22,8 +22,6 @@ import { storeSource } from "./steps/store-sources-step";
 /** Some official sites refuse downloads, so a document has up to 3 addresses of the same text. */
 const MAX_ADDRESSES = 3;
 
-/** A guideline is published by a body, not a country. */
-
 type Lookup = { analytics: ResearchAnalytics; replaces?: ReplacedSource; source: SourceToLookUp };
 
 function listOfficialAddresses({
@@ -52,8 +50,7 @@ async function storeText({
   const [stored] = await Promise.allSettled([
     storeSource({
       analytics,
-      // Learners see a law's title in citations, and a page's own can be just "L9784". A guideline
-      // keeps its document's title, which the finder ends with its edition.
+      // Learners see a law's title in citations, and a page's own can be just "L9784".
       document: source.kind === "law" ? { ...document, title: source.name } : document,
       language: source.language,
       officialDomains: [...source.officialDomains],
@@ -69,7 +66,6 @@ async function storeText({
   return accepted ? stored.value.sourceId : null;
 }
 
-/** In order, until one downloads from an official site and its judge accepts it. */
 function storeFirstText({
   addresses,
   ...lookup
@@ -112,11 +108,7 @@ async function findSource(lookup: Lookup): Promise<string | null> {
   });
 }
 
-/**
- * A guideline found before is searched again for a newer edition, which replaces it everywhere; the
- * stored edition stays when none is found. A lookup by another name that replaced it first decides
- * which edition both record.
- */
+/** A lookup by another name that replaced the edition first decides which edition both record. */
 async function findNewerEdition({
   analytics,
   replaces,
@@ -132,9 +124,8 @@ async function findNewerEdition({
 }
 
 /**
- * Finds a law's official text or a guideline's current edition once for every lesson and practice
- * set naming it. A search that fails after its retries is recorded as finding nothing new, so
- * lessons go on with what was found before, or without the text, until it's looked up again.
+ * A search that fails after its retries is recorded as finding nothing new, so lessons go on with
+ * what was found before, or without the text, until it's looked up again.
  */
 export async function sourceLookupWorkflow({ source }: { source: SourceToLookUp }): Promise<void> {
   "use workflow";

@@ -39,10 +39,7 @@ export type LessonScopeContext = {
   lesson: { description: string | null; kind: string; language: string; title: string | null };
   lessonSteps: LessonQuestionStepContext[];
   scope: { kind: "answer" | "lesson" | "step" };
-  /**
-   * Excerpts of the official documents the lesson was written from (a law, a clinical guideline, a
-   * product's documentation); absent when it has none.
-   */
+  /** Excerpts of the official documents the lesson was written from. */
   sources?: { text: string; title: string }[];
   step: LessonQuestionStepContext | null;
   version: 1;

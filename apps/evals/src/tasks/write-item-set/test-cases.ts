@@ -44,7 +44,7 @@ const RECURRENT_LOSS_SKILLS = [
   },
 ];
 
-/** The current edition's definition, as the issue quotes the ASRM 2026 committee opinion. */
+/** Quoted from the ASRM 2026 committee opinion. */
 const ASRM_2026_PASSAGE = `<page ref="S1:3" of="Recurrent pregnancy loss: a committee opinion (2026), section 3">
 Definition. Recurrent pregnancy loss is defined as the loss of two or more pregnancies. Any pregnancy confirmed by urine or serum human chorionic gonadotropin (hCG) counts toward the definition, including losses never seen on ultrasound. Ultrasound or tissue confirmation is not required.
 </page>`;

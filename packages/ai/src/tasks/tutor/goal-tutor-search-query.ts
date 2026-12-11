@@ -343,8 +343,8 @@ function isClinicalTerm({
 /**
  * The query's words that may go out, in order: a law's number as it's written, the section sign,
  * a word every run of which is allowed (`isAllowedRun`), read right after the word before it, or
- * up to `MAX_CLINICAL_TERMS` of a clinical query's lowercase terms (`isClinicalTerm`). A word that stays in breaks the
- * reference, so a number after it can't lean on a word before it.
+ * up to `MAX_CLINICAL_TERMS` of a clinical query's lowercase terms (`isClinicalTerm`). A word that
+ * stays in breaks the reference, so a number after it can't lean on a word before it.
  */
 function keepWords({ allowed, words }: { allowed: Allowed; words: readonly string[] }): string[] {
   const kept: string[] = [];

@@ -816,7 +816,6 @@ export const NON_VISUALIZED_LOSS_SCREEN = {
   version: 1,
 } satisfies LessonScopeContext;
 
-/** The same screen, with the opinion the lesson was written from as its linked guideline. */
 export const NON_VISUALIZED_LOSS_SOURCED_SCREEN = {
   ...NON_VISUALIZED_LOSS_SCREEN,
   sources: [ASRM_RECURRENT_LOSS_2026],

@@ -54,12 +54,10 @@ const schema = z.object({
   officialFound: z.boolean(),
 });
 
-/** The edition as the document states it, such as "2026" or "Update 2022". */
 const guidelineDocumentSchema = documentSchema.extend({ edition: z.string().nullable() });
 
 type Answer = z.infer<typeof schema>;
 
-/** Only an exam has a board to name, and only a guideline an edition the code adds to its title. */
 function answerSchema(topic?: ResearchTopic) {
   const answer =
     topic === "guideline" ? schema.extend({ documents: z.array(guidelineDocumentSchema) }) : schema;
@@ -69,10 +67,7 @@ function answerSchema(topic?: ResearchTopic) {
 
 export type FoundSourceDocument = z.infer<typeof documentSchema>;
 
-/**
- * A guideline's title often stays the same across editions ("Recurrent pregnancy loss"), so it ends
- * with its edition and a replacement notice never names two editions alike.
- */
+/** A guideline's title often stays the same across editions, so a notice could name two alike. */
 function titleEdition({
   edition,
   ...document

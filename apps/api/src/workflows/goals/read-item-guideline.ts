@@ -33,7 +33,6 @@ function toQuery(skills: readonly GuidelineSkill[]): string {
   return skills.map((skill) => `${skill.name} ${skill.description}`).join(" ");
 }
 
-/** The health body's guideline the skills' questions rest on, the most central first; null for none. */
 async function nameItemGuidelineStep({
   analytics,
   skills,
@@ -75,7 +74,6 @@ async function loadLinkedItemGuidelineStep(
   return loadLinkedItemGuideline(input);
 }
 
-/** Names the guideline and looks up its current edition, searching for it when it's not known. */
 async function findItemGuideline(request: ItemGuidelineRequest): Promise<ItemGuideline | null> {
   // oxlint-disable-next-line zoonk/no-silent-catch -- The guideline only grounds the writer: without it the questions are written without naming whose rule it is.
   const [named] = await Promise.allSettled([nameItemGuidelineStep(request)]);
@@ -101,11 +99,9 @@ async function findItemGuideline(request: ItemGuidelineRequest): Promise<ItemGui
 }
 
 /**
- * The current edition of the guideline a set's or a skill's questions rest on. Questions a learner
- * waits on, or may soon, read the one the skills' lessons already link, with no model call; those
- * written ahead name it and look it up as lessons do. Null when the skills teach no health body's
- * recommendation or it can't be found: the questions are still written, without saying whose rule
- * it is.
+ * Questions a learner waits on, or may soon, read the guideline the skills' lessons already link, with
+ * no model call; those written ahead name it and look it up as lessons do. Null when there's none:
+ * the questions are still written, without saying whose rule it is.
  */
 export async function readItemGuideline(
   request: ItemGuidelineRequest,
