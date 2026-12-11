@@ -56,6 +56,11 @@ export async function fetchAndParse(url: string, topic?: SourceTopic) {
   return parseFetchedWebDocument(await fetchDocument(url), topic);
 }
 
+export function toDownload(fetched: Awaited<ReturnType<typeof fetchAndParse>>) {
+  const { contentHash, contentType, document } = fetched;
+  return { bytes: document.bytes, contentHash, contentType };
+}
+
 /** Only a source an older reader stored needs the first reading's hash to tell a re-read apart. */
 function hashStoredReading({
   fetched,
@@ -172,10 +177,9 @@ export async function storeWebSource(
       : await upsertWebSource({ content, fetched, identityKey, input, where });
 
   await keepPublicFileCopy({
-    bytes: fetched.document.bytes,
-    contentType: fetched.contentType,
+    download: toDownload(fetched),
     previousHash: stored?.contentHash,
-    source: saved,
+    sourceId: saved.id,
   });
 
   return saved;
@@ -295,10 +299,9 @@ export async function refreshWebSource(sourceId: string): Promise<SourceRefresh 
         });
 
   await keepPublicFileCopy({
-    bytes: fetched.document.bytes,
-    contentType: fetched.contentType,
+    download: toDownload(fetched),
     previousHash: source.contentHash,
-    source: saved,
+    sourceId: source.id,
   });
 
   return { source: saved, status };

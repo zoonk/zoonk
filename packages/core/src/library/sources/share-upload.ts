@@ -7,7 +7,7 @@ import { keepPublicFileCopy } from "./public-file-copy";
 import { getKnownReusePolicy } from "./reuse-policy";
 import { SOURCE_READ_VERSION } from "./source-contract";
 import { deleteUploadedBlob } from "./upload-blob";
-import { fetchAndParse } from "./web-sources";
+import { fetchAndParse, toDownload } from "./web-sources";
 
 export type ShareUploadInput = {
   sourceId: string;
@@ -176,15 +176,11 @@ export async function shareSourceUpload(input: ShareUploadInput): Promise<Shared
     return null;
   }
 
-  const shared = await publishCopy({ copy, input });
+  // Kept under the upload's own row before it turns public, so a failed write leaves it private to
+  // be shared again. A copy that merges into an earlier public source leaves that source's copy alone.
+  await keepPublicFileCopy({ download: toDownload(copy), sourceId: input.sourceId });
 
-  if (shared) {
-    await keepPublicFileCopy({
-      bytes: copy.document.bytes,
-      contentType: copy.contentType,
-      source: { contentHash: copy.contentHash, id: shared.sourceId },
-    });
-  }
+  const shared = await publishCopy({ copy, input });
 
   if (shared && upload.blobUrl) {
     await deleteUploadedBlob(upload.blobUrl);

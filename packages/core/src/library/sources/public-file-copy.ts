@@ -21,19 +21,20 @@ function toPathname({ contentHash, id }: CopiedSource): string {
 
 /**
  * Publishers throttle bots, so a public file's bytes are kept once downloaded and each reading reads
- * them here instead of downloading the file again. A page is read as text and needs no copy.
+ * them here instead of downloading the file again. A page is read as text and needs no copy. The copy
+ * is named by the hash of what was downloaded, never by what the row holds when the write ends, so a
+ * store or a freshness check racing this one can't label one edition's bytes as another's.
  */
 export async function keepPublicFileCopy({
-  bytes,
-  contentType,
+  download,
   previousHash,
-  source,
+  sourceId,
 }: {
-  bytes: Uint8Array;
-  contentType: string;
+  download: { bytes: Uint8Array; contentHash: string; contentType: string };
   previousHash?: string;
-  source: CopiedSource;
+  sourceId: string;
 }): Promise<void> {
+  const { bytes, contentHash, contentType } = download;
   const isFile = NATIVE_FILE_TYPES.has(contentType) || OFFICE_TYPES.has(contentType);
 
   if (!isFile || !isPrivateBlobStoreConfigured()) {
@@ -42,7 +43,7 @@ export async function keepPublicFileCopy({
 
   const store = getPrivateBlobStore();
 
-  await put(toPathname(source), Buffer.from(bytes), {
+  await put(toPathname({ contentHash, id: sourceId }), Buffer.from(bytes), {
     access: "private",
     addRandomSuffix: false,
     allowOverwrite: true,
@@ -50,8 +51,8 @@ export async function keepPublicFileCopy({
     ...store,
   });
 
-  if (previousHash && previousHash !== source.contentHash) {
-    await del(toPathname({ contentHash: previousHash, id: source.id }), store);
+  if (previousHash && previousHash !== contentHash) {
+    await del(toPathname({ contentHash: previousHash, id: sourceId }), store);
   }
 }
 
