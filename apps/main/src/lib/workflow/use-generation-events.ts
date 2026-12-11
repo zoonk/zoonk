@@ -58,6 +58,11 @@ export function useGenerationEvents({
           import("eventsource-parser"),
         ]);
 
+        // A connection closed while its parser loaded must not answer for the run that replaced it.
+        if (controller.signal.aborted) {
+          return;
+        }
+
         if (!response.ok) {
           onErrorEvent(response.status);
           return;
@@ -98,7 +103,7 @@ export function useGenerationEvents({
 
         onCompleteEvent(runId);
       } catch (error) {
-        if (error instanceof Error && error.name !== "AbortError") {
+        if (!controller.signal.aborted && error instanceof Error && error.name !== "AbortError") {
           onErrorEvent();
         }
       }
