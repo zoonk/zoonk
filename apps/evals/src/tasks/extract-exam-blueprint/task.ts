@@ -708,7 +708,7 @@ function fromExtraction(output: ExtractionEvalOutput): Reading {
     ...output,
     choiceGroups: output.choiceGroups.map((group) => ({
       ...group,
-      fixedPicks: group.fixedPicks.map((pick) => pick.options),
+      fixedPicks: (group.fixedPicks ?? []).map((pick) => pick.options),
     })),
     formats: output.formats.map((format, index) => ({ ...format, share: shares[index] })),
     questionCount: output.edition.questionCount,

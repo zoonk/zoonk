@@ -33,15 +33,36 @@ function describeFixedPick({ group, options }: { group: string; options: string[
     : `${list} are taken only together, and with no other option of "${group}"`;
 }
 
+/** A choice with fixed picks has candidates who take fewer options, so its count claims no more than the rest. */
+function describeCount(group: Extraction["choiceGroups"][number]): string {
+  const count = `Each candidate takes ${group.take} of the options of "${group.name}"`;
+  return group.fixedPicks.length > 0 ? `${count}, apart from options taken as a whole pick` : count;
+}
+
+/** A fixed pick cites its own passages and each of its options', since a line can name them only as "these two". */
+function toFixedPickPassages({
+  extraction,
+  found,
+  group,
+  pick,
+}: Pick<FactSource, "extraction" | "found"> & {
+  group: Extraction["choiceGroups"][number];
+  pick: Extraction["choiceGroups"][number]["fixedPicks"][number];
+}): Passage[] {
+  const options = extraction.subjects.filter((subject) => pick.options.includes(subject.name));
+
+  return uniquePassages([
+    ...toPartPassages({ found, name: group.name, own: pick.passages }),
+    ...options.flatMap((option) =>
+      toPartPassages({ found, name: option.name, own: option.passages }),
+    ),
+  ]);
+}
+
 export function choiceFacts({ documents, extraction, found }: FactSource): FactEntry[] {
   return extraction.choiceGroups.flatMap((group, index) => [
     ...toFacts({
-      claims: [
-        {
-          id: `choiceGroups.${index}`,
-          statement: `Each candidate takes ${group.take} of the options of "${group.name}"`,
-        },
-      ],
+      claims: [{ id: `choiceGroups.${index}`, statement: describeCount(group) }],
       documents,
       passages: toPartPassages({ found, name: group.name, own: group.passages }),
     }),
@@ -54,7 +75,7 @@ export function choiceFacts({ documents, extraction, found }: FactSource): FactE
           },
         ],
         documents,
-        passages: toPartPassages({ found, name: group.name, own: pick.passages }),
+        passages: toFixedPickPassages({ extraction, found, group, pick }),
       }),
     ),
   ]);

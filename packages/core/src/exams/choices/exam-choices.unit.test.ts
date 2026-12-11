@@ -227,6 +227,24 @@ describe("an exam whose candidates take two of its modules", () => {
     ).toStrictEqual([PREMED]);
   });
 
+  it("keeps a module taken only in a pair a pick of the pair when the learner studies part of the exam", () => {
+    const studied = { examChoices: [], examSubjects: [BIOLOGY, LAW, SOCIAL] };
+    const [view] = listExamChoiceViews({ picks: studied, structure: EXANI });
+
+    expect(view?.options.find((option) => option.name === SOCIAL)?.fixedPick).toStrictEqual([
+      EXPERIMENTAL,
+      SOCIAL,
+    ]);
+
+    const premedAndBiology = { examChoices: [], examSubjects: [PREMED, BIOLOGY] };
+
+    expect(
+      listExamChoiceViews({ picks: premedAndBiology, structure: EXANI }).map((item) =>
+        item.options.map((option) => option.name),
+      ),
+    ).toStrictEqual([[BIOLOGY, PREMED]]);
+  });
+
   it("is the exam with the picked modules only", () => {
     const picks = {
       examChoices: [{ group: MODULES, subjects: [BIOLOGY, CHEMISTRY] }],

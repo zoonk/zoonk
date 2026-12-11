@@ -71,7 +71,10 @@ export function listChoiceGroups<T extends Pick<Subject, "choiceGroup" | "name">
         take,
       };
     })
-    .filter((group) => group.options.length > group.take);
+    .filter(
+      (group) =>
+        !isPossiblePick({ group, names: new Set(group.options.map((option) => option.name)) }),
+    );
 }
 
 /** The whole pick an option is taken in, itself included; null when it combines with any other. */

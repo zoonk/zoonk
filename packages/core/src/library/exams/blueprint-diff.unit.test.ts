@@ -402,6 +402,18 @@ describe(mergeBlueprintContent, () => {
       expect(merged.content.structure.choiceGroups).toStrictEqual([fixed]);
       expect(merged.changes.map((change) => change.field)).not.toContain("choiceGroups");
     }
+
+    const both = { ...fixed, fixedPicks: [["Premedicina"], ["Biología", "Derecho"]] };
+
+    const partial = mergeBlueprintContent({
+      current: content({ structure: { ...current.structure, choiceGroups: [both] } }),
+      next: content({ structure: { ...current.structure, choiceGroups: [fixed] } }),
+    });
+
+    expect(partial.content.structure.choiceGroups?.[0]?.fixedPicks).toStrictEqual([
+      ["Premedicina"],
+      ["Biología", "Derecho"],
+    ]);
   });
 
   it("takes a re-read's choice counts with the subjects it changes, or with a count it restates", () => {
