@@ -2793,6 +2793,12 @@ msgctxt "marketing.gegfoA"
 msgid "Conversation"
 msgstr "Conversazione"
 
+#. How long a short lesson takes, such as “3 min”: the number drawn large.
+#: src/components/marketing/feature-minis.tsx
+msgctxt "marketing.a-oHjQ"
+msgid "{minutes, plural, one {# min} other {# min}}"
+msgstr "{minutes, plural, one {# min} other {# min}}"
+
 #: src/components/marketing/feature-minis.tsx
 msgctxt "marketing.-z_cSw"
 msgid "Time to study"
