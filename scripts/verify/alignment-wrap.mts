@@ -92,6 +92,9 @@ function loneWordLeads(context: Context): AlignmentFinding[] {
  */
 const ONE_COLUMN_WIDTH = 1024;
 
+/** A text at least this share of the screen's width runs across its column, not in a narrow form or card. */
+const FULL_WIDTH = 0.6;
+
 /** Whether another text or control shares the text's band of the screen: a tile in a grid, a cell in a row. */
 function beside(text: CaptureElement, elements: CaptureElement[]) {
   const [x, y, width, height] = text.bounds;
@@ -114,12 +117,14 @@ function beside(text: CaptureElement, elements: CaptureElement[]) {
  * In a one-column layout, a text that wraps is left-aligned: centered lines start and end in a
  * different place each, ragged on both sides, so the eye hunts for every line's start. What stays
  * centered: a button's label, a dialog's or a sheet's text, a single line (a readout, an empty
- * state's title) and a text with another beside it (a tile in a grid). A laptop's hero may center.
+ * state's title), a text in a narrow form or card, and a text with another beside it (a tile in a
+ * grid). A laptop's hero may center.
  */
 function centeredLeads(context: Context): AlignmentFinding[] {
   const { elements } = context.capture;
+  const { width } = context.capture.configuration;
 
-  if (context.capture.configuration.width >= ONE_COLUMN_WIDTH) {
+  if (width >= ONE_COLUMN_WIDTH) {
     return [];
   }
 
@@ -131,6 +136,7 @@ function centeredLeads(context: Context): AlignmentFinding[] {
       lines < 2 ||
       text.textRole === "button" ||
       (text.surface ?? "page") !== "page" ||
+      text.bounds[2] < width * FULL_WIDTH ||
       beside(text, elements)
     ) {
       return [];

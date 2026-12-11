@@ -148,6 +148,15 @@ describe("a text that wraps in one column is left-aligned: centered texts of two
     );
   });
 
+  it("passes a title in a narrow centered form on a tablet", () => {
+    assert.deepEqual(
+      centeredAt(820, [
+        centered(["Log in or create", "an account"], { bounds: [235, 160, 350, 64] }),
+      ]),
+      [],
+    );
+  });
+
   it("fails a tablet's one-column hero and passes a laptop's centered hero", () => {
     const hero = ["Every goal starts with", "one sentence."];
 
