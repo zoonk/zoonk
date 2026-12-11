@@ -1,0 +1,132 @@
+import { put } from "@vercel/blob";
+import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
+import { prisma } from "@zoonk/db";
+import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { headers } from "next/headers";
+import sharp, { type Stats } from "sharp";
+import { describe, expect, it, vi } from "vitest";
+import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
+import { storeBlobUploads, storedAt } from "../_test-utils/blob-uploads";
+import { repairPictureBackgrounds } from "./repair-picture-backgrounds";
+
+/** A drawing on transparent pixels, as image models return a cutout. */
+function cutout(): Promise<Buffer> {
+  return sharp({ create: { background: "#00000000", channels: 4, height: 8, width: 8 } })
+    .composite([
+      {
+        input: { create: { background: "#1e3a8a", channels: 4, height: 4, width: 4 } },
+        left: 2,
+        top: 2,
+      },
+    ])
+    .webp()
+    .toBuffer();
+}
+
+function onWhite(): Promise<Buffer> {
+  return sharp({ create: { background: "#ffffff", channels: 3, height: 8, width: 8 } })
+    .webp()
+    .toBuffer();
+}
+
+async function signInStaff(scopes: string[]) {
+  const admin = await userFixture({ role: "admin" });
+
+  const { accessToken } = await cliTokenFixture({
+    scopes: [...scopes, "offline_access"],
+    user: admin,
+  });
+
+  vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${accessToken}` }));
+}
+
+async function serveStored(files: Record<string, Buffer>) {
+  const fallback = await onWhite();
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => new Response(new Uint8Array(files[url] ?? fallback))),
+  );
+}
+
+/** Every page, as the CLI walks them; returns the transparent pictures' ids. */
+async function repairAll(apply: boolean): Promise<string[]> {
+  const transparent: string[] = [];
+  let after: string | undefined;
+
+  do {
+    // oxlint-disable-next-line no-await-in-loop -- Each page starts after the one before.
+    const page = await repairPictureBackgrounds({ after, apply });
+
+    if (page.status !== "ready") {
+      throw new Error(`The repair refused the login: ${page.status}`);
+    }
+
+    transparent.push(...page.transparent);
+    after = page.next ?? undefined;
+  } while (after);
+
+  return transparent;
+}
+
+async function readUploadedPicture(): Promise<Stats> {
+  const [, body] = vi.mocked(put).mock.calls.at(-1) ?? [];
+
+  if (!Buffer.isBuffer(body)) {
+    throw new TypeError("No picture was uploaded.");
+  }
+
+  return sharp(body).stats();
+}
+
+describe(repairPictureBackgrounds, () => {
+  it("stores a transparent picture on white as a new file and leaves an opaque one alone", async () => {
+    const transparent = await mediaAssetFixture();
+    const opaque = await mediaAssetFixture();
+    await serveStored({ [transparent.url]: await cutout(), [opaque.url]: await onWhite() });
+    storeBlobUploads();
+
+    await signInStaff([STAFF_READ_SCOPE]);
+    const preview = await repairAll(false);
+
+    expect(preview).toContain(transparent.id);
+    expect(preview).not.toContain(opaque.id);
+
+    await expect(repairPictureBackgrounds({ apply: true })).resolves.toStrictEqual({
+      status: "missingScope",
+    });
+
+    expect(put).not.toHaveBeenCalled();
+
+    await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
+    await repairAll(true);
+
+    const [repaired, untouched] = await Promise.all([
+      prisma.mediaAsset.findUniqueOrThrow({ where: { id: transparent.id } }),
+      prisma.mediaAsset.findUniqueOrThrow({ where: { id: opaque.id } }),
+    ]);
+
+    expect(repaired.url).not.toBe(transparent.url);
+    expect(untouched.url).toBe(opaque.url);
+    await expect(readUploadedPicture()).resolves.toMatchObject({ isOpaque: true });
+  });
+
+  it("keeps a redraw stored while the repair ran", async () => {
+    const picture = await mediaAssetFixture();
+    const redrawUrl = "https://blob.test/redraw.webp";
+    await serveStored({ [picture.url]: await cutout() });
+    await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
+
+    vi.mocked(put).mockImplementation(async (pathname) => {
+      await prisma.mediaAsset.update({ data: { url: redrawUrl }, where: { id: picture.id } });
+      return storedAt({ pathname, url: `https://blob.test/${pathname}` });
+    });
+
+    await repairAll(true);
+
+    await expect(
+      prisma.mediaAsset.findUniqueOrThrow({ where: { id: picture.id } }),
+    ).resolves.toMatchObject({ url: redrawUrl });
+  });
+});

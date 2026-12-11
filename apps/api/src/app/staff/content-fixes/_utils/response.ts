@@ -15,7 +15,7 @@ export function loginRefusal(status: "forbidden" | "missingScope" | "unauthorize
       return createErrorResponse({
         code: "SCOPE_REQUIRED",
         message:
-          "This login can only read. Run `pnpm zoonk login` again to propose fixes or draft lessons.",
+          "This login can only read. Run `pnpm zoonk login` again to propose fixes, draft lessons or apply repairs.",
         status: httpStatus.forbidden,
       });
     default:

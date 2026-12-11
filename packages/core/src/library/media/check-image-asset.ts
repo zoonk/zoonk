@@ -7,7 +7,7 @@ import {
   imageSceneSchema,
 } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
-import { prisma } from "@zoonk/db";
+import { type MediaAssetUpdateManyMutationInput, prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { logInfo } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -17,11 +17,11 @@ import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { drawImage, reviewImage } from "./_utils/draw-image";
 import { type ImageAnalytics } from "./_utils/draw-library-image";
-import { uploadImageFile } from "./_utils/save-image-asset";
+import { type ImageAssetFile, uploadImageFile } from "./_utils/save-image-asset";
 
 const CHECK_TIER = chooseServiceTier({ wait: "later" });
 
-export type PictureRedraw = Awaited<ReturnType<typeof uploadImageFile>> & {
+export type PictureRedraw = ImageAssetFile & {
   provenance: LibraryProvenance;
   reuseKey: string;
   scene: ImageScene;
@@ -190,6 +190,41 @@ export async function redrawImageAsset({
   };
 }
 
+/**
+ * Writes the change to the picture, and to the screens and questions that show it so they're read
+ * again. With `url`, only while the picture is still at that file, so a newer file is kept.
+ */
+async function changeImageAsset({
+  assetId,
+  data,
+  url,
+}: {
+  assetId: string;
+  data: MediaAssetUpdateManyMutationInput;
+  url?: string;
+}): Promise<boolean> {
+  const lessonTags = await findLessonTags(assetId);
+  const now = new Date();
+
+  const changed = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.mediaAsset.updateMany({ data, where: { id: assetId, url } });
+
+    if (count === 0) {
+      return false;
+    }
+
+    await tx.step.updateMany({ data: { updatedAt: now }, where: usesPicture(assetId) });
+    await tx.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } });
+    return true;
+  });
+
+  if (changed) {
+    revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
+  }
+
+  return changed;
+}
+
 export async function replaceImageAsset({
   assetId,
   redraw,
@@ -197,28 +232,32 @@ export async function replaceImageAsset({
   assetId: string;
   redraw: PictureRedraw;
 }): Promise<void> {
-  const lessonTags = await findLessonTags(assetId);
-  const now = new Date();
+  await changeImageAsset({
+    assetId,
+    data: {
+      ...toProvenanceData(redraw.provenance),
+      checkOwedAt: null,
+      height: redraw.height,
+      prompt: describeImageScene(redraw.scene),
+      reuseKey: redraw.reuseKey,
+      scene: redraw.scene,
+      url: redraw.url,
+      width: redraw.width,
+    },
+  });
+}
 
-  await prisma.$transaction([
-    prisma.mediaAsset.updateMany({
-      data: {
-        ...toProvenanceData(redraw.provenance),
-        checkOwedAt: null,
-        height: redraw.height,
-        prompt: describeImageScene(redraw.scene),
-        reuseKey: redraw.reuseKey,
-        scene: redraw.scene,
-        url: redraw.url,
-        width: redraw.width,
-      },
-      where: { id: assetId },
-    }),
-    prisma.step.updateMany({ data: { updatedAt: now }, where: usesPicture(assetId) }),
-    prisma.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } }),
-  ]);
-
-  revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
+/** Swaps a picture's stored file for `file`, unless a redraw replaced `replacing` meanwhile. */
+export function replaceImageFile({
+  assetId,
+  file,
+  replacing,
+}: {
+  assetId: string;
+  file: ImageAssetFile;
+  replacing: string;
+}): Promise<boolean> {
+  return changeImageAsset({ assetId, data: file, url: replacing });
 }
 
 /**
