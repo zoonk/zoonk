@@ -164,7 +164,7 @@ export async function SolutionsIndexPage() {
         {/* One branch from the box down to the rail the six solutions hang from. */}
         <div className="st-branch">
           <i aria-hidden="true" className="st-tree-stem" data-part="top" />
-          <i aria-hidden="true" className="st-tree-stem" data-part="bottom" />
+          <i aria-hidden="true" className="st-branch-turn" />
           <i aria-hidden="true" className="st-branch-arc" />
           <p className="st-note st-tree-note" id={INDEX_NOTE_ID}>
             {t("Start free, no account needed.")}

@@ -15,7 +15,7 @@
   --st-faint: oklch(0.7 0.008 270);
   --st-line: oklch(0.17 0.006 270 / 10%);
   --st-line2: oklch(0.17 0.006 270 / 22%);
-  --st-route: color-mix(in oklch, var(--st-ink) 46%, transparent);
+  --st-route: color-mix(in oklch, var(--st-ink) 46%, var(--st-paper));
   --st-lead: var(--st-line2);
   --st-fill: oklch(0.965 0.002 270);
   --st-fill2: oklch(0.925 0.003 270);
@@ -943,8 +943,8 @@
 
 .st-tree-drop {
   position: absolute;
-  top: 72px;
-  height: 32px;
+  top: 73px;
+  height: 31px;
   width: 1px;
   background: var(--st-line2);
 }
@@ -1657,46 +1657,45 @@
   margin-top: 32px;
 }
 
-/* The solutions hero: one branch from the bar to the rail. */
+/*
+ * The solutions hero: one branch from the bar to the rail. The stem breaks around the note, turns
+ * left in one 12px arc, and turns down in another onto the rail (32px left of the column).
+ */
 .st-branch {
   position: relative;
   height: 120px;
-
-  & .st-tree-stem[data-part="bottom"] {
-    height: 23.5px;
-  }
 
   @media (width < 64rem) {
     height: auto;
 
     & .st-tree-stem,
+    & .st-branch-turn,
     & .st-branch-arc {
       display: none;
     }
   }
 }
 
+.st-branch-turn {
+  position: absolute;
+  top: 52px;
+  left: -20px;
+  right: calc(50% - 0.5px);
+  height: 24px;
+  border-right: 1px solid var(--st-line2);
+  border-bottom: 1px solid var(--st-line2);
+  border-bottom-right-radius: 12px;
+}
+
 .st-branch-arc {
   position: absolute;
-  top: 75.5px;
+  top: 75px;
+  bottom: 0;
   left: -32px;
-  right: calc(50% - 0.5px);
-  height: 44.5px;
+  width: 12px;
   border-top: 1px solid var(--st-line2);
   border-left: 1px solid var(--st-line2);
   border-top-left-radius: 12px;
-
-  &::after {
-    content: "";
-    position: absolute;
-    right: -1px;
-    top: -13px;
-    width: 12px;
-    height: 12px;
-    border-bottom: 1px solid var(--st-line2);
-    border-right: 1px solid var(--st-line2);
-    border-bottom-right-radius: 12px;
-  }
 }
 
 /* ================= questions ================= */
