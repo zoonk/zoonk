@@ -8,7 +8,7 @@ import { type Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getExtracted } from "next-intl/server";
 import { AuthAnalytics } from "./auth-analytics";
-import "@zoonk/ui/styles/globals.css";
+import "../../globals.css";
 
 /** Apps open these pages in a new document, so the CDN must answer before any function runs. */
 export const ensureStatic = "shell";
