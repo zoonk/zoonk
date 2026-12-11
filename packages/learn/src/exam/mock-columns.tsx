@@ -95,8 +95,8 @@ const BAR_CLASS =
  * edge and run back over the unlabeled columns, never into the next column's words. A running mock
  * after it takes the axis there with "Continue", and the newest's date stays in its spoken name.
  */
-const CROWDED_PERCENT_CLASS = "justify-end";
-const CROWDED_DATE_CLASS = "items-end";
+const CROWDED_PERCENT_CLASS = "w-full justify-end";
+const CROWDED_DATE_CLASS = "w-full items-end";
 
 function TakenColumn({
   crowded,
