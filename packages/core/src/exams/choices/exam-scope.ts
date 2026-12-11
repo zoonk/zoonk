@@ -165,14 +165,18 @@ function scaleBy(value: number | null, share: number): number | null {
 
 /**
  * The sections that ask a kept subject, a shared one cut to the kept subjects' share of its
- * questions and time; null when no section is found to ask one.
+ * questions and time; null when no section is found to ask one. A section no subject of the whole
+ * exam is found in stays whole, since nothing says it isn't the learner's; one only subjects
+ * outside `structure` sit (another option of a choice) goes.
  */
 export function scopeSections({
   kept,
   structure,
+  whole = structure,
 }: {
   kept: ReadonlySet<string>;
   structure: ExamStructure;
+  whole?: Pick<ExamStructure, "subjects">;
 }): Section[] | null {
   const sections = structure.mock?.sections ?? [];
   const names = sections.map((section) => section.name);
@@ -193,7 +197,12 @@ export function scopeSections({
   }
 
   return sections.flatMap((section) => {
-    const asked = structure.subjects.filter((subject) => asking(subject).includes(section.name));
+    const asks = (subject: Subject) => asking(subject).includes(section.name);
+    const asked = structure.subjects.filter((subject) => asks(subject));
+
+    if (!whole.subjects.some((subject) => asks(subject))) {
+      return [section];
+    }
 
     const share = asked.some((subject) => kept.has(subject.name))
       ? getKeptShare({ asked, kept, section: section.name, structure })

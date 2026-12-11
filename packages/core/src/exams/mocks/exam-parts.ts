@@ -25,7 +25,8 @@ function findExactSections({
 
 /**
  * Exact subject names identify standalone papers. Shared subjects can also sit in the other
- * parts the notice names.
+ * parts the notice names, and a subject in a part keeps the papers named after it ("Prova escrita
+ * de Direito" next to the first phase's objective test).
  */
 export function findSubjectSections({
   sections,
@@ -47,13 +48,15 @@ export function findSubjectSections({
     return own;
   }
 
-  const partSections = new Set([
-    ...own,
-    ...groups.flatMap((part) => findPartSections({ part, sections })),
-  ]);
+  const partSections = [...own, ...groups.flatMap((part) => findPartSections({ part, sections }))];
 
-  if (partSections.size > 0) {
-    return sections.filter((section) => partSections.has(section));
+  if (partSections.length > 0) {
+    const named = [subject.shortName, subject.name].flatMap((name) =>
+      name ? sections.filter((section) => namesMatch(name, section)) : [],
+    );
+
+    const found = new Set([...partSections, ...named]);
+    return sections.filter((section) => found.has(section));
   }
 
   const inherited = findExactSections({

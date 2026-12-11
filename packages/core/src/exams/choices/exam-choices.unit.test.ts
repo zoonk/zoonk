@@ -13,6 +13,7 @@ import { findChosenOptions, listChoiceGroups, listCountedSubjects } from "./choi
 import { listExamChoiceViews } from "./exam-choice-views";
 import {
   type ExamPicks,
+  NO_EXAM_PICKS,
   findPartAreas,
   listUnchosenSubjects,
   toChosenStructure,
@@ -335,5 +336,74 @@ describe(findPartAreas, () => {
     expect(
       findPartAreas({ areas: ["Língua Inglesa", "Matemática"], structure: enem }),
     ).toStrictEqual(new Map());
+  });
+});
+
+function paper(day: number, kind: string, name: string) {
+  return { day, kind, minutes: 240, name, questions: null };
+}
+
+function waitingDays(structure: ExamStructure) {
+  return toChosenStructure({ picks: NO_EXAM_PICKS, structure }).mock?.sections.map((section) => [
+    section.day,
+    section.name,
+  ]);
+}
+
+describe("an exam in phases with a language to pick", () => {
+  const LANGUAGE = "Idioma adicional";
+  const phases = { group: "Segunda Fase", otherGroups: ["Primeira Fase"] };
+  const PAPERS = ["Língua Portuguesa", "História do Brasil", "Economia", "Direito"];
+
+  function cacd(objective: { day: number; name: string }[]) {
+    return examStructureSchema.parse({
+      formats: enem.formats,
+      mock: {
+        adaptive: false,
+        citations: [],
+        order: null,
+        scoring: { description: "", method: "raw" },
+        sections: [
+          ...objective.map(({ day, name }) => paper(day, "objective", name)),
+          ...PAPERS.map((name, index) => paper(index + 2, "written", `Prova escrita de ${name}`)),
+          paper(5, "written", "Prova escrita de Língua Espanhola ou Língua Francesa"),
+        ],
+        timeLimitMinutes: null,
+        totalQuestions: null,
+      },
+      rules: [],
+      subjects: [
+        ...PAPERS.map((name) => subject(name, null, phases)),
+        subject("História Mundial", null, { group: "Primeira Fase" }),
+        subject("Língua Espanhola", null, { choiceGroup: LANGUAGE, group: "Segunda Fase" }),
+        subject("Língua Francesa", null, { choiceGroup: LANGUAGE, group: "Segunda Fase" }),
+      ],
+    });
+  }
+
+  it("keeps every day before the language is picked, however the reading names the first phase", () => {
+    expect(waitingDays(cacd([{ day: 1, name: "Prova objetiva da Primeira Fase" }]))).toStrictEqual([
+      [1, "Prova objetiva da Primeira Fase"],
+      [2, "Prova escrita de Língua Portuguesa"],
+      [3, "Prova escrita de História do Brasil"],
+      [4, "Prova escrita de Economia"],
+      [5, "Prova escrita de Direito"],
+    ]);
+
+    expect(
+      waitingDays(
+        cacd([
+          { day: 1, name: "Primeiro período da Prova Objetiva" },
+          { day: 1, name: "Segundo período da Prova Objetiva" },
+        ]),
+      ),
+    ).toStrictEqual([
+      [1, "Primeiro período da Prova Objetiva"],
+      [1, "Segundo período da Prova Objetiva"],
+      [2, "Prova escrita de Língua Portuguesa"],
+      [3, "Prova escrita de História do Brasil"],
+      [4, "Prova escrita de Economia"],
+      [5, "Prova escrita de Direito"],
+    ]);
   });
 });
