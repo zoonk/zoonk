@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
@@ -366,14 +367,23 @@ private fun TracerInput(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (line.isEmpty()) {
-                        Text("↵", Modifier.semantics { contentDescription = emptyLine }, color = colors.onSurfaceVariant, style = style)
+                        Text(
+                            "↵",
+                            Modifier.weight(1f).semantics { contentDescription = emptyLine },
+                            color = colors.onSurfaceVariant,
+                            style = style,
+                        )
                     } else {
-                        Text(line, Modifier.weight(1f, fill = false), color = ink, style = style)
+                        Text(line, Modifier.weight(1f), color = ink, style = style)
                     }
-                    if (state == InputLineState.Read) {
-                        LineMarker(style) {
-                            Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(14.dp), tint = ink)
-                        }
+                    // Every row holds the check's room at its end, so a line keeps its width as the steps read it.
+                    LineMarker(style) {
+                        Icon(
+                            painterResource(R.drawable.ic_check),
+                            contentDescription = null,
+                            Modifier.size(14.dp).alpha(if (state == InputLineState.Read) 1f else 0f),
+                            tint = ink,
+                        )
                     }
                 }
             }

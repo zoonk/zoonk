@@ -102,7 +102,12 @@ class CodeSandboxDeviceTest {
         assertEquals("Name: Ana\nHi Ana\n", python.output)
         // The next run starts from its own lines, so none are left from the one before.
         val ended = onMain { runProgram("input()", SandboxLanguage.Python) }
-        assertTrue(ended.error?.message.orEmpty().startsWith("EOFError"))
+        assertTrue(
+            ended.error
+                ?.message
+                .orEmpty()
+                .startsWith("EOFError"),
+        )
     }
 
     @Test

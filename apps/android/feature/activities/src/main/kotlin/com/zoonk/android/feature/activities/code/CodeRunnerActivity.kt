@@ -75,6 +75,7 @@ import com.zoonk.android.ui.code.ProgramOutput
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
 import com.zoonk.android.ui.code.currentCodeLanguages
+import com.zoonk.android.ui.code.editableCode
 import com.zoonk.android.ui.code.highlightCode
 import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.code.rememberSpokenCode
@@ -349,8 +350,9 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 }
 
 /**
- * Main's `CodeRunnerInput`: the lines the program reads, one per row, which Run feeds to it. Its header holds Reset
- * input's room, so the field under it stays put when the control comes and goes.
+ * Main's `CodeRunnerInput`: the lines the program reads, one per row, which Run feeds to it, in a field outlined like a
+ * code line the learner edits. Its header holds Reset input's room, and once checked the outline goes but its room
+ * stays, so nothing moves.
  */
 @Composable
 private fun CodeRunnerInput(
@@ -365,12 +367,12 @@ private fun CodeRunnerInput(
     Column(
         Modifier
             .fillMaxWidth()
-            .codeField(colors, focused && !isLocked)
+            .codeField(colors, focused = false)
             // A tap anywhere in the box types in it, as its field's rows can be shorter than a finger.
             .pointerInput(isLocked) { if (!isLocked) detectTapGestures { focus.requestFocus() } }
-            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+            .padding(start = INPUT_FIELD_INSET, end = INPUT_FIELD_INSET, bottom = 12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = INPUT_FIELD_INSET), verticalAlignment = Alignment.CenterVertically) {
             // The field says its own name, so TalkBack hears it once.
             Text(
                 label,
@@ -394,6 +396,8 @@ private fun CodeRunnerInput(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .then(if (isLocked) Modifier else Modifier.editableCode(focused))
+                    .padding(horizontal = INPUT_FIELD_INSET, vertical = 10.dp)
                     .focusRequester(focus)
                     .onFocusChanged { focused = it.isFocused }
                     .semantics { contentDescription = label },
@@ -404,6 +408,9 @@ private fun CodeRunnerInput(
         )
     }
 }
+
+/** Half the box's inset: the field's outline sits there, and its lines keep the label's edge. */
+private val INPUT_FIELD_INSET = 6.dp
 
 /** Start over's place after a miss, holding the room of both its labels so switching never changes its height. */
 @Composable
@@ -481,6 +488,7 @@ private fun CodePanel(
         val spoken = rememberSpokenCode()
         val column = codeColumnWidth(style)
         val deepest = lines.maxOfOrNull(::codeIndent) ?: 0
+        var focusedLine by remember { mutableStateOf<Int?>(null) }
         CodeFrame(stringResource(R.string.activities_code_code), stopPerLine = true, holdsFields = !isLocked) { wraps ->
             lines.forEachIndexed { index, line ->
                 val number = index + 1
@@ -494,7 +502,14 @@ private fun CodePanel(
                             isLocked -> CodeLineTone.Plain
                             else -> CodeLineTone.Editable
                         }
-                    CodeLine(number, digits, tone = tone, spoken = if (isLocked) spoken.line(line, number) else null, style = style) {
+                    CodeLine(
+                        number,
+                        digits,
+                        tone = tone,
+                        focused = focusedLine == number && !isLocked,
+                        spoken = if (isLocked) spoken.line(line, number) else null,
+                        style = style,
+                    ) {
                         CodeLineField(
                             state = editor,
                             tokens = highlightedLines.getOrElse(index) { emptyList() },
@@ -502,7 +517,14 @@ private fun CodePanel(
                             readOnly = isLocked,
                             wraps = wraps,
                             onSubmit = onRun,
-                            modifier = Modifier.weight(1f),
+                            modifier =
+                                Modifier.weight(1f).onFocusChanged {
+                                    if (it.isFocused) {
+                                        focusedLine = number
+                                    } else if (focusedLine == number) {
+                                        focusedLine = null
+                                    }
+                                },
                             deepest = deepest,
                             onCheck = onCheck,
                         )
