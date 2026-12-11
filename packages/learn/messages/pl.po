@@ -9424,9 +9424,9 @@ msgid "Another country"
 msgstr "Inny kraj"
 
 #: src/onboarding/steps/date-step.tsx
-msgctxt "RQitWg"
-msgid "This exam is held on several dates. These are the next ones still open."
-msgstr "Egzamin odbywa się w kilku terminach. Oto najbliższe dostępne terminy."
+msgctxt "eIyFXx"
+msgid "This exam is held several times a year. You take it on one of these dates."
+msgstr "Egzamin odbywa się kilka razy w roku. Podchodzisz do niego w jednym z tych terminów."
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "V5oclX"

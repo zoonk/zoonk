@@ -574,7 +574,7 @@ private fun ColumnScope.SittingChoice(
 
     StepForm(
         title = stringResource(R.string.onboarding_exam_date_pick),
-        description = stringResource(R.string.onboarding_exam_date_pick_description),
+        description = stringResource(R.string.onboarding_exam_date_pick_note),
         subject = subject,
         skipLabel = stringResource(R.string.onboarding_another_date),
         skipIcon = R.drawable.ic_calendar_month,

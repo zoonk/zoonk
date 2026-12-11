@@ -61,7 +61,7 @@
   "onboarding_exam_date_confirm": "15052f67d8a63d2facce1827b73351550126daf2083a1a24883f9d548b5cb87c",
   "onboarding_exam_date_label": "9379d4f7d6b98a83f8d27391350cdc36b2312a5753d5b3acdec25b5ee92cbfa2",
   "onboarding_exam_date_pick": "ad7cae5abfc8e47709013dab08974c860e56ffcb6865eff177dbac73ab57920a",
-  "onboarding_exam_date_pick_description": "013a22310d82141db42f108d9523a6b8336a1e55102a3ccb28c239f5915efe9f",
+  "onboarding_exam_date_pick_note": "e70063aadab4f54146b094eb441a93de579d18fe7ee3969c1600ca011b697b53",
   "onboarding_exam_dates_confirm": "9b0137902f2b78ba1cd463d5aaf19cc3ea9eb5c56af127fe9b524ab1a731d525",
   "onboarding_exam_expected": "25c1c2dbbcbc1202a06a170002ace7b67e629508a6efe74716a53a0faa708170",
   "onboarding_explain_description": "edae2f56cb8ef9f3cdcf6fae2bb52fae362804c5bbd3069da87638876ae4eda7",
@@ -733,7 +733,7 @@
     <!-- Asks the learner which of an exam's open dates they'll sit -->
     <string name="onboarding_exam_date_pick">어느 날짜에 응시하시나요?</string>
     <!-- Under the open dates of an exam held several times a year -->
-    <string name="onboarding_exam_date_pick_description">이 시험은 여러 날짜에 치러져요. 아직 신청할 수 있는 가까운 날짜를 보여드려요.</string>
+    <string name="onboarding_exam_date_pick_note">이 시험은 1년에 여러 번 치러져요. 아래 날짜 중 하나에 응시해요.</string>
     <!-- Label of the list of an exam's open dates -->
     <string name="onboarding_exam_date_label">시험 날짜</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->

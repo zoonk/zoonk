@@ -61,7 +61,7 @@
   "onboarding_exam_date_confirm": "1582a6ca0c9e285a18826992119a2ff417cd07ddcf2d942033fd9882f2228b60",
   "onboarding_exam_date_label": "88e598895113bfc67ae2fbe908cfabd179077621d5cb2dda4a4004173c971192",
   "onboarding_exam_date_pick": "e15f13d6da8a5893ac06d5e7ecab0492e1ba97b744cff03b991b342fe534a3bf",
-  "onboarding_exam_date_pick_description": "45dba49fb5ae83953ff60f90eb499841fa6fbfa25df310a234eecfaca642f453",
+  "onboarding_exam_date_pick_note": "328ff445c9efcd12de75bf5c038c3389cbf321760e83411ad9704f847138133e",
   "onboarding_exam_dates_confirm": "2223164198be69e587adb384a2911397158bb5c415258f3c740584e64931c8df",
   "onboarding_exam_expected": "862c36777fc7c540cdc73001718c29fa5b5432a5ff91091aaad6a056dfb06da1",
   "onboarding_explain_description": "8ac26249b5d0eab995fe96c6a97d888977df78e340b5650c8dc1ab6112c6333a",
@@ -747,7 +747,7 @@
     <!-- Asks the learner which of an exam's open dates they'll sit -->
     <string name="onboarding_exam_date_pick">¿Qué fecha es la tuya?</string>
     <!-- Under the open dates of an exam held several times a year -->
-    <string name="onboarding_exam_date_pick_description">Este examen se realiza en varias fechas. Estas son las próximas fechas disponibles.</string>
+    <string name="onboarding_exam_date_pick_note">Este examen se realiza varias veces al año. Lo presentarás en una de estas fechas.</string>
     <!-- Label of the list of an exam's open dates -->
     <string name="onboarding_exam_date_label">Fecha del examen</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->

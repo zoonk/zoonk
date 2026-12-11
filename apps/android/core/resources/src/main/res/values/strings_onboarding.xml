@@ -434,7 +434,7 @@
     <!-- Asks the learner which of an exam's open dates they'll sit -->
     <string name="onboarding_exam_date_pick">Which date is yours?</string>
     <!-- Under the open dates of an exam held several times a year -->
-    <string name="onboarding_exam_date_pick_description">This exam is held on several dates. These are the next ones still open.</string>
+    <string name="onboarding_exam_date_pick_note">This exam is held several times a year. You take it on one of these dates.</string>
     <!-- Label of the list of an exam's open dates -->
     <string name="onboarding_exam_date_label">Exam date</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->

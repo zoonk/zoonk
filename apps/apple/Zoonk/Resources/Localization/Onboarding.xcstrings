@@ -17242,65 +17242,6 @@
         }
       }
     },
-    "This exam is held on several dates. These are the next ones still open." : {
-      "comment" : "Under the open dates of an exam held several times a year",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Prüfung findet an mehreren Terminen statt. Das sind die nächsten noch verfügbaren Termine."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este examen se realiza en varias fechas. Estas son las próximas fechas disponibles."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet examen a lieu à plusieurs dates. Voici les prochaines dates encore disponibles."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo esame si svolge in più date. Ecco le prossime ancora disponibili."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この試験は複数の日程で実施されます。こちらは次に空いている日程です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 시험은 여러 날짜에 치러져요. 아직 신청할 수 있는 가까운 날짜를 보여드려요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzamin odbywa się w kilku terminach. Oto najbliższe dostępne terminy."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essa prova acontece em várias datas. Estas são as próximas com vagas disponíveis."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu sınav birkaç farklı tarihte yapılıyor. Açık olan sonraki tarihler şunlar."
-          }
-        }
-      }
-    },
     "This exam is held several times a year. Until you pick one, your plan uses the first." : {
       "comment" : "Under the sittings of an exam held several times a year",
       "localizations" : {
@@ -17356,6 +17297,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu sınav yılda birkaç kez yapılır. Birini seçene kadar planın ilk sınav tarihini temel alır."
+          }
+        }
+      }
+    },
+    "This exam is held several times a year. You take it on one of these dates." : {
+      "comment" : "Under the open dates of an exam held several times a year",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Prüfung findet mehrmals im Jahr statt. Du legst sie an einem dieser Termine ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este examen se realiza varias veces al año. Lo presentarás en una de estas fechas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet examen a lieu plusieurs fois par an. Tu le passes à l’une de ces dates."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo esame si svolge più volte l’anno. Lo sosterrai in una di queste date."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この試験は年に数回実施されます。受験日は次の日程から選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 시험은 1년에 여러 번 치러져요. 아래 날짜 중 하나에 응시해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzamin odbywa się kilka razy w roku. Podchodzisz do niego w jednym z tych terminów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa prova acontece várias vezes por ano. Você faz a prova em uma destas datas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sınav yılda birkaç kez yapılır. Bu tarihlerden birinde sınava girersin."
           }
         }
       }

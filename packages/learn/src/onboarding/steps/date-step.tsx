@@ -38,7 +38,7 @@ function SittingChoiceStep({
   return (
     <StepForm
       canContinue={picked !== null}
-      description={t("This exam is held on several dates. These are the next ones still open.")}
+      description={t("This exam is held several times a year. You take it on one of these dates.")}
       onContinue={() => picked && onAnswer({ question: "targetDate", targetDate: picked })}
       onSkip={onOtherDate}
       pending={pending}

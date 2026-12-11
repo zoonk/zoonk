@@ -987,7 +987,7 @@ private struct DateQuestion: View {
           "Which date is yours?", tableName: "Onboarding",
           comment: "Asks the learner which of an exam's open dates they'll sit"),
         description: Text(
-          "This exam is held on several dates. These are the next ones still open.",
+          "This exam is held several times a year. You take it on one of these dates.",
           tableName: "Onboarding",
           comment: "Under the open dates of an exam held several times a year"))
 
