@@ -1,5 +1,6 @@
 import { apportion } from "@zoonk/utils/apportion";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { findSubjectPartShare } from "../../library/exams/subject-membership";
 import { PLAN_EPSILON } from "./plan-precision";
 import { type PlanGraph, type PlanGraphSkill } from "./plan-state";
 import { type PlannerLesson, assignLessonSkills } from "./plan-units";
@@ -23,23 +24,69 @@ export function getExamDomainGroups(groups: readonly TopicGroup[] = []): Domain[
     : [];
 }
 
-export type ExamDomains = ReadonlyMap<string, readonly Domain[]>;
+/** Areas whose skills split one whole by `groups`' official shares. */
+type DomainUnit = { areas: readonly string[]; groups: readonly Domain[] };
 
+export type ExamDomains = readonly DomainUnit[];
+
+type Subject = ExamStructure["subjects"][number];
+
+/** A part whose domains are its subjects, each subject one domain holding its own topics. */
+function listPartUnits({
+  areasOf,
+  subjects,
+}: {
+  areasOf: (subject: string) => readonly string[];
+  subjects: readonly Subject[];
+}): DomainUnit[] {
+  const parts = new Set(
+    subjects.flatMap(({ partShares = [] }) => partShares.map(({ part }) => part)),
+  );
+
+  return [...parts].flatMap((part) => {
+    const members = subjects.flatMap((subject) => {
+      const found = findSubjectPartShare({ part, subject });
+      return found ? [{ found, subject }] : [];
+    });
+
+    const groups = getExamDomainGroups(
+      members.map(({ found, subject }) => ({
+        basis: found.basis,
+        citation: found.citation,
+        name: subject.name,
+        ...(found.questions && { questions: found.questions }),
+        share: found.share,
+        topics: [
+          ...subject.topics,
+          ...(subject.topicGroups ?? []).flatMap((group) => group.topics),
+        ],
+      })),
+    );
+
+    return groups.length > 0
+      ? [{ areas: members.flatMap(({ subject }) => areasOf(subject.name)), groups }]
+      : [];
+  });
+}
+
+/**
+ * Domains sized within each area of a subject whose headings carry official shares, and across the
+ * areas of a part's subjects when those subjects are the part's domains.
+ */
 export function readExamDomains(
   structure: ExamStructure | null,
   areasBySubject: ReadonlyMap<string, readonly string[]>,
 ): { examDomains?: ExamDomains } {
-  const examDomains = new Map(
-    (structure?.subjects ?? []).flatMap(({ name, topicGroups }) => {
-      const groups = getExamDomainGroups(topicGroups);
+  const subjects = structure?.subjects ?? [];
+  const areasOf = (name: string) => areasBySubject.get(name) ?? [];
 
-      return groups.length > 0
-        ? (areasBySubject.get(name) ?? []).map((area) => [area, groups] as const)
-        : [];
-    }),
-  );
+  const headingUnits = subjects.flatMap(({ name, topicGroups }) => {
+    const groups = getExamDomainGroups(topicGroups);
+    return groups.length > 0 ? areasOf(name).map((area) => ({ areas: [area], groups })) : [];
+  });
 
-  return examDomains.size > 0 ? { examDomains } : {};
+  const examDomains = [...headingUnits, ...listPartUnits({ areasOf, subjects })];
+  return examDomains.length > 0 ? { examDomains } : {};
 }
 
 type SizedSkill = { estimate: number; fixed: boolean; floor: number; skill: PlanGraphSkill };
@@ -179,19 +226,21 @@ export function sizeExamDomains({
   );
 
   const sized = new Map(
-    [...(domains ?? [])].flatMap(([area, groups]) => {
-      const skills = (byArea.get(area) ?? []).flatMap((skill) => {
-        if (skill.extra || skill.outcome || written.has(skill.skillId)) {
-          return [];
-        }
+    (domains ?? []).flatMap(({ areas, groups }) => {
+      const skills = areas
+        .flatMap((area) => byArea.get(area) ?? [])
+        .flatMap((skill) => {
+          if (skill.extra || skill.outcome || written.has(skill.skillId)) {
+            return [];
+          }
 
-        const taught = Math.max(1, authored.get(skill.skillId)?.length ?? 0);
-        const done = settled.has(skill.skillId);
-        const floor = done ? Math.max(taught, skill.lessons) : taught;
-        const estimate = skill.domain?.estimate ?? skill.lessons;
+          const taught = Math.max(1, authored.get(skill.skillId)?.length ?? 0);
+          const done = settled.has(skill.skillId);
+          const floor = done ? Math.max(taught, skill.lessons) : taught;
+          const estimate = skill.domain?.estimate ?? skill.lessons;
 
-        return [{ estimate, fixed: done || Boolean(skill.outlined), floor, skill }];
-      });
+          return [{ estimate, fixed: done || Boolean(skill.outlined), floor, skill }];
+        });
 
       return sizeSubject({ groups, skills }).map((skill) => [skill.skillId, skill] as const);
     }),
