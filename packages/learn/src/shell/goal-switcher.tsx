@@ -205,6 +205,15 @@ export function GoalSwitcher({
     return <NoGoalLink newGoalHref={newGoalHref} placement={placement} />;
   }
 
+  /** The sheet opens once its code is here, so the closing menu never leaves nothing behind it. */
+  const openMakeRoom = async (goal: WaitingGoal) => {
+    if (await makeRoomSheet.load()) {
+      room.open(goal);
+    } else {
+      showErrorToast(startFailed);
+    }
+  };
+
   const select = (goalId: string) => {
     if (goalId === selectedId) {
       return;
@@ -225,7 +234,7 @@ export function GoalSwitcher({
     <>
       <DropdownMenu
         onOpenChange={(open) => {
-          if (open && hasAccount && waitingGoals.length > 0) {
+          if (open && hasAccount && waitingGoals.some((goal) => goal.locked)) {
             void makeRoomSheet.load();
           }
         }}
@@ -265,7 +274,7 @@ export function GoalSwitcher({
                   goal={goal}
                   isStarting={isPending}
                   key={goal.id}
-                  onMakeRoom={hasAccount ? () => room.open(goal) : null}
+                  onMakeRoom={hasAccount ? () => void openMakeRoom(goal) : null}
                   onStart={(waitingGoalId) =>
                     startTransition(async () => {
                       const { data: started } = await safeAsync(() =>
