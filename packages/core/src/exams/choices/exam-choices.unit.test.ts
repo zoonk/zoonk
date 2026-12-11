@@ -5,9 +5,11 @@ import {
   BIOLOGY,
   CHEMISTRY,
   EXANI_STRUCTURE,
+  EXPERIMENTAL,
   LAW,
   MODULES,
   PREMED,
+  SOCIAL,
 } from "./_test-utils/choice-blueprint";
 import { findChosenOptions, listChoiceGroups, listCountedSubjects } from "./choice-groups";
 import { listExamChoiceViews } from "./exam-choice-views";
@@ -182,9 +184,17 @@ describe(findChosenOptions, () => {
 
   it("takes up to as many options as candidates take, in the notice's order", () => {
     expect(modules([CHEMISTRY, BIOLOGY])).toStrictEqual([BIOLOGY, CHEMISTRY]);
-    expect(modules([PREMED])).toStrictEqual([PREMED]);
+    expect(modules([BIOLOGY])).toStrictEqual([BIOLOGY]);
     expect(modules([BIOLOGY, CHEMISTRY, LAW])).toBeNull();
     expect(modules([BIOLOGY, "Medicina"])).toBeNull();
+  });
+
+  it("takes an option that fills every place alone, and options taken together only as a pair", () => {
+    expect(modules([PREMED])).toStrictEqual([PREMED]);
+    expect(modules([PREMED, BIOLOGY])).toBeNull();
+    expect(modules([SOCIAL, EXPERIMENTAL])).toStrictEqual([EXPERIMENTAL, SOCIAL]);
+    expect(modules([EXPERIMENTAL])).toBeNull();
+    expect(modules([EXPERIMENTAL, BIOLOGY])).toBeNull();
   });
 });
 
@@ -203,6 +213,37 @@ describe("an exam whose candidates take two of its modules", () => {
     );
 
     expect(listChoiceGroups({ ...EXANI, subjects: two })).toStrictEqual([]);
+  });
+
+  it("counts a module that fills both places alone while nothing is picked, when the notice lists it first", () => {
+    const first = [
+      ...EXANI.subjects.filter((item) => item.name === PREMED),
+      ...EXANI.subjects.filter((item) => item.name !== PREMED),
+    ];
+
+    expect(
+      listCountedSubjects({ ...EXANI, subjects: first })
+        .filter((item) => item.choiceGroup)
+        .map((item) => item.name),
+    ).toStrictEqual([PREMED]);
+  });
+
+  it("keeps a module taken only in a pair a pick of the pair when the learner studies part of the exam", () => {
+    const studied = { examChoices: [], examSubjects: [BIOLOGY, LAW, SOCIAL] };
+    const [view] = listExamChoiceViews({ picks: studied, structure: EXANI });
+
+    expect(view?.options.find((option) => option.name === SOCIAL)?.fixedPick).toStrictEqual([
+      EXPERIMENTAL,
+      SOCIAL,
+    ]);
+
+    const premedAndBiology = { examChoices: [], examSubjects: [PREMED, BIOLOGY] };
+
+    expect(
+      listExamChoiceViews({ picks: premedAndBiology, structure: EXANI }).map((item) =>
+        item.options.map((option) => option.name),
+      ),
+    ).toStrictEqual([[BIOLOGY, PREMED]]);
   });
 
   it("is the exam with the picked modules only", () => {

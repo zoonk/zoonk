@@ -220,6 +220,8 @@ export const LAW = "Derecho";
 export const ECONOMICS = "Economía";
 export const PREMED = "Premedicina";
 export const CHEMISTRY = "Química";
+export const EXPERIMENTAL = "Ciencias experimentales";
+export const SOCIAL = "Ciencias sociales";
 export const READING_ES = "Comprensión lectora";
 
 const MODULE_QUESTIONS = 24;
@@ -229,7 +231,7 @@ const SKILL_QUESTIONS = 30;
 const moduleOption = { choiceGroup: MODULES };
 
 export const EXANI_STRUCTURE = {
-  choiceGroups: [{ name: MODULES, take: 2 }],
+  choiceGroups: [{ fixedPicks: [[PREMED], [EXPERIMENTAL, SOCIAL]], name: MODULES, take: 2 }],
   formats: [
     { citation, description: "Tres opciones", kind: "multipleChoice" as const, options: 3 },
   ],
@@ -251,6 +253,8 @@ export const EXANI_STRUCTURE = {
     subject(ECONOMICS, MODULE_QUESTIONS, moduleOption),
     subject(PREMED, PREMED_QUESTIONS, moduleOption),
     subject(CHEMISTRY, MODULE_QUESTIONS, moduleOption),
+    subject(EXPERIMENTAL, MODULE_QUESTIONS, moduleOption),
+    subject(SOCIAL, MODULE_QUESTIONS, moduleOption),
     subject(READING_ES, SKILL_QUESTIONS),
     subject("Redacción indirecta", SKILL_QUESTIONS),
     subject("Pensamiento matemático", SKILL_QUESTIONS),

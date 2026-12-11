@@ -24524,7 +24524,7 @@
               "minLength": 1,
               "maxLength": 300
             },
-            "description": "The options the learner takes, by name: from one to the choice's `take` of its subjects"
+            "description": "The options the learner takes, by name: from one to the choice's `take` of its subjects, or one option's whole `fixedPick`"
           },
           "timeZone": {
             "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
@@ -27241,7 +27241,7 @@
               "minLength": 1,
               "maxLength": 300
             },
-            "description": "The options the learner takes, by name: from one to the choice's `take` of its subjects"
+            "description": "The options the learner takes, by name: from one to the choice's `take` of its subjects, or one option's whole `fixedPick`"
           }
         },
         "required": [
@@ -51015,6 +51015,14 @@
             "items": {
               "type": "object",
               "properties": {
+                "fixedPick": {
+                  "nullable": true,
+                  "description": "The options a candidate who takes this one takes, itself included and no other, in the notice's order: itself alone when it fills every place, or the options it's taken together with. Null when it combines with any other option, up to `take`",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
                 "name": {
                   "type": "string"
                 },
@@ -51024,6 +51032,7 @@
                 }
               },
               "required": [
+                "fixedPick",
                 "name",
                 "shortName"
               ],
@@ -51045,7 +51054,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991,
-            "description": "How many of the options each candidate takes; a pick has one to this many"
+            "description": "How many of the options each candidate takes; a pick has one to this many, or is one option's whole `fixedPick`"
           }
         },
         "required": [
@@ -65706,7 +65715,7 @@
               "minLength": 1,
               "maxLength": 300
             },
-            "description": "The options the learner takes, by name: from one to the choice's `take` of its subjects"
+            "description": "The options the learner takes, by name: from one to the choice's `take` of its subjects, or one option's whole `fixedPick`"
           },
           "kind": {
             "type": "string",

@@ -100,6 +100,19 @@ function addParts({ named, subjects }: { named: Set<string>; subjects: readonly 
   ]);
 }
 
+/** An option taken only with others brings them, so a pick of it stays one candidates can make. */
+function addFixedPicks({
+  named,
+  structure,
+}: {
+  named: Set<string>;
+  structure: ExamStructure;
+}): Set<string> {
+  const picks = (structure.choiceGroups ?? []).flatMap((group) => group.fixedPicks ?? []);
+  const touched = picks.filter((pick) => pick.some((name) => named.has(name)));
+  return new Set([...named, ...touched.flat()]);
+}
+
 /** A subject in several parts counts only its questions in the part the section sits. */
 function countSectionQuestions({
   section,
@@ -304,7 +317,8 @@ export function scopeExamStructure({
     return structure;
   }
 
-  const kept = addParts({ named, subjects: structure.subjects });
+  const withPicks = addFixedPicks({ named, structure });
+  const kept = addParts({ named: withPicks, subjects: structure.subjects });
   const parts = listNamedParts({ examSubjects, structure });
 
   return (

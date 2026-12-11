@@ -342,7 +342,7 @@ private fun attemptJson(attemptId: String?) = attemptId?.let { ""","attemptId":"
 fun specialtyChoice(subject: String? = null) =
     """
     [{"group":"Especialidade","leftOut":{"examPoints":360,"examQuestions":null,"name":"Conhecimentos específicos (P3)","points":180,"questions":null},
-      "options":[{"name":"Auditoria","shortName":null},{"name":"Tecnologia da Informação – Desenvolvimento de Sistemas","shortName":"Desenvolvimento de Sistemas"}],
+      "options":[{"fixedPick":null,"name":"Auditoria","shortName":null},{"fixedPick":null,"name":"Tecnologia da Informação – Desenvolvimento de Sistemas","shortName":"Desenvolvimento de Sistemas"}],
       "subjects":[${subject?.let { "\"$it\"" }.orEmpty()}],"take":1,"required":false}]
     """.trimIndent()
 
