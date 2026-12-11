@@ -92,17 +92,20 @@ const BAR_CLASS =
 
 /**
  * In a crowded row only the newest column keeps its words, wider than the column: they end on its
- * edge and run back over the unlabeled columns, never into the next column's words.
+ * edge and run back over the unlabeled columns, never into the next column's words. A running mock
+ * after it takes the axis there with "Continue", and the newest's date stays in its spoken name.
  */
 const CROWDED_PERCENT_CLASS = "justify-end";
 const CROWDED_DATE_CLASS = "items-end";
 
 function TakenColumn({
   crowded,
+  dated,
   labeled,
   mock,
 }: {
   crowded: boolean;
+  dated: boolean;
   labeled: boolean;
   mock: ExamMockSummary;
 }) {
@@ -130,7 +133,7 @@ function TakenColumn({
         />
       </span>
       <ColumnLabel className={cn(AXIS_LABEL_CLASS, crowded && CROWDED_DATE_CLASS)}>
-        {labeled && <AxisDate {...axisDate(dayOf(mock.finishedAt))} />}
+        {labeled && dated && <AxisDate {...axisDate(dayOf(mock.finishedAt))} />}
       </ColumnLabel>
     </>
   );
@@ -150,7 +153,7 @@ function TakenColumn({
   );
 }
 
-function RunningColumn({ running }: { running: ExamRunningMock }) {
+function RunningColumn({ crowded, running }: { crowded: boolean; running: ExamRunningMock }) {
   const t = useExtracted();
   const title = useMockTitle();
   const { hrefs } = useExamScreen();
@@ -171,7 +174,11 @@ function RunningColumn({ running }: { running: ExamRunningMock }) {
             className="fill-foreground absolute inset-x-0 bottom-2.5 mx-auto size-4"
           />
         </span>
-        <ColumnLabel className="text-foreground font-sans font-medium">{t("Continue")}</ColumnLabel>
+        <ColumnLabel
+          className={cn("text-foreground font-sans font-medium", crowded && CROWDED_PERCENT_CLASS)}
+        >
+          {t("Continue")}
+        </ColumnLabel>
       </LearnLink>
     </li>
   );
@@ -225,12 +232,13 @@ export function MockColumnsChart({ exam }: { exam: ExamView }) {
         <TakenColumn
           key={mock.finishedAt}
           crowded={!labeled}
+          dated={labeled || running.length === 0}
           labeled={labeled || index === taken.length - 1}
           mock={mock}
         />
       ))}
       {running.map((mock) => (
-        <RunningColumn key={mock.id} running={mock} />
+        <RunningColumn crowded={!labeled} key={mock.id} running={mock} />
       ))}
       {exam.days.length > 0 && <ExamFlag />}
     </ol>

@@ -27,6 +27,7 @@ final class ExamShots: XCTestCase {
       ("exam-map", try DeleExamTransport.mapJSON(), false, false),
       ("exam-map-dark", try DeleExamTransport.mapJSON(), false, true),
       ("exam-phased-top", try DeleExamTransport.phasedJSON(), false, false),
+      ("exam-crowded-top", try DeleExamTransport.crowdedJSON(), false, false),
     ]
 
     for (shot, json, opensAtSpeaking, dark) in shots {
@@ -90,6 +91,28 @@ private struct DeleExamTransport: ClientTransport {
     exam["days"] = try JSONSerialization.jsonObject(with: Data(phasedDays.utf8))
     exam["format"] = try JSONSerialization.jsonObject(with: Data(phasedFormat.utf8))
     exam["mocks"] = try JSONSerialization.jsonObject(with: Data(phasedMocks.utf8))
+    return String(decoding: try JSONSerialization.data(withJSONObject: exam), as: UTF8.self)
+  }
+
+  /// The phased exam after ten mocks, with one running: a crowded row keeps one column's words.
+  static func crowdedJSON() throws -> String {
+    var exam = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Data(try phasedJSON().utf8)) as? [String: Any])
+    exam["mocks"] = (1...10).map { number in
+      [
+        "blockId": String(format: "d0790c31-d96e-8a01-823f-7781618870%02d", number),
+        "correct": 30 + number * 3, "examQuestions": 73,
+        "finishedAt": String(format: "2026-11-%02dT12:00:00.000Z", number * 2),
+        "measure": 30 + number * 3, "number": number, "purpose": "planned", "scoring": "raw",
+        "shape": NSNull(), "total": 73,
+      ] as [String: Any]
+    }
+    exam["runningMocks"] = try JSONSerialization.jsonObject(
+      with: Data(
+        #"""
+        [{"answered":12,"deadline":null,"id":"d0790c31-d96e-8a01-823f-778161887c99","number":11,
+          "purpose":"planned","questions":73,"shape":null}]
+        """#.utf8))
     return String(decoding: try JSONSerialization.data(withJSONObject: exam), as: UTF8.self)
   }
 

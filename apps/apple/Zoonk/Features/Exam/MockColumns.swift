@@ -25,11 +25,13 @@ struct MockColumns: View {
     HStack(alignment: .top, spacing: 10) {
       ForEach(taken) { mock in
         TakenColumn(
-          mock: mock, labeled: labeled || mock.id == taken.last?.id, metrics: metrics, open: open)
+          mock: mock, labeled: labeled || mock.id == taken.last?.id,
+          dated: labeled || exam.runningMocks.isEmpty, crowded: !labeled, metrics: metrics,
+          open: open)
       }
 
       ForEach(exam.runningMocks) { running in
-        RunningColumn(running: running, metrics: metrics, open: open)
+        RunningColumn(running: running, crowded: !labeled, metrics: metrics, open: open)
       }
 
       if let first = exam.days.first {
@@ -131,32 +133,46 @@ private struct ColumnLabel: View {
   }
 }
 
-/// A column's body: the column itself narrows as more come, and its labels may run past it.
+/// A column's body: the column itself narrows as more come, and its labels may run past it. In a
+/// crowded row (main's) the one labeled column's words end on its edge and run back over the
+/// unlabeled columns, never into the next column's words.
 private struct ColumnBody<Bar: View>: View {
   let top: ColumnLabel
   let bottom: ColumnLabel
+  var crowded = false
   let metrics: ColumnMetrics
   @ViewBuilder let bar: Bar
 
   var body: some View {
     VStack(spacing: 6) {
-      top
-        .frame(width: 0)
+      placed(top)
       bar
         .frame(maxWidth: .infinity)
         .frame(height: metrics.bar)
         .clipShape(.rect(cornerRadius: 8))
-      bottom
-        .frame(width: 0)
+      placed(bottom)
     }
     .frame(minWidth: 12, maxWidth: 48)
     .contentShape(.rect)
   }
 }
 
+extension ColumnBody {
+  @ViewBuilder fileprivate func placed(_ label: ColumnLabel) -> some View {
+    if crowded {
+      label.frame(maxWidth: .infinity, alignment: .trailing)
+    } else {
+      label.frame(width: 0)
+    }
+  }
+}
+
 private struct TakenColumn: View {
   let mock: ExamMockSummary
   let labeled: Bool
+  /// A running mock after it takes the axis in a crowded row; the date stays in its spoken name.
+  let dated: Bool
+  let crowded: Bool
   let metrics: ColumnMetrics
   let open: (AppRoute) -> Void
 
@@ -170,7 +186,9 @@ private struct TakenColumn: View {
     let column = ColumnBody(
       top: ColumnLabel(text: labeled ? percent : nil, isStrong: true, height: metrics.label),
       bottom: ColumnLabel(
-        text: labeled ? axis.day : nil, year: labeled ? axis.year : nil, height: metrics.label),
+        text: labeled && dated ? axis.day : nil, year: labeled && dated ? axis.year : nil,
+        height: metrics.label),
+      crowded: crowded,
       metrics: metrics
     ) {
       ZStack(alignment: .bottom) {
@@ -208,6 +226,7 @@ private struct TakenColumn: View {
 
 private struct RunningColumn: View {
   let running: ExamView.RunningMock
+  let crowded: Bool
   let metrics: ColumnMetrics
   let open: (AppRoute) -> Void
 
@@ -220,6 +239,7 @@ private struct RunningColumn: View {
         bottom: ColumnLabel(
           text: String(localized: "Continue", table: "Exam", comment: "A running mock"),
           isStrong: true, isSans: true, height: metrics.label),
+        crowded: crowded,
         metrics: metrics
       ) {
         Image(systemName: "play.fill")
