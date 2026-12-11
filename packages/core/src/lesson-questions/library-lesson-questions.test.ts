@@ -4,6 +4,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
+import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -146,6 +147,39 @@ describe("questions about a Library lesson", () => {
         selectedAnswer: "The electron's size",
       },
       step: { answerable: true, kind: "check" },
+    });
+  });
+
+  it("gives the tutor the article of the law the lesson was written from, so it doesn't answer from memory", async () => {
+    const { lesson, steps } = await setupPlayableLesson();
+    const check = stepOfKind(steps, "check");
+
+    const law = await sourceFixture({
+      extractedText: [
+        "Article 1. This law governs federal agencies and their budgets.",
+        "Article 20. The public servant starts a probationary period of 36 months.",
+        "Article 41. Salary tables are published every year by the ministry.",
+      ].join("\n"),
+      structure: { images: 0, pages: null, topic: "regulation" },
+      title: "Law 8,112 of 1990",
+    });
+
+    await prisma.lessonSource.create({
+      data: { articles: ["Article 20"], lessonId: lesson.id, sourceId: law.id },
+    });
+
+    const question = await ask({
+      context: { kind: "step", stepId: check.id, stepNumber: 3 },
+      lessonId: lesson.id,
+    });
+
+    await expect(storedSnapshot(question.id)).resolves.toMatchObject({
+      sources: [
+        {
+          text: "Article 20. The public servant starts a probationary period of 36 months.",
+          title: "Law 8,112 of 1990, Article 20",
+        },
+      ],
     });
   });
 
