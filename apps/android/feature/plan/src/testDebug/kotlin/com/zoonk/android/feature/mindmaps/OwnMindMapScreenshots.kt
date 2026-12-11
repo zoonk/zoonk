@@ -47,6 +47,7 @@ import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.LibraryMindMapSave
 import com.zoonk.api.models.MindMapImage
 import com.zoonk.api.models.MindMapRequestInput
 import com.zoonk.api.models.MindMapShare
@@ -249,7 +250,7 @@ class OwnMindMapScreenshots {
             state,
             OwnMapActions(close = {}, navigate = {}),
             maker = { MindMapMaker(box, NoSources.sources, {}, it) },
-            prefill = box::prefill,
+            retry = { MapRetry(box, map, {}) { MindMapMaker(box, NoSources.sources, {}, it) } },
             understand = { title ->
                 val words = understandWords(title)
                 GoalBox(state = rememberTextFieldState(words), onSubmit = {}, isSubmitting = false, placeholder = title)
@@ -392,6 +393,17 @@ private object NoOwnMindMapApi : OwnMindMapApi {
         session: AuthenticatedSession,
         input: MindMapRequestInput,
     ): OwnMindMap = error("No writes in renders")
+
+    override suspend fun retry(
+        session: AuthenticatedSession,
+        id: UUID,
+        clientKey: UUID,
+    ): OwnMindMap = error("No writes in renders")
+
+    override suspend fun savedLibrary(
+        session: AuthenticatedSession,
+        slug: String,
+    ): LibraryMindMapSave = error("No reads in renders")
 
     override suspend fun delete(
         session: AuthenticatedSession,

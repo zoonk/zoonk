@@ -50,6 +50,7 @@
   "mindmaps_maker_label": "d0e9ff0a50fec2867ad5f1277736efbac2dfc359474437a13e242a3455a13b79",
   "mindmaps_maker_placeholder": "f2140a98719220bfa66a44e0c7d3975ec957716451539a6db9713bfbbccc117e",
   "mindmaps_map_gone": "e83fb77cb66aff2a4e0b5fc9ef4b190461aefef9f4114cadcca9f27e412c04d9",
+  "mindmaps_material_missing": "2555133fabb6cee7a9a01400c516db04144096afb9daa53eb6a8d353237b43ca",
   "mindmaps_more": "ce919a42a09fdd678f3b587edcfcca7ac22d385294416b27640ad4197801726c",
   "mindmaps_new_map": "8eb9a216fe431c1a78cb9052bdbaf030ec99b29edfed44d58fdf340721ed9f80",
   "mindmaps_next": "98cb67864942ed95fccd33662283c7ba2d30602c44dda53b18d1e6bc53173678",
@@ -358,4 +359,6 @@
     <string name="mindmaps_learn_about_question">zgłębić temat „%1$s”</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">Stwórz własną mapę myśli</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę.</string>
 </resources>

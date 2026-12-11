@@ -196,6 +196,8 @@
     <string name="mindmaps_refused_line">Try another topic.</string>
     <string name="mindmaps_own_failed_title">We couldn\'t make this map</string>
     <string name="mindmaps_own_failed_line">Something went wrong on our side. Try again.</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">The file this map came from isn\'t in your library anymore. Add it again to make the map.</string>
     <string name="mindmaps_delete_private">Its link stops working. Files you added stay in your library.</string>
     <string name="mindmaps_delete_public">It leaves your list. Anyone can still find the map itself.</string>
     <string name="mindmaps_delete_failed">We couldn\'t delete this map. Try again.</string>

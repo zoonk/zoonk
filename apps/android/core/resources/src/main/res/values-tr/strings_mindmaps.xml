@@ -50,6 +50,7 @@
   "mindmaps_maker_label": "9577f80f0e3ad076fe0b69541f5580581fea1eff946850a8a275ebd85fc185f4",
   "mindmaps_maker_placeholder": "8ed17279e8fa216ccf3b99431be6477b9b60d1e63572fe2df4a5023d5ba38891",
   "mindmaps_map_gone": "c82ece4765be89a798eac8121630990a9c39669386139a510bdfb2e278279a9b",
+  "mindmaps_material_missing": "79e6e3da24bc37c3c33951aa496b98a7946f8f7ccbab1cfb0dff3b00a8f82bf6",
   "mindmaps_more": "f7cf7ca68fee25f71ca603949ff5d5eea865f7f267ff6dfd3dcb9ac2324eddba",
   "mindmaps_new_map": "7ec3002791df41abcd1c5a9a8ab52f835793f2ed405f3096098517115975bbee",
   "mindmaps_next": "0e5c421137a192f89eeb8f88728cfb2a2ad68139913e09bf5e14579fafd57e04",
@@ -340,4 +341,6 @@
     <string name="mindmaps_learn_about_question">“%1$s” hakkında öğrenmek</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">Kendi zihin haritanı oluştur</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">Bu haritanın oluşturulduğu dosya artık kütüphanende yok. Haritayı oluşturmak için dosyayı yeniden ekle.</string>
 </resources>

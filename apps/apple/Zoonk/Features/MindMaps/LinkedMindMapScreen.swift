@@ -26,8 +26,8 @@ struct LinkedMindMapScreen: View {
             map.state.map { MindMapContent(title: $0.title, outline: $0.outline, image: $0.image) },
             link: MindMapLinks.publicMap(slug: slug), saves: slug
           )
-          // The learner's maps say whether they keep this one.
-          .loads(map, store.list, refreshable: false)
+          // Whether the learner keeps this one, asked for this map alone.
+          .loads(map, store.librarySave(slug: slug), refreshable: false)
         case .shared(let code):
           let map = store.sharedMap(code: code)
 
@@ -303,7 +303,7 @@ private struct PublicMapSaveButton: View {
   let slug: String
 
   var body: some View {
-    let own = store.own(slug: slug)
+    let own = store.librarySave(slug: slug).value?.mindMapID
 
     BusyButton(isBusy: saving.isRunning) {
       toggle(own: own)
@@ -338,10 +338,10 @@ private struct PublicMapSaveButton: View {
     }
   }
 
-  private func toggle(own: OwnMindMap?) {
+  private func toggle(own: String?) {
     saving.run { [store, session, slug] in
       if let own {
-        return await store.delete(id: own.id) ? nil : false
+        return await store.delete(id: own) ? nil : false
       }
 
       guard await session.continueAsGuest() else {

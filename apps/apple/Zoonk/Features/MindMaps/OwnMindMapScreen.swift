@@ -150,7 +150,7 @@ struct OwnMindMapScreen: View {
           line: Text(
             "Something went wrong on our side. Try again.", tableName: "MindMaps",
             comment: "Under a mind map that failed to be made"),
-          maker: maker)
+          maker: maker, retrying: value)
       }
     case .failed(.notFound), .empty:
       StateMessage {
@@ -187,9 +187,7 @@ struct OwnMindMapScreen: View {
         comment:
           "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title."
       )
-    case .failed:
-      maker.words = map.words ?? ""
-    case .reading, .drawing, .refused, .notDrawn:
+    case .reading, .drawing, .failed, .refused, .notDrawn:
       break
     }
   }
@@ -436,7 +434,7 @@ struct OwnMindMapScreen: View {
             comment:
               "After the link “Create a free account”, under a mind map a visitor made without one."
           )),
-        action: String(localized: MindMapMakerBox.createAccount), leads: true
+        action: String(localized: MindMapMakeFailureLine.createAccount), leads: true
       ) {
         router.present(.signIn)
       }
@@ -811,13 +809,18 @@ private struct NearMindMaps: View {
   }
 }
 
-/// A request that made no map: one line on why, and the maker's box to try again.
+/// A request that made no map: one line on why, then the maker's box to ask again, or for a
+/// failed map, Try again, which sends the learner's own request again, its files included. A file
+/// gone from their library leaves the box, its words in it, to add the file again.
 private struct MindMapStop: View {
   @Environment(AppRouter.self) private var router
+  @Environment(OwnMindMapsStore.self) private var store
 
   let title: Text
   let line: Text
   let maker: MindMapMaker
+  /// The failed map Try again sends again.
+  var retrying: OwnMindMap? = nil
 
   var body: some View {
     ZoonkList {
@@ -825,11 +828,47 @@ private struct MindMapStop: View {
         PageHeader(title, supporting: line)
       }
 
-      MindMapMakerBox(maker: maker) { id in
-        router.dismissTask()
-        router.open(.ownMindMap(id: id))
+      if let retrying, maker.missingMaterial != retrying.id {
+        Section {
+          BusyButton(isBusy: maker.isRetrying) {
+            maker.retry(retrying, with: store, then: open)
+          } label: {
+            Text("Try again", tableName: "MindMaps", comment: "Retries")
+          }
+          .buttonStyle(.mainAction)
+          .controlSize(.large)
+          .listRowBackground(Color.clear)
+          .listRowSeparator(.hidden)
+        }
+
+        if let failure = maker.failure {
+          Section {
+            MindMapMakeFailureLine(failure: failure)
+          }
+        }
+      } else {
+        if retrying != nil {
+          Section {
+            Text(
+              "The file this map came from isn't in your library anymore. Add it again to make the map.",
+              tableName: "MindMaps",
+              comment:
+                "Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words."
+            )
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+            .listRowBackground(Color.clear)
+          }
+        }
+
+        MindMapMakerBox(maker: maker, onMade: open)
       }
     }
     .lonePage()
+  }
+
+  private func open(_ id: String) {
+    router.dismissTask()
+    router.open(.ownMindMap(id: id))
   }
 }

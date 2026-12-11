@@ -50,6 +50,7 @@
   "mindmaps_maker_label": "cf6e94afa4a8fb226dfacfba4ffe3de5adba6eeeef39a76c3134932a2189d19e",
   "mindmaps_maker_placeholder": "5fb3c17d4883581484d3ffce24dafa8416cd8ce47269c8fa4add002f8be8650c",
   "mindmaps_map_gone": "86b144ed9652373a854d3c16cf19bcd1f23c49a3f0c381ed54ae7855d653c49a",
+  "mindmaps_material_missing": "7c327bb872e1241b0bf325e9cf5a77a02b250ece9b40248c501dd672fba0d14e",
   "mindmaps_more": "b02b5cf07c365731324eadb51397718ef960d454c6f0bab61c493ea6c81e9f23",
   "mindmaps_new_map": "1cd0e54379ed637433b2c44072c1ab800d6058222f846fd7840b6bb06332bb41",
   "mindmaps_next": "ace667eec871f6a29376e55b539d5524b8ad1266dd7e2b7536e91545f0e65141",
@@ -331,4 +332,6 @@
     <string name="mindmaps_learn_about_question">「%1$s」について学ぶ</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">自分のマインドマップを作る</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">このマップの元になったファイルは、もうライブラリにありません。マップを作成するには、もう一度追加してください。</string>
 </resources>

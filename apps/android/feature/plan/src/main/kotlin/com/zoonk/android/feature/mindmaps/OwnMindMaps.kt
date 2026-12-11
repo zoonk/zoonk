@@ -42,6 +42,7 @@ import com.zoonk.android.feature.onboarding.start.shownUploads
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitTier
@@ -225,6 +226,33 @@ internal fun MindMapMaker(
             },
             onDismiss = { openText = null },
         )
+    }
+}
+
+/**
+ * Main's `MapRetry`: a failed map's Try again sends the learner's own request again, its files included, which the box
+ * can't hold. A file that's gone from their library leaves the [box], its words in it, to add the file again.
+ */
+@Composable
+internal fun MapRetry(
+    maker: MindMapMakerViewModel,
+    map: OwnMindMap,
+    navigate: (AppRoute) -> Unit,
+    box: @Composable (Modifier) -> Unit,
+) {
+    if (maker.materialMissing(map.id)) {
+        MindMapLine(stringResource(R.string.mindmaps_material_missing), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        box(Modifier)
+        return
+    }
+
+    VisitOf(maker.visit)
+    ActOn(maker.made) { navigate(AppRoute.OwnMindMap(it.id.toString())) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Button(onClick = { maker.retry(map.id, map.words) }, busy = maker.isAsking) {
+            Text(stringResource(R.string.mindmaps_try_again))
+        }
+        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { MakerRefusal(maker.refusal, navigate) }
     }
 }
 

@@ -207,7 +207,13 @@ fun OwnMindMapScreen(
                             },
                         ),
                     maker = { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value) },
-                    prefill = maker::prefill,
+                    retry = {
+                        MapRetry(
+                            maker,
+                            map,
+                            navigator::open,
+                        ) { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value) }
+                    },
                     understand = { title ->
                         UnderstandBox(title, goalWords, sender, navigator)
                     },
@@ -325,7 +331,7 @@ internal fun OwnMindMapPage(
     state: OwnMapState,
     actions: OwnMapActions,
     maker: @Composable (Modifier) -> Unit,
-    prefill: (String) -> Unit = {},
+    retry: @Composable () -> Unit = {},
     understand: @Composable (title: String) -> Unit = {},
 ) {
     var zoomed by rememberSaveable { mutableStateOf(false) }
@@ -370,8 +376,8 @@ internal fun OwnMindMapPage(
                         }
 
                         OwnMindMap.Status.FAILED, OwnMindMap.Status.UNKNOWN_DEFAULT_OPEN_API -> {
-                            LaunchedEffect(map.id) { map.words?.let(prefill) }
-                            NoMap(R.string.mindmaps_own_failed_title, R.string.mindmaps_own_failed_line, maker)
+                            StopHeader(R.string.mindmaps_own_failed_title, R.string.mindmaps_own_failed_line)
+                            retry()
                         }
                     }
                 }

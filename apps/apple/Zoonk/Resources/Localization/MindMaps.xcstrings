@@ -7876,6 +7876,65 @@
           }
         }
       }
+    },
+    "The file this map came from isn't in your library anymore. Add it again to make the map." : {
+      "comment" : "Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei, aus der diese Mindmap erstellt wurde, ist nicht mehr in deiner Bibliothek. Füge sie erneut hinzu, um die Mindmap zu erstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo del que salió este mapa ya no está en tu biblioteca. Vuelve a agregarlo para crear el mapa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier utilisé pour créer cette carte mentale n’est plus dans ta bibliothèque. Ajoute-le à nouveau pour créer la carte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file da cui proviene questa mappa non è più nella tua raccolta. Aggiungilo di nuovo per creare la mappa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このマップの元になったファイルは、もうライブラリにありません。マップを作成するには、もう一度追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 맵을 만드는 데 사용한 파일이 더 이상 내 자료에 없어요. 파일을 다시 추가하면 맵을 만들 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O arquivo usado para criar este mapa não está mais na sua biblioteca. Adicione-o novamente para criar o mapa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu haritanın oluşturulduğu dosya artık kütüphanende yok. Haritayı oluşturmak için dosyayı yeniden ekle."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

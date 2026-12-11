@@ -148,6 +148,14 @@ private actor OwnMindMapsAPIStub: OwnMindMapsAPIClient {
     answer
   }
 
+  func retry(token: String, id: String, clientKey: String) async throws -> MindMapMakeAnswer {
+    throw APIError.unavailable
+  }
+
+  func librarySave(token: String, slug: String) async throws -> LibraryMindMapSave {
+    LibraryMindMapSave(mindMapID: nil)
+  }
+
   func sharedMap(code: String) async throws -> SharedMindMap {
     throw APIError.notFound
   }
