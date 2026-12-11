@@ -22,6 +22,15 @@
         ]
       },
       {
+        "matcher": "mcp__.*pull_request_create",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/guard-pr-push.mts\""
+          }
+        ]
+      },
+      {
         "matcher": "mcp__.*delegate_task",
         "hooks": [
           {

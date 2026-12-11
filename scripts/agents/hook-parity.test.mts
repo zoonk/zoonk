@@ -11,6 +11,7 @@ const TOOLS = [
   "Read",
   "mcp__t3-code__create_issue",
   "mcp__t3-code__delegate_task",
+  "mcp__t3-code__pull_request_create",
   "mcp__github__create_issue",
 ];
 
