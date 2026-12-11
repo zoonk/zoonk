@@ -153,7 +153,8 @@ async function getLinearAlgebraReview(): Promise<MockReviewEntry[]> {
   });
 
   const no = t({
-    description: "An answer in an example linear algebra practice exam on a public page.",
+    description:
+      "[pass-option] An answer in an example linear algebra practice exam on a public page.",
     message: "No",
   });
 

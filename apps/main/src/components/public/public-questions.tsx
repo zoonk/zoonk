@@ -13,7 +13,8 @@ export async function PublicQuestions({ children, id }: { children: ReactNode; i
     <section aria-labelledby={id} className="st-sec st-faq st-wrap st-grid">
       <h2 className="st-h2 st-trim" id={id}>
         {t({
-          description: "The heading over a public page's frequently asked questions.",
+          description: "[faq-heading] The heading over a public page's frequently asked questions.",
+          id: "publicQuestionsTitle",
           message: "Questions",
         })}
       </h2>

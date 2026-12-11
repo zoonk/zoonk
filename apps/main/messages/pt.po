@@ -3087,10 +3087,11 @@ msgctxt "marketing.iqLF8D"
 msgid "Lessons"
 msgstr "Aulas"
 
+#. Labels how long the whole course takes, beside a duration such as “12 h”: the length of time, never a time of day.
 #: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.ug01Mk"
-msgid "Time"
-msgstr "Horário"
+msgctxt "marketing.courseTotalTime"
+msgid "Length"
+msgstr "Duração"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"
@@ -4486,7 +4487,7 @@ msgctxt "marketing.uVClUQ"
 msgid "2 × 4"
 msgstr "2 × 4"
 
-#. An answer in an example linear algebra practice exam on a public page.
+#. [pass-option] An answer in an example linear algebra practice exam on a public page.
 #: src/components/demo/demo-practice-story.ts
 msgctxt "marketing.oUWADl"
 msgid "No"
@@ -4918,7 +4919,7 @@ msgstr "Um mapa mental da variação percentual, em uma página."
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.fWSnJE"
 msgid "A question explained step by step, as a short lesson."
-msgstr "Uma pergunta explicada passo a passo em uma aula curta."
+msgstr "Uma pergunta explicada passo a passo, em uma aula curta."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/career-change.tsx
@@ -4973,7 +4974,7 @@ msgstr "Uma aula concluída, com o Poder Mental que ela rendeu."
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.9msrtS"
 msgid "A mind map of how small an atom is, a whole lesson on one page."
-msgstr "Um mapa mental mostrando o quanto um átomo é pequeno, uma aula inteira em uma página."
+msgstr "Um mapa mental que mostra como um átomo é pequeno, com uma aula inteira em uma página."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/short-lessons.tsx
@@ -5260,7 +5261,7 @@ msgstr "Aprender qualquer matéria: por onde começo?"
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.BAI84G"
 msgid "Make a mind map of any topic."
-msgstr "Crie um mapa mental sobre qualquer tópico."
+msgstr "Crie um mapa mental de qualquer tópico."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.KkekIS"
@@ -7355,7 +7356,7 @@ msgstr "Conte pra gente o que você quer entender, e seu plano começa do zero."
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.e7V4J9"
 msgid "Today's lessons in a plan about quantum physics, the next one ready to start."
-msgstr "As aulas de hoje em um plano sobre física quântica, com a próxima pronta para começar."
+msgstr "As aulas de hoje em um plano de física quântica, com a próxima pronta para começar."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jtIvVM"
@@ -8338,9 +8339,9 @@ msgctxt "xkr-zo"
 msgid "Terms"
 msgstr "Termos"
 
-#. The heading over a public page's frequently asked questions.
+#. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/public/public-questions.tsx
-msgctxt "KV_9Hv"
+msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "Perguntas"
 
@@ -8447,7 +8448,7 @@ msgstr "Criar meu mapa"
 #: src/components/tools/map-maker.tsx
 msgctxt "mindMapMaker.wsfjKw"
 msgid "The file this map came from isn't in your library anymore. Add it again to make the map."
-msgstr ""
+msgstr "O arquivo usado para criar este mapa não está mais na sua biblioteca. Adicione-o novamente para criar o mapa."
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.w16BF2"

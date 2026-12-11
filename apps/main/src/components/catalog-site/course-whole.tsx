@@ -47,7 +47,14 @@ export async function CourseWhole({
             <dd>{stats.lessonCount}</dd>
           </div>
           <div>
-            <dt>{tMarketing("Time")}</dt>
+            <dt>
+              {tMarketing({
+                description:
+                  "Labels how long the whole course takes, beside a duration such as “12 h”: the length of time, never a time of day.",
+                id: "courseTotalTime",
+                message: "Length",
+              })}
+            </dt>
             <dd>{duration}</dd>
           </div>
         </dl>
