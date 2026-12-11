@@ -129,7 +129,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
     promise: t.rich({
       description:
         "The Career change page's headline. <em> marks the highlighted phrase, drawn in the accent color.",
-      message: "Learn what your next job <em>asks for.</em>",
+      message: "Get ready for <em>your next job.</em>",
       values: { em },
     }),
     questions: [

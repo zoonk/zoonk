@@ -129,7 +129,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
     promise: t.rich({
       description:
         "The Grow your business page's headline. <em> marks the highlighted phrase, drawn in the accent color.",
-      message: "Learn what your <em>next step</em> takes.",
+      message: "Grow your business <em>step by step.</em>",
       values: { em },
     }),
     questions: [

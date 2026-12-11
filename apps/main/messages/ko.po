@@ -6515,8 +6515,8 @@ msgstr ""
 
 #. The Career change page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/career-change.tsx
-msgctxt "marketing.AGp1Ze"
-msgid "Learn what your next job <em>asks for.</em>"
+msgctxt "marketing.cx1Dtp"
+msgid "Get ready for <em>your next job.</em>"
 msgstr ""
 
 #: src/components/marketing/solutions/career-change.tsx
@@ -6783,8 +6783,8 @@ msgstr ""
 
 #. The Grow your business page's headline. <em> marks the highlighted phrase, drawn in the accent color.
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.-CmJ-2"
-msgid "Learn what your <em>next step</em> takes."
+msgctxt "marketing.WPLYXk"
+msgid "Grow your business <em>step by step.</em>"
 msgstr ""
 
 #: src/components/marketing/solutions/grow-your-business.tsx
