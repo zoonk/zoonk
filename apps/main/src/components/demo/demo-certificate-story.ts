@@ -13,7 +13,7 @@ export function getExampleTargetLanguage(locale: SupportedLocale): "en" | "es" {
 }
 
 /** The example learner's name, as a person in the page's country could be called. */
-export async function getExampleLearnerName(): Promise<string> {
+async function getExampleLearnerName(): Promise<string> {
   const t = await getExtracted("marketing");
 
   return t({
