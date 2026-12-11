@@ -93,6 +93,8 @@ export async function sortSteps(page: Page, steps: readonly string[]) {
   const rows = list.getByRole("button");
   await expect(rows).toHaveCount(steps.length);
   await expect(rows.first()).toBeEnabled();
+  // The rows draw before their drag code arrives; a drag before then moves nothing.
+  await expect(rows.first()).toHaveAttribute("aria-roledescription", "sortable");
 
   /* oxlint-disable no-await-in-loop -- Each drag starts from the order the last one left. */
   for (const [target, step] of steps.entries()) {
