@@ -128,7 +128,9 @@ function withWords(words: SpokenWordResult[], normalizedHeard: string): SpokenAn
  * speech: each transcriber alone misses some real one-syllable words. Without the check's answer
  * nothing tells silence from speech, so the answer isn't graded.
  */
-function spoke(check: string | null): boolean {
+async function spoke(noSpeechCheck: Promise<string | null>): Promise<boolean> {
+  const check = await noSpeechCheck;
+
   if (check === null) {
     throw new Error("The no-speech check couldn't listen to the recording");
   }
@@ -297,16 +299,16 @@ async function hearWithModels({
 }: {
   check: SentenceCheck;
   input: HearInput;
-  noSpeechCheck: string | null;
+  noSpeechCheck: Promise<string | null>;
   transcript: string | null;
   verifyExactReading: boolean;
 }): Promise<HeardSentence> {
-  if (!transcript) {
-    if (!spoke(noSpeechCheck) || (transcript === "" && !isOneWord(input))) {
-      return noSpeech(input);
-    }
+  if (transcript === "" && !isOneWord(input)) {
+    return noSpeech(input);
+  }
 
-    return assessWordByWord(input);
+  if (!transcript) {
+    return (await spoke(noSpeechCheck)) ? assessWordByWord(input) : noSpeech(input);
   }
 
   const { heard, listen } = await compareTranscript({ ...input, transcript, verifyExactReading });
@@ -315,7 +317,7 @@ async function hearWithModels({
     return heard;
   }
 
-  if (heard.match.score === 0 && !spoke(noSpeechCheck)) {
+  if (heard.match.score === 0 && !(await spoke(noSpeechCheck))) {
     return noSpeech(input);
   }
 
@@ -349,25 +351,26 @@ export async function hearSpokenSentence({
   check = "fast",
   ...input
 }: HearInput & { check?: SentenceCheck }): Promise<HeardSentence> {
-  const transcribing = Promise.all([transcribe(input), transcribe(input, NO_SPEECH_CHECK_MODEL)]);
+  const transcribing = transcribe(input);
+  const noSpeechCheck = transcribe(input, NO_SPEECH_CHECK_MODEL);
+
+  // Started calls are paid for, so they finish and their cost is recorded even when the grade
+  // doesn't wait for them.
+  waitUntil(Promise.all([transcribing, noSpeechCheck]));
 
   // A transcript can spell a surname correctly even when the speaker used its ordinary reading.
   const verifyExactReading = await needsSurnameCheck(input);
   const recognizer = verifyExactReading ? null : await recognize(input);
 
   if (recognizer?.match.isCorrect) {
-    // The transcriptions already started are paid for, so they finish and their cost is recorded.
-    waitUntil(transcribing);
     return recognizer;
   }
-
-  const [transcript, noSpeechCheck] = await transcribing;
 
   const heard = await hearWithModels({
     check,
     input,
     noSpeechCheck,
-    transcript,
+    transcript: await transcribing,
     verifyExactReading,
   });
 

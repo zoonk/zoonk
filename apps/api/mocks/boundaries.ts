@@ -98,7 +98,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/skill-levels": { classifySkillLevels: vi.fn() },
   // Most lessons teach no law: one that does mocks the laws it names.
   "@zoonk/ai/tasks/lesson-laws/lesson-laws": {
-    generateLessonLaws: vi.fn(() => Promise.resolve({ data: { laws: [] } })),
+    generateLessonLaws: vi.fn(() => Promise.resolve({ data: { guidelines: [], laws: [] } })),
   },
   "@zoonk/ai/tasks/lesson-marks/lesson-marks": { tagLesson: vi.fn() },
   "@zoonk/ai/tasks/lesson-spec/lesson-spec": { generateLessonSpec: vi.fn() },

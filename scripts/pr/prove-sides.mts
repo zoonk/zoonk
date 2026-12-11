@@ -176,7 +176,7 @@ async function personaEmail({ args, checkout }: { args: string; checkout: string
 }
 
 export type Pictures = { options: CaptureOptions; persona?: string };
-export type Measure = { email?: string; flags: string[]; paths: string[] };
+export type Measure = { app: string; email?: string; flags: string[]; paths: string[] };
 
 const SIDES = [
   { label: "the base", name: "base", side: "before" },
@@ -203,6 +203,8 @@ async function measureSide({
   await runLogged({
     args: [
       "verify:pages",
+      "--app",
+      measure.app,
       ...(name === "base" ? ["--checkout", checkout] : ["--baseline", join(OUT, "pages", "base")]),
       ...(measure.email ? ["--email", measure.email] : []),
       ...measure.flags,
@@ -271,7 +273,7 @@ export async function captureEachSide({
   measure?: Measure;
   pictures?: Pictures;
 }): Promise<void> {
-  const app = pictures?.options.app ?? "main";
+  const app = pictures?.options.app ?? measure?.app ?? "main";
 
   if (measure) {
     await rm(join(OUT, PAGES_COMPARISON), { force: true });

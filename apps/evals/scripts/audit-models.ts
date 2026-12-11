@@ -6,13 +6,13 @@ import { directory, listComparisons, readOptional } from "@/lib/comparisons/stor
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
 import { formatDollars, formatSeconds } from "@/lib/format";
-import { sum } from "@/lib/math";
+import { meetsLatencyBudget } from "@/lib/latency";
 import { DEFAULT_REASONING, getModelById } from "@/lib/models";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { type TaskStats, getStatsFromResults } from "@/lib/stats";
 import { getBaseTestCaseId, getTestCaseRunIds } from "@/lib/test-case-runs";
-import { type RegisteredTask } from "@/lib/types";
+import { type EvalResult, type RegisteredTask } from "@/lib/types";
 import { TASK_GROUPS } from "@/tasks";
 import { JEV_MODEL_ID } from "@zoonk/ai/evaluate/evaluation-models";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
@@ -27,6 +27,9 @@ const ENTRY_FILES = ["task.ts", "generate.ts"];
 /** Enough to count every saved run: comparisons run each case a few times. */
 const MAX_RUNS_READ = 10;
 
+/** A code check's score when it found nothing wrong. */
+const FULL_MARKS = 10;
+
 type ChainModel = { model: string; reasoning: string };
 type Chain = { aiTask: string; models: ChainModel[] };
 
@@ -40,6 +43,8 @@ type ModelRuns = {
   runs: number;
   /** Runs per case, on the case's current input. */
   runsPerCase: Map<string, number>;
+  /** Classified runs, and those right on every code check, not only on their label. */
+  checked: { right: number; total: number };
   stats: TaskStats;
 };
 
@@ -252,6 +257,7 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
 
       return [
         {
+          checked: countCheckedRight(results),
           gatewayModelId: model.gatewayModelId,
           kind: model.kind,
           modelId,
@@ -288,14 +294,32 @@ function findVariant(ran: ModelRuns[], model: ChainModel): ModelRuns | undefined
   return variants.find((entry) => entry.reasoning === model.reasoning) ?? variants[0];
 }
 
-function describe(entry: ModelRuns): string {
-  const { classification, costPer1000Runs, latencyP50 } = entry.stats;
+/**
+ * A classified run is right only when its label is and every code check gave full marks: a goal
+ * reading on the right route can still drop the specialty the learner typed.
+ */
+function countCheckedRight(results: EvalResult[]): ModelRuns["checked"] {
+  const classified = results.filter((result) => result.classification);
 
-  const quality = classification
-    ? `${sum(classification.perLabel.map((label) => label.correct))}/${classification.total} right`
-    : `${entry.runs} runs`;
+  const right = classified.filter(
+    (result) =>
+      result.classification?.expected === result.classification?.predicted &&
+      (result.steps ?? []).every((step) => step.score === FULL_MARKS),
+  );
+
+  return { right: right.length, total: classified.length };
+}
+
+function describe(entry: ModelRuns): string {
+  const { costPer1000Runs, latencyP50 } = entry.stats;
+  const { right, total } = entry.checked;
+  const quality = total > 0 ? `${right}/${total} right` : `${entry.runs} runs`;
 
   return `${entry.modelId}: ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatSeconds(latencyP50)} p50`;
+}
+
+function rightShare({ right, total }: ModelRuns["checked"]): number {
+  return total > 0 ? right / total : 0;
 }
 
 /** A tie on quality goes to the faster model when it costs no more. */
@@ -306,31 +330,44 @@ function isFasterForNoMore({ ours, theirs }: { ours: TaskStats; theirs: TaskStat
   );
 }
 
-/** What the task's comparison trade takes from a rival whose verdicts were checked by code. */
+/**
+ * What the task's comparison trade takes from a rival whose verdicts were checked by code. The
+ * task's latency budget bounds the wait; within it, a slower rival that's more right still wins.
+ */
 function tradeTakes({
   ours,
   task,
   theirs,
 }: {
-  ours: TaskStats;
+  ours: ModelRuns;
   task: RegisteredTask;
-  theirs: TaskStats;
+  theirs: ModelRuns;
 }): boolean {
-  const accuracyGap = (theirs.classification?.accuracy ?? 0) - (ours.classification?.accuracy ?? 0);
+  const latency = { p50: theirs.stats.latencyP50, p95: theirs.stats.latencyP95 };
+
+  if (meetsLatencyBudget({ budget: task.latencyBudget, latency }) === false) {
+    return false;
+  }
+
+  const accuracyGap = rightShare(theirs.checked) - rightShare(ours.checked);
   const trade = COMPARISON_TRADES[task.priorities?.distribution ?? "shared"];
-  const costShareSaved = 1 - (theirs.costPer1000Runs ?? Infinity) / (ours.costPer1000Runs ?? 0);
+
+  const costShareSaved =
+    1 - (theirs.stats.costPer1000Runs ?? Infinity) / (ours.stats.costPer1000Runs ?? 0);
 
   if (accuracyGap !== 0) {
     const worthIt = task.priorities?.first === "quality" || costShareSaved >= 0;
     return accuracyGap > 0 && (worthIt || accuracyGap * 100 > trade.majorIncreasePer100);
   }
 
-  if (isFasterForNoMore({ ours, theirs })) {
+  if (isFasterForNoMore({ ours: ours.stats, theirs: theirs.stats })) {
     return true;
   }
 
   if (task.priorities?.first === "latency" && trade.saveSeconds !== null) {
-    return (ours.latencyP50 ?? 0) - (theirs.latencyP50 ?? Infinity) >= trade.saveSeconds;
+    return (
+      (ours.stats.latencyP50 ?? 0) - (theirs.stats.latencyP50 ?? Infinity) >= trade.saveSeconds
+    );
   }
 
   return costShareSaved >= trade.saveCostShare;
@@ -340,7 +377,8 @@ function tradeTakes({
  * A code-checked rival of the same kind, run at least twice per case, that the trade takes: more
  * right than the default by more than the trade lets a cheaper model miss (any gain when quality
  * comes first or the rival costs no more), as right and faster for no more, or as right and saving
- * the trade's share of the cost, or its seconds when the learner waits. Judge scores never decide, so other tasks get no such lead.
+ * the trade's share of the cost, or its seconds when the learner waits, within the task's latency
+ * budget. Judge scores never decide, so other tasks get no such lead.
  */
 function isLead({
   defaultModel,
@@ -352,11 +390,11 @@ function isLead({
   task: RegisteredTask;
 }): boolean {
   const comparable =
-    Boolean(defaultModel.stats.classification) &&
+    defaultModel.checked.total > 0 &&
     rival.kind === defaultModel.kind &&
     task.testCases.every((testCase) => (rival.runsPerCase.get(testCase.id) ?? 0) >= 2);
 
-  return comparable && tradeTakes({ ours: defaultModel.stats, task, theirs: rival.stats });
+  return comparable && tradeTakes({ ours: defaultModel, task, theirs: rival });
 }
 
 function auditChain({

@@ -12,10 +12,12 @@ import newGoalInstructions from "./goal-tutor-new-goal.prompt.md";
 import instructions from "./goal-tutor-search.prompt.md";
 
 /**
- * On 8 cases (8 Nov 2026), Decider Flash V1.2 matched Jev on every one (EN 3/3, PT 5/5) at $0.0070
- * against $0.0385 per 1k, in 0.29 s p50 and 0.50 s p95 under shared load.
+ * On 13 search cases and 15 new-goal cases, each run 3 times (11 Dec 2026), Decider Flash V1.3 was
+ * right on every run (39/39 and 45/45) at $0.0077 per 1k, in 0.27 s p50 and 0.45 s p95. Flash V1.2
+ * missed a clinical definition asked without naming its society on every run (36/39); Jev was right
+ * on all at $0.042 per 1k, and Decider V1.2 too, but over the latency budget (1.31 s p50).
  */
-const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.2";
+const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.3";
 const THRESHOLD = 0.5;
 
 /**

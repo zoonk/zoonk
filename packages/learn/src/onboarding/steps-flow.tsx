@@ -1,7 +1,7 @@
 "use client";
 
 import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
-import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";

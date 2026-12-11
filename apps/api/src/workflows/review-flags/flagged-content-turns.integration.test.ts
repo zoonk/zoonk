@@ -110,6 +110,7 @@ describe("flagged content turns", () => {
 
     await expect(earlier.returnValue).resolves.toStrictEqual({
       drillsRewritten: 1,
+      itemsRewritten: 0,
       lessonsPulled: [],
     });
 
@@ -117,6 +118,7 @@ describe("flagged content turns", () => {
 
     await expect(rewrite.returnValue).resolves.toStrictEqual({
       drillsRewritten: 0,
+      itemsRewritten: 0,
       lessonsPulled: [],
     });
 

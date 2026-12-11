@@ -47,8 +47,19 @@ internal fun watchedValues(
         WatchedValue(name, value, previous, changed = previous != null && value != previous)
     }
 
-/** Before the first line when the first line itself is a pause. */
-internal fun firstStep(pauses: List<Pause>): Int = if (pauses.any { it.step == 0L }) -1 else 0
+/**
+ * Main's `firstStep`: before the first line when that line asks a question or reads input, so the learner sees it run.
+ * [readByStep] is [inputReadByStep] for the trace.
+ */
+internal fun firstStep(
+    pauses: List<Pause>,
+    input: List<String>,
+    readByStep: List<Int>,
+): Int {
+    val asksFirst = pauses.any { it.step == 0L }
+    val readsFirst = input.isNotEmpty() && (readByStep.firstOrNull() ?: 0) > 0
+    return if (asksFirst || readsFirst) -1 else 0
+}
 
 /** The pause stepping forward from [step] reaches, by its index: the first one there still without a prediction. */
 internal fun upcomingPause(
@@ -71,4 +82,24 @@ internal fun tracerAnswer(
 ): ActivityAnswer? {
     val keys = pauses.indices.map(Int::toString)
     return if (keys.all { it in predictions }) assignmentAnswer(keys.associateWith { predictions.getValue(it) }) else null
+}
+
+/** An input line at a step: read at an earlier one, read by this step's line, or still ahead. */
+enum class InputLineState { Read, ReadNow, Unread }
+
+/** Each of [lineCount] input lines at [step], from [readByStep] (how many the program has read after each step). */
+internal fun inputLineStates(
+    lineCount: Int,
+    readByStep: List<Int>,
+    step: Int,
+): List<InputLineState> {
+    val before = readByStep.getOrNull(step - 1) ?: 0
+    val now = readByStep.getOrNull(step) ?: 0
+    return List(lineCount) { index ->
+        when {
+            index < before -> InputLineState.Read
+            index < now -> InputLineState.ReadNow
+            else -> InputLineState.Unread
+        }
+    }
 }

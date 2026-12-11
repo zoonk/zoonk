@@ -77,12 +77,36 @@ function stepMismatch({
   return `${where} and shows ${wrong.name} = ${String(wrong.value)}${kept}, but running the code, ${real} there`;
 }
 
+export function inputLines(count: number): string {
+  return count === 1 ? "1 input line" : `${count} input lines`;
+}
+
+function readMismatch({
+  event,
+  index,
+  shown,
+  step,
+}: {
+  event: TraceStep;
+  index: number;
+  shown: number;
+  step: WrittenStep;
+}): string {
+  return `Step ${index + 1} is line ${step.line}, where running the code has read ${inputLines(event.read)}, but the steps up to it read ${inputLines(shown)}: the screen counts one line read for each input() or prompt() call on a listed step, so list every step that reads a line and read one line per call`;
+}
+
+/**
+ * `reads` is how many input lines the screen shows as read after each step; a step matches a run's
+ * line only when the run had read that many by then.
+ */
 export function findTraceMismatch({
   events,
+  reads,
   trace,
   watch,
 }: {
   events: readonly TraceStep[];
+  reads: readonly number[];
   trace: readonly WrittenStep[];
   watch: readonly string[];
 }): { index: number; message: string } | null {
@@ -99,16 +123,28 @@ export function findTraceMismatch({
     }
 
     const stepShown = shown[index] ?? [];
+    const read = reads[index] ?? 0;
+
+    const reached = (event: TraceStep, position: number) =>
+      position >= state.cursor &&
+      event.line === step.line &&
+      stepShown.every((item) => showsTruth(item, actualValue(event, watch, item.name)));
 
     const found = events.findIndex(
-      (event, position) =>
-        position >= state.cursor &&
-        event.line === step.line &&
-        stepShown.every((item) => showsTruth(item, actualValue(event, watch, item.name))),
+      (event, position) => reached(event, position) && event.read === read,
     );
 
     if (found !== -1) {
       return { cursor: found + 1, mismatch: null };
+    }
+
+    const readsOff = events.find((event, position) => reached(event, position));
+
+    if (readsOff) {
+      return {
+        cursor: state.cursor,
+        mismatch: { index, message: readMismatch({ event: readsOff, index, shown: read, step }) },
+      };
     }
 
     const message = stepMismatch({

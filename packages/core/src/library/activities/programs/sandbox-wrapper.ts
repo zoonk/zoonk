@@ -2,6 +2,8 @@ import "server-only";
 
 export const SANDBOX_STAGING_DIR = "/vercel/sandbox/runs";
 export const SANDBOX_WRAPPER_PATH = "/usr/local/bin/zoonk-code-run";
+/** The lines a program reads, staged beside its files; only the run reads them, never the build. */
+export const SANDBOX_STDIN_FILE = "stdin.txt";
 
 export const AS_LEARNER =
   "runuser -u learner -- env -i HOME=/home/learner USER=learner LOGNAME=learner PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TZ=UTC DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1";
@@ -52,6 +54,8 @@ case "$action" in
       echo 1 > "$jail/memory.oom.group"
     fi
     ooms=$(awk '/^oom_kill / { print $2 }' "$jail/memory.events")
+    stdin=/dev/null
+    if [[ "$action" == run && -f "$staged/${SANDBOX_STDIN_FILE}" ]]; then stdin="$staged/${SANDBOX_STDIN_FILE}"; fi
     # Open output sinks in the privileged shell, outside the learner's work directory.
     mkfifo "$staged/$action.stdout.pipe" "$staged/$action.stderr.pipe"
     head -c "$cap" < "$staged/$action.stdout.pipe" > "$staged/$action.stdout" &
@@ -61,7 +65,7 @@ case "$action" in
     set +e
     # Ubuntu's uutils timeout exits 124 after its kill; preserving the status reports SIGKILL as 137.
     timeout --preserve-status -s KILL "$limit" bash -c 'echo $$ > "$0/cgroup.procs" && exec "$@"' "$jail" \\
-      ${AS_LEARNER} "$@" </dev/null > "$staged/$action.stdout.pipe" 2> "$staged/$action.stderr.pipe"
+      ${AS_LEARNER} "$@" < "$stdin" > "$staged/$action.stdout.pipe" 2> "$staged/$action.stderr.pipe"
     status=$?
     set -e
     echo 1 > "$jail/cgroup.kill"

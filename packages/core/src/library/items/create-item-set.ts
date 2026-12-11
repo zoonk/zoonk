@@ -1,6 +1,7 @@
 import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Item, type ItemSet, type ItemSetKind, prisma } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
+import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { type SourceVersion, reconcileItemReviewFlags } from "../sources/content-review-flags";
 import { type KeyCheckedItem, type KeyedFormat } from "./check-item-keys";
 import { type RejectedItem } from "./create-items";
@@ -112,6 +113,12 @@ export async function createItemSet({
     });
 
     if (source) {
+      // A set can be the only thing written from a guideline, so it keeps the guideline checked.
+      await scheduleFreshnessChecks({
+        db: transaction,
+        targets: [{ kind: "source", sourceId: source.sourceId }],
+      });
+
       await reconcileItemReviewFlags(transaction, {
         itemIds: created.items.map((item) => item.id),
         source,

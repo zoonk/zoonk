@@ -5,6 +5,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
+import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
@@ -70,6 +71,8 @@ export type PlacementItemsParams = {
   targetLanguage?: string | null;
   examFormat?: ItemExamFormat | null;
   data?: readonly ConfirmedDataTable[];
+  /** Passages of the current edition of the guideline the skills rest on, tagged page by page. */
+  sources?: string | null;
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -204,6 +207,7 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
       formats,
       language: params.language,
       languageGoal: Boolean(params.targetLanguage),
+      sources: Boolean(params.sources),
       usedSituations: params.skills.some((skill) => skill.usedSituations?.length),
     }),
   });
@@ -228,7 +232,7 @@ ${formatItemSetting({ country, language, seed: getSituationSeed(skills), targetL
     EXAM_STYLE: ${examFormat?.style ?? "none"}
     SKILLS:
 ${formatSkills(skills)}
-${formatDataBlock(params.data)}`;
+${formatDataBlock(params.data)}${formatLessonDocuments({ sources: params.sources ?? undefined })}`;
 }
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the model names the skill before writing about it. */

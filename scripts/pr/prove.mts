@@ -36,7 +36,8 @@ that won't be kept proves a fix too.
   --email <address>   sign in as this seeded learner on both sides
   --persona <args>    sign in as a learner pnpm dev:persona <args> makes on each side, for steps
                       that change what the learner has
-  --video, --viewports <list> (phone,laptop), --schemes <list> (light), --app <name> (main)
+  --app <name>        the app to serve, capture and measure (main)
+  --video, --viewports <list> (phone,laptop), --schemes <list> (light)
                       as pnpm pr:capture
   --measure           measure the paths with pnpm verify:pages on each side instead of capturing
                       them; this branch's report compares itself with the base's
@@ -179,7 +180,10 @@ async function readRequest(values: Values, positionals: string[]): Promise<Reque
   const paths = printBase ? [] : positionals;
   const pictures = picturesOf(values, paths);
   const flags = values.pages?.split(/\s+/u).filter(Boolean) ?? [];
-  const measure = values.measure ? { email: values.email, flags, paths } : undefined;
+
+  const measure = values.measure
+    ? { app: values.app, email: values.email, flags, paths }
+    : undefined;
 
   if (!printBase && !values.test && !pictures && !measure) {
     throw new ProveError(2, `Name a test, paths or --steps.\n\n${USAGE}`);

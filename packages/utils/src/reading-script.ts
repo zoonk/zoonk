@@ -266,6 +266,10 @@ export function getScriptChoices({
 
 export const SCRIPT_NAMES: Record<ReadingScript, string> = { Cyrl: "Cyrillic", Latn: "Latin" };
 
+export function isReadingScript(value: string): value is ReadingScript {
+  return Object.hasOwn(SCRIPT_NAMES, value);
+}
+
 const SCRIPT_LETTER: Record<ReadingScript, RegExp> = {
   Cyrl: /\p{Script=Cyrillic}/u,
   Latn: /\p{Script=Latin}/u,

@@ -6,6 +6,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type FinishedGeneration, type TaskProvenance } from "../../provenance/task-provenance";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
+import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
@@ -107,6 +108,8 @@ export type GenerateItemsParams = {
   examFormat?: ItemExamFormat | null;
   usedSituations?: readonly string[];
   data?: readonly ConfirmedDataTable[];
+  /** Passages of the current edition of the guideline the skill rests on, tagged page by page. */
+  sources?: string | null;
   drawing?: ItemDrawing | null;
   /** Placement asks a skill's one typical question to tell whether the learner can already do it. */
   typical?: boolean;
@@ -178,7 +181,7 @@ ${formatItemSetting({ country: params.country, language: params.language, seed, 
     SKILL_EXAMPLE: ${skill.example ?? "none"}${fieldLine}
     EXAM: ${examFormat?.name ?? "none"}
     EXAM_STYLE: ${examFormat?.style ?? "none"}${formatWrongPenalty(params)}${formatPastQuestions(examFormat)}${formatUsedSituations({ indent: "    ", situations: usedSituations })}
-${formatDataBlock(params.data)}`;
+${formatDataBlock(params.data)}${formatLessonDocuments({ sources: params.sources ?? undefined })}`;
 }
 
 type WrittenItems = { items: GeneratedItem[]; requests: DrawingRequest[] };
@@ -285,6 +288,7 @@ export async function generateItems(params: GenerateItemsParams) {
       mock,
       numericEntry: format === "numeric" && describeEntry(params.examFormat?.entry) !== null,
       severalPicks: format === "multipleChoice" && picksSeveral(params.examFormat),
+      sources: Boolean(params.sources),
       usedSituations,
     }),
   });

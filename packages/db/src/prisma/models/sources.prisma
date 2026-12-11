@@ -53,6 +53,11 @@ model Source {
   /// Notice runs that failed after their retries since the page last changed; a change whose notice
   /// keeps failing isn't tried again until the page changes.
   noticeFailures     Int                  @default(0) @map("notice_failures")
+  /// The newer edition of the same document that replaced this one: lessons and practice sets
+  /// built on it are flagged and rewritten from the successor, and it's no longer checked.
+  replacedById       String?              @map("replaced_by_id") @db.Uuid
+  replacedBy         Source?              @relation("SourceReplacement", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces           Source[]             @relation("SourceReplacement")
   createdAt          DateTime             @default(now()) @map("created_at")
   updatedAt          DateTime             @default(now()) @updatedAt @map("updated_at")
   examBlueprints     ExamBlueprint[]
@@ -64,7 +69,7 @@ model Source {
   steps              Step[]
   stepSources        StepSource[]
   lessons            LessonSource[]
-  lawLookups         LawLookup[]
+  lookups            SourceLookup[]
   dataTables         DataTable[]
   uploads            SourceUpload[]
   releases           ProductRelease[]
@@ -77,19 +82,48 @@ model Source {
   @@index([nextCheckAt])
   @@index([ownerId])
   @@index([unnoticedChangedAt])
+  @@index([replacedById])
   @@map("sources")
 }
 
-/// One search for a law's official text answers every lesson that teaches it until it's 30 days
-/// old, including a null `source` when no acceptable text was found. `name` is normalized.
+enum SourceLookupKind {
+  law
+  guideline
+}
+
+/// One search for a law's official text or a clinical guideline's current edition answers every
+/// lesson and practice set that names it until it's 30 days old, including a null `source` when no
+/// acceptable text was found. `issuer` is the law's country code or the guideline's publisher, and
+/// it and `name` are normalized.
+model SourceLookup {
+  id         String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  kind       SourceLookupKind
+  issuer     String
+  /// The document's language, which can differ from the lessons'.
+  language   String           @db.VarChar(10)
+  name       String
+  sourceId   String?          @map("source_id") @db.Uuid
+  source     Source?          @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  /// The namer's official domains, queries and terms, so a later check can search for a newer
+  /// edition. A guideline keeps its first naming's. Null for law lookups carried over from before it
+  /// was kept.
+  searchPlan Json?            @map("search_plan")
+  checkedAt  DateTime         @map("checked_at")
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([kind, issuer, language, name], name: "lookupKey")
+  @@index([sourceId])
+  @@map("source_lookups")
+}
+
+/// Unused.
 model LawLookup {
   id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   country   String   @db.VarChar(2)
-  /// The official text's language, which can differ from the lessons'.
   language  String   @db.VarChar(10)
   name      String
   sourceId  String?  @map("source_id") @db.Uuid
-  source    Source?  @relation(fields: [sourceId], references: [id], onDelete: SetNull)
   checkedAt DateTime @map("checked_at")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
@@ -97,6 +131,7 @@ model LawLookup {
   @@unique([country, language, name], name: "lawKey")
   @@index([sourceId])
   @@map("law_lookups")
+  @@ignore
 }
 
 /// The current edition is metadata, so lessons and items carry over between editions. A blueprint

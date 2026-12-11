@@ -1,8 +1,8 @@
 import {
-  LEVEL_TEST_BLOCK_SIZE,
   type LanguageLevelTestView,
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
+import { LEVEL_TEST_BLOCK_SIZE } from "@zoonk/core/language/level-test/level-test-size";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 
 export type ReadyLevelTest = Extract<LanguageLevelTestView, { status: "ready" }>;

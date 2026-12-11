@@ -5,17 +5,10 @@ import {
   type LessonQuestionResource,
   type LessonQuestionThreadResource,
   type TutorTarget,
-  createdLessonQuestionSchema,
-  lessonQuestionResourceSchema,
-  lessonQuestionThreadResponseSchema,
 } from "@zoonk/core/lesson-questions/contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
-import {
-  type LessonQuestionUsageRefusal,
-  getRefusalError,
-  isRefusal,
-} from "./lesson-question-usage";
+import { type LessonQuestionUsageRefusal, isRefusal } from "./lesson-question-usage";
 import { getTutorQuestionsPath } from "./tutor-questions-path";
 
 export type LessonQuestionConnection = {
@@ -56,7 +49,8 @@ export async function getApiError(response: Response): Promise<LessonQuestionApi
   }
 
   if (isRefusal(response)) {
-    return getRefusalError(response);
+    const { data: refusal } = await safeAsync(() => import("./lesson-question-refusal"));
+    return refusal ? refusal.getRefusalError(response) : { kind: "unknown" };
   }
 
   if (response.status === HTTP_STATUS_NOT_FOUND) {
@@ -116,6 +110,11 @@ export function questionUrl({
   return new URL(`/v1/questions/${encodeURIComponent(questionId)}`, connection.apiUrl);
 }
 
+/** The answers' checks load with a request, so a page with an Ask button doesn't carry them. */
+function loadChecks() {
+  return safeAsync(() => import("./lesson-question-checks"));
+}
+
 async function getJsonHeaders(connection: LessonQuestionConnection) {
   return { ...(await connection.getHeaders()), "Content-Type": "application/json" };
 }
@@ -133,6 +132,8 @@ export async function getLessonQuestionThreadRequest({
 } & GetLessonQuestionThreadInput): Promise<
   LessonQuestionApiResult<LessonQuestionThreadResource | null>
 > {
+  const checks = loadChecks();
+
   const { data: response, error } = await safeAsync(async () =>
     getConnectionFetch(connection)(
       questionsUrl({ connection, contextKind, cursor, mistakeId, stepId, target }),
@@ -149,9 +150,10 @@ export async function getLessonQuestionThreadRequest({
   }
 
   const { data: body, error: bodyError } = await safeAsync<unknown>(() => response.json());
-  const parsed = lessonQuestionThreadResponseSchema.safeParse(body);
+  const { data: loaded } = await checks;
+  const parsed = loaded?.lessonQuestionThreadResponseSchema.safeParse(body);
 
-  if (bodyError || !parsed.success) {
+  if (bodyError || !parsed?.success) {
     return { error: { kind: "unknown" }, status: "error" };
   }
 
@@ -167,6 +169,8 @@ export async function createLessonQuestionRequest({
   input: CreateLessonQuestionInput;
   target: TutorTarget;
 }): Promise<LessonQuestionApiResult<CreatedLessonQuestion>> {
+  const checks = loadChecks();
+
   const { data: response, error } = await safeAsync(async () =>
     getConnectionFetch(connection)(questionsUrl({ connection, target }), {
       body: JSON.stringify(input),
@@ -185,9 +189,10 @@ export async function createLessonQuestionRequest({
   }
 
   const { data: body, error: bodyError } = await safeAsync<unknown>(() => response.json());
-  const parsed = createdLessonQuestionSchema.safeParse(body);
+  const { data: loaded } = await checks;
+  const parsed = loaded?.createdLessonQuestionSchema.safeParse(body);
 
-  if (bodyError || !parsed.success) {
+  if (bodyError || !parsed?.success) {
     return { error: { kind: "unknown" }, status: "error" };
   }
 
@@ -204,6 +209,8 @@ export async function getLessonQuestionRequest({
   signal?: AbortSignal;
 }): Promise<LessonQuestionApiResult<LessonQuestionResource>> {
   const url = questionUrl({ connection, questionId });
+
+  const checks = loadChecks();
 
   const { data: response, error } = await safeAsync(async () =>
     getConnectionFetch(connection)(url, {
@@ -222,9 +229,10 @@ export async function getLessonQuestionRequest({
   }
 
   const { data: body, error: bodyError } = await safeAsync<unknown>(() => response.json());
-  const parsed = lessonQuestionResourceSchema.safeParse(body);
+  const { data: loaded } = await checks;
+  const parsed = loaded?.lessonQuestionResourceSchema.safeParse(body);
 
-  if (bodyError || !parsed.success) {
+  if (bodyError || !parsed?.success) {
     return { error: { kind: "unknown" }, status: "error" };
   }
 

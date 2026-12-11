@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { holdScripts } from "@zoonk/e2e/hydration";
+import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
@@ -137,13 +137,35 @@ test.describe("A goal sent with the learner's material", () => {
   });
 });
 
-test("a syllabus pasted in the Plan's box before its code arrives opens Start with it as material, not as the goal", async ({
+test("a syllabus pasted in the Plan's box before its code arrives stays put, then opens Start as material, not as the goal", async ({
+  userWithoutProgress: page,
+}) => {
+  const release = await holdScripts(page);
+
+  await page.goto("/plan", { waitUntil: "domcontentloaded" });
+  const field = page.getByRole("textbox", { name: "I want to" });
+  await pasteInto(field, LONG_NOTES);
+  await release();
+  await expectHydrated(field);
+
+  await expect(page).toHaveURL(/\/plan$/u);
+  await expect(field).toHaveValue(LONG_NOTES);
+
+  await page.getByRole("button", { name: "Build my plan" }).click();
+
+  await expect(page).toHaveURL(/\/start$/u);
+  await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
+  await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue("");
+});
+
+test("a syllabus pasted in the Plan's box and sent before its code arrives opens Start with it as material", async ({
   userWithoutProgress: page,
 }) => {
   const release = await holdScripts(page);
 
   await page.goto("/plan", { waitUntil: "domcontentloaded" });
   await pasteInto(page.getByRole("textbox", { name: "I want to" }), LONG_NOTES);
+  await page.getByRole("button", { name: "Build my plan" }).click();
   await release();
 
   await expect(page).toHaveURL(/\/start$/u);

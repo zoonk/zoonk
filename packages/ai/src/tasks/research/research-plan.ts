@@ -35,7 +35,7 @@ const schema = z.object({
 
 export type ExamResearchPlan = z.infer<typeof schema>;
 
-export type ResearchTopic = Exclude<ChangingFactsTopic, "none"> | "syllabus";
+export type ResearchTopic = Exclude<ChangingFactsTopic, "none"> | "guideline" | "syllabus";
 
 export type ResearchSearchPlan = Pick<
   ExamResearchPlan,

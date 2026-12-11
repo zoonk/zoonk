@@ -2,7 +2,7 @@
 
 import { type MemoryFactView } from "@zoonk/core/memory/memory-contract";
 import { MAX_MEMORY_STATEMENT_LENGTH } from "@zoonk/core/memory/memory-limits";
-import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,

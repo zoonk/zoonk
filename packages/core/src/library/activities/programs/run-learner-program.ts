@@ -134,6 +134,7 @@ async function claimRun({
   const row = await transaction.codeRun.create({
     data: {
       id,
+      input: input.input ?? [],
       language: input.language,
       requestId: input.requestId,
       sandboxName: `run-${id}`,
@@ -177,6 +178,7 @@ async function attemptRun({
   const executed = await safeAsync(() =>
     executeSandboxProgram({
       ...input,
+      input: input.input ?? [],
       onPhase: (phase) => {
         started = true;
         onPhase(phase);

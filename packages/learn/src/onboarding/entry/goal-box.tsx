@@ -5,7 +5,7 @@ import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { takeKeptPastes } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useId, useState } from "react";
+import { useEffectEvent, useId, useLayoutEffect, useState } from "react";
 import {
   GoalField,
   GoalFieldExample,
@@ -39,7 +39,9 @@ function toPaste(field: HTMLTextAreaElement, transfer: DataTransfer): GoalPaste 
 
 /**
  * Each text pasted into `field` before the page's code arrived goes to `onPaste` as a paste would,
- * with the words typed around it. Returns the words left once it took any, or null.
+ * with the words typed around it. One edited since is plain words, unless the words are still past
+ * the goal's limit, which only that paste could have taken them. Returns the words left once it
+ * took any, or null.
  */
 export function takeEarlyPastes({
   field,
@@ -58,36 +60,59 @@ export function takeEarlyPastes({
     }
   }
 
+  if (words === null && field.value.trim().length > MAX_GOAL_PROMPT_LENGTH) {
+    return onPaste({ files: [], selectionLength: 0, text: field.value, words: "" }) ? "" : null;
+  }
+
   return words;
 }
 
 /**
  * The limit stays out of the server's HTML: a browser cuts a paste at `maxLength` before the page's
- * code arrives. What was pasted then goes to `onPaste` as a paste would, and the words typed stay.
+ * code arrives. What was pasted then goes to `onPaste` as a paste would, and the words typed stay:
+ * at once in a box that keeps material, and when the words are sent in a box without room for it
+ * (the Plan's, the buddy's), which carries it to Start.
  */
-function useWordsLimit({
+function useEarlyPaste({
   goal,
+  keepsMaterial,
   onPaste,
 }: {
   goal: Pick<GoalAction, "field" | "replace">;
+  keepsMaterial: boolean;
   onPaste?: GoalPasteHandler;
 }) {
   const mounted = useIsMounted();
 
-  const takeEarlyPaste = useEffectEvent(() => {
+  const takeEarlyPaste = () => {
     const field = goal.field.ref.current;
-    const words = field && onPaste ? takeEarlyPastes({ field, onPaste }) : null;
+    return field && onPaste ? takeEarlyPastes({ field, onPaste }) : null;
+  };
+
+  // Before a tap made while the page loaded is replayed, so that send finds the material.
+  const keepEarlyPaste = useEffectEvent(() => {
+    const words = keepsMaterial ? takeEarlyPaste() : null;
 
     if (words !== null) {
       goal.replace(words);
     }
   });
 
-  useEffect(() => {
-    takeEarlyPaste();
+  useLayoutEffect(() => {
+    keepEarlyPaste();
   }, []);
 
-  return mounted ? MAX_GOAL_PROMPT_LENGTH : undefined;
+  /** On send: true when an early paste went on, so the words aren't sent as a goal. */
+  const sendEarlyPaste = () => {
+    if (takeEarlyPaste() === null) {
+      return false;
+    }
+
+    goal.replace("");
+    return true;
+  };
+
+  return { maxLength: mounted ? MAX_GOAL_PROMPT_LENGTH : undefined, sendEarlyPaste };
 }
 
 /** A page that draws the box in its own look names its parts' classes. */
@@ -144,11 +169,21 @@ export function ComposerBox({
   const inputId = useId();
   const exampleId = useId();
   const [dragging, setDragging] = useState(false);
-  const maxLength = useWordsLimit({ goal, onPaste });
+
+  const { maxLength, sendEarlyPaste } = useEarlyPaste({
+    goal,
+    keepsMaterial: material !== undefined,
+    onPaste,
+  });
 
   return (
     <GoalField
-      action={goal.action}
+      // A press made while the page loaded is replayed into the action, not `onSubmit`.
+      action={(data) => {
+        if (readOnly || !sendEarlyPaste()) {
+          goal.action(data);
+        }
+      }}
       aria-busy={readOnly || undefined}
       className={cn(
         "data-dragging:inset-ring-ring data-dragging:ring-ring/50 @container grid grid-cols-[minmax(0,1fr)_auto] data-dragging:ring-[3px]",
@@ -156,6 +191,8 @@ export function ComposerBox({
       )}
       data-dragging={dragging || undefined}
       id={id}
+      // Words that arrived before the limit did can be past it; sending them carries them to Start.
+      noValidate
       onDragLeave={(event) => {
         const into = event.relatedTarget;
 

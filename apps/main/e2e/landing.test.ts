@@ -56,20 +56,30 @@ test.describe("Home page", () => {
     await expect(field).toHaveValue("pass my bio exam on May 12");
   });
 
-  test("a syllabus pasted before the page's code arrives opens Start with it whole as material, beside the words typed then", async ({
+  test("a syllabus pasted before the page's code arrives stays put, then opens Start whole as material, beside the words typed with it", async ({
     page,
   }) => {
     const release = await holdScripts(page);
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    const field = page.getByRole("main").getByRole("textbox", { name: "I want to" });
+    const main = page.getByRole("main");
+    const field = main.getByRole("textbox", { name: "I want to" });
     await field.fill("pass my bio exam on May 12");
     await pasteInto(field, LONG_NOTES);
     await release();
+    await expectHydrated(field);
+
+    await expect(page).toHaveURL(/\/$/u);
+    await expect(field).toHaveValue(/^pass my bio exam on May 12/u);
+
+    await main.getByRole("button", { name: "Build my plan" }).click();
 
     await expect(page).toHaveURL(/\/start$/u);
     await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
-    await expect(field).toHaveValue("pass my bio exam on May 12");
+
+    await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(
+      "pass my bio exam on May 12",
+    );
   });
 });
 

@@ -4,7 +4,7 @@ import {
   writingResultSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
-import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document-schema";
 import { mockAnswerSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import { MOCK_CHECKLIST } from "@zoonk/core/exams/mocks/mock-checklist";
 import {
@@ -17,7 +17,7 @@ import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/sp
 import { passMarksSchema } from "@zoonk/core/library/exams/pass-marks";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { milestoneSchema, missionMomentSchema } from "@zoonk/core/sessions/completion-contract";
-import { reachedSchema } from "@zoonk/core/sessions/reached";
+import { reachedSchema } from "@zoonk/core/sessions/reached-schema";
 import { MistakeCause } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

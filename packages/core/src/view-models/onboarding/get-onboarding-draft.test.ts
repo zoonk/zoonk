@@ -5,7 +5,7 @@ import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-draft
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
-import { getTargetDateBounds } from "../../plans/target-date-range";
+import { getTargetDateBounds } from "../../plans/target-date-bounds";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { getOnboardingDraft } from "./get-onboarding-draft";
 

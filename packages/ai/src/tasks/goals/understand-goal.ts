@@ -16,12 +16,15 @@ import { type RawGoalUnderstanding } from "./understood-goal";
 export type { GoalUnderstanding, UnderstoodGoal } from "./understood-goal";
 
 /**
- * The first wait a new learner sees: Flash Lite passed every check on 53 of 58 goals in 1.59 s p50
- * at $1.41/1k (stored current-prompt run), Luna at minimal reasoning on 55 in 3.98 s at $0.16/1k,
- * and Haiku 5.5 without reasoning on 46, dropping a learner's second goal (8 Nov 2026).
+ * The first wait a new learner sees, within 3 s at p50 and 5 s at p95. Ten runs of 190 goals at
+ * the priority tier this call runs at (11 Dec 2026): Luna at minimal reasoning failed a check on 70
+ * of 1,900 in 2.46 s p50 at $0.40/1k; Flash Lite on 175 in 1.45 s at $2.92/1k, dropping a named
+ * specialty and moving on unrelated goals with each prompt edit. At minimal, as the chain sends
+ * them, Flash Lite failed 59 of 570 (three runs) and Haiku 5.5 68.
  */
-const defaultModel = "google/gemini-3.5-flash-lite";
-const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
+const defaultModel = "openai/gpt-6-luna";
+const defaultReasoning: Reasoning = "minimal";
+const fallbackModels = ["google/gemini-3.5-flash-lite", "anthropic/claude-haiku-5.5"] as const;
 
 /**
  * Flat, so every provider's structured output reads it the same way. Text and lists the words don't
@@ -174,7 +177,14 @@ ${formatUntrustedInput(toUntrustedFields(input))}
 
 /** Targets are the learner's own; nothing here is a promise. */
 export async function understandGoal(params: UnderstandGoalParams) {
-  const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
+  const {
+    analytics,
+    model = defaultModel,
+    reasoning = defaultReasoning,
+    serviceTier,
+    useFallback = true,
+  } = params;
+
   const userPrompt = buildUserPrompt(params);
 
   const systemPrompt = getSystemPrompt({

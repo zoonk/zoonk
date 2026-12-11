@@ -1,9 +1,9 @@
 import {
-  COMPLETED_LESSON_PAGE_SIZE,
   completedLessonFilterSchema,
   completedLessonListInputSchema,
   completedLessonSchema,
 } from "@zoonk/core/completed-lessons/contract";
+import { COMPLETED_LESSON_PAGE_SIZE } from "@zoonk/core/completed-lessons/page-size";
 import { z } from "zod";
 import { paginationSchema } from "./common";
 

@@ -50,6 +50,14 @@ const WORDS = [
   "tribunal supremo constitucional jurisprudencia contrato examen convocatoria oposiciones temario",
   "suprema corte nación amparo admisión ingreso aciertos reactivos guía",
   "fecha plazo requisitos",
+  "diretriz diretrizes recomendação recomendações recomenda critério critérios definição consenso",
+  "sociedade ministério saúde protocolo protocolos rastreamento diagnóstico tratamento conduta",
+  "investigação avaliação primeira linha",
+  "guideline guidelines recommendation recommendations recommends criteria criterion definition",
+  "consensus society association committee opinion practice bulletin health ministry",
+  "threshold screening diagnosis treatment management evaluation first line",
+  "guía guías recomendación recomendaciones criterio criterios definición consenso sociedad",
+  "ministerio salud protocolo diagnóstico tratamiento",
 ] as const;
 
 /** The words that name a reference, so a number right after one is the reference's own. */
@@ -72,6 +80,18 @@ const ACRONYMS = [
   "unam ipn ceneval exani egel enarm scjn",
 ] as const;
 
+const HEALTH_BODIES = [
+  "asrm acog eshre rcog figo nice who oms opas paho cdc fda nih uspstf aha acc esc ada eular acr",
+  "kdigo gina gold idsa febrasgo sbc sbd sbp sbem anvisa cfm",
+] as const;
+
+/** Words a law or an exam query never needs, so a query with one asks about clinical care. */
+const CLINICAL_WORDS = [
+  "diretriz diretrizes rastreamento diagnóstico diagnósticos",
+  "guideline guidelines screening diagnosis diagnostic",
+  "guía guías tamizaje diagnóstico",
+] as const;
+
 /** A law's subdivisions are numbered in Roman numerals ("inciso IV"). */
 const ROMAN_NUMERALS =
   "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx" as const;
@@ -89,6 +109,7 @@ export const SEARCH_TERMS = toSet([
   ...QUALIFIERS,
   ...WORDS,
   ...ACRONYMS,
+  ...HEALTH_BODIES,
   ROMAN_NUMERALS,
 ]);
 
@@ -100,3 +121,7 @@ export const SEARCH_MODIFIERS = toSet([...QUALIFIERS, ROMAN_NUMERALS]);
 export const SEARCH_REFERENCE_WORDS = toSet(REFERENCE_WORDS);
 
 export const SEARCH_LAW_WORDS = toSet(LAW_WORDS);
+
+export const SEARCH_HEALTH_BODIES = toSet(HEALTH_BODIES);
+
+export const SEARCH_CLINICAL_WORDS = toSet(CLINICAL_WORDS);

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SOURCE_READ_STATUSES } from "./source-read-status";
 
 const BYTES_PER_MB = 1024 * 1024;
 
@@ -51,7 +52,7 @@ export function isSourceUploadContentType(value: string): value is SourceUploadC
 }
 
 export const sourceReadStatusSchema = z
-  .enum(["reading", "readable", "unreadable"])
+  .enum(SOURCE_READ_STATUSES)
   .meta({
     description:
       "Whether the source is still being read, has readable text, or has no readable text",
@@ -74,6 +75,7 @@ const SOURCE_TOPICS = [
   "data",
   "dataArtifact",
   "exam",
+  "guideline",
   "product",
   "regulation",
   "software",
@@ -85,11 +87,21 @@ export type SourceTopic = (typeof SOURCE_TOPICS)[number];
 /** Syllabi are reused for a year, and an exam's notice is checked with its blueprint. */
 export function hasOwnFreshnessChecks(topic: SourceTopic): boolean {
   return (
-    topic === "data" || topic === "dataArtifact" || topic === "regulation" || topic === "software"
+    topic === "data" ||
+    topic === "dataArtifact" ||
+    topic === "guideline" ||
+    topic === "regulation" ||
+    topic === "software"
   );
 }
 
 export const sourceStructureSchema = z.object({
+  /**
+   * A guideline's edition when its title doesn't name it, as research read it in this text. Kept out
+   * of the title because a publisher can revise a guideline at the same address, and a reading of
+   * new text drops it.
+   */
+  edition: z.string().optional(),
   images: z.number().int().nonnegative(),
   mixedPdf: z.literal(true).optional(),
   pages: z.number().int().nonnegative().nullable(),
@@ -98,3 +110,9 @@ export const sourceStructureSchema = z.object({
 });
 
 export type SourceStructure = z.infer<typeof sourceStructureSchema>;
+
+/** The title a writer, tutor or learner reads, with the edition of the text stored under it. */
+export function toSourceTitle(source: { structure: unknown; title: string }): string {
+  const edition = sourceStructureSchema.safeParse(source.structure).data?.edition;
+  return edition ? `${source.title} (${edition})` : source.title;
+}

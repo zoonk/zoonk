@@ -28,6 +28,7 @@
     "./questions/example-tutor": "./src/questions/example-tutor.ts",
     "./questions/item-tutor": "./src/questions/item-tutor.tsx",
     "./questions/lesson-question-markdown": "./src/questions/lesson-question-markdown.tsx",
+    "./questions/lesson-question-refusal": "./src/questions/lesson-question-refusal.ts",
     "./questions/lesson-question-usage": "./src/questions/lesson-question-usage.ts",
     "./questions/styles.css": "./src/questions/styles.css",
     "./questions/tutor-conversation": "./src/questions/tutor-conversation.tsx",

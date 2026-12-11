@@ -16,7 +16,7 @@ import {
 } from "@zoonk/learn/onboarding/entry/goal-field";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useExtracted } from "next-intl";
-import { type ReactNode, useEffect, useEffectEvent, useId, useRef, useTransition } from "react";
+import { type ReactNode, useId, useRef, useTransition } from "react";
 import { PageStartMark } from "./page-start";
 
 /** Writes an example into a goal box as if typed, so the visitor can send it or change it first. */
@@ -76,21 +76,6 @@ export function GoalForm({
   const [sending, startSending] = useTransition();
   const reset = useResetWhenDone();
 
-  // A paste made before the page's code arrived goes on as one would, with the words typed beside it.
-  // It loads Start as a new page: a router push this early races the links' prefetch of Start, and
-  // the router can keep the prefetched skeleton for good.
-  const takeEarlyPaste = useEffectEvent(() => {
-    const field = fieldRef.current;
-
-    if (field && takeEarlyPastes({ field, onPaste: carryPastedMaterial }) !== null) {
-      globalThis.location.assign(action);
-    }
-  });
-
-  useEffect(() => {
-    takeEarlyPaste();
-  }, []);
-
   return (
     <div className="st-bar" key={reset.key}>
       <PageStartMark />
@@ -100,21 +85,26 @@ export function GoalForm({
         className="st-bar-form"
         id={id}
         method="get"
-        // With scripts an empty press focuses the box instead of the browser's own warning.
+        // With scripts the press checks the words itself: an empty one focuses the box, and a paste made before then can be past the limit.
         noValidate={mounted}
         onSubmit={(event) => {
           event.preventDefault();
-          const goal = fieldRef.current?.value.trim() ?? "";
+          const field = fieldRef.current;
+          const goal = field?.value.trim() ?? "";
 
-          if (!goal) {
-            fieldRef.current?.focus();
+          if (!field || !goal) {
+            field?.focus();
             return;
           }
 
-          if (!sending) {
-            reset.done();
-            startSending(() => send(goal));
+          if (sending) {
+            return;
           }
+
+          // What was pasted before the page's code arrived stayed in the box; sent, it goes on as a paste would, with the words typed beside it.
+          const carried = takeEarlyPastes({ field, onPaste: carryPastedMaterial }) !== null;
+          reset.done();
+          startSending(() => (carried ? router.push("/start") : send(goal)));
         }}
       >
         <div className="st-bar-say">

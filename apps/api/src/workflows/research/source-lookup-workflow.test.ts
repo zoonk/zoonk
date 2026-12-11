@@ -5,13 +5,16 @@ import {
   type FoundSourceDocument,
   findOfficialSources,
 } from "@zoonk/ai/tasks/research/find-official-sources";
-import { readLawLookup, recordLawLookup } from "@zoonk/core/library/sources/law-sources";
+import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
+import { type SourceToLookUp } from "@zoonk/core/library/sources/source-lookup-identity";
+import { readSourceLookup, recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
 import { prisma } from "@zoonk/db";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
-import { type LawToLookUp, lawSourceWorkflow } from "./law-source-workflow";
+import { sourceLookupWorkflow } from "./source-lookup-workflow";
 
 const LAW_TEXT = [
   "LEI Nº 12.813, DE 16 DE MAIO DE 2013",
@@ -21,15 +24,30 @@ const LAW_TEXT = [
   "Art. 5º Configura conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal:",
 ].join("\n");
 
-function lawToLookUp(): LawToLookUp {
+function lawToLookUp(): SourceToLookUp {
   const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;
 
   return {
-    country: "BR",
+    issuer: "BR",
+    kind: "law",
     language: "pt",
     name: `Lei ${word}`,
     officialDomains: ["planalto.gov.br", "camara.leg.br"],
     queries: [`lei ${word} texto compilado`],
+    searchTerms: [word],
+  };
+}
+
+function guidelineToLookUp(): SourceToLookUp {
+  const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;
+
+  return {
+    issuer: "ASRM",
+    kind: "guideline",
+    language: "en",
+    name: `Recurrent pregnancy loss ${word}`,
+    officialDomains: ["asrm.org"],
+    queries: [`asrm recurrent pregnancy loss ${word}`],
     searchTerms: [word],
   };
 }
@@ -78,7 +96,7 @@ function fetchedUrls(): string[] {
   return vi.mocked(fetch).mock.calls.flatMap(([url]) => (typeof url === "string" ? [url] : []));
 }
 
-describe(lawSourceWorkflow, () => {
+describe(sourceLookupWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) =>
       taskResult({ subjects: subjects.map(() => ({ terms: [randomUUID().slice(0, 8)] })) }),
@@ -105,9 +123,9 @@ describe(lawSourceWorkflow, () => {
     servePages({ [camara.url]: LAW_TEXT, [mirror.url]: LAW_TEXT, [summary.url]: LAW_TEXT });
     judgeAsLaw((url) => url === camara.url);
 
-    await lawSourceWorkflow({ law });
+    await sourceLookupWorkflow({ source: law });
 
-    const lookup = await readLawLookup(law);
+    const lookup = await readSourceLookup(law);
     const source = await prisma.source.findUniqueOrThrow({ where: { id: lookup?.sourceId ?? "" } });
 
     expect(source).toMatchObject({
@@ -139,9 +157,9 @@ describe(lawSourceWorkflow, () => {
     servePages({ [official.url]: LAW_TEXT });
     judgeAsLaw((url) => url === official.url || url === mirror.url);
 
-    await lawSourceWorkflow({ law });
+    await sourceLookupWorkflow({ source: law });
 
-    const lookup = await readLawLookup(law);
+    const lookup = await readSourceLookup(law);
     const source = await prisma.source.findUniqueOrThrow({ where: { id: lookup?.sourceId ?? "" } });
 
     expect(source.url).toBe(official.url);
@@ -155,16 +173,16 @@ describe(lawSourceWorkflow, () => {
     servePages({ [index.url]: `Legislação. Veja: ${LAW_TEXT}` });
     judgeAsLaw(() => false);
 
-    await lawSourceWorkflow({ law });
+    await sourceLookupWorkflow({ source: law });
 
-    await expect(readLawLookup(law)).resolves.toStrictEqual({ sourceId: null });
+    await expect(readSourceLookup(law)).resolves.toStrictEqual({ sourceId: null });
   });
 
   it("answers from a lookup made in the last 30 days without searching", async () => {
     const law = lawToLookUp();
-    await recordLawLookup({ law, sourceId: null });
+    await recordSourceLookup({ source: law, sourceId: null });
 
-    await lawSourceWorkflow({ law });
+    await sourceLookupWorkflow({ source: law });
 
     expect(findOfficialSources).not.toHaveBeenCalled();
     expect(decideLibraryIdentity).not.toHaveBeenCalled();
@@ -185,9 +203,9 @@ describe(lawSourceWorkflow, () => {
 
     judgeAsLaw((url) => url === stored.url);
 
-    await lawSourceWorkflow({ law });
+    await sourceLookupWorkflow({ source: law });
 
-    await expect(readLawLookup(law)).resolves.toStrictEqual({ sourceId: stored.id });
+    await expect(readSourceLookup(law)).resolves.toStrictEqual({ sourceId: stored.id });
     expect(decideLibraryIdentity).toHaveBeenCalledOnce();
     expect(findOfficialSources).not.toHaveBeenCalled();
   });
@@ -196,7 +214,106 @@ describe(lawSourceWorkflow, () => {
     const law = lawToLookUp();
     vi.mocked(findOfficialSources).mockRejectedValue(new Error("Search provider unavailable"));
 
-    await expect(lawSourceWorkflow({ law })).rejects.toThrow("Search provider unavailable");
-    await expect(readLawLookup(law)).resolves.toStrictEqual({ sourceId: null });
+    await expect(sourceLookupWorkflow({ source: law })).rejects.toThrow(
+      "Search provider unavailable",
+    );
+
+    await expect(readSourceLookup(law)).resolves.toStrictEqual({ sourceId: null });
+  });
+
+  it("replaces a guideline's stored edition everywhere when a recheck finds a newer one", async () => {
+    const guideline = guidelineToLookUp();
+
+    const [old, lesson] = await Promise.all([
+      sourceFixture({
+        extractedText:
+          "Recurrent pregnancy loss: a committee opinion (2012). Two clinical pregnancies.",
+        language: "en",
+        readVersion: 1,
+        structure: { images: 0, pages: null, topic: "guideline" },
+        title: "Evaluation and treatment of recurrent pregnancy loss (2012)",
+        url: `https://www.asrm.org/${randomUUID()}`,
+      }),
+      libraryLessonFixture(),
+    ]);
+
+    await recordSourceLookup({ source: guideline, sourceId: old.id });
+
+    await Promise.all([
+      prisma.sourceLookup.updateMany({
+        data: { checkedAt: new Date(Date.now() - 31 * 86_400_000) },
+        where: { sourceId: old.id },
+      }),
+      prisma.lessonSource.create({
+        data: {
+          articles: [],
+          lessonId: lesson.id,
+          searchTerms: [...guideline.searchTerms],
+          sourceId: old.id,
+        },
+      }),
+    ]);
+
+    const newer = lawAddress({
+      documentType: "other",
+      publisher: "ASRM",
+      title: "Recurrent pregnancy loss: a committee opinion (2026)",
+      url: `https://www.asrm.org/practice-guidance/${randomUUID()}`,
+    });
+
+    findAddresses([lawAddress({ url: old.url ?? "" }), newer]);
+
+    servePages({
+      [newer.url]:
+        "Recurrent pregnancy loss: a committee opinion (2026). Ultrasound is not required.",
+    });
+
+    judgeAsLaw((url) => url === newer.url);
+
+    vi.mocked(generateSourceChangeNotice).mockResolvedValue(
+      taskResult({ message: "A newer edition replaced this guideline." }),
+    );
+
+    await sourceLookupWorkflow({ source: guideline });
+
+    const lookup = await readSourceLookup(guideline);
+
+    const [replaced, link] = await Promise.all([
+      prisma.source.findUniqueOrThrow({ where: { id: old.id } }),
+      prisma.lessonSource.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+    ]);
+
+    expect(lookup?.sourceId).not.toBe(old.id);
+    expect(replaced.replacedById).toBe(lookup?.sourceId);
+    expect(link.sourceId).toBe(lookup?.sourceId);
+
+    expect(
+      vi.mocked(decideLibraryIdentity).mock.calls.at(-1)?.[0].subject.item.description,
+    ).toContain("Evaluation and treatment of recurrent pregnancy loss (2012)");
+  });
+
+  it("keeps a guideline's stored edition when a recheck finds no newer one", async () => {
+    const guideline = guidelineToLookUp();
+
+    const old = await sourceFixture({
+      extractedText: "Recurrent pregnancy loss: a committee opinion (2026).",
+      language: "en",
+      structure: { images: 0, pages: null, topic: "guideline" },
+      url: `https://www.asrm.org/${randomUUID()}`,
+    });
+
+    await recordSourceLookup({ source: guideline, sourceId: old.id });
+
+    await prisma.sourceLookup.updateMany({
+      data: { checkedAt: new Date(Date.now() - 31 * 86_400_000) },
+      where: { sourceId: old.id },
+    });
+
+    findAddresses([]);
+
+    await sourceLookupWorkflow({ source: guideline });
+
+    await expect(readSourceLookup(guideline)).resolves.toStrictEqual({ sourceId: old.id });
+    expect(generateSourceChangeNotice).not.toHaveBeenCalled();
   });
 });

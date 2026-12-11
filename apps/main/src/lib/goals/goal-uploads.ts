@@ -5,13 +5,10 @@ import {
   GUEST_MAX_UPLOAD_BYTES,
   type GuestMaterialBound,
 } from "@zoonk/core/library/sources/guest-material-bounds";
-import {
-  type SourceReadStatus,
-  sourceReadStatusSchema,
-} from "@zoonk/core/library/sources/source-contract";
+import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
+import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
-import { getUsageRefusal } from "@zoonk/player/questions/lesson-question-usage";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
@@ -25,9 +22,8 @@ const UPLOAD_ACCESS = "private";
 const UPLOAD_TOKENS_PATH = "/v1/uploads/tokens";
 
 function toReadStatus(source: unknown): SourceReadStatus | null {
-  return (
-    sourceReadStatusSchema.safeParse(isJsonObject(source) ? source.readStatus : null).data ?? null
-  );
+  const readStatus = isJsonObject(source) ? source.readStatus : null;
+  return isSourceReadStatus(readStatus) ? readStatus : null;
 }
 
 const GUEST_BOUNDS = new Set<unknown>(["characters", "pages"] satisfies GuestMaterialBound[]);
@@ -70,7 +66,12 @@ async function toOutcome({
     return { bound, status: "overBound", title };
   }
 
-  const refusal = getUsageRefusal(body);
+  // Only a refused upload reads its limit, so that reader loads with the refusal.
+  const { data: refusals } = await safeAsync(
+    () => import("@zoonk/player/questions/lesson-question-refusal"),
+  );
+
+  const refusal = refusals?.getUsageRefusal(body);
 
   if (refusal?.kind === "usageLimit") {
     const { availableAt, period, tier } = refusal;

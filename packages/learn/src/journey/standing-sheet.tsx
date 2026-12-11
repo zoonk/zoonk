@@ -11,7 +11,7 @@ import { SheetHeader } from "../_components/sheet-header";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { useLanguageNameInSentence } from "../_utils/use-language-name";
 import { type CallStartOutcome } from "../language/conversation/use-call-start";
-import { SpeakingPracticeRow } from "../language/exam-speaking/speaking-practice-screen";
+import { SpeakingPracticeRow } from "../language/exam-speaking/speaking-practice-row";
 import { CanDoList } from "../language/progress/can-do-list";
 import { SkillLevelsCard } from "../language/progress/skill-levels-card";
 import { SpeakingMockCard } from "../language/progress/speaking-mock-card";

@@ -1,16 +1,21 @@
 "use client";
 
 import { sendFromBrowser } from "@/lib/api/browser-api";
-import { writingDraftSchema, writingStartSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import {
   type WritingDraftAnswer,
   type WritingStartAnswer,
 } from "@zoonk/learn/writing/writing-screen";
+import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 const CONFLICT_CODE = "CONFLICT";
+
+/** The answers' checks load with the request, so a page that only links to writing doesn't carry them. */
+function loadWritingContract() {
+  return safeAsync(() => import("@zoonk/core/exams/essays/writing-contract"));
+}
 
 function essayPath(blockId: string, rest: string) {
   return `/v1/essays/${encodeURIComponent(blockId)}/${rest}` as const;
@@ -24,6 +29,8 @@ export async function startWritingFromBrowser({
   blockId: string;
   previousAttemptId?: string;
 }): Promise<WritingStartAnswer | "notWriting"> {
+  const contract = loadWritingContract();
+
   const response = await sendFromBrowser({
     body: previousAttemptId ? { previousAttemptId } : {},
     method: "POST",
@@ -46,9 +53,10 @@ export async function startWritingFromBrowser({
     return { status: "taskRemoved" };
   }
 
-  const parsed = writingStartSchema.safeParse(body);
+  const { data: schemas } = await contract;
+  const parsed = schemas?.writingStartSchema.safeParse(body);
 
-  if (!parsed.success) {
+  if (!parsed?.success) {
     // An essay from before written prompts has no start: its page opens as it always did.
     return response.status === httpStatus.notFound ? "notWriting" : { status: "failed" };
   }
@@ -67,6 +75,8 @@ export async function saveWritingDraftFromBrowser({
   draft: { admissionId: string; revision: number; text: string };
   keepalive: boolean;
 }): Promise<WritingDraftAnswer> {
+  const contract = loadWritingContract();
+
   const response = await sendFromBrowser({
     body: draft,
     keepalive,
@@ -78,9 +88,11 @@ export async function saveWritingDraftFromBrowser({
     return { status: "failed" };
   }
 
-  const saved = writingDraftSchema.safeParse(await response.json().catch(() => null));
+  const body: unknown = await response.json().catch(() => null);
+  const { data: schemas } = await contract;
+  const saved = schemas?.writingDraftSchema.safeParse(body);
 
-  if (!saved.success) {
+  if (!saved?.success) {
     return { status: response.status === httpStatus.conflict ? "closed" : "failed" };
   }
 

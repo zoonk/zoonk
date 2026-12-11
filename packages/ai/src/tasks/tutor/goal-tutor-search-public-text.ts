@@ -38,6 +38,7 @@ function lessonText(screen: LessonScopeContext): (string | null)[] {
     screen.chapter.description,
     screen.lesson.title,
     screen.lesson.description,
+    ...(screen.sources ?? []).map((source) => source.title),
     ...collectJsonStrings([screen.lessonSteps, screen.step]),
   ];
 }

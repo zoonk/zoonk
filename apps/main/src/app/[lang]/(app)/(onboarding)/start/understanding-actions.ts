@@ -1,7 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
-import { refusedLimitSchema } from "@/lib/api/refused-limit";
+import { refusedLimitSchema } from "@/lib/api/refused-limit-schema";
 import { isBotGuest } from "@/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@/lib/refused-input";
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";

@@ -1,15 +1,8 @@
 import { type Goal } from "@zoonk/db";
-import { z } from "zod";
 
-export const examDocumentSchema = z
-  .enum(["guide", "notice"])
-  .meta({
-    description:
-      "What the exam's official documents are: `notice` for an exam a public notice announces, `guide` for a language certificate's official guide and site",
-    id: "ExamDocument",
-  });
+export const EXAM_DOCUMENTS = ["guide", "notice"] as const;
 
-export type ExamDocument = z.infer<typeof examDocumentSchema>;
+export type ExamDocument = (typeof EXAM_DOCUMENTS)[number];
 
 export function getExamDocument(
   goal: Pick<Goal, "kind"> & { targetLanguage?: string | null },

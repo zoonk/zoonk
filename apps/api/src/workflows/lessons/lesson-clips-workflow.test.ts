@@ -52,7 +52,7 @@ async function dialogueOwingClips() {
   const lesson = await libraryLessonFixture();
 
   const step = await libraryStepFixture({
-    clipsOwedAt: new Date(),
+    clipsOwedAt: new Date(Date.now() - 60_000),
     content: { ...content, fields: { ...fields, lines, replies } },
     kind: "activity",
     lessonId: lesson.id,

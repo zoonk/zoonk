@@ -19,7 +19,7 @@ import java.time.Clock
 import java.util.UUID
 
 class ServerRun(
-    val code: String,
+    val source: RunSource,
     val run: ProgramRun,
 )
 
@@ -39,8 +39,8 @@ sealed interface ServerRunIssue {
 /**
  * A code runner's runs on our servers (a [ProgramLanguage] with no interpreter) for one step: whether one is going and how far it got,
  * held for the step's visit, so a run still lands after a rotation and a run that lands after the learner left shows
- * nothing. Running the same program again after a lost connection or a server error asks with the same request, which the server answers
- * without running or charging it twice.
+ * nothing. Running the same program on the same input again after a lost connection or a server error asks with the same request, which
+ * the server answers without running or charging it twice.
  */
 class CodeRunModel(
     private val runs: CodeRuns,
@@ -70,27 +70,27 @@ class CodeRunModel(
     }
 
     fun run(
-        code: String,
+        source: RunSource,
         language: String,
     ) {
         if (isRunning) return
-        if (isCodeTooLong(code)) {
+        if (isCodeTooLong(source.code)) {
             issue.send(visit.number, ServerRunIssue.TooLong)
             return
         }
-        val requestId = unanswered?.takeIf { it.code == code && it.language == language }?.requestId ?: UUID.randomUUID()
+        val requestId = unanswered?.takeIf { it.source == source && it.language == language }?.requestId ?: UUID.randomUUID()
         val started = visit.number
-        unanswered = Unanswered(requestId, code, language)
+        unanswered = Unanswered(requestId, source, language)
         issue.clear()
         isRunning = true
         phase = null
         job =
             viewModelScope.launch {
                 try {
-                    runs.run(requestId, language, code).collect { update ->
+                    runs.run(requestId, language, source.code, source.input).collect { update ->
                         when (update) {
                             is CodeRunUpdate.Phase -> phase = update.phase
-                            is CodeRunUpdate.Ended -> end(started, code, update.result)
+                            is CodeRunUpdate.Ended -> end(started, source, update.result)
                         }
                     }
                 } finally {
@@ -102,18 +102,18 @@ class CodeRunModel(
 
     private fun end(
         started: Int,
-        code: String,
+        source: RunSource,
         result: MutationResult<ProgramRun>,
     ) {
         val limit = (result as? MutationResult.Failed)?.let { Limit.of(it, clock.instant()) }
-        // A dropped connection or a server error may have run it, so the same code asks again by its request and gets
+        // A dropped connection or a server error may have run it, so the same code and input ask again by its request and get
         // that run's answer; a result or a refusal is the request's answer.
         val mayHaveRun = result is MutationResult.Failed && (result.error == ApiError.Network || (result.status ?: 0) >= SERVER_ERROR)
         if (!mayHaveRun) unanswered = null
 
         when {
             result is MutationResult.Done && result.value.stop != ProgramStop.Unavailable -> {
-                this.result.send(started, ServerRun(code, result.value))
+                this.result.send(started, ServerRun(source, result.value))
             }
 
             limit != null -> {
@@ -136,7 +136,7 @@ class CodeRunModel(
 
     private class Unanswered(
         val requestId: UUID,
-        val code: String,
+        val source: RunSource,
         val language: String,
     )
 }

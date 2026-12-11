@@ -26,18 +26,20 @@ enum CodeRunOutcome: Equatable, Sendable {
   }
 }
 
-/// The request each run on our servers goes under: a new one for each program, kept until our
-/// servers answer it.
+/// The request each run on our servers goes under: a new one for each program and input, kept
+/// until our servers answer it, so a request sent again never replays a run on other input.
 struct CodeRunRequests {
-  private var unanswered: (code: String, id: String)?
+  private var unanswered: (source: EditorSource, id: String)?
 
-  mutating func id(for code: String) -> String {
-    if let unanswered, unanswered.code.isSameProgram(as: code) {
+  mutating func id(for code: String, input: [String] = []) -> String {
+    let source = EditorSource(code, input: input)
+
+    if let unanswered, unanswered.source == source {
       return unanswered.id
     }
 
     let id = UUID().uuidString.lowercased()
-    unanswered = (code, id)
+    unanswered = (source, id)
     return id
   }
 
@@ -52,6 +54,8 @@ struct CodeRunRequests {
 struct CodeRuns: Sendable {
   struct Request: Sendable {
     let code: String
+    /// The lines the program reads, in order.
+    var input: [String] = []
     let language: String
     /// The same for a run sent again, so the server runs and spends it once.
     let id: String
@@ -114,7 +118,8 @@ struct CodeRunAPI: Sendable {
     }
 
     let body = Operations.RunCode.Input.Body.JsonPayload(
-      code: request.code, language: request.language, requestId: request.id)
+      code: request.code, input: request.input.isEmpty ? nil : request.input,
+      language: request.language, requestId: request.id)
 
     while true {
       if let outcome = try await send(body, token: token, phase: request.phase) {

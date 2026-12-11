@@ -22,13 +22,10 @@ import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { type PlanContext } from "./_utils/plan-context";
 import { replaceWaitingProposals } from "./_utils/replace-waiting-proposals";
 import { revalidatePlanTags } from "./_utils/replan";
-import {
-  OWN_LEVEL_SOURCE,
-  type OwnLevelChangeInput,
-  type OwnLevelChangeResult,
-} from "./own-level-contract";
+import { type OwnLevelChangeInput, type OwnLevelChangeResult } from "./own-level-contract";
 import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
+import { OWN_LEVEL_SOURCE } from "./plan-change-sources";
 import { withPlanRetry } from "./plan-conflict";
 import { type PlanChangeView } from "./plan-view-contract";
 import { type OnPathLessonStates, refreshGoalPath } from "./refresh-goal-path";

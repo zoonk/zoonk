@@ -1,6 +1,6 @@
 "use client";
 
-import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
+import { getTargetDateBounds } from "@zoonk/core/plans/target-date-bounds";
 import { Input } from "@zoonk/ui/components/input";
 import { useId } from "react";
 import { useTodayInZone } from "../../_utils/iso-date";

@@ -26,6 +26,11 @@
     <string name="activities_code_run_to_see">Run the code to see it</string>
     <string name="activities_code_nothing_printed">Nothing printed</string>
     <string name="activities_code_changed_code">You changed the code. Run it again to see the new output.</string>
+    <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
+    <string name="activities_code_input">Input</string>
+    <string name="activities_code_reset_input">Reset input</string>
+    <string name="activities_code_changed_input">You changed the input. Run it again to see the new output.</string>
+    <string name="activities_code_own_input">This output is for your input. Reset the input to check your answer.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
     <string name="activities_code_error_line">Line %1$d: %2$s</string>
     <string name="activities_code_syntax_hint">Line %1$d. Check the punctuation and matching quotes on this line. %2$s</string>
@@ -136,6 +141,17 @@
     <!-- A variable's value before the step that changed it, shown before its new value, like "3 →". -->
     <string name="activities_code_value_was">%1$s →</string>
     <string name="activities_code_not_set">not set</string>
+    <!-- For TalkBack, in place of the ↵ that stands for an empty line a program reads. -->
+    <string name="activities_code_empty_line">Empty line</string>
+    <!-- For TalkBack, an input line the program read at an earlier step. -->
+    <string name="activities_code_input_read">read</string>
+    <!-- For TalkBack, an input line the program read at the step on screen. -->
+    <string name="activities_code_input_read_now">read at this step</string>
+    <!-- For TalkBack as the learner steps through a program: %1$s is the step, like "Step 2 of 3"; then how many of the input lines it has read. -->
+    <plurals name="activities_code_step_input_read">
+        <item quantity="one">%1$s. %2$d of %3$d input line read.</item>
+        <item quantity="other">%1$s. %2$d of %3$d input lines read.</item>
+    </plurals>
     <string name="activities_code_predict_first">Predict first. Then step forward to see what happens.</string>
     <string name="activities_code_step_to_see">Step forward to see if you\'re right.</string>
     <string name="activities_code_predict_ahead">We\'ll stop for you to predict a value.</string>

@@ -649,6 +649,9 @@ describe("answers still being written", () => {
     playLesson({ lesson });
 
     const sheet = await openTutor();
+
+    await expect.element(sheet.getByText(running.question)).toBeVisible();
+
     await vi.advanceTimersByTimeAsync(FIRST_POLL_MS);
 
     await expect.poll(() => api.requests.question).toBe(1);
