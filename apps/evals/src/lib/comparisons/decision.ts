@@ -515,6 +515,24 @@ function meetsWaitTrade({
   );
 }
 
+/**
+ * A task a learner waits on bounds the wait with its latency budget, which disqualifies a model
+ * past it; within it, a slower model that's more right or cheaper still wins.
+ */
+function lengthensUnbudgetedWait({
+  faster,
+  manifest,
+  seconds,
+}: {
+  faster: boolean;
+  manifest: Comparison["manifest"];
+  seconds: number;
+}) {
+  return (
+    manifest.priorities.first === "latency" && !manifest.latencyBudget && seconds < 0 && !faster
+  );
+}
+
 function eligibleChoice({
   challenger,
   deficit,
@@ -553,8 +571,8 @@ function eligibleChoice({
     return result("retain", "A pricier challenger needs owner judgment.");
   }
 
-  if (priorities.first === "latency" && seconds < 0 && !faster) {
-    return result("retain", "The challenger lengthens the wait.");
+  if (lengthensUnbudgetedWait({ faster, manifest, seconds })) {
+    return result("retain", "The challenger lengthens a wait the task sets no budget for.");
   }
 
   if (savings === 0 && !votes.includes("challenger") && seconds <= 0 && !faster) {
