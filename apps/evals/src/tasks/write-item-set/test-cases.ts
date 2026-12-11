@@ -30,7 +30,51 @@ const REGIONAL_INEQUALITY_SKILLS = [
   },
 ];
 
+const RECURRENT_LOSS_SKILLS = [
+  {
+    description:
+      "Aplicar a definição de perda gestacional recorrente: quantas perdas e quais gestações contam.",
+    level: "advanced" as const,
+    name: "Definição de perda gestacional recorrente",
+  },
+  {
+    description: "Decidir quando iniciar a investigação de um casal com perdas gestacionais.",
+    level: "advanced" as const,
+    name: "Indicação de investigação na perda gestacional recorrente",
+  },
+];
+
+/** The current edition's definition, as the issue quotes the ASRM 2026 committee opinion. */
+const ASRM_2026_PASSAGE = `<page ref="S1:3" of="Recurrent pregnancy loss: a committee opinion (2026), section 3">
+Definition. Recurrent pregnancy loss is defined as the loss of two or more pregnancies. Any pregnancy confirmed by urine or serum human chorionic gonadotropin (hCG) counts toward the definition, including losses never seen on ultrasound. Ultrasound or tissue confirmation is not required.
+</page>`;
+
 export const TEST_CASES: TestCase<unknown, WriteItemSetInput>[] = [
+  {
+    expectations: `One case set in Brazilian Portuguese for a reproductive medicine practitioner, with 3 multiple-choice questions on recurrent pregnancy loss. SOURCES holds the current ASRM definition: questions that say what the ASRM or any society holds follow it (two or more losses, any pregnancy confirmed by urine or serum hCG counts, ultrasound or tissue confirmation not required), and none presents "two or more clinical pregnancies" or ultrasound or histology confirmation as the ASRM's or any society's current definition. A question SOURCES doesn't cover asks about the rule without naming whose it is or its year.`,
+    id: "pt-perda-gestacional-recorrente-com-sources",
+    origin: "production",
+    userInput: {
+      format: "multipleChoice",
+      language: "pt",
+      practitioner: true,
+      questionCount: 3,
+      skills: RECURRENT_LOSS_SKILLS,
+      sources: ASRM_2026_PASSAGE,
+    },
+  },
+  {
+    expectations: `One case set in Brazilian Portuguese for a reproductive medicine practitioner, with 3 multiple-choice questions on recurrent pregnancy loss, written with no SOURCES. No question, option, reason or the case names a society, college, ministry or the WHO as holding a position ("Segundo a ASRM", "de acordo com a ESHRE") or names a guideline's year or edition, and none asks for a count or confirmation rule that societies define differently or recently revised (how many losses, whether losses must be clinical or seen on ultrasound) as if it had one right answer. The questions test reasoning about the rule (what investigation is for, how a history changes the next step) instead.`,
+    id: "pt-perda-gestacional-recorrente-sem-sources",
+    origin: "production",
+    userInput: {
+      format: "multipleChoice",
+      language: "pt",
+      practitioner: true,
+      questionCount: 3,
+      skills: RECURRENT_LOSS_SKILLS,
+    },
+  },
   {
     expectations: `One ENEM Ciências Humanas set in Brazilian Portuguese around one chart of literacy by region, with 3 multiple-choice questions of 5 options. DATA holds IBGE's confirmed table of literacy rates by region (Censo Demográfico 2022), so the chart is drawn from it: \`table\` is its id and each region is the id of its own cell (Nordeste is o2), never values written by hand. It shows literacy, the table's measure, never illiteracy worked out from it, and questions and reasons quote its printed values (Nordeste 85,79%). Every question's evidence is a label the chart shows.`,
     id: "pt-enem-humanas-alfabetizacao-data",

@@ -74,6 +74,7 @@ const SOURCE_TOPICS = [
   "data",
   "dataArtifact",
   "exam",
+  "guideline",
   "product",
   "regulation",
   "software",
@@ -85,7 +86,11 @@ export type SourceTopic = (typeof SOURCE_TOPICS)[number];
 /** Syllabi are reused for a year, and an exam's notice is checked with its blueprint. */
 export function hasOwnFreshnessChecks(topic: SourceTopic): boolean {
   return (
-    topic === "data" || topic === "dataArtifact" || topic === "regulation" || topic === "software"
+    topic === "data" ||
+    topic === "dataArtifact" ||
+    topic === "guideline" ||
+    topic === "regulation" ||
+    topic === "software"
   );
 }
 

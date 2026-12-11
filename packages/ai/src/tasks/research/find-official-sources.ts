@@ -147,6 +147,7 @@ export async function findOfficialSources({
     template: promptTemplate,
     variants: {
       exam: topic === "exam",
+      guideline: topic === "guideline",
       regulation: topic === "regulation",
       unreadable: unreadable.length > 0,
     },

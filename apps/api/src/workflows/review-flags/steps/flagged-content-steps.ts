@@ -11,7 +11,13 @@ import {
   prepareFlaggedContent,
   recordFailedDrillRewrites,
 } from "@zoonk/core/library/review-flags/flagged-content";
+import {
+  type FlaggedItemRewrite,
+  retireRewrittenItems,
+} from "@zoonk/core/library/review-flags/flagged-items";
 import { replaceFlaggedDrills } from "@zoonk/core/library/review-flags/rewrite-flagged-drills";
+import { prepareSkillFieldItems } from "../../goals/steps/field-items-steps";
+import { prepareItemSet } from "../../goals/steps/item-set-step";
 
 export async function prepareFlaggedContentStep(input: {
   flagIds?: string[];
@@ -97,4 +103,53 @@ export async function rewriteFlaggedDrills(input: FlaggedDrillsRewrite): Promise
 export async function recordFailedDrillRewriteStep(group: FlaggedDrillGroup): Promise<void> {
   "use step";
   await recordFailedDrillRewrites({ itemIds: group.itemIds, preparedAt: group.preparedAt });
+}
+
+export async function recordFailedItemRewriteStep(rewrite: FlaggedItemRewrite): Promise<void> {
+  "use step";
+  await recordFailedDrillRewrites({ itemIds: rewrite.itemIds, preparedAt: rewrite.preparedAt });
+}
+
+async function retireRewrittenItemsStep(rewrite: FlaggedItemRewrite): Promise<void> {
+  "use step";
+  await retireRewrittenItems({ itemIds: rewrite.itemIds, preparedAt: rewrite.preparedAt });
+}
+
+/** Whether the ordinary writer stored new questions in place of the flagged ones. */
+async function writeReplacement({
+  rewrite,
+  workflowRunId,
+}: {
+  rewrite: FlaggedItemRewrite;
+  workflowRunId: string;
+}): Promise<boolean> {
+  if (rewrite.kind === "mockSet") {
+    return true;
+  }
+
+  if (rewrite.kind === "set") {
+    return (await prepareItemSet({ target: rewrite.target, workflowRunId })) !== null;
+  }
+
+  return (await prepareSkillFieldItems({ target: rewrite.target, workflowRunId })) > 0;
+}
+
+/**
+ * Writes flagged practice questions again through the writer that wrote them, which reads the
+ * guideline's current edition, then retires the flagged ones. Throws when nothing was written, so
+ * the sweep records the failure and doesn't pay for it again.
+ */
+export async function rewriteFlaggedItems({
+  rewrite,
+  workflowRunId,
+}: {
+  rewrite: FlaggedItemRewrite;
+  workflowRunId: string;
+}): Promise<number> {
+  if (!(await writeReplacement({ rewrite, workflowRunId }))) {
+    throw new Error("No question passed its checks for the flagged practice questions.");
+  }
+
+  await retireRewrittenItemsStep(rewrite);
+  return rewrite.itemIds.length;
 }

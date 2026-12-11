@@ -7,8 +7,8 @@ import {
   toSourcePages,
 } from "./material-pages";
 
-/** What a lesson's planner, writer, reviewer and fixer read of its laws, labels included. */
-const LESSON_LAW_CHARACTERS = 12_000;
+/** What a lesson's planner, writer, reviewer and fixer read of its laws and guidelines, labels included. */
+export const LESSON_LAW_CHARACTERS = 12_000;
 
 export type LawPage = {
   /** Null for a text that isn't written in articles. */
@@ -45,6 +45,31 @@ function toPageLabel(page: MaterialPage): string {
   return `${page.unit} ${page.ref.split(":").at(-1)}`;
 }
 
+/**
+ * A guideline's sections: it isn't written in articles, so a numbered list in it is never read as
+ * one.
+ */
+function toGuidelinePages({ index, source }: { index: number; source: MaterialSource }): LawPage[] {
+  return toSourcePages({ index, source }).map((page) => ({
+    article: null,
+    label: toPageLabel(page),
+    page,
+  }));
+}
+
+/** The pages of a source linked to a lesson: a guideline's sections or a law's articles. */
+export function toLinkedSourcePages({
+  index,
+  isGuideline,
+  source,
+}: {
+  index: number;
+  isGuideline: boolean;
+  source: MaterialSource;
+}): LawPage[] {
+  return isGuideline ? toGuidelinePages({ index, source }) : toLawPages({ index, source });
+}
+
 /** A law's article pages, or its ordinary pages when it isn't written in articles. */
 export function toLawPages({
   index,
@@ -65,10 +90,15 @@ export function toLawPages({
 }
 
 export type LawToSelect = {
+  /**
+   * Each picked page brings the one after it: a guideline's recommendation often continues past
+   * the section its terms are in.
+   */
+  bringsNext?: boolean;
   /** Articles the lesson is about, such as "Art. 4º"; they only pick text. */
   hints: readonly string[];
   pages: readonly LawPage[];
-  /** In the law's language, which can differ from the lesson's. */
+  /** In the source's language, which can differ from the lesson's. */
   terms: readonly string[];
 };
 
@@ -104,14 +134,29 @@ function rankUnits({ query, units }: { query: string; units: readonly LabeledUni
   }));
 }
 
-function add({ selection, units }: { selection: Selection; units: readonly LabeledUnit[] }) {
-  return units.reduce<Selection>(
-    (current, unit) =>
-      current.chosen.has(unit) || unit.cost > current.left
-        ? current
-        : { chosen: new Set([...current.chosen, unit]), left: current.left - unit.cost },
-    selection,
-  );
+type FollowUnit = (unit: LabeledUnit) => LabeledUnit | null;
+
+function addOne({ selection, unit }: { selection: Selection; unit: LabeledUnit }): Selection {
+  return selection.chosen.has(unit) || unit.cost > selection.left
+    ? selection
+    : { chosen: new Set([...selection.chosen, unit]), left: selection.left - unit.cost };
+}
+
+function add({
+  follow = () => null,
+  selection,
+  units,
+}: {
+  follow?: FollowUnit;
+  selection: Selection;
+  units: readonly LabeledUnit[];
+}) {
+  return units.reduce<Selection>((current, unit) => {
+    const added = addOne({ selection: current, unit });
+    const next = added === current ? null : follow(unit);
+
+    return next ? addOne({ selection: added, unit: next }) : added;
+  }, selection);
 }
 
 /** The hinted article in the text's first part that has it: "Art. 1" of the law, not of an amendment. */
@@ -192,11 +237,27 @@ export function selectLawArticles({
         first.unit.position - second.unit.position,
     );
 
-  const { chosen } = add({ selection: hinted, units: ranked.map(({ unit }) => unit) });
+  const follow: FollowUnit = (unit) =>
+    laws[unit.law]?.bringsNext ? (units[unit.law]?.[unit.position + 1] ?? null) : null;
+
+  const { chosen } = add({ follow, selection: hinted, units: ranked.map(({ unit }) => unit) });
 
   return units.map((lawUnits) =>
     lawUnits.filter((unit) => chosen.has(unit)).map((unit) => unit.label),
   );
+}
+
+/** How much of the lesson's budget the pages of `labels` take, as `selectLawArticles` counts it. */
+export function measureLawPages({
+  labels,
+  pages,
+}: {
+  labels: readonly string[];
+  pages: readonly LawPage[];
+}): number {
+  return toUnits({ law: 0, pages })
+    .filter((unit) => labels.includes(unit.label))
+    .reduce((total, unit) => total + unit.cost, 0);
 }
 
 /** The pages of `labels`, read from the law's current text. */

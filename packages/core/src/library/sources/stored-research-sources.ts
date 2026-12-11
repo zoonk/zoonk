@@ -13,7 +13,10 @@ import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
 import { splitLawArticles } from "./law-articles";
 
-export type ResearchSourceTopic = "regulation" | "syllabus";
+export type ResearchSourceTopic = "guideline" | "regulation" | "syllabus";
+
+/** The stored edition a search for a newer one must replace, as the judge reads it. */
+export type ReplacedEdition = { opening: string | null; title: string };
 
 export type StoredSourcesRequest = {
   /** ISO 3166-1 alpha-2, or "ZZ" when any country fits (a product, most syllabi). */
@@ -23,20 +26,34 @@ export type StoredSourcesRequest = {
   publisher: string | null;
   searchTerms: readonly string[];
   topic: ResearchSourceTopic;
+  /** Only a newer edition of this one is wanted, never this one again. */
+  replaces?: { edition: ReplacedEdition; sourceId: string };
 };
 
 const ANY_COUNTRY = "ZZ";
 
+const NO_SOURCE = "00000000-0000-0000-0000-000000000000";
+
 const MAX_REUSED_SOURCES = 4;
 
 const WANTED_DOCUMENTS: Record<ResearchSourceTopic, string> = {
+  guideline:
+    "This health body's own guideline, committee opinion or recommendation on this subject, as it publishes it, which it hasn't marked as retired, withdrawn or replaced. A news story, a summary, an abstract or a page that only links to it is not it",
   regulation: "The current official text of this law or regulation",
   syllabus: "A course syllabus or official curriculum that lists this subject's topics",
 };
 
-function describeWantedDocument({ country, topic }: StoredSourcesRequest): string {
+function describeReplacedEdition(edition: ReplacedEdition): string {
+  const opening = edition.opening ? ` It opens: "${edition.opening}"` : "";
+
+  return ` Only a newer edition from the same body on the same subject, which replaces the stored one, matches; the stored edition itself or an older one never does. The stored edition is "${edition.title}".${opening}`;
+}
+
+function describeWantedDocument({ country, replaces, topic }: StoredSourcesRequest): string {
   const place = country === ANY_COUNTRY ? "" : ` (country: ${country})`;
-  return `${WANTED_DOCUMENTS[topic]}${place}.`;
+  const replaced = replaces ? describeReplacedEdition(replaces.edition) : "";
+
+  return `${WANTED_DOCUMENTS[topic]}${place}.${replaced}`;
 }
 
 /** Enough for the judge to tell a law's text from an index page, an older edition or another law. */
@@ -52,6 +69,8 @@ const LEAD_CHARACTERS = 20_000;
 export type ResearchSourceCandidate = LibraryIdentityCandidate & {
   length: number | null;
   readVersion: number;
+  /** A replaced edition is never current, whatever it reads. */
+  replacedById: string | null;
   url: string | null;
 };
 
@@ -59,6 +78,7 @@ type CandidateRow = {
   id: string;
   length: number | null;
   readVersion: number;
+  replacedById: string | null;
   lead: string | null;
   publisher: string | null;
   title: string;
@@ -94,6 +114,7 @@ export async function loadResearchSourceCandidates(
     SELECT s.id, s.title, s.publisher, s.url,
       char_length(s.extracted_text)::int AS length,
       s.read_version AS "readVersion",
+      s.replaced_by_id AS "replacedById",
       left(s.extracted_text, ${LEAD_CHARACTERS}) AS lead
     FROM sources s
     WHERE s.id = ANY(${[...ids]}::uuid[])`;
@@ -108,6 +129,7 @@ export async function loadResearchSourceCandidates(
     },
     length: row.length,
     readVersion: row.readVersion,
+    replacedById: row.replacedById,
     url: row.url,
   }));
 }
@@ -131,6 +153,8 @@ export async function searchStoredResearchSources(
       AND s.visibility = 'public'
       AND s.kind = 'official'
       AND s.structure->>'topic' = ${request.topic}
+      AND s.replaced_by_id IS NULL
+      AND s.id <> ${request.replaces?.sourceId ?? NO_SOURCE}::uuid
       AND s.valid_until > ${new Date()}
       AND ${READABLE_SOURCE_FILTER}`,
     search,

@@ -39,6 +39,8 @@ export type ItemRulesScope = {
   /** By default when their formats can. A set's questions share the set's stimulus instead. */
   pictures?: boolean;
   severalPicks?: boolean;
+  /** Passages of a guideline's current edition are given as `SOURCES`. */
+  sources?: boolean;
   usedSituations?: boolean;
 };
 
@@ -126,6 +128,7 @@ function buildItemRules({
   numericEntry = false,
   pictures,
   severalPicks = false,
+  sources = false,
   usedSituations = false,
 }: Omit<ItemRulesScope, "language">): string {
   const rules = itemRulesTemplate
@@ -146,11 +149,13 @@ function buildItemRules({
       languageGoal,
       mock,
       noData: !data,
+      noSources: !sources,
       numericEntry,
       onePick: !severalPicks,
       practice: !mock,
       requests: !drawing,
       severalPicks,
+      sources,
       usedSituations,
     },
   });

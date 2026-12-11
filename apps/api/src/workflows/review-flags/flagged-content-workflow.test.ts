@@ -1,14 +1,19 @@
 import { generateStatuteDrills } from "@zoonk/ai/tasks/items/statute-drills";
+import { writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
+import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
+import { replaceSourceEdition } from "@zoonk/core/library/sources/replace-source-edition";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
+import { recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
 import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
-import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { itemFixture, itemSetFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture, unnoticedSourceChangeFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { flaggedContentWorkflow } from "./flagged-content-workflow";
 
@@ -98,6 +103,7 @@ describe(flaggedContentWorkflow, () => {
 
     await expect(flaggedContentWorkflow({ flagIds })).resolves.toStrictEqual({
       drillsRewritten: 1,
+      itemsRewritten: 0,
       lessonsPulled: [lesson.id],
     });
 
@@ -159,6 +165,7 @@ describe(flaggedContentWorkflow, () => {
 
     await expect(flaggedContentWorkflow({ flagIds })).resolves.toStrictEqual({
       drillsRewritten: 1,
+      itemsRewritten: 0,
       lessonsPulled: [],
     });
 
@@ -204,6 +211,7 @@ describe(flaggedContentWorkflow, () => {
 
     await expect(flaggedContentWorkflow({ flagIds })).resolves.toStrictEqual({
       drillsRewritten: 0,
+      itemsRewritten: 0,
       lessonsPulled: [],
     });
 
@@ -212,5 +220,155 @@ describe(flaggedContentWorkflow, () => {
     await expect(
       prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: drill.id } }),
     ).resolves.toMatchObject({ rewriteFailedAt: null, status: "open" });
+  });
+
+  it("writes a flagged practice set again from a guideline's newer edition and retires the old one", async () => {
+    const guidelineName = `Recurrent pregnancy loss ${crypto.randomUUID()}`;
+
+    const guideline = {
+      language: "en",
+      name: guidelineName,
+      officialDomains: ["asrm.org"],
+      passageTerms: ["recurrent pregnancy loss definition"],
+      publisher: "ASRM",
+      queries: ["asrm recurrent pregnancy loss"],
+      searchTerms: [guidelineName],
+    };
+
+    const [old, next, first, second] = await Promise.all([
+      sourceFixture({
+        extractedText: "Definition. Two failed clinical pregnancies seen on ultrasound.",
+        language: "en",
+        structure: { images: 0, pages: null, topic: "guideline" },
+      }),
+      sourceFixture({
+        extractedText:
+          "Definition. Recurrent pregnancy loss is two pregnancy losses confirmed by hCG; ultrasound is not required.",
+        language: "en",
+        structure: { images: 0, pages: null, topic: "guideline" },
+      }),
+      skillFixture({ description: "When losses count toward recurrent pregnancy loss" }),
+      skillFixture({ description: "When to start investigating recurrent loss" }),
+    ]);
+
+    const set = await itemSetFixture({ language: "en" });
+
+    const flagged = await Promise.all(
+      [first, second].map((skill, setPosition) =>
+        itemFixture({
+          setId: set.id,
+          setPosition,
+          skillId: skill.id,
+          sourceHash: old.contentHash,
+          sourceId: old.id,
+        }),
+      ),
+    );
+
+    await recordSourceLookup({
+      source: {
+        issuer: guideline.publisher,
+        kind: "guideline",
+        language: guideline.language,
+        name: guideline.name,
+        officialDomains: guideline.officialDomains,
+        queries: guideline.queries,
+        searchTerms: guideline.searchTerms,
+      },
+      sourceId: old.id,
+    });
+
+    const replaced = await replaceSourceEdition({
+      notice: {
+        language: "en",
+        message: "A newer edition replaced the guideline.",
+        provenance: { generatedAt: new Date(), model: "test", promptVersion: "v1", runId: "r1" },
+      },
+      previousSourceId: old.id,
+      sourceId: next.id,
+    });
+
+    const flags = await prisma.contentReviewFlag.findMany({
+      where: { noticeId: replaced?.noticeId ?? "" },
+    });
+
+    vi.mocked(generateLessonLaws).mockResolvedValueOnce(
+      taskResult({ guidelines: [guideline], laws: [] }),
+    );
+
+    vi.mocked(writeItemSet).mockResolvedValueOnce(
+      taskResult({
+        request: null,
+        set: {
+          kind: "case",
+          questions: [1, 2, 1].map((skill, index) => ({
+            difficulty: "medium" as const,
+            evidence: "two losses confirmed by blood hCG",
+            fixedOrder: false,
+            format: "multipleChoice" as const,
+            options: [
+              {
+                isCorrect: true,
+                misconception: null,
+                reason: "hCG confirms it.",
+                text: `Yes ${index}`,
+              },
+              {
+                isCorrect: false,
+                misconception: "Needs ultrasound",
+                reason: "No.",
+                text: `No ${index}`,
+              },
+              {
+                isCorrect: false,
+                misconception: "Needs tissue",
+                reason: "No.",
+                text: `Tissue ${index}`,
+              },
+              {
+                isCorrect: false,
+                misconception: "Needs three",
+                reason: "No.",
+                text: `Three ${index}`,
+              },
+            ],
+            question: `Does a loss confirmed only by hCG count? ${crypto.randomUUID()}`,
+            skill,
+          })),
+          text: [
+            "Ana, 34, comes to the clinic after two early pregnancy losses this year.",
+            "She had two losses confirmed by blood hCG before any ultrasound could be done,",
+            "and no tissue was examined after either loss. She has no living children, no",
+            "known thyroid disease and regular cycles. Her partner is healthy. She asks",
+            "whether her losses count toward recurrent pregnancy loss and whether she should",
+            "be investigated now or wait for a third loss, as a friend was told years ago.",
+          ].join(" "),
+          title: "Two early losses",
+          visual: null,
+        },
+      }),
+    );
+
+    await expect(
+      flaggedContentWorkflow({ flagIds: flags.map((flag) => flag.id) }),
+    ).resolves.toMatchObject({ itemsRewritten: 2 });
+
+    expect(vi.mocked(writeItemSet).mock.calls[0]?.[0].sources).toContain(
+      "ultrasound is not required",
+    );
+
+    const [retired, written] = await Promise.all([
+      prisma.item.findMany({ where: { id: { in: flagged.map((item) => item.id) } } }),
+      prisma.item.findMany({ where: { setId: { not: set.id }, sourceId: next.id } }),
+    ]);
+
+    expect(retired.every((item) => item.retiredAt !== null)).toBe(true);
+    expect(written.length).toBeGreaterThan(0);
+
+    await expect(
+      prisma.contentReviewFlag.count({
+        where: { id: { in: flags.map((flag) => flag.id) }, status: "open" },
+      }),
+    ).resolves.toBe(0);
   });
 });

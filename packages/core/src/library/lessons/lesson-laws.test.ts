@@ -13,7 +13,7 @@ import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import { getSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { loadLessonDocuments } from "./_utils/lesson-sources";
-import { linkLessonLaws, loadLessonLawsInput, replanUnsourcedLesson } from "./lesson-laws";
+import { linkLessonSources, loadLessonLawsInput, replanUnsourcedLesson } from "./lesson-laws";
 
 vi.mock(import("../exams/freshness-checks"), async (importOriginal) => {
   const actual = await importOriginal();
@@ -48,6 +48,13 @@ function conflictOfInterestLaw(): string {
   ].join("\n");
 }
 
+function filler(topic: string): string {
+  return Array.from(
+    { length: 40 },
+    () => `Background on ${topic} that the lesson doesn't need.`,
+  ).join(" ");
+}
+
 const PROMPT = {
   chapterTitle: "Ética no serviço público",
   courseTitle: "Ética e conduta na administração pública",
@@ -59,7 +66,7 @@ const PROMPT = {
   skills: ["Reconhecer conflito de interesses mesmo sem prejuízo ao erário"],
 };
 
-describe(linkLessonLaws, () => {
+describe(linkLessonSources, () => {
   it("gives the lesson a hinted article whole, its caput and every paragraph", async () => {
     const [lesson, law] = await Promise.all([
       libraryLessonFixture({ language: "pt" }),
@@ -74,10 +81,12 @@ describe(linkLessonLaws, () => {
 
     expect(conflictOfInterestLaw().length).toBeGreaterThan(12_000);
 
-    await linkLessonLaws({
-      laws: [{ articles: ["4"], searchTerms: ["conflito de interesses"], sourceId: law.id }],
+    await linkLessonSources({
       lessonId: lesson.id,
       prompt: PROMPT,
+      sources: [
+        { articles: ["4"], kind: "law", searchTerms: ["conflito de interesses"], sourceId: law.id },
+      ],
     });
 
     const link = await prisma.lessonSource.findUniqueOrThrow({
@@ -114,10 +123,12 @@ describe(linkLessonLaws, () => {
       }),
     ]);
 
-    await linkLessonLaws({
-      laws: [{ articles: [], searchTerms: ["conflito de interesses"], sourceId: law.id }],
+    await linkLessonSources({
       lessonId: lesson.id,
       prompt: PROMPT,
+      sources: [
+        { articles: [], kind: "law", searchTerms: ["conflito de interesses"], sourceId: law.id },
+      ],
     });
 
     const link = await prisma.lessonSource.findUniqueOrThrow({
@@ -125,6 +136,58 @@ describe(linkLessonLaws, () => {
     });
 
     expect(link.articles).toStrictEqual(expect.arrayContaining(["Art. 3º", "Art. 4º", "Art. 5º"]));
+  });
+
+  it("reads a guideline's section with the lesson's terms and the section after it", async () => {
+    // Untied by its terms, the continuation is read only because it follows the matching section.
+    const sections = [
+      ...Array.from({ length: 6 }, (_, index) => filler(`history ${index}`)),
+      `Definition. Recurrent pregnancy loss is two or more pregnancy losses. ${filler("terms")}`,
+      `Any case confirmed by urine or serum hCG counts. Ultrasound or tissue confirmation is not required. ${filler("wording")}`,
+      ...Array.from({ length: 6 }, (_, index) => filler(`treatment ${index}`)),
+    ];
+
+    const [lesson, guideline] = await Promise.all([
+      libraryLessonFixture({ language: "pt" }),
+      sourceFixture({
+        extractedText: sections.join("\n\n"),
+        language: "en",
+        mimeType: "text/html",
+        structure: { images: 0, pages: null, topic: "guideline" },
+        title: "Recurrent pregnancy loss: a committee opinion (2026)",
+      }),
+    ]);
+
+    await linkLessonSources({
+      lessonId: lesson.id,
+      prompt: PROMPT,
+      sources: [
+        {
+          articles: [],
+          kind: "guideline",
+          searchTerms: ["recurrent pregnancy loss definition"],
+          sourceId: guideline.id,
+        },
+      ],
+    });
+
+    const link = await prisma.lessonSource.findUniqueOrThrow({
+      where: { lessonId_sourceId: { lessonId: lesson.id, sourceId: guideline.id } },
+    });
+
+    expect(link.searchTerms).toStrictEqual(["recurrent pregnancy loss definition"]);
+
+    const { sources } = await loadLessonDocuments({
+      chapterId: null,
+      courseId: null,
+      lessonId: lesson.id,
+      query: PROMPT.lessonTitle,
+    });
+
+    const text = sources.map((page) => page.text).join("\n");
+
+    expect(text).toContain("two or more pregnancy losses");
+    expect(text).toContain("Ultrasound or tissue confirmation is not required.");
   });
 
   it("links no law whose change checks couldn't be scheduled, so the next attempt links it again", async () => {
@@ -143,10 +206,10 @@ describe(linkLessonLaws, () => {
     vi.mocked(scheduleFreshnessChecks).mockRejectedValueOnce(new Error("database unavailable"));
 
     await expect(
-      linkLessonLaws({
-        laws: [{ articles: ["4"], searchTerms: [], sourceId: law.id }],
+      linkLessonSources({
         lessonId: lesson.id,
         prompt: PROMPT,
+        sources: [{ articles: ["4"], kind: "law", searchTerms: [], sourceId: law.id }],
       }),
     ).rejects.toThrow("database unavailable");
 

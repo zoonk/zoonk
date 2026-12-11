@@ -2,7 +2,7 @@ import "server-only";
 import { DbNull, type Source, prisma } from "@zoonk/db";
 import { listProductPageIds } from "../../products/product-pages";
 import { lessonGoalsFilter, loadLessonMaterialPages } from "../../sources/goal-material";
-import { pickLawPages, toLawPages } from "../../sources/law-pages";
+import { pickLawPages, toLawPages, toLinkedSourcePages } from "../../sources/law-pages";
 import {
   type MaterialPage,
   type MaterialSource,
@@ -16,7 +16,7 @@ const LESSON_SOURCE_CHARACTERS = 6000;
 const MIN_SHARED_TERMS = 3;
 
 /** Exam notices describe one exam's syllabus; using them as factual sources would leak that context into shared lessons. */
-const FACT_TOPICS = ["product", "regulation", "software"] satisfies SourceTopic[];
+const FACT_TOPICS = ["guideline", "product", "regulation", "software"] satisfies SourceTopic[];
 
 const SOURCE_SELECT = {
   contentHash: true,
@@ -36,7 +36,10 @@ function toFactSource(source: LessonSourceRow): FactSource[] {
   return source.extractedText ? [{ ...source, text: source.extractedText, topic }] : [];
 }
 
-/** Linked laws, read only in the articles picked for the lesson, whatever the other sources hold. */
+/**
+ * Linked laws and guidelines, read only in the articles and passages picked for the lesson,
+ * whatever the other sources hold.
+ */
 async function findLinkedLaws(lessonId: string) {
   const links = await prisma.lessonSource.findMany({
     orderBy: { createdAt: "asc" },
@@ -120,7 +123,10 @@ async function loadLessonSourcePages({
   ]);
 
   const lawPages = laws.flatMap(({ articles, source }, index) =>
-    pickLawPages({ labels: articles, pages: toLawPages({ index, source }) }),
+    pickLawPages({
+      labels: articles,
+      pages: toLinkedSourcePages({ index, isGuideline: source.topic === "guideline", source }),
+    }),
   );
 
   const pages = sources.flatMap((source, index) =>
