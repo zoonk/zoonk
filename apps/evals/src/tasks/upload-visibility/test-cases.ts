@@ -2,7 +2,6 @@ import { type TestCase } from "@/lib/types";
 import { type UploadVisibilityParams } from "@zoonk/ai/tasks/research/upload-visibility";
 import { type UploadVisibilityExpected } from "./task";
 
-/** Production attaches a PDF as a file the model reads natively, so a PDF case names its fixture. */
 export type UploadVisibilityInput = UploadVisibilityParams & { pdf?: string };
 
 function uploadCase({
