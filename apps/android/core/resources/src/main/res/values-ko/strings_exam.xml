@@ -33,7 +33,7 @@
   "exam_days": "e520e6e8f47dce5b00f2a390a068ce0c0e621416b2dbd388f5f3d72c0fd5e843",
   "exam_did_you_pass": "b08c0b74f17fa2f714140d4779cc875a303d95f76b7e604df5632ac52e6fd15f",
   "exam_format_day": "0d951be16af8812a6b7332babb9f4500b65a00bc313aa96f1624391af000e20c",
-  "exam_format_days": "2e7d99e382687f3f66d679e15d48ea9c971a68d6a1a4d9299bc3db63cec2a573",
+  "exam_format_days": "0d5cd9ddd0cae2f4a25f119c3c045a7e1cb3f5fea37bab6b28a3e1d112e3bdb9",
   "exam_format_one_day": "d06cbd296299bf7fdf298845ba2de24d6e962ab167d39d240c63e4c86686675b",
   "exam_format_two_days": "cf2916e23876ea00498ce5a9e9aab15ed6c132d0cf40ca8d3ab8612c40fdf2b2",
   "exam_how_did_it_go": "f6f3f18cdeb0d892158feefe0e9a0040a1d5ac81f2ff8a1e2b3b1372c4eaac16",
@@ -179,7 +179,7 @@
     <string name="exam_format_two_days">이틀간의 시험</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
     <plurals name="exam_format_days">
-        <item quantity="other">%d일간의 시험 일정</item>
+        <item quantity="other">%d일간의 시험</item>
     </plurals>
     <string name="exam_format_day">%1$d일 차</string>
     <string name="exam_about">시험 정보</string>

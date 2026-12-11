@@ -33,7 +33,7 @@
   "exam_days": "9bd51478a8734cc60a51654289dd04ca255087deb61c2a33cc6f834d8cf8e9fa",
   "exam_did_you_pass": "d4db069996570f40abc5e3db48a1fd489967eeae293656b0366b806e805ff6e5",
   "exam_format_day": "4f63a66a8d04718072ee554360debda857d53b52ac9a1584e0961fb58137c264",
-  "exam_format_days": "9887afad5992f39b8ec1283e36a02278f872fbd3684cb95ea70f2b143c092507",
+  "exam_format_days": "935c92c78fcdb35f4648dd6b583bb7eed6f009f8d5730380d7e9794c8b3d6ea7",
   "exam_format_one_day": "61e077111c9fa7f6f30000c0186831958b3591595617359527cf43c9173c45ff",
   "exam_format_two_days": "44c4cf65f7605eeeacb58f2fe6525bdb890ca8e6991d9f35246f352cf0ebe23b",
   "exam_how_did_it_go": "5b618b1a919c6f31a56cc916b1d3a76a02f5b78d69b7712c0e2409c8b105fc31",
@@ -191,9 +191,9 @@
     <string name="exam_format_two_days">Los dos días</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
     <plurals name="exam_format_days">
-        <item quantity="one">%d día de examen</item>
-        <item quantity="many">%d días de examen</item>
-        <item quantity="other">%d días de examen</item>
+        <item quantity="one">El %d día</item>
+        <item quantity="many">Los %d días</item>
+        <item quantity="other">Los %d días</item>
     </plurals>
     <string name="exam_format_day">Día %1$d</string>
     <string name="exam_about">Sobre el examen</string>
