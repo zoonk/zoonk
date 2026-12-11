@@ -235,6 +235,7 @@ export function toBlueprintContent({
           }),
         })),
       noticeUrl,
+      oneDatePerCandidate: edition.oneDatePerCandidate,
       questionCount: keptOr({
         gap: formatTotal?.questions ?? null,
         id: "edition.questionCount",

@@ -41,6 +41,20 @@ describe(assignSittings, () => {
       ["2026-12-15", "2026-12-16"],
     ]);
   });
+
+  it("keeps each test date of an exam a candidate sits on one date a sitting of its own, however close", () => {
+    const mcat = ["2027-01-15", "2027-01-16", "2027-01-21", "2027-01-29", "2027-02-12"];
+
+    const days = assignSittings({
+      days: mcat.map((date) => ({ date })),
+      oneDatePerCandidate: true,
+      sittingDays: 1,
+    });
+
+    expect(groupSittings(days).map((sitting) => sitting.map((day) => day.date))).toStrictEqual(
+      mcat.map((date) => [date]),
+    );
+  });
 });
 
 describe(findLearnerSitting, () => {

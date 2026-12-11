@@ -247,8 +247,8 @@ export async function searchExamDates({
     return [];
   }
 
-  const { dates, source } = search.data;
-  const days = assignSittings({ days: dates, sittingDays: 1 });
+  const { dates, oneDatePerCandidate, source } = search.data;
+  const days = assignSittings({ days: dates, oneDatePerCandidate, sittingDays: 1 });
 
   return days.map((day) => ({ ...day, estimated: false, registrationClosed: false, source }));
 }

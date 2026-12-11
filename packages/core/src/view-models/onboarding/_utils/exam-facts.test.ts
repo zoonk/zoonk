@@ -465,6 +465,7 @@ describe(searchExamDates, () => {
         { date: "2027-01-17", label: "Objective test" },
         { date: "2027-01-24", label: "Written test" },
       ],
+      oneDatePerCandidate: false,
       source,
       status: "official",
     });

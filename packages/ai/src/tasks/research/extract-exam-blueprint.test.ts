@@ -66,7 +66,13 @@ function readSubject(name: string) {
 const reading = {
   choiceGroups: [],
   dates: [],
-  edition: { passages: [], questionCount: 120, timeZone: null, year: 2026 },
+  edition: {
+    oneDatePerCandidate: false,
+    passages: [],
+    questionCount: 120,
+    timeZone: null,
+    year: 2026,
+  },
   mock: null,
   reusePolicy: { document: null, passage: null, pastQuestions: "unknown" },
   rules: [],

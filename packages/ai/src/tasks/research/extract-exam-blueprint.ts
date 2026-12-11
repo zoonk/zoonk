@@ -75,6 +75,7 @@ const extractionSchema = z.object({
   ),
   edition: z.object({
     ...citedMany,
+    oneDatePerCandidate: z.boolean(),
     questionCount: z.number().int().nullable(),
     timeZone: z.string().nullable(),
     year: z.number().int().nullable(),

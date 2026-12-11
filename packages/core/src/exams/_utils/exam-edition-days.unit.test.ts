@@ -314,6 +314,42 @@ describe(getExamEditionDays, () => {
     expect(estimated.days.every((day) => !day.registrationClosed)).toBe(true);
   });
 
+  it("closes only the test dates whose own deadline passed when a candidate sits one of them", () => {
+    const mcat: ExamEdition = {
+      ...edition({ days: [], year: 2027 }),
+      dates: [
+        deadline("2027-01-05"),
+        exam("2027-01-15"),
+        deadline("2027-01-06"),
+        exam("2027-01-16"),
+        deadline("2027-01-11"),
+        exam("2027-01-21"),
+        deadline("2027-01-19"),
+        exam("2027-01-29"),
+        deadline("2027-02-02"),
+        exam("2027-02-12"),
+      ],
+      oneDatePerCandidate: true,
+    };
+
+    const result = getExamEditionDays({
+      edition: mcat,
+      examYear: null,
+      from: "2027-01-06",
+      sittingDays: 1,
+    });
+
+    expect(result.days.map((day) => [day.date, day.sitting, day.registrationClosed])).toStrictEqual(
+      [
+        ["2027-01-15", 0, true],
+        ["2027-01-16", 1, false],
+        ["2027-01-21", 2, false],
+        ["2027-01-29", 3, false],
+        ["2027-02-12", 4, false],
+      ],
+    );
+  });
+
   it("estimates the named year from the last sitting when the notice has no exam days", () => {
     const ege = undatedEdition({
       basis: [{ date: "2026-06-04", label: "Физика 2026" }],

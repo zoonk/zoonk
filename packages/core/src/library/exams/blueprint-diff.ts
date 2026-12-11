@@ -119,6 +119,9 @@ function mergeEdition({
       current: current.noticeUrl,
       next: next.noticeUrl,
     }),
+    oneDatePerCandidate: changedFields.has("edition.dates")
+      ? (next.oneDatePerCandidate ?? current.oneDatePerCandidate)
+      : (current.oneDatePerCandidate ?? next.oneDatePerCandidate),
     questionCount: pick({
       changed: changedFields.has("edition.questionCount"),
       current: current.questionCount,

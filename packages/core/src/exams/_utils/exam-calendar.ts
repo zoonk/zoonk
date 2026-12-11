@@ -68,9 +68,14 @@ function isExpectedDate({
   const examYear = Number(goalDate.slice(0, YEAR_LENGTH));
 
   return listBases(edition).some((basis) =>
-    projectBasis({ basis, examMonth, examYear, from: goalDate, sittingDays }).some(
-      (day) => day.date === goalDate,
-    ),
+    projectBasis({
+      basis,
+      examMonth,
+      examYear,
+      from: goalDate,
+      oneDatePerCandidate: edition?.oneDatePerCandidate ?? false,
+      sittingDays,
+    }).some((day) => day.date === goalDate),
   );
 }
 
@@ -85,7 +90,8 @@ function findOfficialSitting({
 }): ExamDay[] {
   const year = goalDate.slice(0, YEAR_LENGTH);
   const dates = (edition?.dates ?? []).filter((day) => day.date.startsWith(year));
-  const official = toExamDays({ dates, sittingDays });
+  const oneDatePerCandidate = edition?.oneDatePerCandidate ?? false;
+  const official = toExamDays({ dates, oneDatePerCandidate, sittingDays });
 
   return (findNearestSitting({ date: goalDate, days: official }) ?? []).map((day) =>
     toExamDay(day),
@@ -128,9 +134,19 @@ function isBookedDay(goal: Pick<Goal, "details" | "targetDate">): boolean {
 
 type CalendarBlueprint = Pick<ExamBlueprint, "edition" | "ownerId" | "structure">;
 
-function readTimetable(blueprint: CalendarBlueprint | null) {
+/** A learner who booked one of the notice's test dates sits that date alone, however close the others. */
+function readTimetable({
+  blueprint,
+  booked,
+}: {
+  blueprint: CalendarBlueprint | null;
+  booked: boolean;
+}) {
+  const edition = examEditionSchema.safeParse(blueprint?.edition).data ?? null;
+
   return {
-    edition: examEditionSchema.safeParse(blueprint?.edition).data ?? null,
+    edition,
+    oneDatePerCandidate: booked || (edition?.oneDatePerCandidate ?? false),
     sittingDays: countSittingDays(blueprint?.structure),
   };
 }
@@ -142,7 +158,8 @@ export function getExamCalendar({
   blueprint: CalendarBlueprint | null;
   goal: Pick<Goal, "createdAt" | "details" | "targetDate" | "timezone">;
 }): ExamCalendar {
-  const { edition, sittingDays } = readTimetable(blueprint);
+  const booked = isBookedDay(goal);
+  const { edition, oneDatePerCandidate, sittingDays } = readTimetable({ blueprint, booked });
   const startedOn = toIsoDate(getGoalStartDate(goal));
   const goalDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 
@@ -151,6 +168,7 @@ export function getExamCalendar({
     examMonth: readExamMonth(goal.details),
     examYear: readExamYear(goal.details),
     from: startedOn,
+    oneDatePerCandidate,
     sittingDays,
   });
 
@@ -164,8 +182,6 @@ export function getExamCalendar({
 
   const isPlanned = goalDate === null || sitting.some((day) => day.date === goalDate);
   const isEstimatedClassTest = estimated && Boolean(blueprint?.ownerId);
-
-  const booked = isBookedDay(goal);
 
   if (sitting.length > 0 && isPlanned && !isEstimatedClassTest) {
     const planned = sitting.map((day) => toExamDay(day));

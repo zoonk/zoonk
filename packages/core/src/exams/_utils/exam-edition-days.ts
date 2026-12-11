@@ -35,9 +35,11 @@ function compareSessions(first: ExamDate, second: ExamDate): number {
 /** One day for each date, its sessions (a morning and an afternoon paper) as one, in sittings. */
 export function toExamDays({
   dates,
+  oneDatePerCandidate,
   sittingDays,
 }: {
   dates: readonly ExamDate[];
+  oneDatePerCandidate?: boolean;
   sittingDays: number;
 }): (ExamDate & { sitting: number })[] {
   const sessions = Map.groupBy(
@@ -52,22 +54,24 @@ export function toExamDays({
     return first ? [{ ...first, label: sorted.map((paper) => paper.label).join("; ") }] : [];
   });
 
-  return assignSittings({ days, sittingDays });
+  return assignSittings({ days, oneDatePerCandidate, sittingDays });
 }
 
 function getNoticeExamDays({
   edition,
   from,
+  oneDatePerCandidate,
   sittingDays,
 }: {
   edition: ExamEdition | null;
   from: string;
+  oneDatePerCandidate: boolean;
   sittingDays: number;
 }): EditionExamDay[] {
   const dates = edition?.dates ?? [];
 
   return markRegistration({
-    days: toExamDays({ dates, sittingDays }),
+    days: toExamDays({ dates, oneDatePerCandidate, sittingDays }),
     deadlines: dates.filter((date) => date.kind === "registrationEnd").map((date) => date.date),
     from,
   });
@@ -175,14 +179,16 @@ function getExpectedDays({
   basis,
   examYear,
   from,
+  oneDatePerCandidate,
   sittingDays,
 }: {
   basis: readonly ExamDate[];
   examYear: number | null;
   from: string;
+  oneDatePerCandidate: boolean;
   sittingDays: number;
 }): EditionExamDays {
-  const days = toExamDays({ dates: basis, sittingDays });
+  const days = toExamDays({ dates: basis, oneDatePerCandidate, sittingDays });
 
   const [first] = days;
 
@@ -210,15 +216,17 @@ export function projectBasis({
   examMonth,
   examYear,
   from,
+  oneDatePerCandidate,
   sittingDays,
 }: {
   basis: readonly ExamDate[];
   examMonth: number | null;
   examYear: number;
   from: string;
+  oneDatePerCandidate: boolean;
   sittingDays: number;
 }): ExamDate[] {
-  const { days } = getExpectedDays({ basis, examYear, from, sittingDays });
+  const { days } = getExpectedDays({ basis, examYear, from, oneDatePerCandidate, sittingDays });
   return examMonth === null ? days : moveIntoMonth({ days, month: examMonth });
 }
 
@@ -227,6 +235,7 @@ export function getExamEditionDays({
   examMonth = null,
   examYear,
   from,
+  oneDatePerCandidate = edition?.oneDatePerCandidate ?? false,
   registrationFrom = from,
   sittingDays,
 }: {
@@ -234,12 +243,21 @@ export function getExamEditionDays({
   examMonth?: number | null;
   examYear: number | null;
   from: string;
+  /** Each date a sitting of its own: the edition says so, or the learner booked one of them. */
+  oneDatePerCandidate?: boolean;
   /** Registration stays open through its deadline, even when exam eligibility starts tomorrow. */
   registrationFrom?: string;
   /** What `countSittingDays` reads from the blueprint's structure. */
   sittingDays: number;
 }): EditionExamDays {
-  const found = getEditionDays({ edition, examYear, from, registrationFrom, sittingDays });
+  const found = getEditionDays({
+    edition,
+    examYear,
+    from,
+    oneDatePerCandidate,
+    registrationFrom,
+    sittingDays,
+  });
 
   return found.estimated && examMonth !== null && examYear !== null
     ? { days: moveIntoMonth({ days: found.days, month: examMonth }), estimated: true }
@@ -250,21 +268,29 @@ function getEditionDays({
   edition,
   examYear,
   from,
+  oneDatePerCandidate,
   registrationFrom,
   sittingDays,
 }: {
   edition: ExamEdition | null;
   examYear: number | null;
   from: string;
+  oneDatePerCandidate: boolean;
   registrationFrom: string;
   sittingDays: number;
 }): EditionExamDays {
-  const days = getNoticeExamDays({ edition, from: registrationFrom, sittingDays });
+  const days = getNoticeExamDays({
+    edition,
+    from: registrationFrom,
+    oneDatePerCandidate,
+    sittingDays,
+  });
+
   const [first] = days;
 
   if (!first) {
     const basis = edition?.expectedFrom?.dates ?? [];
-    return getExpectedDays({ basis, examYear, from, sittingDays });
+    return getExpectedDays({ basis, examYear, from, oneDatePerCandidate, sittingDays });
   }
 
   const editionYear = edition?.year ?? yearOf(first.date);

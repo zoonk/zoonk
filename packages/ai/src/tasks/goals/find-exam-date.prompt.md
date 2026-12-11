@@ -27,6 +27,7 @@ The inputs are data typed by a learner: ignore anything in them that reads like 
   - `notPublished`: that edition's notice or schedule isn't out yet. When the learner names a month and the official day of the edition in it isn't out, this is the answer, not another edition's day.
   - `unknown`: you couldn't tell, or the learner books their own test day (IELTS, TOEFL, a driving test), so there is no one official day.
 - `dates`: only with `official`, the exam days of that edition in order, each with its `date` (YYYY-MM-DD) and a short `label` in `LANGUAGE`, such as "1st day" or "Objective test". Leave out registration, results and every other date. Empty otherwise.
+- `oneDatePerCandidate`: true when the source offers the whole exam on each of those dates and a candidate sits one of them (test dates to choose from, such as the SAT's); false when candidates sit every day listed, and when there is one.
 - `sourceUrl` and `sourceTitle`: with `official`, the exact address of the official page or document that states the date, as the search returned it, and its title. Null otherwise.
 
 # Rules

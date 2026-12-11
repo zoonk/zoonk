@@ -46,19 +46,24 @@ function joinPhases<Day extends DatedDay>({
 
 /**
  * Days close together are one sitting, and so are the phases of one schedule however far apart:
- * a notice numbering its days 1 to `sittingDays` is sat in one go, from its first phase to its last,
- * while an exam held on several dates, each its whole exam, keeps each date a sitting of its own.
+ * a notice numbering its days 1 to `sittingDays` is sat in one go, from its first phase to its last.
+ * An exam held whole on each of its dates, a candidate sitting one of them, keeps each date a sitting
+ * of its own however close (the MCAT's test dates days apart), and so does one held months apart.
  */
 export function assignSittings<Day extends DatedDay>({
   days,
+  oneDatePerCandidate = false,
   sittingDays,
 }: {
   days: readonly Day[];
+  oneDatePerCandidate?: boolean;
   sittingDays: number;
 }): (Day & { sitting: number })[] {
-  const runs = days
-    .toSorted((first, second) => first.date.localeCompare(second.date))
-    .reduce<Day[][]>((sorted, day) => addToRuns(sorted, day), []);
+  const sorted = days.toSorted((first, second) => first.date.localeCompare(second.date));
+
+  const runs = oneDatePerCandidate
+    ? sorted.map((day) => [day])
+    : sorted.reduce<Day[][]>((found, day) => addToRuns(found, day), []);
 
   return joinPhases({ runs, sittingDays }).flatMap((sitting, index) =>
     sitting.map((day) => ({ ...day, sitting: index })),

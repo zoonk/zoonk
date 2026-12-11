@@ -323,6 +323,21 @@ describe(getExamCalendar, () => {
     });
   });
 
+  it("keeps a booked day the exam's alone when the notice lists other test dates days around it", () => {
+    const blueprint = examBlueprint({
+      days: ["2026-11-06", "2026-11-07", "2026-11-12", "2026-11-20"],
+      year: 2026,
+    });
+
+    const goal = goalOn("2026-11-12", { examDay: "booked" });
+
+    expect(getExamCalendar({ blueprint, goal })).toMatchObject({
+      days: [{ date: "2026-11-12" }],
+      estimated: false,
+      stageDays: [{ date: "2026-11-12" }],
+    });
+  });
+
   it("falls back to the goal's own date when the year the learner named has passed", () => {
     const blueprint = examBlueprint({ days: ["2026-11-08"], year: 2026 });
 

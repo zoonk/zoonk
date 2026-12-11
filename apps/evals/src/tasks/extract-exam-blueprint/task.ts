@@ -66,6 +66,7 @@ type ExpectedFact =
   | { kind: "breakAfter"; minutes: number }
   | { kind: "tools"; mentions: string }
   | { kind: "testedLanguage"; language: string | null }
+  | { kind: "oneDatePerCandidate"; value: boolean }
   | { kind: "timeLimit"; minutes: number }
   | { kind: "session"; mentions: string }
   | { kind: "sharedClock" }
@@ -128,6 +129,7 @@ type Reading = {
         })[];
       })
     | null;
+  oneDatePerCandidate: boolean;
   questionCount: number | null;
   subjects: (Pick<ExtractionEvalOutput["subjects"][number], "name" | "questions" | "topics"> & {
     choiceGroup?: string | null;
@@ -684,6 +686,8 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
       return hasFormat({ fact, reading });
     case "testedLanguage":
       return reading.testedLanguage === fact.language;
+    case "oneDatePerCandidate":
+      return reading.oneDatePerCandidate === fact.value;
     default:
       return false;
   }
@@ -697,6 +701,7 @@ function fromExtraction(output: ExtractionEvalOutput): Reading {
   return {
     ...output,
     formats: output.formats.map((format, index) => ({ ...format, share: shares[index] })),
+    oneDatePerCandidate: output.edition.oneDatePerCandidate,
     questionCount: output.edition.questionCount,
     testedLanguage: output.testedLanguage?.language ?? null,
   };
@@ -708,6 +713,7 @@ function fromKept({ kept }: ExtractionEvalOutput): Reading {
     dates: kept.edition.dates,
     formats: kept.structure.formats,
     mock: kept.structure.mock,
+    oneDatePerCandidate: kept.edition.oneDatePerCandidate ?? false,
     questionCount: kept.edition.questionCount,
     subjects: kept.structure.subjects,
     testedLanguage: kept.structure.testedLanguage?.language ?? null,

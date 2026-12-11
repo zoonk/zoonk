@@ -87,6 +87,7 @@ function reading(choiceGroup: string | null): BlueprintExtraction {
     choiceGroups: [],
     dates: [],
     edition: {
+      oneDatePerCandidate: false,
       passages: [{ document: 1, passage: TOTAL_LINE }],
       questionCount: 110,
       timeZone: null,
@@ -128,7 +129,13 @@ const SAT_NOTICE = [
 function satReading(): BlueprintExtraction {
   return {
     ...reading(null),
-    edition: { passages: [], questionCount: null, timeZone: null, year: 2026 },
+    edition: {
+      oneDatePerCandidate: false,
+      passages: [],
+      questionCount: null,
+      timeZone: null,
+      year: 2026,
+    },
     subjects: [
       {
         ...discipline({
@@ -493,7 +500,13 @@ function science(name: string): BlueprintExtraction["subjects"][number] {
 function twoPaperReading(): BlueprintExtraction {
   return {
     ...reading(null),
-    edition: { passages: [], questionCount: null, timeZone: null, year: 2026 },
+    edition: {
+      oneDatePerCandidate: false,
+      passages: [],
+      questionCount: null,
+      timeZone: null,
+      year: 2026,
+    },
     subjects: [science("Physics"), science("Chemistry")],
   };
 }
