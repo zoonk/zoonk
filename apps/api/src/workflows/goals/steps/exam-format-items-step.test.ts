@@ -2,7 +2,6 @@ import { checkRecallOverlap } from "@zoonk/ai/tasks/items/check-recall-overlap";
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
-import { type ExamFormatPick } from "@zoonk/core/lookahead/exam-format-skills";
 import { prisma } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -11,7 +10,9 @@ import { describe, expect, it, vi } from "vitest";
 import { taskResult } from "../../_test-utils/recorded-outputs";
 import { prepareSkillExamFormatItems } from "./exam-format-items-step";
 
-async function pickFor(answerFormat: ExamFormatPick["answerFormat"]): Promise<ExamFormatPick> {
+type WritingPick = Parameters<typeof prepareSkillExamFormatItems>[0]["pick"];
+
+async function pickFor(answerFormat: WritingPick["answerFormat"]): Promise<WritingPick> {
   const skill = await skillFixture({ name: `History ${crypto.randomUUID()}` });
 
   return {
