@@ -260,6 +260,11 @@ describe("written task facts", () => {
           ...extraction.subjects,
           { ...extraction.subjects[1]!, choiceGroup: "Especialidade", name: "Registro e Redação" },
           { ...extraction.subjects[1]!, group: "Conhecimentos específicos (P2)", name: "Ética" },
+          {
+            ...extraction.subjects[1]!,
+            group: "Conhecimentos específicos (P2)",
+            name: "Linguística",
+          },
         ],
       },
     });
@@ -290,8 +295,119 @@ describe("written task facts", () => {
     );
 
     expect(subjects?.statement).toBe(
-      'Subject "Linguagens"; Subject group "Conhecimentos específicos (P2)"; Choice "Especialidade" (each candidate\'s own option): the written task "questões discursivas" asks about them',
+      'Subject "Linguagens"; Subject group "Conhecimentos específicos"; Choice "Especialidade" (each candidate\'s own option): the written task "questões discursivas" asks about them',
     );
+  });
+
+  it("claims subjects named one by one that make up a whole group as that group", () => {
+    const whole = writtenFacts({ description: "questões", subjects: ["Ética", "Linguística"] });
+    const part = writtenFacts({ description: "questões", subjects: ["Ética", "Linguagens"] });
+
+    expect(findTaskFact(whole, ".subjects")?.statement).toBe(
+      'Subject group "Conhecimentos específicos": the written task "questões" asks about it',
+    );
+
+    expect(findTaskFact(part, ".subjects")?.statement).toBe(
+      'Subject "Ética"; Subject "Linguagens": the written task "questões" asks about them',
+    );
+  });
+
+  it("cites a task's table row from the row whose merged cell names its test", () => {
+    const essayRow = "| Língua Portuguesa | 4 horas | Redação sobre tema geral | 70,00 |";
+    const summaryRow = "|  |  | Elaboração de um resumo | 30,00 |";
+    const extraction = blueprintExtraction();
+    const section = extraction.mock!.sections[0]!;
+
+    const task = listBlueprintFacts({
+      documents: [{ sourceId: "notice", text: `${NOTICE}\n${essayRow}\n${summaryRow}` }],
+      extraction: {
+        ...extraction,
+        mock: {
+          ...extraction.mock!,
+          sections: [
+            {
+              ...section,
+              kind: "written",
+              name: "Prova escrita de Língua Portuguesa",
+              tasks: [
+                {
+                  count: 1,
+                  description: "Elaboração de um resumo",
+                  handwritten: null,
+                  lines: null,
+                  officialIdentifier: null,
+                  passages: [{ document: 1, passage: "Elaboração de um resumo | 30,00" }],
+                  plays: null,
+                  points: 30,
+                },
+              ],
+            },
+          ],
+        },
+      },
+    }).find((fact) => fact.id === "mock.sections.0.tasks.0");
+
+    expect(task?.found).toBe(true);
+    expect(task?.citations[0]?.passage).toBe(`${essayRow}\n${summaryRow}`);
+  });
+});
+
+describe("subject group facts", () => {
+  const SYLLABUS = [
+    "15.2.3 CONHECIMENTOS COMPLEMENTARES",
+    "AUDITORIA: 1 Normas de auditoria.",
+    "15.2.4 CONHECIMENTOS ESPECÍFICOS",
+    "CARGO 4: AUDITOR – ESPECIALIDADE: DESENVOLVIMENTO DE SISTEMAS",
+    "ENGENHARIA DE SOFTWARE: 1 Problemas e requisitos.",
+  ].join("\n");
+
+  function groupCitations(subjects: { group: string; line: string; name: string }[]) {
+    const extraction = blueprintExtraction();
+    const [template] = extraction.subjects;
+
+    const facts = listBlueprintFacts({
+      documents: [{ sourceId: "notice", text: `${NOTICE}\n${SYLLABUS}` }],
+      extraction: {
+        ...extraction,
+        subjects: subjects.map(({ group, line, name }) => ({
+          ...template!,
+          group,
+          name,
+          passages: [{ document: 1, passage: line }],
+        })),
+      },
+    });
+
+    return subjects.map(
+      (_, index) =>
+        facts
+          .find((fact) => fact.id === `subjects.${index}.group`)
+          ?.citations.map((citation) => citation.passage) ?? [],
+    );
+  }
+
+  it("cites the syllabus heading a subject's lines sit under, and no other group's", () => {
+    const [specific, wrong] = groupCitations([
+      {
+        group: "Conhecimentos específicos (P3)",
+        line: "ENGENHARIA DE SOFTWARE: 1 Problemas e requisitos.",
+        name: "Engenharia de Software",
+      },
+      {
+        group: "Conhecimentos específicos (P3)",
+        line: "AUDITORIA: 1 Normas de auditoria.",
+        name: "Auditoria",
+      },
+      {
+        group: "Conhecimentos complementares (P2)",
+        line: "15.2.3 CONHECIMENTOS COMPLEMENTARES",
+        name: "Complementares",
+      },
+    ]);
+
+    expect(specific).toContain("15.2.4 CONHECIMENTOS ESPECÍFICOS");
+    expect(wrong).not.toContain("15.2.4 CONHECIMENTOS ESPECÍFICOS");
+    expect(wrong).not.toContain("15.2.3 CONHECIMENTOS COMPLEMENTARES");
   });
 });
 
