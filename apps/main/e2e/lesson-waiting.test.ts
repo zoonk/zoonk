@@ -11,7 +11,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { expect, test } from "./fixtures";
-import { confirmLessonWriter } from "./generation-run";
+import { confirmLessonWriter, followRun } from "./generation-run";
 import { openAs } from "./study-flow";
 
 /** Another local server may be listening on the E2E API port, so the request fails on purpose. */
@@ -221,6 +221,70 @@ test.describe("A lesson still being written", () => {
 
     await expect(stopped).toBeHidden();
     expect(asked).toHaveLength(2);
+
+    await page.context().close();
+  });
+
+  test("an old run named in the link that finished without writing the lesson stops on Try again instead of reloading the page", async ({
+    browser,
+  }) => {
+    const { unwritten, user } = await createWaitingLearner();
+    const page = await openAs(browser, user);
+    const oldRunId = `e2e-lesson-${randomUUID()}`;
+    const pageReads: string[] = [];
+
+    page.on("request", (sent) => {
+      const headers = sent.headers();
+      const { pathname } = new URL(sent.url());
+
+      if (
+        pathname === `/learn/${unwritten.id}` &&
+        headers.rsc &&
+        !headers["next-router-prefetch"]
+      ) {
+        pageReads.push(sent.url());
+      }
+    });
+
+    await followRun({
+      events: [
+        lessonStep("planLesson", "started"),
+        lessonStep("planLesson", "completed"),
+        lessonStep("writeLesson", "started"),
+        lessonStep("writeLesson", "completed"),
+        lessonStep("lessonReady", "completed"),
+      ],
+      page,
+      runId: oldRunId,
+      status: "completed",
+    });
+
+    await confirmLessonWriter({ lessonId: unwritten.id, page, runId: null });
+
+    const asked = await answerLessonWriting(page, [
+      { events: [lessonStep("planLesson", "started")], id: `e2e-lesson-${randomUUID()}` },
+    ]);
+
+    await page.goto(`/learn/${unwritten.id}?generation=${oldRunId}`);
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "We couldn't get this lesson ready" }),
+    ).toBeVisible();
+
+    // One read may follow readiness turning to failed; a loop reads again every two seconds.
+    expect(pageReads.length).toBeLessThanOrEqual(1);
+    expect(asked).toStrictEqual([]);
+
+    await page.getByRole("button", { name: "Try again" }).click();
+
+    await expect(
+      page
+        .getByRole("list", { name: "Writing your lesson" })
+        .getByRole("listitem")
+        .filter({ hasText: "Planning the lesson" }),
+    ).toHaveAttribute("aria-current", "step");
+
+    await expect.poll(() => asked).toHaveLength(1);
 
     await page.context().close();
   });
