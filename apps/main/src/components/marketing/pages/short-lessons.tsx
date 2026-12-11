@@ -90,7 +90,7 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
       message: "A lesson on percent change",
     }),
     description: t(
-      "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. Free, no account needed.",
+      "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. No account needed.",
     ),
     example: goals["learn-anything"],
     questions: [

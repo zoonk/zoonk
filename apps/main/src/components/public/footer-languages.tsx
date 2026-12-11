@@ -8,7 +8,6 @@ import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { CheckIcon, ChevronDownIcon, GlobeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
-import { FOOTER_LINK_CLASS } from "./landing-styles";
 
 const MIDDLE_BUTTON = 1;
 const LANGUAGES_MENU_ID = "languages-menu";
@@ -36,10 +35,7 @@ function LanguageLinks({ pathname }: { pathname: string }) {
   return (
     <>
       <button
-        className={cn(
-          FOOTER_LINK_CLASS,
-          "hidden gap-1.5 [anchor-name:--languages-word] supports-[selector(:popover-open)]:inline-flex",
-        )}
+        className="hidden items-center gap-1.5 [anchor-name:--languages-word] supports-[selector(:popover-open)]:inline-flex"
         popoverTarget={LANGUAGES_MENU_ID}
         type="button"
       >

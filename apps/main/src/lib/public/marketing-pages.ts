@@ -56,18 +56,18 @@ export type MarketingSlug = FeatureSlug | SolutionSlug;
 
 /**
  * Features a visitor can use on their page right away, without an account: the menus, the phone
- * sheet and the footer list them first, as "Free tools", by their tool names.
+ * sheet and the footer list them first, as "Tools", by their tool names.
  */
 export const TOOL_SLUGS = [
-  "study-plan",
   "mind-maps",
   "short-lessons",
+  "study-plan",
 ] as const satisfies readonly FeatureSlug[];
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number];
 
 /**
- * Free tools whose page is the tool itself: its box takes the hero and the page goes by the tool's
+ * Tools whose page is the tool itself: its box takes the hero and the page goes by the tool's
  * name, so the menus mark the tool's row there and not the feature's.
  */
 const TOOL_PAGE_SLUGS: ReadonlySet<MarketingSlug> = new Set<ToolSlug>([

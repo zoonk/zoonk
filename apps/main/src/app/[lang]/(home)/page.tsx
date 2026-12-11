@@ -1,31 +1,41 @@
 import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
 import { VisitorSummarySeed } from "@/components/learner/learner-summary-seed";
-import { SolutionIcon } from "@/components/marketing/marketing-marks";
+import { GoalTree } from "@/components/marketing/goal-tree";
+import { HomeChapters } from "@/components/marketing/home-chapters";
+import { em } from "@/components/marketing/index-hero";
+import { MarketingNav } from "@/components/marketing/marketing-menus";
+import { getSolutionNames } from "@/components/marketing/marketing-names";
+import { MarketingSheet } from "@/components/marketing/marketing-sheet";
+import { Statement } from "@/components/marketing/site-pieces";
 import { GoalForm } from "@/components/public/goal-form";
 import { JsonLd } from "@/components/public/json-ld";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
-import { PageStartMark } from "@/components/public/page-start";
-import { FooterLine } from "@/components/public/public-footer";
-import { PublicNavLinks } from "@/components/public/public-nav-links";
+import { PublicBand } from "@/components/public/public-footer";
+import { SheetWaysIn } from "@/components/public/public-header";
 import { PublicStartBar } from "@/components/public/public-start-bar";
-import { PublicTopBar } from "@/components/public/public-top-bar";
+import { PublicTopBar, SiteHomeLink } from "@/components/public/public-top-bar";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { PublicVisitorActions } from "@/components/public/public-visitor-actions";
+import { SiteClosing } from "@/components/public/site-closing";
 import { getPathname } from "@/i18n/navigation";
 import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { SOLUTION_SLUGS } from "@/lib/public/marketing-pages";
 import { HOME_JSON_LD } from "@/lib/public/structured-data";
-import { cn } from "@zoonk/ui/lib/utils";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
+import { type ReactNode } from "react";
 
 export const ensureStatic = "navigation";
 
 const TITLE_ID = "home-title";
+const FORM_ID = "goal";
+const NOTE_ID = "goal-note";
 
+/** The statement's ink sentences; the rest of it is faint. */
+const ink = (chunks: ReactNode) => <b>{chunks}</b>;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   const language = await lang();
@@ -47,67 +57,89 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * One question, the sentence that answers it and one example for each kind of goal: everything
- * else is a word away in the header. Anyone with a session opens Today instead (`proxy.ts`).
+ * The owner's clean first screen: one question, the box, and one example goal per solution
+ * hanging from it. Below it, the reason to type for a visitor who doesn't yet: the pain in one
+ * statement, the three chapters of a learner's life (plan, learn, practice) with the real product,
+ * and the tools as a smaller door. Anyone with a session opens Today instead (`proxy.ts`).
  */
 export default async function HomePage() {
-  const [t, language, goals] = await Promise.all([getExtracted(), lang(), getExampleGoals()]);
+  const [t, language, goals, solutions] = await Promise.all([
+    getExtracted(),
+    lang(),
+    getExampleGoals(),
+    getSolutionNames(),
+  ]);
+
   const locale = getSupportedLocaleFromLanguage(language);
-  const startPath = getPathname({ href: "/start", locale });
+  const example = goals["learn-anything"];
 
   const examples = SOLUTION_SLUGS.map((slug) => ({
     id: slug,
-    mark: <SolutionIcon slug={slug} />,
+    kind: solutions[slug].name,
     words: goals[slug],
   }));
 
-  // Clipped like every public page, so the bar's last button doesn't scroll the page sideways.
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
+    <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
       <JsonLd items={HOME_JSON_LD} />
       <PublicViewTracker page="home" />
       <VisitorSummarySeed />
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
-      <PublicTopBar actions={<PublicVisitorActions ownStart />} nav={<PublicNavLinks />} />
+      <PublicTopBar
+        actions={
+          <>
+            <PublicVisitorActions ownStart />
+            <MarketingSheet foot={<SheetWaysIn />} logo={<SiteHomeLink />} />
+          </>
+        }
+        nav={<MarketingNav />}
+      />
 
-      <main
-        aria-labelledby={TITLE_ID}
-        className={cn(
-          PUBLIC_CONTAINER_CLASS,
-          "flex flex-1 flex-col justify-center pt-10 pb-16 sm:pt-6 lg:pb-32 [&:lang(ja)]:[word-break:auto-phrase]",
-        )}
-      >
-        <div className="max-w-column mx-auto w-full">
-          <h1 className="text-headline text-center" id={TITLE_ID}>
-            {t({
-              description: "The home page's one question. Portuguese says “objetivo” for goal.",
-              message: "What's your goal?",
+      <main aria-labelledby={TITLE_ID} className="flex-1 [&:lang(ja)]:[word-break:auto-phrase]">
+        <section className="st-hero st-wrap" data-home>
+          <h1 className="st-display st-trim" id={TITLE_ID}>
+            {t.rich({
+              description:
+                "The home page's one question. <em> marks the highlighted word, drawn in the accent color. Portuguese says “objetivo” for goal.",
+              message: "What's your <em>goal?</em>",
+              values: { em },
             })}
           </h1>
 
-          <div className="mt-7">
-            <GoalForm
-              action={startPath}
-              example={t({
-                description:
-                  "Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.",
-                message: "learn to draw portraits",
-              })}
-              examples={examples}
-              id="goal"
-              note={t("Start free, no account needed.")}
-            />
-          </div>
-        </div>
+          <GoalForm
+            action={getPathname({ href: "/start", locale })}
+            example={example}
+            id={FORM_ID}
+            noteId={NOTE_ID}
+          />
+
+          <GoalTree
+            examples={examples}
+            formId={FORM_ID}
+            label={t("Examples")}
+            note={t("Start free, no account needed.")}
+            noteId={NOTE_ID}
+            placeholder={example}
+          />
+        </section>
+
+        <Statement>
+          {t.rich({
+            description:
+              "The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.",
+            message:
+              "<ink>You already know what you want to learn.</ink> What to study first, what to skip and how to tell you're ready: that's the hard part. <ink>We do that part.</ink>",
+            values: { ink },
+          })}
+        </Statement>
+
+        <HomeChapters example={example} />
       </main>
 
-      <footer className={cn(PUBLIC_CONTAINER_CLASS, "text-muted-foreground text-sm")}>
-        {/* A phone's start bar would cover the footer's line. */}
-        <PageStartMark />
-        <div className="pb-4">
-          <FooterLine centered pathname="/" />
-        </div>
-      </footer>
+      <PublicBand
+        closing={<SiteClosing example={example} question={t("So, what's your goal?")} />}
+        pathname="/"
+      />
 
       <PublicStartBar />
     </div>

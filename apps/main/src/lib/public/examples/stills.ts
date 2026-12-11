@@ -3,13 +3,14 @@ import manifest from "./stills.json";
 
 /**
  * Pictures of real product screens, captured from the demo routes by `pnpm --filter main
- * marketing:stills` in each language and theme: the whole screen (`hero`) and a near-square crop
- * of its center for cards (`detail`). Content only: the frame and the stage are drawn by the page.
+ * marketing:stills` in each language and theme: the whole screen (`hero`), a near-square crop
+ * of its center for cards (`detail`), and each plate's capture at its own width (`w470`, from
+ * `getPlateCrop`). Content only: the frame and the stage are drawn by the page.
  */
 export type StillFile = { height: number; src: string; width: number };
-export type StillCrop = "detail" | "hero";
-/** Only a screen a feature's card shows has its card's crop. */
-type StillTheme = { detail?: StillFile; hero: StillFile };
+export type StillCrop = "detail" | "hero" | `w${number}`;
+/** Only a screen a feature's card or a plate shows has that crop. */
+type StillTheme = { hero: StillFile } & Partial<Record<string, StillFile>>;
 type StillShots = { dark: StillTheme; light: StillTheme };
 
 const STILLS: Readonly<Record<string, Partial<Record<string, StillShots>>>> = manifest;

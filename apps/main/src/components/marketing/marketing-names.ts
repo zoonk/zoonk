@@ -9,7 +9,8 @@ import {
 } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 
-type PageName = { line: string; name: string };
+/** `short` is a line short enough for the Features menu, where the index's line runs long. */
+type PageName = { line: string; name: string; short?: string };
 
 /** Takes the locale, so the index page's share card, which can't read root params, names them too. */
 export async function getSolutionNames(locale?: string): Promise<Record<SolutionSlug, PageName>> {
@@ -58,15 +59,25 @@ export async function getSolutionNames(locale?: string): Promise<Record<Solution
   };
 }
 
-/** Each index page's heading, which its share card shows too. */
+/** The highlighted phrase as plain words, for a share card and search results. */
+const plain = (chunks: string) => chunks;
+
+/** Each index page's heading as plain words, which its share card and search results show. */
 export async function getMarketingIndexTitles(locale: string) {
   const t = await getExtracted({ locale, namespace: "marketing" });
 
   return {
-    features: t("Everything your plan does for you."),
-    solutions: t({
-      description: "The Solutions page's headline, above the goal box and its examples.",
-      message: "What do you want to learn?",
+    features: t.markup({
+      description:
+        "The Features page's headline. <em> marks the one highlighted word or phrase, drawn in the accent color.",
+      message: "Everything it takes to <em>finish</em> what you start.",
+      values: { em: plain },
+    }),
+    solutions: t.markup({
+      description:
+        "The Solutions page's headline: any goal begins with one sentence the visitor types. <em> marks the highlighted phrase.",
+      message: "Every goal starts with <em>one sentence.</em>",
+      values: { em: plain },
     }),
   };
 }
@@ -89,10 +100,10 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       }),
     },
     "conversation-practice": {
-      line: t("Talk through real situations, out loud"),
+      line: t("Real situations, out loud"),
       name: t("Conversation practice"),
     },
-    "mind-maps": { line: t("A lesson or a chapter on one page"), name: t("Mind maps") },
+    "mind-maps": { line: t("A whole lesson or chapter on one page"), name: t("Mind maps") },
     "mistake-review": {
       line: t("Every miss comes back until you get it right"),
       name: t("Mistake review"),
@@ -118,8 +129,13 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       }),
     },
     "short-lessons": {
-      line: t("A few minutes, something to do on each screen"),
+      line: t("A few minutes, with something to do on every screen"),
       name: t("Short lessons"),
+      short: t({
+        description:
+          "Short lessons' one line in the Features menu, where it must fit one line: each screen of a lesson asks the learner to do something.",
+        message: "Something to do on every screen",
+      }),
     },
     "skip-what-you-know": {
       line: t("A short test finds what you already know"),
@@ -129,17 +145,14 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       line: t("What you learned returns before you forget it"),
       name: t("Spaced review"),
     },
-    "study-plan": {
-      line: t("A few lessons at a time, as often as you like"),
-      name: t("Study plan"),
-    },
+    "study-plan": { line: t("The next few lessons, always ready"), name: t("Study plan") },
     "study-reminders": { line: t("An email at the time you pick"), name: t("Study reminders") },
     "writing-feedback": {
       line: t("Your essay scored by the exam's own criteria"),
       name: t("Writing feedback"),
     },
     "your-own-material": {
-      line: t("A plan built from your PDF, notes or syllabus"),
+      line: t("A plan built from your PDF or notes"),
       name: t("Your own material"),
     },
   };
@@ -168,28 +181,37 @@ export async function getFeatureGroupNames(): Promise<Record<FeatureGroupId, str
   };
 }
 
-/** The free tools' names, as people search for them; their pages keep the feature's place too. */
-export async function getToolNames(locale?: string): Promise<Record<ToolSlug, string>> {
+/** The tools' names, as people search for them, and their lines; their pages keep the feature's place too. */
+export async function getToolNames(locale?: string): Promise<Record<ToolSlug, PageName>> {
   const t = await getExtracted({
     locale: locale ?? (await getAppLocale()),
     namespace: "marketing",
   });
 
   return {
-    "mind-maps": t({
-      description:
-        "A free tool's name in the menu: it makes a mind map from a topic or the visitor's notes.",
-      message: "Mind map maker",
-    }),
-    "short-lessons": t({
-      description:
-        "A free tool's name in the menu: the visitor asks a question or sends a photo of a page and gets it explained.",
-      message: "Ask a question",
-    }),
-    "study-plan": t({
-      description: "A free tool's name in the menu: it makes a study plan from the visitor's goal.",
-      message: "Study plan maker",
-    }),
+    "mind-maps": {
+      line: t("Any topic, drawn on one page"),
+      name: t({
+        description:
+          "A tool's name in the menu: it makes a mind map from a topic or the visitor's notes, with no account.",
+        message: "Mind map maker",
+      }),
+    },
+    "short-lessons": {
+      line: t("One question, explained as a short lesson"),
+      name: t({
+        description:
+          "A tool's name in the menu: the visitor asks a question or sends a photo of a page and gets it explained.",
+        message: "Ask a question",
+      }),
+    },
+    "study-plan": {
+      line: t("Type a goal and see the plan"),
+      name: t({
+        description: "A tool's name in the menu: it makes a study plan from the visitor's goal.",
+        message: "Study plan maker",
+      }),
+    },
   };
 }
 
@@ -198,8 +220,8 @@ export async function getToolGroupName(): Promise<string> {
 
   return t({
     description:
-      "A group in the Features menu and the footer: tools a visitor can use right away, free, without an account.",
-    message: "Free tools",
+      "A group in the Features menu and the footer: tools a visitor can use right away, without an account.",
+    message: "Tools",
   });
 }
 

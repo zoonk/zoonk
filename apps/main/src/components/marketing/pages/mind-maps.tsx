@@ -49,7 +49,7 @@ export async function getMindMapsPage(): Promise<MarketingPageContent> {
       message: "Physics",
     }),
     description: t(
-      "A free mind map maker: type a topic or add your notes, a PDF or a photo of a page, and get a drawn mind map to download or share. No account needed.",
+      "A mind map maker: type a topic or add your notes, a PDF or a photo of a page, and get a drawn mind map to download or share. No account needed.",
     ),
     example: goals["learn-anything"],
     inset: "thin",
@@ -71,7 +71,7 @@ export async function getMindMapsPage(): Promise<MarketingPageContent> {
       },
     ],
     related: ["short-lessons", "personal-tutor", "spaced-review"],
-    title: t("Free mind map maker, from any topic or your notes | Zoonk"),
+    title: t("Mind map maker, from any topic or your notes | Zoonk"),
     tool: <MapMakerHero />,
   };
 }

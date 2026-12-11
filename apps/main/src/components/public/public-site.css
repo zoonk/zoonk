@@ -1,0 +1,2231 @@
+/*
+ * The public site: home, the indexes and every page in the public frame (`PublicPage`). Its own
+ * tokens, scoped to the frame's root (`.st`), so the app's screens never change. Laptop from 64rem:
+ * a 12-column grid of 1200px at most; under it one column. Values follow the approved design.
+ */
+
+.st {
+  --st-paper: #fff;
+  --st-surface: #fff;
+  --st-band: oklch(0.17 0.006 270);
+  --st-band-edge: transparent;
+  --st-sheet: transparent;
+  --st-ink: oklch(0.17 0.006 270);
+  --st-muted: oklch(0.5 0.012 270);
+  --st-faint: oklch(0.7 0.008 270);
+  --st-line: oklch(0.17 0.006 270 / 10%);
+  --st-line2: oklch(0.17 0.006 270 / 22%);
+  --st-route: color-mix(in oklch, var(--st-ink) 46%, transparent);
+  --st-lead: var(--st-line2);
+  --st-fill: oklch(0.965 0.002 270);
+  --st-fill2: oklch(0.925 0.003 270);
+  --st-accent: oklch(0.52 0.25 264);
+  --st-plate:
+    0 0 0 1px oklch(0.17 0.006 270 / 8%), 0 1px 2px oklch(0.17 0.006 270 / 4%),
+    0 12px 24px -12px oklch(0.17 0.006 270 / 8%), 0 32px 64px -32px oklch(0.17 0.006 270 / 12%);
+  --st-bar:
+    0 0 0 1px oklch(0.17 0.006 270 / 12%), 0 1px 1px oklch(0.17 0.006 270 / 5%),
+    0 4px 8px -4px oklch(0.17 0.006 270 / 8%), 0 12px 20px -12px oklch(0.17 0.006 270 / 12%),
+    0 24px 32px -28px oklch(0.17 0.006 270 / 22%);
+  --st-pop:
+    0 0 0 1px oklch(0.17 0.006 270 / 9%), 0 2px 4px oklch(0.17 0.006 270 / 4%),
+    0 16px 32px -8px oklch(0.17 0.006 270 / 12%), 0 48px 80px -32px oklch(0.17 0.006 270 / 18%);
+  --st-go-edge: inset 0 1px 0 oklch(1 0 0 / 14%);
+  --st-margin: 40px;
+  --st-header: 80px;
+
+  background: var(--st-paper);
+  color: var(--st-ink);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+
+  @media (prefers-color-scheme: dark) {
+    --st-paper: oklch(0.165 0.006 270);
+    --st-surface: oklch(0.205 0.007 270);
+    --st-band: oklch(0.115 0.006 270);
+    --st-band-edge: oklch(1 0 0 / 9%);
+    --st-sheet: #fefefe;
+    --st-ink: oklch(0.96 0.003 270);
+    --st-muted: oklch(0.72 0.01 270);
+    --st-faint: oklch(0.5 0.01 270);
+    --st-line: oklch(1 0 0 / 10%);
+    --st-line2: oklch(1 0 0 / 24%);
+    --st-lead: oklch(0.6 0.01 270);
+    --st-fill: oklch(0.25 0.007 270);
+    --st-fill2: oklch(0.32 0.008 270);
+    --st-accent: oklch(0.7 0.18 264);
+    --st-plate:
+      0 0 0 1px oklch(1 0 0 / 9%), inset 0 1px 0 oklch(1 0 0 / 4%),
+      0 16px 32px -16px oklch(0 0 0 / 50%), 0 40px 64px -32px oklch(0 0 0 / 60%);
+    --st-bar:
+      0 0 0 1px oklch(1 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 5%),
+      0 12px 24px -12px oklch(0 0 0 / 60%), 0 32px 48px -28px oklch(0 0 0 / 70%);
+    --st-pop:
+      0 0 0 1px oklch(1 0 0 / 11%), inset 0 1px 0 oklch(1 0 0 / 5%),
+      0 24px 48px -12px oklch(0 0 0 / 70%), 0 48px 96px -32px oklch(0 0 0 / 70%);
+    --st-go-edge: inset 0 -1px 0 oklch(0 0 0 / 10%);
+  }
+
+  @media (width < 64rem) {
+    --st-margin: 20px;
+    --st-header: 56px;
+  }
+}
+
+/* ================= grid ================= */
+.st-wrap {
+  width: min(1200px, 100% - 2 * var(--st-margin));
+  margin-inline: auto;
+
+  @media (width < 64rem) {
+    width: min(640px, 100% - 2 * var(--st-margin));
+  }
+}
+
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+
+  @media (width < 64rem) {
+    display: block;
+  }
+}
+
+/* Headlines, leads and labels trimmed to cap height and baseline: a gap is ink to ink. */
+.st-trim {
+  text-box: trim-both cap alphabetic;
+}
+
+@supports not (text-box: trim-both cap alphabetic) {
+  .st-trim {
+    margin-block: calc(0.36em - 0.5lh);
+  }
+}
+
+/* ================= header ================= */
+.st-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--st-paper);
+  box-shadow: 0 1px 0 transparent;
+  transition: box-shadow 150ms ease-out;
+
+  &[data-scrolled] {
+    box-shadow: 0 1px 0 var(--st-line);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.st-top-row {
+  height: var(--st-header);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.st-logo {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  margin: -8px;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--st-ink);
+  outline: none;
+
+  & svg {
+    width: 30px;
+    height: 30px;
+
+    @media (width < 64rem) {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+.st-nav {
+  display: flex;
+  gap: 40px;
+  color: var(--st-muted);
+
+  @media (width < 64rem) {
+    display: none;
+  }
+}
+
+.st-nav-word {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 8px;
+  outline: none;
+  transition: color 150ms ease-out;
+
+  &:hover,
+  &[aria-current="page"],
+  &[data-current] {
+    color: var(--st-ink);
+  }
+
+  &:focus-visible {
+    color: var(--st-ink);
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* While its menu is open the word turns ink. */
+.st-nav-word:has(+ :popover-open) {
+  color: var(--st-ink);
+}
+
+.st-acts {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--st-ink);
+}
+
+.st-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  border-radius: 8px;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+.st-top-start {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--st-ink);
+  color: var(--st-paper);
+  box-shadow: var(--st-go-edge);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.st-menu-button {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin: -10px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--st-ink);
+  outline: none;
+
+  & svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.75;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  @media (width < 64rem) {
+    display: grid;
+  }
+}
+
+/* ================= menus: laptop panels ================= */
+.st-panel {
+  position: fixed;
+  inset: 72px auto auto 50%;
+  translate: -50% 0;
+  width: min(1248px, 100vw - 2 * var(--st-margin) + 48px);
+  max-height: calc(100dvh - 96px);
+  margin: 0;
+  padding: 28px 24px 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 24px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-pop);
+  text-align: left;
+
+  &::backdrop {
+    inset: var(--st-header) 0 0;
+    background: color-mix(in oklch, var(--st-paper) 76%, transparent);
+  }
+
+  @media (width < 64rem) {
+    display: none;
+  }
+}
+
+.st-panel:not(:popover-open) {
+  display: none;
+}
+
+/* The panel hangs from its word by the tree's hairline. */
+.st-panel-stem {
+  display: none;
+}
+
+@supports (anchor-name: --a) {
+  .st-panel-stem {
+    display: block;
+    position: fixed;
+    left: anchor(center);
+    top: calc(anchor(bottom) + 1px);
+    bottom: calc(100dvh - 72px);
+    width: 1px;
+    background: var(--st-line2);
+  }
+}
+
+.st-mcols {
+  display: grid;
+  column-gap: 24px;
+
+  &[data-columns="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  &[data-columns="6"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.st-mcol-title {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--st-muted);
+}
+
+.st-mrow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  outline: none;
+
+  & b {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+  }
+
+  & span {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--st-muted);
+  }
+
+  &:hover,
+  &[aria-current="page"],
+  &:focus-visible {
+    background: var(--st-fill);
+  }
+
+  &[data-solution] {
+    gap: 6px;
+    padding: 12px;
+
+    & span {
+      font-size: 14px;
+      line-height: 20px;
+      text-wrap: balance;
+    }
+  }
+}
+
+.st-mfoot {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  margin-top: 16px;
+  border-top: 1px solid var(--st-line);
+}
+
+.st-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  border-radius: 8px;
+  outline: none;
+
+  & svg {
+    width: 16px;
+    height: 16px;
+    color: var(--st-accent);
+    stroke-width: 1.75;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+/* ================= menus: the phone's sheet ================= */
+.st-sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--st-paper);
+  color: var(--st-ink);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &::backdrop {
+    background: transparent;
+  }
+}
+
+.st-sheet-top {
+  flex: none;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.st-sheet-nav {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: 12px;
+}
+
+.st-acc {
+  border-bottom: 1px solid var(--st-line);
+}
+
+.st-acc-h {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  list-style: none;
+  cursor: pointer;
+  outline: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  & svg {
+    width: 18px;
+    height: 18px;
+    color: var(--st-muted);
+    stroke-width: 1.75;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--st-accent);
+    border-radius: 8px;
+  }
+}
+
+.st-acc[open] .st-acc-plus,
+.st-acc:not([open]) .st-acc-minus {
+  display: none;
+}
+
+.st-acc-b {
+  padding: 0 0 20px;
+
+  & .st-more {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+}
+
+.st-acc-b[data-rail] {
+  position: relative;
+  padding-left: 28px;
+}
+
+.st-rail-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 12px;
+  outline: none;
+
+  & b {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  & span {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--st-muted);
+  }
+
+  & i {
+    font-style: normal;
+    color: var(--st-faint);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -28px;
+    top: 11px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--st-paper);
+    box-shadow: inset 0 0 0 1px var(--st-line2);
+  }
+
+  &:not(:last-of-type)::after {
+    content: "";
+    position: absolute;
+    left: -25px;
+    top: 18px;
+    bottom: -11px;
+    width: 1px;
+    background: var(--st-line2);
+  }
+
+  &[aria-current="page"]::before {
+    background: var(--st-accent);
+    box-shadow: none;
+  }
+
+  &:focus-visible b {
+    text-decoration: underline;
+  }
+}
+
+.st-acc-b[data-groups] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  row-gap: 20px;
+
+  & .st-mcol-title {
+    margin-bottom: 2px;
+  }
+
+  & a:not(.st-more) {
+    display: block;
+    font-size: 15px;
+    line-height: 30px;
+    outline: none;
+
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  & .st-more {
+    grid-column: 1 / -1;
+  }
+}
+
+.st-acc-link {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  outline: none;
+
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.st-sheet-foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  padding: 12px var(--st-margin) max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--st-line);
+}
+
+/* ================= buttons ================= */
+.st-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: var(--st-ink);
+  color: var(--st-paper);
+  box-shadow: var(--st-go-edge);
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  outline: none;
+
+  &[data-ghost] {
+    background: var(--st-surface);
+    color: var(--st-ink);
+    box-shadow: inset 0 0 0 1px var(--st-line);
+  }
+
+  &:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--st-paper),
+      0 0 0 4px var(--st-accent);
+  }
+}
+
+/* ================= type ================= */
+.st-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--st-accent);
+  }
+
+  @media (width < 64rem) {
+    font-size: 15px;
+  }
+}
+
+.st-display {
+  font-size: clamp(64px, 6.667vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+
+  /* The highlighted phrase never breaks, so it leads its own line as drawn. */
+  & em {
+    font-style: normal;
+    color: var(--st-accent);
+    white-space: nowrap;
+  }
+
+  @media (width < 64rem) {
+    font-size: 44px;
+    line-height: 46px;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+}
+
+.st-h2 {
+  font-size: clamp(44px, 3.889vw, 56px);
+  line-height: 1.0714;
+  letter-spacing: -0.042em;
+  font-weight: 600;
+
+  @media (width < 64rem) {
+    font-size: 34px;
+    line-height: 38px;
+    letter-spacing: -0.038em;
+  }
+}
+
+.st-lead {
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.012em;
+  color: var(--st-muted);
+  text-wrap: balance;
+
+  @media (width < 64rem) {
+    font-size: 18px;
+    line-height: 27px;
+  }
+}
+
+.st-statement {
+  grid-column: 1 / span 10;
+  font-size: clamp(36px, 3.056vw, 44px);
+  line-height: 1.2273;
+  letter-spacing: -0.036em;
+  font-weight: 500;
+  color: var(--st-faint);
+  text-wrap: balance;
+
+  & b {
+    font-weight: 500;
+    color: var(--st-ink);
+  }
+
+  /* The first sentence gets its own line at laptop width. */
+  & b:first-child::after {
+    content: "\A";
+    white-space: pre;
+  }
+
+  @media (width < 64rem) {
+    font-size: 27px;
+    line-height: 35px;
+    letter-spacing: -0.03em;
+
+    & b:first-child::after {
+      content: none;
+    }
+  }
+}
+
+.st-note {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--st-muted);
+}
+
+/* ================= the bar: the goal box, and the tools' boxes ================= */
+.st-bar {
+  container-type: inline-size;
+  text-align: left;
+}
+
+.st-bar-form {
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 32px;
+  border-radius: 24px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-bar);
+
+  &:has(textarea:focus-visible) {
+    box-shadow:
+      var(--st-bar),
+      0 0 0 3px color-mix(in oklch, var(--st-accent) 28%, transparent);
+  }
+}
+
+.st-bar-say {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.032em;
+}
+
+.st-bar-label {
+  flex: none;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--st-ink);
+}
+
+/* What the visitor types, over the example; the caret is cobalt, drawn while the box waits. */
+.st-bar-words {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  margin-left: 17px;
+
+  & [data-slot="goal-example"],
+  & textarea {
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+
+  & [data-slot="goal-example"] {
+    color: var(--st-faint);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  & textarea {
+    min-height: 40px;
+    max-height: 120px;
+    color: var(--st-ink);
+    caret-color: var(--st-accent);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 0;
+    width: 2px;
+    height: 40px;
+    border-radius: 1px;
+    background: var(--st-accent);
+  }
+
+  &:has(textarea:focus, textarea:not(:placeholder-shown))::before {
+    display: none;
+  }
+}
+
+.st-bar-go {
+  flex: none;
+  height: 72px;
+  gap: 14px;
+  padding: 0 20px 0 28px;
+  border-radius: 12px;
+  background: var(--st-ink);
+  color: var(--st-paper);
+  box-shadow: var(--st-go-edge);
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+
+  &:hover {
+    background: color-mix(in oklch, var(--st-ink) 88%, var(--st-paper));
+  }
+
+  & [data-slot="shortcut-kbd"] {
+    min-width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in oklch, var(--st-paper) 16%, transparent);
+    color: var(--st-paper);
+    box-shadow: none;
+  }
+}
+
+/* A narrow bar stacks: the prefix on its own line, the words wrap, the button under them. */
+@container (width < 640px) {
+  .st-bar-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 20px 12px 12px;
+    border-radius: 20px;
+  }
+
+  .st-bar-say {
+    flex-direction: column;
+    padding: 0 8px 12px;
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .st-bar-words {
+    margin-left: 0;
+    padding-left: 5px;
+
+    & textarea {
+      min-height: 32px;
+    }
+
+    &::before {
+      left: 0;
+      top: 1px;
+      height: 30px;
+    }
+  }
+
+  .st-bar-go {
+    height: 56px;
+    justify-content: center;
+    padding: 0 16px;
+    font-size: 17px;
+
+    & [data-slot="key-hint"] {
+      display: none;
+    }
+  }
+}
+
+/* ================= the tree: hairlines from the bar to what it reaches ================= */
+.st-tree {
+  --tree-n: 6;
+  --tree-gap: 24px;
+  --tree-col: calc((100% - (var(--tree-n) - 1) * var(--tree-gap)) / var(--tree-n));
+  --tree-edge: calc(var(--tree-col) / 2);
+  --tree-x: calc(var(--tree-on) * (var(--tree-col) + var(--tree-gap)) + var(--tree-col) / 2);
+  position: relative;
+}
+
+.st-tree-lines {
+  position: relative;
+  height: 104px;
+
+  @media (width < 64rem) {
+    display: none;
+  }
+}
+
+.st-tree-stem {
+  position: absolute;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--st-line2);
+
+  &[data-part="top"] {
+    top: 0;
+    height: 20px;
+  }
+
+  &[data-part="bottom"] {
+    top: 52px;
+    height: 20px;
+  }
+}
+
+/* The bus, with a 12px arc down to each end node. */
+.st-tree-bus {
+  position: absolute;
+  top: 72px;
+  left: calc(var(--tree-edge) - 0.5px);
+  right: calc(var(--tree-edge) - 0.5px);
+  height: 32px;
+  border: 1px solid var(--st-line2);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+
+.st-tree-drop {
+  position: absolute;
+  top: 72px;
+  height: 32px;
+  width: 1px;
+  background: var(--st-line2);
+}
+
+/* The route the words in the bar take: the stem, along the bus, down to the active node. */
+.st-tree[data-active] .st-tree-stem {
+  background: var(--st-route);
+}
+
+.st-tree-route {
+  position: absolute;
+  top: 72px;
+  height: 32px;
+  border-top: 1px solid var(--st-route);
+
+  &[data-side="right"] {
+    left: calc(50% - 0.5px);
+    right: calc(100% - var(--tree-x) - 0.5px);
+  }
+
+  &[data-side="left"] {
+    left: calc(var(--tree-x) - 0.5px);
+    right: calc(50% - 0.5px);
+  }
+
+  &[data-side="right"][data-end] {
+    border-right: 1px solid var(--st-route);
+    border-top-right-radius: 12px;
+  }
+
+  &[data-side="left"][data-end] {
+    border-left: 1px solid var(--st-route);
+    border-top-left-radius: 12px;
+  }
+}
+
+.st-tree-drop[data-on] {
+  background: var(--st-route);
+}
+
+.st-tree-note {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 32px;
+  line-height: 32px;
+  white-space: nowrap;
+  text-align: center;
+
+  @media (width < 64rem) {
+    position: static;
+    height: auto;
+    margin-top: 16px;
+    line-height: 20px;
+    white-space: normal;
+  }
+}
+
+.st-tree-row {
+  display: grid;
+  grid-template-columns: repeat(var(--tree-n), minmax(0, 1fr));
+  column-gap: var(--tree-gap);
+  margin-top: 20px;
+  text-align: center;
+}
+
+.st-tree-t {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+
+  /* The node: a 7px ring on its column's center, under the drop. */
+  &::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 3.5px);
+    top: -20px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--st-paper);
+    box-shadow: inset 0 0 0 1px var(--st-line2);
+  }
+
+  &[data-on]::before {
+    background: var(--st-accent);
+    box-shadow: none;
+  }
+
+  & .st-tree-kind {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--st-muted);
+  }
+
+  & .st-tree-words {
+    margin-top: 14px;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  &:is(button, a) {
+    cursor: pointer;
+    border-radius: 8px;
+  }
+
+  &:is(button, a):hover .st-tree-words {
+    text-decoration: underline;
+    text-decoration-color: var(--st-line2);
+    text-underline-offset: 4px;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+/* Under 64rem the tree turns on its side: a rail down the left, a node per row. */
+@media (width < 64rem) {
+  .st-tree-row {
+    display: block;
+    position: relative;
+    margin-top: 36px;
+    text-align: left;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 14px;
+      bottom: 36px;
+      width: 1px;
+      background: var(--st-line2);
+    }
+  }
+
+  .st-tree-t {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0 0 22px 28px;
+    text-align: left;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    &::before {
+      left: 0;
+      top: 10px;
+    }
+
+    & .st-trim {
+      text-box: none;
+      margin-block: 0;
+    }
+
+    & .st-tree-kind {
+      margin-top: 2px;
+    }
+
+    & .st-tree-words {
+      margin-top: 0;
+      text-wrap: pretty;
+    }
+  }
+}
+
+/* ================= hero ================= */
+.st-hero {
+  padding-top: 64px;
+  text-align: center;
+
+  & .st-display {
+    margin-top: 32px;
+  }
+
+  & .st-bar {
+    margin-top: 56px;
+  }
+
+  @media (width < 64rem) {
+    padding-top: 28px;
+
+    & .st-display {
+      margin-top: 24px;
+    }
+
+    & .st-bar {
+      margin-top: 32px;
+    }
+  }
+}
+
+.st-hero[data-home] {
+  padding-top: 120px;
+
+  & .st-display {
+    margin-top: 0;
+    font-size: clamp(76px, 7.778vw, 112px);
+  }
+
+  & .st-bar {
+    margin-top: 72px;
+  }
+
+  @media (width < 64rem) {
+    padding-top: 44px;
+
+    & .st-display {
+      font-size: 42px;
+      line-height: 44px;
+    }
+
+    & .st-bar {
+      margin-top: 36px;
+    }
+  }
+}
+
+/* ================= sections ================= */
+.st-sec {
+  padding-top: 160px;
+
+  @media (width < 64rem) {
+    padding-top: 96px;
+  }
+}
+
+/* A chapter: text on five columns beside a scene on five, two empty between. */
+.st-chapter {
+  align-items: start;
+
+  & > .st-txt {
+    grid-column: 1 / span 5;
+    padding-top: 8px;
+  }
+
+  & > .st-scene {
+    grid-column: 8 / span 5;
+  }
+
+  &[data-flip] > .st-txt {
+    grid-column: 8 / span 5;
+  }
+
+  &[data-flip] > .st-scene {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  & .st-h2 {
+    margin-top: 36px;
+  }
+
+  & .st-lead {
+    margin-top: 36px;
+    max-width: 440px;
+  }
+
+  @media (width < 64rem) {
+    & > .st-txt {
+      padding-top: 0;
+    }
+
+    & > .st-scene {
+      margin-top: 48px;
+    }
+
+    & .st-h2,
+    & .st-lead {
+      margin-top: 28px;
+    }
+  }
+}
+
+.st-num {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 24px;
+
+  & i {
+    font: 400 13px/16px var(--font-mono);
+    font-style: normal;
+    color: var(--st-muted);
+
+    &::after {
+      content: "";
+      display: inline-block;
+      vertical-align: middle;
+      width: 32px;
+      height: 1px;
+      margin-left: 12px;
+      background: var(--st-line2);
+    }
+  }
+
+  & b {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Feature rows: a feature's name and its line, joined by hairlines. */
+.st-links {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+
+  & a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 48px;
+    border-top: 1px solid var(--st-line);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    outline: none;
+
+    &:last-child {
+      border-bottom: 1px solid var(--st-line);
+    }
+
+    & span {
+      color: var(--st-muted);
+      font-weight: 400;
+      text-align: right;
+    }
+
+    &:hover b,
+    &:focus-visible b {
+      text-decoration: underline;
+      text-decoration-color: var(--st-line2);
+      text-underline-offset: 4px;
+    }
+  }
+
+  @media (width < 64rem) {
+    margin-top: 32px;
+
+    & a span {
+      font-size: 15px;
+    }
+  }
+}
+
+/* A scene: plates read top to bottom, joined by a stem. */
+.st-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.st-stem {
+  flex: none;
+  width: 1px;
+  height: 32px;
+  margin-left: 48px;
+  background: var(--st-line2);
+
+  &[data-center] {
+    margin-left: calc(50% - 0.5px);
+  }
+}
+
+.st-said {
+  align-self: flex-start;
+  max-width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  border-radius: 16px;
+  background: var(--st-surface);
+  box-shadow: var(--st-plate);
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.015em;
+
+  & span {
+    font-weight: 600;
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+}
+
+/*
+ * A plate: a real screen of the product, captured at the plate's width, in the ring and shadow.
+ * The capture carries the screen's own 16px margin, so the plate adds 8px to make the design's 24.
+ */
+.st-plate {
+  position: relative;
+  overflow: hidden;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--st-surface);
+  box-shadow: var(--st-plate);
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* ================= cells: the index's features ================= */
+.st-group {
+  padding-top: 128px;
+
+  @media (width < 64rem) {
+    padding-top: 96px;
+  }
+}
+
+.st-ghead {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: end;
+  padding-bottom: 48px;
+
+  @media (width < 64rem) {
+    display: block;
+    padding-bottom: 0;
+  }
+}
+
+.st-gword {
+  grid-column: 1 / span 6;
+  font-size: clamp(56px, 5vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.048em;
+  font-weight: 600;
+
+  @media (width < 64rem) {
+    font-size: 44px;
+    line-height: 46px;
+    letter-spacing: -0.045em;
+  }
+}
+
+.st-gline {
+  grid-column: 7 / span 6;
+  justify-self: end;
+  text-align: right;
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.012em;
+  color: var(--st-muted);
+
+  @media (width < 64rem) {
+    margin-top: 24px;
+    text-align: left;
+    font-size: 18px;
+    line-height: 27px;
+    text-wrap: balance;
+  }
+}
+
+.st-cells {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 64px;
+
+  @media (width < 64rem) {
+    display: block;
+  }
+}
+
+.st-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  grid-column: span 4;
+
+  &[data-span="quarter"] {
+    grid-column: span 3;
+  }
+
+  &[data-span="half"] {
+    grid-column: span 6;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 48px;
+  }
+}
+
+.st-cell-name {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  outline: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+  }
+
+  &:focus-visible::after {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+.st-cell:hover .st-cell-name {
+  text-decoration: underline;
+  text-decoration-color: var(--st-line2);
+  text-underline-offset: 4px;
+}
+
+.st-cell-what {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--st-muted);
+  text-wrap: pretty;
+}
+
+.st-cell .st-plate {
+  flex: 1;
+  margin-top: 24px;
+}
+
+/* A screen that is a card of its own (a certificate) sits in the middle of a taller row's plate. */
+.st-plate[data-center] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* A split cell: two screens side by side, a rule between; stacked on a phone. */
+.st-split {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  column-gap: 20px;
+  align-items: center;
+
+  & > i {
+    align-self: stretch;
+    background: var(--st-line);
+  }
+
+  @media (width < 64rem) {
+    grid-template-columns: 1fr;
+    row-gap: 8px;
+
+    & > i {
+      height: 1px;
+    }
+  }
+}
+
+/* ================= solutions: six sentences on a rail ================= */
+.st-sols {
+  position: relative;
+
+  @media (width < 64rem) {
+    margin-top: 48px;
+  }
+}
+
+.st-sol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: start;
+  padding: 80px 0;
+  border-top: 1px solid var(--st-line);
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -32px;
+    top: -1px;
+    bottom: 0;
+    width: 1px;
+    background: var(--st-line2);
+  }
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 24px;
+
+    &::before {
+      top: 0;
+    }
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+
+    &::before {
+      bottom: auto;
+      height: 87px;
+    }
+  }
+
+  & > .st-txt {
+    grid-column: 1 / span 7;
+  }
+
+  & > .st-pic {
+    grid-column: 8 / span 5;
+  }
+
+  @media (width < 64rem) {
+    display: block;
+    padding: 56px 0 56px 28px;
+
+    &::before {
+      left: 3px;
+    }
+
+    &:first-child {
+      padding-top: 8px;
+    }
+
+    &:last-child::before {
+      height: 63px;
+    }
+
+    & > .st-pic {
+      margin-top: 40px;
+    }
+  }
+}
+
+.st-sol-name {
+  position: relative;
+  display: block;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -35px;
+    top: 3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--st-paper);
+    box-shadow: inset 0 0 0 1px var(--st-line2);
+  }
+
+  @media (width < 64rem) {
+    &::before {
+      left: -28px;
+    }
+  }
+}
+
+.st-sol[data-on] .st-sol-name::before {
+  background: var(--st-accent);
+  box-shadow: none;
+}
+
+.st-sol-goal {
+  margin-top: 40px;
+  font-size: clamp(40px, 3.333vw, 48px);
+  line-height: 1.125;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  text-wrap: balance;
+
+  & span {
+    color: var(--st-faint);
+  }
+
+  @media (width < 64rem) {
+    margin-top: 24px;
+    font-size: 32px;
+    line-height: 36px;
+  }
+}
+
+.st-sol .st-lead {
+  margin-top: 36px;
+  max-width: 500px;
+
+  @media (width < 64rem) {
+    margin-top: 24px;
+  }
+}
+
+.st-sol .st-more {
+  margin-top: 32px;
+}
+
+/* The solutions hero: one branch from the bar to the rail. */
+.st-branch {
+  position: relative;
+  height: 120px;
+
+  & .st-tree-stem[data-part="bottom"] {
+    height: 23.5px;
+  }
+
+  @media (width < 64rem) {
+    height: auto;
+
+    & .st-tree-stem,
+    & .st-branch-arc {
+      display: none;
+    }
+  }
+}
+
+.st-branch-arc {
+  position: absolute;
+  top: 75.5px;
+  left: -32px;
+  right: calc(50% - 0.5px);
+  height: 44.5px;
+  border-top: 1px solid var(--st-line2);
+  border-left: 1px solid var(--st-line2);
+  border-top-left-radius: 12px;
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -13px;
+    width: 12px;
+    height: 12px;
+    border-bottom: 1px solid var(--st-line2);
+    border-right: 1px solid var(--st-line2);
+    border-bottom-right-radius: 12px;
+  }
+}
+
+/* ================= questions ================= */
+.st-faq {
+  align-items: start;
+
+  & > .st-h2 {
+    grid-column: 1 / span 5;
+  }
+
+  & > .st-qs {
+    grid-column: 7 / span 6;
+    border-top: 1px solid var(--st-line);
+  }
+
+  @media (width < 64rem) {
+    & > .st-qs {
+      margin-top: 40px;
+    }
+  }
+}
+
+.st-qa {
+  border-bottom: 1px solid var(--st-line);
+  padding: 28px 0;
+
+  & summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 500;
+    letter-spacing: -0.018em;
+    list-style: none;
+    cursor: pointer;
+    outline: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    & svg {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      color: var(--st-muted);
+      stroke-width: 1.75;
+    }
+
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  & p {
+    max-width: 520px;
+    margin-top: 22px;
+    font-size: 17px;
+    line-height: 26px;
+    color: var(--st-muted);
+    text-wrap: pretty;
+  }
+
+  @media (width < 64rem) {
+    & summary {
+      font-size: 18px;
+      line-height: 26px;
+    }
+
+    & p {
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+}
+
+/* ================= tabs and callouts, for the tool and feature pages ================= */
+.st-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--st-fill);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--st-muted);
+
+  & > * {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    white-space: nowrap;
+    outline: none;
+  }
+
+  & > [aria-selected="true"],
+  & > [aria-current="true"] {
+    background: var(--st-surface);
+    color: var(--st-ink);
+    box-shadow:
+      0 0 0 1px var(--st-line),
+      0 1px 2px oklch(0.17 0.006 270 / 8%);
+  }
+
+  & > :focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+.st-callout {
+  position: absolute;
+  width: 156px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+
+  &::before {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--st-accent);
+  }
+}
+
+.st-callout-line {
+  position: absolute;
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--st-lead);
+}
+
+/* ================= the ink band: the closing goal box and the footer ================= */
+.st-band {
+  --st-line: oklch(1 0 0 / 12%);
+  --st-muted: oklch(0.72 0.008 270);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 160px;
+  background: var(--st-band);
+  box-shadow: 0 -1px 0 var(--st-band-edge);
+  color: #fff;
+
+  @media (width < 64rem) {
+    margin-top: 96px;
+  }
+}
+
+/* The goal box stays white on the band, so it is the brightest thing on the last screen. */
+.st-band .st-bar {
+  --st-ink: oklch(0.17 0.006 270);
+  --st-paper: #fff;
+  --st-surface: #fff;
+  --st-faint: oklch(0.7 0.008 270);
+  --st-accent: oklch(0.52 0.25 264);
+  --st-go-edge: inset 0 1px 0 oklch(1 0 0 / 14%);
+}
+
+.st-close {
+  padding: 144px 0 128px;
+  text-align: center;
+
+  & .st-note {
+    margin-top: 20px;
+  }
+
+  @media (width < 64rem) {
+    padding: 96px 0 80px;
+  }
+}
+
+.st-close-bar {
+  position: relative;
+  z-index: 0;
+  margin-top: 64px;
+
+  & .st-bar-form {
+    box-shadow: none;
+  }
+
+  /* The lesson canvas's dot grid, hung on the bar: a row of dots 12px off each of its edges. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -216px calc(-1 * var(--st-margin) - 80px);
+    z-index: -2;
+    pointer-events: none;
+    background-image: radial-gradient(
+      circle at 12px 12px,
+      oklch(1 0 0 / 30%) 1px,
+      transparent 1.6px
+    );
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 20%, transparent 100%);
+  }
+
+  @media (width < 64rem) {
+    margin-top: 104px;
+
+    &::before {
+      inset: -216px calc(-1 * var(--st-margin));
+    }
+  }
+}
+
+/* Zu stands on the bar; only his soft ground shadow hides behind it. */
+.st-zu {
+  position: absolute;
+  right: 56px;
+  bottom: calc(100% - 3px);
+  z-index: -1;
+  height: 104px;
+  width: auto;
+
+  @media (width < 64rem) {
+    right: calc(50% - 26px);
+    bottom: calc(100% - 2px);
+    height: 72px;
+  }
+}
+
+.st-foot {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  padding: 64px 0;
+  border-top: 1px solid var(--st-line);
+  font-size: 14px;
+  line-height: 20px;
+
+  @media (width < 64rem) {
+    display: block;
+    columns: 2;
+    column-gap: 20px;
+    padding: 48px 0;
+  }
+}
+
+.st-band[data-bare] .st-foot {
+  border-top: 0;
+}
+
+.st-foot-logo {
+  display: block;
+  grid-column: span 2;
+  color: #fff;
+
+  & svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  @media (width < 64rem) {
+    column-span: all;
+    margin-bottom: 40px;
+
+    & svg {
+      width: 28px;
+      height: 28px;
+    }
+  }
+}
+
+.st-foot-col {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  & > p {
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  & a {
+    width: fit-content;
+    color: var(--st-muted);
+    border-radius: 4px;
+    outline: none;
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+    }
+
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  @media (width < 64rem) {
+    break-inside: avoid;
+    margin-bottom: 40px;
+  }
+}
+
+.st-legal {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--st-line);
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 20px;
+
+  & > nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+  }
+
+  & a,
+  & button {
+    border-radius: 4px;
+    outline: none;
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+    }
+
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  @media (width < 64rem) {
+    column-span: all;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 20px;
+    margin-top: 8px;
+
+    & > nav {
+      gap: 12px 24px;
+    }
+  }
+}
+
+/* ================= small pieces ================= */
+.st-logo {
+  --background: var(--st-paper);
+}
+
+.st-foot-logo {
+  --background: var(--st-band);
+}
+
+:where([data-signed-in]) .st-visitor-only {
+  display: none;
+}
+
+.st-button-ghost {
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: inset 0 0 0 1px var(--st-line);
+}
+
+/* A real map: on the page in light, on its own white sheet in dark. */
+.st-map {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--st-sheet);
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* A tool's box, small: the door into the tool. */
+.st-door {
+  display: block;
+  outline: none;
+
+  &.st-plate {
+    padding: 12px;
+  }
+
+  &:focus-visible {
+    box-shadow:
+      var(--st-plate),
+      0 0 0 2px var(--st-accent);
+  }
+}
+
+.st-door-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 56px;
+  padding: 0 6px 0 14px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--st-line);
+}
+
+.st-door-say {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+
+  & b {
+    font-weight: 600;
+  }
+
+  & span {
+    color: var(--st-faint);
+  }
+}
+
+.st-door-go {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--st-ink);
+  color: var(--st-paper);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The Features tree: each node a group, its features listed under it. */
+.st-tree-group {
+  margin-bottom: 14px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  outline: none;
+}
+
+.st-tree-link {
+  font-size: 16px;
+  line-height: 30px;
+  letter-spacing: -0.008em;
+  color: var(--st-muted);
+  outline: none;
+
+  &:hover {
+    color: var(--st-ink);
+  }
+}
+
+.st-tree-group,
+.st-tree-link {
+  border-radius: 4px;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+@media (width < 64rem) {
+  .st-tree-row[data-groups] {
+    &::before {
+      display: none;
+    }
+
+    & .st-tree-t {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 16px;
+      padding-bottom: 28px;
+
+      &:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 17px;
+        bottom: -10px;
+        width: 1px;
+        background: var(--st-line2);
+      }
+    }
+
+    & .st-tree-group {
+      grid-column: 1 / -1;
+      margin: 0 0 6px;
+      font-size: 18px;
+      line-height: 24px;
+    }
+
+    & .st-tree-link {
+      font-size: 15px;
+      line-height: 32px;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* A tool's box over the map it made; a map alone, fitted to its row. */
+.st-plate-tool,
+.st-plate-map {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+
+  & .st-map {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  & .st-map img {
+    width: auto;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1;
+  }
+}

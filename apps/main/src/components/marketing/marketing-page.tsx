@@ -9,6 +9,7 @@ import {
 import { PublicPage } from "@/components/public/public-page";
 import { PublicQuestions } from "@/components/public/public-questions";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
+import { SiteClosing } from "@/components/public/site-closing";
 import { getAppLocale } from "@/i18n/locale";
 import { Link, getPathname } from "@/i18n/navigation";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
@@ -63,23 +64,29 @@ export type MarketingPageContent = MarketingScene & {
 
 export const GOAL_FORM_ID = "goal";
 
+/** The goal box and its note, for a page whose box stands alone (no tree under it). */
 export async function StartSentence({ example, id }: { example: string; id: string }) {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const noteId = `${id}-note`;
 
   return (
-    <GoalForm
-      action={getPathname({ href: "/start", locale })}
-      example={example}
-      id={id}
-      note={t("Start free, no account needed.")}
-      stacked
-    />
+    <div>
+      <GoalForm
+        action={getPathname({ href: "/start", locale })}
+        example={example}
+        id={id}
+        noteId={noteId}
+      />
+      <p className="st-note mt-5" id={noteId}>
+        {t("Start free, no account needed.")}
+      </p>
+    </div>
   );
 }
 
 async function PageName({ slug }: { slug: MarketingSlug }) {
   const [page, tools] = await Promise.all([getMarketingName(slug), getToolNames()]);
-  const name = isToolPage(slug) ? tools[slug] : page.name;
+  const name = isToolPage(slug) ? tools[slug].name : page.name;
 
   return (
     <Link
@@ -89,27 +96,6 @@ async function PageName({ slug }: { slug: MarketingSlug }) {
       <MarketingMark size="md" slug={slug} />
       {name}
     </Link>
-  );
-}
-
-export async function LastCall({ example }: { example: string }) {
-  const t = await getExtracted("marketing");
-
-  return (
-    <section
-      aria-labelledby="last-call-title"
-      className="bg-background text-foreground dark:border-y"
-      data-slot="ink-band"
-    >
-      <div className={cn(PUBLIC_CONTAINER_CLASS, "flex flex-col items-center py-24 lg:py-32")}>
-        <h2 className="text-headline text-center" id="last-call-title">
-          {t("What's your goal?")}
-        </h2>
-        <div className="max-w-column mt-9 w-full">
-          <StartSentence example={example} id="goal-again" />
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -143,7 +129,12 @@ export async function MarketingPage({
   ];
 
   return (
-    <PublicPage rootClassName="[&:lang(ja)]:[word-break:auto-phrase]" ownStart pathname={pathname}>
+    <PublicPage
+      closing={<SiteClosing example={content.example} />}
+      ownStart
+      pathname={pathname}
+      rootClassName="[&:lang(ja)]:[word-break:auto-phrase]"
+    >
       <JsonLd items={jsonLd} />
       <PublicViewTracker contentId={slug} page={solution ? "solution" : "feature"} />
 
@@ -213,8 +204,6 @@ export async function MarketingPage({
           </PublicDisclosure>
         ))}
       </PublicQuestions>
-
-      <LastCall example={content.example} />
     </PublicPage>
   );
 }

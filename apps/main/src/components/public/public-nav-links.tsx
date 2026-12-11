@@ -1,6 +1,4 @@
-import { MarketingNav, type MarketingSection } from "@/components/marketing/marketing-menus";
 import { Link } from "@/i18n/navigation";
-import { type MarketingSlug } from "@/lib/public/marketing-pages";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
@@ -47,53 +45,5 @@ export async function CoursesBarLink({
     >
       {t("Courses")}
     </Link>
-  );
-}
-
-/** The menus' words as plain links to their index pages, as a browser without `popover` gets them. */
-async function MarketingWordLinks() {
-  const t = await getExtracted();
-
-  return (
-    <>
-      <span className="hidden items-center sm:flex">
-        <Link className={NAV_LINK_CLASS} href="/solutions">
-          {t("Solutions")}
-        </Link>
-        <Link className={NAV_LINK_CLASS} href="/features">
-          {t("Features")}
-        </Link>
-      </span>
-      <Link className={cn(NAV_LINK_CLASS, "sm:hidden")} href="/solutions">
-        {t("Menu")}
-      </Link>
-    </>
-  );
-}
-
-/**
- * So visitors, learners and crawlers reach every Solutions and Features page from every public
- * page; on a phone one "Menu" opens both, beside a learner's goal. The 404 has
- * `menus={false}`: the root layout sends it with every page for client navigations, so its menu
- * rows would ride on every page a learner opens.
- */
-export function PublicNavLinks({
-  current,
-  menus,
-  section,
-}: {
-  current?: MarketingSlug;
-  menus?: boolean;
-  section?: MarketingSection;
-}) {
-  return (
-    <>
-      {menus === false ? (
-        <MarketingWordLinks />
-      ) : (
-        <MarketingNav current={current} section={section} />
-      )}
-      <PricingBarLink className="hidden sm:inline-flex" current={section === "pricing"} />
-    </>
   );
 }
