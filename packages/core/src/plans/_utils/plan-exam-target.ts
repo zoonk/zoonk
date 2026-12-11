@@ -71,14 +71,14 @@ async function findNoticeNextDay({
   }
 
   const blueprint = await prisma.examBlueprint.findUnique({
-    select: { edition: true },
+    select: { edition: true, structure: true },
     where: { id: goal.examBlueprintId },
   });
 
   return (
     getPlanExamDays({
+      blueprint: { edition: blueprint?.edition, structure: blueprint?.structure },
       details: goal.details,
-      edition: blueprint?.edition,
       goalDate,
       today: getExamCalendarDay({ edition: blueprint?.edition, now: new Date() }).today,
     }).days[0]?.date ?? null

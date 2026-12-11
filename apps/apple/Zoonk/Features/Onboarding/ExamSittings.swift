@@ -1,18 +1,14 @@
 import Foundation
 
 /// Mirrors core's `exams/kept-month.ts` and `exams/_utils/exam-sittings.ts`. Every date is an ISO
-/// calendar day, which compares in order as text.
+/// calendar day, which compares in order as text. Dates sharing core's `sitting` are one sitting.
 enum ExamSittings {
   typealias Day = Components.Schemas.OnboardingExamDate
 
-  private static let sittingGapDays = 14
-
   static func group(_ days: [Day]) -> [[Day]] {
     days.sorted { $0.date < $1.date }.reduce(into: [[Day]]()) { sittings, day in
-      if let previous = sittings.last?.last,
-        PlanDate.days(from: previous.date, to: day.date) <= sittingGapDays
-      {
-        sittings[sittings.count - 1].append(day)
+      if let index = sittings.firstIndex(where: { $0.first?.sitting == day.sitting }) {
+        sittings[index].append(day)
       } else {
         sittings.append([day])
       }

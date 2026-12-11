@@ -30,8 +30,9 @@ class UnderstoodRowsTest {
         source: Boolean = true,
         estimated: Boolean = false,
         closed: Boolean = false,
+        sitting: Int = 0,
     ) =
-        """{"date":"$date","estimated":$estimated,"label":"Exam","registrationClosed":$closed,"source":${if (source) """{"title":"Edital 2026","url":"https://exam.gov/edital.pdf"}""" else "null"}}"""
+        """{"date":"$date","estimated":$estimated,"label":"Exam","registrationClosed":$closed,"sitting":$sitting,"source":${if (source) """{"title":"Edital 2026","url":"https://exam.gov/edital.pdf"}""" else "null"}}"""
 
     private fun dateRow(understanding: PathGoalUnderstandingGoals) =
         rows.rows(understanding.goals.single()).single {
@@ -111,12 +112,17 @@ class UnderstoodRowsTest {
     }
 
     @Test
-    fun sittingsAreDaysAtMostTwoWeeksApartAndClosedOnesAreSkipped() {
+    fun sittingsAreTheDatesCoreGroupsAndClosedOnesAreSkipped() {
         val days =
-            listOf(day("2026-11-08"), day("2026-11-15"), day("2027-03-06", closed = true), day("2027-06-05"))
+            listOf(day("2026-11-08"), day("2026-11-15"), day("2027-03-06", closed = true, sitting = 1), day("2027-06-05", sitting = 2))
+                .map { ApiJson.decodeFromString<OnboardingExamDate>(it) }
+
+        val phases =
+            listOf(day("2026-03-29"), day("2026-04-25"), day("2026-05-03"))
                 .map { ApiJson.decodeFromString<OnboardingExamDate>(it) }
 
         assertEquals(3, ExamSittings.group(days).size)
+        assertEquals(false, ExamSittings.hasSeveral(phases))
         assertEquals(listOf("2026-11-08", "2027-06-05").map(LocalDate::parse), ExamSittings.openSittings(3, days, today).map { it.day })
         assertEquals(
             listOf("2027-06-05").map(LocalDate::parse),

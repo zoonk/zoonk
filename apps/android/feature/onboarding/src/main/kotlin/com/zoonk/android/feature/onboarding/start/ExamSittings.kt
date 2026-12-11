@@ -11,21 +11,15 @@ import kotlin.math.abs
 
 /**
  * Core's `packages/core/src/exams/kept-month.ts` and `_utils/exam-sittings.ts`, which main runs on
- * the device to word "Here's what we understood": days at most two weeks apart are one sitting.
+ * the device to word "Here's what we understood": dates sharing core's `sitting` are one sitting.
  */
 internal object ExamSittings {
-    private const val SITTING_GAP_DAYS = 14L
-
     fun group(days: List<OnboardingExamDate>): List<List<OnboardingExamDate>> =
-        days.sortedBy { it.day }.fold(emptyList()) { sittings, day ->
-            val current = sittings.lastOrNull()
-            val previous = current?.lastOrNull()
-            if (previous != null && ChronoUnit.DAYS.between(previous.day, day.day) <= SITTING_GAP_DAYS) {
-                sittings.dropLast(1) + listOf(current + day)
-            } else {
-                sittings + listOf(listOf(day))
-            }
-        }
+        days
+            .sortedBy { it.day }
+            .groupBy { it.sitting }
+            .values
+            .toList()
 
     fun hasSeveral(days: List<OnboardingExamDate>) = group(days).size > 1
 

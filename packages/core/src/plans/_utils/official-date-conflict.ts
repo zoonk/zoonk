@@ -2,9 +2,7 @@ import "server-only";
 import {
   type OfficialExamDate,
   findOfficialDateConflict,
-  loadExamNoticeFacts,
 } from "../../exams/_utils/exam-notice-facts";
-import { toIsoDate } from "../path/plan-date";
 import { type PlanOperation } from "../plan-contract";
 import { type PlanContext } from "./plan-context";
 
@@ -21,11 +19,5 @@ export async function findOfficialDate({
     return null;
   }
 
-  const facts = await loadExamNoticeFacts(context.goal);
-
-  return findOfficialDateConflict({
-    facts,
-    targetDate: dateChange.targetDate,
-    today: toIsoDate(context.today),
-  });
+  return findOfficialDateConflict({ goal: context.goal, targetDate: dateChange.targetDate });
 }

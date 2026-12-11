@@ -1052,9 +1052,9 @@ class OnboardingScreenshots {
                                             details = ENEM_DETAILS,
                                             examDates =
                                                 """
-                                                [{"date":"2026-11-08","estimated":false,"label":"Day 1","registrationClosed":false,
+                                                [{"date":"2026-11-08","estimated":false,"label":"Day 1","registrationClosed":false,"sitting":0,
                                                   "source":{"title":"Edital ENEM 2026","url":"https://www.gov.br/inep"}},
-                                                 {"date":"2026-11-15","estimated":false,"label":"Day 2","registrationClosed":false,"source":null}]
+                                                 {"date":"2026-11-15","estimated":false,"label":"Day 2","registrationClosed":false,"sitting":0,"source":null}]
                                                 """.trimIndent(),
                                         ),
                                 )

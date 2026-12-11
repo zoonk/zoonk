@@ -233,6 +233,7 @@ describe(searchStoredExam, () => {
           estimated: false,
           label: "Day 2",
           registrationClosed: true,
+          sitting: 1,
           source: officialSource,
         },
         {
@@ -240,6 +241,7 @@ describe(searchStoredExam, () => {
           estimated: false,
           label: "Day 3",
           registrationClosed: true,
+          sitting: 1,
           source: officialSource,
         },
       ],
@@ -336,6 +338,7 @@ describe(searchStoredExam, () => {
           estimated: true,
           label: "Day 1",
           registrationClosed: false,
+          sitting: 0,
           source: null,
         },
         {
@@ -343,6 +346,7 @@ describe(searchStoredExam, () => {
           estimated: true,
           label: "Day 2",
           registrationClosed: false,
+          sitting: 0,
           source: null,
         },
       ],
@@ -364,6 +368,7 @@ describe(searchStoredExam, () => {
         estimated: true,
         label: "Day 1",
         registrationClosed: false,
+        sitting: 0,
         source: null,
       },
     ]);
@@ -476,6 +481,7 @@ describe(searchExamDates, () => {
         estimated: false,
         label: "Objective test",
         registrationClosed: false,
+        sitting: 0,
         source,
       },
       {
@@ -483,6 +489,7 @@ describe(searchExamDates, () => {
         estimated: false,
         label: "Written test",
         registrationClosed: false,
+        sitting: 0,
         source,
       },
     ]);
@@ -499,7 +506,14 @@ describe(searchExamDates, () => {
 
   it("doesn't search when a stored official day answers it, but does when the stored days are estimates", async () => {
     const lookup = lookupFor({ examName: `Stored Exam ${randomUUID()}` });
-    const day = { date: "2026-11-08", label: "Day 1", registrationClosed: false, source: null };
+
+    const day = {
+      date: "2026-11-08",
+      label: "Day 1",
+      registrationClosed: false,
+      sitting: 0,
+      source: null,
+    };
 
     await expect(
       searchFor(lookup, {
@@ -557,6 +571,7 @@ describe(toExamFacts, () => {
     estimated: false,
     label: "Objective test",
     registrationClosed: false,
+    sitting: 0,
     source,
   };
 

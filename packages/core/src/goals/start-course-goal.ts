@@ -148,10 +148,10 @@ function findDefaultExamDay(exam: Awaited<ReturnType<typeof loadCourseExam>>): s
     return null;
   }
 
-  const { edition } = exam.blueprint;
-  const { today } = getExamCalendarDay({ edition, now: new Date() });
+  const { blueprint } = exam;
+  const { today } = getExamCalendarDay({ edition: blueprint.edition, now: new Date() });
 
-  return getPlanExamDays({ details: {}, edition, goalDate: null, today }).days[0]?.date ?? null;
+  return getPlanExamDays({ blueprint, details: {}, goalDate: null, today }).days[0]?.date ?? null;
 }
 
 async function setDefaultExamDate({
