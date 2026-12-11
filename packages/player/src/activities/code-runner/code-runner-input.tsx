@@ -4,7 +4,7 @@ import { CODE_EDITOR_TEXT, EDITABLE_CODE_CLASS } from "@zoonk/learn/code/code-li
 import { Button } from "@zoonk/ui/components/button";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
-import { RotateCcw } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
@@ -43,7 +43,7 @@ export function CodeRunnerInput({
 
         {isEdited && !isLocked && (
           <Button edge="end" onClick={onReset} size="sm" variant="ghost">
-            <RotateCcw aria-hidden="true" />
+            <Undo2 aria-hidden="true" />
             {t("Reset input")}
           </Button>
         )}
@@ -51,7 +51,7 @@ export function CodeRunnerInput({
 
       <div
         className={cn(
-          "relative -mx-1.5 grid rounded-lg px-1.5 py-2.5",
+          "relative -ms-1.5 grid rounded-lg px-1.5 py-2.5",
           CODE_EDITOR_TEXT,
           !isLocked && EDITABLE_CODE_CLASS,
         )}

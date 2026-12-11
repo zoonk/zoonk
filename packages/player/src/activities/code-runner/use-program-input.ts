@@ -3,14 +3,34 @@
 import { sameInput } from "@zoonk/core/library/activities/programs/program-input";
 import { useState } from "react";
 
-/** The field holds one line per row, so an activity that reads nothing has no lines at all. */
+function withoutTrailingBlanks(lines: readonly string[]): readonly string[] {
+  const end = lines.findLastIndex((line) => line !== "") + 1;
+  return lines.slice(0, end);
+}
+
+/**
+ * The field holds one line per row, so an activity that reads nothing has no lines at all. Blank
+ * rows at the end, such as a Return pressed after the last line, leave the activity's own lines.
+ */
 function inputLines(text: string, activityInput: readonly string[]): readonly string[] {
-  return activityInput.length === 0 ? activityInput : text.split("\n");
+  if (activityInput.length === 0) {
+    return activityInput;
+  }
+
+  const lines = text.split("\n");
+
+  const isActivityInput = sameInput(
+    withoutTrailingBlanks(lines),
+    withoutTrailingBlanks(activityInput),
+  );
+
+  return isActivityInput ? activityInput : lines;
 }
 
 /**
  * The lines a run feeds the program: the activity's, or the learner's own once they edit them. A
- * checked answer ran on the activity's, so it shows those. `edit` and `reset` return the new lines.
+ * checked answer ran on the activity's, so it shows those. `text` is what the field shows; `edit`
+ * and `reset` return the new lines.
  */
 export function useProgramInput({
   input: activityInput = [],
@@ -32,5 +52,12 @@ export function useProgramInput({
     return activityInput;
   }
 
-  return { activityInput, edit, isEdited: !sameInput(lines, activityInput), lines, reset };
+  return {
+    activityInput,
+    edit,
+    isEdited: !sameInput(lines, activityInput),
+    lines,
+    reset,
+    text: isChecked ? activityInput.join("\n") : text,
+  };
 }

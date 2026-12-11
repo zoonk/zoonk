@@ -197,6 +197,21 @@ describe("computing activities", () => {
     await expectVerdict("Correct!");
   });
 
+  it("code runner: blank lines after the activity's input still check the answer", async () => {
+    openActivity({ content: programInputFixtures.codeRunner, template: "codeRunner" });
+    const input = page.getByRole("textbox", { name: "Input" });
+
+    await editableLine(3).fill('print(f"{quantity} x {product}")');
+    await input.fill("tea\n3\n\n");
+
+    await expect.element(input).toHaveValue("tea\n3\n\n");
+    await expect.element(page.getByRole("button", { name: "Reset input" })).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "Run" }).click();
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
   it("SQL playground: the right query returns the expected rows", async () => {
     openActivity({ template: "sqlPlayground" });
 
