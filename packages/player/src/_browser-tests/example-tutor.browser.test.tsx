@@ -1,5 +1,5 @@
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildTutor } from "../_test-utils/tutor-config";
@@ -23,6 +23,7 @@ function aside() {
 describe("an example lesson's buddy", () => {
   it("answers a suggestion and a typed question from prepared words, without the network", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
+    onTestFinished(() => fetchSpy.mockRestore());
     const lesson = buildLesson([explanationStep(playableStepContent.explanation)]);
 
     renderLessonPlayer({
@@ -38,7 +39,9 @@ describe("an example lesson's buddy", () => {
     await page.getByRole("button", { name: "Send" }).click();
 
     await expect.element(page.getByText(ANSWERS.typed)).toBeVisible();
-    expect(fetchSpy.mock.calls.filter(([input]) => String(input).includes("/v1/"))).toEqual([]);
-    fetchSpy.mockRestore();
+
+    const urls = fetchSpy.mock.calls.map(([input]) => new Request(input).url);
+
+    expect(urls.filter((url) => url.includes("/questions"))).toStrictEqual([]);
   });
 });
