@@ -231,7 +231,6 @@ export function getExamEditionDays({
   examMonth = null,
   examYear,
   from,
-  oneDatePerCandidate = edition?.oneDatePerCandidate ?? false,
   registrationFrom = from,
   sittingDays,
 }: {
@@ -239,8 +238,6 @@ export function getExamEditionDays({
   examMonth?: number | null;
   examYear: number | null;
   from: string;
-  /** Each date a sitting of its own: the edition says so, or the learner booked one of them. */
-  oneDatePerCandidate?: boolean;
   /** Registration stays open through its deadline, even when exam eligibility starts tomorrow. */
   registrationFrom?: string;
   /** What `countSittingDays` reads from the blueprint's structure. */
@@ -250,7 +247,7 @@ export function getExamEditionDays({
     edition,
     examYear,
     from,
-    oneDatePerCandidate,
+    oneDatePerCandidate: edition?.oneDatePerCandidate ?? false,
     registrationFrom,
     sittingDays,
   });

@@ -269,7 +269,6 @@ export function toExamFacts({ lookup, searched, stored }: FoundExam): ExamFacts 
     today: lookup.today,
   });
 
-  // With several sittings to choose from, the learner picks theirs.
   const targetDate = keptMonth || hasSeveralSittings(searched) ? null : first.date;
 
   return { blueprintId, dates: searched, pastYear, targetDate };

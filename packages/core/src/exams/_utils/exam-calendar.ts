@@ -134,19 +134,9 @@ function isBookedDay(goal: Pick<Goal, "details" | "targetDate">): boolean {
 
 type CalendarBlueprint = Pick<ExamBlueprint, "edition" | "ownerId" | "structure">;
 
-/** A learner who booked one of the notice's test dates sits that date alone, however close the others. */
-function readTimetable({
-  blueprint,
-  booked,
-}: {
-  blueprint: CalendarBlueprint | null;
-  booked: boolean;
-}) {
-  const edition = examEditionSchema.safeParse(blueprint?.edition).data ?? null;
-
+function readTimetable(blueprint: CalendarBlueprint | null) {
   return {
-    edition,
-    oneDatePerCandidate: booked || (edition?.oneDatePerCandidate ?? false),
+    edition: examEditionSchema.safeParse(blueprint?.edition).data ?? null,
     sittingDays: countSittingDays(blueprint?.structure),
   };
 }
@@ -158,8 +148,7 @@ export function getExamCalendar({
   blueprint: CalendarBlueprint | null;
   goal: Pick<Goal, "createdAt" | "details" | "targetDate" | "timezone">;
 }): ExamCalendar {
-  const booked = isBookedDay(goal);
-  const { edition, oneDatePerCandidate, sittingDays } = readTimetable({ blueprint, booked });
+  const { edition, sittingDays } = readTimetable(blueprint);
   const startedOn = toIsoDate(getGoalStartDate(goal));
   const goalDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 
@@ -168,7 +157,6 @@ export function getExamCalendar({
     examMonth: readExamMonth(goal.details),
     examYear: readExamYear(goal.details),
     from: startedOn,
-    oneDatePerCandidate,
     sittingDays,
   });
 
@@ -182,6 +170,8 @@ export function getExamCalendar({
 
   const isPlanned = goalDate === null || sitting.some((day) => day.date === goalDate);
   const isEstimatedClassTest = estimated && Boolean(blueprint?.ownerId);
+
+  const booked = isBookedDay(goal);
 
   if (sitting.length > 0 && isPlanned && !isEstimatedClassTest) {
     const planned = sitting.map((day) => toExamDay(day));

@@ -323,11 +323,16 @@ describe(getExamCalendar, () => {
     });
   });
 
-  it("keeps a booked day the exam's alone when the notice lists other test dates days around it", () => {
-    const blueprint = examBlueprint({
+  it("keeps a booked test date the exam's alone when candidates sit one of dates days apart", () => {
+    const notice = examBlueprint({
       days: ["2026-11-06", "2026-11-07", "2026-11-12", "2026-11-20"],
       year: 2026,
     });
+
+    const blueprint = {
+      ...notice,
+      edition: { ...(notice.edition as object), oneDatePerCandidate: true },
+    };
 
     const goal = goalOn("2026-11-12", { examDay: "booked" });
 

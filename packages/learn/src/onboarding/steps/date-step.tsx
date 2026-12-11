@@ -20,7 +20,6 @@ type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean
 
 type FoundExamDays = { choices: string[]; days: string[]; estimated: boolean };
 
-/** An exam held on several dates a year: the learner picks the one they'll sit. */
 function SittingChoiceStep({
   choices,
   initialDate,

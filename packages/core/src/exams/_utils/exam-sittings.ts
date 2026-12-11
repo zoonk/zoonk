@@ -2,6 +2,9 @@ import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/p
 
 const SITTING_GAP_DAYS = 14;
 
+/** How many open sittings a learner is offered to pick from. */
+export const SITTING_CHOICES = 3;
+
 type DatedDay = { date: string; registrationClosed?: boolean };
 
 /** A day placed in its sitting: the days that share `sitting` are one schedule, sat in one go. */

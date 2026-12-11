@@ -9,9 +9,7 @@ import {
   readExamYear,
 } from "./exam-edition-days";
 import { countSittingDays } from "./exam-sitting-days";
-import { hasSeveralSittings, listOpenSittings } from "./exam-sittings";
-
-const SITTING_CHOICES = 3;
+import { SITTING_CHOICES, hasSeveralSittings, listOpenSittings } from "./exam-sittings";
 
 export function getExamCalendarDay({ edition, now }: { edition: unknown; now: Date }): {
   today: string;
@@ -45,7 +43,6 @@ export function getPlanExamDays({
     sittingDays: countSittingDays(structure),
   });
 
-  // An exam held on several dates offers the next open ones, so the learner picks theirs.
   const choices = hasSeveralSittings(found.days)
     ? listOpenSittings({ count: SITTING_CHOICES, days: found.days, from }).map((day) => day.date)
     : [];
