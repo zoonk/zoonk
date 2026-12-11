@@ -217,6 +217,7 @@ private func makeCourse(
       CourseEdition(id: $0.id, language: $0.language, title: $0.title)
     },
     examplePlan: payload.examplePlan.map { makeCoursePlanExample($0.value1) },
+    isExam: payload.format == .exam,
     generationStatus: makeCatalogGenerationStatus(payload.generationStatus),
     id: payload.id,
     imageURL: payload.imageUrl.flatMap(URL.init(string:)),
@@ -359,8 +360,5 @@ private func makeCoursePlanExample(
   CoursePlanExample(
     chapterAreas: payload.chapterAreas.map { areas in
       areas.map { CoursePlanExample.ChapterArea(area: $0.area, chapterID: $0.chapterId) }
-    },
-    exam: payload.exam.map {
-      CoursePlanExample.Exam(days: $0.days, daysLeft: $0.daysLeft, estimated: $0.estimated)
     })
 }

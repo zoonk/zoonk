@@ -1,12 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { describe, expect, it, vi } from "vitest";
-import { freezeClock } from "../_test-utils/frozen-clock";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getCourseExamDays } from "../catalog/course-exam-days";
 import { getLibraryCourse } from "../library/courses/get-library-course";
 import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
 import { getChapterHomeRoute, getLessonHomeRoute } from "../library/routes/get-home-route";
@@ -25,7 +22,6 @@ describe("public catalog render reads", () => {
     "course",
     "chapter home",
     "lesson home",
-    "course exam days",
   ] as const)("reads %s without writing", async (name) => {
     const language = randomUUID().slice(0, 10);
     const family = await prisma.courseFamily.create({ data: {} });
@@ -36,54 +32,12 @@ describe("public catalog render reads", () => {
       lessonCounts: [2, 1],
     });
 
-    if (name === "course exam days") {
-      freezeClock();
-      vi.setSystemTime(new Date("2026-10-14T12:00:00Z"));
-
-      const blueprint = await examBlueprintFixture({
-        edition: {
-          check: null,
-          citations: [],
-          dates: [
-            {
-              citation: { passage: "Exam day", sourceId: "notice" },
-              date: "2026-12-18",
-              kind: "exam",
-              label: "Exam",
-              startTime: null,
-            },
-          ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: "UTC",
-          year: 2026,
-        },
-      });
-
-      await prisma.course.update({ data: { format: "exam" }, where: { id: course.id } });
-
-      await prisma.examSkillGraph.create({
-        data: {
-          examBlueprintId: blueprint.id,
-          generatedAt: new Date(),
-          graph: { phases: [], skills: [] },
-          language: blueprint.language,
-          model: "fixture",
-          primaryCourseId: course.id,
-          promptVersion: "fixture",
-          runId: "fixture",
-        },
-      });
-    }
-
     mockSession(null);
 
     const readers = {
       "chapter home": () => getChapterHomeRoute({ chapterId: chapters[0]!.id }),
       count: () => countCatalogCourses({ language }),
       course: () => getCourse({ brandSlug: organization.slug, courseSlug: course.slug }),
-      "course exam days": () => getCourseExamDays(course.id),
       editions: () => listPublishedCourseEditions({ courseId: course.id }),
       lesson: () => getPublicLibraryLesson({ lessonId: lessons[0]![0]!.id }),
       "lesson home": () => getLessonHomeRoute({ lessonId: lessons[0]![0]!.id }),
@@ -99,7 +53,6 @@ describe("public catalog render reads", () => {
       "chapter home": { chapterSlug: chapters[0]!.slug, courseSlug: course.slug },
       count: { total: 1 },
       course: { id: course.id },
-      "course exam days": { days: ["2026-12-18"], estimated: false },
       editions: [{ id: course.id }],
       lesson: { id: lessons[0]![0]!.id },
       "lesson home": { courseSlug: course.slug, lessonSlug: lessons[0]![0]!.slug },

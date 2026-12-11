@@ -45,7 +45,7 @@ fun course(): CourseResource =
         """{"audience":null,"categories":["science"],"description":"Atoms, from the inside.","editions":[],"format":"core",
             "generationStatus":"completed","id":"$COURSE","language":"en","levels":[{"level":"overview","written":true}],"quickTestMinutes":2,"slug":"atoms","title":"Atoms",
             "landingPage":{"audience":["Curious people"],"outcomes":["Explain what an atom is"],"valueProposition":"See what matter is made of."},
-            "examplePlan":{"chapterAreas":null,"exam":null},
+            "examplePlan":{"chapterAreas":null},
             "tryLesson":{"chapterTitle":"Inside the atom","lessonId":"$LESSON_TWO","number":2,"screen":$QUESTION},
             "organization":{"id":"$ORG","name":"Zoonk","slug":"zoonk"}}""",
     )

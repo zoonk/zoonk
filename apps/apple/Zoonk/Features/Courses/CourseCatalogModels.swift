@@ -76,6 +76,8 @@ struct Course: Codable, Equatable, Identifiable, Sendable {
   let editions: [CourseEdition]
   /// The page's example plan; nil for a learner's private course.
   let examplePlan: CoursePlanExample?
+  /// An exam's course: its page gets the learner ready for that exam.
+  var isExam = false
   let generationStatus: CatalogGenerationStatus
   let id: String
   let imageURL: URL?

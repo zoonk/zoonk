@@ -131,7 +131,7 @@ private fun courseBlocks(
             add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started) })
         }
 
-        if (plan != null && plan.exam == null) {
+        if (plan != null && course.format != CourseResource.Format.EXAM) {
             add(CatalogBlock("plan") { CoursePlanSection(detail.chapters, beside) })
         }
 
@@ -180,7 +180,6 @@ private fun CourseHero(
                 language
         }
     val subject = Subject.of(course.categories.firstOrNull()?.value)
-    val exam = course.examplePlan?.exam
 
     Column(modifier.widthIn(max = COLUMN_WIDTH)) {
         if (edition != null) {
@@ -232,7 +231,7 @@ private fun CourseHero(
         }
 
         Spacer(Modifier.size(16.dp))
-        PlanLine(startsHere = false, untilExam = exam != null)
+        PlanLine(startsHere = false, untilExam = course.format == CourseResource.Format.EXAM)
         Spacer(Modifier.size(24.dp))
         StartActions(app, navigator, course.id.toString(), onTryLesson = onTryLesson)
     }
