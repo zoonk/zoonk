@@ -43,6 +43,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamDay
 import com.zoonk.api.models.ExamFormatDay
 import com.zoonk.api.models.ExamView
@@ -134,7 +135,6 @@ private fun FormatDayRow(
     // Unbroken from " ·" on, so a wrapped line never starts or ends on the dot.
     val count = questions.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.exam_questions, it, it) }
     val parts = if (count != null) listOf(names, count.replace(' ', NO_BREAK_SPACE)).factsLine() else names
-    val numbers = MaterialTheme.typography.labelMedium.withTabularFigures()
 
     Column(
         Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
@@ -148,7 +148,7 @@ private fun FormatDayRow(
                     Text(
                         formatDuration(it * SECONDS_PER_MINUTE, locale),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = numbers,
+                        style = MaterialTheme.zoonkType.data.withTabularFigures(),
                     )
                 }
         }
