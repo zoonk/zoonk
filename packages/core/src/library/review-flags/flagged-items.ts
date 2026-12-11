@@ -15,16 +15,41 @@ const SET_FORMATS = new Set<string>(["multipleChoice", "trueFalse"]);
 
 /**
  * Flagged practice questions a drill rewrite doesn't cover, written again by their ordinary writer
- * from the guideline's current edition: a set whole, its shared text included, or a skill's
- * questions for a field. A mock-only set has no goal to write it for, so it's retired and the mock
- * supply writes new ones.
+ * from the guideline edition their notice is about (`sourceId`, null for a notice on another kind
+ * of source): a set whole, its shared text included, or a skill's questions for a field. A
+ * mock-only set and a skill's questions outside sets and fields (placement and exam-format ones)
+ * are written only for a goal that asks for them, so they're retired and the next goal that needs
+ * them writes new ones.
  */
 export type FlaggedItemRewrite =
-  | { itemIds: string[]; kind: "mockSet"; preparedAt: Date }
-  | { itemIds: string[]; kind: "set"; preparedAt: Date; target: ItemSetTarget }
-  | { itemIds: string[]; kind: "field"; preparedAt: Date; target: FieldItemTarget };
+  | { itemIds: string[]; kind: "retire"; preparedAt: Date }
+  | {
+      itemIds: string[];
+      kind: "set";
+      preparedAt: Date;
+      sourceId: string | null;
+      target: ItemSetTarget;
+    }
+  | {
+      itemIds: string[];
+      kind: "field";
+      preparedAt: Date;
+      sourceId: string | null;
+      target: FieldItemTarget;
+    };
 
-type FlaggedItem = { field: string | null; id: string; setId: string | null; skillId: string };
+type FlaggedItem = {
+  field: string | null;
+  id: string;
+  setId: string | null;
+  skillId: string;
+  sourceId: string | null;
+};
+
+/** The guideline edition the group's latest flag is about. */
+function readNoticeSource(items: readonly FlaggedItem[]): string | null {
+  return items.find((item) => item.sourceId)?.sourceId ?? null;
+}
 
 function readTitle(content: unknown): string | null {
   return isJsonObject(content) && typeof content.title === "string" ? content.title : null;
@@ -33,9 +58,11 @@ function readTitle(content: unknown): string | null {
 async function toSetRewrite({
   preparedAt,
   setId,
+  sourceId,
 }: {
   preparedAt: Date;
   setId: string;
+  sourceId: string | null;
 }): Promise<FlaggedItemRewrite | null> {
   const set = await prisma.itemSet.findUnique({
     include: {
@@ -57,7 +84,7 @@ async function toSetRewrite({
   const itemIds = set.items.map((item) => item.id);
 
   if (set.mockOnly || !SET_FORMATS.has(format)) {
-    return { itemIds, kind: "mockSet", preparedAt };
+    return { itemIds, kind: "retire", preparedAt };
   }
 
   const skillIds = [...new Set(set.items.map((item) => item.skillId))];
@@ -75,6 +102,7 @@ async function toSetRewrite({
     itemIds,
     kind: "set",
     preparedAt,
+    sourceId,
     target: {
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- SET_FORMATS checked the set's format is one a set is written in.
       format: format as PlacementQuickFormat,
@@ -87,6 +115,7 @@ async function toSetRewrite({
   };
 }
 
+/** A skill's questions for a field, or without one, its placement or exam-format questions. */
 async function toFieldRewrite({
   items,
   preparedAt,
@@ -95,6 +124,11 @@ async function toFieldRewrite({
   preparedAt: Date;
 }): Promise<FlaggedItemRewrite | null> {
   const [first] = items;
+  const itemIds = items.map((item) => item.id);
+
+  if (first && !first.field) {
+    return { itemIds, kind: "retire", preparedAt };
+  }
 
   const skill =
     first &&
@@ -108,9 +142,10 @@ async function toFieldRewrite({
   }
 
   return {
-    itemIds: items.map((item) => item.id),
+    itemIds,
     kind: "field",
     preparedAt,
+    sourceId: readNoticeSource(items),
     target: { field: first.field, skill, usedSituations: [] },
   };
 }
@@ -128,32 +163,49 @@ export async function listFlaggedItemRewrites({
     ...(flagIds ? { id: { in: [...flagIds] } } : { rewriteFailedAt: null }),
   };
 
-  const items = await prisma.item.findMany({
+  const flagged = await prisma.item.findMany({
     orderBy: { createdAt: "asc" },
-    select: { field: true, id: true, setId: true, skillId: true },
-    where: {
-      OR: [{ setId: { not: null } }, { field: { not: null } }],
-      retiredAt: null,
-      reviewFlags: { some: flags },
-      sourceCitation: null,
+    select: {
+      field: true,
+      id: true,
+      reviewFlags: {
+        orderBy: { createdAt: "desc" },
+        select: { notice: { select: { sourceId: true } } },
+        take: 1,
+        where: {
+          ...flags,
+          notice: { source: { structure: { equals: "guideline", path: ["topic"] } } },
+        },
+      },
+      setId: true,
+      skillId: true,
     },
+    where: { retiredAt: null, reviewFlags: { some: flags }, sourceCitation: null },
   });
 
-  const setIds = [...new Set(items.flatMap((item) => item.setId ?? []))];
+  const items: FlaggedItem[] = flagged.map(({ reviewFlags, ...item }) => ({
+    ...item,
+    sourceId: reviewFlags[0]?.notice.sourceId ?? null,
+  }));
 
-  const fields = [
+  const groups = [
     ...Map.groupBy(
-      items.filter((item) => !item.setId),
-      (item) => JSON.stringify([item.field, item.skillId]),
+      items,
+      (item) => item.setId ?? JSON.stringify([item.field, item.skillId]),
     ).values(),
-  ];
+  ].slice(0, MAX_ITEM_REWRITES);
 
-  const rewrites = await Promise.all([
-    ...setIds.map((setId) => toSetRewrite({ preparedAt, setId })),
-    ...fields.map((group) => toFieldRewrite({ items: group, preparedAt })),
-  ]);
+  const rewrites = await Promise.all(
+    groups.map((group) => {
+      const setId = group[0]?.setId;
 
-  return rewrites.filter((rewrite) => rewrite !== null).slice(0, MAX_ITEM_REWRITES);
+      return setId
+        ? toSetRewrite({ preparedAt, setId, sourceId: readNoticeSource(group) })
+        : toFieldRewrite({ items: group, preparedAt });
+    }),
+  );
+
+  return rewrites.filter((rewrite) => rewrite !== null);
 }
 
 /**

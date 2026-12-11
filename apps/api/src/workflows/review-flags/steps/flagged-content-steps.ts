@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/items/statute-drills";
 import { checkStatuteDrillKeys } from "@zoonk/core/exams/statutes/statute-drill-targets";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
+import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
 import {
   type FlaggedContent,
   type FlaggedDrillGroup,
@@ -16,6 +17,7 @@ import {
   retireRewrittenItems,
 } from "@zoonk/core/library/review-flags/flagged-items";
 import { replaceFlaggedDrills } from "@zoonk/core/library/review-flags/rewrite-flagged-drills";
+import { readItemGuideline } from "../../goals/read-item-guideline";
 import { prepareSkillFieldItems } from "../../goals/steps/field-items-steps";
 import { prepareItemSet } from "../../goals/steps/item-set-step";
 
@@ -115,6 +117,38 @@ async function retireRewrittenItemsStep(rewrite: FlaggedItemRewrite): Promise<vo
   await retireRewrittenItems({ itemIds: rewrite.itemIds, preparedAt: rewrite.preparedAt });
 }
 
+type WrittenRewrite = Exclude<FlaggedItemRewrite, { kind: "retire" }>;
+
+/**
+ * The edition the flags' notice is about, read without naming the guideline again; undefined for a
+ * notice on another kind of source, whose writer reads as it always does. Throws when the edition
+ * can't be read, so the flags stay open instead of closing on questions written without it.
+ */
+async function readRewriteGuideline({
+  rewrite,
+  workflowRunId,
+}: {
+  rewrite: WrittenRewrite;
+  workflowRunId: string;
+}): Promise<ItemGuideline | undefined> {
+  if (!rewrite.sourceId) {
+    return undefined;
+  }
+
+  const guideline = await readItemGuideline({
+    skills: rewrite.kind === "set" ? rewrite.target.skills : [rewrite.target.skill],
+    sourceId: rewrite.sourceId,
+    wait: "later",
+    workflowRunId,
+  });
+
+  if (!guideline) {
+    throw new Error("The guideline edition the flagged questions are about has no readable text.");
+  }
+
+  return guideline;
+}
+
 /** Whether the ordinary writer stored new questions in place of the flagged ones. */
 async function writeReplacement({
   rewrite,
@@ -123,20 +157,22 @@ async function writeReplacement({
   rewrite: FlaggedItemRewrite;
   workflowRunId: string;
 }): Promise<boolean> {
-  if (rewrite.kind === "mockSet") {
+  if (rewrite.kind === "retire") {
     return true;
   }
 
+  const guideline = await readRewriteGuideline({ rewrite, workflowRunId });
+
   if (rewrite.kind === "set") {
-    return (await prepareItemSet({ target: rewrite.target, workflowRunId })) !== null;
+    return (await prepareItemSet({ guideline, target: rewrite.target, workflowRunId })) !== null;
   }
 
-  return (await prepareSkillFieldItems({ target: rewrite.target, workflowRunId })) > 0;
+  return (await prepareSkillFieldItems({ guideline, target: rewrite.target, workflowRunId })) > 0;
 }
 
 /**
- * Writes flagged practice questions again through the writer that wrote them, which reads the
- * guideline's current edition, then retires the flagged ones. Throws when nothing was written, so
+ * Writes flagged practice questions again through the writer that wrote them, from the guideline
+ * edition their notice is about, then retires the flagged ones. Throws when nothing was written, so
  * the sweep records the failure and doesn't pay for it again.
  */
 export async function rewriteFlaggedItems({

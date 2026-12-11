@@ -68,6 +68,26 @@ async function flagLawChange(sourceId: string): Promise<string[]> {
   return flags.map((flag) => flag.id);
 }
 
+function guidelineFixture(extractedText: string | null) {
+  return sourceFixture({
+    extractedText,
+    language: "en",
+    structure: { images: 0, pages: null, topic: "guideline" },
+  });
+}
+
+function replaceGuideline({ next, old }: { next: { id: string }; old: { id: string } }) {
+  return replaceSourceEdition({
+    notice: {
+      language: "en",
+      message: "A newer edition replaced the guideline.",
+      provenance: { generatedAt: new Date(), model: "test", promptVersion: "v1", runId: "r1" },
+    },
+    previousSourceId: old.id,
+    sourceId: next.id,
+  });
+}
+
 describe(flaggedContentWorkflow, () => {
   beforeEach(() => {
     vi.mocked(start).mockClear();
@@ -292,10 +312,6 @@ describe(flaggedContentWorkflow, () => {
       where: { noticeId: replaced?.noticeId ?? "" },
     });
 
-    vi.mocked(generateLessonLaws).mockResolvedValueOnce(
-      taskResult({ guidelines: [guideline], laws: [] }),
-    );
-
     vi.mocked(writeItemSet).mockResolvedValueOnce(
       taskResult({
         request: null,
@@ -357,6 +373,8 @@ describe(flaggedContentWorkflow, () => {
       "ultrasound is not required",
     );
 
+    expect(generateLessonLaws).not.toHaveBeenCalled();
+
     const [retired, written] = await Promise.all([
       prisma.item.findMany({ where: { id: { in: flagged.map((item) => item.id) } } }),
       prisma.item.findMany({ where: { setId: { not: set.id }, sourceId: next.id } }),
@@ -370,5 +388,65 @@ describe(flaggedContentWorkflow, () => {
         where: { id: { in: flags.map((flag) => flag.id) }, status: "open" },
       }),
     ).resolves.toBe(0);
+  });
+  it("keeps a flagged set's flags open when the edition its notice is about can't be read", async () => {
+    const [old, next, skill] = await Promise.all([
+      guidelineFixture("Definition. Two failed clinical pregnancies seen on ultrasound."),
+      guidelineFixture(null),
+      skillFixture({ description: "When losses count toward recurrent pregnancy loss" }),
+    ]);
+
+    const set = await itemSetFixture({ language: "en" });
+
+    const item = await itemFixture({
+      setId: set.id,
+      setPosition: 0,
+      skillId: skill.id,
+      sourceHash: old.contentHash,
+      sourceId: old.id,
+    });
+
+    const { noticeId } = await replaceGuideline({ next, old });
+    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: noticeId ?? "" } });
+
+    await expect(
+      flaggedContentWorkflow({ flagIds: flags.map((flag) => flag.id) }),
+    ).resolves.toMatchObject({ itemsRewritten: 0 });
+
+    expect(writeItemSet).not.toHaveBeenCalled();
+    expect(generateLessonLaws).not.toHaveBeenCalled();
+
+    await expect(
+      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: item.id } }),
+    ).resolves.toMatchObject({ rewriteFailedAt: expect.any(Date), status: "open" });
+  });
+
+  it("retires a skill's flagged placement question, so the next placement writes it from the newer edition", async () => {
+    const [old, next, skill] = await Promise.all([
+      guidelineFixture("Definition. Two failed clinical pregnancies seen on ultrasound."),
+      guidelineFixture("Definition. Two losses confirmed by hCG; ultrasound is not required."),
+      skillFixture(),
+    ]);
+
+    const item = await itemFixture({
+      skillId: skill.id,
+      sourceHash: old.contentHash,
+      sourceId: old.id,
+    });
+
+    const { noticeId } = await replaceGuideline({ next, old });
+    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: noticeId ?? "" } });
+
+    await expect(
+      flaggedContentWorkflow({ flagIds: flags.map((flag) => flag.id) }),
+    ).resolves.toMatchObject({ itemsRewritten: 1 });
+
+    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
+      retiredAt: expect.any(Date),
+    });
+
+    await expect(
+      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: item.id } }),
+    ).resolves.toMatchObject({ status: "rewritten" });
   });
 });
