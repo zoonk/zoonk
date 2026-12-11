@@ -109,6 +109,25 @@ describe(verifyActivityPrograms, () => {
     expect(withoutInput?.[0]?.message).toMatch(/EOFError/u);
   });
 
+  it("holds back a trace that ends before the program reads its input, since nothing would show as read", async () => {
+    const [issues] = await verifyActivityPrograms([
+      withFields(productTracer, {
+        code: 'total = 3\ntotal = total * 2\nproduct = input("Product: ")',
+        input: ["tea"],
+        pauses: [{ ...programInputFixtures.codeTracer.fields.pauses[0], step: 1 }],
+        trace: [
+          { line: 1, values: [{ name: "total", value: 3 }] },
+          { line: 2, values: [{ name: "total", value: 6 }] },
+        ],
+        watch: ["total"],
+      }),
+    ]);
+
+    expect(issues?.map((item) => item.message)).toContainEqual(
+      expect.stringMatching(/reads 1 input line, but the trace's steps read 0 input lines/u),
+    );
+  });
+
   it("holds back a trace that skips a step reading input, since the screen marks lines read from the steps", async () => {
     const [issues] = await verifyActivityPrograms([
       withFields(productTracer, {

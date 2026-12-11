@@ -1,13 +1,11 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { MAX_INPUT_LINES, MAX_INPUT_LINE_LENGTH } from "./program-input";
 import { MAX_CODE_BYTES, isCodeTooLong, isSandboxLanguage } from "./program-languages";
 
 export const sandboxLanguageSchema = z
   .string()
   .refine(isSandboxLanguage, "This language does not run on the server");
-
-const MAX_INPUT_LINES = 100;
-const MAX_INPUT_LINE_LENGTH = 1000;
 
 /** The lines a learner's run sends for the program to read: no line holds a line break. */
 const programInputSchema = z

@@ -1,6 +1,7 @@
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { aimForItems } from "../../activity-schemas";
+import { MAX_INPUT_LINES, MAX_INPUT_LINE_LENGTH } from "../../programs/program-input";
 import { issue } from "./template-helpers";
 
 const INPUT_LINES_TARGET = 4;
@@ -15,10 +16,17 @@ export const inputSchema = z
   .describe(aimForItems(INPUT_LINES_TARGET))
   .optional();
 
-export function inputIssues(input: readonly string[] | undefined) {
-  return (input ?? []).some((line) => /[\r\n]/u.test(line))
-    ? [issue("inconsistentFields", "fields.input", "Give each input line as its own item")]
-    : [];
+export function inputIssues(input: readonly string[] = []) {
+  return [
+    input.some((line) => /[\r\n\0]/u.test(line)) &&
+      issue("inconsistentFields", "fields.input", "Give each input line as its own item"),
+    (input.length > MAX_INPUT_LINES || input.some((line) => line.length > MAX_INPUT_LINE_LENGTH)) &&
+      issue(
+        "inconsistentFields",
+        "fields.input",
+        `A run takes at most ${MAX_INPUT_LINES} input lines of ${MAX_INPUT_LINE_LENGTH} characters`,
+      ),
+  ].filter((item) => item !== false);
 }
 
 export const INPUT_RULES =

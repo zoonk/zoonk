@@ -77,7 +77,7 @@ function stepMismatch({
   return `${where} and shows ${wrong.name} = ${String(wrong.value)}${kept}, but running the code, ${real} there`;
 }
 
-function inputLines(count: number): string {
+export function inputLines(count: number): string {
   return count === 1 ? "1 input line" : `${count} input lines`;
 }
 

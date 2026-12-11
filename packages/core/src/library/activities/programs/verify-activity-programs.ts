@@ -17,7 +17,7 @@ import { type ProgramRun } from "./program-runs";
 import { type ProgramJob, runPrograms } from "./run-programs";
 import { compileSeconds, runSeconds } from "./sandbox-languages";
 import { sqlSetupStatements } from "./sql-setup";
-import { findTraceMismatch } from "./trace-match";
+import { findTraceMismatch, inputLines } from "./trace-match";
 
 const PREVIEW_LENGTH = 300;
 const PREVIEW_ROWS = 10;
@@ -144,10 +144,22 @@ function codeTracerCheck(content: ContentOf<"codeTracer">): ProgramCheck {
     judge: ([run]) => {
       const mismatch = run ? findTraceMismatch({ events: run.steps, reads, trace, watch }) : null;
 
+      const shownRead = reads.at(-1) ?? 0;
+      const unshownRead = !mismatch && run?.status === "done" && (run.read ?? 0) > shownRead;
+
       return [
         ...runIssues({ kind: language, path: "fields.code", run, what: "The code" }),
         ...(mismatch
           ? [issue("answerMismatch", `fields.trace.${mismatch.index}`, mismatch.message)]
+          : []),
+        ...(unshownRead
+          ? [
+              issue(
+                "answerMismatch",
+                "fields.trace",
+                `The program reads ${inputLines(run?.read ?? 0)}, but the trace's steps read ${inputLines(shownRead)}: list every step that reads a line, so the screen marks each one read`,
+              ),
+            ]
           : []),
       ];
     },

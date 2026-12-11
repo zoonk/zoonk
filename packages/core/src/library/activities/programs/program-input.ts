@@ -1,35 +1,36 @@
+/** The most input lines one run takes, and the longest line: a learner's server run is held to them. */
+export const MAX_INPUT_LINES = 100;
+export const MAX_INPUT_LINE_LENGTH = 1000;
+
 /**
- * Python reads the lines through `sys.stdin`, so `input()`, `sys.stdin.readline()` and `for line
- * in sys.stdin` all work, and `input()` past the last line raises EOFError. Each line it reads is
- * written to stdout as a terminal echoes what someone types, so `input("Name: ")` shows `Name: Ana`.
- * `feed(json)` sets the lines for the next run; `read_count()` is how many it has read.
+ * Python reads the lines through `sys.stdin`, a text stream holding them as typed, so `input()`,
+ * `readline()`, `read(size)` and `for line in sys.stdin` behave as they do in a terminal, and
+ * `input()` past the last line raises EOFError. What it reads is written to stdout as a terminal
+ * echoes typing, so `input("Name: ")` shows `Name: Ana`. `feed(json)` sets the lines for the next
+ * run; `read_count()` is how many whole lines it has read.
  */
 export const PYTHON_INPUT_SOURCE = `
 import io as _zoonk_io
 import json as _zoonk_json
 import sys as _zoonk_sys
 
-class _ZoonkInput(_zoonk_io.TextIOBase):
-    def __init__(self, lines):
-        self._lines = list(lines)
-        self.read_count = 0
-
-    def readable(self):
-        return True
-
-    def readline(self, size=-1):
-        if self.read_count >= len(self._lines):
-            return ""
-        line = self._lines[self.read_count] + "\\n"
-        self.read_count += 1
-        _zoonk_sys.stdout.write(line)
-        return line
+class _ZoonkInput(_zoonk_io.StringIO):
+    def _echo(self, text):
+        _zoonk_sys.stdout.write(text)
+        return text
 
     def read(self, size=-1):
-        return "".join(iter(self.readline, ""))
+        return self._echo(super().read(size))
+
+    def readline(self, size=-1):
+        return self._echo(super().readline(size))
+
+    @property
+    def read_count(self):
+        return self.getvalue()[: self.tell()].count("\\n")
 
 def feed(text):
-    _zoonk_sys.stdin = _ZoonkInput(_zoonk_json.loads(text))
+    _zoonk_sys.stdin = _ZoonkInput("".join(line + "\\n" for line in _zoonk_json.loads(text)))
 
 def read_count():
     return getattr(_zoonk_sys.stdin, "read_count", 0)
