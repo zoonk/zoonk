@@ -112,7 +112,7 @@ describe(sizeExamDomains, () => {
     ).toStrictEqual(official);
   });
 
-  it("keeps each subject's heading shares inside its share of the part, headings named alike", () => {
+  it("keeps each subject's heading shares inside its share of the part, names and topics repeated", () => {
     const papers = [
       { name: "Physics", share: 0.8 },
       { name: "Chemistry", share: 0.2 },
@@ -128,7 +128,7 @@ describe(sizeExamDomains, () => {
           citation,
           name: "Theory",
           share: 0.8,
-          topics: [`${name} theory`],
+          topics: [`${name} theory`, "Thermodynamics"],
         },
         {
           basis: "questions" as const,
@@ -148,13 +148,13 @@ describe(sizeExamDomains, () => {
         graph: {
           phases: [{ milestone: null, name: "Paper" }],
           skills: papers.flatMap(({ name }) =>
-            ["theory", "practice"].map((kind) => ({
+            ["theory", "lab", "practice"].map((kind) => ({
               area: name,
               lessons: 10,
               name: `${name} ${kind}`,
               phase: 0,
               skillId: `${name}-${kind}`,
-              topics: [`${name} ${kind}`],
+              topics: kind === "practice" ? [`${name} practice`] : ["Thermodynamics"],
               weight: null,
             })),
           ),
@@ -162,10 +162,12 @@ describe(sizeExamDomains, () => {
         structure: structureOf(papers),
       }),
     ).toStrictEqual({
+      "Chemistry lab": 5,
       "Chemistry practice": 2,
-      "Chemistry theory": 6,
-      "Physics practice": 6,
-      "Physics theory": 26,
+      "Chemistry theory": 5,
+      "Physics lab": 19,
+      "Physics practice": 10,
+      "Physics theory": 19,
     });
   });
 });

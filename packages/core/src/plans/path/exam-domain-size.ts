@@ -6,7 +6,8 @@ import { type PlanGraph, type PlanGraphSkill } from "./plan-state";
 import { type PlannerLesson, assignLessonSkills } from "./plan-units";
 
 type TopicGroup = NonNullable<ExamStructure["subjects"][number]["topicGroups"]>[number];
-type Domain = TopicGroup & { share: number };
+/** `areas` limits a part's domain to its own subject's skills, which can share topics with others. */
+type Domain = TopicGroup & { areas?: readonly string[]; share: number };
 
 export function getExamDomainGroups(groups: readonly TopicGroup[] = []): Domain[] {
   const shared = groups.filter(
@@ -58,11 +59,13 @@ function listPartUnits({
         headings.length > 0
           ? headings.map((heading) => ({
               ...heading,
+              areas: areasOf(subject.name),
               name: `${subject.name}: ${heading.name}`,
               share: found.share * heading.share,
             }))
           : [
               {
+                areas: areasOf(subject.name),
                 basis: found.basis,
                 citation: found.citation,
                 name: subject.name,
@@ -126,8 +129,10 @@ function findBestDomains({
   groups: readonly Domain[];
   skill: PlanGraphSkill;
 }): Domain[] {
-  const matches = groups.map(
-    (group) => skill.topics?.filter((topic) => group.topics.includes(topic)).length ?? 0,
+  const matches = groups.map((group) =>
+    group.areas && !(skill.area && group.areas.includes(skill.area))
+      ? 0
+      : (skill.topics?.filter((topic) => group.topics.includes(topic)).length ?? 0),
   );
 
   const most = Math.max(...matches);
