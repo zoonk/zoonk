@@ -50,7 +50,7 @@
 /* ================= the line over a headline: where the page sits ================= */
 .st-crumbs {
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: var(--st-align-flex);
   row-gap: 2px;
 }
 
@@ -124,29 +124,9 @@
   }
 }
 
-/* A catalog page's first screen on a phone: one left edge for its lines, the box and the rail. */
-@media (width < 64rem) {
-  .st-chero {
-    text-align: left;
-
-    & .st-crumbs {
-      justify-content: flex-start;
-    }
-
-    & .st-chero-lead {
-      max-width: none;
-      margin-inline: 0;
-    }
-
-    & .st-tree-note {
-      text-align: left;
-    }
-  }
-}
-
 .st-edition {
   display: flex;
-  justify-content: center;
+  justify-content: var(--st-align-flex);
   padding-top: 24px;
   text-align: left;
 
