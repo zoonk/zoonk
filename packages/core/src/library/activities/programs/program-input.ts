@@ -1,18 +1,3 @@
-import { z } from "zod";
-
-const MAX_INPUT_LINES = 100;
-const MAX_INPUT_LINE_LENGTH = 1000;
-
-/** What a learner's run sends as the lines a program reads: no line holds a line break. */
-export const programInputSchema = z
-  .array(
-    z
-      .string()
-      .max(MAX_INPUT_LINE_LENGTH)
-      .refine((line) => !/[\r\n]/u.test(line), "Each input line is one line"),
-  )
-  .max(MAX_INPUT_LINES);
-
 /**
  * Python reads the lines through `sys.stdin`, so `input()`, `sys.stdin.readline()` and `for line
  * in sys.stdin` all work, and `input()` past the last line raises EOFError. Each line it reads is
