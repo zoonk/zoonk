@@ -105,7 +105,8 @@ model SourceLookup {
   sourceId   String?          @map("source_id") @db.Uuid
   source     Source?          @relation(fields: [sourceId], references: [id], onDelete: SetNull)
   /// The namer's official domains, queries and terms, so a later check can search for a newer
-  /// edition. Null for law lookups carried over from before it was kept.
+  /// edition. A guideline keeps its first naming's. Null for law lookups carried over from before it
+  /// was kept.
   searchPlan Json?            @map("search_plan")
   checkedAt  DateTime         @map("checked_at")
   createdAt  DateTime         @default(now()) @map("created_at")

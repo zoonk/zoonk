@@ -106,7 +106,7 @@ async function applyChanges({
   }
 
   if (check.editionCheck) {
-    await lookUpSource(check.editionCheck);
+    await lookUpSource({ isPrivate: false, source: check.editionCheck });
   }
 
   if (check.releasesUpdate) {

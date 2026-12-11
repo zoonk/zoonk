@@ -48,11 +48,17 @@ export function toNamedSources({
   ];
 }
 
-export async function lookUpNamedSources(
-  named: readonly NamedSource[],
-): Promise<FoundLessonSource[]> {
+export async function lookUpNamedSources({
+  isPrivate,
+  named,
+}: {
+  isPrivate: boolean;
+  named: readonly NamedSource[];
+}): Promise<FoundLessonSource[]> {
   // oxlint-disable-next-line zoonk/no-silent-catch -- A document whose text can't be found or read leaves the content to go on without it.
-  const lookups = await Promise.allSettled(named.map(({ lookup }) => lookUpSource(lookup)));
+  const lookups = await Promise.allSettled(
+    named.map(({ lookup }) => lookUpSource({ isPrivate, source: lookup })),
+  );
 
   return named.flatMap(({ picks }, index) => {
     const lookup = lookups[index];

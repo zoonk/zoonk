@@ -29,6 +29,10 @@ type ItemGuidelineRequest = {
   workflowRunId: string;
 };
 
+function isPrivate(skills: readonly GuidelineSkill[]): boolean {
+  return skills.some((skill) => skill.ownerId !== null);
+}
+
 function toQuery(skills: readonly GuidelineSkill[]): string {
   return skills.map((skill) => `${skill.name} ${skill.description}`).join(" ");
 }
@@ -50,7 +54,7 @@ async function nameItemGuidelineStep({
     analytics: toContentAnalytics({ analytics, scope: first, workflowRunId }),
     chapterTitle: first.name,
     courseTitle: first.exam?.name ?? first.name,
-    isPrivate: skills.some((skill) => skill.ownerId !== null),
+    isPrivate: isPrivate(skills),
     language: first.language,
     lessonDescription: skills.map((skill) => skill.description).join(" "),
     lessonTitle: first.name,
@@ -84,7 +88,10 @@ async function findItemGuideline(request: ItemGuidelineRequest): Promise<ItemGui
   }
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- A guideline that can't be found leaves the questions to be written without it.
-  const [found] = await Promise.allSettled([lookUpSource(fromGuideline(guideline).lookup)]);
+  const [found] = await Promise.allSettled([
+    lookUpSource({ isPrivate: isPrivate(request.skills), source: fromGuideline(guideline).lookup }),
+  ]);
+
   const sourceId = found.status === "fulfilled" ? found.value : null;
 
   if (!sourceId) {

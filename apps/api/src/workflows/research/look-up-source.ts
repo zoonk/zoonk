@@ -5,11 +5,26 @@ import {
 } from "@zoonk/core/library/sources/source-lookup-identity";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { sourceLookupWorkflow } from "./source-lookup-workflow";
-import { readSourceLookupStep } from "./steps/source-lookup-steps";
+import { readLookupToRunStep, readSourceLookupStep } from "./steps/source-lookup-steps";
 
-/** Callers naming the same document at the same time share one lookup. */
-export async function lookUpSource(source: SourceToLookUp): Promise<string | null> {
-  if (!canLookUpSource(source)) {
+/**
+ * Callers naming the same document at the same time share one lookup. `isPrivate` is for content
+ * built for one learner's own goal, whose naming comes from their words.
+ */
+export async function lookUpSource({
+  isPrivate,
+  source: named,
+}: {
+  isPrivate: boolean;
+  source: SourceToLookUp;
+}): Promise<string | null> {
+  if (!canLookUpSource(named)) {
+    return null;
+  }
+
+  const source = await readLookupToRunStep({ isPrivate, source: named });
+
+  if (!source) {
     return null;
   }
 
