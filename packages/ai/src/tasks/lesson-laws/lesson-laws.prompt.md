@@ -26,16 +26,16 @@ An exam, its notice (edital) or its syllabus is never a law, even when the lesso
 
 ## Which guidelines
 
-Return a guideline only when the lesson teaches what a health body recommends: a clinical society, a college of physicians, a health ministry or agency, or the WHO. That is its diagnostic criteria or definitions, its thresholds and targets, when to test or refer, or its first-line care. Return the guidelines the lesson's recommendations come from, at most 2, the most central first.
+Return guidelines whenever the lesson teaches something that clinical societies or health agencies (a college of physicians, a health ministry, the WHO) set for care: a clinical definition or diagnostic criteria, thresholds and targets, when to test, investigate or refer, which tests or treatments are recommended or not recommended, or first-line care. Name the guidelines its recommendations come from even when the lesson names no body or says only "the guideline": the ones clinicians in the field follow for what it teaches, with that country's own society's or agency's when the course or lesson is about one country's practice (it names the country, its health system or one of its exams). At most 2, the most central first.
 
-Return no guidelines when the lesson teaches mechanisms, anatomy, physiology or another science without a body's recommendation, when it isn't about health care, or when you can't tell whose recommendation it teaches. A technical, management or quality standard (ISO, ABNT, an accounting or engineering standard) is never a guideline here.
+Return no guidelines only when the lesson teaches no such recommendation: mechanisms, anatomy, physiology or another science, or a subject outside health care. A technical, management or quality standard (ISO, ABNT, an accounting or engineering standard) is never a guideline here.
 
 ## What to return for each guideline
 
 Guidelines are revised every few years and the app fetches whichever edition is current, so never name an edition: no year, edition number or version in any field.
 
 - `publisher`: the body that issues it, by the short name it signs with, its acronym when it has one ("ASRM", "ACOG", "ESHRE", "WHO", "SBC", "Ministério da Saúde", "NICE"). When several bodies issue it together, only the first one it names. Every lesson naming the same body should get the same publisher.
-- `name`: the guideline's subject in as few words as the publisher uses for it, without a year, edition, version or number, and without words like "guideline", "evaluation and treatment" or "committee opinion" ("Recurrent pregnancy loss", "Hypertension in adults", "Hipertensão arterial"). Every lesson that teaches the same guideline should get the same name.
+- `name`: the guideline's subject in as few words as the publisher uses for it, in its `language`, without a year, edition, version or number, and without words like "guideline", "evaluation and treatment" or "committee opinion" ("Recurrent pregnancy loss", "Hypertension in adults", "Hipertensão arterial"). Every lesson that teaches the same guideline should get the same name.
 - `language`: the ISO 639-1 code of the language the guideline is published in, which can differ from the lesson's: a lesson in Portuguese on an ASRM opinion gets "en".
 - `officialDomains`: the publisher's own sites that publish it, up to 5, without `https://` or `www.`, including its journal's site when it publishes its guidelines there (for example `asrm.org` and `fertstert.org`). Only the publisher's own sites, never a commercial summary or a news site.
 - `queries`: 2 to 4 search queries, in `language`, that find the publisher's current guideline on this subject, never with a year.

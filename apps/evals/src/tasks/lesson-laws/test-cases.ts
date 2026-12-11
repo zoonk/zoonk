@@ -16,6 +16,19 @@ const BRAZILIAN_DOMAINS = [
 /** Brazil's federal laws are published on all five, and the law lookup tries up to 3 of them. */
 const MIN_BRAZILIAN_DOMAINS = 3;
 
+/** A lesson on recurrent pregnancy loss's criteria or workup reads the society guideline the field follows on it. */
+const RECURRENT_LOSS_GUIDELINE = {
+  domains: ["asrm.org", "fertstert.org", "eshre.eu", "academic.oup.com"],
+  language: "en",
+  nameIncludes: ["pregnancy loss", "miscarriage"],
+  publisherIncludes: [
+    "asrm",
+    "american society for reproductive medicine",
+    "eshre",
+    "european society of human reproduction",
+  ],
+};
+
 export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
   {
     expected: {
@@ -433,6 +446,54 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
         "Aplicar a definição de perda gestacional recorrente",
         "Decidir quando iniciar a investigação",
       ],
+    },
+  },
+  {
+    expected: { guidelines: [RECURRENT_LOSS_GUIDELINE], laws: [] },
+    id: "pt-plano-investigacao-perdas-recorrentes",
+    origin: "production",
+    userInput: {
+      chapterTitle: "Investigação de perdas gestacionais recorrentes",
+      courseTitle: "Medicina reprodutiva",
+      isPrivate: false,
+      language: "pt",
+      lessonCanDo: "Planear a investigação de perdas gestacionais recorrentes",
+      lessonDescription:
+        "A história documentada orienta uma avaliação de fatores genéticos, uterinos e clínicos conforme a diretriz adotada.",
+      lessonTitle: "Plano de investigação de perdas recorrentes",
+      skills: ["Planejar investigação de perdas recorrentes"],
+    },
+  },
+  {
+    expected: { guidelines: [RECURRENT_LOSS_GUIDELINE], laws: [] },
+    id: "pt-testes-baixo-valor-perdas-recorrentes",
+    origin: "production",
+    userInput: {
+      chapterTitle: "Investigação de perdas gestacionais recorrentes",
+      courseTitle: "Medicina reprodutiva",
+      isPrivate: false,
+      language: "pt",
+      lessonCanDo: "Identificar testes não recomendados de rotina",
+      lessonDescription:
+        "Testes imunológicos e de trombofilia hereditária não são universalmente indicados apenas por perdas recorrentes.",
+      lessonTitle: "Testes de baixo valor nas perdas recorrentes",
+      skills: ["Evitar testes não indicados em perdas recorrentes"],
+    },
+  },
+  {
+    expected: { guidelines: [RECURRENT_LOSS_GUIDELINE], laws: [] },
+    id: "pt-hipoteses-perdas-recorrentes",
+    origin: "production",
+    userInput: {
+      chapterTitle: "Investigação das perdas gestacionais recorrentes",
+      courseTitle: "Medicina reprodutiva",
+      isPrivate: false,
+      language: "pt",
+      lessonCanDo: "Selecionar hipóteses para perdas gestacionais recorrentes",
+      lessonDescription:
+        "Causas genéticas, anatômicas, endócrinas e relacionadas à síndrome antifosfolípide orientam uma investigação dirigida.",
+      lessonTitle: "Hipóteses nas perdas gestacionais recorrentes",
+      skills: ["Identificar hipóteses para perdas recorrentes"],
     },
   },
   {
