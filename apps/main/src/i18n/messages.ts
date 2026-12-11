@@ -38,7 +38,7 @@ const CLIENT_NAMESPACES = {
     "askBox",
   ],
   notFound: ["publicFrame"],
-  pricing: ["pricing"],
+  pricing: ["pricing", "publicGoal", "goalField"],
   shell: ["shell", "publicFrame", "feedback"],
   unsubscribe: ["unsubscribe"],
 } as const;
