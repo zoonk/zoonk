@@ -1,6 +1,6 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { type Citation } from "./blueprint-contract";
-import { findNamesInDocument, isPassageInDocument } from "./passage-check";
+import { findNamesInDocument, isPassageInDocument, normalizeText } from "./passage-check";
 
 export type ExtractionDocument = { sourceId: string; text: string | null };
 
@@ -9,6 +9,29 @@ export type Passage = { document: number; passage: string };
 type BlueprintSubject = BlueprintExtraction["subjects"][number];
 
 const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
+
+const LIST_ITEM_PATTERN = /^(?:[•·▪◦‣●○■□*–-]|\d{1,2}[.)])\s+\S/u;
+
+/**
+ * The line that introduces the list a quoted list item sits in, such as "Optional papers:" above
+ * "• Geography": the item alone doesn't say what it lists, so the check couldn't tell it's part of
+ * the exam.
+ */
+function findListHeading({ passage, text }: { passage: string; text: string }): string | null {
+  if (!LIST_ITEM_PATTERN.test(passage.trim())) {
+    return null;
+  }
+
+  const target = normalizeText(passage);
+  const lines = text.split("\n").map((line) => line.trim());
+  const at = lines.findIndex((line) => normalizeText(line) === target);
+
+  const heading = lines
+    .slice(0, Math.max(at, 0))
+    .findLast((line) => line.length > 0 && !LIST_ITEM_PATTERN.test(line));
+
+  return heading ?? null;
+}
 
 function resolvePassage({
   documents,
@@ -27,7 +50,17 @@ function resolvePassage({
     ? isPassageInDocument({ passage: passage.passage, text: document.text })
     : true;
 
-  return { citation: { passage: passage.passage, sourceId: document.sourceId }, found };
+  const heading = document.text
+    ? findListHeading({ passage: passage.passage, text: document.text })
+    : null;
+
+  return {
+    citations: [passage.passage, ...(heading ? [heading] : [])].map((quote) => ({
+      passage: quote,
+      sourceId: document.sourceId,
+    })),
+    found,
+  };
 }
 
 /** The name is in the document's own text, inside a passage quoted from it. */
@@ -68,7 +101,13 @@ export function toClaimSource({
   const valid = resolved.filter((item) => item !== null);
 
   return {
-    citations: valid.map((item) => item.citation),
+    citations: [
+      ...new Map(
+        valid
+          .flatMap((item) => item.citations)
+          .map((citation) => [JSON.stringify(citation), citation]),
+      ).values(),
+    ],
     found:
       valid.length > 0 && valid.length === resolved.length && valid.every((item) => item.found),
   };

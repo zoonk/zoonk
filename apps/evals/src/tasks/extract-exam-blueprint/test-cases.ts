@@ -1078,6 +1078,54 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        { kind: "subject", name: "Comprensión lectora", questions: 30 },
+        { kind: "subject", name: "Redacción indirecta", questions: 30 },
+        { kind: "subject", name: "Pensamiento matemático", questions: 30 },
+        {
+          kind: "choice",
+          options: ["Administración", "Biología", "Derecho", "Economía", "Premedicina", "Química"],
+          take: 2,
+        },
+      ],
+    },
+    id: "exani-ii-modules-ceneval-page",
+    language: "es",
+    origin: "production",
+    userInput: {
+      documents: [
+        {
+          title: "Nivel Superior EXANI II - Ceneval",
+          url: "https://ceneval.edu.mx/examenes-ingreso-exani_ii/",
+        },
+        {
+          title:
+            "Temario de las áreas transversales Examen Nacional de Ingreso a la Educación Superior EXANI-II",
+          url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/Temario-de-las-areas-transversales-EXANI-II-1.pdf",
+        },
+        {
+          title: "Guía para el sustentante EXANI-II",
+          url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/EXANI-II_Guia-para-el-sustentante_2023_Universidad-Veracruzana_V2.pdf",
+        },
+        {
+          title: "guias ceneval - Ceneval",
+          url: "https://ceneval.edu.mx/instituciones-guias_ceneval/",
+        },
+        {
+          title:
+            "Módulo de conocimientos disciplinares generales de Ciencias experimentales EXANI-II",
+          url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/17_Modulos-especificos-del-EXANI-II_Ciencias_experimentales.pdf",
+        },
+        {
+          title: "EXANI-instituciones - Ceneval",
+          url: "https://ceneval.edu.mx/instituciones-exani/",
+        },
+      ],
+      exam: "EXANI-II",
+    },
+  },
+  {
+    expected: {
+      facts: [
         { date: "2027-04-02", dateKind: "exam", kind: "date" },
         { date: "2027-05-22", dateKind: "exam", kind: "date" },
         { date: "2027-07-09", dateKind: "exam", kind: "date" },
