@@ -30,6 +30,7 @@ export const SCENARIO_STATES = [
   "maps-used-up",
   "foreign-exam",
   "narrow-goal",
+  "notice-unconfirmed",
 ] as const;
 
 export type ScenarioState = (typeof SCENARIO_STATES)[number];
@@ -135,7 +136,13 @@ export async function writeScenarioState({
   userId,
 }: {
   goalId: string;
-  state: "reveal" | "placement" | "lessons-used-up" | "maps-used-up" | "narrow-goal";
+  state:
+    | "reveal"
+    | "placement"
+    | "lessons-used-up"
+    | "maps-used-up"
+    | "narrow-goal"
+    | "notice-unconfirmed";
   userId: string;
 }): Promise<void> {
   if (state === "reveal") {
@@ -151,6 +158,16 @@ export async function writeScenarioState({
 
   if (state === "narrow-goal") {
     await makeGoalNarrow(goalId);
+    return;
+  }
+
+  // As research leaves an exam whose documents it couldn't read or match: Today asks for the notice.
+  if (state === "notice-unconfirmed") {
+    await prisma.goal.update({
+      data: { researchUploadReason: "unverified" },
+      where: { id: goalId },
+    });
+
     return;
   }
 
