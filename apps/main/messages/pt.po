@@ -4410,6 +4410,8 @@ msgid "A lesson's question with three answers."
 msgstr ""
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/pages/study-plan.tsx
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.rzAzHr"
 msgid "A finished lesson, with the Brain Power it earned."
@@ -6245,13 +6247,6 @@ msgstr "Por dentro de uma aula"
 msgctxt "marketing.BfD_2M"
 msgid "Every lesson does something different."
 msgstr "Cada aula ensina algo diferente."
-
-#. Describes a picture of the app for screen readers: the end of a lesson.
-#: src/components/marketing/pages/short-lessons.tsx
-#: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.3dzcsa"
-msgid "A finished lesson: Brain Power earned and the minutes it took."
-msgstr "Uma aula concluída: o Poder Mental recebido e o tempo que ela levou."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.E-84fj"

@@ -43,7 +43,7 @@ export function DemoMockReview({ review }: { review: DemoReviewStory }) {
 /** A test-out's result: the lessons of a part the learner already knew, skipped. */
 export function DemoTestOut({ testOut }: { testOut: DemoTestOutStory }) {
   return (
-    <div data-still-detail>
+    <div data-still-detail="[data-slot=step-card]" data-still-top="[data-slot=step-card] *">
       <TestOutRun
         closeHref="/"
         onAnswer={unsaved}
