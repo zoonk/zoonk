@@ -28,6 +28,8 @@ const LIBRARY_CUT = 360;
 const NOTEBOOK_CUT = 330;
 /** A call ends with what to get across, above the button at the screen's foot. */
 const CALL_CUT = 440;
+/** A speaking task's result ends with its criteria, above the button at the screen's foot. */
+const CRITERIA_CUT = 320;
 /** A screen taller than this on a phone or a tablet ends at its last line above it. */
 const TALL = 600;
 
@@ -66,7 +68,7 @@ export const FEATURE_PLATES = {
   callHeroCall: rowPlate("call", { narrow: CALL_CUT }),
   callHeroFeedback: rowPlate("call-feedback", { narrow: TALL }),
   callPlan: plate("plan-call", SCENE),
-  callSpeakingTask: plate("call-speaking-task", SCENE),
+  callSpeakingTask: plate("call-speaking-task", SCENE, { end: CRITERIA_CUT }),
   certificateCourse: plate("certificate-course", PAIR, { part: CERTIFICATE }),
   certificateLanguage: plate("certificate-language", SCENE),
   challengesPlan: plate("plan-trickster", SCENE),

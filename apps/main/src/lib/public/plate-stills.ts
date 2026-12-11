@@ -186,7 +186,7 @@ export const PLATES = {
     tablet: { width: TABLET },
   },
   featuresWorked: {
-    laptop: { cut: 460, width: CELL },
+    laptop: { cut: 392, width: CELL },
     phone: { width: PHONE },
     screen: "lesson-worked",
     tablet: { width: TABLET },
