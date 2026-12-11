@@ -6,6 +6,7 @@ import {
   BIOLOGY,
   CHEMISTRY,
   ECONOMICS,
+  EXPERIMENTAL,
   LAW,
   MODULES,
   PREMED,
@@ -90,11 +91,25 @@ describe("plans of an exam whose candidates take two of its modules", () => {
     await expect(loadStudiedAreas(plan.id)).resolves.toStrictEqual([PREMED, READING_ES]);
   });
 
-  it("refuse more modules than candidates take", async () => {
+  it("refuse more modules than candidates take, or a module with one candidates can't combine it with", async () => {
     const { goal } = await setup();
+
+    const refused = { error: "unknownOption", status: "invalid" };
 
     await expect(
       pickModules({ goalId: goal.id, subjects: [BIOLOGY, CHEMISTRY, LAW] }),
-    ).resolves.toStrictEqual({ error: "unknownOption", status: "invalid" });
+    ).resolves.toStrictEqual(refused);
+
+    await expect(
+      pickModules({ goalId: goal.id, subjects: [PREMED, BIOLOGY] }),
+    ).resolves.toStrictEqual(refused);
+
+    await expect(pickModules({ goalId: goal.id, subjects: [EXPERIMENTAL] })).resolves.toStrictEqual(
+      refused,
+    );
+
+    await expect(
+      pickModules({ goalId: goal.id, subjects: [EXPERIMENTAL, BIOLOGY] }),
+    ).resolves.toStrictEqual(refused);
   });
 });

@@ -57,7 +57,10 @@ function keepRealChoices({
   const isReal = (name: string) => choices.some((choice) => choice.name === name);
 
   return {
-    choiceGroups: choiceGroups?.filter((group) => isReal(group.name)),
+    choiceGroups: choiceGroups?.flatMap(({ name, take }) => {
+      const fixedPicks = choices.find((choice) => choice.name === name)?.fixedPicks ?? [];
+      return isReal(name) ? [{ ...(fixedPicks.length > 0 && { fixedPicks }), name, take }] : [];
+    }),
     subjects: subjects.map(({ choiceGroup, onlyFor, partOf, ...subject }) => {
       const options = choiceGroup ? [] : keepRealOptions({ choices, onlyFor: onlyFor ?? [] });
 

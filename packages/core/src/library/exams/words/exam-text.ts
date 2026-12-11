@@ -251,7 +251,12 @@ function mapStructure({
   return rewrite(structure, {
     ...pastLookups(name),
     choiceGroups: (groups) =>
-      groups.map((group) => ({ ...group, name: name("choiceGroup")(group.name) })),
+      groups.map((group) =>
+        rewrite(group, {
+          fixedPicks: (picks) => picks.map((pick) => pick.map((option) => name("subject")(option))),
+          name: name("choiceGroup"),
+        }),
+      ),
     formats: (formats) =>
       formats.map((format) =>
         rewrite(format, {

@@ -23,9 +23,19 @@ export function describeChoice({
     : `${name} is one of the options of "${subject.choiceGroup}", of which each candidate takes only one`;
 }
 
+function describeFixedPick({ group, options }: { group: string; options: string[] }): string {
+  const list = new Intl.ListFormat("en", { type: "conjunction" }).format(
+    options.map((option) => `"${option}"`),
+  );
+
+  return options.length === 1
+    ? `A candidate who takes ${list} takes no other option of "${group}"`
+    : `${list} are taken only together, and with no other option of "${group}"`;
+}
+
 export function choiceFacts({ documents, extraction, found }: FactSource): FactEntry[] {
-  return extraction.choiceGroups.flatMap((group, index) =>
-    toFacts({
+  return extraction.choiceGroups.flatMap((group, index) => [
+    ...toFacts({
       claims: [
         {
           id: `choiceGroups.${index}`,
@@ -35,15 +45,34 @@ export function choiceFacts({ documents, extraction, found }: FactSource): FactE
       documents,
       passages: toPartPassages({ found, name: group.name, own: group.passages }),
     }),
-  );
+    ...group.fixedPicks.flatMap((pick, pickIndex) =>
+      toFacts({
+        claims: [
+          {
+            id: `choiceGroups.${index}.fixedPicks.${pickIndex}`,
+            statement: describeFixedPick({ group: group.name, options: pick.options }),
+          },
+        ],
+        documents,
+        passages: toPartPassages({ found, name: group.name, own: pick.passages }),
+      }),
+    ),
+  ]);
 }
 
+/** Each kept count, with the fixed picks the check kept; reading them needs the count. */
 export function toChoiceGroups({ extraction, kept }: { extraction: Extraction; kept: KeptFacts }) {
-  return extraction.choiceGroups.flatMap((group, index) =>
-    kept.has(`choiceGroups.${index}`) && group.take > 1
-      ? [{ name: group.name, take: group.take }]
-      : [],
-  );
+  return extraction.choiceGroups.flatMap((group, index) => {
+    if (!kept.has(`choiceGroups.${index}`) || group.take <= 1) {
+      return [];
+    }
+
+    const fixedPicks = group.fixedPicks.flatMap((pick, pickIndex) =>
+      kept.has(`choiceGroups.${index}.fixedPicks.${pickIndex}`) ? [pick.options] : [],
+    );
+
+    return [{ ...(fixedPicks.length > 0 && { fixedPicks }), name: group.name, take: group.take }];
+  });
 }
 
 /**

@@ -12,14 +12,21 @@ function listOptions({ name, subjects }: { name: string; subjects: readonly Subj
     .join("\n");
 }
 
+function toChoiceGroup({ fixedPicks, name, take }: ChoiceGroups[number]): ChoiceGroups[number] {
+  return { ...(fixedPicks && fixedPicks.length > 0 && { fixedPicks }), name, take };
+}
+
 function byName(groups: ExamStructure["choiceGroups"]): ChoiceGroups {
-  return (groups ?? []).toSorted((first, second) => first.name.localeCompare(second.name));
+  return (groups ?? [])
+    .map((group) => toChoiceGroup(group))
+    .toSorted((first, second) => first.name.localeCompare(second.name));
 }
 
 /**
- * How many options each choice of the merged subjects takes. A reading that leaves a count out keeps
- * the stored one while the choice offers the same options, since a missed count would cut a
- * learner's pick to one option.
+ * How many options each choice of the merged subjects takes, and which picks are fixed. A reading
+ * that leaves either out keeps the stored one while the choice offers the same options, since a
+ * missed count would cut a learner's pick to one option and a missed fixed pick would let them
+ * study an option they can't sit with the rest.
  */
 export function mergeChoiceCounts({
   current,
@@ -40,7 +47,11 @@ export function mergeChoiceCounts({
       listOptions({ name, subjects: current.subjects }) === listOptions({ name, subjects: merged });
 
     const group = stated ?? (isSameChoice ? stored : undefined);
-    return group ? [{ name: group.name, take: group.take }] : [];
+    const fixedPicks = stated?.fixedPicks?.length ? stated.fixedPicks : stored?.fixedPicks;
+
+    return group
+      ? [toChoiceGroup({ ...group, fixedPicks: isSameChoice ? fixedPicks : group.fixedPicks })]
+      : [];
   });
 
   const before = byName(current.choiceGroups);

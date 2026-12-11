@@ -481,7 +481,7 @@ describe(toBlueprintContent, () => {
     }) =>
       readWith({
         extraction: blueprintExtraction({
-          choiceGroups: [{ name: "Módulos", passages, take: 2 }],
+          choiceGroups: [{ fixedPicks: [], name: "Módulos", passages, take: 2 }],
           subjects: [languages!, ...modules.map((name) => option(name))],
         }),
         keep,
@@ -517,6 +517,52 @@ describe(toBlueprintContent, () => {
       null,
       null,
       null,
+    ]);
+  });
+
+  it("keeps a pick taken only whole when its claim was kept and it names the choice's options", () => {
+    const base = blueprintExtraction();
+    const [languages, math] = base.subjects;
+    const passages = languages!.passages;
+    const modules = ["Biología", "Premedicina", "Experimentales", "Sociales", "Derecho"];
+
+    const read = ({
+      fixedPicks,
+      keep = () => true,
+    }: {
+      fixedPicks: string[][];
+      keep?: (id: string) => boolean;
+    }) =>
+      readWith({
+        extraction: blueprintExtraction({
+          choiceGroups: [
+            {
+              fixedPicks: fixedPicks.map((options) => ({ options, passages })),
+              name: "Módulos",
+              passages,
+              take: 2,
+            },
+          ],
+          subjects: [
+            languages!,
+            ...modules.map((name) => ({ ...math!, choiceGroup: "Módulos", name, passages })),
+          ],
+        }),
+        keep,
+      }).structure.choiceGroups;
+
+    const stated = [["Premedicina"], ["Sociales", "Experimentales"]];
+
+    expect(read({ fixedPicks: stated })).toStrictEqual([
+      { fixedPicks: [["Premedicina"], ["Experimentales", "Sociales"]], name: "Módulos", take: 2 },
+    ]);
+
+    expect(
+      read({ fixedPicks: stated, keep: (id) => id !== "choiceGroups.0.fixedPicks.1" }),
+    ).toStrictEqual([{ fixedPicks: [["Premedicina"]], name: "Módulos", take: 2 }]);
+
+    expect(read({ fixedPicks: [["Premedicina", "Medicina"]] })).toStrictEqual([
+      { name: "Módulos", take: 2 },
     ]);
   });
 

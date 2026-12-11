@@ -34,7 +34,8 @@ type ExpectedFact =
   | { kind: "group"; subject: string; group: string }
   | { kind: "subjectGroups"; subject: string; groups: string[] }
   | { kind: "groupedSubjects"; groups: string[] }
-  | { kind: "choice"; options: string[]; partOf?: string; take?: number }
+  /** `fixedPicks`: picks candidates take only whole, each option matched by part of its name. */
+  | { kind: "choice"; fixedPicks?: string[][]; options: string[]; partOf?: string; take?: number }
   /** Every candidate sits every subject: no subject is an option of a choice. */
   | { kind: "noChoice" }
   | { kind: "section"; day?: number; minutes?: number; name?: string; questions?: number }
@@ -86,7 +87,7 @@ type PointsMinimum = { unit: "percent" | "points"; value: number };
 export type ExtractionExpected = { facts: ExpectedFact[]; usable?: boolean };
 
 type Reading = {
-  choiceGroups?: { name: string; take: number }[];
+  choiceGroups?: { fixedPicks?: string[][]; name: string; take: number }[];
   dates: Pick<ExtractionEvalOutput["dates"][number], "date" | "kind">[];
   formats: (Pick<ExtractionEvalOutput["formats"][number], "kind"> & {
     entry?: NumericEntry | null;
@@ -306,13 +307,24 @@ function hasChoice({
     fact.partOf === undefined ||
     normalizeString(option?.partOf ?? "").includes(normalizeString(fact.partOf));
 
-  const take = reading.choiceGroups?.find((item) => item.name === group)?.take ?? 1;
+  const stated = reading.choiceGroups?.find((item) => item.name === group);
+  const take = stated?.take ?? 1;
+
+  const hasFixedPick = (expected: string[]) =>
+    (stated?.fixedPicks ?? []).some(
+      (pick) =>
+        pick.length === expected.length &&
+        expected.every((name) =>
+          pick.some((option) => normalizeString(option).includes(normalizeString(name))),
+        ),
+    );
 
   return (
     Boolean(group) &&
     groups.size === 1 &&
     options.every((option) => isInside(option)) &&
-    (fact.take === undefined || take === fact.take)
+    (fact.take === undefined || take === fact.take) &&
+    (fact.fixedPicks ?? []).every((pick) => hasFixedPick(pick))
   );
 }
 
@@ -694,6 +706,10 @@ function fromExtraction(output: ExtractionEvalOutput): Reading {
 
   return {
     ...output,
+    choiceGroups: output.choiceGroups.map((group) => ({
+      ...group,
+      fixedPicks: group.fixedPicks.map((pick) => pick.options),
+    })),
     formats: output.formats.map((format, index) => ({ ...format, share: shares[index] })),
     questionCount: output.edition.questionCount,
     testedLanguage: output.testedLanguage?.language ?? null,

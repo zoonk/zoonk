@@ -378,6 +378,32 @@ describe(mergeBlueprintContent, () => {
     }
   });
 
+  it("keeps a choice's fixed picks when a re-read of the same options misses them", () => {
+    const fixed = { fixedPicks: [["Premedicina"]], name: "Módulos", take: 2 };
+
+    const current = content({
+      structure: {
+        ...content().structure,
+        choiceGroups: [fixed],
+        subjects: [
+          { ...withTopics("Biología", ["Células"]), choiceGroup: "Módulos" },
+          { ...withTopics("Derecho", ["Contratos"]), choiceGroup: "Módulos" },
+          { ...withTopics("Premedicina", ["Anatomía"]), choiceGroup: "Módulos" },
+        ],
+      },
+    });
+
+    for (const choiceGroups of [undefined, [{ name: "Módulos", take: 2 }]]) {
+      const merged = mergeBlueprintContent({
+        current,
+        next: content({ structure: { ...current.structure, choiceGroups } }),
+      });
+
+      expect(merged.content.structure.choiceGroups).toStrictEqual([fixed]);
+      expect(merged.changes.map((change) => change.field)).not.toContain("choiceGroups");
+    }
+  });
+
   it("takes a re-read's choice counts with the subjects it changes, or with a count it restates", () => {
     const subjects = [
       { ...withTopics("Física", ["Cinemática"]), choiceGroup: "Optativas" },
