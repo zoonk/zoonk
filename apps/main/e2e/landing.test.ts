@@ -17,7 +17,7 @@ test.describe("Home page", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "What's your goal?" })).toBeVisible();
 
-    const field = page.getByRole("textbox", { name: "I want to" });
+    const field = page.getByRole("main").getByRole("textbox", { name: "I want to" });
 
     await expect(field).toHaveValue("");
 
@@ -29,7 +29,7 @@ test.describe("Home page", () => {
     await expect(field).toHaveValue("become a data analyst");
     await expect(page).toHaveURL(/\/$/u);
 
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Build my plan" }).click();
 
     await expect(page).toHaveURL(DRAFT_URL);
 
@@ -45,7 +45,7 @@ test.describe("Home page", () => {
   }) => {
     await page.goto("/");
 
-    const field = page.getByRole("textbox", { name: "I want to" });
+    const field = page.getByRole("main").getByRole("textbox", { name: "I want to" });
 
     await expectHydrated(field);
     await field.fill("pass my bio exam on May 12");
@@ -62,7 +62,7 @@ test.describe("Home page", () => {
     const release = await holdScripts(page);
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    const field = page.getByRole("textbox", { name: "I want to" });
+    const field = page.getByRole("main").getByRole("textbox", { name: "I want to" });
     await field.fill("pass my bio exam on May 12");
     await pasteInto(field, LONG_NOTES);
     await release();
