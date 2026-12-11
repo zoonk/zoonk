@@ -11593,9 +11593,9 @@ msgid "{document, select, notice {Upload the notice} other {Upload the official 
 msgstr "{document, select, notice {要項をアップロードする} other {公式ガイドをアップロードする}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "OqDyDx"
-msgid "{document, select, notice {Upload the notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {実際の試験に沿った学習計画にするために、要項をアップロードしてください。} other {実際の試験に沿った学習計画にするために、公式ガイドをアップロードしてください。}}"
+msgctxt "RZpl4N"
+msgid "{document, select, notice {Upload the official notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
+msgstr "{document, select, notice {実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。} other {実際の試験に沿った学習計画にするために、公式ガイドをアップロードしてください。}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "A41MLb"

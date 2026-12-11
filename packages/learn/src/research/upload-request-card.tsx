@@ -115,7 +115,7 @@ function useAskCopy({
   );
 
   const body = t(
-    "{document, select, notice {Upload the notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}",
+    "{document, select, notice {Upload the official notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}",
     { document },
   );
 

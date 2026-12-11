@@ -10,7 +10,7 @@
   "research_guide_title": "f210208f7b8529c95179cde0f81101ad86b9cbff0765d1cd60b2aec418b7afba",
   "research_not_now": "94f9d23bf77165753e49982618d6da289dc59a380d754d6fcfb39feb4a9435ba",
   "research_notice_action": "fc74b45e473512f996398675ab0b13a47d41f642db07f5ea4c61a11bd115cadf",
-  "research_notice_body": "e2a0be8c8219454d5f890e097f4cb8fb5666e5a8450b8bc78d01b064602d0ac1",
+  "research_notice_body": "48cffef1d88e94e0ef383a3e2ee4956c1ee42b8d6139c63c8971473e7b23e3fa",
   "research_notice_title": "c521f1ad00d6ff40bbbecedaa17f9ae3a4666ff2ffc273df1fe26ac286147c54",
   "research_source_action": "12508eade39b3ab67f75b2c313d950286c8c0a9957625bd263f57d2572531b7d",
   "research_source_body": "968bd98beddb510f900a762185b875fe5cbf161d8eb0f411c20a3f2ceb5ba58a",
@@ -39,7 +39,7 @@
     <string name="research_source_action">文書をアップロードする</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">公式の要項が見つかりませんでした</string>
-    <string name="research_notice_body">実際の試験に沿った学習計画にするため、要項をアップロードしてください。</string>
+    <string name="research_notice_body">実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。</string>
     <string name="research_notice_action">要項をアップロードする</string>
     <string name="research_guide_title">公式ガイドが見つかりませんでした</string>
     <string name="research_guide_body">実際の試験に沿った学習計画にするため、公式ガイドをアップロードしてください。</string>

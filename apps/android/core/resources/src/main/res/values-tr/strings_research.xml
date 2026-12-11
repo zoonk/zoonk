@@ -10,7 +10,7 @@
   "research_guide_title": "8dfd3f9140a461c45661029b6aa556fbf81991744ca8ea3290c61bd07ca8ad9f",
   "research_not_now": "4070d338afa237de5bea6108abb6a5dfedb20d6bcad389f1e78609d5561d430a",
   "research_notice_action": "b2dab6d044b765b3cf90743492761a4c406d5f54d37b4a2288e73e45c6304d8f",
-  "research_notice_body": "254f1faf1f2be48ff196c3fcfe22cf5fa1c0cd33412d21f9400323fc361c8e00",
+  "research_notice_body": "771c6991b502b9e347411311347d8f1a961c359316c57039a1cb960b2b4fbca4",
   "research_notice_title": "7dcb6b862ccd6aa41c84ce5c53955d78757cad827f3e93236bdf91b3767b91af",
   "research_source_action": "faf282a1c5cd7871a26fa66af0192cefb7ff764ee114707e09b17c5fb8066404",
   "research_source_body": "6f0cf201d04aacae6338e5e52e6a4050658c3954384fef03b31e9e668144c0d7",
@@ -39,7 +39,7 @@
     <string name="research_source_action">Belge yükle</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">Resmî ilanı bulamadık</string>
-    <string name="research_notice_body">Planının gerçek sınava uygun olması için ilanı yükle.</string>
+    <string name="research_notice_body">Planını gireceğin sınava göre hazırlayabilmemiz için resmî ilanı yükle.</string>
     <string name="research_notice_action">İlanı yükle</string>
     <string name="research_guide_title">Resmî kılavuzu bulamadık</string>
     <string name="research_guide_body">Planının gerçek sınava uygun olması için resmî kılavuzu yükle.</string>

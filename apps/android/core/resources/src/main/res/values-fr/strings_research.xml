@@ -10,7 +10,7 @@
   "research_guide_title": "366490a8a42d12ea55e38c3b613b595163dbc9e705c33f9906985a7feaa9335e",
   "research_not_now": "7b26907f65e1e5bca21bcf458ed18c639970ed939076330ac672c1611f3fcd16",
   "research_notice_action": "291d0133d406a0f4e1593aca9f2dd5cb3eac55d0e2090d0d853d0037db5e10db",
-  "research_notice_body": "5653bdc62fde81f6f272e859f83d70ade34e7ea4c30f5f18c44cf1312c9594a3",
+  "research_notice_body": "810db43e6dcc5e647c15e4b028e7afcc20e53b87209a8c6931d13b746a103982",
   "research_notice_title": "269380ddbecb39ae50434c1701a00382e4afdb1c49d65d786064cc92c6fb6be9",
   "research_source_action": "809140b2ad87e6358ac7724cdf144ee2deaa8917a1234c3642eae5f4536a30b7",
   "research_source_body": "1a907fbe86ddfaa79172950cfe56e2f9d98f6da57c7d31fdc6cd1a3df2f07ff1",
@@ -39,7 +39,7 @@
     <string name="research_source_action">Importer un document</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">Nous n’avons pas trouvé l’avis officiel</string>
-    <string name="research_notice_body">Importe l’avis d’examen pour que ton plan corresponde à l’examen réel.</string>
+    <string name="research_notice_body">Importe l’avis officiel pour que ton plan corresponde à l’examen réel.</string>
     <string name="research_notice_action">Importer l’avis</string>
     <string name="research_guide_title">Nous n’avons pas trouvé le guide officiel</string>
     <string name="research_guide_body">Importe le guide officiel pour que ton plan corresponde à l’examen réel.</string>

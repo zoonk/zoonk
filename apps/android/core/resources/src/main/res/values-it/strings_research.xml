@@ -10,7 +10,7 @@
   "research_guide_title": "8c3abaad363cb289ea414e4d5adeb40f35b8f22a343f6dff56770a0f04f27607",
   "research_not_now": "370e5260855edc276963d8d2ecf76fc3567f543a5c659ae8454aa86565a348db",
   "research_notice_action": "5e0fdbc202edb20d87e8ebfc9e6ca8137c05d5337f8e1a60634b235cfdb6b416",
-  "research_notice_body": "24629a90e17c7c5eab9f40a2aef85f092849644f448fd90f2f3aeba46b9d9f13",
+  "research_notice_body": "dfe42bafe401f6103a48fc66d42e24b19e5b6fa029fd430b48f67ccab07ec103",
   "research_notice_title": "e20dcbf9eaab11600cf074eda518ac2476e2431175ed8a8b6ea877f09c4aa2b4",
   "research_source_action": "5ecfcaf5804e87bd497904082991eda928cfa8dfaf1813fbf948d0c9522edd3e",
   "research_source_body": "653110f94a231a849c2e9090f7b7e9d7db584855a87454e2884bfaeb3585e097",
@@ -39,7 +39,7 @@
     <string name="research_source_action">Carica un documento</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">Non abbiamo trovato il bando ufficiale</string>
-    <string name="research_notice_body">Carica il bando per avere un piano in linea con l’esame.</string>
+    <string name="research_notice_body">Carica il bando ufficiale per avere un piano basato sull’esame che dovrai sostenere.</string>
     <string name="research_notice_action">Carica il bando</string>
     <string name="research_guide_title">Non abbiamo trovato la guida ufficiale</string>
     <string name="research_guide_body">Carica la guida ufficiale per avere un piano in linea con l’esame.</string>

@@ -10,7 +10,7 @@
   "research_guide_title": "503b6bb5389ca9973923fa1b24bb90b42bb6fb173bfdda5f48e001e55b97501a",
   "research_not_now": "418352728bf8327b3d72a02bb2be33c958eca862286fe46017dfc1ce16952272",
   "research_notice_action": "868591843038bf8b66b4569ca0be7b02c6bc2c1a02061036d2e22d96b8e826fc",
-  "research_notice_body": "060141d04d06d0b66075a64e33adbfc9c5b7adb22edf37a5c9bd795c381f0de6",
+  "research_notice_body": "45c268fc7751865d5dbcc535b79876812099afc753d7823acc24eca522008c19",
   "research_notice_title": "8dc7de9d5f29e337fdb972776023549c3910b082f24657dce717a87adb5e0ef9",
   "research_source_action": "26f31b58e6fbf7bc22f0dc5c6f7a8a7e8702b4eaa5cf9cbe8f827d12de95f437",
   "research_source_body": "cfe43da058ac6329e01d38ced61daef25cb7247f2b806f50db7d4bf714f4763f",
@@ -39,7 +39,7 @@
     <string name="research_source_action">Subir un documento</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">No pudimos encontrar la convocatoria oficial</string>
-    <string name="research_notice_body">Sube la convocatoria para que tu plan se ajuste al examen real.</string>
+    <string name="research_notice_body">Sube la convocatoria oficial para que tu plan se ajuste al examen real.</string>
     <string name="research_notice_action">Subir la convocatoria</string>
     <string name="research_guide_title">No pudimos encontrar la guía oficial</string>
     <string name="research_guide_body">Sube la guía oficial para que tu plan se ajuste al examen real.</string>

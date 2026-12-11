@@ -5278,61 +5278,61 @@
         }
       }
     },
-    "Upload the notice so your plan follows the real exam." : {
+    "Upload the official notice so your plan follows the real exam." : {
       "comment" : "Why the exam notice is asked for",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lad die Prüfungsausschreibung hoch, damit dein Plan zur tatsächlichen Prüfung passt."
+            "value" : "Lade die offizielle Ausschreibung hoch, damit dein Plan zur tatsächlichen Prüfung passt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sube la convocatoria para que tu plan se ajuste al examen real."
+            "value" : "Sube la convocatoria oficial para que tu plan se ajuste al examen real."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importe l’avis d’examen pour que ton plan corresponde à l’examen réel."
+            "value" : "Importe l’avis officiel pour que ton plan corresponde à l’examen réel."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica il bando per avere un piano in linea con l’esame."
+            "value" : "Carica il bando ufficiale per avere un piano basato sull’esame che dovrai sostenere."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実際の試験に沿った学習計画にするため、要項をアップロードしてください。"
+            "value" : "実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계획에 실제 시험 내용을 반영할 수 있도록 공고를 올려 주세요."
+            "value" : "실제 시험에 맞춰 계획을 세울 수 있도록 공식 공고를 올려 주세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prześlij ogłoszenie, żeby twój plan był zgodny z wymaganiami egzaminu."
+            "value" : "Prześlij oficjalne ogłoszenie, żeby dopasować plan do wymagań egzaminu."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envie o edital para que seu plano siga a prova real."
+            "value" : "Envie o edital oficial para que seu plano siga a prova real."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planının gerçek sınava uygun olması için ilanı yükle."
+            "value" : "Planını gireceğin sınava göre hazırlayabilmemiz için resmî ilanı yükle."
           }
         }
       }

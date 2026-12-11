@@ -11593,9 +11593,9 @@ msgid "{document, select, notice {Upload the notice} other {Upload the official 
 msgstr "{document, select, notice {Prześlij ogłoszenie} other {Prześlij oficjalny informator}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "OqDyDx"
-msgid "{document, select, notice {Upload the notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
-msgstr "{document, select, notice {Prześlij ogłoszenie, żeby dopasować plan do wymagań egzaminu.} other {Prześlij oficjalny informator, żeby dopasować plan do wymagań egzaminu.}}"
+msgctxt "RZpl4N"
+msgid "{document, select, notice {Upload the official notice so your plan follows the real exam.} other {Upload the official guide so your plan follows the real exam.}}"
+msgstr "{document, select, notice {Prześlij oficjalne ogłoszenie, żeby dopasować plan do wymagań egzaminu.} other {Prześlij oficjalny informator, żeby dopasować plan do wymagań egzaminu.}}"
 
 #: src/research/upload-request-card.tsx
 msgctxt "A41MLb"
