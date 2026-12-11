@@ -21,12 +21,38 @@ const NO_LEARNER_SCOPES = new Set([
   "tooling",
 ]);
 
-const MARKETING_DIRECTORIES = [
+/** Each marketing page's entry point (home, features and tools, solutions, pricing, the catalog) and the files that hold what it says and shows. */
+const MARKETING_CONTENT = [
   "apps/main/src/app/[lang]/(home)/",
+  "apps/main/src/app/[lang]/features/",
+  "apps/main/src/app/[lang]/solutions/",
   "apps/main/src/app/[lang]/pricing/",
+  "apps/main/src/app/[lang]/(courses)/",
   "apps/main/src/components/marketing/",
   "apps/main/src/components/pricing/",
+  "apps/main/src/components/catalog-site/",
+  "apps/main/src/components/tools/tool-heroes.tsx",
+  "apps/main/src/lib/public/examples/",
+  "apps/main/src/lib/public/marketing-pages.ts",
 ];
+
+/** The header's menus and the phone's sheet, which every page draws: changing them changes no page's content. */
+const SHARED_CHROME = new Set([
+  "apps/main/src/components/marketing/marketing-menu-data.ts",
+  "apps/main/src/components/marketing/marketing-menus.tsx",
+  "apps/main/src/components/marketing/marketing-sheet.tsx",
+  "apps/main/src/components/marketing/site-sheet.tsx",
+]);
+
+const TEST_FILE = /\.test\.[cm]?[jt]sx?$/u;
+
+function changesMarketingContent(path: string): boolean {
+  return (
+    MARKETING_CONTENT.some((content) => path.startsWith(content)) &&
+    !SHARED_CHROME.has(path) &&
+    !TEST_FILE.test(path)
+  );
+}
 
 const SECTION = "marketing pages";
 
@@ -68,7 +94,7 @@ function hasFilledSection(body: string): boolean {
 }
 
 /**
- * The Features and Solutions pages, the home page and pricing tell visitors what Zoonk does, and
+ * The Features and Solutions pages, the tools, the home page, pricing and the catalog tell visitors what Zoonk does, and
  * nothing else reminds anyone to change them when the product does. So a feature PR in a scope
  * learners meet, or a revert of one, either changes the marketing pages or says in a "## Marketing
  * pages" section which page it checked and why none needed a change (zoonk-design,
@@ -88,9 +114,7 @@ export function marketingPagesProblem({
   if (
     scope === undefined ||
     NO_LEARNER_SCOPES.has(scope) ||
-    changedPaths.some((path) =>
-      MARKETING_DIRECTORIES.some((directory) => path.startsWith(directory)),
-    ) ||
+    changedPaths.some((path) => changesMarketingContent(path)) ||
     hasFilledSection(body)
   ) {
     return null;

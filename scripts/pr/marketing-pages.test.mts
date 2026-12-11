@@ -59,19 +59,35 @@ test("a marketing pages section with only comments or subheadings doesn't count"
   ).not.toContain(null);
 });
 
-test("a learner feature that updates pricing or the home page passes", () => {
+test("a learner feature that changes any marketing page's entry point or content passes", () => {
+  const pages = [
+    "apps/main/src/components/pricing/plus-benefits.tsx",
+    "apps/main/src/app/[lang]/(home)/page.tsx",
+    "apps/main/src/app/[lang]/features/[slug]/page.tsx",
+    "apps/main/src/app/[lang]/solutions/[slug]/page.tsx",
+    "apps/main/src/app/[lang]/(courses)/courses/page.tsx",
+    "apps/main/src/components/catalog-site/course-intro.tsx",
+    "apps/main/src/components/tools/tool-heroes.tsx",
+    "apps/main/src/lib/public/examples/mind-maps/outlines.json",
+  ];
+
+  expect(
+    pages.map((path) =>
+      marketingPagesProblem({ body: "", changedPaths: [path], title: "feat(main): add a tool" }),
+    ),
+  ).toStrictEqual(pages.map(() => null));
+});
+
+test("a learner feature that changes only the shared navigation or a page's test is held", () => {
   expect(
     [
-      "apps/main/src/components/pricing/plus-benefits.tsx",
-      "apps/main/src/app/[lang]/(home)/page.tsx",
+      "apps/main/src/components/marketing/marketing-sheet.tsx",
+      "apps/main/src/components/marketing/marketing-menus.tsx",
+      "apps/main/src/components/pricing/billing-prices.test.ts",
     ].map((path) =>
-      marketingPagesProblem({
-        body: "",
-        changedPaths: [LESSON_FILE, path],
-        title: "feat(core): add a certificate",
-      }),
+      marketingPagesProblem({ body: "", changedPaths: [path], title: "feat(main): add a tool" }),
     ),
-  ).toStrictEqual([null, null]);
+  ).not.toContain(null);
 });
 
 test("fixes and work learners never meet aren't held", () => {
