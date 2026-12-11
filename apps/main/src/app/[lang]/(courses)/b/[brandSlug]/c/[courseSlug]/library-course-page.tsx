@@ -270,6 +270,7 @@ export async function LibraryCoursePage({
           id={`course-title-${course.id}`}
           large={course.format !== "exam" && course.title.length <= LARGE_TITLE_LENGTH}
           lead={getCoursePromise(course)}
+          name={course.format !== "exam"}
           title={<CourseTitle course={course} />}
         >
           <CourseFacts course={course} outline={outline} />

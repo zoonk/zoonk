@@ -123,6 +123,7 @@ export async function LibraryLessonPage({
         ]}
         id={`lesson-title-${lesson.id}`}
         lead={opensWithWords ? lesson.description : null}
+        name
         title={lesson.title}
       >
         <div className="st-ask" data-kind={lesson.firstScreen?.kind ?? "none"}>

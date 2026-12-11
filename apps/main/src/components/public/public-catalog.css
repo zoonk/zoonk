@@ -79,7 +79,15 @@
 
 /* ================= first screen ================= */
 .st-chero {
+  /*
+   * A course's, chapter's or lesson's own name has no highlighted words to keep together, and names
+   * of every length and language land here: its lines are balanced, so none ends on one word alone.
+   */
   @media (width >= 64rem) {
+    & .st-display[data-name] {
+      text-wrap: balance;
+    }
+
     & .st-display[data-large] {
       font-size: clamp(76px, 7.778vw, 112px);
     }

@@ -35,6 +35,7 @@ export function CatalogHero({
   id,
   large = false,
   lead,
+  name = false,
   title,
 }: {
   children: ReactNode;
@@ -43,12 +44,19 @@ export function CatalogHero({
   /** A short name (a course of up to a dozen letters) is drawn a size larger. */
   large?: boolean;
   lead?: string | null;
+  /** The headline is a course's, chapter's or lesson's own name rather than a sentence of ours. */
+  name?: boolean;
   title: ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className="st-hero st-chero st-wrap">
       <CatalogCrumbs crumbs={crumbs} />
-      <h1 className="st-display st-trim" data-large={large || undefined} id={id}>
+      <h1
+        className="st-display st-trim"
+        data-large={large || undefined}
+        data-name={name || undefined}
+        id={id}
+      >
         {title}
       </h1>
       {lead && <p className="st-lead st-chero-lead st-trim">{lead}</p>}

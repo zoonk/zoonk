@@ -173,6 +173,7 @@ export async function LibraryChapterPage({
         ]}
         id={`chapter-title-${chapter.id}`}
         lead={chapter.description}
+        name
         title={chapter.title}
       >
         <CourseBar chapterId={startChapterId} course={course} />
