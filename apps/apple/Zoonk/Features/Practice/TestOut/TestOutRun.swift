@@ -9,6 +9,8 @@ struct TestOutRun: View {
   let sittingID: String
   let questions: [PracticeQuestion]
   let labels: PracticeTrueFalseLabels
+  /// Lessons ahead a pass takes off the plan; 0 hides the line that counts them.
+  let lessonsAhead: Int
   /// Answers given, saved or on their way: the next question is `questions[given]`.
   let given: Int
   /// The last answer's or the finish's save is on its way.
@@ -33,11 +35,11 @@ struct TestOutRun: View {
     PracticeTaskLayout {
       if let question {
         HStack(alignment: .firstTextBaseline) {
-          if shown == 0 {
+          if shown == 0, lessonsAhead > 0 {
             Text(
-              "100% right skips it all", tableName: "Practice",
+              "100% right skips \(lessonsAhead) lessons", tableName: "Practice",
               comment:
-                "Over a test's first question: the score that skips everything the test covers. \"It\" is a chapter or a language level."
+                "Over a test's first question: getting every answer right takes this many lessons off the learner's plan."
             )
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)

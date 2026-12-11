@@ -4725,65 +4725,6 @@
         }
       }
     },
-    "100% right skips it all" : {
-      "comment" : "Over a test's first question: the score that skips everything the test covers. \"It\" is a chapter or a language level.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100 % richtige Antworten überspringen alles"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100% de aciertos para saltar todo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100 % de bonnes réponses et tu sautes tout"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il 100% di risposte corrette salta tutto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100％正解ですべてスキップ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100% 정답이면 모두 건너뛰어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100% poprawnych odpowiedzi pomija cały materiał"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100% de acertos pula tudo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hepsini atlamak için %100 doğru cevap"
-          }
-        }
-      }
-    },
     "A fraction, like 2/3, or a decimal." : {
       "localizations" : {
         "de" : {
@@ -16003,6 +15944,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son yaptığın hatalar bilmediğin bir kuraldan değil, yazım yanlışlarından kaynaklanıyordu. Alıştırma yapmana gerek yok."
+          }
+        }
+      }
+    },
+    "100%% right skips %lld lessons" : {
+      "comment" : "Over a test's first question: getting every answer right takes this many lessons off the learner's plan.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "100%% right skips %lld lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "100%% right skips %lld lessons"
+                }
+              }
+            }
           }
         }
       }

@@ -7,7 +7,6 @@
   "testout_continue": "100b49ed6044b4460e0759324f8caad37d1282c0b41a129f63263f892f650950",
   "testout_intro_detail": "e24bc04daa36ed1f6d81951d77e62b3ff2b204adb106f96aafa7c43f151c79bf",
   "testout_intro_title": "60e3a4942e4fc218ab75a8b1ed981769926daa449243cd62a42083c4921dcc3c",
-  "testout_label": "ce3bce326f6774ff9cbafab98f5f81284e05f9334ac5df8ec9788c87cfb5f966",
   "testout_lessons_back_one": "eee024e6509f4b9778f490f945730851c1a12f74b60e6ce86c8703294942e59a",
   "testout_lessons_back_other": "e82300bfa25c598bf93b241d5cbee9be8195fdfc0541eefcbbf3098dbf8496fe",
   "testout_lessons_left": "c26cf177d553ff9d2b78d041d4ce676637f20e0edea6c4d7427e25a3196aa052",
@@ -38,8 +37,6 @@
     <string name="testout_writing_questions">Préparation des questions de ton test</string>
     <string name="testout_writing_line">Choix des compétences à évaluer…</string>
     <string name="testout_writing_title">Préparation de ton test</string>
-    <!-- Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level. -->
-    <string name="testout_label">100 % de bonnes réponses et tu sautes tout</string>
     <string name="testout_rule">Les leçons sur ce que tu connais déjà sont retirées de ton plan. Tu n’auras de retour qu’à la fin.</string>
     <string name="testout_aside_title">Ce que tu sautes si tu réussis</string>
     <plurals name="testout_lessons_left">
@@ -73,4 +70,5 @@
     <string name="testout_lessons_back_one">La leçon est de retour dans ton plan.</string>
     <string name="testout_lessons_back_other">Les leçons sont de retour dans ton plan.</string>
     <string name="testout_continue">Continuer</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>

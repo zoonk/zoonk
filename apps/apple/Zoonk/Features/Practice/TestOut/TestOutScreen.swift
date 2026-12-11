@@ -108,7 +108,8 @@ struct TestOutScreen: View {
       } else {
         TestOutRun(
           title: String(localized: "Test: \(topic)", table: "Practice"), sittingID: sitting.id,
-          questions: sitting.questions, labels: sitting.labels, given: visit.given,
+          questions: sitting.questions, labels: sitting.labels,
+          lessonsAhead: sitting.sitting.lessonsAhead, given: visit.given,
           isPending: visit.isPending, failures: visit.failures,
           onReport: { showsSaveReport = true },
           onAnswer: { answer in

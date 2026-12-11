@@ -7,7 +7,6 @@
   "testout_continue": "442e7f0243316ee148c7945767569e1e4c456911d8fc623f699aa94d8f29a1f9",
   "testout_intro_detail": "5c89e3dee8c242e2289432708ec22ca0de1538ecac6ca838d4d44bbcffdae4dc",
   "testout_intro_title": "70ad76e57738e45ae67b9be85ff890bb5cef1c7cd516927859d519c3b2a41cf7",
-  "testout_label": "f1c40ecaa4b12fad4a3f16b971001a8d6cb2d611bd08816075ab132fe4d0da17",
   "testout_lessons_back_one": "f8ab161ed697002ff71176bf897d4a818a3a9530be753ebc6acce623ca59853a",
   "testout_lessons_back_other": "fe8cfb234c939bce33ade33b5ea1431d88ea2944e679fde721c7f3bdb784ddbd",
   "testout_lessons_left": "2ecaff6842402c5ba055bb30a087e2ee1754b43451bf7bfbfa91e8c13d35bee3",
@@ -38,8 +37,6 @@
     <string name="testout_writing_questions">Testin için sorular hazırlanıyor</string>
     <string name="testout_writing_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
     <string name="testout_writing_title">Testini hazırlıyoruz</string>
-    <!-- Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level. -->
-    <string name="testout_label">Hepsini atlamak için %100 doğru cevap</string>
     <string name="testout_rule">Zaten bildiğin konularla ilgili dersler planından çıkarılır. Test bitene kadar geri bildirim verilmez.</string>
     <string name="testout_aside_title">Testi geçince atlanacaklar</string>
     <plurals name="testout_lessons_left">
@@ -70,4 +67,5 @@
     <string name="testout_lessons_back_one">Ders planına geri döndü.</string>
     <string name="testout_lessons_back_other">Dersler planına geri döndü.</string>
     <string name="testout_continue">Devam et</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>

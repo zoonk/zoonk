@@ -71,7 +71,7 @@ private struct GivingRun: View {
   var body: some View {
     TestOutRun(
       title: "Test: Tea", sittingID: "sitting", questions: questions, labels: .trueFalse,
-      given: given, isPending: false, failures: 0, onReport: {},
+      lessonsAhead: 4, given: given, isPending: false, failures: 0, onReport: {},
       onAnswer: { answer in
         sent.answers.append(answer.answer)
         given += 1

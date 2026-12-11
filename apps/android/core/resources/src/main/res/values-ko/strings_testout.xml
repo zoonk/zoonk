@@ -7,7 +7,6 @@
   "testout_continue": "3cd74b462dc6f90461968b802612ab6eeef2e1a5fa3e6fa91842877cef128c16",
   "testout_intro_detail": "ca7c5aa57fdeac34f268c244d01e3f437d160d9807c4428915cf66b7ee915628",
   "testout_intro_title": "abc671b2b9457ec40d882f83f1805112649de7cdc8d4db8d1d6bde78bdefb57c",
-  "testout_label": "1340d5006c0141370ecfd9c94d61ab6713aaa8c38d7bf5ba706a68332628f616",
   "testout_lessons_back_one": "184a9f31cc32d21ad6226cea3fa3a0dfbbbafc423a32184df767bad0dd21dcef",
   "testout_lessons_back_other": "b01a1a42ab775d095a23a3944d434dedce826fb9e77593b5c87cc6c701a19fe1",
   "testout_lessons_left": "30dc1e098d7a855086552e12a04acd0d81a43b8814b686203abc4e0f13c2e912",
@@ -38,8 +37,6 @@
     <string name="testout_writing_questions">테스트 문제 만들기</string>
     <string name="testout_writing_line">문제로 확인할 스킬을 고르고 있어요…</string>
     <string name="testout_writing_title">테스트를 준비하고 있어요</string>
-    <!-- Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level. -->
-    <string name="testout_label">100% 정답이면 모두 건너뛰어요</string>
     <string name="testout_rule">이미 아는 내용의 레슨은 계획에서 빠져요. 끝날 때까지 피드백은 없어요.</string>
     <string name="testout_aside_title">통과하면 건너뛰는 내용</string>
     <plurals name="testout_lessons_left">
@@ -67,4 +64,5 @@
     <string name="testout_lessons_back_one">레슨이 계획에 다시 포함됐어요.</string>
     <string name="testout_lessons_back_other">레슨이 계획에 다시 포함됐어요.</string>
     <string name="testout_continue">계속하기</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>
