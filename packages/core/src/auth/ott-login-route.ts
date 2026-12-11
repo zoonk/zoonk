@@ -45,17 +45,30 @@ function getLoginStateCookie({ secure, state }: { secure: boolean; state: string
   ].join("; ");
 }
 
-/** A route-based login binds state only on a document navigation, including a Link's document fallback. */
+/** What Main decided for this visitor, so sign-in records the same way: Main's cookie never reaches the API. */
+export function getUsageDataSharing(request: NextRequest): boolean | null {
+  return resolveUsageDataSharing({
+    choice: parseUsageDataCookie(request.cookies.get(USAGE_DATA_COOKIE)?.value),
+    country: getRequestCountry(request.headers),
+  });
+}
+
+/**
+ * A route-based login binds state only on a document navigation, including a Link's document
+ * fallback. `shareUsageData` comes only from the app that keeps the visitor's choice (Main).
+ */
 export function startOneTimeTokenLogin({
   callbackPath,
   expired = false,
   locale,
   request,
+  shareUsageData = null,
 }: {
   callbackPath: string;
   expired?: boolean;
   locale: SupportedLocale;
   request: NextRequest;
+  shareUsageData?: boolean | null;
 }): Response {
   const routerFallback = getRouterPayloadFallback(request);
 
@@ -66,17 +79,7 @@ export function startOneTimeTokenLogin({
   const origin = getBrowserOrigin(request);
   const state = createLoginState();
   const returnUrl = new URL(callbackPath, origin);
-
-  if (expired) {
-    returnUrl.searchParams.set("error", "auth");
-  }
-
   const callbackUrl = addLoginStateToCallbackUrl({ callbackUrl: returnUrl.toString(), state });
-  // What Main decided for this visitor, so sign-in records the same way: Main's cookie never reaches the API.
-  const shareUsageData = resolveUsageDataSharing({
-    choice: parseUsageDataCookie(request.cookies.get(USAGE_DATA_COOKIE)?.value),
-    country: getRequestCountry(request.headers),
-  });
 
   const headers = new Headers({
     "Cache-Control": "no-store",
