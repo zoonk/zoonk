@@ -3,7 +3,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
-import { createSourceChangeNotice, lockSourcesForNotice } from "./content-review-flags";
+import { createSourceChangeNotice } from "./content-review-flags";
 
 export type SourceEditionNotice = {
   language: string;
@@ -39,9 +39,6 @@ export async function replaceSourceEdition({
   }
 
   return prisma.$transaction(async (tx) => {
-    // Both editions in id order before either is changed, the order a lesson linking both takes.
-    await lockSourcesForNotice(tx, [previousSourceId, sourceId]);
-
     const next = await tx.source.findUnique({
       select: { contentHash: true, replacedById: true },
       where: { id: sourceId },
