@@ -1,7 +1,8 @@
 import "server-only";
 import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
-import { logInfo } from "@zoonk/utils/logger";
+import { safeAsync } from "@zoonk/utils/error";
+import { logInfo, logWarning } from "@zoonk/utils/logger";
 import sharp from "sharp";
 import { readStoredFile } from "../files/read-stored-file";
 import { uploadImageFile } from "../library/media/_utils/save-image-asset";
@@ -18,6 +19,8 @@ export type PictureBackgroundRepair =
       /** Pictures that showed the screen behind them, by id. */
       transparent: string[];
       repaired: number;
+      /** Pictures whose stored file couldn't be read, by id; the page goes on without them. */
+      unreadable: string[];
       /** The id to pass as `after` for the next page, or null after the last one. */
       next: string | null;
     };
@@ -33,22 +36,36 @@ async function repairPicture({
 }: {
   apply: boolean;
   picture: { id: string; ownerId: string | null; url: string };
-}): Promise<{ id: string; repaired: boolean; transparent: boolean }> {
-  const { data } = await readStoredFile({ url: picture.url });
+}): Promise<{ id: string; outcome: "opaque" | "transparent" | "repaired" | "unreadable" }> {
+  const { data: stored, error } = await safeAsync(async () => {
+    const { data } = await readStoredFile({ url: picture.url });
+    return { data, transparent: await isTransparent(data) };
+  });
 
-  if (!(await isTransparent(data))) {
-    return { id: picture.id, repaired: false, transparent: false };
+  if (!stored) {
+    logWarning("[images] Picture left out of the background repair: its file can't be read", {
+      assetId: picture.id,
+      error,
+    });
+
+    return { id: picture.id, outcome: "unreadable" };
+  }
+
+  const { data, transparent } = stored;
+
+  if (!transparent) {
+    return { id: picture.id, outcome: "opaque" };
   }
 
   if (!apply) {
-    return { id: picture.id, repaired: false, transparent: true };
+    return { id: picture.id, outcome: "transparent" };
   }
 
   const file = await uploadImageFile({ image: data, ownerId: picture.ownerId });
 
   const repaired = await replaceImageFile({ assetId: picture.id, file, replacing: picture.url });
 
-  return { id: picture.id, repaired, transparent: true };
+  return { id: picture.id, outcome: repaired ? "repaired" : "transparent" };
 }
 
 /**
@@ -92,10 +109,21 @@ export async function repairPictureBackgrounds({
 
   const results = await Promise.all(pictures.map((picture) => repairPicture({ apply, picture })));
 
-  const transparent = results.filter((result) => result.transparent).map(({ id }) => id);
-  const repaired = results.filter((result) => result.repaired).length;
+  const idsWith = (outcomes: string[]) =>
+    results.filter(({ outcome }) => outcomes.includes(outcome)).map(({ id }) => id);
+
+  const transparent = idsWith(["transparent", "repaired"]);
+  const repaired = idsWith(["repaired"]).length;
+  const unreadable = idsWith(["unreadable"]);
   const next = pictures.length === PAGE_SIZE ? (pictures.at(-1)?.id ?? null) : null;
 
-  audit({ checked: pictures.length, repaired, status: "ready", transparent: transparent.length });
-  return { checked: pictures.length, next, repaired, status: "ready", transparent };
+  audit({
+    checked: pictures.length,
+    repaired,
+    status: "ready",
+    transparent: transparent.length,
+    unreadable: unreadable.length,
+  });
+
+  return { checked: pictures.length, next, repaired, status: "ready", transparent, unreadable };
 }

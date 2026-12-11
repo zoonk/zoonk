@@ -41,18 +41,23 @@ async function signInStaff(scopes: string[]) {
   vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${accessToken}` }));
 }
 
-async function serveStored(files: Record<string, Buffer>) {
+/** Serves each picture's file; `null` is one that's gone. Other tests' pictures are opaque. */
+async function serveStored(files: Record<string, Buffer | null>) {
   const fallback = await onWhite();
 
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url: string) => new Response(new Uint8Array(files[url] ?? fallback))),
+    vi.fn(async (url: string) => {
+      const file = url in files ? files[url] : fallback;
+      return file ? new Response(new Uint8Array(file)) : new Response(null, { status: 404 });
+    }),
   );
 }
 
-/** Every page, as the CLI walks them; returns the transparent pictures' ids. */
-async function repairAll(apply: boolean): Promise<string[]> {
+/** Every page, as the CLI walks them. */
+async function repairAll(apply: boolean) {
   const transparent: string[] = [];
+  const unreadable: string[] = [];
   let after: string | undefined;
 
   do {
@@ -64,10 +69,11 @@ async function repairAll(apply: boolean): Promise<string[]> {
     }
 
     transparent.push(...page.transparent);
+    unreadable.push(...page.unreadable);
     after = page.next ?? undefined;
   } while (after);
 
-  return transparent;
+  return { transparent, unreadable };
 }
 
 async function readUploadedPicture(): Promise<Stats> {
@@ -84,14 +90,22 @@ describe(repairPictureBackgrounds, () => {
   it("stores a transparent picture on white as a new file and leaves an opaque one alone", async () => {
     const transparent = await mediaAssetFixture();
     const opaque = await mediaAssetFixture();
-    await serveStored({ [transparent.url]: await cutout(), [opaque.url]: await onWhite() });
+    const gone = await mediaAssetFixture();
+
+    await serveStored({
+      [gone.url]: null,
+      [opaque.url]: await onWhite(),
+      [transparent.url]: await cutout(),
+    });
+
     storeBlobUploads();
 
     await signInStaff([STAFF_READ_SCOPE]);
     const preview = await repairAll(false);
 
-    expect(preview).toContain(transparent.id);
-    expect(preview).not.toContain(opaque.id);
+    expect(preview.transparent).toContain(transparent.id);
+    expect(preview.transparent).not.toContain(opaque.id);
+    expect(preview.unreadable).toContain(gone.id);
 
     await expect(repairPictureBackgrounds({ apply: true })).resolves.toStrictEqual({
       status: "missingScope",
