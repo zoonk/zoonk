@@ -5,7 +5,7 @@ import {
   DROP_ACCURACY,
   LEVEL_WINDOW_ANSWERS,
   RISE_ACCURACY,
-} from "../../sessions/_utils/living-plan-window";
+} from "../../sessions/_utils/level-window";
 
 export const LANGUAGE_SKILLS = [
   "reading",

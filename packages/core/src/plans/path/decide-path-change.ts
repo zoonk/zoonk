@@ -4,7 +4,7 @@ import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
-import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
+import { FOCUS_TEST_SOURCE } from "../../plans/plan-change-sources";
 import { proposesNoticeGraph } from "../_utils/notice-graph-proposal";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
