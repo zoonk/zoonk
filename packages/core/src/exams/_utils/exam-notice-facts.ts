@@ -10,11 +10,11 @@ import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exa
 import { toIsoDate } from "../../plans/path/plan-date";
 import {
   type EditionExamDays,
-  countSittingDays,
   getExamEditionDays,
   readExamMonth,
   readExamYear,
 } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 import { findLearnerSitting } from "./exam-sittings";
 import { loadChosenExamNotice } from "./load-chosen-exam-notice";
 
@@ -112,7 +112,7 @@ export async function loadExamNoticeFacts(
 
 export type OfficialExamDate = { date: string; source: string | null };
 
-/** The notice's own first day of the sitting in the month of a date the learner set off it. */
+/** For a date the learner set off the notice: the next day of the notice's sitting in that month. */
 export async function findOfficialDateConflict({
   goal,
   targetDate,

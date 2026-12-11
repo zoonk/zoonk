@@ -178,6 +178,64 @@ describe(listBlueprintFacts, () => {
     ).toBe(`Timed part of the exam "${first.name}" on exam day 1 lasts ${first.minutes} minutes`);
   });
 
+  it("names a day's date and the dates it counts, since no passage says which day it is", () => {
+    const extraction = blueprintExtraction();
+    const [day1, , ...rest] = extraction.dates;
+    const day2 = { ...day1!, date: "2026-11-15", label: "2º dia" };
+    const [first, second] = extraction.mock!.sections;
+
+    const statements = Object.fromEntries(
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: {
+          ...extraction,
+          dates: [day2, day1!, ...rest],
+          mock: { ...extraction.mock!, sections: [first!, { ...second!, minutes: 300 }] },
+        },
+      }).map((fact) => [fact.id, fact.statement]),
+    );
+
+    expect(statements["mock.sections.1.day"]).toBe(
+      'Timed part of the exam "Matemática" is on exam day 2: it takes place on 2026-11-15, and the exam takes place on these dates, in order: 2026-11-08, 2026-11-15',
+    );
+
+    expect(statements["mock.sections.1.minutes"]).toBe(
+      'Timed part of the exam "Matemática" on 2026-11-15 lasts 300 minutes',
+    );
+  });
+
+  it("keeps a day's number alone when the days don't count the dates from 1", () => {
+    const extraction = blueprintExtraction();
+    const [day1, , ...rest] = extraction.dates;
+    const day2 = { ...day1!, date: "2026-11-15", label: "2º dia" };
+    const [first, second] = extraction.mock!.sections;
+
+    const statements = Object.fromEntries(
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: {
+          ...extraction,
+          dates: [day1!, day2, ...rest],
+          mock: {
+            ...extraction.mock!,
+            sections: [
+              { ...first!, day: 2 },
+              { ...second!, day: 3, minutes: 300 },
+            ],
+          },
+        },
+      }).map((fact) => [fact.id, fact.statement]),
+    );
+
+    expect(statements["mock.sections.1.day"]).toBe(
+      'Timed part of the exam "Matemática" is on exam day 3',
+    );
+
+    expect(statements["mock.sections.1.minutes"]).toBe(
+      'Timed part of the exam "Matemática" on exam day 3 lasts 300 minutes',
+    );
+  });
+
   it("gives a part's claims the found passages quoted elsewhere that name it", () => {
     const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction: blueprintExtraction() });
 
@@ -221,6 +279,213 @@ describe(listBlueprintFacts, () => {
     expect(count?.statement).toContain(": 4");
     expect(count?.citations.map((citation) => citation.passage)).toContain(numeric);
     expect(count?.citations.map((citation) => citation.passage)).not.toContain(single);
+  });
+});
+
+function findTaskFact(facts: ReturnType<typeof listBlueprintFacts>, id: string) {
+  return facts.find((fact) => fact.id === `mock.sections.0.tasks.0${id}`);
+}
+
+describe("written task facts", () => {
+  const TASK_LINE = "b) duas questões discursivas, de até 20 linhas";
+
+  const FORMAT_LINE =
+    "duas questões discursivas, de até 20 linhas cada, no valor de 15,00 pontos cada";
+
+  const documents = [{ sourceId: "notice", text: `${NOTICE}\n${TASK_LINE}\n${FORMAT_LINE}` }];
+
+  function writtenFacts(task: { description: string; subjects?: string[] }) {
+    const extraction = blueprintExtraction();
+    const objective = extraction.mock!.sections[0]!;
+
+    return listBlueprintFacts({
+      documents,
+      extraction: {
+        ...extraction,
+        formats: [
+          {
+            ...extraction.formats[0]!,
+            kind: "essay",
+            passage: FORMAT_LINE,
+            sections: ["Prova discursiva"],
+          },
+        ],
+        mock: {
+          ...extraction.mock!,
+          sections: [
+            {
+              ...objective,
+              kind: "written",
+              name: "Prova discursiva",
+              questions: null,
+              tasks: [
+                {
+                  count: 2,
+                  description: task.description,
+                  handwritten: null,
+                  lines: 20,
+                  officialIdentifier: null,
+                  passages: [{ document: 1, passage: TASK_LINE }],
+                  plays: null,
+                  points: 15,
+                  subjects: task.subjects,
+                },
+              ],
+            },
+          ],
+        },
+        subjects: [
+          ...extraction.subjects,
+          { ...extraction.subjects[1]!, choiceGroup: "Especialidade", name: "Registro e Redação" },
+          { ...extraction.subjects[1]!, group: "Conhecimentos específicos (P2)", name: "Ética" },
+          {
+            ...extraction.subjects[1]!,
+            group: "Conhecimentos específicos (P2)",
+            name: "Linguística",
+          },
+        ],
+      },
+    });
+  }
+
+  it("claims a task's count without doubling one its description repeats", () => {
+    const task = findTaskFact(writtenFacts({ description: "Duas questões discursivas" }), "");
+
+    expect(task?.statement).toBe(
+      'Timed part of the exam "Prova discursiva" asks for 2 answers like this: Duas questões discursivas',
+    );
+  });
+
+  it("cites the format's whole line when the task's own line stops before its points", () => {
+    const points = findTaskFact(writtenFacts({ description: "questões discursivas" }), ".points");
+
+    expect(points?.found).toBe(true);
+    expect(points?.citations.map((citation) => citation.passage)).toContain(FORMAT_LINE);
+  });
+
+  it("names a task's subjects as the parts it asks about, each as a discipline, a group or a choice", () => {
+    const subjects = findTaskFact(
+      writtenFacts({
+        description: "questões discursivas",
+        subjects: ["Linguagens", "Conhecimentos específicos (P2)", "Especialidade"],
+      }),
+      ".subjects",
+    );
+
+    expect(subjects?.statement).toBe(
+      'Subject "Linguagens"; Subject group "Conhecimentos específicos"; Choice "Especialidade" (each candidate\'s own option): the written task "questões discursivas" asks about them',
+    );
+  });
+
+  it("claims subjects named one by one that make up a whole group as that group", () => {
+    const whole = writtenFacts({ description: "questões", subjects: ["Ética", "Linguística"] });
+    const part = writtenFacts({ description: "questões", subjects: ["Ética", "Linguagens"] });
+
+    expect(findTaskFact(whole, ".subjects")?.statement).toBe(
+      'Subject group "Conhecimentos específicos": the written task "questões" asks about it',
+    );
+
+    expect(findTaskFact(part, ".subjects")?.statement).toBe(
+      'Subject "Ética"; Subject "Linguagens": the written task "questões" asks about them',
+    );
+  });
+
+  it("cites a task's table row from the row whose merged cell names its test", () => {
+    const essayRow = "| Língua Portuguesa | 4 horas | Redação sobre tema geral | 70,00 |";
+    const summaryRow = "|  |  | Elaboração de um resumo | 30,00 |";
+    const extraction = blueprintExtraction();
+    const section = extraction.mock!.sections[0]!;
+
+    const task = listBlueprintFacts({
+      documents: [{ sourceId: "notice", text: `${NOTICE}\n${essayRow}\n${summaryRow}` }],
+      extraction: {
+        ...extraction,
+        mock: {
+          ...extraction.mock!,
+          sections: [
+            {
+              ...section,
+              kind: "written",
+              name: "Prova escrita de Língua Portuguesa",
+              tasks: [
+                {
+                  count: 1,
+                  description: "Elaboração de um resumo",
+                  handwritten: null,
+                  lines: null,
+                  officialIdentifier: null,
+                  passages: [{ document: 1, passage: "Elaboração de um resumo | 30,00" }],
+                  plays: null,
+                  points: 30,
+                },
+              ],
+            },
+          ],
+        },
+      },
+    }).find((fact) => fact.id === "mock.sections.0.tasks.0");
+
+    expect(task?.found).toBe(true);
+    expect(task?.citations[0]?.passage).toBe(`${essayRow}\n${summaryRow}`);
+  });
+});
+
+describe("subject group facts", () => {
+  const SYLLABUS = [
+    "15.2.3 CONHECIMENTOS COMPLEMENTARES",
+    "AUDITORIA: 1 Normas de auditoria.",
+    "15.2.4 CONHECIMENTOS ESPECÍFICOS",
+    "CARGO 4: AUDITOR – ESPECIALIDADE: DESENVOLVIMENTO DE SISTEMAS",
+    "ENGENHARIA DE SOFTWARE: 1 Problemas e requisitos.",
+  ].join("\n");
+
+  function groupCitations(subjects: { group: string; line: string; name: string }[]) {
+    const extraction = blueprintExtraction();
+    const [template] = extraction.subjects;
+
+    const facts = listBlueprintFacts({
+      documents: [{ sourceId: "notice", text: `${NOTICE}\n${SYLLABUS}` }],
+      extraction: {
+        ...extraction,
+        subjects: subjects.map(({ group, line, name }) => ({
+          ...template!,
+          group,
+          name,
+          passages: [{ document: 1, passage: line }],
+        })),
+      },
+    });
+
+    return subjects.map(
+      (_, index) =>
+        facts
+          .find((fact) => fact.id === `subjects.${index}.group`)
+          ?.citations.map((citation) => citation.passage) ?? [],
+    );
+  }
+
+  it("cites the syllabus heading a subject's lines sit under, and no other group's", () => {
+    const [specific, wrong] = groupCitations([
+      {
+        group: "Conhecimentos específicos (P3)",
+        line: "ENGENHARIA DE SOFTWARE: 1 Problemas e requisitos.",
+        name: "Engenharia de Software",
+      },
+      {
+        group: "Conhecimentos específicos (P3)",
+        line: "AUDITORIA: 1 Normas de auditoria.",
+        name: "Auditoria",
+      },
+      {
+        group: "Conhecimentos complementares (P2)",
+        line: "15.2.3 CONHECIMENTOS COMPLEMENTARES",
+        name: "Complementares",
+      },
+    ]);
+
+    expect(specific).toContain("15.2.4 CONHECIMENTOS ESPECÍFICOS");
+    expect(wrong).not.toContain("15.2.4 CONHECIMENTOS ESPECÍFICOS");
+    expect(wrong).not.toContain("15.2.3 CONHECIMENTOS COMPLEMENTARES");
   });
 });
 

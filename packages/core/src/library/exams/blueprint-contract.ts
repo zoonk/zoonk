@@ -301,6 +301,7 @@ type BlueprintSubject = z.infer<typeof blueprintSubjectSchema>;
 
 export type BlueprintTopicGroup = NonNullable<BlueprintSubject["topicGroups"]>[number];
 export type PartNumbers = NonNullable<BlueprintSubject["partNumbers"]>[number];
+export type PartShare = NonNullable<BlueprintSubject["partShares"]>[number];
 
 export type Citation = z.infer<typeof citationSchema>;
 export type ExamStructure = z.infer<typeof examStructureSchema>;

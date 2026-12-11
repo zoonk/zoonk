@@ -2,6 +2,7 @@ import { AdminSection } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { getItem } from "@/data/items/get-item";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { TableCell } from "@zoonk/ui/components/table";
@@ -16,6 +17,7 @@ const columns: AdminTableColumn[] = [
 export async function ItemExplanations({ itemId }: { itemId: string }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const item = await getItem(itemId);
   const explanations = item?.answerExplanations ?? [];
 
@@ -33,7 +35,7 @@ export async function ItemExplanations({ itemId }: { itemId: string }) {
             </TableCell>
             <TableCell className="whitespace-normal">{explanation.explanation}</TableCell>
             <TableCell>{languageName(explanation.language)}</TableCell>
-            <TableCell>{formatDate(explanation.createdAt)}</TableCell>
+            <TableCell>{formatDate(explanation.createdAt, { timeZone })}</TableCell>
           </AdminTableRow>
         ))}
       </AdminTableColumns>

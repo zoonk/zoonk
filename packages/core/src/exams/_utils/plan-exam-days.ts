@@ -4,11 +4,11 @@ import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { findMeantExamDays } from "../kept-month";
 import {
   type EditionExamDays,
-  countSittingDays,
   getExamEditionDays,
   readExamMonth,
   readExamYear,
 } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 import { hasSeveralSittings, listOpenSittings } from "./exam-sittings";
 
 const SITTING_CHOICES = 3;

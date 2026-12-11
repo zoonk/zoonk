@@ -5,7 +5,7 @@ import { PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { followSourceRedirects } from "./own-sources";
 import { type DocumentImage, isCutText, parseDocument } from "./parse-document";
 import { NATIVE_FILE_TYPES, OFFICE_TYPES, readPublicFileCopy } from "./public-file-copy";
-import { PDF_CONTENT_TYPE, sourceStructureSchema } from "./source-contract";
+import { PDF_CONTENT_TYPE, SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
 import { readUploadedBlob } from "./upload-blob";
 
 export type SourceDocument = {
@@ -22,7 +22,8 @@ export type SourceDocument = {
 /**
  * Models get a file's bytes, never its address: publishers refuse many providers' downloads, and
  * some provider routes take no URLs. A public file is read from the copy kept when it was
- * downloaded, and from its publisher only when no copy exists.
+ * downloaded. Older exam PDFs without a copy keep their saved reading, since the publisher could
+ * now serve a different edition.
  */
 async function readSourceFile(source: Source): Promise<Uint8Array | null> {
   const { blobUrl, mimeType, url } = source;
@@ -40,6 +41,15 @@ async function readSourceFile(source: Source): Promise<Uint8Array | null> {
 
   if (copy) {
     return copy.contentType === mimeType ? copy.bytes : null;
+  }
+
+  if (
+    source.visibility === "public" &&
+    mimeType === PDF_CONTENT_TYPE &&
+    source.readVersion < SOURCE_READ_VERSION &&
+    sourceStructureSchema.safeParse(source.structure).data?.topic === "exam"
+  ) {
+    return null;
   }
 
   const { data: fetched, error } = await safeAsync(() => fetchDocument(url));

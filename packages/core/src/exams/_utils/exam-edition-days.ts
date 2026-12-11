@@ -1,6 +1,5 @@
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
-import { z } from "zod";
 import { type ExamDate, type ExamEdition } from "../../library/exams/blueprint-contract";
 import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { assignSittings, groupSittings, markRegistration } from "./exam-sittings";
@@ -17,19 +16,13 @@ function yearOf(isoDate: string): number {
   return Number(isoDate.slice(0, YEAR_LENGTH));
 }
 
-const mockSittingSchema = z.object({
-  mock: z.object({ sections: z.array(z.object({ day: z.number().int().nullable() })) }).nullable(),
-});
-
-/** How many days the notice numbers its sitting across: its mock's last day, or one. */
-export function countSittingDays(structure: unknown): number {
-  const sections = mockSittingSchema.safeParse(structure).data?.mock?.sections ?? [];
-  return Math.max(1, ...sections.map((section) => section.day ?? 1));
-}
-
 /** A time-less session sorts after every timed one, so a day starts at its first known time. */
 function compareSessions(first: ExamDate, second: ExamDate): number {
-  return (first.startTime ?? "~").localeCompare(second.startTime ?? "~");
+  if (first.startTime === null || second.startTime === null) {
+    return Number(first.startTime === null) - Number(second.startTime === null);
+  }
+
+  return first.startTime.localeCompare(second.startTime);
 }
 
 /** One day for each date, its sessions (a morning and an afternoon paper) as one, in sittings. */

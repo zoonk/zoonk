@@ -145,6 +145,28 @@ describe(getExamEditionDays, () => {
     ).toStrictEqual(["2027-11-14"]);
   });
 
+  it("starts a date with several papers at its first known time, naming every paper", () => {
+    const bac = edition({
+      days: [
+        { date: "2027-06-21", label: "Grand oral" },
+        { date: "2027-06-21", label: "Mathématiques", startTime: "14:00" },
+        { date: "2027-06-21", label: "Philosophie", startTime: "08:00" },
+      ],
+      year: 2027,
+    });
+
+    const { days } = getExamEditionDays({
+      edition: bac,
+      examYear: 2027,
+      from: "2027-01-01",
+      sittingDays: 1,
+    });
+
+    expect(days.map(({ label, startTime }) => ({ label, startTime }))).toStrictEqual([
+      { label: "Philosophie; Mathématiques; Grand oral", startTime: "08:00" },
+    ]);
+  });
+
   it("keeps the days of one sitting together, even across a month's weeks", () => {
     const weekend = edition({ days: [{ date: "2026-02-28" }, { date: "2026-03-01" }], year: 2026 });
 

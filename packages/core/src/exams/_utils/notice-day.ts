@@ -8,12 +8,8 @@ import { NOTICE_SOURCE } from "../../plans/plan-change-contract";
 import { type NoSitting, type NoticeDay } from "../../plans/plan-view-contract";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { readOfferedNoticeDay } from "../kept-month";
-import {
-  countSittingDays,
-  getExamEditionDays,
-  readExamMonth,
-  readExamYear,
-} from "./exam-edition-days";
+import { getExamEditionDays, readExamMonth, readExamYear } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 import {
   type SittingDay,
   findClosestSittings,

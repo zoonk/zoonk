@@ -1,8 +1,8 @@
 import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { GOAL_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { getWorkflowMetadata, sleep } from "workflow";
-import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken, waitForRunToken } from "../_shared/run-token";
+import { waitOutResearch } from "./goal-content-inputs";
 import {
   type GoalContentInput,
   getGoalContentToken,
@@ -17,9 +17,6 @@ import {
 } from "./steps/goal-build-outcome-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 import { recordGoalRunStep } from "./steps/record-goal-run-step";
-
-const RESEARCH_POLL = "10s";
-const MAX_RESEARCH_POLLS = 60;
 
 export type RebuildGoalCurriculumInput = GoalContentInput & { followUp: GoalRebuildFollowUp };
 
@@ -48,20 +45,6 @@ async function waitForSavedGraph(goalId: string) {
 /* oxlint-enable no-await-in-loop */
 
 /**
- * A changed exam country owes research for the new country's exam alongside this rebuild, so the
- * rebuild waits for it to link that exam's notice. Research that outlasts the wait is left behind,
- * as a first build leaves it.
- */
-function waitForGoalResearch(goalId: string): Promise<boolean> {
-  return repeatUntil({
-    done: (pending) => !pending,
-    run: () => isGoalResearchPendingStep(goalId),
-    times: MAX_RESEARCH_POLLS,
-    wait: () => sleep(RESEARCH_POLL),
-  });
-}
-
-/**
  * A run can start for an ask that was just done or replaced (a retry that read the row as its run
  * ended). A rebuild whose ask is no longer owed, or whose allowance ran out, leaves the saved plan ready.
  */
@@ -75,7 +58,9 @@ export async function rebuildGoalCurriculumWorkflow(input: RebuildGoalCurriculum
   try {
     await recordGoalRunStep({ clearFailure: false, followUp, generationId, goalId });
     const state = await waitForSavedGraph(goalId);
-    await waitForGoalResearch(goalId);
+    // A new exam country owes research with this rebuild, and only a graph built after that research
+    // links the exam's notice sits under the notice's sections.
+    await waitOutResearch(() => isGoalResearchPendingStep(goalId));
     const work = await admitGoalRebuildStep({ followUp, goalId });
 
     if (work === "missing") {

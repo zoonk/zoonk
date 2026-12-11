@@ -1,7 +1,8 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
-import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { getZonedRange } from "@/lib/zoned-range";
 import { PASS_SHARE } from "@zoonk/core/checkpoints/checkpoint-rules";
 import { prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
@@ -18,8 +19,20 @@ export type CheckpointOutcomeRow = {
 
 /** The pass mark is core's `getPassMark` rule, `CEIL(questions * PASS_SHARE)`, in SQL. */
 export const getCheckpointOutcomeTrend = cacheAdminData(
-  async (kind: CheckpointOutcomeKind, start: Date, end: Date, period: HistoryPeriod) => {
-    const dateBucketSql = getStatsDateBucketSql({ date: sql`learning_events.ended_at`, period });
+  async (
+    kind: CheckpointOutcomeKind,
+    start: Date,
+    end: Date,
+    period: HistoryPeriod,
+    timeZone: string,
+  ) => {
+    const range = getZonedRange({ end, start, timeZone });
+
+    const dateBucketSql = getStatsTimestampBucketSql({
+      column: sql`learning_events.ended_at`,
+      period,
+      timeZone,
+    });
 
     return prisma.$queryRaw<CheckpointOutcomeRow[]>`
       SELECT
@@ -38,10 +51,10 @@ export const getCheckpointOutcomeTrend = cacheAdminData(
       WHERE
         ${trackedAnalyticsUserSql}
         AND learning_events.kind = ${kind}::"LearningEventKind"
-        AND learning_events.ended_at >= ${start}
-        AND learning_events.ended_at <= ${end}
-      GROUP BY ${dateBucketSql}
-      ORDER BY ${dateBucketSql} ASC
+        AND learning_events.ended_at >= ${range.start}
+        AND learning_events.ended_at <= ${range.end}
+      GROUP BY 1
+      ORDER BY 1 ASC
     `;
   },
 );

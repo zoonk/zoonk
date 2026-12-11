@@ -48,9 +48,9 @@ async function SignupAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
   const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, dailySignups] = await Promise.all([
-    getNewSignups(current.start, current.end),
-    getNewSignups(previous.start, previous.end),
-    getDailySignups(current.start, current.end),
+    getNewSignups(current.start, current.end, statsPeriod.timeZone),
+    getNewSignups(previous.start, previous.end, statsPeriod.timeZone),
+    getDailySignups(current.start, current.end, statsPeriod.timeZone),
   ]);
 
   const dataPoints = completeMetricTrend({
@@ -76,9 +76,9 @@ async function ActivationRateAnalysis({ statsPeriod }: { statsPeriod: StatsPerio
   const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
-    getActivationRate(current.start, current.end),
-    getActivationRate(previous.start, previous.end),
-    getActivationRateTrend(current.start, current.end, chartPeriod),
+    getActivationRate(current.start, current.end, statsPeriod.timeZone),
+    getActivationRate(previous.start, previous.end, statsPeriod.timeZone),
+    getActivationRateTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
   const dataPoints = completeMetricTrend({
@@ -108,9 +108,9 @@ async function ConversionRateAnalysis({ statsPeriod }: { statsPeriod: StatsPerio
   const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
-    getConversionRate(current.start, chartEnd),
-    getConversionRate(previous.start, previous.end),
-    getConversionRateTrend(current.start, chartEnd, chartPeriod),
+    getConversionRate(current.start, chartEnd, statsPeriod.timeZone),
+    getConversionRate(previous.start, previous.end, statsPeriod.timeZone),
+    getConversionRateTrend(current.start, chartEnd, chartPeriod, statsPeriod.timeZone),
   ]);
 
   const dataPoints = completeMetricTrend({

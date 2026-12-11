@@ -1,8 +1,10 @@
 import { AdminBarChart } from "@/components/admin-bar-chart";
 import { AdminSection } from "@/components/admin-section";
 import { listUserActivity } from "@/data/users/list-user-activity";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDay } from "@/lib/format";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
 const DAYS = 30;
 
@@ -10,7 +12,8 @@ const DAYS = 30;
 export async function UserStudyChart({ userId }: { userId: string }) {
   "use cache: private";
 
-  const start = new Date(toUTCMidnight(new Date()).getTime() - (DAYS - 1) * MS_PER_DAY);
+  const today = getDateInTimeZone({ date: new Date(), timeZone: await getAdminTimeZone() });
+  const start = new Date(today.getTime() - (DAYS - 1) * MS_PER_DAY);
   const rows = await listUserActivity(userId, start);
   const byDay = new Map(rows.map((row) => [row.date.toISOString().slice(0, 10), row]));
 

@@ -1,13 +1,11 @@
-import { toUTCMidnight } from "@zoonk/utils/date";
-
-/** The rows are date-only, so window boundaries are computed in UTC. */
-export function getRollingUtcDateWindowStarts({ days, now }: { days: number; now: Date }) {
-  const currentPeriodStart = addUtcDays({ date: toUTCMidnight(now), days: 1 - days });
-  const previousPeriodStart = addUtcDays({ date: currentPeriodStart, days: -days });
+/** The rows are date-only, so windows are counted in calendar days ending on `lastDay`. */
+export function getRollingDateWindowStarts({ days, lastDay }: { days: number; lastDay: Date }) {
+  const currentPeriodStart = addDays({ date: lastDay, days: 1 - days });
+  const previousPeriodStart = addDays({ date: currentPeriodStart, days: -days });
 
   return { currentPeriodStart, previousPeriodStart };
 }
 
-function addUtcDays({ date, days }: { date: Date; days: number }) {
+function addDays({ date, days }: { date: Date; days: number }) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days));
 }

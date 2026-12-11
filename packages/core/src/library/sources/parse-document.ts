@@ -16,6 +16,7 @@ import {
   isZipArchive,
   readArchiveMembers,
 } from "./_utils/archive-members";
+import { separatePdfTableNumbers } from "./_utils/pdf-table-numbers";
 import { decodePage } from "./decode-page";
 import { findPdfImagePages } from "./pdf-image-pages";
 import {
@@ -25,6 +26,7 @@ import {
   PAGE_BREAK,
   PDF_CONTENT_TYPE,
   PPTX_CONTENT_TYPE,
+  SOURCE_READ_VERSION,
   type SourceTopic,
   TEXT_CONTENT_TYPES,
   isJsonDocumentType,
@@ -105,24 +107,25 @@ type Reading = {
   data?: boolean;
   forUpload?: boolean;
   maxLength: number;
+  separatesPdfNumbers: boolean;
 };
 
 /** Official law sites strike through wording a later law revoked and keep it on the page. */
-function toReading(topic?: SourceTopic | null): Reading {
+function toReading({
+  topic,
+  version = SOURCE_READ_VERSION,
+}: {
+  topic?: SourceTopic;
+  version?: number;
+}): Reading {
   return {
     data: topic === "data" || topic === "dataArtifact",
-    decodesCharset: true,
-    dropsStruckText: topic === "regulation",
-    maxLength: getMaxTextLength(topic),
+    decodesCharset: version >= 1,
+    dropsStruckText: version >= 1 && topic === "regulation",
+    maxLength: getMaxTextLength(version >= 1 ? topic : undefined),
+    separatesPdfNumbers: version >= 2,
   };
 }
-
-/** Reader version 0, which stored the sources saved before `readVersion` existed. */
-const FIRST_READING: Reading = {
-  decodesCharset: false,
-  dropsStruckText: false,
-  maxLength: MAX_EXTRACTED_TEXT_LENGTH,
-};
 
 function dropStruckText(node: OfficeContentNode): false | undefined {
   return node.formatting?.strikethrough ? false : undefined;
@@ -192,14 +195,19 @@ async function parseOfficeDocument({
   fileType: SupportedFileType;
   reading: Reading;
 }): Promise<ParsedDocument> {
+  const needsPdfGeometry = fileType === "pdf" && reading.separatesPdfNumbers;
+
   const ast = await parseOffice(Buffer.from(bytes), {
     ...OFFICE_LIMITS,
     extractAttachments: fileType === "docx" || fileType === "pptx",
     fileType,
     ignoreComments: true,
-    // Flowing text keeps a quoted passage findable; the layout grid pads it with spaces.
-    ignorePageGeometry: true,
+    ignorePageGeometry: !needsPdfGeometry,
   });
+
+  if (needsPdfGeometry) {
+    ast.content.forEach(separatePdfTableNumbers);
+  }
 
   const text = PAGED_FILE_TYPES.has(fileType)
     ? await readPagedText({ ast, fileType })
@@ -336,14 +344,25 @@ export function parseDocument({
   topic,
   ...document
 }: DocumentBytes & { forUpload?: boolean; topic?: SourceTopic }): Promise<ParsedDocument> {
-  return readDocument({ ...document, reading: { ...toReading(topic), forUpload } });
+  return readDocument({ ...document, reading: { ...toReading({ topic }), forUpload } });
 }
 
 /**
- * The hash these bytes had under reader version 0. When it's the hash a source stored then, the
- * page hasn't changed since: only how it's read did, which learners aren't told about.
+ * When the saved reader produces the saved hash, the difference comes from the reader upgrade.
  */
-export async function hashFirstReading(document: DocumentBytes): Promise<string> {
-  const parsed = await readDocument({ ...document, reading: FIRST_READING });
+export async function hashPreviousReading({
+  document,
+  topic,
+  version,
+}: {
+  document: DocumentBytes;
+  topic?: SourceTopic;
+  version: number;
+}): Promise<string> {
+  const parsed = await readDocument({
+    ...document,
+    reading: toReading({ topic: version === 0 ? undefined : topic, version }),
+  });
+
   return hashDocument({ bytes: document.bytes, text: parsed.text });
 }
