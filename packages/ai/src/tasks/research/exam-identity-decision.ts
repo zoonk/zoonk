@@ -8,11 +8,12 @@ import { formatExamIdentityInput } from "./exam-identity-input";
 const MIN_PROBABILITY = 0.6;
 
 /**
- * At this cutoff on 14 cases (8 Nov 2026), Decider Flash V1.2 and Mammoth got every pair right (EN
- * 3/3, PT 10/10) at $0.0050 and $0.0506 per 1k decisions; Jev ($0.0299) took a stored exam with no
- * phase for the first phase.
+ * At this cutoff on 24 cases × 3 runs (11 Dec 2026), Decider Flash V1.3, Flash V1.2 and Mammoth got
+ * all 72 pairs right (EN 15/15, PT 45/45) at $0.0076, $0.0077 and $0.0781 per 1k decisions; V1.3
+ * answered faster (p95 0.49 s against 0.65 s). Jev took a stored exam with no phase for the first
+ * phase (8 Nov 2026).
  */
-const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.2";
+const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.3";
 const FALLBACK_EVALUATION_MODEL = "baseten/mammoth-1";
 
 export const EXAM_IDENTITY_INSTRUCTIONS: string = decisionPrompt;

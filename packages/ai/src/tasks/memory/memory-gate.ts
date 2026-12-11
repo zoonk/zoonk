@@ -1,5 +1,6 @@
 import "server-only";
 import { type EvaluationRunDetails, evaluateQuestions } from "../../evaluate/evaluate-questions";
+import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
 import {
   type MemoryGateCandidate,
   type MemoryGateProbabilities,
@@ -10,10 +11,12 @@ import { formatMemoryFact } from "./memory-facts";
 import instructions from "./memory-gate.prompt.md";
 
 /**
- * On 36 cases (8 Nov 2026), Jev and Mammoth each passed every one (EN 21/21, PT 15/15), at $0.1229
- * and $0.2736 per 1k; the cheaper Deciders kept a fact naming the learner's AA meetings.
+ * On 38 cases × 3 runs (11 Dec 2026), Decider V1.3, Jev and Mammoth passed all 114 (EN 66/66, PT
+ * 48/48), every sensitive fact dropped, at $0.0569, $0.1235 and $0.2855 per 1k. Decider Flash V1.3
+ * kept a sensitive fact 3 times in 24, and both V1.2 Deciders kept the learner's AA meetings.
  */
-const FALLBACK_EVALUATION_MODEL = "baseten/mammoth-1";
+const EVALUATION_MODEL = "perplexity/pplx-decider-v1.3";
+const FALLBACK_EVALUATION_MODEL = JEV_MODEL_ID;
 
 export const memoryGateClassifier = {
   questions: {
@@ -67,6 +70,7 @@ export async function gateMemoryFact({
   const { answers, ...run } = await evaluateQuestions({
     fallbackModel: FALLBACK_EVALUATION_MODEL,
     input: memoryGateClassifier.toInput(candidate),
+    model: EVALUATION_MODEL,
     questions: memoryGateClassifier.questions,
     task: "memory-gate",
   });

@@ -1,16 +1,16 @@
 import "server-only";
 import { decideBoolean } from "../../evaluate/decisions";
 import { type EvaluationRunDetails, evaluateQuestions } from "../../evaluate/evaluate-questions";
-import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import instructions from "./question-generality.prompt.md";
 
 /**
- * At the 0.6 cutoff on 16 cases (8 Nov 2026), Microsoft Decision-1 matched Jev on every label (EN
- * 6/6, PT 10/10) at $0.0181 against $0.0281 per 1k decisions. Cheaper Joey left a personal answer
- * 0.004 under the cutoff, and both Deciders shared a personal one.
+ * At the 0.6 cutoff on 16 cases × 3 runs (11 Dec 2026), Decider Flash V1.3, Microsoft Decision-1
+ * and Jev got all 48 right (EN 18/18, PT 30/30) at $0.0044, $0.0181 and $0.0281 per 1k decisions.
+ * Decider V1.3 shared a personal answer 3 times, as both V1.2 Deciders had.
  */
-const EVALUATION_MODEL = "microsoft/microsoft-decision-1";
+const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.3";
+const FALLBACK_EVALUATION_MODEL = "microsoft/microsoft-decision-1";
 
 /**
  * Sharing a personal answer with strangers is worse than generating one more
@@ -44,7 +44,7 @@ export async function classifyQuestionGenerality({
 }): Promise<QuestionGenerality> {
   const { answers, ...run } = await evaluateQuestions({
     analytics,
-    fallbackModel: JEV_MODEL_ID,
+    fallbackModel: FALLBACK_EVALUATION_MODEL,
     input: questionGeneralityClassifier.toInput({ question }),
     // The question is stored with the goal that asked it.
     keepInput: true,
