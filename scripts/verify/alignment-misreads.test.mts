@@ -69,6 +69,19 @@ test("a current topic fill belongs to its grid track, and still fails an unequal
   assert.equal(faults("column").length, 1);
 });
 
+test("a page frame filled unlike the body isn't a card, while a narrower card still is", () => {
+  document.body.innerHTML = `<div style="background-color:rgb(20,20,24)" data-box="0,0,1024,600">
+    <section id="wrap" data-box="40,0,944,300">
+      <div role="tablist" style="background-color:rgb(40,40,44)" data-box="352,0,320,48">
+        <button data-box="356,4,150,40">Exam prep</button>
+        <button data-box="510,4,158,40">Language learning</button>
+      </div></section></div>`;
+
+  assert.deepEqual(faults("column"), []);
+  document.querySelector("#wrap")?.setAttribute("style", "background-color:rgb(60,60,64)");
+  assert.equal(faults("column").length, 1);
+});
+
 test("code ids may wrap at hyphens, while a title leaving one word still fails", () => {
   document.body.innerHTML = `<h2 data-box="16,0,120,40">describe-a-function-output</h2>`;
 
