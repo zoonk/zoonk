@@ -3,6 +3,7 @@ import { AuthFrame } from "@/components/auth-frame";
 import { Setup, SetupFormSkeleton } from "@/components/setup";
 import { getAuthPageLocale } from "@/i18n/page-locale";
 import { getSession } from "@zoonk/core/users/get-session";
+import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -42,16 +43,19 @@ export default async function SetupPage({ searchParams }: PageProps<"/auth/[loca
   const redirectTo = searchParams.then((params) => readRedirectTo(params.redirectTo));
 
   return (
-    <AuthFrame appUrl={redirectTo.then(getReturnAppUrl)}>
-      <Setup>
-        <AuthHeader>
-          <AuthTitle>{t("What should we call you?")}</AuthTitle>
-        </AuthHeader>
+    <>
+      <PageStyles file="auth/[locale]/setup/page.tsx" />
+      <AuthFrame appUrl={redirectTo.then(getReturnAppUrl)}>
+        <Setup>
+          <AuthHeader>
+            <AuthTitle>{t("What should we call you?")}</AuthTitle>
+          </AuthHeader>
 
-        <Suspense fallback={<SetupFormSkeleton />}>
-          <SetupProfile locale={locale} redirectTo={redirectTo} />
-        </Suspense>
-      </Setup>
-    </AuthFrame>
+          <Suspense fallback={<SetupFormSkeleton />}>
+            <SetupProfile locale={locale} redirectTo={redirectTo} />
+          </Suspense>
+        </Setup>
+      </AuthFrame>
+    </>
   );
 }
