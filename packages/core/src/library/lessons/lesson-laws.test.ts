@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -53,6 +54,16 @@ function filler(topic: string): string {
     { length: 40 },
     () => `Background on ${topic} that the lesson doesn't need.`,
   ).join(" ");
+}
+
+function guidelineEdition(definition: string) {
+  return sourceFixture({
+    extractedText: `Definition. Recurrent pregnancy loss: ${definition}`,
+    language: "en",
+    mimeType: "text/html",
+    structure: { images: 0, pages: null, topic: "guideline" },
+    title: `Recurrent pregnancy loss: a committee opinion ${randomUUID()}`,
+  });
 }
 
 const PROMPT = {
@@ -191,28 +202,19 @@ describe(linkLessonSources, () => {
   });
 
   it("links the newer edition when it replaces the found one while the lesson links it", async () => {
-    const edition = (definition: string) =>
-      sourceFixture({
-        extractedText: `Definition. Recurrent pregnancy loss: ${definition}`,
-        language: "en",
-        mimeType: "text/html",
-        structure: { images: 0, pages: null, topic: "guideline" },
-        title: `Recurrent pregnancy loss: a committee opinion ${randomUUID()}`,
-      });
-
     const [lesson, old, next] = await Promise.all([
       libraryLessonFixture({ language: "pt" }),
-      edition("two failed clinical pregnancies seen on ultrasound."),
-      edition("two pregnancy losses confirmed by hCG."),
+      guidelineEdition("two failed clinical pregnancies seen on ultrasound."),
+      guidelineEdition("two pregnancy losses confirmed by hCG."),
     ]);
 
-    const replacing = Promise.withResolvers<void>();
-    const replaced = Promise.withResolvers<void>();
+    const replacing = Promise.withResolvers<null>();
+    const replaced = Promise.withResolvers<null>();
 
     // A replacement holds the old edition until it commits, as replaceSourceEdition does.
     const replacement = prisma.$transaction(async (tx) => {
       await tx.source.update({ data: { replacedById: next.id }, where: { id: old.id } });
-      replaced.resolve();
+      replaced.resolve(null);
       await replacing.promise;
     });
 
@@ -231,8 +233,8 @@ describe(linkLessonSources, () => {
       ],
     });
 
-    await Promise.race([linking, new Promise((resolve) => setTimeout(resolve, 300))]);
-    replacing.resolve();
+    await Promise.race([linking, delay(300)]);
+    replacing.resolve(null);
     await Promise.all([replacement, linking]);
 
     const links = await prisma.lessonSource.findMany({ where: { lessonId: lesson.id } });

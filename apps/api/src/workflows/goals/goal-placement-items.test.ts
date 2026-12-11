@@ -579,9 +579,11 @@ describe(placementItemsWorkflow, () => {
     const calls = vi.mocked(generatePlacementItems).mock.calls.map(([params]) => params);
 
     expect(calls.length).toBeGreaterThan(0);
+
     expect(calls.every((params) => params.sources?.includes("ultrasound is not required"))).toBe(
       true,
     );
+
     expect(generateLessonLaws).not.toHaveBeenCalled();
 
     const stored = await prisma.item.findMany({ where: { skillId } });

@@ -389,6 +389,7 @@ describe(flaggedContentWorkflow, () => {
       }),
     ).resolves.toBe(0);
   });
+
   it("keeps a flagged set's flags open when the edition its notice is about can't be read", async () => {
     const [old, next, skill] = await Promise.all([
       guidelineFixture("Definition. Two failed clinical pregnancies seen on ultrasound."),
