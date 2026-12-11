@@ -56,6 +56,17 @@ struct ProgramInputTests {
 
     #expect(fields.inputLines.isEmpty)
     #expect(fields.inputRead(at: 1).isEmpty)
+    #expect(fields.firstStep == 0)
+  }
+
+  /// A trace whose first line reads input opens before that line, so the learner sees it read.
+  @Test func aTraceOpensBeforeAFirstLineThatReadsInput() throws {
+    #expect(try tracer().firstStep == -1)
+
+    let later = try tracer(
+      Self.tracer.replacingOccurrences(
+        of: #""code":""#, with: #""code":"size = 2\n"#))
+    #expect(later.firstStep == 0)
   }
 
   @Test func theRunnersInputDecodesAndItsAnswerGradesAsBefore() throws {
