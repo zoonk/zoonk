@@ -193,7 +193,7 @@ function useTestOutQuestionsCopy(): KindCopy<"testOutQuestions"> {
     name: t("Writing your questions"),
     phases: {
       questions: {
-        label: t("Writing questions for your test"),
+        label: t("Writing questions"),
         lines: [t("Picking the skills to ask about…")],
         numbered: questionLines({ count: 8 }),
       },
