@@ -30,10 +30,7 @@ export type LessonLawsPrompt = {
 
 export type LessonLawsInput = { ownerId: string | null; prompt: LessonLawsPrompt };
 
-/**
- * A law or guideline found for the lesson: a law with the articles it named and its search terms, a
- * guideline with its passage terms, each in the document's language.
- */
+/** `articles` and `searchTerms` are in the document's language; a guideline names no articles. */
 export type FoundLessonSource = {
   articles: string[];
   kind: SourceLookupKind;
@@ -156,10 +153,8 @@ export async function findCurrentSources(
 }
 
 /**
- * Internal workflow bridge: the lesson must come from the workflow holding its claim. Picks the
- * articles and passages the lesson reads once, so every model that plans, writes, reviews or fixes
- * it reads the same ones. The sources stay locked until the links are written, so a newer edition
- * replacing one either waits and moves the link or is read here as its successor.
+ * Internal workflow bridge: the lesson must come from the workflow holding its claim. Passages are
+ * picked once, so every model that plans, writes, reviews or fixes the lesson reads the same ones.
  */
 export async function linkLessonSources({
   lessonId,
@@ -230,11 +225,7 @@ export async function replanUnsourcedLesson(lessonId: string): Promise<boolean> 
   return updated > 0;
 }
 
-/**
- * Call in the transaction that replaces `previousSourceId` with its newer edition: moves each
- * lesson's link to the new edition, its passages picked again from the terms that picked them, in
- * what the lesson's other links leave of its budget.
- */
+/** Call in the transaction that replaces `previousSourceId` with its newer edition. */
 export async function moveLessonSourceLinks({
   previousSourceId,
   source,
@@ -263,9 +254,18 @@ export async function moveLessonSourceLinks({
   const lessonIds = links.map((link) => link.lessonId);
 
   const others = await tx.lessonSource.findMany({
-    select: { articles: true, lessonId: true, source: { select: LINKED_SOURCE_SELECT } },
+    select: { articles: true, lessonId: true, sourceId: true },
     where: { lessonId: { in: lessonIds }, sourceId: { notIn: [previousSourceId, source.id] } },
   });
+
+  const otherSources = await tx.source.findMany({
+    select: LINKED_SOURCE_SELECT,
+    where: { id: { in: [...new Set(others.map((other) => other.sourceId))] } },
+  });
+
+  const otherPages = new Map(
+    otherSources.map((other) => [other.id, toLinkedPages({ index: 0, source: other })]),
+  );
 
   const pages = toLinkedPages({ index: 0, source });
 
@@ -275,10 +275,7 @@ export async function moveLessonSourceLinks({
       .reduce(
         (total, other) =>
           total +
-          measureLawPages({
-            labels: other.articles,
-            pages: toLinkedPages({ index: 0, source: other.source }),
-          }),
+          measureLawPages({ labels: other.articles, pages: otherPages.get(other.sourceId) ?? [] }),
         0,
       );
 

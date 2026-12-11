@@ -11,15 +11,14 @@ import { ITEM_WRITING_SKILL_SELECT } from "../items/item-writing-skill";
 
 const MAX_ITEM_REWRITES = 5;
 
-const SET_FORMATS = new Set<string>(["multipleChoice", "trueFalse"]);
+function isSetFormat(format: string): format is PlacementQuickFormat {
+  return format === "multipleChoice" || format === "trueFalse";
+}
 
 /**
- * Flagged practice questions a drill rewrite doesn't cover, written again by their ordinary writer
- * from the guideline edition their notice is about (`sourceId`, null for a notice on another kind
- * of source): a set whole, its shared text included, or a skill's questions for a field. A
- * mock-only set and a skill's questions outside sets and fields (placement and exam-format ones)
- * are written only for a goal that asks for them, so they're retired and the next goal that needs
- * them writes new ones.
+ * A mock-only set and a skill's placement or exam-format questions are written only for a goal that
+ * asks for them, so they're retired and the next goal that needs them writes new ones. `sourceId` is
+ * the guideline edition the notice is about, null for a notice on another kind of source.
  */
 export type FlaggedItemRewrite =
   | { itemIds: string[]; kind: "retire"; preparedAt: Date }
@@ -46,7 +45,6 @@ type FlaggedItem = {
   sourceId: string | null;
 };
 
-/** The guideline edition the group's latest flag is about. */
 function readNoticeSource(items: readonly FlaggedItem[]): string | null {
   return items.find((item) => item.sourceId)?.sourceId ?? null;
 }
@@ -79,7 +77,7 @@ async function toSetRewrite({
 
   const itemIds = set.items.map((item) => item.id);
 
-  if (set.mockOnly || !SET_FORMATS.has(format)) {
+  if (set.mockOnly || !isSetFormat(format)) {
     return { itemIds, kind: "retire", preparedAt };
   }
 
@@ -100,8 +98,7 @@ async function toSetRewrite({
     preparedAt,
     sourceId,
     target: {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- SET_FORMATS checked the set's format is one a set is written in.
-      format: format as PlacementQuickFormat,
+      format,
       skills: skillIds.flatMap((skillId) => {
         const skill = skills.find((candidate) => candidate.id === skillId);
         return skill ? [{ ...skill, exam, usedSituations: [] }] : [];
@@ -111,7 +108,6 @@ async function toSetRewrite({
   };
 }
 
-/** A skill's questions for a field, or without one, its placement or exam-format questions. */
 async function toFieldRewrite({
   items,
   preparedAt,
@@ -159,6 +155,20 @@ export async function listFlaggedItemRewrites({
     ...(flagIds ? { id: { in: [...flagIds] } } : { rewriteFailedAt: null }),
   };
 
+  const where = { retiredAt: null, reviewFlags: { some: flags }, sourceCitation: null };
+
+  const keys = await prisma.item.groupBy({
+    by: ["setId", "field", "skillId"],
+    orderBy: [
+      { _min: { createdAt: "asc" } },
+      { setId: "asc" },
+      { field: "asc" },
+      { skillId: "asc" },
+    ],
+    take: MAX_ITEM_REWRITES,
+    where,
+  });
+
   const flagged = await prisma.item.findMany({
     orderBy: { createdAt: "asc" },
     select: {
@@ -176,7 +186,7 @@ export async function listFlaggedItemRewrites({
       setId: true,
       skillId: true,
     },
-    where: { retiredAt: null, reviewFlags: { some: flags }, sourceCitation: null },
+    where: { ...where, OR: keys.map(({ field, setId, skillId }) => ({ field, setId, skillId })) },
   });
 
   const items: FlaggedItem[] = flagged.map(({ reviewFlags, ...item }) => ({
@@ -204,10 +214,7 @@ export async function listFlaggedItemRewrites({
   return rewrites.filter((rewrite) => rewrite !== null);
 }
 
-/**
- * Internal workflow bridge: once their questions are written again, the flagged ones are taken out
- * of the bank and their open flags close, written from the newer edition.
- */
+/** Internal workflow bridge: call once the flagged questions are written again. */
 export async function retireRewrittenItems({
   itemIds,
   preparedAt,

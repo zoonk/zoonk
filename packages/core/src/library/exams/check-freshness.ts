@@ -118,7 +118,6 @@ async function isBuiltOn(sourceId: string): Promise<boolean> {
   return Boolean(lesson ?? item);
 }
 
-/** The guideline's lookup to repeat once its 30 days ran out, to find a newer edition. */
 async function findEditionCheck({
   now,
   source,
@@ -130,16 +129,15 @@ async function findEditionCheck({
     return null;
   }
 
-  const lookups = await prisma.sourceLookup.findMany({
+  const oldest = await prisma.sourceLookup.findFirst({
     orderBy: { checkedAt: "asc" },
     where: { kind: "guideline", sourceId: source.id },
   });
 
-  const stale = lookups.find(
-    (lookup) => getSourceValidUntil({ fetchedAt: lookup.checkedAt, topic: "guideline" }) <= now,
-  );
+  const isStale =
+    oldest && getSourceValidUntil({ fetchedAt: oldest.checkedAt, topic: "guideline" }) <= now;
 
-  return stale ? toLookupToRepeat(stale) : null;
+  return isStale ? toLookupToRepeat(oldest) : null;
 }
 
 function getNextCheckAfterRefresh({
