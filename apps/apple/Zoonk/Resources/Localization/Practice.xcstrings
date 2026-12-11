@@ -11664,65 +11664,6 @@
         }
       }
     },
-    "Skip what you already know" : {
-      "comment" : "Over a test-out's first question: what the test is for",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Überspringen, was du schon weißt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sáltate lo que ya sabes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saute ce que tu connais déjà"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salta ciò che sai già"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すでに知っている内容をスキップする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미 아는 내용 건너뛰기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomiń to, co już znasz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pule o que você já sabe"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaten bildiklerini atla"
-          }
-        }
-      }
-    },
     "Start" : {
       "comment" : "[start-button] Starts a challenge.",
       "localizations" : {
@@ -15893,6 +15834,9 @@
           }
         }
       }
+    },
+    "100% right skips it all" : {
+      "comment" : "Over a test's first question: the score that skips everything the test covers. \"It\" is a chapter or a language level."
     },
     "Your answers are saved" : {
       "comment" : "A test's result after the learner stopped it early."

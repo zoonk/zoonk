@@ -9,7 +9,11 @@ export function useTestOutRule() {
   const t = useExtracted();
 
   return {
-    label: t("Skip what you already know"),
+    label: t({
+      description:
+        'Over a test\'s first question: the score that skips everything the test covers. "It" is a chapter or a language level.',
+      message: "100% right skips it all",
+    }),
     rule: t("Lessons on what you already know come off your plan. No feedback until the end."),
   };
 }

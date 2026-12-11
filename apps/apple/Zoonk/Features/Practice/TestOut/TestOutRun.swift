@@ -35,8 +35,9 @@ struct TestOutRun: View {
         HStack(alignment: .firstTextBaseline) {
           if shown == 0 {
             Text(
-              "Skip what you already know", tableName: "Practice",
-              comment: "Over a test-out's first question: what the test is for"
+              "100% right skips it all", tableName: "Practice",
+              comment:
+                "Over a test's first question: the score that skips everything the test covers. \"It\" is a chapter or a language level."
             )
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
