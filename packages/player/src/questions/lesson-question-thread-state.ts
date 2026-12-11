@@ -68,7 +68,8 @@ function mergeServerQuestions({
 
 /**
  * A read starts only while no answer streams, but an answer can start before the read lands: it
- * keeps streaming unless the read already holds its saved or failed end.
+ * keeps streaming unless the read already holds its saved answer. A failure the read holds is the
+ * attempt before this one.
  */
 function getStillStreamingId({
   action,
@@ -78,8 +79,7 @@ function getStillStreamingId({
   state: LessonQuestionState;
 }): string | null {
   const server = action.questions.find(({ id }) => id === state.activeQuestionId);
-  const settled = server?.status === "completed" || server?.status === "failed";
-  return settled ? null : state.activeQuestionId;
+  return server?.status === "completed" ? null : state.activeQuestionId;
 }
 
 function reduceThreadLoaded({

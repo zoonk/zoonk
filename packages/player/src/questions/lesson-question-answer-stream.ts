@@ -177,7 +177,13 @@ export async function streamLessonQuestionAnswerRequest({
   onToolOffer: (offer: TutorToolOffer) => void;
   questionId: string;
 }): Promise<LessonQuestionApiResult<{ memoryChanges: LessonQuestionMemoryChange[] }>> {
-  const [{ DefaultChatTransport }, checks] = await Promise.all([import("ai"), loadAnswerChecks()]);
+  const { data: loaded } = await safeAsync(() => Promise.all([import("ai"), loadAnswerChecks()]));
+
+  if (!loaded) {
+    return { error: { kind: "unknown" }, status: "error" };
+  }
+
+  const [{ DefaultChatTransport }, checks] = loaded;
 
   const transport = new DefaultChatTransport({
     api: questionAnswerUrl({ connection, questionId }),
