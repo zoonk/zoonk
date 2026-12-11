@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
-import { FOCUS_TEST_SOURCE } from "../focus-test-contract";
+import { FOCUS_TEST_SOURCE } from "../../../plans/plan-change-sources";
 import { type FocusTestRecord } from "../focus-test-state";
 import { isSameFocus } from "../focus-test-summary";
 import { type FocusPlan } from "../focus-test-view";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getRefusalError } from "./lesson-question-usage";
+import { getRefusalError } from "./lesson-question-refusal";
 
 function limitReachedBody(tier: string) {
   return {

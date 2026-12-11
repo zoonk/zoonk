@@ -5,7 +5,7 @@ import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
-import { carryPastedMaterial } from "@zoonk/learn/onboarding/entry/carried-material";
+import { carryPastedMaterial, toEarlyPaste } from "@zoonk/learn/onboarding/entry/carried-material";
 import {
   GOAL_FIELD_STACKED_CLASS,
   GoalField,
@@ -19,9 +19,9 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
   type ReactNode,
-  useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -72,6 +72,37 @@ function GoalExampleRow({
 }
 
 /**
+ * Words typed or pasted before the page's code arrived stay in the box for the visitor to send, and
+ * a paste among them goes on as one would when they do. They're read before a tap made while the
+ * page loaded is replayed, so that send finds them.
+ */
+function useEarlyWords({
+  fieldRef,
+  onRead,
+}: {
+  fieldRef: React.RefObject<HTMLTextAreaElement | null>;
+  onRead: (hasWords: boolean) => void;
+}) {
+  const early = useRef<string | null>(null);
+
+  const readEarlyWords = useEffectEvent(() => {
+    const words = fieldRef.current?.value ?? "";
+    early.current = words.trim() ? words : null;
+    onRead(early.current !== null);
+  });
+
+  useLayoutEffect(() => {
+    readEarlyWords();
+  }, []);
+
+  return (words: string) => {
+    const paste = toEarlyPaste({ early: early.current, words });
+    early.current = null;
+    return paste;
+  };
+}
+
+/**
  * Without scripts it's a plain GET form that only fills onboarding's box: reading a goal always
  * starts from a tap. On a phone the button has its own row from the start, and from `sm` it sits
  * beside the words when the example fits there on one line, so what the visitor types or picks
@@ -105,19 +136,7 @@ export function GoalForm({
   const reset = useResetWhenDone();
   const [picked, setPicked] = useState<string | null>(null);
 
-  // A paste made before the page's code arrived landed in the box whole: it goes on as one would.
-  const takeEarlyPaste = useEffectEvent(() => {
-    const text = fieldRef.current?.value ?? "";
-    const paste = { files: [], selectionLength: 0, text, words: "" };
-
-    if (text.trim() && carryPastedMaterial(paste)) {
-      router.push("/start");
-    }
-  });
-
-  useEffect(() => {
-    takeEarlyPaste();
-  }, []);
+  const takeEarlyPaste = useEarlyWords({ fieldRef, onRead: setHasGoal });
 
   const pick = (choice: GoalFormExample) => {
     const field = fieldRef.current;
@@ -146,15 +165,24 @@ export function GoalForm({
         )}
         id={id}
         method="get"
+        // With scripts the press checks the words itself: a paste made before then can be past the limit.
+        noValidate={mounted}
         onSubmit={(event) => {
           event.preventDefault();
-          const goal = fieldRef.current?.value.trim() ?? "";
+          const words = fieldRef.current?.value ?? "";
+          const goal = words.trim();
 
-          if (goal && !sending) {
-            reset.done();
-            setHasGoal(false);
-            startSending(() => send(goal));
+          if (!goal || sending) {
+            return;
           }
+
+          const paste = takeEarlyPaste(words);
+          reset.done();
+          setHasGoal(false);
+
+          startSending(() =>
+            paste && carryPastedMaterial(paste) ? router.push("/start") : send(goal),
+          );
         }}
       >
         <div className="flex min-w-0 flex-auto flex-wrap items-start gap-x-2">

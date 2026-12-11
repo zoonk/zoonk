@@ -256,6 +256,32 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'export function A() { const router = useRouter(); useEffect(() => { router.push("/start"); }, [router]); }',
+      'export function B({ next }) { const go = useRouter(); useEffect(() => { if (!next) go.replace("/today"); }); }',
+      'export function C() { useEffect(() => { globalThis.location.assign("/login"); }, []); }',
+      'export function D() { useLayoutEffect(() => { window.location.href = "/start"; }, []); }',
+      'export function E() { useEffect(() => { redirect("/today"); }, []); }',
+      'export function F() { const router = useRouter(); const take = useEffectEvent(() => { if (early()) router.push("/start"); }); useEffect(() => { take(); }, []); }',
+      "export function G() { const router = useRouter(); function leave() { router.back(); } useEffect(() => { leave(); }, []); }",
+      'export function H() { const router = useRouter(); const leave = () => router.replace("/today"); useEffect(leave, [router]); }',
+      'export function I() { useEffect(() => { location.replace("/today"); }, []); }',
+    ],
+    good: [
+      'export function A() { const router = useRouter(); return <button onClick={() => router.push("/start")}>Start</button>; }',
+      'export function B({ next }) { if (!next) { redirect("/today"); } return null; }',
+      'export function C() { const router = useRouter(); useEffect(() => { router.prefetch("/start"); }, [router]); }',
+      'export function D() { const router = useRouter(); useEffect(() => { const go = () => router.push("/start"); globalThis.addEventListener("message", go); }, [router]); }',
+      'export function E() { const router = useRouter(); useEffect(() => { globalThis.addEventListener("popstate", () => router.refresh()); }, [router]); }',
+      'export function F() { useEffect(() => { history.replaceState(null, "", "/start"); }, []); }',
+      'export function G({ venue }) { useEffect(() => { venue.location = "Room A"; }, [venue]); }',
+      'export function H({ location }) { useEffect(() => { location.replace("A", "B"); }, [location]); }',
+      'export function I() { let href; useEffect(() => { href = "Room A"; }, []); return href; }',
+      'export function J({ document }) { useEffect(() => { document.location = "Room A"; }, [document]); }',
+    ],
+    rule: "no-effect-navigation",
+  },
+  {
+    bad: [
       "export async function A() { using answered = createHook({ token }); await answered; }",
       "export async function B() { const hook = createHook(); for await (const event of hook) { use(event); } }",
       "export async function C() { await createHook({ token }); }",

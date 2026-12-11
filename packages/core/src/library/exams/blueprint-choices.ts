@@ -1,7 +1,13 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
 import { type KeptFacts } from "./blueprint-kept";
-import { type Passage, toPartPassages, uniquePassages } from "./blueprint-passages";
+import {
+  type ExtractionDocument,
+  type Passage,
+  toPartPassages,
+  uniquePassages,
+} from "./blueprint-passages";
+import { findPassageLines } from "./passage-check";
 
 type Extraction = BlueprintExtraction;
 type Subject = Extraction["subjects"][number];
@@ -21,6 +27,31 @@ export function describeChoice({
   return isSeveral
     ? `${name} is one of the options of "${subject.choiceGroup}"`
     : `${name} is one of the options of "${subject.choiceGroup}", of which each candidate takes only one`;
+}
+
+/** A "line" longer than a paragraph is a page without line breaks, so the quote is cited as it is. */
+const MAX_LINE_LENGTH = 1500;
+
+/**
+ * A count quoted from inside a sentence ("must pick two according to the degree") can lose what it
+ * counts, so the check reads it in the whole line the page holds it in.
+ */
+function toWholeLines({
+  documents,
+  passages,
+}: {
+  documents: ExtractionDocument[];
+  passages: Passage[];
+}): Passage[] {
+  return passages.map((passage) => {
+    const text = documents[passage.document - 1]?.text;
+    const lines = text ? findPassageLines({ passage: passage.passage, text }) : [];
+    const [line] = lines;
+
+    return lines.length === 1 && line && line.length <= MAX_LINE_LENGTH
+      ? { ...passage, passage: line }
+      : passage;
+  });
 }
 
 function describeFixedPick({ group, options }: { group: string; options: string[] }): string {
@@ -66,7 +97,11 @@ function countFacts({
   index,
 }: FactSource & { group: Extraction["choiceGroups"][number]; index: number }): FactEntry[] {
   const lone = group.fixedPicks.filter((pick) => pick.options.length < group.take);
-  const own = toPartPassages({ found, name: group.name, own: group.passages });
+  const own = toPartPassages({
+    found,
+    name: group.name,
+    own: toWholeLines({ documents, passages: group.passages }),
+  });
 
   const statement =
     lone.length > 0

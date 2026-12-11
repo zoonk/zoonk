@@ -1,9 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { loadPlanChangeView } from "../../../plans/_utils/owned-plan";
+import { FOCUS_TEST_SOURCE } from "../../../plans/plan-change-sources";
 import { proposePathChange } from "../../../plans/propose-plan-change";
 import { loadPlacementPlan } from "../../_utils/goal-skill-graph";
-import { FOCUS_TEST_SOURCE } from "../focus-test-contract";
 import { type SittingOffer } from "../focus-test-sitting";
 import { toFocus } from "../focus-test-view";
 import { type PlacementState, loadPlacementState } from "./load-placement-state";

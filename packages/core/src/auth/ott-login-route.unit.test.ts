@@ -1,7 +1,7 @@
 import { API_URL } from "@zoonk/utils/url";
 import { USAGE_DATA_COOKIE } from "@zoonk/utils/usage-data";
 import { describe, expect, it, vi } from "vitest";
-import { startOneTimeTokenLogin } from "./ott-login-route";
+import { getUsageDataSharing, startOneTimeTokenLogin } from "./ott-login-route";
 import { ONE_TIME_TOKEN_LOGIN_STATE_COOKIE } from "./ott-state";
 import type * as NextServer from "next/server";
 
@@ -16,10 +16,13 @@ function getCallbackUrl(response: Response): URL {
 }
 
 function getUsageDataParam(headers: Record<string, string>): string | null {
+  const request = new NextRequest("http://localhost:3000/login", { headers });
+
   const response = startOneTimeTokenLogin({
     callbackPath: "/auth/callback",
     locale: "en",
-    request: new NextRequest("http://localhost:3000/login", { headers }),
+    request,
+    shareUsageData: getUsageDataSharing(request),
   });
 
   return getAuthUrl(response).searchParams.get("usageData");
@@ -83,6 +86,18 @@ describe(startOneTimeTokenLogin, () => {
     expect(
       getUsageDataParam({ cookie: `${USAGE_DATA_COOKIE}=on`, "x-vercel-ip-country": "DE" }),
     ).toBe("on");
+  });
+
+  it("sends no usage-data choice for an app that can't read the visitor's, such as Admin", () => {
+    const response = startOneTimeTokenLogin({
+      callbackPath: "/auth/callback",
+      locale: "en",
+      request: new NextRequest("http://localhost:3000/login", {
+        headers: { cookie: `${USAGE_DATA_COOKIE}=off`, "x-vercel-ip-country": "BR" },
+      }),
+    });
+
+    expect(getAuthUrl(response).searchParams.get("usageData")).toBeNull();
   });
 
   it("makes the router load the page as a document instead of binding a state", () => {

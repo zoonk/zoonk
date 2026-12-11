@@ -3,7 +3,7 @@ import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { examChoiceViewSchema } from "../../exams/choices/exam-choice-contract";
-import { examDocumentSchema } from "../../exams/exam-document";
+import { examDocumentSchema } from "../../exams/exam-document-schema";
 import { todayFocusTestSchema } from "../../learner/placement/focus-test-contract";
 import { lessonGenerationStatusSchema } from "../../sessions/block-view-contract";
 import { goalMissionSchema } from "../../sessions/mission-contract";

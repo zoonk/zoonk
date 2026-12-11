@@ -893,27 +893,27 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "잠깐 쉬어 보세요. {minutes, plural, other {#분}} 후에 다시 시도해 보세요."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "TkDZ5b"
 msgid "Stopped moving {item}. It stays where it was."
 msgstr "{item} 항목의 이동을 취소했어요. 원래 위치에 그대로 있어요."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
 msgid "{item} dropped at position {position}."
 msgstr "{item} 항목을 {position}번째 위치에 놓았어요."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "yCV1Y8"
 msgid "{item} is over position {position}."
 msgstr "{item} 항목이 {position}번째 위치 위에 있어요."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "{item} 항목을 {position}번째 위치에서 집어 들었어요."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
 msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
 msgstr "항목을 옮기려면 Space 또는 Enter를 누르고, 방향키로 위치를 정한 뒤 Space 또는 Enter를 다시 눌러 놓으세요. 취소하려면 Escape를 누르세요."
@@ -6434,7 +6434,7 @@ msgctxt "ki33-V"
 msgid "Official format"
 msgstr "공식 시험 형식"
 
-#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/speaking-practice-row.tsx
 msgctxt "5MQXxC"
 msgid "Exam-style speaking"
 msgstr "시험 형식의 말하기"

@@ -644,6 +644,8 @@ export const TEST_CASES: UnderstandGoalCase[] = [
           hasTarget: true,
           hasTargetDate: false,
           kind: "exam",
+          targetPosition: /registro.*reda[cç][aã]o/iu,
+          targetPositionLeavesOut: /t[ée]cnico|taquigrafia/iu,
           title: /câmara/iu,
         },
       ],
@@ -662,6 +664,8 @@ export const TEST_CASES: UnderstandGoalCase[] = [
           hasTarget: true,
           hasTargetDate: false,
           kind: "exam",
+          targetPosition: /registro.*reda[cç][aã]o/iu,
+          targetPositionLeavesOut: /t[ée]cnico|taquigrafia/iu,
           title: /câmara/iu,
         },
       ],
@@ -681,6 +685,8 @@ export const TEST_CASES: UnderstandGoalCase[] = [
           hasTarget: true,
           hasTargetDate: false,
           kind: "exam",
+          targetPosition: /registro.*reda[cç][aã]o/iu,
+          targetPositionLeavesOut: /t[ée]cnico|taquigrafia/iu,
           title: /câmara/iu,
         },
       ],
@@ -699,11 +705,45 @@ export const TEST_CASES: UnderstandGoalCase[] = [
           hasTargetDate: true,
           kind: "exam",
           month: "2027-01",
+          targetPosition: /analista.*registro.*reda[cç][aã]o/iu,
+          targetPositionLeavesOut: /t[ée]cnico|taquigrafia/iu,
         },
       ],
       route: "goals",
     },
     goal: "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
+    language: "pt",
+  }),
+  testCase("pt-exam-concurso-camara-named-specialty", {
+    expected: {
+      goals: [
+        {
+          asksCountry: false,
+          examTarget: "position",
+          kind: "exam",
+          targetPosition: /analista legislativo.*registro e reda[cç][aã]o/iu,
+          targetPositionLeavesOut: /t[ée]cnico/iu,
+          title: /câmara/iu,
+        },
+      ],
+      route: "goals",
+    },
+    goal: "Passar no concurso da Câmara dos Deputados para Analista Legislativo, especialidade Registro e Redação",
+    language: "pt",
+  }),
+  testCase("pt-exam-concurso-camara-specialty-before-role", {
+    expected: {
+      goals: [
+        {
+          examTarget: "position",
+          kind: "exam",
+          targetPosition: /^(?=.*analista legislativo)(?=.*registro e reda[cç][aã]o)/iu,
+          targetPositionLeavesOut: /t[ée]cnico/iu,
+        },
+      ],
+      route: "goals",
+    },
+    goal: "Quero a vaga de Registro e Redação na Câmara dos Deputados. O cargo é Analista Legislativo.",
     language: "pt",
   }),
   testCase("en-exam-bar-month", {
@@ -763,6 +803,16 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       route: "goals",
     },
     goal: "quero passar no concurso da CGU para auditor, na especialidade de desenvolvimento de sistemas",
+    language: "pt",
+  }),
+  testCase("pt-exam-concurso-cgu-specialty-typed-in-english", {
+    expected: {
+      goals: [
+        { examTarget: "position", kind: "exam", targetPosition: /desenvolvimento de sistemas/iu },
+      ],
+      route: "goals",
+    },
+    goal: "Pass the CGU exam for Federal Auditor, in the Systems Development specialty",
     language: "pt",
   }),
   testCase("pt-exam-concurso-cgu-rejected-area", {

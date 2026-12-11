@@ -6,7 +6,7 @@ import { getExamCalendarDay, getPlanExamDays } from "../../exams/_utils/plan-exa
 import { getKeptMonthStart } from "../../exams/kept-month";
 import { isBookedExam, isCourseDateSkipped } from "../../view-models/onboarding/onboarding-steps";
 import { toIsoDate } from "../path/plan-date";
-import { getTargetDateBounds } from "../target-date-range";
+import { getTargetDateBounds } from "../target-date-bounds";
 
 type ExamTarget = { asksNotice: boolean; noticeDate: string | null; targetDate: string | null };
 

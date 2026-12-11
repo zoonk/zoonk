@@ -1,6 +1,7 @@
 "use client";
 
-import { type FeedbackTopic, MAX_FEEDBACK_MESSAGE_LENGTH } from "@zoonk/core/feedback/contract";
+import { type FeedbackTopic } from "@zoonk/core/feedback/contract";
+import { MAX_FEEDBACK_MESSAGE_LENGTH } from "@zoonk/core/feedback/feedback-fields";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import {
   Field,

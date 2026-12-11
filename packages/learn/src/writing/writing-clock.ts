@@ -1,4 +1,4 @@
-import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-contract";
+import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-limits";
 
 /**
  * Time spent writing: from the first keystroke, only while the page is in view, bounded to what the

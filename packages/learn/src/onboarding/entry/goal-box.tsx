@@ -3,7 +3,8 @@
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useId, useState } from "react";
+import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import { toEarlyPaste } from "./carried-material";
 import {
   GoalField,
   GoalFieldExample,
@@ -37,23 +38,33 @@ function toPaste(field: HTMLTextAreaElement, transfer: DataTransfer): GoalPaste 
 /**
  * The limit stays out of the server's HTML: a browser cuts a paste at `maxLength` before the page's
  * code arrives. What landed in the box before then, besides its own words, goes to `onPaste` whole,
- * as a paste would.
+ * as a paste would: at once in a box that keeps material, and when the words are sent in a box
+ * without room for it (the Plan's, the buddy's), which carries it to Start.
  */
-function useWordsLimit({
+function useEarlyPaste({
   defaultValue = "",
   goal,
+  keepsMaterial,
   onPaste,
 }: {
   defaultValue?: string;
   goal: Pick<GoalAction, "field" | "replace">;
+  keepsMaterial: boolean;
   onPaste?: GoalPasteHandler;
 }) {
   const mounted = useIsMounted();
+  const early = useRef<string | null>(null);
 
+  // Before a tap made while the page loaded is replayed, so that send finds what was pasted.
   const takeEarlyPaste = useEffectEvent(() => {
     const words = goal.field.ref.current?.value ?? "";
 
     if (!onPaste || !words.trim() || words === defaultValue) {
+      return;
+    }
+
+    if (!keepsMaterial) {
+      early.current = words;
       return;
     }
 
@@ -62,11 +73,25 @@ function useWordsLimit({
     }
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     takeEarlyPaste();
   }, []);
 
-  return mounted ? MAX_GOAL_PROMPT_LENGTH : undefined;
+  /** On send: true when the early paste went on, so the words aren't sent as a goal. */
+  const sendEarlyPaste = () => {
+    const words = goal.field.ref.current?.value ?? "";
+    const paste = toEarlyPaste({ early: early.current, words });
+    early.current = null;
+
+    if (paste && onPaste?.(paste)) {
+      goal.replace("");
+      return true;
+    }
+
+    return false;
+  };
+
+  return { maxLength: mounted ? MAX_GOAL_PROMPT_LENGTH : undefined, sendEarlyPaste };
 }
 
 /**
@@ -104,7 +129,13 @@ export function GoalBox({
   const inputId = useId();
   const exampleId = useId();
   const [dragging, setDragging] = useState(false);
-  const maxLength = useWordsLimit({ defaultValue, goal, onPaste });
+
+  const { maxLength, sendEarlyPaste } = useEarlyPaste({
+    defaultValue,
+    goal,
+    keepsMaterial: material !== undefined,
+    onPaste,
+  });
 
   const exampleText = t({
     description:
@@ -116,10 +147,17 @@ export function GoalBox({
 
   return (
     <GoalField
-      action={goal.action}
+      // A press made while the page loaded is replayed into the action, not `onSubmit`.
+      action={(data) => {
+        if (readOnly || !sendEarlyPaste()) {
+          goal.action(data);
+        }
+      }}
       className="data-dragging:inset-ring-ring data-dragging:ring-ring/50 @container grid grid-cols-[minmax(0,1fr)_auto] data-dragging:ring-[3px]"
       data-dragging={dragging || undefined}
       id={id}
+      // Words that arrived before the limit did can be past it; sending them carries them to Start.
+      noValidate
       onDragLeave={(event) => {
         const into = event.relatedTarget;
 

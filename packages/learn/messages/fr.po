@@ -893,27 +893,27 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Fais une petite pause. Tu pourras réessayer dans {minutes, plural, one {# minute} other {# minutes}}."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "TkDZ5b"
 msgid "Stopped moving {item}. It stays where it was."
 msgstr "Déplacement de {item} annulé. Sa position reste inchangée."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
 msgid "{item} dropped at position {position}."
 msgstr "{item} : dépôt à la position {position}."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "yCV1Y8"
 msgid "{item} is over position {position}."
 msgstr "{item} : au-dessus de la position {position}."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "{item} saisi en position {position}."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
 msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
 msgstr "Pour déplacer un élément, appuie sur Espace ou Entrée, utilise les touches fléchées pour le déplacer, puis appuie à nouveau sur Espace ou Entrée pour le déposer. Appuie sur Échap pour annuler."
@@ -6434,7 +6434,7 @@ msgctxt "ki33-V"
 msgid "Official format"
 msgstr "Format officiel"
 
-#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/speaking-practice-row.tsx
 msgctxt "5MQXxC"
 msgid "Exam-style speaking"
 msgstr "Expression orale type examen"

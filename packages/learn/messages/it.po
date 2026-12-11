@@ -893,27 +893,27 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Fai una breve pausa. Puoi riprovare tra {minutes, plural, one {# minuto} other {# minuti}}."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "TkDZ5b"
 msgid "Stopped moving {item}. It stays where it was."
 msgstr "Spostamento di {item} annullato. Resta dov’era."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
 msgid "{item} dropped at position {position}."
 msgstr "Hai rilasciato {item} in posizione {position}."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "yCV1Y8"
 msgid "{item} is over position {position}."
 msgstr "{item} è sopra la posizione {position}."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "Hai sollevato {item} dalla posizione {position}."
 
-#: src/_components/sortable-list.tsx
+#: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
 msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
 msgstr "Per spostare un elemento, premi Spazio o Invio, usa i tasti freccia per spostarlo, poi premi di nuovo Spazio o Invio per rilasciarlo. Premi Esc per annullare."
@@ -6434,7 +6434,7 @@ msgctxt "ki33-V"
 msgid "Official format"
 msgstr "Formato ufficiale"
 
-#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/speaking-practice-row.tsx
 msgctxt "5MQXxC"
 msgid "Exam-style speaking"
 msgstr "Prova orale come all’esame"

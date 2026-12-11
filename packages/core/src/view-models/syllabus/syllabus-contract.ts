@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { examDocumentSchema } from "../../exams/exam-document";
+import { examDocumentSchema } from "../../exams/exam-document-schema";
 import { goalReferenceSchema } from "../../goals/goal-reference-schema";
 import { examQuestionsSourceSchema } from "../../library/exams/blueprint-past-contract";
 import { passMarksSchema } from "../../library/exams/pass-marks";

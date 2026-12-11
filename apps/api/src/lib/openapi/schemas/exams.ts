@@ -1,5 +1,5 @@
 import { targetCutoffSchema } from "@zoonk/core/exams/cutoffs/target-cutoff-contract";
-import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document-schema";
 import {
   EXAM_DAY_CHECKLIST_KEYS,
   EXAM_STAGES,

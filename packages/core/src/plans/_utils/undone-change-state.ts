@@ -1,6 +1,6 @@
 import "server-only";
 import { type PlanChange, type TransactionClient } from "@zoonk/db";
-import { FOCUS_TEST_SOURCE } from "../../learner/placement/focus-test-contract";
+import { FOCUS_TEST_SOURCE } from "../../plans/plan-change-sources";
 import { getChangeLevers, replacesProposal } from "./change-levers";
 import { parsePlanChangePayload, toPlanChangePayload } from "./plan-change-payload";
 

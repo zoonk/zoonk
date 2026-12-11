@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { COMPLETED_LESSON_PAGE_SIZE } from "./page-size";
 
-export const COMPLETED_LESSON_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 1000;
 
 export const completedLessonListInputSchema = z

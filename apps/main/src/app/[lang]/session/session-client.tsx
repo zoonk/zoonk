@@ -3,7 +3,7 @@
 import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
 import { GoalUpNext } from "@/components/session/goal-up-next";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
-import { useRouter } from "@/i18n/navigation";
+import { redirect, useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { useLessonPlayerHref } from "@/lib/lessons/use-lesson-player-href";
@@ -15,6 +15,7 @@ import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { type GoalNextSet } from "@zoonk/learn/session/set-stops";
@@ -114,19 +115,19 @@ export function SessionNextClient({
   storyId: string | null;
 } & ({ next: GoalNextSet; stop: GoalStop } | { next?: undefined; stop?: undefined })) {
   const router = useRouter();
+  const locale = useAppLocale();
   const handed = useHandedStory(storyId);
   const story = handed ?? readback;
+
+  // A story handed over in another tab, or before a reload, isn't here: what's next is Today.
+  if (!story && !next) {
+    redirect({ href: SESSION_EXIT_HREF, locale });
+  }
 
   const toToday = () => {
     router.replace(SESSION_EXIT_HREF);
     return Promise.resolve(true);
   };
-
-  useEffect(() => {
-    if (!story && !next) {
-      router.replace(SESSION_EXIT_HREF);
-    }
-  }, [next, router, story]);
 
   const upNext = next
     ? (end: StoryEnd | null) => (
