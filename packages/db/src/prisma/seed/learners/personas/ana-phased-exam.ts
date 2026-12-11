@@ -6,8 +6,8 @@ const OBJECTIVE_MINUTES = 330;
 const ESSAY_MINUTES = 300;
 const PAPER_MINUTES = 150;
 
-/** Days after the objective day that each later written day falls on, as a phased notice spreads them. */
-const DAY_OFFSETS = [0, 35, 42, 140, 147] as const;
+/** A Sunday a week for five weeks, so the days stay one sitting. */
+const DAY_OFFSETS = [0, 7, 14, 21, 28] as const;
 
 const PAPERS = [
   {
@@ -91,8 +91,8 @@ function isSeedLanguage(language: string): language is SeedLanguage {
 
 /**
  * Ana's exam as a phased notice reads (`pnpm dev:persona ana --state phased-exam`): a private copy
- * of her blueprint whose exam runs an objective day, then written days months apart, some with two
- * papers, so the exam page numbers five days.
+ * of her blueprint whose exam runs an objective day, then a written day a week for four weeks, some
+ * with two papers, so the exam page numbers five days.
  */
 export async function writeAnaPhasedExam(
   prisma: PrismaClient,
