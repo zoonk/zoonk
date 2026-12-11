@@ -1,7 +1,6 @@
 import "server-only";
 import { type Source, prisma } from "@zoonk/db";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
-import { logWarning } from "@zoonk/utils/logger";
 import { getSourceIdentitySearch } from "../identity/kinds/source-identity";
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import { toRegistrableDomain } from "../products/product-keys";
@@ -13,7 +12,6 @@ import { keepPublicFileCopy } from "./public-file-copy";
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
 import {
-  PDF_CONTENT_TYPE,
   SOURCE_READ_VERSION,
   type SourceStructure,
   type SourceTopic,
@@ -263,7 +261,12 @@ export async function listReadableSourceIds(sourceIds: readonly string[]): Promi
 
 export type SourceRefresh = { source: WebSource; status: "changed" | "unchanged" };
 
-async function refreshSource(source: WebSource | null): Promise<SourceRefresh | null> {
+export async function refreshWebSource(sourceId: string): Promise<SourceRefresh | null> {
+  const source = await prisma.source.findUnique({
+    omit: { extractedText: true },
+    where: { id: sourceId },
+  });
+
   if (!source?.url) {
     return null;
   }
@@ -306,37 +309,4 @@ async function refreshSource(source: WebSource | null): Promise<SourceRefresh | 
   });
 
   return { source: saved, status };
-}
-
-export async function refreshWebSource(sourceId: string): Promise<SourceRefresh | null> {
-  return refreshSource(
-    await prisma.source.findUnique({ omit: { extractedText: true }, where: { id: sourceId } }),
-  );
-}
-
-/** A staff re-read can include an older PDF that was stored as an annex to the primary notice. */
-export async function refreshOlderExamPdfs(sourceIds: string[]): Promise<void> {
-  const sources = await prisma.source.findMany({
-    omit: { extractedText: true },
-    where: {
-      id: { in: sourceIds },
-      mimeType: PDF_CONTENT_TYPE,
-      ownerId: null,
-      readVersion: { lt: SOURCE_READ_VERSION },
-      url: { not: null },
-      visibility: "public",
-    },
-  });
-
-  await Promise.all(
-    sources.map((source) =>
-      refreshSource(source).catch((error: unknown) => {
-        if (!(error instanceof PermanentDocumentError)) {
-          throw error;
-        }
-
-        logWarning("The publisher no longer serves a PDF used by this exam.", error);
-      }),
-    ),
-  );
 }
