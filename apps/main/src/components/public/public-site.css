@@ -651,8 +651,8 @@
   line-height: 1;
   letter-spacing: -0.05em;
   font-weight: 600;
+  text-wrap: balance;
 
-  /* The highlighted phrase never breaks, so it leads its own line as drawn. */
   & em {
     font-style: normal;
     color: var(--st-accent);
@@ -663,7 +663,6 @@
     font-size: 44px;
     line-height: 46px;
     letter-spacing: -0.045em;
-    text-wrap: balance;
   }
 }
 
