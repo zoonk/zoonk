@@ -265,6 +265,23 @@ class TestOutViewModelTest {
         }
 
     @Test
+    fun reopenedWithEveryAnswerSavedButNoResultTryAgainFinishesIt() =
+        runTest(dispatcher) {
+            val viewModel = viewModel(SavedStateHandle(mapOf("testOutId" to SITTING)))
+            advanceUntilIdle()
+            viewModel.begin(sitting(answered = questions.size.toLong()))
+
+            assertEquals(1, viewModel.ui.value.failures)
+            assertEquals(0, finishes)
+
+            viewModel.retry()
+            advanceUntilIdle()
+
+            assertEquals(1, finishes)
+            assertTrue(viewModel.ui.value.celebrate)
+        }
+
+    @Test
     fun undoPutsTheLessonsBack() =
         runTest(dispatcher) {
             val viewModel = viewModel()

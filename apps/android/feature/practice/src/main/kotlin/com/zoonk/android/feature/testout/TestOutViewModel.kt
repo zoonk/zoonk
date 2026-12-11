@@ -126,7 +126,7 @@ class TestOutViewModel(
 
     fun retryWriting() = follower.retry()
 
-    /** Goes on from the sitting as read: its saved answers, or its recorded result. */
+    /** Goes on from the sitting as read: its saved answers, or its recorded result. Reading never finishes it. */
     fun begin(sitting: TestOut) {
         val result = sitting.result
         val ui = mutableUi.value
@@ -141,7 +141,10 @@ class TestOutViewModel(
 
             ui.given == null -> {
                 shownAt = now()
+                // Every answer saved without a result: the finish didn't arrive, so it opens on its Try again.
+                if (sitting.total > 0 && sitting.answered >= sitting.total) finishFailures = 1
                 mutableUi.update { it.copy(given = sitting.answered.toInt()) }
+                publish()
             }
         }
     }

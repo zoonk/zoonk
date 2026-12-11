@@ -105,7 +105,7 @@ internal fun ChoiceQuestionsRun(
     var saved by rememberDraft()
     val pick = saved.answerFor(shown, question)
     val locked = pending || failures > 0 || sent
-    var sender by rememberSaveable { mutableStateOf<AnswerSender?>(null) }
+    var sender by rememberSaveable { mutableStateOf(if (sent) AnswerSender.Check else null) }
 
     fun send(
         by: AnswerSender,
