@@ -14,6 +14,8 @@ msgstr ""
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/components/auth-gate.tsx
 #: src/components/login-bar-link.tsx
+#: src/components/public/public-header.tsx
+#: src/components/public/public-visitor-actions.tsx
 #: src/components/public/start-lesson-button.tsx
 msgctxt "odXlk8"
 msgid "Log in"
@@ -777,7 +779,6 @@ msgid "Study"
 msgstr "Studio"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/public/public-nav-links.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
@@ -924,6 +925,7 @@ msgstr "Cosa studierai per raggiungere il tuo obiettivo e cosa comprende."
 #: src/components/auth-gate.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/pricing/plus-pricing.tsx
+#: src/components/public/public-header.tsx
 #: src/components/public/public-start-bar.tsx
 #: src/components/public/public-visitor-actions.tsx
 #: src/components/public/start-plan-link.tsx
@@ -2001,19 +2003,27 @@ msgctxt "__jpYt"
 msgid "Zoonk: tell us your goal, get your study plan"
 msgstr "Zoonk: dicci il tuo obiettivo e avrai il tuo piano di studio"
 
-#. The home page's one question. Portuguese says “objetivo” for goal.
+#. The home page's one question. <em> marks the highlighted word, drawn in the accent color. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
-#: src/app/[lang]/share-card/route.tsx
-msgctxt "AaFZIp"
-msgid "What's your goal?"
-msgstr "Qual è il tuo obiettivo?"
+msgctxt "O-0kQs"
+msgid "What's your <em>goal?</em>"
+msgstr ""
 
-#. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
 #: src/app/[lang]/(home)/page.tsx
-#: src/app/[lang]/share-card/route.tsx
-msgctxt "SBEyRG"
-msgid "learn to draw portraits"
-msgstr "imparare a disegnare ritratti"
+msgctxt "3GLH-d"
+msgid "Examples"
+msgstr ""
+
+#. The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
+#: src/app/[lang]/(home)/page.tsx
+msgctxt "LxmFpq"
+msgid "<ink>You already know what you want to learn.</ink> What to study first, what to skip and how to tell you're ready: that's the hard part. <ink>We do that part.</ink>"
+msgstr ""
+
+#: src/app/[lang]/(home)/page.tsx
+msgctxt "Mfk1bt"
+msgid "So, what's your goal?"
+msgstr ""
 
 #: src/app/[lang]/account-deleted-toast.tsx
 msgctxt "shell.H30ctc"
@@ -2550,9 +2560,22 @@ msgid "Say it again"
 msgstr "Dillo di nuovo"
 
 #: src/app/[lang]/share-card/route.tsx
+#: src/components/marketing/home-chapters.tsx
 msgctxt "lnZvgd"
 msgid "I want to"
 msgstr "Voglio"
+
+#. The home page's one question. Portuguese says “objetivo” for goal.
+#: src/app/[lang]/share-card/route.tsx
+msgctxt "AaFZIp"
+msgid "What's your goal?"
+msgstr "Qual è il tuo obiettivo?"
+
+#. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
+#: src/app/[lang]/share-card/route.tsx
+msgctxt "SBEyRG"
+msgid "learn to draw portraits"
+msgstr "imparare a disegnare ritratti"
 
 #: src/app/[lang]/study-reminders/unsubscribe/page.tsx
 msgctxt "QacXkK"
@@ -2739,6 +2762,7 @@ msgstr "Le tue prime lezioni"
 
 #. Heading on a course's page: the learner studies the course in small groups of lessons.
 #: src/components/catalog/course-plan-window.tsx
+#: src/components/marketing/home-chapters.tsx
 msgctxt "50XZFA"
 msgid "A few lessons at a time"
 msgstr "Poche lezioni alla volta"
@@ -4303,6 +4327,336 @@ msgctxt "marketing.0i9cX-"
 msgid "A hand-drawn mind map of {title}: {ideas}."
 msgstr "Mappa mentale disegnata a mano di {title}: {ideas}."
 
+#: src/components/marketing/feature-tree.tsx
+#: src/components/marketing/marketing-page.tsx
+#: src/components/marketing/solutions-index.tsx
+#: src/components/public/site-closing.tsx
+msgctxt "marketing.npIkqE"
+msgid "Start free, no account needed."
+msgstr "Inizia gratis, non serve un account."
+
+#: src/components/marketing/feature-tree.tsx
+#: src/components/marketing/features-index.tsx
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-page.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.ZXp0z1"
+msgid "Features"
+msgstr "Funzionalità"
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.IOzXX6"
+msgid "Study plans, short lessons, mistake review, spaced review, mock exams, conversation practice and more. See everything built into a Zoonk plan."
+msgstr "Piani di studio, lezioni brevi, ripasso degli errori, ripasso dilazionato, simulazioni d’esame, esercitazioni orali e molto altro. Scopri tutto quello che trovi in un piano Zoonk."
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.CYVYoI"
+msgid "Features: everything your study plan does for you | Zoonk"
+msgstr "Funzionalità: tutto quello che fa il tuo piano di studio per te | Zoonk"
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.fThFyt"
+msgid "Try one thing right now. No account needed."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.tUT7pH"
+msgid "Make my map"
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.wCRb2p"
+msgid "A mind map of"
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.eC3oN0"
+msgid "percent change"
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.b7sKA3"
+msgid "A mind map of percent change, drawn on one page."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.fWSnJE"
+msgid "A question explained step by step, as a short lesson."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.cXw8Th"
+msgid "The first lessons of a plan to become a data analyst."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.wopnk-"
+msgid "Know what to study today."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.RO1X7y"
+msgid "Today's lessons in a plan for the SAT."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.R2ESzV"
+msgid "A level result, and the lessons it lets you skip."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.WjDp-Z"
+msgid "What we understood from a file you attached."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.VC-W3F"
+msgid "An email reminder set for the time you picked."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.vmcjS_"
+msgid "Lessons you'll actually finish."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing._YPucZ"
+msgid "A lesson's question with three answers."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.rzAzHr"
+msgid "A finished lesson, with the Brain Power it earned."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.9msrtS"
+msgid "A mind map of how small an atom is, a whole lesson on one page."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.h_s6L2"
+msgid "The personal tutor answering a question about the exercise on screen."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.XwbdRz"
+msgid "The mistakes notebook, with the questions you fixed."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.aF4KXO"
+msgid "A review question from an earlier lesson."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.BkpgO4"
+msgid "See if you're ready before it counts."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.y83SIe"
+msgid "A mock exam's estimated score, overall and by subject."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.3u75Ll"
+msgid "A practice call about to start, with what to get across."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.wkNWDd"
+msgid "An essay's next step to improve, with its criteria."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.zbgelI"
+msgid "A challenge question against the Trickster."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.Gcv4Hg"
+msgid "The challenge won."
+msgstr ""
+
+#: src/components/marketing/features-index.tsx
+msgctxt "marketing.16zY-B"
+msgid "A certificate of completion with the learner's name."
+msgstr ""
+
+#. The Features page's headline. <em> marks the one highlighted word or phrase, drawn in the accent color.
+#: src/components/marketing/features-index.tsx
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.0lj9a7"
+msgid "Everything it takes to <em>finish</em> what you start."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "e7V4J9"
+msgid "Today's lessons in a plan about quantum physics, the next one ready to start."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "wopnk-"
+msgid "Know what to study today."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "oGaVq3"
+msgid "Your goal becomes a plan of short lessons, a few at a time, starting from what you already know."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "TPPQJj"
+msgid "A short test finds it"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "qu0YzO"
+msgid "From your PDF or notes"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "wSRO8d"
+msgid "At the time you pick"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "sJDJlD"
+msgid "A lesson's question with three answers to pick from."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "J7OovC"
+msgid "The personal tutor answering a question about that same exercise."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "vmcjS_"
+msgid "Lessons you'll actually finish."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "uhqLcc"
+msgid "Each one takes a few minutes and gives you something to do on every screen. Stuck? Ask about the question you're on."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "8oDYVp"
+msgid "A few minutes each"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "BSiX6m"
+msgid "Ask where you're stuck"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "_3_A0t"
+msgid "A lesson on one page"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "XeiIiU"
+msgid "Every miss comes back"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "nGHCIH"
+msgid "Before you forget it"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "v9xaB0"
+msgid "A challenge won against the Trickster, a rival along the way."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "16zY-B"
+msgid "A certificate of completion with the learner's name."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "BkpgO4"
+msgid "See if you're ready before it counts."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "1pO1Jt"
+msgid "Mock exams, conversations out loud, essays with feedback and a rival to beat. Then a certificate with your name on it."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "Kam6CV"
+msgid "Timed like the real one"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "zSECE5"
+msgid "Out loud"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "zOupXz"
+msgid "By your exam's criteria"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "XnzXh6"
+msgid "A rival to beat"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "MaP4_m"
+msgid "For each course you finish"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "tUT7pH"
+msgid "Make my map"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "wCRb2p"
+msgid "A mind map of"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "eC3oN0"
+msgid "percent change"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "b7sKA3"
+msgid "A mind map of percent change, drawn on one page."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "soqpwk"
+msgid "Or start with one thing."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "b_gCxN"
+msgid "Make a mind map of any topic, get one question explained, or see your plan before you sign up."
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "YL23TR"
+msgid "Any topic on one page"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "eWAhzs"
+msgid "Explained as a short lesson"
+msgstr ""
+
+#: src/components/marketing/home-chapters.tsx
+msgctxt "DJPPMA"
+msgid "Type a goal, see the plan"
+msgstr ""
+
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.OWvbBp"
@@ -4448,79 +4802,37 @@ msgctxt "marketing.2UV3ZI"
 msgid "A study plan from your own material."
 msgstr "Un piano di studio basato sul tuo materiale."
 
-#: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.ihH9Lx"
-msgid "Exam prep, language learning, a career change, your business, school, or any subject. Tell Zoonk your goal and it builds a plan of short lessons, a few at a time."
-msgstr "Preparazione agli esami, imparare una lingua, cambiare carriera, avviare un’attività, studiare o approfondire qualsiasi materia. Racconta a Zoonk qual è il tuo obiettivo e creerà un piano con brevi lezioni, poche alla volta."
-
-#: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.Jhe6aS"
-msgid "Solutions: one plan for whatever you're learning | Zoonk"
-msgstr "Soluzioni: un piano per qualsiasi cosa tu stia imparando | Zoonk"
-
-#: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.IOzXX6"
-msgid "Study plans, short lessons, mistake review, spaced review, mock exams, conversation practice and more. See everything built into a Zoonk plan."
-msgstr "Piani di studio, lezioni brevi, ripasso degli errori, ripasso dilazionato, simulazioni d’esame, esercitazioni orali e molto altro. Scopri tutto quello che trovi in un piano Zoonk."
-
-#: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.CYVYoI"
-msgid "Features: everything your study plan does for you | Zoonk"
-msgstr "Funzionalità: tutto quello che fa il tuo piano di studio per te | Zoonk"
-
-#. Before an example goal on a chip that writes it into the goal box.
-#: src/components/marketing/marketing-index.tsx
-#: src/components/marketing/pages/exam-prep.tsx
-#: src/components/marketing/pages/solution-hero.tsx
-#: src/components/marketing/pages/study-plan.tsx
-#: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.xRpMXP"
-msgid "Try:"
-msgstr "Prova:"
-
-#: src/components/marketing/marketing-index.tsx
 #: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-page.tsx
-msgctxt "marketing.asqGnV"
-msgid "Solutions"
-msgstr "Soluzioni"
-
-#: src/components/marketing/marketing-index.tsx
-#: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-page.tsx
-msgctxt "marketing.ZXp0z1"
-msgid "Features"
-msgstr "Funzionalità"
-
-#: src/components/marketing/marketing-menus.tsx
-msgctxt "marketing.rbrahO"
-msgid "Close"
-msgstr "Chiudi"
-
-#: src/components/marketing/marketing-menus.tsx
-msgctxt "marketing.5kB7t9"
-msgid "All solutions"
-msgstr "Tutte le soluzioni"
-
-#: src/components/marketing/marketing-menus.tsx
-msgctxt "marketing.5Wwopw"
-msgid "Pricing"
-msgstr "Prezzi"
-
-#: src/components/marketing/marketing-menus.tsx
-msgctxt "marketing.6i7R4y"
-msgid "All features"
-msgstr "Tutte le funzionalità"
-
-#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.tKMlOc"
 msgid "Menu"
 msgstr "Menu"
 
 #: src/components/marketing/marketing-menus.tsx
-msgctxt "marketing.R85gsW"
-msgid "Courses"
-msgstr "Corsi"
+#: src/components/marketing/marketing-page.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.asqGnV"
+msgid "Solutions"
+msgstr "Soluzioni"
+
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.5Wwopw"
+msgid "Pricing"
+msgstr "Prezzi"
+
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.5kB7t9"
+msgid "All solutions"
+msgstr "Tutte le soluzioni"
+
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.6i7R4y"
+msgid "All features"
+msgstr "Tutte le funzionalità"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.YP4JKT"
@@ -4588,16 +4900,12 @@ msgctxt "marketing.AEVnV_"
 msgid "School and college"
 msgstr "Scuola e università"
 
+#. The Solutions page's headline: any goal begins with one sentence the visitor types. <em> marks the highlighted phrase.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.DCFJPI"
-msgid "Everything your plan does for you."
-msgstr "Tutto quello che il tuo piano fa per te."
-
-#. The Solutions page's headline, above the goal box and its examples.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.9zLpJ_"
-msgid "What do you want to learn?"
-msgstr "Cosa vuoi imparare?"
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.bCZ8zl"
+msgid "Every goal starts with <em>one sentence.</em>"
+msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.wxncZC"
@@ -4621,9 +4929,9 @@ msgid "Challenges"
 msgstr "Sfide"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.DZ-bDs"
-msgid "Talk through real situations, out loud"
-msgstr "Parla ad alta voce in situazioni reali"
+msgctxt "marketing.ubnQUt"
+msgid "Real situations, out loud"
+msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.4e70Tf"
@@ -4631,9 +4939,9 @@ msgid "Conversation practice"
 msgstr "Esercitazione orale"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.P2D674"
-msgid "A lesson or a chapter on one page"
-msgstr "Una lezione o un capitolo in una sola pagina"
+msgctxt "marketing.HS5GWM"
+msgid "A whole lesson or chapter on one page"
+msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.Z9Sg5E"
@@ -4674,14 +4982,20 @@ msgid "Personal tutor"
 msgstr "Tutor personale"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.O5HcCp"
-msgid "A few minutes, something to do on each screen"
-msgstr "Pochi minuti, qualcosa da fare a ogni schermata"
+msgctxt "marketing.re1yrk"
+msgid "A few minutes, with something to do on every screen"
+msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.KML7BU"
 msgid "Short lessons"
 msgstr "Lezioni brevi"
+
+#. Short lessons' one line in the Features menu, where it must fit one line: each screen of a lesson asks the learner to do something.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.Sn7tku"
+msgid "Something to do on every screen"
+msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.VfZo1_"
@@ -4704,9 +5018,9 @@ msgid "Spaced review"
 msgstr "Ripasso dilazionato"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.3pJBAv"
-msgid "A few lessons at a time, as often as you like"
-msgstr "Poche lezioni alla volta, tutte le volte che vuoi"
+msgctxt "marketing.i6pnbD"
+msgid "The next few lessons, always ready"
+msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.XrXXG_"
@@ -4734,9 +5048,9 @@ msgid "Writing feedback"
 msgstr "Commenti sui temi"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.L5Z0zk"
-msgid "A plan built from your PDF, notes or syllabus"
-msgstr "Un piano creato dai tuoi PDF, appunti o programma d’esame"
+msgctxt "marketing.7tN02d"
+msgid "A plan built from your PDF or notes"
+msgstr ""
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.b9h2qd"
@@ -4761,39 +5075,44 @@ msgctxt "marketing.featureGroupPractice"
 msgid "Practice"
 msgstr "Esercizi"
 
-#. A free tool's name in the menu: it makes a mind map from a topic or the visitor's notes.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.cgmLQQ"
+msgid "Any topic, drawn on one page"
+msgstr ""
+
+#. A tool's name in the menu: it makes a mind map from a topic or the visitor's notes, with no account.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.UI6Meu"
 msgid "Mind map maker"
 msgstr "Creatore di mappe mentali"
 
-#. A free tool's name in the menu: the visitor asks a question or sends a photo of a page and gets it explained.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.HhU8bi"
+msgid "One question, explained as a short lesson"
+msgstr ""
+
+#. A tool's name in the menu: the visitor asks a question or sends a photo of a page and gets it explained.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.iPfRms"
 msgid "Ask a question"
 msgstr "Fai una domanda"
 
-#. A free tool's name in the menu: it makes a study plan from the visitor's goal.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.UxDrPx"
+msgid "Type a goal and see the plan"
+msgstr ""
+
+#. A tool's name in the menu: it makes a study plan from the visitor's goal.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.G92IyR"
 msgid "Study plan maker"
 msgstr "Creatore di piani di studio"
 
-#. A group in the Features menu and the footer: tools a visitor can use right away, free, without an account.
+#. A group in the Features menu and the footer: tools a visitor can use right away, without an account.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.-FjR0V"
-msgid "Free tools"
-msgstr "Strumenti gratuiti"
-
-#: src/components/marketing/marketing-page.tsx
-msgctxt "marketing.npIkqE"
-msgid "Start free, no account needed."
-msgstr "Inizia gratis, non serve un account."
-
-#: src/components/marketing/marketing-page.tsx
-msgctxt "marketing.AaFZIp"
-msgid "What's your goal?"
-msgstr "Qual è il tuo obiettivo?"
+msgctxt "marketing.nUT0Lv"
+msgid "Tools"
+msgstr ""
 
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.iES0bT"
@@ -4810,6 +5129,18 @@ msgstr "Vedi anche"
 msgctxt "marketing.AhtRHB"
 msgid "Explore the features"
 msgstr "Esplora le funzionalità"
+
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/solutions-index.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "Voglio"
+
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.rbrahO"
+msgid "Close"
+msgstr "Chiudi"
 
 #. Under a picture of the app on a public page: says the picture is an example, then what it shows, such as “Example · Physics”.
 #: src/components/marketing/marketing-stage.tsx
@@ -5240,6 +5571,15 @@ msgctxt "marketing.bfEXz9"
 msgid "Tell Zoonk your exam. It puts everything on it into a study plan, what counts most first, brings your mistakes back and times practice exams like the real one. Start free."
 msgstr "Dì a Zoonk qual è il tuo esame. Inserisce tutto quello che prevede in un piano di studio, partendo dagli argomenti che contano di più, ripropone gli errori e organizza le simulazioni a tempo come l’esame vero. Inizia gratis."
 
+#. Before an example goal on a chip that writes it into the goal box.
+#: src/components/marketing/pages/exam-prep.tsx
+#: src/components/marketing/pages/solution-hero.tsx
+#: src/components/marketing/pages/study-plan.tsx
+#: src/components/marketing/pages/your-own-material.tsx
+msgctxt "marketing.xRpMXP"
+msgid "Try:"
+msgstr "Prova:"
+
 #. {exams} lists exams people in the reader's country study for.
 #: src/components/marketing/pages/exam-prep.tsx
 msgctxt "marketing.KGy1QY"
@@ -5541,9 +5881,9 @@ msgid "A page to look over, and reviews to go with it."
 msgstr "Una pagina da rivedere, con i ripassi inclusi."
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.CoAiCR"
-msgid "A free mind map maker: type a topic or add your notes, a PDF or a photo of a page, and get a drawn mind map to download or share. No account needed."
-msgstr "Crea gratis una mappa mentale: scegli un argomento o aggiungi i tuoi appunti, un PDF o la foto di una pagina. Ottieni una mappa da scaricare o condividere. Non serve un account."
+msgctxt "marketing.jXg59v"
+msgid "A mind map maker: type a topic or add your notes, a PDF or a photo of a page, and get a drawn mind map to download or share. No account needed."
+msgstr ""
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.fbyjXy"
@@ -5566,9 +5906,9 @@ msgid "Are my files private?"
 msgstr "I miei file sono privati?"
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.QINHnR"
-msgid "Free mind map maker, from any topic or your notes | Zoonk"
-msgstr "Creatore gratuito di mappe mentali da qualsiasi argomento o dai tuoi appunti | Zoonk"
+msgctxt "marketing.ir72G6"
+msgid "Mind map maker, from any topic or your notes | Zoonk"
+msgstr ""
 
 #. Describes a picture of the app for screen readers: the mistakes notebook.
 #: src/components/marketing/pages/mistake-review.tsx
@@ -5951,9 +6291,9 @@ msgid "A lesson on percent change"
 msgstr "Una lezione sulla variazione percentuale"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.8RO9g_"
-msgid "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. Free, no account needed."
-msgstr "Fai qualsiasi domanda o invia la foto di una pagina: ricevi una spiegazione con una lezione veloce e un’attività in ogni schermata. Gratis, senza account."
+msgctxt "marketing.g-4kKT"
+msgid "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. No account needed."
+msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.wJbacb"
@@ -6278,6 +6618,71 @@ msgctxt "marketing.tyem9A"
 msgid "Your own material: a study plan from your PDFs and notes | Zoonk"
 msgstr "Il tuo materiale: un piano di studio dai tuoi PDF e appunti | Zoonk"
 
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.ihH9Lx"
+msgid "Exam prep, language learning, a career change, your business, school, or any subject. Tell Zoonk your goal and it builds a plan of short lessons, a few at a time."
+msgstr "Preparazione agli esami, imparare una lingua, cambiare carriera, avviare un’attività, studiare o approfondire qualsiasi materia. Racconta a Zoonk qual è il tuo obiettivo e creerà un piano con brevi lezioni, poche alla volta."
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.Jhe6aS"
+msgid "Solutions: one plan for whatever you're learning | Zoonk"
+msgstr "Soluzioni: un piano per qualsiasi cosa tu stia imparando | Zoonk"
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.LUJbQk"
+msgid "A lesson step that joins two tables with SQL, and its result."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.WLyns7"
+msgid "What the job asks for, in order, minus what you already know. A certificate for each course you finish."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.EbabGD"
+msgid "A mock exam's questions to go over, the missed one first."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.tzDXdh"
+msgid "Everything on your exam in one plan, and a mock exam that shows what to go over."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.ziY6WJ"
+msgid "A lesson step with a chart of where a business's first customers came from."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.e8-hVg"
+msgid "One step at a time, with examples from businesses like yours and answers about your own."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.fSzPGg"
+msgid "A practice call in Spanish about to start, with what to get across."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.xRBSzr"
+msgid "The words for the situations you'll be in, and someone to say them to first."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.SsO8QG"
+msgid "Start from what you'd wonder about and learn it a few minutes at a time."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.0ZaXlP"
+msgid "What we understood from class notes a student attached."
+msgstr ""
+
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.QE3CpN"
+msgid "Attach your notes, slides or syllabus, and the plan follows your class."
+msgstr ""
+
 #. On the Free card, in the button's place, for a learner who has Plus: everything listed on this card is part of what they already have.
 #: src/components/pricing/free-plan.tsx
 msgctxt "gptbpf"
@@ -6568,19 +6973,9 @@ msgid "become a data analyst"
 msgstr "Diventare analista dei dati"
 
 #: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "Voglio"
-
-#: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"
 msgstr "Crea il mio piano"
-
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.3GLH-d"
-msgid "Examples"
-msgstr "Esempi"
 
 #: src/components/public/legal-company-number.tsx
 msgctxt "JEU0mM"
@@ -6613,6 +7008,16 @@ msgid "Search for {words}"
 msgstr "Cerca {words}"
 
 #: src/components/public/public-footer.tsx
+msgctxt "asqGnV"
+msgid "Solutions"
+msgstr "Soluzioni"
+
+#: src/components/public/public-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr "© {year} Zoonk"
+
+#: src/components/public/public-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Piè di pagina"
@@ -6628,29 +7033,6 @@ msgctxt "xkr-zo"
 msgid "Terms"
 msgstr "Termini"
 
-#: src/components/public/public-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "asqGnV"
-msgid "Solutions"
-msgstr "Soluzioni"
-
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "ZXp0z1"
-msgid "Features"
-msgstr "Funzionalità"
-
-#. A line in the site's footer: the native apps aren't out yet.
-#: src/components/public/public-footer.tsx
-msgctxt "sUbK6C"
-msgid "iPhone and Android apps, coming soon."
-msgstr "App per iPhone e Android, in arrivo."
-
 #: src/components/public/questions-heading.tsx
 msgctxt "uUjwhB"
 msgid "Common questions"
@@ -6660,6 +7042,11 @@ msgstr "Domande frequenti"
 msgctxt "vtHw2p"
 msgid "Still have questions? <link>Ask us</link>."
 msgstr "Hai ancora domande? <link>Chiedi a noi</link>."
+
+#: src/components/public/site-closing.tsx
+msgctxt "marketing.AaFZIp"
+msgid "What's your goal?"
+msgstr "Qual è il tuo obiettivo?"
 
 #: src/components/public/start-free-note.tsx
 msgctxt "iES0bT"
@@ -6793,9 +7180,9 @@ msgid "Make your own"
 msgstr "Crea la tua mappa"
 
 #: src/components/tools/tool-heroes.tsx
-msgctxt "marketing.X1wOZD"
-msgid "Free, no account needed."
-msgstr "Gratis, senza bisogno di un account."
+msgctxt "marketing.1aiBvA"
+msgid "No account needed."
+msgstr ""
 
 #: src/components/tools/tool-heroes.tsx
 msgctxt "marketing.kVtucC"
