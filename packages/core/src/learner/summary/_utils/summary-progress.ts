@@ -1,7 +1,7 @@
 import { type Subscription, type UserLearningProfile } from "@zoonk/db";
 import { calculateBeltLevel } from "@zoonk/utils/belt-level";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone,getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getUsageResets } from "../../../entitlements/_utils/usage-periods";
 import { resolveProfileBuddy } from "../../../profile/default-buddy";
 import { projectPersistedEnergy } from "../../../progress/energy";

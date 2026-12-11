@@ -6,7 +6,7 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
-import { getDateInTimeZone,getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
