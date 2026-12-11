@@ -141,9 +141,13 @@ fun ExamOptionChecks(
             choice.options.mapNotNull { option ->
                 val pick = option.fixedPick
                 when {
-                    pick != null && pick.size > 1 ->
+                    pick != null && pick.size > 1 -> {
                         Choice(option.name, pick.joinToString(" + ") { labelOf(it) }).takeIf { pick.first() == option.name }
-                    else -> Choice(option.name, labelOf(option.name), description = fillsAll.takeIf { pick != null })
+                    }
+
+                    else -> {
+                        Choice(option.name, labelOf(option.name), description = fillsAll.takeIf { pick != null })
+                    }
                 }
             },
         value = value,
