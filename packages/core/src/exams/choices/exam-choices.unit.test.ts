@@ -5,14 +5,17 @@ import {
   BIOLOGY,
   CHEMISTRY,
   EXANI_STRUCTURE,
+  EXPERIMENTAL,
   LAW,
   MODULES,
   PREMED,
+  SOCIAL,
 } from "./_test-utils/choice-blueprint";
 import { findChosenOptions, listChoiceGroups, listCountedSubjects } from "./choice-groups";
 import { listExamChoiceViews } from "./exam-choice-views";
 import {
   type ExamPicks,
+  NO_EXAM_PICKS,
   findPartAreas,
   listUnchosenSubjects,
   toChosenStructure,
@@ -181,9 +184,17 @@ describe(findChosenOptions, () => {
 
   it("takes up to as many options as candidates take, in the notice's order", () => {
     expect(modules([CHEMISTRY, BIOLOGY])).toStrictEqual([BIOLOGY, CHEMISTRY]);
-    expect(modules([PREMED])).toStrictEqual([PREMED]);
+    expect(modules([BIOLOGY])).toStrictEqual([BIOLOGY]);
     expect(modules([BIOLOGY, CHEMISTRY, LAW])).toBeNull();
     expect(modules([BIOLOGY, "Medicina"])).toBeNull();
+  });
+
+  it("takes an option that fills every place alone, and options taken together only as a pair", () => {
+    expect(modules([PREMED])).toStrictEqual([PREMED]);
+    expect(modules([PREMED, BIOLOGY])).toBeNull();
+    expect(modules([SOCIAL, EXPERIMENTAL])).toStrictEqual([EXPERIMENTAL, SOCIAL]);
+    expect(modules([EXPERIMENTAL])).toBeNull();
+    expect(modules([EXPERIMENTAL, BIOLOGY])).toBeNull();
   });
 });
 
@@ -202,6 +213,37 @@ describe("an exam whose candidates take two of its modules", () => {
     );
 
     expect(listChoiceGroups({ ...EXANI, subjects: two })).toStrictEqual([]);
+  });
+
+  it("counts a module that fills both places alone while nothing is picked, when the notice lists it first", () => {
+    const first = [
+      ...EXANI.subjects.filter((item) => item.name === PREMED),
+      ...EXANI.subjects.filter((item) => item.name !== PREMED),
+    ];
+
+    expect(
+      listCountedSubjects({ ...EXANI, subjects: first })
+        .filter((item) => item.choiceGroup)
+        .map((item) => item.name),
+    ).toStrictEqual([PREMED]);
+  });
+
+  it("keeps a module taken only in a pair a pick of the pair when the learner studies part of the exam", () => {
+    const studied = { examChoices: [], examSubjects: [BIOLOGY, LAW, SOCIAL] };
+    const [view] = listExamChoiceViews({ picks: studied, structure: EXANI });
+
+    expect(view?.options.find((option) => option.name === SOCIAL)?.fixedPick).toStrictEqual([
+      EXPERIMENTAL,
+      SOCIAL,
+    ]);
+
+    const premedAndBiology = { examChoices: [], examSubjects: [PREMED, BIOLOGY] };
+
+    expect(
+      listExamChoiceViews({ picks: premedAndBiology, structure: EXANI }).map((item) =>
+        item.options.map((option) => option.name),
+      ),
+    ).toStrictEqual([[BIOLOGY, PREMED]]);
   });
 
   it("is the exam with the picked modules only", () => {
@@ -335,5 +377,91 @@ describe(findPartAreas, () => {
     expect(
       findPartAreas({ areas: ["Língua Inglesa", "Matemática"], structure: enem }),
     ).toStrictEqual(new Map());
+  });
+});
+
+function paper(day: number, kind: string, name: string) {
+  return { day, kind, minutes: 210, name, questions: null };
+}
+
+function waitingDays(structure: ExamStructure) {
+  return toChosenStructure({ picks: NO_EXAM_PICKS, structure }).mock?.sections.map((section) => [
+    section.day,
+    section.name,
+    section.questions,
+  ]);
+}
+
+describe("an exam in phases with a language to pick", () => {
+  const LANGUAGE = "Idioma adicional";
+  const LANGUAGE_PAPER = "Prova escrita de Língua Espanhola ou Língua Francesa";
+  const phases = { group: "Segunda Fase", otherGroups: ["Primeira Fase"] };
+  const PAPERS = ["Língua Portuguesa", "História do Brasil", "Economia", "Direito"];
+
+  function cacd(objective: { day: number; name: string }[]) {
+    return examStructureSchema.parse({
+      formats: enem.formats,
+      mock: {
+        adaptive: false,
+        citations: [],
+        order: null,
+        scoring: { description: "", method: "raw" },
+        sections: [
+          ...objective.map(({ day, name }) => paper(day, "objective", name)),
+          ...PAPERS.map((name, index) => paper(index + 2, "written", `Prova escrita de ${name}`)),
+          paper(5, "written", LANGUAGE_PAPER),
+        ],
+        timeLimitMinutes: null,
+        totalQuestions: 240,
+      },
+      rules: [],
+      subjects: [
+        ...PAPERS.map((name) => subject(name, null, phases)),
+        subject("História Mundial", null, { group: "Primeira Fase" }),
+        subject("Língua Espanhola", null, { choiceGroup: LANGUAGE, group: "Segunda Fase" }),
+        subject("Língua Francesa", null, { choiceGroup: LANGUAGE, group: "Segunda Fase" }),
+      ],
+    });
+  }
+
+  const WRITTEN_DAYS = [
+    [2, "Prova escrita de Língua Portuguesa", null],
+    [3, "Prova escrita de História do Brasil", null],
+    [4, "Prova escrita de Economia", null],
+    [5, "Prova escrita de Direito", null],
+  ];
+
+  it("keeps every day before the language is picked, however the reading names the first phase", () => {
+    expect(waitingDays(cacd([{ day: 1, name: "Prova objetiva da Primeira Fase" }]))).toStrictEqual([
+      [1, "Prova objetiva da Primeira Fase", 240],
+      ...WRITTEN_DAYS,
+    ]);
+
+    expect(
+      waitingDays(
+        cacd([
+          { day: 1, name: "Primeiro período da Prova Objetiva" },
+          { day: 1, name: "Segundo período da Prova Objetiva" },
+        ]),
+      ),
+    ).toStrictEqual([
+      [1, "Primeiro período da Prova Objetiva", 120],
+      [1, "Segundo período da Prova Objetiva", 120],
+      ...WRITTEN_DAYS,
+    ]);
+  });
+
+  it("keeps only the phase a learner prepares, even one the reading's sections don't name", () => {
+    const structure = cacd([
+      { day: 1, name: "Primeiro período da Prova Objetiva" },
+      { day: 1, name: "Segundo período da Prova Objetiva" },
+    ]);
+
+    const secondPhase = toChosenStructure({
+      picks: { examChoices: [], examSubjects: ["Segunda Fase"] },
+      structure,
+    });
+
+    expect(secondPhase.mock?.sections.map((section) => section.day)).toStrictEqual([2, 3, 4, 5]);
   });
 });

@@ -54,31 +54,102 @@ function toWholeLines({
   });
 }
 
-export function choiceFacts({ documents, extraction, found }: FactSource): FactEntry[] {
-  return extraction.choiceGroups.flatMap((group, index) =>
-    toFacts({
-      claims: [
-        {
-          id: `choiceGroups.${index}`,
-          statement: `Each candidate takes ${group.take} of the options of "${group.name}"`,
-        },
-      ],
-      documents,
-      passages: toPartPassages({
-        found,
-        name: group.name,
-        own: toWholeLines({ documents, passages: group.passages }),
-      }),
-    }),
+function describeFixedPick({ group, options }: { group: string; options: string[] }): string {
+  const list = new Intl.ListFormat("en", { type: "conjunction" }).format(
+    options.map((option) => `"${option}"`),
   );
+
+  return options.length === 1
+    ? `A candidate who takes ${list} takes no other option of "${group}"`
+    : `${list} are taken only together, and with no other option of "${group}"`;
 }
 
+/** A fixed pick cites its own passages and each of its options', since a line can name them only as "these two". */
+function toFixedPickPassages({
+  extraction,
+  found,
+  group,
+  pick,
+}: Pick<FactSource, "extraction" | "found"> & {
+  group: Extraction["choiceGroups"][number];
+  pick: Extraction["choiceGroups"][number]["fixedPicks"][number];
+}): Passage[] {
+  const options = extraction.subjects.filter((subject) => pick.options.includes(subject.name));
+
+  return uniquePassages([
+    ...toPartPassages({ found, name: group.name, own: pick.passages }),
+    ...options.flatMap((option) =>
+      toPartPassages({ found, name: option.name, own: option.passages }),
+    ),
+  ]);
+}
+
+/**
+ * A choice where one option fills every place alone states that exception, since a passage that
+ * names it contradicts "each candidate takes two"; it cites the exception's passages too, since a
+ * claim that adds what its passages don't say fails the other way.
+ */
+function countFacts({
+  documents,
+  extraction,
+  found,
+  group,
+  index,
+}: FactSource & { group: Extraction["choiceGroups"][number]; index: number }): FactEntry[] {
+  const lone = group.fixedPicks.filter((pick) => pick.options.length < group.take);
+
+  const own = toPartPassages({
+    found,
+    name: group.name,
+    own: toWholeLines({ documents, passages: group.passages }),
+  });
+
+  const statement =
+    lone.length > 0
+      ? `Each candidate's test has ${group.take} places for the options of "${group.name}", which an option can fill alone`
+      : `Each candidate takes ${group.take} of the options of "${group.name}"`;
+
+  return toFacts({
+    claims: [{ id: `choiceGroups.${index}`, statement }],
+    documents,
+    passages: uniquePassages([
+      ...own,
+      ...lone.flatMap((pick) => toFixedPickPassages({ extraction, found, group, pick })),
+    ]),
+  });
+}
+
+export function choiceFacts({ documents, extraction, found }: FactSource): FactEntry[] {
+  return extraction.choiceGroups.flatMap((group, index) => [
+    ...countFacts({ documents, extraction, found, group, index }),
+    ...group.fixedPicks.flatMap((pick, pickIndex) =>
+      toFacts({
+        claims: [
+          {
+            id: `choiceGroups.${index}.fixedPicks.${pickIndex}`,
+            statement: describeFixedPick({ group: group.name, options: pick.options }),
+          },
+        ],
+        documents,
+        passages: toFixedPickPassages({ extraction, found, group, pick }),
+      }),
+    ),
+  ]);
+}
+
+/** Each kept count, with the fixed picks the check kept; reading them needs the count. */
 export function toChoiceGroups({ extraction, kept }: { extraction: Extraction; kept: KeptFacts }) {
-  return extraction.choiceGroups.flatMap((group, index) =>
-    kept.has(`choiceGroups.${index}`) && group.take > 1
-      ? [{ name: group.name, take: group.take }]
-      : [],
-  );
+  return extraction.choiceGroups.flatMap((group, index) => {
+    if (!kept.has(`choiceGroups.${index}`) || group.take <= 1) {
+      return [];
+    }
+
+    const fixedPicks = group.fixedPicks.flatMap((pick, pickIndex) =>
+      kept.has(`choiceGroups.${index}.fixedPicks.${pickIndex}`) ? [pick.options] : [],
+    );
+
+    return [{ ...(fixedPicks.length > 0 && { fixedPicks }), name: group.name, take: group.take }];
+  });
 }
 
 /**

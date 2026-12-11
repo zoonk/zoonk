@@ -2,22 +2,29 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getAnswersSql } from "@/data/stats/_utils/answer-accuracy";
 import { type RateTrendRow, toRateTrendPoint } from "@/data/stats/_utils/rate-trend";
-import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 export const getAccuracyRateTrend = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod) => {
-    const dateBucketSql = getStatsDateBucketSql({ date: sql`answers.answered_at`, period });
+  async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
+    const range = getZonedRange({ end, start, timeZone });
+
+    const dateBucketSql = getStatsTimestampBucketSql({
+      column: sql`answers.answered_at`,
+      period,
+      timeZone,
+    });
 
     const results = await prisma.$queryRaw<RateTrendRow[]>`
       SELECT
         ${dateBucketSql} AS date,
         SUM(answers.correct) AS numerator,
         SUM(answers.correct + answers.incorrect) AS denominator
-      FROM (${getAnswersSql({ end, start })}) answers
-      GROUP BY ${dateBucketSql}
-      ORDER BY ${dateBucketSql} ASC
+      FROM (${getAnswersSql(range)}) answers
+      GROUP BY 1
+      ORDER BY 1 ASC
     `;
 
     return results.map((row) => toRateTrendPoint(row));

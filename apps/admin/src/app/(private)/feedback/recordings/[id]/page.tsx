@@ -8,6 +8,7 @@ import { ClipPlayer } from "@/components/clip-player";
 import { MainActionBar } from "@/components/main-action-bar";
 import { getDisputedRecording } from "@/data/disputed-recordings/get-disputed-recording";
 import { listDisputedRecordings } from "@/data/disputed-recordings/list-disputed-recordings";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { readQueryParam } from "@/lib/query-param";
@@ -59,6 +60,7 @@ async function RecordingContent({
   params,
   searchParams,
 }: Pick<PageProps<"/feedback/recordings/[id]">, "params" | "searchParams">) {
+  const timeZone = await getAdminTimeZone();
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
   if (!isUuid(id)) {
@@ -75,10 +77,13 @@ async function RecordingContent({
     <AdminDetailHeader
       facts={[
         languageName(take.language),
-        `Disputed ${formatDate(take.disputedAt)}`,
+        `Disputed ${formatDate(take.disputedAt, { timeZone })}`,
         `Deleted in ${formatDaysLeft(take.expiresAt, now).toLowerCase()}`,
         take.labeled &&
-          [`Labeled ${formatDate(take.labeled.labeledAt)}`, take.labeled.labeledBy?.name]
+          [
+            `Labeled ${formatDate(take.labeled.labeledAt, { timeZone })}`,
+            take.labeled.labeledBy?.name,
+          ]
             .filter(Boolean)
             .join(" by "),
       ]}

@@ -5,7 +5,11 @@ import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-doc
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { type BlueprintReading } from "./extract-blueprint-step";
 
-/** Each heading's official share of its subject, read from the reading's own documents. */
+/**
+ * Each heading's official share of its subject or scored part, read from the reading's own
+ * documents. Copied from the text when it's readable, which the shares' check compares with.
+ * `unkept` says, by number and counts, why shares the read named for a subject or part weren't kept.
+ */
 export async function readDomainSharesStep({
   analytics,
   background,
@@ -18,15 +22,15 @@ export async function readDomainSharesStep({
   exam: string;
   reading: BlueprintReading;
   sourceIds: string[];
-}): Promise<BlueprintReading> {
+}): Promise<{ reading: BlueprintReading; unkept: string[] }> {
   "use step";
   const subjects = listShareSubjects(reading.content);
 
   if (subjects.length === 0) {
-    return reading;
+    return { reading, unkept: [] };
   }
 
-  const documents = await loadSourceDocuments(sourceIds);
+  const documents = await loadSourceDocuments(sourceIds, { preferText: true });
 
   const { data } = await findDomainShares({
     analytics,
@@ -36,11 +40,11 @@ export async function readDomainSharesStep({
     subjects,
   });
 
-  const content = applyDomainShares({
+  const { content, unkept } = applyDomainShares({
     content: reading.content,
     documents: documents.map((document) => ({ sourceId: document.id, text: document.text })),
     findings: data,
   });
 
-  return { ...reading, content };
+  return { reading: { ...reading, content }, unkept };
 }

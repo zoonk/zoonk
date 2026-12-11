@@ -224,9 +224,19 @@ const mockConditionsSchema = z.object({
   totalQuestions: z.number().int().nullable(),
 });
 
+const fixedPicksSchema = z
+  .array(z.array(z.string()).min(1))
+  .optional()
+  .meta({
+    description:
+      "Options taken only as a candidate's whole pick, each list one such pick: an option that alone fills every place, or options taken only together and with no other; absent when every option combines with any other",
+  });
+
 export const examStructureSchema = z.object({
   choiceGroups: z
-    .array(z.object({ name: z.string(), take: z.number().int().min(2) }))
+    .array(
+      z.object({ fixedPicks: fixedPicksSchema, name: z.string(), take: z.number().int().min(2) }),
+    )
     .optional()
     .meta({
       description:
@@ -299,6 +309,7 @@ type BlueprintSubject = z.infer<typeof blueprintSubjectSchema>;
 
 export type BlueprintTopicGroup = NonNullable<BlueprintSubject["topicGroups"]>[number];
 export type PartNumbers = NonNullable<BlueprintSubject["partNumbers"]>[number];
+export type PartShare = NonNullable<BlueprintSubject["partShares"]>[number];
 
 export type Citation = z.infer<typeof citationSchema>;
 export type ExamStructure = z.infer<typeof examStructureSchema>;

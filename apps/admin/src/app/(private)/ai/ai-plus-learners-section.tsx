@@ -4,10 +4,12 @@ import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminUserCell } from "@/components/admin-user-cell";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
 import { type PlusBilling, listPlusLearnerCosts } from "@/data/ai/list-plus-learner-costs";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatUsd } from "@/lib/ai-format";
 import { formatDay } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { CpuIcon, CrownIcon, TrendingUpIcon, TriangleAlertIcon } from "lucide-react";
 
 type PlusLearners = Awaited<ReturnType<typeof listPlusLearnerCosts>>;
@@ -204,10 +206,11 @@ function LearnerRow({ learner }: { learner: PlusLearner }) {
 }
 
 export async function AiPlusLearnersSection() {
-  const { learners, prices, since } = await listPlusLearnerCosts();
+  const timeZone = await getAdminTimeZone();
+  const { learners, prices, since } = await listPlusLearnerCosts(timeZone);
   const spenders = learners.filter((learner) => learner.calls > 0).slice(0, LEARNER_ROWS);
 
-  const sinceLabel = formatDay(since, { year: false });
+  const sinceLabel = formatDay(getDateInTimeZone({ date: since, timeZone }), { year: false });
 
   return (
     <div className="flex flex-col gap-10">

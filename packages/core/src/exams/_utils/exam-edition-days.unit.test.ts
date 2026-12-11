@@ -77,7 +77,12 @@ function datesOf(result: ReturnType<typeof getExamEditionDays>) {
 
 describe(getExamEditionDays, () => {
   it("uses the notice's own days for the year it was published for", () => {
-    const result = getExamEditionDays({ edition: ENEM_2026, examYear: 2026, from: "2026-09-28" });
+    const result = getExamEditionDays({
+      edition: ENEM_2026,
+      examYear: 2026,
+      from: "2026-09-28",
+      sittingDays: 1,
+    });
 
     expect(result).toMatchObject({ estimated: false });
 
@@ -88,7 +93,12 @@ describe(getExamEditionDays, () => {
   });
 
   it("estimates another year from the same week and weekday, keeping labels and start times", () => {
-    const result = getExamEditionDays({ edition: ENEM_2026, examYear: 2028, from: "2026-09-28" });
+    const result = getExamEditionDays({
+      edition: ENEM_2026,
+      examYear: 2028,
+      from: "2026-09-28",
+      sittingDays: 1,
+    });
 
     expect(result.estimated).toBe(true);
 
@@ -102,15 +112,17 @@ describe(getExamEditionDays, () => {
     const camara = edition({ days: [{ date: "2027-01-17", label: "Provas" }], year: 2026 });
 
     expect(
-      getExamEditionDays({ edition: camara, examYear: 2027, from: "2026-10-05" }),
+      getExamEditionDays({ edition: camara, examYear: 2027, from: "2026-10-05", sittingDays: 1 }),
     ).toMatchObject({ days: [{ date: "2027-01-17", label: "Provas" }], estimated: false });
 
     expect(
-      getExamEditionDays({ edition: camara, examYear: 2026, from: "2026-10-05" }),
+      getExamEditionDays({ edition: camara, examYear: 2026, from: "2026-10-05", sittingDays: 1 }),
     ).toMatchObject({ days: [{ date: "2027-01-17" }], estimated: false });
 
     expect(
-      datesOf(getExamEditionDays({ edition: camara, examYear: 2028, from: "2026-10-05" })),
+      datesOf(
+        getExamEditionDays({ edition: camara, examYear: 2028, from: "2026-10-05", sittingDays: 1 }),
+      ),
     ).toStrictEqual(["2028-01-16"]);
   });
 
@@ -118,19 +130,55 @@ describe(getExamEditionDays, () => {
     const undated = edition({ days: [{ date: "2026-11-08" }], year: null });
 
     expect(
-      getExamEditionDays({ edition: undated, examYear: 2026, from: "2026-09-28" }),
+      getExamEditionDays({ edition: undated, examYear: 2026, from: "2026-09-28", sittingDays: 1 }),
     ).toMatchObject({ estimated: false });
 
     expect(
-      datesOf(getExamEditionDays({ edition: undated, examYear: 2027, from: "2026-09-28" })),
+      datesOf(
+        getExamEditionDays({
+          edition: undated,
+          examYear: 2027,
+          from: "2026-09-28",
+          sittingDays: 1,
+        }),
+      ),
     ).toStrictEqual(["2027-11-14"]);
+  });
+
+  it("starts a date with several papers at its first known time, naming every paper", () => {
+    const bac = edition({
+      days: [
+        { date: "2027-06-21", label: "Grand oral" },
+        { date: "2027-06-21", label: "Mathématiques", startTime: "14:00" },
+        { date: "2027-06-21", label: "Philosophie", startTime: "08:00" },
+      ],
+      year: 2027,
+    });
+
+    const { days } = getExamEditionDays({
+      edition: bac,
+      examYear: 2027,
+      from: "2027-01-01",
+      sittingDays: 1,
+    });
+
+    expect(days.map(({ label, startTime }) => ({ label, startTime }))).toStrictEqual([
+      { label: "Philosophie; Mathématiques; Grand oral", startTime: "08:00" },
+    ]);
   });
 
   it("keeps the days of one sitting together, even across a month's weeks", () => {
     const weekend = edition({ days: [{ date: "2026-02-28" }, { date: "2026-03-01" }], year: 2026 });
 
     expect(
-      datesOf(getExamEditionDays({ edition: weekend, examYear: 2027, from: "2026-01-01" })),
+      datesOf(
+        getExamEditionDays({
+          edition: weekend,
+          examYear: 2027,
+          from: "2026-01-01",
+          sittingDays: 1,
+        }),
+      ),
     ).toStrictEqual(["2027-02-27", "2027-02-28"]);
   });
 
@@ -138,7 +186,9 @@ describe(getExamEditionDays, () => {
     const sat = edition({ days: [{ date: "2026-08-22" }, { date: "2026-10-03" }], year: 2026 });
 
     expect(
-      datesOf(getExamEditionDays({ edition: sat, examYear: 2027, from: "2026-01-01" })),
+      datesOf(
+        getExamEditionDays({ edition: sat, examYear: 2027, from: "2026-01-01", sittingDays: 1 }),
+      ),
     ).toStrictEqual(["2027-08-28", "2027-10-02"]);
   });
 
@@ -146,19 +196,28 @@ describe(getExamEditionDays, () => {
     const lastMonday = edition({ days: [{ date: "2026-08-31" }], year: 2026 });
 
     expect(
-      datesOf(getExamEditionDays({ edition: lastMonday, examYear: 2028, from: "2026-01-01" })),
+      datesOf(
+        getExamEditionDays({
+          edition: lastMonday,
+          examYear: 2028,
+          from: "2026-01-01",
+          sittingDays: 1,
+        }),
+      ),
     ).toStrictEqual(["2028-08-28"]);
   });
 
   it("keeps the notice's edition without a year while any of its days is still ahead", () => {
     const sat = edition({ days: [{ date: "2026-03-14" }, { date: "2026-10-03" }], year: 2026 });
 
-    expect(getExamEditionDays({ edition: sat, examYear: null, from: "2026-09-28" })).toMatchObject({
-      estimated: false,
-    });
+    expect(
+      getExamEditionDays({ edition: sat, examYear: null, from: "2026-09-28", sittingDays: 1 }),
+    ).toMatchObject({ estimated: false });
 
     expect(
-      datesOf(getExamEditionDays({ edition: sat, examYear: null, from: "2026-09-28" })),
+      datesOf(
+        getExamEditionDays({ edition: sat, examYear: null, from: "2026-09-28", sittingDays: 1 }),
+      ),
     ).toStrictEqual(["2026-03-14", "2026-10-03"]);
   });
 
@@ -167,6 +226,7 @@ describe(getExamEditionDays, () => {
       edition: ENEM_2026,
       examYear: null,
       from: "2026-12-01",
+      sittingDays: 1,
     });
 
     expect(afterExam.estimated).toBe(true);
@@ -178,7 +238,14 @@ describe(getExamEditionDays, () => {
     });
 
     expect(
-      datesOf(getExamEditionDays({ edition: enem2024, examYear: null, from: "2026-09-28" })),
+      datesOf(
+        getExamEditionDays({
+          edition: enem2024,
+          examYear: null,
+          from: "2026-09-28",
+          sittingDays: 1,
+        }),
+      ),
     ).toStrictEqual(["2026-11-01", "2026-11-08"]);
   });
 
@@ -190,6 +257,7 @@ describe(getExamEditionDays, () => {
       examMonth: 3,
       examYear: 2027,
       from: "2026-10-06",
+      sittingDays: 1,
     });
 
     expect(result).toStrictEqual({
@@ -204,6 +272,7 @@ describe(getExamEditionDays, () => {
           examMonth: 10,
           examYear: 2028,
           from: "2026-09-28",
+          sittingDays: 1,
         }),
       ),
     ).toStrictEqual(["2028-10-08", "2028-10-15"]);
@@ -215,6 +284,7 @@ describe(getExamEditionDays, () => {
       examMonth: 12,
       examYear: 2026,
       from: "2026-09-28",
+      sittingDays: 1,
     });
 
     expect(result).toMatchObject({ estimated: false });
@@ -239,7 +309,12 @@ describe(getExamEditionDays, () => {
       ],
     };
 
-    const result = getExamEditionDays({ edition: dele, examYear: null, from: "2026-10-10" });
+    const result = getExamEditionDays({
+      edition: dele,
+      examYear: null,
+      from: "2026-10-10",
+      sittingDays: 1,
+    });
 
     expect(result.days.map((day) => [day.date, day.registrationClosed])).toStrictEqual([
       ["2026-05-23", false],
@@ -250,7 +325,12 @@ describe(getExamEditionDays, () => {
       ["2027-07-09", false],
     ]);
 
-    const estimated = getExamEditionDays({ edition: dele, examYear: 2029, from: "2026-10-10" });
+    const estimated = getExamEditionDays({
+      edition: dele,
+      examYear: 2029,
+      from: "2026-10-10",
+      sittingDays: 1,
+    });
 
     expect(estimated.estimated).toBe(true);
     expect(estimated.days.every((day) => !day.registrationClosed)).toBe(true);
@@ -262,7 +342,12 @@ describe(getExamEditionDays, () => {
       year: 2027,
     });
 
-    const result = getExamEditionDays({ edition: ege, examYear: 2027, from: "2026-12-08" });
+    const result = getExamEditionDays({
+      edition: ege,
+      examYear: 2027,
+      from: "2026-12-08",
+      sittingDays: 1,
+    });
 
     expect(result).toStrictEqual({
       days: [expect.objectContaining({ date: "2027-06-03", label: "Физика 2027" })],
@@ -273,17 +358,16 @@ describe(getExamEditionDays, () => {
   it("never returns an earlier sitting's days as the named edition's own", () => {
     const ege = undatedEdition({ basis: [{ date: "2026-06-04" }], year: 2027 });
 
-    expect(getExamEditionDays({ edition: ege, examYear: 2026, from: "2026-01-10" })).toStrictEqual({
-      days: [expect.objectContaining({ date: "2026-06-04" })],
-      estimated: true,
-    });
+    expect(
+      getExamEditionDays({ edition: ege, examYear: 2026, from: "2026-01-10", sittingDays: 1 }),
+    ).toStrictEqual({ days: [expect.objectContaining({ date: "2026-06-04" })], estimated: true });
   });
 
   it("keeps a draft of the named year's timetable as it is, still estimated", () => {
     const draft = undatedEdition({ basis: [{ date: "2027-06-08" }], year: 2027 });
 
     expect(
-      getExamEditionDays({ edition: draft, examYear: 2027, from: "2026-12-08" }),
+      getExamEditionDays({ edition: draft, examYear: 2027, from: "2026-12-08", sittingDays: 1 }),
     ).toStrictEqual({ days: [expect.objectContaining({ date: "2027-06-08" })], estimated: true });
   });
 
@@ -293,7 +377,12 @@ describe(getExamEditionDays, () => {
       year: null,
     });
 
-    const result = getExamEditionDays({ edition: exani, examYear: null, from: "2026-11-09" });
+    const result = getExamEditionDays({
+      edition: exani,
+      examYear: null,
+      from: "2026-11-09",
+      sittingDays: 1,
+    });
 
     expect(result.estimated).toBe(true);
     expect(datesOf(result)).toStrictEqual(["2027-03-06", "2027-06-12", "2027-10-16"]);
@@ -301,7 +390,12 @@ describe(getExamEditionDays, () => {
     const draftAhead = undatedEdition({ basis: [{ date: "2027-03-06" }], year: 2027 });
 
     expect(
-      getExamEditionDays({ edition: draftAhead, examYear: null, from: "2026-11-09" }),
+      getExamEditionDays({
+        edition: draftAhead,
+        examYear: null,
+        from: "2026-11-09",
+        sittingDays: 1,
+      }),
     ).toStrictEqual({ days: [expect.objectContaining({ date: "2027-03-06" })], estimated: true });
   });
 
@@ -309,7 +403,7 @@ describe(getExamEditionDays, () => {
     const empty = undatedEdition({ basis: [], year: 2027 });
 
     expect(
-      getExamEditionDays({ edition: empty, examYear: 2027, from: "2026-12-08" }),
+      getExamEditionDays({ edition: empty, examYear: 2027, from: "2026-12-08", sittingDays: 1 }),
     ).toStrictEqual({ days: [], estimated: false });
   });
 
@@ -321,7 +415,13 @@ describe(getExamEditionDays, () => {
 
     expect(
       datesOf(
-        getExamEditionDays({ edition: exani, examMonth: 6, examYear: 2027, from: "2026-11-09" }),
+        getExamEditionDays({
+          edition: exani,
+          examMonth: 6,
+          examYear: 2027,
+          from: "2026-11-09",
+          sittingDays: 1,
+        }),
       ),
     ).toStrictEqual(["2027-03-06", "2027-06-12"]);
   });

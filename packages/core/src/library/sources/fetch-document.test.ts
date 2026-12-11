@@ -22,6 +22,30 @@ describe(toSourceUrl, () => {
   });
 });
 
+function interruptedDownload() {
+  const body = new ReadableStream({
+    pull(controller) {
+      controller.error(
+        new TypeError("terminated", {
+          cause: Object.assign(new Error("socket closed"), { code: "UND_ERR_SOCKET" }),
+        }),
+      );
+    },
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("%PDF"));
+    },
+  });
+
+  return new PageResponse(body, {
+    headers: {
+      "accept-ranges": "bytes",
+      "content-length": "9",
+      "content-type": "application/pdf",
+      etag: '"guide"',
+    },
+  });
+}
+
 describe(fetchDocument, () => {
   it("returns the bytes and the bare content type", async () => {
     vi.mocked(fetch).mockResolvedValue(
@@ -75,4 +99,46 @@ describe(fetchDocument, () => {
 
     await expect(fetchDocument("https://example.com/edital")).rejects.toThrow("status 503");
   });
+
+  it("finishes an interrupted guide with the missing bytes", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(interruptedDownload())
+      .mockResolvedValueOnce(
+        new PageResponse("-test", {
+          headers: { "content-range": "bytes 4-8/9", etag: '"guide"' },
+          status: 206,
+        }),
+      );
+
+    const document = await fetchDocument("https://example.com/guide.pdf");
+
+    expect(new TextDecoder().decode(document.bytes)).toBe("%PDF-test");
+
+    expect(fetch).toHaveBeenLastCalledWith(
+      "https://example.com/guide.pdf",
+      expect.objectContaining({
+        headers: expect.objectContaining({ "if-range": '"guide"', range: "bytes=4-" }),
+      }),
+    );
+  });
+
+  it.each([
+    { range: "bytes 4-8/9", tag: '"changed"' },
+    { range: "bytes 3-7/9", tag: '"guide"' },
+  ])(
+    "rejects a continuation with range $range and ETag $tag that cannot complete the guide",
+    async ({ range, tag }) => {
+      vi.mocked(fetch)
+        .mockResolvedValueOnce(interruptedDownload())
+        .mockResolvedValueOnce(
+          new PageResponse("-test", {
+            headers: { "content-range": range, etag: tag },
+            status: 206,
+          }),
+        );
+
+      await expect(fetchDocument("https://example.com/guide.pdf")).rejects.toThrow("terminated");
+      expect(fetch).toHaveBeenCalledTimes(2);
+    },
+  );
 });

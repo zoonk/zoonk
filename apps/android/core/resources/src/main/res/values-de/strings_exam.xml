@@ -33,7 +33,8 @@
   "exam_days": "f38ff8ef12c8f15837b75d2a1d1029faf80580e857ac0c949ac425816262dd77",
   "exam_did_you_pass": "70e36e20ac75b620701cf5d67464851802225559e865ddb4ba5646f22b367623",
   "exam_format_day": "57fc70ad17709d2f9c01a2b15f743895b6e13293dc10689270a5d54cc2ab70c2",
-  "exam_format_days": "9df1073956392b578278df728cb6aafabcf86d09ae9c56f23714dea135429671",
+  "exam_format_day_time": "9b93ff096df17a4fa66bb26ececf919577a4d523445318bf20f96d09af01b4ae",
+  "exam_format_days": "0f151fcb8139597f54b7fabc5d274c0ed019dfa2b23fb32b29b2a998fd25a13b",
   "exam_format_one_day": "4b63448509889fa360b07e51d177a3fcca1d81f7f62d7bd20abc1660800cac0b",
   "exam_format_two_days": "18232aa52650e8950b791e8fa10cca3670f2b729346833c2b4b43748713ad0f4",
   "exam_how_did_it_go": "c37488c83bb7978abbeccf2670f91e308b6e84061457de860ab974c91ad22f13",
@@ -185,10 +186,12 @@
     <string name="exam_format_two_days">Die zwei Prüfungstage</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
     <plurals name="exam_format_days">
-        <item quantity="one">%d Prüfungstag</item>
-        <item quantity="other">%d Prüfungstage</item>
+        <item quantity="one">Der %d Prüfungstag</item>
+        <item quantity="other">Die %d Prüfungstage</item>
     </plurals>
     <string name="exam_format_day">Tag %1$d</string>
+    <!-- %1$s is an exam day's date, %2$s the time it starts. -->
+    <string name="exam_format_day_time">%1$s um %2$s</string>
     <string name="exam_about">Über die Prüfung</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Aktuell</string>

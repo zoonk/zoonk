@@ -27,6 +27,8 @@
   "diff_line_spoken": "08ff92cf1c881e1ca729470a0829333fa8064c3e3340cb8cc68a11e08859ee2e",
   "disclosure_collapsed": "71b91aeb787f670e1a9bd3a2ef423982349b5792382159f59d8e8330c9a446bd",
   "disclosure_expanded": "8dbb60f6d622c2ffd27d07e7ac571ce6fff1a33fde06adb34d9472e32fdf5a08",
+  "exam_choice_counts_as_all": "91ef57682e6f0ede926a6878b95b1eacbaac7199f9fa829a84d14550c880774b",
+  "exam_choice_counts_as_both": "8493d3668a9a9ab98f093014472d418945918635f3a46d4f17e6e511100601ab",
   "exam_choice_left_out": "51ee9b7d5f55acd41993345ae765d0f949b8b1411987d4d75aad2ec1f057534c",
   "exam_choice_left_out_several": "726637134c5f96310f05eedad413e96a07fbdbb60c04e50c82da77471f334c89",
   "exam_choice_pick_up_to": "693d325247b44b8b070993e0ef9e04b4a23ca0bdddc79cb36cf812f0d46a381f",
@@ -146,6 +148,10 @@
     <string name="exam_choice_left_out">Planında yer alması için birini seç.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">Planına en fazla %1$d seçenek ekle.</string>
+    <!-- Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others -->
+    <string name="exam_choice_counts_as_both">İki seçeneğin yerine geçer</string>
+    <!-- Under an exam option that takes every place of a choice whose candidates take %1$d options, so picking it replaces the others. %1$d is 3 or more -->
+    <string name="exam_choice_counts_as_all">%1$d seçeneğin tamamı yerine geçer</string>
     <string name="disclosure_expanded">Genişletilmiş</string>
     <string name="disclosure_collapsed">Daraltılmış</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->

@@ -1,12 +1,50 @@
 import { describe, expect, it } from "vitest";
-import { findClosestSittings, findLearnerSitting, listOpenSittings } from "./exam-sittings";
+import {
+  assignSittings,
+  findClosestSittings,
+  findLearnerSitting,
+  groupSittings,
+  listOpenSittings,
+} from "./exam-sittings";
 
-describe(findLearnerSitting, () => {
-  const dele = ["2026-05-23", "2026-10-16", "2026-11-14", "2027-04-02", "2027-05-22"].map(
-    (date) => ({ date }),
+function sittingsOf<Day extends { date: string }>(days: Day[], sittingDays = 1) {
+  return assignSittings({ days, sittingDays });
+}
+
+function datesBySitting(dates: string[], sittingDays: number) {
+  const days = sittingsOf(
+    dates.map((date) => ({ date })),
+    sittingDays,
   );
 
-  const enem = [{ date: "2026-11-08" }, { date: "2026-11-15" }];
+  return groupSittings(days).map((sitting) => sitting.map((day) => day.date));
+}
+
+describe(assignSittings, () => {
+  it("keeps each date of an exam held several times a year a sitting of its own", () => {
+    const sat = ["2027-03-06", "2027-05-01", "2027-06-05", "2027-08-28"];
+
+    expect(datesBySitting(sat, 1)).toStrictEqual(sat.map((date) => [date]));
+  });
+
+  it("keeps a second sitting of a numbered schedule apart from the first", () => {
+    const enem = ["2026-11-08", "2026-11-15", "2026-12-15", "2026-12-16"];
+
+    expect(datesBySitting(enem, 2)).toStrictEqual([
+      ["2026-11-08", "2026-11-15"],
+      ["2026-12-15", "2026-12-16"],
+    ]);
+  });
+});
+
+describe(findLearnerSitting, () => {
+  const dele = sittingsOf(
+    ["2026-05-23", "2026-10-16", "2026-11-14", "2027-04-02", "2027-05-22"].map((date) => ({
+      date,
+    })),
+  );
+
+  const enem = sittingsOf([{ date: "2026-11-08" }, { date: "2026-11-15" }]);
 
   function sittingOf(goalDate: string | null, days = dele, from = "2026-10-11") {
     return findLearnerSitting({ days, from, goalDate })?.map((day) => day.date) ?? null;
@@ -46,14 +84,14 @@ describe(findLearnerSitting, () => {
 });
 
 describe(listOpenSittings, () => {
-  const days = [
+  const days = sittingsOf([
     { date: "2026-10-16", registrationClosed: true },
     { date: "2026-11-14", registrationClosed: true },
     { date: "2027-04-02", registrationClosed: false },
     { date: "2027-05-22", registrationClosed: false },
     { date: "2027-07-09", registrationClosed: false },
     { date: "2027-10-15", registrationClosed: false },
-  ];
+  ]);
 
   it("lists the first day of the next sittings still open for registration", () => {
     const open = listOpenSittings({ count: 3, days, from: "2026-10-11" });
@@ -62,12 +100,12 @@ describe(listOpenSittings, () => {
   });
 
   it("lists a sitting of several days once, by its first day", () => {
-    const weekends = [
+    const weekends = sittingsOf([
       { date: "2027-04-03" },
       { date: "2027-04-04" },
       { date: "2027-06-05" },
       { date: "2027-06-06" },
-    ];
+    ]);
 
     const open = listOpenSittings({ count: 3, days: weekends, from: "2027-01-01" });
 
@@ -76,12 +114,12 @@ describe(listOpenSittings, () => {
 });
 
 describe(findClosestSittings, () => {
-  const days = [
+  const days = sittingsOf([
     { date: "2026-10-16", registrationClosed: true },
     { date: "2026-11-14", registrationClosed: false },
     { date: "2027-04-02", registrationClosed: false },
     { date: "2027-05-22", registrationClosed: false },
-  ];
+  ]);
 
   function closestTo(goalDate: string, from = "2026-10-11", list = days) {
     return findClosestSittings({ days: list, from, goalDate }).map((day) => day.date);

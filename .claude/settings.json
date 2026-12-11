@@ -75,6 +75,16 @@
         ]
       },
       {
+        "matcher": "mcp__t3-code__pull_request_create",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/agents/guard-pr-push.mts"]
+          }
+        ]
+      },
+      {
         "matcher": "mcp__t3-code__delegate_task",
         "hooks": [
           {

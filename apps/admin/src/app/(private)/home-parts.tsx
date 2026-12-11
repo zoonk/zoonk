@@ -6,6 +6,7 @@ import {
   StatTileSkeleton,
 } from "@/components/stat-tile";
 import { StateMark } from "@/components/state-mark";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatUsd } from "@/lib/ai-format";
 import { formatCount, formatDate } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
@@ -85,7 +86,9 @@ export function AttentionTiles({ items }: { items: AttentionItem[] }) {
   );
 }
 
-function AttentionDetail({ item }: { item: AttentionItem }) {
+async function AttentionDetail({ item }: { item: AttentionItem }) {
+  const timeZone = await getAdminTimeZone();
+
   if (item.byState) {
     return (
       <span className="text-compact flex flex-wrap gap-x-3 gap-y-1">
@@ -106,7 +109,7 @@ function AttentionDetail({ item }: { item: AttentionItem }) {
     <span className="text-muted-foreground text-compact flex items-start gap-1.5">
       <ClockIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
       <span className="min-w-0">
-        Oldest <span className="whitespace-nowrap">{formatDate(item.oldest)}</span>
+        Oldest <span className="whitespace-nowrap">{formatDate(item.oldest, { timeZone })}</span>
       </span>
     </span>
   );

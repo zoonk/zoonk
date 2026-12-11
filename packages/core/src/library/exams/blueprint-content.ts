@@ -4,7 +4,7 @@ import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { type ChoiceGroup, listChoiceGroups } from "../../exams/choices/choice-groups";
 import { type ReusePolicy } from "../sources/source-contract";
 import { findConfirmedChoices, toChoiceGroups } from "./blueprint-choices";
-import { type BlueprintContent, type ExamStructure } from "./blueprint-contract";
+import { type BlueprintContent, type ExamStructure, examDateSchema } from "./blueprint-contract";
 import { type FactEntry } from "./blueprint-fact-claims";
 import { type KeptFacts, keptOr, toKeptFacts } from "./blueprint-kept";
 import { toTestedLanguage } from "./blueprint-language";
@@ -22,7 +22,6 @@ import { isObjectiveTestUnread } from "./objective-test";
 
 type Extraction = BlueprintExtraction;
 
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 const CLOCK_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 
 function keepItems<T>({ items, kept, prefix }: { items: T[]; kept: KeptFacts; prefix: string }) {
@@ -33,8 +32,9 @@ function keepItems<T>({ items, kept, prefix }: { items: T[]; kept: KeptFacts; pr
   });
 }
 
-function isValidDate(value: string): boolean {
-  return ISO_DATE_PATTERN.test(value) && !Number.isNaN(Date.parse(value));
+/** The stored contract's own check, which also refuses a day the month doesn't have. */
+export function isValidDate(value: string): boolean {
+  return examDateSchema.shape.date.safeParse(value).success;
 }
 
 function toStartTime(value: string | null): string | null {
@@ -57,7 +57,10 @@ function keepRealChoices({
   const isReal = (name: string) => choices.some((choice) => choice.name === name);
 
   return {
-    choiceGroups: choiceGroups?.filter((group) => isReal(group.name)),
+    choiceGroups: choiceGroups?.flatMap(({ name, take }) => {
+      const fixedPicks = choices.find((choice) => choice.name === name)?.fixedPicks ?? [];
+      return isReal(name) ? [{ ...(fixedPicks.length > 0 && { fixedPicks }), name, take }] : [];
+    }),
     subjects: subjects.map(({ choiceGroup, onlyFor, partOf, ...subject }) => {
       const options = choiceGroup ? [] : keepRealOptions({ choices, onlyFor: onlyFor ?? [] });
 

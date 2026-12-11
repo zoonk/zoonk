@@ -7,7 +7,7 @@ import { toRegistrableDomain } from "../products/product-keys";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
 import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { getSourceValidUntil } from "./freshness-schedule";
-import { hashDocument, hashFirstReading, parseDocument } from "./parse-document";
+import { hashDocument, hashPreviousReading, parseDocument } from "./parse-document";
 import { keepPublicFileCopy } from "./public-file-copy";
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
@@ -15,6 +15,7 @@ import {
   SOURCE_READ_VERSION,
   type SourceStructure,
   type SourceTopic,
+  hasOwnFreshnessChecks,
   sourceStructureSchema,
 } from "./source-contract";
 import { oweSourceChangeNotice } from "./unnoticed-changes";
@@ -63,15 +64,14 @@ export function toDownload(fetched: Awaited<ReturnType<typeof fetchAndParse>>) {
   return { bytes: document.bytes, contentHash, contentType };
 }
 
-/** Only a source an older reader stored needs the first reading's hash to tell a re-read apart. */
-function hashStoredReading({
-  fetched,
-  readVersion,
-}: {
-  fetched: Awaited<ReturnType<typeof fetchAndParse>>;
-  readVersion: number;
-}): Promise<string> | null {
-  return readVersion < SOURCE_READ_VERSION ? hashFirstReading(fetched.document) : null;
+function hashStoredReading(
+  reading: Parameters<typeof hashPreviousReading>[0] & { topic: SourceTopic },
+) {
+  return reading.version < SOURCE_READ_VERSION &&
+    hasOwnFreshnessChecks(reading.topic) &&
+    reading.topic !== "dataArtifact"
+    ? hashPreviousReading(reading)
+    : null;
 }
 
 function toStructure({
@@ -112,19 +112,19 @@ function toSourceContent({
 
 function saveChangedContent({
   content,
-  firstReadingHash,
+  previousReadingHash,
   sourceId,
   topic,
 }: {
   content: ReturnType<typeof toSourceContent> & { title?: string };
-  firstReadingHash: string | null;
+  previousReadingHash: string | null;
   sourceId: string;
   topic: SourceTopic;
 }): Promise<WebSource> {
   return prisma.$transaction(async (tx) => {
     const owed = await oweSourceChangeNotice({
       contentHash: content.contentHash,
-      firstReadingHash,
+      previousReadingHash,
       sourceId,
       text: content.extractedText,
       topic,
@@ -177,7 +177,11 @@ export async function storeWebSource(
     stored && stored.contentHash !== content.contentHash
       ? await saveChangedContent({
           content,
-          firstReadingHash: await hashStoredReading({ fetched, readVersion: stored.readVersion }),
+          previousReadingHash: await hashStoredReading({
+            document: fetched.document,
+            topic: input.topic,
+            version: stored.readVersion,
+          }),
           sourceId: stored.id,
           topic: input.topic,
         })
@@ -264,10 +268,6 @@ export async function listReadableSourceIds(sourceIds: readonly string[]): Promi
 
 export type SourceRefresh = { source: WebSource; status: "changed" | "unchanged" };
 
-function getTopic(source: WebSource): SourceTopic {
-  return sourceStructureSchema.safeParse(source.structure).data?.topic ?? "regulation";
-}
-
 export async function refreshWebSource(sourceId: string): Promise<SourceRefresh | null> {
   const source = await prisma.source.findUnique({
     omit: { extractedText: true },
@@ -278,7 +278,7 @@ export async function refreshWebSource(sourceId: string): Promise<SourceRefresh 
     return null;
   }
 
-  const topic = getTopic(source);
+  const topic = sourceStructureSchema.safeParse(source.structure).data?.topic ?? "regulation";
   const fetched = await fetchAndParse(source.url, topic);
   const now = new Date();
 
@@ -300,7 +300,11 @@ export async function refreshWebSource(sourceId: string): Promise<SourceRefresh 
         })
       : await saveChangedContent({
           content: toSourceContent({ fetched, now, topic, validUntil }),
-          firstReadingHash: await hashStoredReading({ fetched, readVersion: source.readVersion }),
+          previousReadingHash: await hashStoredReading({
+            document: fetched.document,
+            topic,
+            version: source.readVersion,
+          }),
           sourceId: source.id,
           topic,
         });

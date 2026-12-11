@@ -10,7 +10,7 @@ export function getAnswerAccuracy({ correct, incorrect }: AnswerSumsRow): number
   return total === 0 ? 0 : (correctAnswers / total) * 100;
 }
 
-export function getAnswersSql({ end, start }: { end?: Date; start?: Date } = {}): Sql {
+export function getAnswersSql({ end, start }: { end: Date; start: Date }): Sql {
   return sql`
     SELECT
       attempts.answered_at,
@@ -20,6 +20,7 @@ export function getAnswersSql({ end, start }: { end?: Date; start?: Date } = {})
     JOIN users ON users.id = attempts.user_id
     WHERE
       ${trackedAnalyticsUserSql}
-      ${start && end ? sql`AND attempts.answered_at >= ${start} AND attempts.answered_at <= ${end}` : sql``}
+      AND attempts.answered_at >= ${start}
+      AND attempts.answered_at <= ${end}
   `;
 }

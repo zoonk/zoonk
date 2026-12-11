@@ -4,25 +4,70 @@ const SITTING_GAP_DAYS = 14;
 
 type DatedDay = { date: string; registrationClosed?: boolean };
 
-function isSameSitting({ day, previous }: { day: DatedDay; previous: DatedDay | undefined }) {
+/** A day placed in its sitting: the days that share `sitting` are one schedule, sat in one go. */
+export type SittingDay = DatedDay & { sitting: number };
+
+function isNear({ day, previous }: { day: DatedDay; previous: DatedDay | undefined }) {
   return (
     previous !== undefined &&
     daysBetween(fromIsoDate(previous.date), fromIsoDate(day.date)) <= SITTING_GAP_DAYS
   );
 }
 
-function addToSittings<Day extends DatedDay>(sittings: Day[][], day: Day): Day[][] {
-  const current = sittings.at(-1) ?? [];
+function addToRuns<Day extends DatedDay>(runs: Day[][], day: Day): Day[][] {
+  const current = runs.at(-1) ?? [];
 
-  return isSameSitting({ day, previous: current.at(-1) })
-    ? [...sittings.slice(0, -1), [...current, day]]
-    : [...sittings, [day]];
+  return isNear({ day, previous: current.at(-1) })
+    ? [...runs.slice(0, -1), [...current, day]]
+    : [...runs, [day]];
 }
 
-export function groupSittings<Day extends DatedDay>(days: readonly Day[]): Day[][] {
-  return days
+function joinPhases<Day extends DatedDay>({
+  runs,
+  sittingDays,
+}: {
+  runs: Day[][];
+  sittingDays: number;
+}): Day[][] {
+  const sittings: Day[][] = [];
+
+  for (const run of runs) {
+    const current = sittings.at(-1);
+
+    if (current && current.length + run.length <= sittingDays) {
+      current.push(...run);
+    } else {
+      sittings.push([...run]);
+    }
+  }
+
+  return sittings;
+}
+
+/**
+ * Days close together are one sitting, and so are the phases of one schedule however far apart:
+ * a notice numbering its days 1 to `sittingDays` is sat in one go, from its first phase to its last,
+ * while an exam held on several dates, each its whole exam, keeps each date a sitting of its own.
+ */
+export function assignSittings<Day extends DatedDay>({
+  days,
+  sittingDays,
+}: {
+  days: readonly Day[];
+  sittingDays: number;
+}): (Day & { sitting: number })[] {
+  const runs = days
     .toSorted((first, second) => first.date.localeCompare(second.date))
-    .reduce<Day[][]>((sittings, day) => addToSittings(sittings, day), []);
+    .reduce<Day[][]>((sorted, day) => addToRuns(sorted, day), []);
+
+  return joinPhases({ runs, sittingDays }).flatMap((sitting, index) =>
+    sitting.map((day) => ({ ...day, sitting: index })),
+  );
+}
+
+export function groupSittings<Day extends SittingDay>(days: readonly Day[]): Day[][] {
+  const sorted = days.toSorted((first, second) => first.date.localeCompare(second.date));
+  return [...Map.groupBy(sorted, (day) => day.sitting).values()];
 }
 
 function pairDeadlines({
@@ -47,7 +92,7 @@ function pairDeadlines({
   return pairs;
 }
 
-export function markRegistration<Day extends DatedDay>({
+export function markRegistration<Day extends SittingDay>({
   days,
   deadlines,
   from,
@@ -67,7 +112,7 @@ export function markRegistration<Day extends DatedDay>({
   });
 }
 
-export function hasSeveralSittings(days: readonly DatedDay[]): boolean {
+export function hasSeveralSittings(days: readonly SittingDay[]): boolean {
   return groupSittings(days).length > 1;
 }
 
@@ -75,7 +120,7 @@ function isOpenSitting(sitting: readonly DatedDay[]): boolean {
   return !sitting.some((day) => day.registrationClosed);
 }
 
-function getSittingsAhead<Day extends DatedDay>({
+function getSittingsAhead<Day extends SittingDay>({
   days,
   from,
 }: {
@@ -85,7 +130,7 @@ function getSittingsAhead<Day extends DatedDay>({
   return groupSittings(days).filter((sitting) => sitting.some((day) => day.date >= from));
 }
 
-export function listOpenSittings<Day extends DatedDay>({
+export function listOpenSittings<Day extends SittingDay>({
   count,
   days,
   from,
@@ -106,7 +151,7 @@ function distanceInDays({ date, to }: { date: string; to: string }): number {
   return Math.abs(daysBetween(fromIsoDate(to), fromIsoDate(date)));
 }
 
-export function findLearnerSitting<Day extends DatedDay>({
+export function findLearnerSitting<Day extends SittingDay>({
   days,
   from,
   goalDate,
@@ -140,7 +185,7 @@ export function findLearnerSitting<Day extends DatedDay>({
   return nearest?.sitting ?? null;
 }
 
-export function findClosestSittings<Day extends DatedDay>({
+export function findClosestSittings<Day extends SittingDay>({
   days,
   from,
   goalDate,
@@ -166,7 +211,7 @@ export function isWithinSitting({ date, other }: { date: string; other: string }
 }
 
 /** The sitting with a day nearest the date, ahead of it or behind. */
-export function findNearestSitting<Day extends DatedDay>({
+export function findNearestSitting<Day extends SittingDay>({
   date,
   days,
 }: {

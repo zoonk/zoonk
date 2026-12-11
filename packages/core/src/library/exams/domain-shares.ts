@@ -6,9 +6,10 @@ import { normalizeString } from "@zoonk/utils/string";
 import {
   type BlueprintContent,
   type BlueprintTopicGroup,
-  MIN_HEADINGS,
+  type PartShare,
 } from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
+import { type ShareUnit, findUnit, listShareUnits } from "./domain-share-units";
 import { findQuotedEntries, statesNumber } from "./passage-check";
 
 type Subject = BlueprintContent["structure"]["subjects"][number];
@@ -25,18 +26,9 @@ type CheckedShare = {
   questions: Range | null;
 };
 
-function hasHeadings(subject: Subject): boolean {
-  return (subject.topicGroups?.length ?? 0) >= MIN_HEADINGS;
-}
-
-/** The subjects whose headings a share could split, numbered as the read numbers them. */
+/** What the share read asks about, numbered as it numbers them. */
 export function listShareSubjects(content: BlueprintContent): DomainShareSubject[] {
-  return content.structure.subjects
-    .filter((subject) => hasHeadings(subject))
-    .map((subject) => ({
-      headings: (subject.topicGroups ?? []).map((group) => group.name),
-      name: subject.name,
-    }));
+  return listShareUnits(content).map(({ headings, name }) => ({ headings, name }));
 }
 
 function toStatedRange({ passage, range }: { passage: string; range: Range | null }) {
@@ -50,23 +42,18 @@ function toStatedRange({ passage, range }: { passage: string; range: Range | nul
   return isStated ? range : null;
 }
 
-/**
- * The finding's numbers from its heading's own entry where the page holds its passage, so a number
- * beside another heading ("Geometry 20%") can't become this heading's.
- */
-function toCheckedShare({
-  documents,
+function checkInDocument({
+  document,
   finding,
   headings,
 }: {
-  documents: readonly ExtractionDocument[];
+  document: ExtractionDocument;
   finding: DomainShareFinding;
   headings: readonly string[];
 }): CheckedShare | null {
-  const document = documents[finding.document - 1];
   const { passage } = finding;
 
-  if (!document?.text) {
+  if (!document.text) {
     return null;
   }
 
@@ -90,6 +77,39 @@ function toCheckedShare({
         questions,
       }
     : null;
+}
+
+/**
+ * The finding's numbers from its heading's own entry where a page holds its passage, so a number
+ * beside another heading ("Geometry 20%") can't become this heading's. The document it names comes
+ * first; a read can name the wrong one of two that print the same table. A heading other units
+ * also have is checked only in the document named, so one discipline's "Statics" can't be read
+ * from another discipline's table.
+ */
+function toCheckedShare({
+  documents,
+  finding,
+  headings,
+  isShared,
+}: {
+  documents: readonly ExtractionDocument[];
+  finding: DomainShareFinding;
+  headings: readonly string[];
+  isShared: boolean;
+}): CheckedShare | null {
+  const named = documents[finding.document - 1];
+  const others = isShared ? [] : documents.filter((document) => document !== named);
+  const ordered = named ? [named, ...others] : others;
+
+  for (const document of ordered) {
+    const checked = checkInDocument({ document, finding, headings });
+
+    if (checked) {
+      return checked;
+    }
+  }
+
+  return null;
 }
 
 function midpoint(range: Range): number {
@@ -117,15 +137,15 @@ function fitsCount({ counts, total }: { counts: readonly Range[]; total: number 
 type Scale = "percent" | "questions";
 
 /**
- * Percentages when every heading has one, else question counts; null unless the whole subject is
+ * Percentages when every heading has one, else question counts; null unless the whole unit is
  * covered one way, on one basis, and the numbers fit it.
  */
 function chooseScale({
   shares,
-  subject,
+  total,
 }: {
   shares: readonly CheckedShare[];
-  subject: Subject;
+  total: number | null;
 }): Scale | null {
   if (new Set(shares.map((share) => share.basis)).size !== 1) {
     return null;
@@ -139,7 +159,7 @@ function chooseScale({
   }
 
   if (counts.length === shares.length) {
-    return fitsCount({ counts, total: subject.questions }) ? "questions" : null;
+    return fitsCount({ counts, total }) ? "questions" : null;
   }
 
   return null;
@@ -150,68 +170,173 @@ function toWeight({ scale, share }: { scale: Scale; share: CheckedShare }): numb
   return range ? midpoint(range) : 0;
 }
 
-type SubjectFindings = {
-  documents: readonly ExtractionDocument[];
-  findings: readonly DomainShareFinding[];
-  subject: Subject;
-};
+type KeptShare = CheckedShare & { share: number };
+
+type UnitShares = { kept: KeptShare[] | null; miss: string | null };
 
 function findShare({
   documents,
   findings,
-  group,
-  subject,
-}: SubjectFindings & { group: BlueprintTopicGroup }): CheckedShare | null {
-  const name = normalizeString(group.name);
-  const headings = (subject.topicGroups ?? []).map((item) => item.name);
+  heading,
+  shared,
+  unit,
+}: {
+  documents: readonly ExtractionDocument[];
+  findings: readonly DomainShareFinding[];
+  heading: string;
+  shared: ReadonlySet<string>;
+  unit: ShareUnit;
+}): CheckedShare | null {
+  const name = normalizeString(heading);
+  const isShared = shared.has(name);
 
   return (
     findings
       .filter((finding) => normalizeString(finding.heading) === name)
-      .map((finding) => toCheckedShare({ documents, finding, headings }))
+      .map((finding) => toCheckedShare({ documents, finding, headings: unit.headings, isShared }))
       .find(Boolean) ?? null
   );
 }
 
-function withShares({ documents, findings, subject }: SubjectFindings): Subject {
-  const groups = subject.topicGroups ?? [];
+/**
+ * The unit's shares in heading order, normalized, or null with why when the read named any of its
+ * headings but code couldn't keep them all. A reason holds the unit's number and counts only, never
+ * a subject's or heading's name, since a learner's private reading reaches the logs through it.
+ */
+function readUnitShares({
+  documents,
+  findings,
+  number,
+  shared,
+  unit,
+}: {
+  documents: readonly ExtractionDocument[];
+  findings: readonly DomainShareFinding[];
+  number: number;
+  shared: ReadonlySet<string>;
+  unit: ShareUnit;
+}): UnitShares {
+  const named = new Set(findings.map((finding) => normalizeString(finding.heading)));
+  const namedCount = unit.headings.filter((heading) => named.has(normalizeString(heading))).length;
+  const headingCount = unit.headings.length;
 
-  const found = groups.flatMap((group) => {
-    const share = findShare({ documents, findings, group, subject });
-    return share ? [{ group, share }] : [];
-  });
+  const found = unit.headings.map((heading) =>
+    findShare({ documents, findings, heading, shared, unit }),
+  );
 
-  const scale =
-    found.length === groups.length
-      ? chooseScale({ shares: found.map((item) => item.share), subject })
-      : null;
+  const shares = found.filter((share) => share !== null);
+  const unchecked = headingCount - shares.length;
+  const scale = unchecked === 0 ? chooseScale({ shares, total: unit.total }) : null;
+  const weights = scale ? shares.map((share) => toWeight({ scale, share })) : [];
+  const total = sum(weights);
 
-  const weighted = scale
-    ? found.map((item) => ({ ...item, weight: toWeight({ scale, share: item.share }) }))
-    : [];
+  if (scale && total > 0) {
+    return {
+      kept: shares.map((share, index) => ({ ...share, share: (weights[index] ?? 0) / total })),
+      miss: null,
+    };
+  }
 
-  const total = sum(weighted.map((item) => item.weight));
+  const where = `share subject ${number}`;
 
-  if (weighted.length === 0 || total <= 0) {
-    return subject;
+  if (namedCount === 0) {
+    return { kept: null, miss: null };
+  }
+
+  if (namedCount < headingCount) {
+    return {
+      kept: null,
+      miss: `${where}: the read named ${namedCount} of ${headingCount} headings`,
+    };
   }
 
   return {
-    ...subject,
-    topicGroups: weighted.map(({ group, share, weight }) => ({
-      ...group,
-      basis: share.basis,
-      citation: share.citation,
-      ...(share.questions && { questions: share.questions }),
-      share: weight / total,
-    })),
+    kept: null,
+    miss:
+      unchecked > 0
+        ? `${where}: ${unchecked} of ${headingCount} headings have no stated number where their quoted passage sits`
+        : `${where}: the shares mix marks and questions, or don't add up to the whole`,
   };
 }
 
+/** Headings more than one unit has, such as "Statics" in two disciplines' sections. */
+function findSharedHeadings(units: readonly ShareUnit[]): Set<string> {
+  const counts = Map.groupBy(
+    units.flatMap((unit) => [...new Set(unit.headings.map((heading) => normalizeString(heading)))]),
+    (heading) => heading,
+  );
+
+  return new Set([...counts].filter(([, all]) => all.length > 1).map(([heading]) => heading));
+}
+
+function withHeadingShares({ kept, subject }: { kept: KeptShare[]; subject: Subject }): Subject {
+  return {
+    ...subject,
+    topicGroups: (subject.topicGroups ?? []).map((group, index) => {
+      const share = kept[index];
+
+      return share
+        ? {
+            ...group,
+            basis: share.basis,
+            citation: share.citation,
+            ...(share.questions && { questions: share.questions }),
+            share: share.share,
+          }
+        : group;
+    }),
+  };
+}
+
+function withPartShare({
+  part,
+  share,
+  subject,
+}: {
+  part: string;
+  share: KeptShare;
+  subject: Subject;
+}): Subject {
+  const entry: PartShare = {
+    basis: share.basis,
+    citation: share.citation,
+    part,
+    ...(share.questions && { questions: share.questions }),
+    share: share.share,
+  };
+
+  return {
+    ...subject,
+    partShares: [...(subject.partShares ?? []).filter((item) => item.part !== part), entry],
+  };
+}
+
+function writeUnitShares({
+  kept,
+  subjects,
+  unit,
+}: {
+  kept: KeptShare[];
+  subjects: Subject[];
+  unit: ShareUnit;
+}): Subject[] {
+  if (unit.kind === "headings") {
+    return subjects.map((subject, index) =>
+      index === unit.subject ? withHeadingShares({ kept, subject }) : subject,
+    );
+  }
+
+  return subjects.map((subject, index) => {
+    const share = kept[unit.subjects.indexOf(index)];
+    return share ? withPartShare({ part: unit.name, share, subject }) : subject;
+  });
+}
+
 /**
- * Takes the read shares a subject's every heading has, each checked against the passage it quotes,
- * as midpoints of their ranges normalized within the subject. A subject left partly covered keeps
- * its headings without shares.
+ * Takes the read shares every heading of a unit has (a subject's headings, or the subjects a scored
+ * part seats), each checked against the passage it quotes, as midpoints of their ranges normalized
+ * within the unit. A unit left partly covered keeps no shares; `unkept` says why for each unit the
+ * read named any heading of, by the unit's number and counts.
  */
 export function applyDomainShares({
   content,
@@ -221,18 +346,31 @@ export function applyDomainShares({
   content: BlueprintContent;
   documents: readonly ExtractionDocument[];
   findings: readonly DomainShareFinding[];
-}): BlueprintContent {
-  const numbered = content.structure.subjects.filter((subject) => hasHeadings(subject));
+}): { content: BlueprintContent; unkept: string[] } {
+  const units = listShareUnits(content);
+  const owners = findings.map((finding) => findUnit({ finding, units }));
+  const shared = findSharedHeadings(units);
+
+  const read = units.map((unit, index) =>
+    readUnitShares({
+      documents,
+      findings: findings.filter((_, position) => owners[position] === index),
+      number: index + 1,
+      shared,
+      unit,
+    }),
+  );
+
+  const subjects = units.reduce(
+    (current, unit, index) => {
+      const kept = read[index]?.kept;
+      return kept ? writeUnitShares({ kept, subjects: current, unit }) : current;
+    },
+    [...content.structure.subjects],
+  );
 
   return {
-    ...content,
-    structure: {
-      ...content.structure,
-      subjects: content.structure.subjects.map((subject) => {
-        const subjectNumber = numbered.indexOf(subject) + 1;
-        const own = findings.filter((finding) => finding.subject === subjectNumber);
-        return subjectNumber > 0 ? withShares({ documents, findings: own, subject }) : subject;
-      }),
-    },
+    content: { ...content, structure: { ...content.structure, subjects } },
+    unkept: read.flatMap(({ miss }) => (miss ? [miss] : [])),
   };
 }

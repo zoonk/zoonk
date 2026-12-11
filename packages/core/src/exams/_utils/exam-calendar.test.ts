@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type ExamBlueprint } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { getExamFormat } from "../view/_utils/exam-format";
 import { getExamCalendar, getGoalDateKind } from "./exam-calendar";
 
 const citation = { passage: "", sourceId: "notice" };
@@ -332,6 +334,63 @@ describe(getExamCalendar, () => {
 
     expect(getExamCalendar({ blueprint, goal }).days.map((day) => day.date)).toStrictEqual([
       "2027-03-14",
+    ]);
+  });
+
+  it("dates every numbered day of a phased exam, whichever phase the learner's date is in", () => {
+    const papers = [
+      ["2026-03-29", "Prova objetiva", 1],
+      ["2026-04-25", "Língua Portuguesa", 2],
+      ["2026-04-25", "História do Brasil", 2],
+      ["2026-04-26", "Língua Inglesa", 3],
+      ["2026-05-02", "Política Internacional", 4],
+      ["2026-05-03", "Direito", 5],
+    ] as const;
+
+    const cacd = examBlueprint({ days: [], year: 2026 });
+    const edition = cacd.edition as Record<string, unknown>;
+
+    const blueprint = {
+      ...cacd,
+      edition: {
+        ...edition,
+        dates: papers.map(([date, label]) => ({
+          citation,
+          date,
+          kind: "exam",
+          label,
+          startTime: null,
+        })),
+      },
+      structure: {
+        mock: {
+          sections: papers.map(([, name, day]) => ({ day, kind: "written", minutes: 240, name })),
+        },
+      },
+    };
+
+    const goal = { ...GOAL, createdAt: new Date("2026-02-01T15:00:00Z") };
+
+    const scheduleFor = (date: string) =>
+      getExamFormat({
+        days: getExamCalendar({
+          blueprint,
+          goal: { ...goal, targetDate: new Date(`${date}T00:00:00Z`) },
+        }).days,
+        structure: blueprint.structure as ExamStructure,
+      }).map((day) => [day.day, day.date]);
+
+    const schedule = [
+      [1, "2026-03-29"],
+      [2, "2026-04-25"],
+      [3, "2026-04-26"],
+      [4, "2026-05-02"],
+      [5, "2026-05-03"],
+    ];
+
+    expect([scheduleFor("2026-03-29"), scheduleFor("2026-04-25")]).toStrictEqual([
+      schedule,
+      schedule,
     ]);
   });
 });

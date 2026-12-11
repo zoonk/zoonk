@@ -7,6 +7,7 @@ import {
 import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { type AdminPrompt, getPrompt } from "@/data/prompts/get-prompt";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
@@ -38,7 +39,8 @@ export default function PromptDetailPage({ params }: PageProps<"/prompts/[id]">)
   );
 }
 
-function PromptDetails({ prompt }: { prompt: AdminPrompt }) {
+async function PromptDetails({ prompt }: { prompt: AdminPrompt }) {
+  const timeZone = await getAdminTimeZone();
   const { user } = prompt;
   const email = getPromptLearnerEmail(user);
 
@@ -57,7 +59,7 @@ function PromptDetails({ prompt }: { prompt: AdminPrompt }) {
         {prompt.runId}
       </DetailField>
       <DetailField label="Updated" mono={false}>
-        {formatDateTime(prompt.updatedAt)}
+        {formatDateTime(prompt.updatedAt, { timeZone })}
       </DetailField>
     </DetailFields>
   );
@@ -76,6 +78,7 @@ async function PromptDetailContent({ params }: Pick<PageProps<"/prompts/[id]">, 
 async function PromptDetail({ id }: { id: string }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const prompt = await getPrompt(id);
 
   if (!prompt) {
@@ -91,7 +94,7 @@ async function PromptDetail({ id }: { id: string }) {
         facts={[
           !failed && promptOutcomeLabels[prompt.outcome],
           languageName(prompt.language),
-          `Typed ${formatDateTime(prompt.createdAt)}`,
+          `Typed ${formatDateTime(prompt.createdAt, { timeZone })}`,
         ]}
         parents={PROMPT_PARENTS}
         title={`Goal request from ${getPromptLearnerLabel(prompt.user)}`}

@@ -93,7 +93,7 @@ final class UnderstoodRowsTests: XCTestCase {
 
   private func examDay(_ date: String) -> [String: Any] {
     [
-      "date": date, "estimated": false, "label": "", "registrationClosed": false,
+      "date": date, "estimated": false, "label": "", "registrationClosed": false, "sitting": 0,
       "source": ["title": NSNull(), "url": "https://www.gov.br/inep/enem"],
     ]
   }

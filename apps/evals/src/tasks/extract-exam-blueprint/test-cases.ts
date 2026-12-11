@@ -57,7 +57,7 @@ const EXANI_MODULES = [
 ];
 
 /** The documents production's FE reading read, which it read as five compulsory subjects. */
-const FE_DOCUMENTS = [
+export const FE_DOCUMENTS = [
   {
     title: "NCEES Examinee Guide (November 2026)",
     url: "https://ncees.org/wp-content/uploads/2026/11/NCEESExamGuide_November-2026_3.pdf",
@@ -82,6 +82,38 @@ const FE_DOCUMENTS = [
   {
     title: "FE Other Disciplines CBT Exam Specifications",
     url: "https://ncees.org/wp-content/uploads/2022/09/FE-Other-Disciplines-CBT-specs.pdf",
+  },
+];
+
+/** The documents production's SAT readings read, with the domain tables in the framework and overview. */
+export const SAT_DOCUMENTS = [
+  {
+    title: "SAT Weekend Student Guide",
+    url: "https://satsuite.collegeboard.org/media/pdf/sat-student-guide.pdf",
+  },
+  {
+    title: "Assessment Framework for the Digital SAT Suite",
+    url: "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf",
+  },
+  {
+    title: "The Digital SAT Suite of Assessments Specifications Overview",
+    url: "https://satsuite.collegeboard.org/media/pdf/digital-sat-test-spec-overview.pdf",
+  },
+  {
+    title: "SAT Suite Test Dates and Deadlines – SAT Suite | College Board",
+    url: "https://satsuite.collegeboard.org/sat/dates-deadlines",
+  },
+  {
+    title: "How the SAT Is Structured – SAT Suite | College Board",
+    url: "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+  },
+  {
+    title: "SAT Registration and Test Day Checklist",
+    url: "https://satsuite.collegeboard.org/media/pdf/digital-sat-registration-test-day-guide.pdf",
+  },
+  {
+    title: "SAT Suite Important Dates Flyer",
+    url: "https://satsuite.collegeboard.org/media/pdf/sat-suite-calendar-flyer.pdf",
   },
 ];
 
@@ -124,6 +156,17 @@ const TJPB_TI_SPECIALTIES = [
 ];
 
 const TJPB_SPECIALTIES = ["Judiciária", ...TJPB_TI_SPECIALTIES, "Contabilidade"];
+
+/** CACD 2026's written tests of the second phase, each with two tasks (item 6.2). */
+const CACD_WRITTEN_TESTS = [
+  "Língua Portuguesa",
+  "Língua Inglesa",
+  "História do Brasil",
+  "Geografia",
+  "Política Internacional",
+  "Economia",
+  "Direito",
+];
 
 /** The documents production read for the Canadian private pilot exam, which it saved with no sections or formats. */
 const TRANSPORT_CANADA_DOCUMENTS = [
@@ -189,6 +232,14 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         // A later item of the block the notice gives every TI specialty, so each one keeps all of it.
         { kind: "topic", subject: "Infraestrutura de TI", topic: "Engenharia de requisitos" },
         { kind: "topic", subject: "Governança de TI", topic: "Engenharia de requisitos" },
+        // Item 10.7: the case study is on the specific knowledge of each candidate's own specialty.
+        {
+          count: 1,
+          drawsOn: "Conhecimentos Específicos",
+          kind: "writtenTask",
+          lines: 30,
+          points: 40,
+        },
       ],
     },
     id: "tjpb-2026-analista-specialties",
@@ -562,8 +613,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { group: "P2", kind: "group", subject: "Linguística" },
         { group: "P2", kind: "group", subject: "Ciência Política" },
         { kind: "noChoice" },
-        { count: 2, kind: "writtenTask", lines: 20, points: 15 },
-        { count: 1, kind: "writtenTask", lines: 50, points: 30 },
+        // Both are on "conhecimentos específicos do cargo", the subjects of P2.
+        { count: 2, drawsOn: "P2", kind: "writtenTask", lines: 20, points: 15 },
+        { count: 1, drawsOn: "P2", kind: "writtenTask", lines: 50, points: 30 },
         { count: 3, kind: "writtenTasks" },
         {
           kind: "topic",
@@ -753,23 +805,32 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { format: "multipleChoice", kind: "format" },
         { date: "2027-03-06", dateKind: "exam", kind: "date" },
         { date: "2027-02-19", dateKind: "registrationEnd", kind: "date" },
+        {
+          domains: [
+            "Information and Ideas",
+            "Craft and Structure",
+            "Expression of Ideas",
+            "Standard English Conventions",
+          ],
+          kind: "domains",
+          part: "Reading and Writing",
+        },
+        {
+          domains: [
+            "Algebra",
+            "Advanced Math",
+            "Problem-Solving and Data Analysis",
+            "Geometry and Trigonometry",
+          ],
+          kind: "domains",
+          part: "Math",
+        },
       ],
     },
     id: "sat",
     language: "en",
-    userInput: {
-      documents: [
-        {
-          title: "SAT Test Structure",
-          url: "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
-        },
-        {
-          title: "SAT Suite Test Dates and Deadlines",
-          url: "https://satsuite.collegeboard.org/sat/dates-deadlines",
-        },
-      ],
-      exam: "SAT",
-    },
+    origin: "production",
+    userInput: { documents: SAT_DOCUMENTS, exam: "SAT" },
   },
   {
     expected: {
@@ -988,6 +1049,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { count: 2, kind: "writtenTask", lines: 60, points: 30 },
         { count: 2, kind: "writtenTask", lines: 40, points: 20 },
         { count: 1, kind: "writtenTask", lines: 60, points: 50 },
+        ...CACD_WRITTEN_TESTS.map((name) => ({ kind: "writtenTest" as const, name, tasks: 2 })),
       ],
     },
     id: "cacd-2026-full-notice",
@@ -1115,6 +1177,36 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         {
           title: "Guía para el sustentante EXANI-II",
           url: "https://ingreso.uady.mx/licenciatura/docs/2_EXANI_II_guia_sustente_2023.pdf",
+        },
+      ],
+      exam: "EXANI-II",
+    },
+  },
+  {
+    expected: {
+      facts: [
+        { kind: "subject", name: "Comprensión lectora", questions: 30 },
+        {
+          fixedPicks: [["Premedicina"], ["Ciencias experimentales", "Ciencias sociales"]],
+          kind: "choice",
+          options: [
+            "Biología",
+            "Derecho",
+            "Premedicina",
+            "Ciencias experimentales",
+            "Ciencias sociales",
+          ],
+          take: 2,
+        },
+      ],
+    },
+    id: "exani-ii-module-combinations",
+    language: "es",
+    userInput: {
+      documents: [
+        {
+          title: "Examen Nacional de Ingreso a la Educación Superior (EXANI-II)",
+          url: "https://ceneval.edu.mx/examenes-ingreso-exani_ii/",
         },
       ],
       exam: "EXANI-II",

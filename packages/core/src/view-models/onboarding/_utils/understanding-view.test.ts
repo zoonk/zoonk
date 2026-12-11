@@ -11,6 +11,7 @@ const NOTICE_DAY = {
   estimated: false,
   label: "Day 1",
   registrationClosed: false,
+  sitting: 0,
   source: { title: "Official notice", url: "https://example.com/notice.pdf" },
 };
 

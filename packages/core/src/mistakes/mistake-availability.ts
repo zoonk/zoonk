@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
-import { getStartOfLocalDay } from "../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
 import { openVisibleMistakeWhere } from "./_utils/visible-mistake";

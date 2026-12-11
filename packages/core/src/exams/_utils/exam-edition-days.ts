@@ -2,9 +2,9 @@ import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ExamDate, type ExamEdition } from "../../library/exams/blueprint-contract";
 import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
-import { groupSittings, markRegistration } from "./exam-sittings";
+import { assignSittings, groupSittings, markRegistration } from "./exam-sittings";
 
-export type EditionExamDay = ExamDate & { registrationClosed: boolean };
+export type EditionExamDay = ExamDate & { registrationClosed: boolean; sitting: number };
 
 export type EditionExamDays = { days: EditionExamDay[]; estimated: boolean };
 
@@ -16,17 +16,51 @@ function yearOf(isoDate: string): number {
   return Number(isoDate.slice(0, YEAR_LENGTH));
 }
 
+/** A time-less session sorts after every timed one, so a day starts at its first known time. */
+function compareSessions(first: ExamDate, second: ExamDate): number {
+  if (first.startTime === null || second.startTime === null) {
+    return Number(first.startTime === null) - Number(second.startTime === null);
+  }
+
+  return first.startTime.localeCompare(second.startTime);
+}
+
+/** One day for each date, its sessions (a morning and an afternoon paper) as one, in sittings. */
+export function toExamDays({
+  dates,
+  sittingDays,
+}: {
+  dates: readonly ExamDate[];
+  sittingDays: number;
+}): (ExamDate & { sitting: number })[] {
+  const sessions = Map.groupBy(
+    dates.filter((date) => date.kind === "exam"),
+    (date) => date.date,
+  );
+
+  const days = [...sessions.values()].flatMap((papers) => {
+    const sorted = papers.toSorted(compareSessions);
+    const [first] = sorted;
+
+    return first ? [{ ...first, label: sorted.map((paper) => paper.label).join("; ") }] : [];
+  });
+
+  return assignSittings({ days, sittingDays });
+}
+
 function getNoticeExamDays({
   edition,
   from,
+  sittingDays,
 }: {
   edition: ExamEdition | null;
   from: string;
+  sittingDays: number;
 }): EditionExamDay[] {
   const dates = edition?.dates ?? [];
 
   return markRegistration({
-    days: dates.filter((date) => date.kind === "exam"),
+    days: toExamDays({ dates, sittingDays }),
     deadlines: dates.filter((date) => date.kind === "registrationEnd").map((date) => date.date),
     from,
   });
@@ -66,7 +100,13 @@ function moveIntoMonth<Day extends ExamDate>({
   return days.map((day) => ({ ...day, date: toIsoDate(addDays(fromIsoDate(day.date), shift)) }));
 }
 
-function moveSitting({ sitting, years }: { sitting: ExamDate[]; years: number }): ExamDate[] {
+function moveSitting<Day extends ExamDate>({
+  sitting,
+  years,
+}: {
+  sitting: Day[];
+  years: number;
+}): Day[] {
   const [first] = sitting;
 
   if (!first) {
@@ -87,7 +127,7 @@ function estimateEdition({
   editionYear,
   years,
 }: {
-  days: ExamDate[];
+  days: (ExamDate & { sitting: number })[];
   editionYear: number;
   years: number;
 }): EditionExamDay[] {
@@ -109,7 +149,7 @@ function estimateNextEdition({
   editionYear,
   from,
 }: {
-  days: ExamDate[];
+  days: (ExamDate & { sitting: number })[];
   editionYear: number;
   from: string;
 }): EditionExamDays {
@@ -128,14 +168,14 @@ function getExpectedDays({
   basis,
   examYear,
   from,
+  sittingDays,
 }: {
   basis: readonly ExamDate[];
   examYear: number | null;
   from: string;
+  sittingDays: number;
 }): EditionExamDays {
-  const days = basis
-    .filter((date) => date.kind === "exam")
-    .toSorted((first, second) => first.date.localeCompare(second.date));
+  const days = toExamDays({ dates: basis, sittingDays });
 
   const [first] = days;
 
@@ -163,13 +203,15 @@ export function projectBasis({
   examMonth,
   examYear,
   from,
+  sittingDays,
 }: {
   basis: readonly ExamDate[];
   examMonth: number | null;
   examYear: number;
   from: string;
+  sittingDays: number;
 }): ExamDate[] {
-  const { days } = getExpectedDays({ basis, examYear, from });
+  const { days } = getExpectedDays({ basis, examYear, from, sittingDays });
   return examMonth === null ? days : moveIntoMonth({ days, month: examMonth });
 }
 
@@ -179,6 +221,7 @@ export function getExamEditionDays({
   examYear,
   from,
   registrationFrom = from,
+  sittingDays,
 }: {
   edition: ExamEdition | null;
   examMonth?: number | null;
@@ -186,8 +229,10 @@ export function getExamEditionDays({
   from: string;
   /** Registration stays open through its deadline, even when exam eligibility starts tomorrow. */
   registrationFrom?: string;
+  /** What `countSittingDays` reads from the blueprint's structure. */
+  sittingDays: number;
 }): EditionExamDays {
-  const found = getEditionDays({ edition, examYear, from, registrationFrom });
+  const found = getEditionDays({ edition, examYear, from, registrationFrom, sittingDays });
 
   return found.estimated && examMonth !== null && examYear !== null
     ? { days: moveIntoMonth({ days: found.days, month: examMonth }), estimated: true }
@@ -199,17 +244,20 @@ function getEditionDays({
   examYear,
   from,
   registrationFrom,
+  sittingDays,
 }: {
   edition: ExamEdition | null;
   examYear: number | null;
   from: string;
   registrationFrom: string;
+  sittingDays: number;
 }): EditionExamDays {
-  const days = getNoticeExamDays({ edition, from: registrationFrom });
+  const days = getNoticeExamDays({ edition, from: registrationFrom, sittingDays });
   const [first] = days;
 
   if (!first) {
-    return getExpectedDays({ basis: edition?.expectedFrom?.dates ?? [], examYear, from });
+    const basis = edition?.expectedFrom?.dates ?? [];
+    return getExpectedDays({ basis, examYear, from, sittingDays });
   }
 
   const editionYear = edition?.year ?? yearOf(first.date);
