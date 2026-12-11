@@ -166,7 +166,10 @@ export function LearnPageBar({
         <>
           {/* With the page's name in the bar, the way back is its chevron; its words stay its name. */}
           <LearnBackLink
-            className={cn(hidden.back, title && titleAway && "[&]:shrink-0 [&>span]:sr-only")}
+            className={cn(
+              hidden.back,
+              title && titleAway && "*:data-[slot=back-link-label]:sr-only [&]:shrink-0",
+            )}
             href={back.href}
             label={back.label}
           />
