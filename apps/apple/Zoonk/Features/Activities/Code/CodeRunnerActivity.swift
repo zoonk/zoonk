@@ -211,13 +211,14 @@ private struct CodeRunnerCanvas: View {
 
   private var isStale: Bool { editorRun.isStale }
 
+  /// The lines the field holds.
+  private var typedInput: [String] {
+    inputText.map(ProgramInput.lines) ?? fields.inputLines
+  }
+
   /// What the program reads: once checked, the activity's, which the answer ran on.
   private var input: [String] {
-    guard !isChecked, let inputText else {
-      return fields.inputLines
-    }
-
-    return ProgramInput.lines(inputText)
+    isChecked ? fields.inputLines : ProgramInput.runLines(typedInput, activity: fields.inputLines)
   }
 
   /// The server grades only a run on the activity's input, so a run on the learner's own shows
@@ -393,7 +394,7 @@ private struct CodeRunnerCanvas: View {
 
   private func runBar(limit: HelpLimit?) -> some View {
     // Start over stays once checked, unable, as Run does: the bar keeps its shape at the check.
-    let hasUndo = !edits.isEmpty || run != nil || inputText != nil
+    let hasUndo = !edits.isEmpty || run != nil || isOwnInput
     let resetAction: (() -> Void)? = hasUndo ? { reset() } : nil
 
     return CodeRunBar(
@@ -547,7 +548,7 @@ private struct CodeRunnerCanvas: View {
   private func editInput(_ text: String?) {
     let lines = text.map(ProgramInput.lines) ?? fields.inputLines
 
-    guard !isChecked, !EditorSource.sameInput(lines, input) else {
+    guard !isChecked, !EditorSource.sameInput(lines, typedInput) else {
       return
     }
 

@@ -81,6 +81,20 @@ struct ProgramInputTests {
       ])
   }
 
+  /// A Return pressed after the last line leaves the activity's input, so its run still answers;
+  /// any other change is the learner's own input.
+  @Test func blankLinesAtTheEndLeaveTheActivitysInput() {
+    let activity = ["tea", "3"]
+
+    #expect(ProgramInput.runLines(["tea", "3"], activity: activity) == activity)
+    #expect(ProgramInput.runLines(["tea", "3", ""], activity: activity) == activity)
+    #expect(ProgramInput.runLines(["tea", "3", "", ""], activity: activity) == activity)
+    #expect(ProgramInput.runLines(["tea", "", "3"], activity: activity) == ["tea", "", "3"])
+    #expect(ProgramInput.runLines(["", "tea", "3"], activity: activity) == ["", "tea", "3"])
+    #expect(ProgramInput.runLines(["tea", "3", " "], activity: activity) == ["tea", "3", " "])
+    #expect(ProgramInput.runLines(["tea"], activity: activity) == ["tea"])
+  }
+
   /// The output on screen belongs to the program and the input it ran on: changing either makes it
   /// stale, and the note names the input when only the input changed.
   @Test func aRunIsStaleOnceItsCodeOrItsInputChanges() {

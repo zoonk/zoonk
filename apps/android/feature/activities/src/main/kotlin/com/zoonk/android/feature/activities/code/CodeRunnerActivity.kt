@@ -370,9 +370,9 @@ private fun CodeRunnerInput(
             .codeField(colors, focused = false)
             // A tap anywhere in the box types in it, as its field's rows can be shorter than a finger.
             .pointerInput(isLocked) { if (!isLocked) detectTapGestures { focus.requestFocus() } }
-            .padding(start = INPUT_FIELD_INSET, end = INPUT_FIELD_INSET, bottom = 12.dp),
+            .padding(start = INPUT_FIELD_INSET, end = INPUT_FIELD_INSET * 2, bottom = 12.dp),
     ) {
-        Row(Modifier.padding(horizontal = INPUT_FIELD_INSET), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = INPUT_FIELD_INSET), verticalAlignment = Alignment.CenterVertically) {
             // The field says its own name, so TalkBack hears it once.
             Text(
                 label,
@@ -383,7 +383,7 @@ private fun CodeRunnerInput(
             Box(if (onReset != null && !isLocked) Modifier else Modifier.holdsRoomOnly()) {
                 TextButton(
                     onClick = { onReset?.invoke() },
-                    leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
+                    leadingIcon = { ButtonIcon(R.drawable.ic_undo) },
                     edge = ButtonEdge.End,
                     size = ButtonSize.Small,
                 ) {
@@ -409,7 +409,10 @@ private fun CodeRunnerInput(
     }
 }
 
-/** Half the box's inset: the field's outline sits there, and its lines keep the label's edge. */
+/**
+ * Half the box's inset: the field's outline reaches out to it on the start side, so its lines keep the label's edge,
+ * and keeps the full inset on the end side, so it ends where the code's editable line does.
+ */
 private val INPUT_FIELD_INSET = 6.dp
 
 /** Start over's place after a miss, holding the room of both its labels so switching never changes its height. */

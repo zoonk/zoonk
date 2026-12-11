@@ -216,7 +216,7 @@ export function CodeRunnerActivity({
           onChange={(text) => codeRun.edit({ code: program, input: programInput.edit(text) })}
           isEdited={programInput.isEdited}
           onReset={() => codeRun.edit({ code: program, input: programInput.reset() })}
-          value={input.join("\n")}
+          value={programInput.text}
         />
       )}
 

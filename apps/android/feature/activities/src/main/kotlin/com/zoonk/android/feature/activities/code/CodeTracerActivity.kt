@@ -354,7 +354,7 @@ private fun TracerInput(
                 Row(
                     Modifier
                         .bleed(ROW_BLEED)
-                        .clip(RoundedCornerShape(ZoonkRadius.option))
+                        .clip(RoundedCornerShape(ZoonkRadius.sm))
                         .then(if (state == InputLineState.ReadNow) Modifier.background(highlight.copy(alpha = SOFT_ALPHA)) else Modifier)
                         .semantics(mergeDescendants = true) {
                             when (state) {
