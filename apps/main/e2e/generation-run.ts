@@ -1,5 +1,4 @@
 import { type Page, type Route } from "@playwright/test";
-import { prisma } from "@zoonk/db";
 
 export type StreamEvent = {
   at?: number;
@@ -12,7 +11,7 @@ export type StreamEvent = {
   warmUpId?: string;
 };
 
-function reply(route: Route, response: Parameters<Route["fulfill"]>[0]) {
+export function reply(route: Route, response: Parameters<Route["fulfill"]>[0]) {
   const request = route.request();
   const headers = request.headers();
 
@@ -85,40 +84,4 @@ export async function stopRuns({ entityId, page }: { entityId?: string; page: Pa
   );
 
   return () => Promise.all([page.unroute(ANY_RUN_EVENTS), page.unroute(ANY_RUN_STATUS)]);
-}
-
-/**
- * The API can't find a run faked with `followRun`, so this answers its readiness as for a live run
- * (or, given none, for a lesson nobody writes) until the lesson is written, as the API reads it live.
- */
-export async function confirmLessonWriter({
-  lessonId,
-  page,
-  runId,
-}: {
-  lessonId: string;
-  page: Page;
-  runId: string | null;
-}) {
-  await page.route(`**/v1/library/lessons/${lessonId}/readiness`, async (route) => {
-    const { contentStatus } = await prisma.lesson.findUniqueOrThrow({
-      select: { contentStatus: true },
-      where: { id: lessonId },
-    });
-
-    const written = contentStatus === "completed";
-    const writing = !written && runId !== null;
-
-    return reply(route, {
-      json: {
-        alternative: null,
-        generationId: writing ? runId : null,
-        kind: "lesson",
-        setAside: false,
-        status: (written && "ready") || (writing && "generating") || "notStarted",
-        warmUpId: null,
-      },
-      status: 200,
-    });
-  });
 }

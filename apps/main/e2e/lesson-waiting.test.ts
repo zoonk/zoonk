@@ -11,7 +11,8 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { expect, test } from "./fixtures";
-import { confirmLessonWriter, followRun } from "./generation-run";
+import { followRun } from "./generation-run";
+import { confirmLessonWriter } from "./lesson-writer";
 import { openAs } from "./study-flow";
 
 /** Another local server may be listening on the E2E API port, so the request fails on purpose. */

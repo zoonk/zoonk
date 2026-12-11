@@ -4,7 +4,8 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
-import { type StreamEvent, confirmLessonWriter, followRun } from "./generation-run";
+import { type StreamEvent, followRun } from "./generation-run";
+import { confirmLessonWriter } from "./lesson-writer";
 import {
   LESSON_QUESTION,
   goOnTo,
