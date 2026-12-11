@@ -71,7 +71,7 @@ test("declared Apple limits are visible and do not fail, while old and incomplet
   assert.equal(
     evaluateFile({ captures: [{ ...web, measuredRules: [...web.measuredRules] }] }).summary
       .notMeasured,
-    3,
+    4,
   );
 });
 
@@ -152,5 +152,5 @@ test("a cleared Android element cannot waive missing line strings elsewhere", ()
 
   const { summary } = evaluateFile({ captures: [capture] });
   assert.equal(summary.failed, true);
-  assert.equal(summary.notMeasured, 2);
+  assert.equal(summary.notMeasured, 3);
 });

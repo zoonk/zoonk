@@ -38,7 +38,7 @@ import { roomLeads } from "./alignment-room.mts";
 import { pairLeads, reconcile } from "./alignment-scenarios.mts";
 import { type Summary, summarize } from "./alignment-summary.mts";
 import { DECLARATIONS, type Relation } from "./alignment-table.mts";
-import { lineEndLeads, loneWordLeads } from "./alignment-wrap.mts";
+import { missesLines, wrapLeads } from "./alignment-wrap.mts";
 
 /**
  * The one evaluator of the declared relationships. It reads captures, from the web page or from the
@@ -272,8 +272,8 @@ function missingMeasurements(context: Context): AlignmentFinding[] {
     }
 
     const incomplete = context.capture.elements.some((element) =>
-      (rule === "line-end" || rule === "lone-word") && element.part === "text"
-        ? !element.lineTexts
+      element.part === "text" && rule !== "cut" && rule !== "one-height"
+        ? missesLines(rule, element)
         : rule === "cut" && element.part === "cut" && !element.overflow,
     );
 
@@ -311,8 +311,7 @@ export function evaluateCapture(capture: Capture): AlignmentFinding[] {
       ? []
       : [...bleedLeads(context), ...spanLeads(context), ...textColumnLeads(context)]),
     ...pinnedLeads(context),
-    ...lineEndLeads(context),
-    ...loneWordLeads(context),
+    ...wrapLeads(context),
     ...heightLeads(context),
     ...cutLeads(context),
   ];
