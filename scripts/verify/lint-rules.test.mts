@@ -432,12 +432,14 @@ const FIXTURES: Fixture[] = [
     bad: [
       'export const A = ({ className, ...props }) => <div {...props} className={className} data-slot="list" />;',
       'export function B(props) { return <ul {...props} data-slot="list" />; }',
+      'export function C({ rows, ...props }) { return rows.map((row) => <li key={row} {...props} data-slot="row" />); }',
     ],
     good: [
       'export const A = ({ className, ...props }) => <div data-slot="list" {...props} className={className} />;',
       'export function B(props) { return <ul data-slot="list" {...props} />; }',
       'export const C = ({ drag }) => <button {...drag.props} data-slot="card" />;',
       'export const D = () => { const rest = useRoving(); return <span {...rest} data-slot="key" />; };',
+      'export function E({ rows }) { return rows.map((row) => <span key={row.id} {...row} data-slot="row" />); }',
     ],
     rule: "caller-slot-wins",
   },

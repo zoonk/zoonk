@@ -2,23 +2,37 @@ import { defineRule } from "@oxlint/plugins";
 
 const FUNCTION = new Set(["ArrowFunctionExpression", "FunctionDeclaration", "FunctionExpression"]);
 
-/** The names a component's caller props arrive under: its props object, or the rest of it. */
-function callerPropNames(node) {
-  let scope = node.parent;
+const COMPONENT = /^[A-Z]/u;
 
-  while (scope && !FUNCTION.has(scope.type)) {
-    scope = scope.parent;
-  }
+function functionName(node) {
+  return node.id?.name ?? (node.parent?.type === "VariableDeclarator" ? node.parent.id.name : null);
+}
 
-  const [param] = scope?.params ?? [];
-
+function propNames(param) {
   if (param?.type === "Identifier") {
-    return new Set([param.name]);
+    return [param.name];
   }
 
   const rest = param?.type === "ObjectPattern" ? param.properties.at(-1) : null;
+  return rest?.type === "RestElement" ? [rest.argument.name] : [];
+}
 
-  return new Set(rest?.type === "RestElement" ? [rest.argument.name] : []);
+/**
+ * The names a component's caller props arrive under, in every component around the element: its
+ * props object, or the rest of it. A callback's parameter, such as a mapped row, is no caller's.
+ */
+function callerPropNames(node) {
+  const names = new Set();
+
+  for (let scope = node.parent; scope; scope = scope.parent) {
+    if (FUNCTION.has(scope.type) && COMPONENT.test(functionName(scope) ?? "")) {
+      for (const name of propNames(scope.params[0])) {
+        names.add(name);
+      }
+    }
+  }
+
+  return names;
 }
 
 export default defineRule({
