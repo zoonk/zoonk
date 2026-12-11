@@ -6,6 +6,7 @@ import {
   findOfficialSources,
 } from "@zoonk/ai/tasks/research/find-official-sources";
 import { readLawLookup, recordLawLookup } from "@zoonk/core/library/sources/law-sources";
+import { SOURCE_READ_VERSION } from "@zoonk/core/library/sources/source-contract";
 import { prisma } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { Response as PageResponse, fetch } from "undici";
@@ -176,7 +177,7 @@ describe(lawSourceWorkflow, () => {
     const stored = await sourceFixture({
       extractedText: LAW_TEXT,
       language: "pt",
-      readVersion: 1,
+      readVersion: SOURCE_READ_VERSION,
       structure: { images: 0, pages: null, topic: "regulation" },
       title: `Lei nº 12.813 ${law.searchTerms[0]}`,
       url: `https://www.planalto.gov.br/ccivil_03/${randomUUID()}.htm`,

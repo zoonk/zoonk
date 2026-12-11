@@ -13,8 +13,9 @@ import {
   uniqueWord,
 } from "../identity/_test-utils/identity-mocks";
 import { splitLawArticles } from "./law-articles";
-import { hashFirstReading } from "./parse-document";
+import { hashPreviousReading } from "./parse-document";
 import { recordSourceChangeNotice } from "./source-change-notices";
+import { SOURCE_READ_VERSION } from "./source-contract";
 import { getOwedSourceChange } from "./unnoticed-changes";
 import {
   findWebSourceCopy,
@@ -71,7 +72,10 @@ async function storeAsFirstReader({
   sourceId: string;
   text: string;
 }) {
-  const contentHash = await hashFirstReading({ bytes, contentType: "text/html" });
+  const contentHash = await hashPreviousReading({
+    document: { bytes, contentType: "text/html" },
+    version: 0,
+  });
 
   await prisma.source.update({
     data: { contentHash, extractedText: text, readVersion: 0 },
@@ -339,7 +343,7 @@ describe(refreshWebSource, () => {
     await expect(refreshWebSource(law.id)).resolves.toMatchObject({ status: "changed" });
 
     await expect(prisma.source.findUniqueOrThrow({ where: { id: law.id } })).resolves.toMatchObject(
-      { contentHash: law.contentHash, readVersion: 1, unnoticedChanges: null },
+      { contentHash: law.contentHash, readVersion: SOURCE_READ_VERSION, unnoticedChanges: null },
     );
   });
 
@@ -370,7 +374,7 @@ describe(refreshWebSource, () => {
     await expect(refreshWebSource(law.id)).resolves.toMatchObject({ status: "unchanged" });
 
     await expect(prisma.source.findUniqueOrThrow({ where: { id: law.id } })).resolves.toMatchObject(
-      { readVersion: 1 },
+      { readVersion: SOURCE_READ_VERSION },
     );
   });
 

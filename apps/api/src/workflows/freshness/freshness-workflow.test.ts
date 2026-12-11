@@ -27,6 +27,7 @@ import { toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content"
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
 import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
+import { PDF_CONTENT_TYPE, SOURCE_READ_VERSION } from "@zoonk/core/library/sources/source-contract";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { prisma } from "@zoonk/db";
@@ -570,6 +571,52 @@ describe(freshnessWorkflow, () => {
     expect(saved.noticeRereadSource).toBe(edition.sourceHash ?? saved.sourceId);
     expect(saved.noticeRereadSource).toBeTruthy();
     await expect(readFollowerDetails(goal.id)).resolves.toMatchObject(RECOUNTED);
+  });
+
+  it("extracts corrected counts from a previously stored PDF annex when staff read the notice again", async () => {
+    const { annex, blueprint, extraction, notice } = await examWithLearner();
+
+    const bytes = await readFile(
+      new URL(
+        "../../../../../packages/core/src/library/sources/_test-fixtures/stacked-counts.pdf",
+        import.meta.url,
+      ),
+    );
+
+    await prisma.source.update({
+      data: {
+        extractedText: "| Physics Chemistry Biology | 141313 |",
+        mimeType: PDF_CONTENT_TYPE,
+        readVersion: 1,
+      },
+      where: { id: annex.id },
+    });
+
+    vi.mocked(fetch).mockImplementation(async (input) =>
+      input === annex.url
+        ? new PageResponse(bytes, { headers: { "content-type": PDF_CONTENT_TYPE } })
+        : new PageResponse(notice, { headers: { "content-type": "text/plain" } }),
+    );
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
+      data: withExamDate({ extraction, line: OLD_DATE_LINE }),
+    });
+
+    await expect(readNoticeAgainWorkflow({ examBlueprintId: blueprint.id })).resolves.toStrictEqual(
+      { status: "read" },
+    );
+
+    await expect(
+      prisma.source.findUniqueOrThrow({ where: { id: annex.id } }),
+    ).resolves.toMatchObject({
+      extractedText: expect.stringContaining("| Physics Chemistry Biology | 14 13 13 |"),
+      readVersion: SOURCE_READ_VERSION,
+    });
+
+    expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0].documents[1]?.text).toContain(
+      "| Physics Chemistry Biology | 14 13 13 |",
+    );
   });
 
   it("searches for the next notice once the stored edition passed, and proposes its exam day to the learners preparing for it", async () => {
