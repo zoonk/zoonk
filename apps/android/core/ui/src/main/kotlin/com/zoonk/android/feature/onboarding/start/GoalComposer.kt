@@ -73,6 +73,7 @@ import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.uploadLimit
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.ui.components.AllowanceCells
@@ -474,7 +475,11 @@ fun HeldTextSheet(
             }
         },
     ) {
-        SelectionContainer { Text(text, style = MaterialTheme.typography.bodyLarge) }
+        SelectionContainer {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                text.lineSequence().forEach { line -> Text(line, style = MaterialTheme.typography.bodyLarge) }
+            }
+        }
     }
 }
 
@@ -511,14 +516,15 @@ fun ComposerNotes(
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
 ) {
-    val capped = uploads?.limit?.takeIf { canAttach }
+    val failure = composer.failure
+    val refused = failure.uploadLimit != null
+    val capped = uploads?.limit?.takeIf { canAttach && !refused }
     val signUp = !canAttach && (signUpAsked || composer.chips.isNotEmpty())
-    val left = uploads?.takeIf { canAttach && capped == null && composer.hasUpload }
+    val left = uploads?.takeIf { canAttach && !refused && capped == null && composer.hasUpload }
     val overBound = composer.overBound
     // A box that holds one piece says so by giving its words' room to it: no count to read.
     val full = composer.isFull && composer.capacity > 1
     val tooLong = composer.note?.takeIf { it.refusal == ComposerRefusal.TooLong }
-    val failure = composer.failure
     if (!signUp && capped == null && left == null && !full && tooLong == null && failure == null && overBound == 0) return
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

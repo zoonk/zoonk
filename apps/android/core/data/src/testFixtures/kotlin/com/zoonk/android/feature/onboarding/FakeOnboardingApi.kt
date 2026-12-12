@@ -36,6 +36,8 @@ import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
+import com.zoonk.api.models.StartMaterial
+import com.zoonk.api.models.StartMaterialInput
 import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -195,6 +197,29 @@ class FakeOnboardingApi : OnboardingApi {
     var draftGate: CompletableDeferred<Unit>? = null
     var draftFailure: ApiException? = null
 
+    var material = StartMaterial(revision = null, sources = emptyList())
+    var materialReadGate: CompletableDeferred<Unit>? = null
+    var materialWriteGate: CompletableDeferred<Unit>? = null
+    var materialFailure: ApiException? = null
+    val materialWrites = mutableListOf<StartMaterialInput>()
+
+    override suspend fun startMaterial(session: AuthenticatedSession): StartMaterial {
+        materialReadGate?.await()
+        return material
+    }
+
+    override suspend fun saveStartMaterial(
+        session: AuthenticatedSession,
+        input: StartMaterialInput,
+    ): StartMaterial {
+        materialWrites += input
+        materialWriteGate?.await()
+        materialFailure?.let { throw it }
+        check(input.revision == material.revision)
+        material = StartMaterial(revision = UUID.randomUUID(), sources = input.sourceIds.map { draftSource("Notes.pdf", id = it) })
+        return material
+    }
+
     var resume = OnboardingResume(resume = null)
 
     override suspend fun resume(session: AuthenticatedSession) = resume
@@ -319,6 +344,7 @@ class FakeOnboardingApi : OnboardingApi {
         goalId: String,
     ) = Unit
 
+    var uploadFailure: ApiException? = null
     val uploadedPathnames = mutableListOf<String>()
     val attachRequests = mutableListOf<CreateUploadRequest>()
 
@@ -327,6 +353,7 @@ class FakeOnboardingApi : OnboardingApi {
         pathname: String,
         file: PickedFile,
     ) {
+        uploadFailure?.let { throw it }
         uploadedPathnames += pathname
     }
 

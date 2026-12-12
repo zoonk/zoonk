@@ -89,6 +89,7 @@ import com.zoonk.api.models.PathOnboardingDraftEditTargetDate
 import com.zoonk.api.models.PathOnboardingDraftEditTargetRegion
 import com.zoonk.api.models.PathUnderstoodGoal
 import com.zoonk.api.models.ReadingScript
+import com.zoonk.api.models.SourceReadStatus
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
 
@@ -100,6 +101,7 @@ internal fun ColumnScope.UnderstoodScreen(
     timeZone: String,
     material: List<OnboardingDraftSource>,
     materialMissing: Boolean,
+    onEditMaterial: (() -> Unit)? = null,
     hasAccount: Boolean,
     isCreating: Boolean,
     error: GoalError?,
@@ -193,6 +195,11 @@ internal fun ColumnScope.UnderstoodScreen(
                     saving = edits.saving != null,
                     failed = edits.failed == key,
                     onEdit = { edits.onEdit(if (it) key else null) },
+                    editMaterial =
+                        onEditMaterial?.takeIf {
+                            row.id == "material" && !isCreating && edits.saving == null &&
+                                (materialMissing || material.any { source -> source.readStatus == SourceReadStatus.UNREADABLE })
+                        },
                     onSave = reviseTo,
                     editField = editField,
                     onSubmitEdit = { saveEdit?.invoke() },
@@ -357,6 +364,7 @@ private fun FactRow(
     onSave: (String) -> Unit,
     editField: TextFieldState = rememberTextFieldState(),
     onSubmitEdit: () -> Unit = {},
+    editMaterial: (() -> Unit)? = null,
 ) {
     val save: (String) -> Unit = { value -> if (!saving) onSave(value) }
     val label = if (editing) row.editLabel ?: row.label else row.label
@@ -429,8 +437,8 @@ private fun FactRow(
             }
         }
 
-        if (row.editable != null && !(editing && (editor == EditorKind.Text || editor == EditorKind.Script))) {
-            IconButton(onClick = { onEdit(true) }, modifier = Modifier.iconButtonEdge(ButtonEdge.End)) {
+        if (editMaterial != null || (row.editable != null && !(editing && (editor == EditorKind.Text || editor == EditorKind.Script)))) {
+            IconButton(onClick = editMaterial ?: { onEdit(true) }, modifier = Modifier.iconButtonEdge(ButtonEdge.End)) {
                 Icon(
                     // A row whose edit is a list of choices opens them, as main's own pickers do.
                     painterResource(

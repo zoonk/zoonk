@@ -67,6 +67,9 @@
     <string name="onboarding_source">Source: %1$s</string>
 
     <string name="onboarding_row_goal">Goal</string>
+    <string name="onboarding_row_subjects">Subjects</string>
+    <string name="onboarding_material_load_failed">We couldn\'t load your material.</string>
+    <string name="onboarding_material_save_failed">We couldn\'t save your material.</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">What you know</string>
     <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
@@ -211,10 +214,9 @@
     <string name="onboarding_intent_understand">Understand this material</string>
     <string name="onboarding_intent_understand_description">Short lessons, in the right order</string>
     <string name="onboarding_intent_questions">Ask questions</string>
-    <string name="onboarding_intent_questions_description">Answers show the page they came from</string>
+    <string name="onboarding_intent_questions_description">Answers show where they came from</string>
 
     <string name="onboarding_questions_title">Ask about your material</string>
-    <string name="onboarding_questions_description">Answers come from your pages and show where they came from.</string>
     <string name="onboarding_questions_reading">Reading your material…</string>
     <string name="onboarding_your_question">Your question</string>
     <string name="onboarding_question_placeholder">E.g., why does glycolysis net only 2 ATP?</string>

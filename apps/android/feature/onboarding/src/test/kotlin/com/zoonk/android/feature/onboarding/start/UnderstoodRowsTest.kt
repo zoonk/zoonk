@@ -41,6 +41,17 @@ class UnderstoodRowsTest {
         }
 
     @Test
+    fun anExamShowsItsSubjectsUnlessItsNameAlreadyNamesThemAll() {
+        val details = """{"examSubjects":["국어","수학"]}"""
+
+        fun subjects(name: String) =
+            rows.rows(understanding(goalsUnderstanding(title = name, details = details)).goals.single()).find { it.id == "examSubjects" }
+
+        assertEquals("국어 and 수학", subjects("수능 국어")?.value)
+        assertNull(subjects("수능 국어 수학"))
+    }
+
+    @Test
     fun anAlphabetTheLearnerNamedChangesOnTheCard() {
         val goal = understanding(goalsUnderstanding()).goals.single()
         val serbian =

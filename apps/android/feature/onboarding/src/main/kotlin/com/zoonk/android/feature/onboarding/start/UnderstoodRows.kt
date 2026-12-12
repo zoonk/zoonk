@@ -24,6 +24,7 @@ import com.zoonk.api.models.ScriptChoice
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TargetCutoff
 import kotlinx.datetime.toJavaLocalDate
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -138,6 +139,7 @@ class UnderstoodRows(
                 draft.displayName.orEmpty(),
                 editable = EditableField.DisplayName,
             ),
+            subjectsRow(draft),
             dateRow(draft, goal.examDates),
             countryRow(goal),
         ) + languageRows(goal.facts(), keepLanguage) + detailRows(goal.facts(), goal.cutoff, goal.languageAim) +
@@ -152,6 +154,20 @@ class UnderstoodRows(
                     )
                 },
             )
+    }
+
+    private fun subjectsRow(draft: PathGoalDraftOutput): UnderstoodRow? {
+        if (draft.kind != PathGoalDraftOutput.Kind.EXAM) return null
+        val subjects =
+            (draft.details?.get("examSubjects") as? JsonArray)?.mapNotNull {
+                (it as? JsonPrimitive)
+                    ?.takeIf { subject -> subject.isString }
+                    ?.content
+                    ?.trim()
+                    ?.takeIf(String::isNotEmpty)
+            } ?: return null
+        if (subjects.all { isSaidIn(draft.displayName.orEmpty(), it) }) return null
+        return UnderstoodRow("examSubjects", text(R.string.onboarding_row_subjects), ListFormatter.getInstance(locale).format(subjects))
     }
 
     /**

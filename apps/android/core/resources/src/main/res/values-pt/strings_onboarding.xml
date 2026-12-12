@@ -88,7 +88,7 @@
   "onboarding_intent_exam_description": "a4ede6c6e59f3ac84eab1acc30d9f8e8aefdfcb0b4f98424c3ecf0f6a167df83",
   "onboarding_intent_label": "2cc29784e561541c2ee1833a4cad6422aca2c73eebf38af71471a8e94a24462b",
   "onboarding_intent_questions": "f470abf3acbd2d757cb59caea1d480dd34edb951dde0b52bbb574b65cd1b6118",
-  "onboarding_intent_questions_description": "c7dbd59016993914fb2c761bca77442e1aa57c56b3d313016bba0861c4c54abd",
+  "onboarding_intent_questions_description": "08a1d3b9db2a167dc09b35dffc7873ff803e4c381915f6091309f89f47a42428",
   "onboarding_intent_title": "82a811a1894259588c5585ab2dc13fc6e8c4ee65d10e9f32bae959b5b7dfbe69",
   "onboarding_intent_understand": "aac3ce839631b0fdb82aac6bf82d7a63ec4f5c2d9f87dae3d43c3aff3f499f92",
   "onboarding_intent_understand_description": "13df91bffe8fd7af97b704ab66d5d6212d1809448535af14e6c1bc0ab3b82325",
@@ -129,7 +129,9 @@
   "onboarding_material_goal_understand": "ac13e9b51effa9cd8d2e0ddb8c799414a7536d5d2e02e2bcb001e6e4a3593248",
   "onboarding_material_gone_state": "15292942c3062ed01924c56b6f1405a3134753cc11d4d6fc12c97e98a86e9e17",
   "onboarding_material_limit": "70cef85231f3f3e69c799dff98ff2662a119edb55d65f853a3f57e7d2b520480",
+  "onboarding_material_load_failed": "4b5ac286be9d4ad3811ce085d93e2175bab76901a3bdb5b6d0078d2c51d0f698",
   "onboarding_material_reading_state": "d47ee85faefedde36a79e8f27a90f0c0e470fa3b911f8bbaae722cb2009cff30",
+  "onboarding_material_save_failed": "f34c42186fe84f9a1380ff9269d7584dfbd920f9b41fc37e33226838ac9cfe84",
   "onboarding_material_sign_up": "f72be2d02a8936bc961117714f679b4df3dbf8fa0c05a09f1df7d825f2046f46",
   "onboarding_material_sign_up_holding": "56db9f45140ab045e1d17979d588b0e6580bedd561c3a9a76382861574e90d04",
   "onboarding_material_unread_one": "d25b9f161684a3bf59c9e339c5a57acfa787e7d3ca314d9ae07cb30d9a111d7c",
@@ -178,7 +180,6 @@
   "onboarding_question_placeholder": "69cef61a14a176aa0ca8af56a8b64505470c7ea6215a270105708433646f321c",
   "onboarding_question_sign_in": "13f9c0d50703d68d49e188ed15c602320383cf11c8cfb497cd9dd2f2478dce76",
   "onboarding_question_slow_down": "c86ed5695d7d2c23108e21be4d2a1ba256b0dce2c692865d504ee479561118f3",
-  "onboarding_questions_description": "88831ae7210052cb600a0a5c23fbe77df09b4f178be4e8fda8a1362d89274781",
   "onboarding_questions_reading": "2a9ac83994be2af80c916cdffe0936e800eada1d2d382e084a89f22d7c906009",
   "onboarding_questions_title": "b8ce87198072968d4ed27701b8485059c902b08c9669d1db541522fec2a4f834",
   "onboarding_read_again": "3ee7f5f93dc125d49e1c2a07d456c17d5eff7662e61e3226d3b94cb431ef0fe2",
@@ -262,6 +263,7 @@
   "onboarding_row_reason": "5893b41d913bcd1091c44354b816e4d3f4bf903469c7a6396e309649a5d35a96",
   "onboarding_row_role_you_want": "65e6c0b85e2abdf61ef099176fc9362552f33158f10dc1f387f78147a4081c06",
   "onboarding_row_several_sittings": "39da6e8fd09aefd3aab2b479611ec1d8a108130a842ccc7a8adc1372ecf3b2ed",
+  "onboarding_row_subjects": "0ad4e78c2c1f5cd62ea2b7088791c54a630579a3449b5ac4d35c293d764e87d0",
   "onboarding_row_target_score": "117c383a5a5ff5b799197b9b84d800acd9db4c56af18feb9643cb39dbe1cbdf3",
   "onboarding_row_to_be_confirmed": "102ec7f8f2f815c3ad6b4319c0b47a091e9c93aae1140b967a6dc58c60d5f073",
   "onboarding_row_what_you_do": "78136bfc5549f49fe505132224299b9ee5912dd1daba5b80d1eeebe6cd30d564",
@@ -384,6 +386,9 @@
     <!-- A link to where a fact came from. %1$s is a site or document name. -->
     <string name="onboarding_source">Fonte: %1$s</string>
     <string name="onboarding_row_goal">Objetivo</string>
+    <string name="onboarding_row_subjects">Matérias</string>
+    <string name="onboarding_material_load_failed">Não foi possível carregar seu material.</string>
+    <string name="onboarding_material_save_failed">Não foi possível salvar seu material.</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">O que você sabe</string>
     <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
@@ -528,9 +533,8 @@
     <string name="onboarding_intent_understand">Entender este material</string>
     <string name="onboarding_intent_understand_description">Aulas curtas, na ordem certa</string>
     <string name="onboarding_intent_questions">Fazer perguntas</string>
-    <string name="onboarding_intent_questions_description">As respostas mostram de qual página vieram</string>
+    <string name="onboarding_intent_questions_description">As respostas mostram de onde vieram</string>
     <string name="onboarding_questions_title">Pergunte sobre seu material</string>
-    <string name="onboarding_questions_description">As respostas vêm das suas páginas e mostram de onde vieram.</string>
     <string name="onboarding_questions_reading">Lendo seu material…</string>
     <string name="onboarding_your_question">Sua pergunta</string>
     <string name="onboarding_question_placeholder">Ex.: por que a glicólise produz só 2 ATP líquidos?</string>

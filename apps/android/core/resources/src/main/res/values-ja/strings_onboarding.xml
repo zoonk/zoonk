@@ -88,7 +88,7 @@
   "onboarding_intent_exam_description": "6f86c89e355504544e0e245bc2c368735742b9c71204ef134d3c254b50d2c53e",
   "onboarding_intent_label": "0589034a2371ed7ca6c60b98a439b89f7582e905d16ab5829263f600497f59f9",
   "onboarding_intent_questions": "78c2505bdbe5c490ee778018231bda93e57b538e83a7b125d3db26e92a20f889",
-  "onboarding_intent_questions_description": "d74a6ad022263a6fee3c30b64a2c2ee8bd9cc9a7d1da51f19e3265c568e68299",
+  "onboarding_intent_questions_description": "c107cd2f1f44bd70b248f9bcf2e75b193796b9c822eb5f6bb462af231807bb5f",
   "onboarding_intent_title": "93e0fb80ce6eb84e64d76d1048b4bfb8a784fc3a2a8e9a98ecd144f87839ba18",
   "onboarding_intent_understand": "8dcaa3c6a1b79d261620943e216eef4b6f7961968f01572117b9dbdd9e04a1ae",
   "onboarding_intent_understand_description": "ed33b1913227f26e1cd1478c34a9d7bab8190815777d4e226802b846f68d5e2d",
@@ -129,7 +129,9 @@
   "onboarding_material_goal_understand": "7d51644357f858fd423a8cfcadb3c082edae0b006fe61477b9a20e4fa88626d7",
   "onboarding_material_gone_state": "f5d37aea2c53c9e0670e460823e1f542d90c3e36aa949273626ef6619fd881d5",
   "onboarding_material_limit": "5d30f59ee6df8537fd58f3a74b830bafaa7d2ee80d427bc5813d91aa660ce59d",
+  "onboarding_material_load_failed": "1cb93c6c0e39b1612791dd1daac596b602c14d9a6644dfafbb03f6eb4017bfe5",
   "onboarding_material_reading_state": "37e5ea1990a8adede71d59be26e0c1fda257156024c3e27ed024fb63bba005e0",
+  "onboarding_material_save_failed": "f534c26f4bbb62a0a663160080e17afee9a4223d44fc99d488dae5f9cfcd6eee",
   "onboarding_material_sign_up": "38442683d7d4b7256ad76872377cc34849494fa06870a190267f970d6e53b4d4",
   "onboarding_material_sign_up_holding": "a0a88ef420785a725a8e0d69c561ab2da8c3deec1baa84c61505f26ff1cc99ef",
   "onboarding_material_unread_one": "a1db888e175f774b4bff431e91da4650ae2a7852b47e137e3c3982e27da93589",
@@ -178,7 +180,6 @@
   "onboarding_question_placeholder": "744a3b5030a06c86fb9e2d5f1776c4e59a8751f5d3bddd9d9464a7b99cf98cc2",
   "onboarding_question_sign_in": "e1d090d3a849a96a3b1e431376dfa9b1e8aeb35881a2a19cffae33d091bee645",
   "onboarding_question_slow_down": "73e29acca291668568c23e49bf026ebabb48c841c96e10f490f9225f61c74487",
-  "onboarding_questions_description": "546f8429c3502a7680fd6c539db266d46d68e5a9bbe7aa1226975f8e88dcad8f",
   "onboarding_questions_reading": "2541262ce30c2ed6d3c8e93c44fadd73ea51ca32cf7e19712ad5cd6925c20ce9",
   "onboarding_questions_title": "5dd41f23c9121279ed9aa9296b3aa320c7e181bde6e81d43faff1df104a92b9d",
   "onboarding_read_again": "12ff59e951262ee8c8938c54d9b26ca6170703be33ed02ec7a4878e8dc4e67db",
@@ -262,6 +263,7 @@
   "onboarding_row_reason": "1c65118b91f78cd9f4d12bf263b051104d32ebf7691e208789da097681175731",
   "onboarding_row_role_you_want": "a6a92185be0c91341dc1b6e9b53675893a543c7dcd6a97995250ef8f39687cff",
   "onboarding_row_several_sittings": "4af21b09b63adeccae2e26a22ab66517786ea0cabb984ab9770dd33e67a5aea5",
+  "onboarding_row_subjects": "cd67c1c2678c7f62e8730d5a22364b6bc03bd185d1428d089d926b14d534123b",
   "onboarding_row_target_score": "647f27309e93047aa5890d6e8a1f3cba20b29a8b4ba3bbca6af7a30c3b2037aa",
   "onboarding_row_to_be_confirmed": "9f01f04416833ab5860eff565317a4a3446b5ca23b13a7948566caf515bf6cea",
   "onboarding_row_what_you_do": "084f8a8c7d637bb1a2f209754a2d6bb6bb37f032538a34ddfe7706b05dfbc4d0",
@@ -384,6 +386,9 @@
     <!-- A link to where a fact came from. %1$s is a site or document name. -->
     <string name="onboarding_source">出典：%1$s</string>
     <string name="onboarding_row_goal">目標</string>
+    <string name="onboarding_row_subjects">科目</string>
+    <string name="onboarding_material_load_failed">資料を読み込めませんでした。</string>
+    <string name="onboarding_material_save_failed">資料を保存できませんでした。</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">知っていること</string>
     <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
@@ -524,9 +529,8 @@
     <string name="onboarding_intent_understand">この資料の内容を理解する</string>
     <string name="onboarding_intent_understand_description">短いレッスンを学びやすい順番で</string>
     <string name="onboarding_intent_questions">質問する</string>
-    <string name="onboarding_intent_questions_description">回答には参照元のページが表示されます</string>
+    <string name="onboarding_intent_questions_description">答えの出典が表示されます</string>
     <string name="onboarding_questions_title">資料について質問する</string>
-    <string name="onboarding_questions_description">資料の内容をもとに回答し、参照元のページも示します。</string>
     <string name="onboarding_questions_reading">資料を読み込んでいます…</string>
     <string name="onboarding_your_question">質問</string>
     <string name="onboarding_question_placeholder">例：解糖系でATPが正味2分子しか得られないのはなぜですか？</string>

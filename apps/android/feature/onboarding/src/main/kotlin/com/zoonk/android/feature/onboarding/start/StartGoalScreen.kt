@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +56,7 @@ import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
+import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
@@ -64,6 +67,8 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.GoalExamples
@@ -74,9 +79,11 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.QuestionPanel
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -84,6 +91,7 @@ import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeGoalValue
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.launch
 
 @Composable
@@ -118,7 +126,8 @@ fun StartGoalScreen(
     val vm =
         viewModel { StartGoalViewModel(store, createSavedStateHandle(), route.goal, route.draftId, route.planId, analytics, route.attach) }
     val hasSession = sessionKey != null
-    LaunchedEffect(sessionKey) { vm.followSession(sessionKey, hasAccount = canAttach) }
+    LaunchedEffect(sessionKey, canAttach) { vm.followSession(sessionKey, hasAccount = canAttach) }
+    if (vm.flow.owner != null && vm.flow.owner != sessionKey) return
     val caps by allowance.collectShown()
     val upFront = caps.value?.goalStartLimit()
     val language = currentLocale().language
@@ -149,7 +158,7 @@ fun StartGoalScreen(
     val backInFlow: (() -> Unit)? =
         when (screen) {
             StartScreen.Questions -> {
-                { vm.backToEntry("") }
+                vm::leaveQuestions
             }
 
             StartScreen.Intent -> {
@@ -188,6 +197,21 @@ fun StartGoalScreen(
                     .collectShown()
                     .value.value
             }
+        if (screen == StartScreen.Intent || screen == StartScreen.Questions) {
+            BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding)) { beforeFold ->
+                Box(beforeFold) {
+                    SetupColumn {
+                        MaterialSyncNotice(vm)
+                        if (screen == StartScreen.Questions) {
+                            MaterialQuestions(vm, language, actions)
+                        } else {
+                            IntentChoice(vm, store, language)
+                        }
+                    }
+                }
+            }
+            return@PageScaffold
+        }
         PageWithSupportingPane(
             supportingPane = if (showsHowItWorks(upFront, draft)) ({ HowItWorks(freeNote = !canAttach && !signUpShown) }) else null,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
@@ -215,14 +239,6 @@ fun StartGoalScreen(
                         )
                     }
 
-                    screen == StartScreen.Questions -> {
-                        MaterialQuestions(vm, language, actions)
-                    }
-
-                    screen == StartScreen.Intent -> {
-                        IntentChoice(vm, store, language)
-                    }
-
                     screen is StartScreen.Sending -> {
                         UnderstandingWait(
                             screen.goal,
@@ -235,7 +251,11 @@ fun StartGoalScreen(
                     }
 
                     screen is StartScreen.Draft -> {
+                        MaterialSyncNotice(vm)
                         Draft(vm, store, screen.id, hasSession, canAttach, upFront, language, actions)
+                        if (draft != null && vm.flow.editingMaterial) {
+                            MaterialEditor(vm, store, draft, language, vm.composer.shownUploads(caps.value), actions)
+                        }
                     }
                 }
             }
@@ -313,6 +333,7 @@ private fun ColumnScope.Entry(
         state = vm.words,
         onSubmit = { typed -> if (!canAttach && composer.chips.isNotEmpty()) actions.createAccount() else vm.submit(typed, language) },
         canSubmitEmpty = composer.chips.isNotEmpty(),
+        submitLabel = if (composer.chips.isNotEmpty()) stringResource(R.string.onboarding_continue) else null,
         isSubmitting = vm.heldGoal != null || vm.isRegistering,
         focusRequester = words,
         pinSubmit = { button -> OnboardingActions { button() } },
@@ -364,6 +385,7 @@ private fun ColumnScope.Entry(
 
     ComposerNotes(composer, uploads, canAttach, vm.signUpAsked, actions.createAccount, actions.subscribe)
     UnreadableNote(shown)
+    MaterialSyncNotice(vm)
 
     GoalErrorAlert(vm.entryError, actions.createAccount, actions.openPlan, actions.subscribe)
 
@@ -371,7 +393,9 @@ private fun ColumnScope.Entry(
 
     // A goal waiting on its material goes as the box shows it: nothing here changes it meanwhile.
     val waiting = vm.heldGoal != null || vm.isRegistering
-    GoalExamples(examples = rememberGoalExamples(), onPick = { vm.pickExample(it, language) }, enabled = !waiting)
+    if (composer.chips.isEmpty()) {
+        GoalExamples(examples = rememberGoalExamples(), onPick = { vm.pickExample(it, language) }, enabled = !waiting)
+    }
 
     val open = openText?.let { key -> composer.chips.find { it.key == key && it.text != null } }
     if (openText != null && open == null) LaunchedEffect(openText) { openText = null }
@@ -393,6 +417,27 @@ private fun ColumnScope.Entry(
             },
             onDismiss = { openText = null },
         )
+    }
+}
+
+@Composable
+private fun MaterialSyncNotice(vm: StartGoalViewModel) {
+    val material = vm.unsent ?: return
+    val read by key(material) { material.read.collectShown() }
+    LaunchedEffect(material, read) {
+        read.value?.let { material.restore(it, vm.composer, untouched = vm.flow.screen == StartScreen.Entry && vm.words.text.isBlank()) }
+    }
+    if (read is LoadState.Failed || material.failed) {
+        val message = if (material.failed) R.string.onboarding_material_save_failed else R.string.onboarding_material_load_failed
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(message),
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(onClick = material::retry) { Text(stringResource(R.string.load_failed_try_again)) }
+        }
     }
 }
 
@@ -619,6 +664,9 @@ private fun ColumnScope.DraftContent(
                 timeZone = draft.timeZone,
                 material = draft.sources,
                 materialMissing = draft.materialMissing,
+                onEditMaterial = {
+                    if (hasAccount) vm.editMaterial(draft) else actions.createAccount()
+                },
                 hasAccount = hasAccount,
                 isCreating = vm.isCreating || rereading,
                 error = vm.creationError,
@@ -676,6 +724,78 @@ private fun ColumnScope.DraftContent(
     }
 }
 
+@Composable
+private fun MaterialEditor(
+    vm: StartGoalViewModel,
+    store: OnboardingStore,
+    draft: PathOnboardingDraft,
+    language: String,
+    uploads: ShownAllowance?,
+    actions: StartActions,
+) {
+    VisitOf(vm.materialEditVisit)
+    val resolver = LocalContext.current.contentResolver
+    val composer = vm.composer
+    val shown = followedChips(store.sources, composer.chips, vm.gone)
+    val retained = draft.sources.filterNot { it.readStatus == SourceReadStatus.UNREADABLE }.map { it.id.toString() }
+    val replacement = shown.any { it.chip.key !in retained && it.status != ChipStatus.Unreadable }
+    val canUpload = uploads?.limit == null && composer.uploadsOpen
+    val typed = vm.materialWords.text.isNotBlank()
+    val ready = !composer.isAdding && vm.gone.isEmpty() && if (typed) !composer.isFull else replacement
+    val save = { if (ready) vm.saveMaterial(draft, language) }
+    TitledSheet(
+        title = stringResource(R.string.onboarding_row_material),
+        onDismiss = { vm.dismissMaterial(draft) },
+        footer = {
+            Button(
+                onClick = save,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = ready,
+                busy = vm.isRegistering,
+                size = ButtonSize.Large,
+            ) {
+                Text(stringResource(R.string.onboarding_save))
+            }
+        },
+    ) {
+        GoalBox(
+            state = vm.materialWords,
+            onSubmit = { save() },
+            canSubmitEmpty = replacement,
+            isSubmitting = vm.isRegistering,
+            placeholder = stringResource(R.string.research_upload_placeholder),
+            hiddenLabel = stringResource(R.string.onboarding_row_material),
+            buttonBeside = false,
+            pinSubmit = {},
+            wordsStyle = MaterialTheme.typography.bodyLarge,
+            maxLength = MAX_PASTED_TEXT_LENGTH,
+            leading =
+                if (canUpload) {
+                    {
+                        AttachButton(
+                            onFile = { file, preview -> vm.addFile(file, language, preview) },
+                            enabled = !composer.isFull && !vm.isRegistering,
+                        )
+                    }
+                } else {
+                    null
+                },
+            attachments =
+                if (shown.isNotEmpty()) {
+                    { MaterialChips(shown, onRemove = vm::removeAttached.takeUnless { vm.isRegistering }) }
+                } else {
+                    null
+                },
+            onPasteMaterial = { vm.paste(it, true, canUpload, language) },
+            onReceiveFiles = { uris -> vm.receivePictures(uris.map { resolver.picked(it) to it.toString() }, true, canUpload, language) },
+        )
+        ComposerAnnouncements(composer)
+        ComposerNotes(composer, uploads, true, false, actions.createAccount, actions.subscribe)
+        UnreadableNote(shown)
+        GoalErrorAlert(vm.entryError, actions.createAccount, actions.openPlan, actions.subscribe)
+    }
+}
+
 private fun failedRun(failure: GenerationFailure) = GenerationRun(status = GenerationRun.Status.Failed, failure = failure)
 
 @Composable
@@ -686,7 +806,7 @@ private fun ColumnScope.MaterialQuestions(
 ) {
     val ask = { vm.ask(language) }
 
-    OnboardingHeading(stringResource(R.string.onboarding_questions_title), stringResource(R.string.onboarding_questions_description))
+    OnboardingHeading(stringResource(R.string.onboarding_questions_title), stringResource(R.string.onboarding_intent_questions_description))
 
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         vm.turns.forEach { turn ->

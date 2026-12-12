@@ -245,7 +245,7 @@ fun GoalBox(
                                     LabelBeside(
                                         label = {
                                             Text(
-                                                label,
+                                                "$label ",
                                                 Modifier
                                                     .clearAndSetSemantics {}
                                                     .clickable(
@@ -452,18 +452,17 @@ private fun LabelBeside(
     field: @Composable () -> Unit,
 ) {
     Layout(contents = listOf(label, field), modifier = modifier) { (labels, fields), constraints ->
-        val gap = LABEL_GAP.roundToPx()
         val width = constraints.maxWidth
         val labelPlaceable = labels.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
-        val beside = labelPlaceable.width + gap <= width * INLINE_LABEL_SHARE
-        val fieldWidth = if (beside) width - labelPlaceable.width - gap else width
+        val beside = labelPlaceable.width <= width * INLINE_LABEL_SHARE
+        val fieldWidth = if (beside) width - labelPlaceable.width else width
         val fieldPlaceable = fields.first().measure(constraints.copy(minWidth = fieldWidth, maxWidth = fieldWidth, minHeight = 0))
         // Stacked, the field's own top padding is the gap under the label.
         val fieldTop = if (beside) 0 else labelPlaceable.height - WORDS_PADDING.roundToPx()
 
         layout(width, maxOf(labelPlaceable.height, fieldTop + fieldPlaceable.height)) {
             labelPlaceable.placeRelative(0, 0)
-            fieldPlaceable.placeRelative(if (beside) labelPlaceable.width + gap else 0, fieldTop)
+            fieldPlaceable.placeRelative(if (beside) labelPlaceable.width else 0, fieldTop)
         }
     }
 }

@@ -78,6 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -237,7 +238,7 @@ class StartGoalFlowTest {
         rule.onNodeWithText(source.title).assertExists()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
         rule.onNodeWithText(source.title).assertExists()
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         val sent = api.understandCalls.single()
@@ -263,7 +264,7 @@ class StartGoalFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_row_material_unread_one_note, "IMG_2041.jpg")).assertExists()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
         rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "IMG_2041.jpg")).assertExists()
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         val sent = api.understandCalls.single()
@@ -283,7 +284,7 @@ class StartGoalFlowTest {
         rule.waitForIdle()
 
         rule.onNode(hasStateDescription(appString(R.string.onboarding_material_reading_state))).assertExists()
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled()
         rule.mainClock.advanceTimeBy(READ_CHECK_MS)
         rule.waitForIdle()
 
@@ -296,13 +297,184 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun aDailyFileSigningRefusalShowsTheUploadDay() = fileLimit("day", R.string.limit_uploads_day)
+
+    @Test
+    fun aRollingFileSigningRefusalShowsTheUploadLimit() = fileLimit("rolling30Days", R.string.limit_uploads_used)
+
+    private fun fileLimit(
+        period: String,
+        message: Int,
+    ) {
+        api.uploadFailure =
+            ApiException(
+                ApiError.Unavailable,
+                "USAGE_LIMIT_REACHED",
+                status = 402,
+                details =
+                    buildJsonObject {
+                        putJsonObject("limit") {
+                            put("resource", "upload")
+                            put("tier", "free")
+                            put("period", period)
+                            put("availableAt", "2099-01-01T00:00:00Z")
+                        }
+                    },
+            )
+        show()
+        addFile()
+        rule.onNodeWithContentDescription(appString(message), substring = true).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_attach_failed)).assertDoesNotExist()
+        assertTrue(api.attachRequests.isEmpty())
+        assertTrue(api.materialWrites.isEmpty())
+    }
+
+    @Test
+    fun reopeningStartUsesTheSavedFileOnceAndAskingClearsIt() {
+        show()
+        addFile()
+        leaveAndOpenAgain()
+        rule.onNodeWithText("Notes.pdf").assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_intent_questions)).performClick()
+        rule.waitForIdle()
+        assertTrue(api.understandCalls.isEmpty())
+        assertTrue(api.material.sources.isEmpty())
+        assertEquals(1, api.attachRequests.size)
+    }
+
+    @Test
+    fun aFailedSaveRetainsTheUploadForRetryWithoutSigningAgain() {
+        api.materialFailure = ApiException(ApiError.Network)
+        show()
+        addFile()
+        rule.onNodeWithText(appString(R.string.onboarding_material_save_failed)).assertExists()
+        api.materialFailure = null
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
+        rule.waitForIdle()
+        assertEquals(1, api.attachRequests.size)
+        assertEquals(
+            UUID.fromString(UPLOAD_ID),
+            api.material.sources
+                .single()
+                .id,
+        )
+    }
+
+    @Test
+    fun retryingAConflictNeverAdoptsTheOtherDevicesRevision() {
+        api.materialFailure = ApiException(ApiError.Unavailable, status = 409)
+        show()
+        addFile()
+        api.material = api.material.copy(revision = UUID.randomUUID(), sources = listOf(draftSource("Elsewhere.pdf")))
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(null, null), api.materialWrites.map { it.revision })
+        rule.onNodeWithText("Notes.pdf").assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_material_save_failed)).assertExists()
+    }
+
+    @Test
+    fun aFailedClearShowsOnQuestionsAndCanBeRetriedThere() {
+        show()
+        addFile()
+        api.materialFailure = ApiException(ApiError.Network)
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_intent_questions)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_material_save_failed)).assertExists()
+        api.materialFailure = null
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
+        rule.waitForIdle()
+        assertTrue(api.material.sources.isEmpty())
+        assertTrue(api.understandCalls.isEmpty())
+    }
+
+    @Test
+    fun aRemovalDuringASaveUsesTheNewRevisionAndLeavesNothingToRestore() {
+        api.materialWriteGate = CompletableDeferred()
+        show()
+        addFile()
+        rule.runOnUiThread { vm().removeAttached(UPLOAD_ID) }
+        rule.waitForIdle()
+        assertEquals(1, api.materialWrites.size)
+        api.materialWriteGate?.complete(Unit)
+        rule.waitForIdle()
+        assertEquals(2, api.materialWrites.size)
+        assertTrue(api.material.sources.isEmpty())
+    }
+
+    @Test
+    fun aLateReadCannotReplaceANewFileOrOverwriteAnotherDevicesDraft() {
+        val earlier = draftSource("Earlier.pdf")
+        api.material = api.material.copy(revision = UUID.randomUUID(), sources = listOf(earlier))
+        api.materialReadGate = CompletableDeferred()
+        show()
+        addFile()
+        api.materialReadGate?.complete(Unit)
+        rule.waitForIdle()
+        assertEquals(listOf(UPLOAD_ID), vm().composer.sourceIds)
+        assertTrue(api.materialWrites.isEmpty())
+        assertEquals(listOf(earlier), api.material.sources)
+    }
+
+    @Test
+    fun typedReplacementBecomesMaterialAndDoesNotReplaceTheGoalOrReadableFiles() {
+        val notes = draftSource("Readable.pdf")
+        api.draft = understoodDraft(prompt = "test tomorrow").copy(materialMissing = true, sources = listOf(notes))
+        show(AppRoute.StartGoal(draftId = DRAFT_ID))
+        rule
+            .onNodeWithContentDescription(
+                appString(R.string.onboarding_edit_fact, appString(R.string.onboarding_row_material)),
+            ).performClick()
+        rule.onNode(hasSetTextAction()).performTextInput("Mitosis has four phases.")
+        rule.onNodeWithText(appString(R.string.onboarding_save)).performClick()
+        rule.waitForIdle()
+        val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value
+        assertEquals("Mitosis has four phases.", text.text)
+        val sent = api.understandCalls.single()
+        assertEquals("test tomorrow", sent.goal)
+        assertEquals(listOf(notes.id, UUID.fromString(UPLOAD_ID)), sent.sourceIds)
+    }
+
+    @Test
+    fun correctingUnreadableMaterialKeepsTheOtherSourcesAndExamIntent() {
+        val notes = draftSource("Readable.pdf")
+        api.draft =
+            understoodDraft(prompt = "test tomorrow").copy(
+                materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
+                sources = listOf(notes, draftSource("Blurry.jpg", SourceReadStatus.UNREADABLE)),
+            )
+        show(AppRoute.StartGoal(draftId = DRAFT_ID))
+        rule
+            .onNodeWithContentDescription(
+                appString(R.string.onboarding_edit_fact, appString(R.string.onboarding_row_material)),
+            ).performClick()
+        addFile()
+        api.refusal = ApiException(ApiError.Network)
+        rule.onNodeWithText(appString(R.string.onboarding_save)).performClick()
+        rule.waitForIdle()
+        assertTrue(vm().entryError != null)
+        rule.onNodeWithText("Notes.pdf").assertExists()
+        api.refusal = null
+        rule.onNodeWithText(appString(R.string.onboarding_save)).performClick()
+        rule.waitForIdle()
+        assertEquals(1, api.attachRequests.size)
+        assertEquals(2, api.understandCalls.size)
+        val sent = api.understandCalls.last()
+        assertEquals("test tomorrow", sent.goal)
+        assertEquals(listOf(notes.id, UUID.fromString(UPLOAD_ID)), sent.sourceIds)
+        assertEquals(GoalUnderstandingInput.MaterialIntent.EXAM, sent.materialIntent)
+        assertTrue(api.materialWrites.isEmpty())
+    }
+
+    @Test
     fun aGoalSentWhileMaterialIsBeingAddedWaitsAndGoesWithIt() {
         api.attachGate = CompletableDeferred()
         show()
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
         addFile()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
         assertTrue(api.understandCalls.isEmpty())
 
@@ -323,10 +495,10 @@ class StartGoalFlowTest {
         pasteSyllabus()
         addFile()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
-        rule.onNodeWithText(appString(R.string.goal_box_example_topic)).assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.goal_box_example_topic)).assertDoesNotExist()
         rule.onNodeWithText("BIO 110 — Introductory Biology").performClick()
         rule.onNodeWithText(appString(R.string.onboarding_remove_text)).assertExists()
         rule.onNodeWithText(appString(R.string.onboarding_put_back_text)).assertDoesNotExist()
@@ -345,7 +517,7 @@ class StartGoalFlowTest {
         show()
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
         addFile()
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         val left = requireNotNull(owner)
@@ -358,7 +530,7 @@ class StartGoalFlowTest {
 
         assertTrue(api.understandCalls.isEmpty())
         rule.onNodeWithText("test on Friday").assertExists()
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled()
     }
 
     @Test
@@ -369,7 +541,7 @@ class StartGoalFlowTest {
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
         addFile()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         api.attachGate?.complete(Unit)
         rule.waitForIdle()
 
@@ -389,7 +561,7 @@ class StartGoalFlowTest {
         rule.runOnUiThread { vm().run { removeAttached(composer.chips.single().key) } }
         addFile()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.runOnUiThread { removed.complete(ApiException(ApiError.Unavailable)) }
         rule.waitForIdle()
         rule.onNodeWithText(appString(R.string.onboarding_attach_failed)).assertDoesNotExist()
@@ -416,7 +588,7 @@ class StartGoalFlowTest {
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
         addFile()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.runOnUiThread { vm().run { removeAttached(composer.chips.single().key) } }
         rule.runOnUiThread { upload.complete(landsWith) }
         rule.waitForIdle()
@@ -433,7 +605,7 @@ class StartGoalFlowTest {
         show()
         addFile()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.runOnUiThread { vm().run { removeAttached(composer.chips.single().key) } }
         rule.waitForIdle()
         api.attachGate?.complete(Unit)
@@ -466,7 +638,7 @@ class StartGoalFlowTest {
         rule.onNodeWithText("BIO 110 — Introductory Biology").assertExists()
         assertTrue(api.attachRequests.isEmpty())
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value
@@ -488,7 +660,7 @@ class StartGoalFlowTest {
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
         pasteSyllabus()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
         addFile()
         rule.runOnUiThread { registration.complete(null) }
@@ -512,7 +684,7 @@ class StartGoalFlowTest {
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
         pasteSyllabus()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
         addFile()
         rule.runOnUiThread { file.complete(ApiException(ApiError.Unavailable)) }
@@ -525,31 +697,13 @@ class StartGoalFlowTest {
     }
 
     @Test
-    fun anExampleSentWhileMaterialIsBeingAddedShowsInTheBoxAsItWaits() {
-        api.attachGate = CompletableDeferred()
-        show()
-        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
-        addFile()
-
-        val example = appString(R.string.goal_box_example_topic)
-        rule.onNodeWithText(example).performClick()
-        rule.waitForIdle()
-        assertEquals(example, vm().words.text.toString())
-
-        api.attachGate?.complete(Unit)
-        rule.waitForIdle()
-
-        assertEquals(example, api.understandCalls.single().goal)
-    }
-
-    @Test
     fun aHeldPasteThatCantBeRegisteredSendsNothingAndStaysInTheBox() {
         api.attachFailure = ApiException(ApiError.Unavailable)
         show()
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
         pasteSyllabus()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         assertTrue(api.understandCalls.isEmpty())
@@ -571,7 +725,7 @@ class StartGoalFlowTest {
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
         pasteSyllabus()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
         assertEquals(1, api.attachRequests.size)
         rule.runOnUiThread { vm().run { removeAttached(composer.chips.single().key) } }
@@ -657,7 +811,7 @@ class StartGoalFlowTest {
         show()
         pasteSyllabus()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
         rule.onNodeWithText(appString(R.string.onboarding_intent_title)).assertIsDisplayed()
         assertTrue(api.attachRequests.isEmpty())
@@ -666,7 +820,7 @@ class StartGoalFlowTest {
         rule.waitForIdle()
         rule.onNodeWithText("BIO 110 — Introductory Biology").assertExists()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.onNodeWithText(appString(R.string.onboarding_intent_exam)).performClick()
         rule.waitForIdle()
 
@@ -686,15 +840,37 @@ class StartGoalFlowTest {
         rule.onNode(hasSetTextAction()).performTextInput("why does mitosis have four phases?")
         addFile()
 
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         assertEquals(listOf("why does mitosis have four phases?"), api.asked)
         rule.onNodeWithText(appString(R.string.onboarding_questions_title)).assertIsDisplayed()
         assertTrue(api.created.isEmpty())
+
+        rule.runOnUiThread { backDispatcher.onBackPressed() }
+        rule.onNodeWithText("why does mitosis have four phases?").assertExists()
+        assertEquals(1, api.asked.size)
     }
 
     private fun hasStateDescription(state: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, state)
+
+    @Test
+    fun switchingAccountsRestoresOnlyTheNewLearnersSourcesAndDropsLocalPastes() {
+        api.material = api.material.copy(revision = UUID.randomUUID(), sources = listOf(draftSource("Ana.pdf")))
+        show()
+        rule.onNodeWithText("Ana.pdf").assertExists()
+        pasteSyllabus()
+        api.material = api.material.copy(revision = UUID.randomUUID(), sources = listOf(draftSource("Bia.pdf")))
+        rule.runOnUiThread {
+            session.session = AuthenticatedSession("bia", "token-b", "local-b")
+            cache.followSession()
+            sessionKey = "local-b"
+        }
+        rule.onNodeWithText("Bia.pdf").assertExists()
+        rule.onNodeWithText("Ana.pdf").assertDoesNotExist()
+        rule.onNodeWithText("BIO 110 — Introductory Biology").assertDoesNotExist()
+        assertTrue(api.materialWrites.isEmpty())
+    }
 
     @Test
     fun anotherLearnerSeesNoneOfThePreviousOnesWork() {

@@ -88,7 +88,7 @@
   "onboarding_intent_exam_description": "9319b05556d13092cdbe463c02c48048aad55983912531a39f5e4b0f5f1b264c",
   "onboarding_intent_label": "e798c7c19e425add4041413dad9691952c25a2e2fa3f28557d77fcde8365b9a8",
   "onboarding_intent_questions": "baf0d95f5d1086c960c71ab218f9d741ee1e3e193570cb7d25bdf88b7f5b54b8",
-  "onboarding_intent_questions_description": "92cbfb552109c04dca821d6b549d95cdf36590e4adda58fd3556403971e5ce4f",
+  "onboarding_intent_questions_description": "ba2974700334c7d54a1c588160fc706c367b54359c62c7681e6050292044276c",
   "onboarding_intent_title": "8056130b71db9d4c69c06c51f4afc0e54e63f4b64863470906adfbd990e37b08",
   "onboarding_intent_understand": "94ab235a80f36d300f79f7f1856a55350e15ab585d8e55976ce9569483fb89cc",
   "onboarding_intent_understand_description": "410fc2d5e135f9e5c165b484451e8d42e9346b29b1d06eda7aaf856491e22ffc",
@@ -129,7 +129,9 @@
   "onboarding_material_goal_understand": "b887a98ac58e16bc3870eb86d8a4e30fa2085a0c9fa85904bdbd3ef2c6d75684",
   "onboarding_material_gone_state": "0a51eb60ff51e2e78a5eb361f3a28627621cc6f2945fca8b131923fd09594037",
   "onboarding_material_limit": "6304fa9843c2399486b7b20a0e8c42ccf053b01f93cd377db03ed92e841adf1c",
+  "onboarding_material_load_failed": "d574266c1230d3d3dbd848de1b3f5659d3f10a3cbb93249c1711ce7f8e98861e",
   "onboarding_material_reading_state": "031bce8cce86e8b9de03f5d5b29cbf9276be1d8e72d0d776eef1ed1f6ed34bfd",
+  "onboarding_material_save_failed": "0edce6c800c0091639a8ac88529d8234026d8eaf071aed738d5f6a2c70f44a09",
   "onboarding_material_sign_up": "9c5b0afd8bb46cb240cfb7252856344f421a2562c4e1fb71b744ea22be720ba1",
   "onboarding_material_sign_up_holding": "c3066213923f1d7f1a6a98b3045ee93064553d6c421027a86c7311a6f391f684",
   "onboarding_material_unread_one": "3c9d5624ac006f4195f2a372d22f68156d3997cdbd2ecd39cf17b8834d3fae7b",
@@ -178,7 +180,6 @@
   "onboarding_question_placeholder": "9e6163e32b9496d7767d44dcd5eafac461a7c22caaf0afb08f57c9b325a2dd43",
   "onboarding_question_sign_in": "2c8bff70f9d86c21e43ca8493b75d040c01db323d22a9a269d0e5804d8bc1f4c",
   "onboarding_question_slow_down": "45f2e0c577052972ea42f465cfb17782a3bdcce09181ecf4e8523932cc438869",
-  "onboarding_questions_description": "999e17ffb873f023bea97075b41f9f3f91fda3f72f9ebca4aefaa32a70248f9e",
   "onboarding_questions_reading": "8fb654c03c4ab5eb48e98c99446e50f86ffc8dbfb76ce8761c71cfcb9d335573",
   "onboarding_questions_title": "166d58abf99004810464dfda7e5cf93d005a2062b73eccd73fc2599a6f91c7a9",
   "onboarding_read_again": "2d1e39f44d9e791d2b311bb517d0b1677572a5645291862271a2d12236f699e9",
@@ -262,6 +263,7 @@
   "onboarding_row_reason": "c1d0430ec54a9c097387b493950df1a5b04508f2dee8eb756188a559cfd4afee",
   "onboarding_row_role_you_want": "abdbf559d09d5203a1a40e96ca94d7789b080dbd518cc6a597704c12e6be4bb6",
   "onboarding_row_several_sittings": "7acc9ce9d19d9ecb65fe4d32b4c2e009a59e75026b53db9f7832a3c902430dfd",
+  "onboarding_row_subjects": "07f37c5c99e9ec7cb251a3cf95e7515f559aa796cdb99a634daf92d019627926",
   "onboarding_row_target_score": "80f59f23eacac1adabcd28d14d65e597e3d972d13d42770578e314e882cec1f7",
   "onboarding_row_to_be_confirmed": "afd4ff2a034c3d745bc62b05521bea3f7a0d4ee95ee822c02a6ba56caa72f065",
   "onboarding_row_what_you_do": "da0715918ae83ebc0943d75aae3b21b7fa9d2e91d3d76a393f4a2ef8e5e7939a",
@@ -384,6 +386,9 @@
     <!-- A link to where a fact came from. %1$s is a site or document name. -->
     <string name="onboarding_source">Kaynak: %1$s</string>
     <string name="onboarding_row_goal">Hedef</string>
+    <string name="onboarding_row_subjects">Branşlar</string>
+    <string name="onboarding_material_load_failed">Materyalini yükleyemedik.</string>
+    <string name="onboarding_material_save_failed">Materyalini kaydedemedik.</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Bildiklerin</string>
     <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
@@ -526,9 +531,8 @@
     <string name="onboarding_intent_understand">Bu materyali anlamak</string>
     <string name="onboarding_intent_understand_description">Doğru sırayla kısa dersler</string>
     <string name="onboarding_intent_questions">Soru sor</string>
-    <string name="onboarding_intent_questions_description">Cevapların alındığı sayfa gösterilir</string>
+    <string name="onboarding_intent_questions_description">Cevapların nereden alındığı gösterilir</string>
     <string name="onboarding_questions_title">Materyalin hakkında soru sor</string>
-    <string name="onboarding_questions_description">Cevaplar sayfalarından alınır ve kaynakları gösterilir.</string>
     <string name="onboarding_questions_reading">Materyalini okuyoruz…</string>
     <string name="onboarding_your_question">Sormak istediğin soru</string>
     <string name="onboarding_question_placeholder">Örneğin, glikolizde neden net olarak sadece 2 ATP elde edilir?</string>

@@ -568,7 +568,35 @@ class OnboardingScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun materialSomeRead() = captureMaterialNote("some-read", "phone-screen")
+    fun materialSomeRead() {
+        captureMaterialNote("some-read", "phone-screen")
+        compose
+            .onNodeWithContentDescription(
+                appString(R.string.onboarding_edit_fact, appString(R.string.onboarding_row_material)),
+            ).tapForRender()
+        compose.waitForIdle()
+        val sheet = compose.onAllNodes(isRoot()).onLast()
+        write("understood-material-editor-phone-screen", sheet.captureRender().asAndroidBitmap())
+        compose.onNode(hasSetTextAction()).performTextInput("Mitosis has four phases.")
+        compose.waitForIdle()
+        write("understood-material-editor-text-phone-screen", sheet.captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun examSubjects() {
+        val api =
+            FakeOnboardingApi().apply {
+                draft =
+                    understoodDraft(
+                        prompt = "수능 국어 수학 1등급 받고 싶어요",
+                        understanding = goalsUnderstanding(title = "수능", details = """{"examSubjects":["국어","수학"],"targetScore":"1등급"}"""),
+                    )
+            }
+        compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
+        compose.waitForIdle()
+        write("understood-exam-subjects-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
