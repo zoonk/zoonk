@@ -3,15 +3,14 @@ package com.zoonk.android.feature.buddy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fitInside
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -80,6 +79,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.BuddyStatus
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -175,16 +175,6 @@ fun BuddyPage(
     OnVisitEnd(vm, goalId, onEnd = vm::endVisit)
     LaunchedEffect(goalId, list, asks) { if (asks) vm.choose(goalId, route, list) }
 
-    val page =
-        TutorPage(
-            greeting = stringResource(R.string.buddy_page_greeting, name),
-            suggestions = suggestions(hasToday = status.today != null, mistakes = mistakes),
-            placeholder = stringResource(R.string.buddy_page_placeholder),
-            greetingAction = if (status.buddy.picked) null else ({ PickBuddyButton { editing = true } }),
-            onAsked = { react(BuddyAct.Glance) },
-            onAnswered = { react(BuddyAct.Smile) },
-            composerFocus = composer,
-        )
     val routes =
         TutorRoutes(
             createAccount = { navigator.open(AppRoute.Login) },
@@ -229,29 +219,48 @@ fun BuddyPage(
     ) { beside ->
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = BUDDY_COLUMN_WIDTH).weight(1f)) {
-                BuddyHeader(
-                    look,
-                    talked = sending || !threadRead?.value?.turns.isNullOrEmpty(),
-                    Modifier.padding(horizontal = 16.dp),
-                    face = face,
-                    energy = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            BuddyCollectionDoor(status.collection) { navigator.open(AppRoute.Collection) }
-                            BuddyEnergyMark(status.energy.current, name, compact = sending || !threadRead?.value?.turns.isNullOrEmpty()) {
-                                navigator.open(AppRoute.StatsEnergy)
+                val talked = sending || !threadRead?.value?.turns.isNullOrEmpty()
+                val pinHeader = talked && !isLargeText()
+                val header: @Composable () -> Unit = {
+                    BuddyHeader(
+                        look,
+                        talked = talked,
+                        if (pinHeader) Modifier.padding(horizontal = 16.dp) else Modifier,
+                        face = face,
+                        energy = {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                itemVerticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                BuddyCollectionDoor(status.collection) { navigator.open(AppRoute.Collection) }
+                                BuddyEnergyMark(status.energy.current, name, compact = talked) {
+                                    navigator.open(AppRoute.StatsEnergy)
+                                }
                             }
-                        }
-                    },
-                    nameMenu = {
-                        BuddyNameMenu(
-                            status,
-                            name,
-                            onEdit = { editing = true },
-                            onConversations = if (asks && !beside && hasConversations) ({ listing = true }) else null,
-                            navigator,
-                        )
-                    },
-                )
+                        },
+                        nameMenu = {
+                            BuddyNameMenu(
+                                status,
+                                name,
+                                onEdit = { editing = true },
+                                onConversations = if (asks && !beside && hasConversations) ({ listing = true }) else null,
+                                navigator,
+                            )
+                        },
+                    )
+                }
+                if (pinHeader) header()
+                val page =
+                    TutorPage(
+                        greeting = stringResource(R.string.buddy_page_greeting, name),
+                        suggestions = suggestions(hasToday = status.today != null, mistakes = mistakes),
+                        placeholder = stringResource(R.string.buddy_page_placeholder),
+                        greetingAction = if (status.buddy.picked) null else ({ PickBuddyButton { editing = true } }),
+                        onAsked = { react(BuddyAct.Glance) },
+                        onAnswered = { react(BuddyAct.Smile) },
+                        composerFocus = composer,
+                        header = header.takeUnless { pinHeader },
+                    )
                 when {
                     tutor != null && !unreadable -> {
                         key(conversationId) {
@@ -322,8 +331,7 @@ private fun suggestions(
 @Composable
 private fun PickBuddyButton(onPick: () -> Unit) {
     OutlinedButton(onClick = onPick) {
-        Icon(painterResource(R.drawable.ic_mood), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-        Text(stringResource(R.string.buddy_page_choose), Modifier.padding(start = ButtonDefaults.IconSpacing))
+        Text(stringResource(R.string.buddy_page_choose))
     }
 }
 

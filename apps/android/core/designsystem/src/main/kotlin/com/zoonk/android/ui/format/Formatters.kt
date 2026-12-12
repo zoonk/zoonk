@@ -185,7 +185,10 @@ fun formatTimeOfDay(
     time: LocalTime,
     locale: Locale,
     is24Hour: Boolean,
-): String = formatUtc(Date(time.toSecondOfDay() * MILLIS_PER_SECOND), if (is24Hour) "Hm" else "hm", locale)
+): String {
+    val shown = formatUtc(Date(time.toSecondOfDay() * MILLIS_PER_SECOND), if (is24Hour) "Hm" else "hm", locale)
+    return if (shown.getOrNull(1)?.isDigit() == true) shown.removePrefix("0") else shown
+}
 
 /**
  * Whole hours from [startHour] to [endHour] as main's `getScoreTimePeriodRange` writes them: "06–12" on a 24-hour clock,

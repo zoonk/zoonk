@@ -32,7 +32,7 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.busyClickable
-import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.api.models.StudyMission
 
 @Composable
@@ -84,8 +84,8 @@ fun MissionMark(
 ) {
     when {
         done -> DoneMark()
-        kind == StudyMission.Kind.CHALLENGE || kind == StudyMission.Kind.WEEKLY_CHALLENGE -> Trickster(Modifier.size(20.dp))
-        kind == StudyMission.Kind.ASK_BUDDY -> Buddy(buddy, Modifier.size(16.dp), crop = BuddyCrop.Face)
+        kind == StudyMission.Kind.CHALLENGE || kind == StudyMission.Kind.WEEKLY_CHALLENGE -> Trickster(Modifier.size(rowMarkSize()))
+        kind == StudyMission.Kind.ASK_BUDDY -> Buddy(buddy, Modifier.size(rowMarkSize()), crop = BuddyCrop.Face)
         else -> KindMark(kind.learnKind)
     }
 }
@@ -113,7 +113,7 @@ private fun MissionListRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { mark() }
+        Box(Modifier.width(rowMarkSize()), contentAlignment = Alignment.Center) { mark() }
 
         Column(Modifier.weight(1f)) {
             Text(
