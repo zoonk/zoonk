@@ -2,9 +2,10 @@
 
 import { type WrittenProjection } from "@zoonk/core/exams/scoring/written-points-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { EnterButton } from "../../_components/enter-button";
+import { useScoreRange } from "../../_utils/use-score-range";
 import { useFormatScore } from "../../essay/essay-labels";
 import { useWriteNow } from "../../learn-context";
 import { getMinimumShare } from "../../writing/minimum-points";
@@ -17,8 +18,6 @@ import { getProjectionWriteTask } from "./projection-write-task";
 type Range = { high: number; low: number };
 
 type Part = WrittenProjection["parts"][number];
-
-const HALF = 0.5;
 
 /** A server from before `scale` says a part is in points by having measured it in points. */
 function getPartScale(part: Part): "levels" | "points" {
@@ -33,6 +32,7 @@ function ScoreRow({
   minimumShare = null,
   name,
   range,
+  scale,
   written = false,
 }: {
   children?: React.ReactNode;
@@ -43,13 +43,20 @@ function ScoreRow({
   minimumShare?: number | null;
   name: string;
   range: Range | null;
+  scale?: WrittenProjection["objectiveScale"];
   written?: boolean;
 }) {
   const t = useExtracted();
   const formatRange = useFormatPointsRange();
   const formatScore = useFormatScore();
 
+  const scoreRange = useScoreRange();
+
   const value = () => {
+    if (range && max === null) {
+      return scoreRange({ ...range, scale: scale ?? "irt" });
+    }
+
     if (range && max !== null) {
       return t("{range} of {max}", {
         max: formatScore(max),
@@ -116,31 +123,27 @@ function TaskRows({ part }: { part: Part }) {
   );
 }
 
-function useUnmeasuredLine(projection: WrittenProjection): string | null {
+function ObjectiveSource({
+  projection,
+  source,
+}: {
+  projection: WrittenProjection;
+  source: string | null;
+}) {
   const t = useExtracted();
-  const format = useFormatter();
 
-  // A part graded by level has no points to wait for.
-  const unmeasured = projection.parts.find(
-    (part) => getPartScale(part) === "points" && !part.range,
-  );
+  const label = () => {
+    if (projection.objectiveSource === "short") {
+      return projection.max === null
+        ? t("From shorter mock exams")
+        : t("From shorter mock exams. A combined score needs a full mock exam.");
+    }
 
-  if (!unmeasured) {
-    return null;
-  }
+    return projection.objectiveSource === "full" ? t("From full mock exams") : source;
+  };
 
-  const share = unmeasured.max && projection.max ? unmeasured.max / projection.max : null;
-
-  if (share === HALF) {
-    return t("{part}, half your final score, isn't measured yet.", { part: unmeasured.name });
-  }
-
-  return share
-    ? t("{part}, {share} of your final score, isn't measured yet.", {
-        part: unmeasured.name,
-        share: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
-      })
-    : t("{part} isn't measured yet.", { part: unmeasured.name });
+  const text = label();
+  return text && <p className="text-muted-foreground text-xs">{text}</p>;
 }
 
 function WriteAction({ goalId, taskKey }: { goalId: string; taskKey?: string }) {
@@ -185,7 +188,6 @@ export function WrittenProjectionScore({
   source: string | null;
 }) {
   const t = useExtracted();
-  const unmeasured = useUnmeasuredLine(projection);
   const write = getProjectionWriteTask(projection);
 
   return (
@@ -195,7 +197,6 @@ export function WrittenProjectionScore({
         {projection.combined && projection.max !== null && (
           <PointsReadout decimals={0} max={projection.max} range={projection.combined} />
         )}
-        {unmeasured && <p className="text-muted-foreground text-sm text-pretty">{unmeasured}</p>}
       </div>
 
       <div className="flex flex-col [&>div+div]:border-t">
@@ -203,10 +204,9 @@ export function WrittenProjectionScore({
           max={projection.objectiveMax}
           name={t("Objective test")}
           range={projection.objective}
+          scale={projection.objectiveScale}
         >
-          {projection.objective && source && (
-            <p className="text-muted-foreground text-xs">{source}</p>
-          )}
+          {projection.objective && <ObjectiveSource projection={projection} source={source} />}
         </ScoreRow>
         {projection.parts.map((part) => (
           <ScoreRow

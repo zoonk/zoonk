@@ -2,8 +2,7 @@ import "server-only";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
 import { readExamPicks, toChosenStructure } from "../../exams/choices/exam-choices";
-import { loadGoalScoreEstimate } from "../../exams/estimates/load-goal-estimate";
-import { loadGoalWrittenProjection } from "../../exams/estimates/load-goal-written-projection";
+import { loadGoalEstimates } from "../../exams/estimates/load-goal-estimates";
 import { type OwnedGoal } from "../../learner/_utils/owned-goal";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
@@ -74,17 +73,17 @@ async function loadOwnedGoalPreparation({
       })
     : null;
 
-  const [estimatedScore, writtenProjection] = await Promise.all([
+  const { estimatedScore, writtenProjection } =
     inputs.testKind === "weeklyChallenges"
-      ? null
-      : loadGoalScoreEstimate({
+      ? { estimatedScore: null, writtenProjection: null }
+      : await loadGoalEstimates({
           blueprint,
           examPart: inputs.examPart,
           goal,
           ledgerMocks: inputs.mockResults,
-        }),
-    loadGoalWrittenProjection({ blueprint, examPart: inputs.examPart, goal, structure, userId }),
-  ]);
+          structure,
+          userId,
+        });
 
   const preparation = {
     areas: areas.areas,

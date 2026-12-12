@@ -8,41 +8,7 @@ struct MockPointsSection: View {
 
   var body: some View {
     Section {
-      ForEach(points.tests, id: \.name) { test in
-        LabeledContent {
-          Text(test.score)
-            .monospacedDigit()
-            .foregroundStyle(.primary)
-        } label: {
-          if let name = test.name {
-            Text(name)
-          } else if points.parts.isEmpty {
-            Text("Objective test", tableName: "Plan")
-          } else {
-            Text(
-              "Objective tests together", tableName: "Mock",
-              comment: "A mock result's row for the exam's objective tests counted together")
-          }
-
-          if let requirement = test.requirement {
-            // A Label here splits into two lines of the label, so the mark sits beside the words.
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-              if test.met == true {
-                Image(systemName: "checkmark")
-                  .accessibilityHidden(true)
-              }
-
-              FactSegments(requirement)
-            }
-            .foregroundStyle(.mutedForeground)
-          }
-        }
-        .accessibilityElement(children: .combine)
-      }
-
-      ForEach(points.writtenRows, id: \.name) { part in
-        MockWrittenRow(part: part)
-      }
+      MockTestRows(points: points, tests: points.tests, written: points.writtenRows)
       if let total {
         LabeledContent {
           Text(MockLabels.points(MockLabels.range(low: total.low, high: total.high), of: total.max))
@@ -72,6 +38,50 @@ struct MockPointsSection: View {
   }
 }
 
+struct MockTestRows: View {
+  let points: MockPoints
+  let tests: [MockPoints.Test]
+  let written: [WrittenPartPoints]
+
+  var body: some View {
+    ForEach(tests, id: \.name) { test in
+      LabeledContent {
+        Text(test.score)
+          .monospacedDigit()
+          .foregroundStyle(.primary)
+      } label: {
+        if let name = test.name {
+          Text(name)
+        } else if points.parts.isEmpty {
+          Text("Objective test", tableName: "Plan")
+        } else {
+          Text(
+            "Objective tests together", tableName: "Mock",
+            comment: "A mock result's row for the exam's objective tests counted together")
+        }
+
+        if let requirement = test.requirement {
+          // A Label here splits into two lines of the label, so the mark sits beside the words.
+          HStack(alignment: .firstTextBaseline, spacing: 4) {
+            if test.met == true {
+              Image(systemName: "checkmark")
+                .accessibilityHidden(true)
+            }
+
+            FactSegments(requirement)
+          }
+          .foregroundStyle(.mutedForeground)
+        }
+      }
+      .accessibilityElement(children: .combine)
+    }
+
+    ForEach(written, id: \.name) { part in
+      MockWrittenRow(part: part)
+    }
+  }
+}
+
 private struct MockWrittenRow: View {
   let part: WrittenPartPoints
 
@@ -93,7 +103,9 @@ private struct MockWrittenRow: View {
         FactSegments(
           [
             part.minimum?.line,
-            String(localized: "No points estimate yet", table: "Mock"),
+            part.pending == true
+              ? String(localized: "Awaiting grade", table: "Mock")
+              : String(localized: "No points estimate yet", table: "Mock"),
           ].compactMap { $0 }
         )
         .foregroundStyle(.mutedForeground)

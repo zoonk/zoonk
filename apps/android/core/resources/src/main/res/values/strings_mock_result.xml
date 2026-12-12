@@ -12,6 +12,9 @@
     <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
     <string name="mock_result_prepared">%1$s prepared</string>
     <string name="mock_result_up">+%1$s since the last one</string>
+    <string name="mock_result_below_minimum">%1$s fell below the minimum.</string>
+    <string name="mock_result_likely_below">%1$s is likely below the minimum.</string>
+    <string name="mock_result_awaiting_grade">Awaiting grade</string>
     <string name="mock_result_every_minimum">You reached every minimum in this mock exam.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Strongest: %1$s. Work on: %2$s.</string>

@@ -58,6 +58,18 @@ final class WrittenStandingRenderTests: XCTestCase {
       },
       height: 640, to: folder.appending(path: "ios-mock-converted.png"))
 
+    var pending = mock
+    pending.scoreNotes.total = nil
+    pending.scoreNotes.scale?.range = nil
+    pending.scoreNotes.scale?.score = nil
+    var waiting = result
+    waiting.points?.written?[0].pending = true
+    waiting.points?.written?[0].range = nil
+    pending.result = waiting
+    try await write(
+      ZoonkList { MockScoreSections(view: pending, result: waiting, part: .score) },
+      height: 380, to: folder.appending(path: "ios-mock-pending.png"))
+
     for state in Self.states {
       let part = """
         {"name":"Written test","max":100,"minimum":{"unit":"points","value":50},\
@@ -67,7 +79,7 @@ final class WrittenStandingRenderTests: XCTestCase {
       let projection = try decode(
         WrittenProjection.self,
         """
-        {"objective":{"low":62,"high":68},"objectiveMax":100,"max":200,\
+        {"objective":{"low":62,"high":68},"objectiveMax":100,"max":200,"objectiveSource":"\(state.range == "null" ? "short" : "full")",\
         "combined":\(state.range == "null" ? "null" : #"{"low":118,"high":131}"#),"parts":[\(part)]}
         """)
       try await write(

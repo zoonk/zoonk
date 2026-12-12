@@ -5,6 +5,8 @@
   "mock_result_about_title": "182de12f2f66e6356d2bf77553f261c7a57bf6e01abfbdfe8043508261d18025",
   "mock_result_after": "285ee957d35c7d952ef88d7b276946456269c452901475d0092d9817cb9053a5",
   "mock_result_answers": "b14cd5ec044608a64c954d664a7ae8bb661c705741c0e0c85f267176be4de724",
+  "mock_result_awaiting_grade": "75a93cf0941d7587065ccd9fdb16d3d7ef0ce5c9aefdff71265c1c8f2c72d8db",
+  "mock_result_below_minimum": "4bf6cec6141f83ad55ff52d7587b2df2837ab5012231893ed6ab03abc798de2e",
   "mock_result_blank": "0aae2c9bcb167e97448f8f411c1d9f6591753f9ed599bde6460e9eca5f2f97e0",
   "mock_result_blank_gain": "146cd6315015fc43d48ee324d5512834766d449cf4aff708c39ebb524b21fa75",
   "mock_result_blank_wrong": "5936c771264379a6e64e8565d88fb0198e3fe12ef22135c186881b4352be8d64",
@@ -40,6 +42,7 @@
   "mock_result_left_out_practical_named": "2de4df72b80e76c5ff6d22dac1ed42f235a61f5813c887be258327c2c5039c54",
   "mock_result_left_out_speaking": "3e826943891b1765706c3e4a2fae1b64cbdd366b83ee0b088807eb93fc01fe25",
   "mock_result_left_out_written_in_full": "d431c41b447ace55a08cfd1a6430e4cc42861cd993d38838b7ee28d752218b9c",
+  "mock_result_likely_below": "8c9f5bee334ebd251b58ce93ffac491c4cb53c2a96e76e0a763c3a9d9828f8a7",
   "mock_result_more_topics": "e982185382dc795640512c6513279ff7de56b2ba5f32f9f197693dfe2fdffdbd",
   "mock_result_net_score": "b128bf1cf6722420e1131689f78ebb683d92dbfb725bc4b3275ee48f8a8b94a0",
   "mock_result_no_estimate": "4a3e83e670ab71ee70616c58a5423752fbc39f01f74f46a77a0a56853034d9bb",
@@ -121,6 +124,9 @@
     <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
     <string name="mock_result_prepared">%1$s de preparación</string>
     <string name="mock_result_up">+%1$s respecto al simulacro anterior</string>
+    <string name="mock_result_below_minimum">%1$s quedó por debajo del puntaje mínimo.</string>
+    <string name="mock_result_likely_below">Es probable que %1$s esté por debajo del puntaje mínimo.</string>
+    <string name="mock_result_awaiting_grade">Calificación pendiente</string>
     <string name="mock_result_every_minimum">Alcanzaste todos los puntajes mínimos en este simulacro.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Tu punto más fuerte: %1$s. Refuerza: %2$s.</string>

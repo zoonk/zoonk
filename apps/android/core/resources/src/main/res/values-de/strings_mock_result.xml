@@ -5,6 +5,8 @@
   "mock_result_about_title": "9adb0c9104b1453805e6451affdd6a5c48e5882ada059c6c5292dc81fcd3f0b3",
   "mock_result_after": "a1348cfaf06f21797dcc3dd5e735eb5210760950ca29fca551669514e8f28ad6",
   "mock_result_answers": "e8f2e9670e3c33a1d7b45c6ec133f3efa2e8e444f96aff0d4d81176c2224a740",
+  "mock_result_awaiting_grade": "84feed81ffd0959769f0ccac39d86656f30fd599880a447106a64bb158acaaa7",
+  "mock_result_below_minimum": "776d08ca68835f19216b410c72f5d20937bf2021af07139a7c81d0beca855f91",
   "mock_result_blank": "6ff8984570d4864d0ff9eb210503d86638c1861a6b38899b1b06971368c6cb00",
   "mock_result_blank_gain": "a81f0fece586b47601e0af7e56d5295441184d6b1ef9583d8f459fab9183031b",
   "mock_result_blank_wrong": "016c40d3f1cec2484f971b275d4a97816d5e7857139225bcf03a0286a5ea5caf",
@@ -40,6 +42,7 @@
   "mock_result_left_out_practical_named": "89550850214bfa57b3f3489607dd873d093128d004e18c0ef2f724263577ff7e",
   "mock_result_left_out_speaking": "78ba0970c2572dd8c1b237cf47e3f5b224a9e10ba718762bb6b0c61aac857416",
   "mock_result_left_out_written_in_full": "be24ded2aa68e4a440c3f6a7df9e184917a54240f7df48c033052f5cb6604940",
+  "mock_result_likely_below": "d31d077761df0ec3f1df4542665f647fa643f9bcde0e10446426f670fb35be40",
   "mock_result_more_topics": "d3aa80ad99a0bdb0e4c5ea897bc34a6a3a24d7dc8603c9de384e0d323f6bb572",
   "mock_result_net_score": "4790438836365edeee6b78c7b1e9f6ca46b97e8b8816fa8fb62783d6df288b2b",
   "mock_result_no_estimate": "22153a053fe0f45f30afadbf63f0308f4eb1c000b7511c67cc37c5100738886f",
@@ -121,6 +124,9 @@
     <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
     <string name="mock_result_prepared">%1$s vorbereitet</string>
     <string name="mock_result_up">+%1$s seit der letzten Probeprüfung</string>
+    <string name="mock_result_below_minimum">%1$s hat den Mindestwert unterschritten.</string>
+    <string name="mock_result_likely_below">%1$s liegt wahrscheinlich unter dem Mindestwert.</string>
+    <string name="mock_result_awaiting_grade">Bewertung steht noch aus</string>
     <string name="mock_result_every_minimum">Du hast in dieser Probeprüfung alle Mindestwerte erreicht.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Am stärksten: %1$s. Hier solltest du üben: %2$s.</string>

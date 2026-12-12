@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
+import { CGU } from "../mocks/_test-utils/cgu-written";
 import { getExamView } from "../view/get-exam-view";
 import { examResultInputSchema } from "./exam-result-contract";
 import { reportExamResult } from "./report-exam-result";
@@ -60,7 +61,11 @@ async function examGoal(name = "ENEM") {
 function irtMock({ goalId, theta, userId }: { goalId: string; theta: number; userId: string }) {
   return prisma.mockExam.create({
     data: {
-      conditions: {},
+      conditions: {
+        fullLength: false,
+        purpose: "practice",
+        shape: { area: null, day: null, kind: "half" },
+      },
       finishedAt: new Date("2026-10-20T12:00:00Z"),
       goalId,
       result: {
@@ -98,6 +103,32 @@ describe("how did it go", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("shows a shorter mock's objective range without combining it with writing", async () => {
+    const { goal, user, blueprint } = await examGoal();
+
+    await Promise.all([
+      irtMock({ goalId: goal.id, theta: 1.6, userId: user.id }),
+      prisma.examBlueprint.update({
+        data: { structure: { ...CGU, mock: { ...CGU.mock, scoring: structure.mock.scoring } } },
+        where: { id: blueprint.id },
+      }),
+    ]);
+
+    const result = await getPathGoalPreparation(goal.id);
+    const preparation = result.status === "ready" ? result.preparation : null;
+    const estimate = preparation?.estimatedScore;
+
+    expect(estimate?.scale).toBe("irt");
+
+    expect(preparation?.writtenProjection).toMatchObject({
+      combined: null,
+      objective: { high: estimate?.high, low: estimate?.low },
+      objectiveMax: null,
+      objectiveScale: "irt",
+      objectiveSource: "short",
+    });
   });
 
   it("waits for the exam, then stores the result with the estimate shown before", async () => {

@@ -15,7 +15,7 @@ import { fromIsoDate } from "../../plans/path/plan-date";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { getExamCalendar, toStageDates } from "../_utils/exam-calendar";
-import { loadGoalScoreEstimate } from "../estimates/load-goal-estimate";
+import { loadGoalScoreEvidence } from "../estimates/load-goal-estimate";
 import { getExamName } from "../exam-name";
 import { getExamStage } from "../final-stretch/final-stretch-rules";
 import {
@@ -43,11 +43,13 @@ async function loadEstimateBefore({
 }): Promise<{ high: number; low: number } | null> {
   const inputs = await loadPreparationInputs({ goalId: goal.id, now: new Date(), userId });
 
-  const estimate = await loadGoalScoreEstimate({
+  const evidence = await loadGoalScoreEvidence({
     examPart: inputs.examPart,
     goal,
     ledgerMocks: inputs.mockResults,
   });
+
+  const estimate = evidence?.estimate;
 
   if (!estimate) {
     return null;

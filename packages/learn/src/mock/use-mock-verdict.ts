@@ -1,6 +1,6 @@
 import { type MockResult, type MockVerdict } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted } from "next-intl";
-import { reachedEveryMinimum } from "./mock-result-test-rows";
+import { reachedEveryMinimum, toTestRows } from "./mock-result-test-rows";
 
 /** One sentence on what the number means for the learner's next days, or nothing. */
 export function useMockVerdict({
@@ -13,6 +13,18 @@ export function useMockVerdict({
   const t = useExtracted();
   const best = verdict?.strongest;
   const worst = verdict?.weakest;
+
+  const missed = result.points && toTestRows(result.points).find((row) => row.met === false);
+
+  if (missed) {
+    return t("{test} fell below the minimum.", { test: missed.name ?? t("Objective test") });
+  }
+
+  const below = result.points?.written?.find((part) => part.standing === "below");
+
+  if (below) {
+    return t("{test} is likely below the minimum.", { test: below.name });
+  }
 
   if (reachedEveryMinimum(result.points)) {
     return t("You reached every minimum in this mock exam.");

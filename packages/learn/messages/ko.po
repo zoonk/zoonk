@@ -5055,10 +5055,9 @@ msgstr "마인드맵"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
-#: src/syllabus/subject-readouts.tsx
-msgctxt "QlCPhj"
-msgid "{percent} prepared"
-msgstr "{percent} 준비도"
+msgctxt "e6gkxX"
+msgid "{percent} study progress"
+msgstr "{percent} 학습 진도"
 
 #. How much of the plan is done. {percent} is like "3%".
 #: src/journey/plan-summary.tsx
@@ -5087,9 +5086,9 @@ msgid "Add exam date"
 msgstr "시험 날짜 추가"
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "6wpEuS"
-msgid "Take a full or half mock exam to see your estimated score."
-msgstr "예상 점수를 보려면 모의고사를 전체 또는 절반 분량으로 풀어 보세요."
+msgctxt "Ao2tD0"
+msgid "Take a full mock exam to see your estimated score."
+msgstr "전체 모의고사를 치르면 예상 점수를 확인할 수 있어요."
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "eMlJUc"
@@ -5125,6 +5124,16 @@ msgstr "각 과목은 시험에서 차지하는 비중만큼 반영돼요. 그 �
 msgctxt "z76dXn"
 msgid "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "계획에 있는 레슨 중 공부했거나 이미 알고 있던 레슨의 비율이에요. 정답, 기억하는 내용, 트릭스터와의 대결을 통해 얼마나 잘 알고 있는지 알 수 있어요."
+
+#: src/journey/preparation/preparation-details.tsx
+msgctxt "YOHl99"
+msgid "Study progress"
+msgstr "학습 진도"
+
+#: src/journey/preparation/preparation-details.tsx
+msgctxt "NFAfTP"
+msgid "From what you've studied and how well you answer."
+msgstr "학습한 분량과 정답률을 바탕으로 계산해요."
 
 #. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
@@ -5233,19 +5242,19 @@ msgid "Not measured yet"
 msgstr "아직 측정되지 않았어요"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "P8eo6O"
-msgid "{part}, half your final score, isn't measured yet."
-msgstr "{part}은(는) 최종 점수의 절반인데 아직 측정되지 않았어요."
+msgctxt "Xxtutz"
+msgid "From shorter mock exams"
+msgstr "짧은 모의고사 기준"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "Km7c1e"
-msgid "{part}, {share} of your final score, isn't measured yet."
-msgstr "{part}은(는) 최종 점수의 {share}에 해당하며 아직 측정되지 않았어요."
+msgctxt "MynnU8"
+msgid "From shorter mock exams. A combined score needs a full mock exam."
+msgstr "짧은 모의고사 기준. 종합 점수를 확인하려면 전체 모의고사가 필요해요."
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "XmqNXc"
-msgid "{part} isn't measured yet."
-msgstr "{part}은(는) 아직 측정되지 않았어요."
+msgctxt "GLXLkB"
+msgid "From full mock exams"
+msgstr "전체 모의고사 기준"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-write-bar.tsx
@@ -5258,6 +5267,7 @@ msgstr "쓰기"
 #: src/journey/preparation/written-projection.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "객관식 시험"
@@ -8168,6 +8178,7 @@ msgstr "모의고사 전체 또는 과목 하나"
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "시험 전체"
@@ -8705,6 +8716,11 @@ msgid "{name} needs {unit, select, percent {{minimum} of its points} other {{val
 msgstr "{name}에서는 {unit, select, percent {총점의 {minimum}} other {{value, plural, other {#점}}}} 이상을 받아야 하지만, 이번 모의고사에는 포함되어 있지 않아요."
 
 #: src/mock/mock-result-points.tsx
+msgctxt "XcIu-e"
+msgid "Awaiting grade"
+msgstr "채점 대기 중"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "DLtMyQ"
 msgid "No points estimate yet"
 msgstr "아직 점수 예상치가 없어요"
@@ -8955,6 +8971,16 @@ msgstr "과제마다 실제 시험처럼 면접관과 실시간으로 대화해�
 msgctxt "TyZybQ"
 msgid "Net {score} of {total}"
 msgstr "감점 반영 {score}/{total}점"
+
+#: src/mock/use-mock-verdict.ts
+msgctxt "C53kkG"
+msgid "{test} fell below the minimum."
+msgstr "{test}이(가) 최저 기준에 미달했어요."
+
+#: src/mock/use-mock-verdict.ts
+msgctxt "BTUOt6"
+msgid "{test} is likely below the minimum."
+msgstr "{test}이(가) 최저 기준에 미달할 가능성이 높아요."
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"
@@ -12782,6 +12808,12 @@ msgstr "이 모듈은 아직 계획에 없어요."
 msgctxt "aqUWND"
 msgid "This subject isn't in your plan yet."
 msgstr "이 과목은 아직 계획에 없어요."
+
+#. The exam preparation readout. {percent} is like "14%".
+#: src/syllabus/subject-readouts.tsx
+msgctxt "QlCPhj"
+msgid "{percent} prepared"
+msgstr "{percent} 준비도"
 
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx

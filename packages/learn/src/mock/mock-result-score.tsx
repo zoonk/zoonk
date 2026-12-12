@@ -5,12 +5,19 @@ import { type MockScoreNotes } from "@zoonk/core/exams/mocks/mock-view-contract"
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { TrendingUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { StepDetail, StepHeader, StepTitle, StepTitleNumber } from "../_components/step-card";
+import {
+  StepDetail,
+  StepHeader,
+  StepRows,
+  StepTitle,
+  StepTitleNumber,
+} from "../_components/step-card";
 import { FactSegments } from "../_components/task-meta";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { useMockRange } from "./mock-result-breakdown";
-import { useMinimumLine } from "./mock-result-points";
+import { TestRowItem, WrittenRowItem, useMinimumLine } from "./mock-result-points";
+import { toTestRows } from "./mock-result-test-rows";
 
 type Counts = MockScoreNotes["counts"];
 
@@ -97,10 +104,12 @@ function ScoreTitle({ children, title }: { children: React.ReactNode; title: str
 }
 
 function RangeHeading({
+  objective,
   irt,
   result,
   title,
 }: {
+  objective: string | null;
   irt: NonNullable<MockResult["irt"]>;
   result: MockResult;
   title: string;
@@ -128,8 +137,38 @@ function RangeHeading({
         min={irt.scale.min}
         size="page"
       />
+      {objective && <StepDetail>{objective}</StepDetail>}
       <DeltaLine result={result} />
     </StepHeader>
+  );
+}
+
+export function ScoreTests({
+  result,
+  total,
+}: {
+  result: MockResult;
+  total?: MockScoreNotes["total"];
+}) {
+  const points = result.points;
+
+  if (!points?.written?.length) {
+    return null;
+  }
+
+  const rows = toTestRows(points).filter(
+    (row) => (!result.irt && total) || (row.name && row.met === false),
+  );
+
+  return (
+    <StepRows>
+      {rows.map((row) => (
+        <TestRowItem key={row.name ?? "total"} row={row} single={points.parts.length === 0} />
+      ))}
+      {points.written.map((part) => (
+        <WrittenRowItem key={part.name} part={part} />
+      ))}
+    </StepRows>
   );
 }
 
@@ -138,7 +177,9 @@ export function ScoreHeading({
   result,
   scale,
   title,
+  total,
 }: {
+  total?: MockScoreNotes["total"];
   counts: Counts;
   scale?: MockScoreNotes["scale"];
   result: MockResult;
@@ -149,38 +190,50 @@ export function ScoreHeading({
   const number = useMockNumber();
   const range = useMockRange();
 
+  const label =
+    (result.points?.parts.length ?? 0) > 1 ? t("Objective tests together") : t("Objective test");
+
+  const objective = result.points?.written?.length ? label : null;
+
   if (result.irt) {
-    return <RangeHeading irt={result.irt} result={result} title={title} />;
+    return <RangeHeading irt={result.irt} result={result} title={title} objective={objective} />;
   }
 
-  const objective =
-    result.points && result.points.parts.length > 1
-      ? t("Objective tests together")
-      : t("Objective test");
+  const converted =
+    scale && scale.score !== null
+      ? t("{correct} of {total}", {
+          correct: scale.range ? range(scale.range) : number(scale.score),
+          total: number(scale.max),
+        })
+      : null;
+
+  const combined = objective && total;
+
+  const headline = combined
+    ? (converted ??
+      t("{correct} of {total}", { correct: range(combined), total: number(combined.max) }))
+    : score.value;
+
+  const facts = combined
+    ? [
+        t("The full exam"),
+        t("Estimated score"),
+        !converted && counts === "rawPoints" && score.caption,
+      ]
+    : [objective, score.caption, score.minimum];
 
   return (
     <StepHeader>
       <ScoreTitle title={title}>
-        <StepTitleNumber>{score.value}</StepTitleNumber>
+        <StepTitleNumber>{headline}</StepTitleNumber>
       </ScoreTitle>
       <StepDetail className="text-sm">
-        <FactSegments
-          facts={[
-            score.caption,
-            Boolean(result.points?.written?.length) && objective,
-            score.minimum,
-          ]}
-        />
+        <FactSegments facts={facts} />
       </StepDetail>
-      {scale && scale.score !== null && (
+      {!combined && converted && (
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="text-muted-foreground text-sm">{t("Estimated score")}</span>
-          <span className="text-xl font-semibold tabular-nums">
-            {t("{correct} of {total}", {
-              correct: scale.range ? range(scale.range) : number(scale.score),
-              total: number(scale.max),
-            })}
-          </span>
+          <span className="text-xl font-semibold tabular-nums">{converted}</span>
         </div>
       )}
       <DeltaLine result={result} />

@@ -89,7 +89,7 @@ function TestRowLines({ row }: { row: TestRow }) {
   );
 }
 
-function TestRowItem({ row, single }: { row: TestRow; single: boolean }) {
+export function TestRowItem({ row, single }: { row: TestRow; single: boolean }) {
   const t = useExtracted();
 
   return (
@@ -150,7 +150,7 @@ function UnjudgedLine({ entry }: { entry: MockPoints["unjudged"][number] }) {
   );
 }
 
-function WrittenRowItem({ part }: { part: WrittenPart }) {
+export function WrittenRowItem({ part }: { part: WrittenPart }) {
   const t = useExtracted();
   const minimumLine = useMinimumLine();
   const formatRange = useFormatPointsRange();
@@ -165,7 +165,10 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
           <WrittenStandingLine part={part} />
         ) : (
           <span className="text-muted-foreground text-xs">
-            {[part.minimum && minimumLine(part.minimum), t("No points estimate yet")]
+            {[
+              part.minimum && minimumLine(part.minimum),
+              part.pending ? t("Awaiting grade") : t("No points estimate yet"),
+            ]
               .filter(Boolean)
               .join(FACT_SEPARATOR)}
           </span>

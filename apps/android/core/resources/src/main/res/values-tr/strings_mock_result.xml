@@ -5,6 +5,8 @@
   "mock_result_about_title": "0c24309f8c43c74f562864519c9e3953587d95ec4d1827e7294267fd0361bcc4",
   "mock_result_after": "0c8f9fc74656f04c91aa972771f309ff6707e8a890594666a96844bb7de30239",
   "mock_result_answers": "b4ac3afaf2894ad82da294381edd44a65ea8bd3bc2730961f68096cd7c632bf9",
+  "mock_result_awaiting_grade": "46f0347edb192c36619f234d06a730cc14209bfcf2aa80a0cc400f63ad18b131",
+  "mock_result_below_minimum": "c8868d218900300e32eea768beb64f9946fdfffd82023bc6b443840df4900e25",
   "mock_result_blank": "6a20d73e618cb9f8be11638dc675584605cee36d678d80d27504a330d13c5c52",
   "mock_result_blank_gain": "32e5e42bf28af63d49fea706a21b093bf70b69f145a8625dcffaf13ef497efd4",
   "mock_result_blank_wrong": "5b909bdcef93f95a8eedad4a856a20860c811f2a6b5b5f9a63d6634b26606f32",
@@ -40,6 +42,7 @@
   "mock_result_left_out_practical_named": "56c25b87a0c06694b33033c56ede947095c168df1f6da43579b59850ddf85d5a",
   "mock_result_left_out_speaking": "4787b2e74c3e9d4d7a3719b831bc27e642f964519e16df336647fb34c80799c3",
   "mock_result_left_out_written_in_full": "c45631ea099b6fd5f7810bd5617245f35fc2bde343103a30e0ddf3fb783eec3a",
+  "mock_result_likely_below": "1c2da7f7442d67ba04b39ad233040d18b47d6c8dc7a849f8be41b7a6e87e3bea",
   "mock_result_more_topics": "ff93b87e069edf3130e8440e840884641a1e5c20a24c84ecf363f05d49629533",
   "mock_result_net_score": "521b3e011ab6151d31b876e0dffdfd8e5a5d4709bb46bb6e10a3ae1849d6e878",
   "mock_result_no_estimate": "f8f9ec781f96762388ee1ffd7a31f183e204cb086ac616d08adbdc9a3c57cae9",
@@ -121,6 +124,9 @@
     <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
     <string name="mock_result_prepared">%1$s hazır</string>
     <string name="mock_result_up">Önceki deneme sınavına göre +%1$s</string>
+    <string name="mock_result_below_minimum">%1$s minimum puanın altında kaldı.</string>
+    <string name="mock_result_likely_below">%1$s muhtemelen minimum puanın altında.</string>
+    <string name="mock_result_awaiting_grade">Puanlama bekleniyor</string>
     <string name="mock_result_every_minimum">Bu deneme sınavında tüm baraj puanlarına ulaştın.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">En güçlü alanın: %1$s. Çalışman gereken alan: %2$s.</string>

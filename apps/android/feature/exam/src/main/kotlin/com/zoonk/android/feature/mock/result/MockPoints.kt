@@ -141,7 +141,7 @@ internal fun PointsByTest(
 }
 
 @Composable
-private fun TestRowItem(
+internal fun TestRowItem(
     row: TestRow,
     single: Boolean,
 ) {
@@ -184,7 +184,7 @@ private fun TestRowItem(
 }
 
 @Composable
-private fun WrittenRowItem(part: WrittenPartPoints) {
+internal fun WrittenRowItem(part: WrittenPartPoints) {
     val range = part.range
     val max = part.max
     val decimals = part.decimals?.toInt() ?: 0
@@ -206,7 +206,15 @@ private fun WrittenRowItem(part: WrittenPartPoints) {
                 Text(
                     listOfNotNull(
                         part.minimum?.let { minimumLine(it.toPointsMinimum()) },
-                        stringResource(R.string.mock_result_written_no_estimate),
+                        stringResource(
+                            if (part.pending ==
+                                true
+                            ) {
+                                R.string.mock_result_awaiting_grade
+                            } else {
+                                R.string.mock_result_written_no_estimate
+                            },
+                        ),
                     ).factsLine(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,

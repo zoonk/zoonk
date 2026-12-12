@@ -148,7 +148,7 @@
   "plan_estimate_based_on": "535ac646f07b081200dd43aeb38f9105688534f80d2a29d5109e19c4ef242f79",
   "plan_estimate_based_on_last": "3691f6601bb15a1f8352d18193fcb926a64b72c684460090c9ce4362e5234229",
   "plan_estimate_based_on_reviews": "e73415e05169f98ca1c3f5db24c35cf068c77dc5cf53f889362eab3ab504fb1d",
-  "plan_estimate_waits": "15e8e0857257cd54dc64bb638abba2fc31c75b52b9e2e2000cb8a8931a41b795",
+  "plan_estimate_waits": "0579a9ca3405fa7ba43669849cc4eb9557c2ec8b958b2316c444a4e688bc1fb8",
   "plan_estimated_score": "277d72459e85d2a1150feb3c32e851e46fc94cdb4e2834d801d11ae08feae49d",
   "plan_exam_choice_not_set": "83174b7ce9e553a974f04511cb68e211f3fb06bb8e08323f0e7acac3e772a4a5",
   "plan_exam_choice_question": "0f11aa84c9d0b989e40c99ffc8b920e22e761097db815e88e9c29aa7d30e82a9",
@@ -176,6 +176,7 @@
   "plan_focus_title": "79690255902b1d236b227e24599bca64c4b138104a79ed8fe0477da899b90ea7",
   "plan_full_course": "c7b0949576fbcb2f03b77df21b910de64e1495f07db5a7e087e7c460e0ae91db",
   "plan_full_course_switch": "a3a827a7496044525df043b081ebee1dfaf2b82e0793f1cae076118c797e8943",
+  "plan_full_mocks": "89cd78177f652e24318c224a1d5b675ba671a90009bc8c39d8ef28b0716970dc",
   "plan_goal_limit_reached": "6f6813c41802cd4017c9f24532bf7356c606ebb0f0f1fa7d0eba0c2495f65cb2",
   "plan_going_deeper": "c6676339e3672f28169c69eeacc170db63d3e8ebf0115415c2c81d71034c6a19",
   "plan_how_calculated": "a7883158c74e8d82bf53ae3ebbda9c3460dc06097cb136e16b3ca038162bb012",
@@ -227,8 +228,10 @@
   "plan_phase_practice": "5c705ea416b0acefb6692391a8bb4b4c6bc3f6003b0dd8555597a2dc42ad7ad1",
   "plan_prerequisites": "45d24ae9ef8c86f56c610c3bac2c8b6518f6086baad5b60d966dd74cd5b5192e",
   "plan_prerequisites_description": "8721e427cde64dedadf65f93beddbc9f528393c3e81038417a8a87cc284d767a",
+  "plan_progress_basis": "a3805cbc8c65d308296db6eb389dd4736f53c314b97fc2c8aa55796c452b661a",
   "plan_readout_done": "3c896159d86dd565486b09fe91947a01eede9d9d46f306a059f04f0b34de1c2b",
   "plan_readout_prepared": "f38851fafc7b42ace78ad2526db8570c0314a55365a7f0c24c561d56cbbb116f",
+  "plan_readout_study": "9148e8ed44b80e1fa82259bc570523baf2b40d070b7984920bbd137b06616199",
   "plan_recommended": "ce985759e2fec347864c1ac85f34c88f657434c6ff54749d68c4b33198bcf7f1",
   "plan_remembered": "237cd49a5a95ecedda4e865c4b2f5e23db914726f4c25c9dfe58950cae3b17a8",
   "plan_remove_focus": "f813dbbe1140e81abbb32f0306a355ce4d1f5db5d853840fc1a7b8fb9e77967f",
@@ -252,6 +255,8 @@
   "plan_setup_left_title": "6f325647d4567803f5f02fc9dc901365a97bfd87d7a0f73714fa832c4bb1414f",
   "plan_share": "db08e59f3750b51385a69fc47579e37ee7b606027b5f5b7d69cacb87f275e924",
   "plan_sheet_done": "37dc0e6ad35fa0147c1493d2a500d97cadd345c7424d977adf9370298cdfb286",
+  "plan_short_mocks": "683391dab16d1b50665b2175ebb20c7d8305406ea5d1981c62dc545605c40e84",
+  "plan_short_mocks_combined": "b7f47aec14807aceebd9c2afe793af96faa9bc535e18adab67e66811ea578beb",
   "plan_show_fewer_chapters": "cde0cce702cb6088073a5e2b027c7996f5e3f81467c459247781f66e28d2e129",
   "plan_show_fewer_units": "7c6f6848eecddb306c5beb6e7ac2decedab92842a2ac2aeffcb76eef9e77be2c",
   "plan_skills_you_know": "b959418e292a9c918336c259cf1d705cdc32bb6f7cafb627883ddc6d380c87fd",
@@ -261,6 +266,7 @@
   "plan_stays_as_it_is": "84a1e70fda784ceddc957528b94ead1000dda12273b0b52572bbecb1b6965f59",
   "plan_still_first_challenge": "2617fbbc3e250e20ba3595d546b2d0a1247f4432e552a09017cadebf951948c6",
   "plan_still_first_mock": "58505cbbad53215559e72ed5355260ce66a1b0e05396c7f9f09e01048b8d2806",
+  "plan_study_progress": "4ad10f970b9e3c1770c496820d6691170cace82e7ac762b407d71c177a0699bb",
   "plan_suggestion_next": "f58517b5b5126fc468a55b89249ec54a4499cd6142847a2ce298e2853175c4bd",
   "plan_suggestion_position": "985507c040237444c8713764f0b3bd42a8f9e53f851175d943ca3115d9ad25ee",
   "plan_suggestion_previous": "ddcc2149242e9bee0e0e868a646b0cf7617e9779da3392f34bf1e8d2bb1eb4b2",
@@ -311,13 +317,8 @@
   "plan_where_to_focus": "4cb357e1f8edf3cda6b70d18e3776edca973af5d9f32219512d69e52a8c72b3a",
   "plan_where_to_focus_description": "51c014ab9e3f80e5aecd160f16009881e92da14c34823948487a76c81259d5c5",
   "plan_written_above_minimum": "bc578055dd791c2c2347b65a33f375f389bef7a634d72e8407efa29f839d53e4",
-  "plan_written_asks_for": "447cd2d1b956e81c0fcae2d427827cdacad30978f61c5afa202b266a26a34522",
-  "plan_written_asks_for_share": "55b9fa92cc5141a4531a7c8c7767e1d622aafd3e0bd11d267179cae534926be6",
   "plan_written_cant_say": "5874b0ffa16ce711499c6133a6eae09f501f15ce0bba257abb9680a26e3853d7",
   "plan_written_minimum": "1f668772b22f4826ad875fa2bfdf1ea2c679886f364ea2a8b2b368be83b58804",
-  "plan_written_not_measured": "c4543aee6911475eb591b2541a914e4eae70afc339a7e3860691fb27ef5afb1b",
-  "plan_written_not_measured_half": "3d960db870809932a654a0f7e9aa0498d2ca55549bc0add75799a9b4e204e7a5",
-  "plan_written_not_measured_share": "fa666f939823fbae65119eed5151bd9e0869c53de7c80308b4637b0e3b3c60c7",
   "plan_written_objective": "f14560237fd88c6164e71c40bc1f6769270a0fd38b296e78e060c46fecb01baa",
   "plan_year_estimate_spoken": "1673ae437f12e886bf1ecd8f6167e03b86c77b51d35b1f3c3a922dd245ec14bc",
   "plan_you_are_here_suffix": "b4bbc92b5333ed7afb16dbcafb380f29a355a161149af3547aaab24f2a60868c",
@@ -381,6 +382,12 @@
     <string name="plan_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <string name="plan_today">Bugün</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
+    <string name="plan_readout_study">%1$s çalışma ilerlemesi</string>
+    <string name="plan_study_progress">Çalışma ilerlemesi</string>
+    <string name="plan_progress_basis">Çalıştığın konulara ve doğru cevap oranına göre.</string>
+    <string name="plan_short_mocks">Daha kısa deneme sınavlarından</string>
+    <string name="plan_short_mocks_combined">Daha kısa deneme sınavlarından. Birleşik puanı görmek için tam bir deneme sınavına girmen gerekir.</string>
+    <string name="plan_full_mocks">Tam deneme sınavlarından</string>
     <string name="plan_readout_prepared">%1$s hazır</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s tamamlandı</string>
@@ -465,7 +472,7 @@
     <string name="plan_your_preparation">Hazırlığın</string>
     <string name="plan_your_progress">İlerlemen</string>
     <string name="plan_your_level">%1$s seviyen</string>
-    <string name="plan_estimate_waits">Tahmini puanını görmek için tam veya yarım deneme sınavına gir.</string>
+    <string name="plan_estimate_waits">Tahmini puanını görmek için tam bir deneme sınavına gir.</string>
     <string name="plan_estimated_score">Tahmini puan</string>
     <string name="plan_estimate_based_on_last">Son deneme sınavına göre</string>
     <plurals name="plan_estimate_based_on">
@@ -796,11 +803,6 @@
     <string name="plan_outside_skipped_base">Atlandı · senin seçimin</string>
     <!-- [topic-status] The plan's syllabus marks a topic whose lessons are not ready. -->
     <string name="plan_outside_not_ready">Henüz hazır değil</string>
-    <string name="plan_written_asks_for">Diğer puanların ne olursa olsun, %1$s %2$s puan almalı.</string>
-    <string name="plan_written_asks_for_share">Diğer puanların ne olursa olsun, %1$s puanlarının %2$s kadarını almalı.</string>
-    <string name="plan_written_not_measured">%1$s henüz ölçülmedi.</string>
-    <string name="plan_written_not_measured_half">Nihai puanının yarısını oluşturan %1$s henüz ölçülmedi.</string>
-    <string name="plan_written_not_measured_share">Nihai puanının %2$s kadarını oluşturan %1$s henüz ölçülmedi.</string>
     <string name="plan_written_objective">Objektif test</string>
     <string name="plan_written_above_minimum">Gereken %1$s puanın üstünde görünüyor</string>
     <string name="plan_written_cant_say">Henüz gereken %1$s puana ulaşıp ulaşmadığını söyleyemiyoruz</string>

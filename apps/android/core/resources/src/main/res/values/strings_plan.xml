@@ -56,6 +56,12 @@
 
     <string name="plan_today">Today</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
+    <string name="plan_readout_study">%1$s study progress</string>
+    <string name="plan_study_progress">Study progress</string>
+    <string name="plan_progress_basis">From what you\'ve studied and how well you answer.</string>
+    <string name="plan_short_mocks">From shorter mock exams</string>
+    <string name="plan_short_mocks_combined">From shorter mock exams. A combined score needs a full mock exam.</string>
+    <string name="plan_full_mocks">From full mock exams</string>
     <string name="plan_readout_prepared">%1$s prepared</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s done</string>
@@ -146,7 +152,7 @@
     <string name="plan_your_preparation">Your preparation</string>
     <string name="plan_your_progress">Your progress</string>
     <string name="plan_your_level">Your %1$s level</string>
-    <string name="plan_estimate_waits">Take a full or half mock exam to see your estimated score.</string>
+    <string name="plan_estimate_waits">Take a full mock exam to see your estimated score.</string>
     <string name="plan_estimated_score">Estimated score</string>
     <string name="plan_estimate_based_on_last">Based on your last mock exam</string>
     <plurals name="plan_estimate_based_on">
@@ -484,11 +490,6 @@
     <string name="plan_outside_skipped_base">Skipped · your choice</string>
     <!-- [topic-status] The plan's syllabus marks a topic whose lessons are not ready. -->
     <string name="plan_outside_not_ready">Not ready yet</string>
-    <string name="plan_written_asks_for">%1$s needs %2$s points, whatever your other scores.</string>
-    <string name="plan_written_asks_for_share">%1$s needs %2$s of its points, whatever your other scores.</string>
-    <string name="plan_written_not_measured">%1$s isn\'t measured yet.</string>
-    <string name="plan_written_not_measured_half">%1$s, half your final score, isn\'t measured yet.</string>
-    <string name="plan_written_not_measured_share">%1$s, %2$s of your final score, isn\'t measured yet.</string>
     <string name="plan_written_objective">Objective test</string>
     <string name="plan_written_above_minimum">Likely above the %1$s points needed</string>
     <string name="plan_written_cant_say">Can\'t say yet whether this reaches the %1$s points needed</string>

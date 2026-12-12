@@ -33,7 +33,7 @@ function EstimateWaits({ preparation }: { preparation: Preparation }) {
       data-slot="estimate-waits"
     >
       <KindDot className="-translate-y-px" kind="mock" />
-      {t("Take a full or half mock exam to see your estimated score.")}
+      {t("Take a full mock exam to see your estimated score.")}
     </p>
   );
 }
@@ -67,7 +67,7 @@ function EstimatedScore({ preparation }: { preparation: Preparation }) {
       <WrittenProjectionScore
         goalId={preparation.goalId}
         projection={preparation.writtenProjection}
-        source={score ? source : null}
+        source={score && preparation.writtenProjection.objectiveSource === "recent" ? source : null}
       />
     );
   }
@@ -106,15 +106,37 @@ function useMeasureNote({ forExam, preparation }: { forExam: boolean; preparatio
       );
 }
 
-function Readout({ share, value }: { share: number; value: React.ReactNode }) {
+function Readout({
+  forExam,
+  share,
+  value,
+}: {
+  forExam: boolean;
+  share: number;
+  value: React.ReactNode;
+}) {
+  const t = useExtracted();
+
   return (
     <div className="flex flex-col gap-2" data-slot="preparation-readout">
-      <span className="text-readout text-[2.5rem] leading-none">
+      {forExam && <span className="text-label">{t("Study progress")}</span>}
+      <span
+        className={
+          forExam
+            ? "text-readout text-2xl leading-tight"
+            : "text-readout text-[2.5rem] leading-none"
+        }
+      >
         {typeof value === "string" ? <BigQuantity>{value}</BigQuantity> : value}
       </span>
       <Meter>
         <MeterFill className="bg-success" share={share} />
       </Meter>
+      {forExam && (
+        <p className="text-muted-foreground text-sm">
+          {t("From what you've studied and how well you answer.")}
+        </p>
+      )}
     </div>
   );
 }
@@ -243,11 +265,21 @@ export function PreparationDetails({
 }) {
   const t = useExtracted();
   const note = useMeasureNote({ forExam, preparation });
+  const projection = preparation.writtenProjection;
+
+  const leadWithScore =
+    forExam &&
+    (preparation.estimatedScore ||
+      projection?.objective ||
+      projection?.parts.some((part) => part.range));
+
+  const estimate = <EstimatedScore preparation={preparation} />;
 
   return (
     <div className="flex flex-col gap-6">
-      <Readout share={share} value={value} />
-      <EstimatedScore preparation={preparation} />
+      {leadWithScore && estimate}
+      <Readout forExam={forExam} share={share} value={value} />
+      {!leadWithScore && estimate}
       <PreparationParts
         forExam={forExam}
         lessons={lessons}

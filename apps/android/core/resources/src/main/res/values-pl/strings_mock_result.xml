@@ -5,6 +5,8 @@
   "mock_result_about_title": "aa9d8fbb39502110bb1eef3398596739b7da7cc71c3e9982603db4551796b453",
   "mock_result_after": "b4fd0e9b059d790ea114bcff79a2b6854d737de415c1d3c86b9272b42f9d09a0",
   "mock_result_answers": "48fac7507934e3ac589abf854394ab0ec86d20bd9ed2cea677820ae1ba263619",
+  "mock_result_awaiting_grade": "4aa9f9cd704bfc1d9643a7cfb05999c551519a0460777e3c9142c723138d2a0a",
+  "mock_result_below_minimum": "11c4bb272f6cfcca206abf4c7db1356e5cab67f2d34713b93b794e968b959aa1",
   "mock_result_blank": "6c566353ae7144760c0685523aad3527e0f756cdb56acf2edecf62dcbf3b2fb9",
   "mock_result_blank_gain": "e151492bbeb2b9bdcdd74e5042d20343817a12383075bde957f53e658d636eec",
   "mock_result_blank_wrong": "c19986fbed0851b4d132fd65da4f940d283beaf5ab18cd0e54523d5b7379e313",
@@ -40,6 +42,7 @@
   "mock_result_left_out_practical_named": "a286490e0a66e77264ef797c75263cbcda19aca4f651def14b2c90e362f273e4",
   "mock_result_left_out_speaking": "b09ca1e2aacdd6ad8f7608de47b5afe4875e1b4afbef156ff0df4ece4d9d99a7",
   "mock_result_left_out_written_in_full": "38b17831836e06368cc2241831889d62cc00a6502ce94d9a1a0ec3957fb71fe5",
+  "mock_result_likely_below": "0dc0896da8a24850b6f42d626e6bdb06e22602e8d3803f4c05d24348eacc3a91",
   "mock_result_more_topics": "92d0b1b496c7580c772158b3b23c9a72c301a538516349b1a652653050d17faa",
   "mock_result_net_score": "414b2667df98f2f18316f37651221e99008045be5579244db0867b46ededb3ee",
   "mock_result_no_estimate": "16cbdbf019664c06f5fcc4fc40eea49ce7eff8fa93a282b7aeac8509dcede37c",
@@ -121,6 +124,9 @@
     <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
     <string name="mock_result_prepared">%1$s przygotowania</string>
     <string name="mock_result_up">+%1$s w porównaniu z poprzednim wynikiem</string>
+    <string name="mock_result_below_minimum">Wynik z testu %1$s jest poniżej minimum.</string>
+    <string name="mock_result_likely_below">Wynik z testu %1$s prawdopodobnie będzie poniżej minimum.</string>
+    <string name="mock_result_awaiting_grade">Oczekiwanie na wynik</string>
     <string name="mock_result_every_minimum">Udało ci się osiągnąć wszystkie minima w tym egzaminie próbnym.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Najmocniejsza strona: %1$s. Popracuj nad: %2$s.</string>

@@ -819,13 +819,23 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     struct Parts: Decodable, Equatable, Sendable {
       struct Mocks: Decodable, Equatable, Sendable {
         let kind: String
+        let taken: Int?
       }
 
       let mocks: Mocks
     }
 
     let areas: [Area]
+    struct Estimate: Decodable, Equatable, Sendable {
+      let mocks: Int
+      let low: Double
+      let high: Double
+      let scale: String
+    }
+
     let components: Parts
+    let estimatedScore: Estimate?
+    let writtenProjection: WrittenProjection?
     let value: Double
   }
 
