@@ -9,7 +9,7 @@ import {
 import { sumKnown } from "../_utils/sum-known";
 import { findPartSections, findSubjectSections } from "../mocks/exam-parts";
 import { listCountedSections } from "../mocks/mock-day-sections";
-import { isWrittenOnly } from "../mocks/written-subject";
+import { isObjectiveSection, isQuestionSubject, isWrittenOnly } from "../mocks/written-subject";
 import { listCountedSubjects } from "./choice-groups";
 import { listNamedParts, scopeToParts } from "./exam-part-scope";
 
@@ -214,7 +214,11 @@ export function scopeSections({
   }
 
   return sections.flatMap((section) => {
-    const asks = (subject: Subject) => asking(subject).includes(section.name);
+    // An essay the sitting is named after ("Prova Objetiva e Prova Discursiva") asks no questions.
+    const asks = (subject: Subject) =>
+      asking(subject).includes(section.name) &&
+      (!isObjectiveSection(section) || isQuestionSubject({ structure, subject }));
+
     const asked = structure.subjects.filter((subject) => asks(subject));
 
     if (waiting && !whole.subjects.some((subject) => asks(subject))) {
