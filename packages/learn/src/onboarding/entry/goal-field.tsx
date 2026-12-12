@@ -89,7 +89,7 @@ export function GoalFieldLabel({
     <label
       className={cn(
         GOAL_FIELD_TEXT_CLASS,
-        "text-foreground shrink-0 self-start pb-0 font-medium whitespace-nowrap",
+        "text-foreground shrink-0 self-start pb-0 font-medium whitespace-pre",
         className,
       )}
       htmlFor={htmlFor}

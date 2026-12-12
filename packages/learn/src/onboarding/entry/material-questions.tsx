@@ -152,11 +152,13 @@ export function MaterialQuestions({
   ask,
   buddy,
   firstQuestion,
+  input,
   sources,
 }: {
   ask: OnboardingActions["askMaterial"];
   buddy: LearnBuddy | null | undefined;
   firstQuestion?: string;
+  input: React.Ref<HTMLTextAreaElement>;
   sources: AttachedSource[];
 }) {
   const t = useExtracted();
@@ -231,9 +233,7 @@ export function MaterialQuestions({
     <OnboardingColumn>
       <OnboardingHeading>
         <OnboardingTitle>{t("Ask about your material")}</OnboardingTitle>
-        <OnboardingDescription>
-          {t("Answers come from your pages and show where they came from.")}
-        </OnboardingDescription>
+        <OnboardingDescription>{t("Answers show where they came from")}</OnboardingDescription>
       </OnboardingHeading>
 
       <div aria-live="polite" className="flex flex-col gap-4">
@@ -284,6 +284,7 @@ export function MaterialQuestions({
             }
           }}
           placeholder={t("E.g., why does glycolysis net only 2 ATP?")}
+          ref={input}
           rows={1}
           value={question}
         />

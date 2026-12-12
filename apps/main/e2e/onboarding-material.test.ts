@@ -39,12 +39,17 @@ test.describe("A goal sent with the learner's material", () => {
 
     await page.goto("/start");
     const goalBox = page.getByRole("textbox", { name: "I want to" });
-    const send = page.getByRole("button", { name: "Build my plan" });
+    const send = page.getByRole("button", { name: "Continue" });
     const attached = page.getByRole("list", { name: "Your material" });
     const removeNotes = page.getByRole("button", { name: `Remove ${NOTES_TITLE}` });
 
     await goalBox.fill(words);
     await pasteInto(goalBox, LONG_NOTES);
+
+    await expect(attached).toContainText(NOTES_TITLE);
+    await expect(goalBox).toHaveValue(words);
+
+    await page.reload();
 
     await expect(attached).toContainText(NOTES_TITLE);
     await expect(goalBox).toHaveValue(words);
@@ -182,7 +187,7 @@ test.describe("Material sent with the learner's words, or without any", () => {
     await page.goto("/start");
 
     await pasteInto(page.getByRole("textbox", { name: "I want to" }), LONG_NOTES);
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
 
     await expect(page.getByRole("heading", { name: "What do you want to do?" })).toBeVisible();
     await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
@@ -201,6 +206,21 @@ test.describe("Material sent with the learner's words, or without any", () => {
         where: { userId: user.id },
       }),
     ).resolves.toMatchObject({ materialIntent: "exam", sourceIds: [upload.sourceId] });
+  });
+
+  test("Back keeps a question the learner hasn't sent and the notes it is about", async ({
+    userWithoutProgress: page,
+  }) => {
+    await page.goto("/start");
+    const field = page.getByRole("textbox", { name: "I want to" });
+    await pasteInto(field, LONG_NOTES);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("radio", { name: /^Ask questions/u }).click();
+    await page.getByRole("textbox", { name: "Your question" }).fill("Why do cells divide?");
+    await page.getByRole("button", { exact: true, name: "Back" }).click();
+
+    await expect(field).toHaveValue("Why do cells divide?");
+    await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
   });
 
   test("asks the material a question sent with it, in the learner's own words", async ({
@@ -222,7 +242,7 @@ test.describe("Material sent with the learner's words, or without any", () => {
 
     await goalBox.fill(question);
     await pasteInto(goalBox, LONG_NOTES);
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
 
     await expect(page).toHaveURL(DRAFT_URL);
 
@@ -237,7 +257,14 @@ test.describe("Material sent with the learner's words, or without any", () => {
     await page.getByRole("button", { name: "Try again" }).click();
 
     await expect(page.getByText("The cell checks its DNA.")).toBeVisible();
+    await expect(page.getByText("How it works", { exact: true })).toBeHidden();
     expect(asked).toHaveLength(1);
     expect(JSON.parse(asked[0] ?? "{}")).toMatchObject({ question });
+
+    await page.reload();
+
+    await expect(goalBox).toHaveValue("");
+    await expect(page.getByRole("list", { name: "Your material" })).toBeHidden();
+    expect(asked).toHaveLength(1);
   });
 });

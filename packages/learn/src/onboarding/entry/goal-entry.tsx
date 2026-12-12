@@ -58,10 +58,12 @@ export function GoalEntry({
   const host = useOnboardingHost();
   const section = host?.kind === "section";
   const formId = useId();
+  const { chips, notices, onDropFiles, onPaste, onUndo, paperclip, asksAccount } = material ?? {};
+  const hasMaterial = Boolean(chips);
 
   return (
     <OnboardingColumn
-      bar={!section && <GoalEntrySubmit busy={sending} form={formId} />}
+      bar={!section && <GoalEntrySubmit busy={sending} hasMaterial={hasMaterial} form={formId} />}
       className={cn(section && "gap-4")}
     >
       {section ? (
@@ -82,30 +84,30 @@ export function GoalEntry({
           defaultValue={defaultGoal}
           goal={goal}
           id={formId}
-          material={material?.chips}
-          onDropFiles={material?.onDropFiles}
-          onPaste={material?.onPaste}
-          onUndo={material?.onUndo}
+          material={chips}
+          onDropFiles={onDropFiles}
+          onPaste={onPaste}
+          onUndo={onUndo}
           readOnly={sending}
         >
-          {material?.paperclip}
-          {section && <GoalEntrySubmit busy={sending} />}
+          {paperclip}
+          {section && <GoalEntrySubmit busy={sending} hasMaterial={hasMaterial} />}
         </GoalBox>
 
-        {material?.notices}
+        {notices}
       </div>
 
-      {section && !hasAccount && !material?.asksAccount && (
-        <FreeStartNote className="min-[72rem]:hidden" />
-      )}
+      {section && !hasAccount && !asksAccount && <FreeStartNote className="min-[72rem]:hidden" />}
 
       <GoalErrorAlert error={error} signUpHref={signUpHref} />
 
-      <GoalExamples
-        className={cn(section && "min-[72rem]:hidden")}
-        disabled={sending}
-        onPick={onPick}
-      />
+      {!hasMaterial && (
+        <GoalExamples
+          className={cn(section && "min-[72rem]:hidden")}
+          disabled={sending}
+          onPick={onPick}
+        />
+      )}
     </OnboardingColumn>
   );
 }

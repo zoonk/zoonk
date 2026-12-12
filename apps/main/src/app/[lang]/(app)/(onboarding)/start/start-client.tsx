@@ -1,15 +1,21 @@
 "use client";
 
+import { sendFromBrowser } from "@/lib/api/browser-api";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
 import { type Allowance } from "@zoonk/core/entitlements/contract";
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import {
+  type OnboardingDraftView,
+  type StartMaterial,
+  type StartMaterialInput,
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { AllowanceProvider } from "@zoonk/learn/_components/allowance-context";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartFlow } from "@zoonk/learn/onboarding/start-flow";
+import { getString } from "@zoonk/utils/json";
 import { useMenuStartsGoal } from "../../(learn)/_components/switcher-goals";
 import {
   WEB_ONBOARDING_ACTIONS,
@@ -24,6 +30,17 @@ import { useOnboardingNavigation } from "./use-onboarding-navigation";
  */
 const BESIDE_START_MENU_CLASS = "hidden in-data-[sidebar-collapsed]:lg:block";
 
+async function saveMaterial(body: StartMaterialInput) {
+  const response = await sendFromBrowser({
+    body,
+    keepalive: true,
+    method: "PUT",
+    path: "/v1/onboarding/material",
+  });
+
+  return response?.ok ? getString(await response.json(), "revision") : null;
+}
+
 export function StartClient({
   allowance,
   canAttach,
@@ -35,6 +52,7 @@ export function StartClient({
   keepsTitle = false,
   needsAccount,
   planId,
+  unsent,
 }: {
   allowance: Allowance | null;
   canAttach: boolean;
@@ -47,6 +65,7 @@ export function StartClient({
   keepsTitle?: boolean;
   needsAccount: boolean;
   planId: string | null;
+  unsent?: (StartMaterial & { owner: string }) | null;
 }) {
   const reset = useResetWhenDone();
   // The goal made here used the words and draft this page opened with.
@@ -92,6 +111,7 @@ export function StartClient({
           needsAccount={needsAccount}
           routes={routes}
           takesHandedOffGoal={!embedded}
+          unsent={!opensEmpty && unsent ? { ...unsent, save: saveMaterial } : undefined}
         />
       </GenerationFollowerProvider>
     </AllowanceProvider>

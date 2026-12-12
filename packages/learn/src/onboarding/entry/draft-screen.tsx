@@ -14,6 +14,7 @@ import {
   type OnboardingRoutes,
   type WaitlistOutcome,
 } from "../onboarding-actions";
+import { EditMaterial } from "../understood/edit-material";
 import { toGoalCreateInput, toUnderstandingDraft } from "../understood/understanding-draft";
 import { UnderstoodScreen } from "../understood/understood-screen";
 import { useDraftGoals } from "./draft-goals";
@@ -39,6 +40,7 @@ type DraftStepProps = {
   goalLimit: GoalLimit | null;
   hasAccount: boolean;
   onBack: () => void;
+  onReplace: (sources: OnboardingDraftView["sources"]) => void;
   onRewrite: (words: string) => void;
   routes: OnboardingRoutes;
 };
@@ -92,6 +94,7 @@ function ReadDraft({
   goalLimit,
   hasAccount,
   onBack,
+  onReplace,
   onRewrite,
   routes,
   understanding,
@@ -113,6 +116,18 @@ function ReadDraft({
           hasAccount={hasAccount}
           isCreating={creation.isCreating}
           material={draft}
+          materialEditor={
+            hasAccount &&
+            (draft.materialMissing ||
+              draft.sources.some((source) => source.readStatus === "unreadable")) && (
+              <EditMaterial
+                attach={actions.attach}
+                disabled={creation.isCreating}
+                onSave={onReplace}
+                sources={draft.sources}
+              />
+            )
+          }
           onConfirm={() => creation.run(() => actions.createGoals(toGoalCreateInput(card)))}
           onRevise={draftActions.revise}
           onRewrite={onRewrite}

@@ -222,7 +222,7 @@ export function UploadRequestCard({
             busy={isPending}
             key={attempt}
             language={language}
-            onSource={attached}
+            onReady={([source]) => attached(source)}
           />
 
           <SuggestionActions>

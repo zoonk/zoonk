@@ -11,11 +11,13 @@ export function GoalEntrySubmit({
   busy,
   disabled,
   form,
+  hasMaterial = false,
   pinned = Boolean(form),
 }: {
   busy?: boolean;
   disabled?: boolean;
   form?: string;
+  hasMaterial?: boolean;
   pinned?: boolean;
 }) {
   const t = useExtracted();
@@ -24,7 +26,7 @@ export function GoalEntrySubmit({
   if (!pinned) {
     return (
       <GoalFieldSubmit busy={busy} disabled={disabled} ref={ref}>
-        {t("Build my plan")}
+        {hasMaterial ? t("Continue") : t("Build my plan")}
       </GoalFieldSubmit>
     );
   }
@@ -33,7 +35,7 @@ export function GoalEntrySubmit({
     <OnboardingActions>
       {/* Enter in the goal's field submits its form, so the key is the field's. */}
       <EnterButton busy={busy} disabled={disabled} enter="host" form={form} ref={ref} type="submit">
-        {t("Build my plan")}
+        {hasMaterial ? t("Continue") : t("Build my plan")}
       </EnterButton>
     </OnboardingActions>
   );

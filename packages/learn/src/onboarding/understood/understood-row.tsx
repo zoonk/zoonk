@@ -198,7 +198,7 @@ function RowFact({ row }: { row: Row }) {
   );
 }
 
-export function UnderstoodFactItem({ row }: { row: Row }) {
+export function UnderstoodFactItem({ children, row }: { children?: React.ReactNode; row: Row }) {
   return (
     <li className={FACT_ROW_CLASS}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:contents">
@@ -207,6 +207,7 @@ export function UnderstoodFactItem({ row }: { row: Row }) {
           <RowFact row={row} />
         </div>
       </div>
+      {children}
     </li>
   );
 }

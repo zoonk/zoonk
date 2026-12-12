@@ -36,7 +36,7 @@ export function MaterialIntentScreen({
       value: "understand",
     },
     {
-      description: t("Answers show the page they came from"),
+      description: t("Answers show where they came from"),
       label: t("Ask questions"),
       value: "questions",
     },

@@ -46,8 +46,10 @@ export function PastedTextSheet({
           <DrawerTitle>{t("Your text")}</DrawerTitle>
         </DrawerHeader>
 
-        <DrawerContent className="text-base leading-7 wrap-break-word whitespace-pre-wrap">
-          {shown?.text}
+        <DrawerContent className="flex flex-col gap-3 text-base leading-6 wrap-break-word whitespace-pre-wrap">
+          {Array.from(shown?.text?.matchAll(/[^\r\n]+/gu) ?? [], (note) => (
+            <p key={note.index}>{note[0]}</p>
+          ))}
         </DrawerContent>
 
         <DrawerFooter>

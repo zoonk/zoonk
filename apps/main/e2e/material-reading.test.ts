@@ -68,7 +68,11 @@ async function addUnderstoodDraft({ sourceIds, userId }: { sourceIds: string[]; 
         goals: [
           {
             draft: {
-              details: { onboardingId: draft.id, subject: "the cell cycle" },
+              details: {
+                examSubjects: ["국어", "수학"],
+                onboardingId: draft.id,
+                subject: "the cell cycle",
+              },
               displayName: "Cell cycle",
               kind: "exam",
               language: "en",
@@ -108,7 +112,7 @@ async function sendWhileAdding(page: Page, answer: (route: Route) => Promise<voi
   await page.goto("/start");
 
   const goalBox = page.getByRole("textbox", { name: "I want to" });
-  const send = page.getByRole("button", { name: "Build my plan" });
+  const send = page.getByRole("button", { name: "Continue" });
 
   await goalBox.fill(words);
   await pasteInto(goalBox, LONG_NOTES);
@@ -119,7 +123,51 @@ async function sendWhileAdding(page: Page, answer: (route: Route) => Promise<voi
   return { finishAdding: () => resolve(null), words };
 }
 
+async function refuseFile(
+  page: Page,
+  period: "day" | "rolling30Days",
+  release?: () => Promise<void>,
+) {
+  const signs: string[] = [];
+  const availableAt = new Date(Date.now() + 86_400_000).toISOString();
+  const limit = { availableAt, period, resource: "upload", tier: "free" };
+
+  await page.route("**/v1/uploads/tokens", (route) => {
+    signs.push(route.request().url());
+
+    return route.fulfill({
+      json: { error: { code: "USAGE_LIMIT_REACHED", details: { limit } } },
+      status: 402,
+    });
+  });
+
+  await page
+    .getByLabel("Add a file or a photo")
+    .setInputFiles({
+      buffer: Buffer.from("%PDF-1.4"),
+      mimeType: "application/pdf",
+      name: "notes.pdf",
+    });
+
+  await release?.();
+
+  await expect(
+    page.getByText(period === "day" ? "No more material today" : "You've used your uploads"),
+  ).toBeVisible();
+
+  await expect(page.getByText("We couldn't add that", { exact: false })).toBeHidden();
+  await expect(page.locator('[data-slot="uploads-left"]')).toHaveCount(0);
+  expect(signs).toHaveLength(1);
+}
+
 test.describe("Material that's read after it's added", () => {
+  test("a PDF at the daily limit is refused just once", async ({ userWithoutProgress: page }) => {
+    const release = await holdScripts(page);
+
+    await page.goto("/start", { waitUntil: "domcontentloaded" });
+    await refuseFile(page, "day", release);
+  });
+
   test("a question sent while the material is read waits for it, then gets its answer", async ({
     noProgressUser: user,
     userWithoutProgress: page,
@@ -145,7 +193,7 @@ test.describe("Material that's read after it's added", () => {
     await page.goto(`/start?draft=${draft.id}`);
     await editGoal(page);
     await page.getByRole("textbox", { name: "I want to" }).fill("");
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("radio", { name: /^Ask questions/u }).click();
 
     await page.getByRole("textbox", { name: "Your question" }).fill("What happens in S?");
@@ -194,7 +242,7 @@ test.describe("Material that's read after it's added", () => {
     const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
     const attached = page.getByRole("list", { name: "Your material" });
 
-    await expect(page.getByRole("button", { name: "Understand quantum physics" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Understand quantum physics" })).toBeHidden();
 
     await attached.getByRole("button", { exact: true, name: LONG_NOTES_TITLE }).click();
 
@@ -222,37 +270,128 @@ test.describe("Material that's read after it's added", () => {
     expect(draft.sourceIds).toEqual([upload.sourceId]);
   });
 
-  test("an example sent while material is being added shows in the box as it waits", async ({
+  test("a registered attachment survives reload without another upload, then stays removed", async ({
+    noProgressUser: user,
     userWithoutProgress: page,
   }) => {
-    const { promise: added, resolve: finishAdding } = Promise.withResolvers<null>();
-    await stopRuns({ page });
+    const source = await addUpload({ extractedText: NOTES, readState: "read", userId: user.id });
+    const uploads: string[] = [];
+    const signs: string[] = [];
 
-    await page.route("**/v1/uploads", async (route) => {
-      await added;
-      await route.continue();
+    await page.route("**/v1/uploads/tokens", (route) => {
+      signs.push(route.request().url());
+
+      return route.fulfill({
+        json: {
+          presignedUrlPayload: {
+            delegationToken: `${btoa(JSON.stringify({ storeId: "store_sample" }))}.test`,
+            params: {},
+            signature: "test",
+          },
+          type: "blob.generate-presigned-url",
+        },
+      });
+    });
+
+    await page.route("https://vercel.com/api/blob/**", (route) =>
+      route.fulfill({
+        json: { pathname: new URL(route.request().url()).searchParams.get("pathname") },
+      }),
+    );
+
+    await page.route("**/v1/uploads", (route) => {
+      uploads.push(route.request().url());
+
+      return route.fulfill({
+        json: { source: { id: source.id, readStatus: "readable", title: PHOTO } },
+      });
     });
 
     await page.goto("/start");
+    const field = page.getByRole("textbox", { name: "I want to" });
+    await field.fill("test on Friday");
+    const saved = page.waitForResponse("**/v1/onboarding/material");
 
-    const goalBox = page.getByRole("textbox", { name: "I want to" });
-    const example = "Understand quantum physics";
+    await page
+      .getByLabel("Add a file or a photo")
+      .setInputFiles({
+        buffer: Buffer.from("synthetic photo"),
+        mimeType: "image/jpeg",
+        name: PHOTO,
+      });
 
-    await goalBox.fill(`test on Friday ${uniqueTag()}`);
-    await pasteInto(goalBox, LONG_NOTES);
-    await page.getByRole("button", { name: example }).click();
+    const savedResponse = await saved;
 
-    await expect(goalBox).toHaveValue(example);
-    await expect(goalBox).toHaveAttribute("readonly");
+    expect(savedResponse.ok()).toBe(true);
 
-    finishAdding(null);
+    await page.reload();
 
-    await expect(page).toHaveURL(DRAFT_URL);
+    await expect(field).toHaveValue("test on Friday");
 
-    const draftId = new URL(page.url()).searchParams.get("draft") ?? "";
-    const draft = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draftId } });
+    const remove = page.getByRole("button", { name: `Remove ${PHOTO}` });
 
-    expect(draft.prompt).toBe(example);
+    await expect(remove).toBeVisible();
+    expect(uploads).toHaveLength(1);
+    expect(signs).toHaveLength(1);
+
+    const elsewhere = await page.context().newPage();
+    await elsewhere.goto("/start");
+
+    await expect(elsewhere.getByRole("button", { name: `Remove ${PHOTO}` })).toBeVisible();
+    await expect(elsewhere.getByRole("textbox", { name: "I want to" })).toHaveValue("");
+
+    await elsewhere.close();
+    const removed = page.waitForResponse("**/v1/onboarding/material");
+    await remove.click();
+    const removedResponse = await removed;
+
+    expect(removedResponse.ok()).toBe(true);
+
+    await page.reload();
+
+    await expect(remove).toBeHidden();
+    await expect(field).toHaveValue("");
+  });
+
+  test("replaces unreadable material on the card and keeps the words and intent", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const source = await addUpload({ readState: "failed", userId: user.id });
+
+    const kept = await addUpload({
+      extractedText: "Week 1",
+      readState: "read",
+      title: "Syllabus.txt",
+      userId: user.id,
+    });
+
+    const draft = await addUnderstoodDraft({ sourceIds: [source.id, kept.id], userId: user.id });
+    await stopRuns({ page });
+    await page.goto(`/start?draft=${draft.id}`);
+
+    await expect(page.getByText(/국어.*수학/u)).toBeVisible();
+
+    await page.getByRole("button", { name: "Edit Your material" }).click();
+    const editor = page.getByRole("dialog", { name: "Your material" });
+
+    await expect(editor.getByRole("button", { name: "Save" })).toBeDisabled();
+    await expect(editor.getByText("Syllabus.txt")).toBeVisible();
+
+    await editor.getByRole("textbox").fill(NOTES);
+    await editor.getByRole("button", { name: "Save" }).click();
+
+    await expect(page).not.toHaveURL(new RegExp(draft.id, "u"));
+
+    const next = await prisma.onboardingDraft.findFirstOrThrow({
+      where: { id: { not: draft.id }, userId: user.id },
+    });
+
+    expect(next.prompt).toBe(draft.prompt);
+    expect(next.materialIntent).toBe("exam");
+    expect(next.sourceIds).toHaveLength(2);
+    expect(next.sourceIds).toContain(kept.id);
+    expect(next.sourceIds).not.toContain(source.id);
   });
 
   test("material taken out of the box while the goal waits for it doesn't go with the goal", async ({
@@ -325,7 +464,7 @@ test.describe("Material that's read after it's added", () => {
 
     await expect(page.getByRole("list", { name: "Your material" })).toBeVisible();
 
-    const send = page.getByRole("button", { name: "Build my plan" });
+    const send = page.getByRole("button", { name: "Continue" });
 
     await expect(send).toBeEnabled();
     await expect(send).not.toHaveAttribute("aria-busy", "true");
@@ -371,6 +510,18 @@ async function attachAs(page: Page, source: { id: string; readStatus: string }) 
 }
 
 test.describe("Today's upload request with material that's read after it's added", () => {
+  test("a PDF for an existing goal shows the rolling upload limit", async ({ browser }) => {
+    await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
+      await prisma.goal.update({
+        data: { researchUploadReason: "noOfficialSource" },
+        where: { id: user.goalId },
+      });
+
+      await openUploads(page);
+      await refuseFile(page, "rolling30Days");
+    });
+  });
+
   test("keeps notes typed before the page's code arrives and sends them", async ({ browser }) => {
     await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
       await prisma.goal.update({

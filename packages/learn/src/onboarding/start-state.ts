@@ -61,16 +61,21 @@ export function getScreenKey(state: StartState): string {
 
 export function getBack({
   editDraft,
+  question,
   showEntry,
   state,
 }: {
   editDraft: (draft: OnboardingDraftView) => void;
+  question: React.RefObject<HTMLTextAreaElement | null>;
   showEntry: (entry: { words: string }) => void;
   state: StartState;
 }): (() => void) | undefined {
   if (state.kind === "questions" || state.kind === "choose") {
     return () =>
-      showEntry({ words: state.kind === "questions" ? (state.firstQuestion ?? "") : "" });
+      showEntry({
+        words:
+          state.kind === "questions" ? state.firstQuestion || question.current?.value || "" : "",
+      });
   }
 
   return state.kind === "draft" ? () => editDraft(state.draft) : undefined;
@@ -89,5 +94,7 @@ export function showsRail({
     state.draft.status === "understood" &&
     state.draft.understanding?.status === "explain";
 
-  return !atGoalLimit && !offersExplanation;
+  return (
+    !atGoalLimit && !offersExplanation && state.kind !== "questions" && state.kind !== "choose"
+  );
 }
