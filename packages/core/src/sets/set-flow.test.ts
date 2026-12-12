@@ -41,43 +41,50 @@ async function skip({ goalId, stopKey }: { goalId: string; stopKey: string }) {
 }
 
 describe(changeGoalPath, () => {
-  it("changes the waiting exam set on focus, but keeps the set once a lesson starts", async () => {
-    setClock();
+  it.each([
+    { firstArea: "Law", kind: "focusAreas", secondArea: "History" },
+    { firstArea: "History", kind: "skipAreas", secondArea: "Law" },
+  ] as const)(
+    "changes the waiting exam set on $kind, but keeps the set once a lesson starts",
+    async ({ kind, firstArea, secondArea }) => {
+      setClock();
 
-    const fixture = await setGoalFixture({
-      chapters: [
-        { area: "History", lessons: 9, title: "History" },
-        { area: "Law", lessons: 6, title: "Law" },
-      ],
-      goal: { kind: "exam" },
-    });
+      const fixture = await setGoalFixture({
+        chapters: [
+          { area: "History", lessons: 9, title: "History" },
+          { area: "Law", lessons: 6, title: "Law" },
+          { area: "Strategy", lessons: 6, title: "Strategy" },
+        ],
+        goal: { kind: "exam" },
+      });
 
-    const goalId = fixture.goal.id;
+      const goalId = fixture.goal.id;
 
-    const focus = (area: string) =>
-      changeGoalPath({ goalId, input: { operations: [{ areas: [area], kind: "focusAreas" }] } });
+      const edit = (area: string) =>
+        changeGoalPath({ goalId, input: { operations: [{ areas: [area], kind }] } });
 
-    await playFirstSet(fixture);
-    const waiting = await findOpenSet(goalId);
+      await playFirstSet(fixture);
+      const waiting = await findOpenSet(goalId);
 
-    expect(waiting?.stops[0]?.lessonId).toBe(pick(fixture.lessons, 3).id);
+      expect(waiting?.stops[0]?.lessonId).toBe(pick(fixture.lessons, 3).id);
 
-    await expect(focus("Law")).resolves.toMatchObject({ status: "applied" });
+      await expect(edit(firstArea)).resolves.toMatchObject({ status: "applied" });
 
-    const next = await getGoalNext({ goalId, timeZone: SET_ZONE });
-    const set = expectSet(next.status === "ready" ? next.next : undefined).set;
-    const first = pick(set.stops, 0);
+      const next = await getGoalNext({ goalId, timeZone: SET_ZONE });
+      const set = expectSet(next.status === "ready" ? next.next : undefined).set;
+      const first = pick(set.stops, 0);
 
-    expect(first.lessonId).toBe(pick(fixture.lessons, 9).id);
+      expect(first.lessonId).toBe(pick(fixture.lessons, 9).id);
 
-    const { stop } = await startedStop({ goalId, stopKey: first.key });
+      const { stop } = await startedStop({ goalId, stopKey: first.key });
 
-    await expect(focus("History")).resolves.toMatchObject({ status: "applied" });
+      await expect(edit(secondArea)).resolves.toMatchObject({ status: "applied" });
 
-    const active = await findOpenSet(goalId);
+      const active = await findOpenSet(goalId);
 
-    expect(active?.stops[0]).toMatchObject({ blockId: stop.blockId, key: first.key });
-  });
+      expect(active?.stops[0]).toMatchObject({ blockId: stop.blockId, key: first.key });
+    },
+  );
 });
 
 describe("a set's closing practice", () => {

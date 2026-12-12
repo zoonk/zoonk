@@ -175,7 +175,7 @@ export type RevealedPlan = {
   next: GoalNext | null;
   plan: Pick<PlanPathView, "examDate" | "examDocument" | "notice" | "phases" | "ready">;
   /** An exam's subjects with their topics; null for a goal drawn by its phases. */
-  subjects: { key: string; name: string; topics: string[] }[] | null;
+  subjects: { key: string; kind: "topics" | "chapters"; name: string; names: string[] }[] | null;
 };
 
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };

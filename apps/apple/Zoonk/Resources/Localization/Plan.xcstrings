@@ -6642,7 +6642,7 @@
       }
     },
     "%lld questions" : {
-      "comment" : "[assessment-count] A written part's questions\n[assessment-count] How many questions a subject has on the exam.\n[assessment-count] The number of questions in an exam or a mock exam.",
+      "comment" : "[assessment-count] A written part's questions\n[assessment-count] How many questions a subject has on the exam.",
       "localizations" : {
         "de" : {
           "variations" : {

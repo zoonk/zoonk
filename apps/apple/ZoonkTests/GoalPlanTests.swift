@@ -75,6 +75,18 @@ final class GoalPlanTests: XCTestCase {
     XCTAssertEqual(object, ["kind": "setTargetDate", "targetDate": "2027-11-14"])
   }
 
+  func testPathSkipsEmptyPhasesButKeepsAChallengeAndTheOriginalIndices() throws {
+    let challenge = #"{"locked":false,"planItemId":null,"startable":true,"state":"upcoming"}"#
+    let plan = try goalPlanFixture(phases: [
+      phaseFixture(index: 0),
+      phaseFixture(index: 1, lessonsTotal: 0),
+      phaseFixture(index: 2, checkpoint: challenge, lessonsTotal: 0),
+      phaseFixture(index: 3),
+    ])
+
+    XCTAssertEqual(plan.walkedPhases.map(\.index), [0, 2, 3])
+  }
+
   /// A phase's mark says what the learner did of it, whichever phase holds their place.
   func testAPhaseMarkSaysWhatTheLearnerDidOfIt() throws {
     let plan = try goalPlanFixture(phases: [
@@ -100,12 +112,12 @@ final class GoalPlanTests: XCTestCase {
 /// A phase of a path, with these chapters.
 func phaseFixture(
   index: Int = 0, state: String = "current", chapters: [String] = [],
-  checkpoint: String? = nil, lessonShare: Double = 1, lessonsDone: Int = 0
+  checkpoint: String? = nil, lessonShare: Double = 1, lessonsDone: Int = 0, lessonsTotal: Int = 10
 ) -> String {
   """
   { "chapters": [\(chapters.joined(separator: ","))], "checkpoint": \(checkpoint ?? "null"),
     "index": \(index), "kind": "learn", "lessonShare": \(lessonShare), "lessonsDone": \(lessonsDone),
-    "lessonsTotal": 10, "milestone": null, "name": "Phase", "state": "\(state)" }
+    "lessonsTotal": \(lessonsTotal), "milestone": null, "name": "Phase", "state": "\(state)" }
   """
 }
 

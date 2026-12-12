@@ -12977,6 +12977,7 @@ msgid "Skipped · you already know the basics"
 msgstr "スキップ・基礎はすでに知っています"
 
 #: src/syllabus/topic-note.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "QGcMHn"
 msgid "Skipped · your choice"
 msgstr "スキップ・自分で選びました"

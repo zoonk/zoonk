@@ -12977,6 +12977,7 @@ msgid "Skipped · you already know the basics"
 msgstr "Atlandı · temel bilgileri zaten biliyorsun"
 
 #: src/syllabus/topic-note.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "QGcMHn"
 msgid "Skipped · your choice"
 msgstr "Atlandı · senin seçimin"

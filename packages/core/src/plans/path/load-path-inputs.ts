@@ -19,7 +19,7 @@ import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 
-/** A set prepared between lessons can follow a new focus until the learner acts on a stop. */
+/** A set prepared between lessons can follow a change of subjects or focus until the learner acts on a stop. */
 export async function loadPathSet(
   client: Pick<TransactionClient, "goalSet">,
   context: PlanContext,
@@ -39,14 +39,17 @@ export async function loadPathSet(
   const before = context.state.settings;
   const after = state.settings;
 
-  if (
+  const focusChanged =
     context.goal.kind === "exam" &&
-    set &&
-    set.stops.some((stop) => stop.kind === "lesson") &&
-    set.stops.every((stop) => stop.status === "todo" && stop.blockId === null) &&
     (!isDeepStrictEqual(before.focusAreas, after.focusAreas) ||
       !isDeepStrictEqual(before.focusParts, after.focusParts) ||
-      !isDeepStrictEqual(before.reducedAreas, after.reducedAreas))
+      !isDeepStrictEqual(before.reducedAreas, after.reducedAreas));
+
+  if (
+    set &&
+    (focusChanged || !isDeepStrictEqual(before.skippedAreas, after.skippedAreas)) &&
+    set.stops.some((stop) => stop.kind === "lesson") &&
+    set.stops.every((stop) => stop.status === "todo" && stop.blockId === null)
   ) {
     return { keys: [], replaceId: set.id };
   }
