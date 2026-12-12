@@ -132,7 +132,11 @@ struct ActivityStepView: View {
       ) { number in
         context.select(number.map { .activity(.numeric($0)) })
       }
+      // The scroll target reaches 16pt under the field, so a revealed field keeps main's margin
+      // over the verdict; the layout stays the field's own.
+      .padding(.bottom, 16)
       .id(Self.answerId)
+      .padding(.bottom, -16)
     }
   }
 }
