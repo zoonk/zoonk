@@ -33,7 +33,7 @@ struct MaterialBox<Send: View>: View {
   var language: String?
   /// Before the words, as "I want to".
   var lead: Text?
-  let prompt: Text
+  var prompt: Text?
   let label: Text
   var limit = SentGoal.promptLimit
   /// The goal box's words are its lead; a card's box takes the card's body.
@@ -148,9 +148,20 @@ struct MaterialBox<Send: View>: View {
     }
   }
 
+  private var documentPrompt: Text {
+    if atUploadsLimit {
+      Text(AttachedSource.untitled)
+    } else {
+      Text(
+        "Paste the text, or attach a file", tableName: "Today",
+        comment: "Placeholder for adding or replacing a goal's material")
+    }
+  }
+
   private var wordsField: some View {
     MaterialWords(
-      text: $words, isFocused: $isFocused, limit: limit, prompt: prompt, label: label,
+      text: $words, isFocused: $isFocused, limit: limit, prompt: prompt ?? documentPrompt,
+      label: label,
       style: style, returnKey: returnKey, isReadOnly: isReadOnly, paste: takes,
       pasteImages: takesImages, onSubmit: onSubmit)
   }
@@ -1288,9 +1299,6 @@ struct MaterialEditor: View {
       Section {
         MaterialBox(
           words: $composer.words, composer: composer,
-          prompt: Text(
-            "Paste the text, or attach a file", tableName: "Today",
-            comment: "Placeholder for replacing material the plan couldn't read"),
           label: Text("Your material", tableName: "Onboarding"),
           limit: PastedMaterial.maxTextLength, style: .body, returnKey: .send,
           isReadOnly: composer.isSending, onSubmit: save

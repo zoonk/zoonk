@@ -214,11 +214,6 @@ struct TodayUploadRequestSection: View {
 
     MaterialBox(
       words: words, composer: composer, language: request.language,
-      prompt: Text(
-        "Paste the text, or attach a file", tableName: "Today",
-        comment:
-          "Placeholder of the box that answers an ask for a goal's material: an exam notice, a study guide or class material"
-      ),
       // Its words are the material itself, so they take as much as a pasted text does.
       label: Text(action), limit: PastedMaterial.maxTextLength, style: .body, returnKey: .send,
       onSubmit: send
