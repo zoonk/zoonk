@@ -222,9 +222,7 @@ struct FormulaModelCanvas: View {
     }
     .chartYScale(domain: domain)
     .chartsXAxis {
-      ChartsAxis.bottom(
-        ticks: [view.axis.min, view.axis.max], showsGrid: false
-      ) {
+      ChartsAxis.bottom(ticks: [view.axis.min, view.axis.max]) {
         ActivityNumberFormat.format($0, unit: view.axis.unit)
       }
     }

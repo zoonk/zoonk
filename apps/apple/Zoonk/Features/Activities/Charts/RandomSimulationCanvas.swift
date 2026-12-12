@@ -293,9 +293,7 @@ private struct ChanceSimulationView: View {
       }
     }
     .chartsXAxis {
-      ChartsAxis.bottom(
-        ticks: [0, Double(fields.runs)], showsGrid: false
-      ) {
+      ChartsAxis.bottom(ticks: [0, Double(fields.runs)]) {
         ActivityNumberFormat.format($0)
       }
     }

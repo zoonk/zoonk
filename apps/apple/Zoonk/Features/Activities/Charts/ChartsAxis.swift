@@ -51,16 +51,15 @@ enum ChartsAxis {
 }
 
 extension ChartsAxis {
-  /// The axis along a chart's bottom: a label centered on each tick, and a grid line unless
-  /// `showsGrid` is off. The measured edge rule keeps end labels inside the plot.
+  /// The axis along a chart's bottom, as main's `ActivityPlotAxisX`: a short tick under the plot
+  /// and a label on each value, with no grid line up the plot. The measured edge rule keeps end
+  /// labels inside the plot.
   @MainActor static func bottom(
-    ticks: [Double], showsGrid: Bool = true,
-    labelSpacing: CGFloat? = nil, label: @escaping (Double) -> String
+    ticks: [Double], labelSpacing: CGFloat? = nil, label: @escaping (Double) -> String
   ) -> some AxisContent {
     AxisMarks(preset: .aligned, position: .bottom, values: ticks) { value in
-      if showsGrid {
-        AxisGridLine().foregroundStyle(.vizGrid)
-      }
+      AxisTick(centered: true, length: 4, stroke: StrokeStyle(lineWidth: 1))
+        .foregroundStyle(Color(.foreground).opacity(0.4))
 
       if let tick = value.as(Double.self) {
         let text = label(tick)

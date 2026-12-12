@@ -84,14 +84,30 @@ struct ChartsChoiceStyle: ButtonStyle {
   var state: State = .plain
 
   func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .typeStyle(.body.weight(state == .plain ? .regular : .medium).monospacedDigit())
-      .foregroundStyle(foreground)
-      .multilineTextAlignment(.center)
-      .frame(maxWidth: .infinity, minHeight: 44)
-      .padding(.horizontal, 12)
-      .answerSurface(tone, isPressed: configuration.isPressed)
-      .gridChoicePick(state == .selected)
+    // Main's checked tile leads with its verdict's mark, so color is never the only cue.
+    HStack(spacing: 6) {
+      if let symbol {
+        Image(systemName: symbol)
+          .fontWeight(.semibold)
+          .accessibilityHidden(true)
+      }
+      configuration.label
+    }
+    .typeStyle(.body.weight(state == .plain ? .regular : .medium).monospacedDigit())
+    .foregroundStyle(foreground)
+    .multilineTextAlignment(.center)
+    .frame(maxWidth: .infinity, minHeight: 44)
+    .padding(.horizontal, 12)
+    .answerSurface(tone, isPressed: configuration.isPressed)
+    .gridChoicePick(state == .selected)
+  }
+
+  private var symbol: String? {
+    switch state {
+    case .right: "checkmark"
+    case .wrong: "xmark"
+    default: nil
+    }
   }
 
   private var foreground: Color {
