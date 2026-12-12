@@ -27,7 +27,7 @@ export async function addAreaPracticeBlock({
   }
 
   const plan = await loadGoalPlan(goalId);
-  const areaSkills = plan.skills.filter((skill) => skill.areaId === input.areaId);
+  const areaSkills = plan.skills.filter((skill) => !skill.removed && skill.areaId === input.areaId);
   const title = areaSkills[0]?.areaTitle;
 
   if (!title) {

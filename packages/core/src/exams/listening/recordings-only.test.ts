@@ -23,6 +23,7 @@ import {
   dueSkillFixture,
   sessionGoalFixture,
 } from "../../sessions/_test-utils/session-goal";
+import { addAreaPracticeBlock } from "../../sessions/add-area-practice-block";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { buildDailyReview, toReviewPayload } from "../../sets/_utils/daily-review";
 import { loadSetFacts } from "../../sets/_utils/set-facts";
@@ -248,6 +249,68 @@ describe("an exam's listening skills outside practice", () => {
     expect(
       blocks.flatMap((block) => block.itemIds).filter((id) => heardItemIds.has(id)),
     ).toStrictEqual([]);
+  });
+
+  it("keeps a recording whole only when its questions belong in the subject and review", async () => {
+    const { goal, heardId, plan, readIds, user } = await listeningLearnerFixture();
+
+    const [mixed] = await Promise.all([
+      recordingFixture(heardId),
+      dueSkillFixture({ skillId: heardId, userId: user.id }),
+      dueSkillFixture({ skillId: readIds[0] ?? "", userId: user.id }),
+      prisma.plan.update({
+        data: { settings: { skippedAreas: ["Reading"] } },
+        where: { id: plan.id },
+      }),
+    ]);
+
+    await prisma.item.update({ data: { skillId: readIds[0] }, where: { id: mixed[0]?.id } });
+
+    await expect(readReview(goal.id)).resolves.toStrictEqual([]);
+
+    const whole = await recordingFixture(heardId);
+    const expected = whole.map((item) => item.id);
+
+    await expect(readReview(goal.id)).resolves.toMatchObject([
+      { itemIds: expected, payload: { skillIds: [heardId] } },
+    ]);
+
+    const practice = await addAreaPracticeBlock({
+      goalId: goal.id,
+      input: { areaId: "phase:0", timeZone: "UTC" },
+    });
+
+    if (practice.status !== "ready") {
+      throw new Error(`Expected practice, got ${practice.status}`);
+    }
+
+    const block = await prisma.studySessionBlock.findUniqueOrThrow({
+      where: { id: practice.block.id },
+    });
+
+    expect(readBlockPayload(block)).toMatchObject({ itemIds: expected, skillIds: [heardId] });
+  });
+
+  it("asks a recording shared by two due topics once and credits both", async () => {
+    const { goal, heardId, plan, readIds, skills, user } = await listeningLearnerFixture();
+    const otherId = readIds[0] ?? "";
+
+    const [recording] = await Promise.all([
+      recordingFixture(heardId),
+      dueSkillFixture({ skillId: heardId, userId: user.id }),
+      dueSkillFixture({ skillId: otherId, userId: user.id }),
+      setGraphAreas({
+        planId: plan.id,
+        skills: skills.map((skill) => ({ area: "Listening", skill })),
+      }),
+    ]);
+
+    await prisma.item.update({ data: { skillId: otherId }, where: { id: recording[0]?.id } });
+
+    const [review] = await readReview(goal.id);
+
+    expect(review?.itemIds).toStrictEqual(recording.map((item) => item.id));
+    expect(review?.payload.skillIds.toSorted()).toStrictEqual([otherId, heardId].toSorted());
   });
 
   it("comes back in a review with one whole voiced recording when it's due", async () => {

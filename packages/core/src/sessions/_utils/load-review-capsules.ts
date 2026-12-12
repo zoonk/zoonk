@@ -241,7 +241,12 @@ export async function loadReviewCapsules({
       },
     }),
     dueListeningIds.length > 0
-      ? listItemSetsForSkills({ examBlueprintId, picks, skillIds: dueListeningIds, userId })
+      ? listItemSetsForSkills({
+          examBlueprintId,
+          practice: { picks },
+          skillIds: dueListeningIds,
+          userId,
+        })
       : [],
   ]);
 
@@ -287,10 +292,16 @@ export async function loadReviewCapsules({
         skillIds: group.skillIds,
       });
 
+      const recording = recordings[index];
+      const asked = candidates.filter((item) => itemIds.includes(item.id));
+
       return {
         ...group,
         format,
-        itemIds: [...(recordings[index]?.items.map((item) => item.id) ?? []), ...itemIds],
+        itemIds: [...(recording?.items.map((item) => item.id) ?? []), ...itemIds],
+        skillIds: [
+          ...new Set([...(recording?.skillIds ?? []), ...asked.map((item) => item.skillId)]),
+        ],
       };
     })
     .filter((capsule) => capsule.itemIds.length > 0);

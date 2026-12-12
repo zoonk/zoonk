@@ -29,13 +29,14 @@ export type ItemSetPick = {
 
 export async function listItemSetsForSkills({
   examBlueprintId,
-  picks,
+  practice,
   skillIds,
   tx = prisma,
   userId,
 }: {
   examBlueprintId: string | null;
-  picks?: readonly OptionSelect[];
+  /** Practice asks only the matching questions. A boss needs the complete recording. */
+  practice?: { picks: readonly OptionSelect[] };
   skillIds: readonly string[];
   tx?: TransactionClient;
   userId: string | null;
@@ -44,13 +45,17 @@ export async function listItemSetsForSkills({
     return [];
   }
 
+  const onSkill = { skillId: { in: [...skillIds] } };
+
   const sets = await tx.itemSet.findMany({
     include: {
+      _count: { select: { items: true } },
       items: {
         orderBy: { setPosition: "asc" },
         select: { id: true, skillId: true },
         where: {
           AND: [
+            ...(practice ? [onSkill] : []),
             getItemAudienceFilter({ examBlueprintId, inSets: true, userId }),
             ...(userId ? [] : [getPublicItemFilter()]),
           ],
@@ -60,9 +65,10 @@ export async function listItemSetsForSkills({
     orderBy: { id: "asc" },
     where: {
       AND: [
-        { items: { some: { skillId: { in: [...skillIds] } } } },
-        // A set is asked whole, so one member it can't ask leaves out the set, never the member.
-        ...(picks ? [{ items: { every: getPickFilter(picks) } }] : []),
+        { items: { some: onSkill } },
+        ...(practice
+          ? [{ items: { none: { ...onSkill, NOT: getPickFilter(practice.picks) } } }]
+          : []),
         ...(userId ? [] : getPublicMaterialFilters()),
       ],
       NOT: { kind: "audio", mediaAssetId: null },
@@ -70,7 +76,13 @@ export async function listItemSetsForSkills({
     },
   });
 
-  const itemIds = sets.flatMap((set) => set.items.map((item) => item.id));
+  const eligible = sets.filter(
+    (set) =>
+      set.items.length > 0 &&
+      (!practice || set.kind !== "audio" || set.items.length === set._count.items),
+  );
+
+  const itemIds = eligible.flatMap((set) => set.items.map((item) => item.id));
 
   const answers =
     userId && itemIds.length > 0
@@ -83,7 +95,7 @@ export async function listItemSetsForSkills({
 
   const lastAnswers = new Map(answers.map((answer) => [answer.itemId, answer._max.answeredAt]));
 
-  return sets
+  return eligible
     .map((set) => {
       const answeredAt = set.items.flatMap((item) => lastAnswers.get(item.id) ?? []);
 
@@ -97,7 +109,6 @@ export async function listItemSetsForSkills({
         skillIds: [...new Set(set.items.map((item) => item.skillId))],
       };
     })
-    .filter((set) => set.items.length > 0)
     .toSorted((a, b) => Number(a.lastAnsweredAt ?? 0) - Number(b.lastAnsweredAt ?? 0));
 }
 

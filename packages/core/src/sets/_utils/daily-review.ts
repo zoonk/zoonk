@@ -173,7 +173,9 @@ async function chooseReview(
     ...day,
     audience,
     reserved: new Set([...drilled, ...claims.flatMap((capsule) => capsule.itemIds)]),
-    skillIds: plan.skills.map((skill) => skill.id).filter((skillId) => !claimed.has(skillId)),
+    skillIds: plan.skills
+      .filter((skill) => !skill.removed && !claimed.has(skill.id))
+      .map((skill) => skill.id),
   });
 
   const groups: ReviewGroup[] = [
