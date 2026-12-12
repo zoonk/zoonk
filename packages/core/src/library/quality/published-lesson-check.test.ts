@@ -27,7 +27,7 @@ import {
 } from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { readLessonRepairBase } from "../lessons/_utils/lesson-repair-base";
-import { readLessonMap } from "../lessons/lesson-map";
+import { readLessonMap, readSavedLessonMap } from "../lessons/lesson-map";
 import { PAGE_BREAK, PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-contract";
 import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
 import { citePublishedLesson } from "./cite-published-lesson";
@@ -787,6 +787,50 @@ describe(setAsidePublishedLesson, () => {
     await expect(
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: null, spec: corrected });
+  });
+});
+
+describe(readLessonRepairBase, () => {
+  it("changes when the lesson's words or its map's ideas change, not when its map gets tags", async () => {
+    const { lesson } = await publishLesson();
+    const read = () => readLessonRepairBase({ lessonId: lesson.id, version: 1 });
+    const stored = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const map = readSavedLessonMap(stored.summary);
+    const before = await read();
+
+    if (!map) {
+      throw new Error("Expected a lesson map");
+    }
+
+    const tagged = map.ideas.map((idea) => ({
+      ...idea,
+      about: "What a rise does.",
+      iconPending: true,
+    }));
+
+    await prisma.lesson.update({
+      data: { summary: { ...map, ideas: tagged } },
+      where: { id: lesson.id },
+    });
+
+    await expect(read()).resolves.toBe(before);
+
+    const relabeled = tagged.map((idea, index) =>
+      index === 0 ? { ...idea, label: "Zero" } : idea,
+    );
+
+    await prisma.lesson.update({
+      data: { summary: { ...map, ideas: relabeled } },
+      where: { id: lesson.id },
+    });
+
+    const afterMap = await read();
+
+    expect(afterMap).not.toBe(before);
+
+    await prisma.lesson.update({ data: { title: "Rises below zero" }, where: { id: lesson.id } });
+
+    await expect(read()).resolves.not.toBe(afterMap);
   });
 });
 

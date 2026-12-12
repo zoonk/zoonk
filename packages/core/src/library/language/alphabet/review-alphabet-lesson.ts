@@ -50,7 +50,20 @@ class AlphabetFixLostError extends Error {
   override name = "AlphabetFixLostError";
 }
 
-async function loadPublishedAlphabetLesson(lessonId: string) {
+/** Reads the fingerprint before the content, so a fix landing between them reads as a change. */
+async function loadPublishedAlphabetLesson({
+  lessonId,
+  version,
+}: {
+  lessonId: string;
+  version: number;
+}) {
+  const repairBase = await readLessonRepairBase({ lessonId, version });
+
+  if (!repairBase) {
+    return null;
+  }
+
   const lesson = await prisma.lesson.findFirst({
     select: {
       canDo: true,
@@ -79,10 +92,7 @@ async function loadPublishedAlphabetLesson(lessonId: string) {
 
   const [first] = lesson?.steps ?? [];
 
-  const repairBase =
-    lesson && first ? await readLessonRepairBase({ lessonId, version: first.version }) : null;
-
-  if (!lesson?.targetLanguage || !first || !repairBase) {
+  if (!lesson?.targetLanguage || first?.version !== version) {
     return null;
   }
 
@@ -115,7 +125,6 @@ async function loadPublishedAlphabetLesson(lessonId: string) {
     repairBase,
     steps: lesson.steps,
     targetLanguage: lesson.targetLanguage,
-    version: first.version,
     writerModel: lesson.model,
     writerRunId: lesson.runId,
   };
@@ -129,9 +138,9 @@ function toTaskAnalytics({ analytics, workflowRunId }: ReviewContext): Analytics
 export async function reviewAlphabetLesson(
   context: ReviewContext & { lesson?: PublishedAlphabetLesson },
 ): Promise<AlphabetReview | null> {
-  const published = await loadPublishedAlphabetLesson(context.lessonId);
+  const published = await loadPublishedAlphabetLesson(context);
 
-  if (published?.version !== context.version) {
+  if (!published) {
     return null;
   }
 
@@ -174,9 +183,9 @@ export async function writeAlphabetFix({
   repairBase,
   ...context
 }: ReviewContext & AlphabetReview): Promise<AlphabetFix> {
-  const published = await loadPublishedAlphabetLesson(context.lessonId);
+  const published = await loadPublishedAlphabetLesson(context);
 
-  if (published?.version !== context.version || published.repairBase !== repairBase) {
+  if (published?.repairBase !== repairBase) {
     return { status: "replaced" };
   }
 
@@ -231,9 +240,9 @@ export async function publishAlphabetFix({
   repairBase: string;
   replaces: number;
 }): Promise<number | null> {
-  const published = await loadPublishedAlphabetLesson(lessonId);
+  const published = await loadPublishedAlphabetLesson({ lessonId, version: replaces });
 
-  if (published?.version !== replaces) {
+  if (!published) {
     return null;
   }
 
