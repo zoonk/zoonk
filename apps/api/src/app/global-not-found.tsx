@@ -1,6 +1,7 @@
 import { AuthMain } from "@/components/auth-frame";
 import { OpenZoonkScreen } from "@/components/open-zoonk-screen";
 import { getBrowserLocale } from "@/i18n/locale";
+import { PendingLinkScript } from "@zoonk/ui/components/head-scripts";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
@@ -33,6 +34,9 @@ async function LocalizedNotFound() {
 export default function GlobalNotFound() {
   return (
     <html className={FONT_VARIABLES} lang={DEFAULT_LOCALE}>
+      <head>
+        <PendingLinkScript />
+      </head>
       <body className="bg-background font-sans antialiased">
         <AuthMain>
           <Suspense fallback={null}>
