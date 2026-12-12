@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -138,8 +139,6 @@ fun AnswerOption(
         drawn.snapTo(0f)
         drawn.animateTo(1f, tween(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut))
     }
-    // Once checked a number key does nothing: its room stays so the words stay put, and shows the verdict only on an option
-    // without a pick mark to hold it; a locked option hides its key.
     val key =
         if (glyph != null) {
             AnswerKey.Visible
@@ -149,8 +148,7 @@ fun AnswerOption(
     val verdictGlyph = result?.let { painterResource(it.glyph()) }
     val several = role == Role.Checkbox
     val marked = several || role == Role.RadioButton
-    // A checked option with a pick mark shows its verdict in the mark's place, so the key's room stays empty.
-    val keyGlyph = if (marked) glyph else verdictGlyph ?: glyph
+    val keyGlyph = glyph ?: verdictGlyph
     val interactions = remember { MutableInteractionSource() }
     val indication = LocalIndication.current
     val inputModes = LocalInputModeManager.current
@@ -207,7 +205,6 @@ fun AnswerOption(
                 null
             } else {
                 {
-                    // Where an option has its mark, the mark shows the pick, so its key stays a key.
                     OptionKey(
                         marker,
                         picked && result == null && !marked,
@@ -230,7 +227,7 @@ fun AnswerOption(
         mark =
             if (marked) {
                 {
-                    val verdict = verdictGlyph
+                    val verdict = if (key == AnswerKey.None || glyph != null) verdictGlyph else null
                     AnswerMark(picked, several, optionStyle, onPicture = stacked, verdict) { drawn.value }
                 }
             } else {
@@ -291,7 +288,12 @@ private fun AnswerMark(
             RadioButton(selected = picked, onClick = null, modifier = control)
         }
         if (verdict != null) {
-            Icon(verdict, contentDescription = null, modifier = Modifier.drawnIn(drawn).size(16.dp), tint = LocalContentColor.current)
+            Icon(
+                verdict,
+                contentDescription = null,
+                modifier = Modifier.matchParentSize().requiredSize(16.dp * glyphScale()).drawnIn(drawn),
+                tint = LocalContentColor.current,
+            )
         }
     }
 }
@@ -352,7 +354,14 @@ fun OptionKey(
             textAlign = TextAlign.Center,
             style = MaterialTheme.zoonkType.key,
         )
-        glyph?.let { Icon(it, contentDescription = null, modifier = Modifier.size(16.dp), tint = LocalContentColor.current) }
+        glyph?.let {
+            Icon(
+                it,
+                contentDescription = null,
+                modifier = Modifier.matchParentSize().requiredSize(16.dp * glyphScale()),
+                tint = LocalContentColor.current,
+            )
+        }
     }
 }
 

@@ -416,7 +416,7 @@ function holdPressesBeforeReady({
     }
   };
 
-  const hold = (press: Omit<Held, "seen" | "settled">) => {
+  const hold = (press: Omit<Held, "checked" | "seen" | "settled">) => {
     const { control } = press;
 
     if (control) {
@@ -424,7 +424,8 @@ function holdPressesBeforeReady({
     }
 
     const releasePick = control?.matches("[role=radio]") ? holdPick(control) : undefined;
-    const waiting = { ...press, releasePick, seen: false, settled: -1 };
+    const checked = control ? stateOf(control) : null;
+    const waiting = { ...press, checked, releasePick, seen: false, settled: -1 };
     presses.push(waiting);
 
     if (waiting.asks) {
@@ -620,7 +621,6 @@ function holdPressesBeforeReady({
 
       hold({
         asks: askInTap(control),
-        checked: stateOf(control),
         control,
         deliver: () => replayClick(control, event),
         form: null,
@@ -679,7 +679,7 @@ function holdPressesBeforeReady({
       }
 
       heldForms.add(form);
-      const base = { asks: false, checked: null, control: submitter, form };
+      const base = { asks: false, control: submitter, form };
 
       if (runsReactAction(form, submitter)) {
         hold({ ...base, deliver: null, owners: [] });

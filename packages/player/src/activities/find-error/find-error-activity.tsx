@@ -1,5 +1,6 @@
 "use client";
 
+import { AnswerOptionGroup } from "@zoonk/learn/_components/answer-option";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
@@ -12,7 +13,7 @@ import { useExtracted } from "next-intl";
 import { usePlayerInteractionState } from "../../player-context";
 import {
   ACTIVITY_CARD_CLASS,
-  ACTIVITY_PRESS_CLASS,
+  ACTIVITY_CONTROL_CLASS,
   ActivityCanvas,
   ActivityCanvasLabel,
   ActivityTextAlternative,
@@ -79,7 +80,7 @@ function FindErrorStep({
       aria-label={label}
       className={cn(
         ACTIVITY_CARD_CLASS,
-        ACTIVITY_PRESS_CLASS,
+        ACTIVITY_CONTROL_CLASS,
         "focus-visible:border-ring flex w-full items-start gap-3 text-sm leading-snug sm:text-base",
         !isChecked &&
           "not-aria-checked:hover:bg-accent aria-checked:bg-selected-tint contrast-more:aria-checked:border-input aria-checked:border-transparent",
@@ -181,28 +182,22 @@ export function FindErrorActivity({
         </p>
       )}
 
-      <ol
+      <AnswerOptionGroup
         aria-label={isAiAnswer ? t("The AI assistant's answer") : t("Worked answer")}
-        className="flex flex-col gap-2"
       >
-        {fields.steps.map((step, index) => {
-          const verdict = verdictOf(step.id);
-
-          return (
-            <li key={step.id}>
-              <FindErrorStep
-                correction={fields.correction}
-                index={index}
-                isChecked={isChecked}
-                isPicked={step.id === pickedId}
-                onToggle={() => toggle(step.id)}
-                text={step.text}
-                verdict={verdict}
-              />
-            </li>
-          );
-        })}
-      </ol>
+        {fields.steps.map((step, index) => (
+          <FindErrorStep
+            correction={fields.correction}
+            index={index}
+            isChecked={isChecked}
+            isPicked={step.id === pickedId}
+            key={step.id}
+            onToggle={() => toggle(step.id)}
+            text={step.text}
+            verdict={verdictOf(step.id)}
+          />
+        ))}
+      </AnswerOptionGroup>
 
       <ActivityTextAlternative>
         {isAiAnswer

@@ -586,7 +586,15 @@ describe("the keeper of presses made before React owns a control", () => {
 
     commit();
     own(...radios);
-    frame(8);
+    frame(3);
+
+    expect(checked()).toStrictEqual(["a", "daily"]);
+
+    Object.assign(find("#a"), { __reactProps$test: { "aria-checked": true } });
+    Object.assign(find("#c"), { __reactProps$test: { "aria-checked": false } });
+    frame(5);
+
+    expect(checked()).toStrictEqual(["a"]);
 
     expect(reached.map((event) => (event.target as Element).id)).toStrictEqual(["a", "daily"]);
   });

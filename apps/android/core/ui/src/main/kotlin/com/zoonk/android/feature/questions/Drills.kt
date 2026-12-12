@@ -33,6 +33,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.components.reservesRoom
@@ -124,7 +125,7 @@ fun DrillStartButton(
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Button(onClick = onStart, modifier = modifier) { Text(stringResource(R.string.questions_drill_start)) }
+    Button(onClick = onStart, modifier = modifier, trailingIcon = enterHint()) { Text(stringResource(R.string.questions_drill_start)) }
 }
 
 /** A drill's line over its question (main's `DrillNote`): what it asks until it's answered, or the lesson behind a content gap. */

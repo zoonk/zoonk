@@ -80,6 +80,7 @@ import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.NumericEntry
 import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.decimalEntryRule
+import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
@@ -317,6 +318,7 @@ private fun NumericCheckField(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (showQuestion) CheckQuestion(check.question)
         NumericAnswerField(
+            question = spokenItemLine(check.question),
             entry = places?.let { NumericEntry(NumericEntry.Kind.Decimals, it) },
             unit =
                 check.unit?.let {

@@ -16,10 +16,10 @@ export const ACTIVITY_HELD_CLASS =
   "data-held:border-viz-accent data-held:ring-viz-accent data-held:ring-1 data-held:ring-inset";
 
 /** Added to a box the learner taps or drags. */
-export const ACTIVITY_PRESS_CLASS = cn(
-  "focus-visible:ring-ring/50 min-h-11 text-left outline-none select-none focus-visible:ring-[3px]",
-  ACTIVITY_HELD_CLASS,
-);
+export const ACTIVITY_CONTROL_CLASS =
+  "focus-visible:ring-ring/50 min-h-11 text-left outline-none select-none focus-visible:ring-[3px]";
+
+export const ACTIVITY_PRESS_CLASS = cn(ACTIVITY_CONTROL_CLASS, ACTIVITY_HELD_CLASS);
 
 /** A box the learner types in. */
 export const ACTIVITY_FIELD_CLASS = cn(

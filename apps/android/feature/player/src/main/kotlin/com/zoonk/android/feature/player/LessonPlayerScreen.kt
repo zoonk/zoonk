@@ -621,7 +621,7 @@ fun LessonPlayer(
                     state,
                     screen,
                     actions,
-                    remember { TaskBarKeys() },
+                    barKeys = null,
                     dontKnow = false,
                     prompt = language.prompt,
                     primaryFocus = remember { FocusRequester() },
@@ -1031,7 +1031,7 @@ private fun ActionBar(
     state: LessonPlayerState,
     screen: LessonScreen,
     actions: StepActions,
-    barKeys: TaskBarKeys,
+    barKeys: TaskBarKeys?,
     dontKnow: Boolean,
     prompt: PromptAudio?,
     primaryFocus: FocusRequester,
@@ -1069,7 +1069,7 @@ private fun ActionBar(
                     onClick = onPrimary,
                     modifier = width.focusRequester(primaryFocus),
                     enabled = primary.enabled,
-                    trailingIcon = enterHint(),
+                    trailingIcon = if (barKeys != null) enterHint() else null,
                 ) { Text(stringResource(primary.label.text())) }
             }
         }
