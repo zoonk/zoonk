@@ -7063,6 +7063,11 @@ msgctxt "marketing.aAzhBR"
 msgid "Is the score official?"
 msgstr "Mon Score est-il officiel ?"
 
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.MwT92v"
+msgid "You don't need a subscription for feedback on essays in your study plan."
+msgstr "Tu n’as pas besoin d’un abonnement pour obtenir des retours sur les rédactions de ton plan d’étude."
+
 #. The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.qJglLq"

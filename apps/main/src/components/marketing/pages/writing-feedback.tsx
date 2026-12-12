@@ -106,7 +106,10 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         id: "official",
         question: t("Is the score official?"),
       },
-      freeQuestion,
+      {
+        ...freeQuestion,
+        answer: t("You don't need a subscription for feedback on essays in your study plan."),
+      },
     ],
     related: ["mock-exams", "conversation-practice", "personal-tutor"],
     statement: t.rich({

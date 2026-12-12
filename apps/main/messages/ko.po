@@ -7063,6 +7063,11 @@ msgctxt "marketing.aAzhBR"
 msgid "Is the score official?"
 msgstr "공식 점수인가요?"
 
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.MwT92v"
+msgid "You don't need a subscription for feedback on essays in your study plan."
+msgstr "학습 계획의 에세이 피드백을 받는 데는 구독이 필요하지 않아요."
+
 #. The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.qJglLq"
