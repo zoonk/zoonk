@@ -173,7 +173,7 @@ export async function requestGoalMindMaps({
   const { goal } = owned;
 
   const [facts, numbering, viewer, platform] = await Promise.all([
-    loadMindMapChapters({ goal }),
+    loadMindMapChapters({ goal, releaseEnded: true }),
     loadChapterNumbering(goal),
     getEntitlementViewer(),
     getRequestPlatform(),
@@ -188,7 +188,7 @@ export async function requestGoalMindMaps({
   const chapters = sortBySyllabus({
     chapters: facts.filter((chapter) => chapter.canHaveMap),
     numbering,
-  }).map(({ chapter }) => ({ ...chapter, status: getMindMapStatus({ ...chapter, now }) }));
+  }).map(({ chapter }) => ({ ...chapter, status: getMindMapStatus(chapter) }));
 
   const sorted = sortBulkChapters(chapters);
 

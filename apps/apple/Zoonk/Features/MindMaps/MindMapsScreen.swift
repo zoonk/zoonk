@@ -448,7 +448,7 @@ private struct MindMapCreateSection: View {
     let order = NotMadeOrder(notMade, studied: Set(maps.lessonGroups.map(\.chapterId)))
 
     Section {
-      if offer.stop == nil, showsLessonsNote {
+      if canStart, offer.stop == nil, showsLessonsNote {
         Text(
           "Creating maps counts toward your free lessons.", tableName: "MindMaps"
         )
@@ -653,7 +653,11 @@ private struct MindMapCreateSection: View {
   /// would write them.
   private var showsLessonsNote: Bool {
     learner.summary.value?.tier != .plus
-      && notMade.contains { $0.status != .writingLessons && $0.lessonsToWrite > 0 }
+      && notMade.contains { map in
+        map.status == .available && map.lessonsToWrite > 0
+          && !store.requesting.contains(map.chapterId)
+          && store.failure(goalId: goalId, chapterId: map.chapterId)?.hidesCreate(at: .now) != true
+      }
   }
 }
 

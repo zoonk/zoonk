@@ -97,7 +97,6 @@ export async function listGoalMindMaps(
   const listed = sortBySyllabus({ chapters: facts, numbering }).flatMap(({ chapter, number }) => {
     const view = toChapterMindMapView({
       facts: chapter,
-      now,
       position: number.position,
       saved: savedKeys.has(toSavedKey({ kind: "chapter", targetId: chapter.chapterId })),
     });

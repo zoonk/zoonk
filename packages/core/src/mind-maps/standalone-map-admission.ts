@@ -14,7 +14,7 @@ import {
   getPrivateMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { updateMindMapListing } from "./_utils/map-listing";
-import { isDrawnOrDrawing } from "./_utils/mind-map-view";
+import { isDrawnOrDrawing, releaseEndedDrawing } from "./_utils/standalone-map-run";
 import { type MindMapRequestFacts } from "./standalone-map-requests";
 
 /** A public map's page address from its title, numbered when another map has it. */
@@ -218,6 +218,17 @@ export async function admitMindMapRequest({
 
   const { inputHash, userId } = sent;
 
+  if (target.kind === "existing") {
+    await releaseEndedDrawing({ id: target.mindMapId });
+  } else {
+    const identityKey =
+      target.kind === "public"
+        ? getMindMapIdentityKey(target.reading.title)
+        : getPrivateMindMapIdentityKey({ inputHash, ownerId: userId });
+
+    await releaseEndedDrawing({ languageIdentity: { identityKey, language: request.language } });
+  }
+
   const admission = await writeLearnerChange<MindMapAdmission>({ userId }, async (transaction) => {
     const current = await transaction.learnerMindMap.findUnique({
       select: { status: true },
@@ -239,7 +250,7 @@ export async function admitMindMapRequest({
             userId,
           });
 
-    if (isDrawnOrDrawing({ map: mindMap, now })) {
+    if (isDrawnOrDrawing(mindMap)) {
       await linkRequest({ mindMap, origin: "reused", requestId: request.id, transaction });
       return { draw: false, mindMapId: mindMap.id, status: "linked" as const };
     }

@@ -10,6 +10,7 @@ import {
   checkMapImage,
   claimRedraw,
   drawMap,
+  holdDrawing,
   removeMapImage,
   showMap,
   toDrawingContext,
@@ -24,18 +25,16 @@ async function findMindMap(chapterId: string) {
   });
 }
 
-/** Workflow bridge, not authorization: keeps a claimed map on its way while its lessons are written. */
+/** Workflow bridge, not authorization: records the owner before it starts any lessons. */
 export async function holdChapterMindMap({
   chapterId,
   runId,
 }: {
   chapterId: string;
   runId: string;
-}): Promise<void> {
-  await prisma.chapterMindMap.updateMany({
-    data: { runId, updatedAt: new Date() },
-    where: { OR: [{ runId }, { runId: null }], chapterId, status: "running" },
-  });
+}): Promise<boolean> {
+  const rows = chapterRows(chapterId);
+  return holdDrawing({ id: chapterId, kind: "chapter", map: await rows.find(), rows, runId });
 }
 
 /** Workflow bridge, not authorization: claims an owed redraw for runId unless another live run owns the map, and gives it up after its last attempt. */
@@ -65,12 +64,7 @@ export async function writeChapterMindMapStructure({
     throw new Error(`Chapter ${chapterId} has no mind map to write.`);
   }
 
-  const claimed = await prisma.chapterMindMap.updateMany({
-    data: { runId: analytics.runId },
-    where: { OR: [{ runId: null }, { runId: analytics.runId }], chapterId, status: "running" },
-  });
-
-  if (claimed.count === 0) {
+  if (map.runId !== analytics.runId || map.status !== "running") {
     return false;
   }
 
@@ -89,17 +83,17 @@ export async function writeChapterMindMapStructure({
     chapter: source,
   });
 
-  await prisma.chapterMindMap.update({
+  const saved = await prisma.chapterMindMap.updateMany({
     data: {
       language: source.language,
       model: provenance.model,
       promptVersion: provenance.promptVersion,
       structure: data,
     },
-    where: { chapterId },
+    where: { chapterId, runId: analytics.runId, status: "running" },
   });
 
-  return true;
+  return saved.count === 1;
 }
 
 function chapterRows(chapterId: string): DrawingRows {
@@ -192,7 +186,7 @@ export async function failChapterMindMap({
 
   await prisma.chapterMindMap.updateMany({
     data: { status: "failed" },
-    where: { OR: [{ runId }, { runId: null }], chapterId, status: "running" },
+    where: { chapterId, runId, status: "running" },
   });
 }
 

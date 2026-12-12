@@ -1,6 +1,5 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
-import { io } from "next/cache";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { loadMindMapChapters } from "./_utils/load-mind-map-chapters";
 import { getMindMapStatus } from "./_utils/mind-map-view";
@@ -34,7 +33,5 @@ export async function getChapterMindMapStatus({
     return { status: "notFound" };
   }
 
-  await io();
-
-  return { mindMap: { status: getMindMapStatus({ ...facts, now: new Date() }) }, status: "ready" };
+  return { mindMap: { status: getMindMapStatus(facts) }, status: "ready" };
 }

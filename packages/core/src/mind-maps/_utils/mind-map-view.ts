@@ -7,11 +7,16 @@ import {
   type MindMapStatus,
 } from "../mind-map-contract";
 
-export const MIND_MAP_STALE_AFTER_MS = 10 * 60 * 1000;
-
 export type MindMapRow = Pick<
   ChapterMindMap,
-  "imageHeight" | "imageUrl" | "imageWidth" | "status" | "structure" | "thumbnailUrl" | "updatedAt"
+  | "imageHeight"
+  | "imageUrl"
+  | "imageWidth"
+  | "runId"
+  | "status"
+  | "structure"
+  | "thumbnailUrl"
+  | "updatedAt"
 > & { redrawOwedAt?: Date | null };
 
 /**
@@ -59,35 +64,17 @@ export function toMindMapImage(row: MindMapRow | null): ChapterMindMapView["imag
   };
 }
 
-export function isRunActive({ now, row }: { now: Date; row: Pick<MindMapRow, "updatedAt"> }) {
-  return now.getTime() - row.updatedAt.getTime() < MIND_MAP_STALE_AFTER_MS;
-}
-
-/**
- * A finished map, or one whose run still updates it, is joined instead of drawn again. A run that
- * stopped updating its map left it failed, so the next request draws it anew.
- */
-export function isDrawnOrDrawing({
-  map,
-  now,
-}: {
-  map: Pick<MindMapRow, "status" | "updatedAt">;
-  now: Date;
-}): boolean {
-  return map.status === "completed" || (map.status === "running" && isRunActive({ now, row: map }));
-}
-
 /** A map that's owed counts as on its way, even while its run waits for a failed start's retry. */
 export function getMindMapStatus({
   canHaveMap,
   lessonsToWrite,
-  now,
+  claimed,
   owed,
   row,
 }: {
   canHaveMap: boolean;
   lessonsToWrite: number;
-  now: Date;
+  claimed: boolean;
   owed: boolean;
   row: MindMapRow | null;
 }): MindMapStatus {
@@ -103,14 +90,14 @@ export function getMindMapStatus({
     return "ready";
   }
 
-  if (owed || (row?.status === "running" && isRunActive({ now, row }))) {
+  if (owed || row?.status === "running") {
     return lessonsToWrite > 0 ? "writingLessons" : "drawing";
   }
 
-  return row && row.status !== "pending" ? "failed" : "available";
+  return claimed && row && row.status !== "pending" ? "failed" : "available";
 }
 
-type ChapterMapFacts = Omit<Parameters<typeof getMindMapStatus>[0], "now"> & {
+type ChapterMapFacts = Parameters<typeof getMindMapStatus>[0] & {
   chapterId: string;
   title: string;
 };
@@ -118,16 +105,14 @@ type ChapterMapFacts = Omit<Parameters<typeof getMindMapStatus>[0], "now"> & {
 /** Only a ready map hands out its picture and outline. */
 export function toChapterMindMapView({
   facts,
-  now,
   position,
   saved,
 }: {
   facts: ChapterMapFacts;
-  now: Date;
   position: number;
   saved: boolean;
 }): ChapterMindMapView {
-  const status = getMindMapStatus({ ...facts, now });
+  const status = getMindMapStatus(facts);
   const isReady = status === "ready";
 
   return {

@@ -4,7 +4,6 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
-import { getRequestInstant } from "../learner/facts/request-instant";
 import { readSavedMindMaps } from "../learner/facts/saved-mind-maps";
 import { resolveViewGoal } from "../view-models/_utils/resolve-view-goal";
 import { loadChapterNumbering } from "../view-models/syllabus/_utils/chapter-numbers";
@@ -39,10 +38,9 @@ export async function getChapterMindMap({
 
   const { goal } = resolved;
 
-  const [[facts], numbering, now, savedRows] = await Promise.all([
+  const [[facts], numbering, savedRows] = await Promise.all([
     loadMindMapChapters({ chapterIds: [chapterId], goal }),
     loadChapterNumbering(goal),
-    getRequestInstant(),
     readSavedMindMaps(goal.userId),
   ]);
 
@@ -55,7 +53,7 @@ export async function getChapterMindMap({
   const saved = toSavedKeys(savedRows).has(toSavedKey({ kind: "chapter", targetId: chapterId }));
 
   return {
-    mindMap: await inLearnerScript(toChapterMindMapView({ facts, now, position, saved }), {
+    mindMap: await inLearnerScript(toChapterMindMapView({ facts, position, saved }), {
       language: getGoalContentLanguage(goal),
       userId: goal.userId,
     }),

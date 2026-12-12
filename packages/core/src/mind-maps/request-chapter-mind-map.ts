@@ -43,15 +43,6 @@ export type ChapterMindMapRequest =
   | { status: "unauthorized" }
   | { status: "unavailable" };
 
-async function findRunId(chapterId: string): Promise<string | null> {
-  const row = await prisma.chapterMindMap.findUnique({
-    select: { runId: true },
-    where: { chapterId },
-  });
-
-  return row?.runId ?? null;
-}
-
 /** The chapter's lessons the run writes or joins first: every one not written and not set aside. */
 async function findLessonsToWrite(chapterId: string): Promise<string[]> {
   const rows = await prisma.chapterLesson.findMany({
@@ -135,7 +126,7 @@ async function requestFor({
     return { status: "notFound" };
   }
 
-  const [facts] = await loadMindMapChapters({ chapterIds: [chapterId], goal });
+  const [facts] = await loadMindMapChapters({ chapterIds: [chapterId], goal, releaseEnded: true });
 
   if (!facts) {
     return { status: "notFound" };
@@ -143,14 +134,14 @@ async function requestFor({
 
   const now = new Date();
   // The owed follow-up asks through here too, so a map that's only owed still starts.
-  const status = getMindMapStatus({ ...facts, now, owed: false });
+  const status = getMindMapStatus({ ...facts, owed: false });
 
   if (status === "ready" || status === "unavailable") {
     return { status };
   }
 
   if (status === "drawing" || status === "writingLessons") {
-    return { generationId: await findRunId(chapterId), status };
+    return { generationId: facts.row?.runId ?? null, status };
   }
 
   const viewer = await readViewer();
@@ -172,7 +163,7 @@ async function requestFor({
   }
 
   return {
-    generationId: admission.status === "joined" ? await findRunId(chapterId) : null,
+    generationId: admission.status === "joined" ? admission.runId : null,
     status: launch.lessonIds.length > 0 ? "writingLessons" : "drawing",
   };
 }

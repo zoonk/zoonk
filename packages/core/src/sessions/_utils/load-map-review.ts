@@ -123,7 +123,7 @@ export async function loadMapReview({
 
   const refs = chapters.flatMap((chapter) => {
     const { chapterId } = chapter;
-    const ready = getMindMapStatus({ ...chapter, now }) === "ready";
+    const ready = getMindMapStatus(chapter) === "ready";
 
     return [
       ...(ready ? [{ chapterId, lessonId: null }] : []),

@@ -11,7 +11,7 @@ import { type MindMapRow, getMindMapStatus } from "./mind-map-view";
 export type ChapterMapAdmission =
   | { decision: RefusedUsage; status: "refused" }
   | { status: "claimed" }
-  | { status: "joined" }
+  | { status: "joined"; runId: string | null }
   | { status: "ready" };
 
 /**
@@ -46,6 +46,7 @@ export async function lockMindMapRows(
       imageUrl: true,
       imageWidth: true,
       redrawOwedAt: true,
+      runId: true,
       status: true,
       structure: true,
       thumbnailUrl: true,
@@ -73,8 +74,8 @@ export async function admitChapterMap(
 ): Promise<{ admission: ChapterMapAdmission; ledger: UsageLedger }> {
   const current = getMindMapStatus({
     canHaveMap: true,
+    claimed: false,
     lessonsToWrite: lessonIds.length,
-    now: ledger.now,
     owed: false,
     row,
   });
@@ -84,7 +85,7 @@ export async function admitChapterMap(
   }
 
   if (current === "drawing" || current === "writingLessons") {
-    return { admission: { status: "joined" }, ledger };
+    return { admission: { runId: row.runId, status: "joined" }, ledger };
   }
 
   const claim = await claimBundleInWrite({

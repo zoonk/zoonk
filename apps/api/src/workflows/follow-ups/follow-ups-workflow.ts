@@ -19,12 +19,10 @@ import {
 } from "../language/sentence-orders-workflow";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesson-content-workflow";
-import { getChapterMindMapToken, toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
+import { toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
-import {
-  getMindMapRequestToken,
-  mindMapRequestWorkflow,
-} from "../mind-maps/mind-map-request-workflow";
+import { getChapterMindMapToken, getMindMapRequestToken } from "../mind-maps/map-tokens";
+import { mindMapRequestWorkflow } from "../mind-maps/mind-map-request-workflow";
 import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
 import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
 import {
