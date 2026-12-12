@@ -39,6 +39,7 @@ final class GoalSetupFlow {
   @ObservationIgnored private let deadline: Duration
   @ObservationIgnored private var isSending = false
   @ObservationIgnored private var touchedAt: ContinuousClock.Instant?
+  @ObservationIgnored private var waitingTouch: Int?
   /// Start over drops the answers not sent, and a reply still on its way changes nothing.
   @ObservationIgnored private var round = 0
 
@@ -65,13 +66,17 @@ final class GoalSetupFlow {
     }
 
     let shown = answers.current
+    let waiting = answers.queue.waitingOn
 
     answers.answer(
       answer, for: step, skipsProfile: input["question"] as? String == "skipProfile",
       waits: waits, steps: steps)
 
+    let byTouch = SecondTap.isTouchPress(touchedAt: touchedAt, at: now)
     if answers.current != shown {
-      shownByTouchAt = SecondTap.isTouchPress(touchedAt: touchedAt, at: now) ? now : nil
+      shownByTouchAt = byTouch ? now : nil
+    } else if answers.queue.waitingOn != waiting {
+      waitingTouch = byTouch ? answers.queue.waitingOn : nil
     }
 
     sendNext()
@@ -194,7 +199,7 @@ final class GoalSetupFlow {
 
     defer {
       if answers.current != shown {
-        shownByTouchAt = nil
+        shownByTouchAt = id == waitingTouch ? .now : nil
       }
     }
 

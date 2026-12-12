@@ -219,6 +219,7 @@ filter:
     - previewPlanChange
     - recordMockPlay
     - redeemLanguageConversationSdp
+    - releaseConfirmedSetup
     - reportExamResult
     - requestCurrentUserStepExampleLine
     - requestSpeechClip

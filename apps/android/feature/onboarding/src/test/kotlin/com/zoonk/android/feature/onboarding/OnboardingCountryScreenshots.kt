@@ -84,12 +84,14 @@ class OnboardingCountryScreenshots {
     private val question =
         PathOnboardingContentCountry(
             PathOnboardingContentCountryDefaultCountry("BR", "Brasil"),
-            listOf(
-                LearningProfileSuggestedInner("PT", "Portugal", LearningProfileSuggestedInner.Tag.HOME),
-                LearningProfileSuggestedInner("BR", "Brasil", null),
-                LearningProfileSuggestedInner("AO", "Angola", null),
-                LearningProfileSuggestedInner("MZ", "Moçambique", null),
-            ),
+            picked = null,
+            suggested =
+                listOf(
+                    LearningProfileSuggestedInner("PT", "Portugal", LearningProfileSuggestedInner.Tag.HOME),
+                    LearningProfileSuggestedInner("BR", "Brasil", null),
+                    LearningProfileSuggestedInner("AO", "Angola", null),
+                    LearningProfileSuggestedInner("MZ", "Moçambique", null),
+                ),
         )
 
     private fun review(): PathGoalUnderstandingGoals {

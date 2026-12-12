@@ -31,7 +31,7 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
       className={cn(
         "flex min-w-0 flex-1 flex-col [--page-bottom:--spacing(12)] lg:[--page-bottom:--spacing(16)]",
         FRAME_GUTTER_CLASS,
-        "max-lg:has-data-[slot=learn-bottom-navigation]:[--page-dock:var(--tab-bar-height)] max-lg:has-data-[slot=learn-bottom-navigation]:[--page-safe-bottom:0px]",
+        "max-lg:not-has-data-onboarding-bar:has-data-[slot=learn-bottom-navigation]:[--page-dock:var(--tab-bar-height)] max-lg:not-has-data-onboarding-bar:has-data-[slot=learn-bottom-navigation]:[--page-safe-bottom:0px]",
         className,
       )}
       data-slot="learn-shell-content"
@@ -183,6 +183,7 @@ export function PageWithAside({
           className={cn(
             "flex min-w-0 flex-col gap-7 outline-none min-[72rem]:gap-9",
             "min-[72rem]:border-border min-[72rem]:bg-background min-[72rem]:px-frame min-[72rem]:sticky min-[72rem]:top-0 min-[72rem]:z-30 min-[72rem]:-mt-(--frame-bar) min-[72rem]:flex min-[72rem]:h-dvh min-[72rem]:overflow-y-auto min-[72rem]:border-l min-[72rem]:pt-3 min-[72rem]:pb-8",
+            "min-[72rem]:aside-heading",
             ASIDE_WIDTH_CLASS,
             asideClassName,
           )}

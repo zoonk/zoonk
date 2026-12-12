@@ -41,6 +41,7 @@ export function SubjectsLevelStep({
         choices={subjects.map((item) => ({ label: item.shortName ?? item.name, value: item.name }))}
         label={t("Subjects you know well")}
         onChange={setKnown}
+        readOnly={pending}
         value={known}
       />
     </StepForm>

@@ -170,6 +170,7 @@ export type OnboardingView = {
   /** `defaultCountry` is null for an exam: only the learner's words or pick say whose exam it is. */
   contentCountry: {
     defaultCountry: { code: string; name: string } | null;
+    picked: { code: string; name: string } | null;
     suggested: SuggestedCountry[];
   };
   profile: ProfileQuestionsView;

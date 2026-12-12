@@ -251,7 +251,7 @@ class OnboardingStoreTest {
                         ),
                 )
 
-            assertEquals(WriteOutcome.Done(GOAL_ID), store.createGoals(input, planId = "plan-1"))
+            assertEquals(WriteOutcome.Done(listOf(GOAL_ID)), store.createGoals(input, planId = "plan-1"))
 
             val (planId, start) = api.fromPlans.single()
             assertEquals("plan-1", planId)

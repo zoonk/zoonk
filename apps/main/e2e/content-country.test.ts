@@ -77,6 +77,41 @@ test.describe("Content country", () => {
     expect(profile?.homeCountry ?? null).toBeNull();
   });
 
+  for (const kind of ["learn", "exam"] as const) {
+    test(`Back restores a country from the full list and accepts a correction for ${kind}`, async ({
+      noProgressUser,
+      userWithoutProgress: page,
+    }) => {
+      const goal = await goalFixture({
+        details: { answered: [], countryDependent: true },
+        kind,
+        planRevealedAt: null,
+        userId: noProgressUser.id,
+      });
+
+      await page.goto(`/start/${goal.id}`);
+      const back = page.getByRole("button", { name: "Back to Country" });
+
+      const pick = async (name: string) => {
+        await page.getByRole("button", { name: "Another country" }).click();
+        const picker = page.getByRole("dialog", { name: "Country" });
+        await picker.getByRole("combobox", { name: "Search countries" }).fill(name);
+        await picker.getByRole("option", { name }).first().click();
+        await page.getByRole("button", { exact: true, name: "Continue" }).click();
+        await back.click();
+
+        await expect(page.getByRole("radio", { name })).toBeChecked();
+      };
+
+      await pick("Portugal");
+      await pick("Canada");
+
+      await expect
+        .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
+        .toMatchObject({ contentCountry: "CA" });
+    });
+  }
+
   test("changes a started goal's country from the Plan after asking, and keeps the plan while the new one is prepared", async ({
     browser,
   }) => {

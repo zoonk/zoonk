@@ -132,14 +132,22 @@ internal fun ColumnScope.StepForm(
             notice?.invoke()
             TaskActions { main ->
                 if (onSkip != null) {
-                    OutlinedButton(
-                        busy = pending && sender == StepSender.Skip,
-                        onClick = { send(StepSender.Skip, onSkip) },
-                        enabled = !pending,
-                        focusableWhenDisabled = pending,
-                        leadingIcon = { ButtonIcon(skipIcon) },
-                    ) {
-                        Text(skipLabel ?: stringResource(R.string.onboarding_skip))
+                    val skip = { send(StepSender.Skip, onSkip) }
+                    val busy = pending && sender == StepSender.Skip
+                    if (skipLabel == null) {
+                        TextButton(onClick = skip, busy = busy, enabled = !pending, focusableWhenDisabled = pending) {
+                            Text(stringResource(R.string.onboarding_skip))
+                        }
+                    } else {
+                        OutlinedButton(
+                            busy = busy,
+                            onClick = skip,
+                            enabled = !pending,
+                            focusableWhenDisabled = pending,
+                            leadingIcon = { ButtonIcon(skipIcon) },
+                        ) {
+                            Text(skipLabel)
+                        }
                     }
                 }
                 Button(
@@ -481,6 +489,7 @@ internal fun ColumnScope.FollowUpsStep(
 
 @Composable
 internal fun ColumnScope.RoleStep(
+    subject: String,
     careerChange: Boolean,
     pending: Boolean,
     words: UnsentWords,
@@ -491,11 +500,8 @@ internal fun ColumnScope.RoleStep(
     val answer = { text: String -> text.trim().ifEmpty { null } }
 
     StepForm(
-        title = stringResource(if (careerChange) R.string.onboarding_role_career_title else R.string.onboarding_role_work_title),
-        description =
-            stringResource(
-                if (careerChange) R.string.onboarding_role_career_description else R.string.onboarding_role_work_description,
-            ),
+        title = stringResource(if (careerChange) R.string.onboarding_purpose_career_change else R.string.onboarding_role_work_title),
+        subject = subject,
         canContinue = (if (careerChange) second else role).isNotBlank(),
         pending = pending,
         onContinue = {

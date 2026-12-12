@@ -167,8 +167,12 @@ internal fun ColumnScope.UnderstoodScreen(
                 val key = "$index:${row.editable?.key ?: row.id}"
                 val reviseTo: (String) -> Unit = { value ->
                     row.editable?.let { field ->
-                        if (field == EditableField.TargetRegion && value.isEmpty()) clearedCountry = clearedCountry + index
-                        edits.onRevise(key, draftEdit(field, index, value))
+                        if (value == editValue(understood, row)) {
+                            edits.onEdit(null)
+                        } else {
+                            if (field == EditableField.TargetRegion && value.isEmpty()) clearedCountry = clearedCountry + index
+                            edits.onRevise(key, draftEdit(field, index, value))
+                        }
                     }
                 }
                 val aimPicker = row.id == "targetScore" && understood.languageAim != null
@@ -307,7 +311,7 @@ private fun RewriteWords(
             .trim()
             .toString()
             .takeIf { it.isNotEmpty() && !disabled }
-            ?.let(onRewrite)
+            ?.let { if (it == words.trim()) onCancel() else onRewrite(it) }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

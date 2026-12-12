@@ -110,6 +110,7 @@ function ProfileStep({
         onChange={setDraft}
         prechecked={question.status === null && getPrecheckedSupports(precheck).length > 0}
         question={question}
+        readOnly={pending}
       />
     </StepForm>
   );

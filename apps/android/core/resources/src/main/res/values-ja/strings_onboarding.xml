@@ -225,14 +225,11 @@
   "onboarding_reveal_start_here": "911a7b4adf000fa9811d712f80a203406cc72986cefebc145061de99144204f8",
   "onboarding_reveal_subjects": "196844b75f2165dd8b366b583263ec087343650edb722f14e94266beb9e558ad",
   "onboarding_rewrite_hint": "c60490fed9481fe6369171218a76bffc8a6d3b0001bee0e07c95bed08f77b792",
-  "onboarding_role_career_description": "e4721d4bbee348946fa3c8d478bf1d235ac1fcd05e4e1828f67a8f1612d0b4a9",
-  "onboarding_role_career_title": "a1900ac7112ad7f8b1d9ab28083fc1a73293c929681d974e94e360c185283b89",
   "onboarding_role_now_placeholder": "edbf976a13eae514b7152404f374aebedf21c59ee0c1c639b192dbc702b7be5d",
   "onboarding_role_placeholder": "2423a479e11c01f5a4f721ee9dae9366a4f3b9a9de357c9025a390deed0638ae",
   "onboarding_role_tasks": "3d409ce66e4600aef0d81d6d42c3280305345e6e103e7b12f2e5ae5f5b5ff0fe",
   "onboarding_role_tasks_placeholder": "eac05c0123168f956d5f9927652acc873121df98c822bf4cb89db213d9a1ccf7",
   "onboarding_role_wanted_placeholder": "a6593368832527a7dab1dbe8ddc200065f621c2980ed68b0541b13cd1e6ac2f5",
-  "onboarding_role_work_description": "2cc6a9efa0d1d5cda26491fc16f68e0ac9e9295255f89700a76cd8e317923089",
   "onboarding_role_work_title": "292e4b805a231e2d1661a0bf4f3dd3b29fba6cb00ccff1b79f6155595e3140a8",
   "onboarding_row_course": "135b540e447cda859635c346cfa24b80bed4e8d731a416026b9be82aa434df91",
   "onboarding_row_cutoff_score": "1d26993f7b972715c865094ed59bb57707ade2e22d282a9a4b008cbae668897e",
@@ -642,10 +639,7 @@
     <string name="onboarding_follow_ups_title">もう少し詳しく教えてください</string>
     <string name="onboarding_follow_ups_description">もう少し詳しく教えてもらえると、より希望に合う学習計画を作れます。</string>
     <string name="onboarding_your_answer">答え</string>
-    <string name="onboarding_role_career_title">どんな仕事を目指していますか？</string>
-    <string name="onboarding_role_career_description">その仕事の初日から必要なことを学習計画に含めます。</string>
     <string name="onboarding_role_work_title">どんな仕事をしていますか？</string>
-    <string name="onboarding_role_work_description">仕事での事例を使います。</string>
     <string name="onboarding_role_wanted_placeholder">例：データアナリスト、看護師</string>
     <string name="onboarding_role_now_placeholder">例：教師、学生</string>
     <string name="onboarding_role_placeholder">例：看護師、教師</string>

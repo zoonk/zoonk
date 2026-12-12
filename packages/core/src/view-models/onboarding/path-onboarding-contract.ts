@@ -1,3 +1,4 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { onboardingAnswerInputSchema } from "./onboarding-contract";
 
@@ -8,3 +9,7 @@ export const pathOnboardingAnswerInputSchema = z
   .meta({ id: "PathOnboardingAnswerInput" });
 
 export type PathOnboardingAnswerInput = z.infer<typeof pathOnboardingAnswerInputSchema>;
+
+export const releaseConfirmedSetupInputSchema = z
+  .object({ goalIds: z.array(uuidSchema()).min(1) })
+  .meta({ id: "ReleaseConfirmedSetupInput" });

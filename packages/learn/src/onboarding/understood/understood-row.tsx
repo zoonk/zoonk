@@ -68,7 +68,7 @@ function RowEditor({
           return;
         }
 
-        if (script && value === defaultValue) {
+        if ((script || type === "text") && value.trim() === defaultValue) {
           onCancel();
           return;
         }

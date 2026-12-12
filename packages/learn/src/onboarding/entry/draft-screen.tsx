@@ -107,6 +107,7 @@ function ReadDraft({
       return (
         <UnderstoodScreen
           draft={card}
+          editError={draftActions.limit}
           error={creation.error}
           goal={draft.prompt}
           goalLimit={goalLimit}

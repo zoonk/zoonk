@@ -14,6 +14,7 @@ export type BodyProps = {
   memoryEnabled: boolean;
   onChange: (draft: ProfileDraft) => void;
   question: ProfileQuestionView;
+  readOnly?: boolean;
 };
 
 export type Picker = {

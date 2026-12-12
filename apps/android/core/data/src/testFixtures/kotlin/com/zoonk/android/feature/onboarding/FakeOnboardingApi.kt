@@ -34,6 +34,7 @@ import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlacementCompletion
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
+import com.zoonk.api.models.ReleaseConfirmedSetupInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TodayUploadRequest
@@ -133,7 +134,7 @@ fun setupView(
             ",",
         ) {
             "\"$it\""
-        }}],"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
+        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
          "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],
@@ -220,6 +221,19 @@ class FakeOnboardingApi : OnboardingApi {
         return draft
     }
 
+    var createResult = goalCreated()
+    val releases = mutableListOf<Pair<String, ReleaseConfirmedSetupInput>>()
+
+    override suspend fun releaseConfirmedSetup(
+        session: AuthenticatedSession,
+        draftId: String,
+        input: ReleaseConfirmedSetupInput,
+    ) {
+        releases += draftId to input
+        refusal?.let { throw it }
+        draft = draft.copy(goalId = null)
+    }
+
     override suspend fun createGoals(
         session: AuthenticatedSession,
         input: PathGoalCreateInput,
@@ -227,7 +241,7 @@ class FakeOnboardingApi : OnboardingApi {
         created += input
         createGate?.await()
         refusal?.let { throw it }
-        return goalCreated()
+        return createResult
     }
 
     /** Holds goal creation until it completes. */
@@ -314,10 +328,14 @@ class FakeOnboardingApi : OnboardingApi {
         goalId: String,
     ) = "run-2"
 
+    val archived = mutableListOf<String>()
+
     override suspend fun archive(
         session: AuthenticatedSession,
         goalId: String,
-    ) = Unit
+    ) {
+        archived += goalId
+    }
 
     val uploadedPathnames = mutableListOf<String>()
     val attachRequests = mutableListOf<CreateUploadRequest>()

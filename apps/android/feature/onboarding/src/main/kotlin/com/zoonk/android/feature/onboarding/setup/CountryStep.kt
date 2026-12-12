@@ -28,10 +28,11 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingAnswerInputContentCountry
 import com.zoonk.api.models.PathOnboardingContentCountry
+import java.util.Locale
 
 /**
  * Which country a country-dependent course is about, or for an [exam], whose exam it is, since
- * another country's exam of the same name is another exam. Unlike the other one-answer steps a tap
+ * another country's exam of the same name is another exam. A tap
  * only picks, and Continue saves it, since a mis-tap would build a course for the wrong country; Skip
  * saves none, so the goal follows its language's own country, and an exam plans from its name alone.
  */
@@ -43,8 +44,26 @@ internal fun ColumnScope.CountryStep(
     language: String,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
+    sent: PathOnboardingAnswerInput? = null,
 ) {
-    var picked by rememberSaveable(stateSaver = ChoiceSaver) { mutableStateOf<CountryChoice?>(null) }
+    var picked by rememberSaveable(stateSaver = ChoiceSaver) {
+        val initial =
+            if (sent is PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue) {
+                sent.value.country?.let { code ->
+                    CountryChoice(
+                        code,
+                        Locale
+                            .Builder()
+                            .setRegion(code)
+                            .build()
+                            .getDisplayCountry(Locale.forLanguageTag(language)),
+                    )
+                }
+            } else {
+                country.picked?.let { CountryChoice(it.code, it.name) }
+            }
+        mutableStateOf(initial)
+    }
     var choosing by rememberSaveable { mutableStateOf(false) }
     val suggested = country.suggested.choices()
     val listed =

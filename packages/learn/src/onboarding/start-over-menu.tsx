@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
-import { Button, ButtonSkeleton } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -148,9 +148,14 @@ function StartOverMenu({ onStartOver, ...menu }: MenuProps) {
 
 export function StartOverMenuSkeleton() {
   return (
-    <ButtonSkeleton edge="end" size="icon-bar" variant="ghost">
-      <EllipsisIcon aria-hidden="true" />
-    </ButtonSkeleton>
+    <Button
+      aria-hidden="true"
+      disabled
+      edge="end"
+      icon={<EllipsisIcon aria-hidden="true" />}
+      size="icon-bar"
+      variant="ghost"
+    />
   );
 }
 

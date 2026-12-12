@@ -82,7 +82,9 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByLabel("Country", { exact: true }).selectOption("ES");
     await page.getByRole("button", { exact: true, name: "Save" }).click();
 
-    await expect(page.getByText("Spanish (Spain)", { exact: true })).toBeVisible();
+    const language = page.getByRole("listitem").getByText("Spanish (Spain)", { exact: true });
+
+    await expect(language).toBeVisible();
 
     await page.getByRole("button", { name: "Looks right" }).click();
 
@@ -91,6 +93,158 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(prisma.goal.findFirstOrThrow({ where: { prompt: goal } })).resolves.toMatchObject({
       targetLanguage: "es",
       targetRegion: "ES",
+    });
+
+    const first = page.url();
+    await page.goBack();
+    await page.getByRole("button", { name: "Fix something" }).click();
+    await page.getByRole("textbox", { name: "What you wrote" }).press("Enter");
+
+    await expect(language).toBeVisible();
+
+    await page.getByRole("button", { name: "Back to What's your goal?" }).click();
+    await page.getByRole("button", { name: "Build my plan" }).click();
+
+    await expect(language).toBeVisible();
+
+    await page.getByRole("button", { name: "Edit Language" }).click();
+    await page.getByLabel("Country", { exact: true }).selectOption("AR");
+    await page.getByRole("button", { exact: true, name: "Save" }).click();
+
+    await expect(page.getByText("No more new goals today without an account.")).toBeVisible();
+    await expect(language).toBeVisible();
+
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(first);
+
+    await expect(prisma.goal.findFirstOrThrow({ where: { prompt: goal } })).resolves.toMatchObject({
+      status: "active",
+      targetRegion: "ES",
+    });
+  });
+
+  test("browser Back reopens the card and a pencil correction replaces the original setup", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = `learn Spanish in Argentina ${uniqueTag()}`;
+
+    await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId: noProgressUser.id });
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+
+    const original = page.url();
+    await page.goBack();
+    await page.getByRole("button", { name: "Edit Language" }).click();
+    await page.getByLabel("Country", { exact: true }).selectOption("ES");
+    await page.getByRole("button", { exact: true, name: "Save" }).click();
+
+    await expect(
+      page.getByRole("listitem").getByText("Spanish (Spain)", { exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+    await expect(page).not.toHaveURL(original);
+
+    const goals = await prisma.goal.findMany({
+      select: { status: true, targetRegion: true },
+      where: { userId: noProgressUser.id },
+    });
+
+    expect(goals).toHaveLength(2);
+    expect(goals).toContainEqual({ status: "archived", targetRegion: "AR" });
+    expect(goals).toContainEqual({ status: "active", targetRegion: "ES" });
+  });
+
+  test("rewriting a confirmed card after reload replaces the goal the learner came from", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = `learn Spanish in Argentina ${uniqueTag()}`;
+    const correction = `understand quantum physics ${uniqueTag()}`;
+    const userId = noProgressUser.id;
+    await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
+    await goalUnderstandingFixture({ goal: correction, result: QUANTUM, userId });
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { name: "Back to Here's what we understood" }).click();
+
+    await expect(page.getByRole("button", { name: "Fix something" })).toBeVisible();
+
+    await page.reload();
+    await page.getByRole("button", { name: "Fix something" }).click();
+    const words = page.getByRole("textbox", { name: "What you wrote" });
+    await words.fill(correction);
+    await words.press("Enter");
+
+    await expect(page.getByText(correction, { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+
+    await expect(
+      prisma.goal.findMany({ select: { prompt: true }, where: { status: "active", userId } }),
+    ).resolves.toEqual([{ prompt: correction }]);
+  });
+
+  test("Back to the confirmed card saves answers queued behind a slow write", async ({ page }) => {
+    const goal = await storeUnderstanding(page, {
+      result: QUANTUM,
+      words: "understand quantum physics",
+    });
+
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+
+    const { id } = await prisma.goal.findFirstOrThrow({ where: { prompt: goal } });
+    const proceed = page.getByRole("button", { exact: true, name: "Continue" });
+    await page.getByRole("radio", { name: /Change careers/u }).click();
+    await proceed.click();
+    await page.getByRole("radio", { name: /^The basics/u }).click();
+    const saving = Promise.withResolvers<null>();
+    const release = Promise.withResolvers<null>();
+
+    await page.route(`**/v1/goals/${id}/onboarding/answers`, async (route) => {
+      saving.resolve(null);
+      await release.promise;
+      await route.continue();
+    });
+
+    await proceed.click();
+    await saving.promise;
+    await page.getByRole("textbox", { name: "The role you want" }).fill("Data analyst");
+    await proceed.click();
+
+    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Back to Change careers" }).click();
+    await page.getByRole("button", { name: "Back to Your level" }).click();
+    await page.getByRole("button", { name: "Back to What you want from it" }).click();
+    const back = page.getByRole("button", { name: "Back to Here's what we understood" });
+    await back.click();
+
+    await expect(back).toBeDisabled();
+
+    release.resolve(null);
+
+    await expect(page.getByRole("button", { name: "Looks right" })).toBeVisible();
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id } })).resolves.toMatchObject({
+      details: { targetPosition: "Data analyst" },
     });
   });
 
@@ -135,7 +289,7 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("radio", { name: /^The basics/u }).click();
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(page.getByRole("heading", { name: "Where are you headed?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Change careers" })).toBeVisible();
 
     await page.getByRole("textbox", { name: "The role you want" }).fill("Data analyst");
     await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");

@@ -89,7 +89,7 @@ async function addUnderstoodDraft({ sourceIds, userId }: { sourceIds: string[]; 
 }
 
 async function editGoal(page: Page) {
-  const back = page.getByRole("button", { exact: true, name: "Back" });
+  const back = page.getByRole("button", { name: /^Back\b/u });
   await back.click();
 }
 

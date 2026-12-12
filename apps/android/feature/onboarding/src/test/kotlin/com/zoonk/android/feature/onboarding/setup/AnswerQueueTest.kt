@@ -75,6 +75,7 @@ class AnswerQueueTest {
 
             assertTrue(vm.answer(LEVEL))
             assertEquals(PathOnboardingStep.BUDDY, vm.flow.current)
+            assertFalse(vm.answer(LEVEL))
             assertTrue(vm.answer(BUDDY))
             assertEquals(PathOnboardingStep.TOOLS, vm.flow.current)
             runCurrent()

@@ -142,7 +142,7 @@ struct GoalError: Equatable {
   static func creating(_ error: Error) -> GoalError {
     let reason: GoalLimitReason? =
       switch error as? OnboardingError {
-      case .goalLimit(let limit): GoalLimitReason(limit)
+      case .goalLimit(let limit), .limit(let limit): GoalLimitReason(limit)
       case .signUpRequired: .signUpRequired
       case .slowDown: .slowDown
       default: nil

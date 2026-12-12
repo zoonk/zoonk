@@ -23,7 +23,7 @@ import {
   type OnboardingNavigation,
 } from "./onboarding-actions";
 
-type LeaveControl = "close" | "menu";
+type LeaveControl = "card" | "close" | "menu";
 
 /**
  * The steps' state with their answers on their way: an answer shows the next screen at once and goes
@@ -33,10 +33,12 @@ export function useAnswerQueue({
   actions,
   navigation,
   onboarding,
+  onBackToCard,
 }: {
   actions: Pick<OnboardingActions, "answer">;
   navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
   onboarding: PathOnboardingView;
+  onBackToCard?: () => void;
 }) {
   const [state, setState] = useState<FlowState>(() => ({
     current: onboarding.steps[0] ?? "plan",
@@ -115,6 +117,11 @@ export function useAnswerQueue({
   }, [state.queue, state.view.goal.id]);
 
   const leave = useEffectEvent(() => {
+    if (leaving === "card" && onBackToCard) {
+      onBackToCard();
+      return;
+    }
+
     if (!goBackToApp()) {
       navigation.toToday();
     }

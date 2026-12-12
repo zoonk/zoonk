@@ -225,14 +225,11 @@
   "onboarding_reveal_start_here": "38209b1715cfeb6ca16308d3c8bd0ec31dca588faf991917c81f83094ff78bfb",
   "onboarding_reveal_subjects": "b4e68d24c7709272464567f452949e55cc50bafe67f558a65da3b6e373c5aad0",
   "onboarding_rewrite_hint": "70575b9e88519d220f3fd430961380c976c08922e5dbf1a2af7adeeb1bc621dd",
-  "onboarding_role_career_description": "09ab0fcf5ba623f6c710f40f8bb37a1aa7d0e85ba84e042efe3b925f1534f205",
-  "onboarding_role_career_title": "83b29131cf77798d426711893ac1f72e9afa148c8fb3ff8c4d6cea517d9e8638",
   "onboarding_role_now_placeholder": "c20c427e9570d26664aa55fa6a5c7b05efa77d35b15dfafa2f5e79689b5fb7c0",
   "onboarding_role_placeholder": "155d7973b5b43707f142b19da7ea27c21127a5a37d12a4c6e47662754e101503",
   "onboarding_role_tasks": "d611369c3839050f5b6fa278cbbf676579f2331446051764ad4f5d68bb173663",
   "onboarding_role_tasks_placeholder": "1240af2f7ab00ed4efd8aeb6a3bf87f938dd61630d3408e3d1b53204046334e4",
   "onboarding_role_wanted_placeholder": "5800e554b05843a1587dbc8f7675100ad04ef67ee85335eaf24850d029e126dc",
-  "onboarding_role_work_description": "6a801d73e8fecc9baaa358dacf818625c2a4a3aeba673dfa1adc11c0af9f32d0",
   "onboarding_role_work_title": "b6f01db8422df92d4c19589f261f1d5aa013bdb83a84cafdb6c2ad95c8a9b5c2",
   "onboarding_row_course": "f51b480ce69641fb94ba44c8cdf4282541d512e80ac5eeb1a9af3ca26cfdef19",
   "onboarding_row_cutoff_score": "ada2be6e33eef6653c94c27d9d6fb32222785a94bb90a280cb7f2b1803dd38b3",
@@ -642,10 +639,7 @@
     <string name="onboarding_follow_ups_title">조금 더 알려 주세요</string>
     <string name="onboarding_follow_ups_description">몇 가지만 더 알려 주면 더 잘 맞는 계획을 세울 수 있어요.</string>
     <string name="onboarding_your_answer">내 답</string>
-    <string name="onboarding_role_career_title">어떤 일을 하고 싶으세요?</string>
-    <string name="onboarding_role_career_description">그 일을 처음 시작할 때 필요한 내용을 계획에 담아요.</string>
     <string name="onboarding_role_work_title">직장에서 어떤 일을 하세요?</string>
-    <string name="onboarding_role_work_description">업무와 관련된 사례를 활용해요.</string>
     <string name="onboarding_role_wanted_placeholder">예: 데이터 분석가, 간호사</string>
     <string name="onboarding_role_now_placeholder">예: 교사, 학생</string>
     <string name="onboarding_role_placeholder">예: 간호사, 교사</string>

@@ -7,6 +7,7 @@ import {
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { createBearerLearner } from "./helpers/bearer";
@@ -38,6 +39,37 @@ test.describe("Goal understandings API", () => {
     expect(responses.map((response) => response.status())).toEqual([401, 401, 401, 401, 401]);
 
     await anonymous.dispose();
+  });
+
+  test("only the learner who confirmed the whole card can reopen it for editing", async () => {
+    const [{ api, userId }, other] = await Promise.all([
+      createBearerLearner({ baseURL, prefix: "release" }),
+      createBearerLearner({ baseURL, prefix: "release-other" }),
+    ]);
+
+    const draft = await onboardingDraftFixture({ userId });
+    const setup = { details: { onboardingId: draft.id }, planRevealedAt: null, userId };
+    const goals = await Promise.all([goalFixture(setup), goalFixture(setup)]);
+    const goalIds = goals.map(({ id }) => id);
+    const path = `/v1/goal-understandings/${draft.id}/release`;
+
+    const anonymous = await request.newContext({ baseURL });
+    const signedOut = await anonymous.post(path, { data: { goalIds } });
+    await anonymous.dispose();
+    const stranger = await other.api.post(path, { data: { goalIds } });
+    const partial = await api.post(path, { data: { goalIds: goalIds.slice(0, 1) } });
+    const released = await api.post(path, { data: { goalIds } });
+
+    expect(signedOut.status()).toBe(401);
+    expect(stranger.status()).toBe(409);
+    expect(partial.status()).toBe(409);
+    expect(released.status()).toBe(204);
+
+    await expect(
+      prisma.goal.count({ where: { id: { in: goalIds }, status: "archived" } }),
+    ).resolves.toBe(2);
+
+    await Promise.all([api.dispose(), other.api.dispose()]);
   });
 
   test("understands words read today at once, keeps fixes and is where the learner continues", async () => {

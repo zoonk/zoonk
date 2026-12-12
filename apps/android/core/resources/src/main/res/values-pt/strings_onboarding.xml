@@ -225,14 +225,11 @@
   "onboarding_reveal_start_here": "fdde1867ce437954dfc357171d520063a0ffb4770309e80e6a6a20b14b6c2f43",
   "onboarding_reveal_subjects": "a3946454f3c02b69da6d00b7e71cff50915812cff4be4638108462ff32617eef",
   "onboarding_rewrite_hint": "f73a152bc12fb63faf7007489cf003095e0ec356fc3b018496cd9d4ca44a39cc",
-  "onboarding_role_career_description": "663e554c11fada52f96776fb0f97ba7d913c0d86c6192fe59225ced6ab2752c4",
-  "onboarding_role_career_title": "eeda37ddb51ea12d75f1c48385c33166904eca7926615244c5c0c327b94f8435",
   "onboarding_role_now_placeholder": "4fe28db03a0a163362c1b855c724e3e7c11998fde78feaef3c892354981f2d9f",
   "onboarding_role_placeholder": "bf5518359919f938ed36db0a0795b54483b949f4874043721ef5b50bc4e540ef",
   "onboarding_role_tasks": "6acb823efc56f40c04ceb2d422ba7bfdc8b0dbfcef87d082f52783e046f99d16",
   "onboarding_role_tasks_placeholder": "0f422e03e746d2c096de51932640b45731f3c191f2c6d3a1711fe509c5310444",
   "onboarding_role_wanted_placeholder": "29df8a6c6cf474abf13ec90d39acc5777792bd751e8f2ea3e84b9845dfad333e",
-  "onboarding_role_work_description": "e329460d147b07735987a710ba8af0b248d5c40dd991b2f142148768fe7f7185",
   "onboarding_role_work_title": "b7b50f8e915a9893f7eeaec5c84ecc24d958a7ac4ebcb753acdaf632c28a50d4",
   "onboarding_row_course": "8c5bba924835ec5575b5a810233db74578bfeadd2153d9d2d3a1dfadb8ce2f73",
   "onboarding_row_cutoff_score": "e466c71621973468333d24343ff871622822f655c55ec895253a27fc60805152",
@@ -652,10 +649,7 @@
     <string name="onboarding_follow_ups_title">Conte um pouco mais</string>
     <string name="onboarding_follow_ups_description">Mais alguns detalhes ajudam a deixar seu plano mais adequado para você.</string>
     <string name="onboarding_your_answer">Sua resposta</string>
-    <string name="onboarding_role_career_title">Que trabalho você quer fazer?</string>
-    <string name="onboarding_role_career_description">O plano cobre o que você precisa saber para começar nessa função.</string>
     <string name="onboarding_role_work_title">O que você faz no trabalho?</string>
-    <string name="onboarding_role_work_description">Vamos usar situações do seu trabalho.</string>
     <string name="onboarding_role_wanted_placeholder">Ex.: analista de dados, enfermeiro</string>
     <string name="onboarding_role_now_placeholder">Ex.: professor, estudante</string>
     <string name="onboarding_role_placeholder">Ex.: enfermeiro, professor</string>

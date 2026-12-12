@@ -1,6 +1,7 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { DraftScreen } from "./entry/draft-screen";
@@ -83,6 +84,14 @@ function useFollowHandedOffGoal({
     void followHandedOff(controller.signal);
     return () => controller.abort();
   }, []);
+}
+
+function openSetup(navigation: OnboardingNavigation, draft: OnboardingDraftView) {
+  return (id: string, goalIds?: string[]) =>
+    navigation.toSteps(
+      id,
+      goalIds && draft.understanding?.status === "goals" ? { draft, goalIds } : undefined,
+    );
 }
 
 type GoalStartFlowProps = {
@@ -207,6 +216,7 @@ function GoalStartFlow({
   const onBack = getBack({ editDraft, showEntry, state });
   const bar = { backDisabled: creation.isCreating, onBack };
 
+  const t = useExtracted();
   const examples = useExamplesThroughBox(goalSend.submit);
 
   const rail = showsRail({ atGoalLimit, state }) ? (
@@ -215,7 +225,7 @@ function GoalStartFlow({
 
   return (
     <OnboardingRailProvider rail={rail}>
-      <OnboardingFrame bar={bar}>
+      <OnboardingFrame bar={{ ...bar, backLabel: t("What's your goal?") }}>
         {state.kind === "entry" && (
           <GoalStartEntry
             atGoalLimit={atGoalLimit}
@@ -251,7 +261,7 @@ function GoalStartFlow({
               isCreating: creation.isCreating || submission.isSubmitting,
               run: (run) =>
                 creation.create({
-                  onCreated: navigation.toSteps,
+                  onCreated: openSetup(navigation, state.draft),
                   onLimit: () => void draftActions.loadRead(),
                   run,
                 }),
