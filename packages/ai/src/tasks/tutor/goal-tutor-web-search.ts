@@ -6,7 +6,7 @@ import { z } from "zod";
 import { zoonkGateway } from "../../gateway";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions } from "../../provider-options";
+import { buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { type GoalTutorSearchSources, buildSearchQueries } from "./goal-tutor-search-query";
 import systemPrompt from "./goal-tutor-web-search.prompt.md";
 
@@ -132,6 +132,7 @@ async function searchWeb({
           providerOptions: buildProviderOptions({
             fallbackModels,
             model: SEARCH_MODEL,
+            serviceTier: taskServiceTier("goal-tutor"),
             useFallback: true,
           }),
           reasoning: "none",

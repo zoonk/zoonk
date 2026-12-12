@@ -1,6 +1,6 @@
 import { type GatewayCharge } from "@zoonk/ai/pricing/call-cost";
 import { type BilledCall } from "@zoonk/ai/provenance/billed-calls";
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, type TaskId } from "@zoonk/ai/provider-options";
 import z from "zod";
 import { type RequiredLanguage } from "./case-languages";
 import { type TaskPriorities } from "./comparisons/schemas";
@@ -211,7 +211,7 @@ export type EvalResult = TokenUsage & {
 };
 
 export type TaskEvalResults = {
-  taskId: string;
+  taskId: TaskId;
   modelId: string;
   results: EvalResult[];
   outputs: OutputEntry[];
@@ -225,7 +225,7 @@ export type OptionalCountry<T extends { country: string | null }> = Omit<T, "cou
 
 /** Execute registry tasks only with their paired test case; the default input type intentionally forbids arbitrary input. */
 export type Task<TInput = never, TOutput = unknown, TExpected = unknown> = {
-  id: string;
+  id: TaskId;
   name: string;
   description: string;
   testCases: TestCase<TExpected, TInput>[];
@@ -236,7 +236,7 @@ export type Task<TInput = never, TOutput = unknown, TExpected = unknown> = {
   requiresAnswerKeyCheck?: true;
   scoreCategories?: ScoreCategory[];
   criteria?: Criterion[];
-  priorities?: TaskPriorities;
+  priorities: TaskPriorities;
   latencyBudget?: LatencyBudget;
   output?: "image" | "realtime" | "speech" | "transcription";
   skippedLanguages?: Partial<Record<RequiredLanguage, string>>;

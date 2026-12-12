@@ -1,5 +1,6 @@
 import { addGatewayCharge, findServedPricing, priceCall } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
+import { type TaskId, getOfferedServiceTier, taskServiceTier } from "@zoonk/ai/provider-options";
 import { sum } from "./math";
 import { type ModelConfig } from "./models";
 import { type FailedRun, type ModelCall, type TokenUsage } from "./types";
@@ -62,14 +63,35 @@ export function getCallCost({
   return cost;
 }
 
+/** Only the candidate changes tier. Extra calls, gateway fees and historical spend keep their receipts. */
+export function projectedTier({ modelId, taskId }: { modelId: string; taskId: TaskId }) {
+  return getOfferedServiceTier({
+    chain: [{ model: modelId }],
+    serviceTier: taskServiceTier(taskId),
+  });
+}
+
+type Projection = { modelId: string; taskId: TaskId };
+
 export function getCallsCost({
   calls,
   prices,
+  projection,
 }: {
   calls: ModelCall[];
   prices: GatewayPrices;
+  projection?: Projection;
 }): number {
-  return sum(calls.map((call) => getCallCost({ ...call, prices })));
+  return sum(
+    calls.map((call) =>
+      getCallCost({
+        ...call,
+        prices,
+        serviceTier:
+          projection?.modelId === call.modelId ? projectedTier(projection) : call.serviceTier,
+      }),
+    ),
+  );
 }
 
 /**
@@ -79,19 +101,29 @@ export function getCallsCost({
 export function getRunCost({
   model,
   prices,
+  projectFor,
   run,
 }: {
   model: Pick<ModelConfig, "gatewayModelId">;
   prices: GatewayPrices;
+  projectFor?: TaskId;
   run: TokenUsage & { calls?: ModelCall[] };
 }): number {
-  const reported = getCallCost({ modelId: model.gatewayModelId, prices, usage: run });
+  const modelId = model.gatewayModelId;
+  const projection = projectFor && { modelId, taskId: projectFor };
+
+  const reported = getCallCost({
+    modelId,
+    prices,
+    serviceTier: projection && projectedTier(projection),
+    usage: run,
+  });
 
   if (!run.calls) {
     return reported;
   }
 
-  const metered = getCallsCost({ calls: run.calls, prices });
+  const metered = getCallsCost({ calls: run.calls, prices, projection });
   const sawModel = run.calls.some((call) => call.modelId === model.gatewayModelId);
 
   return sawModel ? metered : metered + reported;
@@ -100,9 +132,11 @@ export function getRunCost({
 export function getFailedRunsCost({
   failedRuns = [],
   prices,
+  projection,
 }: {
   failedRuns?: FailedRun[];
+  projection?: Projection;
   prices: GatewayPrices;
 }): number {
-  return getCallsCost({ calls: failedRuns.flatMap((run) => run.calls ?? []), prices });
+  return getCallsCost({ calls: failedRuns.flatMap((run) => run.calls ?? []), prices, projection });
 }

@@ -3,6 +3,7 @@ import { RUNS_PER_TEST_CASE } from "@/tasks";
 import { GatewayError } from "@ai-sdk/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type BilledCall, meterBilledCalls } from "@zoonk/ai/provenance/billed-calls";
+import { taskServiceTier } from "@zoonk/ai/provider-options";
 import { logInfo, logWarning, reportFailure } from "@zoonk/utils/logger";
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 import { generationSourceHash } from "./comparisons/generation-source";
@@ -47,8 +48,21 @@ function getTaskRunner({ model, task }: { model: ModelConfig; task: RegisteredTa
   return task.evaluate;
 }
 
-function getTaskRunInput({ model, testCase }: { model: ModelConfig; testCase: TestCase }) {
-  return { ...testCase.userInput, ...generationModelSettings(model), useFallback: false };
+function getTaskRunInput({
+  model,
+  task,
+  testCase,
+}: {
+  model: ModelConfig;
+  task: RegisteredTask;
+  testCase: TestCase;
+}) {
+  return {
+    ...testCase.userInput,
+    ...generationModelSettings(model),
+    ...(model.kind === "generation" && { serviceTier: taskServiceTier(task.id) }),
+    useFallback: false,
+  };
 }
 
 type FailedAttempt = {
@@ -102,7 +116,7 @@ async function generateOutputForTestCase({
 
   const testCaseId = getTestCaseRunId({ runNumber, testCaseId: testCase.id });
   const runTask = getTaskRunner({ model, task });
-  const input = { ...getTaskRunInput({ model, testCase }), runId: testCaseId };
+  const input = { ...getTaskRunInput({ model, task, testCase }), runId: testCaseId };
   const billed: BilledCall[] = [];
   const startTime = performance.now();
 

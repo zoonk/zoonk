@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import coursePrompt from "./find-target-cutoff-course.prompt.md";
 import positionPrompt from "./find-target-cutoff-position.prompt.md";
 import basePrompt from "./find-target-cutoff.prompt.md";
@@ -101,6 +101,7 @@ export async function findTargetCutoff({
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-target-cutoff"),
     systemPrompt,
     task: "find-target-cutoff",
     useFallback,

@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { toChoiceOptionsFinding } from "./choice-options-finding";
 import systemPrompt from "./find-choice-options.prompt.md";
 import { type ResearchSearchTool } from "./research-search-tools";
@@ -67,6 +67,7 @@ export async function findChoiceOptions({
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-choice-options"),
     systemPrompt,
     task: "find-choice-options",
     useFallback,

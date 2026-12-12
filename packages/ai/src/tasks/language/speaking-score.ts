@@ -7,7 +7,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
@@ -172,7 +172,13 @@ export async function scoreSpeaking(params: ScoreSpeakingParams) {
   const rated = listRatedCriteria({ criteria: params.criteria, spokenSeconds });
   const userPrompt = buildUserPrompt({ ...params, rated });
   const schema = buildSchema(rated);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("speaking-score"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
