@@ -21,10 +21,12 @@ export function useTaskFootHeight(ref: RefObject<HTMLElement | null>) {
         element.contains(document.activeElement);
 
       if (raised) {
-        root.style.setProperty("--task-height", `${viewport.height}px`);
+        const bottom = window.innerHeight - viewport.height - viewport.offsetTop;
+
+        root.style.setProperty("--task-bottom", `${bottom}px`);
         root.style.setProperty("--task-top", `${viewport.offsetTop}px`);
       } else {
-        root.style.removeProperty("--task-height");
+        root.style.removeProperty("--task-bottom");
         root.style.removeProperty("--task-top");
       }
 
@@ -49,7 +51,7 @@ export function useTaskFootHeight(ref: RefObject<HTMLElement | null>) {
       viewport?.removeEventListener("scroll", sizeToKeyboard);
       element.removeEventListener("focusin", sizeToKeyboard);
       element.removeEventListener("focusout", sizeToKeyboard);
-      root.style.removeProperty("--task-height");
+      root.style.removeProperty("--task-bottom");
       root.style.removeProperty("--task-top");
       delete root.dataset.keyboard;
       root.style.removeProperty("--task-dock");

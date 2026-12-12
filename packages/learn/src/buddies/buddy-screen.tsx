@@ -204,10 +204,7 @@ export function BuddyScreen({
       className="flex-1"
     >
       <div
-        className={cn(
-          BUDDY_COLUMN_CLASS,
-          "gap-0 **:scroll-mb-[calc(var(--tab-bar-height)+min(8rem,25dvh)+2rem)] [&>header]:mb-3",
-        )}
+        className={cn(BUDDY_COLUMN_CLASS, "gap-0 [&>header]:mb-3")}
         data-slot="buddy-screen"
         ref={columnRef}
       >

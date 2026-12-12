@@ -113,7 +113,7 @@ function ConversationBody({
   return (
     <section
       aria-label={t("Conversation with {name}", { name: identity.name })}
-      className="contents"
+      className="contents [&>:is([role=log],ul)_*]:scroll-mb-[calc(var(--tab-bar-height)+min(8rem,25dvh)+2rem)]"
     >
       <ConversationLog
         greeting={greeting}
