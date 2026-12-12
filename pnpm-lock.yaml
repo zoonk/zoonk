@@ -288,6 +288,9 @@ catalogs:
     nuqs:
       specifier: 2.10.3
       version: 2.10.3
+    p-limit:
+      specifier: 7.3.3
+      version: 7.3.3
     playwright:
       specifier: 1.66.0
       version: 1.66.0
@@ -594,6 +597,9 @@ importers:
       next-intl:
         specifier: 'catalog:'
         version: 4.16.3(@swc/helpers@0.5.24)(@types/react@19.3.3)(next@16.5.0(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      p-limit:
+        specifier: 'catalog:'
+        version: 7.3.3
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1229,6 +1235,9 @@ importers:
       opencc-js:
         specifier: 1.4.2
         version: 1.4.2
+      p-limit:
+        specifier: 'catalog:'
+        version: 7.3.3
       parse5:
         specifier: 8.1.1
         version: 8.1.1
@@ -7936,6 +7945,10 @@ packages:
   p-limit@4.0.0:
     resolution: {integrity: sha512-5b0R4txpzjPWVw/cXXUResoD4hb6U/x9BH08L7nw+GN1sezDzPdxeRvpc9c433fZhBan/wusjbCsqwqm4EIBIQ==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
+
+  p-limit@7.3.3:
+    resolution: {integrity: sha512-SKgVvDU5TNIxQ4r30U75BNLC6a+6GOEjngrk/ysM5+Zu3oJuk1SC5ApzIzY/7PjCEjoVPMWJ0zho/4QUiEB7TQ==}
+    engines: {node: '>=20'}
 
   p-locate@6.0.0:
     resolution: {integrity: sha512-wPrq66Llhl7/4AGC6I+cqxT07LhXvWL08LNXz1fENOw0Ap4sRZZ/gZpTTJ5jpurzzzfS2W/Ge9BY3LgLjCShcw==}
@@ -15285,6 +15298,10 @@ snapshots:
       oxlint-tsgolint: 7.0.2009
 
   p-limit@4.0.0:
+    dependencies:
+      yocto-queue: 1.2.2
+
+  p-limit@7.3.3:
     dependencies:
       yocto-queue: 1.2.2
 

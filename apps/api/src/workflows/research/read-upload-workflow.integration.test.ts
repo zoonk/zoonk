@@ -6,6 +6,7 @@ import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun } from "workflow/api";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { startUploadReading } from "./read-upload-workflow";
 
 // Not package exports: mocked by file, as read-upload-pages imports them.
@@ -13,13 +14,16 @@ vi.mock("../../../../../packages/core/src/library/sources/upload-blob", async (i
   ...(await importOriginal<object>()),
   readUploadedBlob: vi.fn(async (url: string) => ({
     bytes: new Uint8Array([1]),
-    contentType: "image/png",
+    contentType: "application/pdf",
     url,
   })),
 }));
 
-vi.mock("../../../../../packages/core/src/library/sources/render-photo-page", () => ({
-  renderPhotoPage: vi.fn(async () => ({ data: new Uint8Array([1]), mediaType: "image/png" })),
+vi.mock("../../../../../packages/core/src/library/sources/render-pdf-page", () => ({
+  renderPdfPage: vi.fn(async ({ index }: { index: number }) => ({
+    data: String(index),
+    mediaType: "image/jpeg",
+  })),
 }));
 
 vi.mock("@zoonk/ai/tasks/material/transcribe-material", async (importOriginal) => ({
@@ -27,34 +31,30 @@ vi.mock("@zoonk/ai/tasks/material/transcribe-material", async (importOriginal) =
   transcribeMaterial: vi.fn(),
 }));
 
-async function owedUpload() {
+async function owedUpload(visualPages = [0, 1]) {
   const owner = await userFixture();
 
   return sourceFixture({
-    blobUrl: `https://blob.test/${crypto.randomUUID()}.png`,
-    extractedText: "\f",
+    blobUrl: `https://blob.test/${crypto.randomUUID()}.pdf`,
+    extractedText: "\f".repeat(visualPages.length - 1),
     kind: "upload",
-    mimeType: "image/png",
+    mimeType: "application/pdf",
     ownerId: owner.id,
     readState: "owed",
-    structure: { images: 2, pages: 2, topic: null, visualPages: [0, 1] },
+    structure: { images: 0, pages: visualPages.length, topic: null, visualPages },
     visibility: "private",
   });
 }
 
 /** The second page can't be read; `meanwhile` runs while the first is read. */
 function failSecondPage(meanwhile: () => Promise<unknown> = async () => null) {
-  let calls = 0;
-
-  vi.mocked(transcribeMaterial).mockImplementation(async () => {
-    calls += 1;
-
-    if (calls > 1) {
+  vi.mocked(transcribeMaterial).mockImplementation(async ({ image }) => {
+    if (image.data === "1") {
       throw new FatalError("The page's text couldn't be read");
     }
 
     await meanwhile();
-    return { data: { text: "Page one" } } as never;
+    return taskResult({ text: "Page one" });
   });
 }
 
@@ -64,6 +64,33 @@ async function readUpload(sourceId: string) {
 }
 
 describe("reading an upload", () => {
+  it("reads past a slow first page and saves every page once in document order", async () => {
+    const pages = Array.from({ length: 12 }, (_, index) => index);
+    const upload = await owedUpload(pages);
+    const lastStarted = Promise.withResolvers<null>();
+    const transcribe = vi.mocked(transcribeMaterial).mockClear();
+
+    transcribe.mockImplementation(async ({ image }) => {
+      if (image.data === "0") {
+        await lastStarted.promise;
+      }
+
+      if (image.data === "11") {
+        lastStarted.resolve(null);
+      }
+
+      return taskResult({ text: String(image.data) });
+    });
+
+    await readUpload(upload.id);
+
+    await expect(
+      prisma.source.findUniqueOrThrow({ where: { id: upload.id } }),
+    ).resolves.toMatchObject({ extractedText: pages.join("\f"), readState: "read" });
+
+    expect(transcribe).toHaveBeenCalledTimes(pages.length);
+  });
+
   it("reports a page it couldn't read once its failed reading is saved, without the page's error", async () => {
     const sent = recordFailureReports();
     const upload = await owedUpload();
