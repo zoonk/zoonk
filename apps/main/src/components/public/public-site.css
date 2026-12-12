@@ -695,6 +695,10 @@
       display: inline-block;
       max-width: 100%;
       white-space: normal;
+
+      &:lang(ja) {
+        display: inline;
+      }
     }
   }
 }
@@ -903,6 +907,11 @@
     padding: 0 8px 12px;
     font-size: 24px;
     line-height: 32px;
+  }
+
+  .st-bar-label {
+    white-space: normal;
+    text-wrap: balance;
   }
 
   .st-bar-words {
