@@ -1,6 +1,6 @@
 "use client";
 
-import { SESSION_BLOCK_PARAM, readSessionBlockParam } from "@/lib/session/session-block-param";
+import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
 import { Stage, StageObject } from "@zoonk/learn/_components/stage";
 import { QuestionSkeleton, TaskBody } from "@zoonk/learn/_components/task-layout";
 import { SessionShell } from "@zoonk/learn/session/session-shell";
@@ -25,7 +25,7 @@ function UpNextSkeleton() {
 function SessionBodySkeleton() {
   const search = useSearchParams();
 
-  if (!readSessionBlockParam(search.get(SESSION_BLOCK_PARAM))) {
+  if (!search.get(SESSION_BLOCK_PARAM)) {
     return <UpNextSkeleton />;
   }
 
