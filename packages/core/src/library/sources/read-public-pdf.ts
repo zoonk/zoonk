@@ -63,7 +63,7 @@ export async function readPublicText({
   return { extractedText: text.trim() ? text : null, readState };
 }
 
-export async function hashStoredReading({
+export async function matchStoredReading({
   fetched,
   stored,
   topic,
@@ -85,11 +85,13 @@ export async function hashStoredReading({
     const copy = await readPublicFileCopy(stored);
 
     if (copy) {
-      return Buffer.from(copy.bytes).equals(fetched.document.bytes) ? stored.contentHash : null;
+      return Buffer.from(copy.bytes).equals(fetched.document.bytes)
+        ? { hash: stored.contentHash, sameFile: true }
+        : null;
     }
   }
 
-  if (!scan && !hasOwnFreshnessChecks(topic)) {
+  if (!hasOwnFreshnessChecks(topic)) {
     return null;
   }
 
@@ -99,7 +101,8 @@ export async function hashStoredReading({
     version: stored.readVersion,
   });
 
-  return previous === stored.contentHash ? previous : null;
+  // Matching text rules out a change to the known lines, but cannot vouch for a scanned annex.
+  return previous === stored.contentHash ? { hash: previous, sameFile: false } : null;
 }
 
 /** A different fingerprint for the same scan must not start a paid reading of a saved exam. */

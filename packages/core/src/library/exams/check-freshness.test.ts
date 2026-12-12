@@ -18,6 +18,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
+import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { mockDecision, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { getSourceValidUntil } from "../sources/freshness-schedule";
 import { hashPreviousReading } from "../sources/parse-document";
@@ -167,64 +168,85 @@ describe(checkFreshness, () => {
     });
   });
 
-  it("keeps a reading and a set-aside decision when only the scan hash changes", async () => {
-    const { blueprint, source } = await examWithLearner({ examDate: daysFromNow(90) });
+  it.each(["kept", "missing"])(
+    "only carries a reading and a set-aside decision across a verified scan upgrade (copy %s)",
+    async (copy) => {
+      const { blueprint, source } = await examWithLearner({ examDate: daysFromNow(90) });
 
-    const bytes = await readFile(
-      new URL("../sources/_test-fixtures/typed-with-scan.pdf", import.meta.url),
-    );
+      const bytes = await readFile(
+        new URL("../sources/_test-fixtures/typed-with-scan.pdf", import.meta.url),
+      );
 
-    const contentHash = await hashPreviousReading({
-      document: { bytes, contentType: "application/pdf" },
-      topic: "exam",
-      version: 2,
-    });
+      const contentHash = await hashPreviousReading({
+        document: { bytes, contentType: "application/pdf" },
+        topic: "exam",
+        version: 2,
+      });
 
-    await prisma.source.update({
-      data: { contentHash, mimeType: "application/pdf", readVersion: 2 },
-      where: { id: source.id },
-    });
+      await prisma.source.update({
+        data: { contentHash, mimeType: "application/pdf", readVersion: 2 },
+        where: { id: source.id },
+      });
 
-    const edition = examEditionSchema.parse(blueprint.edition);
+      const edition = examEditionSchema.parse(blueprint.edition);
 
-    await prisma.examBlueprint.update({
-      data: { edition: { ...edition, sourceHash: contentHash } },
-      where: { id: blueprint.id },
-    });
+      await prisma.examBlueprint.update({
+        data: { edition: { ...edition, sourceHash: contentHash } },
+        where: { id: blueprint.id },
+      });
 
-    const other = await examBlueprintFixture({
-      edition: {
-        ...edition,
-        setAside: { checkedAt: NOW.toISOString(), problems: [], sourceHash: contentHash },
-      },
-      sourceId: source.id,
-    });
+      const other = await examBlueprintFixture({
+        edition: {
+          ...edition,
+          setAside: { checkedAt: NOW.toISOString(), problems: [], sourceHash: contentHash },
+        },
+        sourceId: source.id,
+      });
 
-    vi.mocked(fetch).mockImplementation(
-      async () => new PageResponse(bytes, { headers: { "content-type": "application/pdf" } }),
-    );
+      keepPrivateBlobsInMemory(
+        copy === "kept"
+          ? {
+              [`public-sources/${source.id}/${contentHash}`]: {
+                bytes,
+                contentType: "application/pdf",
+              },
+            }
+          : {},
+      );
 
-    const target = { examBlueprintId: blueprint.id, kind: "exam" } as const;
+      const download = Buffer.from(bytes);
 
-    await expect(checkFreshness({ now: NOW, target })).resolves.toMatchObject({
-      blueprintUpdate: null,
-    });
+      if (copy === "missing") {
+        download.set([255, 0, 0, 255], bytes.indexOf(Buffer.from([0, 255, 255, 0])));
+      }
 
-    const saved = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+      vi.mocked(fetch).mockImplementation(
+        async () => new PageResponse(download, { headers: { "content-type": "application/pdf" } }),
+      );
 
-    expect(saved.contentHash).not.toBe(contentHash);
+      const target = { examBlueprintId: blueprint.id, kind: "exam" } as const;
+      const blueprintUpdate = copy === "kept" ? null : { examBlueprintId: blueprint.id };
 
-    const kept = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: other.id } });
+      await expect(checkFreshness({ now: NOW, target })).resolves.toMatchObject({
+        blueprintUpdate,
+      });
 
-    expect(kept.edition).toMatchObject({
-      setAside: { sourceHash: saved.contentHash },
-      sourceHash: edition.sourceHash,
-    });
+      const saved = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
 
-    await expect(checkFreshness({ now: NOW, target })).resolves.toMatchObject({
-      blueprintUpdate: null,
-    });
-  });
+      expect(saved.contentHash).not.toBe(contentHash);
+
+      const kept = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: other.id } });
+
+      expect(kept.edition).toMatchObject({
+        setAside: { sourceHash: copy === "kept" ? saved.contentHash : contentHash },
+        sourceHash: edition.sourceHash,
+      });
+
+      await expect(checkFreshness({ now: NOW, target })).resolves.toMatchObject({
+        blueprintUpdate,
+      });
+    },
+  );
 
   it("doesn't ask again for a notice version whose reading was set aside", async () => {
     const { blueprint, source } = await examWithLearner({ examDate: daysFromNow(90) });

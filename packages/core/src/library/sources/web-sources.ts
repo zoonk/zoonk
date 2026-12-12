@@ -12,8 +12,8 @@ import { hashDocument, parseDocument } from "./parse-document";
 import { keepPublicFileCopy } from "./public-file-copy";
 import {
   type ReadScan,
-  hashStoredReading,
   keepExamReading,
+  matchStoredReading,
   readPublicText,
 } from "./read-public-pdf";
 import { retitleFileNameSource } from "./retitle-source";
@@ -111,12 +111,12 @@ async function toSourceContent({
 
 function saveChangedContent({
   content,
-  previousReadingHash,
+  previousReading,
   sourceId,
   topic,
 }: {
   content: Awaited<ReturnType<typeof toSourceContent>> & { title?: string };
-  previousReadingHash: string | null;
+  previousReading: Awaited<ReturnType<typeof matchStoredReading>>;
   sourceId: string;
   topic: SourceTopic;
 }): Promise<WebSource> {
@@ -127,7 +127,7 @@ function saveChangedContent({
 
     const owed = await oweSourceChangeNotice({
       contentHash: content.contentHash,
-      previousReadingHash,
+      previousReadingHash: previousReading?.hash ?? null,
       scanned,
       sourceId,
       text: content.extractedText,
@@ -141,10 +141,10 @@ function saveChangedContent({
       where: { id: sourceId },
     });
 
-    if (scanned && previousReadingHash && previousReadingHash !== saved.contentHash) {
+    if (previousReading?.sameFile && previousReading.hash !== saved.contentHash) {
       await keepExamReading({
         contentHash: saved.contentHash,
-        previousHash: previousReadingHash,
+        previousHash: previousReading.hash,
         sourceId,
         tx,
       });
@@ -193,7 +193,7 @@ export async function storeWebSource(
     stored && stored.contentHash !== content.contentHash
       ? await saveChangedContent({
           content,
-          previousReadingHash: await hashStoredReading({ fetched, stored, topic: input.topic }),
+          previousReading: await matchStoredReading({ fetched, stored, topic: input.topic }),
           sourceId: stored.id,
           topic: input.topic,
         })
@@ -319,7 +319,7 @@ export async function refreshWebSource(
         })
       : await saveChangedContent({
           content: await toSourceContent({ fetched, now, readScan, topic, validUntil }),
-          previousReadingHash: await hashStoredReading({ fetched, stored: source, topic }),
+          previousReading: await matchStoredReading({ fetched, stored: source, topic }),
           sourceId: source.id,
           topic,
         });
