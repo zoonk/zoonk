@@ -8,6 +8,7 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { numericEntrySchema, optionSelectSchema } from "../items/item-schemas";
 import taskPrompt from "./extract-question-formats.prompt.md";
 import { partialCreditSchema } from "./partial-credit";
+import { mergeRepeatedFormats } from "./repeated-formats";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
 /**
@@ -137,7 +138,9 @@ export async function extractQuestionFormats({
   });
 
   return {
-    data: result.output.formats.map((format): QuestionFormat => ({ sections: [], ...format })),
+    data: mergeRepeatedFormats(
+      result.output.formats.map((format): QuestionFormat => ({ sections: [], ...format })),
+    ),
     provenance,
     systemPrompt,
     usage: result.usage,
