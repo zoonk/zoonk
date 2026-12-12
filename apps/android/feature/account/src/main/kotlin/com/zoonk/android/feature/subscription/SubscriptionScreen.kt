@@ -94,6 +94,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
@@ -292,7 +293,7 @@ internal fun WebPlusPlan(
                 headline = { Text(stringResource(R.string.subscription_through_website)) },
                 onClick = manage,
                 leading = { MarkIcon(R.drawable.ic_credit_card) },
-                supporting = { Text(stringResource(R.string.subscription_manage_website)) },
+                supporting = listRowDescription(stringResource(R.string.subscription_manage_website)),
                 trailing = { MarkIcon(R.drawable.ic_open_in_new, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             )
             if (state != PlusState.Unpaid) {

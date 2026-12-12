@@ -34,8 +34,8 @@ import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.ListRowSentence
 import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -110,7 +110,7 @@ fun StopRow(
         footer =
             if (hasFooter && !openFailed) {
                 {
-                    line?.let { ListRowSentence(it) }
+                    line?.let { ReadingText(it) }
                     if (facts.isNotEmpty()) StopFacts(facts)
                     footer?.invoke()
                 }

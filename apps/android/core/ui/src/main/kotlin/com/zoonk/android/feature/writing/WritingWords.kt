@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatList
@@ -100,7 +101,7 @@ fun ChooseOnToday(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        ReadingText(
             if (task != null) {
                 stringResource(R.string.essay_task_depends_on_choice, task, groups)
             } else {

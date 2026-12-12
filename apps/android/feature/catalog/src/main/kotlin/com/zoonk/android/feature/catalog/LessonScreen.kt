@@ -44,6 +44,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.FACT_SEPARATOR
@@ -124,7 +125,7 @@ private fun lessonBlocks(
 
                         page?.description?.let {
                             Spacer(Modifier.size(12.dp))
-                            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
+                            ReadingText(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
                         }
 
                         Spacer(Modifier.size(32.dp))

@@ -68,6 +68,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PickKeyOptions
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
@@ -255,7 +256,7 @@ internal fun LineWithIcon(
             markDp(ICON_SIZE),
             modifier = Modifier.glyphInk(icon),
         )
-        Text(text, Modifier.alignByBaseline(), color = color, style = style)
+        ReadingText(text, Modifier.alignByBaseline(), color = color, style = style)
     }
 }
 

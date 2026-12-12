@@ -20,10 +20,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -46,10 +44,8 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -57,7 +53,6 @@ import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
-import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
@@ -529,55 +524,7 @@ private fun Descriptions(
 fun listRowDescription(
     text: String?,
     color: Color = Color.Unspecified,
-): (@Composable () -> Unit)? = text?.takeUnless(::isBlankWords)?.let { { ListRowSentence(it, color = color) } }
-
-/** Fill the row. When only the last word spills, let the word before it spill too, if they fit. */
-@Composable
-fun ListRowSentence(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-) {
-    val base = LocalTextStyle.current
-    val style = base.copy(lineBreak = base.lineBreak.copy(strategy = LineBreak.Strategy.HighQuality))
-    val measurer = rememberTextMeasurer(cacheSize = 2)
-    Text(
-        text,
-        modifier.layout { measurable, constraints ->
-            val limit =
-                if (constraints.hasFixedWidth || measurable.maxIntrinsicWidth(Constraints.Infinity) <= constraints.maxWidth) {
-                    constraints.maxWidth
-                } else {
-                    measurer.sentenceWidth(text, style, constraints)
-                }
-            val child = measurable.measure(constraints.copy(maxWidth = limit))
-            layout(child.width, child.height) { child.placeRelative(0, 0) }
-        },
-        color = color,
-        style = style,
-    )
-}
-
-private fun TextMeasurer.sentenceWidth(
-    text: String,
-    style: TextStyle,
-    constraints: Constraints,
-): Int {
-    val width = constraints.maxWidth
-    val lines = measure(text, style, constraints = Constraints(maxWidth = width))
-    val last = lines.lineCount - 1
-    val gap = text.lastIndexOf(' ')
-    if (last < 1 || gap < 1 || lines.getLineStart(last) != gap + 1) return width
-
-    // Take one pixel off the previous line, only if that moves a whole word without adding a line.
-    val previous = lines.getLineRight(last - 1) - lines.getLineLeft(last - 1)
-    val narrower = ceil(previous).toInt() - 1
-    if (narrower < maxOf(1, constraints.minWidth) || narrower >= width) return width
-    val trial = measure(text, style, constraints = Constraints(maxWidth = narrower))
-    if (trial.lineCount != lines.lineCount) return width
-    val start = trial.getLineStart(last)
-    return if (start in 1 until gap && text[start - 1] == ' ') narrower else width
-}
+): (@Composable () -> Unit)? = text?.takeUnless(::isBlankWords)?.let { { ReadingText(it, color = color) } }
 
 /** Says nothing: empty, or only spaces and invisible characters (a zero-width space, a joiner). */
 fun isBlankWords(text: String): Boolean =

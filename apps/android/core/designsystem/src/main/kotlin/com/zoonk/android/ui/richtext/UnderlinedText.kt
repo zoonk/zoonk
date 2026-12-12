@@ -1,7 +1,6 @@
 package com.zoonk.android.ui.richtext
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -18,6 +17,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.theme.zoonk
 
 @Immutable
@@ -50,7 +50,7 @@ fun UnderlinedText(
     val ink = MaterialTheme.zoonk.warning
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
 
-    Text(
+    ReadingText(
         text,
         modifier
             .drawBehind { layout?.let { drawTextMarks(it, marks, Color.Transparent, ink, Color.Transparent) } },

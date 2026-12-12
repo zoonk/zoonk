@@ -87,9 +87,10 @@ private fun TextStyle.role(
         fontWeight = FontWeight(weight),
         lineHeight = lineHeight.sp,
         letterSpacing = tracking.em,
+        lineBreak = LineBreak.Paragraph,
         // Text without letters ("+50", "−3", "<1%") reads left to right in every language, even in a mirrored screen.
         textDirection = TextDirection.ContentOrLtr,
-    ).balanced()
+    )
 
 /**
  * Balance lines without loosening Japanese punctuation rules as `LineBreak.Heading` does.
@@ -97,6 +98,9 @@ private fun TextStyle.role(
  */
 fun TextStyle.balanced(): TextStyle =
     copy(lineBreak = lineBreak.copy(strategy = LineBreak.Strategy.Balanced, strictness = LineBreak.Strictness.Normal))
+
+/** Appending to a draft must not move words between earlier lines. Keep the language's word boundaries. */
+internal fun TextStyle.forEditing(): TextStyle = copy(lineBreak = lineBreak.copy(strategy = LineBreak.Strategy.Simple))
 
 /** This look on a short label or control, which wraps as the theme's [label] does: balanced, and between phrases in Japanese and Korean. */
 fun TextStyle.wrappedAs(label: TextStyle): TextStyle = copy(lineBreak = label.lineBreak, localeList = label.localeList)
@@ -108,21 +112,21 @@ internal val ZoonkMaterialTypography =
     with(material) {
         Typography(
             // A moment's or a result's leading number (main's `text-[2.5rem]` readouts).
-            displayLarge = displayLarge.role(40f, 600, 44f, -0.04f),
-            displayMedium = displayMedium.role(40f, 600, 44f, -0.04f),
+            displayLarge = displayLarge.role(40f, 600, 44f, -0.04f).balanced(),
+            displayMedium = displayMedium.role(40f, 600, 44f, -0.04f).balanced(),
             // `text-headline`: a course's, chapter's or lesson's name, a ceremony.
-            displaySmall = displaySmall.role(34f, 640, 38f, -0.035f),
+            displaySmall = displaySmall.role(34f, 640, 38f, -0.035f).balanced(),
             // `text-title`: a page's title (`PageTitle`).
-            headlineLarge = headlineLarge.role(30f, 620, 33f, -0.035f),
-            headlineMedium = headlineMedium.role(30f, 620, 33f, -0.035f),
+            headlineLarge = headlineLarge.role(30f, 620, 33f, -0.035f).balanced(),
+            headlineMedium = headlineMedium.role(30f, 620, 33f, -0.035f).balanced(),
             // `text-readout` at a block's size (`BigQuantity`), and headings that size.
-            headlineSmall = headlineSmall.role(24f, 600, 30f, -0.04f),
+            headlineSmall = headlineSmall.role(24f, 600, 30f, -0.04f).balanced(),
             // `text-section`, and a top app bar's title.
-            titleLarge = titleLarge.role(20f, 600, 26f, -0.02f),
+            titleLarge = titleLarge.role(20f, 600, 26f, -0.02f).balanced(),
             // A card's or a block's title at reading size, at Material's weight.
-            titleMedium = titleMedium.role(16f, 500, 24f),
+            titleMedium = titleMedium.role(16f, 500, 24f).balanced(),
             // A row's title (`ListRowTitle`), and what titles a card or an item.
-            titleSmall = titleSmall.role(14f, 500, 20f),
+            titleSmall = titleSmall.role(14f, 500, 20f).balanced(),
             // Reading: a question's context, Today's queue.
             bodyLarge = bodyLarge.role(16f, 400, 24f),
             // The app's body (`text-sm`).
@@ -130,11 +134,11 @@ internal val ZoonkMaterialTypography =
             // A row's description and meta (`ListRowDescription`).
             bodySmall = bodySmall.role(12f, 400, 16f),
             // A button for a screen's action.
-            labelLarge = labelLarge.role(15f, 500, 22f),
+            labelLarge = labelLarge.role(15f, 500, 22f).balanced(),
             // A small button (`size="sm"`), navigation labels.
-            labelMedium = labelMedium.role(13f, 500, 18f),
+            labelMedium = labelMedium.role(13f, 500, 18f).balanced(),
             // Small marks and plot labels.
-            labelSmall = labelSmall.role(11f, 500, 16f),
+            labelSmall = labelSmall.role(11f, 500, 16f).balanced(),
         )
     }
 
@@ -177,20 +181,20 @@ data class ZoonkTypography(
 internal val ZoonkTypeRoles =
     with(material) {
         ZoonkTypography(
-            sectionTitle = titleSmall.role(14f, 600, 20f, -0.01f),
-            data = labelMedium.role(12f, 400, 16f, family = GeistMono),
-            eyebrow = labelSmall.role(11.5f, 400, 16f, family = GeistMono),
-            label = labelSmall.role(11.5f, 550, 16f, 0.04f),
+            sectionTitle = titleSmall.role(14f, 600, 20f, -0.01f).balanced(),
+            data = labelMedium.role(12f, 400, 16f, family = GeistMono).balanced(),
+            eyebrow = labelSmall.role(11.5f, 400, 16f, family = GeistMono).balanced(),
+            label = labelSmall.role(11.5f, 550, 16f, 0.04f).balanced(),
             lead = bodyLarge.role(17f, 400, 26f, -0.01f),
             lessonText = bodyLarge.role(18f, 400, 29.25f),
             context = bodyLarge.role(16f, 400, 26f),
-            question = titleMedium.role(19f, 560, 25.65f, -0.02f),
-            sheetTitle = titleMedium.role(18f, 600, 22.5f),
+            question = titleMedium.role(19f, 560, 25.65f, -0.02f).balanced(),
+            sheetTitle = titleMedium.role(18f, 600, 22.5f).balanced(),
             sheetText = bodyLarge.role(15f, 400, 22.5f),
             compact = bodyMedium.role(13f, 400, 18f),
-            verdictLabel = labelLarge.role(14f, 500, 20f),
-            tag = labelSmall.role(11.5f, 550, 16f),
-            key = labelSmall.role(11.5f, 500, 16f, 0f, family = GeistMono).copy(fontFeatureSettings = "ss09"),
+            verdictLabel = labelLarge.role(14f, 500, 20f).balanced(),
+            tag = labelSmall.role(11.5f, 550, 16f).balanced(),
+            key = labelSmall.role(11.5f, 500, 16f, 0f, family = GeistMono).copy(fontFeatureSettings = "ss09").balanced(),
             message = bodyLarge.role(15f, 400, 23.25f),
             // Code wraps as an editor does: each row as full as it gets, never balanced.
             code = bodyMedium.role(14f, 400, 24f, 0f, family = GeistMono).copy(lineBreak = LineBreak.Simple),

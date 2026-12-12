@@ -3,7 +3,6 @@ package com.zoonk.android.feature.pattern
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.FirstLineIcon
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.richtext.drawChip
 import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.richtext.withChipRoom
@@ -82,7 +82,7 @@ fun ChangedLine(
             contentDescription = lead,
             tint = mark,
         )
-        Text(
+        ReadingText(
             line,
             Modifier
                 .alignByBaseline()

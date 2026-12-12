@@ -34,13 +34,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.CodeSnippet
 import com.zoonk.android.ui.code.withBreakPoints
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
@@ -402,7 +402,7 @@ fun RichTextLine(
     val ink = MaterialTheme.zoonk.warning
     val code = MaterialTheme.colorScheme.surfaceContainerHigh
 
-    Text(
+    ReadingText(
         text = shown,
         modifier =
             (if (spoken == null) modifier else modifier.semantics { contentDescription = spoken })
@@ -424,7 +424,6 @@ fun RichTextLine(
                     },
                 ),
         style = style,
-        overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
         maxLines = maxLines,
         onTextLayout = { if (marks.isNotEmpty()) layout = it },
     )

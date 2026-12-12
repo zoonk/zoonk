@@ -68,6 +68,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.WholeWordsText
@@ -749,7 +750,7 @@ internal fun ScorePage(context: StatsContext) {
             )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Readout(metricPercent(score.score, locale), style = MaterialTheme.typography.headlineLarge)
-            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            ReadingText(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
         ScoreChart(score)
     }

@@ -84,6 +84,7 @@ import com.zoonk.android.feature.onboarding.pastedMaterial
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.forEditing
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.flow.collectLatest
@@ -194,7 +195,7 @@ fun GoalBox(
                                     contentDescription = label
                                 }.charactersLeftSemantics(left),
                         readOnly = isSubmitting,
-                        textStyle = words,
+                        textStyle = words.forEditing(),
                         cursorBrush = SolidColor(colors.primary),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Go),
                         onKeyboardAction = { submit() },
@@ -203,7 +204,7 @@ fun GoalBox(
                         decorator = { field ->
                             Box(Modifier.heightIn(min = 44.dp).padding(vertical = WORDS_PADDING)) {
                                 if (value.isEmpty()) {
-                                    Text(
+                                    ReadingText(
                                         placeholder ?: stringResource(R.string.goal_box_placeholder, spokenLanguage(currentLocale())),
                                         color = colors.onSurfaceVariant,
                                         style = words,
@@ -415,7 +416,7 @@ fun QuestionPanel(
                         .submitOnEnter(state, onAsk)
                         .semantics { contentDescription = label }
                         .charactersLeftSemantics(left),
-                textStyle = words,
+                textStyle = words.forEditing(),
                 cursorBrush = SolidColor(colors.primary),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
                 onKeyboardAction = { onAsk() },
@@ -423,7 +424,7 @@ fun QuestionPanel(
                 interactionSource = interaction,
                 decorator = { field ->
                     Box(Modifier.heightIn(min = SEND_SIZE).padding(vertical = WORDS_PADDING)) {
-                        if (state.text.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = words)
+                        if (state.text.isEmpty()) ReadingText(placeholder, color = colors.onSurfaceVariant, style = words)
                         CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = countRow, words = field)
                     }
                 },
