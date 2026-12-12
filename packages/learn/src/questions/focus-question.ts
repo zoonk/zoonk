@@ -2,7 +2,7 @@ import { isFocusLost } from "../_utils/is-focus-lost";
 import { usesOnScreenKeyboard } from "./answer-field";
 
 export const QUESTION_FOCUS_CLASS =
-  "focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-[3px]";
+  "focus-visible:outline-ring/50 rounded-sm outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-solid";
 
 const ANSWER = [
   "[data-slot=answer-option]",
