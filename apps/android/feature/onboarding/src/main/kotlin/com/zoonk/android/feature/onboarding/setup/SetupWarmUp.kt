@@ -137,7 +137,8 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         val actionsVisible =
             hold.holding || startFirstLesson != null || course != null || skip != null || retry != null ||
                 (!failed && quiz.canShowQuiz && ((quiz.showingProgress && !beside) || quiz.hasNext))
-        PageActions(hold, visible = actionsVisible) {
+        // Try again after a failed start must not reopen the wait whose questions already arrived.
+        PageActions(hold.takeUnless { it.over }, visible = actionsVisible) {
             when {
                 hold.holding -> {
                     hold.MainAction(hold::moveOn)
