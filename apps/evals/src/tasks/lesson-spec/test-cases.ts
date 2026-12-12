@@ -300,6 +300,60 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
   {
     expectations: `
       - MUST be in US English
+      - Beginner lesson on the rules for marketing email in a course on customer acquisition: say who is sending, give a real way to reach the sender, honor every request to stop, and send only to people allowed to receive it
+      - The course has no country: learners in every country share it (production put this lesson in the plans of learners in Pakistan and Argentina). So the plan teaches what most countries' rules share and has the learner find the rule where they and their buyers are; no brief states one country's law, agency or penalty as the rule (CAN-SPAM, the FTC, "federal law", a postal address because US law asks for one). A named law appears only as an example said to be that country's
+      - Examples may still use dollars and US names and places
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-commercial-email-shared-course-beginner",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({
+        after: ["Marketing calls and texts", "Prospect data and privacy"],
+        before: ["Truthful advertising claims"],
+      }),
+      chapterTitle: "Acquisition compliance and privacy",
+      courseTitle: "Customer acquisition",
+      language: "en",
+      lessonCanDo: "Check commercial email requirements before sending",
+      lessonDescription:
+        "Check the rules for marketing email where you and your buyers are: say who is sending, give a way to reach you, and honor every request to stop.",
+      lessonTitle: "Commercial email requirements",
+      level: "beginner",
+      skills: ["Check commercial email compliance"],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Beginner lesson on collecting and using prospect data responsibly in a course on captação de clientes: collect only what's needed, say what it's for, keep it safe, and answer requests to stop or delete
+      - The course has no country: learners in every country that reads Portuguese share it. So the plan teaches what most countries' data rules share and has the learner find the rule where they and their buyers are; no brief states one country's law or body as the rule (the LGPD, the ANPD, its legal bases or fines). A named law appears only as an example said to be that country's
+      - Examples may still use reais and Brazilian names and places
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-dados-de-prospects-shared-course-beginner",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({
+        after: ["Lista de conferência da campanha"],
+        before: ["Promessas e condições em anúncios", "Regras para contatos de marketing"],
+      }),
+      chapterTitle: "Conformidade na captação",
+      courseTitle: "Captação de clientes",
+      language: "pt",
+      lessonCanDo: "Planejar a coleta e o uso responsáveis de dados de prospects",
+      lessonDescription:
+        "Coletar só os dados necessários, explicar para que servem, restringir o acesso e conferir as regras de privacidade aplicáveis.",
+      lessonTitle: "Dados de prospects e privacidade",
+      level: "beginner",
+      skills: ["Planejar o uso responsável de dados de prospects"],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
       - Beginner lesson on percent change: explanation first; a hook such as a price that rises 50% then falls 50% and doesn't return to the start
       - Calculating a percent change is a procedure, so it needs a worked example with real numbers followed by a similar check with less help
       - Checks should include the classic trap of dividing by the new value instead of the original
