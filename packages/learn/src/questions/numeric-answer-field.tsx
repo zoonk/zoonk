@@ -109,8 +109,8 @@ function EntryNote({
   );
 }
 
-function describeField(ids: Record<"hint" | "rule" | "unit", string | false>): string | undefined {
-  return [ids.unit, ids.rule, ids.hint].filter(Boolean).join(" ") || undefined;
+function describeField(...ids: (string | false | null)[]) {
+  return ids.filter(Boolean).join(" ") || undefined;
 }
 
 function isDegreeSuffix(unit: NumericUnit | null) {
@@ -237,16 +237,25 @@ export function NumericAnswerField({
   const showsDegree = isDegreeSuffix(unit);
   const showsRule = hasRule && !invalid;
 
-  const describedBy = describeField({
-    hint: invalid && hintId,
-    rule: showsRule && ruleId,
-    unit: addon !== null && unitId,
-  });
+  const describedBy = describeField(addon && unitId, showsRule && ruleId, invalid && hintId);
 
   function changeText(next: string) {
     setText(next);
     setInvalid(false);
     onChange?.(parseEntryAnswer({ entry, locale, text: next }));
+  }
+
+  function edit(input: HTMLInputElement) {
+    const next = read(input.value);
+
+    if (next === text && input.value !== displayed && input.selectionStart !== input.value.length) {
+      const caret = /^[-+−]/u.test(text) ? 1 : 0;
+      input.value = displayed;
+      input.setSelectionRange(caret, caret);
+      return;
+    }
+
+    changeText(next);
   }
 
   function submit() {
@@ -303,7 +312,7 @@ export function NumericAnswerField({
           id={inputId}
           // A phone's decimal keypad has no slash, so a fraction box opens the full keyboard.
           inputMode={entry?.kind === "fraction" ? "text" : "decimal"}
-          onChange={(event) => changeText(read(event.target.value))}
+          onChange={(event) => edit(event.currentTarget)}
           onKeyDown={ignoreHeldEnter}
           placeholder={labelledBy ? t("Your answer") : undefined}
           readOnly={locked}

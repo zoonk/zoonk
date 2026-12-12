@@ -40,6 +40,14 @@ describe(moneyField, () => {
     expect(field.displayed).toBe("−R$\u00A080");
     expect(parseEntryAnswer({ entry: null, locale: "pt", text })).toBe(-80.5);
 
+    for (const input of ["−R$80", "−$\u00A080", "−R\u00A080"]) {
+      expect(field.read(input)).toBe("-80");
+    }
+
+    expect(field.read("−R7$\u00A080")).toBe("-780");
+    expect(field.read("−R90")).toBe("-90");
+    expect(field.read("-1,234")).toBe("-1,234");
+
     const sign = moneyField("-", unit, "en");
 
     expect(sign.read(sign.displayed.slice(0, -1))).toBe("");

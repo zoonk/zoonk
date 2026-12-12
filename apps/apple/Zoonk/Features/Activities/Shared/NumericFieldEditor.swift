@@ -32,7 +32,7 @@ struct NumericFieldText {
     let edit = TextEdit(from: displayed, to: input)
     let sign = raw.prefix(Self.signLength(raw))
     let digits = raw.dropFirst(sign.count)
-    if edit.removed.count == 1, edit.inserted.isEmpty, edit.after.count == digits.count {
+    if digits.isEmpty, edit.removed.count == 1, edit.inserted.isEmpty {
       return String(digits)
     }
     return String(sign.prefix(edit.before.count)) + edit.inserted + digits.suffix(edit.after.count)
@@ -40,6 +40,9 @@ struct NumericFieldText {
 
   fileprivate func caret(after input: String, in formatted: String) -> String.Index {
     let edit = TextEdit(from: displayed, to: input)
+    if edit.inserted.isEmpty, formatted == displayed {
+      return formatted.index(formatted.startIndex, offsetBy: Self.signLength(formatted))
+    }
     if edit.removed.contains(prefix), !edit.inserted.isEmpty {
       return formatted.endIndex
     }

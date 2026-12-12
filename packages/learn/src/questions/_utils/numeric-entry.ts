@@ -3,6 +3,20 @@ import { moneySignGap } from "@zoonk/utils/math-answer";
 
 export type NumericUnit = { position: "prefix" | "suffix"; symbol: string };
 
+function sharedLength(previous: string, next: string, edge: "start" | "end") {
+  const limit = Math.min(previous.length, next.length);
+
+  for (let offset = 0; offset < limit; offset += 1) {
+    const index = edge === "start" ? offset : -offset - 1;
+
+    if (previous.at(index) !== next.at(index)) {
+      return offset;
+    }
+  }
+
+  return limit;
+}
+
 export function moneyField(text: string, unit: NumericUnit | null, language: string) {
   const sign = unit?.position === "prefix" ? unit.symbol : "";
   const gap = moneySignGap({ language, sign });
@@ -21,7 +35,18 @@ export function moneyField(text: string, unit: NumericUnit | null, language: str
       return "";
     }
 
-    return input.replace(prefix, "");
+    if (!text || input.includes(prefix)) {
+      return input.replace(prefix, "");
+    }
+
+    const before = sharedLength(displayed, input, "start");
+    const after = sharedLength(displayed.slice(before), input.slice(before), "end");
+    const signLength = displayed.indexOf(prefix);
+    const keptSign = text.slice(0, Math.min(signLength, before));
+    const inserted = input.slice(before, input.length - after);
+    const keptDigits = text.slice(Math.max(signLength, text.length - after));
+
+    return keptSign + inserted + keptDigits;
   }
 
   return { addon: text ? null : unit, displayed, read };
