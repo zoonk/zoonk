@@ -35767,6 +35767,13 @@
                 "name": {
                   "type": "string"
                 },
+                "qualifyingParts": {
+                  "description": "For a subject tested only for qualification, the parts it must pass. Each minimum and maximum applies to the whole named part. A null minimum means no common threshold is stated.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QualifyingPart"
+                  }
+                },
                 "questions": {
                   "nullable": true,
                   "type": "integer",
@@ -35775,6 +35782,7 @@
                 },
                 "share": {
                   "nullable": true,
+                  "description": "The subject's share of the final score, zero when it only qualifies and null when unknown",
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1
@@ -35852,6 +35860,56 @@
           "tech"
         ],
         "description": "The goal's shared exam-area color key. Use the matching client design token."
+      },
+      "QualifyingPart": {
+        "type": "object",
+        "properties": {
+          "max": {
+            "nullable": true,
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "minimum": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PointsMinimum"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "max",
+          "minimum",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "PointsMinimum": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "points",
+              "percent"
+            ],
+            "description": "`points`, or `percent` of the test's points"
+          },
+          "value": {
+            "type": "number",
+            "description": "The least points, or percent, to reach"
+          }
+        },
+        "required": [
+          "unit",
+          "value"
+        ],
+        "additionalProperties": false
       },
       "ExamMockSummary": {
         "type": "object",
@@ -50002,6 +50060,13 @@
             "minimum": 0,
             "maximum": 1
           },
+          "qualifyingParts": {
+            "description": "For a subject tested only for qualification, the parts it must pass. Each minimum and maximum applies to the whole named part. A null minimum means no common threshold is stated.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualifyingPart"
+            }
+          },
           "questions": {
             "nullable": true,
             "description": "Questions on it in the exam, when the notice says",
@@ -50011,7 +50076,7 @@
           },
           "share": {
             "nullable": true,
-            "description": "Its share of the exam; for a qualifying test, what passing it takes",
+            "description": "The subject's share of the final score, zero when it only qualifies and null when unknown",
             "type": "number",
             "minimum": 0,
             "maximum": 1
@@ -57516,28 +57581,6 @@
         ],
         "additionalProperties": false,
         "description": "For an exam the notice scores in points: the points of the tests that count toward the result, added together, with their minimums, then each test's"
-      },
-      "PointsMinimum": {
-        "type": "object",
-        "properties": {
-          "unit": {
-            "type": "string",
-            "enum": [
-              "points",
-              "percent"
-            ],
-            "description": "`points`, or `percent` of the test's points"
-          },
-          "value": {
-            "type": "number",
-            "description": "The least points, or percent, to reach"
-          }
-        },
-        "required": [
-          "unit",
-          "value"
-        ],
-        "additionalProperties": false
       },
       "MockScoreNotes": {
         "type": "object",

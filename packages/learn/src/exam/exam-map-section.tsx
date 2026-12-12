@@ -10,6 +10,7 @@ import {
   ListGroup,
   ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
@@ -19,12 +20,13 @@ import {
   PageSectionLabel,
   PageSectionTitle,
 } from "../_components/page";
-import { useFormatShare } from "../_utils/percent";
+import { FactSegments } from "../_components/task-meta";
 import { FrequencyChip, setsApart } from "../syllabus/frequency-chip";
 import { groupSubjects } from "../syllabus/group-subjects";
 import { QuestionsSourceNote } from "../syllabus/syllabus-notes";
 import { useExamScreen } from "./exam-context";
 import { useExamQuestionCount } from "./use-exam-question-count";
+import { useSubjectScore } from "./use-subject-score";
 
 type Subject = NonNullable<ExamView["map"]>["subjects"][number];
 type Topic = Subject["topics"][number];
@@ -52,22 +54,14 @@ function TopicRow({ showFrequency, topic }: { showFrequency: boolean; topic: Top
   );
 }
 
-function useSubjectWeight() {
-  const t = useExtracted();
-  const questionCount = useExamQuestionCount();
-  const formatShare = useFormatShare();
+function SubjectScore({ subject }: { subject: Subject }) {
+  const score = useSubjectScore()(subject);
 
-  return (subject: Subject): string => {
-    if (subject.questions !== null) {
-      return questionCount(subject.questions);
-    }
-
-    if (subject.share !== null) {
-      return t("{share} of the exam", { share: formatShare(subject.share) });
-    }
-
-    return "";
-  };
+  return score.length > 0 ? (
+    <ListRowDescription>
+      <FactSegments facts={score} />
+    </ListRowDescription>
+  ) : null;
 }
 
 function SubjectRow({
@@ -80,9 +74,10 @@ function SubjectRow({
   subject: Subject;
 }) {
   const t = useExtracted();
-  const weight = useSubjectWeight();
+
+  const questionCount = useExamQuestionCount();
   const showTopicFrequency = setsApart(subject.topics);
-  const subjectWeight = weight(subject);
+  const count = subject.questions === null ? null : questionCount(subject.questions);
 
   return (
     <li>
@@ -96,10 +91,11 @@ function SubjectRow({
           <ListRowBody>
             <ListRowContent>
               <ListRowTitle>{subject.name}</ListRowTitle>
+              <SubjectScore subject={subject} />
             </ListRowContent>
             <ListRowTrailing>
               {showFrequency && <FrequencyChip frequency={subject.frequency} />}
-              {subjectWeight && <span className="font-mono text-xs">{subjectWeight}</span>}
+              {count && <span className="font-mono text-xs">{count}</span>}
             </ListRowTrailing>
           </ListRowBody>
           <FoldChevron />

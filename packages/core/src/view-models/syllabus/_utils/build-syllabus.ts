@@ -138,7 +138,11 @@ export function buildSyllabus(
   const { drafts: subjectsInScope, kind } = draftSubjects({ areas: listAreas(ordinary), notice });
   const { drafts: extraDrafts } = draftSubjects({ areas: extraAreas, notice: null });
   const drafts = [...subjectsInScope, ...extraDrafts];
-  const displayWeights = getDisplayWeights(drafts);
+
+  const displayWeights = getDisplayWeights(
+    drafts.map(({ source, weight }) => ({ share: weight, source })),
+  );
+
   const mapped = kind === "notice" && ordinary.some((skill) => skill.topics.length > 0);
   const itemArea = getItemAreas({ items, skills });
   const skillNames = new Map(skills.map((skill) => [skill.skillId, skill.name]));
@@ -228,6 +232,7 @@ export function buildSyllabus(
       matrix: [...(draft.matrix ?? [])],
       name: draft.name,
       notPlannedReason,
+      qualifyingParts: draft.qualifyingParts,
       questions: countQuestions({ draft, part: writtenPart, practice: input.writtenPractice }),
       share: draft.share,
       sharedWith: extra ? [] : getSharedWith({ areas: draft.areas, shared }),

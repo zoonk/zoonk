@@ -13,11 +13,12 @@ import {
 
 export type SubjectDraft = Pick<
   SyllabusSubject,
-  "areas" | "group" | "name" | "questions" | "share" | "source"
+  "areas" | "group" | "name" | "questions" | "share" | "qualifyingParts" | "source"
 > & {
   frequencySource?: TopicFrequencySource | null;
   matrix?: readonly string[];
   noticeShortName: string | null;
+  weight: number | null;
   /** Written-task and selected-option areas counted inside this subject. */
   partAreas?: readonly string[];
   partOf?: NoticeSubject["partOf"];
@@ -69,6 +70,7 @@ function toModule(area: string): SubjectDraft {
     share: null,
     source: "plan",
     topics: [],
+    weight: null,
   };
 }
 
@@ -81,7 +83,7 @@ function addParts({ parts, whole }: { parts: readonly SubjectDraft[]; whole: Sub
     return whole;
   }
 
-  const sum = (key: "questions" | "share") =>
+  const sum = (key: "questions" | "share" | "weight") =>
     parts.reduce<number | null>((total, part) => addCounts(total, part[key]), whole[key]);
 
   const partAreas = parts.flatMap((part) => part.areas);
@@ -90,6 +92,7 @@ function addParts({ parts, whole }: { parts: readonly SubjectDraft[]; whole: Sub
     ...whole,
     areas: [...whole.areas, ...partAreas],
     partAreas: [...(whole.partAreas ?? []), ...partAreas],
+    qualifyingParts: sum("share") === 0 ? whole.qualifyingParts : undefined,
     questions: sum("questions"),
     share: sum("share"),
     topicFrequency: new Map([
@@ -101,6 +104,7 @@ function addParts({ parts, whole }: { parts: readonly SubjectDraft[]; whole: Sub
       ...parts.flatMap((part) => part.topics.map((topic) => [topic, part.name] as const)),
     ]),
     topics: [...whole.topics, ...parts.flatMap((part) => part.topics)],
+    weight: sum("weight"),
   };
 }
 
@@ -146,12 +150,14 @@ export function draftSubjects({
         noticeShortName: subject.shortName,
         partAreas: areas.filter((area) => parts.get(area) === index),
         partOf: subject.partOf ?? null,
+        qualifyingParts: subject.qualifyingParts,
         questions: subject.questions,
         share: subject.share,
         source: "notice" as const,
         topicFrequency: subject.topicFrequency,
         topicHeadings: subject.topicHeadings,
         topics: subject.topics,
+        weight: subject.weight ?? subject.share,
         writtenSections: subject.writtenSections,
       })),
     ),

@@ -3565,13 +3565,6 @@ msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, other {# kez}}"
 
 #: src/exam/exam-map-section.tsx
-#: src/syllabus/subject-screen.tsx
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tLzh0I"
-msgid "{share} of the exam"
-msgstr "Sınavdaki payı: {share}"
-
-#: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
 msgid "From past exams"
 msgstr "Geçmiş sınavlardan"
@@ -3874,6 +3867,37 @@ msgstr "{count, plural, other {# soru}}"
 msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "Soru sayısı"
+
+#: src/exam/use-subject-score.ts
+msgctxt "QRfeh-"
+msgid "Minimum to pass: {share} of the points"
+msgstr "Geçmek için gereken minimum puan oranı: {share}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "B96Fmq"
+msgid "Minimum to pass: {minimum}"
+msgstr "Geçmek için gereken minimum: {minimum}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "76yuN2"
+msgid "Minimum to pass: {minimum} of {max}"
+msgstr "Geçmek için gereken minimum: {minimum} / {max}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "uvK70I"
+msgid "Pass required"
+msgstr "Geçmek şart"
+
+#: src/exam/use-subject-score.ts
+#: src/mock/mock-result-points.tsx
+msgctxt "8Qf9bm"
+msgid "Doesn't count toward the total"
+msgstr "Toplam puana eklenmez"
+
+#: src/exam/use-subject-score.ts
+msgctxt "FX6NJh"
+msgid "{share} of your final score"
+msgstr "Final puana katkı: {share}"
 
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
@@ -8674,11 +8698,6 @@ msgid "About {correct} of {total}"
 msgstr "Yaklaşık {correct} / {total}"
 
 #: src/mock/mock-result-points.tsx
-msgctxt "8Qf9bm"
-msgid "Doesn't count toward the total"
-msgstr "Toplam puana eklenmez"
-
-#: src/mock/mock-result-points.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "Nesnel testlerin toplamı"
@@ -12907,21 +12926,6 @@ msgstr "{count, plural, one {# sürüm} other {# sürüm}}"
 msgctxt "5m07cc"
 msgid "Your answers"
 msgstr "Cevapların"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "QRfeh-"
-msgid "Minimum to pass: {share} of the points"
-msgstr "Geçmek için gereken minimum puan oranı: {share}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "B96Fmq"
-msgid "Minimum to pass: {minimum}"
-msgstr "Geçmek için gereken minimum: {minimum}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "76yuN2"
-msgid "Minimum to pass: {minimum} of {max}"
-msgstr "Geçmek için gereken minimum: {minimum} / {max}"
 
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"

@@ -12,7 +12,21 @@ const GAP_BY_STATE: Record<Exclude<MasteryState, "new">, number> = {
  */
 const RECALLED_STABILITY_DAYS = 1;
 
-export const FOCUS_WEIGHT_FACTOR = 2;
+const FOCUS_WEIGHT_FACTOR = 2;
+
+export function getSteerFactor({
+  focused,
+  reduced,
+}: {
+  focused?: boolean;
+  reduced?: boolean;
+}): number {
+  if (focused) {
+    return FOCUS_WEIGHT_FACTOR;
+  }
+
+  return reduced ? 1 / FOCUS_WEIGHT_FACTOR : 1;
+}
 
 /** How a recent mock missed a topic the plan hasn't taught yet: `shortPart` when its part fell under its minimum. */
 export type MockMiss = "missed" | "shortPart";

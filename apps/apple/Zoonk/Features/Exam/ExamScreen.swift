@@ -962,24 +962,24 @@ private struct ExamMapSubjectRow: View {
             FrequencyChip()
           }
 
-          weight
+          if let questions = subject.questions {
+            Text(
+              "\(questions) questions", tableName: "Exam",
+              comment: "[assessment-count] The number of questions in an exam or a mock exam.")
+          }
         }
       } label: {
-        Text(subject.name)
+        VStack(alignment: .leading, spacing: 4) {
+          Text(subject.name)
+          let score = subjectScore(share: subject.share, qualifyingParts: subject.qualifyingParts)
+          if !score.isEmpty {
+            FactSegments(score)
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
       }
       .monospacedDigit()
-    }
-  }
-
-  @ViewBuilder private var weight: some View {
-    if let questions = subject.questions {
-      Text(
-        "\(questions) questions", tableName: "Exam",
-        comment: "[assessment-count] The number of questions in an exam or a mock exam.")
-    } else if let share = subject.share {
-      Text(
-        "\(share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) of the exam",
-        tableName: "Exam", comment: "A subject's weight")
     }
   }
 }

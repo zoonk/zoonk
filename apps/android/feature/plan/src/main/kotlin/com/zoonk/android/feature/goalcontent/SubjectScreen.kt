@@ -61,7 +61,6 @@ import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -295,7 +294,8 @@ private fun SubjectHero(
             style = MaterialTheme.typography.headlineMedium,
         )
 
-        (if (written != null) writtenFacts(written) else subjectLead(syllabus, subject))
+        val info = if (written != null) writtenFacts(written) else subjectLead(syllabus, subject)
+        (info + subjectScore(subject.share, subject.qualifyingParts))
             .takeIf { it.isNotEmpty() }
             ?.let { Facts(it) }
         listOfNotNull(knownLine(subject), alsoInLine(syllabus.sharedExams, subject.sharedWith)).forEach {
@@ -306,7 +306,6 @@ private fun SubjectHero(
     }
 }
 
-/** A written test's own facts, as its notice states them: "2 questions · 3 hr 30 min · 50% of the score". */
 @Composable
 private fun writtenFacts(written: WrittenPracticeSubjectsInner): List<String> {
     val locale = currentLocale()
@@ -314,14 +313,12 @@ private fun writtenFacts(written: WrittenPracticeSubjectsInner): List<String> {
     return listOfNotNull(
         questions?.let { pluralStringResource(R.plurals.goalcontent_written_questions, it, it) },
         written.minutes?.let { formatMinutes(it.toInt(), locale) },
-        written.share?.let { stringResource(R.string.goalcontent_share_of_exam, formatPercent(it, locale)) },
     )
 }
 
 @Composable
 internal fun factsStyle() = MaterialTheme.zoonkType.data
 
-/** What used to sit over the name leads its facts: its area, where it comes from when that's news, and its weight. */
 @Composable
 private fun subjectLead(
     syllabus: PathSyllabus,
@@ -347,16 +344,7 @@ private fun subjectLead(
                 null
             }
         }
-    val questions = subject.questions
-    val share = subject.share
-    // Details names the questions; the exam's share shows only where there are none.
-    val weight =
-        if ((questions == null || questions <= 0) && share != null) {
-            stringResource(R.string.goalcontent_share_of_exam, formatPercent(share, currentLocale()))
-        } else {
-            null
-        }
-    return listOfNotNull(kind, weight)
+    return if (subject.qualifyingParts.isNullOrEmpty()) listOfNotNull(kind) else emptyList()
 }
 
 @Composable
