@@ -87,10 +87,6 @@ export async function reopenRunClock({
   run: LearningEvent;
   userId: string;
 }): Promise<ReopenedRun | RefusedStart> {
-  if (!claim && !getRunStudySessionId(run)) {
-    return { clockId: null, run };
-  }
-
   return writeLearnerChange<ReopenedRun | RefusedStart>({ userId }, async (tx) => {
     const usage = await claimStart({ claim, tx });
 

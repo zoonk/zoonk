@@ -35,6 +35,7 @@ import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunQuestion
 import com.zoonk.android.feature.practice.SaveErrorText
+import com.zoonk.android.feature.practice.TrackQuestionTime
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
 import com.zoonk.android.feature.practice.checked
@@ -119,6 +120,7 @@ internal fun QuestionBlockContent(
 ) {
     val loaded by viewModel.block.collectShown()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
+    TrackQuestionTime(viewModel.questionClock)
     val close = viewModel::close
 
     BackHandler(onBack = close)

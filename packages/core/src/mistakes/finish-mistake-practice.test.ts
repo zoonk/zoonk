@@ -205,7 +205,7 @@ describe(finishMistakePractice, () => {
     const replay = await finishMistakePractice({ answerIds: [first], timeZone: "UTC" });
 
     expect(replay).toMatchObject({
-      result: { brainPower: 12, correct: 3, seconds: 61, total: 3 },
+      result: { brainPower: 12, correct: 3, seconds: 3, total: 3 },
       status: "ready",
     });
 
@@ -217,7 +217,7 @@ describe(finishMistakePractice, () => {
       brainPowerEarned: 12,
       correctAnswers: 3,
       lessonsCompleted: 1,
-      timeSpentSeconds: 61,
+      timeSpentSeconds: 3,
     });
   });
 

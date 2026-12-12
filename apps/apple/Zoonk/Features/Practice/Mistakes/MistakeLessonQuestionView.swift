@@ -39,6 +39,7 @@ struct MistakeLessonQuestionView: View {
   @State private var pressedWithFocus: PracticeFocus?
   @State private var grade: MistakePracticeGrade?
   @State private var failures = 0
+  @State private var openedAt = Date.now
   @State private var shownAt = Date.now
   @State private var isExplaining = false
   @State private var dispute: SpokenTakeDispute?
@@ -159,7 +160,7 @@ struct MistakeLessonQuestionView: View {
 
   private var canCheck: Bool {
     !speechChecking && state.phase == .playing
-      && replay.step.canCheck(state.currentAnswer, openedAt: shownAt)
+      && replay.step.canCheck(state.currentAnswer, openedAt: openedAt)
   }
 
   var body: some View {
@@ -213,6 +214,7 @@ struct MistakeLessonQuestionView: View {
       answer: state.currentAnswer,
       verdict: state.countedVerdict(replay.step.id).map(SoundCue.verdict)
     )
+    .trackQuestionTime($shownAt)
     .onChange(of: grade) { _, grade in
       if grade != nil, pressedWithFocus != nil {
         focuses?.move(to: .next)

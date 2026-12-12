@@ -31,6 +31,7 @@ import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.Graded
+import com.zoonk.android.feature.practice.QuestionClock
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunControls
 import com.zoonk.android.feature.practice.RunPhase
@@ -146,7 +147,7 @@ class MistakePracticeViewModel(
     choices: TodayChoices,
     private val sessions: SessionSource,
     private val saved: SavedStateHandle,
-    private val now: () -> Long = SystemClock::elapsedRealtime,
+    now: () -> Long = SystemClock::elapsedRealtime,
     /** A study block's run ends as the goal's other tasks do, on what comes next. */
     val leadsOn: Boolean = false,
     /** Where "I said it right" goes. */
@@ -178,7 +179,9 @@ class MistakePracticeViewModel(
     private var closeWhenEnded = false
     private var leaveWhenChecked = false
 
-    private var shownAt = now()
+    internal val clock = QuestionClock(now)
+    private val now = clock::durationMs
+    private var shownAt = clock.durationMs()
     private var sent: Submission? = null
 
     private val attempts = mutableMapOf<Int, UUID>()

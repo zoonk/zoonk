@@ -43,6 +43,7 @@ import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunQuestion
+import com.zoonk.android.feature.practice.TrackQuestionTime
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
 import com.zoonk.android.feature.practice.checked
@@ -102,6 +103,7 @@ fun MistakePracticeScreen(
                 takes = app.spokenTakes,
             )
         }
+    TrackQuestionTime(viewModel.clock)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
 

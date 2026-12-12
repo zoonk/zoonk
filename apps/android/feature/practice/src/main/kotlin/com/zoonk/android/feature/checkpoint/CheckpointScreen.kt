@@ -62,6 +62,7 @@ import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
+import com.zoonk.android.feature.practice.TrackQuestionTime
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
@@ -153,6 +154,7 @@ fun CheckpointScreen(
         ) { CheckpointViewModel(blockId, app.checkpoints) }
     val duel by viewModel.duel.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
+    TrackQuestionTime(viewModel.questionClock)
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
     BackHandler(onBack = viewModel::close)

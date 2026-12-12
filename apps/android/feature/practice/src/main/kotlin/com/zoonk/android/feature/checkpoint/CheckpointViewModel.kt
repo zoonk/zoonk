@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.practice.QuestionClock
 import com.zoonk.android.feature.practice.block.isStaleBlock
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.TranscriptLine
@@ -29,7 +30,7 @@ data class Duel(
 class CheckpointViewModel(
     private val blockId: UUID,
     private val store: CheckpointStore,
-    private val now: () -> Long = SystemClock::elapsedRealtime,
+    now: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel() {
     private val mutableDuel = MutableStateFlow<Duel?>(null)
     val duel: StateFlow<Duel?> = mutableDuel.asStateFlow()
@@ -40,7 +41,7 @@ class CheckpointViewModel(
 
     val checkpoint get() = store.checkpoints[blockId]
 
-    private var shownAt = now()
+    internal val questionClock = QuestionClock(now)
     private var sent: Answer? = null
     private var finishing: Job? = null
 
@@ -48,7 +49,7 @@ class CheckpointViewModel(
     fun begin(checkpoint: Checkpoint) {
         if (mutableDuel.value != null || this.checkpoint.freshState.value !is LoadState.Loaded) return
         mutableDuel.value = Duel(checkpoint.read(), DuelState.of(checkpoint))
-        shownAt = now()
+        questionClock.restart()
     }
 
     fun select(answer: Answer?) = update { if (it.pending || it.feedback != null) it else it.copy(selected = answer) }
@@ -61,7 +62,7 @@ class CheckpointViewModel(
         sent = answer
 
         viewModelScope.launch {
-            val duration = min(MAX_ANSWER_MS, now() - shownAt)
+            val duration = min(MAX_ANSWER_MS, questionClock.durationMs())
             when (val result = store.answer(current.read.checkpoint, question.itemId, answer, duration)) {
                 is MutationResult.Done -> {
                     sent = null
@@ -84,7 +85,7 @@ class CheckpointViewModel(
         val current = mutableDuel.value ?: return
         if (current.state.feedback == null && current.state.current(current.read) != null) return
         update { it.copy(feedback = null) }
-        shownAt = now()
+        questionClock.restart()
         if (current.state.score(current.read).done) finish()
     }
 
@@ -126,7 +127,7 @@ class CheckpointViewModel(
             val loaded = (checkpoint.state.value as? LoadState.Loaded)?.value ?: return@launch
             sent = null
             mutableDuel.value = Duel(loaded.read(), DuelState.of(loaded))
-            shownAt = now()
+            questionClock.restart()
         }
     }
 

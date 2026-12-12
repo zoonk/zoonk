@@ -52,16 +52,25 @@ export async function lockRunBlock({
   const askedRedoBlockId = getString(run.contentIds, "askedRedoBlockId");
 
   const studySessionId = getRunStudySessionId(run);
+  // A run opened outside the session can predate its block.
+  const bound = studySessionId && getString(run.contentIds, "clockBlockId");
+
+  const owner =
+    bound && studySessionId
+      ? { id: bound, sessionId: studySessionId }
+      : { startedAt: { lte: run.startedAt } };
+
   const lesson = { kind: "learn", lessonId, session: { userId }, status: "active" } as const;
   const include = { session: { include: STUDY_SESSION_INCLUDE } };
 
-  const ofStop = askedRedoBlockId
-    ? null
-    : await tx.studySessionBlock.findFirst({
-        include,
-        orderBy: { startedAt: "desc" },
-        where: { ...lesson, stop: { set: { finishedAt: null }, status: "todo" } },
-      });
+  const ofStop =
+    askedRedoBlockId || bound
+      ? null
+      : await tx.studySessionBlock.findFirst({
+          include,
+          orderBy: { startedAt: "desc" },
+          where: { ...lesson, stop: { set: { finishedAt: null }, status: "todo" } },
+        });
 
   const found =
     ofStop ??
@@ -74,8 +83,8 @@ export async function lockRunBlock({
           ? { id: askedRedoBlockId, payload: { equals: "asked", path: ["returning"] } }
           : {
               ...(studySessionId && { sessionId: studySessionId }),
-              startedAt: { lte: run.startedAt },
-              stop: null,
+              ...owner,
+              ...(!bound && { stop: null }),
             }),
       },
     }));
@@ -89,7 +98,7 @@ export async function lockRunBlock({
       where: {
         ...lesson,
         completedAt: { gte: run.startedAt },
-        startedAt: { lte: run.startedAt },
+        ...owner,
         status: "completed",
         ...(askedRedoBlockId && { id: askedRedoBlockId }),
       },

@@ -81,6 +81,7 @@ struct QuestionBlockScreen: View {
 }
 
 struct QuestionBlockView: View {
+  @Environment(\.scenePhase) private var scenePhase
   @Bindable var run: QuestionBlockRun
   let sessionId: String
   var onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)?
@@ -135,6 +136,9 @@ struct QuestionBlockView: View {
           answer: run.draft,
           verdict: checked(phase).flatMap(\.verdict.sound))
       }
+    }
+    .onChange(of: scenePhase, initial: true) { _, phase in
+      run.setActive(phase == .active)
     }
     .onChange(of: phase) { _, phase in
       if case .finished(let completion) = phase {
@@ -532,5 +536,36 @@ private struct BlockFinishedView: View {
 
     Story(
       beats: moment?.storyBeats() ?? [], goalID: moment?.goalId, live: true, onDone: close)
+  }
+}
+
+struct QuestionPause {
+  private var pausedAt: Date?
+
+  mutating func setActive(_ active: Bool, start: inout Date, now: Date) {
+    if !active {
+      pausedAt = pausedAt ?? now
+    } else if let pausedAt {
+      start.addTimeInterval(max(0, now.timeIntervalSince(max(start, pausedAt))))
+      self.pausedAt = nil
+    }
+  }
+}
+
+private struct TrackQuestionTime: ViewModifier {
+  @Environment(\.scenePhase) private var scenePhase
+  @Binding var start: Date
+  @State private var pause = QuestionPause()
+
+  func body(content: Content) -> some View {
+    content.onChange(of: scenePhase, initial: true) { _, phase in
+      pause.setActive(phase == .active, start: &start, now: .now)
+    }
+  }
+}
+
+extension View {
+  func trackQuestionTime(_ start: Binding<Date>) -> some View {
+    modifier(TrackQuestionTime(start: start))
   }
 }

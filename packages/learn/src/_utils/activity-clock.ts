@@ -1,10 +1,4 @@
-import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-limits";
-
-/**
- * Time spent writing: from the first keystroke, only while the page is in view, bounded to what the
- * server accepts. It reads `performance.now()`, a clock a change to the device's time can't move.
- */
-export function createWritingClock() {
+export function createActivityClock(maxMs: number) {
   let total = 0;
   let since: number | null = null;
   let started = false;
@@ -12,7 +6,7 @@ export function createWritingClock() {
   return {
     durationMs: () => {
       const running = since === null ? 0 : performance.now() - since;
-      return Math.round(Math.min(MAX_WRITING_MS, Math.max(0, total + running)));
+      return Math.round(Math.min(maxMs, Math.max(0, total + running)));
     },
     hidden: () => {
       if (since !== null) {
@@ -25,7 +19,7 @@ export function createWritingClock() {
       since = null;
       started = false;
     },
-    typed: ({ visible }: { visible: boolean }) => {
+    start: ({ visible }: { visible: boolean }) => {
       started = true;
 
       if (visible) {
