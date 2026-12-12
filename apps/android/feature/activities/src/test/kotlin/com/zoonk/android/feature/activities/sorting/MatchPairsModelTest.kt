@@ -1,9 +1,12 @@
 package com.zoonk.android.feature.activities.sorting
 
 import com.zoonk.android.feature.activities.assignmentAnswer
-import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.links
+import com.zoonk.android.feature.activities.linksAnswer
+import com.zoonk.android.feature.questions.MAX_MATCH_MISSES
 import com.zoonk.android.feature.questions.MatchSide
 import com.zoonk.android.feature.questions.MatchSpot
+import com.zoonk.android.feature.questions.MatchTry
 import com.zoonk.android.feature.questions.MatchWork
 import com.zoonk.android.feature.questions.tap
 import com.zoonk.api.ApiJson
@@ -40,7 +43,7 @@ class MatchPairsModelTest {
     }
 
     @Test
-    fun answersOnceEveryPairIsMatchedWithTheFirstTries() {
+    fun answersOnceEveryPairIsMatchedAndKeepsRepeatedMissesInOrder() {
         val (left, right) = columns
         val goesWith = { l: Int, r: Int -> left[l].id == right[r].id }
 
@@ -49,20 +52,36 @@ class MatchPairsModelTest {
             id: String,
         ) = tap(MatchSpot(side, (if (side == MatchSide.Left) left else right).indexOfFirst { it.id == id }), goesWith)
 
-        val partial = MatchWork().pick(MatchSide.Left, "a").pick(MatchSide.Right, "a")
+        val partial = MatchWork().pick(MatchSide.Left, "b").pick(MatchSide.Right, "a")
         val done =
             partial
-                .pick(MatchSide.Right, "a")
-                .pick(MatchSide.Left, "b")
+                .pick(MatchSide.Right, "c")
                 .pick(MatchSide.Right, "c")
                 .pick(MatchSide.Right, "b")
                 .pick(MatchSide.Left, "c")
                 .pick(MatchSide.Right, "c")
+                .pick(MatchSide.Left, "a")
+                .pick(MatchSide.Right, "a")
 
         assertNull(matchAnswer(left, right, partial))
-        val answer = assignmentAnswer(mapOf("a" to "a", "b" to "c", "c" to "c"))
-        assertEquals(answer, matchAnswer(left, right, done))
-        assertEquals(done.pairs, workFromAnswer(left, right, answer.assignmentPairs).pairs)
-        assertEquals(done.firstTries, workFromAnswer(left, right, answer.assignmentPairs).firstTries)
+        val tried = linksAnswer(listOf("b" to "a", "b" to "c", "b" to "c", "c" to "c", "a" to "a", "b" to "b"))
+        assertEquals(tried, matchAnswer(left, right, done))
+        val restored = workFromAnswer(left, right, tried)
+        assertEquals(done.pairs, restored.pairs)
+        assertEquals(done.misses, restored.misses)
+
+        val legacy = assignmentAnswer(mapOf("a" to "a", "b" to "a", "c" to "c"))
+        assertEquals(restored.copy(misses = done.misses.take(1)), workFromAnswer(left, right, legacy))
+    }
+
+    @Test
+    fun capsOnlyWrongTriesAndKeepsACleanBoardAsAnAssignment() {
+        val (left, right) = columns
+        val solution = mapOf("c" to "c", "a" to "a", "b" to "b")
+        val clean = MatchWork(pairs = solvedRows(left, right).toMap())
+        assertEquals(assignmentAnswer(solution), matchAnswer(left, right, clean))
+
+        val work = clean.copy(misses = List(MAX_MATCH_MISSES) { MatchTry(1, 1) } + MatchTry(1, 0))
+        assertEquals(List(MAX_MATCH_MISSES) { "a" to "c" } + solution.toList(), matchAnswer(left, right, work).links)
     }
 }

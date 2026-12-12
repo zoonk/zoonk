@@ -31,6 +31,8 @@ import kotlinx.serialization.SerializationException
 typealias AnswerCorrection = LessonStepCheckResultCorrectionsInner
 typealias AnswerKeyPoint = LessonStepCheckResultKeyPointsInner
 
+private const val MAX_MATCH_COLUMNS_MISTAKES = 50
+
 /** A learner's answer to one screen. A hook's guess is never sent: it isn't graded. */
 @Immutable
 @Serializable
@@ -154,7 +156,7 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
             LessonStepAnswer.LessonStepAnswerMatchColumnsValue(
                 LessonStepAnswerMatchColumns(
                     LessonStepAnswerMatchColumns.Kind.MATCH_COLUMNS,
-                    mistakes.toLong(),
+                    mistakes.coerceAtMost(MAX_MATCH_COLUMNS_MISTAKES).toLong(),
                     pairs.map { (left, right) -> LessonStepAnswerMatchColumnsUserPairsInner(left, right) },
                 ),
             )

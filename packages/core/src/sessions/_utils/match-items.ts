@@ -1,6 +1,7 @@
 import { type Item } from "@zoonk/db";
 import { readStoredItem } from "../../library/items/_utils/read-stored-item";
 import { type parseItemContent } from "../../library/items/item-content";
+import { matchCredit } from "../../player/contracts/match-credit";
 import { type MatchAnswer, type QuestionAnswer } from "../contract";
 import { getShownOrder } from "./shown-order";
 
@@ -60,63 +61,63 @@ function describePairs({ item, rights }: { item: MatchItem; rights: readonly num
     .join("; ");
 }
 
-function describeMisses({
+function matchTries({
   item,
   misses,
   order,
 }: {
   item: MatchItem;
-  misses: NonNullable<MatchAnswer["misses"]>;
+  misses: MatchAnswer["misses"];
   order: readonly number[];
 }) {
-  return misses
-    .flatMap((miss) => {
-      const left = item.content.pairs[miss.left];
-      const rightIndex = order[miss.right];
-      const right = item.content.pairs[rightIndex ?? -1];
-      return left && right && miss.left !== rightIndex ? [`${left.left} → ${right.right}`] : [];
-    })
-    .join("; ");
+  return misses?.flatMap((miss) => {
+    const picked = item.content.pairs[miss.left];
+    const rightIndex = order[miss.right];
+    const confusedWith = item.content.pairs[rightIndex ?? -1];
+    return picked && confusedWith && miss.left !== rightIndex ? [{ confusedWith, picked }] : [];
+  });
 }
 
-function describeMatchAnswer({
-  answer,
-  item,
-  order,
-  picks,
-}: {
-  answer: QuestionAnswer;
-  item: MatchItem;
-  order: readonly number[];
-  picks: readonly number[];
-}) {
-  if ("matches" in answer && answer.misses !== undefined) {
-    return describeMisses({ item, misses: answer.misses, order }) || null;
-  }
-
-  return picks.length > 0 ? describePairs({ item, rights: picks }) : null;
-}
-
-/** Grade indexes against the displayed column order; mismatched answer shapes count as wrong. */
+/** Grade indexes against the displayed column order. Only a board that checked each pair can use the correction. */
 export function gradeMatch({ answer, blockId, item }: ShownMatch & { answer: QuestionAnswer }) {
   const order = getRightOrder({ blockId, item });
   const picks = "matches" in answer ? answer.matches.map((shown) => order[shown] ?? -1) : [];
 
-  const isCorrect =
-    "matches" in answer &&
-    (answer.misses?.length ?? 0) === 0 &&
-    picks.length === item.content.pairs.length &&
-    picks.every((pick, index) => pick === index);
+  const complete =
+    picks.length === item.content.pairs.length && picks.every((pick, index) => pick === index);
+
+  const misses = "matches" in answer ? answer.misses : undefined;
+  const tries = matchTries({ item, misses, order });
+  const mistakes = misses?.length ?? 0;
+
+  const credit = matchCredit({
+    complete: complete && tries?.length === mistakes,
+    mistakes,
+    total: item.content.pairs.length,
+  });
+
+  const first = tries?.[0];
+
+  const contrast = first
+    ? `${first.picked.left} → ${first.picked.right} · ${first.confusedWith.left} → ${first.confusedWith.right}`
+    : item.content.reason;
+
+  const explanation = credit ? `${credit.count} · ${contrast}` : contrast;
+
+  const attempted = tries
+    ? tries.map(({ picked, confusedWith }) => `${picked.left} → ${confusedWith.right}`).join("; ")
+    : picks.length > 0 && describePairs({ item, rights: picks });
 
   return {
     correctAnswer: { matches: getMatchKey({ blockId, item }) },
-    explanation: item.content.reason,
-    isCorrect,
+    correction: credit?.score,
+    explanation,
+    isCorrect: complete && mistakes === 0,
     recorded: answer,
     snapshot: {
-      answer: describeMatchAnswer({ answer, item, order, picks }),
+      answer: attempted || null,
       correctAnswer: describePairs({ item, rights: order.map((_, index) => index) }),
-      explanation: item.content.reason,
+      explanation,
       format: item.format,
       misconception: null,
       question: item.content.question,

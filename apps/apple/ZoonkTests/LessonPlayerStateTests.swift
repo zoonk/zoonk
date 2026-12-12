@@ -935,6 +935,23 @@ final class LessonPlayerStateTests: XCTestCase {
 }
 
 final class LessonGradingTests: XCTestCase {
+  func testMatchColumnsCreditsOneCorrectionOnlyOnTheWholeBoard() throws {
+    let pairs = ["uno", "dos", "tres", "cuatro", "cinco"].enumerated().map {
+      LessonAnswer.Pair(left: $0.element, right: String($0.offset + 1))
+    }
+    let json = String(decoding: try JSONEncoder().encode(["pairs": pairs]), as: UTF8.self)
+    let step = try step(language("match", kind: "matchColumns", content: json))
+    func grade(_ answer: [LessonAnswer.Pair], mistakes: Int) -> LocalGrade? {
+      LessonGrading.grade(.matchColumns(userPairs: answer, mistakes: mistakes), step: step)
+    }
+
+    let corrected = grade(pairs.reversed(), mistakes: 1)
+    XCTAssertEqual(corrected?.isCorrect, true)
+    XCTAssertEqual(corrected?.feedback, "4/5")
+    XCTAssertEqual(grade(pairs, mistakes: 2)?.isCorrect, false)
+    XCTAssertEqual(grade(pairs.dropLast() + [pairs[0]], mistakes: 1)?.isCorrect, false)
+  }
+
   func testArrangedWordsIgnorePunctuationAndCase() throws {
     let step = try step(reading)
 

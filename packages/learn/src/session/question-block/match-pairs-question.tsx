@@ -43,8 +43,15 @@ export function MatchPairsQuestion({
   const listRef = useRef<HTMLDivElement>(null);
   const text = (side: MatchSide, index: number) => (side === "left" ? left : right)[index] ?? "";
 
+  function correction(side: MatchSide, card: number) {
+    const index = side === "left" ? card : (answerKey?.indexOf(card) ?? -1);
+    const partner = answerKey?.[index];
+    return partner === undefined ? null : `${text("left", index)} → ${text("right", partner)}`;
+  }
+
   const board = useMatchBoard({
     disabled,
+    explainMiss: (attempt, side) => spoken.inline(correction(side, attempt[side]) ?? ""),
     isPair: answerKey ? (attempt) => answerKey[attempt.left] === attempt.right : undefined,
     leftCount: left.length,
     onChange: (matches) => onChange(matches ? { matches } : null),
@@ -58,6 +65,11 @@ export function MatchPairsQuestion({
     rightCount: right.length,
     say: (side, index) => spoken.inline(text(side, index)),
   });
+
+  const note =
+    board.missed && board.selected && !board.solved
+      ? correction(board.selected.side, board.selected.index)
+      : null;
 
   useFocusMainActionWhenComplete({ complete: board.complete, containerRef: listRef });
 
@@ -73,6 +85,11 @@ export function MatchPairsQuestion({
         rightCount={right.length}
         solved={board.solved}
       />
+      {note && (
+        <div className="text-foreground mt-3 text-sm leading-relaxed">
+          <ItemLine text={note} />
+        </div>
+      )}
       <p aria-live="polite" className="sr-only">
         {board.announcement}
       </p>

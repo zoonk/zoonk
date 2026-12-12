@@ -2,7 +2,7 @@ export type ReviewRating = "again" | "hard" | "good" | "easy";
 
 export type GradedAnswer = {
   isCorrect: boolean;
-  /** Partial credit from 0 to 1 for typed or spoken answers graded one key point at a time. */
+  /** Credit from 0 to 1. A corrected match is not unaided recall. */
   score?: number | null;
   durationMs: number;
   /** How long this question should take; defaults to a quick question. */
@@ -23,14 +23,21 @@ const SLOW_FACTOR = 2;
 const PASSING_SCORE = 0.5;
 
 /** Uses only first answers and ignores timing; returns null for lessons with no answers. */
-export function gradeLessonAnswers(firstAnswers: readonly boolean[]): GradedAnswer | null {
+export function gradeLessonAnswers(
+  firstAnswers: readonly Pick<GradedAnswer, "isCorrect" | "score">[],
+): GradedAnswer | null {
   if (firstAnswers.length === 0) {
     return null;
   }
 
-  const score = firstAnswers.filter(Boolean).length / firstAnswers.length;
+  const right = firstAnswers.filter((answer) => answer.isCorrect);
+  const score = right.reduce((sum, answer) => sum + (answer.score ?? 1), 0) / firstAnswers.length;
 
-  return { durationMs: DEFAULT_EXPECTED_DURATION_MS, isCorrect: score >= PASSING_SCORE, score };
+  return {
+    durationMs: DEFAULT_EXPECTED_DURATION_MS,
+    isCorrect: right.length / firstAnswers.length >= PASSING_SCORE,
+    score,
+  };
 }
 
 export function rateAnswer({

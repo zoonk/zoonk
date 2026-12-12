@@ -188,6 +188,8 @@ export function readsAnswerInBlockOrder(item: SessionItem): boolean {
 }
 
 export type GradedSessionAnswer = {
+  /** Credit available only in practice that checked each pair as it was made. */
+  correction?: number;
   correctAnswer: QuestionAnswer;
   explanation: string | null;
   isCorrect: boolean;

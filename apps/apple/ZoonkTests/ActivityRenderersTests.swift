@@ -295,9 +295,46 @@ final class ActivityRenderersTests: XCTestCase {
     }
 
     let answer = try XCTUnwrap(MatchPairs.answer(pairIds: ["a", "b", "c"], progress: progress))
-    XCTAssertEqual(answer.pairs?["a"], "b")
+    XCTAssertEqual(MatchPairs.progress(from: answer).misses, [.init(from: "a", to: "b")])
     XCTAssertFalse(grade(.matchPairs, content, answer), "matching by elimination doesn't count")
     XCTAssertEqual(MatchPairs.progress(from: answer).matched.sorted(), ["a", "b", "c"])
+  }
+
+  func testMatchPairsKeepsRepeatedMissesWhenTheSamePairIsCorrected() throws {
+    let content = try content(
+      #"""
+      {"template":"matchPairs","prompt":"Match.","check":{"kind":"interaction","explanation":"x"},
+       "fields":{"pairs":[{"id":"a","left":"uno","right":"one"},{"id":"b","left":"dos","right":"two"},
+                          {"id":"c","left":"tres","right":"three"},{"id":"d","left":"cuatro","right":"four"},
+                          {"id":"e","left":"cinco","right":"five"}]}}
+      """#)
+    let fields = try content.fields(as: MatchPairsFields.self)
+    let left = MatchPairs.cards(fields, side: .left)
+    let right = MatchPairs.cards(fields, side: .right)
+    let ids = left.map(\.id)
+    let solution = ids.map { ActivityExpectedAnswer.Link(from: $0, to: $0) }
+    var tries = MatchPairs.Progress()
+    for count in 1...2 {
+      tries = MatchPairs.recordTry(tries, left: left[0], right: right[1])
+      let done = zip(left, right).reduce(tries) {
+        MatchPairs.recordTry($0, left: $1.0, right: $1.1)
+      }
+      let answer = try XCTUnwrap(MatchPairs.answer(pairIds: ids, progress: done))
+      XCTAssertEqual(
+        answer.links, Array(repeating: .init(from: "a", to: "b"), count: count) + solution)
+      XCTAssertEqual(MatchPairs.progress(from: answer), done)
+      let grade = LessonGrading.grade(
+        .activity(answer), step: LessonStep(id: "match", position: 0, content: .activity(content)),
+        gradeActivity: ActivityRenderer.matchPairs.grade)
+      XCTAssertEqual(grade?.isCorrect, count == 1)
+      XCTAssertEqual(grade?.feedback, count == 1 ? "4/5 · x" : "x")
+    }
+
+    let old = ActivityAnswer.assignment(["a": "b", "b": "b", "c": "c", "d": "d", "e": "e"])
+    XCTAssertEqual(MatchPairs.progress(from: old).misses, [.init(from: "a", to: "b")])
+    XCTAssertFalse(grade(.matchPairs, content, old))
+    XCTAssertFalse(
+      grade(.matchPairs, content, .links([.init(from: "a", to: "b")] + solution.dropLast())))
   }
 
   func testArgumentBuilderTheStrongQuoteAndReasoningAreRight() throws {

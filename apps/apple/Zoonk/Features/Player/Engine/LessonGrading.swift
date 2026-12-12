@@ -114,9 +114,16 @@ enum LessonGrading {
         return nil
       }
 
+      let isCorrect = gradeInteraction(content, answer)
+      var feedback = explanation
+      if isCorrect, content.template == ActivityRenderer.matchPairs.template,
+        answer.kind == "links",
+        let links = answer.links, let count = correctedMatch(total: links.count - 1, mistakes: 1)
+      {
+        feedback = "\(count) · \(explanation)"
+      }
       return LocalGrade(
-        isCorrect: gradeInteraction(content, answer), answerText: nil, correctAnswer: nil,
-        feedback: explanation)
+        isCorrect: isCorrect, answerText: nil, correctAnswer: nil, feedback: feedback)
     }
   }
 
@@ -283,14 +290,17 @@ enum LessonGrading {
         correctAnswer: isLessonOrder ? nil : isListening ? sentence.translation : sentence.sentence,
         feedback: sentence.explanation)
     case (.matchColumns, .matchColumns(let pairs, let mistakes)):
-      let expected = (exercise.content.pairs ?? []).map { pairKey($0.left, $0.right) }.sorted()
-      let given = pairs.map { pairKey($0.left, $0.right) }.sorted()
+      let expected = (exercise.content.pairs ?? []).map {
+        LessonAnswer.Pair(left: $0.left, right: $0.right)
+      }
 
+      let complete = pairCounts(expected) == pairCounts(pairs)
+      let credit = complete ? correctedMatch(total: expected.count, mistakes: mistakes) : nil
       return LocalGrade(
-        isCorrect: mistakes == 0 && expected == given,
+        isCorrect: (mistakes == 0 && complete) || credit != nil,
         answerText: pairs.map { "\($0.left) → \($0.right)" }.joined(separator: "; "),
         correctAnswer: nil,
-        feedback: nil)
+        feedback: credit)
     default:
       return nil
     }
@@ -302,8 +312,12 @@ enum LessonGrading {
     }.joined()
   }
 
-  private static func pairKey(_ left: String, _ right: String) -> String {
-    "\(left)\u{0}\(right)"
+  static func correctedMatch(total: Int, mistakes: Int) -> String? {
+    total >= 5 && mistakes == 1 ? "\(total - 1)/\(total)" : nil
+  }
+
+  private static func pairCounts(_ pairs: [LessonAnswer.Pair]) -> [LessonAnswer.Pair: Int] {
+    Dictionary(pairs.map { ($0, 1) }, uniquingKeysWith: +)
   }
 
   /// The words core checks an arranged answer against. A reading builds the sentence it translates,

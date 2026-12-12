@@ -1,8 +1,12 @@
 package com.zoonk.android.feature.activities.sorting
 
 import com.zoonk.android.feature.activities.assignmentAnswer
+import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.links
+import com.zoonk.android.feature.activities.linksAnswer
 import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.android.feature.questions.MAX_MATCH_MISSES
 import com.zoonk.android.feature.questions.MatchSide
 import com.zoonk.android.feature.questions.MatchTry
 import com.zoonk.android.feature.questions.MatchWork
@@ -29,7 +33,7 @@ internal fun arrangeMatchColumns(fields: PlayableLibraryStepActivityContentMatch
             .asSequence()
             .map { seededShuffle(rightCards, "right $it $seed") }
             .firstOrNull { candidate -> left.indices.none { candidate[it].id == left[it].id } }
-            ?: rightCards
+            ?: left.drop(1).plus(left.take(1)).map { card -> rightCards.first { it.id == card.id } }
     return left to right
 }
 
@@ -39,37 +43,38 @@ internal fun solvedRows(
     right: List<MatchCard>,
 ): List<Pair<Int, Int>> = left.mapIndexed { index, card -> index to right.indexOfFirst { it.id == card.id } }
 
-/** The board an answer left: every pair made, and each left card's first try that missed. */
+/** An older assignment remembers only the first try on each card. */
 internal fun workFromAnswer(
     left: List<MatchCard>,
     right: List<MatchCard>,
-    firstTries: Map<String, String>?,
+    answer: ActivityAnswer?,
 ): MatchWork {
-    if (firstTries == null) return MatchWork()
-    val place = { id: String? -> right.indexOfFirst { it.id == id } }
+    val attempts =
+        answer.links
+            ?: answer.assignmentPairs?.let { pairs -> left.mapNotNull { card -> pairs[card.id]?.let { card.id to it } } }
+            ?: return MatchWork()
     return MatchWork(
         pairs = solvedRows(left, right).toMap(),
         misses =
-            left.mapIndexedNotNull { index, card ->
-                firstTries[card.id]
-                    ?.takeIf { it != card.id }
-                    ?.let(place)
-                    ?.takeIf { it >= 0 }
-                    ?.let { MatchTry(index, it) }
+            attempts.mapNotNull { (from, to) ->
+                if (from == to) return@mapNotNull null
+                val l = left.indexOfFirst { it.id == from }
+                val r = right.indexOfFirst { it.id == to }
+                if (l < 0 || r < 0) null else MatchTry(l, r)
             },
     )
 }
 
-/** Once every pair is matched, each left card's first try, as main's activity checks it. */
 internal fun matchAnswer(
     left: List<MatchCard>,
     right: List<MatchCard>,
     work: MatchWork,
-): ActivityAnswer? =
-    if (work.isComplete(left.size)) {
-        assignmentAnswer(work.firstTries.entries.associate { (l, r) -> left[l].id to right[r].id })
-    } else {
-        null
-    }
+): ActivityAnswer? {
+    if (!work.isComplete(left.size)) return null
+    val solution = left.map { it.id to it.id }
+    if (work.misses.isEmpty()) return assignmentAnswer(solution.toMap())
+    val misses = work.misses.take(MAX_MATCH_MISSES).map { left[it.left].id to right[it.right].id }
+    return linksAnswer(misses + solution)
+}
 
 private const val MAX_ATTEMPTS = 32

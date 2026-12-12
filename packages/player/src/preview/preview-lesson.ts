@@ -60,7 +60,7 @@ export function localAdapters(lesson: PlayableLibraryLesson): LessonPlayerAdapte
           isCorrect: graded.isCorrect,
           keyPoints: null,
           savedMistake: !graded.isCorrect,
-          score: null,
+          score: graded.score ?? null,
           spelling: null,
         },
         status: "checked" as const,

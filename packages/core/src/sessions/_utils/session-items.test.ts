@@ -192,23 +192,30 @@ describe(gradeSessionAnswer, () => {
   });
 
   it("grades an out-of-range miss or a claimed miss on a right pair wrong", () => {
-    const item = parseSessionItem(matchItem);
+    const pairs = [
+      ...matchItem.content.pairs,
+      { left: "Half price", right: "50% off" },
+      { left: "10% off", right: "Pay 90%" },
+    ];
+
+    const item = parseSessionItem({ ...matchItem, content: { ...matchItem.content, pairs } });
 
     if (!item) {
       throw new Error("The match item should parse");
     }
 
     const right = toSessionQuestion({ blockId, item }).right ?? [];
-    const matches = matchItem.content.pairs.map((pair) => right.indexOf(pair.right));
+    const matches = pairs.map((pair) => right.indexOf(pair.right));
 
     for (const miss of [
       { left: 0, right: right.indexOf("Pay 80%") },
-      { left: 3, right: 0 },
-      { left: 0, right: 3 },
+      { left: pairs.length, right: 0 },
+      { left: 0, right: pairs.length },
     ]) {
       const graded = gradeSessionAnswer({ answer: { matches, misses: [miss] }, blockId, item });
 
       expect(graded.isCorrect).toBe(false);
+      expect(graded.correction).toBeUndefined();
       expect(graded.snapshot.answer).toBeNull();
     }
   });

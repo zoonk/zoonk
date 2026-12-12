@@ -66,7 +66,12 @@ export async function answerItemMistake({
           userId,
         })
       : {
-          result: { verdict: { feedback: graded.explanation, isCorrect: graded.isCorrect } },
+          result: {
+            verdict: {
+              feedback: graded.explanation,
+              isCorrect: graded.isCorrect || graded.correction !== undefined,
+            },
+          },
           status: "ready" as const,
         };
 
@@ -110,7 +115,7 @@ export async function answerItemMistake({
         ...getPracticeAnswerKeys({ feedback, mistake, run: input.run, showing }),
       },
       attemptId,
-      graded: { durationMs, isCorrect: drilled.isCorrect },
+      graded: { durationMs, isCorrect: drilled.isCorrect, score: graded.correction },
       itemId: mistake.itemId,
       language: replay.item.language,
       mistake: {

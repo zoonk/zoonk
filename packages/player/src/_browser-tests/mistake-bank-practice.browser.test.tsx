@@ -149,20 +149,26 @@ describe("exact standalone bank mistake practice", () => {
 
     openPractice(null, { answer }, question("matchPairs"));
     const electron = page.getByRole("button", { exact: true, name: "Electron" });
-    await electron.click();
     await page.getByRole("button", { exact: true, name: "Positive charge" }).click();
+    await electron.click();
 
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
 
     await expect
-      .element(page.getByText("Electron and Positive charge don't go together.", { exact: true }))
+      .element(
+        page.getByText(/Electron and Positive charge don't go together.*Proton → Positive charge/u),
+      )
       .toBeInTheDocument();
 
-    await expect.element(electron).toHaveAttribute("aria-pressed", "true");
+    await expect.element(page.getByText("Proton → Positive charge", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { exact: true, name: "Negative charge" }).click();
+    await expect
+      .element(page.getByRole("button", { exact: true, name: "Positive charge" }))
+      .toHaveAttribute("aria-pressed", "true");
+
     await page.getByRole("button", { exact: true, name: "Proton" }).click();
-    await page.getByRole("button", { exact: true, name: "Positive charge" }).click();
+    await electron.click();
+    await page.getByRole("button", { exact: true, name: "Negative charge" }).click();
 
     await expect.element(verdict().getByText("Electrons carry the negative charge.")).toBeVisible();
 

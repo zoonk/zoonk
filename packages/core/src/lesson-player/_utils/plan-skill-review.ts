@@ -27,6 +27,7 @@ export async function loadLessonAttempts({
       id: true,
       isCorrect: true,
       itemId: true,
+      score: true,
       skillId: true,
       stepId: true,
     },
@@ -40,11 +41,16 @@ export async function loadLessonAttempts({
 }
 
 /** Input answers are oldest first. */
-type RunAnswer = { isCorrect: boolean; skillId: string | null; stepId: string | null };
+type RunAnswer = {
+  isCorrect: boolean;
+  score: number | null;
+  skillId: string | null;
+  stepId: string | null;
+};
 
-function toFirstAnswers(answers: readonly RunAnswer[]): boolean[] {
+function toFirstAnswers(answers: readonly RunAnswer[]) {
   const screens = answers.flatMap((answer) =>
-    answer.stepId ? [[answer.stepId, answer.isCorrect] as const] : [],
+    answer.stepId ? [[answer.stepId, answer] as const] : [],
   );
 
   return [...new Map(screens.toReversed()).values()];

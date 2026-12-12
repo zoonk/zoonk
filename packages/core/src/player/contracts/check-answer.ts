@@ -4,8 +4,10 @@ import {
   type MultipleChoiceStepContent,
 } from "../../library/steps/contract/language-exercises";
 import { type AcceptedArrangeWords, matchesAcceptedArrangeWords } from "./arrange-words-answers";
+import { matchCredit } from "./match-credit";
 
 export type AnswerResult = {
+  score?: number;
   correctAnswer: string | null;
   isCorrect: boolean;
   isCanonicalOrder?: boolean;
@@ -88,11 +90,15 @@ export function checkMatchColumnsAnswer(
   userPairs: { left: string; right: string }[],
   mistakes: number,
 ): AnswerResult {
-  /** Every pair is solved before submission, so mistakes must still invalidate an otherwise complete board. */
-  const isCorrect =
-    mistakes === 0 && hasSameMatchPairCounts({ correctPairs: content.pairs, userPairs });
+  const complete = hasSameMatchPairCounts({ correctPairs: content.pairs, userPairs });
+  const credit = matchCredit({ complete, mistakes, total: content.pairs.length });
 
-  return { correctAnswer: null, feedback: null, isCorrect };
+  return {
+    correctAnswer: null,
+    feedback: credit?.count ?? null,
+    isCorrect: (complete && mistakes === 0) || credit !== null,
+    ...(credit && { score: credit.score }),
+  };
 }
 
 export function checkTranslationAnswer(
