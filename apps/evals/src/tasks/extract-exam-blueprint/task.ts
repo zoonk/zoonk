@@ -79,8 +79,8 @@ type ExpectedFact =
   | { kind: "timeLimit"; minutes: number }
   | { kind: "session"; mentions: string }
   | { kind: "sharedClock" }
-  /** Every written section's tasks added up. */
-  | { kind: "writtenTasks"; count: number }
+  /** Every written section's tasks added up, each with `handwritten` when given. */
+  | { kind: "writtenTasks"; count: number; handwritten?: boolean }
   /** The written test named so keeps at least this many of its tasks. */
   | { kind: "writtenTest"; name: string; tasks: number }
   | WrittenTaskFact;
@@ -614,6 +614,23 @@ function hasWrittenTask({ fact, reading }: { fact: WrittenTaskFact; reading: Rea
     );
 }
 
+function hasWrittenTasks({
+  fact,
+  sections,
+}: {
+  fact: Extract<ExpectedFact, { kind: "writtenTasks" }>;
+  sections: NonNullable<Reading["mock"]>["sections"];
+}): boolean {
+  const tasks = sections
+    .filter((section) => section.kind === "written")
+    .flatMap((section) => section.tasks ?? []);
+
+  return (
+    tasks.reduce((total, task) => total + task.count, 0) === fact.count &&
+    (fact.handwritten === undefined || tasks.every((task) => task.handwritten === fact.handwritten))
+  );
+}
+
 function hasSharedClock(reading: Reading): boolean {
   const sections = reading.mock?.sections ?? [];
 
@@ -652,12 +669,7 @@ function isMockFactFound({ fact, reading }: { fact: MockFact; reading: Reading }
     case "writtenTask":
       return hasWrittenTask({ fact, reading });
     case "writtenTasks":
-      return (
-        sections
-          .filter((section) => section.kind === "written")
-          .flatMap((section) => section.tasks ?? [])
-          .reduce((total, task) => total + task.count, 0) === fact.count
-      );
+      return hasWrittenTasks({ fact, sections });
     case "writtenTest":
       return sections.some(
         (section) =>

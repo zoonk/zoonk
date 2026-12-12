@@ -81,7 +81,64 @@ const CACD_POLITICS =
 const CACD_LAW =
   "Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Direito | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
 
+/** A written task's lines with the rule that makes it handwritten: a pen or ink every answer sheet is filled in with. */
+const EGE_INK_LINES = [
+  "Максимальный первичный балл за выполнение каждого из заданий с развёрнутым ответом 22 и 23 составляет 2 балла; за выполнение заданий 21, 24 и 25 – 3 балла; задания 26 – 4 балла.",
+  "Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+  "Все бланки ЕГЭ заполняются яркими чёрными чернилами.",
+  "Электрическое поле. Законы постоянного тока. Магнитное поле. Электромагнитная индукция. Электромагнитные колебания.",
+].join(" … ");
+
+const TJPB_PEN_LINES = [
+  "10.7 Para todos os cargos, a Prova Discursiva consistirá de 1 (uma) Questão Discursiva, na modalidade Estudo de Caso, com 30 (trinta) linhas, valendo 40 (quarenta) pontos, que versará sobre conteúdo integrante da área de Conhecimentos Específicos do respectivo cargo, constante do conteúdo programático deste Edital.",
+  "10.7.3 Será atribuída nota zero à Prova Discursiva: … e) Não for redigida com caneta de tinta azul ou preta;",
+].join(" … ");
+
+/** A pen or pencil rule for other answers says nothing about how the written task is answered. */
+const ANSWER_CARD_LINES = [
+  "9.2 O candidato deverá transcrever as respostas da prova objetiva para o cartão-resposta, utilizando caneta esferográfica de tinta preta.",
+  "9.5 A redação, de 20 a 30 linhas, valerá 20,00 pontos.",
+].join(" … ");
+
+const PENCIL_LINES = [
+  "Use a pencil to complete the Listening and Reading answer sheets.",
+  "In Writing Task 2, test takers write an essay of at least 250 words.",
+].join(" … ");
+
 export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams>[] = [
+  {
+    expected: {
+      supportedIds: ["mock.sections.0.tasks.4.handwritten", "mock.sections.1.tasks.0.handwritten"],
+    },
+    id: "handwritten-from-a-pen-or-ink-rule",
+    language: "ru",
+    origin: "production",
+    userInput: {
+      facts: [
+        {
+          id: "mock.sections.0.tasks.4.handwritten",
+          passage: EGE_INK_LINES,
+          statement: "Задание 25 с развёрнутым ответом is handwritten",
+        },
+        {
+          id: "mock.sections.1.tasks.0.handwritten",
+          passage: TJPB_PEN_LINES,
+          statement:
+            "Questão Discursiva na modalidade Estudo de Caso sobre conteúdo integrante da área de Conhecimentos Específicos do respectivo cargo is handwritten",
+        },
+        {
+          id: "mock.sections.2.tasks.0.handwritten",
+          passage: ANSWER_CARD_LINES,
+          statement: "Redação de 20 a 30 linhas is handwritten",
+        },
+        {
+          id: "mock.sections.3.tasks.0.handwritten",
+          passage: PENCIL_LINES,
+          statement: "Writing Task 2: an essay of at least 250 words is handwritten",
+        },
+      ],
+    },
+  },
   {
     expected: {
       supportedIds: [
