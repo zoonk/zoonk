@@ -61,6 +61,48 @@ function ranked(name: string, topic: string) {
 }
 
 describe(mergeBlueprintContent, () => {
+  it("keeps whether candidates sit one date with the exam dates the merge keeps", () => {
+    const testDates = (oneDatePerCandidate: boolean) => {
+      const base = content();
+
+      return content({
+        edition: {
+          ...base.edition,
+          dates: ["2027-01-15", "2027-01-16", "2027-01-21"].map((date) => ({
+            citation: OLD_CITATION,
+            date,
+            kind: "exam" as const,
+            label: "MCAT",
+            startTime: null,
+          })),
+          oneDatePerCandidate,
+        },
+      });
+    };
+
+    const deadlineOnly = content({
+      edition: {
+        ...content().edition,
+        dates: [
+          {
+            citation: NEW_CITATION,
+            date: "2027-01-05",
+            kind: "registrationEnd",
+            label: "Deadline",
+            startTime: null,
+          },
+        ],
+        oneDatePerCandidate: false,
+      },
+    });
+
+    const kept = mergeBlueprintContent({ current: testDates(true), next: deadlineOnly });
+    const corrected = mergeBlueprintContent({ current: testDates(false), next: testDates(true) });
+
+    expect(kept.content.edition.oneDatePerCandidate).toBe(true);
+    expect(corrected.content.edition.oneDatePerCandidate).toBe(true);
+  });
+
   it("reports nothing when only the passages differ", () => {
     const current = content();
 

@@ -74,6 +74,7 @@ type ExpectedFact =
   | { kind: "breakAfter"; minutes: number }
   | { kind: "tools"; mentions: string }
   | { kind: "testedLanguage"; language: string | null }
+  | { kind: "oneDatePerCandidate"; value: boolean }
   | { kind: "timeLimit"; minutes: number }
   | { kind: "session"; mentions: string }
   | { kind: "sharedClock" }
@@ -138,6 +139,7 @@ type Reading = {
         })[];
       })
     | null;
+  oneDatePerCandidate: boolean;
   questionCount: number | null;
   shareSubjects: DomainShareSubject[];
   subjects: (Pick<ExtractionEvalOutput["subjects"][number], "name" | "questions" | "topics"> & {
@@ -679,6 +681,18 @@ const isCopiedLine = (topic: string) => COPIED_LINE.test(topic);
 const isTitleOf = ({ name, topic }: { name: string; topic: string }) =>
   normalizeString(toMaterialTopicName(topic)) === normalizeString(toMaterialTopicName(name));
 
+function hasQuestionCount({
+  fact,
+  reading,
+}: {
+  fact: Extract<ExpectedFact, { kind: "questionCount" }>;
+  reading: Reading;
+}): boolean {
+  return fact.in === "mock"
+    ? reading.mock?.totalQuestions === fact.value
+    : getQuestionTotals(reading).includes(fact.value);
+}
+
 function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }): boolean {
   if (isMockFact(fact)) {
     return isMockFactFound({ fact, reading });
@@ -690,9 +704,7 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
         (date) => date.date === fact.date && (!fact.dateKind || date.kind === fact.dateKind),
       );
     case "questionCount":
-      return fact.in === "mock"
-        ? reading.mock?.totalQuestions === fact.value
-        : getQuestionTotals(reading).includes(fact.value);
+      return hasQuestionCount({ fact, reading });
     case "subject":
       return reading.subjects.some(
         (subject) =>
@@ -734,6 +746,8 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
       return hasFormat({ fact, reading });
     case "testedLanguage":
       return reading.testedLanguage === fact.language;
+    case "oneDatePerCandidate":
+      return reading.oneDatePerCandidate === fact.value;
     default:
       return false;
   }
@@ -751,6 +765,7 @@ function fromExtraction(output: ExtractionEvalOutput): Reading {
       fixedPicks: (group.fixedPicks ?? []).map((pick) => pick.options),
     })),
     formats: output.formats.map((format, index) => ({ ...format, share: shares[index] })),
+    oneDatePerCandidate: output.edition.oneDatePerCandidate,
     questionCount: output.edition.questionCount,
     // Where the share read finds a part's domains is decided on the checked reading.
     shareSubjects: listShareSubjects(output.kept),
@@ -764,6 +779,7 @@ function fromKept({ kept }: ExtractionEvalOutput): Reading {
     dates: kept.edition.dates,
     formats: kept.structure.formats,
     mock: kept.structure.mock,
+    oneDatePerCandidate: kept.edition.oneDatePerCandidate ?? false,
     questionCount: kept.edition.questionCount,
     shareSubjects: listShareSubjects(kept),
     subjects: kept.structure.subjects,

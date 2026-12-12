@@ -59,6 +59,7 @@ function readNewsPage({
   const extraction = blueprintExtraction({
     dates: [],
     edition: {
+      oneDatePerCandidate: false,
       passages: [{ document: 1, passage: NEWS_TOTAL }],
       questionCount: 70,
       timeZone: null,
@@ -574,7 +575,13 @@ describe(toBlueprintContent, () => {
 
     const invalid = readWith({
       extraction: blueprintExtraction({
-        edition: { passages: [], questionCount: null, timeZone: "Brasília", year: null },
+        edition: {
+          oneDatePerCandidate: false,
+          passages: [],
+          questionCount: null,
+          timeZone: "Brasília",
+          year: null,
+        },
       }),
       keep: () => true,
     });

@@ -25,6 +25,7 @@ const MAX_STEPS = 5;
 
 const schema = z.object({
   dates: z.array(z.object({ date: z.string(), label: z.string() })),
+  oneDatePerCandidate: z.boolean(),
   sourceTitle: z.string().nullable(),
   sourceUrl: z.string().nullable(),
   status: z.enum(["official", "notPublished", "unknown"]),

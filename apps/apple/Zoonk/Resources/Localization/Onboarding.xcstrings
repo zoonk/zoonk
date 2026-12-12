@@ -17177,6 +17177,65 @@
         }
       }
     },
+    "These are the expected dates until the notice confirms them. You take the exam on one of them." : {
+      "comment" : "Under the estimated dates of an exam held several times a year",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis die Prüfungsausschreibung sie bestätigt, sind diese Termine noch vorläufig. Du legst die Prüfung an einem dieser Termine ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas son las fechas previstas hasta que la convocatoria las confirme. Presentas el examen en una de ellas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici les dates prévues, en attendant leur confirmation par l’avis. Tu passeras l’examen à l’une de ces dates."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queste sono le date previste finché il bando non le conferma. Sosterrai l’esame in una di queste date."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要項で確定するまでは、これらの日程は予定です。試験はこのうちのいずれかの日に行われます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공고로 확정되기 전까지는 예상 날짜예요. 이 중 하루에 시험을 봐요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To przewidywane terminy, dopóki ogłoszenie ich nie potwierdzi. Egzamin zdajesz w jednym z tych terminów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas são as datas previstas até serem confirmadas pelo edital. Você faz a prova em uma delas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlan bunları doğrulayana kadar beklenen tarihler bunlar. Sınava bu tarihlerden birinde girersin."
+          }
+        }
+      }
+    },
     "This course is in %@. Your lessons will be in %@." : {
       "comment" : "Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence",
       "localizations" : {
@@ -17297,6 +17356,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu sınav yılda birkaç kez yapılır. Birini seçene kadar planın ilk sınav tarihini temel alır."
+          }
+        }
+      }
+    },
+    "This exam is held several times a year. You take it on one of these dates." : {
+      "comment" : "Under the open dates of an exam held several times a year",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Prüfung findet mehrmals im Jahr statt. Du legst sie an einem dieser Termine ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este examen se realiza varias veces al año. Lo presentarás en una de estas fechas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet examen a lieu plusieurs fois par an. Tu le passes à l’une de ces dates."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo esame si svolge più volte l’anno. Lo sosterrai in una di queste date."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この試験は年に数回実施されます。受験日は次の日程から選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 시험은 1년에 여러 번 치러져요. 아래 날짜 중 하나에 응시해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzamin odbywa się kilka razy w roku. Podchodzisz do niego w jednym z tych terminów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa prova acontece várias vezes por ano. Você faz a prova em uma destas datas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sınav yılda birkaç kez yapılır. Bu tarihlerden birinde sınava girersin."
           }
         }
       }
@@ -21087,6 +21205,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hangi bölümü hedefliyorsun ve kaç puan almak istiyorsun?"
+          }
+        }
+      }
+    },
+    "Which date is yours?" : {
+      "comment" : "Asks the learner which of an exam's open dates they'll sit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcher Termin ist deiner?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué fecha es la tuya?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu passes l’examen à quelle date ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In quale data sostieni l’esame?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの日程で受験しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어느 날짜에 응시하시나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Który termin wybierasz?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual é a data da sua prova?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınav tarihin hangisi?"
           }
         }
       }

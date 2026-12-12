@@ -1916,6 +1916,7 @@ async function examDaysCase(): Promise<WriterCase> {
         examBlueprintId: blueprint.id,
         finding: {
           dates: [{ date: "2027-06-03", label: "Физика", passage }],
+          oneDatePerCandidate: false,
           source: { title: "Расписание ЕГЭ", url: "https://obrnadzor.gov.ru/order.pdf" },
           status: "official",
         },

@@ -149,7 +149,7 @@ describe("course-start deadlines", () => {
     await expect(readSteps(goalId)).resolves.toContain("targetDate");
 
     await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
-      onboarding: { examDays: { days: [EXAM_DATE], estimated: false } },
+      onboarding: { examDays: { choices: [], days: [EXAM_DATE], estimated: false } },
     });
 
     await prisma.examBlueprint.update({

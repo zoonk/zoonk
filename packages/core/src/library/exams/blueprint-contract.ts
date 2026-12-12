@@ -284,6 +284,8 @@ export const examEditionSchema = z.object({
     .nullable()
     .optional(),
   noticeUrl: z.string().nullable(),
+  /** The exam is held whole on each of its dates and a candidate sits one, as at a test center. */
+  oneDatePerCandidate: z.boolean().optional(),
   questionCount: z.number().int().nullable(),
   setAside: setAsideReadingSchema.nullable().optional(),
   sourceHash: z.string().nullable(),

@@ -2,6 +2,7 @@
 
 import { getExamDocument } from "@zoonk/core/exams/exam-document";
 import {
+  SITTING_CHOICES,
   findLearnerSitting,
   findMeantExamDay,
   getKeptMonthStart,
@@ -138,8 +139,6 @@ function useExamDaysValue() {
     );
   };
 }
-
-const SITTING_CHOICES = 3;
 
 function useSittingChoiceRow() {
   const t = useExtracted();
@@ -328,7 +327,7 @@ export function useDateRow(timeZone: string) {
       return kept;
     }
 
-    const sitting = estimated ? examDates : findMeantSitting({ draft, examDates, today });
+    const sitting = findMeantSitting({ draft, examDates, today });
     const [day = first] = sitting;
 
     return {

@@ -559,6 +559,43 @@ internal fun ColumnScope.RoleStep(
     }
 }
 
+/** Main's `SittingChoiceStep`: an exam held on several dates a year, the learner picks theirs. */
+@Composable
+private fun ColumnScope.SittingChoice(
+    subject: String,
+    choices: List<LocalDate>,
+    initial: LocalDate,
+    estimated: Boolean,
+    pending: Boolean,
+    onPick: (LocalDate) -> Unit,
+    onOtherDate: () -> Unit,
+) {
+    var picked by rememberSaveable { mutableStateOf(initial.toString()) }
+    val locale = currentLocale()
+
+    StepForm(
+        title = stringResource(R.string.onboarding_exam_date_pick),
+        description =
+            stringResource(
+                if (estimated) R.string.onboarding_exam_date_pick_expected else R.string.onboarding_exam_date_pick_note,
+            ),
+        subject = subject,
+        skipLabel = stringResource(R.string.onboarding_another_date),
+        skipIcon = R.drawable.ic_calendar_month,
+        pending = pending,
+        onContinue = { onPick(LocalDate.parse(picked)) },
+        onSkip = onOtherDate,
+    ) {
+        ChoiceList(
+            choices = choices.map { Choice(it.toString(), formatDate(it, locale, DateStyle.Short)) },
+            value = picked,
+            label = stringResource(R.string.onboarding_exam_date_label),
+            onChange = { picked = it },
+            readOnly = pending,
+        )
+    }
+}
+
 /**
  * Main's `DateStep`, asked only for an exam: the day its calendar gives is offered first, to confirm; "Another date" picks
  * the learner's own, and not knowing it yet is the other answer. A date that passed
@@ -582,13 +619,30 @@ internal fun ColumnScope.DateStep(
         problem is PathOnboardingDateProblem.PathOnboardingDateProblemPassedValue ||
             problem is PathOnboardingDateProblem.PathOnboardingDateProblemTodayValue
     val kept = initialDate.takeUnless { gone }
-    var otherDate by rememberSaveable { mutableStateOf(examDay == null || (kept != null && kept != examDay)) }
+    val choices = exam?.choices.orEmpty().map { it.toJavaLocalDate() }
+    val keptChoice = kept?.takeIf { it in choices }
+    var otherDate by rememberSaveable {
+        mutableStateOf(examDay == null || (kept != null && kept != examDay && keptChoice == null))
+    }
     val answer = { date: LocalDate? ->
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputTargetDateValue(
                 PathOnboardingAnswerInputTargetDate(PathOnboardingAnswerInputTargetDate.Question.TARGET_DATE, date?.toKotlinLocalDate()),
             ),
         )
+    }
+
+    if (choices.size > 1 && !otherDate) {
+        SittingChoice(
+            subject,
+            choices,
+            keptChoice ?: choices.first(),
+            estimated = exam?.estimated == true,
+            pending = pending,
+            onPick = answer,
+            onOtherDate = { otherDate = true },
+        )
+        return
     }
 
     if (exam != null && examDay != null && !otherDate) {

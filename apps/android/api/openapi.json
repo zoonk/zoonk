@@ -57246,6 +57246,15 @@
             "description": "The days of the exam's next sitting, for the `targetDate` screen to lead with, when the exam has a public calendar (a goal started from a public exam course, or an exam goal whose notice is public); null for other goals and for a booked exam, whose day is the learner's booking",
             "type": "object",
             "properties": {
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "description": "The first day of each sitting still open for registration, in order, for the learner to pick theirs when the exam is held on several dates; empty when there is one to confirm"
+              },
               "days": {
                 "minItems": 1,
                 "type": "array",
@@ -57262,6 +57271,7 @@
               }
             },
             "required": [
+              "choices",
               "days",
               "estimated"
             ],

@@ -9318,6 +9318,7 @@ msgid "What you know"
 msgstr "Ce que tu sais"
 
 #: src/onboarding/plan-receipt.tsx
+#: src/onboarding/steps/date-step.tsx
 #: src/onboarding/understood/understood-date-row.ts
 #: src/plan/plan-exam-date.tsx
 msgctxt "xuAlmp"
@@ -9423,14 +9424,29 @@ msgid "Another country"
 msgstr "Un autre pays"
 
 #: src/onboarding/steps/date-step.tsx
-msgctxt "xM69fy"
-msgid "This is the expected date until the notice confirms it."
-msgstr "C’est la date prévue, en attendant sa confirmation dans l’avis d’examen."
+msgctxt "uUz75r"
+msgid "These are the expected dates until the notice confirms them. You take the exam on one of them."
+msgstr "Voici les dates prévues, en attendant leur confirmation par l’avis. Tu passeras l’examen à l’une de ces dates."
+
+#: src/onboarding/steps/date-step.tsx
+msgctxt "eIyFXx"
+msgid "This exam is held several times a year. You take it on one of these dates."
+msgstr "Cet examen a lieu plusieurs fois par an. Tu le passes à l’une de ces dates."
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "V5oclX"
 msgid "Another date"
 msgstr "Une autre date"
+
+#: src/onboarding/steps/date-step.tsx
+msgctxt "V0VC-r"
+msgid "Which date is yours?"
+msgstr "Tu passes l’examen à quelle date ?"
+
+#: src/onboarding/steps/date-step.tsx
+msgctxt "xM69fy"
+msgid "This is the expected date until the notice confirms it."
+msgstr "C’est la date prévue, en attendant sa confirmation dans l’avis d’examen."
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "9x1F5e"

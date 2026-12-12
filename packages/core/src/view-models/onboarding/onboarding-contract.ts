@@ -179,8 +179,8 @@ export type OnboardingView = {
   decidesWhatFollows: OnboardingStep[];
   /** Studies only selected options; empty when the exam offers no choices. `subject` is the saved pick or the option the learner's stated position or answers name, which is taken without asking. */
   examChoices: ExamChoiceView[];
-  /** The next sitting's days, the first the plan's default date; null unless the exam has a public calendar, and for a booked exam. */
-  examDays: { days: string[]; estimated: boolean } | null;
+  /** The next sitting's days, the first the plan's default date, and the first day of each open sitting to pick from when there are several; null unless the exam has a public calendar, and for a booked exam. */
+  examDays: { choices: string[]; days: string[]; estimated: boolean } | null;
   /** knownSubjects must send notice names, not display short names. */
   examSubjects: { name: string; shortName: string | null }[];
   /** Null until it's picked, and for goals whose first lesson comes from the plan. */

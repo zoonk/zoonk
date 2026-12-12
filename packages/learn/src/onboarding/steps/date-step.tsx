@@ -9,13 +9,69 @@ import { Label } from "@zoonk/ui/components/label";
 import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { useTodayInZone } from "../../_utils/iso-date";
+import { useFormatIsoDate, useTodayInZone } from "../../_utils/iso-date";
 import { useAppLocale } from "../../_utils/locale";
 import { NoSittingWords } from "../../plan/notice-day";
+import { ChoiceList } from "../choice-list";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
 type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean; subject: string };
+
+type FoundExamDays = { choices: string[]; days: string[]; estimated: boolean };
+
+function SittingChoiceStep({
+  choices,
+  estimated,
+  initialDate,
+  onAnswer,
+  onOtherDate,
+  pending,
+  subject,
+}: StepProps & {
+  choices: string[];
+  estimated: boolean;
+  initialDate: string | null;
+  onOtherDate: () => void;
+}) {
+  const t = useExtracted();
+  const formatDate = useFormatIsoDate();
+
+  const [picked, setPicked] = useState(
+    initialDate && choices.includes(initialDate) ? initialDate : (choices[0] ?? null),
+  );
+
+  return (
+    <StepForm
+      canContinue={picked !== null}
+      description={
+        estimated
+          ? t(
+              "These are the expected dates until the notice confirms them. You take the exam on one of them.",
+            )
+          : t("This exam is held several times a year. You take it on one of these dates.")
+      }
+      onContinue={() => picked && onAnswer({ question: "targetDate", targetDate: picked })}
+      onSkip={onOtherDate}
+      pending={pending}
+      skipIcon={<CalendarIcon aria-hidden="true" />}
+      skipLabel={t("Another date")}
+      subject={subject}
+      title={t("Which date is yours?")}
+    >
+      <ChoiceList
+        choices={choices.map((date) => ({
+          label: formatDate(date, "row", { year: "always" }),
+          value: date,
+        }))}
+        label={t("Exam date")}
+        onChange={setPicked}
+        readOnly={pending}
+        value={picked}
+      />
+    </StepForm>
+  );
+}
 
 function FoundDateStep({
   exam,
@@ -24,11 +80,7 @@ function FoundDateStep({
   pending,
   subject,
   today,
-}: StepProps & {
-  exam: { days: string[]; estimated: boolean };
-  onOtherDate: () => void;
-  today: string;
-}) {
+}: StepProps & { exam: FoundExamDays; onOtherDate: () => void; today: string }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const [first = ""] = exam.days;
@@ -70,15 +122,29 @@ export function DateStep({
   /** An exam the learner books their own day for: not having booked it yet is the other answer. */
   booked: boolean;
   dateProblem: OnboardingDateProblem | null;
-  exam: { days: string[]; estimated: boolean } | null;
+  exam: FoundExamDays | null;
   initialDate: string | null;
   timeZone: string | null;
 }) {
   const today = useTodayInZone(timeZone);
 
   const [otherDate, setOtherDate] = useState(
-    () => !exam || (initialDate !== null && initialDate !== exam.days[0]),
+    () =>
+      !exam ||
+      (initialDate !== null && initialDate !== exam.days[0] && !exam.choices.includes(initialDate)),
   );
+
+  if (exam && !otherDate && exam.choices.length > 1) {
+    return (
+      <SittingChoiceStep
+        {...props}
+        choices={exam.choices}
+        estimated={exam.estimated}
+        initialDate={initialDate}
+        onOtherDate={() => setOtherDate(true)}
+      />
+    );
+  }
 
   if (exam && !otherDate) {
     return (

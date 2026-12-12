@@ -465,6 +465,7 @@ describe(searchExamDates, () => {
         { date: "2027-01-17", label: "Objective test" },
         { date: "2027-01-24", label: "Written test" },
       ],
+      oneDatePerCandidate: false,
       source,
       status: "official",
     });
@@ -598,6 +599,22 @@ describe(toExamFacts, () => {
         stored: null,
       }),
     ).toStrictEqual({ blueprintId: null, dates: [found], pastYear: false, targetDate: null });
+  });
+
+  it("leaves the date for the learner to pick when the search found several sittings", () => {
+    const testDates = ["2027-01-15", "2027-01-16", "2027-01-21"].map((date, sitting) => ({
+      ...found,
+      date,
+      sitting,
+    }));
+
+    expect(
+      toExamFacts({
+        lookup: lookupFor({ examName: `Unstored Exam ${randomUUID()}` }),
+        searched: testDates,
+        stored: null,
+      }).targetDate,
+    ).toBeNull();
   });
 
   it("keeps a stored notice's days when the search found none", () => {

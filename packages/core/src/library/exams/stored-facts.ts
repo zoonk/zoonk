@@ -126,7 +126,31 @@ export function keepStoredFacts({
   read: BlueprintContent;
   stored: BlueprintContent;
 }): BlueprintContent {
-  return isSameNotice({ read, stored })
+  const kept = isSameNotice({ read, stored })
     ? keepFromSameNotice({ read, stored })
     : keepFromChangedNotice({ isCited, read, stored });
+
+  return withDatesGrouping({ kept, read, stored });
+}
+
+/** Whether each test date is its own sitting is read with the dates, so it stays with them. */
+function withDatesGrouping({
+  kept,
+  read,
+  stored,
+}: {
+  kept: BlueprintContent;
+  read: BlueprintContent;
+  stored: BlueprintContent;
+}): BlueprintContent {
+  const keepsStoredTestDates = kept.edition.dates.some(
+    (date) => date.kind === "exam" && !read.edition.dates.includes(date),
+  );
+
+  return keepsStoredTestDates
+    ? {
+        ...kept,
+        edition: { ...kept.edition, oneDatePerCandidate: stored.edition.oneDatePerCandidate },
+      }
+    : kept;
 }

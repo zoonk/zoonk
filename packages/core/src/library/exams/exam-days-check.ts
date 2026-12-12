@@ -305,7 +305,11 @@ function isInItsTime({
   return status === "draft" || date < today;
 }
 
-export type StatedExamDays = { days: ExamDate[]; status: FoundDays["status"] };
+export type StatedExamDays = {
+  days: ExamDate[];
+  oneDatePerCandidate: boolean;
+  status: FoundDays["status"];
+};
 
 /**
  * The days the finding's document states, as cited days of the kind they are, or null when the
@@ -347,7 +351,7 @@ export function toStatedExamDays({
     startTime: null,
   }));
 
-  return { days, status };
+  return { days, oneDatePerCandidate: finding.oneDatePerCandidate, status };
 }
 
 function basisYear(dates: readonly ExamDate[]): number | null {

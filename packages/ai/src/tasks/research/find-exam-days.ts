@@ -27,6 +27,7 @@ const defaultReasoning: Reasoning = "low";
 
 const schema = z.object({
   dates: z.array(z.object({ date: z.string(), label: z.string(), passage: z.string() })),
+  oneDatePerCandidate: z.boolean(),
   sourceTitle: z.string().nullable(),
   sourceUrl: z.string().nullable(),
   status: z.enum(["official", "draft", "lastSitting", "unknown"]),
