@@ -65,8 +65,8 @@
     </plurals>
 
     <string name="goalcontent_from_material">From your material</string>
-    <!-- How much of the exam a subject is: "20% of the exam". -->
-    <string name="goalcontent_share_of_exam">%1$s of the exam</string>
+    <string name="goalcontent_score_share">%1$s of your final score</string>
+    <string name="goalcontent_pass_required">Pass required</string>
     <plurals name="goalcontent_topics_known_skipped">
         <item quantity="one">%d topic you already know</item>
         <item quantity="other">%d topics you already know</item>
