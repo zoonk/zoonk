@@ -465,6 +465,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "timeLimit", minutes: 300 },
         { kind: "testedLanguage", language: null },
         { kind: "sharedClock" },
+        { kind: "oneDatePerCandidate", value: false },
         { count: 1, kind: "writtenTask", lines: 30, points: 1000, total: true },
         { kind: "writtenTask", points: 1000, scales: Array.from({ length: 5 }, () => ENEM_SCALE) },
         {
@@ -805,6 +806,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { format: "multipleChoice", kind: "format" },
         { date: "2027-03-06", dateKind: "exam", kind: "date" },
         { date: "2027-02-19", dateKind: "registrationEnd", kind: "date" },
+        { kind: "oneDatePerCandidate", value: true },
         {
           domains: [
             "Information and Ideas",
@@ -1049,6 +1051,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { count: 2, kind: "writtenTask", lines: 60, points: 30 },
         { count: 2, kind: "writtenTask", lines: 40, points: 20 },
         { count: 1, kind: "writtenTask", lines: 60, points: 50 },
+        { kind: "oneDatePerCandidate", value: false },
         ...CACD_WRITTEN_TESTS.map((name) => ({ kind: "writtenTest" as const, name, tasks: 2 })),
       ],
     },
@@ -1266,6 +1269,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { date: "2027-11-13", dateKind: "exam", kind: "date" },
         { date: "2027-02-10", dateKind: "registrationEnd", kind: "date" },
         { kind: "testedLanguage", language: "es" },
+        { kind: "oneDatePerCandidate", value: true },
       ],
     },
     id: "dele-b2-sittings",
@@ -1290,6 +1294,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { date: "2027-04-27", dateKind: "exam", kind: "date" },
         { date: "2027-05-05", dateKind: "exam", kind: "date" },
         { date: "2027-04-30", dateKind: "exam", kind: "date" },
+        { kind: "oneDatePerCandidate", value: false },
       ],
     },
     id: "abitur-bayern-2027",
@@ -1310,6 +1315,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { date: "2027-06-14", dateKind: "exam", kind: "date" },
         { date: "2027-06-15", dateKind: "exam", kind: "date" },
         { date: "2027-07-06", dateKind: "results", kind: "date" },
+        { kind: "oneDatePerCandidate", value: false },
       ],
     },
     id: "bac-2027",
@@ -1319,6 +1325,28 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { title: "Dates du bac 2027", url: "https://www.letudiant.fr/bac/date-du-bac.html" },
       ],
       exam: "Baccalauréat général 2027",
+    },
+  },
+  {
+    expected: {
+      facts: [
+        { date: "2027-01-15", dateKind: "exam", kind: "date" },
+        { date: "2027-01-16", dateKind: "exam", kind: "date" },
+        { date: "2027-01-21", dateKind: "exam", kind: "date" },
+        { date: "2027-01-11", dateKind: "registrationEnd", kind: "date" },
+        { kind: "oneDatePerCandidate", value: true },
+      ],
+    },
+    id: "mcat-2027-test-dates",
+    language: "en",
+    userInput: {
+      documents: [
+        {
+          title: "2027 MCAT Calendar, Scheduling Deadlines and Score Release Dates",
+          url: "https://students-residents.aamc.org/register-mcat-exam/us-mcat-calendar-scheduling-deadlines-and-score-release-dates-0",
+        },
+      ],
+      exam: "MCAT",
     },
   },
   {

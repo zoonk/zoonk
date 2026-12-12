@@ -413,11 +413,7 @@ class UnderstoodRows(
         if (!estimated) (keptMonthRow(draft, examDates) ?: sittingChoiceRow(draft, examDates))?.let { return it }
 
         val sitting =
-            if (estimated) {
-                examDates
-            } else {
-                ExamSittings.learnerSitting(examDates, today, ExamSittings.namedMonthStart(draft.details, today)) ?: examDates
-            }
+            ExamSittings.learnerSitting(examDates, today, ExamSittings.namedMonthStart(draft.details, today)) ?: examDates
         val day = sitting.firstOrNull() ?: first
 
         return UnderstoodRow(

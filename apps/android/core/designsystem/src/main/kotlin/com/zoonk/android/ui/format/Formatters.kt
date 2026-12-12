@@ -210,6 +210,9 @@ enum class DateStyle(
 ) {
     Day("MMMd", yearWhenAnotherYear = true),
 
+    /** "3/28", "28/03": a chart's axis, in figures so it fits under a column; the chart sets the year on its own line. */
+    Axis("Md"),
+
     /** "Nov 8": a row's day never with a year, for a list whose last day carries it ("Nov 8 and Nov 15, 2026"). */
     DayNoYear("MMMd"),
 

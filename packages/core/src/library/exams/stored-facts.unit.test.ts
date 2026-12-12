@@ -14,19 +14,30 @@ function format(kind: Format["kind"], description: string): Format {
 
 function content({
   conditions = null,
+  dates = [],
   formats = [],
+  oneDatePerCandidate,
   sourceHash = "hash-1",
 }: {
   conditions?: Mock | null;
+  dates?: string[];
   formats?: Format[];
+  oneDatePerCandidate?: boolean;
   sourceHash?: string;
 }) {
   return {
     edition: {
       check: null,
       citations: [],
-      dates: [],
+      dates: dates.map((date) => ({
+        citation: CITATION,
+        date,
+        kind: "exam" as const,
+        label: "MCAT",
+        startTime: null,
+      })),
       noticeUrl: null,
+      oneDatePerCandidate,
       questionCount: null,
       sourceHash,
       timeZone: null,
@@ -141,5 +152,23 @@ describe(keepStoredFacts, () => {
 
     expect(silent.structure.formats).toBe(read.structure.formats);
     expect(quoted.structure.mock).toBe(read.structure.mock);
+  });
+
+  it("keeps whether candidates sit one date with the test dates it keeps from the stored reading", () => {
+    const stored = content({
+      dates: ["2027-01-15", "2027-01-16", "2027-01-21"],
+      oneDatePerCandidate: true,
+    });
+
+    const withoutDates = content({ oneDatePerCandidate: false });
+    const withDates = content({ dates: ["2027-01-15"], oneDatePerCandidate: false });
+
+    const restored = keepStoredFacts({ isCited: () => true, read: withoutDates, stored });
+    const reread = keepStoredFacts({ isCited: () => true, read: withDates, stored });
+    const saved = mergeBlueprintContent({ current: stored, next: restored }).content;
+
+    expect(restored.edition.dates).toStrictEqual(stored.edition.dates);
+    expect(saved.edition.oneDatePerCandidate).toBe(true);
+    expect(reread.edition.oneDatePerCandidate).toBe(true);
   });
 });

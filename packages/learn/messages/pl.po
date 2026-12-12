@@ -3446,6 +3446,12 @@ msgctxt "qtyV8n"
 msgid "The {count, number} days"
 msgstr "{count, number} dni egzaminu"
 
+#. [duration] How long an exam day lasts, beside its date and start time
+#: src/exam/exam-format-section.tsx
+msgctxt "viNhrP"
+msgid "{time} long"
+msgstr "{time} łącznie"
+
 #: src/exam/exam-format-section.tsx
 #: src/exam/exam-hero.tsx
 msgctxt "Yym2vP"
@@ -9531,6 +9537,7 @@ msgid "What you know"
 msgstr "Co już wiesz"
 
 #: src/onboarding/plan-receipt.tsx
+#: src/onboarding/steps/date-step.tsx
 #: src/onboarding/understood/understood-date-row.ts
 #: src/plan/plan-exam-date.tsx
 msgctxt "xuAlmp"
@@ -9636,14 +9643,29 @@ msgid "Another country"
 msgstr "Inny kraj"
 
 #: src/onboarding/steps/date-step.tsx
-msgctxt "xM69fy"
-msgid "This is the expected date until the notice confirms it."
-msgstr "To przewidywany termin, jeszcze niepotwierdzony w ogłoszeniu."
+msgctxt "uUz75r"
+msgid "These are the expected dates until the notice confirms them. You take the exam on one of them."
+msgstr "To przewidywane terminy, dopóki ogłoszenie ich nie potwierdzi. Egzamin zdajesz w jednym z tych terminów."
+
+#: src/onboarding/steps/date-step.tsx
+msgctxt "eIyFXx"
+msgid "This exam is held several times a year. You take it on one of these dates."
+msgstr "Egzamin odbywa się kilka razy w roku. Podchodzisz do niego w jednym z tych terminów."
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "V5oclX"
 msgid "Another date"
 msgstr "Inna data"
+
+#: src/onboarding/steps/date-step.tsx
+msgctxt "V0VC-r"
+msgid "Which date is yours?"
+msgstr "Który termin wybierasz?"
+
+#: src/onboarding/steps/date-step.tsx
+msgctxt "xM69fy"
+msgid "This is the expected date until the notice confirms it."
+msgstr "To przewidywany termin, jeszcze niepotwierdzony w ogłoszeniu."
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "9x1F5e"

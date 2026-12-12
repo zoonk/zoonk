@@ -858,6 +858,7 @@ private struct DateQuestion: View {
 
   @State private var picksOtherDate = false
   @State private var date: Date?
+  @State private var pickedSitting: String?
 
   init(
     subject: String,
@@ -877,13 +878,20 @@ private struct DateQuestion: View {
     self.onAnswer = onAnswer
     let kept = GoalDate.kept(initialDate, problem: problem)
     let firstDay = examDays?.days.first
-    _picksOtherDate = State(initialValue: examDays == nil || (kept != nil && kept != firstDay))
+    let choices = examDays?.choices ?? []
+    let keptChoice = kept.flatMap { choices.contains($0) ? $0 : nil }
+
+    _picksOtherDate = State(
+      initialValue: examDays == nil || (kept != nil && kept != firstDay && keptChoice == nil))
     _date = State(initialValue: kept.flatMap(UnderstoodRows.day))
+    _pickedSitting = State(initialValue: keptChoice ?? choices.first)
   }
 
   var body: some View {
-    if let examDays, let first = examDays.days.first, let firstDay = UnderstoodRows.day(first),
-      !picksOtherDate
+    if let examDays, examDays.choices.count > 1, !picksOtherDate {
+      sittingChoice(examDays.choices, estimated: examDays.estimated)
+    } else if let examDays, let first = examDays.days.first,
+      let firstDay = UnderstoodRows.day(first), !picksOtherDate
     {
       examDate(examDays, first: first, firstDay: firstDay)
     } else {
@@ -966,6 +974,46 @@ private struct DateQuestion: View {
               comment: "[date-button] Moves the plan to one of the closest sittings")
           }
         }
+      }
+    }
+  }
+
+  /// Main's `SittingChoiceStep`: an exam held on several dates a year, the learner picks theirs.
+  private func sittingChoice(_ choices: [String], estimated: Bool) -> some View {
+    QuestionForm {
+      StepHeader(
+        subject: subject,
+        title: Text(
+          "Which date is yours?", tableName: "Onboarding",
+          comment: "Asks the learner which of an exam's open dates they'll sit"),
+        description: estimated
+          ? Text(
+            "These are the expected dates until the notice confirms them. You take the exam on one of them.",
+            tableName: "Onboarding",
+            comment: "Under the estimated dates of an exam held several times a year")
+          : Text(
+            "This exam is held several times a year. You take it on one of these dates.",
+            tableName: "Onboarding",
+            comment: "Under the open dates of an exam held several times a year"))
+
+      ChoiceRows(
+        choices: choices.map {
+          .init(value: $0, label: PlanDate.format($0, .row, today: PlanDate.today(), year: .always))
+        },
+        picked: pickedSitting
+      ) { pickedSitting = $0 }
+      .locksWhileSaving()
+    } buttons: {
+      StepButtons(
+        skipLabel: Text(
+          "Another date", tableName: "Onboarding", comment: "Picks another date than the exam's"),
+        skipIcon: .calendar
+      ) {
+        if let pickedSitting {
+          onAnswer(["question": "targetDate", "targetDate": pickedSitting])
+        }
+      } onSkip: {
+        picksOtherDate = true
       }
     }
   }

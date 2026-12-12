@@ -192,6 +192,19 @@ describe(getExamEditionDays, () => {
     ).toStrictEqual(["2027-08-28", "2027-10-02"]);
   });
 
+  it("estimates two test dates that land on one day as that day once", () => {
+    const mcat: ExamEdition = {
+      ...edition({ days: [{ date: "2027-07-23" }, { date: "2027-07-30" }], year: 2027 }),
+      oneDatePerCandidate: true,
+    };
+
+    expect(
+      datesOf(
+        getExamEditionDays({ edition: mcat, examYear: 2028, from: "2027-01-01", sittingDays: 1 }),
+      ),
+    ).toStrictEqual(["2028-07-28"]);
+  });
+
   it("falls back to the month's last weekday when it has no fifth one", () => {
     const lastMonday = edition({ days: [{ date: "2026-08-31" }], year: 2026 });
 
@@ -334,6 +347,42 @@ describe(getExamEditionDays, () => {
 
     expect(estimated.estimated).toBe(true);
     expect(estimated.days.every((day) => !day.registrationClosed)).toBe(true);
+  });
+
+  it("closes only the test dates whose own deadline passed when a candidate sits one of them", () => {
+    const mcat: ExamEdition = {
+      ...edition({ days: [], year: 2027 }),
+      dates: [
+        deadline("2027-01-05"),
+        exam("2027-01-15"),
+        deadline("2027-01-06"),
+        exam("2027-01-16"),
+        deadline("2027-01-11"),
+        exam("2027-01-21"),
+        deadline("2027-01-19"),
+        exam("2027-01-29"),
+        deadline("2027-02-02"),
+        exam("2027-02-12"),
+      ],
+      oneDatePerCandidate: true,
+    };
+
+    const result = getExamEditionDays({
+      edition: mcat,
+      examYear: null,
+      from: "2027-01-06",
+      sittingDays: 1,
+    });
+
+    expect(result.days.map((day) => [day.date, day.sitting, day.registrationClosed])).toStrictEqual(
+      [
+        ["2027-01-15", 0, true],
+        ["2027-01-16", 1, false],
+        ["2027-01-21", 2, false],
+        ["2027-01-29", 3, false],
+        ["2027-02-12", 4, false],
+      ],
+    );
   });
 
   it("estimates the named year from the last sitting when the notice has no exam days", () => {

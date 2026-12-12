@@ -6,7 +6,7 @@ import {
   decideExamIdentity,
 } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { prisma } from "@zoonk/db";
-import { assignSittings } from "../../../exams/_utils/exam-sittings";
+import { assignSittings, hasSeveralSittings } from "../../../exams/_utils/exam-sittings";
 import { getKeptMonthStart } from "../../../exams/kept-month";
 import { searchSameExam } from "../../../library/exams/find-same-exam";
 import { type OnboardingExamDate } from "../onboarding-contract";
@@ -247,8 +247,8 @@ export async function searchExamDates({
     return [];
   }
 
-  const { dates, source } = search.data;
-  const days = assignSittings({ days: dates, sittingDays: 1 });
+  const { dates, oneDatePerCandidate, source } = search.data;
+  const days = assignSittings({ days: dates, oneDatePerCandidate, sittingDays: 1 });
 
   return days.map((day) => ({ ...day, estimated: false, registrationClosed: false, source }));
 }
@@ -269,5 +269,7 @@ export function toExamFacts({ lookup, searched, stored }: FoundExam): ExamFacts 
     today: lookup.today,
   });
 
-  return { blueprintId, dates: searched, pastYear, targetDate: keptMonth ? null : first.date };
+  const targetDate = keptMonth || hasSeveralSittings(searched) ? null : first.date;
+
+  return { blueprintId, dates: searched, pastYear, targetDate };
 }

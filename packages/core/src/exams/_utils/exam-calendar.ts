@@ -68,9 +68,14 @@ function isExpectedDate({
   const examYear = Number(goalDate.slice(0, YEAR_LENGTH));
 
   return listBases(edition).some((basis) =>
-    projectBasis({ basis, examMonth, examYear, from: goalDate, sittingDays }).some(
-      (day) => day.date === goalDate,
-    ),
+    projectBasis({
+      basis,
+      examMonth,
+      examYear,
+      from: goalDate,
+      oneDatePerCandidate: edition?.oneDatePerCandidate ?? false,
+      sittingDays,
+    }).some((day) => day.date === goalDate),
   );
 }
 
@@ -85,7 +90,8 @@ function findOfficialSitting({
 }): ExamDay[] {
   const year = goalDate.slice(0, YEAR_LENGTH);
   const dates = (edition?.dates ?? []).filter((day) => day.date.startsWith(year));
-  const official = toExamDays({ dates, sittingDays });
+  const oneDatePerCandidate = edition?.oneDatePerCandidate ?? false;
+  const official = toExamDays({ dates, oneDatePerCandidate, sittingDays });
 
   return (findNearestSitting({ date: goalDate, days: official }) ?? []).map((day) =>
     toExamDay(day),

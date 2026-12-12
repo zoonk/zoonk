@@ -19,6 +19,8 @@ export type FindExamDaysExpected = {
   /** The months (YYYY-MM) the first day may fall in, when the case knows them. */
   firstMonths?: string[];
   officialDomains: string[];
+  /** Whether a candidate sits one of the days found (each a whole exam) or every one of them. */
+  oneDatePerCandidate?: boolean;
   statuses: (ExamDaysStatus | "unknown")[];
 };
 
@@ -144,6 +146,10 @@ function findProblems({
       !expected.firstMonths.some((month) => first.startsWith(month)) &&
       `first day ${first}`,
     found.status === "lastSitting" && !isPast && `last sitting ahead (${first})`,
+    expected.oneDatePerCandidate !== undefined &&
+      found.dates.length > 1 &&
+      found.oneDatePerCandidate !== expected.oneDatePerCandidate &&
+      `one date per candidate ${String(found.oneDatePerCandidate)}`,
     found.dates.some((day) => !quotesExamDay({ date: day.date, language, passage: day.passage })) &&
       "a quote doesn't state its day",
     found.status === "official" &&

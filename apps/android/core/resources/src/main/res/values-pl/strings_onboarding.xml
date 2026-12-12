@@ -59,6 +59,10 @@
   "onboarding_exam_choice_title_one": "7b8d37d2194e21d09ee0974e890ef6bc00a353554c24f3d31fb784c4f0a0832e",
   "onboarding_exam_choice_title_other": "76f4dce45d63aa3b61974f3d55850860989c8bc6d97aa60d8a01d9b4dd6ba780",
   "onboarding_exam_date_confirm": "e35c1cfaf3750d2428b6f2f83fad963edd9199d823ea36fbd1a515efb92b3e6e",
+  "onboarding_exam_date_label": "4d66f6310592842e9874e786d99d1a687cc431cda5c12b96bbf1650a79cc03af",
+  "onboarding_exam_date_pick": "6acd1dc9f9513dcff7a83bb7ae152bf2f774127a551ad658eb323563a53cd391",
+  "onboarding_exam_date_pick_expected": "9f605c7f5d5c3eba33381c87a40a586c83f66a89dcd80ef0637710aa3ece8b28",
+  "onboarding_exam_date_pick_note": "6ebcc3c774da967387699cbf4f5684a3e2eb2a96e8e4f0b3ed7dd5a7e52b88e5",
   "onboarding_exam_dates_confirm": "cf39cb5554f3ed541fc6369dcff3dade231099d84036c02098d9cd46325d6363",
   "onboarding_exam_expected": "d6f1f55d50ce08712f5466fc2a148deed18f740e2242b9776fc6e91fad29a47d",
   "onboarding_explain_description": "c32000561a53af97d11b27812acfac740707d2fc5b20cd0eb4a272a00498ae2b",
@@ -765,6 +769,14 @@
     <string name="onboarding_exam_date_confirm">Czy to data twojego egzaminu?</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
     <string name="onboarding_exam_dates_confirm">Czy to daty twoich egzaminów?</string>
+    <!-- Asks the learner which of an exam's open dates they'll sit -->
+    <string name="onboarding_exam_date_pick">Który termin wybierasz?</string>
+    <!-- Under the open dates of an exam held several times a year -->
+    <string name="onboarding_exam_date_pick_note">Egzamin odbywa się kilka razy w roku. Podchodzisz do niego w jednym z tych terminów.</string>
+    <!-- Under the estimated dates of an exam held several times a year -->
+    <string name="onboarding_exam_date_pick_expected">To przewidywane terminy, dopóki ogłoszenie ich nie potwierdzi. Egzamin zdajesz w jednym z tych terminów.</string>
+    <!-- Label of the list of an exam's open dates -->
+    <string name="onboarding_exam_date_label">Data egzaminu</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">Jeszcze nie wiem</string>
 </resources>

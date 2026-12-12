@@ -41,7 +41,13 @@ export function blueprintExtraction(
         startTime: "1h30",
       },
     ],
-    edition: { passages: [], questionCount: null, timeZone: "America/Sao_Paulo", year: null },
+    edition: {
+      oneDatePerCandidate: false,
+      passages: [],
+      questionCount: null,
+      timeZone: "America/Sao_Paulo",
+      year: null,
+    },
     formats: [
       {
         count: null,

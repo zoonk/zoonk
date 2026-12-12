@@ -75,6 +75,12 @@ export const onboardingViewSchema = z
       }),
     examDays: z
       .object({
+        choices: z
+          .array(z.iso.date())
+          .meta({
+            description:
+              "The first day of each sitting still open for registration, in order, for the learner to pick theirs when the exam is held on several dates; empty when there is one to confirm",
+          }),
         days: z
           .array(z.iso.date())
           .min(1)

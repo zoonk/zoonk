@@ -210,8 +210,12 @@ function applyFinding({
       ],
     };
 
+    // The basis stands in for the notice's days only while the notice has none of its own.
+    const grouping =
+      examDays.length === 0 ? { oneDatePerCandidate: stated.oneDatePerCandidate } : {};
+
     if (isNewer) {
-      return { change: "basis", edition: { ...edition, expectedFrom } };
+      return { change: "basis", edition: { ...edition, ...grouping, expectedFrom } };
     }
 
     return { change: hasSameDays(stated.days, basis) ? "basis" : null, edition: checked };
@@ -228,7 +232,10 @@ function applyFinding({
   const sourceIds = [...new Set([...(edition.sourceIds ?? []), sourceId])];
   const dates = withExamDays({ days: stated.days, edition });
 
-  return { change: "days", edition: { ...checked, dates, sourceIds } };
+  return {
+    change: "days",
+    edition: { ...checked, dates, oneDatePerCandidate: stated.oneDatePerCandidate, sourceIds },
+  };
 }
 
 /** The document's text, when it's on the exam's own sites or a government's; else nothing vouches. */

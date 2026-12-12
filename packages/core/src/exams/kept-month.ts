@@ -3,7 +3,12 @@ import { getNamedMonthStart } from "./_utils/exam-edition-days";
 import { type SittingDay, findLearnerSitting } from "./_utils/exam-sittings";
 
 export { getNamedMonthStart } from "./_utils/exam-edition-days";
-export { findLearnerSitting, hasSeveralSittings, listOpenSittings } from "./_utils/exam-sittings";
+export {
+  SITTING_CHOICES,
+  findLearnerSitting,
+  hasSeveralSittings,
+  listOpenSittings,
+} from "./_utils/exam-sittings";
 
 const MONTH_LENGTH = "YYYY-MM".length;
 

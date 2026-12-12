@@ -50,7 +50,13 @@ function reading({
   return {
     choiceGroups: [],
     dates: [],
-    edition: { passages: [], questionCount: null, timeZone: null, year: null },
+    edition: {
+      oneDatePerCandidate: false,
+      passages: [],
+      questionCount: null,
+      timeZone: null,
+      year: null,
+    },
     formats: [],
     mock: {
       adaptive: false,

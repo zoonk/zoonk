@@ -6,6 +6,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -14,6 +15,7 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -22,6 +24,7 @@ import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -110,6 +113,21 @@ class ExamScreenshots {
     @Config(qualifiers = "pt-rBR-w411dp-h2800dp-xxhdpi")
     fun phoneInPortuguese() = capture("exam-phone-pt")
 
+    /** A phased exam: five days months apart, two written papers on some, and a mock from last year. */
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h2800dp-xxhdpi")
+    fun phasedPhoneInPortuguese() = capture("exam-phased-phone-pt", exam = PHASED)
+
+    /** Ten mocks taken and one running: a crowded row keeps one column's words, whole. */
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h2800dp-xxhdpi")
+    fun crowdedPhoneInPortuguese() = capture("exam-crowded-phone-pt", exam = CROWDED)
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h2800dp-xxhdpi")
+    fun phasedDaysInPortuguese() =
+        capture("exam-phased-days-pt", exam = PHASED, open = appPlural(R.plurals.exam_format_days, 5, 5), sheet = true)
+
     @Test
     @Config(qualifiers = "w411dp-h1800dp-xxhdpi")
     fun afterTheExamOnFree() = capture("exam-phone-after-free", exam = AFTER_EXAM_FREE)
@@ -177,6 +195,7 @@ class ExamScreenshots {
         fold: Boolean = false,
         opensAtSpeaking: Boolean = false,
         open: String? = null,
+        sheet: Boolean = false,
     ) {
         val api = FakeExamApi(exam(exam))
         val mocks =
@@ -217,7 +236,8 @@ class ExamScreenshots {
         compose.waitForIdle()
         open?.let { compose.onNodeWithText(it).tapForRender() }
         compose.waitForIdle()
-        write(name, compose.onRoot().captureRender().asAndroidBitmap())
+        val root = if (sheet) compose.onNode(isDialog()) else compose.onRoot()
+        write(name, root.captureRender().asAndroidBitmap())
     }
 
     /** Opens the book flat, telling again what the fold composed, as a device tells every new reader. */
@@ -281,6 +301,41 @@ class ExamScreenshots {
              "source":{"title":"SISU","url":"https://www.sisu.mec.gov.br/cutoffs"}},
             "targetScore":"Medicine at USP"
             """.trimIndent()
+
+        val PHASED =
+            PREPARING
+                .replace(""""daysEstimated":true""", """"daysEstimated":false""")
+                .replace(""""stage":"finalStretch"""", """"stage":"preparing"""")
+                .replace(""""noticeDay":{"date":"2026-11-22","estimated":true}""", """"noticeDay":null""")
+                .replace(""""daysLeft":24""", """"daysLeft":${LocalDate.parse("2027-03-28").toEpochDay() - LocalDate.now().toEpochDay()}""")
+                .replace("2026-10-01T15:00:00Z", "${LocalDate.now().minusYears(1)}T15:00:00Z")
+                .replace(
+                    """"days":""" + PREPARING.substringAfter(""""days":""").substringBefore("]") + "]",
+                    """"days":[{"date":"2027-03-28","label":null,"startTime":"09:00"},{"date":"2027-05-02","label":null,"startTime":"09:00"},
+                    {"date":"2027-05-09","label":null,"startTime":"09:00"},{"date":"2027-08-15","label":null,"startTime":"09:00"},
+                    {"date":"2027-08-22","label":null,"startTime":"09:00"}]""",
+                ).replace(
+                    PREPARING.substringAfter(""""format":""").substringBefore(""","cutoff""""),
+                    """[{"date":"2027-03-28","day":1,"minutes":330,"parts":[{"name":"Prova objetiva","questions":73,"written":false}]},
+                    {"date":"2027-05-02","day":2,"minutes":300,"parts":[{"name":"Prova escrita de Língua Inglesa","questions":null,"written":true}]},
+                    {"date":"2027-05-09","day":3,"minutes":300,"parts":[{"name":"Prova escrita de Política Internacional","questions":null,"written":true},
+                     {"name":"Prova escrita de Geografia","questions":null,"written":true}]},
+                    {"date":"2027-08-15","day":4,"minutes":300,"parts":[{"name":"Prova escrita de Economia","questions":null,"written":true},
+                     {"name":"Prova escrita de Direito","questions":null,"written":true}]},
+                    {"date":"2027-08-22","day":5,"minutes":300,"parts":[{"name":"Prova escrita de Língua Portuguesa","questions":null,"written":true},
+                     {"name":"Prova escrita de História do Brasil","questions":null,"written":true}]}]""",
+                )
+
+        val CROWDED =
+            PHASED.replace(
+                """"mocks":[""" + PHASED.substringAfter(""""mocks":[""").substringBefore("}],") + "}]",
+                (1..10).joinToString(",", """"mocks":[""", "]") { number ->
+                    val score = 30 + number * 3
+                    """{"blockId":"$BLOCK","correct":$score,"examQuestions":90,""" +
+                        """"finishedAt":"2026-0${number % 9 + 1}-1${number % 9}T15:00:00Z","measure":$score,""" +
+                        """"number":$number,"purpose":"practice","scoring":"irt","shape":null,"total":90}"""
+                },
+            )
 
         /** A DELE B1 goal: its speaking paper's four tasks, the first tried once. */
         val SPEAKING =
