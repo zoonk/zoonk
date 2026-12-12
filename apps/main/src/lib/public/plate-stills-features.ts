@@ -24,8 +24,6 @@ const ROW = 392;
 const RESULT_CUT = 240;
 /** A plan's Mind maps page ends with its list, above the bottom bar's button. */
 const LIBRARY_CUT = 360;
-/** The mistakes notebook ends with its first lesson's row, above that lesson's questions. */
-const NOTEBOOK_CUT = 330;
 /** A call ends with what to get across, above the button at the screen's foot. */
 const CALL_CUT = 440;
 /** A speaking task's result ends with its criteria, above the button at the screen's foot. */
@@ -57,8 +55,13 @@ function rowPlate(screen: string, crop: Crop = {}): PlateSpec {
   return plate(screen, PAIR, { cut: ROW, ...crop });
 }
 
+const notebook = {
+  ...plate("notebook", PAIR),
+  laptop: { through: "[data-slot=mistakes-inbox] > button", width: PAIR },
+};
+
 export const FEATURE_PLATES = {
-  askAlsoNotebook: rowPlate("notebook"),
+  askAlsoNotebook: notebook,
   askAlsoPlan: rowPlate("plan-career-change-2"),
   askAlsoTutor: rowPlate("tutor-why"),
   askDone: rowPlate("lesson-done", { part: RESULT }),
@@ -83,7 +86,7 @@ export const FEATURE_PLATES = {
   materialSyllabus: plate("understood-marketing", SCENE),
   materialUnderstood: plate("understood-biology", PAIR),
   mistakeHeroAnswered: rowPlate("mistake", { through: LESSON_STAGE }),
-  mistakeHeroNotebook: rowPlate("notebook", { cut: NOTEBOOK_CUT }),
+  mistakeHeroNotebook: notebook,
   mistakeMockReview: plate("mock-review", SCENE),
   mistakePlan: plate("plan-grow-your-business-2", SCENE),
   mockHeroResult: plate("mock-result", PAIR),
@@ -111,7 +114,10 @@ export const FEATURE_PLATES = {
   tutorMemory: plate("tutor-memory", SCENE),
   tutorPractice: plate("tutor-practice", SCENE),
   writingArguments: plate("writing-arguments", SCENE),
-  writingHeroResult: rowPlate("writing-result"),
-  writingHeroStructure: rowPlate("writing-structure"),
+  writingHeroResult: {
+    ...plate("writing-result", PAIR),
+    laptop: { through: "[data-slot=writing-result] > div:first-child", width: PAIR },
+  },
+  writingHeroStructure: plate("writing-structure", PAIR),
   writingPlan: plate("plan-essay", SCENE),
 } as const satisfies Record<string, PlateSpec>;

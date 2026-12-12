@@ -1,58 +1,20 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
+import { type MockSection } from "@/lib/public/examples/example-set";
+import { getExampleSet } from "@/lib/public/examples/get-example-set";
+import { type GradedMockAnswer, analyzeMock } from "@zoonk/core/exams/mocks/mock-analysis";
+import { type MockVerdict, type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { getMockVerdict } from "@zoonk/core/exams/mocks/mock-verdict";
 import { getExtracted } from "next-intl/server";
 
-type Range = { high: number; low: number };
-
-/** A practice exam's result: the overall range, each part's, and the answers behind them. */
-export type DemoMockStory = Range & {
-  answers: { blank: number; right: number; total: number };
-  max: number;
-  min: number;
-  parts: readonly (Range & { max: number; min: number; name: string })[];
+export type DemoMockStory = {
+  counts: MockView["scoreNotes"]["counts"];
+  result: NonNullable<MockView["result"]>;
   title: string;
-  verdict: { strongest: string; weakest: string };
+  verdict: MockVerdict;
 };
 
-/** The SAT's own scale for an English page: two sections of 200 to 800 adding up to 400 to 1600. */
-const SAT = {
-  math: { high: 620, low: 570, max: 800, min: 200 },
-  overall: { high: 1280, low: 1180, max: 1600, min: 400 },
-  reading: { high: 660, low: 610, max: 800, min: 200 },
-};
-
-const PERCENT = {
-  language: { high: 82, low: 74, max: 100, min: 0 },
-  math: { high: 70, low: 61, max: 100, min: 0 },
-  overall: { high: 76, low: 68, max: 100, min: 0 },
-};
-
-const ANSWERS = { blank: 2, right: 31, total: 44 };
-
-/** An estimated range on the exam's own scale, and each part's, which the page's question says it shows. */
-export async function getMockStory(): Promise<DemoMockStory> {
-  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
-
-  const title = t({
-    description: "The title of an example practice exam's result.",
-    message: "Mock exam 2",
-  });
-
-  if (locale === "en") {
-    const reading = "Reading and Writing";
-    const math = "Math";
-
-    return {
-      ...SAT.overall,
-      answers: ANSWERS,
-      parts: [
-        { ...SAT.reading, name: reading },
-        { ...SAT.math, name: math },
-      ],
-      title,
-      verdict: { strongest: reading, weakest: math },
-    };
-  }
+async function getPracticeSections(): Promise<readonly MockSection[]> {
+  const t = await getExtracted("marketing");
 
   const language = t({
     description:
@@ -66,14 +28,66 @@ export async function getMockStory(): Promise<DemoMockStory> {
     message: "Math",
   });
 
+  return [
+    { correct: 19, name: language, questions: 22 },
+    { correct: 12, name: math, questions: 22 },
+  ];
+}
+
+function answersFor({ section, wrongPenalty }: { section: MockSection; wrongPenalty: number }) {
+  return Array.from({ length: section.questions }, (_, index): GradedMockAnswer => ({
+    area: section.name,
+    credit: index < section.correct ? 1 : 0,
+    durationMs: 60_000,
+    flagged: false,
+    irtItem: { difficulty: 0, discrimination: 1, guessing: 0 },
+    marking: { part: null, points: 1, wrongPenalty },
+    outcome: index < section.correct ? "right" : "wrong",
+    section: 0,
+    skill: { id: section.name, name: section.name },
+    timedOut: false,
+  }));
+}
+
+export async function getMockStory(): Promise<DemoMockStory> {
+  const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
+  const sections = exam.mock?.sections ?? (await getPracticeSections());
+  const wrongPenalty = exam.mock?.wrongPenalty ?? 0;
+  const net = wrongPenalty > 0;
+  const answers = sections.flatMap((section) => answersFor({ section, wrongPenalty }));
+
+  const result = analyzeMock({
+    answers,
+    conditions: {
+      day: 1,
+      examQuestions: answers.length,
+      fullLength: true,
+      marking: net
+        ? { items: {}, maxPoints: answers.length, parts: [], totalMinimum: null }
+        : undefined,
+      partialCredit: "allOrNothing",
+      purpose: "planned",
+      reused: 0,
+      scoring: net ? "net" : "raw",
+      sections: [],
+      shape: null,
+      startTime: null,
+      timeZone: "UTC",
+      timedOutSections: [],
+      wrongPenalty,
+    },
+    minutesUsed: answers.length,
+    preparation: null,
+    previous: null,
+  });
+
   return {
-    ...PERCENT.overall,
-    answers: ANSWERS,
-    parts: [
-      { ...PERCENT.language, name: language },
-      { ...PERCENT.math, name: math },
-    ],
-    title,
-    verdict: { strongest: language, weakest: math },
+    counts: net ? "points" : "rightAnswers",
+    result: { ...result, areas: result.areas.map((area) => ({ ...area, colorKey: "general" })) },
+    title: t({
+      description: "The title of an example practice exam's result.",
+      message: "Mock exam 2",
+    }),
+    verdict: getMockVerdict({ result, subjects: [] }),
   };
 }

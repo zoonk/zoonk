@@ -2862,18 +2862,6 @@ msgid "Why is there no list of lessons yet?"
 msgstr "レッスン一覧がまだないのはなぜですか？"
 
 #: src/components/catalog-site/course-questions.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.izUP5r"
-msgid "No. It's our estimate from your answers on a practice exam, shown as a range. It tells you where you stand and what to study next, and it isn't an official score."
-msgstr "いいえ。模試の回答をもとにした推定スコアで、範囲で表示されます。今の実力や次に勉強する内容がわかりますが、公式スコアではありません。"
-
-#: src/components/catalog-site/course-questions.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.W6NeCO"
-msgid "Is the estimated score my real score?"
-msgstr "推定スコアは実際のスコアですか？"
-
-#: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
 msgid "At your level. A short test finds what you already know, and your plan skips the lessons below it."
 msgstr "今のレベルから始められます。短いテストで、すでに知っていることがわかります。学習計画では、そのレベルより下のレッスンがスキップされます。"
@@ -3014,9 +3002,10 @@ msgid "See where you stand before it counts."
 msgstr "本番前に今の実力を知る。"
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.coA_xJ"
-msgid "A mock exam timed like the real one gives you an estimated range, overall and for each part."
-msgstr "本番と同じ時間で受ける模試で、全体と各パートの推定スコア範囲がわかります。"
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.iqDWW-"
+msgid "Take a timed mock exam. See how you did in each subject and which questions to review."
+msgstr "時間を計って模試に挑戦し、科目ごとの結果と復習する問題を確認できます。"
 
 #. An idea's label on the Exam prep page.
 #: src/components/catalog-site/course-scenes.tsx
@@ -3889,12 +3878,6 @@ msgctxt "marketing.jv5SuO"
 msgid "How atoms bond"
 msgstr "原子の結合のしくみ"
 
-#. The title of an example practice exam's result.
-#: src/components/demo/demo-mock.ts
-msgctxt "marketing.33AQNC"
-msgid "Mock exam 2"
-msgstr "模試2"
-
 #. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language, named as the exam names the subject of its own language (in Brazil, “Português”).
 #: src/components/demo/demo-mock.ts
 msgctxt "marketing.exampleMockPartLanguage"
@@ -3906,6 +3889,12 @@ msgstr "言語"
 msgctxt "marketing.dPgwrL"
 msgid "Math"
 msgstr "数学"
+
+#. The title of an example practice exam's result.
+#: src/components/demo/demo-mock.ts
+msgctxt "marketing.33AQNC"
+msgid "Mock exam 2"
+msgstr "模試2"
 
 #. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
 #: src/components/demo/demo-percent-story.ts
@@ -4939,9 +4928,9 @@ msgid "Know what to study today."
 msgstr "今日学ぶことがわかります。"
 
 #: src/components/marketing/features-index.tsx
-msgctxt "marketing.RO1X7y"
-msgid "Today's lessons in a plan for the SAT."
-msgstr "SAT対策の学習計画で今日学ぶレッスン"
+msgctxt "marketing.TWBLPR"
+msgid "Today's lessons in an exam prep plan."
+msgstr "試験対策の学習計画にある今日のレッスン。"
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
@@ -5009,20 +4998,23 @@ msgid "See if you're ready before it counts."
 msgstr "本番前に、準備ができているか確かめられます。"
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/pages/mock-exams.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.y83SIe"
-msgid "A mock exam's estimated score, overall and by subject."
-msgstr "模試の推定スコア（総合・科目別）"
+msgctxt "marketing.nIRIdD"
+msgid "A mock exam result with the overall score and a breakdown by subject."
+msgstr "模試の総合スコアと科目ごとの内訳。"
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.3u75Ll"
 msgid "A practice call about to start, with what to get across."
 msgstr "会話練習の開始画面と伝えるポイント"
 
 #: src/components/marketing/features-index.tsx
-msgctxt "marketing.wkNWDd"
-msgid "An essay's next step to improve, with its criteria."
-msgstr "小論文の次の改善点と評価基準"
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.3DMKvs"
+msgid "A passage from an essay and a suggestion for how to back up the argument."
+msgstr "小論文の一節と、主張を裏付ける方法の提案。"
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/any-subject.tsx
@@ -5041,7 +5033,7 @@ msgctxt "marketing.16zY-B"
 msgid "A certificate of completion with the learner's name."
 msgstr "受講者の名前が入った修了証明書。"
 
-#. The Features page's headline. <em> marks the one highlighted word or phrase, drawn in the accent color.
+#. The Features page's short headline, also used in the menu. Keep it under 45 characters where possible and put the emphasis on finishing. <em> marks the highlighted phrase.
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0lj9a7"
@@ -5697,9 +5689,9 @@ msgid "The course you finished, and its level"
 msgstr "修了したコースとそのレベル"
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ay2HAp"
-msgid "A certificate of completion for Sam Rivera in Data analysis with SQL, beginner level."
-msgstr "データ分析とSQLの初級コースを修了したサム・リベラさんの修了証明書。"
+msgctxt "marketing.A0b2cL"
+msgid "A beginner SQL certificate with the learner's name and completion date."
+msgstr "学習者の名前と修了日が入った、SQL初級の証明書。"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.VX68z4"
@@ -5720,9 +5712,9 @@ msgid "Finish a level of a language and get its certificate, with what you can d
 msgstr "語学のレベルを修了すると、そのレベルでできることが記載された証明書がもらえます。"
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ovRRDG"
-msgid "A verified certificate for Spanish B1, with what the learner can do at that level."
-msgstr "スペイン語B1の証明書。該当レベルでできることが記載されています。"
+msgctxt "marketing.D2hT8e"
+msgid "A B1 language certificate with examples of what the learner can do."
+msgstr "学習者ができることの例が載った、B1レベルの語学証明書。"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.zeNCJH"
@@ -5907,9 +5899,9 @@ msgid "Exams"
 msgstr "試験対策"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.pIIIkf"
-msgid "Preparing for a language exam? Practice its speaking tasks and see an estimate for each of its criteria."
-msgstr "語学試験の準備中ですか？スピーキングタスクを練習して、各評価項目の推定スコアを確認できます。"
+msgctxt "marketing.Abnz4s"
+msgid "Practice speaking tasks like those on the IELTS and see your estimated band for each criterion."
+msgstr "IELTSのようなスピーキングタスクに取り組み、評価項目ごとの推定バンドスコアを確認できます。"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.Sm3cGs"
@@ -5927,9 +5919,9 @@ msgid "After a few lessons on a situation, a call puts them to use."
 msgstr "ある場面について数レッスン学んだ後、会話練習で実際に使ってみます。"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.WpqROQ"
-msgid "Today's lessons in a Spanish plan, with a practice call after them."
-msgstr "スペイン語の学習計画の今日のレッスンと、その後の練習会話。"
+msgctxt "marketing._zdi0F"
+msgid "Today's language lessons, with a practice call after them."
+msgstr "今日の語学レッスンと、その後の会話練習。"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.XgvP-C"
@@ -5942,9 +5934,9 @@ msgid "Can I type instead of speaking?"
 msgstr "声に出さずに入力してもいいですか？"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.vMiJCp"
-msgid "The language you're learning, in the situations you'll be in. Tell us the country, and calls follow how people speak there."
-msgstr "学んでいる言語を、実際に経験する場面で練習できます。国を教えると、その地域の話し方に合わせた会話練習ができます。"
+msgctxt "marketing.UXYdBN"
+msgid "English, Spanish, French, Japanese and more. Tell us where you'll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
+msgstr "英語、スペイン語、フランス語、日本語などに対応しています。どこでその言語を使うか教えてください。ロンドンで家賃について尋ねたり、メキシコシティでタクシーの運転手に道順を伝えたりできます。"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.E-fkP4"
@@ -6130,9 +6122,9 @@ msgid "A question on percent change, answered wrong before and right on a later 
 msgstr "増減率の問題。前に間違えたけれど、別の日に正解した問題です。"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.2RhE0Q"
-msgid "The mistakes notebook: three fixed, each with a link to its lesson."
-msgstr "間違いノート：克服済みの問題が3問。それぞれにレッスンへのリンクがあります。"
+msgctxt "marketing.b4wXKy"
+msgid "The mistakes notebook with three mistakes fixed in the same lesson."
+msgstr "同じレッスンで3つのミスを克服した間違いノート。"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.UnGsyI"
@@ -6164,15 +6156,15 @@ msgstr "模試で間違えた問題。"
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.P9ttQw"
-msgid "Every question you got wrong waits in one list, to practice whenever you like."
-msgstr "間違えた問題はすべてひとつのリストにまとまり、好きなときに練習できます。"
+msgctxt "marketing.KlBwpB"
+msgid "Review questions you missed and answers you marked as guesses."
+msgstr "間違えた問題や、予想として印を付けた答えを復習できます。"
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.PeNHWr"
-msgid "A mock exam's questions to review, each one a question you got wrong."
-msgstr "模試の復習問題。どれも間違えた問題です。"
+msgctxt "marketing.6molyl"
+msgid "Questions to review after a mock exam, including a correct guess."
+msgstr "模試の後に復習する問題。正解した予想も含まれます。"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.Ub3GSs"
@@ -6206,20 +6198,25 @@ msgid "Mistake review: wrong answers come back until fixed | Zoonk"
 msgstr "間違いの復習：間違えた問題を克服するまで繰り返し出題 | Zoonk"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.HPZiQq"
-msgid "Take mock exams timed like the real one and see an estimated score range, a range for each part and the questions to review. Start free."
-msgstr "本番と同じ時間配分の模試を受けて、推定スコアの範囲や各パートの範囲、見直す問題を確認できます。無料で始められます。"
+msgctxt "marketing.C8IvP7"
+msgid "Take a timed mock exam and see how you did in each subject, which questions you missed and what to review. Start free."
+msgstr "時間を計って模試に挑戦し、科目ごとの結果や間違えた問題、復習する内容を確認できます。無料で始められます。"
 
-#. The Mock exams page's headline: a practice exam like the real one, taken before the real one. <em> marks the highlighted phrase.
+#. The Mock exams page's headline: a timed practice exam. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.TVpTvt"
-msgid "The real exam, <em>before the real exam.</em>"
-msgstr "本番と同じ模試を、<em>本番の前に。</em>"
+msgctxt "marketing.6d8UjK"
+msgid "Practice at <em>exam pace.</em>"
+msgstr "<em>本番と同じペースで</em>練習できます。"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.5MZ30r"
-msgid "Your estimated score, as a range"
-msgstr "推定スコアの範囲"
+msgctxt "marketing.QyzlAG"
+msgid "Here, each wrong answer cancels out a right one"
+msgstr "ここでは、間違えた問題1問で正解1問が相殺されます"
+
+#: src/components/marketing/pages/mock-exams.tsx
+msgctxt "marketing.Qk106e"
+msgid "Your overall result"
+msgstr "総合結果"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.oepwms"
@@ -6227,19 +6224,9 @@ msgid "Your strongest part, and what to work on"
 msgstr "最も得意な分野と、これから取り組む分野"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.G2uPA5"
-msgid "Every answer counted"
-msgstr "すべての答えを採点"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.L0HxlW"
-msgid "A range for each part"
-msgstr "各分野のスコア範囲"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.tFWXWP"
-msgid "A mock exam's result: an estimated score range, the strongest part and the one to work on, the answers, and a range for each part."
-msgstr "模試の結果：推定スコアの範囲、最も得意な分野とこれから取り組む分野、各問題の答え、各分野のスコア範囲。"
+msgctxt "marketing.xlnfyE"
+msgid "How you did in each subject"
+msgstr "科目ごとの結果"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.IwR6xI"
@@ -6266,16 +6253,6 @@ msgstr "レッスンの合間に模試があるので、学習を進めながら
 msgctxt "marketing.6HmhgV"
 msgid "Today's lessons in an exam plan, with a mock exam after them."
 msgstr "試験の学習計画にある今日のレッスン。その後に模試があります。"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.gMaMlL"
-msgid "No. It's our estimate from your answers, shown as a range. It isn't an official score."
-msgstr "いいえ。答えをもとにしたZoonkの推定で、範囲で表示されます。公式スコアではありません。"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.otvkNL"
-msgid "Is the estimated score official?"
-msgstr "推定スコアは公式ですか？"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.7K6Y3S"
@@ -6441,9 +6418,9 @@ msgid "What the tutor remembers about a learner: their goals, how they learn bes
 msgstr "メモリをオンにすると、チューターは学習者の目標や、学びやすい方法、好きなことを覚えています。"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.xaZmqf"
-msgid "No. It's AI, answering from your lesson, your answer and your plan. AI can make mistakes. See one? Tell us and we'll look into it."
-msgstr "いいえ。レッスンや答え、学習計画をもとにAIが答えます。AIが間違えることもあります。間違いを見つけたら教えてください。確認します。"
+msgctxt "marketing.LtMX9f"
+msgid "No. Your personal tutor is the AI study buddy you choose in the app. It uses your lesson, your answer and your plan to help you. AI can make mistakes."
+msgstr "いいえ。専属チューターは、アプリで選べるAIの学習の相棒です。レッスンや答え、学習計画をもとにサポートします。AIが間違えることもあります。"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.yjcm6g"
@@ -6470,6 +6447,16 @@ msgstr "<b>つまずいたところで、学ぶのをやめてしまう人がほ
 msgctxt "marketing.7-2iSm"
 msgid "Personal tutor: ask about the exercise you're on | Zoonk"
 msgstr "専属チューター：取り組んでいる問題について質問 | Zoonk"
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.Jiho5c"
+msgid "No. It shows how you did on the mock exam. Depending on the exam, you'll see how many you got right, the points you earned or an estimated range."
+msgstr "いいえ。模試の結果がわかります。試験によって、正解数や獲得した点数、推定スコアの範囲が表示されます。"
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.vxezeO"
+msgid "Is my mock exam score official?"
+msgstr "模試のスコアは公式なものですか？"
 
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.EIuoJH"
@@ -6733,9 +6720,9 @@ msgid "Answer it from memory"
 msgstr "記憶を頼りに答える"
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.guP7I1"
-msgid "Today's lessons in a plan on percentages, with a review among them."
-msgstr "割合の学習計画にある今日のレッスン。復習も含まれています。"
+msgctxt "marketing.YrOGMb"
+msgid "Today's lessons in an exam prep plan, with a review among them."
+msgstr "試験対策の学習計画にある今日のレッスンと復習。"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.lrKA2O"
@@ -6774,9 +6761,10 @@ msgid "Learning a language? The words and grammar you learned come back the same
 msgstr "語学を学んでいますか？学んだ語彙や文法も同じように復習できます。"
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.t00zUa"
-msgid "A Spanish lesson set in a taxi, asking what you'd answer the driver."
-msgstr "タクシーが舞台のスペイン語レッスン。運転手に何と答えるかを考えます。"
+#: src/components/marketing/solutions/language-learning.tsx
+msgctxt "marketing.WtTAWx"
+msgid "A taxi driver asks where to go, with three replies to choose from."
+msgstr "タクシーの運転手が行き先を尋ね、3つの返事から選べます。"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FaDC9F"
@@ -7015,11 +7003,6 @@ msgid "How to fix it, with an example"
 msgstr "例を使った直し方"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.n71ggE"
-msgid "An essay's result: the next step, quoted from the essay, and a level for each criterion."
-msgstr "小論文の結果：小論文からの引用と、評価基準ごとのレベル"
-
-#: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.nscl5l"
 msgid "One criterion's comment: say where the essay is going, with the learner's sentence and an example."
 msgstr "評価基準ごとのコメント：書き手の文と例を使って、小論文の展開を伝える"
@@ -7036,9 +7019,9 @@ msgid "Criteria"
 msgstr "採点基準"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.NeRG3M"
-msgid "Your essay is read the way your exam reads it, criterion by criterion, from your own sentences."
-msgstr "試験と同じ評価基準に沿って、自分の文をもとに小論文を一つずつ評価します。"
+msgctxt "marketing.lGXZAj"
+msgid "The criteria depend on the exam. In this example, see how to back up an argument with evidence."
+msgstr "評価項目は試験によって異なります。この例では、根拠を示して主張を裏付ける方法を確認できます。"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.aQ5oQp"
@@ -7251,11 +7234,6 @@ msgstr "事業の最初の顧客がどこから来たかを示すグラフのあ
 msgctxt "marketing.e8-hVg"
 msgid "One step at a time, with examples from businesses like yours and answers about your own."
 msgstr "少しずつ進めながら、似た事業の例を見て、自分の事業について答えを得られます。"
-
-#: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.fSzPGg"
-msgid "A practice call in Spanish about to start, with what to get across."
-msgstr "伝えたい内容を確認しながら、スペイン語の会話練習が始まるところです。"
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.xRBSzr"
@@ -7558,9 +7536,9 @@ msgid "A speaking task's estimated band for each criterion."
 msgstr "スピーキングタスクの評価項目ごとの推定バンドスコア。"
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.YB0o86"
-msgid "Your exam's speaking tasks, out loud"
-msgstr "試験のスピーキングタスクを声に出して練習"
+msgctxt "marketing.8NLGqu"
+msgid "Speaking tasks for language exams"
+msgstr "語学試験のスピーキングタスク"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.bfEXz9"
@@ -7610,11 +7588,6 @@ msgstr "割合の変化を3つのステップで求める例題。"
 msgctxt "marketing.MlLVai"
 msgid "A practice question on percent change, with three answers to choose from."
 msgstr "変化率についての練習問題です。3つの選択肢から答えを選びます。"
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MR-WWw"
-msgid "A full mock exam with the real sections and clock gives you an estimated score, overall and for each part."
-msgstr "本番と同じ科目と制限時間の模試で、全体と各科目の推定スコアがわかります。"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.6cLwaP"
@@ -7821,11 +7794,6 @@ msgstr "場面"
 msgctxt "marketing.VulgFb"
 msgid "Tell us why you're learning. Lessons put you in those situations and show what people there would say."
 msgstr "学ぶ理由を教えてください。その場面に合ったレッスンで、そこでどんな言葉が使われるかを学べます。"
-
-#: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.WtTAWx"
-msgid "A taxi driver asks where to go, with three replies to choose from."
-msgstr "タクシーの運転手が行き先を尋ね、3つの返事から選べます。"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.6AFmGv"

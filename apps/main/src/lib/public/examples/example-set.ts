@@ -5,7 +5,7 @@ export type ExampleLessons = {
   titles: readonly [string, string, string];
 };
 
-type MockScore = { label: string; range: string };
+export type MockSection = { correct: number; name: string; questions: number };
 
 /** One country's exam, written in the page's language, since only that page shows it. */
 type ExamExample = {
@@ -13,18 +13,10 @@ type ExamExample = {
   goal: string;
   /** How people there say they want it, such as "Passar no concurso": the example plan's name. */
   headline: string;
+  label: string;
   lessons: ExampleLessons;
-  mock: {
-    firm: readonly string[];
-    minutes?: number;
-    mistakes: number;
-    name: string;
-    /** How many questions it has, in the page's own words: "98 questions". */
-    questions?: string;
-    review: readonly string[];
-    scores: readonly [MockScore, ...MockScore[]];
-    total?: string;
-  };
+  mock?: { sections: readonly MockSection[]; wrongPenalty: number };
+  more: readonly [string, string];
   /** A dozen or more of the exam's real topics, the first ones most often met, for a heap of everything at once. */
   topics: readonly string[];
 };
@@ -72,4 +64,5 @@ export type ExampleSet = {
   /** A page never suggests learning the language it's written in, so English pages move to Mexico City to speak Spanish. */
   move: "london" | "mexico-city";
   topic: TopicExample;
+  writing: { goal: string; lessons: ExampleLessons };
 };

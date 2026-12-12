@@ -161,8 +161,8 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     today: toToday(await getSolutionPlan("career-change")),
   }),
   "plan-career-change-2": () => getMorePlanStory("career-change", 1),
-  "plan-essay": async () => ({ kind: "plan", today: toToday(await getExamPlan(1), "essay") }),
-  "plan-exam-0": async () => ({ kind: "plan", today: toToday(await getExamPlan(0)) }),
+  "plan-essay": async () => ({ kind: "plan", today: toToday(await getExamPlan("essay"), "essay") }),
+  "plan-exam-0": async () => ({ kind: "plan", today: toToday(await getExamPlan("exam")) }),
   "plan-grow-your-business": async () => ({
     kind: "plan",
     today: toToday(await getSolutionPlan("grow-your-business")),
@@ -180,7 +180,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "plan-learn-anything-1": () => getMorePlanStory("learn-anything", 0),
   "plan-learn-anything-2": () => getMorePlanStory("learn-anything", 1),
   "plan-material": getMaterialPlanStory,
-  "plan-mock": async () => ({ kind: "plan", today: toToday(await getExamPlan(0), "mock") }),
+  "plan-mock": async () => ({ kind: "plan", today: toToday(await getExamPlan("exam"), "mock") }),
   "plan-school-and-college": async () => ({
     kind: "plan",
     today: toToday(await getSolutionPlan("school-and-college")),

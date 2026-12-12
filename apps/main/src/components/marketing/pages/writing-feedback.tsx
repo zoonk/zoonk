@@ -1,6 +1,4 @@
-import { getAppLocale } from "@/i18n/locale";
-import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getExampleExam } from "@/lib/public/examples/exams";
+import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Pair, Stage } from "../feature-stage";
@@ -10,21 +8,18 @@ import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
-  const [t, locale, goals, freeQuestion] = await Promise.all([
+  const [t, { writing }, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
-    getAppLocale(),
-    getExampleGoals(),
+    getExampleSet(),
     getFreeQuestion(),
   ]);
 
-  const exam = getExampleExam({ firstGoal: goals["exam-prep"], locale, part: "essay" });
-
   return {
-    closing: exam.goal,
+    closing: writing.goal,
     description: t(
       "Write your exam's essay and get feedback by its criteria: what improved, what to work on next, quoted from your own text. Start free.",
     ),
-    example: exam.goal,
+    example: writing.goal,
     headline: t.rich({
       description:
         "The Writing feedback page's headline: after each essay, the one thing to improve next. <em> marks the highlighted word.",
@@ -45,9 +40,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
           <Pair>
             {[
               <Plate
-                alt={t(
-                  "An essay's result: the next step, quoted from the essay, and a level for each criterion.",
-                )}
+                alt={t("A passage from an essay and a suggestion for how to back up the argument.")}
                 key="result"
                 name="writingHeroResult"
               />,
@@ -71,7 +64,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
           message: "Criteria",
         }),
         lead: t(
-          "Your essay is read the way your exam reads it, criterion by criterion, from your own sentences.",
+          "The criteria depend on the exam. In this example, see how to back up an argument with evidence.",
         ),
         scene: (
           <IdeaPlate
