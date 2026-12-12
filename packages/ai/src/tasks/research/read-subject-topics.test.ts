@@ -39,7 +39,7 @@ describe(readSubjectTopics, () => {
 
     expect(vi.mocked(generateText).mock.calls.map(([options]) => options.model)).toStrictEqual([
       "google/gemini-3.8-flash",
-      "openai/gpt-6-luna",
+      "openai/gpt-6.1-terra",
     ]);
   });
 });
