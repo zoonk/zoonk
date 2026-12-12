@@ -12,6 +12,7 @@ import { formatLocalizedNumber } from "@zoonk/utils/localized-number";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { RevealWhenShown } from "../_components/reveal-when-shown";
 import { useAppLocale } from "../_utils/locale";
 import { type NumericEntry, getNumericEntryRule, parseEntryAnswer } from "./_utils/numeric-entry";
 import { ANSWER_GROUP_CLASS, focusOnPointer, putAwayOnScreenKeyboard } from "./answer-field";
@@ -98,6 +99,11 @@ function EntryNote({
       )}
     </div>
   );
+}
+
+/** A checked field scrolls into sight over the verdict that rose under it. */
+function RevealWhenChecked({ result }: { result: "correct" | "wrong" | null }) {
+  return result ? <RevealWhenShown /> : null;
 }
 
 function describeField(ids: Record<"hint" | "rule" | "unit", string | false>): string | undefined {
@@ -317,6 +323,7 @@ export function NumericAnswerField({
       </InputGroup>
 
       {!hasRule && <EntryNote entry={entry} hintId={hintId} invalid={invalid} ruleId={ruleId} />}
+      <RevealWhenChecked result={result} />
     </form>
   );
 }
