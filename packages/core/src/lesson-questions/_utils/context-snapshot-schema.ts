@@ -3,7 +3,11 @@ import { type LessonQuestionContextSnapshot } from "@zoonk/ai/tasks/lessons/less
 import { GOAL_TUTOR_PAGES } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { z } from "zod";
 import { examQuestionsSourceSchema } from "../../library/exams/blueprint-past-contract";
-import { screenSnapshotSchema, standaloneScreenSnapshotSchema } from "./screen-snapshot-schema";
+import {
+  chapterSnapshotSchema,
+  screenSnapshotSchema,
+  standaloneScreenSnapshotSchema,
+} from "./screen-snapshot-schema";
 
 const courseLevelSchema = z.object({
   chapters: z.array(z.string()),
@@ -86,15 +90,7 @@ const planScopeSnapshotSchema = z.object({
   mocksInPlan: z.boolean().optional(),
   phase: z
     .object({
-      chapters: z.array(
-        z.object({
-          lessonsDone: z.number(),
-          lessonsKnown: z.number().optional(),
-          lessonsTotal: z.number(),
-          state: z.string(),
-          title: z.string(),
-        }),
-      ),
+      chapters: z.array(chapterSnapshotSchema),
       chaptersDone: z.number().int(),
       chaptersLater: z.number().int(),
       index: z.number(),

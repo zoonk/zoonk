@@ -127,16 +127,16 @@ const mockScopeSnapshotSchema = z.object({
   version: z.literal(1),
 });
 
+export const chapterSnapshotSchema = z.object({
+  lessonsDone: z.number(),
+  lessonsKnown: z.number().optional(),
+  lessonsTotal: z.number(),
+  state: z.string(),
+  title: z.string(),
+});
+
 const subjectScopeSnapshotSchema = z.object({
-  chapters: z.array(
-    z.object({
-      lessonsDone: z.number(),
-      lessonsKnown: z.number().optional(),
-      lessonsTotal: z.number(),
-      state: z.string(),
-      title: z.string(),
-    }),
-  ),
+  chapters: z.array(chapterSnapshotSchema),
   language: z.string(),
   scope: z.object({ kind: z.literal("subject") }),
   subject: z.object({
