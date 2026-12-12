@@ -17,13 +17,11 @@ import { recordCalls } from "./spend-meter";
 import { type JudgeRun, type TokenUsage, toTokenUsage } from "./types";
 
 /**
- * Rejudging 64 blind-read outputs (18 Nov 2026), GPT-6.2 Astra matched 9 of 32 blind verdicts to
- * GPT-6 Astra's 5 and picked the opposite winner as often (11 to 10), at about $0.09 a judgment
- * against $0.13 and half the wait. It scores about 0.19 lower, so compare a task's models only on
- * results from the same judge (each saved result records `judge.modelId`); rows saved before then
- * are GPT-6 Astra's.
+ * Always the latest Astra. Upgrading it keeps every saved score: scores only point at cases worth
+ * reading and never decide, so they're never paid for again to match a new judge. Each score
+ * records its judge's model.
  */
-export const SCORING_JUDGE_MODEL_ID = "openai/gpt-6.2-astra";
+export const SCORING_JUDGE_MODEL_ID = "openai/gpt-6.3-astra";
 
 /**
  * Recorded on every score the judge gives, and raised when a change to how it scores makes new

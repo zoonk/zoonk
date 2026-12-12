@@ -531,7 +531,7 @@ const RECORDED = {
             tolerance: { kind: "absolute", value: 0 },
             unit: "horas",
             variables: [
-              { max: 4, min: 2, name: "maquinasAntigas", step: 1, unit: "máquinas", value: 2 },
+              { max: 3, min: 2, name: "maquinasAntigas", step: 1, unit: "máquinas", value: 2 },
               { max: 200, min: 80, name: "pecasAntigas", step: 40, unit: "peças", value: 120 },
               { max: 6, min: 2, name: "horas", step: 1, unit: "horas", value: 3 },
               { max: 8, min: 4, name: "maquinasNovas", step: 1, unit: "máquinas", value: 4 },
@@ -582,7 +582,7 @@ const RECORDED = {
             tolerance: { kind: "absolute", value: 0 },
             unit: "horas",
             variables: [
-              { max: 4, min: 2, name: "fornosAntigos", step: 1, unit: "fornos", value: 2 },
+              { max: 2, min: 2, name: "fornosAntigos", step: 1, unit: "fornos", value: 2 },
               { max: 200, min: 80, name: "paesAntigos", step: 40, unit: "pães", value: 120 },
               { max: 6, min: 2, name: "horas", step: 1, unit: "horas", value: 3 },
               { max: 6, min: 3, name: "fornosNovos", step: 1, unit: "fornos", value: 3 },

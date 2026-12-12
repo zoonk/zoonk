@@ -169,7 +169,7 @@ const lesson: WrittenLesson = {
     {
       basis: null,
       context:
-        "Em Belém, Sabrina analisa três pedidos dirigidos à OAB: cobrar providências diante de violações de direitos humanos; promover a seleção de advogados; assumir o julgamento de recursos atrasados.",
+        "Em Belém, Sabrina analisa três pedidos dirigidos à OAB: cobrar providências diante de violações de direitos humanos; promover a seleção de advogados; assumir o julgamento de recursos judiciais atrasados.",
       image: null,
       kind: "check",
       options: [
@@ -177,7 +177,7 @@ const lesson: WrittenLesson = {
           isCorrect: true,
           picture: null,
           reason:
-            "Você liga a defesa dos direitos humanos ao inciso I e a seleção de advogados ao inciso II. Nenhum dos dois dá à OAB o julgamento de recursos.",
+            "Você liga a defesa dos direitos humanos ao inciso I e a seleção de advogados ao inciso II. Nenhum dos dois dá à OAB o julgamento de recursos judiciais.",
           text: "Art. 44, I; art. 44, II; não decorre dessas finalidades.",
         },
         {
@@ -191,7 +191,7 @@ const lesson: WrittenLesson = {
           isCorrect: false,
           picture: null,
           reason:
-            "Você classifica corretamente os dois primeiros, mas confunde cobrar uma Justiça rápida com assumir o julgamento dos recursos.",
+            "Você classifica corretamente os dois primeiros, mas confunde cobrar uma Justiça rápida com assumir o julgamento dos recursos judiciais.",
           text: "Art. 44, I; art. 44, II; art. 44, I.",
         },
         {
