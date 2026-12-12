@@ -62,7 +62,7 @@ function modelCallingStuckTool() {
   });
 }
 
-/** The first call's stream fails with OpenAI's 503 after its first word; the next one answers. */
+/** The first call's stream fails with OpenAI's 503 before any word; the next one answers. */
 function modelOverloadedOnce() {
   let calls = 0;
 
@@ -74,16 +74,13 @@ function modelOverloadedOnce() {
       return {
         stream: new ReadableStream({
           start(controller) {
-            controller.enqueue({ id: "answer", type: "text-start" });
-
             if (overloaded) {
-              controller.enqueue({ delta: "Hel", id: "answer", type: "text-delta" });
-
               controller.enqueue({
                 error: new StreamProviderError({ message: "Overloaded", statusCode: 503 }),
                 type: "error",
               });
             } else {
+              controller.enqueue({ id: "answer", type: "text-start" });
               controller.enqueue({ delta: "Hello", id: "answer", type: "text-delta" });
               controller.enqueue({ id: "answer", type: "text-end" });
 
@@ -100,6 +97,32 @@ function modelOverloadedOnce() {
       };
     },
   });
+}
+
+/** Every call's stream fails with a 503 before any word. */
+function modelAlwaysOverloaded() {
+  const calls = { count: 0 };
+
+  const model = new MockLanguageModelV4({
+    doStream: async () => {
+      calls.count += 1;
+
+      return {
+        stream: new ReadableStream({
+          start(controller) {
+            controller.enqueue({
+              error: new StreamProviderError({ message: "Overloaded", statusCode: 503 }),
+              type: "error",
+            });
+
+            controller.close();
+          },
+        }),
+      };
+    },
+  });
+
+  return { calls, model };
 }
 
 async function readToEnd(stream: { fullStream: AsyncIterable<{ type: string }> }) {
@@ -135,7 +158,7 @@ describe(createAnswerStream, () => {
     });
   });
 
-  it("sends no failure report for an answer that recovers from a mid-stream 503", async () => {
+  it("sends no failure report for an answer that recovers from a 503 before its first word", async () => {
     vi.useFakeTimers();
     const reports = recordFailureReports();
     const answer = createAnswerStream({ task: "goal-tutor" });
@@ -145,13 +168,19 @@ describe(createAnswerStream, () => {
     await vi.runAllTimersAsync();
 
     await expect(text).resolves.toBe("Hello");
-
-    expect(logWarning).toHaveBeenCalledWith(
-      "[AI Answer Stream Error]",
-      expect.objectContaining({ statusCode: 503 }),
-    );
-
     expect(reports).toStrictEqual([]);
+  });
+
+  it("stops asking an overloaded provider after the SDK's own retries", async () => {
+    vi.useFakeTimers();
+    const { calls, model } = modelAlwaysOverloaded();
+    const answer = createAnswerStream({ task: "goal-tutor" });
+    const parts = readToEnd(streamText({ ...answer.options, model, prompt: "Hi" }));
+
+    await vi.runAllTimersAsync();
+    await parts;
+
+    expect(calls.count).toBe(3);
   });
 
   it("ends a model that stops sending, after the words it sent", async () => {

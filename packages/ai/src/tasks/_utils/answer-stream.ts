@@ -2,14 +2,6 @@ import { logWarning } from "@zoonk/utils/logger";
 import { StreamProviderError } from "ai";
 
 /**
- * OpenAI can send a 503 "overloaded" event after an answer's first words, which neither the SDK's
- * `maxRetries` (it covers a 503 before any output) nor the gateway's fallback models cover, so the
- * learner's answer stopped halfway. A stream retry reruns only the step that failed. Words already
- * streamed can repeat, and the saved answer replaces them when it ends.
- */
-const STREAM_RETRIES = 2;
-
-/**
  * An answer ends, saved or failed, long before the platform stops the function, so a stalled
  * provider or tool never leaves the learner on "Thinking…". The SDK stops waiting for a tool that
  * ignores the abort.
@@ -28,10 +20,11 @@ function describeReason(reason: unknown): string {
 
 /**
  * For an answer a learner waits for. A provider error's message and data can hold the prompt, so
- * only what failed is logged; a 503 after the first words is logged even when the answer recovers,
- * so a burst of them shows. A stopped answer logs how far it got and the tools still running, so
- * the next stall names its step. These are warnings: the caller that saves the answer reports one
- * that ended without it.
+ * only what failed is logged. OpenAI's 503 "overloaded" event before the first word is retried by
+ * the SDK under `maxRetries`, so a stream retry on top of it would only multiply the attempts a
+ * learner waits through. A stopped answer logs how far it got and the tools still running, so the
+ * next stall names its step. These are warnings: the caller that saves the answer reports one that
+ * ended without it.
  * `wroteWords` says whether any of the answer's words streamed to the learner.
  */
 export function createAnswerStream({ task, tools }: { task: string; tools?: ToolDeadlines }) {
@@ -67,7 +60,6 @@ export function createAnswerStream({ task, tools }: { task: string; tools?: Tool
     onToolExecutionStart: ({ toolCall }: ToolCallEvent) => {
       runningTools.set(toolCall.toolCallId, toolCall.toolName);
     },
-    streamRetries: STREAM_RETRIES,
     timeout: {
       chunkMs: MODEL_SILENCE_MS,
       firstChunkMs: MODEL_SILENCE_MS,
