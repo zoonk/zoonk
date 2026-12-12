@@ -19,6 +19,7 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data class Plan(
         val focus: String? = null,
+        val focusGoalId: String? = null,
     ) : AppRoute
 
     /**

@@ -234,10 +234,12 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   );
 }
 
-function FocusSheet({
+export function FocusSheet({
+  goalName,
   onOpenChange,
   open,
 }: {
+  goalName?: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {
@@ -248,6 +250,7 @@ function FocusSheet({
       <DrawerPopup>
         <SheetHeader>
           <div className="flex flex-col gap-1">
+            {goalName && <span className="text-muted-foreground text-sm">{goalName}</span>}
             <DrawerTitle>{t("Where to focus")}</DrawerTitle>
             <DrawerDescription>
               {t({
@@ -263,12 +266,6 @@ function FocusSheet({
       </DrawerPopup>
     </Drawer>
   );
-}
-
-/** Already open, for a link to the Plan that asks for it. */
-export function ArrivalFocusSheet() {
-  const [open, setOpen] = useState(true);
-  return <FocusSheet onOpenChange={setOpen} open={open} />;
 }
 
 function useFocusNames(): string | null {

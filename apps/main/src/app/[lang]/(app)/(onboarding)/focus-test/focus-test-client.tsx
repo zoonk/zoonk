@@ -3,6 +3,7 @@
 import { answerPlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { getFocusTestActions } from "@/app/[lang]/(app)/(onboarding)/start/focus-test-client-actions";
 import { useRouter } from "@/i18n/navigation";
+import { getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
 import { readWarmUp } from "@/lib/goals/read-warm-up";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
 import { FocusTestFlow } from "@zoonk/learn/focus-test/focus-test-flow";
@@ -38,7 +39,7 @@ export function FocusTestClient({
           onDone={leave}
           plan={{
             // A goal still being set up has no plan page to choose a focus on yet.
-            changeFocusHref: backHref === "/plan" ? "/plan?focus=choose" : null,
+            changeFocusHref: backHref === "/plan" ? getChooseFocusHref(goalId) : null,
             decide: (input) => answerPlanChangeAction(goalId, input),
           }}
           readWarmUp={readWarmUp}

@@ -109,7 +109,7 @@ object AppLink {
                     }
 
                     "plan" -> {
-                        AppRoute.Plan(focus = query["focus"])
+                        AppRoute.Plan(focus = query["focus"], focusGoalId = query["goal"].takeIf { query["focus"] == "choose" })
                     }
 
                     "buddy" -> {

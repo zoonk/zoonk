@@ -169,7 +169,7 @@ extension AppSheet {
     switch self {
     case .account: .settings
     case .feedback: .support
-    case .makeRoom: .plan
+    case .chooseFocus, .makeRoom: .plan
     case .mindMapMaker: .mindMaps
     case .signIn: .login
     case .subscription: .subscription

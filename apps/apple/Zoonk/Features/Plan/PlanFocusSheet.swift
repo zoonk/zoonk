@@ -51,6 +51,32 @@ struct PlanFocusRow: View {
   }
 }
 
+struct PlanFocusArrival: View {
+  @Environment(\.dismiss) private var dismiss
+  @Environment(PlanStore.self) private var store
+
+  let goalId: String?
+
+  var body: some View {
+    FocusGoal(goalId: goalId) { goal in
+      let plan = store.plan(goalId: goal.id)
+
+      Group {
+        if let read = plan.value, read.plan.ready {
+          PlanFocusSheet(goal: goal, plan: read.plan, store: store)
+        } else if case .failed(let error) = plan.state {
+          PracticeLoadFailureView(error: error, reports: nil) { Task { await plan.refresh() } }
+        } else if plan.state.hasContent {
+          Color.clear.task { dismiss() }
+        } else {
+          ProgressView()
+        }
+      }
+      .loads(plan, refreshable: false)
+    }
+  }
+}
+
 extension GoalPlan {
   /// The subjects a focus picks from: each kept area that isn't part of another.
   var focusChoices: [Area] {
@@ -63,6 +89,7 @@ extension GoalPlan {
 struct PlanFocusSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
   @State private var editor: PlanEditor
   @State private var picked: Set<String>?
 
@@ -117,6 +144,9 @@ struct PlanFocusSheet: View {
       .announcesStatus(PlanEditorLatestSection.announcement(of: editor.latest))
       .navigationTitle(
         Text("Where to focus", tableName: "Plan", comment: "Setting: the subjects to focus on")
+      )
+      .navigationSubtitle(
+        Text(verbatim: learner.summary.value?.activeGoalID == goal.id ? "" : goal.displayName)
       )
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }

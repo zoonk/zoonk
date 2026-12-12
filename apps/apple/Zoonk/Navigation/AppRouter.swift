@@ -3,6 +3,7 @@ import SwiftUI
 
 enum AppSheet: Hashable, Identifiable {
   case account(AccountPage? = nil)
+  case chooseFocus(goalId: String?)
   case feedback(screen: String)
   case makeRoom(LearnerWaitingGoal)
   /// The box that makes a mind map, from the Mind maps page's "New map".
@@ -316,6 +317,9 @@ final class AppRouter {
   }
 
   func present(_ sheet: AppSheet) {
+    if case .chooseFocus = sheet {
+      showRoot(of: .plan)
+    }
     self.sheet = sheet
   }
 

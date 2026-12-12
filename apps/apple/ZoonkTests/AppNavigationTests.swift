@@ -38,6 +38,10 @@ final class AppNavigationTests: XCTestCase {
         .buddy(.conversation(id: "0b9a6f3e-5d1c-4f7a-9a51-2f6c3d8e7b10"))
       ),
       ("https://www.zoonk.com/stats", .route(.statistics())),
+      ("https://www.zoonk.com/plan?focus=choose", .sheet(.chooseFocus(goalId: nil))),
+      ("https://www.zoonk.com/plan?focus=choose&goal=g", .sheet(.chooseFocus(goalId: "g"))),
+      ("https://www.zoonk.com/focus-test", .route(.focusTest(goalId: nil))),
+      ("https://www.zoonk.com/focus-test?goal=g&from=plan", .route(.focusTest(goalId: "g"))),
       (
         "https://www.zoonk.com/plan/biology%20basics",
         .route(.subject(subjectKey: "biology basics"))
@@ -144,6 +148,30 @@ final class AppNavigationTests: XCTestCase {
       first.playback.playing?.blockID, "b1", "Another window's block leaves this one's")
     XCTAssertEqual(first.tasks, [.session])
     XCTAssertNil(second.playback.playing)
+  }
+
+  @MainActor
+  func testFocusOfferReplacesAskAboveASubjectAndOpensFromBuddy() {
+    let session = SessionStore.preview()
+    let onboarding = OnboardingStore(
+      clients: .live(baseURL: URL(string: "https://api.zoonk.test")!),
+      cache: AppCache(session: session), session: session)
+
+    for tab in [AppTab.plan, .buddy] {
+      let router = AppRouter()
+      router.select(tab)
+      if tab == .plan {
+        router.open(.subject(subjectKey: "biology"))
+        router.present(
+          .tutor(.subject(goalId: "g", subjectKey: "biology", module: false), quote: nil))
+      }
+
+      TutorPlaces.routed(by: router, onboarding: onboarding).open(.chooseFocus(goalId: "g"))
+
+      XCTAssertEqual(router.selectedTab, .plan)
+      XCTAssertTrue(router.path(for: .plan).wrappedValue.isEmpty)
+      XCTAssertEqual(router.sheet(presentedBy: 0).wrappedValue, .chooseFocus(goalId: "g"))
+    }
   }
 
   @MainActor

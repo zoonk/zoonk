@@ -10,6 +10,7 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
+import { getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { getLearnerGeneration, mergeLearnerSummary } from "@/lib/learner/learner-store";
@@ -25,7 +26,7 @@ import { useMemo } from "react";
 import { useTutorAppLinks } from "./use-tutor-app-links";
 
 const TOOL_HREFS: TutorCardActions["tools"]["hrefs"] = {
-  chooseFocus: "/focus-test",
+  chooseFocus: getChooseFocusHref,
   chooseMock: MOCK_ENTRY_HREFS.choose,
   course: ({ brandSlug, slug }) => getCourseHref({ brandSlug, courseSlug: slug }),
   logbook: "/logbook",

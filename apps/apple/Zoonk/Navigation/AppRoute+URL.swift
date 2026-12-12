@@ -43,7 +43,8 @@ enum AppLink: Equatable {
 
     switch (path.count, paddedPath[0], paddedPath[1], paddedPath[2]) {
     case (1, "today", _, _): return .tab(.today)
-    case (1, "plan", _, _): return .tab(.plan)
+    case (1, "plan", _, _):
+      return value("focus") == "choose" ? .sheet(.chooseFocus(goalId: value("goal"))) : .tab(.plan)
     case (1, "buddy", _, _): return value("ask").map { .buddy(.new(ask: $0)) } ?? .tab(.buddy)
     case (1, "stats", _, _): return .route(.statistics())
     case (1, "courses", _, _): return .route(.catalog)
@@ -96,7 +97,7 @@ enum AppLink: Equatable {
     case (2, "test-out", let testOutId, _):
       return .route(.testOut(.sitting(id: testOutId)))
     case (1, "focus-test", _, _):
-      return value("goal").map { .route(.focusTest(goalId: $0)) }
+      return .route(.focusTest(goalId: value("goal")))
     case (1, "placement-test", _, _):
       return value("goal").map { .route(.placementTest(goalId: $0)) }
     case (1, "level-test", _, _):

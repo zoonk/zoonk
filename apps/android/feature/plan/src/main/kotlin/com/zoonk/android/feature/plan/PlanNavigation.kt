@@ -10,5 +10,5 @@ fun EntryProviderScope<NavKey>.planEntries(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    entry<AppRoute.Plan> { route -> PlanScreen(app, navigator, route.focus) }
+    entry<AppRoute.Plan> { route -> PlanScreen(app, navigator, route.focus, route.focusGoalId) }
 }

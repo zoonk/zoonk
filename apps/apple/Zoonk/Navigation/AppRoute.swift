@@ -35,7 +35,7 @@ enum AppRoute: Hashable, Identifiable {
   case pattern(patternId: String)
   case testOut(TestOutOpening)
   /// `startsTest` opens on the first question, for a learner who already chose to start.
-  case focusTest(goalId: String, startsTest: Bool = false)
+  case focusTest(goalId: String?, startsTest: Bool = false)
   /// A learn course's test of what the learner knows, or a language course's walk through its
   /// topics.
   case placementTest(goalId: String)

@@ -26,6 +26,7 @@ internal data class PlanEditorState(
     val scriptChoices: List<ScriptChoice>,
     val readingScript: ReadingScript?,
     val audience: GoalAudience?,
+    val inactiveGoalName: String? = null,
 ) {
     val isExam get() = kind == LearnerSummaryGoal.Kind.EXAM
     val subjectsTakenOut get() = plan.areas.any { it.skipped }
@@ -48,6 +49,7 @@ internal fun LearnerSummaryGoal.editorState(plan: Plan) =
         scriptChoices,
         readingScript,
         audience,
+        inactiveGoalName = displayName.takeUnless { isActive },
     )
 
 internal fun PathGoal.editorState(plan: Plan) =

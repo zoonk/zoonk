@@ -18,7 +18,7 @@ import {
 } from "../plan/plan-context";
 import { PlanEditor } from "../plan/plan-editor";
 import { type PlanEditorSection, hasPlanChoices } from "../plan/plan-editor-sections";
-import { ArrivalFocusSheet } from "../plan/plan-focus";
+import { FocusSheet } from "../plan/plan-focus";
 import { PlanFocusTest } from "../plan/plan-focus-test";
 import { PlanPlacementTest, usePlacementTestRow } from "../plan/plan-placement-test";
 import { PlanRebuildNotice } from "../plan/plan-rebuild-notice";
@@ -188,6 +188,24 @@ function JourneyBody({
         <GoalMenuDialogs goalTitle={goal.displayName} menu={goalMenu} />
       </PageWithAside>
     </PlanSuggestionProvider>
+  );
+}
+
+function ArrivalFocusSheet({ goalName }: { goalName?: string }) {
+  const { editor, setOpen } = usePlanEditor(true);
+  return <FocusSheet goalName={goalName} open={editor.open} onOpenChange={setOpen} />;
+}
+
+export function JourneyFocus(props: {
+  actions: PlanActions;
+  focusTestHref: string;
+  goal: PlanGoal;
+  plan: PlanPathView;
+}) {
+  return (
+    <PlanScreenProvider value={{ ...props, shareHref: "" }}>
+      <ArrivalFocusSheet goalName={props.goal.displayName} />
+    </PlanScreenProvider>
   );
 }
 

@@ -17,6 +17,7 @@ class AppLinkTest {
             "/today" to AppRoute.Today,
             "/plan" to AppRoute.Plan(),
             "/plan?focus=choose" to AppRoute.Plan(focus = "choose"),
+            "/plan?focus=choose&goal=goal-1" to AppRoute.Plan(focus = "choose", focusGoalId = "goal-1"),
             "/buddy" to AppRoute.Buddy(),
             "/buddy?ask=What%20is%20osmosis%3F" to AppRoute.Buddy(ask = "What is osmosis?"),
             "/plan/biology" to AppRoute.Subject("biology"),

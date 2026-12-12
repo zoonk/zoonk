@@ -80,6 +80,7 @@ fun PlanScreen(
     app: AppContainer,
     navigator: AppNavigator,
     focus: String? = null,
+    focusGoalId: String? = null,
 ) {
     val navigation = viewModel { PlanNavigationModel(app.goalSwitch) }
     VisitOf(navigation.visit)
@@ -89,7 +90,12 @@ fun PlanScreen(
 
     TabRootScaffold { padding ->
         val loaded = summary.value
-        val goal = loaded?.planGoal
+        val goal =
+            if (focusGoalId == null) {
+                loaded?.planGoal
+            } else {
+                loaded?.goals?.firstOrNull { it.id.toString() == focusGoalId }
+            }
 
         when {
             loaded == null && summary is LoadState.Failed -> {
@@ -98,6 +104,10 @@ fun PlanScreen(
 
             loaded == null -> {
                 PageLoading(Modifier.padding(padding))
+            }
+
+            goal == null && focusGoalId != null -> {
+                LaunchedEffect(Unit) { navigator.open(AppRoute.Plan()) }
             }
 
             goal == null -> {

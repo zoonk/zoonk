@@ -19,6 +19,7 @@ import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages"
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
@@ -30,15 +31,13 @@ import {
   setGoalContentCountryAction,
   setGoalCountryAction,
 } from "../_components/goal-status-action";
+import { continueNextLevelAction } from "./journey-actions";
 import {
-  changePlanAction,
-  chooseExamOptionAction,
-  choosePlanToolsAction,
-  continueNextLevelAction,
-  decidePlanAction,
-  previewPlanChangeAction,
-} from "./journey-actions";
-import { JourneyBuildingClient, JourneyClient, JourneySetupClient } from "./journey-client";
+  JourneyBuildingClient,
+  JourneyClient,
+  JourneyFocusClient,
+  JourneySetupClient,
+} from "./journey-client";
 import { PlanNoGoal } from "./plan-no-goal";
 import { PlanSkeleton } from "./plan-skeleton";
 
@@ -213,6 +212,32 @@ async function loadPlanDetails() {
   };
 }
 
+type Props = PageProps<"/[lang]/plan">;
+
+async function OtherGoalFocus({ searchParams }: Props) {
+  const { focus, goal: goalId } = await searchParams;
+
+  if (focus !== "choose" || typeof goalId !== "string" || !isUuid(goalId)) {
+    return null;
+  }
+
+  const goals = await listCurrentUserGoalPaths();
+
+  if (!goals?.goals.some((goal) => goal.id === goalId && !goal.isActive)) {
+    return null;
+  }
+
+  const result = await getPlanTabPathView({ goalId });
+
+  if (result.status !== "ready" || !result.view.plan.ready) {
+    return null;
+  }
+
+  const { goal, plan } = result.view;
+
+  return <JourneyFocusClient goal={goal} key={goal.id} plan={{ ...plan, phases: [] }} />;
+}
+
 async function JourneyContent() {
   // The locale comes from the root param: a prefetch warms its caches with `params` still pending.
   const [readAt, result, { language, standing, syllabus }, alphabet, buddy, locale, goals] =
@@ -262,13 +287,6 @@ async function JourneyContent() {
 
   return (
     <JourneyClient
-      actions={{
-        change: changePlanAction.bind(null, goal.id),
-        chooseExamOption: chooseExamOptionAction.bind(null, goal.id),
-        chooseTools: choosePlanToolsAction.bind(null, goal.id),
-        decide: decidePlanAction.bind(null, goal.id),
-        preview: previewPlanChangeAction.bind(null, goal.id),
-      }}
       alphabet={
         alphabet && {
           link: {
@@ -304,10 +322,13 @@ async function JourneyContent() {
   );
 }
 
-export default function JourneyPage() {
+export default function JourneyPage(props: Props) {
   return (
     <Suspense fallback={<PlanSkeleton />}>
       <JourneyContent />
+      <Suspense fallback={null}>
+        <OtherGoalFocus {...props} />
+      </Suspense>
     </Suspense>
   );
 }
