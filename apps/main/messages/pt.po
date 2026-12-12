@@ -8307,7 +8307,7 @@ msgstr "Ir para a página inicial"
 #: src/components/public/not-found-message.tsx
 msgctxt "qFSQAX"
 msgid "This page isn't here"
-msgstr "Esta página não está disponível"
+msgstr "Esta página não existe"
 
 #: src/components/public/not-found-search.tsx
 msgctxt "TNCXpY"
