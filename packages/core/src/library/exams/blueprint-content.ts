@@ -98,6 +98,7 @@ function withFormatShares({ extraction, kept }: { extraction: Extraction; kept: 
           ? (format.count ?? null)
           : null,
       kind: format.kind,
+      sections: format.sections,
     })),
   );
 
@@ -127,6 +128,23 @@ function countFormatQuestions({ extraction, kept }: { extraction: Extraction; ke
     citations: [...new Map(citations.map((item) => [JSON.stringify(item), item])).values()],
     questions: counts.reduce((sum, count) => sum + (count?.value ?? 0), 0),
   };
+}
+
+/** A section stored as its modules is named by them, so a format tied to it stays tied. */
+function toModuleParts({
+  mock,
+  sections,
+}: {
+  mock: ExamStructure["mock"];
+  sections: readonly string[];
+}): string[] {
+  return sections.flatMap((name) => {
+    const modules = (mock?.sections ?? [])
+      .map((section) => section.name)
+      .filter((section) => section.startsWith(`${name}, module `));
+
+    return modules.length > 0 ? modules : [name];
+  });
 }
 
 function toStructure({
@@ -176,7 +194,13 @@ function toStructure({
           : keptOr({ gap: "", id: `${id}.description`, kept, value: item.description }),
       kind: item.kind,
       options: keptOr({ gap: null, id: `${id}.options`, kept, value: item.options }),
-      ...toFormatDetails({ ...item, sections: keepExamParts({ parts, sections: item.sections }) }),
+      ...toFormatDetails({
+        ...item,
+        sections: keepExamParts({
+          parts,
+          sections: toModuleParts({ mock, sections: item.sections }),
+        }),
+      }),
       ...(item.partialCredit && kept.has(`${id}.partialCredit`)
         ? { partialCredit: item.partialCredit }
         : {}),

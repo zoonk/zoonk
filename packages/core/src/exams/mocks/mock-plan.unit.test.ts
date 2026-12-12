@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { satBank, satStructure } from "./_test-utils/sat-structure";
+import { getSubjectShares } from "./mock-options";
 import {
   type MockCandidate,
   countPlannedQuestions,
@@ -534,6 +536,39 @@ describe(planMock, () => {
       expect(plan.sections[1]?.routing?.harder).toHaveLength(wanted);
     },
   );
+
+  it("routes each SAT section's second module and keeps Math's numeric answers in both routes", () => {
+    const sat = satStructure();
+
+    const plan = planMock({
+      adaptive: true,
+      candidates: [
+        ...satBank("Reading and Writing", "choice:4", 81),
+        ...satBank("Math", "choice:4", 66),
+        ...satBank("Math", "numeric:number:", 15),
+      ],
+      fullLength: true,
+      mockNumber: 0,
+      structure: sat,
+      subjectShares: getSubjectShares(sat),
+    });
+
+    expect(
+      plan.sections.map((section) => [section.questions, Boolean(section.routing)]),
+    ).toStrictEqual([
+      [27, false],
+      [27, true],
+      [22, false],
+      [22, true],
+    ]);
+
+    const [mathModule, mathRoutes] = [plan.sections[2]?.itemIds, plan.sections[3]?.routing];
+
+    // A quarter of 22 questions, in module 1 and in either route of module 2.
+    for (const asked of [mathModule ?? [], mathRoutes?.easier ?? [], mathRoutes?.harder ?? []]) {
+      expect(asked.filter((id) => id.includes("numeric"))).toHaveLength(5);
+    }
+  });
 
   it("holds an adaptive exam's second module until the first is done", () => {
     const plan = planMock({

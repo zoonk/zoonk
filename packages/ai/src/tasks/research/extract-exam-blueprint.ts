@@ -89,6 +89,8 @@ const extractionSchema = z.object({
           day: z.number().int().nullable(),
           kind: z.enum(["objective", "written", "listening", "speaking", "practical"]),
           minutes: z.number().int().nullable(),
+          /** Equal, separately timed modules the documents split the section into; code stores each one. */
+          modules: z.number().int().nullable(),
           name: z.string(),
           navigation: navigationSchema.nullable(),
           questions: z.number().int().nullable(),

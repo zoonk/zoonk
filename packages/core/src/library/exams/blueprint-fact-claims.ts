@@ -4,9 +4,9 @@ import { type ExtractionDocument, type Passage, toClaimSource } from "./blueprin
 
 export const FORMAT_WORDS: Record<BlueprintExtraction["formats"][number]["kind"], string> = {
   essay: "a written answer in the candidate's own words, such as an essay or a discursive question",
-  multipleChoice:
-    "multiple-choice questions, answered by picking among given options or by picking words or items in a text",
-  numeric: "questions answered with a number",
+  multipleChoice: "questions answered by picking from what is shown, such as among options",
+  numeric:
+    "questions the candidate answers by entering an answer of their own, such as a number, rather than choosing one",
   oral: "an oral exam",
   other: "other questions",
   practical: "a practical test",

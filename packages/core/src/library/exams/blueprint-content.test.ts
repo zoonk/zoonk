@@ -286,6 +286,48 @@ describe(toBlueprintContent, () => {
     });
   });
 
+  it("stores a section given in equal modules as its modules, so each keeps its own clock", () => {
+    const base = blueprintExtraction();
+    const [first, second] = base.mock?.sections ?? [];
+
+    const extraction = {
+      ...base,
+      formats: base.formats.map((format) => ({ ...format, sections: ["Linguagens"] })),
+      mock: base.mock && {
+        ...base.mock,
+        sections: [
+          first && { ...first, breakAfterMinutes: 10, modules: 3 },
+          second && { ...second, modules: 2 },
+        ].filter((section) => section !== undefined),
+      },
+    };
+
+    const { formats, mock } = readWith({ extraction, keep: () => true }).structure;
+    const sections = mock?.sections ?? [];
+
+    // A format asked in the section stays tied to its modules, never to the whole exam.
+    expect(formats[0]?.sections).toStrictEqual([
+      "Linguagens, module 1",
+      "Linguagens, module 2",
+      "Linguagens, module 3",
+    ]);
+
+    expect(
+      sections.map(({ breakAfterMinutes, minutes, name, questions }) => [
+        name,
+        questions,
+        minutes,
+        breakAfterMinutes ?? null,
+      ]),
+    ).toStrictEqual([
+      ["Linguagens, module 1", 15, 110, null],
+      ["Linguagens, module 2", 15, 110, null],
+      ["Linguagens, module 3", 15, 110, 10],
+      // 45 questions don't split in two, so no module count is made up.
+      ["Matemática", 45, null, null],
+    ]);
+  });
+
   it("keeps the notice's penalty for a wrong answer only when its numbers state it", () => {
     const base = blueprintExtraction();
 

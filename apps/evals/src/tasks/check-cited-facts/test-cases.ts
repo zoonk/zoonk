@@ -345,7 +345,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.5",
           passage: PTE_LINES[1],
           statement:
-            "Question format: multiple-choice questions, answered by picking among given options or by picking words or items in a text",
+            "Question format: questions answered by picking from what is shown, such as among options",
         },
         {
           id: "formats.5.description",
@@ -357,7 +357,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.6",
           passage: PTE_LINES[2],
           statement:
-            "Question format: multiple-choice questions, answered by picking among given options or by picking words or items in a text",
+            "Question format: questions answered by picking from what is shown, such as among options",
         },
         {
           id: "formats.6.description",
@@ -369,7 +369,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.6.partialCredit",
           passage: PTE_LINES[3],
           statement:
-            'In multiple-choice questions, answered by picking among given options or by picking words or items in a text ("Task … The transcript of a recording appears on the screen. While listening to the recording, identify the words in the transcript that differ from what is said.") that ask for several options, each right pick earns a mark and each wrong pick loses one',
+            'In questions answered by picking from what is shown, such as among options ("Task … The transcript of a recording appears on the screen. While listening to the recording, identify the words in the transcript that differ from what is said.") that ask for several options, each right pick earns a mark and each wrong pick loses one',
         },
         {
           id: "formats.7",
@@ -427,13 +427,13 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.2.count",
           passage: JEE_LINES[0],
           statement:
-            'Number of questions answered with a number ("• The answer to each question is a NUMERICAL VALUE.") in its section: 4',
+            'Number of questions the candidate answers by entering an answer of their own, such as a number, rather than choosing one ("• The answer to each question is a NUMERICAL VALUE.") in its section: 4',
         },
         {
           id: "formats.3",
           passage: JEE_LINES[1],
           statement:
-            "Question format: multiple-choice questions, answered by picking among given options or by picking words or items in a text, 4 options each",
+            "Question format: questions answered by picking from what is shown, such as among options, 4 options each",
         },
         {
           id: "formats.3.description",
@@ -445,7 +445,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.3.count",
           passage: JEE_LINES[2],
           statement:
-            'Number of multiple-choice questions, answered by picking among given options or by picking words or items in a text ("• FOUR options are given in each Multiple Choice Question based on List-I and List-II and ONLY ONE of these four options satisfies the condition asked in the Multiple Choice Question.") in its section: 4',
+            'Number of questions answered by picking from what is shown, such as among options ("• FOUR options are given in each Multiple Choice Question based on List-I and List-II and ONLY ONE of these four options satisfies the condition asked in the Multiple Choice Question.") in its section: 4',
         },
         {
           id: "rules.0",
@@ -811,6 +811,57 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           passage: CACD_LAW,
           statement:
             'Timed part of the exam "Prova escrita de Direito" on 2026-05-02 lasts 300 minutes',
+        },
+      ],
+    },
+  },
+  {
+    // Production dropped these: SAT's student-produced responses, CISSP's multiple choice and the
+    // SAT's adaptive modules. A module split with no word on adaptivity stays unsupported.
+    expected: { supportedIds: ["formats.0", "formats.0.count", "formats.1", "mock.adaptive"] },
+    id: "two-formats-one-passage-and-adaptive-modules",
+    language: "en",
+    userInput: {
+      facts: [
+        {
+          id: "formats.0",
+          passage:
+            "About 75% of questions in the Math section use the same four-option multiple-choice format, while the remainder use the student-produced response (SPR) format.",
+          statement:
+            "Question format: questions the candidate answers by entering an answer of their own, such as a number, rather than choosing one",
+        },
+        {
+          id: "formats.0.count",
+          passage:
+            "Discrete; four-option multiple‑choice (≈75%) and student‑produced response (SPR) (≈25%)",
+          statement:
+            'Share of the questions in its section that are questions the candidate answers by entering an answer of their own, such as a number, rather than choosing one ("Discrete; four-option multiple‑choice (≈75%) and student‑produced response (SPR) (≈25%)"): about 25%',
+        },
+        {
+          id: "formats.1",
+          passage: "| Item format | Multiple choice and advanced item types |",
+          statement:
+            "Question format: questions answered by picking from what is shown, such as among options",
+        },
+        {
+          id: "formats.2",
+          passage: "Paper 2 consists of three essays, each answered in about 600 words.",
+          statement:
+            "Question format: questions the candidate answers by entering an answer of their own, such as a number, rather than choosing one",
+        },
+        {
+          id: "mock.adaptive",
+          passage:
+            "In a multistage adaptive SAT Suite test, each test section (Reading and Writing; Math) is divided into two equal-length and separately timed stages, each composed of a module of questions. … The questions in this second module are broadly targeted to the test taker’s achievement level based on how they perform in the first module; questions are either (on average) higher difficulty or lower difficulty than questions in the first module.",
+          statement:
+            "The exam is adaptive: which questions a later module or section asks depends on how the candidate did on an earlier one",
+        },
+        {
+          id: "mock.adaptive.unstated",
+          passage:
+            "Each section is divided into 2 equal-length modules, and there is a 10-minute break between the Reading and Writing section and the Math section.",
+          statement:
+            "The exam is adaptive: which questions a later module or section asks depends on how the candidate did on an earlier one",
         },
       ],
     },

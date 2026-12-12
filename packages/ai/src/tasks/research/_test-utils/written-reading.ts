@@ -17,6 +17,7 @@ function section(name: string, kind: Section["kind"], tasks: Section["tasks"] = 
     day: null,
     kind,
     minutes: 210,
+    modules: null,
     name,
     navigation: null,
     passages: [],

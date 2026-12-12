@@ -11,12 +11,12 @@ import { partialCreditSchema } from "./partial-credit";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
 /**
- * Low reasoning, since it reads after the blueprint reading and adds to the wait. On 4 cases (8 Nov
- * 2026), Luna scored 10.00 at $2.39/1k and Gemini 3.8 Flash 9.85 at $9.88/1k, missing a GRE fact;
- * Haiku 5.5 (9.71) misnamed two GRE formats.
+ * Low reasoning, since it reads after the blueprint reading and adds to the wait. On 11 cases, 3
+ * runs each (12 Dec 2026), Gemini 3.8 Flash scored 9.92 at $18.05/1k (p95 31s) and Luna 9.22 at
+ * $15.11/1k (p95 36s): Luna dropped one of two formats a table row names (CISSP) in 2 of 3 runs.
  */
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.8-flash"] as const;
+const defaultModel = "google/gemini-3.8-flash";
+const fallbackModels = ["openai/gpt-6-luna"] as const;
 const defaultReasoning: Reasoning = "low";
 
 /** A short read, since it adds to the wait after the blueprint reading; a step past it retries. */

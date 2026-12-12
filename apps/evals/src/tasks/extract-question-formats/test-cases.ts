@@ -189,4 +189,60 @@ export const TEST_CASES: FormatsCase[] = [
       exam: "48º Exame de Ordem Unificado, 1ª fase",
     },
   },
+  {
+    // One passage names both of Math's formats, and the framework mentions the SAT Essay, a
+    // School Day add-on outside the exam's two sections.
+    expected: {
+      absent: [{ kind: "essay" }],
+      present: [
+        { kind: "multipleChoice", options: 4 },
+        { count: { unit: "percent", value: 75 }, kind: "multipleChoice", section: /^Math$/u },
+        { count: { unit: "percent", value: 25 }, kind: "numeric", section: /^Math$/u },
+      ],
+    },
+    id: "en-sat-two-formats-one-passage",
+    userInput: {
+      documents: [
+        {
+          title: "SAT Suite of Assessments Teacher Implementation Guide",
+          url: "https://satsuite.collegeboard.org/media/pdf/redesigned-sat-k12-teacher-implementation-guide.pdf",
+        },
+        {
+          title: "The Digital SAT Suite of Assessments Specifications Overview",
+          url: "https://satsuite.collegeboard.org/media/pdf/digital-sat-test-spec-overview.pdf",
+        },
+        {
+          title: "Assessment Framework for the Digital SAT Suite",
+          url: "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf",
+        },
+      ],
+      exam: "SAT",
+      parts: ["Reading and Writing", "Math"],
+    },
+  },
+  {
+    // "| Item format | Multiple choice and advanced item types |" names two formats in one row.
+    expected: {
+      absent: [],
+      present: [
+        { kind: "multipleChoice", passage: /Item format/u },
+        { kind: "other", passage: /Item format/u },
+      ],
+    },
+    id: "en-cissp-item-format-row",
+    userInput: {
+      documents: [
+        {
+          title: "CISSP Certification Exam Outline Summary",
+          url: "https://www.isc2.org/certifications/cissp/cissp-certification-exam-outline",
+        },
+        {
+          title: "Computerized Adaptive Testing",
+          url: "https://www.isc2.org/certifications/computerized-adaptive-testing",
+        },
+      ],
+      exam: "CISSP",
+      parts: ["CISSP"],
+    },
+  },
 ];

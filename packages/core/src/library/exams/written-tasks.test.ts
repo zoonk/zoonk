@@ -36,6 +36,7 @@ function readWrittenTest({
           day: null,
           kind: "written" as const,
           minutes: 210,
+          modules: null,
           name: "Written test",
           navigation: null,
           passages: [{ document: 1, passage: SESSION_PASSAGE }],
