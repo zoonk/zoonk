@@ -36,6 +36,7 @@ import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -67,6 +68,9 @@ internal fun ScoreStep(
         val points = result.points
         if (!points?.written.isNullOrEmpty()) {
             Column {
+                if (view.scoreNotes.total != null && view.scoreNotes.counts == MockScoreNotes.Counts.RAW_POINTS) {
+                    SectionHeader(stringResource(R.string.mock_result_raw_points))
+                }
                 val rows =
                     testRows(points).filter {
                         (result.irt == null && view.scoreNotes.total != null) ||
@@ -77,7 +81,7 @@ internal fun ScoreStep(
                 first?.let { WrittenRowItem(it) }
                 rows.forEachIndexed { index, row ->
                     if (index > 0 || first != null) HorizontalDivider()
-                    TestRowItem(row, points.parts.isEmpty(), summary = true)
+                    TestRowItem(row, points.parts.isEmpty(), meter = true)
                 }
                 written.filterNot { it === first }.forEachIndexed { index, part ->
                     if (index > 0 || rows.isNotEmpty() || first != null) HorizontalDivider()

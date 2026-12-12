@@ -109,7 +109,7 @@ internal fun PointsByTest(
             Column {
                 rows.forEachIndexed { index, row ->
                     if (index > 0) HorizontalDivider()
-                    TestRowItem(row, points.parts.isEmpty())
+                    TestRowItem(row, points.parts.isEmpty(), meter = written.isNotEmpty())
                 }
                 written.forEachIndexed { index, part ->
                     if (rows.isNotEmpty() || index > 0) HorizontalDivider()
@@ -125,7 +125,15 @@ internal fun PointsByTest(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            stringResource(R.string.mock_chooser_full_exam),
+                            stringResource(
+                                if (notes.counts ==
+                                    MockScoreNotes.Counts.RAW_POINTS
+                                ) {
+                                    R.string.mock_result_raw_points
+                                } else {
+                                    R.string.mock_chooser_full_exam
+                                },
+                            ),
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.SemiBold,
@@ -157,7 +165,7 @@ internal fun ObjectiveMeter(
 internal fun TestRowItem(
     row: TestRow,
     single: Boolean,
-    summary: Boolean = false,
+    meter: Boolean,
 ) {
     val lines =
         listOfNotNull(
@@ -199,7 +207,7 @@ internal fun TestRowItem(
                 style = MaterialTheme.typography.labelLarge.withTabularFigures(),
             )
         }
-        if (summary) ObjectiveMeter(row.projected ?: row.earned, row.max ?: row.asked, row.minimum)
+        if (meter) ObjectiveMeter(row.projected ?: row.earned, row.max ?: row.asked, row.minimum)
     }
 }
 
@@ -226,7 +234,8 @@ internal fun WrittenRowItem(part: WrittenPartPoints) {
                 )
             } else {
                 val label = if (part.pending == true) R.string.mock_result_awaiting_grade else R.string.mock_result_written_no_estimate
-                Text(stringResource(label), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                val status = listOfNotNull(stringResource(label), part.minimum?.let { minimumLine(it.toPointsMinimum()) })
+                Text(status.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
         if (range != null && max != null) {
@@ -241,10 +250,6 @@ internal fun WrittenRowItem(part: WrittenPartPoints) {
                 MinimumLegend(stringResource(R.string.mock_result_below_points, points(minimum)))
             } else {
                 WrittenStandingLine(part)
-            }
-        } else {
-            part.minimum?.let {
-                MinimumLegend(minimumLine(it.toPointsMinimum()))
             }
         }
     }

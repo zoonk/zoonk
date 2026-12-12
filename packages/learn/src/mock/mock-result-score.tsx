@@ -16,7 +16,8 @@ import { FactSegments } from "../_components/task-meta";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { useMockRange } from "./mock-result-breakdown";
-import { ObjectiveMeter, TestRows, useMinimumLine } from "./mock-result-points";
+import { ObjectiveMeter, TestRows, useMinimumLine, useRawPoints } from "./mock-result-points";
+import { ResultSection } from "./mock-result-section";
 import { toTestRows } from "./mock-result-test-rows";
 
 type Counts = MockScoreNotes["counts"];
@@ -30,17 +31,11 @@ function useScore({ counts, result }: { counts: Counts; result: MockResult }): {
   const t = useExtracted();
   const number = useMockNumber();
   const minimumLine = useMinimumLine();
+  const raw = useRawPoints();
 
   if (result.points && counts !== "rightAnswers") {
     return {
-      caption:
-        counts === "rawPoints"
-          ? t({
-              description:
-                "Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).",
-              message: "Raw points",
-            })
-          : t("Points"),
+      caption: counts === "rawPoints" ? raw : t("Points"),
       minimum: result.points.minimum && minimumLine(result.points.minimum),
       value: t("{correct} of {total}", {
         correct: number(result.points.earned),
@@ -144,12 +139,15 @@ function RangeHeading({
 }
 
 export function ScoreTests({
+  counts,
   result,
   total,
 }: {
+  counts: Counts;
   result: MockResult;
   total?: MockScoreNotes["total"];
 }) {
+  const raw = useRawPoints();
   const points = result.points;
 
   if (!points?.written?.length) {
@@ -160,10 +158,18 @@ export function ScoreTests({
     (row) => (!result.irt && total) || (row.name && row.met === false),
   );
 
-  return (
+  const tests = (
     <StepRows>
       <TestRows rows={rows} single={points.parts.length === 0} summary written={points.written} />
     </StepRows>
+  );
+
+  return total && counts === "rawPoints" ? (
+    <ResultSection rows title={raw}>
+      {tests}
+    </ResultSection>
+  ) : (
+    tests
   );
 }
 

@@ -633,6 +633,9 @@ struct MockScoreSections: View {
       .layoutBlock(.readout)
       .accessibilityElement(children: .combine)
       if let points = result.points, let written = points.written, !written.isEmpty {
+        if combined != nil, view.scoreNotes.counts == .rawPoints {
+          SectionTitle(Text("Raw points", tableName: "Mock"))
+        }
         MockTestRows(
           points: points,
           tests: combined == nil
@@ -655,7 +658,8 @@ struct MockScoreSections: View {
   @ViewBuilder
   private var detailSections: some View {
     if let points = result.points, points.hasTests {
-      MockPointsSection(points: points, total: view.scoreNotes.total)
+      MockPointsSection(
+        points: points, total: view.scoreNotes.total, raw: view.scoreNotes.counts == .rawPoints)
     }
 
     if view.passMarks != nil || view.scoreNotes.scale?.passScore != nil {

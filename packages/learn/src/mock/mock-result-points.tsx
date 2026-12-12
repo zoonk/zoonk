@@ -29,6 +29,16 @@ function round(value: number): number {
   return Math.round(value * POINT_DECIMALS) / POINT_DECIMALS;
 }
 
+export function useRawPoints() {
+  const t = useExtracted();
+
+  return t({
+    description:
+      "Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).",
+    message: "Raw points",
+  });
+}
+
 function useFormatMinimum() {
   const points = useMockNumber();
   const percent = useMockPercent();
@@ -113,15 +123,7 @@ export function ObjectiveMeter({
   );
 }
 
-function TestRowItem({
-  row,
-  single,
-  summary,
-}: {
-  row: TestRow;
-  single: boolean;
-  summary: boolean;
-}) {
+function TestRowItem({ row, single, meter }: { row: TestRow; single: boolean; meter: boolean }) {
   const t = useExtracted();
 
   return (
@@ -135,7 +137,7 @@ function TestRowItem({
         </span>
         <TestRowScore row={row} />
       </div>
-      {summary && (
+      {meter && (
         <ObjectiveMeter
           earned={row.projected ?? row.earned}
           max={row.max ?? row.asked}
@@ -212,11 +214,16 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
           </span>
         ) : (
           <span className="text-muted-foreground text-right text-xs">
-            {part.pending ? t("Awaiting grade") : t("No points estimate yet")}
+            {[
+              part.pending ? t("Awaiting grade") : t("No points estimate yet"),
+              part.minimum && minimumLine(part.minimum),
+            ]
+              .filter(Boolean)
+              .join(FACT_SEPARATOR)}
           </span>
         )}
       </div>
-      {range && max !== null ? (
+      {range && max !== null && (
         <>
           <PointsMeter
             max={max}
@@ -231,8 +238,6 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
             <WrittenStandingLine part={part} />
           )}
         </>
-      ) : (
-        part.minimum && <MinimumLegend>{minimumLine(part.minimum)}</MinimumLegend>
       )}
     </StepRow>
   );
@@ -255,7 +260,12 @@ export function TestRows({
     <>
       {first && <WrittenRowItem part={first} />}
       {rows.map((row) => (
-        <TestRowItem key={row.name ?? "total"} row={row} single={single} summary={summary} />
+        <TestRowItem
+          key={row.name ?? "total"}
+          row={row}
+          single={single}
+          meter={written.length > 0}
+        />
       ))}
       {written
         .filter((part) => part !== first)
@@ -271,7 +281,8 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
   const number = useMockNumber();
   const range = useMockRange();
   const { runner } = useMockScreen();
-  const { total } = runner.view.scoreNotes;
+  const raw = useRawPoints();
+  const { counts, total } = runner.view.scoreNotes;
   const rows = toTestRows(points);
   const written = getWrittenRows(points);
 
@@ -283,7 +294,9 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
             <TestRows rows={rows} single={points.parts.length === 0} written={written} />
             {total && (
               <StepRow className="justify-between">
-                <span className="font-semibold">{t("The full exam")}</span>
+                <span className="font-semibold">
+                  {counts === "rawPoints" ? raw : t("The full exam")}
+                </span>
                 <span className="shrink-0 text-sm font-semibold tabular-nums">
                   {t("{correct} of {total}", { correct: range(total), total: number(total.max) })}
                 </span>

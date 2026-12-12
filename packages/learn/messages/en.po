@@ -8679,6 +8679,12 @@ msgctxt "ChuNUI"
 msgid "Your plan"
 msgstr "Your plan"
 
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-points.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Raw points"
+
 #. On a mock exam's result: the least points, like "60", or share, like "40%", an exam or one of its tests asks for to pass.
 #: src/mock/mock-result-points.tsx
 #: src/writing/written-standing.tsx
@@ -8747,12 +8753,6 @@ msgstr "Down from {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "Up from {before}"
-
-#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
-#: src/mock/mock-result-score.tsx
-msgctxt "9qJc_n"
-msgid "Raw points"
-msgstr "Raw points"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"

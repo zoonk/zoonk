@@ -5,6 +5,7 @@ import SwiftUI
 struct MockPointsSection: View {
   let points: MockPoints
   let total: MockScoreNotes.Total?
+  var raw = false
 
   var body: some View {
     Section {
@@ -15,7 +16,11 @@ struct MockPointsSection: View {
             .monospacedDigit()
             .foregroundStyle(.primary)
         } label: {
-          Text("The full exam", tableName: "Mock")
+          if raw {
+            Text("Raw points", tableName: "Mock")
+          } else {
+            Text("The full exam", tableName: "Mock")
+          }
         }
         .fontWeight(.semibold)
         .accessibilityElement(children: .combine)
@@ -91,7 +96,7 @@ struct MockTestRows: View {
             .foregroundStyle(.mutedForeground)
           }
         }
-        if summary {
+        if !written.isEmpty {
           MockObjectiveMeter(
             earned: test.projected ?? test.earned, max: test.max ?? test.asked,
             minimum: test.minimum)
@@ -116,10 +121,12 @@ private struct MockWrittenRow: View {
           Text(verbatim: WritingLabels.range(range, of: max, decimals: part.decimals))
             .monospacedDigit()
             .foregroundStyle(.primary)
-        } else if part.pending == true {
-          Text("Awaiting grade", tableName: "Mock").typeStyle(.note)
         } else {
-          Text("No points estimate yet", tableName: "Mock").typeStyle(.note)
+          let status =
+            part.pending == true
+            ? String(localized: "Awaiting grade", table: "Mock")
+            : String(localized: "No points estimate yet", table: "Mock")
+          FactSegments([status, part.minimum?.line].compactMap(\.self)).typeStyle(.note)
         }
       } label: {
         Text(part.name)
@@ -134,8 +141,6 @@ private struct MockWrittenRow: View {
         } else {
           WrittenStandingLine(part: part).typeStyle(.note)
         }
-      } else if let minimum = part.minimum {
-        MinimumLegend(Text(minimum.line))
       }
     }
     .accessibilityElement(children: .combine)

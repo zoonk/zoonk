@@ -92,7 +92,7 @@ export function MockScoreCard({
             {verdict}
           </p>
         )}
-        <ScoreTests result={result} total={total} />
+        <ScoreTests counts={counts} result={result} total={total} />
       </div>
 
       {hasSummary(result) && (
