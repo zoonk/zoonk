@@ -135,6 +135,7 @@
     "./exams/scoring/written-points-contract": "./src/exams/scoring/written-points-contract.ts",
     "./exams/statutes/statute-articles": "./src/exams/statutes/statute-articles.ts",
     "./exams/statutes/statute-drill-targets": "./src/exams/statutes/statute-drill-targets.ts",
+    "./exams/subject-score-contract": "./src/exams/subject-score-contract.ts",
     "./exams/view/exam-view-contract": "./src/exams/view/exam-view-contract.ts",
     "./exams/view/get-exam-view": "./src/exams/view/get-exam-view.ts",
     "./feedback/contract": "./src/feedback/contract.ts",

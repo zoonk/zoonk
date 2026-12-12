@@ -19,7 +19,7 @@ import { keepGoalConnections } from "../goal-connections";
 import { PlanConflictError } from "../plan-conflict";
 import { applyStartsToNewLessons } from "./apply-starts-to-new-lessons";
 import { type ComputedPath } from "./compute-path";
-import { loadOpenSetKeys } from "./load-path-inputs";
+import { loadPathSet } from "./load-path-inputs";
 import { type OnPathLessonStates, readOpenPathLessonStates } from "./open-lesson-states";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { savePathItems } from "./save-path-items";
@@ -182,12 +182,17 @@ export async function commitPath({
 }): Promise<string | null> {
   const changeId = await prisma.$transaction(async (tx) => {
     const plan = await markPlanWrite(tx, context.plan);
-    const held = await loadOpenSetKeys(tx, context.goal.id);
+    const pathSet = await loadPathSet(tx, context, computed.state);
 
-    if (!isDeepStrictEqual(held, computed.openSetKeys)) {
+    if (!isDeepStrictEqual(pathSet, computed.pathSet)) {
       throw new PlanConflictError();
     }
 
+    if (pathSet.replaceId) {
+      await tx.goalSet.delete({ where: { id: pathSet.replaceId } });
+    }
+
+    const held = pathSet.keys;
     await writePathMetadata({ computed, context: { ...context, plan }, tx });
     await savePathItems({ context, items: computed.built.items, openKeys: held, tx });
     await maintainChanges({ context, keepsOpenUndo, tx });

@@ -3565,13 +3565,6 @@ msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, one {#-mal} other {#-mal}}"
 
 #: src/exam/exam-map-section.tsx
-#: src/syllabus/subject-screen.tsx
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tLzh0I"
-msgid "{share} of the exam"
-msgstr "{share} der Prüfung"
-
-#: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
 msgid "From past exams"
 msgstr "Aus früheren Prüfungen"
@@ -3874,6 +3867,37 @@ msgstr "{count, plural, one {# Frage} other {# Fragen}}"
 msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "Fragen"
+
+#: src/exam/use-subject-score.ts
+msgctxt "QRfeh-"
+msgid "Minimum to pass: {share} of the points"
+msgstr "Zum Bestehen mindestens {share} der Punkte"
+
+#: src/exam/use-subject-score.ts
+msgctxt "B96Fmq"
+msgid "Minimum to pass: {minimum}"
+msgstr "Zum Bestehen mindestens {minimum}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "76yuN2"
+msgid "Minimum to pass: {minimum} of {max}"
+msgstr "Zum Bestehen mindestens {minimum} von {max} Punkten"
+
+#: src/exam/use-subject-score.ts
+msgctxt "uvK70I"
+msgid "Pass required"
+msgstr "Bestehen erforderlich"
+
+#: src/exam/use-subject-score.ts
+#: src/mock/mock-result-points.tsx
+msgctxt "8Qf9bm"
+msgid "Doesn't count toward the total"
+msgstr "Zählt nicht zur Gesamtpunktzahl"
+
+#: src/exam/use-subject-score.ts
+msgctxt "FX6NJh"
+msgid "{share} of your final score"
+msgstr "{share} deines Gesamtscores"
 
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
@@ -8679,11 +8703,6 @@ msgid "About {correct} of {total}"
 msgstr "Etwa {correct} von {total}"
 
 #: src/mock/mock-result-points.tsx
-msgctxt "8Qf9bm"
-msgid "Doesn't count toward the total"
-msgstr "Zählt nicht zur Gesamtpunktzahl"
-
-#: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
@@ -12908,21 +12927,6 @@ msgstr "{count, plural, one {# Version} other {# Versionen}}"
 msgctxt "5m07cc"
 msgid "Your answers"
 msgstr "Deine Antworten"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "QRfeh-"
-msgid "Minimum to pass: {share} of the points"
-msgstr "Zum Bestehen mindestens {share} der Punkte"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "B96Fmq"
-msgid "Minimum to pass: {minimum}"
-msgstr "Zum Bestehen mindestens {minimum}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "76yuN2"
-msgid "Minimum to pass: {minimum} of {max}"
-msgstr "Zum Bestehen mindestens {minimum} von {max} Punkten"
 
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
