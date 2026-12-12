@@ -316,6 +316,19 @@ export function migrateDatabase({
   return prisma({ args: ["migrate", "deploy"], env: urlEnvironment(database), worktree });
 }
 
+/**
+ * Restored and seeded rows carry no planner statistics, and autovacuum leaves a small table without
+ * them until 50 more of its rows change, so a new database would plan and measure 2 to 3 times slower
+ * than one in use.
+ */
+function analyzeDatabase({ url }: { url: URL }): Promise<string> {
+  return run({
+    args: ["-X", "-w", "-v", "ON_ERROR_STOP=1", "-d", databaseName({ url }), "-c", "ANALYZE"],
+    command: "psql",
+    env: postgresEnvironment(url),
+  });
+}
+
 /** Tests need only the regular seed; a new development database also gets core's Library courses and personas. */
 export async function seedDatabase({
   database,
@@ -332,5 +345,9 @@ export async function seedDatabase({
     await prisma({ args: ["db", "seed"], env, worktree });
   } else {
     await updateLibrary({ url: database.url, worktree });
+  }
+
+  if (database.fresh || database.seed) {
+    await analyzeDatabase(database);
   }
 }
