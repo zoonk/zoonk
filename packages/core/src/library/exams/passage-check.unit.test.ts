@@ -84,6 +84,27 @@ describe(findQuotedEntries, () => {
     ]);
   });
 
+  it("allows adjacent words to wrap around skipped cells on the same row", () => {
+    const text =
+      "Advanced\nAlgebra | linear equations | short response | 15% | 12 items | 45 points";
+
+    expect(
+      findQuotedEntries({ names, passage: "Advanced Algebra … 15% … 45 points", text }),
+    ).toStrictEqual([{ entry: text.toLowerCase(), name: "Advanced Algebra" }]);
+  });
+
+  it("reads only the quoted occurrence of a heading on a long line", () => {
+    const text = `${"Algebra 20% | ".repeat(150)}${"1,".repeat(30)} Algebra 80%`;
+
+    expect(findQuotedEntries({ names, passage: "Algebra 80%", text })).toHaveLength(1);
+  });
+
+  it("doesn't bridge a long unbroken cell", () => {
+    const text = `Algebra | ${"x".repeat(2000)} | 35%`;
+
+    expect(findQuotedEntries({ names, passage: "Algebra … 35%", text })).toStrictEqual([]);
+  });
+
   it("cuts at the next name, even a longer one holding this one", () => {
     expect(
       findQuotedEntries({
