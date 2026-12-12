@@ -4,45 +4,22 @@ import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type MockShape, mockShapeSchema } from "../mock-contract";
 
 // A paper stays covered from its first Start through a short recount. The daily run can try it again.
-const requestSchema = z.object({ papers: z.array(z.string()), shape: mockShapeSchema.nullable() });
+const requestSchema = z.object({
+  papers: z.array(z.string()),
+  planned: z.string().optional(),
+  shape: mockShapeSchema.nullable(),
+});
 
 export function readMockSupplyRequest(value: Goal["requestedMock"]) {
-  return requestSchema.safeParse(value).data ?? { papers: [], shape: null };
+  return requestSchema.safeParse(value).data ?? { papers: [], planned: undefined, shape: null };
 }
 
-export function mockPaperKey(paper: MockShape | string) {
-  return typeof paper === "string" ? paper : JSON.stringify([paper.kind, paper.day, paper.area]);
+export function mockPaperKey(paper: MockShape) {
+  return JSON.stringify([paper.kind, paper.day, paper.area]);
 }
 
-export function storedMockRequest(shape: MockShape | null, papers: string[]) {
-  return shape || papers.length > 0 ? { papers, shape } : DbNull;
-}
-
-async function recordMockPaperRequest({
-  tx,
-  goal,
-  paper,
-}: {
-  tx: TransactionClient;
-  goal: Pick<Goal, "id" | "requestedMock">;
-  paper: MockShape | string;
-}) {
-  const saved = readMockSupplyRequest(goal.requestedMock);
-  const key = mockPaperKey(paper);
-  const shape = typeof paper === "string" ? null : paper;
-  const covered = saved.papers.includes(key);
-  const selected = shape ?? saved.shape;
-
-  if (!covered || (shape && (!saved.shape || mockPaperKey(saved.shape) !== key))) {
-    await tx.goal.update({
-      data: {
-        requestedMock: storedMockRequest(selected, covered ? saved.papers : [...saved.papers, key]),
-      },
-      where: { id: goal.id },
-    });
-  }
-
-  return !covered;
+export function storedMockRequest({ shape, papers, planned }: z.infer<typeof requestSchema>) {
+  return shape || papers.length > 0 ? { papers, shape, ...(planned && { planned }) } : DbNull;
 }
 
 export async function clearStartedPaperRequest({
@@ -52,28 +29,38 @@ export async function clearStartedPaperRequest({
 }: {
   tx: TransactionClient;
   goal: Pick<Goal, "id" | "requestedMock">;
-  paper: MockShape | string;
+  paper: MockShape;
 }) {
   const saved = readMockSupplyRequest(goal.requestedMock);
   const key = mockPaperKey(paper);
-  const shape = typeof paper === "string" ? saved.shape : null;
+  const shape = saved.shape && mockPaperKey(saved.shape) === key ? null : saved.shape;
   const papers = saved.papers.filter((asked) => asked !== key);
 
-  if (saved.shape !== shape || saved.papers.length !== papers.length) {
+  if (saved.planned === key || saved.shape !== shape || saved.papers.length !== papers.length) {
     await tx.goal.update({
-      data: { requestedMock: storedMockRequest(shape, papers) },
+      data: {
+        requestedMock: storedMockRequest({
+          papers,
+          planned: saved.planned === key ? undefined : saved.planned,
+          shape,
+        }),
+      },
       where: { id: goal.id },
     });
   }
+
+  return shape;
 }
 
 export async function oweMockPaper({
   goal,
   paper,
+  planned = false,
   tx,
 }: {
   goal: Pick<Goal, "examBlueprintId" | "id" | "userId">;
   paper: MockShape;
+  planned?: boolean;
   tx: TransactionClient;
 }): Promise<void> {
   const shape = { area: paper.area, day: paper.day, kind: paper.kind };
@@ -83,7 +70,22 @@ export async function oweMockPaper({
     where: { id: goal.id },
   });
 
-  if (await recordMockPaperRequest({ goal: current, paper: shape, tx })) {
+  const saved = readMockSupplyRequest(current.requestedMock);
+  const key = mockPaperKey(shape);
+  const covered = saved.papers.includes(key);
+  const same = saved.shape && mockPaperKey(saved.shape) === key;
+  const plannedKey = planned ? key : saved.planned;
+
+  if (!covered || !same || plannedKey !== saved.planned) {
+    const papers = covered ? saved.papers : [...saved.papers, key];
+
+    await tx.goal.update({
+      data: { requestedMock: storedMockRequest({ papers, planned: plannedKey, shape }) },
+      where: { id: goal.id },
+    });
+  }
+
+  if (!covered) {
     await oweFollowUps({
       db: tx,
       followUps: [
@@ -92,7 +94,7 @@ export async function oweMockPaper({
             examBlueprintId: goal.examBlueprintId,
             goalId: goal.id,
             later: false,
-            paper: mockPaperKey(shape),
+            paper: key,
           },
           kind: "prepareMockSupply",
         },

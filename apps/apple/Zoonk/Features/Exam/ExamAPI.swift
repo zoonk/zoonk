@@ -127,9 +127,11 @@ struct ExamAPI {
   }
 
   /// Only reads: it never starts a run.
-  func mockWriting(token: String, goalId: String) async throws -> MockWriting {
+  func mockWriting(token: String, goalId: String, planned: Bool) async throws -> MockWriting {
     try await clients.perform(token: token) { client in
-      switch try await client.getMockWriting(path: .init(goalId: goalId)) {
+      switch try await client.getMockWriting(
+        path: .init(goalId: goalId), query: .init(source: planned ? .plan : nil))
+      {
       case .ok(let response):
         let writing = try response.body.json
 

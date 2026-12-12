@@ -91,6 +91,7 @@ class MockChooserGateTest {
                 override suspend fun writing(
                     session: AuthenticatedSession,
                     goalId: UUID,
+                    planned: Boolean,
                 ) = MockWriting(generationId = null, namespace = null, status = MockWriting.Status.NONE)
 
                 override fun generations(

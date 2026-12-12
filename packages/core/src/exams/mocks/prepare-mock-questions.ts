@@ -15,11 +15,7 @@ import { parsePlanGraph } from "../../plans/path/plan-state";
 import { toListeningExam } from "../listening/listening-exam";
 import { type PartsToPrepare } from "../listening/prepare-listening-part";
 import { listAheadOptions } from "./_utils/ahead-options";
-import {
-  listMissingRecordings,
-  loadAnytimeMockSetup,
-  resolveAnytimeOption,
-} from "./_utils/anytime-mock-setup";
+import { listMissingRecordings, loadAnytimeMockSetup } from "./_utils/anytime-mock-setup";
 import { canReuseMockItems, isCompleteMock } from "./_utils/create-anytime-mock";
 import {
   mockPaperKey,
@@ -99,19 +95,19 @@ export async function checkMockSupply(goalId: string, { priority }: { priority?:
     where: { id: goalId },
   });
 
-  const result = await listMockPrepWrites({ goalId });
+  const result = await listMockPrepWrites({ goalId, priority });
 
   if (goal) {
     const saved = readMockSupplyRequest(goal.requestedMock);
 
-    const papers = result.papers.flatMap((paper) =>
-      priority && paper.alternative && !saved.papers.includes(paper.key) ? [] : [paper.key],
-    );
+    const papers = priority
+      ? saved.papers.filter((key) => key !== priority || result.urgentShort)
+      : result.papers.map(({ key }) => key);
 
     if (JSON.stringify(saved.papers) !== JSON.stringify(papers)) {
       await writeLearnerChange({ userId: goal.userId }, (tx) =>
         tx.goal.updateMany({
-          data: { requestedMock: storedMockRequest(saved.shape, papers) },
+          data: { requestedMock: storedMockRequest({ ...saved, papers }) },
           where: { id: goalId, requestedMock: { equals: goal.requestedMock ?? DbNull } },
         }),
       );
@@ -124,9 +120,7 @@ export async function checkMockSupply(goalId: string, { priority }: { priority?:
     captureMessage("Mock exam questions are still short after preparation", { level: "warning" });
   }
 
-  return priority
-    ? result.papers.every((paper) => paper.key !== priority)
-    : result.papers.length === 0;
+  return result.papers.length === 0;
 }
 
 async function planAnytimeSupply({
@@ -142,13 +136,20 @@ async function planAnytimeSupply({
   reuse: boolean;
   setup: Awaited<ReturnType<typeof loadAnytimeMockSetup>>;
 }) {
-  const { shape } = readMockSupplyRequest(goal.requestedMock);
-  const asked = shape && resolveAnytimeOption({ choice: { shape }, setup });
-  const askedKey = asked && mockPaperKey(asked);
+  const { papers, planned, shape } = readMockSupplyRequest(goal.requestedMock);
+  const selectedKey = shape && mockPaperKey(shape);
+
+  // Another Start can change the selection while this paper is writing. Its stream and recount
+  // still belong to the original request, unless the learner has already started that sitting.
+  if (priority && priority !== selectedKey && !papers.includes(priority)) {
+    return [];
+  }
+
+  const askedKey = priority ?? selectedKey;
 
   const allowed =
     reuse || priority
-      ? [asked].filter((option) => option !== null)
+      ? setup.options.filter((option) => mockPaperKey(option) === askedKey)
       : listAheadOptions({ askedKey, options: setup.options });
 
   // A written test that waits on an exam choice has no question to write yet.
@@ -160,7 +161,13 @@ async function planAnytimeSupply({
     return [];
   }
 
-  const bank = await loadMockBank({ goal, reuse, setup, userId: goal.userId });
+  // Only practice sittings admit repeats after ten starts. A planned stop needs unseen items.
+  const bank = await loadMockBank({
+    goal,
+    reuse: reuse && planned !== askedKey,
+    setup,
+    userId: goal.userId,
+  });
 
   return options.map((option) => {
     const draft = planFromMockBank({ bank, option });
@@ -209,9 +216,7 @@ export async function listMockPrepWrites({
 
   const anytime = await planAnytimeSupply({ goal, only, priority, reuse, setup });
 
-  const missing = anytime.filter(
-    ({ key, planned }) => (!only || key === only) && !planned.complete,
-  );
+  const missing = anytime.filter(({ planned }) => !planned.complete);
 
   const exam = toListeningExam({ ...goal, examBlueprint: setup.blueprint });
   const quickFormat = getPlacementQuickFormat(setup.structure);
@@ -239,7 +244,7 @@ export async function listMockPrepWrites({
     const parts = available.missingParts.filter((part) => sections.includes(part.sectionName));
     const writes = planMockWrites({ option, planned: target.planned, setup: available, skills });
 
-    const alternative = "alternative" in target && target.alternative;
+    const { alternative } = target;
     const later = alternative || priority !== target.key;
 
     return {

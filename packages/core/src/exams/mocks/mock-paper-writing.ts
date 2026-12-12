@@ -32,8 +32,10 @@ async function isPaperOwed({
  */
 export async function getMockPaperWriting({
   goalId,
+  source,
 }: {
   goalId: string;
+  source?: "latest" | "plan";
 }): Promise<MockPaperWriting> {
   const owned = await findOwnedGoal(goalId);
 
@@ -42,9 +44,8 @@ export async function getMockPaperWriting({
   }
 
   const { goal, userId } = owned;
-  const { shape } = readMockSupplyRequest(goal.requestedMock);
-
-  const paper = shape && mockPaperKey(shape);
+  const { planned, shape } = readMockSupplyRequest(goal.requestedMock);
+  const paper = source === "plan" ? (planned ?? null) : shape && mockPaperKey(shape);
 
   return {
     goalId,
