@@ -192,7 +192,8 @@ private struct NumericAnswerField: View {
         text: Binding(get: { checkedText ?? typed ?? shown }, set: type),
         prompt: example.fieldPrompt()
       ) { example }
-      .keyboardType(.decimalPad)
+      // The decimal pad has no minus, and a change or a rate can be negative.
+      .keyboardType(.numbersAndPunctuation)
       .focused($isFocused)
       .disabled(isLocked)
       .accessibilityHint(Text(verbatim: unit ?? ""))

@@ -826,7 +826,7 @@ private fun AnswerField(
             lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
             keyboardOptions =
                 KeyboardOptions(
-                    keyboardType = if (isNumber) KeyboardType.Decimal else KeyboardType.Unspecified,
+                    keyboardType = if (isNumber) KeyboardType.DecimalSigned else KeyboardType.Unspecified,
                     imeAction = ImeAction.Done,
                 ),
             onKeyboardAction = { performDefault ->
