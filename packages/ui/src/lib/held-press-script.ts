@@ -339,8 +339,10 @@ function holdPressesBeforeReady({
   const step = () => {
     page.frame = false;
     const frame = { delivered: false };
-    const left = presses.filter((press) => !advance(press, frame));
-    presses.splice(0, presses.length, ...left);
+    // A press replayed this frame can hold a send of its own, which waits for the next one.
+    const count = presses.length;
+    const left = presses.slice(0, count).filter((press) => !advance(press, frame));
+    presses.splice(0, count, ...left);
     tick();
   };
 
@@ -630,6 +632,33 @@ function holdPressesBeforeReady({
     { capture: true },
   );
 
+  /**
+   * A form React owns sends at once, unless a pick made in it before it loaded hasn't landed: then
+   * the send waits its turn, so it carries that pick. Its button's press already reached React, so
+   * only the send goes again.
+   */
+  const sendAfterPicks = (event: SubmitEvent, form: HTMLFormElement) => {
+    const waits = presses.some(
+      (press) => press.settled < 0 && press.control !== null && form.contains(press.control),
+    );
+
+    if (!waits) {
+      return;
+    }
+
+    const { submitter } = event;
+    stop(event);
+    heldForms.add(form);
+
+    hold({
+      asks: false,
+      control: submitter,
+      deliver: () => form.requestSubmit(submitter),
+      form,
+      owners: [form],
+    });
+  };
+
   globalThis.addEventListener(
     "submit",
     (event) => {
@@ -670,6 +699,7 @@ function holdPressesBeforeReady({
       }
 
       if (isReacts(form)) {
+        sendAfterPicks(event, form);
         return;
       }
 
