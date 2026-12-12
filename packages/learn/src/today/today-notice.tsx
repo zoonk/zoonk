@@ -41,9 +41,17 @@ function NoticeOfKind({ kind }: { kind: GoalTodayNoticeKind | null }) {
 
   switch (kind) {
     case "exam":
-      return <TodayExamMoment />;
+      return (
+        <Suspense>
+          <TodayExamMoment />
+        </Suspense>
+      );
     case "examChoice":
-      return <TodayExamChoice />;
+      return (
+        <Suspense>
+          <TodayExamChoice />
+        </Suspense>
+      );
     case "focusTest":
       return <TodayFocusTest />;
     case "insight":
@@ -91,9 +99,7 @@ export function TodayNotice({
       onClickCapture={hold}
       ref={slot}
     >
-      <Suspense>
-        <NoticeOfKind key={visit} kind={kind} />
-      </Suspense>
+      <NoticeOfKind key={visit} kind={kind} />
       {children}
     </div>
   );

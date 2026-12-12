@@ -10,6 +10,7 @@ import {
   decidePlanChangeAction,
 } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { getFocusTestActions } from "@/app/[lang]/(app)/(onboarding)/start/focus-test-client-actions";
+import { UploadRequestClient } from "@/components/learn/upload-request-client";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
@@ -34,15 +35,10 @@ import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
-import dynamic from "next/dynamic";
 import { useCallback, useState } from "react";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
 import { writtenLessonHref } from "./written-lesson-href";
-
-const UploadRequestClient = dynamic(() =>
-  import("@/components/learn/upload-request-client").then((mod) => mod.UploadRequestClient),
-);
 
 /**
  * An upload ask answered here shows its thanks while the learner stays, whatever Today read since,
