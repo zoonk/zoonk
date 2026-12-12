@@ -341,6 +341,6 @@ private fun CourseClosing(
         }
 
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, courseId, secondary = true)
+        StartActions(app, navigator, courseId)
     }
 }
