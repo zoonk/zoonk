@@ -9,6 +9,7 @@ import {
   useLiveWords,
 } from "../_components/comes-back-words";
 import { type LimitWords, received } from "../_components/help-limit-notice";
+import { useActiveGoalLimitWords } from "./active-goal-limit-words";
 import {
   type GoalLimit,
   type StartUnderstandingOutcome,
@@ -35,6 +36,7 @@ function useNewGoalTitles() {
  * caps over the last 30 days; a day's cap on new goals offers no subscription, since Plus has one too.
  */
 export function useGoalLimitWords() {
+  const activeGoals = useActiveGoalLimitWords();
   const t = useExtracted("goalErrors");
   const newGoals = useNewGoalTitles();
 
@@ -43,10 +45,8 @@ export function useGoalLimitWords() {
 
     switch (reason) {
       case "activeGoals":
-        return {
-          line: t("Pause one in your Plan, or subscribe to study more at once."),
-          title: t("That's all the goals you can study at once"),
-        };
+      case "guest":
+        return activeGoals(reason);
       case "dailyExplanations":
         return {
           cap: { period: "day", tier: "free" },
@@ -54,12 +54,6 @@ export function useGoalLimitWords() {
         };
       case "dailyGoals":
         return { cap: { period: "day", tier: "plus" }, title: newGoals.day };
-      case "guest":
-        return {
-          line: t(
-            "Without an account, you study one goal. Create a free account to start another.",
-          ),
-        };
       case "monthlyExplanations":
         return { cap: rolling, title: t("You've used your quick explanations") };
       case "monthlyGoals":

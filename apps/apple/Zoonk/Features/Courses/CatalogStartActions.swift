@@ -131,7 +131,6 @@ struct CourseGoals: View {
   let goals: [LearnerGoal]
   let courseTitle: String
   var limit: GoalLimitReason?
-  var showHint = true
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -154,7 +153,7 @@ struct CourseGoals: View {
           gate.line
         } else if let limit {
           Text(limit.message)
-        } else if showHint {
+        } else {
           Text(
             "Today will show this course. Select its name to switch back without losing progress.",
             tableName: "Courses", comment: "The goal menu on Today opens from the course name")

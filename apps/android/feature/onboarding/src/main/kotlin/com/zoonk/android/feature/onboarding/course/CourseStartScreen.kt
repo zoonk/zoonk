@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -233,7 +235,7 @@ private fun CourseStartForm(
                 LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick, readOnly = vm.isStarting)
             }
             if (currentGoal != null) {
-                CourseGoals(listOf(currentGoal), course.title, showHint = chapter == null && languageNote == null)
+                CourseGoals(listOf(currentGoal), course.title)
             }
         }
 
@@ -305,12 +307,19 @@ private fun CourseStartHeading(
             }
         }
 
-        chapter != null -> {
-            StepHeading(chapter, stringResource(R.string.onboarding_course_chapter_description), subject = course)
-        }
-
         else -> {
-            StepHeading(stringResource(R.string.onboarding_level_title), languageNote, subject = course)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                StepHeading(chapter ?: stringResource(R.string.onboarding_level_title), subject = course)
+                val note = if (chapter != null) stringResource(R.string.onboarding_course_chapter_description) else languageNote
+                if (note != null) {
+                    val icon = if (chapter != null) R.drawable.ic_bookmark else R.drawable.ic_translate
+                    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp), tint = muted)
+                        Text(note, color = muted, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
         }
     }
 }

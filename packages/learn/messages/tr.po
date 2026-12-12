@@ -8992,6 +8992,21 @@ msgctxt "n8sv3N"
 msgid "{question}, not sure"
 msgstr "{question} (emin değilim)"
 
+#: src/onboarding/active-goal-limit-words.ts
+msgctxt "goalErrors.2aNqX-"
+msgid "Without an account, you study one goal. Create a free account to start another."
+msgstr "Hesap açmadan tek bir hedef üzerinde çalışabilirsin. Başka bir hedefe başlamak için ücretsiz hesap aç."
+
+#: src/onboarding/active-goal-limit-words.ts
+msgctxt "goalErrors.1oUkSm"
+msgid "Pause one in your Plan, or subscribe to study more at once."
+msgstr "Plan bölümünde bir hedefi duraklat veya aynı anda daha fazla hedef üzerinde çalışmak için abone ol."
+
+#: src/onboarding/active-goal-limit-words.ts
+msgctxt "goalErrors.EreSqP"
+msgid "That's all the goals you can study at once"
+msgstr "Aynı anda çalışabileceğin hedef sınırına ulaştın"
+
 #: src/onboarding/choice-list.tsx
 msgctxt "IfCNU-"
 msgid "You picked {answer}"
@@ -9441,24 +9456,9 @@ msgid "You've started all the new goals you can"
 msgstr "Yeni hedef başlatma hakkın bitti"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.1oUkSm"
-msgid "Pause one in your Plan, or subscribe to study more at once."
-msgstr "Plan bölümünde bir hedefi duraklat veya aynı anda daha fazla hedef üzerinde çalışmak için abone ol."
-
-#: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.EreSqP"
-msgid "That's all the goals you can study at once"
-msgstr "Aynı anda çalışabileceğin hedef sınırına ulaştın"
-
-#: src/onboarding/goal-errors.ts
 msgctxt "goalErrors._8pCzX"
 msgid "No more quick explanations today"
 msgstr "Bugünkü hızlı açıklama hakkın bitti"
-
-#: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2aNqX-"
-msgid "Without an account, you study one goal. Create a free account to start another."
-msgstr "Hesap açmadan tek bir hedef üzerinde çalışabilirsin. Başka bir hedefe başlamak için ücretsiz hesap aç."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.PrgRDF"
@@ -12377,7 +12377,7 @@ msgid "Review"
 msgstr "Tekrar"
 
 #. Read by screen readers right after a goal's name. {variety} is the language and country the learner chose, such as “Spanish (Argentina)”.
-#: src/shell/goal-mark.tsx
+#: src/shell/goal-country-name.tsx
 msgctxt "goalSwitcher.4dyYDe"
 msgid ", {variety}"
 msgstr ", {variety}"

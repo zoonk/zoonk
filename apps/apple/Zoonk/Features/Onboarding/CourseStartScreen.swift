@@ -125,16 +125,19 @@ struct CourseStartScreen: View {
       StepHeader(
         subject: course?.course.title,
         title: Text(course?.chapters.first { $0.id == chapterId }?.title ?? ""),
-        description: Text(
-          "Your plan starts at this chapter and follows the course from there.",
-          tableName: "Onboarding", comment: "Under a chapter's title when a plan starts from it"))
+        below: startNote(
+          "bookmark",
+          Text(
+            "Your plan starts at this chapter and follows the course from there.",
+            tableName: "Onboarding", comment: "Under a chapter's title when a plan starts from it"))
+      )
     } else {
       StepHeader(
         subject: course?.course.title,
         title: Text(
           "How much do you already know?", tableName: "Onboarding", comment: "Onboarding question"
         ),
-        description: languageNote)
+        below: languageNote.map { startNote("translate", $0) })
 
       ChoiceRows(
         choices: LevelChoices.all(testMinutes: course?.course.quickTestMinutes, locale: locale),
@@ -143,9 +146,7 @@ struct CourseStartScreen: View {
     }
 
     if let current = learner.summary.value?.shownGoal, current.status == .active, let course {
-      CourseGoals(
-        goals: [current], courseTitle: course.course.title,
-        showHint: startChapterID == nil && languageNote == nil)
+      CourseGoals(goals: [current], courseTitle: course.course.title)
     }
 
     if let error {
@@ -163,6 +164,18 @@ struct CourseStartScreen: View {
     }
   }
 
+  private func startNote(_ symbol: String, _ note: Text) -> AnyView {
+    AnyView(
+      Label {
+        note
+      } icon: {
+        Image(systemName: symbol)
+      }
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+      .padding(.top, 8))
+  }
+
   /// Main's: a course with no version in the app's language says the lessons will be in it.
   private var languageNote: Text? {
     guard case .learnerLanguage(let language) = startLanguage,
@@ -172,7 +185,7 @@ struct CourseStartScreen: View {
     }
 
     return Text(
-      "This course is in \(Locale.current.languageName(course.language)). Your lessons will be in \(Locale.current.languageName(language)).",
+      "This course is in \(locale.languageName(course.language)). Your lessons will be in \(locale.languageName(language)).",
       tableName: "Onboarding",
       comment:
         "Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence"

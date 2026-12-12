@@ -8992,6 +8992,21 @@ msgctxt "n8sv3N"
 msgid "{question}, not sure"
 msgstr "{question}（自信なし）"
 
+#: src/onboarding/active-goal-limit-words.ts
+msgctxt "goalErrors.2aNqX-"
+msgid "Without an account, you study one goal. Create a free account to start another."
+msgstr "アカウントなしで取り組める目標は1つです。別の目標を始めるには、無料アカウントを作成してください。"
+
+#: src/onboarding/active-goal-limit-words.ts
+msgctxt "goalErrors.1oUkSm"
+msgid "Pause one in your Plan, or subscribe to study more at once."
+msgstr "学習計画で目標を1つ一時停止するか、サブスクリプションに登録して同時に取り組める目標を増やしてください。"
+
+#: src/onboarding/active-goal-limit-words.ts
+msgctxt "goalErrors.EreSqP"
+msgid "That's all the goals you can study at once"
+msgstr "同時に取り組める目標の上限に達しました"
+
 #: src/onboarding/choice-list.tsx
 msgctxt "IfCNU-"
 msgid "You picked {answer}"
@@ -9441,24 +9456,9 @@ msgid "You've started all the new goals you can"
 msgstr "新しく始められる目標の上限に達しました"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.1oUkSm"
-msgid "Pause one in your Plan, or subscribe to study more at once."
-msgstr "学習計画で目標を1つ一時停止するか、サブスクリプションに登録して同時に取り組める目標を増やしてください。"
-
-#: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.EreSqP"
-msgid "That's all the goals you can study at once"
-msgstr "同時に取り組める目標の上限に達しました"
-
-#: src/onboarding/goal-errors.ts
 msgctxt "goalErrors._8pCzX"
 msgid "No more quick explanations today"
 msgstr "今日はこれ以上クイック解説を利用できません"
-
-#: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2aNqX-"
-msgid "Without an account, you study one goal. Create a free account to start another."
-msgstr "アカウントなしで取り組める目標は1つです。別の目標を始めるには、無料アカウントを作成してください。"
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.PrgRDF"
@@ -12377,7 +12377,7 @@ msgid "Review"
 msgstr "復習"
 
 #. Read by screen readers right after a goal's name. {variety} is the language and country the learner chose, such as “Spanish (Argentina)”.
-#: src/shell/goal-mark.tsx
+#: src/shell/goal-country-name.tsx
 msgctxt "goalSwitcher.4dyYDe"
 msgid ", {variety}"
 msgstr "、{variety}"

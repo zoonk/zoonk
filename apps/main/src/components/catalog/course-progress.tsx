@@ -234,7 +234,12 @@ export function CourseBarLabel({
   title: string;
 }) {
   const state = useCourseGoals();
+  const learner = useLearnerSummary();
   const goal = courseGoal(state.goals, courseId);
+
+  if (learner.status === "not-loaded") {
+    return <span className="signed-in:invisible contents">{children}</span>;
+  }
 
   return !goal && state.goals.length > 0 ? (
     <CourseGoals {...state} courseTitle={title} />

@@ -33,6 +33,7 @@ import {
 } from "@zoonk/learn/onboarding/steps/level-choices";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
+import { BookmarkIcon, LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 
@@ -117,7 +118,8 @@ function StartHeading({
       <OnboardingHeading>
         <OnboardingSubject>{course.title}</OnboardingSubject>
         <OnboardingTitle>{chapter.title}</OnboardingTitle>
-        <OnboardingDescription>
+        <OnboardingDescription className="flex gap-2">
+          <BookmarkIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {t("Your plan starts at this chapter and follows the course from there.")}
         </OnboardingDescription>
       </OnboardingHeading>
@@ -129,7 +131,12 @@ function StartHeading({
       <OnboardingHeading>
         <OnboardingSubject>{course.title}</OnboardingSubject>
         <OnboardingTitle>{t("How much do you already know?")}</OnboardingTitle>
-        {languageNote && <OnboardingDescription>{languageNote}</OnboardingDescription>}
+        {languageNote && (
+          <OnboardingDescription className="flex gap-2">
+            <LanguagesIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            {languageNote}
+          </OnboardingDescription>
+        )}
       </OnboardingHeading>
     );
   }
@@ -230,13 +237,7 @@ function CourseStartForm({
         {chapter && <input name={CHAPTER_PARAM} type="hidden" value={chapter.id} />}
 
         {!blocked && children}
-        {!blocked && current && (
-          <CourseGoals
-            courseTitle={course.title}
-            goals={[current]}
-            showHint={!languageNote && !chapter}
-          />
-        )}
+        {!blocked && current && <CourseGoals courseTitle={course.title} goals={[current]} />}
 
         {pending && (
           <span className="sr-only" role="status">

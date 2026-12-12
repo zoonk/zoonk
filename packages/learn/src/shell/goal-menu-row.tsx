@@ -4,7 +4,8 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { GoalCountryName, GoalMark } from "./goal-mark";
+import { GoalCountryName } from "./goal-country-name";
+import { GoalMark } from "./goal-mark";
 
 export type GoalKind = "exam" | "explain" | "language" | "learn";
 

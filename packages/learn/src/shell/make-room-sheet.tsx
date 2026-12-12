@@ -21,7 +21,8 @@ import {
 import { SheetHeader } from "../_components/sheet-header";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { GoalCountryName, GoalMark } from "./goal-mark";
+import { GoalCountryName } from "./goal-country-name";
+import { GoalMark } from "./goal-mark";
 import { type MakeRoom } from "./make-room";
 
 type PausableGoal = {
