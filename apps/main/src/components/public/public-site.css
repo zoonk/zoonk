@@ -1425,10 +1425,7 @@
 .st-said {
   align-self: flex-start;
   max-width: 100%;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  padding: 0 20px;
+  padding: 16px 20px;
   border-radius: 16px;
   background: var(--st-surface);
   box-shadow: var(--st-plate);
@@ -1439,7 +1436,6 @@
   & span {
     font-weight: 600;
     margin-right: 6px;
-    white-space: nowrap;
   }
 }
 

@@ -280,10 +280,8 @@
   white-space: nowrap;
 
   @media (width < 64rem) {
-    display: block;
     align-self: flex-start;
     max-width: 100%;
-    padding-block: 16px;
     white-space: normal;
   }
 }
