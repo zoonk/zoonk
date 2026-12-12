@@ -9,7 +9,6 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -215,8 +214,6 @@ export function useLevelRangeFacts() {
 
 const RANGE_SKILLS = ["reading", "listening"] as const;
 
-const NO_BANDS = { high: -1, low: -1 };
-
 /** Both skills, always: one the test didn't finish says so instead of showing a level. */
 export function LevelRanges({ ranges }: { ranges: LevelTestRanges }) {
   const t = useExtracted();
@@ -228,15 +225,7 @@ export function LevelRanges({ ranges }: { ranges: LevelTestRanges }) {
 
         return (
           <LevelRow
-            bar={
-              <LevelBar
-                range={
-                  range
-                    ? { high: CEFR_LEVELS.indexOf(range.high), low: CEFR_LEVELS.indexOf(range.low) }
-                    : NO_BANDS
-                }
-              />
-            }
+            bar={<LevelBar range={range} />}
             key={skill}
             label={range ? formatLevelRange(range) : t("Not tested yet")}
             muted={!range}

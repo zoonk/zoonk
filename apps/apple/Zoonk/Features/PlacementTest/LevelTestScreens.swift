@@ -99,7 +99,7 @@ struct LanguageTestResultView: View {
               verbatim: [languageSkillName(skill.rawValue), String(localized: TestCopy.notTested)]
                 .joinedFacts()))
 
-      LevelRangeBar(range: range)
+      LanguageLevelBar(value: .range(range))
         .frame(minWidth: 32, maxWidth: .infinity)
 
       if let range {
@@ -132,27 +132,5 @@ struct LanguageTestResultView: View {
 
     return String(
       localized: "Your lessons keep adjusting as you answer.", table: "Onboarding")
-  }
-}
-
-/// Main's `LevelBar` with a range: the six levels, A1 to C2, those the skill lies within filled;
-/// none for a skill not tested yet.
-private struct LevelRangeBar: View {
-  private static let levels = ["A1", "A2", "B1", "B2", "C1", "C2"]
-
-  let range: LevelRange?
-
-  var body: some View {
-    let low = range.flatMap { Self.levels.firstIndex(of: $0.low) } ?? Self.levels.count
-    let high = range.flatMap { Self.levels.firstIndex(of: $0.high) } ?? low
-
-    HStack(spacing: 3) {
-      ForEach(Self.levels.indices, id: \.self) { band in
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(band >= low && band <= high ? Color.success : Color.surface3)
-          .frame(height: 4)
-      }
-    }
-    .accessibilityHidden(true)
   }
 }

@@ -5067,12 +5067,6 @@ msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "{percent} tamamlandı"
 
-#: src/journey/plan-summary.tsx
-#: src/language/level-test/level-test-parts.tsx
-msgctxt "yaK5-i"
-msgid "Not tested yet"
-msgstr "Henüz test edilmedi"
-
 #. [status] Under the plan's top while the learner's goal is paused.
 #. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
@@ -5284,13 +5278,6 @@ msgstr "Aynı anda çalışabileceğin hedef sınırına ulaştın. Bu hedefe de
 msgctxt "3y9DGg"
 msgid "Resume"
 msgstr "Devam et"
-
-#: src/journey/standing-sheet.tsx
-#: src/language/level-test/level-test-results.tsx
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "zSuk_8"
-msgid "Your {language} level"
-msgstr "{language} seviyen"
 
 #: src/journey/standing-sheet.tsx
 #: src/mock/mock-result-view.tsx
@@ -6578,6 +6565,11 @@ msgctxt "fFePx9"
 msgid "Listening {range}"
 msgstr "Dinleme {range}"
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "yaK5-i"
+msgid "Not tested yet"
+msgstr "Henüz test edilmedi"
+
 #. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
 #: src/language/level-test/level-test-preparing.tsx
 #: src/onboarding/steps/placement-waiting.tsx
@@ -6606,6 +6598,11 @@ msgstr "Bu soruyu atla"
 msgctxt "H4wCrn"
 msgid "Use the app in {language}"
 msgstr "Uygulamayı {language} dilinde kullan"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "zSuk_8"
+msgid "Your {language} level"
+msgstr "{language} seviyen"
 
 #. On a level test's result when listening wasn't tested, such as after the learner said they can't listen now.
 #: src/language/level-test/level-test-results.tsx
@@ -6707,11 +6704,19 @@ msgctxt "ckVYxx"
 msgid "I can already…"
 msgstr "Artık şunları yapabiliyorum…"
 
+#. [stat-placeholder] A stat without a value yet
 #: src/language/progress/level-value.tsx
-msgctxt "slNkkm"
-msgid "goal"
-msgstr "hedef"
+msgctxt "lessonLevelPending"
+msgid "Not yet"
+msgstr "Henüz yok"
 
+#: src/language/progress/level-value.tsx
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "oEQjpO"
+msgid "Lesson level"
+msgstr "Ders seviyesi"
+
+#: src/language/progress/level-value.tsx
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "jnRTbQ"
 msgid "Goal {level}"
@@ -6738,24 +6743,24 @@ msgid "Estimated writing level: {level}"
 msgstr "Tahmini yazma seviyesi: {level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "-OF3zL"
-msgid "Listening went up to {level}"
-msgstr "Dinlemede {level} seviyesine yükseldin"
+msgctxt "OoYyNQ"
+msgid "Your listening estimate has risen to {level} since you started"
+msgstr "Başladığından beri dinleme seviyen {level} düzeyine yükseldi"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "msgwoN"
-msgid "Reading went up to {level}"
-msgstr "Okumada {level} seviyesine yükseldin"
+msgctxt "yNWNUA"
+msgid "Your reading estimate has risen to {level} since you started"
+msgstr "Başladığından beri okuma seviyen {level} düzeyine yükseldi"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "rkXFzw"
-msgid "Speaking went up to {level}"
-msgstr "Konuşmada {level} seviyesine yükseldin"
+msgctxt "xXVYpO"
+msgid "Your speaking estimate has risen to {level} since you started"
+msgstr "Başladığından beri konuşma seviyen {level} düzeyine yükseldi"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "NRJ7bO"
-msgid "Writing went up to {level}"
-msgstr "Yazmada {level} seviyesine yükseldin"
+msgctxt "zfnnO0"
+msgid "Your writing estimate has risen to {level} since you started"
+msgstr "Başladığından beri yazma seviyen {level} düzeyine yükseldi"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
@@ -6769,14 +6774,24 @@ msgstr "başladığından beri düştü"
 
 #. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "4DuYAS"
-msgid "{skills} went up"
-msgstr "{skills} seviyelerin yükseldi"
+msgctxt "HL7jKl"
+msgid "{skills} estimates have risen since you started"
+msgstr "Başladığından beri {skills} seviyelerin yükseldi"
+
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "JinbRe"
+msgid "Practice estimates"
+msgstr "Tahmini beceri seviyeleri"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "gShZPM"
 msgid "Your level shows here once you practice."
 msgstr "Pratik yaptığında seviyen burada görünür."
+
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "Ep338j"
+msgid "These estimates guide practice difficulty. Certificates follow the lessons completed in your plan."
+msgstr "Bu tahminler alıştırmaların zorluk düzeyini belirler. Sertifikalar planında tamamladığın derslere göre verilir."
 
 #: src/language/progress/speaking-mock-card.tsx
 msgctxt "v806h7"

@@ -1010,7 +1010,7 @@ private struct ExamSpeakingSection: View {
 }
 
 /// Start opens its call; a learner's tap writes it if it isn't written yet.
-private struct SpeakingMockSection: View {
+struct SpeakingMockSection: View {
   let goalId: String
   let mock: ExamView.SpeakingMock
   let paused: Bool
@@ -1108,6 +1108,8 @@ private struct ExamSpeakingMockAction: View {
   @Environment(VoiceServices.self) private var voice
   @Environment(AppRouter.self) private var router
 
+  @Environment(\.planSheetOpen) private var sheetOpen
+
   let goalId: String
   let start: CallStart
   let label: Text
@@ -1118,7 +1120,12 @@ private struct ExamSpeakingMockAction: View {
         .LanguageConversationStartInputSpeakingMock(.init(goalId: goalId, kind: .speakingMock)),
         voice: voice
       ) {
-        router.open(.conversation(conversationId: $0))
+        let route = AppRoute.conversation(conversationId: $0)
+        if let sheetOpen {
+          sheetOpen.open(route)
+        } else {
+          router.open(route)
+        }
       }
     } label: {
       label

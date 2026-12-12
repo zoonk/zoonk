@@ -9,20 +9,20 @@
   "language_can_do_not_yet": "b2b2b979f68f3c47debe2149a806f2f3c609332076a5793c3a8e3e3d439d0c42",
   "language_estimate_listening": "877d4bc2fa61c0ba8eb0996418260188b136b8da10799b90305de41aeb397a48",
   "language_estimate_reading": "28051c0ee0366c1757e112db09edbb031fd860897a841be371bf0fc0d50b4ece",
-  "language_estimate_rose_listening": "0ab1021ddbfbb1436fe55638fe7d70f686dd17f575defeaab6e242457e692c47",
-  "language_estimate_rose_reading": "c8f44ef2465c46749c9133cb20e5ee248aa7d56930d343bebe6d5ae8827ea403",
-  "language_estimate_rose_speaking": "6ae7c88916f02bb4484ba7dcf3e7f8399b0eaec828ecf817e7429f992a4f2775",
-  "language_estimate_rose_writing": "c20c4274c2cd693886c636cdc42540f3e38678fccde97057adac90ed26e257ab",
+  "language_estimate_rose_listening": "e649e2efa64f7f5d4bb04326446fb0e9a5ca4288c4cd9ecfe032542fc81dd6d5",
+  "language_estimate_rose_reading": "e6569b4fe0a3a900ab92289ae88735725f22d3b70cc93dabe8d987fc29bc6be4",
+  "language_estimate_rose_speaking": "3f03a53112a2b1b6719d3a609731ca43d63460cefb1240abfe7fe80bfd3ac219",
+  "language_estimate_rose_writing": "3cf40b91d3928e6e347b288664e4f4317dc7f942d1103d2e505e27898f4635e2",
   "language_estimate_speaking": "518f5dc9015bb1cdb3d225878bf4c96fb1c162814a76f5783784a3dc3031c9fd",
   "language_estimate_trend": "7b5c986b77258c30676c4ee0efbfc2dbcf912f235006a3c0247093be7e61e3b4",
   "language_estimate_writing": "e98428c0e533a474919ce4a3f24e0e89707fd1c7758809fa9b0b21b5fb93d7b6",
   "language_estimates_note": "b42974d14d0c8d89c471490d20e66774d5b6b1cb0d93b2acfa99e670877bcf8d",
-  "language_estimates_rose": "cf41c32aa87aa8ddb28897bb515ea8352654ca490528e578d7f01ec847c03739",
+  "language_estimates_rose": "d6bc91136452dd3342a17b80dc0d182fa97a57b1a0e451ddafb510508aeb144f",
+  "language_lesson_level": "0c71808d7e5fa301929850578872221d9db9b28cd50927e324682c481eb1a8a2",
   "language_level_down": "f3ebeee02d5947c5ea75098ccbb74c06ecc53bb7cf070d710e49270a05f0e725",
   "language_level_goal": "45fe4b27a6163c8eb7418d5758e0d4dada7205efb37de94edbb72f78f2880171",
-  "language_level_toward_goal": "807341cf2633e295850bd165f875ad85c4e1cf1c718de1e9690157d57e1dfdfa",
   "language_level_up": "672c80ca44e85a382dc5a1cf2e5f49b69f46fb57d9fc2cdf9a7649853ca02c17",
-  "language_levels_move": "f2974907a65bc6c4e7b59210388781970fd5f30f37426674e6840dd0184ee83e",
+  "language_levels_move": "69e21cd17628a1fbc682cd0a7ed831589f62d1a1dd01f7c759302e38d23cabae",
   "language_pattern_noticed": "261e97ac353e6b79aa1151ac85e9654767b7cfa0c0108378ae646a0d2fd8f214",
   "language_pattern_typos": "7b1dea4069590381b982d69350ad6aff92ca41e940ac7cf677b299705312ae03",
   "language_pattern_typos_description": "1ab8d6332bc73837a2d71f36de15c1705046f9aec919fa53af54d5658ea157e9",
@@ -90,24 +90,23 @@
     <string name="language_level_up">시작한 뒤로 상승</string>
     <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
     <string name="language_level_down">시작한 뒤로 하락</string>
-    <string name="language_levels_move">연습하면서 레벨이 바뀌어요. 매주 더 정확해져요.</string>
+    <string name="language_levels_move">연습하면 여기에 레벨이 표시돼요.</string>
     <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
     <string name="language_estimates_note">이 추정치에 맞춰 연습 난이도를 정해요. 인증서는 계획에서 완료한 레슨을 기준으로 발급돼요.</string>
     <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
-    <string name="language_estimate_rose_reading">읽기 수준 추정치가 %1$s까지 올랐어요</string>
-    <string name="language_estimate_rose_listening">듣기 수준 추정치가 %1$s까지 올랐어요</string>
-    <string name="language_estimate_rose_speaking">말하기 수준 추정치가 %1$s까지 올랐어요</string>
-    <string name="language_estimate_rose_writing">쓰기 수준 추정치가 %1$s까지 올랐어요</string>
-    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
+    <string name="language_estimate_rose_reading">시작한 뒤 읽기 예상 레벨이 %1$s까지 올랐어요</string>
+    <string name="language_estimate_rose_listening">시작한 뒤 듣기 예상 레벨이 %1$s까지 올랐어요</string>
+    <string name="language_estimate_rose_speaking">시작한 뒤 말하기 예상 레벨이 %1$s까지 올랐어요</string>
+    <string name="language_estimate_rose_writing">시작한 뒤 쓰기 예상 레벨이 %1$s까지 올랐어요</string>
+    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates have risen since you started". -->
     <plurals name="language_estimates_rose">
-        <item quantity="other">%1$s 수준 추정치가 올랐어요</item>
+        <item quantity="other">학습을 시작한 뒤로 %1$s 예상 점수가 올랐어요</item>
     </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">이제 할 수 있어요…</string>
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">아직 못 해요</string>
-    <!-- What TalkBack says for a level and the level the learner aims for, shown as "B1 → B2": "B1, goal B2". -->
-    <string name="language_level_toward_goal">%1$s, 목표 %2$s</string>
+    <string name="language_lesson_level">레슨 레벨</string>
     <string name="language_pattern_noticed">실수 패턴을 발견했어요</string>
     <string name="language_pattern_typos">오타만 있었어요</string>
     <string name="language_pattern_typos_description">최근 실수는 오타였어요. 새로 배울 규칙은 없어요.</string>

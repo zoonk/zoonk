@@ -33,6 +33,26 @@ final class PlacementTestContractTests: XCTestCase {
       PlacementTestCopy.rowEnd(test), "Result", "The plan's row opens what the last test found")
   }
 
+  func testThePlanKeepsTheGoalAndSkillChangesSeparateFromLessonProgress() throws {
+    let standing = try read(
+      #"""
+      {"goal":{"id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","displayName":"English",
+               "title":"English","targetDate":null,"targetLanguage":"en"},
+       "level":{"label":"A1","target":"B1+"},"target":{"label":"B1+","score":2.5},
+       "levels":[{"skill":"reading","label":"A2+","score":1.5,"startLabel":"A2","trend":"up"},
+                 {"skill":"listening","label":"B1","score":2,"startLabel":"A2","trend":"up"},
+                 {"skill":"writing","label":"A2","score":1,"startLabel":"A2+","trend":"down"}],
+       "canDo":[{"text":"Ask the price","done":true,"unitTitle":"Shopping"}],"speaking":null,"speakingMock":"ielts","speakingMockPaused":false}
+      """#, as: Components.Schemas.LanguageProgress.self, then: LanguageStanding.self)
+
+    XCTAssertEqual(standing.canDo.first?.text, "Ask the price")
+    XCTAssertEqual(standing.speakingMock, .ielts)
+    XCTAssertEqual(standing.level?.label, "A1")
+    XCTAssertEqual(standing.target?.score, 2.5)
+    XCTAssertEqual(standing.levels.last?.trend, "down")
+    XCTAssertEqual(standing.risingSkills.map(\.skill), ["listening", "reading"])
+  }
+
   func testALanguageFinishAndItsPlanReadWithAndWithoutALessonUpNext() throws {
     for nextLesson in [
       #","nextLesson":{"id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","title":"There is, there are"}"#,

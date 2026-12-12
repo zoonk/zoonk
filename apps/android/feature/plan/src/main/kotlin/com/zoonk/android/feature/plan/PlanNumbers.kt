@@ -39,7 +39,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
-import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.EstimatedScore
@@ -55,15 +54,8 @@ internal fun standingTitle(standing: Standing) =
             stringResource(R.string.plan_your_preparation)
         }
 
-        is Standing.Progress -> {
+        is Standing.Progress, is Standing.Language -> {
             stringResource(R.string.plan_your_progress)
-        }
-
-        is Standing.Language -> {
-            stringResource(
-                R.string.plan_your_level,
-                languageName(standing.progress.goal.targetLanguage, currentLocale()),
-            )
         }
     }
 
@@ -100,9 +92,21 @@ internal fun DetailsSheetBody(
 internal fun LanguageDetails(
     standing: Standing.Language,
     links: PlanLinks,
+    ranges: List<String> = emptyList(),
 ) {
     val language = standing.progress
+    SectionHeader(
+        stringResource(R.string.language_lesson_level),
+        detail =
+            language.level?.label ?: stringResource(R.string.stats_not_yet),
+    )
     SkillLevelsCard(language)
+    if (ranges.isNotEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SectionHeader(levelTestName(language.goal.targetLanguage))
+            ranges.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        }
+    }
     CanDoList(language.canDo)
     if (language.speaking != null) SpeakingPracticeRow(onOpen = links::speaking, modifier = Modifier.bleed(LIST_ITEM_INSET))
     language.speakingMock?.let { exam ->

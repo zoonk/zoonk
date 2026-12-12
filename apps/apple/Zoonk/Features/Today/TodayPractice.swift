@@ -40,15 +40,7 @@ struct TodayPracticeSection: View {
 
       if language?.speaking != nil {
         PageLink(route: .speaking) {
-          ListRow(
-            Text(
-              "Exam-style speaking", tableName: "Today",
-              comment: "Opens the exam's speaking tasks")
-          ) {
-            Image(systemName: "mic")
-          } trailing: {
-            EmptyView()
-          }
+          SpeakingPracticeRow()
         }
       }
 
@@ -161,6 +153,20 @@ private struct TodayMockRow: View {
   private func label(_ title: Text) -> some View {
     ListRow(title) {
       Image(systemName: LearnKind.mock.systemImage)
+    } trailing: {
+      EmptyView()
+    }
+  }
+}
+
+struct SpeakingPracticeRow: View {
+  var body: some View {
+    ListRow(
+      Text(
+        "Exam-style speaking", tableName: "Today",
+        comment: "Opens the exam's speaking tasks")
+    ) {
+      Image(systemName: "mic")
     } trailing: {
       EmptyView()
     }

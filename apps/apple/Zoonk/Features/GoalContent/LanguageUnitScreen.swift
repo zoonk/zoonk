@@ -812,7 +812,7 @@ enum PracticeCallAction: Equatable {
 }
 
 /// Main's `CanDoMark`: a ring for what a unit will teach, filled green once it has.
-private struct CanDoMark: View {
+struct CanDoMark: View {
   let done: Bool
 
   var body: some View {

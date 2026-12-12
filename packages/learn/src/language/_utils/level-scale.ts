@@ -1,4 +1,5 @@
-import { CEFR_LEVELS, MAX_CEFR_SCORE, parseCefrScore } from "@zoonk/utils/cefr";
+import { CEFR_LEVELS, type CefrLevel, MAX_CEFR_SCORE, parseCefrScore } from "@zoonk/utils/cefr";
+import { type DayMeterPart } from "../../today/day-segments";
 
 const BAND_COUNT = CEFR_LEVELS.length;
 
@@ -18,6 +19,19 @@ export function getLevelShare(score: number): number {
 
 export function getBandFill({ band, score }: { band: number; score: number }): number {
   return Math.min(1, Math.max(0, getLevelShare(score) * BAND_COUNT - band));
+}
+
+export function getRangeStates(range?: { high: CefrLevel; low: CefrLevel }): DayMeterPart[] {
+  const low = range ? CEFR_LEVELS.indexOf(range.low) : -1;
+  const high = range ? CEFR_LEVELS.indexOf(range.high) : -1;
+
+  return CEFR_LEVELS.map((id, index) => {
+    if (index < low) {
+      return { id, state: "done" };
+    }
+
+    return { id, state: index <= high ? "current" : "ahead" };
+  });
 }
 
 export function listRises<TLevel extends { score: number; startLabel: string; trend: string }>(
