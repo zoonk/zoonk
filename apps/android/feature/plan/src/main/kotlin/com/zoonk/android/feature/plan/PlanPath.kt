@@ -437,7 +437,6 @@ internal fun ChapterRow(
             headline = {
                 Text(
                     text = title,
-                    color = if (chapter.writing) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
