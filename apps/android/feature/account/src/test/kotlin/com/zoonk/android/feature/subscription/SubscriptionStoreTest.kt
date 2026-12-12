@@ -99,7 +99,7 @@ internal class FakePlayBilling : PlayBilling {
     override suspend fun plusChange(accountId: String): PlusChange? = null
 
     override suspend fun change(
-        activity: Activity,
+        host: suspend () -> Activity,
         change: PlusChange,
     ) = changeOutcome
 }
@@ -196,13 +196,34 @@ class SubscriptionStoreTest {
             val cancel = PlusChange("purchase-1", PlusChangeKind.Cancel)
 
             billing.changeOutcome = PlusChangeOutcome.Dismissed
-            assertEquals(PlusChangeOutcome.Dismissed, store.change(activity, cancel))
+            assertEquals(PlusChangeOutcome.Dismissed, store.change({ activity }, cancel))
             assertEquals(emptyList<Pair<String, String>>(), api.linked)
 
             billing.changeOutcome = PlusChangeOutcome.Done
-            assertEquals(PlusChangeOutcome.Done, store.change(activity, cancel))
+            assertEquals(PlusChangeOutcome.Done, store.change({ activity }, cancel))
             assertEquals(listOf("token-a" to "purchase-1"), api.linked)
             assertNotNull((sessions.state.value as SessionState.SignedIn).account.account.subscription)
+        }
+
+    @Test
+    fun aChangePlayMadeRereadsThePlanEvenWhenTheServerCantBeReached() =
+        runTest {
+            val (_, store) = store(ana)
+            var reads = 0
+            api.accountRead = {
+                reads++
+                account(it.accountId)
+            }
+            store.account.load()
+            advanceUntilIdle()
+            api.failure = ApiException(ApiError.Network)
+
+            billing.changeOutcome = PlusChangeOutcome.Done
+            store.change({ activity }, PlusChange("purchase-1", PlusChangeKind.Cancel))
+            store.account.load()
+            advanceUntilIdle()
+
+            assertEquals(2, reads)
         }
 
     @Test

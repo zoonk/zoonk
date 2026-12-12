@@ -96,8 +96,9 @@ interface PlayBilling {
     /** Null when this device's Play account holds no Plus bought for [accountId], or Play offers no change for it. */
     suspend fun plusChange(accountId: String): PlusChange?
 
+    /** [host] is the window Play's dialog opens on, asked for only once Play is connected, since the one shown before may be gone. */
     suspend fun change(
-        activity: Activity,
+        host: suspend () -> Activity,
         change: PlusChange,
     ): PlusChangeOutcome
 }
@@ -120,7 +121,7 @@ object NoPlayBilling : PlayBilling {
     override suspend fun plusChange(accountId: String): PlusChange? = null
 
     override suspend fun change(
-        activity: Activity,
+        host: suspend () -> Activity,
         change: PlusChange,
     ) = PlusChangeOutcome.Unavailable
 }
@@ -224,10 +225,11 @@ class GooglePlayBilling(
     }
 
     override suspend fun change(
-        activity: Activity,
+        host: suspend () -> Activity,
         change: PlusChange,
     ): PlusChangeOutcome {
         if (!connect()) return PlusChangeOutcome.Unavailable
+        val activity = host()
         val params =
             SubscriptionManagementActionFlowParams
                 .newBuilder()

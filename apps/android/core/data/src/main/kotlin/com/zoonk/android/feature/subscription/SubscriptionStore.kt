@@ -253,16 +253,21 @@ class SubscriptionStore(
     }
 
     /**
-     * Opens Play's own dialog for [change]. Once Play makes it, the server reads the purchase from Google, as Google's
-     * notification also has it do, so the plan on screen says what Google says rather than what the app claims.
+     * Opens Play's own dialog for [change] on [host]'s window. Once Play makes it, the server reads the purchase from
+     * Google, as Google's notification also has it do, so the plan on screen says what Google says rather than what the
+     * app claims. The plan and Play's offer are read again even when that read fails, so the page never offers a change
+     * Play already made, and a plan it can't read shows its retry.
      */
     suspend fun change(
-        activity: Activity,
+        host: suspend () -> Activity,
         change: PlusChange,
     ): PlusChangeOutcome {
         val session = fullAccount() ?: return PlusChangeOutcome.Dismissed
-        val outcome = billing.change(activity, change)
-        if (outcome == PlusChangeOutcome.Done) link(session, change.purchaseToken)
+        val outcome = billing.change(host, change)
+        if (outcome == PlusChangeOutcome.Done) {
+            link(session, change.purchaseToken)
+            cache.invalidate(setOf(DataDomain.UserSubscription))
+        }
         return outcome
     }
 
