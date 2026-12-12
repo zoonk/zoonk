@@ -681,6 +681,18 @@ const isCopiedLine = (topic: string) => COPIED_LINE.test(topic);
 const isTitleOf = ({ name, topic }: { name: string; topic: string }) =>
   normalizeString(toMaterialTopicName(topic)) === normalizeString(toMaterialTopicName(name));
 
+function hasQuestionCount({
+  fact,
+  reading,
+}: {
+  fact: Extract<ExpectedFact, { kind: "questionCount" }>;
+  reading: Reading;
+}): boolean {
+  return fact.in === "mock"
+    ? reading.mock?.totalQuestions === fact.value
+    : getQuestionTotals(reading).includes(fact.value);
+}
+
 function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }): boolean {
   if (isMockFact(fact)) {
     return isMockFactFound({ fact, reading });
@@ -692,9 +704,7 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
         (date) => date.date === fact.date && (!fact.dateKind || date.kind === fact.dateKind),
       );
     case "questionCount":
-      return fact.in === "mock"
-        ? reading.mock?.totalQuestions === fact.value
-        : getQuestionTotals(reading).includes(fact.value);
+      return hasQuestionCount({ fact, reading });
     case "subject":
       return reading.subjects.some(
         (subject) =>
