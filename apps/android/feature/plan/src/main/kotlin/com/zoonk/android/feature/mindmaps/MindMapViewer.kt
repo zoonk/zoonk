@@ -341,7 +341,7 @@ private fun ZoomFrame(
                         translationY = current.y
                     },
                 contentScale = ContentScale.Fit,
-                original = true,
+                thumbnailUrl = image.thumbnailUrl,
             )
         }
     }

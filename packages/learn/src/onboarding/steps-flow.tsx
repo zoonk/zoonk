@@ -19,6 +19,7 @@ import {
 } from "./_utils/answered-step";
 import { AnswersWait } from "./answers-wait";
 import {
+  type InitialTest,
   type OnboardingActions,
   type OnboardingAnswer,
   type OnboardingNavigation,
@@ -47,6 +48,7 @@ type StepsFlowProps = {
   buddy?: LearnBuddy | null;
   generation?: GenerationRun | null;
   initialPlan: RevealedPlan | null;
+  initialTest: InitialTest | null;
   navigation: OnboardingNavigation;
   onboarding: PathOnboardingView;
   openStop: OpenStop;
@@ -182,6 +184,7 @@ export function StepsFlow({
   buddy,
   generation = null,
   initialPlan,
+  initialTest,
   navigation,
   onboarding,
   openStop,
@@ -253,6 +256,7 @@ export function StepsFlow({
           ) : (
             <OnboardingStepScreen
               actions={actions}
+              initialTest={state.view === onboarding ? initialTest : null}
               onAnswer={answer}
               onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
               openStop={openStop}

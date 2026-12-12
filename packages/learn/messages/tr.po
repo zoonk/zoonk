@@ -3112,6 +3112,7 @@ msgstr "{count, plural, one {Planındaki her # derste bir kompozisyon çalışma
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mind-maps/mind-map-row.tsx
+#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "Aç"
@@ -5623,6 +5624,7 @@ msgid "Check that a microphone is connected and no other app is using it, or do 
 msgstr "Mikrofonunun bağlı olduğunu ve başka bir uygulamada kullanılmadığını kontrol et ya da yazarak sohbet et."
 
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "LonDf3"
 msgid "We can't use your microphone"
 msgstr "Mikrofonunu kullanamıyoruz"
@@ -6819,11 +6821,6 @@ msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "Cümlenin tamamını duyamadık. Tekrar dene."
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "5wuUzr"
-msgid "We can't use your microphone, so skip this sentence."
-msgstr "Mikrofonunu kullanamıyoruz, bu yüzden bu cümleyi atla."
-
 #. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "JpnnKo"
@@ -6860,11 +6857,6 @@ msgstr "Dinle"
 msgctxt "BvZ66J"
 msgid "Slowly"
 msgstr "Yavaş dinle"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "ZuxJ26"
-msgid "Hear the sentence again"
-msgstr "Cümleyi tekrar dinle"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"

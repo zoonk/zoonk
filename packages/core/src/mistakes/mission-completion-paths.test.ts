@@ -146,7 +146,11 @@ describe("missions completed outside a study block", () => {
       const day = await missionDay({ goalId: goal.id, kind: "pronunciation", userId: user.id });
       const roundId = crypto.randomUUID();
 
-      await attemptFixture({ answer: { roundId }, isCorrect, userId: user.id });
+      await attemptFixture({
+        answer: { kind: "spoken", pronunciationReviewId: crypto.randomUUID(), roundId },
+        isCorrect,
+        userId: user.id,
+      });
 
       const input = { goalId: goal.id, timeZone: "UTC" };
 
@@ -219,7 +223,10 @@ describe("missions completed outside a study block", () => {
       },
     });
 
-    await attemptFixture({ answer: { roundId }, userId: user.id });
+    await attemptFixture({
+      answer: { kind: "spoken", pronunciationReviewId: crypto.randomUUID(), roundId },
+      userId: user.id,
+    });
 
     const round = await finishPronunciationRound({
       input: { goalId: goal.id, timeZone: "UTC" },

@@ -294,8 +294,9 @@ internal fun PlayingLesson(
         LocalAnswerPick provides pickSound,
     ) {
         val saveReport = rememberSaveFailureReport(app, "lesson-end")
-        // Main reports the screen in view from a lesson's menu, and nothing from a host's lesson (an explanation).
-        val stepId = state?.currentStep?.id?.let(UUID::fromString)
+        // Main reports the screen in view from a lesson's menu, and nothing from a host's lesson (an explanation) or from the
+        // map and a screen that came without an id, which have no server id to name.
+        val stepId = state?.currentStep?.id?.let { id -> runCatching { UUID.fromString(id) }.getOrNull() }
         val stepReport = rememberReportProblem(app, FeedbackTarget("lesson-step", FeedbackSubmissionContext.ContentKind.STEP, stepId))
         LessonPlayer(
             load.lesson,
@@ -311,7 +312,7 @@ internal fun PlayingLesson(
             tutor = tutor,
             bookmark = bookmark,
             blockSkip = if (endSlot == null) lessonBlockSkip(route, app, navigator, viewModel.blockSessionId) else StudyBlockSkipAction(),
-            stepReport = stepReport.takeIf { endSlot == null },
+            stepReport = stepReport.takeIf { endSlot == null && stepId != null },
             soundsEnabled = profile.value?.soundsEnabled,
         )
     }

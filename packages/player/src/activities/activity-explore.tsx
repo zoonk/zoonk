@@ -6,7 +6,6 @@ import {
   type ExploreActivityContent,
 } from "@zoonk/core/library/activities/activity-templates";
 import { type ActivityBadgeKind, isExploreBadge } from "./_components/activity-badge";
-import { ActivityDataNote } from "./_components/activity-data-note";
 import { activityRenderers } from "./activity-registry";
 import { BrowserCanvas } from "./browser-canvas";
 
@@ -32,10 +31,7 @@ export function ActivityExplore({
   labelId: string;
 }) {
   return (
-    <div
-      className="*:data-[slot=data-note]:bg-background flex w-full flex-col gap-2"
-      data-slot="activity-explore"
-    >
+    <div className="flex w-full flex-col gap-2" data-slot="activity-explore">
       {/* The panel's tint is see-through, so on a reading screen's dotted paper it gets a plain ground. */}
       <div className="bg-background rounded-xl">
         <BrowserCanvas
@@ -47,8 +43,6 @@ export function ActivityExplore({
           phase="explore"
         />
       </div>
-
-      <ActivityDataNote content={content} />
     </div>
   );
 }

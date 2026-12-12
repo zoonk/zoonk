@@ -67,20 +67,6 @@ export const EXCEPTIONS: AlignmentException[] = [
       words,
     })),
   ),
-  ...[...PUBLIC_SIZES, "laptop keys pt", "phone touch pt"].map((configuration) => {
-    const pt = configuration.endsWith(" pt");
-
-    return {
-      configuration,
-      issue: 2896,
-      maxMeasured: 2,
-      piece: "action",
-      reason: 'Pricing fills both "Subscribe" and "Build my plan" on one page, on main too',
-      relation: "one-filled" as const,
-      scenario: pt ? "/pt/pricing" : "/pricing",
-      words: pt ? "Assinar" : "Subscribe",
-    };
-  }),
   {
     configuration: "phone touch en-US",
     issue: 3079,
