@@ -143,7 +143,9 @@ struct CourseStartScreen: View {
     }
 
     if let current = learner.summary.value?.shownGoal, current.status == .active, let course {
-      CourseGoals(goals: [current], courseTitle: course.course.title)
+      CourseGoals(
+        goals: [current], courseTitle: course.course.title,
+        showHint: startChapterID == nil && languageNote == nil)
     }
 
     if let error {

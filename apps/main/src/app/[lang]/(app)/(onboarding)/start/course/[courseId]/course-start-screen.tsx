@@ -230,7 +230,13 @@ function CourseStartForm({
         {chapter && <input name={CHAPTER_PARAM} type="hidden" value={chapter.id} />}
 
         {!blocked && children}
-        {!blocked && current && <CourseGoals courseTitle={course.title} goals={[current]} />}
+        {!blocked && current && (
+          <CourseGoals
+            courseTitle={course.title}
+            goals={[current]}
+            showHint={!languageNote && !chapter}
+          />
+        )}
 
         {pending && (
           <span className="sr-only" role="status">

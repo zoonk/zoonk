@@ -25,6 +25,7 @@ fun CourseGoals(
     goals: List<LearnerSummaryGoal>,
     courseTitle: String,
     limit: GoalLimitReason? = null,
+    showHint: Boolean = true,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val style = MaterialTheme.typography.bodySmall
@@ -39,12 +40,12 @@ fun CourseGoals(
             Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
             Text(courseTitle, style = style, fontWeight = FontWeight.SemiBold)
         }
-        if (limit == null) {
-            Text(stringResource(R.string.catalog_switch_back), color = muted, style = style)
-        } else {
+        if (limit != null) {
             val words = goalLimitGateWords(limit)
             words.title?.let { Text(it, color = muted, style = style) }
             words.line?.let { Text(it, color = muted, style = style) }
+        } else if (showHint) {
+            Text(stringResource(R.string.catalog_switch_back), color = muted, style = style)
         }
     }
 }

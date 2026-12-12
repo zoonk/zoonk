@@ -232,7 +232,9 @@ private fun CourseStartForm(
             } else {
                 LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick, readOnly = vm.isStarting)
             }
-            if (currentGoal != null) CourseGoals(listOf(currentGoal), course.title)
+            if (currentGoal != null) {
+                CourseGoals(listOf(currentGoal), course.title, showHint = chapter == null && languageNote == null)
+            }
         }
 
         // The heading says why; the bar holds only the way on (main's `CourseStartBlockedAction`).

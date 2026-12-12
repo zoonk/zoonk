@@ -25,11 +25,13 @@ export function CourseGoals({
   goals,
   full = false,
   guest = false,
+  showHint = true,
 }: {
   courseTitle: string;
   goals: LearnerSummaryGoal[];
   full?: boolean;
   guest?: boolean;
+  showHint?: boolean;
 }) {
   const t = useExtracted();
   const limitWords = useGoalLimitWords();
@@ -47,21 +49,23 @@ export function CourseGoals({
         <NoGoalMark />
         {courseTitle}
       </span>
-      <span className="text-muted-foreground">
-        {limit ? (
-          <>
-            {limit.title && <span className="block font-medium">{limit.title}</span>}
-            {limit.line}
-          </>
-        ) : (
-          t({
-            description:
-              "Today is the name of a tab, not a date. The new course will be selected on that tab. Selecting the new course name opens the menu to go back to the PREVIOUS goal, whose progress is kept.",
-            message:
-              "Today will show this course. Select its name to switch back without losing progress.",
-          })
-        )}
-      </span>
+      {(showHint || limit) && (
+        <span className="text-muted-foreground">
+          {limit ? (
+            <>
+              {limit.title && <span className="block font-medium">{limit.title}</span>}
+              {limit.line}
+            </>
+          ) : (
+            t({
+              description:
+                "Today is the name of a tab, not a date. The new course will be selected on that tab. Selecting the new course name opens the menu to go back to the PREVIOUS goal, whose progress is kept.",
+              message:
+                "Today will show this course. Select its name to switch back without losing progress.",
+            })
+          )}
+        </span>
+      )}
     </span>
   );
 }
