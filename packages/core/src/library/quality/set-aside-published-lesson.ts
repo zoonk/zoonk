@@ -4,6 +4,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
   moveOnWithoutLesson,
   readHeldPlanIds,
@@ -23,13 +24,16 @@ class PublishedLessonReplacedError extends Error {
 
 /**
  * Returns false if `version` was replaced, changed in place since `repairBase` was read or has a
- * fix staged; callers must leave the newer content playable.
+ * fix staged; callers must leave the newer content playable. `heldBackDrafts` keeps what held each
+ * redraft back, for staff deciding how to write it again.
  */
 export async function setAsidePublishedLesson({
+  heldBackDrafts,
   lessonId,
   repairBase,
   version,
 }: {
+  heldBackDrafts?: HeldBackDraft[];
   lessonId: string;
   repairBase: string;
   version: number;
@@ -65,7 +69,7 @@ export async function setAsidePublishedLesson({
       }
 
       await tx.lesson.update({
-        data: { contentStatus: "failed", setAsideAt: new Date() },
+        data: { contentStatus: "failed", heldBackDrafts, setAsideAt: new Date() },
         where: { id: lessonId },
       });
 

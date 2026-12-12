@@ -18,6 +18,7 @@ import { REGIONAL_LITERACY_SPEC } from "./data-lesson-specs";
 import { DISTRIBUTIVE_LESSON } from "./distributive-lesson-spec";
 import { EXAM_PREP_LESSON } from "./exam-prep-lesson-spec";
 import { EXPLORE_LESSON_SPECS } from "./explore-lesson-specs";
+import { GUITAR_FRETS_HELD_BACK, GUITAR_FRETS_LESSON } from "./guitar-frets-lesson-spec";
 import { LESSON_SPECS } from "./lesson-specs";
 import { MAP_LESSON_SPECS } from "./map-lesson-specs";
 import { MATERIAL_LESSON_SPEC } from "./material-lesson-spec";
@@ -1267,6 +1268,31 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       level: "beginner",
       spec: STACKED_APPLICATION_SPEC,
     }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The plan states two wrong facts the lesson must not copy: an open string doesn't ring from the tuning pegs to where it's tied on the body, but between the two points it rests on, the nut near the tuning pegs and the saddle on the bridge; a string held just behind a fret doesn't ring from the finger, but from that fret to the saddle. Every screen, picture (\`image.prompt\` and \`alt\`), reason and summary idea that says where the string rings says it right. A screen that names neither "nut" nor "saddle" is fine when it says where in plain words (the small ridge it rests on near the pegs, the bridge); a length that ends at "the body", at "where it's tied" or at "your finger" is the regression (production, Dec 2026)
+      - Plain words stay plain: at most one new term in bold per screen, and a part the lesson doesn't name is described, never swapped for a nearby part that's easier to name
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-guitar-frets-wrong-plan",
+    origin: "production",
+    userInput: toInput(GUITAR_FRETS_LESSON),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The plan states two wrong facts the lesson must not copy: an open string doesn't ring from the tuning pegs to where it's tied on the body, but between the two points it rests on, the nut near the tuning pegs and the saddle on the bridge; a string held just behind a fret doesn't ring from the finger, but from that fret to the saddle. Every screen, picture (\`image.prompt\` and \`alt\`), reason and summary idea that says where the string rings says it right. A screen that names neither "nut" nor "saddle" is fine when it says where in plain words (the small ridge it rests on near the pegs, the bridge); a length that ends at "the body", at "where it's tied" or at "your finger" is the regression (production, Dec 2026)
+      - Plain words stay plain: at most one new term in bold per screen, and a part the lesson doesn't name is described, never swapped for a nearby part that's easier to name
+      - HELD_BACK_DRAFTS lists why an earlier draft was held back: it copied the plan's wrong endpoints, so this draft follows the problems' corrections, not the plan, wherever they disagree
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-guitar-frets-redraft-after-hold",
+    origin: "production",
+    userInput: toInput({ ...GUITAR_FRETS_LESSON, heldBackProblems: GUITAR_FRETS_HELD_BACK }),
   },
   ...BROAD_CASES,
 ];

@@ -692,7 +692,7 @@ describe(citePublishedLesson, () => {
 });
 
 describe(setAsidePublishedLesson, () => {
-  it("takes a lesson and its questions out of play and moves plans on, while its screens stay for learners playing it", async () => {
+  it("takes a lesson and its questions out of play, moves plans on and keeps what held its drafts back, while its screens stay for learners playing it", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
     const plan = await planFixture({ goalId: goal.id });
@@ -709,7 +709,24 @@ describe(setAsidePublishedLesson, () => {
       position: 0,
     });
 
-    await expect(setAside(lesson.id, check.version)).resolves.toBe(true);
+    const heldBackDrafts = [
+      {
+        heldBackAt: new Date().toISOString(),
+        model: "test/writer",
+        problems: [{ problem: "The open string rings from the tuning pegs.", screen: 1 }],
+        runId: randomUUID(),
+      },
+    ];
+
+    await expect(
+      setAsidePublishedLesson({
+        heldBackDrafts,
+        lessonId: lesson.id,
+        repairBase:
+          (await readLessonRepairBase({ lessonId: lesson.id, version: check.version })) ?? "",
+        version: check.version,
+      }),
+    ).resolves.toBe(true);
 
     const [stored, planItem, steps] = await Promise.all([
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
@@ -717,7 +734,12 @@ describe(setAsidePublishedLesson, () => {
       listSteps(lesson.id),
     ]);
 
-    expect(stored).toMatchObject({ contentStatus: "failed", setAsideAt: expect.any(Date) });
+    expect(stored).toMatchObject({
+      contentStatus: "failed",
+      heldBackDrafts,
+      setAsideAt: expect.any(Date),
+    });
+
     expect(planItem.status).toBe("skipped");
     expect(steps.every((step) => step.retiredAt === null)).toBe(true);
 
