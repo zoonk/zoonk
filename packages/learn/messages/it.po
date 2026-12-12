@@ -1271,7 +1271,7 @@ msgstr "{count, plural, one {# errore corretto} other {# errori corretti}}"
 #: src/mistakes/mistake-entry.tsx
 msgctxt "jzcSPW"
 msgid "Fixed"
-msgstr "Corretti"
+msgstr "Corretto"
 
 #. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
 #: src/_components/verdict-bar.tsx

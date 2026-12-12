@@ -9,12 +9,14 @@ import { DemoLevel, DemoMockReview, DemoTestOut } from "@/components/demo/demo-p
 import { DemoMockResult } from "@/components/demo/demo-screens";
 import { type DemoStory, getDemoStory } from "@/components/demo/demo-stories";
 import { DemoNotebook, DemoReminders, DemoUnderstood } from "@/components/demo/demo-study";
+import { DEMO_NOTEBOOK_CLOCK } from "@/components/demo/demo-study-story";
 import { DemoMemory, DemoTutor } from "@/components/demo/demo-tutor";
 import { DemoCriterion, DemoWritingResult } from "@/components/demo/demo-writing";
 import { getMarketingName } from "@/components/marketing/marketing-names";
 import { getAppLocale } from "@/i18n/locale";
 import { DEMO_SCREENS, DEMO_SCREEN_IDS, isDemoScreen } from "@/lib/public/demo-screens";
 import { getMarketingHref } from "@/lib/public/marketing-pages";
+import { LearnerClockProvider } from "@zoonk/learn/_utils/learner-clock";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -73,7 +75,11 @@ function DemoContent({
     case "mockReview":
       return <DemoMockReview review={story.review} />;
     case "notebook":
-      return <DemoNotebook notebook={story.notebook} />;
+      return (
+        <LearnerClockProvider clock={Promise.resolve(DEMO_NOTEBOOK_CLOCK)}>
+          <DemoNotebook notebook={story.notebook} />
+        </LearnerClockProvider>
+      );
     case "plan":
       return <DemoPlan today={story.today} />;
     case "reminders":
@@ -96,7 +102,6 @@ const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
   "certificate",
   "memory",
   "mindMaps",
-  "notebook",
   "tutor",
   "understood",
 ]);
