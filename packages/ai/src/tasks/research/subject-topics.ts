@@ -1,3 +1,4 @@
+import { ITEM_NUMBER } from "@zoonk/utils/string";
 import { type BlueprintExtraction, type ReadingCorrection } from "./extract-exam-blueprint";
 
 /** What a subject's own read copies from its syllabus (`readSubjectTopics`). */
@@ -14,8 +15,6 @@ type ReadSubject = BlueprintExtraction["subjects"][number];
 /** `passages`, where the reading found it, tell apart subjects that share a name across roles. */
 export type TopicSubject = Pick<ReadSubject, "choiceGroup" | "group" | "name"> &
   Partial<Pick<ReadSubject, "onlyFor" | "passages">>;
-
-const ITEM_NUMBER = /^\d+(?:\.\d+)*[.)]?\s+/u;
 
 const CLAUSE_END = /[:.]\s/gu;
 

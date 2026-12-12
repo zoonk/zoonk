@@ -1,4 +1,4 @@
-import { replaceEmDashes } from "@zoonk/utils/string";
+import { ITEM_NUMBER, replaceEmDashes } from "@zoonk/utils/string";
 
 /** `asks` is what a written section asks, so a name that only numbers the section can say it. */
 export type ExamWordLine = { kind: string; text: string; asks?: readonly string[] };
@@ -159,8 +159,6 @@ export function findExamWordingProblems({
     testedLanguage,
   });
 }
-
-const ITEM_NUMBER = /^\d+(?:\.\d+)*[.)]?\s+/u;
 
 /** A topic's syllabus number ("3.2.3 ") is how a learner finds it in the codifier, so it stays. */
 function keepItemNumber({ line, translation }: { line: ExamWordLine; translation: string }) {
