@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
 import { type MaterialSource } from "../../../library/sources/material-pages";
 import { findOwnSources } from "../../../library/sources/own-sources";
 import {
@@ -24,21 +24,26 @@ function inOrder<TSource extends { id: string }>({
   return ids.flatMap((id) => sources.find((source) => source.id === id) ?? []);
 }
 
-function findDraftUploads(draft: DraftMaterialKey) {
-  return findOwnSources({ origin: "upload", sourceIds: draft.sourceIds, userId: draft.userId });
+function findDraftUploads(draft: DraftMaterialKey, db: TransactionClient = prisma) {
+  return findOwnSources({ db, origin: "upload", sourceIds: draft.sourceIds, userId: draft.userId });
 }
 
 /** The draft's uploads the goal is created with; `materialMissing` when one is gone. */
 export async function readDraftSources(
   draft: DraftMaterialKey,
+  db: TransactionClient = prisma,
 ): Promise<{ materialMissing: boolean; sources: DraftSource[] }> {
   if (draft.sourceIds.length === 0) {
     return { materialMissing: false, sources: [] };
   }
 
-  const uploads = await findDraftUploads(draft);
+  const uploads = await findDraftUploads(draft, db);
 
-  const found = await prisma.source.findMany({
+  if (uploads.resolved.length === 0) {
+    return { materialMissing: true, sources: [] };
+  }
+
+  const found = await db.source.findMany({
     select: { ...sourceReadStatusFields, id: true, title: true },
     where: { id: { in: uploads.resolved } },
   });

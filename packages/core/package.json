@@ -902,6 +902,7 @@
     "./view-models/onboarding/reading-material": "./src/view-models/onboarding/reading-material.ts",
     "./view-models/onboarding/revise-onboarding-draft": "./src/view-models/onboarding/revise-onboarding-draft.ts",
     "./view-models/onboarding/start-goal-understanding": "./src/view-models/onboarding/start-goal-understanding.ts",
+    "./view-models/onboarding/start-material": "./src/view-models/onboarding/start-material.ts",
     "./view-models/plan/get-plan-view": "./src/view-models/plan/get-plan-view.ts",
     "./view-models/progress/get-progress-view": "./src/view-models/progress/get-progress-view.ts",
     "./view-models/syllabus/get-syllabus-view": "./src/view-models/syllabus/get-syllabus-view.ts",

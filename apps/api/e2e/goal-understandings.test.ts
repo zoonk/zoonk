@@ -3,6 +3,7 @@ import { request } from "@playwright/test";
 import {
   onboardingResumeSchema,
   pathOnboardingDraftViewSchema,
+  startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -33,9 +34,13 @@ test.describe("Goal understandings API", () => {
       anonymous.patch(path, { data: { field: "title", goal: 0, value: "Physics" } }),
       anonymous.post(`${path}/generations`),
       anonymous.get("/v1/me/onboarding-resume"),
+      anonymous.get("/v1/onboarding/material"),
+      anonymous.put("/v1/onboarding/material", { data: { revision: null, sourceIds: [] } }),
     ]);
 
-    expect(responses.map((response) => response.status())).toEqual([401, 401, 401, 401, 401]);
+    expect(responses.map((response) => response.status())).toEqual([
+      401, 401, 401, 401, 401, 401, 401,
+    ]);
 
     await anonymous.dispose();
   });
@@ -232,6 +237,19 @@ test.describe("Goal understandings API", () => {
 
     const goal = `test on Friday ${randomUUID()}`;
 
+    const path = "/v1/onboarding/material";
+
+    const saved = await readBody({
+      response: await api.put(path, { data: { revision: null, sourceIds: [notes.id] } }),
+      schema: startMaterialSchema,
+    });
+
+    expect(saved.revision).not.toBeNull();
+
+    const restored = await readBody({ response: await api.get(path), schema: startMaterialSchema });
+
+    expect(restored).toStrictEqual(saved);
+
     const refused = await api.post("/v1/goal-understandings", {
       data: { goal, language: "en", materialIntent: "exam", sourceIds: [theirs.id, notes.id] },
     });
@@ -245,7 +263,12 @@ test.describe("Goal understandings API", () => {
     await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
 
     const response = await api.post("/v1/goal-understandings", {
-      data: { goal, language: "en", materialIntent: "exam", sourceIds: [notes.id] },
+      data: {
+        goal,
+        language: "en",
+        materialIntent: "exam",
+        sourceIds: restored.sources.map(({ id }) => id),
+      },
     });
 
     const draft = await readBody({ response, schema: pathOnboardingDraftViewSchema, status: 202 });
@@ -256,6 +279,19 @@ test.describe("Goal understandings API", () => {
       sources: [{ id: notes.id, readStatus: "readable", title: "" }],
       status: "understanding",
     });
+
+    const cleared = await readBody({
+      response: await api.put(path, { data: { revision: restored.revision, sourceIds: [] } }),
+      schema: startMaterialSchema,
+    });
+
+    expect(cleared.sources).toEqual([]);
+
+    const stale = await api.put(path, {
+      data: { revision: restored.revision, sourceIds: [notes.id] },
+    });
+
+    expect(stale.status()).toBe(409);
 
     await expect(
       readBody({
