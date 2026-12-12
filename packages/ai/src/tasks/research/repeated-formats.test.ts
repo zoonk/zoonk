@@ -104,6 +104,16 @@ describe(mergeRepeatedFormats, () => {
     expect(mergeRepeatedFormats([several, single])).toStrictEqual([several, single]);
   });
 
+  it("keeps a format for every part that a scoped one picks more answers than", () => {
+    const passage =
+      "All sections contain single-answer questions; Section B also asks for every correct answer.";
+
+    const single = format({ kind: "multipleChoice", passage });
+    const formats = [single, { ...single, sections: ["Section B"], select: "all" as const }];
+
+    expect(mergeRepeatedFormats(formats)).toStrictEqual(formats);
+  });
+
   it("keeps one entry for a format listed twice for the same parts", () => {
     const picks = format({ kind: "multipleChoice", passage: PICKS, sections: [PAPER] });
 

@@ -9,8 +9,9 @@ function isSameStatement(first: QuestionFormat, second: QuestionFormat): boolean
   );
 }
 
-function agrees<T>(first: T | null, second: T | null): boolean {
-  return first === null || second === null || isDeepStrictEqual(first, second);
+/** A fact the copy tied to parts left out, or states as the copy for every part does. */
+function fills<T>({ scoped, unscoped }: { scoped: T | null; unscoped: T | null }): boolean {
+  return scoped === null || isDeepStrictEqual(scoped, unscoped);
 }
 
 function withSortedSections(format: QuestionFormat): QuestionFormat {
@@ -19,24 +20,26 @@ function withSortedSections(format: QuestionFormat): QuestionFormat {
 
 /**
  * The same format again. With the same parts, only an identical entry is: one sentence can state two
- * formats of one kind ("8 single-answer and 2 select-all questions"). A copy for every part (no
- * `sections`) repeats one tied to parts when no stated fact tells them apart; copies of one passage
- * tied to different parts are each part's own.
+ * formats of one kind ("8 single-answer and 2 select-all questions"). A copy tied to parts repeats
+ * the copy for every part (no `sections`) when it states nothing that copy doesn't: a format for
+ * every part that leaves out a fact the scoped one states (one answer, where the scoped one picks
+ * several) is a format of its own. Copies of one passage tied to different parts are each part's own.
  */
 function isRepeat({ kept, next }: { kept: QuestionFormat; next: QuestionFormat }): boolean {
   if (isDeepStrictEqual(withSortedSections(kept), withSortedSections(next))) {
     return true;
   }
 
-  const oneScoped = (kept.sections.length === 0) !== (next.sections.length === 0);
+  const [scoped, unscoped] = kept.sections.length > 0 ? [kept, next] : [next, kept];
 
   return (
-    oneScoped &&
-    isSameStatement(kept, next) &&
-    agrees(kept.options, next.options) &&
-    agrees(kept.select, next.select) &&
-    agrees(kept.entry, next.entry) &&
-    agrees(kept.count, next.count)
+    scoped.sections.length > 0 &&
+    unscoped.sections.length === 0 &&
+    isSameStatement(scoped, unscoped) &&
+    fills({ scoped: scoped.options, unscoped: unscoped.options }) &&
+    fills({ scoped: scoped.select, unscoped: unscoped.select }) &&
+    fills({ scoped: scoped.entry, unscoped: unscoped.entry }) &&
+    fills({ scoped: scoped.count, unscoped: unscoped.count })
   );
 }
 
