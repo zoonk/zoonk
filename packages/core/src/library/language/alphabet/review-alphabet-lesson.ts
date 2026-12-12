@@ -12,6 +12,7 @@ import { revalidateCourseContent } from "../../../cache/revalidate-course-conten
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../../_utils/plan-input-write";
+import { readLessonRepairBase } from "../../lessons/_utils/lesson-repair-base";
 import { CURRENT_STEPS, lockCurrentLessonVersion } from "../../lessons/lesson-versions";
 import { BACKGROUND_TIER } from "../../quality/_utils/published-versions";
 import { recordLessonQualityDecision } from "../../quality/lesson-quality-decision";
@@ -31,6 +32,9 @@ type ReviewContext = {
 };
 
 type Problems = FixAlphabetLessonParams["problems"];
+
+/** `repairBase` fingerprints the content the review read; a staff fix approved in place changes it. */
+export type AlphabetReview = { problems: Problems; repairBase: string };
 
 export type AlphabetFix =
   | { status: "replaced" | "unfixed" }
@@ -75,7 +79,10 @@ async function loadPublishedAlphabetLesson(lessonId: string) {
 
   const [first] = lesson?.steps ?? [];
 
-  if (!lesson?.targetLanguage || !first) {
+  const repairBase =
+    lesson && first ? await readLessonRepairBase({ lessonId, version: first.version }) : null;
+
+  if (!lesson?.targetLanguage || !first || !repairBase) {
     return null;
   }
 
@@ -105,6 +112,7 @@ async function loadPublishedAlphabetLesson(lessonId: string) {
     audioUrls: new Map(letters.map((letter) => [letter.audioText, letter.audioUrl])),
     content,
     learnerLanguage: lesson.language,
+    repairBase,
     steps: lesson.steps,
     targetLanguage: lesson.targetLanguage,
     version: first.version,
@@ -120,7 +128,7 @@ function toTaskAnalytics({ analytics, workflowRunId }: ReviewContext): Analytics
 /** Internal workflow bridge: null when `version` is no longer the published version. */
 export async function reviewAlphabetLesson(
   context: ReviewContext & { lesson?: PublishedAlphabetLesson },
-): Promise<Problems | null> {
+): Promise<AlphabetReview | null> {
   const published = await loadPublishedAlphabetLesson(context.lessonId);
 
   if (published?.version !== context.version) {
@@ -154,7 +162,7 @@ export async function reviewAlphabetLesson(
     });
   }
 
-  return problems;
+  return { problems, repairBase: published.repairBase };
 }
 
 /**
@@ -163,11 +171,12 @@ export async function reviewAlphabetLesson(
  */
 export async function writeAlphabetFix({
   problems,
+  repairBase,
   ...context
-}: ReviewContext & { problems: Problems }): Promise<AlphabetFix> {
+}: ReviewContext & AlphabetReview): Promise<AlphabetFix> {
   const published = await loadPublishedAlphabetLesson(context.lessonId);
 
-  if (published?.version !== context.version) {
+  if (published?.version !== context.version || published.repairBase !== repairBase) {
     return { status: "replaced" };
   }
 
@@ -206,18 +215,20 @@ export async function writeAlphabetFix({
   };
 }
 
-/** Internal workflow bridge: null when `replaces` is no longer the published version. */
+/** Internal workflow bridge: null when `replaces` was replaced or changed in place since `repairBase`. */
 export async function publishAlphabetFix({
   audioUrls: voiced,
   lesson,
   lessonId,
   provenance,
+  repairBase,
   replaces,
 }: {
   audioUrls: Readonly<Record<string, string>>;
   lesson: PublishedAlphabetLesson;
   lessonId: string;
   provenance: LibraryProvenance;
+  repairBase: string;
   replaces: number;
 }): Promise<number | null> {
   const published = await loadPublishedAlphabetLesson(lessonId);
@@ -241,7 +252,10 @@ export async function publishAlphabetFix({
     writePlanInputs(async (tx) => {
       await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });
 
-      if ((await lockCurrentLessonVersion(tx, lessonId)) !== replaces) {
+      if (
+        (await lockCurrentLessonVersion(tx, lessonId)) !== replaces ||
+        (await readLessonRepairBase({ lessonId, version: replaces }, tx)) !== repairBase
+      ) {
         throw new AlphabetFixLostError();
       }
 

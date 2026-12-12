@@ -26,6 +26,7 @@ import {
   signInProposer,
 } from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { completeLessonContent } from "../generation/lesson-generation-state";
+import { readLessonRepairBase } from "../lessons/_utils/lesson-repair-base";
 import { readLessonMap } from "../lessons/lesson-map";
 import { PAGE_BREAK, PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-contract";
 import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
@@ -36,6 +37,11 @@ import {
   redraftPublishedLesson as writePublished,
 } from "./published-lesson-check";
 import { setAsidePublishedLesson } from "./set-aside-published-lesson";
+
+async function setAside(lessonId: string, version: number) {
+  const repairBase = (await readLessonRepairBase({ lessonId, version })) ?? "";
+  return setAsidePublishedLesson({ lessonId, repairBase, version });
+}
 
 async function checkPublishedLesson(input: Parameters<typeof reviewPublished>[0]) {
   return settlePublishedDraft(await reviewPublished(input));
@@ -703,9 +709,7 @@ describe(setAsidePublishedLesson, () => {
       position: 0,
     });
 
-    await expect(
-      setAsidePublishedLesson({ lessonId: lesson.id, version: check.version }),
-    ).resolves.toBe(true);
+    await expect(setAside(lesson.id, check.version)).resolves.toBe(true);
 
     const [stored, planItem, steps] = await Promise.all([
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
@@ -721,7 +725,7 @@ describe(setAsidePublishedLesson, () => {
       prisma.item.count({ where: { id: { in: asked }, retiredAt: null } }),
     ).resolves.toBe(0);
 
-    await expect(setAsidePublishedLesson({ lessonId: lesson.id, version: 7 })).resolves.toBe(false);
+    await expect(setAside(lesson.id, 7)).resolves.toBe(false);
   });
 
   it("keeps a lesson in play while a fix of its version is staged, so the fix goes live playable", async () => {
@@ -731,15 +735,58 @@ describe(setAsidePublishedLesson, () => {
     mockReview();
     await checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() });
 
-    await expect(
-      setAsidePublishedLesson({ lessonId: lesson.id, version: plan.version }),
-    ).resolves.toBe(false);
+    await expect(setAside(lesson.id, plan.version)).resolves.toBe(false);
 
     await expect(publishFixedVersion({ lessonId: lesson.id, version: 2 })).resolves.toBe(true);
 
     await expect(
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: null });
+  });
+
+  it("keeps a lesson in play when a staff fix approved after its review changed it in place", async () => {
+    const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
+    mockReview([wrongRise]);
+
+    mockFix({
+      changedScreens: [4],
+      lesson: withScreen(writtenWrong(), 4, explanation("A rise still moves down below zero.")),
+    });
+
+    mockReview([wrongRise]);
+
+    const reviewed = await checkPublishedLesson({
+      lessonId: lesson.id,
+      plan,
+      workflowRunId: randomUUID(),
+    });
+
+    if (reviewed.status !== "heldBack") {
+      throw new Error("Expected the review to hold the lesson back");
+    }
+
+    const corrected = { ...temperatureSpec(), description: "Read a rise that crosses zero." };
+    await signInProposer();
+
+    const fix = await proposeFix({
+      changes: [{ id: lesson.id, model: "Lesson", setPlan: corrected }],
+      reason: "Clarify the plan.",
+    });
+
+    const { key } = await signInApprover();
+    await approve({ fixId: fix.id, key });
+
+    await expect(
+      setAsidePublishedLesson({
+        lessonId: lesson.id,
+        repairBase: reviewed.draft.repairBase,
+        version: plan.version,
+      }),
+    ).resolves.toBe(false);
+
+    await expect(
+      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+    ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: null, spec: corrected });
   });
 });
 
@@ -787,15 +834,11 @@ describe("set-aside selection admission", () => {
       .mockRejectedValueOnce(new Error("Refresh interrupted"));
 
     try {
-      await expect(setAsidePublishedLesson({ lessonId: lesson.id, version: 1 })).rejects.toThrow(
-        "Refresh interrupted",
-      );
+      await expect(setAside(lesson.id, 1)).rejects.toThrow("Refresh interrupted");
 
       const calls = renew.mock.calls.length;
 
-      await expect(setAsidePublishedLesson({ lessonId: lesson.id, version: 1 })).resolves.toBe(
-        false,
-      );
+      await expect(setAside(lesson.id, 1)).resolves.toBe(false);
 
       expect(renew).toHaveBeenCalledTimes(calls * 2);
     } finally {
@@ -806,8 +849,8 @@ describe("set-aside selection admission", () => {
   it("marks dependent plans once, and leaves rejected and repeated calls unchanged", async () => {
     const { lesson, plans } = await setAsideScope();
 
-    await expect(setAsidePublishedLesson({ lessonId: lesson.id, version: 7 })).resolves.toBe(false);
-    await expect(setAsidePublishedLesson({ lessonId: lesson.id, version: 1 })).resolves.toBe(true);
+    await expect(setAside(lesson.id, 7)).resolves.toBe(false);
+    await expect(setAside(lesson.id, 1)).resolves.toBe(true);
 
     await Promise.all(
       plans.map((plan) =>
@@ -817,7 +860,7 @@ describe("set-aside selection admission", () => {
       ),
     );
 
-    await expect(setAsidePublishedLesson({ lessonId: lesson.id, version: 1 })).resolves.toBe(false);
+    await expect(setAside(lesson.id, 1)).resolves.toBe(false);
   });
 
   it("marks before the lesson lock and rolls back a version that loses while admission waits", async () => {
@@ -832,7 +875,7 @@ describe("set-aside selection admission", () => {
     });
 
     const pid = await holder.pid;
-    const pending = setAsidePublishedLesson({ lessonId: lesson.id, version: 1 });
+    const pending = setAside(lesson.id, 1);
 
     try {
       await waitForBlockedStatement(pid, /SELECT plan.id, goal.user_id/u);
@@ -865,10 +908,7 @@ describe("set-aside selection admission", () => {
     const holder = holdPlanLock({ planId: plans[0]!.id });
     const pid = await holder.pid;
 
-    const calls = Promise.all([
-      setAsidePublishedLesson({ lessonId: lesson.id, version: 1 }),
-      setAsidePublishedLesson({ lessonId: lesson.id, version: 1 }),
-    ]);
+    const calls = Promise.all([setAside(lesson.id, 1), setAside(lesson.id, 1)]);
 
     try {
       await waitForBlockedStatement(pid, /SELECT plan.id, goal.user_id/u, 2);

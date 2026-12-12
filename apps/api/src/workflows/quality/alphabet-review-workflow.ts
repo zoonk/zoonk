@@ -27,20 +27,21 @@ export async function alphabetReviewWorkflow({
 
   const { workflowRunId } = getWorkflowMetadata();
   const context = { analytics, lessonId, version, workflowRunId };
-  const problems = await reviewAlphabetLessonStep(context);
+  const review = await reviewAlphabetLessonStep(context);
 
-  if (!problems) {
+  if (!review) {
     return "replaced";
   }
 
-  if (problems.length === 0) {
+  if (review.problems.length === 0) {
     return "passed";
   }
 
-  const fix = await writeAlphabetFixStep({ ...context, problems });
+  const { repairBase } = review;
+  const fix = await writeAlphabetFixStep({ ...context, ...review });
 
   if (fix.status === "unfixed") {
-    const setAside = await setAsidePublishedLessonStep({ lessonId, version });
+    const setAside = await setAsidePublishedLessonStep({ lessonId, repairBase, version });
     return setAside ? "setAside" : "replaced";
   }
 
@@ -54,8 +55,8 @@ export async function alphabetReviewWorkflow({
     return "replaced";
   }
 
-  if (remaining.length > 0) {
-    const setAside = await setAsidePublishedLessonStep({ lessonId, version });
+  if (remaining.problems.length > 0) {
+    const setAside = await setAsidePublishedLessonStep({ lessonId, repairBase, version });
     return setAside ? "setAside" : "replaced";
   }
 
@@ -71,12 +72,13 @@ export async function alphabetReviewWorkflow({
       lesson: fix.lesson,
       lessonId,
       provenance: fix.provenance,
+      repairBase,
       replaces: version,
     });
 
     return published === null ? "replaced" : "republished";
   } catch (error) {
-    await setAsidePublishedLessonStep({ lessonId, version });
+    await setAsidePublishedLessonStep({ lessonId, repairBase, version });
     throw error;
   }
 }

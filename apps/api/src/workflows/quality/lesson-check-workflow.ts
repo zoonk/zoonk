@@ -131,7 +131,12 @@ async function settlePublishedLesson({
   }
 
   if (settled.status === "heldBack" && outcome.status === "heldBack") {
-    await setAsidePublishedLessonStep({ lessonId: context.lessonId, version });
+    await setAsidePublishedLessonStep({
+      lessonId: context.lessonId,
+      repairBase: outcome.draft.repairBase,
+      version,
+    });
+
     return "setAside";
   }
 

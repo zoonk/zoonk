@@ -31,12 +31,10 @@ import { recordLessonQualityDecision } from "./lesson-quality-decision";
 import { runLessonQualityGate } from "./lesson-quality-gate";
 import { repairWrittenLesson } from "./lesson-repairs";
 
-type PublishedHeldBackDraft = HeldBackDraft & { repairBase?: string };
-
 export type PublishedLessonOutcome =
   | { status: "passed" | "replaced" }
   | { savedAt: number; status: "republished"; version: number }
-  | { draft: PublishedHeldBackDraft; status: "heldBack" };
+  | { draft: HeldBackDraft & { repairBase: string }; status: "heldBack" };
 
 /** A step run again after staging its fix answers with that fix instead of writing another. */
 async function readStagedFix(lessonId: string): Promise<PublishedLessonOutcome | null> {
@@ -254,7 +252,7 @@ export async function redraftPublishedLesson({
   version,
   ...context
 }: CheckContext & {
-  heldBackDrafts: PublishedHeldBackDraft[];
+  heldBackDrafts: (HeldBackDraft & { repairBase?: string })[];
   version: number;
 }): Promise<PublishedDraftOutcome> {
   const [staged, reuse] = await Promise.all([
