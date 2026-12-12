@@ -1648,120 +1648,61 @@
         }
       }
     },
-    "Answers come from your pages and show where they came from." : {
-      "comment" : "Under the title of questions about the learner's material",
+    "Answers show where they came from" : {
+      "comment" : "Under the questions material intent\nUnder the title of questions about the learner's material",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Antworten stammen aus deinen Seiten und zeigen, woher sie kommen."
+            "value" : "Bei den Antworten siehst du, woher sie stammen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las respuestas se basan en tus páginas y muestran de dónde viene la información."
+            "value" : "Las respuestas muestran de dónde viene la información"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les réponses viennent de tes pages et indiquent leurs sources."
+            "value" : "Les réponses indiquent d’où elles viennent"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le risposte si basano sulle tue pagine e indicano la fonte."
+            "value" : "Le risposte indicano da dove provengono"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料の内容をもとに回答し、参照元のページも示します。"
+            "value" : "答えの出典が表示されます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자료에서 답을 찾아 출처 페이지와 함께 보여 드려요."
+            "value" : "답변에 출처가 표시돼요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedzi opierają się na twoich materiałach i wskazują strony, z których pochodzą."
+            "value" : "Odpowiedzi pokazują, skąd pochodzą"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As respostas vêm das suas páginas e mostram de onde vieram."
+            "value" : "As respostas mostram de onde vieram"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cevaplar sayfalarından alınır ve kaynakları gösterilir."
-          }
-        }
-      }
-    },
-    "Answers show the page they came from" : {
-      "comment" : "Under the questions material intent",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antworten zeigen, von welcher Seite sie stammen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las respuestas muestran de qué página vienen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les réponses indiquent la page d’où elles viennent"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le risposte indicano la pagina da cui provengono"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答には参照元のページが表示されます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "답변에 출처 페이지가 표시돼요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odpowiedzi wskazują stronę, z której pochodzą"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As respostas mostram de qual página vieram"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevapların alındığı sayfa gösterilir"
+            "value" : "Cevapların nereden alındığı gösterilir"
           }
         }
       }
@@ -3543,7 +3484,7 @@
       }
     },
     "Continue" : {
-      "comment" : "Leaves placement's wait, once its questions are ready, for the questions\nOpens the plan's next lesson once its first one is under way\nSaves an onboarding answer",
+      "comment" : "Leaves placement's wait, once its questions are ready, for the questions\nOpens the plan's next lesson once its first one is under way\nSaves an onboarding answer\nSends material to study or ask about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13690,7 +13631,7 @@
       }
     },
     "Save" : {
-      "comment" : "Saves a fix to an understood fact",
+      "comment" : "Reads the goal with the new material\nSaves a fix to an understood fact",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15702,6 +15643,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kendi materyalinle çalış"
+          }
+        }
+      }
+    },
+    "Subjects" : {
+      "comment" : "Exam subjects the learner named",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fächer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matières"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "科目"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "과목"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przedmioty"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matérias"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branşlar"
           }
         }
       }
@@ -19380,6 +19380,65 @@
         }
       }
     },
+    "We couldn't load your material." : {
+      "comment" : "The material saved on Start couldn't be loaded",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Material konnte nicht geladen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos cargar tu material."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous n’avons pas pu charger tes documents."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a caricare il tuo materiale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料を読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자료를 불러오지 못했어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać twoich materiałów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar seu material."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materyalini yükleyemedik."
+          }
+        }
+      }
+    },
     "We couldn't read “%@”. Try a sharper photo or paste the text." : {
       "comment" : "Under the learner's attached material when nothing could be read on one file, like a blurry photo of notes. {title} is its name, like \"Notes.jpg\".",
       "localizations" : {
@@ -19789,6 +19848,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedefini kaydedemedik. Birazdan tekrar dene."
+          }
+        }
+      }
+    },
+    "We couldn't save your material." : {
+      "comment" : "The material is still in this box but couldn't be saved for another visit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Material konnte nicht gespeichert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos guardar tu material."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On n’a pas pu enregistrer tes documents."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a salvare il tuo materiale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料を保存できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자료를 저장하지 못했어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać materiałów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar seu material."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materyalini kaydedemedik."
           }
         }
       }
@@ -23622,7 +23740,7 @@
       }
     },
     "Your material" : {
-      "comment" : "Header over the material attached to a goal",
+      "comment" : "Header over the material attached to a goal\nSheet to replace material the plan couldn't read",
       "localizations" : {
         "de" : {
           "stringUnit" : {

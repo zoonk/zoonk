@@ -34,6 +34,8 @@ struct UnderstoodRow: Identifiable, Equatable {
   var noteFacts: [String] = []
   var source: UnderstoodSource?
   var field: UnderstoodField?
+  var editsMaterial = false
+  var canEdit: Bool { field != nil || editsMaterial }
   var editValue: String?
   var suggestedDate: String?
   var choiceDates: [String] = []
@@ -100,6 +102,7 @@ struct UnderstoodFacts: Decodable {
     let examDay: String?
     /// Set only for a public exam the learner names, which has an official notice or calendar.
     let examName: String?
+    let examSubjects: [String]?
     let examMonth: Int?
     let examYear: Int?
   }
@@ -137,6 +140,17 @@ enum UnderstoodRows {
           "Goal", table: "Onboarding", comment: "Row naming an understood goal"),
         value: facts.displayName, field: .displayName, editValue: facts.displayName)
     ]
+
+    if facts.kind == "exam", let subjects = facts.details?.examSubjects,
+      !subjects.allSatisfy({ isSaid($0, in: facts.displayName) })
+    {
+      rows.append(
+        UnderstoodRow(
+          id: "examSubjects",
+          label: LocalizedStringResource(
+            "Subjects", table: "Onboarding", comment: "Exam subjects the learner named"),
+          value: subjects.formatted(.list(type: .and).locale(locale))))
+    }
 
     if let date = dateRow(facts: facts, examDates: goal.examDates, today: today) {
       rows.append(date)
@@ -280,7 +294,8 @@ enum UnderstoodRows {
         comment: "Header over the material attached to a goal"),
       value: names.joined(separator: ", "),
       note: materialNote(
-        followed: followed, unread: unread, missing: missing, attached: sources.count))
+        followed: followed, unread: unread, missing: missing, attached: sources.count),
+      editsMaterial: missing || !unread.isEmpty)
   }
 
   private static func title(of source: OnboardingDraftSource) -> String {

@@ -49,6 +49,8 @@ struct MaterialBox<Send: View>: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SettingsStore.self) private var settings
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
   @State private var isFocused = false
   @AccessibilityFocusState private var paperclipFocused: Bool
 
@@ -57,7 +59,9 @@ struct MaterialBox<Send: View>: View {
       if showsWords {
         // Tops rather than first baselines, as the field reports no baseline of its own. Both are
         // the same role, so their first lines still share a baseline.
-        AccessibilityStack(alignment: .top, spacing: 8) {
+        let font = style.uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+        let space = (" " as NSString).size(withAttributes: [.font: font]).width
+        AccessibilityStack(alignment: .top, spacing: space, stackedSpacing: 8) {
           if let lead {
             // On one line, as main's, so a longer lead ("Um mapa mental sobre") doesn't wrap
             // beside the words; they take the room left.
@@ -870,8 +874,13 @@ private struct MaterialTextSheet: View {
   var body: some View {
     DetailsSheet(title: Text(AttachedSource.untitled)) {
       Section {
-        Text(item.value)
-          .textSelection(.enabled)
+        let notes = item.value.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+        LazyVStack(alignment: .leading, spacing: 10) {
+          ForEach(notes.indices, id: \.self) { index in
+            Text(verbatim: String(notes[index]))
+          }
+        }
+        .textSelection(.enabled)
       }
     } footer: {
       Button {
@@ -1186,7 +1195,7 @@ struct MaterialIntentView: View {
               localized: "Ask questions", table: "Onboarding",
               comment: "Material intent: answers from it"),
             detail: Text(
-              "Answers show the page they came from", tableName: "Onboarding",
+              "Answers show where they came from", tableName: "Onboarding",
               comment: "Under the questions material intent")),
         ],
         onPick: onPick)
@@ -1250,6 +1259,56 @@ struct MaterialFailureView: View {
       LimitNotice(limit: limit, kind: kind, mark: kind == .uploads ? "paperclip" : "lock")
     case .line(let message, let isFailure):
       FailureLine(message: message, reports: isFailure ? .line : nil)
+    }
+  }
+}
+
+struct MaterialEditor: View {
+  @Bindable var composer: MaterialComposer
+  let onSave: () -> Void
+
+  @Environment(OnboardingStore.self) private var onboarding
+
+  private var canSave: Bool {
+    if !composer.words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      return composer.hasRoom
+    }
+    return composer.items.contains { $0.kind != .sent }
+  }
+
+  var body: some View {
+    DetailsSheet(
+      title: Text(
+        "Your material", tableName: "Onboarding",
+        comment: "Sheet to replace material the plan couldn't read")
+    ) {
+      Section {
+        MaterialBox(
+          words: $composer.words, composer: composer,
+          prompt: Text(
+            "Paste the text, or attach a file", tableName: "Today",
+            comment: "Placeholder for replacing material the plan couldn't read"),
+          label: Text("Your material", tableName: "Onboarding"),
+          limit: PastedMaterial.maxTextLength, style: .body, returnKey: .send,
+          isReadOnly: composer.isSending, onSubmit: save
+        ) { EmptyView() }
+        .disabled(composer.isSending)
+        MaterialBoxNotes(composer: composer)
+      }
+    } footer: {
+      BusyButton(isBusy: composer.isSending, action: save) {
+        Text("Save", tableName: "Onboarding", comment: "Reads the goal with the new material")
+      }
+      .buttonStyle(.mainAction)
+      .disabled(!canSave)
+    }
+  }
+
+  private func save() {
+    guard canSave, !composer.isSending else { return }
+    composer.holdWords()
+    composer.send(onboarding: onboarding) { _ in
+      onSave()
     }
   }
 }

@@ -383,21 +383,24 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(sent.ids, [])
   }
 
-  /// The uploads limit is the shared notice, as on main: a guest's, whose way on is an account, and
-  /// an account's daily one alike.
-  func testTheUploadsLimitIsTheSharedNotice() {
-    func failure(tier: String) -> MaterialFailure {
-      MaterialFailure(
-        OnboardingError.limit(OnboardingLimit(period: "day", resource: "upload", tier: tier))
-      ) { MaterialComposer.message(for: $0) }
-    }
+  func testFileSigningShowsTheActualUploadLimitAndCostsNothingWhenRefused() async throws {
+    let cases: [(status: Int, tier: String, period: String, notice: HelpLimit)] = [
+      (403, "guest", "day", .limitReached(period: .day, tier: .guest)),
+      (402, "free", "day", .limitReached(period: .day, tier: .free)),
+      (429, "plus", "rolling30Days", .usedUp(tier: .plus, availableAt: nil)),
+    ]
 
-    guard case .notice = failure(tier: "guest") else {
-      return XCTFail("A guest's limit isn't the notice")
-    }
-
-    guard case .notice = failure(tier: "free") else {
-      return XCTFail("An account's daily limit isn't the notice")
+    for item in cases {
+      let server = UploadServer(
+        status: .init(code: item.status), tier: item.tier, period: item.period)
+      let store = makeStore(server)
+      let composer = MaterialComposer()
+      composer.add(BoxMaterial(kind: .file, value: "notes.pdf", isAdding: true)) {
+        try await store.attachFile(URL(fileURLWithPath: "/notes.pdf"))
+      }
+      try await waitForTestCondition { !composer.isAdding }
+      XCTAssertEqual(composer.failure, .notice(item.notice))
+      XCTAssertEqual(composer.spentUploads, 0)
     }
   }
 
@@ -718,13 +721,26 @@ private actor UploadServer: ClientTransport {
     held = nil
   }
 
-  init(status: HTTPResponse.Status) {
+  private var refusal: String?
+
+  init(status: HTTPResponse.Status, tier: String? = nil, period: String? = nil) {
     self.status = status
+    if let tier, let period {
+      refusal =
+        #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"Limit","details":{"limit":{"period":"\#(period)","resource":"upload","tier":"\#(tier)"}}}}"#
+    }
   }
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
+    if operationID == "createUploadToken", let refusal {
+      return (
+        HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
+        HTTPBody(refusal)
+      )
+    }
+
     guard operationID == "createUpload", let body else {
       return (HTTPResponse(status: .notFound), nil)
     }

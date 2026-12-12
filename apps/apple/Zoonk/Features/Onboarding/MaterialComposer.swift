@@ -91,7 +91,38 @@ final class MaterialComposer {
   /// A free tool's box takes a guest's files and links as an account's, within a guest's bounds;
   /// the goal box asks a guest for an account instead.
   let guestsAttach: Bool
-  var items: [BoxMaterial]
+  var items: [BoxMaterial] {
+    didSet {
+      if let draft, !submitted, oldValue.sourceIDs != items.sourceIDs {
+        draft.save(items.sourceIDs)
+      }
+    }
+  }
+
+  private var draft: StartMaterialDraft?
+  private var submitted = false
+
+  func restore(_ draft: StartMaterialDraft) {
+    guard draft.isCurrent, let saved = draft.read.value, items.isEmpty, !submitted else { return }
+    items = saved.sources.map { source in
+      BoxMaterial(
+        sent: AttachedSource(id: source.id, title: source.title, readStatus: source.readStatus))
+    }
+    self.draft = draft
+  }
+
+  func handedOff() {
+    if !submitted, !items.sourceIDs.isEmpty {
+      draft?.save([])
+    }
+    submitted = true
+  }
+
+  /// Back keeps what was sent in the box. Only further edits make it unsent again.
+  func returnedToStart() {
+    submitted = false
+  }
+
   /// Words typed where the words are the material, as an answer to an ask.
   var words = ""
   private(set) var failure: MaterialFailure?
@@ -187,6 +218,13 @@ final class MaterialComposer {
     }
   }
 
+  func holdWords() {
+    let text = words.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !text.isEmpty, hasRoom, holdText(text, isGuest: false) {
+      words = ""
+    }
+  }
+
   private func holdText(_ text: String, isGuest: Bool) -> Bool {
     failure = nil
 
@@ -232,15 +270,15 @@ final class MaterialComposer {
       spentUploads += 1
     }
 
-    adding[item.id] = Task { [weak self] in
+    adding[item.id] = Task {
       do {
         let source = try await read()
-        self?.added(item.id, source)
+        added(item.id, source)
       } catch is CancellationError {
-        self?.adding[item.id] = nil
-        self?.items.removeAll { $0.id == item.id }
+        adding[item.id] = nil
+        items.removeAll { $0.id == item.id }
       } catch {
-        self?.failed(item, error, visit: visit)
+        failed(item, error, visit: visit)
       }
     }
   }
@@ -515,6 +553,8 @@ extension AttachedSource {
 }
 
 extension [BoxMaterial] {
+  var sourceIDs: [String] { compactMap { $0.source?.id } }
+
   /// Marks the sources a goal found gone, by id, for the learner to remove.
   func marking(unavailable ids: [String]) -> [BoxMaterial] {
     map { item in

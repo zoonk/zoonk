@@ -1,6 +1,7 @@
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -223,8 +224,8 @@ final class OnboardingStoreTests: XCTestCase {
     let card = store.draft(id: Self.draftID)
     await card.load()
 
-    var edited = SentGoal(draft: try XCTUnwrap(card.value))
-    edited.words = "biology test on Friday"
+    let saved = try XCTUnwrap(card.value)
+    let edited = SentGoal(draft: saved, revision: .words("biology test on Friday"))
     _ = try await store.understand(goal: edited.words, material: edited.sentMaterial)
     let starts = await server.starts
     let start = try XCTUnwrap(starts.first)
@@ -232,6 +233,16 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertEqual(start.goal, "biology test on Friday")
     XCTAssertEqual(start.sourceIds, [Self.sourceID, Self.otherSourceID])
     XCTAssertNil(start.materialIntent)
+
+    XCTAssertTrue(
+      UnderstoodRows.materialRow(sources: saved.sources, missing: false)?.editsMaterial == true)
+    XCTAssertTrue(UnderstoodRows.materialRow(sources: [], missing: true)?.editsMaterial == true)
+    let replacement = BoxMaterial(
+      sent: AttachedSource(id: Self.goalID, title: "Clearer photo", readStatus: .readable))
+    let fixed = SentGoal(draft: saved, revision: .material(saved.materialToKeep + [replacement]))
+    XCTAssertEqual(fixed.words, "test on Friday")
+    XCTAssertEqual(fixed.sentMaterial.sourceIDs, [Self.sourceID, Self.goalID])
+    XCTAssertEqual(fixed.sentMaterial.intent, .exam)
   }
 
   /// A question sent with material, from the box or as new words on a draft ("Read it again"), is
@@ -280,8 +291,91 @@ final class OnboardingStoreTests: XCTestCase {
     }
   }
 
-  private func makeStore(transport: some ClientTransport) -> OnboardingStore {
+  func testASlowRestoreCannotAttachMaterialToAQuestionTheLearnerHasAlreadyStartedTyping()
+    async throws
+  {
+    let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
+    let dependencies = AppDependencies(
+      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      session: .preview(account: .onboardingStoreTest), imageLoader: .live(),
+      subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
+    await dependencies.learnerSummaryStore.summary.load()
+    let saved = dependencies.onboardingStore.startMaterial()
+    await saved.read.load()
+    await saved.save([Self.sourceID]).value
+    await server.holdNextRead()
+
+    let window = try show(
+      GoalStartScreen().appDependencies(dependencies).environment(AppRouter()).zoonkStyles())
+    await server.waitForHeldRead()
+    XCTAssertTrue(requestViews(PastingTextView.self, in: window).isEmpty)
+    await server.releaseHeldRead()
+    try await waitForTestCondition { !self.requestViews(PastingTextView.self, in: window).isEmpty }
+    let starts = await server.starts
+    XCTAssertTrue(starts.isEmpty, "Restoring material never submits it")
+  }
+
+  func testClosingAStartAfterRemovingMaterialSavesInOrderAndDoesNotOverwriteAnotherWindow()
+    async throws
+  {
+    let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
+    let store = makeStore(transport: server)
+    let first = store.startMaterial()
+    let second = store.startMaterial()
+    await first.read.load()
+    await second.read.load()
+
+    let add = first.save([Self.sourceID])
+    let remove = first.save([])
+    await add.value
+    await remove.value
+    XCTAssertFalse(first.failed)
+    XCTAssertEqual(first.read.value?.sources.map(\.id), [])
+
+    await second.save([Self.otherSourceID]).value
+    XCTAssertTrue(second.failed)
+    let reopened = store.startMaterial()
+    await reopened.read.load()
+    XCTAssertEqual(reopened.read.value?.sources.map(\.id), [])
+  }
+
+  func testStartRestoresOnlyRegisteredSourcesAndClearsTheHandoffButKeepsBackEdits() async throws {
+    let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
     let session = SessionStore.preview(account: .onboardingStoreTest)
+    let store = makeStore(transport: server, session: session)
+    let draft = store.startMaterial()
+    await draft.read.load()
+    let composer = MaterialComposer()
+    composer.restore(draft)
+    let file = BoxMaterial(
+      sent: AttachedSource(id: Self.sourceID, title: "Notes", readStatus: .readable))
+    composer.items = [BoxMaterial(kind: .text, value: "Local paste"), file]
+    composer.leave()
+    try await waitForTestCondition { draft.read.value?.sources.map(\.id) == [Self.sourceID] }
+
+    let reopened = store.startMaterial()
+    await reopened.read.load()
+    let box = MaterialComposer()
+    box.restore(reopened)
+    XCTAssertEqual(box.items, [file])
+    box.handedOff()
+    try await waitForTestCondition { reopened.read.value?.sources.isEmpty == true }
+    box.returnedToStart()
+    box.items.append(
+      BoxMaterial(
+        sent: AttachedSource(id: Self.otherSourceID, title: "Photo", readStatus: .readable)))
+    try await waitForTestCondition {
+      reopened.read.value?.sources.map(\.id) == [Self.sourceID, Self.otherSourceID]
+    }
+
+    await session.expire(try XCTUnwrap(session.authenticatedSession))
+    XCTAssertFalse(reopened.isCurrent)
+    XCTAssertNil(reopened.read.value)
+  }
+
+  private func makeStore(
+    transport: some ClientTransport, session: SessionStore = .preview(account: .onboardingStoreTest)
+  ) -> OnboardingStore {
     return OnboardingStore(
       clients: APIClientFactory(
         baseURL: URL(string: "https://api.zoonk.test")!, transport: transport),
@@ -357,6 +451,7 @@ actor DraftServer: ClientTransport {
   }
 
   private var served: OnboardingDraft
+  private var material = StartMaterial(revision: nil, sources: [])
   private var editAnswer: OnboardingDraft?
   private var heldEdit: TestContinuation<Void>?
   private var editsFail = false
@@ -381,17 +476,36 @@ actor DraftServer: ClientTransport {
   ) async throws -> (HTTPResponse, HTTPBody?) {
     var answer = served
 
+    if operationID == "saveStartMaterial", let body {
+      let sent = try JSONDecoder().decode(
+        Components.Schemas.StartMaterialInput.self,
+        from: try await Data(collecting: body, upTo: .max))
+      guard sent.revision == material.revision else {
+        return (HTTPResponse(status: .conflict), nil)
+      }
+      material = StartMaterial(
+        revision: UUID().uuidString.lowercased(),
+        sources: sent.sourceIds.map { .init(id: $0, readStatus: .readable, title: "Notes") })
+    }
+
     if operationID == "getGoalUnderstanding" {
       reads += 1
 
       if editAnswered {
         readsAfterEdit += 1
       }
+    }
 
-      if holdsRead {
-        holdsRead = false
-        await withTestVoidContinuation { heldRead = $0 }
-      }
+    if holdsRead, operationID == "getStartMaterial" || operationID == "getGoalUnderstanding" {
+      holdsRead = false
+      await withTestVoidContinuation { heldRead = $0 }
+    }
+
+    if operationID == "getStartMaterial" || operationID == "saveStartMaterial" {
+      return (
+        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
+        HTTPBody(try JSONEncoder().encode(material))
+      )
     }
 
     if operationID == "createGoals" {

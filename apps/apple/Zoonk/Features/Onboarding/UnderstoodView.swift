@@ -69,7 +69,7 @@ struct ReadDraftView: View {
   let creation: DraftCreation
   /// Sent in this flow just now: a question opens its explanation by itself.
   let sentHere: Bool
-  let onRewrite: (String) -> Void
+  let onRewrite: (DraftRevision) -> Void
   let onBack: () -> Void
   let onCreated: (String) -> Void
 
@@ -162,12 +162,14 @@ private struct UnderstoodCard: View {
   let understood: Components.Schemas.PathGoalUnderstandingGoals
   let isCreating: Bool
   let error: GoalError?
-  let onRewrite: (String) -> Void
+  let onRewrite: (DraftRevision) -> Void
   let onConfirm: () -> Void
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
   @State private var rewriting = false
+  @State private var editingMaterial = false
+  @State private var replacement = MaterialComposer()
   @State private var editing: FieldEdit?
   @State private var choosingVariety: VarietyChoice?
   @State private var choosingCountry: VarietyChoice?
@@ -190,7 +192,8 @@ private struct UnderstoodCard: View {
   var body: some View {
     ZoonkList {
       RewritableWords(
-        words: draft.prompt, rewriting: $rewriting, isDisabled: isCreating, onRewrite: onRewrite)
+        words: draft.prompt, rewriting: $rewriting, isDisabled: isCreating,
+        onRewrite: { onRewrite(.words($0)) })
 
       StepHeader(title: Text("Here's what we understood", tableName: "Onboarding"))
 
@@ -203,7 +206,11 @@ private struct UnderstoodCard: View {
               edit: edit,
               isEditing: editing == row.field.map { FieldEdit(goal: index, field: $0) },
               onEdit: { isEditing in
-                if row.field == .targetRegion {
+                if row.editsMaterial {
+                  guard !isCreating, !rewriting, editing == nil else { return }
+                  replacement = MaterialComposer(items: draft.materialToKeep)
+                  editingMaterial = true
+                } else if row.field == .targetRegion {
                   choosingVariety = isEditing ? VarietyChoice(goal: index) : nil
                 } else if row.field == .contentCountry {
                   choosingCountry = isEditing ? VarietyChoice(goal: index) : nil
@@ -253,6 +260,13 @@ private struct UnderstoodCard: View {
     .bottomBar {
       OpeningClock(availableAt: shownError?.limit?.availableAt) { now in
         stepButtons(now)
+      }
+    }
+    .sheet(isPresented: $editingMaterial, onDismiss: { replacement.leave() }) {
+      MaterialEditor(composer: replacement) {
+        guard editingMaterial, !isCreating else { return }
+        editingMaterial = false
+        onRewrite(.material(replacement.items))
       }
     }
     .sheet(item: $choosingCountry) { choice in
@@ -501,6 +515,7 @@ extension UnderstoodRow {
   fileprivate var readOnly: UnderstoodRow {
     var row = self
     row.field = nil
+    row.editsMaterial = false
     row.suggestedDate = nil
     row.choiceDates = []
     return row
@@ -719,7 +734,7 @@ private struct UnderstoodRowView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        if row.field != nil {
+        if row.canEdit {
           Button {
             onEdit(true)
           } label: {
@@ -739,7 +754,7 @@ private struct UnderstoodRowView: View {
       }
       .accessibilityElement(children: .combine)
       .accessibilityActions {
-        if row.field != nil {
+        if row.canEdit {
           Button {
             onEdit(true)
           } label: {

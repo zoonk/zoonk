@@ -5,6 +5,22 @@ import XCTest
 final class UnderstoodRowsTests: XCTestCase {
   private let today = "2026-10-28"
 
+  func testExamSubjectsAreShownUnlessTheGoalNamesThemAll() throws {
+    func rows(_ name: String) throws -> [UnderstoodRow] {
+      let goal = try understoodGoal(draft: [
+        "kind": "exam", "language": "ko", "prompt": "수능 국어 수학 1등급 받고 싶어요",
+        "title": "수능", "displayName": name,
+        "details": ["examSubjects": ["국어", "수학"], "targetScore": "1등급"],
+      ])
+      return UnderstoodRows.rows(for: goal, today: today, locale: Locale(identifier: "ko"))
+    }
+
+    let subjects = try XCTUnwrap(rows("수능").dropFirst().first)
+    XCTAssertEqual(subjects.id, "examSubjects")
+    XCTAssertTrue(subjects.value.contains("국어") && subjects.value.contains("수학"))
+    XCTAssertFalse(try rows("수능 국어 수학").contains { $0.id == "examSubjects" })
+  }
+
   func testAMonthTheLearnerNamedStaysOverTheNoticesDayInAnotherMonth() throws {
     let goal = try understoodGoal(
       draft: [
