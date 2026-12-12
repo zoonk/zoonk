@@ -38,7 +38,7 @@ function BuddyOption({
   return (
     <RadioGroupOption className={OPTION_CLASS}>
       <RadioGroupItem
-        className="absolute top-3 right-3 @max-[16rem]/picker:relative @max-[16rem]/picker:inset-auto @max-[16rem]/picker:col-start-3 @max-[16rem]/picker:row-start-1"
+        className="absolute top-3 right-3 @max-[16rem]/picker:relative @max-[16rem]/picker:inset-auto @max-[16rem]/picker:col-start-3 @max-[16rem]/picker:row-start-1 @max-[16rem]/picker:scroll-mt-4 @max-[16rem]/picker:scroll-mb-16"
         value={kind}
       />
       <Buddy
