@@ -177,7 +177,7 @@ extension ShownVerdict {
   }
 
   func reason(language: String?) -> (reason: String?, more: Bool) {
-    guard let result, !fixing, result.checked else { return (nil, false) }
+    guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
     return VerdictReason.of(result.feedback, language: language)
   }
 }
@@ -361,7 +361,8 @@ struct LessonExplainView: View {
         LessonKeyPointsView(keyPoints: keyPoints)
       }
 
-      if let result = shown.result, result.checked, let feedback = result.feedback,
+      if let result = shown.result, result.checked || result.isSampleAnswer,
+        let feedback = result.feedback,
         !feedback.isEmpty
       {
         LessonTextBlocks(feedback)

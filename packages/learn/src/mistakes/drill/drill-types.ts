@@ -1,6 +1,28 @@
+import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
+import { checksEachPair } from "../../_components/match-board-state";
 import { type StudyQuestion } from "../../session/session-types";
 
 export type Drill = NonNullable<StudyQuestion["drill"]>;
+
+export function offersNotSure({
+  drill,
+  question,
+  step,
+}: {
+  drill: Drill | null;
+  question: Pick<StudyQuestion, "format" | "key"> | null;
+  step?: PlayableLibraryStep;
+}) {
+  return (
+    drill?.kind === "noGuessing" ||
+    question?.format === "typed" ||
+    Boolean(question?.key) ||
+    step?.kind === "typedAnswer" ||
+    step?.kind === "spokenAnswer" ||
+    step?.kind === "fillBlank" ||
+    Boolean(step && checksEachPair(step))
+  );
+}
 
 export type LessonHref = (lessonId: string) => string;
 

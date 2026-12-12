@@ -5,11 +5,17 @@ import {
   type Actions,
   ROUND_ID,
   SUMMARY,
+  bankQuestion,
   practiceFeedback as feedback,
   openPractice,
   practiceEntries,
 } from "../_test-utils/mistake-practice";
 import { languageStep, spokenAnswerStep, teachingStep } from "../preview/preview-steps";
+
+async function confirmChoice() {
+  await page.getByRole("radio").first().click();
+  await page.getByRole("button", { exact: true, name: "Confirm" }).click();
+}
 
 function matchCard(name: string) {
   return page.getByRole("button", { exact: true, name });
@@ -164,31 +170,102 @@ describe("exact lesson mistake practice", () => {
     );
   });
 
-  it.each(["fillBlank", "matchColumns"] as const)(
-    "keeps the original %s exercise and can reveal it without guessing",
-    async (kind) => {
-      const step = languageStep(kind);
-      const actions = openPractice(step);
-      await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+  it("reveals the original fill-in without guessing", async () => {
+    const step = languageStep("fillBlank");
 
-      await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
+    const answer = vi
+      .fn<Actions["answer"]>()
+      .mockResolvedValue({ ...feedback(false), answerId: "reveal" });
 
-      expect(actions.answer).toHaveBeenCalledWith(
-        expect.objectContaining({ answer: { dontKnow: true }, stepId: step.id }),
-      );
-    },
-  );
+    openPractice(step, { answer });
+    await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+
+    await expect.element(verdict().getByText("Here's a good answer")).toBeVisible();
+
+    expect(answer).toHaveBeenCalledWith(
+      expect.objectContaining({ answer: { dontKnow: true }, stepId: step.id }),
+    );
+  });
+
+  it("shows the remaining partners when a learner gives up partway through a board", async () => {
+    const answer = vi
+      .fn<Actions["answer"]>()
+      .mockResolvedValue({ ...feedback(false), answerId: "reveal" });
+
+    openPractice(languageStep("matchColumns"), { answer });
+    await matchCard("Electron").click();
+    await matchCard("Negative charge").click();
+    await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+
+    await expect.element(verdict().getByText("Here's a good answer")).toBeVisible();
+    await expect.element(matchCard("Proton, matched with Positive charge")).toBeVisible();
+
+    expect(answer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ answer: { dontKnow: true } }),
+    );
+  });
+
+  it("reveals the answer without a wrong verdict and keeps the no-guessing reminder in place", async () => {
+    const skipped = feedback(false);
+
+    const answer = vi
+      .fn<Actions["answer"]>()
+      .mockResolvedValue({
+        ...skipped,
+        answerId: "reveal",
+        lessonResult: skipped.lessonResult && {
+          ...skipped.lessonResult,
+          correctAnswer: "Where the electron is most likely to be found",
+          feedback: "The cloud shows probability.",
+        },
+      });
+
+    openPractice(teachingStep("check"), { answer }, undefined, {
+      kind: "noGuessing",
+      lesson: null,
+    });
+
+    const note = page.getByText(/Only answer when/u);
+
+    await expect.element(note).toBeVisible();
+
+    await page.getByRole("button", { name: "I'm not sure" }).click();
+
+    await expect.element(verdict().getByText("Here's a good answer")).toBeVisible();
+    await expect.element(verdict().getByText("The cloud shows probability.")).toBeVisible();
+    await expect.element(note).toBeVisible();
+    expect(answer).toHaveBeenCalledOnce();
+  });
+
+  it("offers the same choice controls as a block after resuming a round", async () => {
+    const progress = [{ answerId: null, disputed: false, fixed: 0, verdict: "read" as const }];
+    openPractice(null, {}, bankQuestion("multipleChoice"), undefined, { progress });
+
+    await expect.element(page.getByRole("progressbar", { name: "Question 2 of 2" })).toBeVisible();
+    await expect.element(page.getByText("2 / 2", { exact: true })).toBeVisible();
+
+    await expect
+      .element(page.getByRole("button", { name: "I don't know yet" }))
+      .not.toBeInTheDocument();
+
+    await page.getByRole("radio").first().click();
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    await expect.element(verdict()).toBeVisible();
+  });
 
   it("walks the original challenge through its decisions before checking", async () => {
     const step = teachingStep("challenge");
     const actions = openPractice(step);
-    await page.getByRole("button", { exact: true, name: "Start" }).click();
-    await page.getByRole("radio").first().click();
-    await page.getByRole("button", { exact: true, name: "Check" }).click();
-    await page.getByRole("radio").first().click();
-    await page.getByRole("button", { exact: true, name: "Check" }).click();
-    await page.getByRole("radio").first().click();
-    await page.getByRole("button", { exact: true, name: "Check" }).click();
+    const start = page.getByRole("button", { exact: true, name: "Start" });
+
+    await expect.element(start).toBeVisible();
+    expect(start.element().closest("[data-slot=question-actions]")).not.toBeNull();
+
+    await userEvent.keyboard("{Enter}");
+    await confirmChoice();
+    await confirmChoice();
+    await confirmChoice();
     await page.getByRole("button", { exact: true, name: "See result" }).click();
 
     expect(actions.answer).toHaveBeenCalledWith(
@@ -313,13 +390,17 @@ describe("exact lesson mistake practice", () => {
 
     const step = spokenAnswerStep();
     openPractice(step, { record });
-    await page.getByRole("button", { exact: true, name: "Record" }).click();
+    const recordButton = page.getByRole("button", { exact: true, name: "Record" });
+
+    await expect.element(recordButton).toBeVisible();
+    expect(recordButton.element().closest("[data-slot=question-actions]")).not.toBeNull();
+    await expect.element(page.getByRole("button", { name: /^Check/u })).not.toBeInTheDocument();
+
+    await recordButton.click();
     await page.getByRole("button", { name: /^Stop/u }).click();
 
     await expect.element(page.getByRole("alert")).toBeVisible();
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
-
-    const recordButton = page.getByRole("button", { exact: true, name: "Record" });
 
     await expect.element(recordButton).toBeVisible();
     expect(recordButton.element().closest("[data-slot=bottom-bar]")).not.toBeNull();

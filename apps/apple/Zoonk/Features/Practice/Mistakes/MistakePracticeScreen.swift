@@ -222,7 +222,7 @@ struct MistakePracticeScreen: View {
       DrillIdeaView(drill: drill, lesson: lesson)
     } else {
       if step.isFirstOfEntry && !drill.isIdeaFirst {
-        DrillNoteView(drill: drill, isAnswered: graded != nil)
+        DrillNoteView(drill: drill)
       }
 
       if let question = step.question { asked(question, step: step).stimulus }
@@ -320,27 +320,21 @@ struct MistakePracticeScreen: View {
       }
 
       PracticeActionRow {
-        QuestionDontKnowButton(
-          title: step.entry.drill.kind == .noGuessing
-            ? LocalizedStringResource(
-              "I'm not sure", table: "Practice")
-            : LocalizedStringResource(
-              "I don't know yet", table: "Practice"
-            ),
+        PracticeNotSureButton(
+          drill: step.entry.drill, question: step.question,
           isBusy: checking == .notSure,
           isDisabled: !state.acceptsAnswer
         ) {
           press(.notSure)
           Task { await check(.dontKnow, by: .notSure) }
         }
-        .practiceFocus(.notSure)
 
         // A learning match sends itself with its last pair, so its main action waits as Continue.
         if step.question?.checksEachPair == true {
           PracticeMainButton(
             title: LocalizedStringResource(
               "Continue", table: "Practice"),
-            isBusy: checking != nil, isDisabled: true, action: {})
+            isBusy: checking == .check, isDisabled: true, action: {})
         } else {
           PracticeMainButton(
             title: LocalizedStringResource(

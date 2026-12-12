@@ -26,6 +26,7 @@ import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
+import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
@@ -308,7 +309,7 @@ internal fun Runner(
 
     RunFrame(
         title = blockTitle(detail.block),
-        question = question,
+        question = question.takeUnless { run.stage == DrillStage.Ideas },
         place = run.index,
         app = app,
         onClose = onClose,

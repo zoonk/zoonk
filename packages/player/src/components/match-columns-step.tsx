@@ -51,10 +51,12 @@ function placesOf({
 
 export function MatchColumnsStep({
   onSelectAnswer,
+  revealed,
   selectedAnswer,
   step,
 }: {
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
+  revealed: boolean;
   selectedAnswer?: SelectedAnswer;
   step: SerializedStep;
 }) {
@@ -75,7 +77,7 @@ export function MatchColumnsStep({
     stripWrappingQuotes(text(side, index));
 
   const board = useMatchBoard({
-    disabled: answered !== null,
+    disabled: answered !== null || revealed,
     finished: answered
       ? { pairs: placesOf({ left, pairs: answered.userPairs, right }) }
       : undefined,
@@ -99,6 +101,7 @@ export function MatchColumnsStep({
         })),
       });
     },
+    reveal: revealed ? placesOf({ left, pairs: content.pairs, right }) : null,
     rightCount: right.length,
     say: cardText,
   });

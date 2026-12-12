@@ -95,7 +95,7 @@ function getChallengeAction(
     return { action: "check", busy: false, disabled: false, label: "seeResult" };
   }
 
-  return { action: "continue", busy: false, disabled: !progress.pendingChoiceId, label: "check" };
+  return { action: "continue", busy: false, disabled: !progress.pendingChoiceId, label: "confirm" };
 }
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {

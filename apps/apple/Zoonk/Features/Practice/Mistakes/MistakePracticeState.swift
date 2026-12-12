@@ -190,7 +190,7 @@ struct MistakePracticeState: Equatable {
   mutating func answeredLesson(_ grade: MistakePracticeGrade) {
     record(
       grade,
-      verdict: grade.notSure || grade.lessonResult?.checked == false
+      verdict: grade.lessonResult?.checked == false
         ? .read : (grade.isCorrect ? .right : .wrong))
     phase = .lessonFeedback
   }

@@ -572,7 +572,11 @@ class MistakePracticeScreenshots {
                         put("sampleAnswer", JsonPrimitive(sample))
                     },
                 ),
-            feedback = { feedback.copy(lessonResult = feedback.lessonResult?.copy(correctAnswer = sample, feedback = null)) },
+            feedback = {
+                feedback.copy(
+                    lessonResult = feedback.lessonResult?.copy(checked = false, correctAnswer = sample, feedback = null),
+                )
+            },
             sheet = true,
             play = {
                 rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()

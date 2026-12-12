@@ -288,12 +288,14 @@ function groupSegments<Item>(items: readonly Item[], groups: readonly number[] |
  * sizes of the task's sections in order, drawn with a wider gap between them.
  */
 export function TaskHeaderSegments({
+  count,
   groups,
   label,
   segments,
   value,
   weights,
 }: {
+  count?: React.ReactNode;
   groups?: readonly number[];
   label: string;
   segments: readonly TaskSegment[];
@@ -306,37 +308,44 @@ export function TaskHeaderSegments({
   return (
     <ProgressRoot
       aria-label={label}
-      className={cn(TASK_COLUMN_CLASS, "pb-1")}
+      className={cn(TASK_COLUMN_CLASS, "pb-1", count && "flex-nowrap items-center")}
       data-slot="task-header-segments"
       locale={getFormattingLocale(locale)}
       value={Math.min(100, Math.max(0, value))}
     >
-      <span aria-hidden="true" className="flex h-1 w-full gap-1.5">
-        {groupSegments(segments, groups).map((group) => (
-          <span
-            className={cn("flex min-w-0 basis-0", gap)}
-            key={group.start}
-            style={{ flexGrow: group.items.length }}
-          >
-            {group.items.map((segment, offset) => (
-              <span
-                className={cn(
-                  "flex min-w-0 flex-1 overflow-hidden rounded-xs transition-colors motion-reduce:transition-none",
-                  SEGMENT_CLASS[segment],
-                )}
-                data-segment={segment}
-                // oxlint-disable-next-line react/no-array-index-key -- Segments are positions, not items.
-                key={offset}
-                style={
-                  weights
-                    ? { flexGrow: Math.max(1, weights[group.start + offset] ?? 1) }
-                    : undefined
-                }
-              />
-            ))}
-          </span>
-        ))}
-      </span>
+      {count && segments.length > DENSE_SEGMENTS ? (
+        <ProgressTrack className="bg-surface-3 h-1 rounded-xs">
+          <ProgressIndicator className="bg-success rounded-xs" />
+        </ProgressTrack>
+      ) : (
+        <span aria-hidden="true" className="flex h-1 w-full gap-1.5">
+          {groupSegments(segments, groups).map((group) => (
+            <span
+              className={cn("flex min-w-0 basis-0", gap)}
+              key={group.start}
+              style={{ flexGrow: group.items.length }}
+            >
+              {group.items.map((segment, offset) => (
+                <span
+                  className={cn(
+                    "flex min-w-0 flex-1 overflow-hidden rounded-xs transition-colors motion-reduce:transition-none",
+                    SEGMENT_CLASS[segment],
+                  )}
+                  data-segment={segment}
+                  // oxlint-disable-next-line react/no-array-index-key -- Segments are positions, not items.
+                  key={offset}
+                  style={
+                    weights
+                      ? { flexGrow: Math.max(1, weights[group.start + offset] ?? 1) }
+                      : undefined
+                  }
+                />
+              ))}
+            </span>
+          ))}
+        </span>
+      )}
+      {count}
     </ProgressRoot>
   );
 }

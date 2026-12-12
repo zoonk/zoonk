@@ -35,13 +35,16 @@ import com.zoonk.android.feature.player.LessonVerdict
 import com.zoonk.android.feature.player.LocalLessonSpeech
 import com.zoonk.android.feature.player.ResultNext
 import com.zoonk.android.feature.player.ShownVerdict
+import com.zoonk.android.feature.player.actionLabel
 import com.zoonk.android.feature.player.engine.LessonPhase
+import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.explains
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
 import com.zoonk.android.feature.player.language.PromptAudioEffect
 import com.zoonk.android.feature.player.language.rememberLessonLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.shownVerdict
 import com.zoonk.android.feature.player.steps.FillingColumn
@@ -54,9 +57,11 @@ import com.zoonk.android.feature.player.steps.StepView
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
+import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.IdeasAskButton
 import com.zoonk.android.feature.practice.IdeasPage
+import com.zoonk.android.feature.practice.NotSure
 import com.zoonk.android.feature.practice.PAGE_PADDING
 import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.RunFrame
@@ -64,6 +69,7 @@ import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
+import com.zoonk.android.feature.practice.notSureOffer
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
@@ -169,7 +175,13 @@ internal fun MistakeLessonQuestion(
     val saveReport = rememberSaveFailureReport(app, "mistake-practice")
     val checked = state.run.phase is RunPhase.Checked
     val primary = screen.primary
-    val primaryLabel = if (checked || primary?.isCheck == false) R.string.practice_continue else R.string.practice_check
+    val primaryLabel = primary?.label?.actionLabel() ?: R.string.practice_continue
+    val skipping = (state.run.phase as? RunPhase.Checking)?.sender == AnswerSender.NotSure
+    val offer =
+        notSureOffer(
+            task.drill,
+            task.step.isMatchBoard || task.step.kind in listOf(StepKind.TypedAnswer, StepKind.SpokenAnswer, StepKind.FillBlank),
+        )
     val records = !checked && lesson.phase != LessonPhase.Checking && recordsInBar(task.step, lesson, actions)
     val language = rememberLessonLanguage(task.language, task.targetLanguage, app.speech)
     val promptStep = task.step.takeIf { viewModel.todayChoicesRead && !ideas }
@@ -193,7 +205,7 @@ internal fun MistakeLessonQuestion(
     val shown = lesson.shownVerdict(viewModel.cantTalk, viewModel.cantListen)
     val disputed = state.run.index in state.disputed
     val graded = (state.run.phase as? RunPhase.Checked)?.takeUnless { disputed }
-    val notSure = state.run.answers[state.run.index]?.blank == true && !disputed
+    val notSure = state.lessonGrade?.lessonResult?.checked == false && state.lessonGrade.answerId != null && !disputed
     val drillNotes = !disputed && hasDrillAnswerNotes(task.drill, notSure, state.lessonGrade?.trap)
     val mistakeNote = graded?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
     val verdict =
@@ -252,11 +264,13 @@ internal fun MistakeLessonQuestion(
                     )
                 }
                 TaskActions(ask = ask) { width ->
-                    if (!checked) {
+                    if (!checked && offer != null) {
                         NotSureButton(
                             onClick = { viewModel.checkLesson(dontKnow = true) },
                             enabled = lesson.phase != LessonPhase.Checking,
-                            dontKnowYet = task.drill.kind != Drill.Kind.NoGuessing,
+                            busy = skipping,
+                            focusableWhenDisabled = lesson.phase == LessonPhase.Checking,
+                            dontKnowYet = offer == NotSure.DontKnowYet,
                         )
                     }
                     language.prompt?.let { PromptAudioBarButton(task.step, lesson, actions, it) }
@@ -267,7 +281,8 @@ internal fun MistakeLessonQuestion(
                             onClick = actions::runPrimary,
                             modifier = width,
                             enabled = checked || (primary?.enabled == true && lesson.phase != LessonPhase.Checking),
-                            busy = lesson.phase == LessonPhase.Checking,
+                            busy = lesson.phase == LessonPhase.Checking && !skipping,
+                            focusableWhenDisabled = lesson.phase == LessonPhase.Checking,
                             trailingIcon = enterHint(),
                         ) {
                             Text(stringResource(primaryLabel))
@@ -296,7 +311,7 @@ internal fun MistakeLessonQuestion(
                 PAGE_SPACING,
             ) {
                 if (part.showsScreen && !task.drill.isIdeaFirst) {
-                    DrillNote(task.drill, openLesson, answered = checked)
+                    DrillNote(task.drill, openLesson)
                 }
                 StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
                 if (part.showsTurn) HeardWords(lesson, task.step)

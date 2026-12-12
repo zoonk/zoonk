@@ -62,8 +62,8 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
 
   var body: some View {
     // A top bar around nothing takes the page's free height, so a screen without segments gets none.
-    if let segmentsBar {
-      layout.taskSegmentsBar(segmentsBar)
+    if let segments, !segments.isEmpty {
+      layout.taskProgressBar(segmentsBar(segments))
     } else {
       layout
     }
@@ -106,15 +106,22 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
     .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 
-  private var segmentsBar: TaskSegments? {
-    guard let segments, !segments.isEmpty else { return nil }
-
-    return TaskSegments(
-      segments: segments,
-      label: Text(
-        "Question \(min(index + 1, segments.count)) of \(segments.count)", tableName: "Practice",
-        comment:
-          "VoiceOver label of a run's progress: the question in view and how many there are."))
+  private func segmentsBar(_ segments: [TaskSegment]) -> some View {
+    let current = min(index + 1, segments.count)
+    let label = Text(
+      "Question \(current) of \(segments.count)", tableName: "Practice",
+      comment: "VoiceOver label of a run's progress: the question in view and how many there are.")
+    return HStack(spacing: 12) {
+      if segments.count > 40 {
+        Meter(value: Double(index), total: Double(segments.count), height: 4)
+      } else {
+        TaskSegments(segments: segments, label: label)
+      }
+      Text(verbatim: "\(current) / \(segments.count)")
+        .typeStyle(.data).monospacedDigit().foregroundStyle(.mutedForeground).fixedSize()
+    }
+    .accessibilityElement()
+    .accessibilityLabel(label)
   }
 
   @ViewBuilder private var actionsBar: some View {
@@ -445,6 +452,29 @@ struct PracticeSecondaryButton: View {
     .buttonSizing(isWide && !isInRow ? .fitted : .flexible)
     .disabled(isDisabled && !isBusy)
     .frame(maxWidth: isWide && !isInRow ? .infinity : nil, alignment: .trailing)
+  }
+}
+
+struct PracticeNotSureButton: View {
+  let drill: PracticeDrill?
+  var question: PracticeQuestion?
+  var freeResponse = false
+  let isBusy: Bool
+  let isDisabled: Bool
+  let action: () -> Void
+
+  var body: some View {
+    let noGuessing = drill?.kind == .noGuessing
+    if noGuessing || question?.format == .typed || question?.checksEachPair == true || freeResponse
+    {
+      QuestionDontKnowButton(
+        title: noGuessing
+          ? LocalizedStringResource("I'm not sure", table: "Practice")
+          : LocalizedStringResource("I don't know yet", table: "Practice"),
+        isBusy: isBusy, isDisabled: isDisabled, action: action
+      )
+      .practiceFocus(.notSure)
+    }
   }
 }
 

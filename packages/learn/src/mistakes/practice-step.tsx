@@ -28,7 +28,7 @@ import { type SpokenDispute, type SpokenTakeRequests } from "../speech/spoken-di
 import { BankPracticeQuestion } from "./bank-practice-question";
 import { DrillAnswerNotes, hasDrillAnswerNotes } from "./drill/drill-answer-notes";
 import { DrillIdeas, DrillLessonLink, DrillNote, DrillStartButton } from "./drill/drill-intro";
-import { type Drill, type LessonHref, isIdeaFirst } from "./drill/drill-types";
+import { type Drill, type LessonHref, isIdeaFirst, offersNotSure } from "./drill/drill-types";
 import {
   type MistakePracticeFeedback,
   type PracticeAnswer,
@@ -108,7 +108,11 @@ export function PracticeStepActions({
 }) {
   const t = useExtracted();
   const { phase } = run.state;
-  const answering = phase.kind !== "feedback";
+
+  const answering =
+    phase.kind !== "feedback" &&
+    offersNotSure({ drill: step.entry.drill, question: step.question, step: step.lesson?.step });
+
   const sender = phase.kind === "checking" ? phase.sender : null;
   const checking = sender !== null;
   const sound = usePlacedSound();
@@ -137,11 +141,9 @@ export function PracticeStepActions({
     >
       {sound}
 
-      {(step.lesson?.step.kind !== "challenge" || phase.kind === "feedback") && (
-        <MainActionSlot>
-          <QuestionMainAction {...getMainAction(run, step)} />
-        </MainActionSlot>
-      )}
+      <MainActionSlot>
+        <QuestionMainAction {...getMainAction(run, step)} />
+      </MainActionSlot>
     </QuestionActions>
   );
 }
@@ -322,7 +324,7 @@ export function PracticeStepView({
   return (
     <>
       {step.firstOfEntry && !isIdeaFirst(drill) && (
-        <DrillNote answered={graded !== null} drill={drill} lessonHref={lessonHref} />
+        <DrillNote drill={drill} lessonHref={lessonHref} />
       )}
 
       <ReplayQuestion ask={ask} run={run} step={step} renderLesson={renderLesson} />

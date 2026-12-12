@@ -73,7 +73,7 @@ internal fun verdictOf(
     when {
         result.disputed -> Verdict.NotCounted
         kind == StepKind.Hook -> if (result.isCorrect) Verdict.GuessRight else Verdict.Guess
-        !result.checked -> if (result.answerText == null && result.correctAnswer != null) Verdict.SampleAnswer else Verdict.Unchecked
+        !result.checked -> if (result.answerText == null) Verdict.SampleAnswer else Verdict.Unchecked
         result.isCorrect -> if (result.spelling != null) Verdict.Typo else Verdict.Correct
         (result.score ?: 0.0) > 0 -> Verdict.Almost
         else -> Verdict.Incorrect
@@ -323,7 +323,7 @@ fun LessonVerdict(
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
-    val reason = verdictReason(result.feedback.takeIf { !whole && !shown.fixing && result.checked }, language).reason
+    val reason = verdictReason(result.feedback.takeIf { !whole && !shown.fixing && unchecked == null }, language).reason
     val comesBack = if (next?.willReturn == true && !shown.fixing) stringResource(R.string.player_comes_back_at_end) else null
     val count = shown.verdictCount()
     val save = next?.save.takeUnless { shown.fixing }

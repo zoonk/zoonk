@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -51,6 +52,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
@@ -111,6 +113,7 @@ import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
+import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.PickKeys
 import com.zoonk.android.ui.components.RevealPage
 import com.zoonk.android.ui.components.SectionLabel
@@ -383,9 +386,23 @@ internal fun RunMeter(
     segments: List<TaskSegment>,
     done: Int = index,
 ) {
-    val label = stringResource(R.string.practice_progress, minOf(index + 1, total), total)
-
-    RunHeader { TaskSegments(segments, contentDescription = label, done = done) }
+    val current = minOf(index + 1, total)
+    val label = stringResource(R.string.practice_progress, current, total)
+    RunHeader {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (total > 40) {
+                Meter(done.toFloat() / total, Modifier.weight(1f), height = 4.dp, contentDescription = label)
+            } else {
+                TaskSegments(segments, Modifier.weight(1f), contentDescription = label, done = done)
+            }
+            Text(
+                "$current / $total",
+                modifier = Modifier.clearAndSetSemantics {},
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
 }
 
 /** A run's progress over its question, on the question's edges. */
@@ -430,7 +447,7 @@ internal fun RunQuestion(
         if (netScored) SwipeScore(netTally(questions, run))
 
         if (drill != null && !drill.isIdeaFirst && previous?.mistakeId != question.mistakeId) {
-            DrillNote(drill, openLesson, answered = checked != null)
+            DrillNote(drill, openLesson)
         }
     }
     if (part.showsScreen) {
@@ -559,7 +576,6 @@ internal fun AnswerActions(
     ask: @Composable () -> Unit,
     openLesson: (lessonId: String) -> Unit,
     onReportSaveFailure: () -> Unit,
-    notSureOnEvery: Boolean = false,
 ) {
     val phase = run.phase
     val answeredElsewhere = phase == RunPhase.AlreadyAnswered
@@ -588,7 +604,8 @@ internal fun AnswerActions(
         }
         if (answeredElsewhere) AlreadyAnsweredText()
         TaskActions(ask = ask.takeIf { !answeredElsewhere }) { width ->
-            notSureOffer(question, every = notSureOnEvery)?.takeUnless { done }?.let { offer ->
+            val offer = notSureOffer(question.drill, question.format == QuestionFormat.Typed || question.key != null)
+            if (!done && offer != null) {
                 NotSureButton(
                     onClick = {
                         notSureSent = true

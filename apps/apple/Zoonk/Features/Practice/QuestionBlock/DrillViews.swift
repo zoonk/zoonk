@@ -34,15 +34,13 @@ extension PracticeDrill {
   }
 }
 
-/// What the drill asks until it's answered, or the lesson behind a content gap.
 struct DrillNoteView: View {
   let drill: PracticeDrill
-  var isAnswered = false
 
   var body: some View {
     if drill.kind == .reteach, let lesson = drill.lesson {
       LessonLinkButton(lessonId: lesson.id)
-    } else if !isAnswered, let line = drill.line {
+    } else if let line = drill.line {
       PracticeCallout(systemImage: drill.kind.systemImage) {
         Text(line).typeWeight(.medium)
       }

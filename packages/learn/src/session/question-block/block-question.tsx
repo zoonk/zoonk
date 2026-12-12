@@ -17,7 +17,12 @@ import {
   DrillNote,
   DrillStartButton,
 } from "../../mistakes/drill/drill-intro";
-import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
+import {
+  type Drill,
+  type LessonHref,
+  isIdeaFirst,
+  offersNotSure,
+} from "../../mistakes/drill/drill-types";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
 import { ItemSupport } from "../../questions/item-text";
@@ -301,8 +306,7 @@ export function BlockQuestionActions({
   const asking = phase.kind === "answering" || checking || phase.kind === "answerFailed";
   const noGuessing = drill?.kind === "noGuessing";
 
-  const notSureFits =
-    noGuessing || props.question.format === "typed" || Boolean(props.question.key);
+  const notSureFits = offersNotSure({ drill, question: props.question });
 
   return (
     <QuestionActions

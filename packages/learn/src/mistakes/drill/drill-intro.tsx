@@ -165,18 +165,10 @@ export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
   );
 }
 
-export function DrillNote({
-  answered = false,
-  drill,
-  lessonHref,
-}: {
-  answered?: boolean;
-  drill: Drill;
-  lessonHref: LessonHref | null;
-}) {
+export function DrillNote({ drill, lessonHref }: { drill: Drill; lessonHref: LessonHref | null }) {
   const drillLine = useDrillLine();
   const Icon = DRILL_ICON[drill.kind];
-  const line = answered ? null : drillLine(drill);
+  const line = drillLine(drill);
   const lesson = drill.kind === "reteach" ? drill.lesson : null;
 
   if (lesson && lessonHref) {

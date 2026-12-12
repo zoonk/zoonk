@@ -44,6 +44,20 @@ final class MistakePracticeStateTests: XCTestCase {
     XCTAssertEqual(state.fixed, 1)
   }
 
+  func testRevealingAnAnswerKeepsItsIdWithoutMarkingItWrong() throws {
+    var state = MistakePracticeState(entries: [makeEntry("m", questions: ["a"])])
+    var grade = makeGrade(isCorrect: false)
+    grade.lessonResult = LessonStepResult(
+      isCorrect: false, answerText: nil, correctAnswer: "four", feedback: "Two pairs.")
+    grade.lessonResult?.checked = false
+    state.checkingLesson()
+    state.answeredLesson(grade)
+    XCTAssertEqual(state.answerIds, [try XCTUnwrap(grade.answerId)])
+    XCTAssertEqual(state.segments, [.read])
+    XCTAssertEqual(state.countedAnswers, 1)
+    XCTAssertEqual(state.rightAnswers, 0)
+  }
+
   func testResumingAfterAnUncheckedLastStepStillFinishesTheRound() {
     let state = MistakePracticeState(
       entries: [], progress: [.init(answerId: nil, disputed: false, fixed: 0, verdict: .read)])

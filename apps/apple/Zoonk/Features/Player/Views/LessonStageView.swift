@@ -573,16 +573,40 @@ struct LessonActionBar: View {
     step.flatMap(activityRenderers.grade(for:))
   }
 
-  private enum PrimaryKind {
+  enum PrimaryKind {
     case check, continueLesson, dontKnow, tryAgain
   }
 
   /// Main's `EnterButton`: Return presses it, so its label stands alone.
-  private struct PrimaryAction {
+  struct PrimaryAction {
     let action: PrimaryKind
     let title: LocalizedStringResource
     var isBusy = false
     var isDisabled = false
+
+    static func challenge(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
+      guard case .challenge(let content) = step.content else { return nil }
+      switch ChallengeProgress(
+        content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
+      {
+      case .intro:
+        return PrimaryAction(
+          action: .continueLesson,
+          title: LocalizedStringResource(
+            "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
+      case .ended:
+        return PrimaryAction(
+          action: .check,
+          title: LocalizedStringResource(
+            "See result", table: "Player"))
+      case .deciding(_, _, _, let pending):
+        return PrimaryAction(
+          action: .continueLesson,
+          title: LocalizedStringResource(
+            "Confirm", table: "Player"),
+          isDisabled: pending == nil)
+      }
+    }
   }
 
   private var primaryAction: PrimaryAction {
@@ -632,28 +656,7 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
-    if case .challenge(let content) = step.content {
-      switch ChallengeProgress(
-        content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
-      {
-      case .intro:
-        return PrimaryAction(
-          action: .continueLesson,
-          title: LocalizedStringResource(
-            "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
-      case .ended:
-        return PrimaryAction(
-          action: .check,
-          title: LocalizedStringResource(
-            "See result", table: "Player"))
-      case .deciding(_, _, _, let pending):
-        return PrimaryAction(
-          action: .continueLesson,
-          title: LocalizedStringResource(
-            "Confirm", table: "Player"),
-          isDisabled: pending == nil)
-      }
-    }
+    if let challenge = PrimaryAction.challenge(step, state: state) { return challenge }
 
     // The opening guess reveals with or without a pick, under one label. The reveal often points at
     // the picture, so it waits for one still being drawn, as the options do.

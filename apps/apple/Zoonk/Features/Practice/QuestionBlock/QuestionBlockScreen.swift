@@ -349,31 +349,14 @@ struct QuestionBlockView: View {
     let answer = question?.answerToSubmit(run.draft)
 
     PracticeActionRow {
-      if run.drill?.kind == .noGuessing {
-        QuestionDontKnowButton(
-          title: LocalizedStringResource(
-            "I'm not sure", table: "Practice"),
-          isBusy: phase.checking == .notSure,
-          isDisabled: !accepts, action: notSure
-        )
-        .practiceFocus(.notSure)
-      } else if let question,
-        question.format == .typed || question.checksEachPair
-          || (run.detail.isNetScored(question) && question.format != .trueFalse)
-      {
-        QuestionDontKnowButton(
-          title: LocalizedStringResource(
-            "I don't know yet", table: "Practice"),
-          isBusy: phase.checking == .notSure,
-          isDisabled: !accepts, action: notSure
-        )
-        .practiceFocus(.notSure)
-      }
+      PracticeNotSureButton(
+        drill: run.drill, question: question,
+        isBusy: phase.checking == .notSure, isDisabled: !accepts, action: notSure)
 
       // A learning match sends itself with its last pair, so its main action waits as Continue.
       if question?.checksEachPair == true {
         PracticeMainButton(
-          title: continueTitle, isBusy: phase.checking != nil, isDisabled: true, action: {})
+          title: continueTitle, isBusy: phase.checking == .check, isDisabled: true, action: {})
       } else {
         PracticeMainButton(
           title: LocalizedStringResource(

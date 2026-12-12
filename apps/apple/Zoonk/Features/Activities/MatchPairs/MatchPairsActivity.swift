@@ -60,7 +60,7 @@ private struct MatchPairsCanvas: View {
   }
 
   private var pairIds: [String] { fields.pairs.map(\.id) }
-  private var isComplete: Bool { progress.matched.count == pairIds.count }
+  private var isComplete: Bool { isChecked || progress.matched.count == pairIds.count }
 
   var body: some View {
     let columns = MatchPairs.columns(fields)
@@ -74,7 +74,7 @@ private struct MatchPairsCanvas: View {
       }
       .matchBoardFeedback($picking, locked: progress.matched.count, isPlaying: !isChecked)
 
-      if let missNote {
+      if !isChecked, let missNote {
         Label {
           missLine(missNote, spoken: false)
         } icon: {
@@ -113,7 +113,7 @@ private struct MatchPairsCanvas: View {
     _ ref: MatchCardRef, columns: (left: [MatchCard], right: [MatchCard])
   ) -> some View {
     let card = ref.side == .left ? columns.left[ref.index] : columns.right[ref.index]
-    let isMatched = progress.matched.contains(card.id)
+    let isMatched = isChecked || progress.matched.contains(card.id)
     let others = ref.side == .left ? columns.right : columns.left
 
     return MatchEntry(
@@ -140,6 +140,7 @@ private struct MatchPairsCanvas: View {
         : picking.kept(ref, pair: owner + 1)
     }
 
+    if isChecked { return .idle }
     if picking.isMissed(ref) {
       return .wrong(picking.missCount)
     }

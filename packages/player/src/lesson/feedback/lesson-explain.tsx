@@ -250,7 +250,7 @@ export function LessonExplain({
 
       {keyPoints && <LessonKeyPoints keyPoints={keyPoints} />}
 
-      {result.checked && result.feedback && (
+      {(result.checked || result.answerText === null) && result.feedback && (
         <div className="text-reading leading-relaxed">
           <RichTextBlocks text={result.feedback} />
         </div>

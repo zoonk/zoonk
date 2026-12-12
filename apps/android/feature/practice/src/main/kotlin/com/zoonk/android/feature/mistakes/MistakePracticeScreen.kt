@@ -36,6 +36,7 @@ import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.UpdateAppButton
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
+import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
 import com.zoonk.android.feature.practice.RunFrame
@@ -194,7 +195,7 @@ internal fun PracticeRun(
 
     RunFrame(
         title = stringResource(R.string.mistakes_practice_title),
-        question = question,
+        question = question.takeUnless { run.stage == DrillStage.Ideas },
         place = state.place,
         app = app,
         onClose = viewModel::leave,
@@ -212,7 +213,6 @@ internal fun PracticeRun(
                     ask = ask,
                     openLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) },
                     onReportSaveFailure = saveReport::open,
-                    notSureOnEvery = true,
                 )
             }
         },

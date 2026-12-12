@@ -28,6 +28,7 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.android.feature.player.model.toStepResult
+import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.feature.player.steps.forThisApp
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.practice.AnswerSender
@@ -461,7 +462,7 @@ class MistakePracticeViewModel(
         saved["sent.answer:${task.step.id}"] = input?.let { ApiJson.encodeToString(LessonStepAnswer.serializer(), it) } ?: "dontKnow"
         mutableState.value =
             current.copy(
-                run = current.run.checking(AnswerSender.Check),
+                run = current.run.checking(if (dontKnow) AnswerSender.NotSure else AnswerSender.Check),
                 lesson =
                     current.lesson?.copy(
                         phase = LessonPhase.Checking,
@@ -571,20 +572,22 @@ class MistakePracticeViewModel(
         spokenResult: StepResult? = null,
     ) {
         clearLesson(task.step.id)
-        val notSure = lessonSent != null && lessonSent?.first == null
         lessonSent = null
         spokenSent = null
-        val result =
-            (spokenResult ?: feedback.lessonResult?.toStepResult(null))?.let {
-                if (notSure) it.copy(checked = false, answerText = null) else it
-            }
+        val text =
+            mutableState.value
+                ?.lesson
+                ?.answers
+                ?.get(task.step.id)
+                ?.writtenText
+        val result = spokenResult ?: feedback.lessonResult?.toStepResult(text)
         mutableState.update { state ->
             state?.copy(
                 run =
                     state.run.answered(
                         Answer.DontKnow,
                         feedback.recode<MistakePracticeFeedback, AnswerFeedback>(),
-                        blank = notSure || feedback.lessonResult?.checked == false,
+                        blank = feedback.lessonResult?.checked == false,
                     ),
                 lesson =
                     state.lesson?.copy(
