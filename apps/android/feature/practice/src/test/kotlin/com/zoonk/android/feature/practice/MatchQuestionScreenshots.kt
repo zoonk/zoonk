@@ -62,35 +62,44 @@ class MatchQuestionScreenshots {
     @Before
     fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
 
-    private val exchanges =
-        listOf(
-            "A: Martedì per me è impossibile. B: Giovedì invece non ho impegni.",
-            "A: Sei libero sabato sera? B: Purtroppo lavoro fino alle dieci.",
-            "A: Ti va un caffè dopo la lezione? B: Volentieri, ma devo uscire alle cinque.",
-            "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.",
+    private data class Board(
+        val prompt: String,
+        val left: List<String>,
+        val right: List<String>,
+        val key: List<Int>,
+        val explanation: String,
+    )
+
+    private val dialog =
+        Board(
+            prompt = "Match each exchange with the reply that follows it.",
+            left =
+                listOf(
+                    "A: Martedì per me è impossibile. B: Giovedì invece non ho impegni.",
+                    "A: Sei libero sabato sera? B: Purtroppo lavoro fino alle dieci.",
+                    "A: Ti va un caffè dopo la lezione? B: Volentieri, ma devo uscire alle cinque.",
+                    "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.",
+                ),
+            right =
+                listOf(
+                    "Peccato, facciamo domenica a pranzo?",
+                    "Perfetto, allora ci vediamo giovedì pomeriggio.",
+                    "Non importa, chiamo io domani mattina.",
+                    "Va bene, allora andiamo al bar qui di fronte.",
+                ),
+            key = listOf(1, 0, 3, 2),
+            explanation = "Each reply answers the last line of its exchange.",
         )
 
-    /** Shown right to left: the second exchange's reply first, then the first's, the fourth's and the third's. */
-    private val replies =
-        listOf(
-            "Peccato, facciamo domenica a pranzo?",
-            "Perfetto, allora ci vediamo giovedì pomeriggio.",
-            "Non importa, chiamo io domani mattina.",
-            "Va bene, allora andiamo al bar qui di fronte.",
-        )
-
-    /** For each exchange, the shown place of its reply. */
-    private val key = listOf(1, 0, 3, 2)
-
-    private fun match(learning: Boolean) =
+    private fun Board.match(learning: Boolean) =
         blockQuestion(
             "3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
             "format" to "matchPairs",
-            "question" to "Match each exchange with the reply that follows it.",
+            "question" to prompt,
             "options" to null,
             "select" to null,
-            "left" to strings(*exchanges.toTypedArray()),
-            "right" to strings(*replies.toTypedArray()),
+            "left" to strings(*left.toTypedArray()),
+            "right" to strings(*right.toTypedArray()),
             "key" to if (learning) JsonArray(key.map(::JsonPrimitive)) else JsonNull,
         )
 
@@ -101,11 +110,11 @@ class MatchQuestionScreenshots {
             "options" to strings("Sun", "Venus"),
         )
 
-    private fun feedback(isCorrect: Boolean): StudyAnswerFeedback =
+    private fun Board.feedback(isCorrect: Boolean): StudyAnswerFeedback =
         ApiJson.decodeFromString(
             StudyAnswerFeedback.serializer(),
             """{"blank":false,"correctAnswer":{"matches":${key.joinToString(",", "[", "]")}},
-            |"explanation":"Each reply answers the last line of its exchange.","hyperdrive":{"level":1,"streak":0},"isCorrect":$isCorrect,
+            |"explanation":"$explanation","hyperdrive":{"level":1,"streak":0},"isCorrect":$isCorrect,
             |"mistakeFixed":false,"reinforcementLessons":null,"savedToNotebook":${!isCorrect},"transcript":null,
             |"trap":null,"workedSteps":[]}
             """.trimMargin(),
@@ -126,13 +135,14 @@ class MatchQuestionScreenshots {
         settle: Boolean = true,
         correct: Boolean = false,
         dontKnow: Boolean = false,
+        board: Board = dialog,
     ) {
         val cache =
             AppCache(
                 FakeSession(AuthenticatedSession(ANA, "token", "local")),
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )
-        val viewModel = practiceViewModel(cache, blockDetail(listOf(match(learning), next))) { feedback(correct) }
+        val viewModel = practiceViewModel(cache, blockDetail(listOf(board.match(learning), next))) { board.feedback(correct) }
         val read = viewModel.started()
         // A learner with a buddy, whose face asks at the bar's end.
         val app = AppContainer.preview(rule.activity).apply { learnerSummary.summary.replace(learnerSummary()) }
@@ -147,8 +157,8 @@ class MatchQuestionScreenshots {
         rule.waitForIdle()
         if (!settle) rule.mainClock.autoAdvance = false
         taps.forEach { (left, right) ->
-            left?.let { tap(exchanges[it]) }
-            right?.let { tap(replies[it]) }
+            left?.let { tap(board.left[it]) }
+            right?.let { tap(board.right[it]) }
         }
         if (check) {
             rule.onAllNodes(hasText(appString(R.string.practice_check)) and isEnabled()).fetchSemanticsNodes().firstOrNull()?.let {
@@ -195,6 +205,28 @@ class MatchQuestionScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phone() = states("", dark = false)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun correctedDay() = correctedDay(dark = false)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun correctedDayDark() = correctedDay(dark = true)
+
+    private fun correctedDay(dark: Boolean) {
+        start(dark)
+        val days =
+            Board(
+                prompt = "Match each day with its English translation.",
+                left = listOf("il martedì", "il giovedì", "il lunedì", "il venerdì", "il sabato"),
+                right = listOf("Thursday", "Tuesday", "Friday", "Saturday", "Monday"),
+                key = listOf(1, 0, 4, 2, 3),
+                explanation = "il martedì → Tuesday · il giovedì → Thursday",
+            )
+        val name = if (dark) "review-corrected-dark" else "review-corrected"
+        show(name, taps = listOf(0 to 0, null to 1, 1 to 0, 2 to 4, 3 to 2, 4 to 3), correct = true, board = days)
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")

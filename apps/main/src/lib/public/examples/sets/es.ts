@@ -1,5 +1,7 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "sacar buena nota en el TOEFL";
+
 export const es: ExampleSet = {
   career: {
     goal: "convertirme en analista de datos",
@@ -16,22 +18,13 @@ export const es: ExampleSet = {
   exam: {
     goal: "estudiar para el EXANI-II",
     headline: "Pasar el EXANI-II",
+    label: "EXANI-II",
     lessons: {
       next: "Porcentajes",
       title: "Proporciones",
       titles: ["Qué es una razón", "Regla de tres directa", "Regla de tres inversa"],
     },
-    mock: {
-      firm: ["Inferencias", "Concordancia", "Ecuaciones"],
-      mistakes: 8,
-      name: "EXANI-II",
-      review: ["Proporciones", "Estequiometría"],
-      scores: [
-        { label: "Pensamiento matemático", range: "1060–1120" },
-        { label: "Comprensión lectora", range: "1100–1160" },
-      ],
-      total: "1080–1140",
-    },
+    more: [WRITING_GOAL, "aprobar las oposiciones a maestro"],
     topics: [
       "Ecuaciones",
       "Inferencias",
@@ -68,5 +61,13 @@ export const es: ExampleSet = {
     laterChapters: 7,
     name: "Física cuántica desde cero",
     subjects: "Física cuántica, historia del arte, cómo funciona la bolsa de valores",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "Speaking",
+      title: "Writing del TOEFL",
+      titles: ["Cómo leer la consigna", "Ordenar tus ideas", "Conectores que suman puntos"],
+    },
   },
 };

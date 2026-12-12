@@ -701,7 +701,7 @@ describe(startCoursePath, () => {
     const goalId = result.status === "created" ? result.goal.id : "";
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { goalId } })).resolves.toMatchObject({
-      inputVersion: 2,
+      inputVersion: 1,
       settings: { noticeDate: "2020-11-08" },
     });
 

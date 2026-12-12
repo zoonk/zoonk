@@ -2,12 +2,15 @@ package com.zoonk.android.feature.tutor
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyLook
@@ -58,12 +61,18 @@ class TutorEmptyScreenshots {
         compose.setContent {
             ZoonkTheme {
                 Surface(Modifier.fillMaxSize()) {
-                    EmptyThread(
-                        TutorIdentity("Sam", look),
-                        listOf(TutorSuggestion("Explain this more simply"), TutorSuggestion("Give me an example")),
-                        canAsk = true,
-                        onSelect = {},
-                    )
+                    Column {
+                        val identity = TutorIdentity("Sam", look)
+                        TutorSheetHeader(TutorScope.Step("lesson", "step", 2), identity, onClose = {})
+                        Column(Modifier.padding(16.dp)) {
+                            EmptyThread(identity)
+                            TutorSuggestions(
+                                listOf(TutorSuggestion("Explain this more simply"), TutorSuggestion("Give me an example")),
+                                enabled = true,
+                                onSend = {},
+                            )
+                        }
+                    }
                 }
             }
         }

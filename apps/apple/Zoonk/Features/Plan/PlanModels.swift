@@ -767,8 +767,9 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   let name: String
   let notPlannedReason: String?
   let preparation: Double?
+  let qualifyingParts: [QualifyingPart]?
   let questions: Int?
-  /// Its share of the exam.
+  /// Its share of the final score.
   let share: Double?
   /// Goal ids from the syllabus's `sharedExams`.
   let sharedWith: [String]
@@ -1135,6 +1136,11 @@ enum PlanDate {
         : (short ? calendar.shortWeekdaySymbols : calendar.weekdaySymbols)
     let name = symbols[((number % 7) + 7) % 7]
     return label ? name.labelCased(locale) : name
+  }
+
+  static func hour(_ hour: Double, locale: Locale = .appLanguage) -> String {
+    Date(timeIntervalSince1970: hour * 3600).formatted(
+      Date.FormatStyle(locale: locale, timeZone: .gmt).hour())
   }
 
   /// A span of whole hours in the locale's clock: "06–12", or on a 12-hour clock each end as the

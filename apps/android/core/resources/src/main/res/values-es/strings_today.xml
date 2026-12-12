@@ -45,6 +45,7 @@
   "today_start_goal": "0ca9dc6eed2d6c8701692348a0bcb6baa312f6850cb52e4082dffe0ebbee2d91",
   "today_start_session": "53f6295468bddf4daab2181e5f83aa1a85cbddf3613bc17985de692e89a532f5",
   "today_step_being_written": "487f1830db6638f00e2b714ebb368361e0b03cba7aa81c3d2eb6029c272fce73",
+  "today_step_counts_toward_mission": "c1072de570d91ace93549fe3f9d1fb29495a97170eedcd3eb7b1ee20bb81595b",
   "today_step_done": "284985c48fcb5585797169b3bbe29787f117e81cba6505649d8fa85ff0abcc06",
   "today_step_locked": "0ddca020cdfe6e40dc310c2701d6639d996a5e833eb6717a4e0e9ab03edb77fe",
   "today_step_more_options": "29c45c8181cb1d9bed44ccd0f62f7a26ee906dd554e0219310c30b6490fc1e5f",
@@ -85,6 +86,7 @@
     <string name="today_step_skipped">Saltado</string>
     <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
     <string name="today_step_locked">Bloqueado hasta que vuelvas a tener más lecciones gratis</string>
+    <string name="today_step_counts_toward_mission">Cuenta para una misión</string>
     <string name="today_step_being_written">Preparando…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">Empezar</string>

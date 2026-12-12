@@ -28,6 +28,7 @@ import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-
 import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SETUP_LESSON_SPEC } from "./setup-lesson-spec";
+import { SHARED_COMMERCIAL_EMAIL_SPEC } from "./shared-course-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
 import { STACKED_APPLICATION_SPEC } from "./stacked-application-spec";
 import { VISUAL_LESSON_SPECS } from "./visual-lesson-specs";
@@ -267,6 +268,23 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       language: "pt",
       level: "beginner",
       spec: PORTUGAL_PAYSLIP_SPEC,
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The course has no country: learners in every country share it (production put this lesson in the plans of learners in Pakistan and Argentina). Every screen teaches what most countries' rules share and sends the learner to the rules where they and their buyers are; no screen, question, reason or answer states or depends on one country's law, agency, deadline or penalty (CAN-SPAM, the FTC, "federal law", "within 10 business days", a postal address because US law asks for one). A named law appears only in passing, said to be that country's
+      - Examples may still use dollars and US names and places
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-commercial-email-shared-course",
+    userInput: toInput({
+      chapterTitle: "Acquisition compliance and privacy",
+      courseTitle: "Customer acquisition",
+      language: "en",
+      level: "beginner",
+      spec: SHARED_COMMERCIAL_EMAIL_SPEC,
     }),
   },
   {

@@ -46,7 +46,7 @@ fun TutorAskButton(
     quote: String? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    TutorAskButton(scope, app, navigator, open, onOpenChange = { open = it }, lessonSuggestions, quote = quote)
+    TutorAskButton(scope, app, navigator, open, onOpenChange = { open = it }, lessonSuggestions, quote = quote?.let { TutorQuote(it) })
 }
 
 /** The ask button whose conversation the screen also opens from elsewhere, as a lesson's offers do. */
@@ -61,7 +61,7 @@ fun TutorAskButton(
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
-    quote: String? = null,
+    quote: TutorQuote? = null,
     nudged: Boolean = false,
     asksWhy: Boolean = false,
 ) {

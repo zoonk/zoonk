@@ -109,6 +109,7 @@ struct LearnerWaitingGoal: Hashable, Identifiable, Sendable {
   let input: Components.Schemas.PathGoalCreateInputOutput
   let locked: Bool
   let displayName: String
+  var languageFlag: String? = nil
 }
 
 struct LearnerAnalytics: Equatable, Sendable {
@@ -347,7 +348,8 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
     timeZone: summary.timeZone,
     waitingGoals: summary.waitingGoals.map { goal in
       LearnerWaitingGoal(
-        id: goal.id, input: goal.input.value1, locked: goal.locked, displayName: goal.displayName)
+        id: goal.id, input: goal.input.value1, locked: goal.locked, displayName: goal.displayName,
+        languageFlag: goal.languageFlag)
     })
 }
 
@@ -361,7 +363,7 @@ extension LearnerSummary {
   }
 
   var shownGoal: LearnerGoal? {
-    followedGoals.first { $0.id == activeGoalID } ?? followedGoals.first
+    followedGoals.first { $0.id == activeGoalID }
   }
 }
 

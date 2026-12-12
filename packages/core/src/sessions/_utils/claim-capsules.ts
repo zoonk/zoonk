@@ -34,6 +34,7 @@ export async function loadClaimCapsules({
   listeningSkillIds = new Set(),
   picks,
   planLessons,
+  recordingReview,
   reserved = new Set(),
   userId,
 }: {
@@ -43,6 +44,7 @@ export async function loadClaimCapsules({
   listeningSkillIds?: ReadonlySet<string>;
   picks: readonly OptionSelect[];
   planLessons: readonly PlanLesson[];
+  recordingReview: { skillIds: readonly string[]; todayStart: Date };
   reserved?: ReadonlySet<string>;
   userId: string;
 }): Promise<BlockCapsule[]> {
@@ -65,7 +67,12 @@ export async function loadClaimCapsules({
       },
     }),
     listening.length > 0
-      ? listItemSetsForSkills({ examBlueprintId, picks, skillIds: listening, userId })
+      ? listItemSetsForSkills({
+          examBlueprintId,
+          practice: { picks, recordingReview },
+          skillIds: listening,
+          userId,
+        })
       : [],
   ]);
 
@@ -91,9 +98,9 @@ export async function loadClaimCapsules({
   });
 
   return sources.flatMap((source, index): BlockCapsule[] => {
-    const recording = recordings[index]?.items.map((item) => item.id);
+    const recording = recordings[index];
     const item = candidates.find((candidate) => candidate.skillId === source.skillId);
-    const itemIds = recording ?? (item ? [item.id] : []);
+    const itemIds = recording?.items.map((question) => question.id) ?? (item ? [item.id] : []);
 
     if (itemIds.length === 0) {
       return [];
@@ -105,7 +112,7 @@ export async function loadClaimCapsules({
         itemIds,
         key: `skill:${source.skillId}`,
         lessonId: source.lessonId,
-        skillIds: [source.skillId],
+        skillIds: recording?.skillIds ?? [source.skillId],
         title: source.title,
       },
     ];

@@ -605,10 +605,6 @@ private val STAGE_LABELS =
 private const val CURRENT_STAGE_ALPHA = 0.35f
 private val STAGE_GAP = 3.dp
 
-/**
- * The picture's square, held from the first frame; filled and quiet until the picture passed its check. Once it opens
- * full size, a mark in its corner says so: on a phone its small print is too small to read in place, as main's says.
- */
 @Composable
 internal fun PictureSlot(
     image: MindMapImage?,
@@ -618,36 +614,43 @@ internal fun PictureSlot(
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     val zoomLabel = stringResource(R.string.mindmaps_open_named, title)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .aspectRatio(1f)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .then(if (image != null) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else Modifier)
-            .then(if (onZoom != null) Modifier.clickable(onClickLabel = zoomLabel, onClick = onZoom) else Modifier),
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .then(if (onZoom != null) Modifier.clickable(onClickLabel = zoomLabel, onClick = onZoom) else Modifier),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (image != null) {
-            MapPicture(image.url, contentDescription = alt, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-            if (onZoom != null) OpensFullSize(Modifier.align(Alignment.BottomEnd).padding(12.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .then(if (image != null) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else Modifier),
+        ) {
+            if (image != null) {
+                MapPicture(
+                    url = image.url,
+                    contentDescription = alt,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                    thumbnailUrl = image.thumbnailUrl,
+                )
+            }
         }
-    }
-}
-
-/** Main's corner mark on a map's picture: it opens full size. */
-@Composable
-private fun OpensFullSize(modifier: Modifier) {
-    val shape = RoundedCornerShape(ZoonkRadius.md)
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier
-            .size(32.dp)
-            .clip(shape)
-            .background(colors.surface.copy(alpha = 0.9f))
-            .border(1.dp, colors.outlineVariant, shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(R.drawable.ic_open_in_full), contentDescription = null, Modifier.size(16.dp), tint = colors.onSurface)
+        if (image != null && onZoom != null) {
+            Row(
+                modifier = Modifier.clearAndSetSemantics {},
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val color = MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(painterResource(R.drawable.ic_open_in_full), contentDescription = null, Modifier.size(16.dp), tint = color)
+                Text(stringResource(R.string.mindmaps_open), color = color, style = MaterialTheme.typography.labelLarge)
+            }
+        }
     }
 }
 

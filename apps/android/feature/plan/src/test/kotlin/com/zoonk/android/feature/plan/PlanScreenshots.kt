@@ -826,7 +826,7 @@ class PlanScreenshots {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column(Modifier.padding(top = 24.dp)) {
-                        PlanEditorBody(page.editorState(), PlanEdits(latest = latest), onClose = if (panel) ({}) else null)
+                        PlanEditorBody(page.editorState(), PlanEdits(latest = latest), onClose = {}, panel = panel)
                     }
                 }
             }

@@ -88,7 +88,7 @@
   "onboarding_intent_exam_description": "bd59e72d5b050eadb56aff23cf73e1101c12d8b5e97c0d549dfd8fdf69db76f9",
   "onboarding_intent_label": "007aa9bc7434963c395b9c490d29725bd70c1628e76f6bb0f37ac39717471192",
   "onboarding_intent_questions": "5d20fd9a5b9edbfd93faaa373f33f4a1881e27523aa0be387854c524e5cf8cb2",
-  "onboarding_intent_questions_description": "012497c25ee7b59b8921f5d4ce40c762d903fb87e4c7309d95782b9239a5f545",
+  "onboarding_intent_questions_description": "f0165dbf4f0838f677b1e324ef248c3cf9ab88dab74cac698c3ecf13a1a6f247",
   "onboarding_intent_title": "c240dda246128ffba647ff6c2b41019a7eb01bff3deb546a61cf57ae6546794e",
   "onboarding_intent_understand": "661787bf7a424cf986edf8c4f36d3e974ae97d1e51b5af05b1b130a49231397e",
   "onboarding_intent_understand_description": "a64abcb75caa8de8cd27ededdc67e504239f867f3b62fb6a5a4003d43066ba0c",
@@ -129,7 +129,9 @@
   "onboarding_material_goal_understand": "d32bcb9ab2a44f4484ff0d1a42fd9a9ea13576e3641f8d3538148d90112c2404",
   "onboarding_material_gone_state": "3cd8411acb308bbfb7fb5cc8661674416f6006743726e9fb0aec49164e3fdcb4",
   "onboarding_material_limit": "cec6f33f753e6a79c166b1bb70d9e39add6e1f9cde65efcaf05d93368314291c",
+  "onboarding_material_load_failed": "9e4acf770dfabae8f55f3f3d38b4e4176e58102d22d47051d999b98d22f218ca",
   "onboarding_material_reading_state": "84bebe040b276384662b9d7b8149b89a4eab5ede9e9b7a901eb66bbb33b0d795",
+  "onboarding_material_save_failed": "67d32ef9f6259bcdb1441db942f2865f92aaa3a8bae1b5d4bdd218606961b2d8",
   "onboarding_material_sign_up": "8586cb9ae12e7196bbe283bf23cce16fbd6643f3e78e19d52ea23168bfe8746d",
   "onboarding_material_sign_up_holding": "e9a7e9658c1a0c4c128a127eaee042a6eabf1388716d89e86ce8eecf4fbe6de4",
   "onboarding_material_unread_one": "ba4fc34c41e6ab5607f2b5155fb1adffece709aa9813f0e89d334d13b0912c63",
@@ -175,10 +177,8 @@
   "onboarding_purpose_work": "aa8e9ed3cf94fc6f6c87d334b55f71430742a12fa2083d1363e84280b74a71e3",
   "onboarding_put_back_text": "05e84629acad8ea5c3d7cf3f92846bf4bae4964763c17e119291dd59eec6a450",
   "onboarding_question_failed": "8bf063d93f10086698bf6a5eee53474a4b08f04d994bd4e826897b33f29ef7c4",
-  "onboarding_question_placeholder": "383b42f1e6b285722dab897ea8f03db13421b7ddc116d05a9ac5f70e7a6fe15a",
   "onboarding_question_sign_in": "57ff57f7ae7023d774b0eb332f8679cfe18035049a9d0bf323a25ee10a3f60a4",
   "onboarding_question_slow_down": "702333e4e7481a31498d1618cd85bfbcd08a006d109531f2c0026ae43c189c30",
-  "onboarding_questions_description": "933bcbf866d3a39260ed613226ed7f426d00ed362a3849dab77d09ec423c7f3e",
   "onboarding_questions_reading": "1cef3540ddaff48b769ba2e71f21028b5ef3ec206b34c69e00324879b6412614",
   "onboarding_questions_title": "7e46d47a11325f2495423529413572391fe3c7c79f6faf9772fa7b181a53ba9f",
   "onboarding_read_again": "b9854ea28e1ca4ce1d2faef6e621101bdba74619673207171027e10d3ea8fee3",
@@ -262,6 +262,7 @@
   "onboarding_row_reason": "6f6d7c14f3b5fd924944be9b8434c03bcf3b7e9c2731d020eed3bb9d00182093",
   "onboarding_row_role_you_want": "510cdb4f31d335aa375f01f333995fa2a4326958bf1685a50645f1c20d765fc4",
   "onboarding_row_several_sittings": "6bb71d9d42f2b97aedc68f98841137ee13d9a9bca65cce635354fd1128a9ae3c",
+  "onboarding_row_subjects": "45633159454b64faad23d8f749d5a3e6d0fa9e8cf1256b453d81a78d8c14d073",
   "onboarding_row_target_score": "6a79a79d5efa04cc3fe069ee14907e174215ce3bae49aa45db66d3bad97dd627",
   "onboarding_row_to_be_confirmed": "9c9a59fdfe14770e2943839cca01a683741f343d5b9e1ff8aa2433ff6cc4b780",
   "onboarding_row_what_you_do": "91abc514db46f3f1a22dee91bc15294d22dbe7e8882ded7e676043f77824e16f",
@@ -384,6 +385,9 @@
     <!-- A link to where a fact came from. %1$s is a site or document name. -->
     <string name="onboarding_source">출처: %1$s</string>
     <string name="onboarding_row_goal">목표</string>
+    <string name="onboarding_row_subjects">과목</string>
+    <string name="onboarding_material_load_failed">자료를 불러오지 못했어요.</string>
+    <string name="onboarding_material_save_failed">자료를 저장하지 못했어요.</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">이미 아는 것</string>
     <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
@@ -524,12 +528,10 @@
     <string name="onboarding_intent_understand">이 자료 이해하기</string>
     <string name="onboarding_intent_understand_description">알맞은 순서로 배우는 짧은 레슨</string>
     <string name="onboarding_intent_questions">질문하기</string>
-    <string name="onboarding_intent_questions_description">답변에 출처 페이지가 표시돼요</string>
+    <string name="onboarding_intent_questions_description">답변에 출처가 표시돼요</string>
     <string name="onboarding_questions_title">자료에 대해 질문하기</string>
-    <string name="onboarding_questions_description">자료에서 답을 찾아 출처 페이지와 함께 보여 드려요.</string>
     <string name="onboarding_questions_reading">자료를 읽고 있어요…</string>
     <string name="onboarding_your_question">내 질문</string>
-    <string name="onboarding_question_placeholder">예: 해당 과정에서 ATP가 2개만 순생성되는 이유는 무엇인가요?</string>
     <string name="onboarding_ask">물어보기</string>
     <string name="onboarding_question_failed">답변하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
     <string name="onboarding_question_sign_in">자료에 대해 질문하려면 계정을 만드세요.</string>

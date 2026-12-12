@@ -34,7 +34,11 @@ export async function changePlanAction(
     return null;
   }
 
-  const result = await changeGoalPath({ goalId, input: input.data });
+  const result = await unlessPlanConflict(() => changeGoalPath({ goalId, input: input.data }));
+
+  if (!result) {
+    return null;
+  }
 
   // A choice another device already made: the page reads the plan again.
   if (result.status === "unchanged") {
