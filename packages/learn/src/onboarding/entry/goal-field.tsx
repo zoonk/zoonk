@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 import { EnterButton } from "../../_components/enter-button";
 import { useFocusOnRemovedControl } from "../../_components/suggestion-focus";
-import { AddedAnnouncement } from "./attach-notices";
+import { AddedAnnouncement } from "./added-announcement";
 import { type StartAttachment } from "./material-goal";
 
 /** A line as tall as the button beside it, so one line of words and the button share a center. */
