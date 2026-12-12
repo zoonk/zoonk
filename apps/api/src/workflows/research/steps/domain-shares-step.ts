@@ -1,5 +1,5 @@
+import { type BlueprintReading } from "@zoonk/core/library/exams/extract-blueprint";
 import { readDomainShares } from "@zoonk/core/library/exams/read-domain-shares";
-import { type BlueprintReading } from "./extract-blueprint-step";
 
 export async function readDomainSharesStep({
   reading,

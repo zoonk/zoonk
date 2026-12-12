@@ -4,6 +4,7 @@ import {
   type ReadingProblem,
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
+import { type BlueprintReading } from "@zoonk/core/library/exams/extract-blueprint";
 import { setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import {
   type BlueprintNotice,
@@ -13,7 +14,6 @@ import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-pub
 import { recordReusePolicy } from "@zoonk/core/library/sources/record-reuse-policy";
 import { writeBlueprintNotice } from "@zoonk/core/library/sources/write-source-notice";
 import { logInfo, reportFailure } from "@zoonk/utils/logger";
-import { type BlueprintReading } from "./extract-blueprint-step";
 
 export async function writeNoticeStep(input: Parameters<typeof writeBlueprintNotice>[0]) {
   "use step";

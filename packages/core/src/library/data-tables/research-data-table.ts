@@ -6,10 +6,7 @@ import {
   findDataTable,
 } from "@zoonk/ai/tasks/data-tables/find-data-table";
 import { readDataTable } from "@zoonk/ai/tasks/data-tables/read-data-table";
-import {
-  checkCitedFacts,
-  getCitedFactCheckModels,
-} from "@zoonk/ai/tasks/research/check-cited-facts";
+import { checkSourceFacts } from "../sources/check-source-facts";
 import { type ResearchAnalytics } from "../sources/research-analytics";
 import {
   type PreparedDataTable,
@@ -69,12 +66,11 @@ export async function checkDataTable({
 }): Promise<boolean> {
   const { prepared, readerModel } = read;
 
-  const { data } = await checkCitedFacts({
-    ...getCitedFactCheckModels(readerModel),
+  const { data } = await checkSourceFacts({
     analytics,
     facts: prepared.facts,
-    libraryInput: !privateInput,
-    serviceTier: chooseServiceTier({ wait: "soon" }),
+    privateInput,
+    readerModel,
   });
 
   return acceptedDataTableFacts({ prepared, supportedIds: data.supportedIds });

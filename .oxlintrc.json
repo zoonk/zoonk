@@ -460,10 +460,6 @@
     { "files": ["apps/api/src/**"], "rules": { "zoonk/no-bare-hook-wait": "error" } },
     { "files": ["apps/api/src/workflows/**"], "rules": { "zoonk/no-workflow-ai-task": "error" } },
     {
-      "files": ["apps/api/src/workflows/research/steps/extract-blueprint-step.ts"],
-      "rules": { "zoonk/no-workflow-ai-task": "off" }
-    },
-    {
       "files": ["apps/api/src/**", "apps/main/src/**", "apps/playground/src/**"],
       "rules": { "zoonk/no-app-database": "error" }
     },
