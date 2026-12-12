@@ -75,8 +75,10 @@
   "suggestion_save_failed": "854133e7f353c777941b184acfbf1158be3385374fe429c3d619f74433444581",
   "suggestion_view": "50eb71cd92f6c182f3d8422d630b5e5aa95bd81c7df3484085786ed0dac5e0ff",
   "task_leave": "e1bb1d841def987889c30c7e783fa24211f01266bb638d633c974d7082d6f4cf",
-  "test_out_take": "010cf8feedde4860643ae131cdf35be1df08610365ffc0e8bf0f0aac8d7ce930",
-  "test_out_title": "18a9d535c5f4d730a93c7aa212c3b2c322061ec37e57b82634a62849e8905b35",
+  "test_out_chapter": "b6b0922c50a8b6ddadc57a9ab075641a21b56a6bb4d567afcbab8754f8d118a4",
+  "test_out_skip_chapter": "0f7ddd002af5b4db0755e25cb07d04a094b8088719c45d1181300caa3c5fe577",
+  "test_out_skip_unit": "35e892c44f4493830d5a0d8bb094a297f318987cdd98c209e5229e3ed7a9d4cf",
+  "test_out_unit": "d72d5aa7b020890ccfe5c3b741fbc5c1b50edfef14fd9478d6560ff86fb98810",
   "verdict_count_of": "2fd9be1b7ace2e19f8a9224ce48ea97315d6d9168a7f8cae1393dc7ad0a86420",
   "verdict_explain": "0618f402b356a80d3c876fa06444480b352399016109ec2d3d2674848d965b35",
   "verdict_fixed": "bb468e7336697049d9dd281b6461affd8a6f8a2cf26c95870ad3cd11e138d6d9",
@@ -164,8 +166,10 @@
     <string name="lessons_up_next">Als Nächstes</string>
     <string name="lessons_coming_up">Später</string>
     <string name="lesson_summaries_title">Zusammenfassungen</string>
-    <string name="test_out_title">Kennst du das schon?</string>
-    <string name="test_out_take">Test machen</string>
+    <string name="test_out_chapter">Dieses Kapitel mit einem Test überspringen</string>
+    <string name="test_out_unit">Diese Einheit mit einem Test überspringen</string>
+    <string name="test_out_skip_chapter">Besteh den Test, um den Rest dieses Kapitels zu überspringen.</string>
+    <string name="test_out_skip_unit">Besteh den Test, um den Rest dieser Einheit zu überspringen.</string>
     <string name="not_found_title">Wir konnten diese Seite nicht finden</string>
     <string name="not_found_description">Der Link ist vielleicht veraltet oder falsch eingegeben.</string>
     <string name="not_found_go_home">Heute</string>

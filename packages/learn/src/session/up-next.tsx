@@ -62,8 +62,8 @@ function useAlternativeAction() {
 }
 
 /**
- * What comes next in a goal: the set as a line of stops with the next one large, its kind and
- * minutes, its title and one sentence, and one Start. It's the last screen of the story after a task
+ * What comes next in a goal: the set as a line of stops with the next one large, its minutes,
+ * its title and one sentence, and one Start. It's the last screen of the story after a task
  * (`story`), and the session's screen on its own. `stop` is the one shown: what's next, or another
  * the learner picked.
  */

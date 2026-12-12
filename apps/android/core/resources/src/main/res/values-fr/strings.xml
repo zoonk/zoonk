@@ -75,8 +75,10 @@
   "suggestion_save_failed": "f074e5b6fe999edcdf8fa9cff58edb03b26e77f3f68123ef80cb4de309709fa2",
   "suggestion_view": "1dcbae3a8851c1faf1f89a935ef862acc0be17cc10baf7fc0590148e7a03cde7",
   "task_leave": "6db565c745931437e4b0783c99b62b93de0ebe9c62e972e0f5db499b0a9c51ad",
-  "test_out_take": "2ba1b109e60139108025aa8182318d9fd5c44dd60b50abf9eaf55bd8f9fa2f04",
-  "test_out_title": "34244c4da7e80dd93828c6041dc260476c6fd964bed954ddb2653e4b70e6afe6",
+  "test_out_chapter": "5691ad6b21e977d4c787c75256050f14978a893010fd8c2b0fbff0ff6f267be3",
+  "test_out_skip_chapter": "a9341e58715ad492a32340f7a4abacfd2193e64c019ca147fbb1f313f07035f2",
+  "test_out_skip_unit": "63aeea0186df757509a4d9898c66150f8c6349c90d24aa9340e25d1e596c479c",
+  "test_out_unit": "ee87c76342337b32835d0c68b93d924258d4b20fabbc44edbb3078877c09b58f",
   "verdict_count_of": "cfb7d0e1bb8bcc61f98b870ab06a67d1c24a8619e6271dd7ff782e64f46c3a20",
   "verdict_explain": "8796f276731a13496b22ce522fa3ee4f4cc281e9830ad5e3f7edd65e757ca6a7",
   "verdict_fixed": "b6564df9dbad3356c906ad07846030631134e208752e3c4afc1ab40e8ab31ee7",
@@ -164,8 +166,10 @@
     <string name="lessons_up_next">À suivre</string>
     <string name="lessons_coming_up">À venir</string>
     <string name="lesson_summaries_title">Résumés</string>
-    <string name="test_out_title">Tu connais déjà ça ?</string>
-    <string name="test_out_take">Passer le test</string>
+    <string name="test_out_chapter">Sauter ce chapitre grâce à un test</string>
+    <string name="test_out_unit">Sauter cette unité grâce à un test</string>
+    <string name="test_out_skip_chapter">Réussis le test pour sauter le reste de ce chapitre.</string>
+    <string name="test_out_skip_unit">Réussis le test pour sauter le reste de cette unité.</string>
     <string name="not_found_title">Nous n’avons pas trouvé cette page</string>
     <string name="not_found_description">Le lien est peut-être ancien ou mal saisi.</string>
     <string name="not_found_go_home">Aujourd’hui</string>

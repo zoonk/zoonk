@@ -37,6 +37,7 @@
     "./_components/kind-tile": "./src/_components/kind-tile.tsx",
     "./_components/lesson-allowance": "./src/_components/lesson-allowance.tsx",
     "./_components/lesson-not-written-notice": "./src/_components/lesson-not-written-notice.tsx",
+    "./_components/lesson-skeleton": "./src/_components/lesson-skeleton.tsx",
     "./_components/lesson-summary-ideas": "./src/_components/lesson-summary-ideas.tsx",
     "./_components/limit-row": "./src/_components/limit-row.tsx",
     "./_components/list-group": "./src/_components/list-group.tsx",
