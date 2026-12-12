@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import com.zoonk.android.R
 
@@ -546,10 +547,16 @@ private class MathParser(
     ): Piece {
         val span =
             SpanStyle(
-                fontSize = if (style == Script.Normal) androidx.compose.ui.unit.TextUnit.Unspecified else style.size.em,
+                fontSize = if (style == Script.Normal) TextUnit.Unspecified else style.size.em,
                 baselineShift = style.shift,
                 fontStyle = if (italic) FontStyle.Italic else null,
-                letterSpacing = if (italic) 0.1.em else androidx.compose.ui.unit.TextUnit.Unspecified,
+                // Geist's synthetic italic leans past its advance at the height of a power.
+                letterSpacing =
+                    when {
+                        !italic -> TextUnit.Unspecified
+                        source.getOrNull(index) == '^' -> 0.26.em
+                        else -> 0.1.em
+                    },
             )
 
         return Piece(
