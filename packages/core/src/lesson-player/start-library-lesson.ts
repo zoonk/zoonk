@@ -195,7 +195,6 @@ export async function startLibraryLesson({
 
   const opened = await openLessonRun({
     askedRedoBlockId: askedRedo ? askedRedo.id : null,
-    bindSession: studySessionId !== null,
     lesson,
     now,
     studySessionId,

@@ -1,5 +1,10 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  lockLearner,
+  lockLearnerPlans,
+  markLockedPlanInputsChanged,
+} from "@zoonk/db/learner-writes";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
@@ -25,7 +30,6 @@ type ReopenedRun = Omit<OpenedRun, "isNew">;
 
 type RunSource = {
   askedRedoBlockId: string | null;
-  bindSession: boolean;
   lesson: { homeChapterId: string | null; id: string; planItems: unknown[]; title: string };
   now: Date;
   studySessionId: string | null;
@@ -103,7 +107,6 @@ export async function reopenRunClock({
 
 async function openRun({
   askedRedoBlockId,
-  bindSession,
   claim,
   lesson,
   now,
@@ -116,7 +119,7 @@ async function openRun({
     findResumableRun(prisma, { askedRedoBlockId, lessonId: lesson.id, now, userId }),
   ]);
 
-  if (existing && (!bindSession || getRunStudySessionId(existing) === studySessionId)) {
+  if (existing && (!studySessionId || getRunStudySessionId(existing) === studySessionId)) {
     const reopened = await reopenRunClock({ claim, lessonId: lesson.id, run: existing, userId });
 
     if ("refused" in reopened) {
@@ -128,11 +131,13 @@ async function openRun({
     }
   }
 
-  return writeLearnerChange<OpenedRun | RefusedStart>({ planInputs: true, userId }, async (tx) => {
+  return prisma.$transaction(async (tx) => {
+    const planIds = await lockLearnerPlans(tx, { userIds: [userId] });
+    await lockLearner(tx, { userId });
     const usage = await claimStart({ claim, tx });
 
     if ("refused" in usage) {
-      return unchanged(usage);
+      return usage;
     }
 
     const resumable = await findResumableRun(tx, {
@@ -142,29 +147,30 @@ async function openRun({
       userId,
     });
 
-    if (resumable) {
-      if (bindSession && studySessionId && getRunStudySessionId(resumable) !== studySessionId) {
-        const run = await tx.learningEvent.update({
-          data: {
-            contentIds: {
-              ...(isJsonObject(resumable.contentIds) ? resumable.contentIds : {}),
-              studySessionId,
-            },
-            goalId,
-          },
-          where: { id: resumable.id },
-        });
-
-        return {
-          clockId: await startLessonClock({ lessonId: lesson.id, run, tx, userId }),
-          isNew: false,
-          run,
-        };
-      }
-
+    if (resumable && (!studySessionId || getRunStudySessionId(resumable) === studySessionId)) {
       const clockId = await startLessonClock({ lessonId: lesson.id, run: resumable, tx, userId });
-      const result = { clockId, isNew: false, run: resumable };
-      return clockId || usage.recorded ? result : unchanged(result);
+      return { clockId, isNew: false, run: resumable };
+    }
+
+    await markLockedPlanInputsChanged(tx, { planIds });
+
+    if (resumable) {
+      const run = await tx.learningEvent.update({
+        data: {
+          contentIds: {
+            ...(isJsonObject(resumable.contentIds) ? resumable.contentIds : {}),
+            studySessionId,
+          },
+          goalId,
+        },
+        where: { id: resumable.id },
+      });
+
+      return {
+        clockId: await startLessonClock({ lessonId: lesson.id, run, tx, userId }),
+        isNew: false,
+        run,
+      };
     }
 
     const run = await startLearningEvent(tx, {
