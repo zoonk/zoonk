@@ -6,6 +6,7 @@ import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schem
 import { type GenerationStatus } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { readStoredFile } from "../../files/read-stored-file";
+import { findMapRun } from "../map-run";
 import { saveMindMapImage } from "./save-mind-map-image";
 
 export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId"> & {
@@ -52,7 +53,7 @@ type DrawingData = {
 type DrawingWhere = {
   imageUrl?: string;
   redrawAttempts?: { gte: number } | { lt: number };
-  redrawOwedAt?: { not: null };
+  redrawOwedAt?: { not: null } | null;
   runId: string | null;
   status?: GenerationStatus;
 };
@@ -91,6 +92,40 @@ const NO_IMAGE = {
 } as const;
 
 export type DrawnMindMap = { image: Uint8Array; model: string };
+
+/** A replacement can already hold the workflow token while the row still names the old run. */
+export async function holdDrawing({
+  id,
+  kind,
+  map,
+  rows,
+  runId,
+}: {
+  id: string;
+  kind: "chapter" | "standalone";
+  map: Pick<DrawingRow, "redrawOwedAt" | "runId" | "status"> | null;
+  rows: DrawingRows;
+  runId: string;
+}): Promise<boolean> {
+  if (map?.status !== "running" || map.redrawOwedAt) {
+    return false;
+  }
+
+  if (map.runId === runId) {
+    return true;
+  }
+
+  if (map.runId && (await findMapRun({ id, kind, runId: map.runId })) !== runId) {
+    return false;
+  }
+
+  const claimed = await rows.update({
+    data: { runId },
+    where: { redrawOwedAt: null, runId: map.runId, status: "running" },
+  });
+
+  return claimed.count === 1;
+}
 
 /** A run that fails gives its redraw up itself; this ends the redraws whose runs keep dying before they can. */
 const MAX_REDRAW_ATTEMPTS = 3;
@@ -232,7 +267,7 @@ export async function checkMapImage({
   const map = await rows.find();
   const structure = mindMapStructureSchema.safeParse(map?.structure);
 
-  if (!map?.imageUrl || !structure.success) {
+  if (!map?.imageUrl || map.runId !== analytics.runId || !structure.success) {
     return { imageUrl: null, passed: true, problems: [] };
   }
 
