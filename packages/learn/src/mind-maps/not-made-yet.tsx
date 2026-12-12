@@ -151,7 +151,11 @@ function NotMadeRows({
       {chapters.map((chapter) => (
         <li key={chapter.chapterId}>
           <MindMapRowView
-            createDescribedBy={chapter.lessonsToWrite > 0 ? lessonsWarningId : undefined}
+            createDescribedBy={
+              chapter.status === "available" && chapter.lessonsToWrite > 0
+                ? lessonsWarningId
+                : undefined
+            }
             place="library"
             plus={plus}
             request={library.row(chapter)}
@@ -242,7 +246,7 @@ export function NotMadeYet({
 }) {
   const t = useExtracted();
   const { bulk, page } = library;
-  const { needLessons, startable, stop } = page.createOffer;
+  const { startable, stop } = page.createOffer;
   const plus = tier === "plus";
   const studied = new Set(page.lessonGroups.map((group) => group.chapterId));
   const { next, rest } = orderNotMade({ chapters, studied });
@@ -256,7 +260,20 @@ export function NotMadeYet({
   const foldedAway = [...next, ...rest].filter((chapter) => !needsAttention(chapter));
   const titleId = useId();
   const lessonsWarningId = useId();
-  const warnsLessons = !plus && needLessons > 0 && stop === null;
+
+  const warnsLessons =
+    !plus &&
+    !library.refusal &&
+    stop === null &&
+    chapters.some((chapter) => {
+      if (chapter.status !== "available" || chapter.lessonsToWrite === 0) {
+        return false;
+      }
+
+      const row = library.row(chapter);
+      return !row.isPending && row.create && (!row.limit || row.limit.status === "slowDown");
+    });
+
   const rows = { lessonsWarningId: warnsLessons ? lessonsWarningId : undefined, library, plus };
 
   // Under the rows, so a line that appears moves nothing the learner is about to tap.

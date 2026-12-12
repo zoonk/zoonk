@@ -252,7 +252,12 @@ internal fun LazyListScope.notMadeBlock(
     val stop = mindMaps.createOffer.stop
     // On Plus, a row says its lessons take a few minutes once it starts; the free plans' cost is said once, here.
     val note =
-        stop == null && !actions.state.plus && notMade.any { it.lessonsToWrite > 0 && it.status != GoalMindMap.Status.WRITING_LESSONS }
+        stop == null && !actions.state.plus &&
+            notMade.any { map ->
+                val local = rowLocal(actions.state.requests[map.chapterId], MindMapPlace.Library)
+                map.status == GoalMindMap.Status.AVAILABLE && map.lessonsToWrite > 0 && local?.pending != true &&
+                    (local?.limit == null || local.limit is Limit.SlowDown)
+            }
 
     val mapsLeft = mindMaps.createOffer.mapsLeft(actions.state)
     // At the cap nothing here can start, so the chapters fold behind one row under the limit; a map on its way or one

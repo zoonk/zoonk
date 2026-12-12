@@ -32,6 +32,7 @@ import {
   drawChapterMindMap,
   failChapterMindMap,
   finishChapterMindMapRedraw,
+  holdChapterMindMap,
   listOwedMindMapRedraws,
   removeChapterMindMapImage,
   showChapterMindMap,
@@ -40,6 +41,7 @@ import {
 import { settleFinishedChapters } from "./finished-chapters";
 import { getChapterMindMap } from "./get-chapter-mind-map";
 import { listGoalMindMaps } from "./list-goal-mind-maps";
+import { releaseEndedMaps } from "./release-ended-maps";
 import { requestChapterMindMap, requestChapterMindMapFor } from "./request-chapter-mind-map";
 
 const structure: MindMapStructure = {
@@ -137,6 +139,7 @@ async function drawnSharedMap() {
   const { finished, goal } = await finishedChapter();
   const analytics = runAnalytics();
   await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
+  await holdChapterMindMap({ chapterId: finished, runId: analytics.runId });
   await writeChapterMindMapStructure({ analytics, chapterId: finished });
   const drawn = await drawChapterMindMap({ analytics, chapterId: finished });
   await showChapterMindMap({ chapterId: finished, drawn, runId: analytics.runId });
@@ -189,6 +192,49 @@ describe("chapter mind maps", () => {
 
     storeBlobUploads();
     readStoredFile = serveStoredFile({ data: image, mediaType: "image/webp" });
+  });
+
+  it("lets only the new token holder take over the previous drawing", async () => {
+    const { finished: chapterId } = await finishedChapter();
+    vi.stubGlobal("zoonkMapRunReader", async () => "new");
+
+    await prisma.chapterMindMap.create({
+      data: { chapterId, language: "en", runId: "old", status: "running", structure },
+    });
+
+    await expect(holdChapterMindMap({ chapterId, runId: "new" })).resolves.toBe(true);
+    await expect(holdChapterMindMap({ chapterId, runId: "old" })).resolves.toBe(false);
+
+    await failChapterMindMap({ chapterId, runId: "old" });
+    await showChapterMindMap({ chapterId, drawn: null, runId: "new" });
+
+    await expect(getChapterMindMap({ chapterId })).resolves.toMatchObject({
+      mindMap: { status: "ready" },
+    });
+  });
+
+  it("keeps pending launches but releases abandoned drawings without a second request", async () => {
+    const { goal, chapters, user } = await signedInCourseGoal();
+    const where = { chapterId: chapters[0]!.id };
+    const first = { ...where, goalId: goal.id, userId: user.id };
+    vi.stubGlobal("zoonkMapRunReader", async () => null);
+    await requestChapterMindMapFor(first);
+    await releaseEndedMaps();
+
+    await expect(prisma.chapterMindMap.findUnique({ where })).resolves.toMatchObject({
+      status: "running",
+    });
+
+    await prisma.followUp.updateMany({
+      data: { failedAt: new Date() },
+      where: { userId: first.userId },
+    });
+
+    await releaseEndedMaps();
+
+    await expect(prisma.chapterMindMap.findUnique({ where })).resolves.toMatchObject({
+      status: "failed",
+    });
   });
 
   it("offers a map for every chapter of the plan, with the lessons it writes first, to its own learner", async () => {
@@ -520,6 +566,7 @@ describe("chapter mind maps", () => {
     const { finished, goal, user } = await finishedChapter();
     const analytics = runAnalytics();
     await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
+    await holdChapterMindMap({ chapterId: finished, runId: analytics.runId });
     await writeChapterMindMapStructure({ analytics, chapterId: finished });
     const drawn = await drawChapterMindMap({ analytics, chapterId: finished });
     await showChapterMindMap({ chapterId: finished, drawn, runId: analytics.runId });
@@ -788,6 +835,7 @@ describe("chapter mind maps", () => {
     const analytics = runAnalytics();
 
     await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
+    await holdChapterMindMap({ chapterId: finished, runId: analytics.runId });
     await writeChapterMindMapStructure({ analytics, chapterId: finished });
 
     expect(generateMindMapStructure).toHaveBeenCalledExactlyOnceWith(
@@ -865,6 +913,7 @@ describe("chapter mind maps", () => {
     const analytics = runAnalytics();
 
     await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
+    await holdChapterMindMap({ chapterId: finished, runId: analytics.runId });
     await writeChapterMindMapStructure({ analytics, chapterId: finished });
 
     await showChapterMindMap({
@@ -938,10 +987,12 @@ describe("chapter mind maps", () => {
 
   it("lets the learner ask again after a run failed or stopped", async () => {
     const { finished, goal, user } = await finishedChapter();
+    vi.stubGlobal("zoonkMapRunReader", async () => null);
     const started = { generationId: null, status: "drawing" };
 
     await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
     await prisma.followUp.deleteMany({ where: { userId: user.id } });
+    await holdChapterMindMap({ chapterId: finished, runId: "another-run" });
     await failChapterMindMap({ chapterId: finished, runId: "another-run" });
 
     await expect(getChapterMindMap({ chapterId: finished })).resolves.toMatchObject({

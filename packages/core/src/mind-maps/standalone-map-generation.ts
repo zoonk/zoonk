@@ -12,6 +12,7 @@ import {
   checkMapImage,
   claimRedraw,
   drawMap,
+  holdDrawing,
   removeMapImage,
   showMap,
   toDrawingContext,
@@ -86,12 +87,15 @@ export async function writeStandaloneMindMapStructure({
     return false;
   }
 
-  const claimed = await prisma.mindMap.updateMany({
-    data: { runId: analytics.runId },
-    where: { OR: [{ runId: null }, { runId: analytics.runId }], id: mindMapId, status: "running" },
+  const claimed = await holdDrawing({
+    id: mindMapId,
+    kind: "standalone",
+    map,
+    rows: mapRows(mindMapId),
+    runId: analytics.runId,
   });
 
-  if (claimed.count === 0) {
+  if (!claimed) {
     return false;
   }
 
@@ -215,7 +219,7 @@ export async function failStandaloneMindMap({
 
   await prisma.mindMap.updateMany({
     data: { status: "failed" },
-    where: { OR: [{ runId }, { runId: null }], id: mindMapId, status: "running" },
+    where: { id: mindMapId, runId, status: "running" },
   });
 }
 

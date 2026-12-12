@@ -9,11 +9,10 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { courseGoalFixture, signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import { getChapterView } from "../view-models/chapter/get-chapter-view";
-import { MIND_MAP_STALE_AFTER_MS } from "./_utils/mind-map-view";
 import { getChapterMindMap } from "./get-chapter-mind-map";
 import { listGoalMindMaps } from "./list-goal-mind-maps";
 import { requestChapterMindMap } from "./request-chapter-mind-map";
@@ -129,6 +128,10 @@ describe("mind maps read from the saved plan", () => {
     const user = await userFixture();
     mockSession(user.id);
 
+    vi.stubGlobal("zoonkMapRunReader", async ({ runId }: { runId: string }) =>
+      runId === "ended" ? null : runId,
+    );
+
     const statuses = ["done", "testedOut", "todo", "todo"] as const;
 
     const [written, stale, making, owed, language, broken, setAside] = await Promise.all(
@@ -152,12 +155,17 @@ describe("mind maps read from the saved plan", () => {
         data: {
           chapterId: stale?.chapters[0]?.id ?? "",
           language: "en",
+          runId: "ended",
           status: "running",
-          updatedAt: new Date(Date.now() - 2 * MIND_MAP_STALE_AFTER_MS),
         },
       }),
       prisma.chapterMindMap.create({
-        data: { chapterId: making?.chapters[0]?.id ?? "", language: "en", status: "running" },
+        data: {
+          chapterId: making?.chapters[0]?.id ?? "",
+          language: "en",
+          runId: "making",
+          status: "running",
+        },
       }),
       prisma.chapterMindMap.create({
         data: {
@@ -192,11 +200,11 @@ describe("mind maps read from the saved plan", () => {
 
     expect(listed).toStrictEqual([
       [["available", 0], unwritten],
-      [["failed", 2], unwritten],
+      [unwritten, unwritten],
       [["writingLessons", 2], unwritten],
       [["drawing", 0], unwritten],
       [],
-      [["failed", 2], unwritten],
+      [unwritten, unwritten],
       [],
     ]);
   });

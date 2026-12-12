@@ -112,7 +112,7 @@ function RowAction({
   if (shown === "failed" || shown === "unreachable") {
     return (
       <Button
-        aria-describedby={titleId}
+        aria-describedby={createDescribedBy ? `${titleId} ${createDescribedBy}` : titleId}
         busy={isPending}
         onClick={onRetry}
         size="sm"

@@ -7,11 +7,12 @@ import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { type ChapterMindMapInput } from "./chapter-mind-map-input";
 import {
   checkMindMapStep,
+  claimChapterMapStep,
   claimMindMapRedrawStep,
   drawMindMapStep,
   failMindMapStep,
   finishMindMapRedrawStep,
-  holdMindMapStep,
+  readMapLessonsStep,
   removeMindMapImageStep,
   writeMindMapStructureStep,
 } from "./steps/chapter-mind-map-steps";
@@ -32,12 +33,10 @@ async function writeLessons({
   analytics,
   chapterId,
   lessons,
-  runId,
 }: {
   analytics?: ContentAnalytics;
   chapterId: string;
   lessons: NonNullable<ChapterMindMapInput["lessons"]>;
-  runId: string;
 }): Promise<void> {
   const lessonRuns = await Promise.all(
     lessons.ids.map(async (lessonId) => ({
@@ -52,7 +51,7 @@ async function writeLessons({
 
   const progress = await repeatUntil({
     done: (current) => current.writing === 0,
-    run: () => holdMindMapStep({ chapterId, lessons: lessonRuns, runId }),
+    run: () => readMapLessonsStep(lessonRuns),
     times: MAX_LESSON_POLLS,
     wait: () => sleep(LESSON_POLL),
   });
@@ -105,8 +104,12 @@ export async function chapterMindMapWorkflow({
   };
 
   try {
+    if (!redraw && !(await claimChapterMapStep({ chapterId, runId: workflowRunId }))) {
+      return { hasImage: false };
+    }
+
     if (lessons && lessons.ids.length > 0) {
-      await writeLessons({ analytics, chapterId, lessons, runId: workflowRunId });
+      await writeLessons({ analytics, chapterId, lessons });
     }
 
     const claimed = redraw
