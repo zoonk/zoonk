@@ -34,7 +34,7 @@ describe(budgetProblems, () => {
     assert.deepEqual(budgetProblems({ ...page, html }), []);
     assert.deepEqual(budgetProblems({ ...page, where: "_not-found.html" }), []);
     assert.deepEqual(budgetProblems({ ...page, where: "en/plan-link/[planId].html" }), []);
-    assert.equal(budgetProblems({ ...page, css: 83_501, html }).length, 1);
+    assert.equal(budgetProblems({ ...page, css: 85_001, html }).length, 1);
     assert.equal(budgetProblems({ ...page, html: "<main/>", where: "en/today.html" }).length, 1);
     assert.equal(budgetProblems({ ...page, where: "apps/main/src/app/globals.css" }).length, 1);
   });

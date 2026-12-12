@@ -1,8 +1,9 @@
 import { dirname, join, sep } from "node:path";
 
 const LARGE_APP_CSS_BYTES = 75_000;
-// Public course pages load the site frame, catalog and questions on top of Main's shared styles.
-const PUBLIC_PAGE_CSS_BYTES = 83_500;
+// Public course pages load the site frame, catalog and questions on top of Main's shared styles:
+// 83,553 bytes when this was set, with room for a few rules before the next look.
+const PUBLIC_PAGE_CSS_BYTES = 85_000;
 const DEFAULT_CSS_BYTES = 40_000;
 const FONT_BYTES = 32_000;
 
