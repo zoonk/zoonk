@@ -43,7 +43,7 @@ export function MindMapPictureButton({
     <button
       aria-label={t("Open {title}", { title })}
       aria-haspopup="dialog"
-      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex w-full cursor-zoom-in flex-col items-center gap-2 rounded-xl outline-none focus-visible:ring-[3px]"
+      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex w-full cursor-zoom-in flex-col items-center gap-2 rounded-xl outline-none focus-visible:ring-[3px] lg:-mt-6 lg:flex-col-reverse lg:gap-1"
       onClick={onOpen}
       type="button"
     >
@@ -53,7 +53,10 @@ export function MindMapPictureButton({
         fetchPriority={priority ? "high" : undefined}
         image={image}
       />
-      <span aria-hidden="true" className="flex items-center gap-1.5 text-sm font-medium">
+      <span
+        aria-hidden="true"
+        className="flex items-center gap-1.5 text-sm font-medium lg:self-end"
+      >
         <Maximize2Icon className="size-4" />
         {t("Zoom in")}
       </span>
