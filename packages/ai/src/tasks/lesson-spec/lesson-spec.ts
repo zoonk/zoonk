@@ -201,7 +201,7 @@ function buildUserPrompt(params: LessonSpecParams): string {
   return `
     LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
     VERB_FORM: ${getVerbForm(params.language)}
-${formatLocalContext(place)}
+${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material })}
     ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}
     LEVEL: ${params.level}
     COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}

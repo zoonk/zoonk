@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { NO_EXAM_PICKS, toChosenStructure } from "../choices/exam-choices";
+import { withMockWritingAvailability } from "./_utils/mock-writing-choices";
 import { listMockOptions } from "./mock-options";
 import { listLeftOutChoices, listUnpickedChoices } from "./mock-unpicked";
 
@@ -79,5 +82,47 @@ describe("day mocks of an exam with an unpicked choice", () => {
       [1, [{ name: FOREIGN, part: "choice" }]],
       [2, []],
     ]);
+  });
+
+  it("keeps only the last CACD day waiting for a language and names the selected test", () => {
+    const structure = cacdStructure();
+    const language = "Idioma adicional";
+    const spanish = "Língua Espanhola";
+
+    function days(picks: typeof NO_EXAM_PICKS) {
+      return listMockOptions({
+        goalAreas: structure.subjects.map(({ name }) => name),
+        structure: toChosenStructure({ includePendingWriting: true, picks, structure }),
+        unpicked: listUnpickedChoices({ picks, structure }),
+      })
+        .filter(({ kind }) => kind !== "area")
+        .map((option) => withMockWritingAvailability({ option, picks, structure }));
+    }
+
+    const pending = days(NO_EXAM_PICKS);
+
+    expect(pending.map(({ day, kind }) => [day, kind])).toStrictEqual(
+      [1, 2, 3, 4, 5].map((day) => [day, "full"]),
+    );
+
+    expect(pending.flatMap(({ leftOut }) => leftOut)).toStrictEqual([]);
+
+    expect(pending.filter(({ availability }) => availability).map(({ day }) => day)).toStrictEqual([
+      5,
+    ]);
+
+    expect(pending[1]).toMatchObject({
+      minutes: 600,
+      sections: [{ questions: null }, { questions: null }],
+      written: ["Língua Portuguesa", "Língua Inglesa"],
+    });
+
+    const chosen = days({
+      examChoices: [{ group: language, subjects: [spanish] }],
+      examSubjects: [],
+    });
+
+    expect(chosen[4]?.written).toStrictEqual(["Direito", spanish]);
+    expect(chosen[4]?.availability).toBeUndefined();
   });
 });

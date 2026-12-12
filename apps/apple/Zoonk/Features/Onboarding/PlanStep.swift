@@ -497,7 +497,7 @@ private struct PlanReveal: View {
   @Environment(TodayStore.self) private var today
   @Environment(\.revealStart) private var hostedStart
   @State private var starting = VisitRequest<RevealStartFailure>()
-  @State private var open = Set<String>()
+  @State private var open: Set<String>?
   @State private var showsPath = false
 
   var body: some View {

@@ -106,6 +106,8 @@ const nextConfig: NextConfig = {
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
     agentUpgrade: false,
     authInterrupts: true,
+    // The root layouts sit under `auth/[locale]`, so URLs no route matches need `app/global-not-found.tsx`.
+    globalNotFound: true,
     // Apps open the auth pages in a new document, so a navigation between them has no instant bar to meet.
     instantInsights: { validationLevel: "manual-warning" },
     prerenderEarlyExit: false,
