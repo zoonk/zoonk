@@ -92,10 +92,12 @@ struct ChartsChoiceStyle: ButtonStyle {
           .accessibilityHidden(true)
       }
       configuration.label
+        .fixedSize(horizontal: false, vertical: true)
     }
     .typeStyle(.body.weight(state == .plain ? .regular : .medium).monospacedDigit())
     .foregroundStyle(foreground)
     .multilineTextAlignment(.center)
+    .padding(.vertical, 8)
     .frame(maxWidth: .infinity, minHeight: 44)
     .padding(.horizontal, 12)
     .answerSurface(tone, isPressed: configuration.isPressed)
