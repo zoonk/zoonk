@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "testout_already_skipped": "621d13dd771ceb8158226979595f285bc482cf0c61205aadf09ee71fd103ea34",
-  "testout_answered": "00991eacbde971fc70f4b3dfb1337fd67fd49f979445dc97ac0e6e51d6fa21d2",
+  "testout_answered": "84926924c451c5b3852d8ab86ee77bf6eb33a44e876e11049553dfad2a74bba6",
   "testout_aside_title": "679ffc0424849f722bfd988aca814e7b94c004f8577986a38c9c2903660ad173",
   "testout_continue": "442e7f0243316ee148c7945767569e1e4c456911d8fc623f699aa94d8f29a1f9",
   "testout_intro_detail": "5c89e3dee8c242e2289432708ec22ca0de1538ecac6ca838d4d44bbcffdae4dc",
@@ -52,7 +52,7 @@
     <!-- A test's result after the learner stopped it early. -->
     <string name="testout_stopped">Cevapların kaydedildi</string>
     <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
-    <string name="testout_answered">%1$s %2$s sorudan cevaplandı</string>
+    <string name="testout_answered">%1$s / %2$s cevaplandı</string>
     <!-- A test stopped early: how many of its answers were right. -->
     <plurals name="testout_right">
         <item quantity="one">%1$s doğru</item>

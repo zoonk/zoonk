@@ -49,10 +49,10 @@ describe("test-out block scope across goals", () => {
       userId: user.id,
     });
 
-    const pending = await studySessionBlockFixture({
+    const block = await studySessionBlockFixture({
       lessonId: broad.id,
       sessionId: day.id,
-      status: "pending",
+      status: "active",
     });
 
     const sourcePlan = await loadGoalPlan(sourceGoal.id);
@@ -76,7 +76,7 @@ describe("test-out block scope across goals", () => {
 
     // ...so that goal's saved day keeps teaching it.
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: pending.id } }),
-    ).resolves.toMatchObject({ status: "pending" });
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+    ).resolves.toMatchObject({ status: "active" });
   });
 });

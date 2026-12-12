@@ -2,8 +2,8 @@ import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
 import { keepMindMapPlace } from "@zoonk/learn/mind-maps/mind-map-resume";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { TestIntl, render } from "../_test-utils/render";
 import { MapReview, type MapReviewActions } from "../mind-maps/map-review";
 import { type DeckSlide } from "../mind-maps/mind-map-deck";
@@ -61,6 +61,50 @@ function review({
 }
 
 describe("map review", () => {
+  it("pans a zoomed chapter map with the arrow keys", async () => {
+    const before = location.href;
+    const blockId = crypto.randomUUID();
+
+    const url =
+      "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1024'/>";
+
+    const deck: DeckSlide[] = [
+      {
+        chapterId: crypto.randomUUID(),
+        image: { height: 1024, thumbnailUrl: url, url, width: 1024 },
+        kind: "chapter",
+        outline: {
+          branches: [],
+          centralIdea: "Nucleus",
+          comparison: null,
+          summary: "Atoms",
+          title: "Inside the atom",
+        },
+        title: "Atoms",
+      },
+    ];
+
+    onTestFinished(() => {
+      history.replaceState(null, "", before);
+      keepMindMapPlace({ blockId }, null);
+    });
+
+    render(review({ blockId, deck, lessonMaps: async () => null }));
+
+    await page.getByRole("button", { name: /Inside the atom/u }).click();
+    const picture = page.getByRole("dialog").getByRole("img");
+
+    await expect.element(picture).toBeVisible();
+
+    await userEvent.keyboard("++");
+    const center = picture.element().getBoundingClientRect();
+    await userEvent.keyboard("{ArrowDown}{ArrowRight}");
+    const moved = picture.element().getBoundingClientRect();
+
+    expect(moved.top).toBeLessThan(center.top);
+    expect(moved.left).toBeLessThan(center.left);
+  });
+
   it("loads the nearest remaining map after two chapters no longer have their maps", async () => {
     const third = lessonSlide("Third chapter");
     const blockId = crypto.randomUUID();

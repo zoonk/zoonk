@@ -59,7 +59,6 @@ function screenOf(phase: LevelTestPhase): string {
   return "attemptId" in phase ? `${phase.kind}:${phase.attemptId}` : phase.kind;
 }
 
-/** Only an offer the learner didn't ask past, or a question, shows before the visit's read. */
 function getFirstPhase({
   asked,
   initial,
@@ -71,7 +70,7 @@ function getFirstPhase({
 }): LevelTestPhase {
   const first = initial ? toOpenedLevelTestPhase({ surface, view: initial }) : null;
 
-  if (first?.kind === "test" || (first?.kind === "offer" && !asked)) {
+  if (first && first.kind !== "finish" && !(first.kind === "offer" && asked)) {
     return first;
   }
 
@@ -89,7 +88,6 @@ export function useLanguagePlanTest({
   actions: LanguagePlanTestActions;
   analytics: Pick<TestAnalytics, "markOpened" | "markStarted">;
   host: LevelTestHost;
-  /** Where the test stood when the page was rendered, shown until this visit's read lands. */
   initial?: LanguageLevelTestView | null;
   /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
   onLeave: () => Promise<boolean>;
@@ -99,7 +97,12 @@ export function useLanguagePlanTest({
   const { surface } = host;
   const asked = host.surface === "onboarding" && host.mode === "direct";
   const [phase, setPhase] = useState(() => getFirstPhase({ asked, initial, surface }));
-  const [bank, setBank] = useState<BankWait>(INITIAL_BANK_WAIT);
+
+  const [bank, setBank] = useState<BankWait>(() =>
+    initial?.status === "preparing" && phase.kind === "waiting"
+      ? updateBankWait({ preparing: initial, wait: INITIAL_BANK_WAIT })
+      : INITIAL_BANK_WAIT,
+  );
 
   const finish = async (attemptId: string) => {
     const finished = await actions.finish(attemptId).catch(() => null);
@@ -155,13 +158,13 @@ export function useLanguagePlanTest({
     setPhase(next);
   };
 
-  const visit = useTestVisit({
+  const visit = useTestVisit<LanguageLevelTestView | null>({
     keeps: (view) => screenOf(toOpenedLevelTestPhase({ surface, view })) === screenOf(phase),
-    onRead: (view) => open(view),
-    read: () => {
-      analytics.markOpened();
-      return actions.get();
-    },
+    markOpened: analytics.markOpened,
+    onFirstOpen: initial ? () => open(initial) : undefined,
+    onRead: open,
+    read: actions.get,
+    ready: phase.kind !== "loading",
   });
 
   const { failed, isPending, pressed, reopen, run, save, setFailed } = visit;

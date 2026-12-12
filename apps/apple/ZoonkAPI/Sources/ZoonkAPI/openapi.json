@@ -29926,7 +29926,6 @@
                   "type": "string",
                   "enum": [
                     "tip",
-                    "planChange",
                     "__unknown_api_value__"
                   ]
                 },
@@ -32531,7 +32530,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped",
@@ -34788,7 +34786,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped",
@@ -46172,7 +46169,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Personal lesson estimate, rounded when the block is planned. For pending or active mistake practice, the estimate covers the assigned questions that are still playable. Other blocks use their planned duration."
+            "description": "Personal lesson estimate, rounded when the block is planned. For active mistake practice, the estimate covers the assigned questions that are still playable. Other blocks use their planned duration."
           },
           "fullReview": {
             "type": "boolean",
@@ -46220,7 +46217,7 @@
           },
           "maps": {
             "nullable": true,
-            "description": "The ordered mind map deck on the eve of an exam. Pending blocks contain a preview, and started blocks retain their selected deck. Null for other work.",
+            "description": "The ordered mind map deck on the eve of an exam, kept as the block started with it. Null for other work.",
             "type": "array",
             "items": {
               "type": "object",
@@ -46287,7 +46284,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Question count. For pending or active mistake practice, counts only the assigned questions that are still playable."
+            "description": "Question count. For active mistake practice, counts only the assigned questions that are still playable."
           },
           "refresh": {
             "type": "boolean",
@@ -46325,7 +46322,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped",
@@ -57112,9 +57108,25 @@
                 "description": "The score on it that passes, when the notice gives one",
                 "type": "number"
               },
+              "range": {
+                "description": "The official table's reported scores at the two ends of the estimated raw total, when different",
+                "type": "object",
+                "properties": {
+                  "high": {
+                    "type": "number"
+                  },
+                  "low": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "high",
+                  "low"
+                ]
+              },
               "score": {
                 "nullable": true,
-                "description": "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
+                "description": "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's table or linear formula, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
                 "type": "number"
               }
             },
@@ -57124,6 +57136,26 @@
               "name",
               "passScore",
               "score"
+            ]
+          },
+          "total": {
+            "description": "Estimated raw points for the whole exam when the objective and written tests add up directly",
+            "type": "object",
+            "properties": {
+              "high": {
+                "type": "number"
+              },
+              "low": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "high",
+              "low",
+              "max"
             ]
           }
         },
@@ -69853,6 +69885,10 @@
                   "__unknown_api_value__"
                 ]
               },
+              "xIsHour": {
+                "description": "True when x is a clock hour of the day (0 through 23), not elapsed time.",
+                "type": "boolean"
+              },
               "xLabel": {
                 "type": "string",
                 "minLength": 1,
@@ -77014,6 +77050,10 @@
                   "ratePerUnit",
                   "__unknown_api_value__"
                 ]
+              },
+              "xIsHour": {
+                "description": "True when x is a clock hour of the day (0 through 23), not elapsed time.",
+                "type": "boolean"
               },
               "xLabel": {
                 "type": "string",

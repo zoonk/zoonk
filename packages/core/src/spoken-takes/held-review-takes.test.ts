@@ -60,6 +60,48 @@ describe("held pronunciation review takes", () => {
     await expect(saved()).resolves.toMatchObject({ timezone: "Europe/London" });
   });
 
+  it("credits only the last take of a word but keeps both recordings' practice time", async () => {
+    const { goal, review, user, word } = await learnerWithReview();
+    const roundId = crypto.randomUUID();
+    const round = { goalId: goal.id, reviewId: review.id, roundId };
+    const input = { goalId: goal.id, timeZone: TIME_ZONE };
+
+    await sayReview({ ...round, heard: "hent" });
+    await sayReview({ ...round, heard: word.word });
+
+    const finished = await finishPronunciationRound({ input, roundId });
+
+    expect(finished).toMatchObject({
+      result: { brainPower: 2, correct: 1, total: 1 },
+      status: "ready",
+    });
+
+    await expect(finishPronunciationRound({ input, roundId })).resolves.toStrictEqual(finished);
+
+    const where = { userId: user.id };
+
+    const [attempts, day, events] = await Promise.all([
+      prisma.attempt.count({ where }),
+      prisma.dailyProgress.findFirstOrThrow({ where }),
+      prisma.learningEvent.findMany({ where }),
+    ]);
+
+    expect(attempts).toBe(2);
+
+    expect(day).toMatchObject({
+      brainPowerEarned: 2,
+      correctAnswers: 1,
+      energyAtEnd: 0.2,
+      incorrectAnswers: 0,
+    });
+
+    expect(day.timeSpentSeconds).toBeGreaterThanOrEqual(2);
+
+    expect(events).toMatchObject([
+      { correctAnswers: 1, energyDelta: 0.2, incorrectAnswers: 0, seconds: day.timeSpentSeconds },
+    ]);
+  });
+
   it("a later pronunciation success retains its schedule when an earlier hold is retried", async () => {
     const { goal, review, word } = await learnerWithReview({ stage: 1 });
     const round = { goalId: goal.id, roundId: crypto.randomUUID() };
@@ -93,7 +135,7 @@ describe("held pronunciation review takes", () => {
 
     assert(finished.status === "ready");
 
-    expect(finished.result).toMatchObject({ correct: 1, total: 2 });
+    expect(finished.result).toMatchObject({ correct: 1, total: 1 });
 
     await expect(schedule()).resolves.toStrictEqual(afterRight);
   });

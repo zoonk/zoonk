@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChip
@@ -41,9 +42,11 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySlider
+import com.zoonk.android.feature.activities.PLOT_RIGHT
 import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.plotStart
 import com.zoonk.android.feature.player.steps.allowed
 import com.zoonk.android.ui.components.niceTicks
 import com.zoonk.android.ui.components.reservesRoom
@@ -145,7 +148,13 @@ private fun FormulaModelBoard(
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
         }
+        val ticks = niceTicks(view.yDomain, Y_TICKS)
+        val short = ticks.any { formatAmount(it, locale, charted.unit).length > 8 }
+        val formatY = { tick: Double -> formatAmount(tick, locale, charted.unit, compact = short) }
+        val left = plotStart(ticks.map(formatY))
         FormulaChart(
+            ticks = ticks,
+            formatY = formatY,
             axis = axis,
             charted = charted,
             view = view,
@@ -168,6 +177,15 @@ private fun FormulaModelBoard(
                 val value = sliders[variable.name] ?: variable.initial
                 val formatInput = { input: Double -> formatAmount(input, locale, variable.unit) }
                 ActivitySlider(
+                    trackModifier =
+                        if (variable.name == axis.name) {
+                            Modifier.absolutePadding(
+                                left = left - 2.dp,
+                                right = PLOT_RIGHT - 2.dp,
+                            )
+                        } else {
+                            Modifier
+                        },
                     label = variable.label,
                     range = SnapRange(variable.min, variable.max, variable.step),
                     value = value,
@@ -176,10 +194,12 @@ private fun FormulaModelBoard(
                     onValueChange = { update(sliders + (variable.name to it), events) },
                     disabled = props.isLocked,
                 ) {
-                    Row(Modifier.fillMaxWidth()) {
-                        SliderEnd(formatInput(variable.min))
-                        Spacer(Modifier.weight(1f))
-                        SliderEnd(formatInput(variable.max))
+                    if (variable.name != axis.name) {
+                        Row(Modifier.fillMaxWidth()) {
+                            SliderEnd(formatInput(variable.min))
+                            Spacer(Modifier.weight(1f))
+                            SliderEnd(formatInput(variable.max))
+                        }
                     }
                 }
             }
@@ -331,6 +351,8 @@ private data class AnswerPoint(
 /** Main's `ActivityFormulaChart`: the plotted output across the axis slider, with its start or before curve dashed and the change between them. */
 @Composable
 private fun FormulaChart(
+    ticks: List<Double>,
+    formatY: (Double) -> String,
     axis: ModelVariable,
     charted: ModelOutput,
     view: ModelView,
@@ -353,8 +375,9 @@ private fun FormulaChart(
     ActivityPlot(
         xDomain = axis.min..axis.max,
         yDomain = view.yDomain,
-        yTicks = niceTicks(view.yDomain, Y_TICKS),
-        formatY = { formatAmount(it, locale, charted.unit, compact = true) },
+        yTicks = ticks,
+        xTicks = listOf(axis.min, axis.max),
+        formatY = formatY,
         formatX = formatX,
         area = CHART_AREA * density.fontScale.coerceIn(1f, MAX_CHART_GROWTH),
     ) {
@@ -368,13 +391,13 @@ private fun FormulaChart(
         }
         before?.let { dot(view.x, it, ring, muted, radius = MARK_INNER) }
         view.compared?.let { (x, y) -> dot(x, y, accent.copy(alpha = SOFT).compositeOver(ring), accent, radius = MARK_INNER) }
-        expected?.let { (x, y, label) ->
-            dot(x, y, right, ring, radius = EXPECTED_INNER)
-            label(label, x, y, right, lift = EXPECTED_LIFT, halo = ring)
-        }
         now?.let {
             guide(view.x, it, accent.copy(alpha = GUIDE_ALPHA))
             dot(view.x, it, accent, ring, radius = CURRENT_INNER)
+        }
+        expected?.let { (x, y, label) ->
+            dot(x, y, right, ring, radius = EXPECTED_INNER)
+            label(label, x, y, right, lift = EXPECTED_LIFT, halo = ring)
         }
     }
 }

@@ -123,7 +123,7 @@ export function ChapterMapSlide({
           {...SWIPE_THROUGH}
         >
           <MindMapThumbnail
-            className="outline-border bg-card aspect-square h-auto w-full rounded-xl object-contain outline -outline-offset-1"
+            className="outline-border aspect-square h-auto w-full rounded-xl object-contain outline -outline-offset-1"
             image={image}
             outline={outline}
             sizes="(min-width: 72rem) 64rem, 100vw"

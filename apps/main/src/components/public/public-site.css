@@ -1531,17 +1531,28 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
-  row-gap: 64px;
 
   @media (width < 64rem) {
     display: block;
   }
 }
 
+.st-group .st-cells {
+  @media (width >= 64rem) {
+    margin-bottom: -64px;
+
+    & .st-cell {
+      margin-bottom: 64px;
+    }
+  }
+}
+
 .st-cell {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 3;
   min-width: 0;
   grid-column: span 4;
 
@@ -1554,6 +1565,8 @@
   }
 
   @media (width < 64rem) {
+    display: flex;
+    flex-direction: column;
     margin-top: 48px;
   }
 }
@@ -1592,7 +1605,6 @@
 }
 
 .st-cell .st-plate {
-  flex: 1;
   margin-top: 24px;
 }
 

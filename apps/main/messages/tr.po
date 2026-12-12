@@ -1128,11 +1128,6 @@ msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it the
 msgstr "Hesabını silmek Google Play’deki Plus aboneliğini iptal etmez. Oradan iptal et."
 
 #: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
-msgctxt "tTFZyH"
-msgid "Download your data"
-msgstr "Verilerini indir"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
 msgctxt "y8jK2R"
 msgid "A copy of your data"
 msgstr "Verilerinin bir kopyası"
@@ -2862,18 +2857,6 @@ msgid "Why is there no list of lessons yet?"
 msgstr "Derslerin listesini neden henüz göremiyorum?"
 
 #: src/components/catalog-site/course-questions.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.izUP5r"
-msgid "No. It's our estimate from your answers on a practice exam, shown as a range. It tells you where you stand and what to study next, and it isn't an official score."
-msgstr "Hayır. Deneme sınavındaki cevaplarına göre yaptığımız tahmini bir puandır ve aralık olarak gösterilir. Seviyeni ve sırada ne çalışman gerektiğini gösterir; resmi bir puan değildir."
-
-#: src/components/catalog-site/course-questions.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.W6NeCO"
-msgid "Is the estimated score my real score?"
-msgstr "Tahmini puanım gerçek puanım mı?"
-
-#: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
 msgid "At your level. A short test finds what you already know, and your plan skips the lessons below it."
 msgstr "Seviyene uygun. Kısa bir testle zaten bildiklerin belirlenir ve planın, seviyenin altındaki dersleri atlar."
@@ -3014,9 +2997,10 @@ msgid "See where you stand before it counts."
 msgstr "Sınav sonucu belli olmadan önce seviyeni gör."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.coA_xJ"
-msgid "A mock exam timed like the real one gives you an estimated range, overall and for each part."
-msgstr "Gerçek sınavla aynı süreye sahip bir deneme sınavı, genel ve her bölüm için tahmini puan aralığı verir."
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.iqDWW-"
+msgid "Take a timed mock exam. See how you did in each subject and which questions to review."
+msgstr "Süre tutarak deneme sınavına gir. Her branşta nasıl sonuç aldığını ve hangi soruları gözden geçirmen gerektiğini gör."
 
 #. An idea's label on the Exam prep page.
 #: src/components/catalog-site/course-scenes.tsx
@@ -3889,12 +3873,6 @@ msgctxt "marketing.jv5SuO"
 msgid "How atoms bond"
 msgstr "Atomlar nasıl bağ kurar"
 
-#. The title of an example practice exam's result.
-#: src/components/demo/demo-mock.ts
-msgctxt "marketing.33AQNC"
-msgid "Mock exam 2"
-msgstr "2. deneme sınavı"
-
 #. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language, named as the exam names the subject of its own language (in Brazil, “Português”).
 #: src/components/demo/demo-mock.ts
 msgctxt "marketing.exampleMockPartLanguage"
@@ -3906,6 +3884,12 @@ msgstr "Türkçe"
 msgctxt "marketing.dPgwrL"
 msgid "Math"
 msgstr "Matematik"
+
+#. The title of an example practice exam's result.
+#: src/components/demo/demo-mock.ts
+msgctxt "marketing.33AQNC"
+msgid "Mock exam 2"
+msgstr "2. deneme sınavı"
 
 #. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
 #: src/components/demo/demo-percent-story.ts
@@ -4939,9 +4923,9 @@ msgid "Know what to study today."
 msgstr "Bugün ne çalışacağını bil."
 
 #: src/components/marketing/features-index.tsx
-msgctxt "marketing.RO1X7y"
-msgid "Today's lessons in a plan for the SAT."
-msgstr "SAT planındaki bugünün dersleri."
+msgctxt "marketing.TWBLPR"
+msgid "Today's lessons in an exam prep plan."
+msgstr "Sınava hazırlık planındaki bugünün dersleri."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
@@ -5009,20 +4993,23 @@ msgid "See if you're ready before it counts."
 msgstr "İş ciddiye binmeden hazır olup olmadığını gör."
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/pages/mock-exams.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.y83SIe"
-msgid "A mock exam's estimated score, overall and by subject."
-msgstr "Genel ve branşlara göre tahmini deneme sınavı puanı."
+msgctxt "marketing.nIRIdD"
+msgid "A mock exam result with the overall score and a breakdown by subject."
+msgstr "Genel puanı ve branşlara göre dağılımı gösteren bir deneme sınavı sonucu."
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.3u75Ll"
 msgid "A practice call about to start, with what to get across."
 msgstr "Başlamak üzere olan bir pratik sohbeti ve anlatılacaklar."
 
 #: src/components/marketing/features-index.tsx
-msgctxt "marketing.wkNWDd"
-msgid "An essay's next step to improve, with its criteria."
-msgstr "Kompozisyonunu geliştirmek için ölçütleriyle birlikte sıradaki adım."
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.3DMKvs"
+msgid "A passage from an essay and a suggestion for how to back up the argument."
+msgstr "Bir kompozisyondan bir bölüm ve argümanı nasıl destekleyeceğine dair bir öneri."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/any-subject.tsx
@@ -5041,7 +5028,7 @@ msgctxt "marketing.16zY-B"
 msgid "A certificate of completion with the learner's name."
 msgstr "Öğrenenin adının yazdığı bir tamamlama sertifikası."
 
-#. The Features page's headline. <em> marks the one highlighted word or phrase, drawn in the accent color.
+#. The Features page's short headline, also used in the menu. Keep it under 45 characters where possible and put the emphasis on finishing. <em> marks the highlighted phrase.
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0lj9a7"
@@ -5697,9 +5684,9 @@ msgid "The course you finished, and its level"
 msgstr "Tamamladığın kurs ve seviyesi"
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ay2HAp"
-msgid "A certificate of completion for Sam Rivera in Data analysis with SQL, beginner level."
-msgstr "Sam Rivera'nın SQL ile Veri Analizi kursunu başlangıç seviyesinde tamamladığını gösteren sertifika."
+msgctxt "marketing.A0b2cL"
+msgid "A beginner SQL certificate with the learner's name and completion date."
+msgstr "Öğrencinin adının ve tamamlama tarihinin yer aldığı başlangıç düzeyi bir SQL sertifikası."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.VX68z4"
@@ -5720,9 +5707,9 @@ msgid "Finish a level of a language and get its certificate, with what you can d
 msgstr "Bir dil seviyesini tamamla ve o seviyede neler yapabildiğini gösteren sertifikanı al."
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ovRRDG"
-msgid "A verified certificate for Spanish B1, with what the learner can do at that level."
-msgstr "İspanyolca B1 için, o seviyede neler yapabildiğini gösteren doğrulanmış sertifika."
+msgctxt "marketing.D2hT8e"
+msgid "A B1 language certificate with examples of what the learner can do."
+msgstr "Öğrencinin yapabileceklerine dair örnekler içeren B1 düzeyinde bir dil sertifikası."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.zeNCJH"
@@ -5907,9 +5894,9 @@ msgid "Exams"
 msgstr "Sınavlar"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.pIIIkf"
-msgid "Preparing for a language exam? Practice its speaking tasks and see an estimate for each of its criteria."
-msgstr "Bir dil sınavına mı hazırlanıyorsun? Konuşma bölümlerini çalış ve her ölçüt için tahmini puanını gör."
+msgctxt "marketing.Abnz4s"
+msgid "Practice speaking tasks like those on the IELTS and see your estimated band for each criterion."
+msgstr "IELTS'tekilere benzer konuşma sınavı bölümlerini çalış ve her ölçüt için tahmini puanını gör."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.Sm3cGs"
@@ -5927,9 +5914,9 @@ msgid "After a few lessons on a situation, a call puts them to use."
 msgstr "Bir durumla ilgili birkaç dersten sonra yapılan bir sohbet, öğrendiklerini kullanmanı sağlar."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.WpqROQ"
-msgid "Today's lessons in a Spanish plan, with a practice call after them."
-msgstr "İspanyolca planındaki bugünkü dersler ve ardından bir pratik sohbet."
+msgctxt "marketing._zdi0F"
+msgid "Today's language lessons, with a practice call after them."
+msgstr "Bugünün dil dersleri ve sonrasında bir pratik sohbet."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.XgvP-C"
@@ -5942,9 +5929,9 @@ msgid "Can I type instead of speaking?"
 msgstr "Konuşmak yerine yazabilir miyim?"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.vMiJCp"
-msgid "The language you're learning, in the situations you'll be in. Tell us the country, and calls follow how people speak there."
-msgstr "Öğrendiğin dil ve içinde bulunacağın durumlar. Ülkeyi bize söyle; sohbetler oradaki insanların konuşma biçimine uygun olur."
+msgctxt "marketing.UXYdBN"
+msgid "English, Spanish, French, Japanese and more. Tell us where you'll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
+msgstr "İngilizce, İspanyolca, Fransızca, Japonca ve daha fazlası. Dili nerede kullanacağını bize anlat. Londra’da kira hakkında soru sorabilir ya da Mexico City’de bir taksi şoförüne yol tarifi verebilirsin."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.E-fkP4"
@@ -6130,9 +6117,9 @@ msgid "A question on percent change, answered wrong before and right on a later 
 msgstr "Yüzde değişimiyle ilgili bir soru: önce yanlış, başka bir gün doğru cevaplanmış."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.2RhE0Q"
-msgid "The mistakes notebook: three fixed, each with a link to its lesson."
-msgstr "Yanlış defterinde düzeltilen üç soru; her birinin dersine giden bir bağlantısı var."
+msgctxt "marketing.b4wXKy"
+msgid "The mistakes notebook with three mistakes fixed in the same lesson."
+msgstr "Aynı derste düzeltilmiş üç hatanın yer aldığı Yanlış defteri."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.UnGsyI"
@@ -6164,15 +6151,15 @@ msgstr "Deneme sınavında yanlış cevapladıkların."
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.P9ttQw"
-msgid "Every question you got wrong waits in one list, to practice whenever you like."
-msgstr "Yanlış cevapladığın her soru tek bir listede bekler; istediğin zaman pratik yapabilirsin."
+msgctxt "marketing.KlBwpB"
+msgid "Review questions you missed and answers you marked as guesses."
+msgstr "Yanlış cevapladığın soruları ve tahmin olarak işaretlediğin cevapları gözden geçir."
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.PeNHWr"
-msgid "A mock exam's questions to review, each one a question you got wrong."
-msgstr "Deneme sınavında yanlış cevapladığın soruların tekrar listesi."
+msgctxt "marketing.6molyl"
+msgid "Questions to review after a mock exam, including a correct guess."
+msgstr "Doğru çıkan bir tahmin de dahil olmak üzere, deneme sınavından sonra gözden geçirilecek sorular."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.Ub3GSs"
@@ -6206,20 +6193,25 @@ msgid "Mistake review: wrong answers come back until fixed | Zoonk"
 msgstr "Yanlış tekrarı: yanlış cevaplar düzelene kadar yeniden karşına çıkar | Zoonk"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.HPZiQq"
-msgid "Take mock exams timed like the real one and see an estimated score range, a range for each part and the questions to review. Start free."
-msgstr "Gerçek sınavla aynı sürede deneme sınavlarına gir; tahmini puan aralığını, her oturum için puan aralığını ve gözden geçirmen gereken soruları gör. Ücretsiz başla."
+msgctxt "marketing.C8IvP7"
+msgid "Take a timed mock exam and see how you did in each subject, which questions you missed and what to review. Start free."
+msgstr "Süre tutarak deneme sınavına gir; her branşta nasıl sonuç aldığını, hangi soruları yanlış cevapladığını ve neleri gözden geçirmen gerektiğini gör. Ücretsiz başla."
 
-#. The Mock exams page's headline: a practice exam like the real one, taken before the real one. <em> marks the highlighted phrase.
+#. The Mock exams page's headline: a timed practice exam. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.TVpTvt"
-msgid "The real exam, <em>before the real exam.</em>"
-msgstr "Gerçek sınav, <em>gerçek sınavdan önce.</em>"
+msgctxt "marketing.6d8UjK"
+msgid "Practice at <em>exam pace.</em>"
+msgstr "<em>Sınav temposunda</em> çalış."
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.5MZ30r"
-msgid "Your estimated score, as a range"
-msgstr "Tahmini puan aralığın"
+msgctxt "marketing.QyzlAG"
+msgid "Here, each wrong answer cancels out a right one"
+msgstr "Burada her yanlış cevap bir doğru cevabı götürür"
+
+#: src/components/marketing/pages/mock-exams.tsx
+msgctxt "marketing.Qk106e"
+msgid "Your overall result"
+msgstr "Genel sonucun"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.oepwms"
@@ -6227,19 +6219,9 @@ msgid "Your strongest part, and what to work on"
 msgstr "En iyi olduğun oturum ve çalışman gerekenler"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.G2uPA5"
-msgid "Every answer counted"
-msgstr "Her cevap puanlamaya katıldı"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.L0HxlW"
-msgid "A range for each part"
-msgstr "Her oturum için bir aralık"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.tFWXWP"
-msgid "A mock exam's result: an estimated score range, the strongest part and the one to work on, the answers, and a range for each part."
-msgstr "Deneme sınavı sonucu: tahmini puan aralığı, en iyi olduğun ve üzerinde çalışman gereken oturumlar, cevapların ve her oturum için bir aralık."
+msgctxt "marketing.xlnfyE"
+msgid "How you did in each subject"
+msgstr "Her branşta nasıl sonuç aldığın"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.IwR6xI"
@@ -6266,16 +6248,6 @@ msgstr "Derslerinin arasına deneme sınavları eklenir; böylece ilerledikçe d
 msgctxt "marketing.6HmhgV"
 msgid "Today's lessons in an exam plan, with a mock exam after them."
 msgstr "Sınav planındaki bugünün dersleri ve sonrasında bir deneme sınavı."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.gMaMlL"
-msgid "No. It's our estimate from your answers, shown as a range. It isn't an official score."
-msgstr "Hayır. Cevaplarından yola çıkarak yaptığımız tahmini aralık olarak gösteriyoruz. Bu, resmî bir puan değil."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.otvkNL"
-msgid "Is the estimated score official?"
-msgstr "Tahmini puan resmî mi?"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.7K6Y3S"
@@ -6441,9 +6413,9 @@ msgid "What the tutor remembers about a learner: their goals, how they learn bes
 msgstr "Bellek açıkken öğretmenin öğrenci hakkında hatırladıkları: hedefleri, en iyi nasıl öğrendiği ve nelerden hoşlandığı."
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.xaZmqf"
-msgid "No. It's AI, answering from your lesson, your answer and your plan. AI can make mistakes. See one? Tell us and we'll look into it."
-msgstr "Hayır. Bu, dersinden, cevabından ve planından yararlanarak yanıt veren bir yapay zekâ. Yapay zekâ hata yapabilir. Bir hata mı gördün? Bize anlat, inceleyelim."
+msgctxt "marketing.LtMX9f"
+msgid "No. Your personal tutor is the AI study buddy you choose in the app. It uses your lesson, your answer and your plan to help you. AI can make mistakes."
+msgstr "Hayır. Kişisel öğretmenin, uygulamada seçtiğin yapay zekâ destekli ders arkadaşın. Sana yardımcı olmak için dersini, cevabını ve planını kullanır. Yapay zekâ hata yapabilir."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.yjcm6g"
@@ -6470,6 +6442,16 @@ msgstr "<b>Takıldığında çoğu kişi bırakır.</b> Ders kitabı hangi adım
 msgctxt "marketing.7-2iSm"
 msgid "Personal tutor: ask about the exercise you're on | Zoonk"
 msgstr "Kişisel öğretmen: üzerinde çalıştığın alıştırmayla ilgili sor | Zoonk"
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.Jiho5c"
+msgid "No. It shows how you did on the mock exam. Depending on the exam, you'll see how many you got right, the points you earned or an estimated range."
+msgstr "Hayır. Deneme sınavında nasıl yaptığını gösterir. Sınava göre kaç doğru yaptığını, kazandığın puanları ya da tahmini bir aralığı görürsün."
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.vxezeO"
+msgid "Is my mock exam score official?"
+msgstr "Deneme sınavı puanım resmî mi?"
 
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.EIuoJH"
@@ -6733,9 +6715,9 @@ msgid "Answer it from memory"
 msgstr "Hafızandan cevapla"
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.guP7I1"
-msgid "Today's lessons in a plan on percentages, with a review among them."
-msgstr "Aralarında tekrar olan, yüzdeler üzerine bir plandaki bugünün dersleri."
+msgctxt "marketing.YrOGMb"
+msgid "Today's lessons in an exam prep plan, with a review among them."
+msgstr "Sınava hazırlık planındaki bugünün dersleri ve aralarındaki bir tekrar."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.lrKA2O"
@@ -6774,9 +6756,10 @@ msgid "Learning a language? The words and grammar you learned come back the same
 msgstr "Dil mi öğreniyorsun? Öğrendiğin kelimeler ve dil bilgisi de aynı şekilde tekrar karşına çıkar."
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.t00zUa"
-msgid "A Spanish lesson set in a taxi, asking what you'd answer the driver."
-msgstr "Taksicide geçen, sürücüye ne cevap vereceğini soran bir İspanyolca dersi."
+#: src/components/marketing/solutions/language-learning.tsx
+msgctxt "marketing.WtTAWx"
+msgid "A taxi driver asks where to go, with three replies to choose from."
+msgstr "Bir taksi şoförü nereye gitmek istediğini soruyor; seçebileceğin üç cevap var."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FaDC9F"
@@ -7015,11 +6998,6 @@ msgid "How to fix it, with an example"
 msgstr "Bir örnekle nasıl düzelteceğin"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.n71ggE"
-msgid "An essay's result: the next step, quoted from the essay, and a level for each criterion."
-msgstr "Bir kompozisyonun sonucu: sıradaki adım, kompozisyondan alıntı ve her ölçüt için bir düzey."
-
-#: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.nscl5l"
 msgid "One criterion's comment: say where the essay is going, with the learner's sentence and an example."
 msgstr "Bir ölçüte dair yorum: öğrencinin cümlesi ve bir örnekle kompozisyonun nasıl ilerlediği."
@@ -7036,9 +7014,9 @@ msgid "Criteria"
 msgstr "Ölçütler"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.NeRG3M"
-msgid "Your essay is read the way your exam reads it, criterion by criterion, from your own sentences."
-msgstr "Kompozisyonun, sınavının değerlendirdiği gibi, kendi cümlelerinden yola çıkılarak ölçüt ölçüt değerlendirilir."
+msgctxt "marketing.lGXZAj"
+msgid "The criteria depend on the exam. In this example, see how to back up an argument with evidence."
+msgstr "Ölçütler sınava göre değişir. Bu örnekte, bir görüşü kanıtlarla nasıl destekleyeceğini gör."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.aQ5oQp"
@@ -7079,6 +7057,11 @@ msgstr "Hayır. Bu, üzerinde çalışman gereken konuları göstermek için sı
 msgctxt "marketing.aAzhBR"
 msgid "Is the score official?"
 msgstr "Puan resmî mi?"
+
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.MwT92v"
+msgid "You don't need a subscription for feedback on essays in your study plan."
+msgstr "Çalışma planındaki kompozisyonlar için geri bildirim almak üzere pakete ihtiyacın yok."
 
 #. The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -7251,11 +7234,6 @@ msgstr "Bir işletmenin ilk müşterilerini nereden bulduğunu gösteren grafiğ
 msgctxt "marketing.e8-hVg"
 msgid "One step at a time, with examples from businesses like yours and answers about your own."
 msgstr "Kendi işin gibi işletmelerden örneklerle, adım adım ilerle ve kendi işinle ilgili cevaplar al."
-
-#: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.fSzPGg"
-msgid "A practice call in Spanish about to start, with what to get across."
-msgstr "Ne anlatacağını gösteren notla, başlamak üzere olan İspanyolca sohbet pratiği."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.xRBSzr"
@@ -7558,9 +7536,9 @@ msgid "A speaking task's estimated band for each criterion."
 msgstr "Bir konuşma bölümünün her ölçüt için tahmini puanı."
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.YB0o86"
-msgid "Your exam's speaking tasks, out loud"
-msgstr "Sınavındaki konuşma bölümlerini sesli çalış"
+msgctxt "marketing.8NLGqu"
+msgid "Speaking tasks for language exams"
+msgstr "Dil sınavları için konuşma sınavı bölümleri"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.bfEXz9"
@@ -7610,11 +7588,6 @@ msgstr "Yüzde değişimini üç adımda bulan çözümlü bir örnek."
 msgctxt "marketing.MlLVai"
 msgid "A practice question on percent change, with three answers to choose from."
 msgstr "Yüzde değişimiyle ilgili, üç cevap seçeneği olan bir alıştırma sorusu."
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MR-WWw"
-msgid "A full mock exam with the real sections and clock gives you an estimated score, overall and for each part."
-msgstr "Gerçek oturumları ve süre sınırı olan tam bir deneme sınavı, genel puanını ve her bölümün puanını tahmin ediyor."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.6cLwaP"
@@ -7821,11 +7794,6 @@ msgstr "Durumlar"
 msgctxt "marketing.VulgFb"
 msgid "Tell us why you're learning. Lessons put you in those situations and show what people there would say."
 msgstr "Neden öğrendiğini bize anlat. Dersler seni bu durumların içine sokar ve oradaki insanların neler söyleyeceğini gösterir."
-
-#: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.WtTAWx"
-msgid "A taxi driver asks where to go, with three replies to choose from."
-msgstr "Bir taksi şoförü nereye gitmek istediğini soruyor; seçebileceğin üç cevap var."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.6AFmGv"

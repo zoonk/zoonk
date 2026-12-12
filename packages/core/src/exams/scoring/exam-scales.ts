@@ -1,5 +1,6 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { detectLanguageExam } from "../language-exam";
+import { type MockTotal } from "../mocks/mock-view-contract";
 
 export const EXAM_SCALES = ["ap", "sat", "toefl"] as const;
 
@@ -106,6 +107,7 @@ export function percentToExamScale({
 }
 
 export type ScoreScale = {
+  table?: { scores: number[]; year: number };
   fromPercent: ((percent: number) => number) | null;
   max: number;
   min: number;
@@ -135,6 +137,7 @@ export function getScoreScale({
       name: notice.name,
       passScore: notice.passScore,
       step: notice.step,
+      table: notice.table,
     };
   }
 
@@ -150,20 +153,48 @@ export function getScoreScale({
 
 export function toScaleScore({
   scale,
-  share,
+  total,
+  year,
 }: {
   scale: ScoreScale;
-  share: number;
-}): number | null {
+  total: MockTotal | null;
+  year: number | null;
+}): { score: number | null; range?: { high: number; low: number } } {
+  if (!total) {
+    return { score: null };
+  }
+
+  const midpoint = (total.low + total.high) / 2;
+
+  if (scale.table) {
+    const { scores } = scale.table;
+
+    if (scale.table.year !== year || scores.length !== total.max + 1) {
+      return { score: null };
+    }
+
+    const low = scores[Math.round(total.low)];
+    const high = scores[Math.round(total.high)];
+
+    if (low === undefined || high === undefined) {
+      return { score: null };
+    }
+
+    return {
+      score: scores[Math.round(midpoint)] ?? null,
+      ...(high !== low && { range: { high, low } }),
+    };
+  }
+
   if (!scale.fromPercent) {
-    return null;
+    return { score: null };
   }
 
   const PERCENT = 100;
-  const value = scale.fromPercent(share * PERCENT);
+  const value = scale.fromPercent((Math.max(0, midpoint) / total.max) * PERCENT);
   const stepped = scale.step ? Math.round(value / scale.step) * scale.step : Math.round(value);
 
-  return Math.min(scale.max, Math.max(scale.min, stepped));
+  return { score: Math.min(scale.max, Math.max(scale.min, stepped)) };
 }
 
 export function isOnExamScale({ scale, score }: { scale: ExamScale; score: number }): boolean {

@@ -2,6 +2,7 @@
 
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
+import { niceTicks } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-canvas";
@@ -10,6 +11,7 @@ import { ActivityModelSliders } from "../_components/activity-model-sliders";
 import { ActivityOutputReadouts } from "../_components/activity-output-readouts";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { type ModelValues } from "../_utils/formula-model";
+import { tickLabels } from "../_utils/plot-ticks";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaModelDescription } from "./formula-model-description";
 import { FormulaModelEvents, FormulaModelLegend } from "./formula-model-events";
@@ -25,6 +27,8 @@ import {
 type FormulaModelProps = ActivityRendererProps<"formulaModel">;
 type Content = FormulaModelProps["content"];
 type Fields = Content["fields"];
+
+const THUMB_RADIUS = 14;
 
 function chartedOutput({ check, fields }: Content): Output | undefined {
   const asked = check.kind === "interaction" ? undefined : check.output;
@@ -108,6 +112,14 @@ function FormulaModelBoard({
 
   const view = modelView({ axis, charted, content, events, outputAt, sliders });
 
+  const ticks = niceTicks(view.yDomain, 3);
+
+  const labels = tickLabels({
+    format: (value, isShort) => format(value, { compact: isShort, unit: charted.unit }),
+    ticks,
+  });
+
+  const axisLabels = { format: labels.format, left: labels.room, right: THUMB_RADIUS, ticks };
   const readouts = useModelReadouts({ charted, formatOutput, view });
 
   return (
@@ -147,7 +159,7 @@ function FormulaModelBoard({
                 })
               : null
           }
-          formatTick={(value, isShort) => format(value, { compact: isShort, unit: charted.unit })}
+          axisLabels={axisLabels}
           formatX={formatX}
           x={view.x}
           xDomain={[axis.min, axis.max]}
@@ -170,6 +182,7 @@ function FormulaModelBoard({
       </div>
 
       <ActivityModelSliders
+        plot={{ left: axisLabels.left, name: axis.name, right: axisLabels.right }}
         disabled={isChecked}
         onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
         output={{ label: charted.label, value: formatOutput(charted, view.chartedNow) }}

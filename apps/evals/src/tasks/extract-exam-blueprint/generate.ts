@@ -88,10 +88,11 @@ function checkPassages({
   return { found: found.length, total: passages.length };
 }
 
-type EvalDocumentSource = { sourceId: string; text: string | null };
+type EvalDocumentSource = { official: boolean; sourceId: string; text: string | null };
 
 function toSources(documents: ResearchDocument[]): EvalDocumentSource[] {
   return documents.map((document, index) => ({
+    official: document.url !== null,
     sourceId: `document-${index + 1}`,
     text: document.text,
   }));
@@ -99,15 +100,17 @@ function toSources(documents: ResearchDocument[]): EvalDocumentSource[] {
 
 async function keepCheckedFacts({
   documents,
+  exam,
   extraction,
   material,
 }: {
   documents: ResearchDocument[];
+  exam: string;
   extraction: BlueprintExtraction;
   material: boolean;
 }): Promise<Pick<ExtractionEvalOutput, "check" | "kept">> {
   const extractionDocuments = toSources(documents);
-  const facts = listBlueprintFacts({ documents: extractionDocuments, extraction, material });
+  const facts = listBlueprintFacts({ documents: extractionDocuments, exam, extraction, material });
   const cited = toCitedFacts(facts);
 
   const checks = await Promise.all(
@@ -162,7 +165,7 @@ async function readChecked({
   // The app runs these checks in a later step, so they're spent here but aren't the reading's cost.
   const [kept, findings] = await meterAsExtra(() =>
     Promise.all([
-      keepCheckedFacts({ documents, extraction: checked, material }),
+      keepCheckedFacts({ documents, exam: input.exam, extraction: checked, material }),
       material
         ? null
         : checkExamReading({

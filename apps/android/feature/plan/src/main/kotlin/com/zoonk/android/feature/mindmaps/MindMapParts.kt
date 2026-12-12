@@ -73,23 +73,23 @@ import com.zoonk.api.models.MindMapOutline
 import java.io.OutputStream
 import java.util.UUID
 
-/** A map's picture through the session the screen shows; [original] decodes it whole, for zooming; [onLoaded] once it shows. */
+/** A map's picture through the session the screen shows; [thumbnailUrl] keeps the row's picture in view while the original loads; [onLoaded] once it shows. */
 @Composable
 internal fun MapPicture(
     url: String,
     contentDescription: String?,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
-    original: Boolean = false,
+    thumbnailUrl: String? = null,
     onLoaded: () -> Unit = {},
 ) {
     val pictures = LocalPrivatePictures.current ?: return
     val context = LocalContext.current
     val request =
-        remember(url, pictures.session, original) {
+        remember(url, thumbnailUrl, pictures) {
             pictures.images
-                .request(context, url, pictures.session)
-                .let { if (original) it.newBuilder().size(Size.ORIGINAL).build() else it }
+                .request(context, url, pictures.session, thumbnailUrl)
+                .let { if (thumbnailUrl != null) it.newBuilder().size(Size.ORIGINAL).build() else it }
         }
 
     AsyncImage(

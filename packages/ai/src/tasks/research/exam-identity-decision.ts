@@ -8,10 +8,10 @@ import { formatExamIdentityInput } from "./exam-identity-input";
 const MIN_PROBABILITY = 0.6;
 
 /**
- * At this cutoff on 24 cases × 3 runs (11 Dec 2026), Decider Flash V1.3 and Mammoth got all 72 pairs
- * right (EN 15/15, PT 45/45) at $0.0076 and $0.0781 per 1k decisions; Flash V1.2 missed 3 of 33 of
- * the same exam and took up to 3 s. Jev took a stored exam with no phase for the first phase (8 Nov
- * 2026).
+ * At this cutoff on 29 cases × 3 runs (12 Dec 2026), Decider Flash V1.3 and Mammoth got all 87 pairs
+ * right at $0.0083 and $0.0851 per 1k decisions, the same exam stored as "ZZ" and under its
+ * organizer's country included; Flash V1.2 missed 3 of 33 of the same exam and took up to 3 s (11
+ * Dec 2026). Jev took a stored exam with no phase for the first phase (8 Nov 2026).
  */
 const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.3";
 const FALLBACK_EVALUATION_MODEL = "baseten/mammoth-1";

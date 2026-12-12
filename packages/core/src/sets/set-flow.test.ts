@@ -1,8 +1,11 @@
 import { prisma } from "@zoonk/db";
+import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
+import { itemFixture, itemSetFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
+import { getStudyBlock } from "../sessions/get-study-block";
 import { getStudyBlockStory } from "../sessions/get-study-block-story";
 import { expectSet, playBlock, playLesson, readSetId, startedStop } from "./_test-utils/play-stop";
 import {
@@ -62,6 +65,19 @@ describe("a set's closing practice", () => {
       });
     }
 
+    const visual = brazilRegionsMapFixture();
+
+    const map = await itemSetFixture({
+      content: { source: null, text: null, title: visual.title, visual },
+      kind: "chart",
+    });
+
+    const [, kept] = await Promise.all(
+      [3, 4, 6].map((index, setPosition) =>
+        itemFixture({ setId: map.id, setPosition, skillId: pick(skills, index).id }),
+      ),
+    );
+
     const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: "practice" });
 
     if (opening.kind !== "session" || !opening.blockId) {
@@ -72,7 +88,7 @@ describe("a set's closing practice", () => {
       where: { id: opening.blockId },
     });
 
-    const taught = new Set(skills.slice(3, 6).map((skill) => skill.id));
+    const taught = new Set(skills.slice(4, 6).map((skill) => skill.id));
 
     const asked = await prisma.item.findMany({
       where: { id: { in: getBlockItemIds(readBlockPayload(block)) } },
@@ -81,6 +97,13 @@ describe("a set's closing practice", () => {
     expect(block).toMatchObject({ kind: "practice", status: "active" });
     expect(stop).toMatchObject({ kind: "practice", questions: 6, status: "active" });
     expect(asked).toHaveLength(6);
+
+    const detail = await getStudyBlock({ blockId: block.id, sessionId: block.sessionId });
+
+    expect(
+      detail.status === "ready" && detail.detail.questions.filter((question) => question.set),
+    ).toMatchObject([{ itemId: kept?.id, set: { count: 1, id: map.id, position: 0, visual } }]);
+
     expect(asked.every((item) => taught.has(item.skillId))).toBe(true);
 
     const { completion } = await playBlock({

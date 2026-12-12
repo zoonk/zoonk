@@ -105,6 +105,7 @@
   "tutor_offer_plus_subscribed": "924f15d524920d8242a092ff28633b165f19374ed7ef0be02c25628c0e0ef3be",
   "tutor_offer_practice": "60342d1725fcbd5d24d0f8c66b4c65753da324a936ae9e358ca556b3599065f6",
   "tutor_offer_pronunciation": "b5ddd4a92d41ac0ddfb3b6e2fc98d5a6aa1cf1bd068d6fa8be78c289fa5d28b2",
+  "tutor_offer_simpler": "428a73c89213fefdfc9782316d3226519de553aeaa4877576a68945566951f5a",
   "tutor_offer_start_goal": "7bae86fc623c8db9fcb525fa9dfe5aca54a915065c3aff8a0a7512774ede030b",
   "tutor_offer_stats": "f52f3730929dc1e166cb155dda2ac911665c20de43cf1027b42b6780f8d32288",
   "tutor_offer_stats_description": "3f03957ac6b1eac2d97c02cffe13beaa6b0afe7a6db6f94e6a492264bb8efd9a",
@@ -156,6 +157,8 @@
     <string name="tutor_ask">%1$s ile konuş</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">Yardım iste</string>
+    <!-- What the dot on the lesson Ask button offers after two misses. -->
+    <string name="tutor_offer_simpler">%1$s bunu sana başka bir şekilde açıklayabilir.</string>
     <string name="tutor_ask_chapter">%1$s ile bu ünite hakkında konuş</string>
     <string name="tutor_ask_mock">%1$s ile bu deneme sınavı hakkında konuş</string>
     <string name="tutor_ask_plan">Planın hakkında %1$s ile konuş</string>

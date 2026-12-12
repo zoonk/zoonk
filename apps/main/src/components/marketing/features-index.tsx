@@ -120,7 +120,7 @@ async function PlanGroup({ names, word }: { names: Names; word: string }) {
     <Group id="plan" line={t("Know what to study today.")} word={word}>
       <ScreenCell
         {...common}
-        alt={t("Today's lessons in a plan for the SAT.")}
+        alt={t("Today's lessons in an exam prep plan.")}
         plate="featuresPlan"
         slug="study-plan"
       />
@@ -209,7 +209,7 @@ async function PracticeGroup({ names, word }: { names: Names; word: string }) {
     <Group id="practice" line={t("See if you're ready before it counts.")} word={word}>
       <ScreenCell
         {...common}
-        alt={t("A mock exam's estimated score, overall and by subject.")}
+        alt={t("A mock exam result with the overall score and a breakdown by subject.")}
         plate="featuresMock"
         slug="mock-exams"
       />
@@ -221,7 +221,7 @@ async function PracticeGroup({ names, word }: { names: Names; word: string }) {
       />
       <ScreenCell
         {...common}
-        alt={t("An essay's next step to improve, with its criteria.")}
+        alt={t("A passage from an essay and a suggestion for how to back up the argument.")}
         plate="featuresWriting"
         slug="writing-feedback"
       />
@@ -288,7 +288,7 @@ export async function FeaturesIndexPage() {
         name={t("Features")}
         title={t.rich({
           description:
-            "The Features page's headline. <em> marks the one highlighted word or phrase, drawn in the accent color.",
+            "The Features page's short headline, also used in the menu. Keep it under 45 characters where possible and put the emphasis on finishing. <em> marks the highlighted phrase.",
           message: "Everything it takes to <em>finish</em> what you start.",
           values: { em },
         })}

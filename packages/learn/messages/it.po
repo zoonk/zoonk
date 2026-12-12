@@ -332,17 +332,17 @@ msgid "Start"
 msgstr "Inizia"
 
 #: src/_components/download-row.tsx
-msgctxt "owirfw"
-msgid "We couldn't prepare the download. Try again."
-msgstr "Non siamo riusciti a preparare il file da scaricare. Riprova."
-
-#: src/_components/download-row.tsx
 #: src/certificates/certificate-page.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "Scarica"
+
+#: src/_components/download-row.tsx
+msgctxt "owirfw"
+msgid "We couldn't prepare the download. Try again."
+msgstr "Non siamo riusciti a preparare il file da scaricare. Riprova."
 
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
@@ -3112,6 +3112,7 @@ msgstr "{count, plural, one {Esercitazione prevista ogni # lezione del tuo piano
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mind-maps/mind-map-row.tsx
+#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "Apri"
@@ -3764,7 +3765,6 @@ msgid "From {min} to {max}."
 msgstr "Da {min} a {max}."
 
 #: src/exam/exam-scoring-section.tsx
-#: src/mock/mock-notes.tsx
 msgctxt "jTfOXz"
 msgid "To pass: {score} or more."
 msgstr "Per superare l’esame: almeno {score}."
@@ -3821,9 +3821,10 @@ msgid "Mock exam {number}"
 msgstr "Simulazione {number}"
 
 #: src/exam/mock-columns.tsx
-msgctxt "FY0BTG"
-msgid "Continue {mock}: {answered, number} of {questions, number} answered"
-msgstr "Continua {mock}: {answered, number} risposte date su {questions, number}"
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr "{answered, number} su {total, number} con risposta"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -5103,6 +5104,7 @@ msgstr "{count, plural, one {In base alla tua ultima simulazione} other {In base
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-score.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -5255,6 +5257,8 @@ msgid "Write"
 msgstr "Scrivi"
 
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Test oggettivo"
@@ -5620,6 +5624,7 @@ msgid "Check that a microphone is connected and no other app is using it, or do 
 msgstr "Controlla che ci sia un microfono collegato e che nessun’altra app lo stia usando, oppure partecipa alla conversazione scrivendo."
 
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "LonDf3"
 msgid "We can't use your microphone"
 msgstr "Non riusciamo a usare il tuo microfono"
@@ -6816,11 +6821,6 @@ msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "Non abbiamo sentito tutta la frase. Riprova."
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "5wuUzr"
-msgid "We can't use your microphone, so skip this sentence."
-msgstr "Non possiamo usare il microfono, quindi salta questa frase."
-
 #. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "JpnnKo"
@@ -6857,11 +6857,6 @@ msgstr "Ascolta"
 msgctxt "BvZ66J"
 msgid "Slowly"
 msgstr "Lentamente"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "ZuxJ26"
-msgid "Hear the sentence again"
-msgstr "Ascolta di nuovo la frase"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"
@@ -8164,6 +8159,7 @@ msgstr "L’intero esame o una materia"
 
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-result-points.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "Esame completo"
@@ -8520,6 +8516,7 @@ msgid "Blank answers count as wrong."
 msgstr "Le risposte in bianco contano come errori."
 
 #: src/mock/mock-result-breakdown.tsx
+#: src/mock/mock-result-details.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "3YnSzO"
@@ -8679,6 +8676,7 @@ msgid "Doesn't count toward the total"
 msgstr "Non conta per il totale"
 
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "Totale delle prove oggettive"
@@ -11720,11 +11718,6 @@ msgid "Not yet, and that's fine"
 msgstr "Non ancora, e va bene così"
 
 #: src/questions/test-out-run.tsx
-msgctxt "xQamGP"
-msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} su {total, number} con risposta"
-
-#: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
 msgstr "{correct, number} risposte corrette"
@@ -11756,17 +11749,17 @@ msgctxt "REceTa"
 msgid "Daily push reminder"
 msgstr "Promemoria giornaliero"
 
-#. Under the time a study reminder goes out: how often it does.
-#: src/reminders/reminder-schedule.tsx
-msgctxt "1ooK0d"
-msgid "Every day"
-msgstr "Ogni giorno"
-
 #. The time of day a study reminder goes out, not an amount of time
 #: src/reminders/reminder-schedule.tsx
 msgctxt "studyReminderTime"
 msgid "Time"
 msgstr "Orario"
+
+#. Under the time a study reminder goes out: how often it does.
+#: src/reminders/reminder-schedule.tsx
+msgctxt "1ooK0d"
+msgid "Every day"
+msgstr "Ogni giorno"
 
 #: src/reminders/reminders-screen.tsx
 msgctxt "ZZS4vO"

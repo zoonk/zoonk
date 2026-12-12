@@ -77,7 +77,7 @@ function toMemberEntries({
   });
 }
 
-async function loadAreaTitles({
+export async function loadAreaTitles({
   entries,
   from,
   items,

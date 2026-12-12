@@ -27,19 +27,6 @@ model AnonymousMockAnswer {
   @@map("anonymous_mock_answers")
 }
 
-/// Unused.
-model AnonymousLessonPace {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  lessonId  String   @map("lesson_id") @db.Uuid
-  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  localDate DateTime @map("local_date") @db.Date
-  seconds   Int
-
-  @@index([localDate])
-  @@map("anonymous_lesson_paces")
-  @@ignore
-}
-
 /// One level test's answers, kept from its first answer so the daily check sees abandoned tests too.
 /// `questions` holds each answered question as asked, since a check can remove it from the bank.
 model AnonymousLevelTest {

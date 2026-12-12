@@ -175,7 +175,6 @@ model Lesson {
   questionThreads        LessonQuestionThread[]
   reviewFlags            ContentReviewFlag[]
   qualityDecisions       LessonQualityDecision[]
-  anonymousPaces         AnonymousLessonPace[]   @ignore
   sources                LessonSource[]
   dataTables             LessonDataTable[]
 
