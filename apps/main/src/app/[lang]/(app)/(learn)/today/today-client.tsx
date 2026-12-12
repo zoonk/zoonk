@@ -20,6 +20,7 @@ import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { getMenu } from "@/lib/menu";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
+import { getLessonAgainHref } from "@/lib/public/public-hrefs";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { getStopLessonHref } from "@/lib/session/stop-lesson-href";
 import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
@@ -245,6 +246,7 @@ export function TodayClient({
 
             return reply?.status === "applied";
           },
+          lessonAgainHref: (lessonId) => getLessonAgainHref({ lessonId, origin: "/today" }),
           lessonsHref: "/lessons",
           missionLinks,
           mistakesHref: "/mistakes",

@@ -42,6 +42,7 @@ export type TodayActions = {
   examHref: string;
   /** After the exam's day: goes on with the lessons left. */
   keepStudying: () => Promise<boolean>;
+  lessonAgainHref: (lessonId: string) => string;
   lessonsHref: string;
   missionLinks: MissionLinks;
   mistakesHref: string;

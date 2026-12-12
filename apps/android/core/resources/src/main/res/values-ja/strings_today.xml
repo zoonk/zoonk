@@ -45,6 +45,7 @@
   "today_start_goal": "67a640ecd2a6440eb169ed59de227364f085fbe3f97907cbf2684b1161850009",
   "today_start_session": "0c42b57bcfea28fdaa0863ada6c5bbadf42d938446a1a1083079a53018ff444f",
   "today_step_being_written": "db3aafd5bfe59d3a372d0df8adda51404ccb526bc10ecf5fe9a88dd6883b20c3",
+  "today_step_counts_toward_mission": "5b0348a95a259bd5616f6d43fafd8d89554e8a19efeaf590eca89303d9674e74",
   "today_step_done": "90d9d386e7e18b5c6778264cc6c389e26dfd3249b760eccb1e1fdedbc6e983e3",
   "today_step_locked": "bc9b3c103472a77b19f261f401680f0720ecf4c6f725096e8c174488770da405",
   "today_step_more_options": "0973403ec5001b6a650428102eae5f2ad0773584778f60b69ebfd8f6af1b2ed3",
@@ -81,6 +82,7 @@
     <string name="today_step_skipped">スキップ</string>
     <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
     <string name="today_step_locked">無料レッスンが戻るまでロック中</string>
+    <string name="today_step_counts_toward_mission">ミッションの達成にカウントされます</string>
     <string name="today_step_being_written">準備しています…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">始める</string>

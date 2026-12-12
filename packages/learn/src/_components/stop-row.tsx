@@ -5,7 +5,7 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { Loader2Icon, LockIcon } from "lucide-react";
+import { ListChecksIcon, Loader2Icon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useFormatDuration } from "../_utils/time-format";
@@ -43,7 +43,7 @@ const BUSY_ONLY_CLASS = "hidden group-has-[[data-slot=stop-open][aria-busy=true]
 
 /** What a press on the row does: a page to open, or a start that resolves to false only for a failure to show. */
 export type StopOpen =
-  | { href: string; lessonWritten?: boolean }
+  | { href: string; lessonWritten?: boolean; prefetch?: false }
   | { start: () => Promise<boolean> };
 
 export function StopRows({ className, ...props }: React.ComponentProps<"ol">) {
@@ -154,6 +154,7 @@ function Open({ children, open }: { children: React.ReactNode; open: StopOpen | 
       data-slot="stop-open"
       href={open.href}
       lessonWritten={open.lessonWritten}
+      prefetch={open.prefetch}
     >
       {children}
     </LearnLink>
@@ -194,7 +195,10 @@ function StopValue({ isTile, locked, stop }: { isTile: boolean; locked: boolean;
   );
 }
 
-function StopName({ isTile, locked, stop }: { isTile: boolean; locked: boolean; stop: GoalStop }) {
+type StopDisplay = { isTile: boolean; locked: boolean; mission: boolean; stop: GoalStop };
+
+function StopName({ isTile, locked, mission, stop }: StopDisplay) {
+  const t = useExtracted();
   const title = useStopTitle();
   const statusText = useStatusText();
 
@@ -208,6 +212,7 @@ function StopName({ isTile, locked, stop }: { isTile: boolean; locked: boolean; 
     >
       {title(stop)}
       <span className="sr-only">{statusText({ locked, stop })}</span>
+      {mission && <span className="sr-only">{t(", counts toward a mission")}</span>}
     </span>
   );
 }
@@ -247,10 +252,9 @@ function TileDetail({ stop }: { stop: GoalStop }) {
 }
 
 type StopLineProps = {
-  /** The row's own control, such as its menu, at the row's end. */
-  end?: React.ReactNode;
   /** A lesson past the free ones. */
   locked?: boolean;
+  mission?: boolean;
   /** Left out, the row can't be pressed. */
   open?: StopOpen;
   stop: GoalStop;
@@ -258,12 +262,14 @@ type StopLineProps = {
 
 /** On the tile, whose title can wrap over its line, everything sits on the title's first line. */
 function StopLine({
-  end,
   isTile,
   locked = false,
+  mission: countsTowardMission = false,
   open,
   stop,
 }: StopLineProps & { isTile: boolean }) {
+  const mission = countsTowardMission && !isOver(stop);
+
   return (
     <>
       <span className={cn("flex w-4 shrink-0 items-center justify-center", isTile ? "h-6" : "h-5")}>
@@ -271,11 +277,15 @@ function StopLine({
       </span>
       <span className={cn(TITLE_ROW_CLASS, "flex-1", isTile && "items-start")}>
         <Open open={open}>
-          <StopName isTile={isTile} locked={locked} stop={stop} />
+          <StopName isTile={isTile} locked={locked} mission={mission} stop={stop} />
         </Open>
-        <StopValue isTile={isTile} locked={locked} stop={stop} />
+        <span
+          className={mission ? cn("flex items-center gap-1.5", isTile ? "h-6" : "h-5") : "contents"}
+        >
+          {mission && <ListChecksIcon aria-hidden="true" className="text-brain size-3.5" />}
+          <StopValue isTile={isTile} locked={locked} stop={stop} />
+        </span>
       </span>
-      {end && <span className="relative z-1 -my-3 flex shrink-0 items-center">{end}</span>}
     </>
   );
 }
@@ -285,15 +295,7 @@ function StopLine({
  * muted title. `current` is the stop that comes next: the large tile a screen leads with, or the
  * highlighted row of a list beside the stop itself.
  */
-export function StopRow({
-  children,
-  current,
-  ...line
-}: StopLineProps & {
-  /** More on the tile, under its line, such as a test that can replace the lesson. */
-  children?: React.ReactNode;
-  current?: "row" | "tile";
-}) {
+export function StopRow({ current, ...line }: StopLineProps & { current?: "row" | "tile" }) {
   const { open, stop } = line;
 
   if (current === "tile") {
@@ -309,7 +311,6 @@ export function StopRow({
           <StopLine isTile {...line} />
         </div>
         <TileDetail stop={stop} />
-        {children && <div className="relative z-1 ps-7 empty:hidden">{children}</div>}
       </li>
     );
   }
