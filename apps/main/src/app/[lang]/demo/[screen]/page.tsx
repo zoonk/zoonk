@@ -96,6 +96,7 @@ const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
   "certificate",
   "memory",
   "mindMaps",
+  "notebook",
   "tutor",
   "understood",
 ]);

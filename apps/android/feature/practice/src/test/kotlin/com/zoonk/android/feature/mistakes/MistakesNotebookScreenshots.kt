@@ -25,7 +25,9 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalMistakePattern
+import com.zoonk.api.models.MistakeCause
 import com.zoonk.api.models.MistakeList
+import com.zoonk.api.models.MistakeStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,6 +41,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.util.UUID
+import kotlin.time.Instant
 
 /**
  * Review screenshots of the mistakes notebook, written only on demand:
@@ -162,6 +165,13 @@ class MistakesNotebookScreenshots {
             "pagination":{"hasMore":false,"nextCursor":null},"trueFalseLabels":"trueFalse"}""",
         )
 
+    private val fixed =
+        history.data.single().copy(
+            cause = MistakeCause.TRAP,
+            status = MistakeStatus.FIXED,
+            fixedAt = Instant.parse("2026-11-03T12:00:00Z"),
+        )
+
     private val pattern: GoalMistakePattern =
         ApiJson.decodeFromString(
             GoalMistakePattern.serializer(),
@@ -184,7 +194,11 @@ class MistakesNotebookScreenshots {
                     key: NotebookKey,
                     cursor: String?,
                     timeZone: String,
-                ) = if (page == history && key.tab != NotebookTab.Unavailable) page.copy(`data` = emptyList()) else page
+                ) = when {
+                    key.tab == NotebookTab.Fixed -> page.copy(`data` = listOf(fixed))
+                    page == history && key.tab == NotebookTab.Open -> page.copy(`data` = emptyList())
+                    else -> page
+                }
 
                 override suspend fun openLesson(
                     session: AuthenticatedSession,
