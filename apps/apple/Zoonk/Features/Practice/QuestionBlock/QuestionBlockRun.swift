@@ -48,7 +48,11 @@ struct LiveQuestionBlockClient: QuestionBlockClient {
 /// Failures read as failed with a retry, never as stuck.
 @MainActor
 @Observable
-final class QuestionBlockRun {
+final class QuestionBlockRun: Equatable {
+  nonisolated static func == (lhs: QuestionBlockRun, rhs: QuestionBlockRun) -> Bool {
+    lhs === rhs
+  }
+
   private(set) var state: QuestionBlockState
   let detail: QuestionBlockDetail
   /// The answer Check would send for the question in view; nil until complete.

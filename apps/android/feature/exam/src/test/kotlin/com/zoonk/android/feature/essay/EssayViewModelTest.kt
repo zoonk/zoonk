@@ -73,7 +73,8 @@ class EssayViewModelTest {
         // The app's scope runs in the test's time, unlike background work, so what a save waits on runs before the test reads it.
         private val app = CoroutineScope(SupervisorJob() + dispatcher)
         private val drafts = DraftStore(folder.newFolder(), app, io = dispatcher)
-        val store = EssayStore(api, AppCache(FakeSession(session), app), drafts) { "UTC" }
+        val sessions = FakeSession(session)
+        val store = EssayStore(api, AppCache(sessions, app), drafts) { "UTC" }
         val kept = store.keptText(session, ESSAY_BLOCK)
 
         init {
@@ -267,6 +268,19 @@ class EssayViewModelTest {
             runCurrent()
 
             assertEquals("Unsaved in the second editor", device.keptOnDisk()?.text)
+        }
+
+    @Test
+    fun leavingAnEditorNeverSendsItsDraftAsTheNextLearner() =
+        runTest(dispatcher) {
+            val device = Device(this, FakeEssayApi())
+            val viewModel = with(device) { open() }
+            type(viewModel, "First learner.")
+            viewModel.onStop()
+            device.sessions.session = AuthenticatedSession("next", "next-token", "next-local")
+            advanceUntilIdle()
+
+            assertEquals(emptyList<Any>(), device.api.saved)
         }
 
     @Test

@@ -84,7 +84,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -100,7 +99,6 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -493,12 +491,9 @@ class LessonPlayerViewModel(
             }
         clock = LessonClock(input, ClockSend.Sending)
         clockSends.launch(start = CoroutineStart.UNDISPATCHED) {
-            // The exit pause must outlive the navigation entry that clears this ViewModel.
             val result =
-                withContext(NonCancellable) {
-                    cache.mutate(shows = null) { current ->
-                        if (current == session) store.api.clock(current, lessonId, input) else null
-                    }
+                cache.mutate(shows = null) { current ->
+                    if (current == session) store.api.clock(current, lessonId, input) else null
                 }
             if (clock?.input != input) return@launch
             // The server dropped this clock, so running counts only once Start gives a new one.
@@ -918,7 +913,7 @@ class LessonPlayerViewModel(
 
         exampleLinesWrite =
             work.launch {
-                cache.mutate(invalidating = setOf(DataDomain.Allowance), shows = null) { session ->
+                cache.request(invalidating = setOf(DataDomain.Allowance), shows = null) { session ->
                     if (session == owner) store.api.writeExampleLines(session, first)
                 }
                 exampleLines().forEach { (_, line) -> line.invalidate() }
@@ -947,7 +942,7 @@ class LessonPlayerViewModel(
         mutableExplanations.update { it + (step.id to AnswerExplanation.Loading) }
         work.launch {
             val explained =
-                cache.mutate(invalidating = setOf(DataDomain.Allowance)) { session ->
+                cache.request(invalidating = setOf(DataDomain.Allowance)) { session ->
                     if (session == owner) store.api.explainAnswer(session, step.id, answer) else null
                 }
             val explanation =
@@ -1022,8 +1017,8 @@ class LessonPlayerViewModel(
     /** Null when the session that opened the lesson isn't current anymore. */
     private suspend fun start(runId: String?): StartOutcome? {
         val result =
-            cache.mutate { session ->
-                if (session != owner) return@mutate null
+            cache.request { session ->
+                if (session != owner) return@request null
                 try {
                     val result = store.api.start(session, lessonId, studySessionId, runId)
                     when (result) {

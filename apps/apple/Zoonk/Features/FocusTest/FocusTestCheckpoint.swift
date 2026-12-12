@@ -19,7 +19,8 @@ struct FocusTestCheckpoint: View {
   /// The change as the answer left it, which says whether it can still be undone.
   @State private var answered: TodayView.PlanChange?
   @State private var deciding: PlanChangeDecision?
-  @State private var decideFailed = false
+  @State private var proposalSave = VisitRequest<Bool>()
+  private var decideFailed: Bool { proposalSave.outcome == false }
   /// An accept that found today's numbers differ: the proposal again, with them.
   @State private var repriced: TodayView.PlanChange?
   @State private var showsFocus = false
@@ -37,6 +38,10 @@ struct FocusTestCheckpoint: View {
     // The answer's buttons leave with it, so VoiceOver says what it did.
     .announcesStatus(decision.map(Self.answerLine))
     .testTop(.open)
+    .onDisappear {
+      proposalSave.leave()
+      deciding = nil
+    }
   }
 
   private var focus: FocusTest.Focus? { focusTest.checkpoint?.focus }
@@ -370,11 +375,7 @@ struct FocusTestCheckpoint: View {
     }
 
     deciding = status
-    decideFailed = false
-
-    Task {
-      defer { deciding = nil }
-
+    proposalSave.run {
       switch await plans.decide(change, goalId: goalID, decision: status) {
       case .done(let saved?) where saved.status == "proposed":
         repriced = saved
@@ -382,10 +383,13 @@ struct FocusTestCheckpoint: View {
         answered = saved
         decision = status
       case .done(nil), .failed:
-        decideFailed = true
+        return false
       case .obsolete:
-        break
+        return nil
       }
+      return true
+    } then: { _ in
+      deciding = nil
     }
   }
 }

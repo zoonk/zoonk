@@ -4,24 +4,20 @@ struct CheckpointScreen: View {
   let blockId: String
   var sessionId: String?
 
-  @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
   @Environment(SettingsStore.self) private var settings
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.dismiss) private var dismiss
-  @State private var load: PracticeLoad<CheckpointLoad> = .loading
-  @State private var call = CallRead.none
+  @State private var read: Resource<CheckpointRead>?
   @State private var state: CheckpointDuelState?
   @State private var draft: PracticeAnswer?
   @State private var shownAt = Date.now
   @State private var showsReview = false
   @State private var showsSaveReport = false
 
-  private enum CallRead {
-    case none
+  private enum CheckpointRead: Equatable {
     case call
-    case plusRequired
+    case questions(CheckpointLoad, plusRequired: Bool)
   }
 
   private enum Opening {
@@ -38,14 +34,46 @@ struct CheckpointScreen: View {
 
   var body: some View {
     Group {
-      if call == .call, let checkpointCall = hooks.checkpointCall {
+      if read?.freshValue == .call, let checkpointCall = hooks.checkpointCall {
         checkpointCall.screen(blockId)
       } else {
         checkpoint
       }
     }
-    .task(id: session.authenticatedSession) { await read() }
-    .task { await settings.preferences.load() }
+    .loads(read.map { [$0] } ?? [], refreshable: false)
+    .loads(settings.preferences, refreshable: false)
+    .onAppear {
+      guard read == nil else { return }
+      read = practice.opening { [blockId, call = hooks.checkpointCall] api, token in
+        async let checkpoint = api.checkpoint(token: token, blockId: blockId)
+        var plusRequired = false
+
+        if let call {
+          do {
+            switch try await call.read(blockId, token) {
+            case .LanguageCheckpointCallNotLanguage, .LanguageCheckpointCallUnknown:
+              break
+            case .LanguageCheckpointCallPlusRequired:
+              plusRequired = true
+            case .LanguageCheckpointCallIntro, .LanguageCheckpointCallPreparing,
+              .LanguageCheckpointCallReady:
+              return .call
+            }
+          } catch APIError.notFound {
+            // The checkpoint's own read answers for a block that isn't there.
+          }
+        }
+
+        return .questions(try await checkpoint, plusRequired: plusRequired)
+      }
+    }
+    .onChange(of: read?.freshValue) { _, value in
+      if case .questions(let loaded, _) = value {
+        state = CheckpointDuelState(load: loaded)
+        draft = nil
+        shownAt = .now
+      }
+    }
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "checkpoint", reportType: .saveFailure), isReport: true)
@@ -54,14 +82,14 @@ struct CheckpointScreen: View {
   private var checkpoint: some View {
     NavigationStack {
       Group {
-        switch load {
-        case .loading:
+        switch read?.freshState ?? .idle {
+        case .loading, .idle, .empty, .loaded(.call):
           ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let error):
-          PracticeLoadFailureView(error: error) { Task { await read() } }
-        case .loaded(let loaded):
+          PracticeLoadFailureView(error: error, reports: nil) { Task { await read?.refresh() } }
+        case .loaded(.questions(let loaded, let plusRequired)):
           if let state {
-            switch opening(loaded.checkpoint) {
+            switch opening(loaded.checkpoint, plusRequired: plusRequired) {
             case .challenge(let planItemId):
               PracticeRedirect {
                 dismiss()
@@ -74,7 +102,7 @@ struct CheckpointScreen: View {
                 hooks.navigate(.mock(blockId: blockId, sessionId: sessionId))
               }
             case .notFound:
-              PracticeLoadFailureView(error: .notFound) { Task { await read() } }
+              NotFoundView()
             case .here:
               if state.isResult {
                 CheckpointResultView(
@@ -105,7 +133,7 @@ struct CheckpointScreen: View {
   }
 
   private var title: LocalizedStringResource {
-    guard case .loaded(let loaded) = load else {
+    guard case .questions(let loaded, _) = read?.freshValue else {
       return LocalizedStringResource(
         "Challenge", table: "Practice", comment: "Names a challenge's screen until it loads")
     }
@@ -115,9 +143,9 @@ struct CheckpointScreen: View {
 
   /// As main: a challenge moved to another day (its block skipped), or a call that needs Plus,
   /// opens the challenge's intro.
-  private func opening(_ checkpoint: Components.Schemas.Checkpoint) -> Opening {
+  private func opening(_ checkpoint: Components.Schemas.Checkpoint, plusRequired: Bool) -> Opening {
     let notOpen =
-      call == .plusRequired
+      plusRequired
       || (checkpoint.status == .skipped && checkpoint.endedWithoutQuestions != true)
 
     if notOpen {
@@ -235,58 +263,8 @@ struct CheckpointScreen: View {
       .joinedSentences()
   }
 
-  private func read() async {
-    guard let identity = session.authenticatedSession else { return }
-
-    do {
-      async let checkpoint = practice.api.checkpoint(
-        token: identity.bearerToken, blockId: blockId)
-      let callRead = try await readCall(token: identity.bearerToken)
-      guard session.authenticatedSession == identity else { return }
-      call = callRead
-
-      if callRead == .call {
-        return
-      }
-
-      let loaded = try await checkpoint
-      guard session.authenticatedSession == identity else { return }
-      state = CheckpointDuelState(load: loaded)
-      // Read again after an answer the server already had: the question in view may be another.
-      draft = nil
-      shownAt = .now
-      load = .loaded(loaded)
-    } catch let error as APIError {
-      if error == .unauthorized { await session.expire(identity) }
-      load = .failed(error)
-    } catch {
-      load = .failed(.unavailable)
-    }
-  }
-
-  private func readCall(token: String) async throws -> CallRead {
-    guard let checkpointCall = hooks.checkpointCall else {
-      return .none
-    }
-
-    do {
-      switch try await checkpointCall.read(blockId, token) {
-      case .LanguageCheckpointCallNotLanguage, .LanguageCheckpointCallUnknown:
-        return .none
-      case .LanguageCheckpointCallPlusRequired:
-        return .plusRequired
-      case .LanguageCheckpointCallIntro, .LanguageCheckpointCallPreparing,
-        .LanguageCheckpointCallReady:
-        return .call
-      }
-    } catch APIError.notFound {
-      // As on main, the checkpoint's own read answers for a block that isn't there.
-      return .none
-    }
-  }
-
   private func confirm() async {
-    guard case .loaded(let loaded) = load, let question = state?.currentQuestion,
+    guard case .questions(let loaded, _) = read?.freshValue, let question = state?.currentQuestion,
       let answer = question.answerToSubmit(draft), state?.isPending == false, state?.feedback == nil
     else { return }
 
@@ -307,7 +285,7 @@ struct CheckpointScreen: View {
         reinforcementLessons: feedback.reinforcementLessons, transcript: feedback.transcript,
         setId: question.set?.id)
     case .done(.alreadyAnswered), .done(.blockNotActive):
-      await read()
+      read?.invalidate()
     case .refused, .failed:
       state?.failed(.answer)
     case .obsolete:
@@ -331,7 +309,7 @@ struct CheckpointScreen: View {
   }
 
   private func finish() async {
-    guard case .loaded(let loaded) = load else { return }
+    guard case .questions(let loaded, _) = read?.freshValue else { return }
 
     state?.finishing()
 

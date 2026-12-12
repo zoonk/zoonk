@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.certificates
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -8,6 +9,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.OwnedCertificate
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
 fun EntryProviderScope<NavKey>.certificatesEntries(
@@ -40,10 +42,11 @@ internal fun CertificateClaimArrival(
     val unseen = shown.filter { it.shownAt == null && it.code in route.codes }.map { it.code }
     if (unseen.isEmpty()) return
 
+    val scope = rememberCoroutineScope()
     LifecycleResumeEffect(route, unseen, navigator.currentRoute) {
         if (navigator.currentRoute == route) {
             unseen.forEach { code ->
-                if (!app.certificates.isClosed(code)) app.scope.launch { app.certificates.markShown(code) }
+                if (!app.certificates.isClosed(code)) scope.launch(start = CoroutineStart.UNDISPATCHED) { app.certificates.markShown(code) }
             }
         }
         onPauseOrDispose {}

@@ -505,17 +505,96 @@ final class SessionStoreTests: XCTestCase {
   @MainActor
   func testSigningInFromAGuestSessionSendsItSoTheGuestsPlanMovesToTheAccount() async {
     let account = makeAccount()
+    let guest = makeAccount(userID: "guest")
     let api = SessionStoreAPIStub(
-      currentAccountResult: .success(account),
+      currentAccountResult: .success(guest),
       emailSignInResult: .success("account-session"))
-    let session = makeSession(
-      api: api, credentialStore: SessionCredentialStoreSpy(token: "guest-session"))
-
+    let credentials = SessionCredentialStoreSpy(token: "guest-session")
+    let session = makeSession(api: api, credentialStore: credentials)
     await session.restore()
-    await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
+    let identity = AuthenticatedSession(bearerToken: "guest-session")
+    let validation = CurrentAccountRequestGate()
+    api.currentAccountHandler = { _ in try await validation.load() }
 
+    let signIn = Task {
+      await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
+    }
+    await validation.waitUntilStarted()
+    await session.expire(identity)
+    XCTAssertEqual(session.state, .signedIn(guest))
     XCTAssertEqual(api.emailSignInGuestTokens, ["guest-session"])
+
+    validation.resume(returning: account)
+    await signIn.value
+    XCTAssertEqual(session.signedInFrom, guest.user.id)
+    await session.expire(identity)
     XCTAssertEqual(session.authenticatedSession?.bearerToken, "account-session")
+    XCTAssertEqual(credentials.deleteCallCount, 0)
+  }
+
+  @MainActor
+  func testFailedSignInEndsTheGuestOnlyIfItsSessionWasRefused() async throws {
+    let guest = makeAccount(userID: "guest")
+    let api = SessionStoreAPIStub(
+      currentAccountResult: .success(guest),
+      emailSignInResult: .success("account-session"))
+    let credentials = SessionCredentialStoreSpy(token: "guest-session")
+    let session = makeSession(api: api, credentialStore: credentials)
+    await session.restore()
+    let identity = try XCTUnwrap(session.authenticatedSession)
+    api.currentAccountResult = .failure(.network)
+    await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
+    XCTAssertEqual(session.state, .signedIn(guest))
+
+    defer { api.currentAccountHandler = nil }
+    api.currentAccountHandler = { _ in
+      await session.expire(identity)
+      XCTAssertEqual(session.state, .signedIn(guest))
+      throw AccountAPIError.network
+    }
+    await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
+    XCTAssertEqual(session.state, .signedOut(sessionEnded: true))
+    XCTAssertEqual(session.failure, .network)
+    XCTAssertNil(credentials.token)
+  }
+
+  @MainActor
+  func testGuestLinkCannotReplaceANewerSynchronizedAccount() async throws {
+    for offline in [false, true] {
+      let api = SessionStoreAPIStub(
+        currentAccountResult: .success(makeAccount(userID: "guest")),
+        emailSignInResult: .success("account-session"))
+      let credentials = SessionCredentialStoreSpy(token: "guest-session")
+      let session = makeSession(api: api, credentialStore: credentials)
+      await session.restore()
+      let identity = try XCTUnwrap(session.authenticatedSession)
+      let synced = makeAccount(userID: "synced")
+      let linked = makeAccount()
+      defer { api.currentAccountHandler = nil }
+      api.currentAccountHandler = { token in
+        if token == "synced-session" {
+          if offline { throw AccountAPIError.network }
+          return synced
+        }
+        credentials.token = "synced-session"
+        await session.expire(identity)
+        if offline { throw AccountAPIError.network }
+        return linked
+      }
+
+      await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
+      if offline {
+        XCTAssertEqual(session.state, .unavailable)
+        XCTAssertNil(session.authenticatedSession)
+        api.currentAccountHandler = nil
+        api.currentAccountResult = .success(synced)
+        await session.retryRestore()
+      }
+      XCTAssertEqual(session.state, .signedIn(synced))
+      XCTAssertNil(session.signedInFrom)
+      XCTAssertEqual(credentials.token, "synced-session")
+      XCTAssertTrue(credentials.savedTokens.isEmpty)
+    }
   }
 
   @MainActor

@@ -249,7 +249,7 @@ class SubscriptionStore(
     /** Shown only when nothing changed the plan meanwhile, such as a purchase linked while it was read. */
     private suspend fun readPlan(): MutationResult<MeResponse> {
         val revision = account.revision
-        return cache.mutate(replacing = { if (account.revision == revision) listOf(account.replacing(it)) else emptyList() }) {
+        return cache.request(replacing = { if (account.revision == revision) listOf(account.replacing(it)) else emptyList() }) {
             api.account(it)
         }
     }

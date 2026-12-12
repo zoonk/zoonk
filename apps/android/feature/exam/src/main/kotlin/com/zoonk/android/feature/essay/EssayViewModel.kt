@@ -113,6 +113,7 @@ class EssayViewModel(
     networkAvailable: Flow<Unit> = emptyFlow(),
     private val clock: TimeSource = TimeSource.Monotonic,
 ) : ViewModel() {
+    private val owner = store.learner
     private val mutableUi = MutableStateFlow(EssayUi())
     val ui: StateFlow<EssayUi> = mutableUi.asStateFlow()
 
@@ -238,7 +239,7 @@ class EssayViewModel(
                 }
             saveSoon?.cancel()
             saveLatest()
-            if (mutableUi.value.conflict != null) {
+            if (store.learner != owner || mutableUi.value.conflict != null) {
                 mutableUi.update { it.copy(send = WritingSend.Idle) }
                 return@launch
             }
@@ -390,6 +391,7 @@ class EssayViewModel(
 
     /** The block's start, replayed: the essay is read only after one, so this admits what's already admitted. */
     private suspend fun admit(): Admitted {
+        if (owner == null || store.learner != owner) return Admitted.Failed
         admission?.let { return Admitted.Ready(it) }
         return when (val answer = (store.start(blockId) as? MutationResult.Done)?.value) {
             is WritingStartAnswer.Ready -> Admitted.Ready(answer.admissionId).also { admission = answer.admissionId }
@@ -445,6 +447,7 @@ class EssayViewModel(
                 val admissionId = (admit() as? Admitted.Ready)?.admissionId ?: return
                 sendingText = text
                 replaceKept(currentDraft()).join()
+                if (store.learner != owner) return
                 val result = store.saveDraft(blockId, SaveWritingDraft(admissionId, revision, text))
                 if (admission != admissionId) return
                 sendingText = null

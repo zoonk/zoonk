@@ -204,7 +204,7 @@ class GoalStopStore(
         afterWriting: Boolean = false,
     ): MutationResult<StopStart> {
         val result =
-            cache.mutate(invalidating = STARTING) { session ->
+            cache.request(invalidating = STARTING) { session ->
                 refusals -= stop.goalId to stop.key
                 try {
                     val body = GoalStopStartInput(stop.setId, stop.key, timeZone(), afterWriting.takeIf { it })
@@ -242,22 +242,23 @@ class GoalStopStore(
         }
     }
 
-    suspend fun skip(stop: StopRef): MutationResult<StopSkip> {
-        val result =
-            cache.mutate(invalidating = SKIPPING) { session ->
-                when (val answer = api.skip(session, stop.goalId, GoalStopSkipInput(stop.setId, stop.key, timeZone()))) {
-                    is GoalStopSkip.GoalStopSkippedValue -> StopSkip(true, answer.value.next.toView(), answer.value.story)
-                    is GoalStopSkip.GoalStopChangedValue -> StopSkip(false, answer.value.next.toView(), null)
-                    is GoalStopSkip.GoalStopSkipUnknownValue -> StopSkip(false, null, null)
+    suspend fun skip(stop: StopRef): MutationResult<StopSkip> =
+        cache.save {
+            val result =
+                cache.request(invalidating = SKIPPING) { session ->
+                    when (val answer = api.skip(session, stop.goalId, GoalStopSkipInput(stop.setId, stop.key, timeZone()))) {
+                        is GoalStopSkip.GoalStopSkippedValue -> StopSkip(true, answer.value.next.toView(), answer.value.story)
+                        is GoalStopSkip.GoalStopChangedValue -> StopSkip(false, answer.value.next.toView(), null)
+                        is GoalStopSkip.GoalStopSkipUnknownValue -> StopSkip(false, null, null)
+                    }
                 }
-            }
-        (result as? MutationResult.Done)?.let { show(stop.goalId, it.value.next) }
-        return result
-    }
+            (result as? MutationResult.Done)?.let { show(stop.goalId, it.value.next) }
+            result
+        }
 
     /** Asks for what's next to be prepared, when nobody is writing it. */
     suspend fun prepare(goalId: UUID): MutationResult<GoalNextView?> {
-        val result = cache.mutate(invalidating = STARTING) { api.prepare(it, goalId, timeZone()).toView() }
+        val result = cache.request(invalidating = STARTING) { api.prepare(it, goalId, timeZone()).toView() }
         (result as? MutationResult.Done)?.let { show(goalId, it.value) }
         return result
     }

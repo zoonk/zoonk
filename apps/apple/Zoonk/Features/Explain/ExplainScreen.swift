@@ -116,8 +116,9 @@ private struct ExplanationOutline: View {
   let start: () -> Void
 
   @Environment(OnboardingStore.self) private var onboarding
-  @State private var isRetrying = false
-  @State private var retryFailed = false
+  @State private var retryRequest = VisitRequest<Bool>()
+  private var retryFailed: Bool { retryRequest.outcome == false }
+  private var isRetrying: Bool { retryRequest.isRunning }
   /// The run that failed; a new run clears it.
   @State private var stoppedRun: String?
 
@@ -165,6 +166,7 @@ private struct ExplanationOutline: View {
       }
     }
     // Quiet during a retry, so one that goes through says it again.
+    .onDisappear { retryRequest.leave() }
     .announcesStatus(
       explanation.lesson == nil && !isRetrying && !failed ? stillWriting : nil
     )
@@ -194,7 +196,7 @@ private struct ExplanationOutline: View {
 
     Section {
       Button {
-        Task { await retry() }
+        retryRequest.run { await retry() }
       } label: {
         Text("Try again", tableName: "Explain", comment: "Asks again for a slow quick explanation")
       }
@@ -221,17 +223,16 @@ private struct ExplanationOutline: View {
       table: "Explain", comment: "Under a quick explanation that's still being written")
   }
 
-  private func retry() async {
-    isRetrying = true
-    retryFailed = false
-    defer { isRetrying = false }
-
+  private func retry() async -> Bool? {
     do {
       _ = try await onboarding.writeGoal(goalID: explanation.goalId)
+      try Task.checkCancellation()
       await reload()
+      return true
     } catch is CancellationError {
+      return nil
     } catch {
-      retryFailed = true
+      return false
     }
   }
 }

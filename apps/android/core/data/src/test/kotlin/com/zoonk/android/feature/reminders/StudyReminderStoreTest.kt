@@ -143,6 +143,37 @@ class StudyReminderStoreTest {
         }
 
     @Test
+    fun `leaving during registration still saves the token and reminder`() =
+        runTest {
+            val push = FakePush().apply { registering = CompletableDeferred() }
+            val store = store(push)
+            val enabling = async { store.turnOnPush("20:30") }
+            runCurrent()
+            enabling.cancel()
+            push.registering?.complete(Unit)
+            runCurrent()
+
+            assertEquals("fid-1", push.token)
+            assertEquals(reminder(phone = "fid-1", pushOn = true, time = "20:30"), store.reminder.state.value.value)
+        }
+
+    @Test
+    fun `turning push off while registering never moves reminders to this phone`() =
+        runTest {
+            val push = FakePush().apply { registering = CompletableDeferred() }
+            api.saved = reminder(phone = "other")
+            val store = store(push)
+            val enabling = async { store.turnOnPush() }
+            runCurrent()
+            store.update(pushOn = false)
+            push.registering?.complete(Unit)
+
+            assertEquals(MutationResult.Obsolete, enabling.await())
+            assertEquals(reminder(phone = "other"), api.saved)
+            assertNull(push.token)
+        }
+
+    @Test
     fun `remind me saves nothing when this phone can't get pushes`() =
         runTest {
             val result = store(FakePush(registers = null)).turnOnPush("20:30")

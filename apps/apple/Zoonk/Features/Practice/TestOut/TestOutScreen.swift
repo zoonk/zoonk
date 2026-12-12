@@ -19,55 +19,71 @@ struct TestOutScreen: View {
     URL(string: "https://www.zoonk.com/test-out/\(testOutId)")
   }
 
-  @SceneStorage(TestOutScreen.openSittingKey) private var openSitting: URL?
-
   @Environment(SessionStore.self) private var session
-  @Environment(PracticeStore.self) private var practice
-  @Environment(\.practiceHooks) private var hooks
   @Environment(LearnerSummaryStore.self) private var summary
+  @Environment(\.practiceHooks) private var hooks
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.locale) private var locale
-  @State private var visit = TestOutVisit()
-  @State private var showsSaveReport = false
-
-  private var goalId: String? { summary.summary.value?.activeGoalID }
 
   var body: some View {
     NavigationStack {
-      content
-        .testTask(
-          name: Text(
-            "Test", tableName: "Practice", comment: "[step-kind] Names a test-out's screen")
-        ) {
-          dismiss()
+      Group {
+        if let goalId = summary.summary.value?.activeGoalID {
+          TestOutContent(opening: opening, goalId: goalId)
+            .id(goalId)
+            .id(session.authenticatedSession)
+        } else if summary.summary.value != nil {
+          PracticeRedirect { hooks.navigate(.today) }
+        } else {
+          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+      }
+      .testTask(
+        name: Text(
+          "Test", tableName: "Practice", comment: "[step-kind] Names a test-out's screen")
+      ) {
+        dismiss()
+      }
     }
-    .onChange(of: visit.sitting?.id) { _, id in
-      openSitting = id.flatMap { Self.address(testOutId: $0) }
-    }
-    .onDisappear { openSitting = nil }
-    .task(id: "\(session.authenticatedSession?.bearerToken ?? ""):\(goalId ?? "")") {
-      guard let goalId else { return }
-      visit = TestOutVisit()
-      await visit.open(opening, goalId: goalId, practice: practice, session: session)
-    }
-    .clearsRefusal { visit.clearStartFailure() }
-    .feedbackSheet(
-      isPresented: $showsSaveReport,
-      context: FeedbackContext(screen: "test-out", reportType: .saveFailure), isReport: true)
+  }
+}
+
+private struct TestOutContent: View {
+  let opening: TestOutOpening
+  let goalId: String
+
+  @SceneStorage(TestOutScreen.openSittingKey) private var openSitting: URL?
+  @Environment(PracticeStore.self) private var practice
+  @Environment(SessionStore.self) private var session
+  @Environment(\.dismiss) private var dismiss
+  @Environment(\.locale) private var locale
+  @State private var visit = TestOutVisit()
+  @State private var restart = VisitRequest<Void>()
+  @State private var showsSaveReport = false
+
+  var body: some View {
+    content
+      .onChange(of: visit.sitting?.id) { _, id in
+        if let id { openSitting = TestOutScreen.address(testOutId: id) }
+      }
+      .loads(visit.read.map { [$0] } ?? [], refreshable: false)
+      .task {
+        await visit.open(opening, goalId: goalId, practice: practice, session: session)
+      }
+      .onDisappear { restart.leave() }
+      .clearsRefusal { visit.clearStartFailure() }
+      .feedbackSheet(
+        isPresented: $showsSaveReport,
+        context: FeedbackContext(screen: "test-out", reportType: .saveFailure), isReport: true)
   }
 
   @ViewBuilder
   private var content: some View {
     switch visit.load {
-    case .loading where summary.summary.value != nil && goalId == nil:
-      PracticeRedirect { hooks.navigate(.today) }
     case .loading:
       ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
     case .failed(let error):
-      PracticeLoadFailureView(error: error) {
-        guard let goalId else { return }
-        Task { await visit.open(opening, goalId: goalId, practice: practice, session: session) }
+      PracticeLoadFailureView(error: error, reports: nil) {
+        Task { await visit.read?.refresh() }
       }
     case .nothingToSkip:
       StateMessage {
@@ -89,9 +105,9 @@ struct TestOutScreen: View {
         topic: topic, isStarting: visit.isStarting, isWriting: visit.isWriting,
         failure: visit.startFailure
       ) {
-        guard let goalId else { return }
-        Task {
+        restart.run {
           await visit.startAgain(opening, goalId: goalId, practice: practice, session: session)
+          return nil
         }
       }
     case .ready(let sitting):
@@ -101,7 +117,6 @@ struct TestOutScreen: View {
           goalId: goalId,
           undo: visit.undo,
           onUndo: { changeId in
-            guard let goalId else { return }
             Task { await visit.undoSkip(changeId, goalId: goalId, practice: practice) }
           },
           onContinue: { dismiss() })
@@ -113,15 +128,12 @@ struct TestOutScreen: View {
           isPending: visit.isPending, failures: visit.failures,
           onReport: { showsSaveReport = true },
           onAnswer: { answer in
-            guard let goalId else { return }
             visit.answer(answer, goalId: goalId, practice: practice)
           },
           onRetry: {
-            guard let goalId else { return }
             visit.retry(goalId: goalId, practice: practice)
           },
           onStop: {
-            guard let goalId else { return }
             visit.stop(goalId: goalId, practice: practice)
           })
       }
@@ -286,18 +298,36 @@ final class TestOutVisit {
     case failed(APIError)
     case nothingToSkip
     /// No questions yet: Start writes them, or they're being written.
-    case preparing
+    case preparing(TestOutSitting?)
     case ready(TestOutSitting)
+
+    static func opened(_ sitting: TestOutSitting) -> Self {
+      sitting.questions.isEmpty && sitting.sitting.result == nil
+        ? .preparing(sitting) : .ready(sitting)
+    }
   }
 
   enum Undo: Equatable { case done, failed, idle, pending }
 
-  private(set) var load = Load.loading
+  private(set) var read: Resource<TestOutSitting>?
+  private var started = Load.loading
+
+  var load: Load {
+    guard let read else { return started }
+    switch read.state {
+    case .loading, .idle: return .loading
+    case .failed(let error): return .failed(error)
+    case .empty: return .failed(.notFound)
+    case .loaded(let sitting): return .opened(sitting)
+    }
+  }
+
   private(set) var isStarting = false
   private(set) var isWriting = false
   private(set) var startFailure: (any Error)?
   /// Answers given, saved or on their way: the next question is `questions[given]`.
-  private(set) var given = 0
+  private var advancedTo: Int?
+  var given: Int { advancedTo ?? sitting?.sitting.answered ?? 0 }
   private(set) var saveFailures = 0
   private(set) var finishFailures = 0
   private(set) var isSaving = false
@@ -310,15 +340,25 @@ final class TestOutVisit {
   private var finishesWhenSaved = false
 
   var sitting: TestOutSitting? {
-    if case .ready(let sitting) = load { sitting } else { shown }
+    switch load {
+    case .ready(let sitting): sitting
+    case .preparing(let sitting): sitting
+    default: nil
+    }
   }
 
-  var failures: Int { max(saveFailures, finishFailures) }
+  var failures: Int {
+    // Reopened with every answer saved and no result: the finish needs a retry.
+    if case .ready(let sitting) = load, sitting.sitting.result == nil,
+      sitting.sitting.answered >= sitting.questions.count
+    {
+      return max(1, finishFailures)
+    }
+
+    return max(saveFailures, finishFailures)
+  }
 
   var isPending: Bool { isFinishing || (finishesWhenSaved && isSaving) }
-
-  /// A sitting still waiting for its questions, kept for its title and its Start.
-  private var shown: TestOutSitting?
 
   func clearStartFailure() {
     startFailure = nil
@@ -327,11 +367,12 @@ final class TestOutVisit {
   func open(
     _ opening: TestOutOpening, goalId: String, practice: PracticeStore, session: SessionStore
   ) async {
+    guard load == .loading, read == nil, !isStarting else { return }
     switch opening {
     case .start(let scope):
       await start(scope, goalId: goalId, practice: practice, session: session)
     case .sitting(let id):
-      await read(id, goalId: goalId, practice: practice, session: session)
+      await loadSitting(id, goalId: goalId, practice: practice)
     }
   }
 
@@ -339,14 +380,14 @@ final class TestOutVisit {
   func startAgain(
     _ opening: TestOutOpening, goalId: String, practice: PracticeStore, session: SessionStore
   ) async {
-    guard let scope = scope(opening) else { return }
+    guard case .preparing = load, !isStarting, let scope = scope(opening) else { return }
     await start(scope, goalId: goalId, practice: practice, session: session)
   }
 
   func answer(_ answer: PracticeChoiceAnswer, goalId: String, practice: PracticeStore) {
     guard case .ready(let sitting) = load, given < sitting.questions.count else { return }
 
-    given += 1
+    advancedTo = given + 1
     queue.append(answer)
 
     if given >= sitting.questions.count {
@@ -384,7 +425,7 @@ final class TestOutVisit {
     undo = .pending
 
     switch await practice.write(
-      .planChanged,
+      .planChanged, onPurpose: true,
       { identity in
         try await practice.api.undoPlanChange(
           token: identity.bearerToken, goalId: goalId, changeId: changeId)
@@ -401,7 +442,7 @@ final class TestOutVisit {
       return scope
     }
 
-    guard let sitting = shown?.sitting else { return nil }
+    guard let sitting = sitting?.sitting else { return nil }
 
     if let chapterId = sitting.chapterId {
       return .chapter(chapterId)
@@ -410,22 +451,11 @@ final class TestOutVisit {
     return sitting.level.map { .level($0.rawValue) }
   }
 
-  private func read(
-    _ id: String, goalId: String, practice: PracticeStore, session: SessionStore
-  ) async {
-    guard let identity = session.authenticatedSession else { return }
-
-    do {
-      let sitting = try await practice.api.testOut(
-        token: identity.bearerToken, goalId: goalId, testOutId: id)
-      guard session.authenticatedSession == identity else { return }
-      show(sitting)
-    } catch let error as APIError {
-      if error == .unauthorized { await session.expire(identity) }
-      load = .failed(error)
-    } catch {
-      load = .failed(.unavailable)
+  private func loadSitting(_ id: String, goalId: String, practice: PracticeStore) async {
+    read = practice.opening { api, token in
+      try await api.testOut(token: token, goalId: goalId, testOutId: id)
     }
+    await read?.show()
   }
 
   /// The learner's tap opens the sitting; when its questions are missing the screen follows the
@@ -441,14 +471,17 @@ final class TestOutVisit {
     }
 
     switch await practice.write(
-      .answered,
+      .answered, onPurpose: false,
       { [weak self] identity -> TestOutStart in
         let start = try await practice.api.startTestOut(
           token: identity.bearerToken, goalId: goalId, scope: scope)
 
         if case .started(let sitting, let generationId?) = start {
-          self?.shown = sitting
-          self?.load = .preparing
+          guard !Task.isCancelled, session.authenticatedSession == identity else {
+            throw CancellationError()
+          }
+          self?.read = nil
+          self?.started = .preparing(sitting)
           self?.isWriting = true
           try await practice.api.waitForQuestions(
             token: identity.bearerToken, generationId: generationId)
@@ -457,33 +490,24 @@ final class TestOutVisit {
         return start
       })
     {
-    case .done(.nothingToSkip): load = .nothingToSkip
+    case .done(.nothingToSkip):
+      read = nil
+      started = .nothingToSkip
     case .done(.started(let sitting, let generationId)):
       if generationId == nil {
-        show(sitting)
+        read = nil
+        started = .opened(sitting)
       } else {
-        await read(sitting.id, goalId: goalId, practice: practice, session: session)
+        await loadSitting(sitting.id, goalId: goalId, practice: practice)
       }
     case .refused(let refusal):
       startFailure = refusal
-      if load == .loading { load = .preparing }
+      if load == .loading { started = .preparing(nil) }
     case .failed(let error):
       startFailure = error
-      if load == .loading { load = .preparing }
+      if load == .loading { started = .preparing(nil) }
     case .obsolete: break
     }
-  }
-
-  private func show(_ sitting: TestOutSitting) {
-    shown = sitting
-    given = sitting.sitting.answered
-
-    // Every answer saved without a result: the finish didn't arrive, so it opens on its Try again.
-    if sitting.sitting.result == nil, !sitting.questions.isEmpty, given >= sitting.questions.count {
-      finishFailures = max(finishFailures, 1)
-    }
-
-    load = sitting.questions.isEmpty && sitting.sitting.result == nil ? .preparing : .ready(sitting)
   }
 
   private func saveQueued(_ testOutId: String, goalId: String, practice: PracticeStore) async {
@@ -536,7 +560,8 @@ final class TestOutVisit {
     case .done(let finished):
       finishFailures = 0
       celebration = finished.sitting.celebration
-      show(finished)
+      read = nil
+      started = .opened(finished)
     case .refused, .failed:
       finishFailures += 1
     case .obsolete:

@@ -59,6 +59,18 @@ final class PracticeStore {
     return pattern
   }
 
+  /// An opening belongs to its visit. Time away in a lesson or a ceremony never restarts a run.
+  func opening<Value: Equatable & Sendable>(
+    domains: Set<DataDomain> = [],
+    _ read: @escaping @MainActor (PracticeAPI, String) async throws -> Value
+  ) -> Resource<Value> {
+    cache.resource(audience: .signedIn, domains: domains, maxAge: .seconds(Int64.max)) {
+      [api] session in
+      guard let session else { return nil }
+      return try await read(api, session.bearerToken)
+    }
+  }
+
   /// For a practice write made elsewhere, such as a challenge call's start.
   func changed(_ change: PracticeChange) {
     cache.invalidate(change.domains)
@@ -71,11 +83,10 @@ final class PracticeStore {
   }
 
   /// Returns `.obsolete` (never publish, navigate or start the next write) when the learner or the
-  /// screen is gone. Refusals the screens name (`PracticeAPIError`) come back as values. A write
-  /// the learner made on purpose (`onPurpose`), such as stopping, saves even when its screen goes
-  /// away first (`LearnerSaves`).
+  /// screen is gone. Refusals the screens name (`PracticeAPIError`) come back as values. Only starts opt out
+  /// of `LearnerSaves`, so a practice answer or finish still saves after Back.
   func write<Value: Sendable>(
-    _ change: PracticeChange, onPurpose: Bool = false,
+    _ change: PracticeChange, onPurpose: Bool = true,
     _ operation: @escaping (AuthenticatedSession) async throws -> Value
   ) async -> PracticeWrite<Value> {
     let save: @MainActor () async -> MutationResult<Result<Value, PracticeAPIError>> = {

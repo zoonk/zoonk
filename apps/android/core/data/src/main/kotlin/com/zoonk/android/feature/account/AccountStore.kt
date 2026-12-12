@@ -69,32 +69,33 @@ class AccountStore(
     suspend fun saveProfile(
         name: String?,
         username: String? = null,
-    ): AccountFailure? {
-        val result =
-            cache.mutate(invalidating = setOf(DataDomain.UserSession), explained = { it.code == USERNAME_TAKEN }) { session ->
-                session to
-                    api.updateProfile(session, name, username)
-            }
-        return when (result) {
-            is MutationResult.Done -> {
-                val (session, account) = result.value
-                sessions.showAccount(session, account)
-                null
-            }
+    ): AccountFailure? =
+        cache.save {
+            val result =
+                cache.request(invalidating = setOf(DataDomain.UserSession), explained = { it.code == USERNAME_TAKEN }) { session ->
+                    session to
+                        api.updateProfile(session, name, username)
+                }
+            when (result) {
+                is MutationResult.Done -> {
+                    val (session, account) = result.value
+                    sessions.showAccount(session, account)
+                    null
+                }
 
-            is MutationResult.Failed -> {
-                when {
-                    result.code == USERNAME_TAKEN -> AccountFailure.UsernameTaken
-                    result.error == ApiError.Network -> AccountFailure.Network
-                    else -> AccountFailure.Save
+                is MutationResult.Failed -> {
+                    when {
+                        result.code == USERNAME_TAKEN -> AccountFailure.UsernameTaken
+                        result.error == ApiError.Network -> AccountFailure.Network
+                        else -> AccountFailure.Save
+                    }
+                }
+
+                MutationResult.Obsolete -> {
+                    null
                 }
             }
-
-            MutationResult.Obsolete -> {
-                null
-            }
         }
-    }
 
     /** The learner's data as pretty JSON, nulls kept: everything Zoonk keeps about them. Null when it couldn't be read. */
     suspend fun exportData(): String? {

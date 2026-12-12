@@ -109,7 +109,7 @@ class TestOutStore(
     suspend fun start(
         goalId: UUID,
         subject: TestOutSubject,
-    ): MutationResult<StartTestOut200Response> = cache.mutate(invalidating = STARTED) { session -> api.start(session, goalId, subject) }
+    ): MutationResult<StartTestOut200Response> = cache.request(invalidating = STARTED) { session -> api.start(session, goalId, subject) }
 
     /** The same answer sent again changes nothing. */
     suspend fun answer(

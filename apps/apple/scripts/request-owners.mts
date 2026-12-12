@@ -128,19 +128,21 @@ function bodies(
   });
 }
 
-function requestWork(source: string, tasks: string[]): string {
+function requestWork(source: string, owner: boolean): string {
   const functions = bodies(source, /\bfunc\s+(?<name>\w+)[^{]*\{/gu);
 
-  const pending = tasks.flatMap((task) =>
-    bodies(source, new RegExp(`\\b${task}\\s*=\\s*Task\\s*\\{`, "gu")),
-  );
+  const pending = bodies(source, owner ? /(?:^|[;{])\s*Task\s*\{/gmu : /\bTask\s*\{/gu);
 
   const seen = new Set<string>();
 
   for (const region of pending) {
     for (const fn of functions) {
       const called = new RegExp(`\\b${fn.name}\\s*(?:\\(|\\{)`, "u").test(region.body);
-      const contains = fn.start < region.start && fn.end >= region.end;
+
+      const contains =
+        fn.start < region.start &&
+        fn.end >= region.end &&
+        /->\s*Void/u.test(source.slice(source.lastIndexOf("func ", fn.start), fn.start));
 
       if (!seen.has(fn.name) && (called || contains)) {
         seen.add(fn.name);
@@ -175,7 +177,11 @@ function failureWork(source: string): string {
 
 export function screenFailuresIn(source: string, relative: string): string[] {
   const code = codeOnly(source);
-  const structs = bodies(code, /\bstruct\s+(?<name>\w+)[^{]*\{/gu);
+
+  const structs = bodies(
+    code,
+    /(?:\bstruct|@Observable\s+(?:(?:@MainActor|private|final|internal|fileprivate)\s+)*class)\s+(?<name>\w+)[^{]*\{/gu,
+  );
 
   return structs.flatMap((view) => {
     let own = view.body;
@@ -191,27 +197,37 @@ export function screenFailuresIn(source: string, relative: string): string[] {
         own.slice(nested.end - view.start - 1);
     }
 
+    const owner = /@Observable[^{}]*class[^{}]*$/u.test(code.slice(0, view.start));
+
     const state = [
       ...own.matchAll(
-        /@State\s+(?:(?:private|fileprivate|internal|public)(?:\(set\))?\s+)?var\s+(?<name>\w+)(?<declaration>[^\n]*)/gu,
+        owner
+          ? /^\s*(?:(?:private|fileprivate|internal|public)(?:\(set\))?\s+)?var\s+(?<name>\w+)(?<declaration>[^\n]*)/gmu
+          : /@State\s+(?:(?:private|fileprivate|internal|public)(?:\(set\))?\s+)?var\s+(?<name>\w+)(?<declaration>[^\n]*)/gu,
       ),
     ];
 
-    const tasks = state
-      .filter((field) => /:\s*Task\s*</u.test(field.groups?.declaration ?? ""))
-      .map((field) => field.groups?.name ?? "");
-
-    const work = requestWork(own, tasks);
-
+    const work = requestWork(own, owner);
     const failure = failureWork(work);
 
     const failures = state.filter((field) => {
       const name = field.groups?.name ?? "";
       const declaration = field.groups?.declaration ?? "";
 
+      if (/:[^=]*\bPracticeLoad</u.test(declaration)) {
+        return false;
+      }
+
+      if (owner && !/(?:failed|didFail|failure|error)$/iu.test(name)) {
+        return false;
+      }
+
       return (
         assignedIn(work, name) &&
-        (/:[^=\n]*\b[\w.]*(?:Error|Failure)\??/u.test(declaration) || assignedIn(failure, name))
+        (/:[^=\n]*\b[\w.]*(?:Error|Failure)\??/u.test(declaration) ||
+          assignedIn(failure, name) ||
+          (/(?:failed|didFail)$/iu.test(name) &&
+            new RegExp(`\\b${name}\\s*=\\s*(?!false\\b)\\S`, "u").test(work)))
       );
     });
 

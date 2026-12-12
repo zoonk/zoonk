@@ -29,6 +29,7 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
       }
       .editTextSheet($renaming)
       .saveFailedAlert(isPresented: hasFailed, reports: changes.failure == .failed)
+      .onChange(of: router.shown) { changes.leave() }
       .onDisappear { changes.leave() }
   }
 
@@ -150,8 +151,9 @@ final class GoalChanges {
   @ObservationIgnored private let tasks = ScreenTasks()
 
   func set(_ status: GoalStatusChange, goalId: String, store: PlanStore, router: AppRouter) {
+    let page = router.shown
     tasks.run {
-      await self.change(status, goalId: goalId, store: store, router: router)
+      await self.change(status, goalId: goalId, store: store, router: router, page: page)
     }
   }
 
@@ -163,7 +165,8 @@ final class GoalChanges {
   }
 
   private func change(
-    _ status: GoalStatusChange, goalId: String, store: PlanStore, router: AppRouter
+    _ status: GoalStatusChange, goalId: String, store: PlanStore, router: AppRouter,
+    page: AppRouter.Shown
   ) async {
     isSaving = true
     let outcome = await store.setStatus(status, goalId: goalId)
@@ -173,6 +176,7 @@ final class GoalChanges {
     }
 
     isSaving = false
+    guard page == router.shown else { return }
 
     switch outcome {
     case .done(.saved):
@@ -343,6 +347,7 @@ private struct ExamOverBar: ViewModifier {
             keepStudying: { save(.keepStudying) })
         }
       }
+      .onChange(of: router.shown) { saving.leave() }
       .onDisappear { saving.leave() }
   }
 
@@ -369,11 +374,14 @@ final class ExamOverSave {
   ) {
     guard pressed == nil else { return }
     pressed = answer
+    let page = router.shown
     request.run {
       let failed: Bool
       switch answer {
       case .archive:
-        failed = await !store.archive(goalId: goalId) { router.showRoot(of: .today) }
+        failed = await !store.archive(goalId: goalId) {
+          if page == router.shown { router.showRoot(of: .today) }
+        }
       case .keepStudying:
         switch await store.change(goalId: goalId, edits: [.fullCourse(true)]) {
         case .done(.invalid), .failed: failed = true

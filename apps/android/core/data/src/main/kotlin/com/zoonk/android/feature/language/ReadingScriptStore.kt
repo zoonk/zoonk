@@ -44,16 +44,18 @@ class ReadingScriptStore(
         language: String,
         script: ReadingScript,
     ): MutationResult<Unit> =
-        when (val result = cache.mutate(setOf(DataDomain.Goals, DataDomain.LearningProfile)) { api.set(it, language, script) }) {
-            is MutationResult.Done -> {
-                summary.update { shown ->
-                    shown.copy(goals = shown.goals.map { if (it.targetLanguage == language) it.copy(readingScript = script) else it })
+        cache.save {
+            when (val result = cache.request(setOf(DataDomain.Goals, DataDomain.LearningProfile)) { api.set(it, language, script) }) {
+                is MutationResult.Done -> {
+                    summary.update { shown ->
+                        shown.copy(goals = shown.goals.map { if (it.targetLanguage == language) it.copy(readingScript = script) else it })
+                    }
+                    result
                 }
-                result
-            }
 
-            is MutationResult.Failed, MutationResult.Obsolete -> {
-                result
+                is MutationResult.Failed, MutationResult.Obsolete -> {
+                    result
+                }
             }
         }
 }

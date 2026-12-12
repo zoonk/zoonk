@@ -52,6 +52,7 @@ final class AppRouter {
   var buddyRequest: BuddyRequest?
   private(set) var tasks: [AppRoute] = [] {
     didSet {
+      if oldValue.contains(.session), !tasks.contains(.session) { playback.leave() }
       hiddenTasks = hiddenTasks.filter { tasks.count > $0 + 1 }
     }
   }
@@ -324,7 +325,10 @@ final class AppRouter {
   func openStudyReminder(
     goalID: String, switchGoal: (String) async -> MutationResult<Void>
   ) async {
-    _ = await switchGoal(goalID)
+    let start = shown
+    let result = await switchGoal(goalID)
+    guard start == shown, !Task.isCancelled else { return }
+    if case .obsolete = result { return }
     sheet = nil
     popToRoots()
     select(.today)
@@ -338,6 +342,14 @@ final class AppRouter {
     tasks = []
     stacks = [:]
     parked = nil
+  }
+
+  func accountChanged(
+    from previous: String?, to current: String?, guestID: String?, signedInFrom: String?
+  ) {
+    guard let previous, previous != current else { return }
+    if current != nil, previous == guestID, previous == signedInFrom { return }
+    popToRoots()
   }
 
   private func moveListedPlaceToItsRow() {

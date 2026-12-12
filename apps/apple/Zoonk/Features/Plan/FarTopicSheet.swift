@@ -5,7 +5,8 @@ struct FarTopicSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.planSheetOpen) private var sheetOpen
   @Environment(PlanStore.self) private var store
-  @State private var request: Request = .idle
+  @State private var preparation = VisitRequest<Request>()
+  private var request: Request { preparation.outcome ?? .idle }
 
   let goal: LearnerGoal
   let skillId: String
@@ -37,6 +38,7 @@ struct FarTopicSheet: View {
       .loads(outline, refreshable: false)
     }
     .presentationDetents([.medium, .large])
+    .onDisappear { preparation.leave() }
   }
 
   @ViewBuilder
@@ -64,7 +66,7 @@ struct FarTopicSheet: View {
         if request != .unavailable {
           OpeningClock(availableAt: limit?.availableAt) { now in
             Button {
-              Task { await ask(outline) }
+              preparation.run { await ask() }
             } label: {
               if request == .unreachable {
                 Text(
@@ -75,7 +77,7 @@ struct FarTopicSheet: View {
                   comment: "Writes the lessons of a topic that aren't ready yet")
               }
             }
-            .disabled(limit?.letsTry(at: now) == false)
+            .disabled(preparation.isRunning || limit?.letsTry(at: now) == false)
           }
         }
 
@@ -143,7 +145,7 @@ struct FarTopicSheet: View {
       comment: "A topic's lessons being made ready")
   }
 
-  private func ask(_ outline: Resource<SkillOutline>) async {
+  private func ask() async -> Request? {
     let goalId = goal.id
     let skillId = skillId
     let answer = await store.write { api, token in
@@ -152,12 +154,12 @@ struct FarTopicSheet: View {
       false
     }
 
-    switch answer {
-    case .done(.started): request = .writing
-    case .done(.limit(let limit)): request = .limit(limit)
-    case .done(.unavailable): request = .unavailable
-    case .failed: request = .unreachable
-    case .obsolete: break
+    return switch answer {
+    case .done(.started): .writing
+    case .done(.limit(let limit)): .limit(limit)
+    case .done(.unavailable): .unavailable
+    case .failed: .unreachable
+    case .obsolete: nil
     }
   }
 
@@ -170,7 +172,7 @@ struct FarTopicSheet: View {
       guard outline.revision != revision, let status = outline.value?.status, status != "writing"
       else { continue }
 
-      request = .idle
+      preparation.outcome = nil
 
       if status == "ready" {
         store.cache.invalidate([.goals])

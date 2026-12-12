@@ -36,7 +36,6 @@ class CheckpointViewModel(
 
     private val closing = MutableStateFlow(false)
     val closed: StateFlow<Boolean> = closing.asStateFlow()
-    private var closeWhenFinished = false
 
     val checkpoint get() = store.checkpoints[blockId]
 
@@ -110,13 +109,11 @@ class CheckpointViewModel(
 
                     MutationResult.Obsolete -> {}
                 }
-                if (closeWhenFinished) closing.value = true
             }
     }
 
-    /** Leaving while the duel finishes waits for it: leaving the screen would cancel the save. */
     fun close() {
-        if (finishing?.isActive == true) closeWhenFinished = true else closing.value = true
+        closing.value = true
     }
 
     /** The answer was saved elsewhere or the duel ended: start again from what the server has. */

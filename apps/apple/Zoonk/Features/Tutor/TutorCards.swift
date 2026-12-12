@@ -7,8 +7,7 @@ struct TutorPlanChangeCard: View {
   let turnID: String
   let conversation: TutorConversation
 
-  @State private var isSaving = false
-  @State private var failed = false
+  @State private var saving = VisitRequest<MutationResult<Void>>()
   /// The learner's last answer was to apply it.
   @State private var accepted = false
   @AccessibilityFocusState private var isResultFocused: Bool
@@ -79,7 +78,7 @@ struct TutorPlanChangeCard: View {
 
         actions(overridesNotice: facts?.officialDate != nil)
 
-        if failed {
+        if case .failed = saving.outcome {
           FailureLine(
             message: LocalizedStringResource(
               "That didn't save. Try again.", table: "Tutor")
@@ -90,6 +89,7 @@ struct TutorPlanChangeCard: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .accessibilityElement(children: .contain)
+    .onDisappear { saving.leave() }
   }
 
   @ViewBuilder
@@ -125,9 +125,9 @@ struct TutorPlanChangeCard: View {
         }
         .buttonStyle(.outline)
       }
-      .disabled(isSaving)
+      .disabled(saving.isRunning)
     case .applied where change.canUndo:
-      BusyButton(isBusy: isSaving, icon: .undo) {
+      BusyButton(isBusy: saving.isRunning, icon: .undo) {
         decide(.undone)
       } label: {
         Text("Undo", tableName: "Tutor", comment: "Undoes a plan change the learner applied")
@@ -157,22 +157,12 @@ struct TutorPlanChangeCard: View {
   }
 
   private func decide(_ decision: PlanChangeDecision) {
-    isSaving = true
-    failed = false
-
-    Task {
-      let result = await conversation.decide(change, in: turnID, decision: decision)
-      isSaving = false
-
-      switch result {
-      case .done:
+    saving.run {
+      await conversation.decide(change, in: turnID, decision: decision)
+    } then: { result in
+      if case .done = result {
         accepted = decision == .applied
-        // The buttons leave with the answer, so VoiceOver lands on what it did.
         isResultFocused = true
-      case .failed:
-        failed = true
-      case .obsolete:
-        break
       }
     }
   }

@@ -397,7 +397,7 @@ class PlanStore(
     suspend fun rebuild(goalId: UUID): String =
         when (
             val result =
-                cache.mutate(
+                cache.request(
                     invalidating = setOf(DataDomain.Goals),
                     shows = ShownFailure.PreparationNotStarted,
                 ) { api.rebuild(it, goalId) }
@@ -485,18 +485,20 @@ class PlanStore(
         write: suspend (AuthenticatedSession) -> T,
         saved: LearnerSummaryGoal.(T) -> LearnerSummaryGoal,
     ): MutationResult<Unit> =
-        when (val result = cache.mutate(invalidating, write = write)) {
-            is MutationResult.Done -> {
-                summary.update { shown -> shown.copy(goals = shown.goals.map { if (it.id == goalId) it.saved(result.value) else it }) }
-                MutationResult.Done(Unit)
-            }
+        cache.save {
+            when (val result = cache.request(invalidating, write = write)) {
+                is MutationResult.Done -> {
+                    summary.update { shown -> shown.copy(goals = shown.goals.map { if (it.id == goalId) it.saved(result.value) else it }) }
+                    MutationResult.Done(Unit)
+                }
 
-            is MutationResult.Failed -> {
-                result
-            }
+                is MutationResult.Failed -> {
+                    result
+                }
 
-            MutationResult.Obsolete -> {
-                MutationResult.Obsolete
+                MutationResult.Obsolete -> {
+                    MutationResult.Obsolete
+                }
             }
         }
 
@@ -533,7 +535,7 @@ class PlanStore(
         answer: ToolAnswer,
     ): MutationResult<Written<PathChangeResult>> = write(goalId) { api.chooseTools(it, goalId, answer) }
 
-    suspend fun basesAdvice(goalId: UUID): MutationResult<PathBasesAdvice> = cache.mutate { api.basesAdvice(it, goalId) }
+    suspend fun basesAdvice(goalId: UUID): MutationResult<PathBasesAdvice> = cache.request { api.basesAdvice(it, goalId) }
 
     /** From the learner's tap only: it starts research and writing. The new goal becomes the active one, as main's `createGoals` revalidates. */
     suspend fun continueAtNextLevel(goalId: UUID): MutationResult<Unit> =
@@ -543,20 +545,20 @@ class PlanStore(
     suspend fun preview(
         goalId: UUID,
         operations: List<PlanOp>,
-    ): MutationResult<PathPlanChangePreview> = cache.mutate { api.preview(it, goalId, operations) }
+    ): MutationResult<PathPlanChangePreview> = cache.request { api.preview(it, goalId, operations) }
 
     /** A far topic's lesson plan as it stands: read when its sheet opens and while it's written, never written. */
     suspend fun outline(
         goalId: UUID,
         skillId: UUID,
-    ): MutationResult<SkillOutline> = cache.mutate { api.outline(it, goalId, skillId) }
+    ): MutationResult<SkillOutline> = cache.request { api.outline(it, goalId, skillId) }
 
     /** Writes a far topic's lesson plan with a model, so only from the learner's tap. */
     suspend fun writeOutline(
         goalId: UUID,
         skillId: UUID,
     ): MutationResult<SkillOutlineGeneration> =
-        cache.mutate(invalidating = setOf(DataDomain.Allowance)) {
+        cache.request(invalidating = setOf(DataDomain.Allowance)) {
             api.writeOutline(it, goalId, skillId)
         }
 
@@ -594,7 +596,7 @@ class PlanStore(
         write: suspend (AuthenticatedSession) -> T,
     ): MutationResult<T> =
         cache.mutate(invalidating = WRITE_DOMAINS, explained = { it.code == PLAN_CHANGE_INVALID || it.status == CONFLICT }) { session ->
-            write(session).also { writes[goalId] = (writes[goalId] ?: 0) + 1 }
+            write(session).also { if (cache.session.current == session) writes[goalId] = (writes[goalId] ?: 0) + 1 }
         }
 
     private val writes = mutableMapOf<UUID, Int>()
@@ -607,7 +609,7 @@ class PlanStore(
     suspend fun refreshIfChanged(goalId: UUID) {
         val resource = plan[goalId]
         val shown = resource.state.value.value
-        if (shown != null && cache.mutate(shows = null) { api.planChanged(it, goalId, shown.readAt) } == MutationResult.Done(false)) return
+        if (shown != null && cache.request(shows = null) { api.planChanged(it, goalId, shown.readAt) } == MutationResult.Done(false)) return
         resource.refresh()
     }
 

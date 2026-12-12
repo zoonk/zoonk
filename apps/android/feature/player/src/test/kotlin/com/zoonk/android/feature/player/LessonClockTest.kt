@@ -51,7 +51,7 @@ class LessonClockTest {
     @After fun reset() = Dispatchers.resetMain()
 
     private suspend fun TestScope.player(): LessonPlayerViewModel {
-        val cache = AppCache(sessions, backgroundScope)
+        val cache = AppCache(sessions, this)
         val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
         drafts.follow { DraftsChange("ana") }
         return LessonPlayerViewModel(

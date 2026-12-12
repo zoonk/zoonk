@@ -16,6 +16,7 @@ struct SessionScreen: View {
         QuestionBlockScreen(
           sessionId: playing.sessionID, blockId: playing.blockID,
           onFinished: { completion in
+            guard playback.playing == playing else { return }
             let moment = try? StudyJSON.recode(completion, as: BlockMoment.self)
             playback.tell(moment.map { ToldStory($0) })
 
@@ -40,7 +41,6 @@ struct SessionScreen: View {
         }
       }
     }
-    .onDisappear { playback.leave() }
   }
 
   /// What the set teaches, while Up next stands on its own; a story's bar holds only its dots.

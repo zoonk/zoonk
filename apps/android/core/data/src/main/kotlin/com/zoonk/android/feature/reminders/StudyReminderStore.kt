@@ -7,6 +7,7 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.Replacement
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.perform
@@ -93,7 +94,9 @@ class StudyReminderStore(
     val learner: AuthenticatedSession? get() = sessions.current
 
     private val settings = Mutex()
+    private val phones = Mutex()
     private var pushChoices = 0
+    private var timeChoices = 0
 
     fun isThisPhone(reminder: StudyReminder): Boolean = push.token != null && reminder.push.phone?.token == push.token
 
@@ -109,34 +112,49 @@ class StudyReminderStore(
         emailOn: Boolean? = null,
         pushOn: Boolean? = null,
         learner: AuthenticatedSession? = this.learner,
-    ): MutationResult<StudyReminder> {
-        if (pushOn != null) pushChoices++
-        return settings.withLock { patch(learner, time = time, emailOn = emailOn, pushOn = pushOn) }
-    }
+    ): MutationResult<StudyReminder> =
+        cache.save {
+            if (learner == null || sessions.current != learner) return@save MutationResult.Obsolete
+            if (pushOn != null) pushChoices++
+            if (time != null) timeChoices++
+            settings.withLock { patch(learner, time = time, emailOn = emailOn, pushOn = pushOn) }
+        }
 
     /** Push goes to this phone from now on; whether it's on doesn't change. Ask for notifications first. */
-    suspend fun useThisPhone(learner: AuthenticatedSession? = this.learner): MutationResult<StudyReminder> {
-        val token = push.register() ?: return MutationResult.Failed(ApiError.Unavailable)
-        return save(learner) { session -> api.selectPhone(session, phone(token)) }.also {
-            if (it is MutationResult.Done) push.save(token)
-        }
-    }
+    suspend fun useThisPhone(learner: AuthenticatedSession? = this.learner): MutationResult<StudyReminder> =
+        selectPhone(learner, enable = false)
 
-    /**
-     * "Remind me": this phone, then push on at [time]. Done only once both saved. Push turned off or
-     * on again meanwhile wins: this one then leaves it as it is.
-     */
+    /** "Remind me" selects this phone, then turns push on at [time] unless a newer choice has taken its place. */
     suspend fun turnOnPush(
         time: String? = null,
         learner: AuthenticatedSession? = this.learner,
-    ): MutationResult<StudyReminder> {
-        val choice = ++pushChoices
-        val selected = useThisPhone(learner)
-        if (selected !is MutationResult.Done) return selected
-        return settings.withLock {
-            if (choice != pushChoices) MutationResult.Obsolete else patch(learner, time = time, pushOn = true)
+    ): MutationResult<StudyReminder> = selectPhone(learner, enable = true, time = time)
+
+    private suspend fun selectPhone(
+        learner: AuthenticatedSession?,
+        enable: Boolean,
+        time: String? = null,
+    ): MutationResult<StudyReminder> =
+        cache.save {
+            if (learner == null || sessions.current != learner) return@save MutationResult.Obsolete
+            val choice = ++pushChoices
+            val askedTime = timeChoices
+            val token = push.register()
+            val selected =
+                phones.withLock {
+                    if (sessions.current != learner || choice != pushChoices) return@save MutationResult.Obsolete
+                    if (token == null) return@save MutationResult.Failed(ApiError.Unavailable)
+                    val result = save(learner) { api.selectPhone(it, phone(token)) }
+                    if (result is MutationResult.Done) push.save(token)
+                    result
+                }
+            if (sessions.current != learner || choice != pushChoices) return@save MutationResult.Obsolete
+            if (!enable || selected !is MutationResult.Done) return@save selected
+            settings.withLock {
+                if (choice != pushChoices) return@withLock MutationResult.Obsolete
+                patch(learner, time = time.takeIf { askedTime == timeChoices }, pushOn = true)
+            }
         }
-    }
 
     /**
      * FCM gave this installation [token]: when the token it replaced is the learner's phone, the new one
@@ -144,31 +162,30 @@ class StudyReminderStore(
      * failed upload is tried again (on FCM's next callback or [reconcile]).
      */
     suspend fun follow(token: String) {
-        val previous = push.token ?: return
-        if (previous == token) return
-        val followed =
-            cache.mutate(
-                invalidating = setOf(DataDomain.StudyReminder),
-                replacing = { saved: StudyReminder? -> listOfNotNull(saved?.let(reminder::replacing)) },
-                shows = null,
-            ) { session ->
-                if (api
-                        .reminder(session)
-                        .push.phone
-                        ?.token == previous
-                ) {
-                    api.selectPhone(session, phone(token))
-                } else {
-                    null
+        val owner = learner ?: return
+        phones.withLock {
+            val previous = push.token ?: return
+            if (owner != learner || previous == token) return
+            val revision = reminder.revision
+            val followed =
+                cache.request(
+                    invalidating = setOf(DataDomain.StudyReminder),
+                    replacing = { saved: StudyReminder? -> replacements(revision, saved) },
+                    shows = null,
+                ) { session ->
+                    val current = api.reminder(session)
+                    if (learner == owner && current.push.phone?.token == previous) api.selectPhone(session, phone(token)) else null
                 }
-            }
-        if (followed is MutationResult.Done) push.save(token)
+            if (followed is MutationResult.Done) push.save(token)
+        }
     }
 
     /** After the stored session is back: a token that changed while the app was closed, or didn't upload, follows now. */
     suspend fun reconcile() {
-        if (push.token == null) return
-        push.register()?.let { follow(it) }
+        val owner = learner ?: return
+        val previous = push.token ?: return
+        val token = push.register() ?: return
+        if (owner == learner && previous == push.token) follow(token)
     }
 
     private fun phone(token: String): StudyReminderPhone {
@@ -193,7 +210,21 @@ class StudyReminderStore(
         write: suspend (AuthenticatedSession) -> StudyReminder,
     ): MutationResult<StudyReminder> {
         if (learner == null || sessions.current != learner) return MutationResult.Obsolete
-        return cache.mutate(invalidating = setOf(DataDomain.StudyReminder), replacing = { listOf(reminder.replacing(it)) }, write = write)
+        val revision = reminder.revision
+        return cache.request(
+            invalidating = setOf(DataDomain.StudyReminder),
+            replacing = { replacements(revision, it) },
+            write = write,
+        )
+    }
+
+    /** A phone change and turning push off may overlap. Read again if either reply could predate the other. */
+    private fun replacements(
+        revision: Int,
+        saved: StudyReminder?,
+    ): List<Replacement> {
+        if (saved == null || reminder.revision != revision) return emptyList()
+        return listOf(reminder.replacing(saved))
     }
 
     companion object {

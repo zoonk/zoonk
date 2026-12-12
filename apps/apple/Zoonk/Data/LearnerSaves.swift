@@ -29,6 +29,6 @@ final class LearnerSaves {
     tail = Task { _ = await turn.value }
 
     let result = await turn.value
-    return Task.isCancelled ? .obsolete : result
+    return Task.isCancelled || cache.session.authenticatedSession != owner ? .obsolete : result
   }
 }

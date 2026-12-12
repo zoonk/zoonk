@@ -378,6 +378,22 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(visit.failure?.saved, true)
   }
 
+  func testANewerSaveStillGoesThroughWhenTheFirstOneFails() async throws {
+    let api = MindMapsAPIStub(server: .ready, statuses: [])
+    let store = makeStore(api: api)
+    await api.failSaves(1)
+    await api.holdNextSave()
+    store.saves.set(true, Self.chapterTarget, goalId: "goal")
+    try await waitForTestCondition("The first save never started") { await api.isHoldingSave }
+    store.saves.set(false, Self.chapterTarget, goalId: "goal")
+    let last = store.saves.set(true, Self.chapterTarget, goalId: "goal")
+    await api.releaseSave()
+    let failure = await last?.value
+    let calls = await api.calls
+    XCTAssertNil(failure)
+    XCTAssertEqual(calls.saves, [true, true])
+  }
+
   func testTapsFasterThanTheSaveEndInTheLastOneAskedFor() async {
     let api = MindMapsAPIStub(server: .ready, statuses: [])
     let store = makeStore(api: api)

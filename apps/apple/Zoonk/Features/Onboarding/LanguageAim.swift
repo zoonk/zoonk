@@ -114,7 +114,7 @@ struct AimChoicesSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.legibilityWeight) private var legibility
   @State private var picking: String?
-  @State private var failed = false
+  @State private var request = VisitRequest<Bool>()
 
   var body: some View {
     NavigationStack {
@@ -137,7 +137,7 @@ struct AimChoicesSheet: View {
           }
         } footer: {
           SectionFooter {
-            if failed {
+            if request.outcome == false {
               FailureLine(
                 message: LocalizedStringResource(
                   "That didn't save. Try again.", table: "Onboarding",
@@ -156,6 +156,7 @@ struct AimChoicesSheet: View {
       .sheetClose { dismiss() }
     }
     .presentationDetents([.medium, .large])
+    .onDisappear { request.leave() }
   }
 
   private func apply(_ aim: String) {
@@ -165,17 +166,11 @@ struct AimChoicesSheet: View {
     }
 
     picking = aim
-    failed = false
-
-    Task {
-      let saved = await pick(aim)
+    request.run {
+      await pick(aim)
+    } then: { saved in
       picking = nil
-
-      if saved {
-        dismiss()
-      } else {
-        failed = true
-      }
+      if saved == true { dismiss() }
     }
   }
 }

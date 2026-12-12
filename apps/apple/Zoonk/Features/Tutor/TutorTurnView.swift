@@ -221,9 +221,7 @@ struct TutorAnswerText: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.legibilityWeight) private var legibilityWeight
   @ScaledMetric private var listIndent = 20.0
-  @State private var blockOpen: Task<Void, Never>?
-  @State private var blockOpenFailed = false
-  @State private var isBlockClosed = false
+  @State private var blockOpen = VisitRequest<MutationResult<StudyDestination>>()
 
   let text: String
   let linksEnabled: Bool
@@ -246,18 +244,18 @@ struct TutorAnswerText: View {
       .accessibilityElement(children: .combine)
       .accessibilityLabel(Text(verbatim: Self.said(blocks, buddyName: buddyName)))
 
-      if blockOpenFailed {
+      if case .failed = blockOpen.outcome {
         FailureLine(message: .blockOpenFailed)
           .typeStyle(.body)
       }
 
-      if isBlockClosed {
+      if case .done(.changed) = blockOpen.outcome {
         Text(.blockClosed)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }
     }
-    .onDisappear { blockOpen?.cancel() }
+    .onDisappear { blockOpen.leave() }
   }
 
   static func said(_ blocks: [TutorAnswerBlock], buddyName: String?) -> String {
@@ -318,29 +316,13 @@ struct TutorAnswerText: View {
   /// One at a time, so two opens never race. An answer that leaves the screen takes its open with
   /// it, so nothing is said over what the learner went to.
   private func open(blockID: String) {
-    guard blockOpen == nil else {
-      return
-    }
+    guard !blockOpen.isRunning else { return }
 
-    blockOpenFailed = false
-    isBlockClosed = false
-
-    blockOpen = Task {
-      let result = await router.openAnswerLink(blockID: blockID)
-      blockOpen = nil
-
-      guard !Task.isCancelled else {
-        return
-      }
-
-      switch result {
-      case .failed:
-        blockOpenFailed = true
-      case .done(.changed):
-        isBlockClosed = true
+    blockOpen.run {
+      await router.openAnswerLink(blockID: blockID)
+    } then: { result in
+      if case .done(.changed) = result {
         announcePolitely(String(localized: .blockClosed))
-      case .done, .obsolete:
-        break
       }
     }
   }

@@ -57,7 +57,10 @@ private class FakeMemoryApi : MemoryApi {
     var gate: CompletableDeferred<Unit>? = null
     var failure: ApiException? = null
 
-    override suspend fun memory(session: AuthenticatedSession): Memory = current
+    override suspend fun memory(session: AuthenticatedSession): Memory {
+        if (failure?.error == ApiError.Network) throw ApiException(ApiError.Network)
+        return current
+    }
 
     override suspend fun setEnabled(
         session: AuthenticatedSession,
@@ -97,6 +100,7 @@ private class FakeMemoryApi : MemoryApi {
         changes: List<MemoryChangeReference>,
     ) {
         failure?.let { throw it }
+        current = current.copy(facts = memory().facts)
     }
 }
 
@@ -124,6 +128,42 @@ class MemoryStoreTest {
         advanceUntilIdle()
         return store
     }
+
+    @Test
+    fun anEditStaysVisibleDuringRefreshAndRollsBackOffline() =
+        runTest {
+            val store = loadedStore()
+            api.gate = CompletableDeferred()
+            val edit = async { store.setEnabled(false) }
+            runCurrent()
+            store.memory.refresh()
+            assertEquals(memory(enabled = false), store.memory.state.value.value)
+
+            api.failure = ApiException(ApiError.Network)
+            api.gate!!.complete(Unit)
+            assertFalse(edit.await())
+            store.memory.load()
+            assertEquals(memory(), store.memory.state.value.value)
+        }
+
+    @Test
+    fun anUndoWaitsForTheEarlierEditAndSurvivesLeaving() =
+        runTest {
+            val store = loadedStore()
+            store.deleteFact(FACT_ID)
+            api.gate = CompletableDeferred()
+            val edit = async { store.setEnabled(false) }
+            val undo = async { store.undo(listOf(MemoryChangeReference(null, FACT_ID))) }
+            runCurrent()
+            assertTrue(api.current.facts.isEmpty())
+
+            undo.cancel()
+            api.gate!!.complete(Unit)
+            assertTrue(edit.await())
+            runCurrent()
+            store.memory.load()
+            assertEquals(memory(enabled = false), store.memory.state.value.value)
+        }
 
     @Test
     fun aDeletedFactLeavesAtOnce() =

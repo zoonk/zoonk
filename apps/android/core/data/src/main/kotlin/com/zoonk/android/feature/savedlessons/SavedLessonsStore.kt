@@ -66,17 +66,18 @@ class SavedLessonsStore(
         goalId: UUID,
         lessonId: UUID,
         saved: Boolean,
-    ): MutationResult<Boolean> {
-        val result = cache.mutate(invalidating = setOf(DataDomain.SavedLessons)) { api.save(it, goalId, lessonId, saved) }
-        if (result is MutationResult.Done) {
-            taken[lessonId] = (taken[lessonId] ?: 0) + 1
-            lastTaken[lessonId] = result.value
-            completedLessons.lessons.update({ true }) { list ->
-                list.copy(`data` = list.`data`.map { if (it.lessonId == lessonId) it.copy(saved = result.value) else it })
+    ): MutationResult<Boolean> =
+        cache.save {
+            val result = cache.request(invalidating = setOf(DataDomain.SavedLessons)) { api.save(it, goalId, lessonId, saved) }
+            if (result is MutationResult.Done) {
+                taken[lessonId] = (taken[lessonId] ?: 0) + 1
+                lastTaken[lessonId] = result.value
+                completedLessons.lessons.update({ true }) { list ->
+                    list.copy(`data` = list.`data`.map { if (it.lessonId == lessonId) it.copy(saved = result.value) else it })
+                }
             }
+            result
         }
-        return result
-    }
 
     /** How many saves of each lesson the server took, so a run's start sent before one never undoes it. */
     private val taken = mutableMapOf<UUID, Int>()

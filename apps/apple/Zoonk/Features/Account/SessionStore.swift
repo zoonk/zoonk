@@ -46,7 +46,14 @@ final class SessionStore {
   private var workingOperationRevision: UUID?
   private var isReconciling = false
   private var didRestore = false
-  private var token: String?
+  private(set) var signedInFrom: String?
+  private var token: String? {
+    didSet {
+      if token != oldValue { signedInFrom = nil }
+    }
+  }
+  /// Linking a guest can invalidate its session before the sign-in returns the account's token.
+  private var signInAttempt: (origin: AuthenticatedSession?, refused: Bool)?
   /// The Keychain's token while launch validates it, so the launch reads start alongside `GET /me`.
   private var restoringToken: String?
 
@@ -112,7 +119,9 @@ final class SessionStore {
   /// Only when memory and the Keychain still hold that session, so a late response never deletes a
   /// newer credential from another device.
   func expire(_ authenticatedSession: AuthenticatedSession) async {
-    guard self.authenticatedSession == authenticatedSession else {
+    guard self.authenticatedSession == authenticatedSession,
+      !holdRefusal(of: authenticatedSession.bearerToken)
+    else {
       return
     }
 
@@ -252,18 +261,7 @@ final class SessionStore {
   }
 
   func signInWithEmailCode(email: String, code: String) async {
-    markInteractiveOperationStarted()
-    let workingRevision = startWorkingOperation()
-    failure = nil
-    defer { finishWorkingOperation(workingRevision) }
-
-    do {
-      let token = try await api.signInWithEmailCode(
-        email: email, code: code, guestToken: self.token)
-      try await completeSignIn(token: token)
-    } catch {
-      failure = getFailure(error)
-    }
+    await signIn { try await api.signInWithEmailCode(email: email, code: code, guestToken: $0) }
   }
 
   /// True once a session exists. A session that starts while the guest is being made stays, and
@@ -297,34 +295,13 @@ final class SessionStore {
   }
 
   func signInWithApple(_ credentials: AppleSignInCredentials) async {
-    markInteractiveOperationStarted()
-    let workingRevision = startWorkingOperation()
-    failure = nil
-    defer { finishWorkingOperation(workingRevision) }
-
-    do {
-      let token = try await api.signInWithApple(credentials, guestToken: self.token)
-      try await completeSignIn(token: token)
-    } catch {
-      failure = getFailure(error)
-    }
+    await signIn { try await api.signInWithApple(credentials, guestToken: $0) }
   }
 
   func signInWithGoogle(from anchor: GoogleAuthenticationAnchor) async {
-    markInteractiveOperationStarted()
-    let workingRevision = startWorkingOperation()
-    failure = nil
-    defer { finishWorkingOperation(workingRevision) }
-
-    do {
+    await signIn(usingGoogle: true) { guestToken in
       let identityToken = try await googleAuthentication.signIn(from: anchor)
-      let token = try await api.signInWithGoogle(idToken: identityToken, guestToken: self.token)
-      try await completeSignIn(token: token)
-    } catch GoogleAuthenticationError.canceled {
-      failure = nil
-    } catch {
-      googleAuthentication.signOut()
-      failure = getFailure(error)
+      return try await api.signInWithGoogle(idToken: identityToken, guestToken: guestToken)
     }
   }
 
@@ -442,11 +419,7 @@ final class SessionStore {
     } catch AccountAPIError.invalidAppStorePurchase {
       return .invalidPurchase
     } catch AccountAPIError.unauthorized {
-      guard self.token == token else {
-        return .authenticationRequired
-      }
-
-      _ = clearLocalSession(sessionEnded: true)
+      await expire(authenticatedSession)
       return .authenticationRequired
     } catch {
       return .failed
@@ -655,12 +628,50 @@ final class SessionStore {
     failure = nil
   }
 
-  /// Validates before persisting, so the app never restores a token that can't load its account.
-  private func completeSignIn(token: String) async throws {
-    let account = try await api.getCurrentAccount(token: token)
-    try credentialStore.save(token)
-    self.token = token
-    state = .signedIn(account)
+  private func holdRefusal(of token: String) -> Bool {
+    guard signInAttempt?.origin?.bearerToken == token else { return false }
+    signInAttempt?.refused = true
+    return true
+  }
+
+  private func signIn(
+    usingGoogle: Bool = false, _ request: @MainActor (_ guestToken: String?) async throws -> String
+  ) async {
+    guard signInAttempt == nil else { return }
+    let origin = authenticatedSession
+    signInAttempt = (origin, false)
+    markInteractiveOperationStarted()
+    let workingRevision = startWorkingOperation()
+    failure = nil
+    defer {
+      signInAttempt = nil
+      finishWorkingOperation(workingRevision)
+    }
+
+    do {
+      let token = try await request(origin?.bearerToken)
+      let account = try await api.getCurrentAccount(token: token)
+      guard authenticatedSession == origin else { return }
+      guard try credentialStore.read() == origin?.bearerToken else {
+        _ = await loadLatestCredential()
+        return
+      }
+
+      try credentialStore.save(token)
+      self.token = token
+      signedInFrom = self.account?.user.id
+      state = .signedIn(account)
+    } catch {
+      guard authenticatedSession == origin else { return }
+      if let origin, signInAttempt?.refused == true {
+        signInAttempt?.origin = nil
+        await expire(origin)
+        guard state == .signedOut(sessionEnded: true) else { return }
+      }
+      if case GoogleAuthenticationError.canceled = error { return }
+      if usingGoogle, signInAttempt?.refused != true { googleAuthentication.signOut() }
+      failure = getFailure(error)
+    }
   }
 
   /// False while the Keychain still holds the token, so a failed delete never restores a stale
@@ -754,6 +765,10 @@ final class SessionStore {
         return await loadLatestCredential()
       }
 
+      if case .unauthorized = validation, holdRefusal(of: storedToken) {
+        return true
+      }
+
       if validationRevision != accountRefreshRevision, self.token == storedToken {
         return true
       }
@@ -799,7 +814,8 @@ final class SessionStore {
     case .unavailable:
       failure = .network
 
-      if self.token == nil {
+      if self.token != token {
+        self.token = nil
         state = .unavailable
       }
     case .cancelled:

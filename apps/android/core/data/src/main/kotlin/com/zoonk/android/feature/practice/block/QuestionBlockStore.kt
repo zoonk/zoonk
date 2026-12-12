@@ -5,6 +5,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailure
@@ -27,6 +28,7 @@ import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
 import com.zoonk.api.models.StudyBlockSayItAnswered
 import com.zoonk.api.models.StudySessionTimeZone
+import kotlinx.coroutines.Job
 import java.util.UUID
 
 data class BlockKey(
@@ -220,8 +222,19 @@ class QuestionBlockStore(
         }
     }
 
-    suspend fun finish(key: BlockKey): MutationResult<StudyBlockCompletion> =
-        cache.mutate(invalidating = FINISHED) { session -> api.finish(session, key, timeZone()) }
+    suspend fun finish(
+        key: BlockKey,
+        place: DraftHandle<*>? = null,
+        savingPlace: Job? = null,
+    ): MutationResult<StudyBlockCompletion> =
+        cache.save {
+            val result = cache.request(invalidating = FINISHED) { session -> api.finish(session, key, timeZone()) }
+            if (result is MutationResult.Done && place != null) {
+                savingPlace?.join()
+                place.remove()
+            }
+            result
+        }
 
     private companion object {
         val ANSWERED = setOf(DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)

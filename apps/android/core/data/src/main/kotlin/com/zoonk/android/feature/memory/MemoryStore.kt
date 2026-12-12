@@ -2,13 +2,12 @@ package com.zoonk.android.feature.memory
 
 import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.OptimisticEdits
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.perform
-import com.zoonk.android.data.value
 import com.zoonk.api.models.Memory
 import com.zoonk.api.models.MemoryChangeReference
 import com.zoonk.api.models.MemoryFact
@@ -16,10 +15,7 @@ import com.zoonk.api.models.MemoryFactDeletionChange
 import com.zoonk.api.models.MemoryFactUpdate
 import com.zoonk.api.models.MemorySettingsUpdate
 import com.zoonk.api.models.MemoryUndoInput
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.util.UUID
-import kotlin.coroutines.cancellation.CancellationException
 
 interface MemoryApi {
     suspend fun memory(session: AuthenticatedSession): Memory
@@ -76,59 +72,33 @@ class LiveMemoryApi(
     }
 }
 
-/**
- * What the buddy remembers. Edits show at once and roll back if the server refuses them; each
- * write answers with what changed, so the page isn't read again.
- */
+/** Each write returns only the change, so read all of memory once the last edit settles. */
 class MemoryStore(
     private val api: MemoryApi,
-    private val cache: AppCache,
+    cache: AppCache,
 ) {
-    val memory: Resource<Memory> =
-        cache.resource(Audience.SignedIn, setOf(DataDomain.Memory)) { session -> session?.let { api.memory(it) } }
+    private val edits = OptimisticEdits(cache, DataDomain.Memory, reread = true, fetch = api::memory)
+    val memory: Resource<Memory> = edits.resource
 
-    suspend fun setEnabled(enabled: Boolean): Boolean = edit({ it.copy(enabled = enabled) }) { session -> api.setEnabled(session, enabled) }
+    suspend fun setEnabled(enabled: Boolean): Boolean =
+        edits.edit({ it.copy(enabled = enabled) }, confirmed = { memory, saved -> memory?.copy(enabled = saved) }) {
+            api.setEnabled(it, enabled)
+        } is MutationResult.Done
 
     suspend fun updateFact(
         id: UUID,
         statement: String,
     ): Boolean =
-        edit({ it.copy(facts = it.facts.map { fact -> if (fact.id == id) fact.copy(statement = statement) else fact }) }) { session ->
-            api.updateFact(session, id, statement)
-        }
+        edits.edit(
+            optimistic = { it.copy(facts = it.facts.map { fact -> if (fact.id == id) fact.copy(statement = statement) else fact }) },
+            confirmed = { memory, saved -> memory?.copy(facts = memory.facts.map { if (it.id == id) saved else it }) },
+        ) { api.updateFact(it, id, statement) } is MutationResult.Done
 
     /** The change, for Undo; null when it wasn't deleted. */
     suspend fun deleteFact(id: UUID): MemoryFactDeletionChange? {
-        var change: MemoryFactDeletionChange? = null
-        edit({ it.copy(facts = it.facts.filterNot { fact -> fact.id == id }) }) { session -> change = api.deleteFact(session, id) }
-        return change
+        val deleted = edits.edit({ it.copy(facts = it.facts.filterNot { fact -> fact.id == id }) }) { api.deleteFact(it, id) }
+        return (deleted as? MutationResult.Done)?.value
     }
 
-    /** Undoing restores facts the page doesn't have, and a refused one means memory changed since, so either reads memory again. */
-    suspend fun undo(changes: List<MemoryChangeReference>): MutationResult<Unit> =
-        cache.mutate(invalidating = setOf(DataDomain.Memory)) { session -> api.undo(session, changes) }.also {
-            if (it is MutationResult.Failed) memory.invalidate()
-        }
-
-    private val writing = Mutex()
-
-    /**
-     * Shows [optimistic] at once; writes go out one at a time, in order, and memory is read again
-     * once they're done, since an answer carries only the fact it changed.
-     */
-    private suspend fun edit(
-        optimistic: (Memory) -> Memory,
-        write: suspend (AuthenticatedSession) -> Any?,
-    ): Boolean {
-        if (memory.state.value.value != null) memory.update(optimistic)
-        val result =
-            try {
-                writing.withLock { cache.mutate(invalidating = setOf(DataDomain.Memory), write = write) }
-            } catch (e: CancellationException) {
-                memory.invalidate()
-                throw e
-            }
-        if (result is MutationResult.Failed) memory.invalidate()
-        return result is MutationResult.Done
-    }
+    suspend fun undo(changes: List<MemoryChangeReference>): MutationResult<Unit> = edits.edit({ it }) { api.undo(it, changes) }
 }

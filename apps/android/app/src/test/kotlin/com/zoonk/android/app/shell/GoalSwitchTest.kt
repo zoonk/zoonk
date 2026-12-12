@@ -37,7 +37,7 @@ class GoalSwitchTest {
         }
 
     @Test
-    fun aSecondPickWhileSavingIsIgnored() =
+    fun aSecondPickOwnsTheResultWhileTheFirstSaves() =
         runTest {
             val saved = CompletableDeferred<Boolean>()
             val made = mutableListOf<UUID>()
@@ -47,14 +47,17 @@ class GoalSwitchTest {
                     saved.await()
                 }
 
-            launch { switch.select(goal, shown = emptyList(), shows = { true }) }
+            launch { assertNull(switch.select(goal, shown = emptyList(), shows = { true })) }
             runCurrent()
             assertTrue(switch.saving.value)
-            assertNull(switch.select(UUID.randomUUID(), shown = emptyList(), shows = { true }))
+            val latest = UUID.randomUUID()
+            launch { assertEquals(true, switch.select(latest, shown = emptyList(), shows = { true })) }
+            runCurrent()
+            assertEquals(latest, switch.pending.value)
             saved.complete(true)
             runCurrent()
 
-            assertEquals(listOf(goal), made)
+            assertEquals(listOf(goal, latest), made)
             assertFalse(switch.saving.value)
             assertNull(switch.pending.value)
         }

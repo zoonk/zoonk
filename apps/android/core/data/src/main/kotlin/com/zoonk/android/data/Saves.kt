@@ -34,7 +34,7 @@ class Saves<K : Any>(
     /** Each thing's newest tap while a request for it is out. */
     private val taps = mutableMapOf<Pending<K>, Tap>()
 
-    /** What the server took last for each thing, until a save of it fails. */
+    /** What the server took last for each thing. */
     private val stored = mutableMapOf<Pending<K>, Boolean>()
 
     private val visits = mutableListOf<WeakReference<SaveVisit<K>>>()
@@ -68,21 +68,23 @@ class Saves<K : Any>(
     }
 
     private suspend fun send(pending: Pending<K>) {
-        while (true) {
+        while (cache.session.current == pending.session) {
             val tap = taps.getValue(pending)
             val result = tap.write(tap.saved)
-            if (result is MutationResult.Done) {
-                stored[pending] = result.value
-                if (taps.getValue(pending).saved != tap.saved) continue
-            } else {
-                stored -= pending
-                val newest = taps.getValue(pending)
-                if (result is MutationResult.Failed) {
-                    newest.asker.failed.send(
-                        newest.visit,
-                        if (tap.saved) SaveFailure.Save else SaveFailure.Remove,
-                    )
+            if (cache.session.current != pending.session) break
+            val newest = taps.getValue(pending)
+            when (result) {
+                is MutationResult.Done -> {
+                    stored[pending] = result.value
+                    if (newest !== tap && newest.saved != result.value) continue
                 }
+
+                is MutationResult.Failed -> {
+                    if (newest !== tap) continue
+                    tap.asker.failed.send(tap.visit, if (tap.saved) SaveFailure.Save else SaveFailure.Remove)
+                }
+
+                MutationResult.Obsolete -> {}
             }
             break
         }

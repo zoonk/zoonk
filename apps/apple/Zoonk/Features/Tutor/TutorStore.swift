@@ -52,6 +52,7 @@ final class TutorConversation {
 
   @ObservationIgnored var scope: TutorScope
   private let opening: ConversationOpening
+  private let saves: LearnerSaves
   @ObservationIgnored private let api: any TutorAPIClient
   @ObservationIgnored private let cache: AppCache
   /// Main's chosen suggestion: sent by its id while the draft still says it.
@@ -64,6 +65,7 @@ final class TutorConversation {
 
   init(scope: TutorScope, isNew: Bool = false, api: any TutorAPIClient, cache: AppCache) {
     self.scope = scope
+    saves = LearnerSaves(cache: cache)
     self.api = api
     self.cache = cache
     let key = scope
@@ -242,30 +244,32 @@ final class TutorConversation {
       return .failed(.unavailable)
     }
 
-    // Declining changes only the proposal; applying or undoing changes the plan and today's
-    // session.
-    let result = await cache.mutate(
-      invalidating: decision == .declined ? [] : [.goals, .userSession]
-    ) { identity in
-      try await api.decidePlanChange(
-        goalId: goalId, changeId: change.id, decision: decision, quote: change.quote?.value1,
-        token: identity.bearerToken)
-    }
+    return await saves.save { [self] in
+      // Declining changes only the proposal; applying or undoing changes the plan and today's
+      // session.
+      let result = await cache.mutate(
+        invalidating: decision == .declined ? [] : [.goals, .userSession]
+      ) { identity in
+        try await api.decidePlanChange(
+          goalId: goalId, changeId: change.id, decision: decision, quote: change.quote?.value1,
+          token: identity.bearerToken)
+      }
 
-    switch result {
-    case .done(let decided):
-      var updated = change
-      updated.canApply = decided.canApply
-      updated.canUndo = decided.canUndo
-      updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
-      updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
-      updated.effect = decided.effect.map { .init(value1: $0.value1) }
-      update(turnID) { $0.planChange = updated }
-      return .done(())
-    case .failed(let error):
-      return .failed(error)
-    case .obsolete:
-      return .obsolete
+      switch result {
+      case .done(let decided):
+        var updated = change
+        updated.canApply = decided.canApply
+        updated.canUndo = decided.canUndo
+        updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
+        updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
+        updated.effect = decided.effect.map { .init(value1: $0.value1) }
+        update(turnID) { $0.planChange = updated }
+        return .done(())
+      case .failed(let error):
+        return .failed(error)
+      case .obsolete:
+        return .obsolete
+      }
     }
   }
 

@@ -24,14 +24,14 @@ const REASONS: Record<string, string> = {
   "core/data DraftStore.launch(block)": "The store's own work on its scope, from other stores.",
   "core/data LearningProfileStore.update(optimistic)":
     "Private: the store's own change to its cached profile.",
-  "core/data MemoryStore.edit(optimistic, write)":
-    "Private: the store's own change to its cached memory and its write.",
   "core/data MindMapStore.read(chapters, fetch)": "Private: the store's own read and its fetch.",
   "core/data MindMapStore.watchReads(arrived)":
     "MindMapViewModel's own listener on its maps' state, held by the view model, never a frame.",
   "core/data MockRunStore.step(write)": "Private: the store's own write.",
   "core/data OnboardingStore.attach(upload)":
     "Private: the store's own upload call, awaited at once.",
+  "core/data OnboardingStore.request(replacing, refuse, write)":
+    "Private: the store's request, cache replacement and refusal mapping.",
   "core/data OnboardingStore.write(replacing, refuse, write)":
     "Private: the store's own write, its cache replacement and which API errors it refuses.",
   "core/data OwnMindMapStore.changed(change)":

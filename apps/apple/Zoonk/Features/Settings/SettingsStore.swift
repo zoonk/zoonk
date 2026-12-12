@@ -18,9 +18,12 @@ final class SettingsStore {
   private let preferenceSaves: QueuedSaves<LearningPreferences>
   private let memorySaves: QueuedSaves<LearnerMemory>
 
+  private let answers: LearnerSaves
+
   init(api: any SettingsAPIClient, cache: AppCache) {
     self.api = api
     self.cache = cache
+    answers = LearnerSaves(cache: cache)
 
     func signedIn<Value: Equatable & Sendable>(
       _ domains: Set<DataDomain>, _ load: @escaping (String) async throws -> Value
@@ -143,25 +146,24 @@ final class SettingsStore {
       return false
     }
 
-    let result = await cache.mutate(
-      invalidating: [.goals, .learnerModel, .learningProfile, .memory]
-    ) { [api] in
-      try await api.answerProfileQuestion(token: $0.bearerToken, input)
-    }
-
-    switch result {
-    case .done(let saved):
-      profileQuestions.update { questions in
-        var questions = questions
-        questions.questions = questions.questions.map { $0.id == saved.id ? saved : $0 }
-        return questions
+    let result = await answers.save { [self] in
+      let result = await cache.mutate(
+        invalidating: [.goals, .learnerModel, .learningProfile, .memory]
+      ) { [api] in
+        try await api.answerProfileQuestion(token: $0.bearerToken, input)
       }
-      return true
-    case .failed:
-      return false
-    case .obsolete:
-      return true
+
+      if case .done(let saved) = result {
+        profileQuestions.update { questions in
+          var questions = questions
+          questions.questions = questions.questions.map { $0.id == saved.id ? saved : $0 }
+          return questions
+        }
+      }
+      return result
     }
+    if case .done = result { return true }
+    return false
   }
 
   func exportAccountData() async -> Data? {

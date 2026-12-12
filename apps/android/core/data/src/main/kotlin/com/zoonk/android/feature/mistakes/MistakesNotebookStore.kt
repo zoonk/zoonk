@@ -93,7 +93,7 @@ class MistakesNotebookStore(
         }
 
     suspend fun openLesson(mistakeId: UUID) =
-        cache.mutate(invalidating = setOf(DataDomain.LearnerModel)) { session -> api.openLesson(session, mistakeId) }
+        cache.request(invalidating = setOf(DataDomain.LearnerModel)) { session -> api.openLesson(session, mistakeId) }
 
     /**
      * Appends the next page, unless a refresh or another session replaced the list meanwhile.

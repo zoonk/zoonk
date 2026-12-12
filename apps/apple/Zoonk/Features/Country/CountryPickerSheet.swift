@@ -20,7 +20,7 @@ struct CountryPickerSheet: View {
   /// The pick being saved; nil while nothing is.
   @State private var saving: CountryChoice?
   @State private var confirming: CountryChoice?
-  @State private var failed = false
+  @State private var request = VisitRequest<Bool>()
 
   var body: some View {
     let catalog = catalogs.countries(language: language)
@@ -80,10 +80,14 @@ struct CountryPickerSheet: View {
             "Body of the question before a goal's plan is rebuilt for another country; the argument is a country's name, such as Portugal"
         )
       }
-      .saveFailedAlert(isPresented: $failed)
+      .saveFailedAlert(
+        isPresented: Binding(
+          get: { request.outcome == false }, set: { if !$0 { request.outcome = nil } })
+      )
       .loads(catalog)
     }
     .presentationDetents([.large])
+    .onDisappear { request.leave() }
   }
 
   @ViewBuilder
@@ -257,14 +261,11 @@ struct CountryPickerSheet: View {
   private func commit(_ choice: CountryChoice) {
     saving = choice
 
-    Task {
-      if await save(choice) {
-        dismiss()
-      } else {
-        failed = true
-      }
-
+    request.run {
+      await save(choice)
+    } then: { saved in
       saving = nil
+      if saved == true { dismiss() }
     }
   }
 }

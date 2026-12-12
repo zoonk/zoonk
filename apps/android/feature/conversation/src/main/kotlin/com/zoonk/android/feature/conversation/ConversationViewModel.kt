@@ -196,6 +196,8 @@ class ConversationViewModel(
         againWriting = null
     }
 
+    private val owner = store.learner
+
     fun saveAgain() {
         val current = call ?: return
         scope.launch { save(current) }
@@ -209,6 +211,7 @@ class ConversationViewModel(
             save = CallSave.Closing
             return
         }
+        if (owner == null || store.learner != owner || call !== current) return
         val input =
             LanguageConversationCompletionInput(
                 summary.connectionId,

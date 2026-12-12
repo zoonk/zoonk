@@ -31,18 +31,20 @@ private struct MockStage: View {
   let sessionId: String?
   /// A result opened again shows its day moment still; one finished here celebrates.
   @State private var finishedHere = false
+  @State private var closing = VisitRequest<Void>()
 
   var body: some View {
     content
       .navigationBarTitleDisplayMode(.inline)
       .taskClose {
         Button(role: .close) {
-          Task {
+          closing.run {
             await run.prepareToLeave()
+          } then: { _ in
             dismiss()
           }
         }
-        .disabled(run.pending)
+        .disabled(run.pending || closing.isRunning)
         .leavesOnEscape()
       }
       .onChange(of: run.view, initial: true) {
@@ -60,7 +62,10 @@ private struct MockStage: View {
           run.queue.retryNow()
         }
       }
-      .onDisappear { run.stop() }
+      .onDisappear {
+        closing.leave()
+        run.stop()
+      }
   }
 
   @ViewBuilder

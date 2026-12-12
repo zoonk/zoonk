@@ -6,14 +6,11 @@ import com.zoonk.api.apis.AccountApi.LanguageGetCurrentUserLearningProfile
 import com.zoonk.api.apis.AccountApi.LanguageUpdateCurrentUserLearningProfile
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.LearningProfile
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import java.util.UUID
-import kotlin.coroutines.cancellation.CancellationException
 
 interface LearningProfileApi {
     suspend fun profile(session: AuthenticatedSession): LearningProfile
@@ -53,12 +50,10 @@ class LiveLearningProfileApi(
 /** The learner's preferences (sounds, usage data, buddy, daily limit, active goal, where they live): one read every screen shares. */
 class LearningProfileStore(
     private val api: LearningProfileApi,
-    private val cache: AppCache,
+    cache: AppCache,
 ) {
-    val profile: Resource<LearningProfile> =
-        cache.resource(Audience.SignedIn, setOf(DataDomain.LearningProfile)) { session ->
-            session?.let { api.profile(it) }
-        }
+    private val edits = OptimisticEdits(cache, DataDomain.LearningProfile, fetch = api::profile)
+    val profile: Resource<LearningProfile> = edits.resource
 
     suspend fun setSoundsEnabled(enabled: Boolean): Boolean =
         update({ it.copy(soundsEnabled = enabled) }, buildJsonObject { put("soundsEnabled", enabled) })
@@ -103,43 +98,8 @@ class LearningProfileStore(
         )
     }
 
-    private val writing = Mutex()
-    private var pending = 0
-
-    /**
-     * Shows [optimistic] at once, and no read can bring back what it replaced while writes are on their
-     * way. Writes go out one at a time, in the order they were made. The last one's answer has every
-     * earlier change, so it's shown as saved, and an earlier one's answer leaves the profile as shown; a
-     * refused or abandoned last write reads the profile again rather than restoring an older copy over
-     * later changes.
-     */
     private suspend fun update(
         optimistic: (LearningProfile) -> LearningProfile,
         change: JsonObject,
-    ): Boolean {
-        profile.state.value.value
-            ?.let { profile.replace(optimistic(it)) }
-        pending++
-        val result =
-            try {
-                writing.withLock {
-                    cache.mutate(
-                        invalidating = setOf(DataDomain.LearningProfile),
-                        replacing = { saved: LearningProfile ->
-                            listOf(if (pending == 1) profile.replacing(saved) else Replacement(profile) {})
-                        },
-                    ) { session -> api.update(session, change) }
-                }
-            } catch (e: CancellationException) {
-                settle(saved = false)
-                throw e
-            }
-        settle(saved = result !is MutationResult.Failed)
-        return result is MutationResult.Done
-    }
-
-    private fun settle(saved: Boolean) {
-        pending--
-        if (!saved && pending == 0) profile.invalidate()
-    }
+    ): Boolean = edits.edit(optimistic, confirmed = { _, saved -> saved }) { session -> api.update(session, change) } is MutationResult.Done
 }

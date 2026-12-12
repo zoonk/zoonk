@@ -433,7 +433,7 @@ private struct UnderstoodCard: View {
 
     do {
       try await onboarding.revise(draftID: draft.id, field: field, goal: goal, value: value)
-      editing = nil
+      if !Task.isCancelled, editing == FieldEdit(goal: goal, field: field) { editing = nil }
       return true
     } catch is CancellationError {
       return true
@@ -606,8 +606,7 @@ private struct UnderstoodRowView: View {
   let onEdit: (Bool) -> Void
   let onSave: (String) async -> Bool
 
-  @State private var isSaving = false
-  @State private var failed = false
+  @State private var saving = VisitRequest<Bool>()
 
   var body: some View {
     if isEditing, let field = row.field {
@@ -648,7 +647,7 @@ private struct UnderstoodRowView: View {
     VStack(alignment: .leading, spacing: 6) {
       ButtonRow {
         if let suggested = suggestedDate {
-          UseDateButton(isBusy: isSaving) { use(suggested) }
+          UseDateButton(isBusy: saving.isRunning) { use(suggested) }
         }
 
         ForEach(choiceDates, id: \.self) { date in
@@ -661,9 +660,10 @@ private struct UnderstoodRowView: View {
       }
       .buttonStyle(.outline)
       .controlSize(.small)
-      .disabled(isSaving)
+      .disabled(saving.isRunning)
+      .onDisappear { saving.leave() }
 
-      if failed {
+      if saving.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
             "That didn't save. Try again.", table: "Onboarding",
@@ -675,13 +675,7 @@ private struct UnderstoodRowView: View {
   }
 
   private func use(_ date: String) {
-    isSaving = true
-    failed = false
-
-    Task {
-      failed = !(await onSave(date))
-      isSaving = false
-    }
+    saving.run { await onSave(date) }
   }
 
   private var fact: some View {
@@ -796,8 +790,8 @@ private struct RowEditor: View {
 
   @State private var text = ""
   @State private var date = Date.now
-  @State private var isSaving = false
-  @State private var failed = false
+  @State private var saving = VisitRequest<Bool>()
+  private var isSaving: Bool { saving.isRunning }
   @FocusState private var isFocused: Bool
 
   var body: some View {
@@ -836,7 +830,7 @@ private struct RowEditor: View {
         }
       }
 
-      if failed {
+      if saving.outcome == true {
         FailureLine(
           message: LocalizedStringResource(
             "That didn't save. Try again.", table: "Onboarding",
@@ -846,6 +840,7 @@ private struct RowEditor: View {
       }
     }
     .onAppear(perform: start)
+    .onDisappear { saving.leave() }
     .onChange(of: canSave, initial: true) { edit.canSave = canSave }
     .onChange(of: isSaving, initial: true) { edit.isSaving = isSaving }
   }
@@ -895,13 +890,7 @@ private struct RowEditor: View {
       return
     }
 
-    isSaving = true
-    failed = false
-
-    Task {
-      failed = !(await onSave(value))
-      isSaving = false
-    }
+    saving.run { !(await onSave(value)) }
   }
 }
 
@@ -979,8 +968,7 @@ private struct InstrumentOutcome: View {
 
   @Environment(OnboardingStore.self) private var onboarding
   @State private var waitlist: WaitlistOutcome?
-  @State private var isJoining = false
-  @State private var joinFailed = false
+  @State private var joining = VisitRequest<Bool>()
 
   var body: some View {
     ZoonkList {
@@ -1015,7 +1003,7 @@ private struct InstrumentOutcome: View {
           Text(Self.note(.signInRequired))
           CreateAccountButton()
         case nil:
-          if joinFailed {
+          if joining.outcome == false {
             FailureLine(
               message: LocalizedStringResource(
                 "That didn't save. Try again.", table: "Onboarding",
@@ -1040,11 +1028,12 @@ private struct InstrumentOutcome: View {
           skipIcon: .notify,
           onContinue: onStartMusicianship
         ) {
-          Task { await join() }
+          joining.run { await join() }
         }
-        .environment(\.isSavingAnswer, isStarting || isJoining)
+        .environment(\.isSavingAnswer, isStarting || joining.isRunning)
       }
     }
+    .onDisappear { joining.leave() }
     .announcesStatus(waitlist.map(Self.note))
   }
 
@@ -1061,16 +1050,14 @@ private struct InstrumentOutcome: View {
     }
   }
 
-  private func join() async {
-    isJoining = true
-    joinFailed = false
-    defer { isJoining = false }
-
+  private func join() async -> Bool? {
     do {
       waitlist = try await onboarding.joinInstrumentWaitlist(instrument: instrument)
+      return true
     } catch is CancellationError {
+      return nil
     } catch {
-      joinFailed = true
+      return false
     }
   }
 }

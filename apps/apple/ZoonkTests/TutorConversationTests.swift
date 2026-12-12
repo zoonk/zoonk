@@ -542,6 +542,27 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertNil(session.authenticatedSession)
   }
 
+  func testReturningToBuddyLeavesTheRefusedDecisionBehind() async throws {
+    let api = TutorAPIStub()
+    api.decideFailure = APIError.network
+    let conversation = makeConversation(api: api)
+    let visit = try await PageVisit(in: self, goal: .learn) {
+      TutorPlanChangeCard(
+        change: .fixture(id: "change"), turnID: "turn", conversation: conversation)
+    }
+    let failure = String(localized: "That didn't save. Try again.", table: "Tutor")
+    let apply = String(localized: "Change my plan", table: "Tutor")
+    try await visit.activate(apply)
+    try await waitForTestCondition("The refusal didn't appear") {
+      spoken(in: visit.window).contains { $0.contains(failure) }
+    }
+    try await visit.leaveAndComeBack()
+    try await waitForTestCondition("Buddy did not return") {
+      spoken(in: visit.window).contains { $0.contains(apply) }
+    }
+    XCTAssertFalse(spoken(in: visit.window).contains { $0.contains(failure) })
+  }
+
   func testFailedPlanChangeKeepsTheProposal() async {
     let turn = TutorTurn.fixture(id: "turn", planChange: .fixture(id: "change"))
     let api = TutorAPIStub(thread: TutorThreadPage(turns: [turn], hasMore: false, nextCursor: nil))

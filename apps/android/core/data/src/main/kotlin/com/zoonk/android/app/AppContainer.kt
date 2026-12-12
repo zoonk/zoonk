@@ -333,8 +333,9 @@ class AppContainer private constructor(
         )
     val goalSwitch = GoalSwitch(ready = sessions::restore, makeActive = learningProfile::setActiveGoal)
 
-    /** Makes [goalId] the active goal, and the summary and Today follow it. Null while another switch saves. */
-    suspend fun switchGoal(goalId: UUID): Boolean? = goalSwitch.select(goalId, listOf(learnerSummary.summary, today.today), today::shows)
+    /** Makes [goalId] the active goal, and the summary and Today follow it. Null when superseded. */
+    suspend fun switchGoal(goalId: UUID): Boolean? =
+        cache.save { goalSwitch.select(goalId, listOf(learnerSummary.summary, today.today), today::shows) }
 
     val milestoneViews = MilestoneViews(api, cache)
     val certificates = CertificateStore(preview?.certificatesApi ?: LiveCertificatesApi(api), cache)

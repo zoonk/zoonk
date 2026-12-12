@@ -264,7 +264,7 @@ class MockRunStore(
     suspend fun play(
         blockId: String,
         setId: String,
-    ): MutationResult<PlayOutcome> = cache.mutate { api.play(it, blockId, setId) }
+    ): MutationResult<PlayOutcome> = cache.request { api.play(it, blockId, setId) }
 
     /** Each step reads the mock again, which then shows where it stands. Handing in the last section grades it. */
     suspend fun submitSection(
@@ -276,7 +276,7 @@ class MockRunStore(
 
     /** The mock read again once the part started, or the run writing its paper first. */
     suspend fun startSpeaking(blockId: String): MutationResult<Written<MockExam?>> =
-        cache.mutate { session ->
+        cache.request { session ->
             api.startSpeaking(session, blockId)?.let { Written.Writing(it) }
                 ?: Written.Ready(readMock(session, blockId))
         }

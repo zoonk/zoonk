@@ -207,11 +207,12 @@ class MindMapStore(
         goalId: UUID,
         target: MindMapTarget,
         saved: Boolean,
-    ): MutationResult<SavedMindMapState> {
-        val result = cache.mutate(invalidating = SAVED) { api.save(it, goalId, target, saved) }
-        if (result is MutationResult.Done) showSaved(goalId, target, result.value.saved)
-        return result
-    }
+    ): MutationResult<SavedMindMapState> =
+        cache.save {
+            val result = cache.request(invalidating = SAVED) { api.save(it, goalId, target, saved) }
+            if (result is MutationResult.Done) showSaved(goalId, target, result.value.saved)
+            result
+        }
 
     private val queue = Saves<MindMapTarget>(cache)
 
@@ -258,7 +259,7 @@ class MindMapStore(
      * earlier, once it shows again; null when the session changed meanwhile.
      */
     suspend fun createAll(goalId: UUID): Boolean? =
-        when (val result = cache.mutate(invalidating = setOf(DataDomain.Allowance)) { api.createAll(it, goalId) }) {
+        when (val result = cache.request(invalidating = setOf(DataDomain.Allowance)) { api.createAll(it, goalId) }) {
             is MutationResult.Done -> {
                 result.value.stop
                     ?.takeIf { result.value.accepted.isEmpty() }
@@ -343,7 +344,10 @@ class MindMapStore(
     suspend fun create(key: ChapterKey): MindMapCreated? =
         when (
             val result =
-                cache.mutate(invalidating = setOf(DataDomain.Allowance), explained = { it.status == UNPROCESSABLE }) { api.create(it, key) }
+                cache.request(
+                    invalidating = setOf(DataDomain.Allowance),
+                    explained = { it.status == UNPROCESSABLE },
+                ) { api.create(it, key) }
         ) {
             is MutationResult.Done -> readAgain(key)
             is MutationResult.Failed -> refused(result, key)

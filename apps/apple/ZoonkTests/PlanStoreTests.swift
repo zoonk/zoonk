@@ -185,18 +185,18 @@ final class PlanStoreTests: XCTestCase {
     await api.hold(.change)
     let store = makeStore(api: api)
 
-    let first = Task { await store.change(goalId: "goal", edits: [.difficultyBias("easier")]) }
+    let editor = PlanEditor(goalId: "goal", store: store)
+    let first = Task { await editor.change([.difficultyBias("easier")]) }
     try await api.waitForHeldCall()
     // Released once the second change is made and waiting.
     Task { await api.releaseHeldCall() }
-    let second = await store.change(goalId: "goal", edits: [.difficultyBias("harder")])
-    let firstSaved = await first.value
+    let second = await editor.change([.difficultyBias("harder")])
+    _ = await first.value
 
     let calls = await api.calls
     XCTAssertEqual(calls.changes, [[.difficultyBias("easier")], [.difficultyBias("harder")]])
-    guard case .done = firstSaved, case .done = second else {
-      return XCTFail("both changes save")
-    }
+    XCTAssertTrue(second)
+    XCTAssertFalse(editor.isSaving)
   }
 
   func testARefusedChangeReadsThePlanAgain() async {
@@ -236,6 +236,23 @@ final class PlanStoreTests: XCTestCase {
 
     editor.forgetUnsaved()
     XCTAssertNil(editor.latest, "a new pick clears why the last one didn't save")
+  }
+
+  func testAnArchiveCannotCloseTheLessonOpenedBeforeThePlanDisappears() async throws {
+    let api = PlanAPIStub()
+    await api.hold(.setStatus)
+    let store = makeStore(api: api)
+    let router = AppRouter()
+    router.select(.plan)
+    let menu = GoalChanges()
+    menu.set(.archived, goalId: "goal", store: store, router: router)
+    try await api.waitForHeldCall()
+    router.open(.lesson(lessonId: "new"))
+    await api.releaseHeldCall()
+    try await waitForTestCondition("Archive did not return") { !menu.isSaving }
+    let calls = await api.calls
+    XCTAssertEqual(calls.statuses, [.archived])
+    XCTAssertEqual(router.tasks, [.lesson(lessonId: "new")])
   }
 
   func testAnArchiveTheLearnerLeftWhileItSavedSavesAndLeavesNothing() async throws {

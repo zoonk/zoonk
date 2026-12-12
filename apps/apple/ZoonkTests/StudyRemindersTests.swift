@@ -147,6 +147,15 @@ final class StudyRemindersTests: XCTestCase {
     XCTAssertEqual(ReminderTime.rounded("23:53"), "23:45", "never past the day's last quarter")
   }
 
+  func testTheLessonOpenedWhileAReminderSwitchesGoalsStaysOpen() async {
+    let router = AppRouter()
+    await router.openStudyReminder(goalID: "goal") { _ in
+      router.open(.lesson(lessonId: "new"))
+      return .done(())
+    }
+    XCTAssertEqual(router.tasks, [.lesson(lessonId: "new")])
+  }
+
   func testATappedReminderMakesItsGoalActiveThenOpensToday() async throws {
     let tap = try XCTUnwrap(
       StudyReminderTap(["type": "study_reminder", "goalId": "goal-2", "aps": [:]]))

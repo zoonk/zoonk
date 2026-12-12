@@ -80,6 +80,7 @@ struct CertificateNameEditor: View {
         return .ignored
       }
 
+      saving.leave()
       onDone()
       return .handled
     }

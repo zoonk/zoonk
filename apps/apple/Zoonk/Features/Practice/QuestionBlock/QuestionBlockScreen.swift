@@ -6,11 +6,10 @@ struct QuestionBlockScreen: View {
   let blockId: String
   var onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)?
 
-  @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.spokenAnswerRecording) private var recording
   @Environment(\.dismiss) private var dismiss
-  @State private var load: PracticeLoad<QuestionBlockRun> = .loading
+  @State private var opening: Resource<QuestionBlockRun>?
 
   init(
     sessionId: String, blockId: String,
@@ -24,15 +23,15 @@ struct QuestionBlockScreen: View {
   var body: some View {
     NavigationStack {
       Group {
-        switch load {
-        case .loading:
+        switch opening?.freshState ?? .idle {
+        case .loading, .idle, .empty:
           ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let error):
-          PracticeLoadFailureView(error: error) { Task { await read() } }
+          PracticeLoadFailureView(error: error, reports: nil) { Task { await opening?.refresh() } }
         case .loaded(let run):
           QuestionBlockView(
             run: run, sessionId: sessionId, onFinished: onFinished,
-            onRefresh: { Task { await read() } }
+            onRefresh: { opening?.invalidate() }
           )
         }
       }
@@ -41,41 +40,21 @@ struct QuestionBlockScreen: View {
           label: LocalizedStringResource("Leave. Your answers are saved.", table: "Practice")
         ) { dismiss() }
       }
-      .navigationTitle(title)
+      .navigationTitle(opening?.value?.detail.block.displayTitle ?? "")
       .navigationBarTitleDisplayMode(.inline)
     }
-    .task(id: session.authenticatedSession) { await read() }
-  }
-
-  private var title: String {
-    guard case .loaded(let run) = load else {
-      return ""
-    }
-
-    return run.detail.block.displayTitle
-  }
-
-  /// Reads the block already opened by the learner’s tap.
-  private func read() async {
-    guard let identity = session.authenticatedSession else { return }
-
-    do {
-      let detail = try await practice.api.studyBlock(
-        token: identity.bearerToken, sessionId: sessionId, blockId: blockId)
-      guard session.authenticatedSession == identity else { return }
-
-      load = .loaded(
-        QuestionBlockRun(
+    .loads(opening.map { [$0] } ?? [], refreshable: false)
+    .onAppear {
+      guard opening == nil else { return }
+      let canRecord = recording.input != nil
+      opening = practice.opening { [practice, sessionId, blockId] api, token in
+        let detail = try await api.studyBlock(token: token, sessionId: sessionId, blockId: blockId)
+        return QuestionBlockRun(
           detail: detail,
           client: LiveQuestionBlockClient(
             practice: practice, sessionId: sessionId, blockId: blockId),
-          canSayIt: SayItStepView.canSayIt(canRecord: recording.input != nil))
-      )
-    } catch let error as APIError {
-      if error == .unauthorized { await session.expire(identity) }
-      load = .failed(error)
-    } catch {
-      load = .failed(.unavailable)
+          canSayIt: SayItStepView.canSayIt(canRecord: canRecord))
+      }
     }
   }
 }
@@ -86,8 +65,6 @@ struct QuestionBlockView: View {
   var onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)?
   var onRefresh: () -> Void
 
-  @Environment(SessionStore.self) private var session
-  @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
   @Environment(\.dismiss) private var dismiss
   @State private var showsSaveReport = false

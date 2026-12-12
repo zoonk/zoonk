@@ -210,6 +210,26 @@ final class StudyAPITests: XCTestCase {
       .leavingOut(ActivityRendererRegistry.app.isUnplayable)
   }
 
+  @MainActor
+  func testReturningToATestOutAfterItsCeremonyKeepsTheResultOffline() async throws {
+    let session = await SwitchingAccountAPI().signedIn(as: "learner")
+    var transport = StudyRecordingTransport()
+    transport.responses = [(.ok, PlacementTestContractTests.finishedTestOut)]
+    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let practice = PracticeStore(api: api, cache: AppCache(session: session))
+    let visit = TestOutVisit()
+    let opening = TestOutOpening.sitting(id: "c367d72f-4d87-408a-ba10-6bbcddca31ba")
+
+    await visit.open(opening, goalId: "goal", practice: practice, session: session)
+    let result = try XCTUnwrap(visit.sitting?.sitting.result)
+    await visit.open(opening, goalId: "goal", practice: practice, session: session)
+
+    guard case .ready(let sitting) = visit.load else {
+      return XCTFail("A ceremony left the learner without their result")
+    }
+    XCTAssertEqual(sitting.sitting.result, result)
+  }
+
   func testAStartSaysWhyItsStopIsntOpen() async throws {
     let limit =
       #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"","details":{"limit":{"period":"day","tier":"free"}}}}"#

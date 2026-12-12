@@ -1,6 +1,10 @@
 package com.zoonk.android.data
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.JsonElement
 import java.lang.ref.WeakReference
 import kotlin.coroutines.cancellation.CancellationException
@@ -68,10 +72,17 @@ class AppCache(
         keyedReads.mapNotNull { it.get() }.forEach { it.releaseInactive() }
     }
 
+    /** The store owns the whole save, including queue waits and local updates. Only the wait belongs to the screen. */
+    internal suspend fun <T> save(block: suspend () -> T): T {
+        val result = scope.async(start = CoroutineStart.UNDISPATCHED) { block() }.await()
+        currentCoroutineContext().ensureActive()
+        return result
+    }
+
     /**
      * After success it applies [replacing]'s values, then revalidates every other resource reading
      * [invalidating]. [MutationResult.Obsolete] when there's no session or it changed during the
-     * write; `Unauthorized` signs that session out. Run it in `viewModelScope`.
+     * write; `Unauthorized` signs that session out. Leaving the screen cancels only its wait.
      *
      * A failure is reported as what the learner is shown ([shows]; null for a write whose failure shows nothing), unless
      * the screen explains it ([explained], such as a refusal it names).
@@ -82,10 +93,21 @@ class AppCache(
         shows: ShownFailure? = ShownFailure.ChangeNotSaved,
         explained: (MutationResult.Failed) -> Boolean = { false },
         write: suspend (AuthenticatedSession) -> T,
+    ): MutationResult<T> = save { request(invalidating, replacing, shows, explained, write) }
+
+    /** A read or start stops with its caller. Inside [save], that caller is the store. */
+    suspend fun <T> request(
+        invalidating: Set<DataDomain> = emptySet(),
+        replacing: (T) -> List<Replacement> = { emptyList() },
+        shows: ShownFailure? = ShownFailure.ChangeNotSaved,
+        explained: (MutationResult.Failed) -> Boolean = { false },
+        write: suspend (AuthenticatedSession) -> T,
     ): MutationResult<T> {
+        currentCoroutineContext().ensureActive()
         val identity = session.current ?: return MutationResult.Obsolete
         return try {
             val value = write(identity)
+            currentCoroutineContext().ensureActive()
             if (session.current != identity) return MutationResult.Obsolete
             val replacements = replacing(value)
             replacements.forEach { it.apply() }
@@ -94,8 +116,9 @@ class AppCache(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
             val error = e.toApiError()
-            if (error == ApiError.Unauthorized) session.expire(identity)
+            if (error == ApiError.Unauthorized && session.current == identity) session.expire(identity)
             if (error == ApiError.Unauthorized || session.current != identity) {
                 MutationResult.Obsolete
             } else {

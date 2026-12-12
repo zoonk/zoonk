@@ -532,8 +532,7 @@ private struct TutorApplyCard: View {
   /// False when it didn't save.
   let apply: () async -> Bool
 
-  @State private var isSaving = false
-  @State private var failed = false
+  @State private var saving = VisitRequest<Bool>()
   @AccessibilityFocusState private var isResultFocused: Bool
 
   var body: some View {
@@ -546,13 +545,13 @@ private struct TutorApplyCard: View {
       }
     } actions: {
       if !isApplied {
-        BusyButton(isBusy: isSaving, action: run) {
+        BusyButton(isBusy: saving.isRunning, action: run) {
           label
         }
         .buttonStyle(.outline)
       }
 
-      if failed {
+      if saving.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
             "That didn't save. Try again.", table: "Tutor")
@@ -560,16 +559,14 @@ private struct TutorApplyCard: View {
         .typeStyle(.body)
       }
     }
+    .onDisappear { saving.leave() }
   }
 
   private func run() {
-    isSaving = true
-    failed = false
-
-    Task {
-      failed = !(await apply())
-      isSaving = false
-      isResultFocused = !failed
+    saving.run {
+      await apply()
+    } then: { saved in
+      isResultFocused = saved == true
     }
   }
 }

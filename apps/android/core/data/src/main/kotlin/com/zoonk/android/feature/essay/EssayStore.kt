@@ -355,6 +355,8 @@ class EssayStore(
     private val drafts: DraftStore,
     private val timeZone: () -> String,
 ) {
+    val learner get() = cache.session.current
+
     val essays =
         cache.keyed<UUID, Essay>(Audience.SignedIn, READ_DOMAINS) { session, blockId ->
             session?.let { api.essay(it, blockId, timeZone()) }
@@ -372,38 +374,39 @@ class EssayStore(
         previousAttemptId: UUID? = null,
     ): MutationResult<WritingStartAnswer> =
         cache
-            .mutate { session ->
+            .request { session ->
                 api.startAnswer(session, blockId, previousAttemptId)
             }.also { if (it is MutationResult.Done) dayChanged(blockId) }
 
     suspend fun saveDraft(
         blockId: UUID,
         draft: SaveWritingDraft,
-    ): MutationResult<DraftSave> {
-        val essay = essays[blockId]
-        val before = (essay.state.value as? LoadState.Loaded)?.value
-        return cache
-            .mutate(
-                replacing = { result ->
-                    val saved =
-                        when (result) {
-                            is DraftSave.Saved -> result.draft
-                            is DraftSave.Conflict -> result.draft
-                            DraftSave.Closed -> return@mutate emptyList()
+    ): MutationResult<DraftSave> =
+        cache.save {
+            val essay = essays[blockId]
+            val before = (essay.state.value as? LoadState.Loaded)?.value
+            cache
+                .request(
+                    replacing = { result ->
+                        val saved =
+                            when (result) {
+                                is DraftSave.Saved -> result.draft
+                                is DraftSave.Conflict -> result.draft
+                                DraftSave.Closed -> return@request emptyList()
+                            }
+                        val current = (essay.state.value as? LoadState.Loaded)?.value ?: return@request emptyList()
+                        val currentDraft = current.draft
+                        val changedAdmission = current.admissionId != saved.admissionId && current.admissionId != before?.admissionId
+                        val newerDraft = currentDraft?.admissionId == saved.admissionId && currentDraft.revision >= saved.revision
+                        if (current.status != Essay.Status.ACTIVE || changedAdmission || current.drafts != before?.drafts || newerDraft) {
+                            emptyList()
+                        } else {
+                            listOf(essay.replacing(current.copy(admissionId = saved.admissionId, draft = saved)))
                         }
-                    val current = (essay.state.value as? LoadState.Loaded)?.value ?: return@mutate emptyList()
-                    val currentDraft = current.draft
-                    val changedAdmission = current.admissionId != saved.admissionId && current.admissionId != before?.admissionId
-                    val newerDraft = currentDraft?.admissionId == saved.admissionId && currentDraft.revision >= saved.revision
-                    if (current.status != Essay.Status.ACTIVE || changedAdmission || current.drafts != before?.drafts || newerDraft) {
-                        emptyList()
-                    } else {
-                        listOf(essay.replacing(current.copy(admissionId = saved.admissionId, draft = saved)))
-                    }
-                },
-            ) { session -> api.saveDraft(session, blockId, draft) }
-            .also { if (it is MutationResult.Done) dayChanged(blockId) }
-    }
+                    },
+                ) { session -> api.saveDraft(session, blockId, draft) }
+                .also { if (it is MutationResult.Done) dayChanged(blockId) }
+        }
 
     /**
      * A start or a saved draft changes the block's row on Today ("Your draft is saved"), so the day
@@ -421,16 +424,18 @@ class EssayStore(
         text: String,
         durationMs: Long,
     ): MutationResult<WritingResultOutput> =
-        cache
-            .mutate(shows = ShownFailure.AnswersNotSent) { session ->
-                api.submit(session, blockId, EssaySubmissionInput(admissionId, durationMs, text, timeZone()))
-            }.also {
-                if (it is MutationResult.Done) {
-                    val essay = essays[blockId]
-                    essay.invalidate()
-                    essay.refresh()
+        cache.save {
+            cache
+                .request(shows = ShownFailure.AnswersNotSent) { session ->
+                    api.submit(session, blockId, EssaySubmissionInput(admissionId, durationMs, text, timeZone()))
+                }.also {
+                    if (it is MutationResult.Done) {
+                        val essay = essays[blockId]
+                        essay.invalidate()
+                        essay.refresh()
+                    }
                 }
-            }
+        }
 
     suspend fun finish(
         sessionId: UUID,
@@ -443,7 +448,7 @@ class EssayStore(
         goalId: UUID,
         taskKey: String? = null,
     ): MutationResult<AppRoute.Essay> =
-        cache.mutate(invalidating = OPENED) { session ->
+        cache.request(invalidating = OPENED) { session ->
             api.startRoute(session, api.createBlock(session, goalId, taskKey))
         }
 

@@ -135,7 +135,6 @@ class QuestionBlockViewModel(
     /** The learner left, or the block isn't open anymore (finished elsewhere). */
     val closed: StateFlow<Boolean> = closing.asStateFlow()
 
-    private var closeWhenFinished = false
     private var keepingMapPlace: Job? = null
     private val mapReviewSave = MutableStateFlow(false)
     internal val mapReviewSaving: StateFlow<Boolean> = mapReviewSave.asStateFlow()
@@ -465,11 +464,9 @@ class QuestionBlockViewModel(
         }
         finishing =
             viewModelScope.launch {
-                if (map) keepingMapPlace?.join()
-                when (val result = store.finish(key)) {
+                when (val result = store.finish(key, place, keepingMapPlace)) {
                     is MutationResult.Done -> {
                         if (place != null) {
-                            place.remove()
                             mapReviewFinished = true
                             mapReviewFinish.send(started, MapReviewFinish.Done(result.value))
                         } else {
@@ -488,13 +485,11 @@ class QuestionBlockViewModel(
                     MutationResult.Obsolete -> {}
                 }
                 if (map) mapReviewSave.value = false
-                if (closeWhenFinished) closing.value = true
             }
     }
 
-    /** Leaving while the block finishes waits for it: leaving the screen would cancel the save. */
     fun close() {
-        if (finishing?.isActive == true) closeWhenFinished = true else closing.value = true
+        closing.value = true
     }
 
     /** "You already answered this question": read the block again and go on where it is. */

@@ -66,7 +66,7 @@ struct LanguageFocusChoicesSheet: View {
 
   @Environment(\.dismiss) private var dismiss
   @State private var picking: LanguageFocus?
-  @State private var failed = false
+  @State private var request = VisitRequest<Bool>()
 
   var body: some View {
     NavigationStack {
@@ -87,7 +87,7 @@ struct LanguageFocusChoicesSheet: View {
           }
         } footer: {
           SectionFooter {
-            if failed {
+            if request.outcome == false {
               FailureLine(
                 message: LocalizedStringResource(
                   "That didn't save. Try again.", table: "Onboarding",
@@ -102,6 +102,7 @@ struct LanguageFocusChoicesSheet: View {
       .sheetClose { dismiss() }
     }
     .presentationDetents([.medium, .large])
+    .onDisappear { request.leave() }
   }
 
   private func apply(_ choice: LanguageFocus) {
@@ -111,17 +112,11 @@ struct LanguageFocusChoicesSheet: View {
     }
 
     picking = choice
-    failed = false
-
-    Task {
-      let saved = await pick(choice)
+    request.run {
+      await pick(choice)
+    } then: { saved in
       picking = nil
-
-      if saved {
-        dismiss()
-      } else {
-        failed = true
-      }
+      if saved == true { dismiss() }
     }
   }
 }

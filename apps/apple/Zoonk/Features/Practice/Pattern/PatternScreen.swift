@@ -5,11 +5,10 @@ import SwiftUI
 struct PatternScreen: View {
   let patternId: String
 
-  @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.dismiss) private var dismiss
   @Environment(\.practiceHooks) private var hooks
-  @State private var load: PracticeLoad<Components.Schemas.MistakePattern> = .loading
+  @State private var opening: Resource<Components.Schemas.MistakePattern>?
   @State private var step: Step = .intro
   @State private var picks: [String] = []
   @State private var draft: PracticeAnswer?
@@ -30,11 +29,11 @@ struct PatternScreen: View {
   var body: some View {
     NavigationStack {
       Group {
-        switch load {
-        case .loading:
+        switch opening?.state ?? .idle {
+        case .loading, .idle, .empty:
           ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let error):
-          PracticeLoadFailureView(error: error) { Task { await read() } }
+          PracticeLoadFailureView(error: error, reports: nil) { Task { await opening?.refresh() } }
         case .loaded(let pattern):
           content(pattern)
         }
@@ -44,7 +43,13 @@ struct PatternScreen: View {
         PracticeCloseButton { dismiss() }
       }
     }
-    .task(id: session.authenticatedSession) { await read() }
+    .loads(opening.map { [$0] } ?? [], refreshable: false)
+    .onAppear {
+      guard opening == nil else { return }
+      opening = practice.opening { [patternId] api, token in
+        try await api.pattern(token: token, patternId: patternId)
+      }
+    }
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "mistake-pattern", reportType: .saveFailure), isReport: true)
@@ -254,29 +259,14 @@ struct PatternScreen: View {
     }
   }
 
-  private func read() async {
-    guard let identity = session.authenticatedSession else { return }
-
-    do {
-      let pattern = try await practice.api.pattern(
-        token: identity.bearerToken, patternId: patternId)
-      guard session.authenticatedSession == identity else { return }
-      load = .loaded(pattern)
-    } catch let error as APIError {
-      if error == .unauthorized { await session.expire(identity) }
-      load = .failed(error)
-    } catch {
-      load = .failed(.unavailable)
-    }
-  }
-
   private func dismissTypos() async {
-    _ = await practice.write(.patternDone) { identity in
+    _ = await practice.write(.patternDone, onPurpose: true) { identity in
       try await practice.api.dismissPattern(token: identity.bearerToken, patternId: patternId)
     }
   }
 
   private func save(_ pattern: Components.Schemas.MistakePattern) async {
+    guard !isSaving else { return }
     isSaving = true
     defer { isSaving = false }
 
@@ -284,7 +274,7 @@ struct PatternScreen: View {
     let requestId = requestId
 
     switch await practice.write(
-      .patternDone,
+      .patternDone, onPurpose: true,
       { identity in
         try await practice.api.practicePattern(
           token: identity.bearerToken, patternId: patternId, answers: answers, requestId: requestId)

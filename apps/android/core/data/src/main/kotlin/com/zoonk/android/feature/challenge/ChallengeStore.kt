@@ -69,12 +69,12 @@ class ChallengeStore(
         planItemId: UUID,
         afterWriting: Boolean,
     ): MutationResult<ChallengeStart> =
-        cache.mutate(invalidating = OPENED, explained = { it.isChallengeRefusal(afterWriting) }) { session ->
+        cache.request(invalidating = OPENED, explained = { it.isChallengeRefusal(afterWriting) }) { session ->
             api.start(session, planItemId, StudyBlockStart(afterWriting, timeZone()))
         }
 
     suspend fun writeQuestions(planItemId: UUID): MutationResult<ChallengeGeneration> =
-        cache.mutate(
+        cache.request(
             invalidating = emptySet(),
             shows = ShownFailure.PreparationNotStarted,
         ) { session -> api.writeQuestions(session, planItemId) }

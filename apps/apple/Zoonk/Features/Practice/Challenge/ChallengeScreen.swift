@@ -7,13 +7,11 @@ struct ChallengeScreen: View {
   var sessionId: String?
   var blockId: String?
 
-  @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(SettingsStore.self) private var settings
   @Environment(\.practiceHooks) private var hooks
   @Environment(\.dismiss) private var dismiss
-  @State private var currentPlanItemId: String?
-  @State private var load: PracticeLoad<Components.Schemas.Challenge> = .loading
+  @State private var opening: Resource<Components.Schemas.Challenge>?
   @State private var isStarting = false
   @State private var isStartSlow = false
   @State private var isWriting = false
@@ -30,18 +28,16 @@ struct ChallengeScreen: View {
     self.blockId = blockId
   }
 
-  private var itemId: String { currentPlanItemId ?? planItemId }
-
   var body: some View {
     NavigationStack {
       Group {
-        switch load {
-        case .loading:
+        switch opening?.state ?? .idle {
+        case .loading, .idle, .empty:
           ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(.notFound):
           PracticeRedirect { hooks.navigate(.today) }
         case .failed(let error):
-          PracticeLoadFailureView(error: error) { Task { await read() } }
+          PracticeLoadFailureView(error: error, reports: nil) { Task { await opening?.refresh() } }
         case .loaded(let challenge):
           if let blockId = callBlockId(challenge) {
             PracticeRedirect {
@@ -76,10 +72,16 @@ struct ChallengeScreen: View {
         PracticeCloseButton { dismiss() }
       }
     }
-    .task(id: session.authenticatedSession) { await read() }
-    .task { await settings.preferences.load() }
+    .loads(opening.map { [$0] } ?? [], refreshable: false)
+    .loads(settings.preferences, refreshable: false)
+    .onAppear {
+      guard opening == nil else { return }
+      opening = practice.opening(domains: [.userSubscription]) { [planItemId] api, token in
+        try await api.challenge(token: token, planItemId: planItemId)
+      }
+    }
     .sheet(isPresented: $showsTopics) {
-      if case .loaded(let challenge) = load, let topicsTitle {
+      if let challenge = opening?.value, let topicsTitle {
         ChallengeTopicsSheet(title: topicsTitle, topics: challenge.topics) { showsTopics = false }
       }
     }
@@ -107,13 +109,23 @@ struct ChallengeScreen: View {
         DuelIntroStage(
           challenge: challenge, soundsEnabled: settings.preferences.value?.soundsEnabled ?? true
         )
-        .celebratesOnce(id: "challenge:\(itemId)")
+        .celebratesOnce(id: "challenge:\(planItemId)")
       } else {
         leadingIntro(challenge, won: won)
       }
 
-      if isLocked(challenge) {
-        gateWords(challenge)
+      if isLocked(challenge), let opening {
+        if case .failed(let error) = opening.freshState {
+          FailureLine(
+            message: LocalizedStringResource(
+              "Check your connection and try again.", table: "Practice",
+              comment: "Description when a practice screen can't load."),
+            reports: error == .network ? nil : .line
+          )
+          .typeStyle(.body)
+        } else if !opening.isInvalidated {
+          gateWords(challenge)
+        }
       }
 
       if isWriting {
@@ -204,7 +216,7 @@ struct ChallengeScreen: View {
 
   /// The "…" menu's row for what the challenge asks, which opens in a sheet.
   private var topicsTitle: LocalizedStringResource? {
-    guard case .loaded(let challenge) = load, !challenge.topics.isEmpty else {
+    guard let challenge = opening?.value, !challenge.topics.isEmpty else {
       return nil
     }
 
@@ -227,7 +239,7 @@ struct ChallengeScreen: View {
   }
 
   private var title: Text {
-    guard case .loaded(let challenge) = load else {
+    guard let challenge = opening?.value else {
       return Text(
         "Challenge", tableName: "Practice", comment: "Names a challenge's screen until it loads")
     }
@@ -237,7 +249,14 @@ struct ChallengeScreen: View {
 
   @ViewBuilder
   private func actions(_ challenge: Components.Schemas.Challenge) -> some View {
-    if isLocked(challenge) {
+    if isLocked(challenge), let opening, opening.isInvalidated {
+      PracticeMainButton(
+        title: LocalizedStringResource("Try again", table: "Practice"),
+        isBusy: opening.isRefreshing
+      ) {
+        Task { await opening.refresh() }
+      }
+    } else if isLocked(challenge) {
       PracticeMainButton(
         title: LocalizedStringResource(
           "Subscribe", table: "Practice")
@@ -510,26 +529,6 @@ struct ChallengeScreen: View {
     action = Task { await work() }
   }
 
-  private func read() async {
-    guard let identity = session.authenticatedSession else { return }
-
-    do {
-      let challenge = try await practice.api.challenge(
-        token: identity.bearerToken, planItemId: itemId)
-      guard session.authenticatedSession == identity else { return }
-      load = .loaded(challenge)
-    } catch let error as APIError {
-      if error == .unauthorized {
-        await session.expire(identity)
-      } else if session.authenticatedSession != identity {
-        return
-      }
-      load = .failed(error)
-    } catch {
-      load = .failed(.unavailable)
-    }
-  }
-
   /// A learner who left (the screen closed, signed out) gets nothing opened or started behind them.
   private func start(afterWriting: Bool) async {
     isStarting = true
@@ -537,8 +536,7 @@ struct ChallengeScreen: View {
     writeLimit = nil
     defer { isStarting = false }
 
-    let planItemId = itemId
-    let started = await practice.write(.answered) { identity in
+    let started = await practice.write(.answered, onPurpose: false) { identity in
       try await practice.api.startChallenge(
         token: identity.bearerToken, planItemId: planItemId, afterWriting: afterWriting)
     }
@@ -555,7 +553,7 @@ struct ChallengeScreen: View {
       writeLimit = limit
     case .refused:
       // Plus, today's study time or the day changed since the intro opened: read it again.
-      await read()
+      await opening?.refresh()
     case .failed:
       startProblem = Self.notDone
     case .obsolete:
@@ -569,8 +567,7 @@ struct ChallengeScreen: View {
     isWriting = true
     defer { isWriting = false }
 
-    let planItemId = itemId
-    let written = await practice.write(.answered) { identity in
+    let written = await practice.write(.answered, onPurpose: false) { identity in
       if case .generating(let generationId) = try await practice.api.writeChallenge(
         token: identity.bearerToken, planItemId: planItemId)
       {
@@ -587,7 +584,7 @@ struct ChallengeScreen: View {
     case .refused(.limit(let limit)):
       writeLimit = limit
     case .refused:
-      await read()
+      await opening?.refresh()
     case .failed:
       startProblem = Self.notDone
     case .obsolete:

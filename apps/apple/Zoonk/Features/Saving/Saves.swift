@@ -33,7 +33,12 @@ final class Saves<Target: Saveable> {
 
   /// What each learner asked for while it saves: shown at once, and dropped once the save is done
   /// or failed, when the reads say again.
-  private(set) var pending: [Pending: Bool] = [:]
+  private(set) var pending: [Pending: Tap] = [:]
+
+  final class Tap {
+    let saved: Bool
+    init(_ saved: Bool) { self.saved = saved }
+  }
 
   /// Shows a save the server took in every copy read so far, so dropping its pending tap changes
   /// nothing shown.
@@ -61,7 +66,7 @@ final class Saves<Target: Saveable> {
       return server
     }
 
-    return pending[Pending(session: session, key: key)] ?? server
+    return pending[Pending(session: session, key: key)]?.saved ?? server
   }
 
   /// Shows `saved` at once and sends it, after the write on its way when there is one. The write
@@ -74,7 +79,7 @@ final class Saves<Target: Saveable> {
     }
 
     let pending = Pending(session: session, key: target.key)
-    self.pending[pending] = saved
+    self.pending[pending] = Tap(saved)
 
     if let write = sending[pending] {
       return write
@@ -89,7 +94,8 @@ final class Saves<Target: Saveable> {
     var sent: Bool?
     var failure: Failure?
 
-    while let wanted = self.pending[pending], wanted != sent {
+    while let tap = self.pending[pending], tap.saved != sent {
+      let wanted = tap.saved
       let write = write
       let result: MutationResult<Bool> =
         cache.session.authenticatedSession == pending.session
@@ -102,6 +108,7 @@ final class Saves<Target: Saveable> {
         sent = saved
         show(target, saved, goalId)
       case .failed:
+        guard self.pending[pending] === tap else { continue }
         self.pending[pending] = nil
         failure = Failure(saved: wanted)
       case .obsolete:

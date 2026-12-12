@@ -281,6 +281,54 @@ class ResourceTest {
         }
 
     @Test
+    fun leavingEndsTheWaitButStillAppliesTheSavedValueAndInvalidatesOtherScreens() =
+        runTest {
+            val cache = cache(FakeSession(ana))
+            var reads = 0
+            val summary = cache.resource(Audience.SignedIn, setOf(DataDomain.Goals)) { ++reads }
+            val name = cache.resource(Audience.SignedIn, setOf(DataDomain.Goals)) { "old" }
+            summary.load()
+            name.load()
+            val reply = CompletableDeferred<String>()
+            val screen =
+                launch {
+                    cache.mutate(setOf(DataDomain.Goals), replacing = { listOf(name.replacing(it)) }) { reply.await() }
+                    error("A closed screen acted on the reply")
+                }
+            runCurrent()
+            screen.cancel()
+            reply.complete("new")
+            advanceUntilIdle()
+            summary.load()
+            name.load()
+            assertEquals(LoadState.Loaded("new"), name.state.value)
+            assertEquals(2, reads)
+        }
+
+    @Test
+    fun abandoningAStartCancelsItWithoutApplyingTheReply() =
+        runTest {
+            val cache = cache(FakeSession(ana))
+            val held = CompletableDeferred<Unit>()
+            var cancelled = false
+            val screen =
+                launch {
+                    cache.request {
+                        try {
+                            held.await()
+                        } finally {
+                            cancelled = !held.isCompleted
+                        }
+                    }
+                }
+            runCurrent()
+            screen.cancel()
+            runCurrent()
+            held.complete(Unit)
+            assertTrue(cancelled)
+        }
+
+    @Test
     fun mutationsInvalidateOnSuccessAndAreObsoleteAfterASessionChange() =
         runTest {
             val session = FakeSession(ana)

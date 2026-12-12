@@ -17,7 +17,8 @@ final class PlanEditor {
   }
 
   private(set) var latest: Latest?
-  private(set) var isSaving = false
+  private var pending: UUID?
+  var isSaving: Bool { pending != nil }
   var failed = false
   /// The plan moved on, so its latest change can't be undone any more: said as that, never as a
   /// save that didn't go through.
@@ -40,6 +41,9 @@ final class PlanEditor {
 
   func cancel() {
     tasks.cancel()
+    pending = nil
+    failed = false
+    undoRefused = false
   }
 
   /// What the plan says once the change is saved: each edit's statement, unless the caller has
@@ -99,16 +103,15 @@ final class PlanEditor {
     unchanged: ((UnchangedReason) -> String)? = nil, refused: String? = nil,
     _ request: @escaping (any PlanAPIClient, String) async throws -> PlanChangeOutcome
   ) async -> Bool {
-    guard !isSaving else {
-      return false
-    }
-
-    isSaving = true
+    let tap = UUID()
+    pending = tap
     failed = false
     undoRefused = false
-    defer { isSaving = false }
+    defer { if pending == tap { pending = nil } }
 
-    switch await store.change(request) {
+    let result = await store.change(request)
+    guard pending == tap, !Task.isCancelled else { return false }
+    switch result {
     case .done(.applied(let change)):
       latest = .applied(change, sentence: sentence)
       return true
@@ -147,12 +150,15 @@ final class PlanEditor {
       return
     }
 
-    isSaving = true
+    let tap = UUID()
+    pending = tap
     failed = false
     undoRefused = false
-    defer { isSaving = false }
+    defer { if pending == tap { pending = nil } }
 
-    switch await store.undo(goalId: goalId, changeId: change.id) {
+    let result = await store.undo(goalId: goalId, changeId: change.id)
+    guard pending == tap, !Task.isCancelled else { return }
+    switch result {
     case .done(.some): latest = .undone
     case .done(nil):
       if case .applied(_, let sentence) = latest {

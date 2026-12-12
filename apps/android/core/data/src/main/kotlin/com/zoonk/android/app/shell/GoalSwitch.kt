@@ -18,6 +18,7 @@ class GoalSwitch(
 ) {
     private val target = MutableStateFlow<UUID?>(null)
     private val writing = MutableStateFlow(false)
+    private var selection = 0L
 
     /** Successful learner selections; other writes can change the active goal without making a selection. */
     var revision = 0L
@@ -30,7 +31,7 @@ class GoalSwitch(
 
     /**
      * [shown] are the reads that show the active goal, read again once it's saved; [shows] says when
-     * they do. False when the switch couldn't be saved; null for a pick while one is saving, which is ignored.
+     * they do. False on refusal, null for a duplicate tap or a superseded selection.
      */
     suspend fun select(
         goalId: UUID,
@@ -39,22 +40,25 @@ class GoalSwitch(
     ): Boolean? {
         // A tapped reminder can start the app: its switch waits for the stored session to be back.
         ready()
-        if (writing.value) return null
+        if (writing.value && target.value == goalId) return null
+        val mine = ++selection
         writing.value = true
         target.value = goalId
 
         try {
             val saved = makeActive(goalId)
+            if (saved) revision++
+            if (mine != selection) return null
             if (saved) {
-                revision++
                 coroutineScope { shown.forEach { launch { it.refresh() } } }
+                if (mine != selection) return null
                 if (shows(goalId)) settle(goalId)
             } else {
                 settle(goalId)
             }
             return saved
         } finally {
-            writing.value = false
+            if (mine == selection) writing.value = false
         }
     }
 

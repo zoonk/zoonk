@@ -67,22 +67,42 @@ class SavesTest {
             first.complete(Unit)
             advanceUntilIdle()
 
-            assertEquals(listOf("cells" to true), sent)
+            assertEquals(listOf("cells" to true, "cells" to false), sent)
             assertNull(list.states.value["cells"])
             assertNull(list.failed.value)
-            assertEquals(SaveFailure.Save, player.failed.value)
+            assertEquals(SaveFailure.Remove, player.failed.value)
+        }
+
+    @Test
+    fun aNewSaveAfterRemovingIsStillSentWhenTheFirstSaveFails() =
+        runTest(dispatcher) {
+            val saves = saves()
+            val first = CompletableDeferred<Unit>().also { hold = it }
+            answer = { if (sent.size == 1) MutationResult.Failed(ApiError.Network) else MutationResult.Done(it) }
+
+            saves.set("cells", true)
+            advanceUntilIdle()
+            saves.set("cells", false)
+            saves.set("cells", true)
+            first.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(true, saves.states.value["cells"])
+            assertNull(saves.failed.value)
         }
 
     @Test
     fun aFailedRemovalGoesBackAndSaysItWasARemoval() =
         runTest(dispatcher) {
             val saves = saves()
+            saves.set("cells", true)
+            advanceUntilIdle()
             answer = { MutationResult.Failed(ApiError.Network) }
 
             saves.set("cells", false)
             advanceUntilIdle()
 
-            assertNull(saves.states.value["cells"])
+            assertEquals(true, saves.states.value["cells"])
             assertEquals(SaveFailure.Remove, saves.failed.value)
         }
 
@@ -133,6 +153,7 @@ class SavesTest {
 
             queue.on(visit, write).set("cells", false)
             advanceUntilIdle()
+            queue.on(visit, write).set("plants", true)
             sessions.session = AuthenticatedSession("bia", "token-b", "local-b")
             val next = queue.on(Visit(), write)
             assertNull(next.states.value["cells"])

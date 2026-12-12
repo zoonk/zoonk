@@ -52,6 +52,7 @@ class OverlappingSettingsSavesTest {
             val models = ViewModelStore()
             val first = CompletableDeferred<Unit>()
             val second = CompletableDeferred<Unit>()
+            val third = CompletableDeferred<Unit>()
             val changes = mutableListOf<StudyReminderUpdate>()
             val saved = StudyReminder(StudyReminderEmail("ana@zoonk.test", false), StudyReminderPush(false, null), false, "19:00", "UTC")
             val api =
@@ -67,8 +68,8 @@ class OverlappingSettingsSavesTest {
                             first.await()
                             throw ApiException(ApiError.Network)
                         }
-                        second.await()
-                        return saved.copy(email = saved.email.copy(on = true))
+                        if (changes.size == 2) second.await() else third.await()
+                        return saved.copy(email = saved.email.copy(on = checkNotNull(update.emailOn)))
                     }
 
                     override suspend fun claimOffer(
@@ -106,8 +107,14 @@ class OverlappingSettingsSavesTest {
                 runCurrent()
                 assertNotNull(model.saveFailed.value)
                 assertEquals(true, changes.last().emailOn)
+                model.setEmail(false)
+                runCurrent()
                 second.complete(Unit)
                 runCurrent()
+                assertEquals(false, model.email)
+                third.complete(Unit)
+                runCurrent()
+                assertNull(model.email)
                 assertNotNull(model.saveFailed.value)
                 model.saveFailed.acted(Unit)
                 assertNull(model.saveFailed.value)

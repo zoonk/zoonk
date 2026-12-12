@@ -202,7 +202,7 @@ class OwnMindMapStore(
         val written = MindMapRequestInput.Language.entries.firstOrNull { it.value == language } ?: MindMapRequestInput.Language.EN
         val input = MindMapRequestInput(clientKey, written, sourceIds.ifEmpty { null }, words)
         return asked(
-            cache.mutate(invalidating = setOf(DataDomain.Allowance), replacing = {
+            cache.request(invalidating = setOf(DataDomain.Allowance), replacing = {
                 listOf(map[it.id].replacing(it))
             }) { api.request(it, input) },
         )
@@ -217,7 +217,7 @@ class OwnMindMapStore(
         clientKey: UUID,
     ): MindMapAsked? =
         asked(
-            cache.mutate(invalidating = setOf(DataDomain.Allowance), replacing = {
+            cache.request(invalidating = setOf(DataDomain.Allowance), replacing = {
                 listOf(map[it.id].replacing(it))
             }) { api.retry(it, id, clientKey) },
         )
@@ -250,39 +250,43 @@ class OwnMindMapStore(
     }
 
     /** Takes the map off the learner's list; a public map stays for everyone else. */
-    suspend fun delete(id: UUID): MutationResult<Unit> {
-        val result = cache.mutate { api.delete(it, id) }
-        if (result is MutationResult.Done) {
-            list.update { maps -> maps.copy(mindMaps = maps.mindMaps.filterNot { it.id == id }) }
-            map.invalidate { it == id }
-            librarySave.update({ true }) { if (it.mindMapId == id) LibraryMindMapSave(null) else it }
+    suspend fun delete(id: UUID): MutationResult<Unit> =
+        cache.save {
+            val result = cache.request { api.delete(it, id) }
+            if (result is MutationResult.Done) {
+                list.update { maps -> maps.copy(mindMaps = maps.mindMaps.filterNot { it.id == id }) }
+                map.invalidate { it == id }
+                librarySave.update({ true }) { if (it.mindMapId == id) LibraryMindMapSave(null) else it }
+            }
+            result
         }
-        return result
-    }
 
     /** A public map's address, or a private map's new link, kept on the map wherever it shows. */
-    suspend fun share(id: UUID): MutationResult<MindMapShare> {
-        val result = cache.mutate { api.share(it, id) }
-        if (result is MutationResult.Done) changed(id) { it.copy(shareCode = result.value.shareCode) }
-        return result
-    }
+    suspend fun share(id: UUID): MutationResult<MindMapShare> =
+        cache.save {
+            val result = cache.request { api.share(it, id) }
+            if (result is MutationResult.Done) changed(id) { it.copy(shareCode = result.value.shareCode) }
+            result
+        }
 
     /** The link stops opening at once. */
-    suspend fun stopSharing(id: UUID): MutationResult<Unit> {
-        val result = cache.mutate { api.stopSharing(it, id) }
-        if (result is MutationResult.Done) changed(id) { it.copy(shareCode = null) }
-        return result
-    }
+    suspend fun stopSharing(id: UUID): MutationResult<Unit> =
+        cache.save {
+            val result = cache.request { api.stopSharing(it, id) }
+            if (result is MutationResult.Done) changed(id) { it.copy(shareCode = null) }
+            result
+        }
 
     /** Keeps a public map in the learner's list; free, and saving it again changes nothing. */
-    suspend fun saveLibrary(slug: String): MutationResult<OwnMindMap> {
-        val result =
-            cache.mutate(replacing = { listOf(map[it.id].replacing(it), librarySave[slug].replacing(LibraryMindMapSave(it.id))) }) {
-                api.saveLibrary(it, slug)
-            }
-        if (result is MutationResult.Done) list.invalidate()
-        return result
-    }
+    suspend fun saveLibrary(slug: String): MutationResult<OwnMindMap> =
+        cache.save {
+            val result =
+                cache.request(replacing = { listOf(map[it.id].replacing(it), librarySave[slug].replacing(LibraryMindMapSave(it.id))) }) {
+                    api.saveLibrary(it, slug)
+                }
+            if (result is MutationResult.Done) list.invalidate()
+            result
+        }
 
     private fun changed(
         id: UUID,

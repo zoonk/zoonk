@@ -225,6 +225,8 @@ class ConversationStore(
     private val cache: AppCache,
     override val writingWaits: WritingWaits,
 ) : CallStarter {
+    val learner get() = cache.session.current
+
     private val conversations =
         cache.keyed<UUID, LanguageConversation>(Audience.SignedIn, setOf(DataDomain.UserProgress)) { session, id ->
             api.conversation(session, id)
@@ -242,7 +244,7 @@ class ConversationStore(
     suspend fun startCheckpoint(blockId: UUID): CheckpointStart =
         when (
             val started =
-                cache.mutate(explained = { it.code in CHANGED }) { session -> api.start(session, CallRequest.Checkpoint(blockId)) }
+                cache.request(explained = { it.code in CHANGED }) { session -> api.start(session, CallRequest.Checkpoint(blockId)) }
         ) {
             is MutationResult.Done -> {
                 when (val written = started.value) {
@@ -265,7 +267,7 @@ class ConversationStore(
         }
 
     override suspend fun start(request: CallRequest): CallStart =
-        when (val started = cache.mutate(explained = { it.refusedStart() != null }) { session -> api.start(session, request) }) {
+        when (val started = cache.request(explained = { it.refusedStart() != null }) { session -> api.start(session, request) }) {
             is MutationResult.Done -> {
                 when (val written = started.value) {
                     is Written.Ready -> CallStart.Started(written.value)

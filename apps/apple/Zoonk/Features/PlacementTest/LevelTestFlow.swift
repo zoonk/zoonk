@@ -79,7 +79,8 @@ struct LevelTestFlow: View {
   @Environment(OnboardingStore.self) private var store
   @Environment(PlanStore.self) private var plans
   @State private var undoRequest = VisitRequest<Bool>()
-  @State private var phase = LanguageTestPhase.loading
+  @State private var openingRead: Resource<LevelTest>?
+  @State private var reached: LanguageTestPhase?
   @State private var pressed: FocusTestPress?
   @State private var failed = false
   @State private var isAnswering = false
@@ -94,16 +95,38 @@ struct LevelTestFlow: View {
 
   private var isOnboarding: Bool { onOnboardingDone != nil }
 
+  private var phase: LanguageTestPhase {
+    get {
+      reached ?? openingRead?.value.map { LanguageTestPhase(opened: $0, onboarding: isOnboarding) }
+        ?? .loading
+    }
+    nonmutating set { reached = newValue }
+  }
+
   var body: some View {
-    content
-      .task { await open() }
-      .onDisappear {
-        tasks.cancel()
-        undoRequest.leave()
+    Group {
+      if let openingRead, reached == nil, case .failed(let error) = openingRead.state {
+        PracticeLoadFailureView(error: error, reports: nil) { Task { await openingRead.refresh() } }
+      } else {
+        content
       }
-      .feedbackSheet(
-        isPresented: $showsSaveReport,
-        context: FeedbackContext(screen: "level-test", reportType: .saveFailure), isReport: true)
+    }
+    .loads(openingRead.map { [$0] } ?? [], refreshable: false)
+    .onAppear {
+      if opening == .read, openingRead == nil {
+        openingRead = store.openingLanguageTest(goalID: goalID)
+      }
+    }
+    .task {
+      if opening == .start, phase == .loading { await open() }
+    }
+    .onDisappear {
+      tasks.cancel()
+      undoRequest.leave()
+    }
+    .feedbackSheet(
+      isPresented: $showsSaveReport,
+      context: FeedbackContext(screen: "level-test", reportType: .saveFailure), isReport: true)
   }
 
   private var context: AnalyticsEvent.TestContext {
@@ -120,7 +143,7 @@ struct LevelTestFlow: View {
 
     return AnalyticsEvent.TestContext(
       goalID: goalID, test: .language, surface: isOnboarding ? .onboarding : .plan,
-      questions: total, attemptID: attemptID)
+      questions: total ?? openingRead?.value?.total, attemptID: attemptID)
   }
 
   @ViewBuilder
@@ -131,7 +154,7 @@ struct LevelTestFlow: View {
     case .loadFailed:
       PracticeLoadFailureView(error: .unavailable) {
         phase = .loading
-        Task { await open() }
+        tasks.run { await open() }
       }
     case .offer(let test):
       offer(test)
@@ -298,19 +321,8 @@ struct LevelTestFlow: View {
   // MARK: - Reads
 
   private func open() async {
-    guard phase == .loading else {
-      return
-    }
-
     do {
-      switch opening {
-      case .start:
-        try await start()
-      case .read:
-        let test = try await store.languageTest(goalID: goalID)
-        total = test.total
-        phase = LanguageTestPhase(opened: test, onboarding: isOnboarding)
-      }
+      try await start()
     } catch is CancellationError {
     } catch {
       phase = .loadFailed
@@ -323,7 +335,9 @@ struct LevelTestFlow: View {
       return false
     }
 
-    if test.status == .ready, case .preparing = phase {
+    if !Task.isCancelled, test.status == .ready, case .preparing(let current, _) = phase,
+      current == attemptID
+    {
       try? await show(test, attemptID: attemptID)
     }
 
@@ -335,7 +349,10 @@ struct LevelTestFlow: View {
       let shown = try? await question.waitingForAudio(read: {
         try await store.languageTest(goalID: goalID, attemptID: attemptID)
       }),
-      case .question(_, let current, let selectsAll, let number, let total, let canStop) = phase,
+      !Task.isCancelled,
+      case .question(let id, let current, let selectsAll, let number, let total, let canStop) =
+        phase,
+      id == attemptID,
       current.id == shown.id
     else {
       return
@@ -397,6 +414,7 @@ struct LevelTestFlow: View {
     guard test.status == .ready else {
       // The learner's Start joins the run writing the questions, so the wait can follow it.
       let generationID = try? await store.prepareLevelTest(goalID: goalID)
+      try Task.checkCancellation()
       phase = .preparing(attemptID: attemptID, generationID: generationID)
 
       if generationID == nil {

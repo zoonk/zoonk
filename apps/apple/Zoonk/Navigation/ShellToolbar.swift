@@ -8,6 +8,7 @@ struct ShellToolbar: ViewModifier {
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @Environment(\.tabBarPlacement) private var tabBarPlacement
   @State private var barWidth: CGFloat?
+  @State private var goalRequest = VisitRequest<GoalSwitcher.Outcome>()
   @State private var hasScreenOptions = false
   /// What the bar keeps beside the goal's name: its margins (20 each), the menu's padding and
   /// chevron (34), the gap the bar leaves before its next item (12), the level, the spacer (20) and
@@ -40,6 +41,9 @@ struct ShellToolbar: ViewModifier {
   private func measured(_ content: Content) -> some View {
     content
       .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
+      .onChange(of: router.shown) { goalRequest.leave() }
+      .onChange(of: session.authenticatedSession) { goalRequest.leave() }
+      .onDisappear { goalRequest.leave() }
       .onPreferenceChange(ScreenOptionsKey.self) { hasScreenOptions = $0 }
   }
 
@@ -111,7 +115,9 @@ struct ShellToolbar: ViewModifier {
   private var goal: some ToolbarContent {
     ToolbarItem(placement: .topBarLeading) {
       if let summary = learner.summary.value {
-        GoalSwitcher(summary: summary, isCompact: isSwitcherCompact, maxTitleWidth: nameWidth)
+        GoalSwitcher(
+          request: goalRequest, summary: summary, isCompact: isSwitcherCompact,
+          maxTitleWidth: nameWidth)
       } else if case .failed = learner.summary.state {
         GoalSwitcherRetry(isCompact: isSwitcherCompact)
       }
@@ -221,9 +227,7 @@ struct GoalSwitcher: View {
   @ScaledMetric(relativeTo: .subheadline) private var markWidth: CGFloat = 18
   @Environment(\.tabBarPlacement) private var tabBarPlacement
   @State private var pendingGoalId: String?
-  @State private var isStartingWaitingGoal = false
-  @State private var failure = Failure.switchGoal
-  @State private var showsFailure = false
+  let request: VisitRequest<Outcome>
   let summary: LearnerSummary
   let isCompact: Bool
   let maxTitleWidth: CGFloat
@@ -267,14 +271,26 @@ struct GoalSwitcher: View {
   }
 
   /// Said in an alert, since the menu the learner chose from has closed.
-  private enum Failure {
-    case start
-    case switchGoal
+  enum Outcome {
+    case started(String)
+    case switched
+    case startFailed
+    case switchFailed
+  }
+
+  private var showsFailure: Bool {
+    switch request.outcome {
+    case .startFailed, .switchFailed: true
+    default: false
+    }
   }
 
   var body: some View {
     menu
-      .alert(failureTitle, isPresented: $showsFailure) {}
+      .alert(
+        failureTitle,
+        isPresented: Binding(get: { showsFailure }, set: { if !$0 { request.outcome = nil } })
+      ) {}
       .reportsShownFailure(.change, when: showsFailure)
   }
 
@@ -346,7 +362,7 @@ struct GoalSwitcher: View {
                       "Under a goal in the goal switcher that the learner typed and can start now")
                 }
               }
-              .disabled(isStartingWaitingGoal)
+              .disabled(request.isRunning)
             }
           } header: {
             Text(
@@ -480,12 +496,11 @@ struct GoalSwitcher: View {
   }
 
   private var failureTitle: Text {
-    switch failure {
-    case .start:
+    if case .startFailed = request.outcome {
       Text(
         "We couldn't start this goal. Try again.", tableName: "Navigation",
         comment: "A goal waiting in the goal switcher didn't start")
-    case .switchGoal:
+    } else {
       Text(
         "We couldn't switch goals. Try again.", tableName: "Navigation",
         comment: "Switching to another goal in the goal switcher didn't go through")
@@ -498,17 +513,19 @@ struct GoalSwitcher: View {
       return
     }
 
-    isStartingWaitingGoal = true
-
-    Task {
-      defer { isStartingWaitingGoal = false }
-
+    pendingGoalId = nil
+    let shown = router.shown
+    request.run {
       do {
-        router.open(.goalSetup(goalId: try await onboarding.startWaitingGoal(goal)))
+        return .started(try await onboarding.startWaitingGoal(goal))
       } catch is CancellationError {
+        return nil
       } catch {
-        failure = .start
-        showsFailure = true
+        return .startFailed
+      }
+    } then: { outcome in
+      if case .started(let id) = outcome, router.shown == shown {
+        router.open(.goalSetup(goalId: id))
       }
     }
   }
@@ -518,31 +535,26 @@ struct GoalSwitcher: View {
   }
 
   private var shownGoal: LearnerGoal? {
-    summary.followedGoals.first { $0.id == pendingGoalId } ?? summary.shownGoal
+    summary.followedGoals.first { request.isRunning && $0.id == pendingGoalId } ?? summary.shownGoal
   }
 
   private func isShown(_ goal: LearnerGoal) -> Binding<Bool> {
     Binding(
       get: { shownGoal?.id == goal.id },
       set: { isOn in
-        guard isOn, pendingGoalId == nil, shownGoal?.id != goal.id else {
-          return
-        }
-
+        guard isOn, shownGoal?.id != goal.id else { return }
+        let shown = router.shown
         pendingGoalId = goal.id
-
-        Task {
+        request.run {
           switch await learner.switchGoal(to: goal.id) {
-          case .done:
-            router.popToRoots()
-          case .failed:
-            failure = .switchGoal
-            showsFailure = true
-          case .obsolete:
-            break
+          case .done: return .switched
+          case .failed: return .switchFailed
+          case .obsolete: return nil
           }
-
-          pendingGoalId = nil
+        } then: { outcome in
+          if case .switched = outcome, router.shown == shown {
+            router.popToRoots()
+          }
         }
       })
   }

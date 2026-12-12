@@ -132,13 +132,39 @@ final class AppNavigationTests: XCTestCase {
   }
 
   @MainActor
+  func testOnlySigningInKeepsTheOpenTaskAndPushedPagesAcrossAccounts() {
+    let transitions: [(String?, String?, String?, Bool)] = [
+      (nil, "account", nil, true),
+      ("guest", "account", "guest", true),
+      ("guest", "synced", nil, false),
+      ("guest", nil, nil, false),
+      ("account", nil, nil, false),
+      ("account", "another", "account", false),
+    ]
+    for (previous, current, signedInFrom, keepsPlace) in transitions {
+      let router = AppRouter()
+      router.open(.collection)
+      router.open(.focusTest(goalId: "g1"))
+
+      router.accountChanged(
+        from: previous, to: current, guestID: "guest", signedInFrom: signedInFrom)
+
+      let transition = "\(previous ?? "visitor") to \(current ?? "visitor")"
+      XCTAssertEqual(router.tasks, keepsPlace ? [.focusTest(goalId: "g1")] : [], transition)
+      XCTAssertEqual(router.path(for: .buddy).wrappedValue.count, keepsPlace ? 1 : 0, transition)
+    }
+  }
+
+  @MainActor
   func testEachWindowPlaysItsOwnQuestionBlock() {
     let first = AppRouter()
     let second = AppRouter()
 
     first.openStudy(.questionBlock(blockID: "b1", sessionID: "s1"))
     second.openStudy(.questionBlock(blockID: "b2", sessionID: "s1"))
-    second.playback.leave()
+    second.dismissTask()
+    first.open(.lesson(lessonId: "l1", sessionId: "s1"))
+    first.dismissTask()
 
     XCTAssertEqual(
       first.playback.playing?.blockID, "b1", "Another window's block leaves this one's")

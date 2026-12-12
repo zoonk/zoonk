@@ -98,22 +98,21 @@ final class PlacementTestContractTests: XCTestCase {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     let testOut = try TestOutSitting(
-      decoder.decode(
-        Components.Schemas.TestOut.self,
-        from: Data(
-          #"""
-          {"answered":4,"celebration":null,"chapterId":null,"chapterTitle":null,
-           "generationId":null,"id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","lessonsAhead":0,
-           "level":"B2","questions":[],"targetLanguage":"es","total":4,
-           "trueFalseLabels":"trueFalse",
-           "result":{"answered":4,"changeId":"c367d72f-4d87-408a-ba10-6bbcddca31ba","correct":4,
-                     "lessonsSkipped":6,"passed":true,"total":4,"undone":false,"week":null}}
-          """#.utf8)))
+      decoder.decode(Components.Schemas.TestOut.self, from: Data(Self.finishedTestOut.utf8)))
 
     XCTAssertEqual(testOut.sitting.level?.rawValue, "B2")
     XCTAssertEqual(testOut.sitting.result?.value1.changeId, "c367d72f-4d87-408a-ba10-6bbcddca31ba")
     XCTAssertEqual(testOut.sitting.result?.value1.lessonsSkipped, 6)
   }
+
+  static let finishedTestOut = #"""
+    {"answered":4,"celebration":null,"chapterId":null,"chapterTitle":null,
+     "generationId":null,"id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","lessonsAhead":0,
+     "level":"B2","questions":[],"targetLanguage":"es","total":4,
+     "trueFalseLabels":"trueFalse",
+     "result":{"answered":4,"changeId":"c367d72f-4d87-408a-ba10-6bbcddca31ba","correct":4,
+               "lessonsSkipped":6,"passed":true,"total":4,"undone":false,"week":null}}
+    """#
 
   @MainActor
   func testCantListenNowSendsItsDeferralWithTheAnswer() async throws {

@@ -4,8 +4,7 @@ import UniformTypeIdentifiers
 struct DataExportRow: View {
   @State private var file: ExportFile?
   @State private var isExporting = false
-  @State private var isPreparing = false
-  @State private var failed = false
+  @State private var download = VisitRequest<Bool>()
 
   let title: String
   let filename: String
@@ -20,9 +19,12 @@ struct DataExportRow: View {
         let downloadLabel = String(
           localized: "Download", table: "Settings",
           comment: "Downloads a file of the learner's data")
-        BusyButton(isBusy: isPreparing, icon: .download) {
-          Task {
-            await download()
+        BusyButton(isBusy: download.isRunning, icon: .download) {
+          download.run {
+            guard let data = await prepare(), !Task.isCancelled else { return false }
+            file = ExportFile(data: data)
+            isExporting = true
+            return true
           }
         } label: {
           Text(verbatim: downloadLabel)
@@ -33,7 +35,7 @@ struct DataExportRow: View {
         .accessibilityInputLabels([Text(verbatim: downloadLabel)])
       }
 
-      if failed {
+      if download.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
             "We couldn't prepare the download. Try again.", table: "Settings")
@@ -41,6 +43,7 @@ struct DataExportRow: View {
         .typeStyle(.body)
       }
     }
+    .onDisappear { download.leave() }
     .fileExporter(
       isPresented: $isExporting, item: file, contentTypes: [.json], defaultFilename: filename
     ) { _ in
@@ -48,17 +51,6 @@ struct DataExportRow: View {
     }
   }
 
-  private func download() async {
-    isPreparing = true
-    let data = await prepare()
-    isPreparing = false
-    failed = data == nil
-
-    if let data {
-      file = ExportFile(data: data)
-      isExporting = true
-    }
-  }
 }
 
 private struct ExportFile: Transferable {

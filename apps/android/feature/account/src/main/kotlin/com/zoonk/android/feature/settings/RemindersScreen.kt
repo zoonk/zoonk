@@ -66,6 +66,7 @@ import com.zoonk.android.ui.components.TimeOfDayDialog
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.api.models.StudyReminder
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.ZoneId
@@ -78,6 +79,9 @@ class RemindersViewModel(
 
     /** A change that didn't save on this visit, which the page says in the app's snackbars. */
     val saveFailed = visit.outcome<Unit>()
+
+    private var emailChoice = 0
+    private var pushChoice = 0
 
     var email by mutableStateOf<Boolean?>(null)
         private set
@@ -95,8 +99,9 @@ class RemindersViewModel(
     fun setTime(time: LocalTime) = save({}) { reminders.update(time = time.nearestQuarterHour().toString()) }
 
     fun setEmail(on: Boolean) {
+        val choice = ++emailChoice
         email = on
-        save({ email = null }) { reminders.update(emailOn = on) }
+        save({ if (choice == emailChoice) email = null }) { reminders.update(emailOn = on) }
     }
 
     private var askedBy: AuthenticatedSession? = null
@@ -109,13 +114,17 @@ class RemindersViewModel(
     /** Push goes back on for the device the row names; with none chosen yet, this one is set up first. */
     fun turnOnPush(setUp: Boolean) {
         blocked = false
+        val choice = ++pushChoice
         push = true
-        save({ push = null }) { if (setUp) reminders.turnOnPush(learner = askedBy) else reminders.update(pushOn = true, learner = askedBy) }
+        save({ if (choice == pushChoice) push = null }) {
+            if (setUp) reminders.turnOnPush(learner = askedBy) else reminders.update(pushOn = true, learner = askedBy)
+        }
     }
 
     fun turnOffPush() {
+        val choice = ++pushChoice
         push = false
-        save({ push = null }) { reminders.update(pushOn = false) }
+        save({ if (choice == pushChoice) push = null }) { reminders.update(pushOn = false) }
     }
 
     fun useThisPhone() {
@@ -133,7 +142,7 @@ class RemindersViewModel(
         write: suspend () -> MutationResult<*>,
     ) {
         val started = visit.number
-        viewModelScope.launch {
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             if (write() is MutationResult.Failed) saveFailed.send(started, Unit)
             settle()
         }

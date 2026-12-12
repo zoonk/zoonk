@@ -66,6 +66,7 @@ private struct AppWindow: View {
   @State private var router: AppRouter
   @SceneStorage(TestOutScreen.openSittingKey) private var openTestOut: URL?
   @State private var restoresTestOut = true
+  @State private var reminder = VisitRequest<Void>()
 
   init(today: TodayStore) {
     _router = State(initialValue: AppRouter(openBlock: AppRouter.openingTodayBlocks(today: today)))
@@ -92,10 +93,15 @@ private struct AppWindow: View {
       }
       .onChange(of: notifications.openedGoalID, initial: true) {
         if let goalID = notifications.takeOpenedGoal() {
-          Task {
+          reminder.run {
             await router.openStudyReminder(goalID: goalID) { await learner.switchGoal(to: $0) }
           }
         }
+      }
+      .onChange(of: router.shown) { reminder.leave() }
+      .onChange(of: router.tasks.last { if case .testOut = $0 { true } else { false } }) {
+        previous, current in
+        if previous != nil, current == nil { openTestOut = nil }
       }
       // Once the saved sign-in is checked, so a test-out only reopens for a learner it can load for;
       // a check that couldn't reach the server keeps it for the next one.

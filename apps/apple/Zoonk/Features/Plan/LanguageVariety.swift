@@ -73,7 +73,7 @@ struct LanguageVarietySheet: View {
 
   /// The pick being saved; nil while nothing is.
   @State private var saving: String??
-  @State private var failed = false
+  @State private var request = VisitRequest<Bool>()
 
   var body: some View {
     let selected = saving ?? variety.region
@@ -117,9 +117,12 @@ struct LanguageVarietySheet: View {
           }
         }
       }
-      .saveFailedAlert(isPresented: $failed)
+      .saveFailedAlert(
+        isPresented: Binding(
+          get: { request.outcome == false }, set: { if !$0 { request.outcome = nil } }))
     }
     .presentationDetents([.medium, .large])
+    .onDisappear { request.leave() }
   }
 
   private func option(region: String?, selected: String?, name: Text) -> some View {
@@ -137,8 +140,9 @@ struct LanguageVarietySheet: View {
 
     saving = .some(region)
 
-    Task {
-      failed = !(await save(region))
+    request.run {
+      await save(region)
+    } then: { _ in
       saving = nil
     }
   }
