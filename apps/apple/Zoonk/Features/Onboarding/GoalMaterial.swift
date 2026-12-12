@@ -187,9 +187,7 @@ struct MaterialBox<Send: View>: View {
   }
 
   private var atUploadsLimit: Bool {
-    if case .notice = composer?.failure { return true }
-    return learner.canAttachMaterial
-      && settings.allowance.value?.shownUploads(spent: composer?.spentUploads ?? 0)?.limit != nil
+    learner.atUploadsLimit(for: composer, allowance: settings.allowance.value)
   }
 
   private func takes(_ edit: TextEdit) -> Bool {
@@ -1235,6 +1233,12 @@ extension LearnerSummaryStore {
   /// Only accounts add material.
   var canAttachMaterial: Bool {
     summary.value.map { !$0.identity.isAnonymous } ?? false
+  }
+
+  func atUploadsLimit(for composer: MaterialComposer?, allowance: PlanAllowance?) -> Bool {
+    if case .notice = composer?.failure { return true }
+    return canAttachMaterial
+      && allowance?.shownUploads(spent: composer?.spentUploads ?? 0)?.limit != nil
   }
 }
 
