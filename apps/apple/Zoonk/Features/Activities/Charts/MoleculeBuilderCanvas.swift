@@ -331,17 +331,29 @@ private struct MoleculeDrawing: View {
   let selectedId: String?
   let atomLabel: (MoleculeBuild.Atom, MoleculeBuild) -> String
   let onPress: ((String) -> Void)?
+  var fitsStructure = false
 
   private static let radius = 23.0
 
+  private var viewBox: CGRect {
+    guard fitsStructure, !layout.isEmpty else {
+      return CGRect(x: 0, y: 0, width: MoleculeModel.size.width, height: MoleculeModel.size.height)
+    }
+
+    let padding = Self.radius + 14
+    return layout.values.reduce(CGRect.null) { bounds, point in
+      bounds.union(
+        CGRect(x: point.x - padding, y: point.y - padding, width: 2 * padding, height: 2 * padding))
+    }
+  }
+
   var body: some View {
+    let box = viewBox
     GeometryReader { geometry in
-      let scale = min(
-        geometry.size.width / MoleculeModel.size.width,
-        geometry.size.height / MoleculeModel.size.height)
+      let scale = min(geometry.size.width / box.width, geometry.size.height / box.height)
       let offset = CGPoint(
-        x: (geometry.size.width - MoleculeModel.size.width * scale) / 2,
-        y: (geometry.size.height - MoleculeModel.size.height * scale) / 2)
+        x: geometry.size.width / 2 - box.midX * scale,
+        y: geometry.size.height / 2 - box.midY * scale)
       let at = { (id: String) -> CGPoint? in
         layout[id].map { CGPoint(x: offset.x + $0.x * scale, y: offset.y + $0.y * scale) }
       }
@@ -372,8 +384,8 @@ private struct MoleculeDrawing: View {
       }
     }
     .chartsPlotText()
-    .aspectRatio(MoleculeModel.size.width / MoleculeModel.size.height, contentMode: .fit)
-    .frame(maxWidth: 480)
+    .aspectRatio(box.width / box.height, contentMode: .fit)
+    .frame(maxWidth: fitsStructure ? 260 : 480)
     .frame(maxWidth: .infinity)
   }
 
@@ -550,7 +562,7 @@ struct MoleculeExample: View {
 
         MoleculeDrawing(
           build: structure, layout: MoleculeModel.layout(structure), selectedId: nil,
-          atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: nil)
+          atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: nil, fitsStructure: true)
 
         Text(verbatim: MoleculeWords.bondCaption(structure))
           .typeStyle(.note)
