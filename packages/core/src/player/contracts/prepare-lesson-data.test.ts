@@ -164,7 +164,7 @@ describe(serializeExerciseSteps, () => {
       anyOrder([wordOption("sky"), wordOption("ground")]),
     );
 
-    expect(anyOrder(result[1]?.matchColumnsRightItems)).toStrictEqual(anyOrder(["1", "2"]));
+    expect(result[1]?.matchColumnsRightItems).toStrictEqual(["2", "1"]);
   });
 
   it("orders each step's choices the same on every build, without drawing random tiles", () => {

@@ -76,12 +76,14 @@ export function MaterialScreen({
   buddy,
   items,
   onChoose,
+  question,
   state,
 }: {
   ask: OnboardingActions["askMaterial"];
   buddy?: LearnBuddy | null;
   items: StartAttachment[];
   onChoose: (intent: MaterialIntent) => void;
+  question: React.Ref<HTMLTextAreaElement>;
   state: StartState;
 }) {
   if (state.kind === "choose") {
@@ -93,6 +95,7 @@ export function MaterialScreen({
       ask={ask}
       buddy={buddy}
       firstQuestion={state.firstQuestion}
+      input={question}
       sources={items}
     />
   ) : null;

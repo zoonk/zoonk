@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.balanced
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import kotlin.math.roundToInt
 
@@ -166,7 +167,7 @@ fun ListRow(
             .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)
             .padding(start = HIGHLIGHT_OUTSET + indent, end = HIGHLIGHT_OUTSET, top = WORDS_PADDING, bottom = WORDS_PADDING)
     val parts = remember { RowParts() }
-    val markSlot = markSize()
+    val markSlot = rowMarkSize()
     val nudge = MARK_NUDGE * glyphScale()
     val line: @Composable RowScope.() -> Unit = {
         RowContent(
@@ -249,7 +250,7 @@ fun ListRow(
         parts.footerLines = 0
         Row(row, horizontalArrangement = Arrangement.spacedBy(LEADING_GAP), verticalAlignment = Alignment.CenterVertically, content = line)
     } else {
-        val footerStart = if (leading != null || lead != null) markSize() + LEADING_GAP else 0.dp
+        val footerStart = if (leading != null || lead != null) rowMarkSize() + LEADING_GAP else 0.dp
         Layout(
             contents =
                 listOf(
@@ -314,7 +315,7 @@ fun OnFirstLine(
 
 /** A line of [style] as the text lays it out at this text size, nonlinear scaling included. */
 @Composable
-internal fun lineHeight(style: TextStyle): Dp {
+fun lineHeight(style: TextStyle): Dp {
     val measurer = rememberTextMeasurer()
     val height = remember(style, measurer) { measurer.measure("A", style, maxLines = 1).size.height }
     return with(LocalDensity.current) { height.toDp() }
@@ -323,13 +324,13 @@ internal fun lineHeight(style: TextStyle): Dp {
 /** Main's `RowChevron`: what a row that opens a page ends with, quieter than its words, its ink on the end edge. */
 @Composable
 fun ListRowChevron() {
-    EndGlyph(R.drawable.ic_row_chevron, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+    EndGlyph(R.drawable.ic_row_chevron, MaterialTheme.zoonk.faint)
 }
 
 /** Main's plus at a row's end: the row starts something new where its neighbors open a page, in the chevron's slot and ink. */
 @Composable
 fun ListRowPlus() {
-    EndGlyph(R.drawable.ic_row_plus, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+    EndGlyph(R.drawable.ic_row_plus, MaterialTheme.zoonk.faint)
 }
 
 /** Main's `ListRowChevronSpace`: the chevron's empty slot, so a header's words end where the rows' values do. */
@@ -366,11 +367,11 @@ val WHOLE_HEADLINE = Dp.Infinity
 
 /** Where a row's words start, past its mark, for what opens under a row to line up with them. */
 @Composable
-fun listRowWordsStart(): Dp = LIST_ITEM_INSET + markSize() + LEADING_GAP
+fun listRowWordsStart(): Dp = LIST_ITEM_INSET + rowMarkSize() + LEADING_GAP
 
 /** The center line of a row's mark, from the row's start, for what's drawn through a list's marks (the Plan's path). */
 @Composable
-fun listRowMarkCenter(): Dp = LIST_ITEM_INSET + markSize() / 2 - MARK_NUDGE * glyphScale()
+fun listRowMarkCenter(): Dp = LIST_ITEM_INSET + rowMarkSize() / 2 - MARK_NUDGE * glyphScale()
 
 /**
  * A mark and words that aren't a list row, in a row's leading slot and gap so their words start where
@@ -383,7 +384,7 @@ fun MarkedLine(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val slot = markSize()
+    val slot = rowMarkSize()
     val nudge = MARK_NUDGE * glyphScale()
     RowContent(
         parts = remember { RowParts() },

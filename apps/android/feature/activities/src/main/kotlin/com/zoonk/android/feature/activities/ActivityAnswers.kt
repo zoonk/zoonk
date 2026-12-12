@@ -70,7 +70,6 @@ val ActivityExpected?.assignmentPairs: Map<String, String>? get() =
         ?.value
         ?.pairs
 
-/** Links as cause-to-effect pairs, in the order the learner made them. */
 fun linksAnswer(links: List<Pair<String, String>>): ActivityAnswer =
     LinksAnswerValue(
         LessonStepAnswerActivityAnswerLinks(

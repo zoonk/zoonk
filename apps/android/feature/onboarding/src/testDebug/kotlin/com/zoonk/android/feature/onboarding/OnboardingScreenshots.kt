@@ -568,7 +568,79 @@ class OnboardingScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun materialSomeRead() = captureMaterialNote("some-read", "phone-screen")
+    fun materialSomeRead() {
+        captureMaterialNote("some-read", "phone-screen")
+        compose
+            .onNodeWithContentDescription(
+                appString(R.string.onboarding_edit_fact, appString(R.string.onboarding_row_material)),
+            ).tapForRender()
+        compose.waitForIdle()
+        val sheet = compose.onAllNodes(isRoot()).onLast()
+        write("understood-material-editor-phone-screen", sheet.captureRender().asAndroidBitmap())
+        compose.onNode(hasSetTextAction()).performTextInput("Mitosis has four phases.")
+        compose.waitForIdle()
+        write("understood-material-editor-text-phone-screen", sheet.captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun materialEditorRefused() {
+        val api =
+            FakeOnboardingApi().apply {
+                draft =
+                    understoodDraft(prompt = "test tomorrow").copy(
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
+                        sources = listOf(draftSource("Cell cycle.pdf"), draftSource("IMG_2041.jpg", SourceReadStatus.UNREADABLE)),
+                    )
+                uploadFailure =
+                    ApiException(
+                        ApiError.Unavailable,
+                        "USAGE_LIMIT_REACHED",
+                        status = 402,
+                        details =
+                            ApiJson
+                                .parseToJsonElement(
+                                    """{"limit":{"resource":"upload","tier":"free","period":"day","availableAt":null}}""",
+                                ).jsonObject,
+                    )
+            }
+        compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID), uploadsLeft = 1) } } }
+        compose.waitForIdle()
+        compose
+            .onNodeWithContentDescription(
+                appString(R.string.onboarding_edit_fact, appString(R.string.onboarding_row_material)),
+            ).tapForRender()
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.addFile(PickedFile("Notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en")
+        }
+        compose.waitForIdle()
+        write(
+            "understood-material-editor-refused-phone-screen",
+            compose
+                .onAllNodes(isRoot())
+                .onLast()
+                .captureRender()
+                .asAndroidBitmap(),
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun examSubjects() {
+        val api =
+            FakeOnboardingApi().apply {
+                draft =
+                    understoodDraft(
+                        prompt = "수능 국어 수학 1등급 받고 싶어요",
+                        understanding = goalsUnderstanding(title = "수능", details = """{"examSubjects":["국어","수학"],"targetScore":"1등급"}"""),
+                    )
+            }
+        compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
+        compose.waitForIdle()
+        write("understood-exam-subjects-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -808,6 +880,14 @@ class OnboardingScreenshots {
         compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel) } } }
         compose.waitForIdle()
         write("research-upload-open-phone-screen", compose.onRoot().captureRender(scenario = "upload-ask").asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun uploadAskAtLimit() {
+        compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel, allowance = uploadAllowance(0)) } } }
+        compose.waitForIdle()
+        write("research-upload-capped-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
     /** The ask's box holding a pasted notice: the chip takes the words' place, and the send names the ask. */
@@ -1393,6 +1473,7 @@ class OnboardingScreenshots {
         private fun ResearchNotices(
             layout: SuggestionLayout,
             request: TodayUploadRequest = uploadAskOf(),
+            allowance: AllowanceResponse? = null,
         ) {
             val store = rememberStore(FakeOnboardingApi())
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -1402,6 +1483,7 @@ class OnboardingScreenshots {
                     store,
                     visit = 0,
                     layout = layout,
+                    allowance = allowance,
                     onCreateAccount = {},
                     onSubscribe = {},
                 )
