@@ -212,7 +212,6 @@ describe(listBlueprintFacts, () => {
     const [day1] = extraction.dates;
     const day2 = { ...day1!, date: "2026-11-15", label: "2º dia", startTime: "09:00" };
     const [first, second] = extraction.mock!.sections;
-    const passage = (text: string) => ({ document: 1, passage: text });
 
     const facts = listBlueprintFacts({
       documents: [{ sourceId: "notice", text: [NOTICE, firstDay, secondDay].join("\n") }],
@@ -222,8 +221,8 @@ describe(listBlueprintFacts, () => {
         mock: {
           ...extraction.mock!,
           sections: [
-            { ...first!, passages: [passage(firstDay)] },
-            { ...second!, passages: [passage(secondDay)] },
+            { ...first!, passages: [{ document: 1, passage: firstDay }] },
+            { ...second!, passages: [{ document: 1, passage: secondDay }] },
           ],
         },
       },
@@ -231,7 +230,7 @@ describe(listBlueprintFacts, () => {
 
     const cited = toCitedFacts(facts).filter((fact) => fact.id.startsWith("dates.1"));
 
-    expect(cited.map((fact) => fact.id)).toEqual(["dates.1", "dates.1.startTime"]);
+    expect(cited.map((fact) => fact.id)).toStrictEqual(["dates.1", "dates.1.startTime"]);
 
     for (const fact of cited) {
       expect(fact.passage).toContain(secondDay);
