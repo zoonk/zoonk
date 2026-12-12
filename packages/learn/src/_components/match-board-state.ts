@@ -79,14 +79,14 @@ function unpair(board: MatchBoardState, { index, side }: Tap): ReturnType<typeof
 
 /** Lets go of the picked card (Esc). */
 export function dropPick(board: MatchBoardState): MatchBoardState {
-  return { ...board, cue: null, selected: null };
+  return { ...board, cue: null, missed: null, selected: null };
 }
 
 function select(board: MatchBoardState, { index, side }: Tap): ReturnType<typeof tapCard> {
   const same = board.selected?.side === side && board.selected.index === index;
 
   return {
-    board: { ...board, cue: null, selected: same ? null : { index, side } },
+    board: { ...board, cue: null, missed: null, selected: same ? null : { index, side } },
     move: { kind: "select" },
   };
 }

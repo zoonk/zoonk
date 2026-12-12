@@ -9,10 +9,6 @@ struct MatchPairsFields: Decodable, Hashable, Sendable {
   }
 
   let pairs: [Pair]
-
-  var expected: ActivityExpectedAnswer {
-    .assignment(Dictionary(pairs.map { ($0.id, $0.id) }, uniquingKeysWith: { first, _ in first }))
-  }
 }
 
 struct MatchCard: Hashable, Sendable, Identifiable {
@@ -28,13 +24,8 @@ enum MatchPairs {
   }
 
   struct Progress: Hashable, Sendable {
-    var firstTries: [String: String] = [:]
+    var misses: [ActivityExpectedAnswer.Link] = []
     var matched: [String] = []
-  }
-
-  struct SolvedRow: Hashable, Sendable {
-    let left: MatchCard
-    let right: MatchCard
   }
 
   private static let maxAttempts = 32
@@ -55,7 +46,10 @@ enum MatchPairs {
     let right =
       (0..<maxAttempts).lazy
       .map { SeededShuffle.shuffled(rightCards, seed: "right \($0) \(seed)") }
-      .first { !hasAlignedPair(left, $0) } ?? rightCards
+      .first { !hasAlignedPair(left, $0) }
+      ?? (left.dropFirst() + left.prefix(1)).compactMap { card in
+        rightCards.first { $0.id == card.id }
+      }
 
     return (left, right)
   }
@@ -64,23 +58,20 @@ enum MatchPairs {
     zip(left, right).contains { $0.id == $1.id }
   }
 
-  static func solvedRows(left: [MatchCard], right: [MatchCard]) -> [SolvedRow] {
-    let partners = Dictionary(right.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    return left.compactMap { card in partners[card.id].map { SolvedRow(left: card, right: $0) } }
-  }
-
   static func recordTry(_ progress: Progress, left: MatchCard, right: MatchCard) -> Progress {
     var next = progress
 
-    if next.firstTries[left.id] == nil {
-      next.firstTries[left.id] = right.id
-    }
-
     if left.id == right.id {
       next.matched.append(left.id)
+    } else if next.misses.count < MatchTry.maxMisses {
+      next.misses.append(.init(from: left.id, to: right.id))
     }
 
     return next
+  }
+
+  private static func solution(_ ids: [String]) -> ActivityAnswer {
+    .assignment(Dictionary(ids.map { ($0, $0) }, uniquingKeysWith: { first, _ in first }))
   }
 
   static func answer(pairIds: [String], progress: Progress) -> ActivityAnswer? {
@@ -88,17 +79,53 @@ enum MatchPairs {
       return nil
     }
 
-    return .assignment(
-      Dictionary(
-        pairIds.map { ($0, progress.firstTries[$0] ?? $0) }, uniquingKeysWith: { first, _ in first }
-      ))
+    if progress.misses.isEmpty { return solution(pairIds) }
+    return .links(progress.misses + pairIds.map { .init(from: $0, to: $0) })
   }
 
   static func progress(from answer: ActivityAnswer?) -> Progress {
+    if answer?.kind == "links", let links = answer?.links {
+      return Progress(
+        misses: links.filter { $0.from != $0.to },
+        matched: links.filter { $0.from == $0.to }.map(\.from))
+    }
     guard answer?.kind == "assignment", let pairs = answer?.pairs else {
       return Progress()
     }
 
-    return Progress(firstTries: pairs, matched: Array(pairs.keys))
+    return Progress(
+      misses: pairs.compactMap { from, to in from == to ? nil : .init(from: from, to: to) },
+      matched: Array(pairs.keys))
+  }
+
+  static func firstTryCount(_ content: ActivityStepContent, answer: ActivityAnswer) -> VerdictCount?
+  {
+    guard let fields = try? content.fields(as: MatchPairsFields.self) else { return nil }
+    let first: [String: String]
+    if answer.kind == "links", let links = answer.links {
+      first = Dictionary(links.map { ($0.from, $0.to) }, uniquingKeysWith: { first, _ in first })
+    } else if answer.kind == "assignment", let pairs = answer.pairs {
+      first = pairs
+    } else {
+      return nil
+    }
+
+    let ids = Set(fields.pairs.map(\.id))
+    let right = ids.count { first[$0] == $0 }
+    return ids.count > 1 && right < ids.count ? (right, ids.count) : nil
+  }
+
+  static func grade(_ content: ActivityStepContent, answer: ActivityAnswer) -> Bool {
+    guard let fields = try? content.fields(as: MatchPairsFields.self) else { return false }
+    let pairIds = fields.pairs.map(\.id)
+    if answer.kind == "assignment" { return answer == solution(pairIds) }
+
+    var ids = Set(pairIds)
+    guard answer.kind == "links", let links = answer.links, answer == .links(links),
+      let miss = links.first, miss.from != miss.to, ids.contains(miss.from), ids.contains(miss.to),
+      LessonGrading.correctedMatch(total: ids.count, mistakes: links.count - ids.count)
+    else { return false }
+
+    return links.dropFirst().allSatisfy { $0.from == $0.to && ids.remove($0.from) != nil }
   }
 }

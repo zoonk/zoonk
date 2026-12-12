@@ -1,6 +1,8 @@
 import { type Item } from "@zoonk/db";
 import { readStoredItem } from "../../library/items/_utils/read-stored-item";
 import { type parseItemContent } from "../../library/items/item-content";
+import { matchCredit } from "../../player/contracts/match-credit";
+import { hideMatchPairs } from "../../player/contracts/match-order";
 import { type MatchAnswer, type QuestionAnswer } from "../contract";
 import { getShownOrder } from "./shown-order";
 
@@ -24,20 +26,22 @@ export function parseMatchItem(item: BankItem): MatchItem | null {
     : null;
 }
 
-type ShownMatch = { blockId: string; item: MatchItem };
+type ShownMatch = { blockId: string; item: MatchItem; separatesMatches?: boolean };
 
 /** Each block shows its own order, so a returning board tests the pairs rather than their places. */
-function getRightOrder({ blockId, item }: ShownMatch): number[] {
-  return getShownOrder({ count: item.content.pairs.length, seed: `${blockId}:${item.id}` });
+function getRightOrder({ blockId, item, separatesMatches = true }: ShownMatch): number[] {
+  const { pairs } = item.content;
+  const right = getShownOrder({ count: pairs.length, seed: `${blockId}:${item.id}` });
+  return separatesMatches ? hideMatchPairs({ pairs, right }) : right;
 }
 
-export function getMatchKey({ blockId, item }: ShownMatch): number[] {
-  const order = getRightOrder({ blockId, item });
-  return item.content.pairs.map((_, index) => order.indexOf(index));
+function getMatchKey(order: readonly number[]): number[] {
+  return order.map((_, index) => order.indexOf(index));
 }
 
-/** Shuffles the right column and omits the correct pairing. */
-export function toMatchQuestion({ blockId, item }: ShownMatch) {
+export function toMatchQuestion(shown: ShownMatch & { revealMatchKey?: boolean }) {
+  const order = getRightOrder(shown);
+  const { item } = shown;
   const pairs = item.content.pairs;
 
   return {
@@ -45,10 +49,11 @@ export function toMatchQuestion({ blockId, item }: ShownMatch) {
     format: item.format,
     image: null,
     itemId: item.id,
+    key: shown.revealMatchKey ? getMatchKey(order) : null,
     left: pairs.map((pair) => pair.left),
     options: null,
     question: item.content.question,
-    right: getRightOrder({ blockId, item }).map((index) => pairs[index]?.right ?? ""),
+    right: order.map((index) => pairs[index]?.right ?? ""),
     skillId: item.skillId,
     visual: null,
   };
@@ -60,63 +65,62 @@ function describePairs({ item, rights }: { item: MatchItem; rights: readonly num
     .join("; ");
 }
 
-function describeMisses({
+function matchTries({
   item,
   misses,
   order,
 }: {
   item: MatchItem;
-  misses: NonNullable<MatchAnswer["misses"]>;
+  misses: MatchAnswer["misses"];
   order: readonly number[];
 }) {
-  return misses
-    .flatMap((miss) => {
-      const left = item.content.pairs[miss.left];
-      const rightIndex = order[miss.right];
-      const right = item.content.pairs[rightIndex ?? -1];
-      return left && right && miss.left !== rightIndex ? [`${left.left} → ${right.right}`] : [];
-    })
-    .join("; ");
+  return misses?.flatMap((miss) => {
+    const picked = item.content.pairs[miss.left];
+    const rightIndex = order[miss.right];
+    const confusedWith = item.content.pairs[rightIndex ?? -1];
+    return picked && confusedWith && miss.left !== rightIndex ? [{ confusedWith, picked }] : [];
+  });
 }
 
-function describeMatchAnswer({
-  answer,
-  item,
-  order,
-  picks,
-}: {
-  answer: QuestionAnswer;
-  item: MatchItem;
-  order: readonly number[];
-  picks: readonly number[];
-}) {
-  if ("matches" in answer && answer.misses !== undefined) {
-    return describeMisses({ item, misses: answer.misses, order }) || null;
-  }
+/** Grade indexes against the displayed column order. Only a board that checked each pair can use the correction. */
+export function gradeMatch({ answer, ...shown }: ShownMatch & { answer: QuestionAnswer }) {
+  const { item } = shown;
+  const order = getRightOrder(shown);
+  const picks = "matches" in answer ? answer.matches.map((index) => order[index] ?? -1) : [];
 
-  return picks.length > 0 ? describePairs({ item, rights: picks }) : null;
-}
+  const complete =
+    picks.length === item.content.pairs.length && picks.every((pick, index) => pick === index);
 
-/** Grade indexes against the displayed column order; mismatched answer shapes count as wrong. */
-export function gradeMatch({ answer, blockId, item }: ShownMatch & { answer: QuestionAnswer }) {
-  const order = getRightOrder({ blockId, item });
-  const picks = "matches" in answer ? answer.matches.map((shown) => order[shown] ?? -1) : [];
+  const misses = "matches" in answer ? answer.misses : undefined;
+  const tries = matchTries({ item, misses, order });
+  const mistakes = misses?.length ?? 0;
 
-  const isCorrect =
-    "matches" in answer &&
-    (answer.misses?.length ?? 0) === 0 &&
-    picks.length === item.content.pairs.length &&
-    picks.every((pick, index) => pick === index);
+  const credit = matchCredit({
+    complete: complete && tries?.length === mistakes,
+    mistakes,
+    total: item.content.pairs.length,
+  });
+
+  const first = tries?.[0];
+
+  const explanation = first
+    ? `${first.picked.left} → ${first.picked.right} · ${first.confusedWith.left} → ${first.confusedWith.right}`
+    : item.content.reason;
+
+  const attempted = tries
+    ? tries.map(({ picked, confusedWith }) => `${picked.left} → ${confusedWith.right}`).join("; ")
+    : picks.length > 0 && describePairs({ item, rights: picks });
 
   return {
-    correctAnswer: { matches: getMatchKey({ blockId, item }) },
-    explanation: item.content.reason,
-    isCorrect,
+    correctAnswer: { matches: getMatchKey(order) },
+    correction: credit?.score,
+    explanation,
+    isCorrect: complete && mistakes === 0,
     recorded: answer,
     snapshot: {
-      answer: describeMatchAnswer({ answer, item, order, picks }),
+      answer: attempted || null,
       correctAnswer: describePairs({ item, rights: order.map((_, index) => index) }),
-      explanation: item.content.reason,
+      explanation,
       format: item.format,
       misconception: null,
       question: item.content.question,

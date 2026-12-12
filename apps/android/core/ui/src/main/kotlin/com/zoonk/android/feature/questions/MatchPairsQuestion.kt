@@ -1,11 +1,16 @@
 package com.zoonk.android.feature.questions
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.LocalPickKeys
+import com.zoonk.android.ui.components.revealWhenShown
 
 /**
  * Main's `MatchPairsQuestion`: tap an entry on either side (or press its number key), then its partner on the other. A learning match comes
@@ -27,6 +32,17 @@ fun MatchPairsQuestion(
     modifier: Modifier = Modifier,
 ) {
     val spoken = left.map { spokenItemLine(it) } to right.map { spokenItemLine(it) }
+
+    fun correction(
+        miss: MatchTry,
+        side: MatchSide?,
+        from: List<String>,
+        to: List<String>,
+    ): String? {
+        val index = if (side == MatchSide.Right) key?.indexOf(miss.right) ?: return null else miss.left
+        return key?.getOrNull(index)?.let(to::getOrNull)?.let { partner -> "${from[index]} → $partner" }
+    }
+
     val board =
         rememberMatchBoardState(
             count = left.size,
@@ -35,6 +51,7 @@ fun MatchPairsQuestion(
             left,
             right,
             key,
+            why = { miss, side -> correction(miss, side, spoken.first, spoken.second) },
         )
     val work = board.work
     val ended = check != null || (key != null && board.isComplete)
@@ -71,12 +88,17 @@ fun MatchPairsQuestion(
     Box(modifier) {
         // Where the frame sends number keys, the cards show the ones that pick them.
         CompositionLocalProvider(LocalOptionKeys provides (keys != null)) {
-            MatchBoard(
-                left.indices.toList(),
-                right.indices.toList(),
-                solved = key?.takeIf { ended }?.let { left.indices.map { l -> l to it[l] } },
-                card = card,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MatchBoard(
+                    left.indices.toList(),
+                    right.indices.toList(),
+                    solved = key?.takeIf { ended }?.let { left.indices.map { l -> l to it[l] } },
+                    card = card,
+                )
+                board.lastMiss?.takeUnless { ended }?.let { correction(it, work.picked?.side, left, right) }?.let {
+                    ItemLine(it, Modifier.revealWhenShown(work.cue), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
         board.Announcement()
     }

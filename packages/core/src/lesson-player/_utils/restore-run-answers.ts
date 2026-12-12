@@ -2,6 +2,7 @@ import "server-only";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { z } from "zod";
 import { inReaderScript } from "../../language/reading-script/_utils/in-reader-script";
+import { firstAssignments } from "../../library/activities/activity-answer-schema";
 import { type LessonStepAnswer, type LibraryLessonRun, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
@@ -78,7 +79,18 @@ async function regrade({
 
   const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
 
-  return verdict ? { answer, fromCode: true, verdict } : UNGRADED;
+  if (!verdict) {
+    return UNGRADED;
+  }
+
+  const board = step.kind === "activity" && step.content.template === "matchPairs";
+
+  const restored =
+    board && answer.kind === "activity" && answer.answer.kind === "links"
+      ? { ...answer, answer: firstAssignments(answer.answer) }
+      : answer;
+
+  return { answer: restored, fromCode: true, verdict };
 }
 
 async function restoreRunAnswer({

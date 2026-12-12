@@ -3,6 +3,7 @@
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { checkSingleMatchPair } from "@zoonk/core/player/contracts/check-answer";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { MAX_MATCH_COLUMNS_MISTAKES } from "@zoonk/core/sessions/answer-limits";
 import { MatchBoard } from "@zoonk/learn/_components/match-board";
 import { MatchEntry } from "@zoonk/learn/_components/match-entry";
 import { MatchMisses } from "@zoonk/learn/_components/match-misses";
@@ -92,7 +93,7 @@ export function MatchColumnsStep({
 
       onSelectAnswer({
         kind: "matchColumns",
-        mistakes: misses.length,
+        mistakes: Math.min(misses.length, MAX_MATCH_COLUMNS_MISTAKES),
         userPairs: matches.map((place, index) => ({
           left: text("left", index),
           right: text("right", place),

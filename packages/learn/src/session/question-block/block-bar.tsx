@@ -29,6 +29,7 @@ import {
   type CheckedQuestion,
   QuestionExplain,
   QuestionVerdict,
+  correctedMatchTotal,
   getQuestionTone,
   useQuestionExplains,
 } from "./question-feedback";
@@ -49,7 +50,13 @@ const SHOWN_STREAK = 3;
 const EXPLAIN_MAIN_ACTION_ID = "question-explain-main-action";
 
 /** What ends the verdict's line: what the answer did to the notebook, or a streak worth showing. */
-function VerdictEnd({ feedback }: { feedback: StudyAnswerFeedback }) {
+function VerdictEnd({
+  checked,
+  feedback,
+}: {
+  checked: CheckedQuestion;
+  feedback: StudyAnswerFeedback;
+}) {
   if (feedback.mistakeFixed) {
     return <VerdictBarSave save="fixed" />;
   }
@@ -58,7 +65,9 @@ function VerdictEnd({ feedback }: { feedback: StudyAnswerFeedback }) {
     return <VerdictBarSave save="saved" />;
   }
 
-  return feedback.isCorrect && feedback.hyperdrive.streak >= SHOWN_STREAK ? (
+  return feedback.isCorrect &&
+    !correctedMatchTotal(checked) &&
+    feedback.hyperdrive.streak >= SHOWN_STREAK ? (
     <VerdictBarStreak count={feedback.hyperdrive.streak} />
   ) : null;
 }
@@ -137,7 +146,7 @@ export function BlockBar({
           checked && (
             <QuestionVerdict
               checked={checked}
-              end={feedback && <VerdictEnd feedback={feedback} />}
+              end={feedback && <VerdictEnd checked={checked} feedback={feedback} />}
               explains={explains}
             />
           )

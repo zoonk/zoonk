@@ -1,8 +1,10 @@
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
 import { parseStepContent } from "../library/steps/contract/step-contract";
 import { serializeExerciseSteps } from "../player/contracts/prepare-lesson-data";
+import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { gradeStepAnswer } from "./grade-step-answer";
 import {
   type PlayableActivityStep,
@@ -49,6 +51,90 @@ function exerciseStep(kind: PlayableLanguageStep["kind"], content: object): Play
 
 describe(gradeStepAnswer, () => {
   const check = teachingStep("check", playableStepContent.check);
+
+  it("requires a single real miss and every solved link, and restores the first tries for older players", async () => {
+    const pairs = ["aa", "bb", "cc", "dd", "ee"].map((id) => ({
+      id,
+      left: id,
+      right: id.toUpperCase(),
+    }));
+
+    const step = activityStep({ ...activityContentFixtures.matchPairs, fields: { pairs } });
+    const solution = pairs.map(({ id }) => ({ from: id, to: id }));
+    const miss = { from: "aa", to: "bb" };
+
+    const answer = (links: typeof solution) => ({
+      answer: { kind: "links" as const, links },
+      kind: "activity" as const,
+    });
+
+    const corrected = answer([miss, ...solution]);
+
+    expect(gradeStepAnswer({ answer: corrected, language: "en", step })).toMatchObject({
+      isCorrect: true,
+      score: 0.8,
+    });
+
+    for (const links of [
+      [miss, miss, ...solution],
+      [miss, ...solution.slice(1)],
+      [{ from: "aa", to: "x" }, ...solution],
+      [miss, ...solution.slice(1), { from: "ee", to: "ee" }],
+    ]) {
+      expect(gradeStepAnswer({ answer: answer(links), language: "en", step })).toMatchObject({
+        isCorrect: false,
+      });
+    }
+
+    const resumed = await restoreRunAnswers({
+      attempts: [
+        { answer: corrected, answeredAt: new Date(), isCorrect: true, score: 0.8, stepId: step.id },
+      ],
+      lesson: { language: "en", readingScript: null, steps: [step], targetLanguage: null },
+      takes: [],
+      userId: "learner",
+    });
+
+    expect(resumed).toMatchObject([
+      {
+        answer: {
+          answer: {
+            kind: "assignment",
+            pairs: { aa: "bb", bb: "bb", cc: "cc", dd: "dd", ee: "ee" },
+          },
+        },
+        result: { isCorrect: true, score: 0.8 },
+      },
+    ]);
+  });
+
+  it("keeps a saved miss when a corrected lesson board would now earn credit", async () => {
+    const pairs = ["one", "two", "three", "four", "five"].map((left) => ({
+      left,
+      right: left.toUpperCase(),
+    }));
+
+    const step = exerciseStep("matchColumns", { pairs, question: "Match the words." });
+    const answer = { kind: "matchColumns" as const, mistakes: 1, userPairs: pairs };
+
+    expect(gradeStepAnswer({ answer, language: "en", step })).toMatchObject({
+      isCorrect: true,
+      score: 0.8,
+    });
+
+    const saved = await restoreRunAnswers({
+      attempts: [
+        { answer, answeredAt: new Date(), isCorrect: false, score: null, stepId: step.id },
+      ],
+      lesson: { language: "en", readingScript: null, steps: [step], targetLanguage: null },
+      takes: [],
+      userId: "learner",
+    });
+
+    expect(saved).toMatchObject([
+      { answer, result: { feedback: null, isCorrect: false, score: null } },
+    ]);
+  });
 
   it("grades a check with the chosen option's reason and the right answer when missed", () => {
     expect(

@@ -38,6 +38,50 @@ describe(getVerdictCount, () => {
     expect(count).toStrictEqual({ right: 1, total: 3 });
   });
 
+  it("counts the first try on each card before and after resuming a match", () => {
+    const result = {
+      ...MISS,
+      expected: {
+        answer: { kind: "assignment", pairs: { mon: "mon", thu: "thu", tue: "tue", wed: "wed" } },
+        kind: "interaction",
+      },
+    } as const;
+
+    const links = [
+      { from: "mon", to: "tue" },
+      { from: "mon", to: "wed" },
+      { from: "wed", to: "thu" },
+      ...["mon", "tue", "wed", "thu"].map((from) => ({ from, to: from })),
+    ];
+
+    const live = getVerdictCount({
+      answer: { answer: { kind: "links", links }, kind: "activity" },
+      result,
+    });
+
+    const resumed = getVerdictCount({
+      answer: {
+        answer: { kind: "assignment", pairs: { mon: "tue", thu: "thu", tue: "tue", wed: "thu" } },
+        kind: "activity",
+      },
+      result,
+    });
+
+    expect(live).toStrictEqual({ right: 2, total: 4 });
+    expect(resumed).toStrictEqual(live);
+  });
+
+  it("shows how many matches were right before a credited correction", () => {
+    const userPairs = ["a", "b", "c", "d", "e"].map((left) => ({ left, right: left }));
+
+    expect(
+      getVerdictCount({
+        answer: { kind: "matchColumns", mistakes: 1, userPairs },
+        result: { ...MISS, isCorrect: true },
+      }),
+    ).toStrictEqual({ right: 4, total: 5 });
+  });
+
   it("counts the steps left in their own place", () => {
     const count = getVerdictCount({
       answer: { answer: { ids: ["a", "c", "b", "d"], kind: "order" }, kind: "activity" },

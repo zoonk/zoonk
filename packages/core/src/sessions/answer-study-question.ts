@@ -23,7 +23,7 @@ import {
 import { loadAnsweredTranscript } from "./_utils/set-transcript";
 import { settleSavedSessionRecheck } from "./_utils/settle-saved-session-recheck";
 import { type StudySessionRow, findOwnedStudyBlock } from "./_utils/study-session-access";
-import { getBlockItemIds, readBlockPayload } from "./block-payload";
+import { getBlockItemIds, getBlockOrder, readBlockPayload } from "./block-payload";
 import { getHyperdriveLevel, scoreAnswers } from "./brain-power";
 import { type StudyAnswerInput, type StudyAnswerResult } from "./contract";
 
@@ -88,18 +88,18 @@ async function gradeStudyAnswer({
   answer,
   blockId,
   item,
-  keepsStoredOrder,
+  order,
   session,
   userId,
 }: {
   answer: StudyAnswerInput["answer"];
   blockId: string;
   item: SessionItem;
-  keepsStoredOrder?: boolean;
+  order: ReturnType<typeof getBlockOrder>;
   session: StudySessionRow;
   userId: string;
 }): Promise<GradedSessionAnswer> {
-  const graded = gradeSessionAnswer({ answer, blockId, item, keepsStoredOrder });
+  const graded = gradeSessionAnswer({ answer, blockId, item, ...order });
 
   if (item.format !== "typed" || graded.isCorrect || !("text" in answer)) {
     return graded;
@@ -183,13 +183,13 @@ export async function answerStudyQuestion({
         answer: storedAnswer,
         blockId: block.id,
         item,
-        keepsStoredOrder: !payload.shufflesOptions,
+        ...getBlockOrder(payload),
       })
     : await gradeStudyAnswer({
         answer: input.answer,
         blockId: block.id,
         item,
-        keepsStoredOrder: !payload.shufflesOptions,
+        order: getBlockOrder(payload),
         session,
         userId,
       });

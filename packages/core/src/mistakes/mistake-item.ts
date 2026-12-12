@@ -19,8 +19,12 @@ const NO_EXTRAS = { key: null, left: null, right: null, select: null };
  * One mistake until its next miss: a mistake comes back only after another miss moves `missedAt`,
  * so each time it does its options are in a new order.
  */
-export function getMistakeShowing(mistake: Pick<Mistake, "id" | "missedAt">): string {
-  return `mistake:${mistake.id}:${mistake.missedAt.getTime()}`;
+export function getMistakeShowing(
+  mistake: Pick<Mistake, "id" | "missedAt">,
+  replay?: MistakeReplay,
+): string {
+  const separates = replay?.kind === "item" && replay.item.format === "matchPairs";
+  return `mistake:${mistake.id}:${mistake.missedAt.getTime()}${separates ? ":v2" : ""}`;
 }
 
 /** A tab keeps the order it was given after a miss elsewhere reorders the mistake, so an answer is graded in the showing it names. */
@@ -76,7 +80,15 @@ export function toMistakeQuestion({
   const set = item.set ? withLearnerVisual(item.set) : null;
 
   if (item.format !== "numeric") {
-    return { ...toSessionQuestion({ blockId: showing, item, revealMatchKey: true }), set };
+    return {
+      ...toSessionQuestion({
+        blockId: showing,
+        item,
+        revealMatchKey: true,
+        separatesMatches: showing.endsWith(":v2"),
+      }),
+      set,
+    };
   }
 
   if (!math) {
@@ -97,7 +109,12 @@ export function gradeMistakeItem({
   showing: string;
 }): GradedSessionAnswer {
   if (replay.item.format !== "numeric") {
-    return gradeSessionAnswer({ answer, blockId: showing, item: replay.item });
+    return gradeSessionAnswer({
+      answer,
+      blockId: showing,
+      item: replay.item,
+      separatesMatches: showing.endsWith(":v2"),
+    });
   }
 
   if (!replay.math) {

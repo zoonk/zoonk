@@ -8,6 +8,7 @@ import { countDecimalPlaces, isRoundedAnswer } from "@zoonk/utils/rounded-answer
 import { type ActivityAnswer } from "./activity-answer-schema";
 import { type ActivityTolerance } from "./activity-schemas";
 import { type ActivityStepContent, getActivityTemplate } from "./activity-templates";
+import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
 
@@ -36,6 +37,10 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
       ) ||
         isRoundedAnswer({ expected: check.answer, value: answer.value }))
     );
+  }
+
+  if (content.template === "matchPairs" && answer.kind === "links") {
+    return matchActivityCredit(content, answer) !== null;
   }
 
   const expected = template?.computeExpected(content.fields) ?? null;

@@ -19,7 +19,7 @@ import {
   readsAnswerInBlockOrder,
   toSessionQuestion,
 } from "../../sessions/_utils/session-items";
-import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
+import { getBlockItemIds, getBlockOrder, readBlockPayload } from "../../sessions/block-payload";
 import { type LessonQuestionItemContext } from "../contract";
 
 async function findQuestionBlock({
@@ -80,13 +80,13 @@ function describeAnswer({
   attempt,
   blockId,
   item,
-  keepsStoredOrder,
+  order,
   replay,
 }: {
   attempt: Attempt | null;
   blockId: string;
   item: SessionItem;
-  keepsStoredOrder?: boolean;
+  order?: ReturnType<typeof getBlockOrder>;
   replay?: Extract<MistakeReplay, { kind: "item" }>;
 }): ItemScopeContext["answer"] {
   const answer = attempt ? readRecordedAnswer(attempt.answer) : null;
@@ -97,7 +97,7 @@ function describeAnswer({
 
   const { snapshot } = replay
     ? gradeMistakeItem({ answer, replay, showing: blockId })
-    : gradeSessionAnswer({ answer, blockId, item, keepsStoredOrder });
+    : gradeSessionAnswer({ answer, blockId, item, ...order });
 
   const unshown = !blockId && !replay && readsAnswerInBlockOrder(item);
 
@@ -189,16 +189,16 @@ export async function buildItemContextSnapshot({
   }
 
   const blockId = block?.id ?? "";
-  const keepsStoredOrder = block ? !readBlockPayload(block).shufflesOptions : undefined;
+  const order = block ? getBlockOrder(readBlockPayload(block)) : undefined;
 
   const attempt = context.answered
     ? await findLatestAnswer({ itemId, sessionId: block?.sessionId ?? null, userId })
     : null;
 
   return {
-    answer: describeAnswer({ attempt, blockId, item, keepsStoredOrder }),
+    answer: describeAnswer({ attempt, blockId, item, order }),
     language: row.language,
-    question: describeQuestion(toSessionQuestion({ blockId, item, keepsStoredOrder })),
+    question: describeQuestion(toSessionQuestion({ blockId, item, ...order })),
     scope: { kind: "item" },
     set: toItemSetView({ item: row })?.text ?? null,
     skill: row.skill.name,
