@@ -3,6 +3,7 @@ package com.zoonk.android.feature.feedback
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,7 +24,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -73,6 +73,7 @@ fun accountEmail(app: AppContainer): String? {
 internal fun FeedbackForm(
     form: FeedbackViewModel,
     accountEmail: String?,
+    description: String? = null,
 ) {
     val isSending = form.status == FeedbackStatus.Sending
     form.messageField.ObserveEdits { form.edited() }
@@ -82,6 +83,9 @@ internal fun FeedbackForm(
     val messageLabel = stringResource(R.string.feedback_message)
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        description?.let {
+            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
         topic?.let { picked -> FeedbackTopics(picked, onPick = form::pickTopic) }
 
         OutlinedTextField(
@@ -101,13 +105,14 @@ internal fun FeedbackForm(
         )
 
         if (form.status == FeedbackStatus.Failed) {
-            Line(stringResource(R.string.feedback_failed), MaterialTheme.colorScheme.error)
-        } else if (topic != null) {
-            Line(
-                stringResource(R.string.feedback_sent),
-                MaterialTheme.colorScheme.onTertiaryContainer,
-                visible = form.status == FeedbackStatus.Sent,
+            Text(
+                stringResource(R.string.feedback_failed),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
             )
+        } else if (topic != null) {
+            SentConfirmation(visible = form.status == FeedbackStatus.Sent)
         }
 
         if (accountEmail == null) {
@@ -211,17 +216,15 @@ internal fun SendButton(
 }
 
 @Composable
-private fun Line(
-    text: String,
-    color: Color,
-    visible: Boolean = true,
-) {
-    Text(
-        text = text,
+private fun SentConfirmation(visible: Boolean) {
+    val color = MaterialTheme.colorScheme.onTertiaryContainer
+    Row(
         modifier = if (visible) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier.clearAndSetSemantics {}.alpha(0f),
-        color = color,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(20.dp), tint = color)
+        Text(stringResource(R.string.feedback_sent), color = color, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 /** Main's feedback dialog as a sheet: [open] shows it, and a sent message closes it with thanks. */
@@ -286,14 +289,7 @@ private fun rememberFeedbackSheet(
                 onDismiss = { opening = null },
                 footer = { SendButton(form, email, Modifier.fillMaxWidth(), ButtonSize.Large) },
             ) {
-                if (!isReport) {
-                    Text(
-                        text = stringResource(R.string.feedback_help_description),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                FeedbackForm(form, email)
+                FeedbackForm(form, email, description = if (isReport) null else stringResource(R.string.feedback_help_description))
             }
         }
     }

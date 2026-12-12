@@ -16,7 +16,7 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { parseFormField } from "@zoonk/utils/form";
-import { PaperclipIcon } from "lucide-react";
+import { CheckIcon, PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
@@ -174,10 +174,8 @@ export function FeedbackForm({
           <Textarea
             // The box runs to the bar's end; its words still wrap at a width that reads well.
             className={cn(
-              "field-sizing-fixed h-32 scroll-my-2",
-              layout === "page"
-                ? "lg:pe-[max(0.75rem,100%-42rem)]"
-                : "max-h-[calc((100dvh-var(--drawer-keyboard-inset,0px))/3)]",
+              "field-sizing-fixed scroll-my-2",
+              layout === "page" ? "h-32 lg:pe-[max(0.75rem,100%-42rem)]" : "h-28 sm:h-32",
             )}
             id={messageId}
             maxLength={MAX_FEEDBACK_MESSAGE_LENGTH}
@@ -197,7 +195,8 @@ export function FeedbackForm({
 
           {layout === "page" && status !== "error" && (
             <div role="status" className="text-success-text -mb-4 text-sm font-medium">
-              <span className={cn(status !== "success" && "invisible")}>
+              <span className={cn("flex items-start gap-2", status !== "success" && "invisible")}>
+                <CheckIcon aria-hidden="true" className="size-5 shrink-0" />
                 {t("Message sent successfully! We'll get back to you soon.")}
               </span>
             </div>
