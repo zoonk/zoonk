@@ -33,10 +33,10 @@ export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.3, side: "left", text: t("Your goal, read back") },
-            { at: 0.52, side: "left", text: t("Your file, by name") },
+            { at: 0.48, side: "left", text: t("Your goal, read back") },
+            { at: 0.64, side: "left", text: t("Your file, by name") },
             { at: 0.84, side: "left", text: t("Fix anything we got wrong") },
-            { at: 0.45, side: "right", text: t("Lessons from your file") },
+            { at: 0.49, side: "right", text: t("Lessons from your file") },
           ]}
         >
           <Pair>

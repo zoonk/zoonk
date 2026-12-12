@@ -1,7 +1,23 @@
-import { type PlateName } from "@/lib/public/plate-stills";
+import { getStill } from "@/lib/public/examples/stills";
+import { PLATES, type PlateName, getPlateCrop } from "@/lib/public/plate-stills";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { Fragment, type ReactNode } from "react";
 import { Plate, Scene } from "./site-pieces";
+
+export function stagePicture({ locale, name }: { locale: SupportedLocale; name: PlateName }) {
+  const { laptop, screen } = PLATES[name];
+  const picture = getStill({ crop: getPlateCrop(laptop), locale, screen })?.light;
+
+  if (!picture) {
+    throw new Error(`Missing stage picture for ${locale}/${screen}`);
+  }
+
+  const inset = 8;
+  const height = picture.height / 2 + 2 * inset;
+
+  return { height, inset, planRows: picture.planRows };
+}
 
 /**
  * A margin note: what to notice, joined by a hairline to its spot. `at` is how far down the stage

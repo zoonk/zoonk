@@ -12,7 +12,6 @@ import {
   MAIN,
   MAX_HEIGHT,
   type Size,
-  type StillFile,
   type Theme,
   measureContentHeight,
   openScreen,
@@ -30,6 +29,33 @@ const picturesSchema = z.record(
 
 /** Room kept around a plate's part and under its `through` element, the screen's own margin. */
 const PART_MARGIN = 16;
+
+const PLAN_PLATES = [PLATES.planExam, PLATES.planLanguage, PLATES.planCareer];
+
+async function measurePlanRows(page: Page, top: number) {
+  return page.locator("[data-slot=stop-rows]").evaluate((list, origin) => {
+    const lesson = list.querySelector("[aria-current=step]");
+    const review = lesson?.nextElementSibling;
+    const following = list.querySelector("[data-slot=following-set]");
+    const practice = following?.previousElementSibling;
+
+    if (!lesson || !review || !practice || !following) {
+      throw new Error("The study plan example is missing a row for a margin note");
+    }
+
+    function center(row: Element) {
+      const box = row.getBoundingClientRect();
+      return box.top + box.height / 2 - origin;
+    }
+
+    return {
+      following: center(following),
+      lesson: center(lesson),
+      practice: center(practice),
+      review: center(review),
+    };
+  }, top);
+}
 
 /** The box around every element `selector` names, such as a result's picture, title and numbers. */
 async function unionBox(page: Page, selector: string) {
@@ -70,7 +96,7 @@ export async function capturePlate({
   size: Size;
   theme: Theme;
   through?: string;
-}): Promise<StillFile> {
+}) {
   const { context, page } = await openScreen({ base, browser, locale, screen, size, theme });
 
   const box = await page.locator("[data-slot=demo-content]").boundingBox();
@@ -123,10 +149,17 @@ export async function capturePlate({
       }
     : { height, width: box.width, x: box.x, y: box.y };
 
+  const planRows = PLAN_PLATES.some(
+    (plate) => plate.screen === screen && getPlateCrop(plate.laptop) === getPlateCrop(size),
+  )
+    ? await measurePlanRows(page, clip.y)
+    : undefined;
+
   const image = await page.screenshot({ clip });
   await context.close();
 
-  return save({ image, name: `${screen}/${locale}-${theme}-${getPlateCrop(size)}` });
+  const file = await save({ image, name: `${screen}/${locale}-${theme}-${getPlateCrop(size)}` });
+  return { height: file.height, planRows, src: file.src, width: file.width };
 }
 
 /** Every size each screen's plates take, once per screen and size. */

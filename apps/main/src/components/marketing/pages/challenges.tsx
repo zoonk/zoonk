@@ -1,13 +1,25 @@
+import { getAppLocale } from "@/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { IdeaPlate, Pair, Stage, stagePicture } from "../feature-stage";
 import { b } from "../feature-words";
 import { em } from "../index-hero";
 import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
+const RIVAL_TOP = 57;
+
 export async function getChallengesPage(): Promise<FeaturePageContent> {
-  const [t, freeQuestion] = await Promise.all([getExtracted("marketing"), getFreeQuestion()]);
+  const [t, freeQuestion, locale] = await Promise.all([
+    getExtracted("marketing"),
+    getFreeQuestion(),
+    getAppLocale(),
+  ]);
+
+  const question = stagePicture({ locale, name: "duelHeroQuestion" });
+  const won = stagePicture({ locale, name: "duelHeroWon" });
+  const height = Math.max(question.height, won.height);
+  const rival = (height - question.height) / 2 + question.inset + RIVAL_TOP;
 
   const example = t({
     description:
@@ -32,7 +44,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.24, side: "left", text: t("You and your rival") },
+            { at: rival / height, side: "left", text: t("You and your rival") },
             { at: 0.4, side: "left", text: t("Questions on what you just learned") },
             { at: 0.5, side: "right", text: t("Beat the Trickster") },
             { at: 0.82, side: "right", text: t("Brain Power for the win") },
