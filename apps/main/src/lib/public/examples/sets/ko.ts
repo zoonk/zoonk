@@ -1,5 +1,7 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "토플 고득점 받기";
+
 export const ko: ExampleSet = {
   career: {
     goal: "데이터 분석가 되기",
@@ -16,20 +18,13 @@ export const ko: ExampleSet = {
   exam: {
     goal: "수능 준비하기",
     headline: "수능 준비",
+    label: "수능",
     lessons: {
       next: "적분",
       title: "미분",
       titles: ["미분계수의 뜻", "다항함수의 도함수", "접선의 방정식"],
     },
-    mock: {
-      firm: ["지수와 로그", "적분"],
-      minutes: 100,
-      mistakes: 3,
-      name: "수학",
-      questions: "30문항",
-      review: ["미분", "수열"],
-      scores: [{ label: "수학", range: "2–3등급" }],
-    },
+    more: ["9급 공무원 시험에 합격하기", WRITING_GOAL],
     topics: [
       "미분",
       "적분",
@@ -66,5 +61,13 @@ export const ko: ExampleSet = {
     laterChapters: 7,
     name: "처음부터 배우는 양자역학",
     subjects: "양자역학, 미술사, 주식 시장이 움직이는 원리",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "Speaking",
+      title: "Writing",
+      titles: ["문제를 정확히 읽기", "생각 정리하기", "점수를 올리는 연결어"],
+    },
   },
 };

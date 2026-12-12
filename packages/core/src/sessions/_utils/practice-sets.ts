@@ -1,3 +1,4 @@
+import { type ItemSetView } from "../../library/items/item-set-view";
 import { type ItemSetPick } from "../../library/items/item-sets";
 
 function groupPracticeUnits<T extends { setId?: string | null }>(practice: readonly T[]): T[][] {
@@ -30,8 +31,6 @@ export function takePracticeQuestions<T extends { setId?: string | null }>({
     return taken;
   }, []);
 }
-
-/** Never splits a stimulus set; `first` questions already in the first part count toward its size. */
 
 /** A set spanning skills belongs to its first ordered skill only, preventing duplicate playback. */
 export function toSetUnits({
@@ -84,4 +83,26 @@ export function listAskedSets({
       set.items.every((item) => isAsked(item.id)) &&
       (set.kind === "audio" || !set.skillIds.some((skillId) => listeningSkillIds.has(skillId))),
   );
+}
+
+/** A saved drill keeps its original place. A practice numbers just the questions it asks. */
+export function practiceSetView({
+  itemId,
+  members,
+  practiceIds,
+  set,
+}: {
+  itemId: string;
+  members: readonly { id: string; setId: string | null }[];
+  practiceIds: readonly string[];
+  set: ItemSetView | null;
+}): ItemSetView | null {
+  if (!set || set.kind === "audio" || !practiceIds.includes(itemId)) {
+    return set;
+  }
+
+  const inSet = new Set(members.filter((item) => item.setId === set.id).map((item) => item.id));
+  const ids = practiceIds.filter((id) => inSet.has(id));
+
+  return { ...set, count: ids.length, position: ids.indexOf(itemId) };
 }

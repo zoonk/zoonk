@@ -4,11 +4,10 @@
   "pronunciation_continue": "5762591155750dda0e71f71361d18c68169097e9ff88fbf042e52ce24cf904b1",
   "pronunciation_continue_studying": "1edecdf02d37f69aeebda63f4484717edba5bd1748eea8944027523d8330afa2",
   "pronunciation_done": "5e7563819b0feeda1bd9a67f1e0cf33a4c2ea3d3d032680e4880d1f76177dfc3",
-  "pronunciation_hear_again": "22477e0295008dfb0f090e45b0e3339336fc006ea30fc72085aa082d2b49ea89",
   "pronunciation_heard": "8afede0cc76507a1a657aba35bb697925531ec0921b36b569cbb24ae95c97ecc",
   "pronunciation_listen": "f06d7cdce56dfdb0b09b82f165ae645ae5b3f941eb44aa01fc965d8c366a93c4",
-  "pronunciation_microphone_off": "4eef58d1e85a4de9a25f270d3df80ca4dbd11a9a3c2ba07b00c0e4654b52033c",
-  "pronunciation_microphone_unavailable": "2a5dfbdb9b8e704303b673c3dddc6b280ecfb3a53ffff27c0272c1e09e0459ec",
+  "pronunciation_microphone_off": "3e4fd46ce36084e17f106f6c85193955731c3dce5b1208534c9dc6d6fac5b057",
+  "pronunciation_microphone_unavailable": "0dcb06928ef07ebdb412f69d607a47ed8372480ed1e4f030cce94728d057d2d3",
   "pronunciation_next_words": "a66e81470f1f3caedffca640f2746e29a538097b402220b89e223cc0ba51f07b",
   "pronunciation_no_speech": "0e9ac3b29f5ce90eba0b01d84a3a19e719d04a0997c73925520a59af56b5c173",
   "pronunciation_no_words": "21d743b601cbf8113cfb0a68e7fc91befdca16a871b669f88743ca71e5a1b7c6",
@@ -30,11 +29,10 @@
     <string name="pronunciation_title">Redis-le</string>
     <string name="pronunciation_position">Phrase %1$s sur %2$s</string>
     <string name="pronunciation_listen">Écouter</string>
-    <string name="pronunciation_hear_again">Réécouter la phrase</string>
     <string name="pronunciation_options">Options de l’écran</string>
     <string name="pronunciation_skip">Sauter</string>
-    <string name="pronunciation_microphone_off">Active le micro pour Zoonk dans Réglages pour dire la phrase. Tu peux la passer pour l’instant.</string>
-    <string name="pronunciation_microphone_unavailable">On ne peut pas utiliser ton micro, alors saute cette phrase.</string>
+    <string name="pronunciation_microphone_off">Autorise l’accès au micro dans les réglages.</string>
+    <string name="pronunciation_microphone_unavailable">Impossible d’utiliser ton micro</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Dis la phrase après « Parle maintenant »</string>
     <string name="pronunciation_heard">On a entendu « %1$s »</string>

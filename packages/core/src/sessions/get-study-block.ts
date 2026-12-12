@@ -20,6 +20,7 @@ import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
 import { getSession } from "../users/get-session";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
+import { practiceSetView } from "./_utils/practice-sets";
 import { parseSessionItem, toSessionQuestion } from "./_utils/session-items";
 import { type StudyBlockView, toStudyBlockView } from "./_utils/session-view";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
@@ -302,7 +303,12 @@ export async function loadStudyBlock(
             drill: drill ? toDrillView({ drill, lessons: drillLessons }) : null,
             mistakeId: drill?.mistakeId ?? null,
             quoted: row ? isQuotedItem(row.content) : false,
-            set: row ? toItemSetView({ item: row, reveal: isSetAnswered(row.setId) }) : null,
+            set: practiceSetView({
+              itemId,
+              members: rows,
+              practiceIds: block.kind === "practice" ? payload.itemIds : [],
+              set: row ? toItemSetView({ item: row, reveal: isSetAnswered(row.setId) }) : null,
+            }),
           },
         ]
       : [];

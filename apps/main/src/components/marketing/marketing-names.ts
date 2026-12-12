@@ -69,7 +69,7 @@ export async function getMarketingIndexTitles(locale: string) {
   return {
     features: t.markup({
       description:
-        "The Features page's headline. <em> marks the one highlighted word or phrase, drawn in the accent color.",
+        "The Features page's short headline, also used in the menu. Keep it under 45 characters where possible and put the emphasis on finishing. <em> marks the highlighted phrase.",
       message: "Everything it takes to <em>finish</em> what you start.",
       values: { em: plain },
     }),
