@@ -5,6 +5,7 @@ import {
   MAX_LESSON_DRAFTS,
   parseHeldBackDrafts,
 } from "@zoonk/core/library/generation/held-back-drafts";
+import { ALPHABET_IDENTITY_PREFIX } from "@zoonk/core/library/language/alphabet/alphabet-identity";
 import { RedraftLessonDialog } from "./redraft-lesson-dialog";
 
 type Lesson = LibraryLessonDetail["lesson"];
@@ -26,7 +27,9 @@ export async function LessonHeldBack({ lesson }: { lesson: Lesson }) {
     <div className="flex flex-col gap-2">
       <span>{status.filter(Boolean).join(" · ")}</span>
 
-      {lesson.setAsideAt && !lesson.owner ? (
+      {lesson.setAsideAt &&
+      !lesson.owner &&
+      !lesson.identityKey.startsWith(ALPHABET_IDENTITY_PREFIX) ? (
         <RedraftLessonDialog lessonId={lesson.id} title={lesson.title} />
       ) : null}
 
