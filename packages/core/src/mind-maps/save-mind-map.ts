@@ -29,7 +29,7 @@ async function findChapterTarget({
     return { status: "notFound" };
   }
 
-  const status = getMindMapStatus({ ...facts, now: new Date() });
+  const status = getMindMapStatus(facts);
 
   return status === "ready" ? { status, title: facts.title } : { status: "notFound" };
 }
