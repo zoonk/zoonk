@@ -18,12 +18,17 @@ const DARK = "(prefers-color-scheme: dark)";
 /** A capture is saved at two device pixels for each of the plate's. */
 const SCALE = 2;
 
-/** One capture's image props at its plate's size, so a 2x screen gets the capture's own pixels. */
+/**
+ * One capture's image props at its plate's size. The file itself is served, never a resized copy:
+ * a 2x screen draws the capture's own pixels and a 1x screen halves them exactly, where the image
+ * service's nearest width (640 for a 470px plate) made the browser resize it a second time and
+ * blurred its words.
+ */
 function stillProps(alt: string, still: StillFile) {
   const width = still.width / SCALE;
   const height = still.height / SCALE;
 
-  return getImageProps({ alt, height, sizes: `${width}px`, src: still.src, width }).props;
+  return getImageProps({ alt, height, src: still.src, unoptimized: true, width }).props;
 }
 
 /**
@@ -59,8 +64,7 @@ async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
           height={props.height}
           key={media}
           media={media}
-          sizes={props.sizes}
-          srcSet={props.srcSet}
+          srcSet={props.src}
           width={props.width}
         />
       ))}
