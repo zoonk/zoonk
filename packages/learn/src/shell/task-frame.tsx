@@ -40,12 +40,34 @@ const FIT_CLASS = {
   lg: { body: "lg:min-h-0 lg:overflow-y-auto", root: "lg:h-dvh lg:overflow-hidden" },
 } as const;
 
+function FrameProgress({ progress }: Pick<React.ComponentProps<typeof TaskFrame>, "progress">) {
+  if (!progress) {
+    return null;
+  }
+
+  if ("bar" in progress) {
+    return progress.bar;
+  }
+
+  return progress.segments ? (
+    <TaskHeaderSegments
+      groups={progress.groups}
+      label={progress.label}
+      segments={progress.segments}
+      value={progress.value}
+    />
+  ) : (
+    <TaskHeaderProgress label={progress.label} value={progress.value} />
+  );
+}
+
 export function TaskFrame({
   aside,
   bar: ownBar,
   beforeExit,
   children,
   confirmExit = null,
+  bodyAs: Body = "main",
   escHeld = false,
   exitAsk,
   exitDialog,
@@ -68,6 +90,7 @@ export function TaskFrame({
   children: React.ReactNode;
   /** Asked first, by the ✕ and by Esc, while leaving would lose something. */
   confirmExit?: TaskExitConfirmation | null;
+  bodyAs?: "main" | "section";
   /** `TaskClose`'s `escHeld`. */
   escHeld?: boolean;
   /** `TaskClose`'s `ask`. */
@@ -136,30 +159,17 @@ export function TaskFrame({
           <TaskHeaderSide align="end">{headerEnd}</TaskHeaderSide>
         </TaskHeaderBar>
 
-        {progress && "bar" in progress && progress.bar}
-
-        {progress && "segments" in progress && progress.segments && (
-          <TaskHeaderSegments
-            groups={progress.groups}
-            label={progress.label}
-            segments={progress.segments}
-            value={progress.value}
-          />
-        )}
-
-        {progress && "value" in progress && !progress.segments && (
-          <TaskHeaderProgress label={progress.label} value={progress.value} />
-        )}
+        <FrameProgress progress={progress} />
       </TaskHeader>
 
-      <main
+      <Body
         className={cn("flex flex-1 flex-col outline-none", fit && FIT_CLASS[fit].body)}
         data-slot="task-frame-body"
         ref={body}
         tabIndex={-1}
       >
         {fit === "always" ? children : <TaskBody>{children}</TaskBody>}
-      </main>
+      </Body>
 
       {ownBar}
 

@@ -55,6 +55,14 @@ internal const val RAW_POINTS_NOTES =
     """"scoreNotes":{"counts":"rawPoints","noticeScoring":null,"relative":false,
     "scale":{"max":100,"min":0,"name":"100-point scale","passScore":null,"score":null}}"""
 
+internal const val CONVERTED_NOTES =
+    """"scoreNotes":{"counts":"rawPoints","noticeScoring":null,"relative":false,"total":{"low":24,"high":28,"max":45},
+    "scale":{"max":100,"min":0,"name":null,"passScore":36,"score":70,"range":{"low":68,"high":72}}}"""
+
+internal const val COMBINED_POINTS =
+    """"total":20,"correct":8,"areas":[],"topics":[],"points":{"asked":28,"earned":16,"max":28,"met":null,"minimum":null,"projected":null,"short":null,"parts":[],"unjudged":[],
+    "written":[{"name":"Written test","max":17,"minimum":null,"range":{"low":8,"high":12},"standing":null,"tasks":[]}]}"""
+
 internal fun writtenPoints(
     standing: String,
     range: String?,

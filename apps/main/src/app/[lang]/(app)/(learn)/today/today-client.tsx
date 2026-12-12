@@ -21,7 +21,6 @@ import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { getMenu } from "@/lib/menu";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
-import { getStopLessonHref } from "@/lib/session/stop-lesson-href";
 import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
@@ -36,30 +35,10 @@ import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
-
-/** Again each time the router drops the prefetch; it fetches nothing for a copy it still holds fresh. */
-function usePrefetchSessionFrame(href: string) {
-  const router = useRouter();
-
-  useEffect(() => {
-    let active = true;
-
-    const prefetch = () => {
-      if (active) {
-        router.prefetch(href, { onInvalidate: prefetch });
-      }
-    };
-
-    prefetch();
-
-    return () => {
-      active = false;
-    };
-  }, [href, router]);
-}
+import { writtenLessonHref } from "./written-lesson-href";
 
 /**
  * An upload ask answered here shows its thanks while the learner stays, whatever Today read since,
@@ -161,18 +140,13 @@ function toStopOpen({
   today: GoalTodayView;
 }): StopOpen {
   const { goal } = today;
-  const { lessonId } = stop;
 
   if (stop.hold) {
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
   }
 
-  return stop.kind === "lesson" && lessonId && today.lessonStatus[lessonId] === "ready"
-    ? {
-        href: getStopLessonHref({ goalId: goal.id, setId, stop: { ...stop, lessonId } }),
-        lessonWritten: true,
-      }
-    : { start: () => start({ setId, stop }) };
+  const href = writtenLessonHref({ setId, stop, today });
+  return href ? { href, lessonWritten: true } : { start: () => start({ setId, stop }) };
 }
 
 /** The page keys it by goal, so a goal switch draws fresh. */
@@ -211,8 +185,6 @@ export function TodayClient({
   });
 
   const refreshOnPlanChange = useRefreshOnPlanChange({ goalId, readAt, watch: "today" });
-
-  usePrefetchSessionFrame(getSessionHref({ goalId, limit: null }));
 
   return (
     <>

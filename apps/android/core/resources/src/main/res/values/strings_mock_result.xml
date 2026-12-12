@@ -47,7 +47,6 @@
     <!-- %1$s is the mock's score on the exam's scale; %2$s is the scale's name; %3$s and %4$s are its lowest and highest scores. -->
     <string name="mock_result_scale_score_named">About %1$s on the %2$s scale, from %3$s to %4$s.</string>
     <string name="mock_result_scale_score">About %1$s on the exam\'s scale, from %2$s to %3$s.</string>
-    <string name="mock_result_pass_score">To pass: %1$s or more.</string>
     <!-- %1$s is the rule in the notice's own words. -->
     <string name="mock_result_notice_scoring">How the real exam scores it: %1$s</string>
     <string name="mock_result_relative">The real exam ranks you against the other candidates.</string>

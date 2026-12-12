@@ -1231,7 +1231,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld %2$lld sorudan cevaplandı"
+            "value" : "%1$lld / %2$lld cevaplandı"
           }
         }
       }

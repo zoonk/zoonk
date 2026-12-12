@@ -4,7 +4,7 @@ import {
   XBrandIcon,
 } from "@zoonk/ui/components/brand-icons";
 
-type AuthorSocial = { icon: BrandIconComponent; label: string; url: string };
+export type AuthorSocial = { icon: BrandIconComponent; label: string; url: string };
 
 type Author = { name: string; social: AuthorSocial[] };
 

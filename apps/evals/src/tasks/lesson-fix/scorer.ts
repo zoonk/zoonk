@@ -62,6 +62,13 @@ function lostBases({
     .filter((question) => !kept.has(question));
 }
 
+function findKeptClaims({ absent, lesson }: { absent: string[]; lesson: WrittenLesson }): string[] {
+  const claims = JSON.stringify([lesson.screens, lesson.summary]).toLowerCase();
+  const kept = absent.filter((claim) => claims.includes(claim));
+
+  return kept.length > 0 ? [`Still says ${kept.map((claim) => `"${claim}"`).join(", ")}.`] : [];
+}
+
 /** The exclusive claims the `real-term` lesson makes on screens 14 and 16 and its map. */
 const REAL_TERM_FALSE_CLAIMS = ["só sai antes do prazo", "só um ato grave", "só o impeachment"];
 
@@ -121,6 +128,8 @@ export const scoreLessonFix: TaskScorer<LessonFixExpected> = async ({ output, te
   const problems = [...checked.problems, ...(await checkLessonPrograms(checked.screens))].map(
     (problem) => `Screen ${problem.screen === null ? "-" : problem.screen + 1}: ${problem.problem}`,
   );
+
+  problems.push(...findKeptClaims({ absent: expected.absent ?? [], lesson }));
 
   const untouched = expected.screens.filter((screen) => !changedScreens.includes(screen));
   const lost = lostPictures(input.lesson, lesson);

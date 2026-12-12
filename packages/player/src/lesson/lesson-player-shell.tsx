@@ -7,16 +7,16 @@ import {
   type SaveLesson,
   useLessonSaves,
 } from "@zoonk/learn/saved-lessons/use-lesson-saves";
+import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Activity, useRef, useState } from "react";
+import { Activity, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { type ScreenTurn } from "../components/screen-turn";
 import { PlayerAudioProvider } from "../player-audio-context";
 import { getPlayerStepAudioUrl } from "../player-step";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isLanguageStep, isReadStep } from "./_utils/lesson-steps";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
-import { LessonCompletionMoment } from "./completion/lesson-completion-moment";
 import { LessonCompletionReady } from "./completion/lesson-completion-ready";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { LessonActionBar } from "./lesson-action-bar";
@@ -37,6 +37,12 @@ import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
 import { useSwipeNavigation } from "./use-swipe-navigation";
 import { useIsQuietListening } from "./use-today-choice";
+
+const LessonCompletionMoment = lazy(() =>
+  import("./completion/lesson-completion-moment").then((mod) => ({
+    default: mod.LessonCompletionMoment,
+  })),
+);
 
 function usePromptAudioUrl(step: PlayableLibraryStep): string | null {
   const isQuiet = useIsQuietListening(step.kind);
@@ -79,6 +85,7 @@ function useStoryHeader(): boolean {
 }
 
 function LessonContent({ saves }: { saves: LessonSaves | null }) {
+  const t = useExtracted();
   const { played, screen, state } = useLessonPlayer();
   const turn = useScreenTurn(state);
   const shown = screen.step && getScreenRef(state, screen.step.id);
@@ -89,7 +96,11 @@ function LessonContent({ saves }: { saves: LessonSaves | null }) {
   }
 
   if (state.phase === "completed") {
-    return <LessonCompletion saves={saves} />;
+    return (
+      <Suspense fallback={<PendingMoment action={t("Continue")} />}>
+        <LessonCompletion saves={saves} />
+      </Suspense>
+    );
   }
 
   const screens = [...(shown ? [shown] : []), ...kept].map(({ key, stepId }) => {
@@ -203,6 +214,12 @@ function LessonPlayerFrame() {
     state.run.status === "refused" || hostDrawsEnd ? undefined : getTaskAsideRootProps();
 
   const turns = useScreenTurns();
+
+  useEffect(() => {
+    if (!slots.completion && state.run.status === "started") {
+      void import("./completion/lesson-completion-moment").catch(() => null);
+    }
+  }, [slots.completion, state.run.status]);
 
   useLessonKeyboard();
   useSkipUnanswerableSteps();

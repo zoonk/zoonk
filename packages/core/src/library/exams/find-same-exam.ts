@@ -4,19 +4,26 @@ import {
   decideExamIdentity,
 } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { type ExamBlueprint, prisma, sql } from "@zoonk/db";
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { EXAM_BLUEPRINT_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 
+/**
+ * A model picks the request's country, and an exam run the same everywhere can come back as "ZZ"
+ * once and as its organizer's country the next, so candidates come from every country but the ones
+ * the learner's own country rules out (`isOtherCountryExam`). The identity decision tells apart the
+ * exams each country runs its own way.
+ */
 async function searchExamBlueprints({
   acrossLanguages,
-  country,
+  contentCountry,
   language,
   terms,
 }: {
   acrossLanguages: boolean;
-  country: string | null;
+  contentCountry: string | null;
   language: string;
   terms: string[];
 }): Promise<ExamBlueprint[]> {
@@ -26,11 +33,16 @@ async function searchExamBlueprints({
     return [];
   }
 
-  const inCountry = country === null ? sql`TRUE` : sql`e.country = ${country}`;
+  const inLanguage = acrossLanguages ? sql`TRUE` : sql`e.language = ${language}`;
+
+  const forLearner =
+    contentCountry === null
+      ? sql`TRUE`
+      : sql`(e.owner_id IS NOT NULL OR e.country IN (${contentCountry}, ${ANY_COUNTRY}))`;
 
   const ids = await findRankedIds({
     document: EXAM_BLUEPRINT_DOCUMENT,
-    filters: sql`${acrossLanguages ? sql`TRUE` : sql`e.language = ${language}`} AND ${inCountry} AND e.visibility = 'public'`,
+    filters: sql`${inLanguage} AND ${forLearner} AND e.visibility = 'public'`,
     search,
   });
 
@@ -45,13 +57,18 @@ export type SameExamSearch =
   | { blueprint: ExamBlueprint | null; status: "settled" }
   | { candidates: ExamBlueprint[]; request: ExamDescription; status: "undecided" };
 
-/** Finds the stored exam a request names without a model call, or the candidates to decide on. */
+/**
+ * Finds the stored exam a request names without a model call, or the candidates to decide on.
+ * `contentCountry` is the country the learner gave, whose goal never takes another country's exam.
+ */
 export async function searchSameExam({
   acrossLanguages = false,
+  contentCountry,
   request,
   searchTerms,
 }: {
   acrossLanguages?: boolean;
+  contentCountry: string | null;
   request: ExamRequest;
   searchTerms: string[];
 }): Promise<SameExamSearch> {
@@ -85,7 +102,7 @@ export async function searchSameExam({
 
   const candidates = await searchExamBlueprints({
     acrossLanguages,
-    country: request.country,
+    contentCountry,
     language: request.language,
     terms: [request.name, ...searchTerms],
   });
@@ -98,6 +115,7 @@ export async function searchSameExam({
 }
 
 export async function findSameExam(input: {
+  contentCountry: string | null;
   request: ExamRequest;
   searchTerms: string[];
 }): Promise<ExamBlueprint | null> {

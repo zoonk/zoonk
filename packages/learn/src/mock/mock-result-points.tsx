@@ -7,7 +7,9 @@ import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
+import { useMockScreen } from "./mock-context";
 import { useMockNumber, useMockPercent } from "./mock-labels";
+import { useMockRange } from "./mock-result-breakdown";
 import { ResultSection } from "./mock-result-section";
 import {
   type MockPoints,
@@ -52,7 +54,7 @@ function TestRowScore({ row }: { row: TestRow }) {
   const points = useMockNumber();
 
   return (
-    <span className="shrink-0 font-mono text-xs tabular-nums">
+    <span className="shrink-0 text-sm tabular-nums">
       {row.projected === null
         ? t("{correct} of {total}", {
             correct: points(row.earned),
@@ -87,13 +89,15 @@ function TestRowLines({ row }: { row: TestRow }) {
   );
 }
 
-function TestRowItem({ row }: { row: TestRow }) {
+function TestRowItem({ row, single }: { row: TestRow; single: boolean }) {
   const t = useExtracted();
 
   return (
     <StepRow className="justify-between">
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium">{row.name ?? t("Objective tests together")}</span>
+        <span className="font-medium">
+          {row.name ?? (single ? t("Objective test") : t("Objective tests together"))}
+        </span>
         <TestRowLines row={row} />
       </span>
       <TestRowScore row={row} />
@@ -104,16 +108,17 @@ function TestRowItem({ row }: { row: TestRow }) {
 function ProjectedLine({ points }: { points: MockPoints }) {
   const t = useExtracted();
   const number = useMockNumber();
+  const { max, projected } = points;
 
-  if (points.projected === null || points.max === null) {
+  if (points.written?.length || projected === null || max === null) {
     return null;
   }
 
   return (
     <p className="text-muted-foreground text-xs">
       {t("About {projected} of {max} points on the whole exam.", {
-        max: number(points.max),
-        projected: number(Math.round(points.projected)),
+        max: number(max),
+        projected: number(Math.round(projected)),
       })}
     </p>
   );
@@ -166,20 +171,24 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
           </span>
         )}
       </span>
-      {range && max !== null && (
-        <span className="shrink-0 font-mono text-xs tabular-nums">
-          {t("{range} of {max}", {
-            max: formatScore(max),
-            range: formatRange(range, { decimals: part.decimals }),
-          })}
-        </span>
-      )}
+      <span aria-hidden={!range || max === null} className="shrink-0 text-sm tabular-nums">
+        {range && max !== null
+          ? t("{range} of {max}", {
+              max: formatScore(max),
+              range: formatRange(range, { decimals: part.decimals }),
+            })
+          : "—"}
+      </span>
     </StepRow>
   );
 }
 
 export function MockResultPoints({ points }: { points: MockPoints }) {
   const t = useExtracted();
+  const number = useMockNumber();
+  const range = useMockRange();
+  const { runner } = useMockScreen();
+  const { total } = runner.view.scoreNotes;
   const rows = toTestRows(points);
   const written = getWrittenRows(points);
 
@@ -189,11 +198,19 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
         {(rows.length > 0 || written.length > 0) && (
           <StepRows>
             {rows.map((row) => (
-              <TestRowItem key={row.name ?? "total"} row={row} />
+              <TestRowItem key={row.name ?? "total"} row={row} single={points.parts.length === 0} />
             ))}
             {written.map((part) => (
               <WrittenRowItem key={part.name} part={part} />
             ))}
+            {total && (
+              <StepRow className="justify-between">
+                <span className="font-semibold">{t("The full exam")}</span>
+                <span className="shrink-0 text-sm font-semibold tabular-nums">
+                  {t("{correct} of {total}", { correct: range(total), total: number(total.max) })}
+                </span>
+              </StepRow>
+            )}
           </StepRows>
         )}
 

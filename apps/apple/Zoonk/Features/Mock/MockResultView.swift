@@ -252,6 +252,7 @@ struct MockResultView: View {
     guard let result = view.result else { return false }
 
     return result.points?.hasTests == true || view.passMarks != nil
+      || view.scoreNotes.scale?.passScore != nil
       || MockInsightsSection(result: result).hasInsights
       || MockScoreSections(view: view, result: result, part: .details).hasScoreNote
       || MockNotesSection(view: view).hasNotes
@@ -528,7 +529,7 @@ private struct MockAnswersSection: View {
   }
 }
 
-private struct MockScoreSections: View {
+struct MockScoreSections: View {
   enum Part {
     /// The number and what it means, first on the page.
     case score
@@ -567,9 +568,23 @@ private struct MockScoreSections: View {
         } else {
           Text(score.value)
             .typeStyle(.momentReadout)
-          FactSegments([score.label, score.minimum].compactMap(\.self))
+          FactSegments([score.label, objective, score.minimum].compactMap(\.self))
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+        }
+        if let scale = view.scoreNotes.scale, let converted = scale.score {
+          let shown =
+            scale.range.map { MockLabels.range(low: $0.low, high: $0.high) }
+            ?? MockLabels.number(converted)
+          ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+              estimate(shown, max: scale.max)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+              estimate(shown, max: scale.max)
+            }
+          }
+          .accessibilityElement(children: .combine)
         }
         if let gain {
           Label {
@@ -595,14 +610,29 @@ private struct MockScoreSections: View {
   }
 
   @ViewBuilder
+  private func estimate(_ value: String, max: Double) -> some View {
+    Text("Estimated score", tableName: "Plan")
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+    Text(MockLabels.points(value, of: max))
+      .typeStyle(.rowTitle)
+      .monospacedDigit()
+  }
+
+  @ViewBuilder
   private var detailSections: some View {
     if let points = result.points, points.hasTests {
-      MockPointsSection(points: points)
+      MockPointsSection(points: points, total: view.scoreNotes.total)
     }
 
-    if let passMarks = view.passMarks {
+    if view.passMarks != nil || view.scoreNotes.scale?.passScore != nil {
       Section {
-        ForEach(passMarks.texts, id: \.self) { text in
+        if let scale = view.scoreNotes.scale, let pass = scale.passScore {
+          Text(MockLabels.points(pass, of: scale.max))
+            .fontWeight(.medium)
+            .monospacedDigit()
+        }
+        ForEach(view.passMarks?.texts ?? [], id: \.self) { text in
           Text(text)
         }
       } header: {
@@ -654,6 +684,15 @@ private struct MockScoreSections: View {
     case (nil, nil):
       return nil
     }
+  }
+
+  private var objective: String? {
+    guard let points = result.points, points.written?.isEmpty == false else { return nil }
+    return points.parts.count > 1
+      ? String(
+        localized: "Objective tests together", table: "Mock",
+        comment: "A mock result's row for the exam's objective tests counted together")
+      : String(localized: "Objective test", table: "Plan")
   }
 
   /// A range leads on its own, so only the other scores take a line that names the number.
@@ -713,19 +752,22 @@ private struct MockScoreSections: View {
       let min = MockLabels.number(scale.min)
       let max = MockLabels.number(scale.max)
 
-      if let score = scale.score {
+      if let score = scale.score, scale.name != nil || scale.min != 0 {
+        let shown =
+          scale.range.map { MockLabels.range(low: $0.low, high: $0.high) }
+          ?? MockLabels.number(score)
         lines.append(
           scale.name.map {
             String(
               localized:
-                "About \(MockLabels.number(score)) on the \($0) scale, from \(min) to \(max).",
+                "About \(shown) on the \($0) scale, from \(min) to \(max).",
               table: "Mock", comment: "The mock's score on the exam's named scale")
           }
             ?? String(
               localized:
-                "About \(MockLabels.number(score)) on the exam's scale, from \(min) to \(max).",
+                "About \(shown) on the exam's scale, from \(min) to \(max).",
               table: "Mock", comment: "The mock's score on the exam's scale"))
-      } else {
+      } else if scale.score == nil {
         lines.append(
           scale.name.map {
             String(
@@ -735,13 +777,6 @@ private struct MockScoreSections: View {
             ?? String(
               localized: "The real exam scores from \(min) to \(max).", table: "Mock",
               comment: "The exam's scale"))
-      }
-
-      if let pass = scale.passScore {
-        lines.append(
-          String(
-            localized: "To pass: \(MockLabels.number(pass)) or more.", table: "Mock",
-            comment: "The pass score on the exam's scale"))
       }
     }
 
@@ -759,7 +794,8 @@ private struct MockScoreSections: View {
           table: "Mock", comment: "A relative exam score"))
     }
 
-    if notes.noticeScoring != nil || notes.relative || notes.scale.map({ $0.score == nil }) == true
+    if notes.noticeScoring != nil || notes.relative
+      || (notes.total == nil && notes.scale.map({ $0.score == nil }) == true)
     {
       lines.append(countsLine(notes.counts))
     }

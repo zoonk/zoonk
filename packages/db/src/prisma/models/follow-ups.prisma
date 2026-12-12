@@ -7,8 +7,6 @@ enum FollowUpKind {
   prepareMockSupply          @map("prepare_mock_supply")
   preparePlacementItems      @map("prepare_placement_items")
   prepareLevelTestBank       @map("prepare_level_test_bank")
-  /// Unused: a test-out writes its questions in the run its start begins.
-  prepareLevelTestOut        @map("prepare_level_test_out")
   replenishLevelTestChecks   @map("replenish_level_test_checks")
   rebuildGoalCurriculum      @map("rebuild_goal_curriculum")
   writeLesson                @map("write_lesson")
@@ -30,8 +28,6 @@ enum FollowUpKind {
   askToCancelSecondStorePlus @map("ask_to_cancel_second_store_plus")
   settleSessionDay           @map("settle_session_day")
   settleTestOutPlans         @map("settle_test_out_plans")
-  /// Unused: study sessions no longer ask placement questions.
-  settleSessionPlan          @map("settle_session_plan")
   makeChapterMindMap         @map("make_chapter_mind_map")
   makeMindMap                @map("make_mind_map")
   prepareContentFixMedia     @map("prepare_content_fix_media")
