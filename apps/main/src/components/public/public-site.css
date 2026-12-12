@@ -188,6 +188,8 @@
 .st-nav-word {
   display: inline-flex;
   align-items: center;
+  margin-inline: -4px;
+  padding-inline: 4px;
   height: max(40px, var(--control-height));
   border-radius: 8px;
   outline: none;
