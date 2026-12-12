@@ -363,7 +363,7 @@ msgstr "취소"
 #: src/certificates/certificate-name.tsx
 #: src/conversation/tutor-country-offer.tsx
 #: src/mind-maps/mind-map-save-button.tsx
-#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/plan/exam-choice-picks.tsx
 #: src/plan/plan-bases-sheet.tsx
@@ -875,7 +875,7 @@ msgstr "{done, plural, =0 {#개 완료(전체 {total, number}개)} other {#개 �
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -3580,13 +3580,6 @@ msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, other {#회}}"
 
 #: src/exam/exam-map-section.tsx
-#: src/syllabus/subject-screen.tsx
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tLzh0I"
-msgid "{share} of the exam"
-msgstr "시험 비중 {share}"
-
-#: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
 msgid "From past exams"
 msgstr "기출문제 기준"
@@ -3890,6 +3883,37 @@ msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "문제 수"
 
+#: src/exam/use-subject-score.ts
+msgctxt "QRfeh-"
+msgid "Minimum to pass: {share} of the points"
+msgstr "합격에 필요한 최소 점수: 총점의 {share}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "B96Fmq"
+msgid "Minimum to pass: {minimum}"
+msgstr "합격에 필요한 최소 점수: {minimum}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "76yuN2"
+msgid "Minimum to pass: {minimum} of {max}"
+msgstr "합격에 필요한 최소 점수: {max}점 중 {minimum}점"
+
+#: src/exam/use-subject-score.ts
+msgctxt "uvK70I"
+msgid "Pass required"
+msgstr "합격 필수"
+
+#: src/exam/use-subject-score.ts
+#: src/mock/mock-result-points.tsx
+msgctxt "8Qf9bm"
+msgid "Doesn't count toward the total"
+msgstr "총점에 합산되지 않음"
+
+#: src/exam/use-subject-score.ts
+msgctxt "FX6NJh"
+msgid "{share} of your final score"
+msgstr "최종 점수의 {share}"
+
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
@@ -3985,14 +4009,14 @@ msgid "Send feedback"
 msgstr "의견 보내기"
 
 #: src/feedback/feedback-form-dialog.tsx
-msgctxt "feedback.e60J1V"
-msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "궁금한 점이나 문제, 아이디어를 알려 주세요. 이메일로 답변해 드려요."
-
-#: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
 msgstr "고마워요! 메시지를 잘 받았어요."
+
+#: src/feedback/feedback-form-dialog.tsx
+msgctxt "feedback.e60J1V"
+msgid "Ask a question, report a problem or share an idea. We answer by email."
+msgstr "궁금한 점이나 문제, 아이디어를 알려 주세요. 이메일로 답변해 드려요."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"
@@ -8439,15 +8463,17 @@ msgid "{count, plural, one {# question was a repeat.} other {# questions were re
 msgstr "{count, plural, other {이전에 나온 문제가 #개 있었어요.}}"
 
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-question.tsx
+#: src/mock/mock-runner-view.tsx
+#: src/mock/use-question-cell-label.ts
+msgctxt "kyHVVK"
+msgid "Written part"
+msgstr "서술형"
+
+#: src/mock/mock-option-labels.ts
 msgctxt "EZ8FbD"
 msgid "{count, plural, =2 {Both tests} other {All # tests}}"
 msgstr "{count, plural, =2 {두 테스트 모두} other {전체 #개 테스트}}"
-
-#. A mock exam option that is only the exam's written part, an essay.
-#: src/mock/mock-option-labels.ts
-msgctxt "uwjllL"
-msgid "Essay"
-msgstr "에세이"
 
 #: src/mock/mock-option-labels.ts
 msgctxt "7vfinR"
@@ -8463,18 +8489,6 @@ msgstr "시험 전체({names} 제외)"
 msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "{day}일 차"
-
-#. A mock exam option's size when it is only the exam's written part, such as “1 essay”.
-#: src/mock/mock-option-labels.ts
-msgctxt "by03BQ"
-msgid "{count, plural, one {# essay} other {# essays}}"
-msgstr "{count, plural, other {서술형 #개}}"
-
-#. After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.
-#: src/mock/mock-option-labels.ts
-msgctxt "XC_KQJ"
-msgid "an essay"
-msgstr "서술형"
 
 #: src/mock/mock-options.tsx
 #: src/session/question-block/true-false-question.tsx
@@ -8497,13 +8511,6 @@ msgstr "약 {time} 남음"
 msgctxt "VqcJmC"
 msgid "Written part · {area}"
 msgstr "서술형 · {area}"
-
-#: src/mock/mock-question.tsx
-#: src/mock/mock-runner-view.tsx
-#: src/mock/use-question-cell-label.ts
-msgctxt "kyHVVK"
-msgid "Written part"
-msgstr "서술형"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/mock/mock-result-actions.tsx
@@ -8694,11 +8701,6 @@ msgstr "최소: {minimum}"
 msgctxt "_5ctpj"
 msgid "About {correct} of {total}"
 msgstr "약 {correct} / {total}"
-
-#: src/mock/mock-result-points.tsx
-msgctxt "8Qf9bm"
-msgid "Doesn't count toward the total"
-msgstr "총점에 합산되지 않음"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
@@ -9144,6 +9146,7 @@ msgid "We couldn't read “{title}”. Try a sharper photo or paste the text."
 msgstr "“{title}” 파일을 읽을 수 없어요. 더 선명한 사진을 첨부하거나 텍스트를 붙여 넣어 보세요."
 
 #: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
@@ -12875,21 +12878,6 @@ msgid "Your answers"
 msgstr "내 답변"
 
 #: src/syllabus/subject-written-standing.tsx
-msgctxt "QRfeh-"
-msgid "Minimum to pass: {share} of the points"
-msgstr "합격에 필요한 최소 점수: 총점의 {share}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "B96Fmq"
-msgid "Minimum to pass: {minimum}"
-msgstr "합격에 필요한 최소 점수: {minimum}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "76yuN2"
-msgid "Minimum to pass: {minimum} of {max}"
-msgstr "합격에 필요한 최소 점수: {max}점 중 {minimum}점"
-
-#: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
 msgid "Your answers are graded by level. A points estimate isn't available for this test yet."
 msgstr "답변은 수준별로 채점해요. 아직 이 시험의 예상 점수는 확인할 수 없어요."
@@ -12938,6 +12926,7 @@ msgid "Skipped · you already know the basics"
 msgstr "건너뜀 · 기초는 이미 알고 있어요"
 
 #: src/syllabus/topic-note.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "QGcMHn"
 msgid "Skipped · your choice"
 msgstr "건너뜀 · 직접 선택했어요"

@@ -1,4 +1,5 @@
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
+import { qualifyingPartsSchema, scoreShareSchema } from "@zoonk/core/exams/subject-score-contract";
 import {
   TOPIC_FREQUENCY_LEVELS,
   examQuestionsSourceSchema,
@@ -30,8 +31,9 @@ const examMapSubjectSchema = z.object({
     }),
   level: examMapLevelSchema.nullable(),
   name: z.string(),
+  qualifyingParts: qualifyingPartsSchema,
   questions: z.number().int().nullable(),
-  share: z.number().min(0).max(1).nullable(),
+  share: scoreShareSchema,
   topics: z.array(examMapTopicSchema),
 });
 

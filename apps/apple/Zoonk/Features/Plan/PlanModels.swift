@@ -350,6 +350,10 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     examExtraLabel(hasNotice: hasNotice ?? true, document: examDocument)
   }
 
+  var walkedPhases: [PlanPhase] {
+    phases.filter { $0.lessonsTotal > 0 || $0.checkpoint != nil }
+  }
+
   var nextChapter: PlanChapter? {
     phases.lazy.flatMap(\.chapters).first { $0.state == .current }
   }
@@ -783,8 +787,9 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   let name: String
   let notPlannedReason: String?
   let preparation: Double?
+  let qualifyingParts: [QualifyingPart]?
   let questions: Int?
-  /// Its share of the exam.
+  /// Its share of the final score.
   let share: Double?
   /// Goal ids from the syllabus's `sharedExams`.
   let sharedWith: [String]
