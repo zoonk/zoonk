@@ -6,7 +6,6 @@ import { type Page, expect, test } from "./fixtures";
 import { createMistakeLearner } from "./mistake-drill-days";
 import { openAs, pressThrough, storyOnward } from "./study-flow";
 
-/** The readout over the tabs, such as "2 to fix" or "1 fixed". */
 function tally(page: Page, text: string) {
   return page.locator('[data-slot="mistakes-tally"]').getByText(text, { exact: true });
 }
@@ -86,15 +85,23 @@ test.describe("Mistakes notebook", () => {
       .poll(() => prisma.mistake.findUnique({ select: { status: true }, where: { id: other.id } }))
       .toStrictEqual({ status: "open" });
 
-    await page.getByRole("button", { name: "Leave. What you answered counts." }).click();
+    await page.getByRole("link", { name: "Leave. What you answered counts." }).click();
+    await page.getByRole("link", { name: "Continue practice" }).click();
+
+    await expect(page.getByRole("progressbar", { name: "Question 2 of 2" })).toBeVisible();
+
+    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
+
+    await expect(page.getByText("1 of 2 right", { exact: true })).toBeVisible();
 
     const done = page.getByRole("link", { name: "Done" });
     await pressThrough(page, () => storyOnward(page).click({ timeout: 1000 }), done);
     await done.click();
 
-    await expect(tally(page, "1 fixed")).toBeVisible();
+    await expect(tally(page, "1 mistake fixed")).toBeVisible();
     await expect(tally(page, "1 to fix")).toBeVisible();
     await expect(page.getByRole("link", { name: /^Practice \d+ mistakes?/u })).toBeVisible();
 

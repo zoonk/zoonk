@@ -3,7 +3,7 @@ import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-loo
 import { type Goal, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
-import { openVisibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
+import { loadPracticeMistakes } from "../../../mistakes/mistake-practice-eligibility";
 import { buildSyllabus } from "../../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../../view-models/syllabus/_utils/load-syllabus";
 import { type SyllabusInput } from "../../../view-models/syllabus/_utils/syllabus-input";
@@ -144,14 +144,6 @@ function loadAnswers({
   });
 }
 
-function loadOpenMistakes({ skillIds, userId }: { skillIds: string[]; userId: string }) {
-  return prisma.mistake.groupBy({
-    _count: { id: true },
-    by: ["skillId"],
-    where: { ...openVisibleMistakeWhere, skillId: { in: skillIds }, userId },
-  });
-}
-
 /** Answers and mistakes are recorded on the finer lesson skills too. */
 function getSubjectSkillIds({
   input,
@@ -223,7 +215,7 @@ export async function lookUpSubjectProgress({
 
   const [answers, mistakes] = await Promise.all([
     loadAnswers({ since, skillIds, userId: goal.userId }),
-    loadOpenMistakes({
+    loadPracticeMistakes({
       skillIds: getMistakeSkillIds(plan.skills).filter((id) => skillIds.includes(id)),
       userId: goal.userId,
     }),
@@ -248,9 +240,8 @@ export async function lookUpSubjectProgress({
       lessonsTotal: subject.lessonsTotal,
       moreChapters: more,
       name: subject.name,
-      openMistakes: mistakes
-        .filter((group) => group.skillId && ids.has(group.skillId))
-        .reduce((sum, group) => sum + group._count.id, 0),
+      openMistakes: mistakes.filter((mistake) => mistake.skillId && ids.has(mistake.skillId))
+        .length,
       topics: subject.topics.length,
       topicsStudied: subject.topicsStudied,
     };

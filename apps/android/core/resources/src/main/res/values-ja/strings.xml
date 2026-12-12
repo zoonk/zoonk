@@ -80,7 +80,6 @@
   "verdict_count_of": "6fa014a9762e4fd02e462f074e2665231d9b6d823b7af23974b74ec519bfec60",
   "verdict_explain": "76d4c4576fd9e83606c2e9f31bf953175f9279108fc39b8dbf39654688ae53b3",
   "verdict_fixed": "5694b6682d603a289a1de80b385cc8d92641b06b5260c5455d93d3c7202fa5a3",
-  "verdict_fixed_said": "7f8523957fcb77106c7c972aeb6caf7a3bd4b42b5a37419ba3722ea42a042374",
   "verdict_missing": "7c0e002092e585244e38c5de4b566289124d1e1b75d77230a136e5910a379009",
   "verdict_right_answer": "eba452c7cd56ff9e4a36c0bcbb30a836968481107ed7c3c561ae5422d6d2363c",
   "verdict_saved": "494693381043b48e24becfd86f80a8b21036186cdcfd927bef6876831aac0b44",
@@ -194,9 +193,8 @@
     <string name="verdict_saved">保存済み</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">間違いノートに保存しました</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">克服済み</string>
-    <string name="verdict_fixed_said">間違いを克服しました。間違いノートから外れます。</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">解説</string>

@@ -5,7 +5,6 @@ import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
 import { openVisibleMistakeWhere } from "./_utils/visible-mistake";
-import { type MistakeAvailability } from "./contract";
 import {
   type PracticeMistake,
   filterMistakesWithPracticeMaterial,
@@ -74,10 +73,9 @@ export async function loadMistakePracticeAvailability(scope: {
   goalId?: string;
   skillId?: string;
   userId: string;
-}): Promise<{ availability: MistakeAvailability; readyIds: ReadonlySet<string> }> {
+}): Promise<ReadonlySet<string>> {
   const eligible = await loadPracticeEligibleMistakes(scope);
-  const readyIds = new Set(eligible.map((mistake) => mistake.id));
-  return { availability: { ready: readyIds.size }, readyIds };
+  return new Set(eligible.map((mistake) => mistake.id));
 }
 
 export async function countReadyMistakes({
@@ -98,4 +96,17 @@ export async function countReadyMistakes({
 
   const mistakes = await readPracticeMistakes(userId, goalId);
   return mistakes.length;
+}
+
+export async function countChapterMistakes({
+  goalId,
+  skillIds,
+  userId,
+}: {
+  goalId: string;
+  skillIds: readonly string[];
+  userId: string;
+}) {
+  const mistakes = await readPracticeMistakes(userId, goalId);
+  return mistakes.filter((mistake) => mistake.skillId && skillIds.includes(mistake.skillId)).length;
 }

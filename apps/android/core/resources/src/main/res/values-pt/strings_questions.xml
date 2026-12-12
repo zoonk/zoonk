@@ -9,7 +9,7 @@
   "questions_drill_open_lesson": "217687ab5a61a30bf2abfe83b2fca85dfa54f9fe5491587be41a9b3ec2966a89",
   "questions_drill_redo": "45b1cfa617421deb7012f96fd4c4b15c33cd676ca10980468db2835862ef248f",
   "questions_drill_spot_the_trap": "324a9816d921de8362947bf87850cd69a23a1725c18f3d9733063555662f1333",
-  "questions_drill_start": "c78a08aabefc00ff564c94e3f65f2ace8edd779c0399fa360274f59d8927f591",
+  "questions_drill_start": "a1e4acebffeb1aeb2fe4f354f97cc6e034c6398b98ea7dbcbe3df3ff9a03cd6c",
   "questions_drill_trap": "cdc81c59a67e52203952acfaece6f3da5e6934d8b2c125bda04bbf193f645c59",
   "questions_entry_decimals": "4c95c9671f631d6f7c4da79fcc9964c69ae1bc5e9369379adbfb89591270bc89",
   "questions_entry_fraction": "d838ea60728aed5015f9d6795fcc9c99d746ff79a2dd40ee5deb52232c0d5d00",
@@ -28,7 +28,6 @@
   "questions_match_paired": "271c71654f53546ee988a295c19f276686212404c7a0ec0a76ac84f8bad9dcde",
   "questions_match_unpaired": "b9c1dd8d06a8f81143cae098ebb524d7f44acf3a10583feefae4375777e19df6",
   "questions_matched_with": "30fe585ff578af641af86bd41602b66f9d3584a90f926abdfec9e367250fda23",
-  "questions_mistakes_fixed": "5f606109f5b12ffc939e7e243493dfa22b6d7812a225e3cce0c9cefb2cea5f75",
   "questions_not_quite": "f1db16257f3131d0e5ec5e0e1a8b28fa0d8ff9c291ed92d3bf50762fbc0571c7",
   "questions_pick_all": "2de48cdc3e8d3e659bd7853c28b73dcded6d6ef2b822de3b12b161853f6fb361",
   "questions_pick_count": "863b0475d69fede971d2f0eee1c6fa84e088952d4b2ee41533dd77342980a50d",
@@ -97,12 +96,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_dont_know_yet">Ainda não sei</string>
     <string name="questions_right_answer">Resposta certa: %1$s</string>
     <string name="questions_result">Resultado</string>
-    <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
-    <plurals name="questions_mistakes_fixed">
-        <item quantity="one">%d erro corrigido. Ele sai do seu caderno.</item>
-        <item quantity="many">%d erros corrigidos. Eles saem do seu caderno.</item>
-        <item quantity="other">%d erros corrigidos. Eles saem do seu caderno.</item>
-    </plurals>
     <string name="questions_show_less">Mostrar menos</string>
     <string name="questions_read_again">Ler tudo de novo</string>
     <string name="questions_set_place_audio">Pergunta %1$d de %2$d sobre esta gravação</string>
@@ -113,7 +106,8 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Questão de prova anterior · %1$s</string>
     <string name="questions_drill_spot_the_trap">Tem uma pegadinha aqui. Encontre ela antes de responder.</string>
     <string name="questions_drill_no_guessing">Responda só quando tiver certeza. Tudo bem dizer que não tem certeza.</string>
-    <string name="questions_drill_start">Começar as perguntas</string>
+    <!-- [start-button] Starts the practice questions. -->
+    <string name="questions_drill_start">Começar</string>
     <string name="questions_drill_not_sure_praise">Boa escolha. É melhor dizer que não tem certeza do que chutar.</string>
     <string name="questions_drill_trap">A pegadinha:</string>
     <string name="questions_drill_not_sure">Não tenho certeza</string>

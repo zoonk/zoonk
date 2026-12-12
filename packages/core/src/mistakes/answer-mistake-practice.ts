@@ -7,6 +7,7 @@ import { answerItemMistake } from "./_utils/answer-item-mistake";
 import { answerLessonMistake } from "./_utils/answer-lesson-mistake";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { finishPracticeAnswer, readPracticeFeedback } from "./_utils/practice-feedback";
+import { startPracticeRound } from "./_utils/start-practice-round";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakePracticeAnswerInput } from "./contract";
 import { getDrillKind } from "./mistake-drills";
@@ -77,14 +78,7 @@ export async function answerMistakePractice({
 
   const [saved, scope] = await Promise.all([
     findSavedAttempt({ attemptId, userId }),
-    getPracticeAnswerScope({
-      blockId: input.run?.blockId,
-      goalId: input.run?.goalId,
-      mistakeId: mistake.id,
-      mockId: input.run?.mockId,
-      timeZone: input.timeZone,
-      userId,
-    }),
+    getPracticeAnswerScope({ ...input.run, mistakeId, timeZone: input.timeZone, userId }),
   ]);
 
   if (!scope) {
@@ -94,7 +88,7 @@ export async function answerMistakePractice({
   const { goalId, timeZone } = scope;
   const feedback = saved && readPracticeFeedback(saved);
 
-  if (saved && feedback) {
+  if (feedback) {
     return {
       feedback: await finishPracticeAnswer({
         attempt: saved,
@@ -120,6 +114,10 @@ export async function answerMistakePractice({
   const kind = getDrillKind(mistake.cause);
 
   if (!saved) {
+    if (!(await startPracticeRound({ attemptId, mistakeId, run: input.run, timeZone, userId }))) {
+      return { status: "invalidItem" };
+    }
+
     await saveDayBeforeActivity({ goalId, timeZone, userId });
   }
 

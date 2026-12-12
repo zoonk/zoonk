@@ -97,7 +97,7 @@ struct DrillIdeaActions: View {
 
       PracticeMainButton(
         title: LocalizedStringResource(
-          "Start the questions", table: "Practice"),
+          "Start", table: "Practice", comment: "[start-button] Starts the practice questions."),
         action: start)
 
       if let askButton = hooks.askButton {
@@ -107,10 +107,37 @@ struct DrillIdeaActions: View {
   }
 }
 
+struct MistakeAnswerNotes: View {
+  let drill: PracticeDrill
+  let grade: MistakePracticeGrade
+  let notSure: Bool
+
+  init?(drill: PracticeDrill, grade: MistakePracticeGrade, notSure: Bool) {
+    guard
+      drill.isIdeaFirst || FixedMistakesNote.has(grade)
+        || DrillAnswerNotes.has(drill: drill, notSure: notSure, trap: grade.trap)
+    else { return nil }
+    self.drill = drill
+    self.grade = grade
+    self.notSure = notSure
+  }
+
+  var body: some View {
+    DrillAnswerNotes(drill: drill, notSure: notSure, trap: grade.trap)
+    FixedMistakesNote(grade: grade)
+    if drill.isIdeaFirst, let lesson = drill.lesson {
+      VStack(alignment: .leading, spacing: 8) {
+        Text(lesson.title).typeStyle(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+        LessonSummaryIdeas(ideas: lesson.ideas)
+      }
+    }
+  }
+}
+
 /// What the verdict's "Fixed" mark can't say, for Explain: how many entries one answer fixed, as
 /// an answer can fix more than the mistake it replays when others were the same mistake, or why a
 /// right answer on the day of the miss fixed none yet.
-struct FixedMistakesNote: View {
+private struct FixedMistakesNote: View {
   let grade: MistakePracticeGrade
 
   static func has(_ grade: MistakePracticeGrade) -> Bool {
@@ -122,11 +149,7 @@ struct FixedMistakesNote: View {
 
     Group {
       if count > 1 {
-        Text(
-          "\(count) mistakes fixed. They leave your notebook.", tableName: "Practice",
-          comment:
-            "\"Your notebook\" is the learner's Mistakes notebook. Shown only for 2 or more; one mistake shows \"Mistake fixed. It leaves your notebook.\" instead."
-        )
+        Text("\(count) mistakes fixed", tableName: "Session")
       } else if grade.requiresLaterDay {
         Text(
           "This question comes back another day to make sure.", tableName: "Practice",

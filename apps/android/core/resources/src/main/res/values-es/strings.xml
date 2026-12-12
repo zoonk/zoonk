@@ -80,7 +80,6 @@
   "verdict_count_of": "ab472a8724a3ef3296281222f39ac51b2d1a59e75b16d61c8e43cb83d5fe435f",
   "verdict_explain": "6c39dea3ca2d335f46471526614dc76c88df3a5242a640e0e55cf5dd5e50939a",
   "verdict_fixed": "3e72963f2f8060465460900895d67fe64f743c47bd6383d8a5d996370c367804",
-  "verdict_fixed_said": "e45055a0483794d7f5b471865380c15249c28aaa9acb174fc0ebbc325d598e08",
   "verdict_missing": "df059d4cbb22ff3a0411424bc23abec921a150d27a2dbac06c4f8ed46e90a214",
   "verdict_right_answer": "86bfb60a0ee2863491b3c0e81ad2115b3a8fa9b9ae00a3e7503be859a26d5455",
   "verdict_saved": "fcaa1247d3840c562003a03153ced63e244dba85c3fab0306f7be7e3161b064c",
@@ -194,9 +193,8 @@
     <string name="verdict_saved">Guardado</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">Guardado en tu cuaderno de errores</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Corregidos</string>
-    <string name="verdict_fixed_said">Error corregido. Se elimina de tu cuaderno.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Explicar</string>

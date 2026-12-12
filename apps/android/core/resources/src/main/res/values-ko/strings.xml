@@ -80,7 +80,6 @@
   "verdict_count_of": "e4edfe912d31331940910c9b479aae77ce7b34a910548f7c00eb5aedaf08f091",
   "verdict_explain": "297da9af0c9b555a58ca47d5a8336c1ed9f13092e374f9c854a69627ec8e4c75",
   "verdict_fixed": "e13018ad0b8583233581537052bc8bfa3b2d6c14e38c7953ffea74c5b202745d",
-  "verdict_fixed_said": "2eb60716942c924c71bae8eabaa98fefa69c56e26bbdb4f5b71bf4c9f48c1a03",
   "verdict_missing": "d11b1a74aaecd8111d67ed05849f8378aa8e06bc11d227aecc1ef45f35b98f1f",
   "verdict_right_answer": "d958209020a87476b923db1eb68e916363963e4619e0a76f3d67b0c12930fded",
   "verdict_saved": "e4bb4e81ac6e49cc17a5ebfca846e77618c01ad2925f91d43d8d753a5a0bb934",
@@ -194,9 +193,8 @@
     <string name="verdict_saved">저장됨</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">오답 노트에 저장했어요</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">고침</string>
-    <string name="verdict_fixed_said">오답을 고쳤어요. 오답 노트에서 지워져요.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">해설</string>

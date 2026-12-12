@@ -60,7 +60,14 @@ function LessonLink({
 export function DrillStartButton({ onStart }: { onStart: () => void }) {
   const t = useExtracted();
 
-  return <EnterButton onClick={onStart}>{t("Start the questions")}</EnterButton>;
+  return (
+    <EnterButton onClick={onStart}>
+      {t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      })}
+    </EnterButton>
+  );
 }
 
 /** In the bar beside `DrillStartButton`: the lesson the idea comes from, kept open beside the practice. */

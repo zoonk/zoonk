@@ -240,10 +240,9 @@ function useSaveWords(save: VerdictSave): { name: string; word: string } {
 
   if (save === "fixed") {
     return {
-      name: t("Mistake fixed. It leaves your notebook."),
+      name: t("{count, plural, one {# mistake fixed} other {# mistakes fixed}}", { count: 1 }),
       word: t({
-        description:
-          "[mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook.",
+        description: "[mistake-status] One word at a verdict's end: this mistake is fixed.",
         message: "Fixed",
       }),
     };

@@ -19,6 +19,7 @@ import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
 import { readPracticeMistakeId } from "./_utils/practice-claim";
 import { hasPracticeRemaining } from "./_utils/practice-entries";
+import { closePracticeRound, completionRound } from "./_utils/practice-round";
 import {
   getPracticeGlasses,
   loadPracticeAnswers,
@@ -139,10 +140,18 @@ type PracticeSettlement = {
 async function loadCompletionScope({ heldScope, input, sweep, userId }: PracticeSettlement) {
   const since = practiceRunCutoff(sweep?.answeredAt ?? new Date());
 
+  const membership = await completionRound(input, userId);
+
+  if (!membership) {
+    return { status: "invalid" as const };
+  }
+
+  const { round, answerIds } = membership;
+
   const held = await resolveHeldAnswers({
     held: sweep?.held ?? { createdAt: { gte: since } },
     heldScope,
-    input,
+    input: { ...input, answerIds },
     sweep: Boolean(sweep),
     userId,
   });
@@ -155,10 +164,7 @@ async function loadCompletionScope({ heldScope, input, sweep, userId }: Practice
     loadPracticeAnswers({ answerIds: held.answerIds, since, userId }),
   ]);
 
-  if (
-    (blockId && (!block || (input.goalId && block.session.goalId !== input.goalId))) ||
-    (mockId && (!mock || blockId))
-  ) {
+  if (!validScope(input, block, mock)) {
     return { status: "notFound" as const };
   }
 
@@ -169,7 +175,8 @@ async function loadCompletionScope({ heldScope, input, sweep, userId }: Practice
     return { status: "notFound" as const };
   }
 
-  const practiceId = getPracticeId({ answers, block, uncountedIds: held.uncountedIds });
+  const practiceId =
+    getPracticeId({ answers, block, uncountedIds: held.uncountedIds }) ?? round?.id;
 
   if (!answers || !practiceId) {
     return { status: "invalid" as const };
@@ -179,7 +186,7 @@ async function loadCompletionScope({ heldScope, input, sweep, userId }: Practice
     return { status: "invalid" as const };
   }
 
-  return { answers, block, goal, practiceId, status: "ready" as const };
+  return { answers, block, goal, practiceId, round, status: "ready" as const };
 }
 
 async function buildPracticeStory({
@@ -316,6 +323,10 @@ export async function settleMistakePractice(
   const story =
     completion?.story ?? (await buildPracticeStory({ missionMoment, scope, settled, userId }));
 
+  if (input.ended && !(await closePracticeRound(scope.round))) {
+    return { status: "invalid" };
+  }
+
   return {
     result: { ...result, ...celebration, ...upNext, hasMorePractice, missionMoment, story },
     status: "ready",
@@ -331,4 +342,18 @@ export async function finishMistakePractice(
   return session
     ? settleMistakePractice({ input, userId: session.user.id })
     : { status: "unauthorized" };
+}
+
+function validScope(
+  input: MistakePracticeFinishInput,
+  block: Awaited<ReturnType<typeof findPracticeBlock>>,
+  mock: Awaited<ReturnType<typeof findPracticeMock>>,
+) {
+  if (input.mockId) {
+    return Boolean(mock && !input.blockId);
+  }
+
+  return (
+    !input.blockId || Boolean(block && (!input.goalId || block.session.goalId === input.goalId))
+  );
 }

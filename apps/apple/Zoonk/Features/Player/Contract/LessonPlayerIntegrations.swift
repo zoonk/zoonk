@@ -140,11 +140,9 @@ struct SpokenHeard: Hashable, Sendable {
 
 struct SpokenMistakeTarget: Sendable {
   let mistakeId: String
-  let attemptId: String
-  let goalId: String?
-  var blockId: String? = nil
-  var mockId: String? = nil
-  let answerIds: [String]
+  var attemptId: String
+  let run: MistakeRun
+  let onStale: @MainActor @Sendable () -> Void
   let questionStartedAt: Date
   var practiceDurationMs: Int? = nil
 }

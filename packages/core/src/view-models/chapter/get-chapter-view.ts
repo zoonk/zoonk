@@ -7,13 +7,11 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
-import { getMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { countChapterMistakes } from "../../mistakes/mistake-availability";
 import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
 import { loadGoalMap } from "../_utils/goal-map";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
@@ -37,24 +35,6 @@ async function loadStudiedSkills({ skillIds, userId }: { skillIds: string[]; use
   });
 
   return new Set(rows.map((row) => row.skillId));
-}
-
-/** Requires an owned goal (active by default); returns not-found for chapters outside its plan. */
-async function countChapterMistakes({
-  goalId,
-  skillIds,
-  userId,
-}: {
-  goalId: string;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<number> {
-  const plan = await readGoalPlan(goalId);
-  const inScope = getMistakeSkillIds(plan.skills).filter((id) => skillIds.includes(id));
-
-  return prisma.mistake.count({
-    where: { ...openVisibleMistakeWhere, skillId: { in: inScope }, userId },
-  });
 }
 
 export async function getChapterView({

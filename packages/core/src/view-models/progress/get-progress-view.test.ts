@@ -3,6 +3,7 @@ import {
   attemptFixture,
   learnerSkillFixture,
   mistakeFixture,
+  playableMistakeFixture,
 } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -75,7 +76,7 @@ describe(getPathProgressView, () => {
     await Promise.all([
       fadedSkill({ days: 5, skillId: skills[0]?.id ?? "", userId: user.id }),
       fadedSkill({ days: 20, skillId: skills[2]?.id ?? "", userId: user.id }),
-      mistakeFixture({ skillId: skills[0]?.id ?? null, userId: user.id }),
+      playableMistakeFixture({ skillId: skills[0]?.id ?? null, userId: user.id }),
       mistakeFixture({ skillId: skills[1]?.id ?? null, status: "fixed", userId: user.id }),
     ]);
 

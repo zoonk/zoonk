@@ -1,6 +1,10 @@
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import {
+  learnerSkillFixture,
+  mistakeFixture,
+  playableMistakeFixture,
+} from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -258,10 +262,10 @@ describe(getChapterView, () => {
         data: { summary: { ideas: [{ text: "Not finished yet." }] } },
         where: { id: lessons[1]?.id },
       }),
-      mistakeFixture({ skillId: skills[0]?.id, userId: user.id }),
-      mistakeFixture({ skillId: skills[1]?.id, userId: user.id }),
+      playableMistakeFixture({ skillId: skills[0]?.id, userId: user.id }),
+      playableMistakeFixture({ skillId: skills[1]?.id, userId: user.id }),
       mistakeFixture({ skillId: skills[1]?.id, status: "fixed", userId: user.id }),
-      mistakeFixture({ skillId: skills[2]?.id, userId: user.id }),
+      playableMistakeFixture({ skillId: skills[2]?.id, userId: user.id }),
     ]);
 
     const result = await getChapterView({ chapterId: chapters[0]?.id ?? "" });
@@ -295,8 +299,8 @@ describe(getChapterView, () => {
         },
         where: { id: plan.id },
       }),
-      mistakeFixture({ skillId: skills[0]?.id, userId: user.id }),
-      mistakeFixture({ skillId: skills[2]?.id, userId: user.id }),
+      playableMistakeFixture({ skillId: skills[0]?.id, userId: user.id }),
+      playableMistakeFixture({ skillId: skills[2]?.id, userId: user.id }),
     ]);
 
     const [removed, kept] = await Promise.all(

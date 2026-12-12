@@ -234,12 +234,10 @@ fun VerdictSaveMark(save: VerdictSave) {
         icon = if (fixed) R.drawable.ic_check else R.drawable.ic_edit_square,
         word = stringResource(if (fixed) R.string.verdict_fixed else R.string.verdict_saved),
         said =
-            if (save ==
-                VerdictSave.Pending
-            ) {
-                null
-            } else {
-                stringResource(if (fixed) R.string.verdict_fixed_said else R.string.verdict_saved_said)
+            when (save) {
+                VerdictSave.Pending -> null
+                VerdictSave.Fixed -> pluralStringResource(R.plurals.story_mistakes_fixed, 1, 1)
+                VerdictSave.Saved -> stringResource(R.string.verdict_saved_said)
             },
         modifier = if (save == VerdictSave.Pending) Modifier.alpha(0f) else Modifier,
     )

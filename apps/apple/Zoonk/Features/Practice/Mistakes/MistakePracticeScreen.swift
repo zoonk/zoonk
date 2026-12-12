@@ -12,14 +12,17 @@ struct MistakePracticeScreen: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.activityRenderers) private var activityRenderers
   @State private var load: PracticeLoad<MistakePracticeSet> = .loading
+  @State private var loadedFor: Visit?
+  @State private var revision = 0
   @State private var state = MistakePracticeState(entries: [])
   @State private var draft: PracticeAnswer?
   @State private var labels = PracticeTrueFalseLabels.trueFalse
   @State private var shownAt = Date.now
-  @State private var attempt: (id: String, index: Int)?
+  @State private var attempt: (id: String, index: Int, answer: PracticeAnswer)?
+  @State private var refreshing: (roundId: String, index: Int)?
+  @State private var alreadyAnswered: String?
   @State private var showsSaveReport = false
   @State private var isExplaining = false
-  /// A day block's completion that didn't get through: the run waits on it, with a retry.
   @State private var finishFailures = 0
   @State private var isFinishing = false
   /// "Practice again" reading the next batch; its outcome is the read's failure.
@@ -29,7 +32,24 @@ struct MistakePracticeScreen: View {
   @AccessibilityFocusState private var voiceOverFocus: PracticeFocus?
   @State private var pressedWithFocus: PracticeFocus?
 
-  private var goalId: String? { summary.summary.value?.activeGoalID }
+  private struct Visit: Equatable {
+    let identity: AuthenticatedSession
+    let goalId: String?
+    let revision: Int
+  }
+
+  private var visit: Visit? {
+    guard let identity = session.authenticatedSession, let learner = summary.summary.value else {
+      return nil
+    }
+    return Visit(identity: identity, goalId: scope.goal(learner.activeGoalID), revision: revision)
+  }
+
+  private var currentRun: MistakeRun? {
+    guard let visit, loadedFor == visit, case .loaded(let set) = load else { return nil }
+    return MistakeRun(
+      roundId: set.roundId, answerIds: state.answerIds, scope: scope, goalId: visit.goalId)
+  }
 
   private var focuses: PracticeFocusState {
     PracticeFocusState(keyboard: $focus, voiceOver: $voiceOverFocus)
@@ -46,14 +66,27 @@ struct MistakePracticeScreen: View {
         case .loading:
           ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let error):
-          PracticeLoadFailureView(error: error) { Task { await read() } }
-        case .loaded(let set) where set.entries.isEmpty && !set.unplayableMistakeIds.isEmpty:
-          unplayable(set.unplayableMistakeIds.count)
-        case .loaded(let set) where set.entries.isEmpty && state.phase != .ending:
-          nothingToPractice
+          PracticeLoadFailureView(error: error, retry: refresh)
+        case .loaded(let set) where set.entries.isEmpty && set.progress.isEmpty:
+          if !set.unplayableMistakeIds.isEmpty {
+            unplayable(set.unplayableMistakeIds.count)
+          } else if state.phase == .ending {
+            run
+          } else {
+            nothingToPractice
+          }
         case .loaded:
           run
         }
+      }
+      .safeAreaInset(edge: .top) {
+        if let alreadyAnswered {
+          Text(alreadyAnswered).typeStyle(.meta).foregroundStyle(.mutedForeground)
+        }
+      }
+      .announcesStatus(alreadyAnswered)
+      .onChange(of: state.phase) { _, phase in
+        if case .checking = phase { alreadyAnswered = nil }
       }
       .navigationTitle(
         Text(
@@ -64,10 +97,10 @@ struct MistakePracticeScreen: View {
       .taskClose { closeButton }
       .questionOptions(reportTarget, skip: skipSource)
     }
-    .task(
-      id:
-        "\(session.authenticatedSession?.bearerToken ?? ""):\(summary.summary.value != nil):\(goalId ?? "")"
-    ) {
+    .task(id: visit) {
+      if case .loaded = load, visit == loadedFor { return }
+      load = .loading
+      state = MistakePracticeState(entries: [])
       await read()
     }
     .feedbackSheet(
@@ -124,6 +157,7 @@ struct MistakePracticeScreen: View {
     case .ended(let summary):
       PracticeDoneView(
         summary: summary, answered: state.countedAnswers, right: state.rightAnswers,
+        fixed: state.fixed,
         inDay: scope.blockId != nil,
         canPracticeAgain: scope.offersPracticeAgain(hasMorePractice: summary?.hasMorePractice),
         isLoadingAgain: again.isRunning, againFailed: again.outcome != nil,
@@ -133,10 +167,10 @@ struct MistakePracticeScreen: View {
       }
     default:
       if let step = state.step {
-        if let lesson = step.entry.lesson {
+        if let lesson = step.entry.lesson, state.phase != .idea, let currentRun {
           MistakeLessonQuestionView(
             replay: lesson, entry: step.entry, segments: state.segments, index: state.index,
-            goalId: goalId, scope: scope, answerIds: state.answerIds,
+            run: currentRun, onStale: refresh,
             waitForAnswer: waitForAnswer,
             checking: { state.checkingLesson() }, failed: { state.lessonFailed() },
             answered: { state.answeredLesson($0) },
@@ -165,13 +199,10 @@ struct MistakePracticeScreen: View {
           .environment(\.answerArrives, true)
           .onChange(of: state.phase) { _, phase in followPress(to: phase) }
           .sheet(isPresented: $isExplaining) {
-            if let checked = checked(step), let graded {
+            if let checked = checked(step) {
               PracticeExplainSheet(close: { isExplaining = false }) {
                 PracticeExplainView(checked: checked) {
-                  DrillAnswerNotes(
-                    drill: step.entry.drill, notSure: graded.answer.isDontKnow,
-                    trap: graded.grade.trap)
-                  FixedMistakesNote(grade: graded.grade)
+                  notes(step)
                 }
               } bar: {
                 feedbackActions
@@ -217,16 +248,18 @@ struct MistakePracticeScreen: View {
       workedSteps: graded.grade.isCorrect ? [] : graded.grade.workedSteps)
   }
 
+  private func notes(_ step: MistakePracticeStep) -> MistakeAnswerNotes? {
+    graded.flatMap {
+      MistakeAnswerNotes(drill: step.entry.drill, grade: $0.grade, notSure: $0.answer.isDontKnow)
+    }
+  }
+
   private func band(_ step: MistakePracticeStep) -> BarBand? {
     guard let checked = checked(step), let graded else { return nil }
 
-    let notes =
-      DrillAnswerNotes.has(
-        drill: step.entry.drill, notSure: graded.answer.isDontKnow, trap: graded.grade.trap)
-      || FixedMistakesNote.has(graded.grade)
-
-    return BarBand(checked, explain: checked.explains(notes: notes) ? { isExplaining = true } : nil)
-    {
+    return BarBand(
+      checked, explain: checked.explains(notes: notes(step) != nil) ? { isExplaining = true } : nil
+    ) {
       if !graded.grade.fixedMistakeIds.isEmpty {
         VerdictBarSave(save: .fixed)
       }
@@ -273,8 +306,7 @@ struct MistakePracticeScreen: View {
     case .idea:
       if let lesson = step.entry.drill.lesson {
         DrillIdeaActions(lesson: lesson) {
-          shownAt = .now
-          state.start()
+          startQuestions(step.entry)
         }
       }
     case .feedback:
@@ -351,21 +383,13 @@ struct MistakePracticeScreen: View {
     }
   }
 
-  /// Before any answer, and once it's over, there's nothing to count, so it just leaves.
-  @ViewBuilder
   private var closeButton: some View {
-    if state.answerIds.isEmpty || state.isOver {
-      PracticeCloseButton(
-        label: LocalizedStringResource(
-          "Leave", table: "Practice")
-      ) { leave() }
-    } else {
-      PracticeCloseButton(
-        label: LocalizedStringResource(
-          "Leave. What you answered counts.", table: "Practice")
-      ) { Task { await end() } }
-      .disabled(checking != nil || state.phase == .lessonChecking)
-    }
+    PracticeCloseButton(
+      label: state.verdicts.isEmpty
+        ? LocalizedStringResource("Leave", table: "Practice")
+        : LocalizedStringResource("Leave. What you answered counts.", table: "Practice")
+    ) { leave() }
+    .disabled(checking != nil || state.phase == .lessonChecking)
   }
 
   /// A day's step is left for Today, not on into the day, which its own Continue does.
@@ -464,7 +488,7 @@ struct MistakePracticeScreen: View {
   /// elsewhere), there's nothing kept to mention.
   @ViewBuilder
   private var unsavedEnd: some View {
-    if state.answerIds.isEmpty {
+    if state.verdicts.isEmpty {
       PracticeResultTitle(title: MistakePracticeScope.alreadyFixed, detail: nil)
       SaveFailureNotice(
         failures: finishFailures,
@@ -485,41 +509,67 @@ struct MistakePracticeScreen: View {
     }
   }
 
-  private func fetchSet(_ identity: AuthenticatedSession) async throws -> MistakePracticeSet {
+  private func fetchSet(_ visit: Visit) async throws -> MistakePracticeSet {
     try await practice.api.mistakePractice(
-      token: identity.bearerToken, goalId: goalId, scope: scope)
+      token: visit.identity.bearerToken, goalId: visit.goalId, scope: scope)
   }
 
-  private func start(_ set: MistakePracticeSet) {
+  private func start(_ set: MistakePracticeSet, for owner: Visit) {
+    guard visit == owner, !Task.isCancelled else { return }
     let set = set.leavingOut(activityRenderers.isUnplayable)
+    if let refreshing, refreshing.roundId == set.roundId, set.progress.count > refreshing.index {
+      alreadyAnswered = String(localized: "You already answered this question.", table: "Practice")
+    } else {
+      alreadyAnswered = nil
+    }
+    refreshing = nil
     draft = nil
     attempt = nil
     disputes = []
+    pressedWithFocus = nil
+    finishFailures = 0
     labels = set.trueFalseLabels
-    state = MistakePracticeState(entries: set.entries)
+    state = MistakePracticeState(entries: set.entries, progress: set.progress)
     shownAt = .now
+    loadedFor = owner
     load = .loaded(set)
+    if set.entries.isEmpty, scope.blockId != nil || !set.progress.isEmpty {
+      state.end()
+      Task { await finish(canRefresh: owner.revision == 0) }
+    }
+  }
+
+  private func refresh() {
+    if case .loaded(let set) = load {
+      refreshing = (set.roundId, state.index)
+      practice.changed(.notebookChanged)
+    }
+    revision += 1
   }
 
   private func read() async {
-    // Practice is scoped to the active goal, so it waits for the summary that names it.
-    guard let identity = session.authenticatedSession, summary.summary.value != nil else { return }
-
+    guard let owner = visit else { return }
     do {
-      let set = try await fetchSet(identity)
-      guard session.authenticatedSession == identity else { return }
-      start(set)
-      // A block whose mistakes can no longer be asked is done once its completion gets through:
-      // the day never waits on it.
-      if case .loaded(let started) = load, started.entries.isEmpty, scope.blockId != nil {
-        state.end()
-        await finish()
-      }
-    } catch let error as APIError {
-      if error == .unauthorized { await session.expire(identity) }
-      load = .failed(error)
+      let set = try await fetchSet(owner)
+      start(set, for: owner)
     } catch {
-      load = .failed(.unavailable)
+      guard visit == owner, !Task.isCancelled else { return }
+      let error = error as? APIError ?? .unavailable
+      if error == .unauthorized { await session.expire(owner.identity) }
+      load = .failed(error)
+    }
+  }
+
+  private func startQuestions(_ entry: MistakePracticeEntry) {
+    guard let currentRun, let owner = visit else { return }
+    shownAt = .now
+    state.start()
+    Task {
+      guard visit == owner else { return }
+      _ = await practice.write(.notebookChanged, onPurpose: true) { identity in
+        try await practice.api.acknowledgeMistakeIdeas(
+          token: identity.bearerToken, mistakeId: entry.mistakeId, run: currentRun)
+      }
     }
   }
 
@@ -538,14 +588,12 @@ struct MistakePracticeScreen: View {
 
     state.check(sent)
 
-    if attempt?.index != state.index {
-      attempt = (UUID().uuidString.lowercased(), state.index)
+    if attempt?.index != state.index || attempt?.answer != sent.answer {
+      attempt = (UUID().uuidString.lowercased(), state.index, sent.answer)
     }
 
     let attemptId = attempt?.id ?? UUID().uuidString.lowercased()
-    let runAnswerIds = state.answerIds
-    let goalId = goalId
-    guard await waitForAnswer() else { return }
+    guard await waitForAnswer(), let currentRun else { return }
 
     switch await practice.write(
       .answered,
@@ -554,11 +602,13 @@ struct MistakePracticeScreen: View {
           token: identity.bearerToken, mistakeId: step.entry.mistakeId,
           itemId: question.itemId, showing: step.entry.showing,
           answer: sent.answer, durationMs: sent.durationMs,
-          attemptId: attemptId, runAnswerIds: runAnswerIds, goalId: goalId, scope: scope)
+          attemptId: attemptId, run: currentRun)
       })
     {
     case .done(let grade):
       state.answered(grade)
+    case .failed(.notFound):
+      refresh()
     case .refused, .failed:
       state.answerFailed()
     case .obsolete:
@@ -597,24 +647,18 @@ struct MistakePracticeScreen: View {
     }
   }
 
-  private func end() async {
-    state.end()
-    await finish()
-  }
-
   /// A fresh batch from the server in the same scope: a run holds at most 50, so more can be open
   /// than this one asked. The done screen stays while it loads, and says so if it doesn't.
   private func practiceAgain() {
-    guard !again.isRunning, let identity = session.authenticatedSession else { return }
+    guard !again.isRunning, let owner = visit else { return }
 
     again.run {
       do {
-        let set = try await fetchSet(identity)
-        guard session.authenticatedSession == identity, !Task.isCancelled else { return nil }
-        start(set)
+        let set = try await fetchSet(owner)
+        start(set, for: owner)
         return nil
       } catch let error as APIError {
-        if error == .unauthorized { await session.expire(identity) }
+        if error == .unauthorized { await session.expire(owner.identity) }
         return error
       } catch {
         return .unavailable
@@ -626,45 +670,31 @@ struct MistakePracticeScreen: View {
     await practice.waitForMistakeAnswer(after: disputes)
   }
 
-  /// A block's run always tells the server it ended, so the block completes even with nothing
-  /// answered in it, and it isn't over until that gets through. Any other run's count is best
-  /// effort: each answer was counted as it came.
-  private func finish() async {
-    await disputes.settlePendingDisputes()
-
-    guard !state.answerIds.isEmpty || scope.blockId != nil else {
-      state.ended(nil)
-      return
-    }
-
-    let answerIds = state.answerIds
-    let unplayableMistakeIds =
-      if case .loaded(let set) = load { set.unplayableMistakeIds } else { [String]() }
-    let goalId = goalId
+  private func finish(canRefresh: Bool = true) async {
+    guard !isFinishing, case .loaded(let set) = load else { return }
     isFinishing = true
     defer { isFinishing = false }
 
+    await disputes.settlePendingDisputes()
+    guard let currentRun, currentRun.roundId == set.roundId else { return }
     switch await practice.write(
       .finished,
       { identity in
         try await practice.api.finishMistakePractice(
-          token: identity.bearerToken, answerIds: answerIds,
-          unplayableMistakeIds: unplayableMistakeIds, goalId: goalId, scope: scope)
+          token: identity.bearerToken, run: currentRun,
+          unplayableMistakeIds: set.unplayableMistakeIds)
       })
     {
     case .done(let summary):
       finishFailures = 0
       state.ended(summary)
+    case .refused(.invalid) where canRefresh:
+      refresh()
     case .refused, .failed:
-      if scope.blockId == nil {
-        state.ended(nil)
-      } else {
-        finishFailures += 1
-      }
+      finishFailures += 1
     case .obsolete: break
     }
   }
-
 }
 
 /// A run ends on what it earned, and offers to go again on what it didn't fix.
@@ -673,6 +703,7 @@ private struct PracticeDoneView: View {
   /// The run's own answers, known here, so every batch ends on its score.
   let answered: Int
   let right: Int
+  let fixed: Int
   /// A day's step goes on into the day; any other run goes back where it came from.
   let inDay: Bool
   let canPracticeAgain: Bool
@@ -688,7 +719,6 @@ private struct PracticeDoneView: View {
       lastNote: againFailed ? BarNote(SaveFailureNotice<FailureLine>.answersKept) : nil)
   }
 
-  /// Core's story; a run whose end didn't save tells its own score alone.
   private var beats: [StoryBeat] {
     if let story = summary.flatMap({ CompletionStory($0.story) }) {
       return story.shownBeats
@@ -698,7 +728,7 @@ private struct PracticeDoneView: View {
       .done(
         StoryBeat.Done(
           id: "done:mistakes", brainPower: summary?.brainPower ?? 0, correct: right,
-          total: answered, netScore: nil, taskKind: .practice))
+          total: answered, netScore: nil, taskKind: .practice, mistakesFixed: fixed))
     ]
   }
 

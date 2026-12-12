@@ -78,6 +78,8 @@ export const spokenAnswerFieldsSchema = z
     mistakeId: uuidSchema().optional(),
     mockId: uuidSchema().optional().meta({ description: "The finished mock for mistake practice" }),
     practiceDurationMs: z.coerce.number().int().pipe(answerDurationSchema).optional(),
+    roundId: uuidSchema().optional(),
+    skillId: uuidSchema().optional(),
     studySessionId: uuidSchema().optional().meta({ description: "Today's study session, if any" }),
     timeZone: answerTimeZoneSchema,
   })

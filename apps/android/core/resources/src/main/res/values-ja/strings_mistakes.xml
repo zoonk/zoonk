@@ -6,9 +6,10 @@
   "mistakes_cause_misread": "4a0f68018c1cc0cf6a67d1a91f9cd5af0e3bc4aee8ec53c0f1f0de2a593dc66f",
   "mistakes_cause_time": "1a572e5902dadb6cfd745bd39dcac280b98f10f73955bb6dfe5993ce869ea13e",
   "mistakes_cause_trap": "8d860c6e3dcec57bbcc539df5daff01fc2c42ab6191c006c4b6b05a61433f281",
+  "mistakes_continue_practice": "81880a622758c58abbdb152ded1ce5282dd94cae68b1fcac0cbedd7fcd774b0f",
   "mistakes_empty_fixed": "c9b5286bd43340b950743c9195ce3b3ca981e830abd8eabd2ead27aababb6872",
   "mistakes_empty_open": "026ce2a4487d84fbc62b76838f8e751970396b1d37e42b62db0c6fd8e75d3735",
-  "mistakes_fixed_count": "d3271c442101da0f86dd406eab09fd3113efd99483187862313fc515ec787e5d",
+  "mistakes_empty_unavailable": "dd9ae5d5fe92076d4ee53de675237ba388a2cb310c6dfc2feea832370829e28f",
   "mistakes_more_failed": "4680a772d17072c6c1cac5818e2393cc78633761d121636a8cbdd82077c6d139",
   "mistakes_notebook_title": "f215fd53d5e81479a0547ab8b9de672c096cf9a5450a86e82419fa903c73d549",
   "mistakes_nothing_title": "4bafa00332a542963ed72e7c7896d51f3741da9fc2742f5f0a882fe265a22746",
@@ -32,7 +33,9 @@
   "mistakes_show_more": "fc63f46d3e98564355dc30ec1c2fa22a93bbbc7989d81534a03d07236e5b4f8e",
   "mistakes_tab_fixed": "8f87c4e75da4f27442a89a6d4e4d6d1a49cc716e5fed1bb49b082c4b9b0f47bb",
   "mistakes_tab_open": "cbcbcc631797813a9d0114ce1dc0f44142a393914977e63ff2521c0bf36f03e5",
-  "mistakes_to_fix_count": "1b8873620e16184c8183832ea407ed3bd761f09697e6e6d87fd826ef1412034e"
+  "mistakes_tab_unavailable": "9fbe0c5020232ef0453f8c0d8d563e1bbe3470106a7f4fc19ce58c1c69ec247c",
+  "mistakes_to_fix_count": "1b8873620e16184c8183832ea407ed3bd761f09697e6e6d87fd826ef1412034e",
+  "mistakes_unavailable_reason": "caddeb62a51261def0c9c854821e343a41ee5462b0d073d41754a1acf7050453"
 }
 -->
 <resources>
@@ -47,11 +50,13 @@
     </plurals>
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
     <string name="mistakes_to_fix_count">未克服 %1$s件</string>
-    <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
-    <string name="mistakes_fixed_count">克服済み %1$s件</string>
     <string name="mistakes_tab_open">未克服</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">克服済み</string>
+    <string name="mistakes_empty_unavailable">利用できない問題はありません。</string>
+    <string name="mistakes_tab_unavailable">利用不可</string>
+    <string name="mistakes_unavailable_reason">これらの問題は変更または削除されたため、もう練習する必要はありません。</string>
+    <string name="mistakes_continue_practice">練習を続ける</string>
     <string name="mistakes_other_questions">その他の問題</string>
     <string name="mistakes_empty_open">今は未克服の問題はありません。レッスンや復習で間違えた問題がここに表示されます。</string>
     <string name="mistakes_empty_fixed">練習で克服した間違いがここに表示されます。</string>

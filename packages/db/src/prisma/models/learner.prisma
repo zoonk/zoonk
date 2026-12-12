@@ -97,6 +97,23 @@ model Attempt {
   @@map("attempts")
 }
 
+model MistakePracticeRound {
+  id            String    @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scope         String
+  localDate     DateTime  @map("local_date") @db.Date
+  mistakeIds    String[]  @map("mistake_ids") @db.Uuid
+  seenLessonIds String[]  @default([]) @map("seen_lesson_ids") @db.Uuid
+  steps         Json      @default("[]")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  endedAt       DateTime? @map("ended_at")
+
+  @@id([userId, id])
+  @@unique([userId, scope], map: "mistake_practice_one_open", where: raw("ended_at IS NULL"))
+  @@map("mistake_practice_rounds")
+}
+
 /// `snapshot` keeps the question and answer as text, so the entry outlives content changes.
 model Mistake {
   id        String        @id @default(dbgenerated("uuidv7()")) @db.Uuid

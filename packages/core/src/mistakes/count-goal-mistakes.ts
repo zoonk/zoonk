@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
+import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { getScopeSkillIds } from "./_utils/mistake-scope";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
@@ -21,7 +22,6 @@ async function loadGoalScope(goalId: string) {
 
 type ScopeFailure = Exclude<Awaited<ReturnType<typeof loadGoalScope>>, { status: "ready" }>;
 
-/** Open counts unavailable practice too, not only mistakes currently ready to drill. */
 export async function countGoalMistakes(input: {
   goalId: string;
 }): Promise<ScopeFailure | { fixed: number; open: number; status: "ready" }> {
@@ -33,18 +33,17 @@ export async function countGoalMistakes(input: {
     return scope;
   }
 
-  const groups = await prisma.mistake.groupBy({
-    _count: { id: true },
-    by: ["status"],
-    where: {
-      ...visibleMistakeWhere,
-      userId: scope.userId,
-      ...(scope.skillIds ? { skillId: { in: scope.skillIds } } : {}),
-    },
-  });
+  const [fixed, open] = await Promise.all([
+    prisma.mistake.count({
+      where: {
+        ...visibleMistakeWhere,
+        status: "fixed",
+        userId: scope.userId,
+        ...(scope.skillIds ? { skillId: { in: scope.skillIds } } : {}),
+      },
+    }),
+    readPracticeMistakes(scope.userId, input.goalId),
+  ]);
 
-  const count = (status: "fixed" | "open") =>
-    groups.find((group) => group.status === status)?._count.id ?? 0;
-
-  return { fixed: count("fixed"), open: count("open"), status: "ready" };
+  return { fixed, open: open.length, status: "ready" };
 }

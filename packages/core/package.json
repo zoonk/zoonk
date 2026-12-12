@@ -674,6 +674,7 @@
     "./mind-maps/standalone-map-admission": "./src/mind-maps/standalone-map-admission.ts",
     "./mind-maps/standalone-map-generation": "./src/mind-maps/standalone-map-generation.ts",
     "./mind-maps/standalone-map-requests": "./src/mind-maps/standalone-map-requests.ts",
+    "./mistakes/acknowledge-mistake-ideas": "./src/mistakes/acknowledge-mistake-ideas.ts",
     "./mistakes/answer-mistake-practice": "./src/mistakes/answer-mistake-practice.ts",
     "./mistakes/contract": "./src/mistakes/contract.ts",
     "./mistakes/count-goal-mistakes": "./src/mistakes/count-goal-mistakes.ts",

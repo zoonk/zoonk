@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { useExtracted } from "next-intl";
+import { type Dispatch, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { type SpokenTakeRequests, useSpokenDisputes } from "../speech/spoken-dispute";
 import { type AnswerSender, getSentDurationMs } from "./drill/drill-types";
 import {
   type MistakePracticeAnswer,
   type MistakePracticeFeedback,
   type MistakePracticeSummary,
+  type PracticeAction,
   type PracticeAnswer,
-  type PracticeEntry,
+  type PracticeBatch,
   type SentPracticeAnswer,
   createPracticeState,
   practiceReducer,
@@ -27,9 +30,13 @@ export type MistakePracticeActions = {
   record?: RecordMistakeAction;
   /** "I said it right" on a wrong spoken replay, and sending that take. */
   spokenTakes?: SpokenTakeRequests;
-  again: () => Promise<PracticeEntry[] | null>;
-  answer: (answer: MistakePracticeAnswer) => Promise<MistakePracticeFeedback>;
-  finish: (run: { answerIds: string[] }) => Promise<MistakePracticeSummary | null>;
+  acknowledgeIdeas: (input: { mistakeId: string; roundId: string }) => Promise<unknown>;
+  again: () => Promise<PracticeBatch | null>;
+  answer: (answer: MistakePracticeAnswer) => Promise<MistakePracticeFeedback | "stale">;
+  finish: (run: {
+    answerIds: string[];
+    roundId: string;
+  }) => Promise<MistakePracticeSummary | "stale" | null>;
 };
 
 /** Records a take once the run's disputes still on their way have landed. */
@@ -43,21 +50,143 @@ function afterDisputes(
   };
 }
 
+type LoadBatch = { actions: MistakePracticeActions; replaceBatch: (next: PracticeBatch) => void };
+
+function usePracticeAgain({ actions, replaceBatch }: LoadBatch) {
+  const [again, setAgain] = useState<"failed" | "idle" | "loading">("idle");
+
+  const practiceAgain = async () => {
+    setAgain("loading");
+    const next = await actions.again().catch(() => null);
+
+    if (!next) {
+      setAgain("failed");
+      return;
+    }
+
+    setAgain("idle");
+    replaceBatch(next);
+  };
+
+  return { failed: again === "failed", loading: again === "loading", start: practiceAgain };
+}
+
+function usePracticeFinish({
+  actions,
+  dayBlock,
+  dispatch,
+  disputes,
+  replaceBatch,
+  state,
+}: LoadBatch & {
+  dayBlock: boolean;
+  dispatch: Dispatch<PracticeAction>;
+  disputes: ReturnType<typeof useSpokenDisputes>;
+  state: ReturnType<typeof createPracticeState>;
+}) {
+  const finish = useEffectEvent(async () => {
+    if (state.steps.length === 0 && !dayBlock) {
+      dispatch({ summary: null, type: "ended" });
+      return;
+    }
+
+    await disputes.settled();
+
+    const summary = await actions
+      .finish({ answerIds: state.answerIds, roundId: state.roundId })
+      .catch(() => null);
+
+    if (summary === "stale") {
+      const next = await actions.again().catch(() => null);
+
+      if (
+        next &&
+        (next.practice.length > 0 ||
+          next.progress.length > state.index ||
+          (!dayBlock && next.progress.length === 0))
+      ) {
+        replaceBatch(next);
+      } else {
+        dispatch({ type: "finishFailed" });
+      }
+
+      return;
+    }
+
+    dispatch(summary ? { summary, type: "ended" } : { type: "finishFailed" });
+  });
+
+  useEffect(() => {
+    if (state.phase.kind === "ending") {
+      void finish();
+    }
+  }, [state.phase]);
+}
+
+type Attempt = { answer: string; id: string; index: number };
+
+function practiceAttempt({
+  answer,
+  index,
+  previous,
+}: {
+  answer: PracticeAnswer;
+  index: number;
+  previous: Attempt | null;
+}): Attempt {
+  const value = JSON.stringify(answer);
+
+  return previous?.index === index && previous.answer === value
+    ? previous
+    : { answer: value, id: crypto.randomUUID(), index };
+}
+
+function usePracticeRefresh({
+  actions,
+  dispatch,
+  replaceBatch,
+  staleRef,
+  state,
+}: LoadBatch & {
+  dispatch: Dispatch<PracticeAction>;
+  staleRef: { current: boolean };
+  state: ReturnType<typeof createPracticeState>;
+}) {
+  const t = useExtracted();
+
+  return async function refresh() {
+    staleRef.current = true;
+    const next = await actions.again().catch(() => null);
+
+    if (!next) {
+      dispatch({ type: "answerFailed" });
+      return;
+    }
+
+    if (next.roundId === state.roundId && next.progress.length > state.index) {
+      showSuccessToast(t("You already answered this question."));
+    }
+
+    replaceBatch(next);
+  };
+}
+
 /** A day's block (`dayBlock`) is over only once its finish is acknowledged: it completes Today's row. */
 export function useMistakePractice({
   actions,
   dayBlock,
-  practice,
+  batch,
 }: {
   actions: MistakePracticeActions;
   dayBlock: boolean;
-  practice: PracticeEntry[];
+  batch: PracticeBatch;
 }) {
-  const [state, dispatch] = useReducer(practiceReducer, practice, createPracticeState);
-  const { steps } = state;
+  const [state, dispatch] = useReducer(practiceReducer, batch, createPracticeState);
+  const { steps, roundId } = state;
   const step = steps[state.index];
   const shownAt = useRef(0);
   const disputes = useSpokenDisputes();
+  const staleRef = useRef(false);
 
   // Each answer counts the run's earlier takes, so a dispute still on its way lands first.
   const recording = usePracticeRecording({
@@ -65,60 +194,61 @@ export function useMistakePractice({
     dispatch,
     elapsedMs: () => Date.now() - shownAt.current,
     index: state.index,
+    onStale: () => void refresh(),
     record: actions.record && afterDisputes(disputes, actions.record),
+    roundId,
     step,
   });
 
-  const attempt = useRef<{ answer: string; id: string; index: number } | null>(null);
-  const [again, setAgain] = useState<"failed" | "idle" | "loading">("idle");
+  const attempt = useRef<Attempt | null>(null);
 
   useEffect(() => {
     shownAt.current = Date.now();
   }, []);
 
-  const finish = useEffectEvent(async () => {
-    await disputes.settled();
+  function replaceBatch(next: PracticeBatch) {
+    attempt.current = null;
+    staleRef.current = false;
+    recording.reset();
+    shownAt.current = Date.now();
+    dispatch({ ...next, type: "loaded" });
+  }
 
-    // Elsewhere a count that didn't get through still ends the run: each answer counted as it came.
-    const summary = await actions.finish({ answerIds: state.answerIds }).catch(() => null);
-    dispatch(summary || !dayBlock ? { summary, type: "ended" } : { type: "finishFailed" });
-  });
+  const refresh = usePracticeRefresh({ actions, dispatch, replaceBatch, staleRef, state });
 
-  useEffect(() => {
-    if (state.phase.kind === "ending") {
-      void finish();
-    }
-  }, [state.phase.kind]);
+  usePracticeFinish({ actions, dayBlock, dispatch, disputes, replaceBatch, state });
 
   const send = async ({ answer, durationMs }: SentPracticeAnswer) => {
     if (!step) {
       return;
     }
 
-    if (
-      attempt.current?.index !== state.index ||
-      attempt.current.answer !== JSON.stringify(answer)
-    ) {
-      attempt.current = {
-        answer: JSON.stringify(answer),
-        id: crypto.randomUUID(),
-        index: state.index,
-      };
+    if (staleRef.current) {
+      await refresh();
+      return;
     }
 
+    const sent = practiceAttempt({ answer, index: state.index, previous: attempt.current });
+    attempt.current = sent;
     await disputes.settled();
 
     const feedback = await actions
       .answer(
         toPracticeAnswer({
           answer,
-          attemptId: attempt.current.id,
+          attemptId: sent.id,
           durationMs,
+          roundId,
           runAnswerIds: state.answerIds,
           step,
         }),
       )
       .catch(() => null);
+
+    if (feedback === "stale") {
+      await refresh();
+      return;
+    }
 
     if (!feedback) {
       dispatch({ type: "answerFailed" });
@@ -163,24 +293,8 @@ export function useMistakePractice({
     });
   };
 
-  const practiceAgain = async () => {
-    setAgain("loading");
-    const batch = await actions.again().catch(() => null);
-
-    if (!batch) {
-      setAgain("failed");
-      return;
-    }
-
-    attempt.current = null;
-    recording.reset();
-    shownAt.current = Date.now();
-    setAgain("idle");
-    dispatch({ practice: batch, type: "again" });
-  };
-
   return {
-    again: { failed: again === "failed", loading: again === "loading", start: practiceAgain },
+    again: usePracticeAgain({ actions, replaceBatch }),
     check: (answer: PracticeAnswer) => check(answer, "check"),
     dispute,
     end: () => dispatch({ type: "end" }),
@@ -196,7 +310,7 @@ export function useMistakePractice({
       if (state.phase.kind === "answerFailed") {
         dispatch({ type: "retry" });
 
-        if (!recording.retry()) {
+        if (staleRef.current || !recording.retry()) {
           void send(state.phase);
         }
       }
@@ -209,6 +323,13 @@ export function useMistakePractice({
     start: () => {
       shownAt.current = Date.now();
       dispatch({ type: "start" });
+
+      if (step) {
+        // A failed acknowledgment can only bring the ideas back on the next visit.
+        void actions
+          .acknowledgeIdeas({ mistakeId: step.entry.mistakeId, roundId })
+          .catch(() => null);
+      }
     },
     state,
     step,

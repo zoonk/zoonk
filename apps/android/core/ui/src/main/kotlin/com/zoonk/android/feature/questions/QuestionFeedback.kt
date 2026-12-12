@@ -149,7 +149,7 @@ fun QuestionExplain(
 fun MistakeNote(feedback: AnswerFeedback) {
     val text =
         when {
-            feedback.fixedCount > 1 -> pluralStringResource(R.plurals.questions_mistakes_fixed, feedback.fixedCount, feedback.fixedCount)
+            feedback.fixedCount > 1 -> pluralStringResource(R.plurals.story_mistakes_fixed, feedback.fixedCount, feedback.fixedCount)
             feedback.requiresLaterDay -> stringResource(R.string.mistakes_practice_later_day)
             else -> return
         }

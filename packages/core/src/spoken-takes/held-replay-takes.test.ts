@@ -8,6 +8,7 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { assert, describe, expect, it, vi } from "vitest";
 import { finishMistakePractice } from "../mistakes/finish-mistake-practice";
+import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { SENTENCE, TIME_ZONE, sayInReplay, spokenMistake } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
 import { countAbandonedSpokenTakes } from "./spoken-take-sweeps";
@@ -61,9 +62,12 @@ describe("held replay takes", () => {
     const user = await userFixture();
     const [first, second] = await Promise.all([spokenMistake(user.id), spokenMistake(user.id)]);
 
+    const roundId = crypto.randomUUID();
+
     const preceding = await sayInReplay({
       heard: MISSED,
       mistakeId: first.mistake.id,
+      roundId,
       stepId: first.step.id,
     });
 
@@ -71,6 +75,7 @@ describe("held replay takes", () => {
       answerIds: [preceding.attemptId],
       heard: MISSED,
       mistakeId: second.mistake.id,
+      roundId,
       stepId: second.step.id,
     });
 
@@ -80,6 +85,17 @@ describe("held replay takes", () => {
 
     await expect(disputeSpokenTake({ takeId: current.attemptId })).resolves.toMatchObject({
       status: "disputed",
+    });
+
+    await expect(
+      getMistakePractice({ includeAllFormats: true, timeZone: TIME_ZONE }),
+    ).resolves.toMatchObject({
+      practice: [],
+      progress: [
+        { answerId: preceding.attemptId, disputed: false, verdict: "wrong" },
+        { answerId: current.attemptId, disputed: true, verdict: "read" },
+      ],
+      roundId,
     });
 
     await expect(
