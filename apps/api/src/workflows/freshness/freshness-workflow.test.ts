@@ -655,7 +655,7 @@ describe(freshnessWorkflow, () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("reads a notice again with the saved text of a PDF annex whose kept copy is missing", async () => {
+  it("reads a notice again with the saved text of a PDF annex with no kept copy when its publisher is down", async () => {
     const { annex, blueprint, extraction } = await examWithLearner();
     usePdfCopyStore();
     const kept = await markAsOlderPdfAnnex(annex);
@@ -681,8 +681,50 @@ describe(freshnessWorkflow, () => {
       file: null,
       text: OLD_PDF_ANNEX_TEXT,
     });
+  });
 
-    expect(fetch).not.toHaveBeenCalled();
+  it("downloads again a PDF annex stored before its bytes were kept, so its stacked counts read apart", async () => {
+    const { annex, blueprint, extraction } = await examWithLearner();
+    usePdfCopyStore();
+
+    const bytes = await readFile(
+      new URL(
+        "../../../../../packages/core/src/library/sources/_test-fixtures/stacked-counts.pdf",
+        import.meta.url,
+      ),
+    );
+
+    await markAsOlderPdfAnnex(annex);
+
+    vi.mocked(fetch)
+      .mockClear()
+      .mockImplementation(
+        async () => new PageResponse(bytes, { headers: { "content-type": PDF_CONTENT_TYPE } }),
+      );
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
+      data: withExamDate({ extraction, line: OLD_DATE_LINE }),
+    });
+
+    await expect(readNoticeAgainWorkflow({ examBlueprintId: blueprint.id })).resolves.toStrictEqual(
+      { status: "read" },
+    );
+
+    const saved = await prisma.source.findUniqueOrThrow({ where: { id: annex.id } });
+
+    expect(saved).toMatchObject({
+      extractedText: expect.stringContaining("| Physics Chemistry Biology | 14 13 13 |"),
+      readVersion: SOURCE_READ_VERSION,
+    });
+
+    await expect(
+      get(`public-sources/${annex.id}/${saved.contentHash}`, { access: "private" }),
+    ).resolves.toBeTruthy();
+
+    expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0].documents[1]).toMatchObject({
+      text: expect.stringContaining("| Physics Chemistry Biology | 14 13 13 |"),
+    });
   });
 
   it("searches for the next notice once the stored edition passed, and proposes its exam day to the learners preparing for it", async () => {
