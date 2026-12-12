@@ -1,4 +1,3 @@
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -15,13 +14,10 @@ export default async function LevelPage() {
   const t = await getExtracted();
 
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(stats)/level/page.tsx" />
-      <StatsPage title={t("Level")}>
-        <Suspense fallback={<LevelContentSkeleton />}>
-          <LevelContent />
-        </Suspense>
-      </StatsPage>
-    </>
+    <StatsPage title={t("Level")}>
+      <Suspense fallback={<LevelContentSkeleton />}>
+        <LevelContent />
+      </Suspense>
+    </StatsPage>
   );
 }

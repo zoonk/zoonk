@@ -14,12 +14,11 @@ import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
 import { TimeZoneCookieScript } from "@zoonk/ui/components/time-zone-cookie-script";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
-import { PageStyles, PageStylesRoot } from "@zoonk/ui/page-styles/page-styles-root";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { type Metadata, type Viewport } from "next";
 import { lang } from "next/root-params";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { type ReactNode, Suspense } from "react";
+import { Suspense } from "react";
 import { AccountDeletedToast } from "./account-deleted-toast";
 import { AppAnalytics } from "./app-analytics";
 import { AppCommandPalette } from "./app-command-palette";
@@ -29,7 +28,7 @@ import { LearnerSummarySync } from "./learner-summary-sync";
 import { PaletteRequestReset } from "./palette-request-reset";
 import { SignedInHintScript } from "./signed-in-hint-script";
 import { UsageNoticeScript } from "./usage-notice-script";
-import "#dev-styles";
+import "../globals.css";
 
 export const ensureStatic = "shell";
 
@@ -131,20 +130,6 @@ function AppCommandPaletteSlot() {
   );
 }
 
-function ShellProviders({ children }: { children: ReactNode }) {
-  return (
-    <NuqsAdapter>
-      <ClientMessagesProvider scope="shell">
-        <MainFeedbackProvider>
-          <MainSpeechProvider>{children}</MainSpeechProvider>
-          <AppCommandPaletteSlot />
-          <AccountDeletedToast />
-        </MainFeedbackProvider>
-      </ClientMessagesProvider>
-    </NuqsAdapter>
-  );
-}
-
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await lang();
 
@@ -161,20 +146,25 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <HeldPressScript />
       </head>
       <body className="font-sans antialiased">
-        <PageStylesRoot>
-          <PageStyles file="[lang]/layout.tsx" />
-          {/* First, so the toast region listens before any page's first effects add a toast (the
-              confirmation of a deleted account, shown as the home page loads). */}
-          <Toaster />
-          <ShellProviders>{children}</ShellProviders>
-          <AuthChangeReload />
-          <HeldPressCommit />
-          <Suspense fallback={null}>
-            <LearnerSummarySync />
-            <RefreshStalePages />
-          </Suspense>
-          <AppAnalytics locale={locale} />
-        </PageStylesRoot>
+        {/* First, so the toast region listens before any page's first effects add a toast (the
+            confirmation of a deleted account, shown as the home page loads). */}
+        <Toaster />
+        <NuqsAdapter>
+          <ClientMessagesProvider scope="shell">
+            <MainFeedbackProvider>
+              <MainSpeechProvider>{children}</MainSpeechProvider>
+              <AppCommandPaletteSlot />
+              <AccountDeletedToast />
+            </MainFeedbackProvider>
+          </ClientMessagesProvider>
+        </NuqsAdapter>
+        <AuthChangeReload />
+        <HeldPressCommit />
+        <Suspense fallback={null}>
+          <LearnerSummarySync />
+          <RefreshStalePages />
+        </Suspense>
+        <AppAnalytics locale={locale} />
       </body>
     </html>
   );

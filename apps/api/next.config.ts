@@ -3,20 +3,17 @@ import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
-import { pageStylesAliases, writePageStyles } from "@zoonk/ui/page-styles/build";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { AUTH_LOGIN_EXPIRED_ERROR } from "@zoonk/utils/origin";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { withWorkflow } from "workflow/next";
 import { E2E_MAIN_APP_URL } from "./e2e/main-app-url";
 import { AUTH_BASE_PATH } from "./src/lib/auth-base-path";
 
 const isE2E = process.env.E2E_TESTING === "true";
-const FULL_SHEET = "./src/app/globals.css";
 const catalogs = getBuildCatalogs({ app: "api", e2e: isE2E });
 
 const AUTH_PAGE = "/auth/:page(login|otp|setup|untrusted-origin)";
@@ -147,7 +144,6 @@ const nextConfig: NextConfig = {
       ...databaseUrlAlias(),
       "@zoonk/ai/_utils/no-ai-spend-gateway-fetch": "./src/lib/no-ai-spend-gateway-fetch.ts",
       ...e2eAliases,
-      ...pageStylesAliases({ dev: process.env.NODE_ENV === "development", fullSheet: FULL_SHEET }),
     },
     rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
   },
@@ -175,7 +171,7 @@ const withNextIntl = createNextIntlPlugin({
   },
 });
 
-const config = withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
+export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",
@@ -183,19 +179,3 @@ const config = withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
   silent: true,
   widenClientFileUpload: true,
 });
-
-/** A build first writes each page's own stylesheet, so a hard load blocks only on what that page draws. */
-export default async function apiConfig(...args: Parameters<typeof config>) {
-  const [phase] = args;
-
-  if (phase === PHASE_PRODUCTION_BUILD) {
-    await writePageStyles({
-      appRoot: import.meta.dirname,
-      fullSheet: FULL_SHEET,
-      theme: "./src/app/theme.css",
-    });
-  }
-
-  // `withWorkflow` returns the config as a function of the phase.
-  return config(...args);
-}

@@ -2,7 +2,6 @@ import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { OTP, OTPDescriptionSkeleton, OTPFormSkeleton } from "@/components/otp";
 import { getAuthPageLocale } from "@/i18n/page-locale";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -71,23 +70,20 @@ export default async function OTPPage({ searchParams }: OTPPageProps) {
   const appUrl = searchParams.then((params) => getReturnAppUrl(readRedirectTo(params.redirectTo)));
 
   return (
-    <>
-      <PageStyles file="auth/[locale]/otp/page.tsx" />
-      <AuthFrame appUrl={appUrl}>
-        <OTP>
-          <AuthHeader>
-            <AuthTitle>{t("Check your email")}</AuthTitle>
+    <AuthFrame appUrl={appUrl}>
+      <OTP>
+        <AuthHeader>
+          <AuthTitle>{t("Check your email")}</AuthTitle>
 
-            <Suspense fallback={<OTPDescriptionSkeleton />}>
-              <CodeSentTo searchParams={searchParams} />
-            </Suspense>
-          </AuthHeader>
-
-          <Suspense fallback={<OTPFormSkeleton />}>
-            <CodeForm locale={locale} searchParams={searchParams} />
+          <Suspense fallback={<OTPDescriptionSkeleton />}>
+            <CodeSentTo searchParams={searchParams} />
           </Suspense>
-        </OTP>
-      </AuthFrame>
-    </>
+        </AuthHeader>
+
+        <Suspense fallback={<OTPFormSkeleton />}>
+          <CodeForm locale={locale} searchParams={searchParams} />
+        </Suspense>
+      </OTP>
+    </AuthFrame>
   );
 }

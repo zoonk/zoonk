@@ -103,7 +103,7 @@
     "import/no-relative-parent-imports": "off",
     "import/no-unassigned-import": [
       "error",
-      { "allow": ["**/*.css", "#dev-styles", "server-only", "@zoonk/testing/statement-counter"] }
+      { "allow": ["**/*.css", "server-only", "@zoonk/testing/statement-counter"] }
     ],
     "import/prefer-default-export": "off",
     "jest/max-expects": "off",

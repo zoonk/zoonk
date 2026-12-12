@@ -3,7 +3,6 @@ import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { redirect } from "@/i18n/navigation";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -81,11 +80,8 @@ async function MockChooserSkeleton() {
 
 export default function MockChooserPage() {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(learn)/mock/new/page.tsx" />
-      <Suspense fallback={<MockChooserSkeleton />}>
-        <MockChooserContent />
-      </Suspense>
-    </>
+    <Suspense fallback={<MockChooserSkeleton />}>
+      <MockChooserContent />
+    </Suspense>
   );
 }

@@ -56,6 +56,3 @@ messages/*.d.json.ts
 # workflow
 */.well-known/workflow
 /.swc
-
-# Each page's stylesheet, written by a build
-/.page-styles/

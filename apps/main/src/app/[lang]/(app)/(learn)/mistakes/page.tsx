@@ -6,7 +6,6 @@ import { mistakeListInputSchema } from "@zoonk/core/mistakes/contract";
 import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
 import { MistakesNotebookBar } from "@zoonk/learn/mistakes/mistakes-notebook";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -101,11 +100,8 @@ async function NotebookSkeleton() {
 
 export default function MistakesPage({ searchParams }: Props) {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(learn)/mistakes/page.tsx" />
-      <Suspense fallback={<NotebookSkeleton />}>
-        <MistakesBody searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<NotebookSkeleton />}>
+      <MistakesBody searchParams={searchParams} />
+    </Suspense>
   );
 }

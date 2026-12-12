@@ -103,7 +103,7 @@ jobs:
       - name: Run knip
         run: pnpm knip && pnpm knip --production
 
-      - name: Check each page blocks only on its own styles
+      - name: Check app stylesheet sources and sizes
         run: pnpm perf:styles
 
       - name: Check release posts announce only what production has

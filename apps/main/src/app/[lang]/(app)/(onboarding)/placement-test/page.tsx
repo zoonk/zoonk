@@ -6,7 +6,6 @@ import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -68,17 +67,14 @@ async function PlacementTestContent() {
 
 export default function PlacementTestPage() {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(onboarding)/placement-test/page.tsx" />
-      <Suspense
-        fallback={
-          <OnboardingPage backHref="/plan">
-            <FocusTestSkeleton />
-          </OnboardingPage>
-        }
-      >
-        <PlacementTestContent />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <OnboardingPage backHref="/plan">
+          <FocusTestSkeleton />
+        </OnboardingPage>
+      }
+    >
+      <PlacementTestContent />
+    </Suspense>
   );
 }

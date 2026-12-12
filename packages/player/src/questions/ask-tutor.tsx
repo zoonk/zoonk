@@ -12,7 +12,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { type TutorIdentity, useTutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { withFullStyles } from "@zoonk/ui/page-styles/full-styles";
 import { useExtracted } from "next-intl";
 import { createContext, use, useMemo, useState } from "react";
 import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
@@ -29,7 +28,7 @@ type ScreenKind = Exclude<LessonQuestionScreenKind, "call" | "plan">;
 
 type ScreenTarget = Extract<TutorTarget, { kind: ScreenKind }>;
 
-const questionPanel = createOnDemand(withFullStyles(() => import("./lesson-question-panel")));
+const questionPanel = createOnDemand(() => import("./lesson-question-panel"));
 
 function preloadDrawer() {
   void questionPanel.load();

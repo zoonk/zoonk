@@ -13,9 +13,7 @@ Shared styles for all our applications.
 @source "../../../../packages/ui/src";
 ```
 
-## Each page's own sheet
-
-A first visit waits for every stylesheet in the head, so a page must not block on other screens' styles. An app whose pages draw different screens (Main, and the API's sign-in pages) renders `PageStylesRoot` (`../page-styles/page-styles-root.tsx`) in its root layout, and each page renders `<PageStyles file="<its path under src/app>" />` in its shell, outside any `Suspense`. Its build writes a sheet per page from the files the page imports; a hard load blocks only on that one, and every screen's sheet loads right behind it for the pages and parts that come later. An `import()` that only loads code for a later tap (a dialog, a menu, a preload) is wrapped in `withFullStyles(() => import("…"))` (`../page-styles/full-styles.ts`): the page's sheet leaves it out, and it settles once every screen's sheet is in. `next dev` links the full sheet as usual. `pnpm perf:styles` checks every app's sheets, and with `--built` what each document of a build blocks on and preloads.
+Import the app stylesheet once in its root layout. `pnpm perf:styles` checks the sources and gzipped size of each app’s CSS. With `--built <app>` it checks the CSS and font preloads in the built pages, including HTTP preload hints.
 
 ## Themes
 

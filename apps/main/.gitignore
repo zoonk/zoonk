@@ -37,6 +37,3 @@ yarn-error.log*
 messages/*.d.json.ts
 
 .env.sentry-build-plugin
-
-# Each page's stylesheet, written by a build
-/.page-styles/

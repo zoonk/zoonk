@@ -14,7 +14,6 @@ import { toMindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
 import { DetailHero, DetailHeroText } from "@zoonk/ui/components/detail";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -126,11 +125,8 @@ async function MindMapsSkeleton() {
 
 export default function MindMapsPage() {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(learn)/mind-maps/page.tsx" />
-      <Suspense fallback={<MindMapsSkeleton />}>
-        <MindMapsBody />
-      </Suspense>
-    </>
+    <Suspense fallback={<MindMapsSkeleton />}>
+      <MindMapsBody />
+    </Suspense>
   );
 }

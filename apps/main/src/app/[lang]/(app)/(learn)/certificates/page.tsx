@@ -12,7 +12,6 @@ import {
 } from "@zoonk/learn/certificates/certificates-screen";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getCertificateLinks } from "@zoonk/utils/certificate-links";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { type Metadata } from "next";
@@ -115,11 +114,8 @@ function CertificatesSkeleton() {
 
 export default function CertificatesPage() {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(learn)/certificates/page.tsx" />
-      <Suspense fallback={<CertificatesSkeleton />}>
-        <CertificatesContent />
-      </Suspense>
-    </>
+    <Suspense fallback={<CertificatesSkeleton />}>
+      <CertificatesContent />
+    </Suspense>
   );
 }

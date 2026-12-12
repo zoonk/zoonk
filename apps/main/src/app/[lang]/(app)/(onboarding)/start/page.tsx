@@ -3,7 +3,6 @@ import { redirect } from "@/i18n/navigation";
 import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartEntrySkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -76,19 +75,16 @@ export default function StartPage(props: PageProps<"/[lang]/start">) {
   // The skeleton follows the address (a goal on its way shows the wait's shape), which the
   // prerendered page doesn't know: there it's the first screen's.
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(onboarding)/start/page.tsx" />
-      <Suspense
-        fallback={
-          <OnboardingPage backHref="/today">
-            <Suspense fallback={<StartEntrySkeleton />}>
-              <StartSkeleton />
-            </Suspense>
-          </OnboardingPage>
-        }
-      >
-        <StartContent {...props} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <OnboardingPage backHref="/today">
+          <Suspense fallback={<StartEntrySkeleton />}>
+            <StartSkeleton />
+          </Suspense>
+        </OnboardingPage>
+      }
+    >
+      <StartContent {...props} />
+    </Suspense>
   );
 }

@@ -7,7 +7,6 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { getExplanation } from "@zoonk/core/view-models/explain/get-explanation";
 import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -74,11 +73,8 @@ function ExplainSkeleton() {
 
 export default function ExplainPage(props: Props) {
   return (
-    <>
-      <PageStyles file="[lang]/explain/[goalId]/page.tsx" />
-      <Suspense fallback={<ExplainSkeleton />}>
-        <ExplainContent {...props} />
-      </Suspense>
-    </>
+    <Suspense fallback={<ExplainSkeleton />}>
+      <ExplainContent {...props} />
+    </Suspense>
   );
 }

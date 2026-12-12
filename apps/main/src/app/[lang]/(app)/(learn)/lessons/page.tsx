@@ -4,7 +4,6 @@ import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { listCurrentUserCompletedLessons } from "@zoonk/core/completed-lessons/list-current-user-completed-lessons";
 import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list-saved-lessons";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -90,11 +89,8 @@ async function LessonsSkeleton() {
 
 export default function LessonsPage() {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(learn)/lessons/page.tsx" />
-      <Suspense fallback={<LessonsSkeleton />}>
-        <LessonsBody />
-      </Suspense>
-    </>
+    <Suspense fallback={<LessonsSkeleton />}>
+      <LessonsBody />
+    </Suspense>
   );
 }

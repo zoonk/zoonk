@@ -10,7 +10,6 @@ import { mistakePracticeInputSchema } from "@zoonk/core/mistakes/contract";
 import { getMistakePractice } from "@zoonk/core/mistakes/get-mistake-practice";
 import { getSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -137,13 +136,10 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
 
 export default function MistakePracticePage({ searchParams }: Props) {
   return (
-    <>
-      <PageStyles file="[lang]/mistakes/practice/page.tsx" />
-      <MainLearnProvider>
-        <Suspense fallback={<PracticeSkeleton />}>
-          <PracticeBody searchParams={searchParams} />
-        </Suspense>
-      </MainLearnProvider>
-    </>
+    <MainLearnProvider>
+      <Suspense fallback={<PracticeSkeleton />}>
+        <PracticeBody searchParams={searchParams} />
+      </Suspense>
+    </MainLearnProvider>
   );
 }

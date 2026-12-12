@@ -1,6 +1,5 @@
 import { ColumnScreen } from "@/components/public/column-screen";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -20,13 +19,10 @@ async function UnsubscribeContent({ searchParams }: Props) {
 
 export default function UnsubscribePage(props: Props) {
   return (
-    <>
-      <PageStyles file="[lang]/study-reminders/unsubscribe/page.tsx" />
-      <ColumnScreen width="message">
-        <Suspense fallback={<Skeleton className="mx-auto h-48 w-full max-w-sm rounded-xl" />}>
-          <UnsubscribeContent {...props} />
-        </Suspense>
-      </ColumnScreen>
-    </>
+    <ColumnScreen width="message">
+      <Suspense fallback={<Skeleton className="mx-auto h-48 w-full max-w-sm rounded-xl" />}>
+        <UnsubscribeContent {...props} />
+      </Suspense>
+    </ColumnScreen>
   );
 }

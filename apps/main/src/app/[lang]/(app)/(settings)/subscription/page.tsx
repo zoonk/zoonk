@@ -1,7 +1,6 @@
 import { PlusPricingSkeleton, getPlusPricingMetadata } from "@/components/pricing/plus-pricing";
 import { Page } from "@zoonk/learn/_components/page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { SubscriptionPlans } from "./subscription-plans";
@@ -22,11 +21,8 @@ function SubscriptionSkeleton() {
 
 export default function Subscription({ searchParams }: PageProps<"/[lang]/subscription">) {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(settings)/subscription/page.tsx" />
-      <Suspense fallback={<SubscriptionSkeleton />}>
-        <SubscriptionPlans searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<SubscriptionSkeleton />}>
+      <SubscriptionPlans searchParams={searchParams} />
+    </Suspense>
   );
 }

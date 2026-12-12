@@ -1,179 +1,72 @@
-/* oxlint-disable no-console -- This CLI prints its result for CI. */
-import { mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { execFileSync } from "node:child_process";
+import { globSync, readFileSync } from "node:fs";
+import { dirname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import {
-  findMarkers,
-  planPageStyles,
-  sheetEntry,
-} from "../../packages/ui/src/page-styles/build.ts";
-import { compileSheets } from "../../packages/ui/src/page-styles/compile.ts";
+import { gzipSync } from "node:zlib";
 import { builtDocumentProblems } from "./styles-built.mts";
-import {
-  BLOCKING_CSS_BUDGET,
-  ROOT,
-  UNBUDGETED_APPS,
-  foreignSources,
-  gzipBytes,
-  kilobytes,
-  nextApps,
-  outOfOrder,
-  unscannedSheets,
-} from "./styles.mts";
+import { budgetProblems, sourceProblems } from "./styles.mts";
 
-const USAGE = `Usage: pnpm perf:styles [--built <app> --dist <folder>]
+const { values } = parseArgs({ options: { built: { type: "string" }, dist: { type: "string" } } });
 
-With no options, checks every Next app without a build: no app's stylesheet scans another app's
-files, and each sheet a page blocks on stays under ${kilobytes(BLOCKING_CSS_BUDGET)} gzipped, in the
-order of the app's full sheet. With --built, checks what each prerendered document of that build
-blocks on and preloads.`;
+const root = resolve(import.meta.dirname, "../..");
 
-const SHARED_THEME = join(ROOT, "packages/ui/src/styles/globals.css");
+const cli = join(
+  dirname(fileURLToPath(import.meta.resolve("@tailwindcss/cli/package.json"))),
+  "dist/index.mjs",
+);
 
-const { values } = parseArgs({
-  options: {
-    built: { type: "string" },
-    dist: { type: "string" },
-    help: { default: false, short: "h", type: "boolean" },
-  },
-});
+function checkSources() {
+  const problems = [];
+  const theme = readFileSync(join(root, "packages/ui/src/styles/globals.css"), "utf8");
 
-async function sharedThemeProblems() {
-  const theme = await readFile(SHARED_THEME, "utf8");
-  const scans = theme.includes("@source") || !theme.includes("source(none)");
-  const where = relative(ROOT, SHARED_THEME);
-
-  return scans
-    ? [
-        `${where} must import Tailwind with source(none) and scan nothing: each app lists its own sources.`,
-      ]
-    : [];
-}
-
-/** Whether a root layout of the app renders `PageStylesRoot`, so each page blocks only on its own sheet. */
-async function usesPageStyles(app: string) {
-  const appDir = join(ROOT, "apps", app, "src", "app");
-  const files = await readdir(appDir, { recursive: true });
-
-  const layouts = files.filter(
-    (file) => file.endsWith("layout.tsx") || file.endsWith("global-not-found.tsx"),
-  );
-
-  const texts = await Promise.all(layouts.map((file) => readFile(join(appDir, file), "utf8")));
-  return texts.some((text) => text.includes("<PageStylesRoot>"));
-}
-
-async function pageSheetProblems({ app, work }: { app: string; work: string }) {
-  const appRoot = join(ROOT, "apps", app);
-
-  const fullEntry = { entry: join(appRoot, "src/app/globals.css"), out: join(work, "full.css") };
-  const [full = ""] = await compileSheets({ appRoot, sheets: [fullEntry] });
-
-  const markers = findMarkers(join(appRoot, "src", "app")).filter((marker) => !marker.root);
-  const plans = await planPageStyles({ appRoot, fullSheet: "src/app/globals.css", markers });
-
-  const entries = plans.map((plan, index) => ({
-    entry: join(work, `${index}.css`),
-    file: plan.file,
-    out: join(work, `${index}.out.css`),
-    source: sheetEntry({
-      from: work,
-      sources: plan.sources,
-      theme: join(appRoot, "src/app/theme.css"),
-    }),
-  }));
-
-  await Promise.all(entries.map((sheet) => writeFile(sheet.entry, sheet.source)));
-  const compiled = await compileSheets({ appRoot, sheets: entries });
-  const sheets = entries.map((sheet, index) => ({ css: compiled[index] ?? "", file: sheet.file }));
-
-  return sheets.flatMap(({ css, file }) => {
-    const bytes = gzipBytes(css);
-    const misplaced = outOfOrder({ part: css, whole: full });
-    const where = `apps/${app}/src/app/${file}`;
-
-    return [
-      ...(bytes > BLOCKING_CSS_BUDGET
-        ? [
-            `${where} blocks on ${kilobytes(bytes)} of CSS, over ${kilobytes(BLOCKING_CSS_BUDGET)}: wrap an import() that only serves a later tap in withFullStyles(), or split what the page draws.`,
-          ]
-        : []),
-      ...(misplaced.length > 0
-        ? [
-            `${where}'s sheet orders ${misplaced.slice(0, 3).join(", ")} differently from the full sheet: page sheets must start from the full sheet's theme unchanged.`,
-          ]
-        : []),
-    ];
-  });
-}
-
-async function singleSheetProblems({ app, work }: { app: string; work: string }) {
-  if (UNBUDGETED_APPS.has(app)) {
-    return [];
+  if (theme.includes("@source") || !theme.includes('@import "tailwindcss" source(none)')) {
+    problems.push(
+      "The shared theme must use source(none). Each app declares its own Tailwind sources.",
+    );
   }
 
-  const appRoot = join(ROOT, "apps", app);
-  const sheet = { entry: join(appRoot, "src/app/globals.css"), out: join(work, `${app}.css`) };
-  const [css = ""] = await compileSheets({ appRoot, sheets: [sheet] });
+  const apps = new Set<string>();
 
-  const bytes = gzipBytes(css);
+  for (const where of globSync(["apps/*/src/**/*.css", "packages/*/src/**/*.css"], { cwd: root })) {
+    const sheet = join(root, where);
+    const text = readFileSync(sheet, "utf8").replaceAll(/\/\*[\s\S]*?\*\//gu, "");
+    const [folder, app] = where.split(sep);
+    const entry = text.includes("@zoonk/ui/styles/globals.css");
+    problems.push(...sourceProblems({ entry, text, where }));
 
-  return bytes > BLOCKING_CSS_BUDGET
-    ? [
-        `apps/${app} blocks every page on ${kilobytes(bytes)} of CSS, over ${kilobytes(BLOCKING_CSS_BUDGET)}: give its pages their own sheets with PageStylesRoot (packages/ui/src/page-styles).`,
-      ]
-    : [];
-}
+    if (entry && folder === "apps" && app) {
+      apps.add(app);
 
-async function appProblems(app: string) {
-  const work = await mkdtemp(join(tmpdir(), `styles-${app}-`));
-  const sources = await foreignSources(app);
+      const css = execFileSync(process.execPath, [cli, "-i", sheet, "--minify"], {
+        cwd: dirname(sheet),
+      });
 
-  const sheets = (await usesPageStyles(app))
-    ? await pageSheetProblems({ app, work })
-    : await singleSheetProblems({ app, work });
-
-  return [...sources, ...sheets];
-}
-
-async function main() {
-  if (values.help) {
-    console.log(USAGE);
-    return;
+      const bytes = gzipSync(css).length;
+      process.stdout.write(`${where} — ${bytes} bytes gzipped\n`);
+      problems.push(...budgetProblems({ app, css: bytes, fonts: [], where }));
+    }
   }
 
-  if (values.built) {
-    const problems = await builtDocumentProblems({
+  for (const config of globSync("apps/*/next.config.*", { cwd: root })) {
+    const app = config.split(sep)[1];
+
+    if (app && !apps.has(app)) {
+      problems.push(`${app} needs an app stylesheet importing @zoonk/ui/styles/globals.css.`);
+    }
+  }
+
+  return problems;
+}
+
+const problems = values.built
+  ? builtDocumentProblems({
       app: values.built,
-      dist: values.dist ?? join("apps", values.built, ".next"),
-      pageStyles: await usesPageStyles(values.built),
-    });
+      dist: values.dist ?? join(root, "apps", values.built, ".next"),
+    })
+  : checkSources();
 
-    report(problems);
-    return;
-  }
-
-  const apps = await nextApps();
-  const problems = [...(await sharedThemeProblems()), ...(await unscannedSheets())];
-
-  for (const app of apps) {
-    // oxlint-disable-next-line no-await-in-loop -- One app at a time keeps the compiles to a batch.
-    problems.push(...(await appProblems(app).catch((error: unknown) => [String(error)])));
-  }
-
-  console.log(`Checked the stylesheets of ${apps.join(", ")}.`);
-  report(problems);
-}
-
-function report(problems: string[]) {
-  if (problems.length === 0) {
-    console.log("Every page blocks only on its own styles.");
-    return;
-  }
-
-  console.error(problems.join("\n"));
+if (problems.length > 0) {
+  process.stderr.write(`${problems.slice(0, 10).join("\n")}\n`);
   process.exitCode = 1;
 }
-
-await main();

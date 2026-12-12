@@ -6,7 +6,6 @@ import { useEscapeClick } from "@zoonk/ui/hooks/use-keyboard";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
-import { withFullStyles } from "@zoonk/ui/page-styles/full-styles";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef, useState } from "react";
@@ -14,7 +13,7 @@ import { LearnLink } from "../learn-link";
 import { goBackTo, goBackToApp } from "../shell/app-history";
 import { type TaskExitConfirmation, type TaskExitDialog } from "../shell/task-exit-dialog";
 
-const exitDialog = createOnDemand(withFullStyles(() => import("../shell/task-exit-dialog")));
+const exitDialog = createOnDemand(() => import("../shell/task-exit-dialog"));
 
 type TaskExitAsk = { onLeave: () => void; onOpenChange: (open: boolean) => void; open: boolean };
 

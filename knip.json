@@ -5,7 +5,6 @@
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
   "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
   "ignoreDependencies": ["@prisma/client", "next", "tsx"],
-  "ignoreUnresolved": ["#dev-styles", "#page-styles"],
   "includeEntryExports": true,
   "tags": ["-lintignore"],
   "workspaces": {
@@ -83,7 +82,7 @@
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx,css}!", "!**/_test-utils/**!"]
     },
-    "packages/ui": { "ignoreDependencies": ["@tailwindcss/cli"], "includeEntryExports": false },
+    "packages/ui": { "includeEntryExports": false },
     "packages/utils": { "project": ["src/**/*.ts!", "!**/_test-utils/**!"] }
   }
 }

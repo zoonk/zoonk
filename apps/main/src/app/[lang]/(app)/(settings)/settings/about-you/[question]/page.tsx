@@ -6,7 +6,6 @@ import {
   isProfileQuestion,
 } from "@zoonk/core/profile/questions/profile-question-rules";
 import { Page } from "@zoonk/learn/_components/page";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -52,13 +51,10 @@ async function QuestionContent({ params }: Props) {
 
 export default function AboutYouQuestionPage(props: Props) {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(settings)/settings/about-you/[question]/page.tsx" />
-      <Page>
-        <Suspense fallback={<QuestionFallback />}>
-          <QuestionContent {...props} />
-        </Suspense>
-      </Page>
-    </>
+    <Page>
+      <Suspense fallback={<QuestionFallback />}>
+        <QuestionContent {...props} />
+      </Suspense>
+    </Page>
   );
 }

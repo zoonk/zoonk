@@ -8,7 +8,6 @@ import { type LibraryCourseRoute, resolveCourseRoute } from "@/data/catalog/reso
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getCourseUrl } from "@/lib/public/public-canonical";
 import { listCourseEditionLinks } from "@zoonk/core/courses/list-published-course-editions";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -107,23 +106,17 @@ export default async function CoursePage({ params }: Props) {
 
   if (route.kind === "notFound") {
     return (
-      <>
-        <PageStyles file="[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/page.tsx" />
-        <NotFoundPage>
-          <CatalogNotFound />
-        </NotFoundPage>
-      </>
+      <NotFoundPage>
+        <CatalogNotFound />
+      </NotFoundPage>
     );
   }
 
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/page.tsx" />
-      <LibraryCoursePage
-        locale={getSupportedLocaleFromLanguage(lang)}
-        params={routeParams}
-        route={route}
-      />
-    </>
+    <LibraryCoursePage
+      locale={getSupportedLocaleFromLanguage(lang)}
+      params={routeParams}
+      route={route}
+    />
   );
 }

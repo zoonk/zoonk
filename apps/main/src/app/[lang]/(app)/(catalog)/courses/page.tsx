@@ -3,7 +3,6 @@ import { getCatalogTitle, getCategoryNames } from "@/lib/categories/category";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { LIST_COURSES_LIMIT, listCourses } from "@zoonk/core/courses/list-courses";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -33,14 +32,11 @@ export default async function Courses() {
   const courses = await listCourses({ language: locale });
 
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(catalog)/courses/page.tsx" />
-      <CourseListClient
-        initialCourses={courses}
-        language={locale}
-        limit={LIST_COURSES_LIMIT}
-        subjectNames={subjectNames}
-      />
-    </>
+    <CourseListClient
+      initialCourses={courses}
+      language={locale}
+      limit={LIST_COURSES_LIMIT}
+      subjectNames={subjectNames}
+    />
   );
 }

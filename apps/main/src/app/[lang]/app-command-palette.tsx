@@ -9,10 +9,9 @@ import {
   openCommandPalette,
 } from "@zoonk/ui/lib/command-palette-event";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { withFullStyles } from "@zoonk/ui/page-styles/full-styles";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-const paletteDialog = createOnDemand(withFullStyles(() => import("./app-command-palette-dialog")));
+const paletteDialog = createOnDemand(() => import("./app-command-palette-dialog"));
 
 const frameScopes = { count: 0, listeners: new Set<() => void>() };
 

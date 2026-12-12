@@ -8,7 +8,6 @@ import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { getSession } from "@zoonk/core/users/get-session";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
@@ -85,17 +84,14 @@ async function LevelTestContent({ searchParams }: Props) {
 
 export default function LevelTestPage(props: Props) {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(onboarding)/level-test/page.tsx" />
-      <Suspense
-        fallback={
-          <OnboardingPage backHref="/plan">
-            <FocusTestSkeleton />
-          </OnboardingPage>
-        }
-      >
-        <LevelTestContent {...props} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <OnboardingPage backHref="/plan">
+          <FocusTestSkeleton />
+        </OnboardingPage>
+      }
+    >
+      <LevelTestContent {...props} />
+    </Suspense>
   );
 }

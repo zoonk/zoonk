@@ -3,7 +3,6 @@ import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { Page } from "@zoonk/learn/_components/page";
 import { PageAsideNote } from "@zoonk/learn/_components/side-detail";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -47,15 +46,12 @@ export default async function RemindersPage() {
   const t = await getExtracted();
 
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(settings)/settings/reminders/page.tsx" />
-      <Page measure="column">
-        <SectionPageHeader title={t("Reminders")} />
+    <Page measure="column">
+      <SectionPageHeader title={t("Reminders")} />
 
-        <Suspense fallback={<RemindersSkeleton />}>
-          <RemindersContent />
-        </Suspense>
-      </Page>
-    </>
+      <Suspense fallback={<RemindersSkeleton />}>
+        <RemindersContent />
+      </Suspense>
+    </Page>
   );
 }

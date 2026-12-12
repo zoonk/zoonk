@@ -1,4 +1,3 @@
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -15,13 +14,10 @@ export default async function EnergyPage() {
   const t = await getExtracted();
 
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(stats)/energy/page.tsx" />
-      <StatsPage title={t("Energy")}>
-        <Suspense fallback={<EnergyContentSkeleton />}>
-          <EnergyContent />
-        </Suspense>
-      </StatsPage>
-    </>
+    <StatsPage title={t("Energy")}>
+      <Suspense fallback={<EnergyContentSkeleton />}>
+        <EnergyContent />
+      </Suspense>
+    </StatsPage>
   );
 }

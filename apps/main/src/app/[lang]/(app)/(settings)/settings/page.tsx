@@ -16,7 +16,6 @@ import {
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
 import { countAboutYouAnswers } from "@zoonk/learn/profile-questions/about-you-order";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -110,7 +109,6 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageStyles file="[lang]/(app)/(settings)/settings/page.tsx" />
       <Page className="md:hidden">
         <PageHeader>
           <PageHeaderContent>

@@ -6,7 +6,6 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { ArrowRightIcon, UserRoundIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -142,13 +141,10 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
 /** Where `pnpm zoonk login` sends staff to approve the login it started; the provider names this page. */
 export default function CliLoginPage({ searchParams }: Props) {
   return (
-    <>
-      <PageStyles file="[lang]/device/page.tsx" />
-      <ColumnScreen className="gap-8">
-        <Suspense fallback={<CliLoginSkeleton />}>
-          <CliLoginBody searchParams={searchParams} />
-        </Suspense>
-      </ColumnScreen>
-    </>
+    <ColumnScreen className="gap-8">
+      <Suspense fallback={<CliLoginSkeleton />}>
+        <CliLoginBody searchParams={searchParams} />
+      </Suspense>
+    </ColumnScreen>
   );
 }

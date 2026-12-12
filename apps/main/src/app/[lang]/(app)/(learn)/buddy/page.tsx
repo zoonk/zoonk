@@ -1,5 +1,4 @@
 import { listBuddyConversations } from "@zoonk/core/lesson-questions/list-buddy-conversations";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { Suspense } from "react";
 import { type BuddyPageRead, handOverBuddyPage } from "./buddy-first-page";
 import { canAskBuddy, findBuddyGoal, readBuddyConversation } from "./buddy-goal";
@@ -31,11 +30,8 @@ async function CurrentConversation() {
 /** The layout stays mounted between the buddy's pages, so each page holds its own boundary. */
 export default function BuddyTabPage() {
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(learn)/buddy/page.tsx" />
-      <Suspense fallback={null}>
-        <CurrentConversation />
-      </Suspense>
-    </>
+    <Suspense fallback={null}>
+      <CurrentConversation />
+    </Suspense>
   );
 }

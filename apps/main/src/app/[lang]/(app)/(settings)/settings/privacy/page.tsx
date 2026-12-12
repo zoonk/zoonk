@@ -9,7 +9,6 @@ import {
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PageStyles } from "@zoonk/ui/page-styles/page-styles-root";
 import { getRequestCountry } from "@zoonk/utils/locale-request";
 import {
   USAGE_DATA_COOKIE,
@@ -106,22 +105,19 @@ export default async function PrivacyPage() {
   const t = await getExtracted();
 
   return (
-    <>
-      <PageStyles file="[lang]/(app)/(settings)/settings/privacy/page.tsx" />
-      <Page measure="column">
-        <SectionPageHeader
-          title={t({
-            description:
-              "[privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.",
-            id: "settingsPrivacy",
-            message: "Privacy",
-          })}
-        />
+    <Page measure="column">
+      <SectionPageHeader
+        title={t({
+          description:
+            "[privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.",
+          id: "settingsPrivacy",
+          message: "Privacy",
+        })}
+      />
 
-        <Suspense fallback={<PrivacySkeleton />}>
-          <PrivacyContent />
-        </Suspense>
-      </Page>
-    </>
+      <Suspense fallback={<PrivacySkeleton />}>
+        <PrivacyContent />
+      </Suspense>
+    </Page>
   );
 }

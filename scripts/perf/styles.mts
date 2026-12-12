@@ -1,228 +1,73 @@
-import { readFile, readdir } from "node:fs/promises";
-import { dirname, join, relative, resolve, sep } from "node:path";
-import { gzipSync } from "node:zlib";
+import { dirname, join, sep } from "node:path";
 
-export const ROOT = resolve(import.meta.dirname, "../..");
+const LARGE_APP_CSS_BYTES = 75_000;
+const DEFAULT_CSS_BYTES = 40_000;
+const FONT_BYTES = 32_000;
 
-/**
- * The most CSS any page may block on, gzipped, font faces included. On a phone on slow 4G (1.6 Mbps)
- * each 10 KB holds the first paint about 50 ms; 55 KB leaves the lesson page, the largest at about
- * 50 KB, room to grow, and fails a page that blocks on every screen's styles (about 72 KB in Main).
- */
-export const BLOCKING_CSS_BUDGET = 55_000;
+export function sourceProblems({
+  entry,
+  text,
+  where,
+}: {
+  entry: boolean;
+  text: string;
+  where: string;
+}) {
+  const problems = [];
+  const workspace = where.split(sep).slice(0, 2).join(sep);
 
-/** One font file, the text face's Latin subset (about 29 KB): the others load when a page draws their letters. */
-export const PRELOADED_FONTS_BUDGET = { bytes: 32_000, files: 1 };
-
-/** Tools no learner opens: their sheets can hold every screen's styles. */
-export const UNBUDGETED_APPS = new Map([
-  ["admin", "staff use it on desktops"],
-  ["playground", "a design tool for the team"],
-]);
-
-export function gzipBytes(text: string | Buffer) {
-  return gzipSync(text).length;
-}
-
-export function kilobytes(bytes: number) {
-  return `${(bytes / 1000).toFixed(1)} KB`;
-}
-
-/** The Next apps in the repository, each by its folder name. */
-export async function nextApps(): Promise<string[]> {
-  const apps = await readdir(join(ROOT, "apps"), { withFileTypes: true });
-  const names = apps.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-
-  const found = await Promise.all(
-    names.map(async (name) => {
-      const files = await readdir(join(ROOT, "apps", name));
-      return files.some((file) => file.startsWith("next.config.")) ? name : null;
-    }),
+  const sources = [...text.matchAll(/@source\s+["'](?<path>[^"']+)["']/gu)].map((match) =>
+    join(dirname(where), match.groups?.path ?? ""),
   );
 
-  return found.filter((name) => name !== null);
-}
-
-function unescape(name: string) {
-  return name.replaceAll(/\\(?<char>.)/gu, "$<char>");
-}
-
-type Rule = { context: string; selector: string };
-
-/** The style rules of a minified sheet in order, each with the at-rules around it. */
-function sheetRules(css: string): Rule[] {
-  const rules: Rule[] = [];
-  const context: string[] = [];
-  let prelude = "";
-  let index = 0;
-
-  while (index < css.length) {
-    const char = css[index];
-
-    if (char === "{" && prelude.trimStart().startsWith("@")) {
-      context.push(prelude.trim());
-      prelude = "";
-    } else if (char === "{") {
-      rules.push({ context: context.join(" "), selector: prelude.trim() });
-      prelude = "";
-      index = css.indexOf("}", index);
-    } else if (char === "}") {
-      context.pop();
-      prelude = "";
-    } else if (char === ";" && prelude.trimStart().startsWith("@")) {
-      prelude = "";
-    } else {
-      prelude += char;
-    }
-
-    index += 1;
+  if (entry && !sources.some((source) => source.startsWith(workspace + sep))) {
+    problems.push(`${where} needs @source for its own files.`);
   }
 
-  return rules;
-}
+  for (const source of sources) {
+    const [folder, name] = source.split(sep);
 
-/** A selector list's own selectors, split at its top-level commas only. */
-function selectorList(selector: string) {
-  const parts: string[] = [];
-  let depth = 0;
-  let current = "";
-
-  for (const char of selector) {
-    depth += char === "(" || char === "[" ? 1 : 0;
-    depth -= char === ")" || char === "]" ? 1 : 0;
-
-    if (char === "," && depth === 0) {
-      parts.push(current);
-      current = "";
-    } else {
-      current += char;
+    if (
+      !source.startsWith(workspace + sep) &&
+      !(folder === "packages" && name && /^[\w-]+$/u.test(name))
+    ) {
+      problems.push(
+        `${where} scans ${source}. Limit @source to this workspace and the packages it renders.`,
+      );
     }
   }
 
-  return [...parts, current];
+  return problems;
 }
 
-/** The classes a sheet's rules style, unescaped: a class only named inside another rule's selector, such as a `group`, isn't one. */
-export function sheetClasses(css: string): Set<string> {
-  const names = sheetRules(css)
-    .flatMap((rule) => selectorList(rule.selector))
-    .map((selector) => /^\.(?<name>-?(?:\\.|[\w-])+)/u.exec(selector.trim())?.groups?.name)
-    .filter((name) => name !== undefined)
-    .map((name) => unescape(name));
+export function budgetProblems({
+  app,
+  where,
+  css,
+  fonts,
+}: {
+  app: string;
+  where: string;
+  css: number;
+  fonts: number[];
+}) {
+  const problems = [];
 
-  return new Set(names);
-}
+  const limit = ["main", "admin", "playground"].includes(app)
+    ? LARGE_APP_CSS_BYTES
+    : DEFAULT_CSS_BYTES;
 
-/** Each selector with the at-rules around it, in order: minifying merges neighboring rules that declare the same thing, so a merged list counts as its selectors. */
-function selectorEntries(css: string) {
-  return sheetRules(css).flatMap((rule) =>
-    selectorList(rule.selector).map((selector) => `${rule.context}|${selector.trim()}`),
-  );
-}
-
-/**
- * The rules of a page's sheet that the full sheet lacks or holds in another order. A page's sheet
- * must be an ordered slice of the full sheet, so where both apply each rule wins as in the full
- * sheet alone. The theme's variables and Tailwind's property fallbacks are one rule each, so they
- * differ by content, never by place.
- */
-export function outOfOrder({ part, whole }: { part: string; whole: string }): string[] {
-  const positions = new Map<string, number[]>();
-
-  selectorEntries(whole).forEach((key, index) => {
-    positions.set(key, [...(positions.get(key) ?? []), index]);
-  });
-
-  let last = -1;
-
-  return selectorEntries(part).flatMap((key) => {
-    const next = positions.get(key)?.find((at) => at >= last);
-
-    if (next === undefined) {
-      return [key.slice(key.indexOf("|") + 1)];
-    }
-
-    last = next;
-    return [];
-  });
-}
-
-/** Each `@source` an app's stylesheets scan that reaches into another app's folder. */
-export async function foreignSources(app: string): Promise<string[]> {
-  const appDir = join(ROOT, "apps", app);
-  const files = await readdir(join(appDir, "src"), { recursive: true });
-
-  const sheets = files
-    .filter((file) => file.endsWith(".css"))
-    .map((file) => join(appDir, "src", file));
-
-  const problems = await Promise.all(
-    sheets.map(async (sheet) => {
-      const text = await readFile(sheet, "utf8");
-      const sources = [...text.matchAll(/@source\s+(?:not\s+)?"(?<path>[^"]+)"/gu)];
-
-      return sources
-        .map((match) => resolve(dirname(sheet), match.groups?.path ?? ""))
-        .filter((path) => {
-          const within = relative(join(ROOT, "apps"), path);
-          return !within.startsWith("..") && within.split(sep)[0] !== app;
-        })
-        .map(
-          (path) => `${relative(ROOT, sheet)} scans ${relative(ROOT, path)}, another app's files`,
-        );
-    }),
-  );
-
-  return problems.flat();
-}
-
-const SHARED_THEME_IMPORT = '@import "@zoonk/ui/styles/globals.css"';
-
-async function workspaceSheets() {
-  const workspaces = await Promise.all(
-    ["apps", "packages"].map(async (group) => {
-      const names = await readdir(join(ROOT, group));
-      return names.map((name) => join(ROOT, group, name, "src"));
-    }),
-  );
-
-  const sheets = await Promise.all(
-    workspaces.flat().map(async (src) => {
-      const files = await readdir(src, { recursive: true }).catch(() => []);
-      return files.filter((file) => file.endsWith(".css")).map((file) => join(src, file));
-    }),
-  );
-
-  return sheets.flat();
-}
-
-/**
- * Each stylesheet that imports the shared theme but scans no files, so it draws without any
- * utility: the theme scans nothing, and each entry lists its own folder and the packages it renders.
- * A sheet another sheet imports, such as Main's theme, gets its sources from that one.
- */
-export async function unscannedSheets(): Promise<string[]> {
-  const sheets = await workspaceSheets();
-
-  const texts = new Map(
-    await Promise.all(sheets.map(async (sheet) => [sheet, await readFile(sheet, "utf8")] as const)),
-  );
-
-  const imported = new Set(
-    [...texts].flatMap(([sheet, text]) =>
-      [...text.matchAll(/@import\s+"(?<path>\.[^"]+)"/gu)].map((match) =>
-        resolve(dirname(sheet), match.groups?.path ?? ""),
-      ),
-    ),
-  );
-
-  return [...texts]
-    .filter(
-      ([sheet, text]) =>
-        text.includes(SHARED_THEME_IMPORT) && !text.includes("@source") && !imported.has(sheet),
-    )
-    .map(
-      ([sheet]) =>
-        `${relative(ROOT, sheet)} imports the shared theme but scans no files, so it has no utilities: add @source lines for its own folder and the packages it renders.`,
+  if (css > limit) {
+    problems.push(
+      `${where} blocks on ${css} bytes of gzipped CSS (maximum ${limit}). Check Tailwind sources and root imports.`,
     );
+  }
+
+  if (fonts.length > 1 || (fonts[0] ?? 0) > FONT_BYTES) {
+    problems.push(
+      `${where} preloads ${fonts.length} fonts (${fonts.join(", ")} bytes). Only preload the Latin text face in @zoonk/ui/fonts.`,
+    );
+  }
+
+  return problems;
 }

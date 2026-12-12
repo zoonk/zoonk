@@ -1,76 +1,61 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { documentClasses, headAssets } from "./styles-built.mts";
-import { outOfOrder, sheetClasses } from "./styles.mts";
-
-const FULL = String.raw`@layer utilities{.flex{display:flex}.p-4{padding:1rem}.px-2{padding-inline:.5rem}.bg-muted,.bg-muted\/80{background:gray}@media (min-width:48rem){.md\:hidden{display:none}}}`;
-
-describe(outOfOrder, () => {
-  it("accepts a page sheet that keeps the full sheet's order, merged rules included", () => {
-    const page = String.raw`@layer utilities{.flex{display:flex}.px-2{padding-inline:.5rem}.bg-muted{background:gray}@media (min-width:48rem){.md\:hidden{display:none}}}`;
-
-    assert.deepEqual(outOfOrder({ part: page, whole: FULL }), []);
-  });
-
-  it("names a rule that comes in another order, which would let the wrong one win", () => {
-    const page = "@layer utilities{.px-2{padding-inline:.5rem}.p-4{padding:1rem}}";
-
-    assert.deepEqual(outOfOrder({ part: page, whole: FULL }), [".p-4"]);
-  });
-
-  it("names a rule the full sheet doesn't have", () => {
-    const page = "@layer utilities{.flex{display:flex}.grid{display:grid}}";
-
-    assert.deepEqual(outOfOrder({ part: page, whole: FULL }), [".grid"]);
-  });
-
-  it("names a rule moved out of its media query", () => {
-    const page = String.raw`@layer utilities{.md\:hidden{display:none}}`;
-
-    assert.deepEqual(outOfOrder({ part: page, whole: FULL }), [String.raw`.md\:hidden`]);
-  });
-});
-
-describe(sheetClasses, () => {
-  it("counts the classes rules style, not those named inside another rule's selector", () => {
-    const css = String.raw`.group-hover\/stop\:flex:is(:where(.group\/stop):hover *){display:flex}.bar>:not([data-size],.contents){margin:0}`;
-
-    assert.deepEqual([...sheetClasses(css)], ["group-hover/stop:flex", "bar"]);
-  });
-});
+import { headAssets } from "./styles-built.mts";
+import { budgetProblems, sourceProblems } from "./styles.mts";
 
 describe(headAssets, () => {
-  const html = [
-    "<html><head>",
-    '<link rel="stylesheet" href="/_next/static/chunks/fonts.css" data-precedence="next"/>',
-    '<link rel="preload" href="/_next/static/chunks/error.css" as="style"/>',
-    '<link rel="stylesheet" media="print" href="/_next/static/chunks/print.css"/>',
-    '<link data-page-styles="page" href="/_next/static/media/home.css" rel="stylesheet"/>',
-    '<script>var l=d.createElement("link");l.href="/_next/static/media/globals.css";</script>',
-    '<link rel="preload" href="/_next/static/media/mono.woff2" as="font"/>',
-    '</head><body class="font-sans  antialiased"><link rel="stylesheet" href="/late.css"/></body></html>',
-  ].join("");
+  it("counts a resource once across the document and HTTP preload hints", () => {
+    const html = [
+      "<html><head>",
+      '<link rel="stylesheet" href="/app.css" data-precedence="next"/>',
+      '<link rel="preload" href="/error.css" as="style"/>',
+      '<link rel="stylesheet" media="print" href="/print.css"/>',
+      '<link rel="preload" href="/text.woff2" as="font"/>',
+      '<style data-precedence="next">.title{color:red}</style>',
+      '</head><body><link rel="stylesheet" href="/late.css"/></body></html>',
+    ].join("");
 
-  it("counts what blocks or preloads in the head, and the fonts from the HTML and the Link header", () => {
-    const assets = headAssets({
-      html,
-      linkHeader:
-        '</_next/static/media/sans.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2"',
-    });
+    const linkHeader =
+      '</text.woff2>; rel=preload; as="font", </mono.woff2>; rel=preload; as=font, </app.css>; rel=preload; as=style';
 
-    assert.deepEqual(assets, {
-      fonts: ["/_next/static/media/sans.woff2", "/_next/static/media/mono.woff2"],
-      fullSheet: "/_next/static/media/globals.css",
-      pageSheet: "/_next/static/media/home.css",
-      stylesheets: [
-        "/_next/static/chunks/fonts.css",
-        "/_next/static/chunks/error.css",
-        "/_next/static/media/home.css",
-      ],
+    assert.deepEqual(headAssets({ html, linkHeader }), {
+      fonts: ["/text.woff2", "/mono.woff2"],
+      inline: ".title{color:red}",
+      styles: ["/app.css", "/error.css"],
     });
   });
+});
 
-  it("reads the classes a document draws with", () => {
-    assert.deepEqual([...documentClasses(html)], ["font-sans", "antialiased"]);
+describe(budgetProblems, () => {
+  it("rejects extra font preloads even if both files are small", () => {
+    assert.equal(
+      budgetProblems({ app: "example", css: 25_000, fonts: [9000, 9000], where: "home" }).length,
+      1,
+    );
+  });
+
+  it("reports both an oversized stylesheet and an oversized font", () => {
+    assert.equal(
+      budgetProblems({ app: "example", css: 70_000, fonts: [41_000], where: "home" }).length,
+      2,
+    );
+  });
+});
+
+describe(sourceProblems, () => {
+  it("requires a new app to scan its own code and rejects a scan of another app", () => {
+    const where = "apps/example/src/app/globals.css";
+    const text = '@source "../"; @source "../../../../packages/ui/src";';
+    assert.deepEqual(sourceProblems({ entry: true, text, where }), []);
+
+    assert.equal(
+      sourceProblems({ entry: true, text: '@source "../../../../packages/ui/src";', where }).length,
+      1,
+    );
+
+    assert.equal(
+      sourceProblems({ entry: false, text: '@source "../../../main/src";', where }).length,
+      1,
+    );
   });
 });
