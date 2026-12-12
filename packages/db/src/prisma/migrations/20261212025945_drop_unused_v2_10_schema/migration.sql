@@ -14,10 +14,14 @@
   - You are about to drop the `suggested_goals` table. If the table is not empty, all the data it contains will be lost.
 
 */
--- One transaction, so an interrupted run leaves nothing half done.
-BEGIN;
+-- Each table changes in its own transaction, so the migration never holds one table's lock while it
+-- waits for another's, and the running release's writes that touch several tables can't deadlock it.
+-- Each takes its table's lock before clearing it, so no row the running release writes meanwhile
+-- slips past the clearing and stops the type change.
 
 -- AlterEnum
+BEGIN;
+LOCK TABLE "follow_ups" IN ACCESS EXCLUSIVE MODE;
 -- Owed work the release before stopped running: a test-out writes its questions in the run its start
 -- begins, and study sessions no longer ask placement questions.
 DELETE FROM "follow_ups" WHERE "kind" IN ('prepare_level_test_out', 'settle_session_plan');
@@ -26,8 +30,11 @@ ALTER TABLE "follow_ups" ALTER COLUMN "kind" TYPE "FollowUpKind_new" USING ("kin
 ALTER TYPE "FollowUpKind" RENAME TO "FollowUpKind_old";
 ALTER TYPE "FollowUpKind_new" RENAME TO "FollowUpKind";
 DROP TYPE "public"."FollowUpKind_old";
+COMMIT;
 
 -- AlterEnum
+BEGIN;
+LOCK TABLE "memory_insights" IN ACCESS EXCLUSIVE MODE;
 -- Insights no longer propose plan changes, so an offer an older release saved says nothing now, like
 -- a check that found nothing.
 UPDATE "memory_insights" SET "kind" = NULL, "message" = NULL, "payload" = '{}' WHERE "kind" = 'plan_change';
@@ -36,8 +43,11 @@ ALTER TABLE "memory_insights" ALTER COLUMN "kind" TYPE "MemoryInsightKind_new" U
 ALTER TYPE "MemoryInsightKind" RENAME TO "MemoryInsightKind_old";
 ALTER TYPE "MemoryInsightKind_new" RENAME TO "MemoryInsightKind";
 DROP TYPE "public"."MemoryInsightKind_old";
+COMMIT;
 
 -- AlterEnum
+BEGIN;
+LOCK TABLE "study_session_blocks" IN ACCESS EXCLUSIVE MODE;
 -- The plan no longer lays out blocks ahead of their start, so one still waiting was never started and
 -- ends as skipped. New blocks start active.
 -- The trigger that requires a completed block's day watches the column, so it's recreated around the
@@ -55,6 +65,7 @@ CREATE CONSTRAINT TRIGGER "study_session_blocks_finished_on_required"
 AFTER INSERT OR UPDATE OF "status", "finished_on" ON "study_session_blocks"
 DEFERRABLE INITIALLY DEFERRED
 FOR EACH ROW EXECUTE FUNCTION require_block_finish_day();
+COMMIT;
 
 -- DropForeignKey
 ALTER TABLE "anonymous_lesson_paces" DROP CONSTRAINT "anonymous_lesson_paces_lesson_id_fkey";
@@ -73,9 +84,6 @@ ALTER TABLE "courses" DROP COLUMN "user_count";
 
 -- AlterTable
 ALTER TABLE "plans" DROP COLUMN "members_checked_at";
-
--- AlterTable
-ALTER TABLE "study_session_blocks" ALTER COLUMN "status" SET DEFAULT 'active';
 
 -- AlterTable
 ALTER TABLE "study_sessions" DROP COLUMN "start_snapshot";
@@ -97,5 +105,3 @@ DROP TABLE "suggested_goals";
 
 -- DropEnum
 DROP TYPE "SuggestedGoalStatus";
-
-COMMIT;
