@@ -1,5 +1,4 @@
 import "server-only";
-import { findMistakePattern } from "@zoonk/ai/tasks/language/mistake-pattern";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -76,6 +75,8 @@ export async function checkMistakePattern({ language, userId }: LearnerLanguage)
 
   const goal = await findLearnerLanguageGoal({ targetLanguage: language, userId });
   const snapshots = mistakes.map((mistake) => readMistakeSnapshot(mistake.snapshot));
+
+  const { findMistakePattern } = await import("@zoonk/ai/tasks/language/mistake-pattern");
 
   const { data, provenance } = await findMistakePattern({
     analytics: { contentScope: "personal", distinctId: userId, goalId: goal?.id },

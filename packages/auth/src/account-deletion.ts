@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
 import { stripeClient } from "./stripe/client";
-import { deleteUserBlobs } from "./user-blobs";
 
 type DeletedUser = { email: string; id: string };
 
@@ -111,6 +110,7 @@ async function cancelStripeSubscriptions(userId: string) {
 }
 
 export async function deleteUserDependenciesBeforeAuthDelete(user: DeletedUser) {
+  const { deleteUserBlobs } = await import("./user-blobs");
   const cleanup = accountDeletionCleanup.getStore();
 
   // First, before anything that can't be undone, so a failure stops the deletion and a retry finishes it.

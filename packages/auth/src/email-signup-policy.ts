@@ -1,7 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { isDisposableEmail } from "./disposable-email";
 import {
   DISPOSABLE_EMAIL_ERROR_CODE,
   DISPOSABLE_EMAIL_ERROR_MESSAGE,
@@ -14,8 +13,13 @@ function disposableEmailError() {
   });
 }
 
-export function assertSignUpEmailAllowed(email: string) {
-  if (isDisposableEmail(email)) {
+async function isDisposable(email: string) {
+  const { isDisposableEmail } = await import("./disposable-email");
+  return isDisposableEmail(email);
+}
+
+export async function assertSignUpEmailAllowed(email: string) {
+  if (await isDisposable(email)) {
     throw disposableEmailError();
   }
 }
@@ -27,7 +31,7 @@ export const validateEmailBeforeOTP = createAuthMiddleware(async (context) => {
 
   const email = getString(context.body, "email");
 
-  if (getString(context.body, "type") !== "sign-in" || !email || !isDisposableEmail(email)) {
+  if (getString(context.body, "type") !== "sign-in" || !email || !(await isDisposable(email))) {
     return;
   }
 

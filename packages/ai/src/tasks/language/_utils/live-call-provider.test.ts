@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { hangUpLiveCallSession } from "../live-call-session";
-import { getLiveCallModel, isLiveCallAvailable } from "./live-call-provider";
+import { hangUpLiveCallSession, isLiveCallAvailable } from "../live-call-session";
+import { getLiveCallModel } from "./live-call-provider";
 
 vi.mock("server-only", () => ({}));
 
