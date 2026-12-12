@@ -36,7 +36,8 @@ const TAP_TARGETS = `
 .download-button,
 .parameter-item-trigger,
 .tab,
-.ask-agent-scalar-input,
+[role="option"],
+.agent-button-container,
 .open-api-client-button,
 a[href*="utm_source=powered-by"] {
   min-height: var(--zoonk-target) !important;
@@ -51,8 +52,19 @@ a[href*="utm_source=powered-by"] {
 }
 
 .client-libraries,
-.ask-agent-scalar-input {
+.tab,
+.agent-button-container {
   min-width: var(--zoonk-target) !important;
+}
+
+.ask-agent-scalar-input {
+  min-width: 100% !important;
+  min-height: 100% !important;
+}
+
+.scalar-reference-intro-server .overflow-x-auto {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .group\\/group-button > button {
@@ -61,6 +73,10 @@ a[href*="utm_source=powered-by"] {
 
 .scalar-icon-button,
 .show-api-client-button,
+.security-requirement-badge,
+[data-testid="client-picker"],
+.property-pattern > button,
+.copy-link-trailing,
 .group\\/toggle,
 .group\\/combobox-button {
   position: relative;
@@ -68,6 +84,11 @@ a[href*="utm_source=powered-by"] {
 
 .scalar-icon-button,
 .show-api-client-button,
+.security-requirement-badge,
+[data-testid="client-picker"],
+.property-pattern > button,
+.copy-link-trailing,
+.composition-selector,
 .group\\/toggle,
 .group\\/combobox-button,
 .group\\/group-button > button,
