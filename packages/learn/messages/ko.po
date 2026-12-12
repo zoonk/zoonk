@@ -5071,6 +5071,7 @@ msgstr "더 보기"
 #: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
+#: src/topic-outline/far-topic-sheet.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "내 레슨"
@@ -13085,6 +13086,12 @@ msgctxt "Wvd9Tn"
 msgid "Getting these lessons ready takes about half a minute."
 msgstr "레슨을 준비하는 데 약 30초가 걸려요."
 
+#: src/topic-outline/far-topic-sheet.tsx
+#: src/wait/first-lesson-row.tsx
+msgctxt "zbkRbA"
+msgid "Ready to start"
+msgstr "바로 시작 가능"
+
 #. [upcoming-lessons] Status while upcoming lessons are still being prepared.
 #: src/topic-outline/use-far-topic-line.ts
 msgctxt "5CkyMG"
@@ -13120,11 +13127,6 @@ msgstr "기준선"
 msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
-
-#: src/wait/first-lesson-row.tsx
-msgctxt "zbkRbA"
-msgid "Ready to start"
-msgstr "바로 시작 가능"
 
 #: src/wait/lesson-wait-status.tsx
 msgctxt "uaZ--2"

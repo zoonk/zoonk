@@ -9,11 +9,19 @@ import {
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactElement, type ReactNode, useRef, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { OutlineLimitNotice, useLiveLimit } from "../_components/help-limit-notice";
-import { ListGroup, ListRowContent, ListRowLink, ListRowTitle } from "../_components/list-group";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowLink,
+  ListRowTitle,
+} from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
 import { StatusRegion } from "../_components/status-region";
 import { useHeldSlot } from "../_utils/use-held-slot";
@@ -60,8 +68,13 @@ function OutlineChapters({
     <ListGroup>
       {chapters.map((chapter) => (
         <ListRowLink href={chapterHref(chapter.chapterId)} key={chapter.chapterId}>
-          <ListRowContent className="min-h-12 py-2.5">
-            <ListRowTitle className="line-clamp-2">{chapter.title}</ListRowTitle>
+          <ListRowLeading>
+            <ListRowIcon>
+              <BookOpenIcon />
+            </ListRowIcon>
+          </ListRowLeading>
+          <ListRowContent>
+            <ListRowTitle>{chapter.title}</ListRowTitle>
           </ListRowContent>
         </ListRowLink>
       ))}
@@ -140,20 +153,26 @@ function FarTopicPanel({
   skillId: string;
   title: string;
 }) {
+  const t = useExtracted();
   const line = useFarTopicLine();
   const outline = useTopicOutline({ actions, onLanded, open, skillId });
-  const description = outline.shown === "unavailable" ? null : line(lessons);
+  const ready = outline.shown === "ready" && outline.chapters.length > 0;
+
+  const description = ready ? t("Your lessons") : line(lessons);
 
   return (
     <>
-      <SheetHeader>
-        <div className="flex min-w-0 flex-col gap-1">
+      <SheetHeader className="max-h-1/2 shrink-0">
+        <div className="flex min-h-0 min-w-0 flex-col gap-1 overflow-y-auto wrap-anywhere">
           <DrawerTitle>{title}</DrawerTitle>
-          {description && <DrawerDescription>{description}</DrawerDescription>}
+          {description && outline.shown !== "unavailable" && (
+            <DrawerDescription>{description}</DrawerDescription>
+          )}
         </div>
       </SheetHeader>
 
       <DrawerContent className="pt-2">
+        <StatusRegion className="text-sm font-medium">{ready && t("Ready to start")}</StatusRegion>
         <FarTopicBody chapterHref={chapterHref} outline={outline} />
       </DrawerContent>
     </>
@@ -197,7 +216,7 @@ export function FarTopicSheet({
     <Drawer onOpenChange={changeOpen} open={open}>
       <DrawerTrigger render={trigger}>{children}</DrawerTrigger>
 
-      <DrawerPopup>
+      <DrawerPopup className="h-80">
         <FarTopicPanel
           actions={actions}
           chapterHref={chapterHref}
