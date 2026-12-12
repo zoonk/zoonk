@@ -43,8 +43,9 @@ const ALPHABET_REVIEWERS = [
  * Italian words, Grok 4.7, Kimi K3.1 and Flash-Lite read nearly every closed e and o as open. With
  * respellings for nine more pairs (7 Dec 2026), Opus caught 57 of 58 slips over 2 runs and flagged 1 of
  * 34 clean runs, not over a respelling ($37, 20 s p95); Flash caught 13 of 15 respellings ($20). Luna,
- * Terra and Sol blocked 9 to 12 of 12 clean runs over respelling conventions (11 Nov 2026), so no
- * OpenAI model reviews these lessons.
+ * Terra and Sol blocked 9 to 12 of 12 clean runs over respelling conventions (11 Nov 2026), and
+ * GPT-6.3 Astra caught all 60 slips but blocked 28 of 34 clean runs at $36/1k to Opus's $39/1k
+ * (11 Dec 2026), so no OpenAI model reviews these lessons.
  */
 const LANGUAGE_REVIEWERS = ["anthropic/claude-opus-5.5", "google/gemini-3.8-flash"] as const;
 
