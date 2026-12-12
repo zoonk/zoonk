@@ -1,36 +1,19 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import {
-  Drawer,
-  DrawerHeader,
-  DrawerPopup,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@zoonk/ui/components/drawer";
+import { Drawer, DrawerTrigger } from "@zoonk/ui/components/drawer";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useRef } from "react";
-import { useAppLocale } from "../../_utils/locale";
-import { RequestMaterialBox } from "../../research/request-material-box";
-import { type AttachedSource, type GoalAttachActions } from "../onboarding-actions";
+import { Suspense, lazy, useRef } from "react";
+import { type EditMaterialProps } from "./edit-material-popup";
 
-export function EditMaterial({
-  attach,
-  disabled,
-  onSave,
-  sources,
-}: {
-  attach: GoalAttachActions;
-  disabled: boolean;
-  onSave: (sources: AttachedSource[]) => void;
-  sources: AttachedSource[];
-}) {
+const EditMaterialPopup = lazy(() =>
+  import("./edit-material-popup").then((mod) => ({ default: mod.EditMaterialPopup })),
+);
+
+export function EditMaterial({ attach, disabled, onSave, sources }: EditMaterialProps) {
   const t = useExtracted();
-  const language = useAppLocale();
   const open = useRef(false);
-  const kept = sources.filter((item) => item.readStatus !== "unreadable");
-  const title = t("Your material");
 
   return (
     <Drawer
@@ -41,7 +24,7 @@ export function EditMaterial({
       <DrawerTrigger
         render={
           <Button
-            aria-label={t("Edit {field}", { field: title })}
+            aria-label={t("Edit {field}", { field: t("Your material") })}
             className="text-muted-foreground -my-2 shrink-0"
             disabled={disabled}
             edge="end"
@@ -52,23 +35,18 @@ export function EditMaterial({
       >
         <PencilIcon aria-hidden="true" />
       </DrawerTrigger>
-      <DrawerPopup>
-        <DrawerHeader closeLabel={t("Close")}>
-          <DrawerTitle>{title}</DrawerTitle>
-        </DrawerHeader>
-        <RequestMaterialBox
-          action={t("Save")}
+      <Suspense>
+        <EditMaterialPopup
           attach={attach}
-          busy={disabled}
-          language={language}
-          retained={kept}
-          onReady={(items) => {
+          disabled={disabled}
+          sources={sources}
+          onSave={(items) => {
             if (open.current) {
               onSave(items);
             }
           }}
         />
-      </DrawerPopup>
+      </Suspense>
     </Drawer>
   );
 }
