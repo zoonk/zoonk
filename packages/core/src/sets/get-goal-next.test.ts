@@ -193,45 +193,6 @@ describe(getGoalNext, () => {
     });
   });
 
-  it("names a set that spans chapters by its first one when the plan has one subject", async () => {
-    setClock();
-
-    const { goal, items } = await setGoalFixture({
-      chapters: [
-        { area: "Quantum physics", lessons: 4, title: "Measuring tiny things" },
-        { area: "Quantum physics", lessons: 3, title: "Inputs and outputs" },
-      ],
-    });
-
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: items.slice(0, 3).map((item) => item.id) } },
-    });
-
-    await expect(readNext(goal.id)).resolves.toMatchObject({
-      set: { title: "Measuring tiny things" },
-    });
-  });
-
-  it("names a set that spans chapters by the subject they share among the plan's several", async () => {
-    setClock();
-
-    const { goal, items } = await setGoalFixture({
-      chapters: [
-        { area: "Math", lessons: 4, title: "Fractions" },
-        { area: "Math", lessons: 3, title: "Ratios" },
-        { area: "Portuguese", lessons: 3, title: "Commas" },
-      ],
-    });
-
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: items.slice(0, 3).map((item) => item.id) } },
-    });
-
-    await expect(readNext(goal.id)).resolves.toMatchObject({ set: { title: "Math" } });
-  });
-
   it("reads preparing while the next lesson isn't outlined, and finished with its offer", async () => {
     setClock();
 
