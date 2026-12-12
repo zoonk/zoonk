@@ -27,7 +27,6 @@ import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
 import { getSession } from "@zoonk/core/users/get-session";
 import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { SessionShell } from "@zoonk/learn/session/session-shell";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
 import { safeAsync } from "@zoonk/utils/error";
@@ -39,6 +38,7 @@ import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-stop-les
 import { SessionBlockClient, SessionNextClient } from "./session-client";
 import { SESSION_EXIT_HREF } from "./session-exit";
 import { MapReviewView } from "./session-map-review";
+import { SessionSkeleton } from "./session-skeleton";
 
 type Props = PageProps<"/[lang]/session">;
 
@@ -282,7 +282,7 @@ export default function SessionPage({ searchParams }: Props) {
         <Suspense
           fallback={
             <SessionMain>
-              <SessionShell exitHref={SESSION_EXIT_HREF} />
+              <SessionSkeleton />
             </SessionMain>
           }
         >
