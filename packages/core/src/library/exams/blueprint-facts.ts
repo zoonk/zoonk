@@ -235,10 +235,13 @@ function singleFacts(source: FactSource): FactEntry[] {
     ...extraction.rules.flatMap((rule, index) =>
       fact(`rules.${index}`, rule, `Rule: ${rule.text}`),
     ),
-    ...extraction.dates.flatMap((date, index) => [
-      ...fact(`dates.${index}`, date, `${DATE_WORDS[date.kind]} on ${date.date}: ${date.label}`),
-      ...toFacts({
+    ...extraction.dates.flatMap((date, index) =>
+      toFacts({
         claims: [
+          {
+            id: `dates.${index}`,
+            statement: `${DATE_WORDS[date.kind]} on ${date.date}: ${date.label}`,
+          },
           date.startTime !== null && {
             id: `dates.${index}.startTime`,
             statement: `${date.label} on ${date.date} starts at ${date.startTime}`,
@@ -250,7 +253,7 @@ function singleFacts(source: FactSource): FactEntry[] {
           ...(date.kind === "exam" ? (sittings.get(date.date) ?? []) : []),
         ]),
       }),
-    ]),
+    ),
     ...extraction.topicFrequency.flatMap((item, index) =>
       fact(
         `topicFrequency.${index}`,

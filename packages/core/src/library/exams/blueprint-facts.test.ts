@@ -205,7 +205,7 @@ describe(listBlueprintFacts, () => {
     );
   });
 
-  it("checks an exam day's start time in the lines of the parts sat that day", () => {
+  it("checks an exam day and its start time in the lines of the parts sat that day", () => {
     const firstDay = "No primeiro dia, as provas terão início às 13h30.";
     const secondDay = "No segundo dia, as provas terão início às 9h.";
     const extraction = blueprintExtraction();
@@ -229,10 +229,44 @@ describe(listBlueprintFacts, () => {
       },
     });
 
-    const cited = toCitedFacts(facts).find((fact) => fact.id === "dates.1.startTime");
+    const cited = toCitedFacts(facts).filter((fact) => fact.id.startsWith("dates.1"));
 
-    expect(cited?.passage).toContain(secondDay);
-    expect(cited?.passage).not.toContain(firstDay);
+    expect(cited.map((fact) => fact.id)).toEqual(["dates.1", "dates.1.startTime"]);
+
+    for (const fact of cited) {
+      expect(fact.passage).toContain(secondDay);
+      expect(fact.passage).not.toContain(firstDay);
+    }
+  });
+
+  it("never claims a date for a day when the dates are alternatives or a part has no day", () => {
+    const extraction = blueprintExtraction();
+    const [day1] = extraction.dates;
+    const day2 = { ...day1!, date: "2026-11-15", label: "2º dia" };
+    const [first, second] = extraction.mock!.sections;
+
+    const dayClaim = (overrides: Partial<typeof extraction>) =>
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: { ...extraction, dates: [day1!, day2], ...overrides },
+      }).find((fact) => fact.id === "mock.sections.1.day")?.statement;
+
+    expect(dayClaim({ edition: { ...extraction.edition, oneDatePerCandidate: true } })).toBe(
+      'Part of the exam "Matemática" takes place on exam day 2',
+    );
+
+    expect(
+      dayClaim({
+        mock: {
+          ...extraction.mock!,
+          sections: [
+            { ...first!, day: null },
+            { ...second!, day: 1 },
+            { ...second!, day: 2 },
+          ],
+        },
+      }),
+    ).toBe('Part of the exam "Matemática" takes place on exam day 1');
   });
 
   it("keeps a day's number alone when the days don't count the dates from 1", () => {
