@@ -179,7 +179,7 @@ describe(listBlueprintFacts, () => {
     ).toBe(`Timed part of the exam "${first.name}" on exam day 1 lasts ${first.minutes} minutes`);
   });
 
-  it("names a day's date and the dates it counts, since no passage says which day it is", () => {
+  it("claims a day as its date, since no passage says which day it is", () => {
     const extraction = blueprintExtraction();
     const [day1, , ...rest] = extraction.dates;
     const day2 = { ...day1!, date: "2026-11-15", label: "2º dia" };
@@ -197,12 +197,42 @@ describe(listBlueprintFacts, () => {
     );
 
     expect(statements["mock.sections.1.day"]).toBe(
-      'Timed part of the exam "Matemática" is on exam day 2: it takes place on 2026-11-15, and the exam takes place on these dates, in order: 2026-11-08, 2026-11-15',
+      'Timed part of the exam "Matemática" takes place on 2026-11-15',
     );
 
     expect(statements["mock.sections.1.minutes"]).toBe(
       'Timed part of the exam "Matemática" on 2026-11-15 lasts 300 minutes',
     );
+  });
+
+  it("checks an exam day's start time in the lines of the parts sat that day", () => {
+    const firstDay = "No primeiro dia, as provas terão início às 13h30.";
+    const secondDay = "No segundo dia, as provas terão início às 9h.";
+    const extraction = blueprintExtraction();
+    const [day1] = extraction.dates;
+    const day2 = { ...day1!, date: "2026-11-15", label: "2º dia", startTime: "09:00" };
+    const [first, second] = extraction.mock!.sections;
+    const passage = (text: string) => ({ document: 1, passage: text });
+
+    const facts = listBlueprintFacts({
+      documents: [{ sourceId: "notice", text: [NOTICE, firstDay, secondDay].join("\n") }],
+      extraction: {
+        ...extraction,
+        dates: [day1!, day2],
+        mock: {
+          ...extraction.mock!,
+          sections: [
+            { ...first!, passages: [passage(firstDay)] },
+            { ...second!, passages: [passage(secondDay)] },
+          ],
+        },
+      },
+    });
+
+    const cited = toCitedFacts(facts).find((fact) => fact.id === "dates.1.startTime");
+
+    expect(cited?.passage).toContain(secondDay);
+    expect(cited?.passage).not.toContain(firstDay);
   });
 
   it("keeps a day's number alone when the days don't count the dates from 1", () => {
@@ -229,7 +259,7 @@ describe(listBlueprintFacts, () => {
     );
 
     expect(statements["mock.sections.1.day"]).toBe(
-      'Timed part of the exam "Matemática" is on exam day 3',
+      'Timed part of the exam "Matemática" takes place on exam day 3',
     );
 
     expect(statements["mock.sections.1.minutes"]).toBe(

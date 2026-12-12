@@ -81,6 +81,12 @@ const CACD_POLITICS =
 const CACD_LAW =
   "Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Direito | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
 
+const CACD_HISTORY =
+  "Aplicação da prova escrita de História do Brasil (tarde) … 25/4/2026 … História do Brasil | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
+
+const CACD_GEOGRAPHY =
+  "Aplicação da prova escrita de Geografia (tarde) … 26/4/2026 … Geografia | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
+
 export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams>[] = [
   {
     expected: {
@@ -747,6 +753,8 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
         "mock.sections.5.minutes",
         "mock.sections.7.day",
         "mock.sections.7.minutes",
+        "mock.sections.9.day",
+        "mock.sections.10.day",
       ],
     },
     id: "multi-day-schedule-by-date-and-an-untimed-part",
@@ -768,7 +776,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "mock.sections.5.day",
           passage: CACD_POLITICS,
           statement:
-            'Timed part of the exam "Prova escrita de Política Internacional" is on exam day 4: it takes place on 2026-05-02, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-04-26, 2026-05-02, 2026-05-03',
+            'Timed part of the exam "Prova escrita de Política Internacional" takes place on 2026-05-02',
         },
         {
           id: "mock.sections.5.minutes",
@@ -780,7 +788,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "mock.sections.6.day",
           passage: CACD_POLITICS,
           statement:
-            'Timed part of the exam "Prova escrita de Política Internacional" is on exam day 3: it takes place on 2026-04-26, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-04-26, 2026-05-02, 2026-05-03',
+            'Timed part of the exam "Prova escrita de Política Internacional" takes place on 2026-04-26',
         },
         {
           id: "mock.sections.6.minutes",
@@ -791,8 +799,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
         {
           id: "mock.sections.7.day",
           passage: CACD_LAW,
-          statement:
-            'Timed part of the exam "Prova escrita de Direito" is on exam day 5: it takes place on 2026-05-03, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-04-26, 2026-05-02, 2026-05-03',
+          statement: 'Timed part of the exam "Prova escrita de Direito" takes place on 2026-05-03',
         },
         {
           id: "mock.sections.7.minutes",
@@ -803,14 +810,31 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
         {
           id: "mock.sections.8.day",
           passage: CACD_LAW,
-          statement:
-            'Timed part of the exam "Prova escrita de Direito" is on exam day 5: it takes place on 2026-05-03, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-05-03',
+          statement: 'Timed part of the exam "Prova escrita de Direito" takes place on 2026-05-02',
         },
         {
           id: "mock.sections.8.minutes",
           passage: CACD_LAW,
           statement:
             'Timed part of the exam "Prova escrita de Direito" on 2026-05-02 lasts 300 minutes',
+        },
+        {
+          id: "mock.sections.9.day",
+          passage: CACD_HISTORY,
+          statement:
+            'Timed part of the exam "Prova escrita de História do Brasil" takes place on 2026-04-25',
+        },
+        {
+          id: "mock.sections.10.day",
+          passage: CACD_GEOGRAPHY,
+          statement:
+            'Timed part of the exam "Prova escrita de Geografia" takes place on 2026-04-26',
+        },
+        {
+          id: "mock.sections.11.day",
+          passage: CACD_GEOGRAPHY,
+          statement:
+            'Timed part of the exam "Prova escrita de Geografia" takes place on 2026-04-25',
         },
       ],
     },
