@@ -14,6 +14,7 @@ import {
 } from "@zoonk/core/library/curriculum/exam-library-skills";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
+import { listScopePlanCourses } from "@zoonk/core/library/curriculum/plan-courses";
 import {
   isSharedExamGraph,
   toScopedGraphPrompt,
@@ -76,6 +77,9 @@ export async function prepareSkillGraphStep({
         ? await listExamCourses({ language: scope.language })
         : undefined,
       librarySkills: Boolean(examBlueprintId),
+      planCourses: listScopePlanCourses({ planCourses: inputs.planCourses, scope }).map(
+        ({ skills, title }) => ({ skills, title }),
+      ),
       serviceTier: chooseServiceTier({ wait: "learner" }),
     } satisfies GraphCallParams,
   };

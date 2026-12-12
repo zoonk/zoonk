@@ -36,6 +36,8 @@ import { toExamOutline } from "./exam-curriculum-outline";
 import { getGoalCourseLevel } from "./goal-course-level";
 import { listGoalReferences } from "./goal-references";
 import { getLessonBudget } from "./lesson-budget";
+import { loadPlanCourses } from "./load-plan-courses";
+import { type PlanCourse } from "./plan-courses";
 import { toExamIdentity, toSharedContext } from "./shared-graph-prompt";
 
 type GraphPrompt = Omit<SkillGraphParams, "analytics" | "model" | "reasoning" | "useFallback">;
@@ -83,6 +85,8 @@ export type GoalCurriculumInputs = {
   /** A test the learner's own teacher or course sets, which only their class describes. */
   classTest: boolean;
   hasPlanGraph: boolean;
+  /** A learn goal written again keeps the courses its plan teaches in. */
+  planCourses: PlanCourse[];
   usesTools: boolean;
   unansweredQuestions: OnboardingQuestion[];
   isGuest: boolean;
@@ -241,10 +245,13 @@ export async function loadGoalCurriculumInputs(
 
   const { examBlueprint } = goal;
 
-  const [references, material, details] = await Promise.all([
+  const planGraph = parsePlanGraph(goal.plan?.graph);
+
+  const [references, material, details, planCourses] = await Promise.all([
     listGoalReferences({ goalId, productId: goal.productId }),
     loadGoalMaterial(goalId),
     loadGoalLevelDetails(goal),
+    loadPlanCourses({ goal, graph: planGraph }),
   ]);
 
   const outline = examBlueprint ? toExamOutline(examBlueprint) : undefined;
@@ -311,10 +318,11 @@ export async function loadGoalCurriculumInputs(
       targetLanguage: goal.targetLanguage ?? undefined,
     },
     hasMaterial: material.length > 0,
-    hasPlanGraph: parsePlanGraph(goal.plan?.graph).skills.length > 0,
+    hasPlanGraph: planGraph.skills.length > 0,
     isGuest: goal.user.isAnonymous,
     knownSubjects: getKnownSubjects(goal),
     ownMaterialTest: isOwnMaterialTest(examBlueprint),
+    planCourses,
     product,
     productChecked: goal.productCheckedAt !== null,
     references: coverageReferences,
