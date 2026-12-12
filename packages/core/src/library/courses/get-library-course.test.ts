@@ -157,7 +157,7 @@ describe(getPublicLibraryCourse, () => {
     const owner = await userFixture();
 
     const [course, publicChapter, privateChapter, publicLesson, privateLesson] = await Promise.all([
-      courseFixture(),
+      courseFixture({ isPublished: true }),
       libraryChapterFixture(),
       libraryChapterFixture({ ownerId: owner.id, visibility: "private" }),
       libraryLessonFixture(),
@@ -179,6 +179,9 @@ describe(getPublicLibraryCourse, () => {
     vi.mocked(getSession).mockClear();
 
     const result = await getPublicLibraryCourse({ courseId: course.id });
+
+    expect(result?.stats).toStrictEqual({ chapterCount: 1, estimatedMinutes: 4, lessonCount: 1 });
+    await expect(getLibraryCourse({ courseId: course.id })).resolves.toStrictEqual(result);
 
     expect(
       result?.levels.flatMap((band) =>

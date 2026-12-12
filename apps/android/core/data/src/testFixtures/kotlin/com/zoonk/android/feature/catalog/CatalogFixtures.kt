@@ -42,7 +42,7 @@ private fun counts(): CourseCategoryCounts =
 
 fun course(): CourseResource =
     ApiJson.decodeFromString(
-        """{"audience":null,"categories":["science"],"description":"Atoms, from the inside.","editions":[],"format":"core",
+        """{"audience":null,"categories":["science"],"description":"Atoms, from the inside.","editions":[],"estimatedMinutes":21,"lessonCount":3,"format":"core",
             "generationStatus":"completed","id":"$COURSE","language":"en","levels":[{"level":"overview","written":true}],"quickTestMinutes":2,"slug":"atoms","title":"Atoms",
             "landingPage":{"audience":["Curious people"],"outcomes":["Explain what an atom is"],"valueProposition":"See what matter is made of."},
             "examplePlan":{"chapterAreas":null},

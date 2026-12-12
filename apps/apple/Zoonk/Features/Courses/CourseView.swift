@@ -78,7 +78,7 @@ private struct CourseLandingList: View {
     CourseHeroSection(detail: detail, goal: goal)
 
     if !detail.course.isExam {
-      CoursePlanSections(chapters: detail.chapters)
+      CoursePlanSections(detail: detail)
     }
   }
 

@@ -1,5 +1,4 @@
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
-import { getLibraryOutlineStats } from "@/lib/public/library-outline";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { getCoursePromise } from "@zoonk/core/courses/course-landing-page";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
@@ -36,8 +35,8 @@ export async function CourseOutlineSection({
   params: Params;
 }) {
   const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
-  const stats = getLibraryOutlineStats(outline);
-  const duration = await getTotalDurationLabel(stats.totalMinutes);
+  const { stats } = outline;
+  const duration = await getTotalDurationLabel(stats.estimatedMinutes);
   const description = getOwnDescription(course);
 
   const titles: Record<CourseKind, string> = {

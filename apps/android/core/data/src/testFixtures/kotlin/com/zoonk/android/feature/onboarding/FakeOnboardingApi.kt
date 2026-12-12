@@ -151,7 +151,7 @@ private fun planLinkOf(): PlanLink =
     ApiJson.decodeFromString(
         """
         {"owner":null,
-         "outline":{"goalKind":"exam","language":"en","lessons":48,"skillCount":24,"targetLanguage":null,
+         "outline":{"estimatedMinutes":192,"goalKind":"exam","language":"en","lessons":48,"skillCount":24,"targetLanguage":null,
           "subject":{"title":"Bar exam","description":"Pass the state bar on the first try."},
           "phases":[{"lessons":30,"milestone":"Every subject once","name":"Building the base"},
                     {"lessons":18,"milestone":null,"name":""}]}}

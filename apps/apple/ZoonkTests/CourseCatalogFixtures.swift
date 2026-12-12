@@ -52,6 +52,8 @@ extension Course {
       CourseEdition(
         id: "00000000-0000-7000-8000-000000000009", language: "pt", title: "Astronomia"),
     ],
+    estimatedMinutes: CourseSummary.testFixture.estimatedMinutes,
+    lessonCount: CourseSummary.testFixture.lessonCount,
     examplePlan: CoursePlanExample(chapterAreas: nil),
     generationStatus: .completed,
     id: CourseSummary.testFixture.id,

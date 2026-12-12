@@ -131,6 +131,12 @@ test.describe("Catalog resource API", () => {
     ]);
 
     expect(courseResponse.status()).toBe(200);
+
+    await expect(courseResponse.json()).resolves.toMatchObject({
+      estimatedMinutes: 12,
+      lessonCount: 3,
+    });
+
     expect(chaptersResponse.status()).toBe(200);
     expect(chapterResponse.status()).toBe(200);
     expect(lessonsResponse.status()).toBe(200);

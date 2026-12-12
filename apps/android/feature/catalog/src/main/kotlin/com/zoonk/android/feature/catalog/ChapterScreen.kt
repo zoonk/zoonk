@@ -56,6 +56,7 @@ import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -479,7 +480,7 @@ internal fun chapterFacts(
             formatNumber(place.total.toDouble(), locale),
         ).takeIf { withPosition },
         pluralStringResource(R.plurals.catalog_plan_lessons, lessons.size, lessons.size),
-        formatTotalDuration(lessons.sumOf { it.estimatedMinutes }.toDouble(), locale),
+        formatTotalDuration(lessons.sumOf { it.estimatedMinutes }, locale),
     ).factsLine()
 }
 
