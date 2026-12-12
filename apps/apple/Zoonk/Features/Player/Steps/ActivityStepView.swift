@@ -190,11 +190,10 @@ private struct NumericAnswerField: View {
 
       let example = Text(
         "Your answer", tableName: "Player")
-      TextField(
+      LabeledTextField(
         text: Binding(get: { checkedText ?? typed ?? shown }, set: type),
-        prompt: example.fieldPrompt()
-      ) { example }
-      .accessibilityLabel(Text(verbatim: LessonRichText.spoken(question)))
+        prompt: example
+      ) { Text(verbatim: LessonRichText.spoken(question)) }
       .keyboardType(.decimalPad)
       .focused($isFocused)
       .disabled(isLocked)

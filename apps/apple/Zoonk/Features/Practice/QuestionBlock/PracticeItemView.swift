@@ -591,9 +591,9 @@ struct NumericItemView: View {
           Text(unit.symbol).foregroundStyle(.mutedForeground)
         }
 
-        TextField(
+        LabeledTextField(
           text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
-          prompt: Text(answerPlaceholder).fieldPrompt()
+          prompt: Text(answerPlaceholder)
         ) {
           Text(answerPlaceholder)
         }
@@ -699,8 +699,8 @@ struct TypedItemView: View {
   var body: some View {
     HStack {
       FittedTextInput(text: Binding(get: { shown }, set: type), limit: 500) { text, selection in
-        TextField(
-          text: text, selection: selection, prompt: Text(answerPlaceholder).fieldPrompt()
+        LabeledTextField(
+          text: text, selection: selection, prompt: Text(answerPlaceholder)
         ) {
           Text(answerPlaceholder)
         }

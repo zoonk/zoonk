@@ -98,6 +98,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
@@ -638,7 +639,7 @@ internal fun TypedAnswerView(
 
         if (part.showsTurn) {
             AnswerField(
-                plainText(typed.question),
+                spokenItemLine(remember(typed.question) { splitQuestionData(typed.question).second }),
                 text,
                 { actions.select(it?.let(LessonAnswer::Typed)) },
                 state,
@@ -817,6 +818,7 @@ private fun AnswerField(
     isNumber: Boolean = false,
     readOnly: Boolean = state.phase != LessonPhase.Playing,
 ) {
+    val placeholder = stringResource(if (isNumber) R.string.player_your_answer else R.string.player_write_your_answer)
     val field = rememberTextFieldState(text)
     field.ObserveEdits { onChange(it.takeIf(String::isNotEmpty)) }
     // An edit's observer runs a dispatch later, so the answer goes to the player again as the key is pressed.
@@ -830,9 +832,9 @@ private fun AnswerField(
             maxLength = MAX_TYPED_ANSWER_LENGTH,
             modifier =
                 (if (isNumber) Modifier.widthIn(min = 192.dp) else Modifier.fillMaxWidth().submitOnEnter(field, submit))
-                    .semantics { contentDescription = question },
+                    .semantics { contentDescription = question.ifBlank { placeholder } },
             readOnly = readOnly,
-            placeholder = { Text(stringResource(if (isNumber) R.string.player_your_answer else R.string.player_write_your_answer)) },
+            placeholder = { Text(placeholder) },
             lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
             keyboardOptions =
                 KeyboardOptions(

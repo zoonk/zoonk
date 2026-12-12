@@ -738,7 +738,7 @@ struct LabeledField: View {
 
       if let limit, !multiline {
         FittedTextInput(text: $text, limit: limit) { text, selection in
-          TextField(text: text, selection: selection, prompt: placeholder.fieldPrompt()) { label }
+          LabeledTextField(text: text, selection: selection, prompt: placeholder) { label }
             .submitLabel(.done)
             .focused(focus)
         }
