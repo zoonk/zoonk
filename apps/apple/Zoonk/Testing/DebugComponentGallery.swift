@@ -1437,35 +1437,35 @@
       .padding(.vertical, 8)
     }
   }
-#endif
 
-/// `ZOONK_DEBUG_GALLERY=iconButtons` draws the buttons that carry an action's icon at rest, small and
-/// regular, so the gap between an icon and its words can be seen.
-private struct DebugIconButtons: View {
-  var body: some View {
-    List {
-      ForEach([ControlSize.small, .regular], id: \.self) { size in
-        Section {
-          VStack(alignment: .leading, spacing: 12) {
-            UseDateButton {}
+  /// `ZOONK_DEBUG_GALLERY=iconButtons` draws the buttons that carry an action's icon at rest, small and
+  /// regular, so the gap between an icon and its words can be seen.
+  private struct DebugIconButtons: View {
+    var body: some View {
+      List {
+        ForEach([ControlSize.small, .regular], id: \.self) { size in
+          Section {
+            VStack(alignment: .leading, spacing: 12) {
+              UseDateButton {}
 
-            ButtonRow {
-              BusyButton(isBusy: false, icon: .undo) {
-              } label: {
-                Text(verbatim: "Undo")
+              ButtonRow {
+                BusyButton(isBusy: false, icon: .undo) {
+                } label: {
+                  Text(verbatim: "Undo")
+                }
+                BusyButton(isBusy: false, icon: .retry) {
+                } label: {
+                  Text(verbatim: "Try again")
+                }
               }
-              BusyButton(isBusy: false, icon: .retry) {
-              } label: {
-                Text(verbatim: "Try again")
-              }
+              .buttonStyle(.outline)
             }
-            .buttonStyle(.outline)
+            .controlSize(size)
+          } header: {
+            Text(verbatim: size == .small ? "Small" : "Regular")
           }
-          .controlSize(size)
-        } header: {
-          Text(verbatim: size == .small ? "Small" : "Regular")
         }
       }
     }
   }
-}
+#endif
