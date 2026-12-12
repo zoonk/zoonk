@@ -1803,10 +1803,21 @@ msgctxt "18z35m"
 msgid "Build {formula}."
 msgstr "Zbuduj {formula}."
 
+#. A complete sentence before the explanation of how to count chemical bonds.
 #: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "w3g_U0"
-msgid "{count, plural, one {# bond} other {# bonds}} in all, counting a double bond as two."
-msgstr "Łącznie {count, plural, one {# wiązanie} many {# wiązań} other {# wiązania}}, licząc wiązanie podwójne jako dwa."
+msgctxt "lzIF3c"
+msgid "{count, plural, one {# bond} other {# bonds}} in all."
+msgstr "{count, plural, one {# wiązanie} few {# wiązania} many {# wiązań} other {# wiązania}} łącznie."
+
+#: src/activities/molecule-builder/molecule-example.tsx
+msgctxt "xDfjsm"
+msgid "A double bond counts as two."
+msgstr "Wiązanie podwójne liczy się jako dwa."
+
+#: src/activities/molecule-builder/molecule-example.tsx
+msgctxt "zER9kZ"
+msgid "A triple bond counts as three."
+msgstr "Wiązanie potrójne liczy się jako trzy."
 
 #: src/activities/molecule-builder/molecule-example.tsx
 msgctxt "ggyvec"

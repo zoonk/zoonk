@@ -236,8 +236,7 @@ struct MoleculeBuilderCanvas: View {
     switch context.check {
     case .numeric:
       context.setAnswer(
-        state.build.bonds.isEmpty
-          ? nil : .numeric(Double(state.build.bonds.reduce(0) { $0 + $1.order })))
+        state.build.bonds.isEmpty ? nil : .numeric(Double(state.build.bondTotal)))
     case .interaction:
       context.setAnswer(
         state.build.atoms.isEmpty ? nil : try? ActivityAnswer(encoding: state.build))
@@ -496,6 +495,27 @@ enum MoleculeWords {
     }
   }
 
+  static func bondCaption(_ build: MoleculeBuild) -> String {
+    var sentences = [
+      String(
+        localized: "\(build.bondTotal) bonds in all.", table: "ActivitiesCharts",
+        comment: "How many bonds a complete molecule has")
+    ]
+    if build.bonds.contains(where: { $0.order == 2 }) {
+      sentences.append(
+        String(
+          localized: "A double bond counts as two.", table: "ActivitiesCharts",
+          comment: "How to count the double bonds in the drawing"))
+    }
+    if build.bonds.contains(where: { $0.order == 3 }) {
+      sentences.append(
+        String(
+          localized: "A triple bond counts as three.", table: "ActivitiesCharts",
+          comment: "How to count the triple bonds in the drawing"))
+    }
+    return sentences.joinedSentences()
+  }
+
   static func describe(_ build: MoleculeBuild) -> String {
     let named = { (id: String) in build.atoms.first { $0.id == id }.map(name) ?? id }
     let bonds = build.bonds.map { bondText(named($0.from), named($0.to), $0.order) }
@@ -532,12 +552,9 @@ struct MoleculeExample: View {
           build: structure, layout: MoleculeModel.layout(structure), selectedId: nil,
           atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: nil)
 
-        Text(
-          "\(MoleculeModel.bondCount(target)) bonds in all, counting a double bond as two.",
-          tableName: "ActivitiesCharts", comment: "How many bonds a complete molecule has"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
+        Text(verbatim: MoleculeWords.bondCaption(structure))
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
       }
       .accessibilityElement(children: .combine)
       .accessibilityValue(Text(verbatim: MoleculeWords.describe(structure)))

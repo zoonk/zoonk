@@ -61,9 +61,11 @@
   "activities_geometry_molecule_atom": "8d8d1ae68e6c93c23fa9697cb20c18a1459d109b678a9e4a8f366dbdc0ac396a",
   "activities_geometry_molecule_atom_bonds": "ff63e9d79015efdf62236ec2955828470fc03fa2c4ead7c164d5ba4670f887b1",
   "activities_geometry_molecule_bonds": "79791d472cc8374d69874a8a0410cc395d62f02d7e44364d647c701545421530",
-  "activities_geometry_molecule_bonds_in_all": "8ede74ad2272523b05a480cd02650cc1119f4f629a8767cd1533bd00c9bd4ea6",
+  "activities_geometry_molecule_bonds_in_all": "302d0be8d7634959b0761ce4e9de0df5debbafc8fc562680c4b7cee80988237b",
   "activities_geometry_molecule_build": "83c18e147320cf06abf9431db9148864c2a244d89f1398c69cd27eca47fcd5f5",
   "activities_geometry_molecule_built": "8e65dbc6528c8e3fc93e4230f48750245cf1447b4e8b4f4f185c5cb32d4c8a06",
+  "activities_geometry_molecule_count_double": "0d2d04a3eb040a39da6b57ecd6c13a54b58703c35377d355506e06b31daaadbe",
+  "activities_geometry_molecule_count_triple": "83ed76324e5a352da2e75556af05f9312b8a4f8908cb5d09386cd13065ecc9ed",
   "activities_geometry_molecule_double_bond": "9533706d6c0867597b0315697703c117aa25baa8a3087fdc3ec777ebd05e378b",
   "activities_geometry_molecule_example": "5bb45f71061d9afb40f152d64b2ee18844f82ae1c540672d441a2c4fca3441c2",
   "activities_geometry_molecule_full": "ff5171e255d633464d7a1799af697b88103b3a2b06038962ba045bc3a4a78ce7",
@@ -199,10 +201,12 @@
     <string name="activities_geometry_molecule_loose">%1$s n’a aucune liaison.</string>
     <string name="activities_geometry_molecule_example">Un exemple de construction correcte</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">%1$d liaison au total, une liaison double comptant pour deux.</item>
-        <item quantity="many">%1$d liaisons au total, une liaison double comptant pour deux.</item>
-        <item quantity="other">%1$d liaisons au total, une liaison double comptant pour deux.</item>
+        <item quantity="one">%1$d liaison au total.</item>
+        <item quantity="many">%1$d liaisons au total.</item>
+        <item quantity="other">%1$d liaisons au total.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">Une liaison double compte pour deux.</string>
+    <string name="activities_geometry_molecule_count_triple">Une liaison triple compte pour trois.</string>
     <string name="activities_geometry_badge_move_curve">Déplacer une courbe</string>
     <string name="activities_geometry_line_move">Déplacer la courbe %1$s</string>
     <string name="activities_geometry_line_unmoved_line">%1$s n’a pas bougé.</string>

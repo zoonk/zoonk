@@ -61,9 +61,11 @@
   "activities_geometry_molecule_atom": "4a94a161db00684c20294bd6bf65de56dc9e537f4dfc7456296ba061023c78fe",
   "activities_geometry_molecule_atom_bonds": "cf4401af97d6f138d8e2859b2dc7fd359cb40a11132c94df44ee2d52ee0079f6",
   "activities_geometry_molecule_bonds": "95d1cee27cde057415e6174f1614879625e5112d65c447180c3208a17564bc16",
-  "activities_geometry_molecule_bonds_in_all": "a37554a07f879604575b007717ff1c5d7becff1e0942905b7402ae843450c363",
+  "activities_geometry_molecule_bonds_in_all": "f4bce841db89c349024172a049976e297a98fe72166b43fff54f8d50877d0cb6",
   "activities_geometry_molecule_build": "b8da5491c8a7c0d42a023c09445e8252fee6280c2045cb9980e3513b8002ef08",
   "activities_geometry_molecule_built": "79e53b576872b594daf4c97dd0cd1bfffc89f764fb023950e2ea9a72f58597c7",
+  "activities_geometry_molecule_count_double": "834604668336e921640904b3a76d6f8da6f54f035684b55f1f3bd13eae6b4a48",
+  "activities_geometry_molecule_count_triple": "a1a518ee4fd9af82b11dbff9e04247d32a0f0fe9bd88c159fcbf59bbca7b5c5a",
   "activities_geometry_molecule_double_bond": "d65bfdb5e854930cad3c12e89992d92943bd2bd312631b3e2c18c6161e848ae9",
   "activities_geometry_molecule_example": "397259a658313e4714a981b0be82f8572746569f650f389f3e289666cebe2987",
   "activities_geometry_molecule_full": "592a0a6f13c5071f87524a8bf2f1c7332974e63ac0b9371e376a7289a7057aaf",
@@ -189,8 +191,10 @@
     <string name="activities_geometry_molecule_loose">%1$s에 결합이 없어요.</string>
     <string name="activities_geometry_molecule_example">올바른 분자 구조 예시</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="other">이중 결합을 두 개로 세면 결합은 모두 %1$d개예요.</item>
+        <item quantity="other">총 %1$d개의 결합이 있어요.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">이중 결합은 결합 2개로 계산돼요.</string>
+    <string name="activities_geometry_molecule_count_triple">삼중 결합은 결합 3개로 계산돼요.</string>
     <string name="activities_geometry_badge_move_curve">선 옮기기</string>
     <string name="activities_geometry_line_move">%1$s 선 옮기기</string>
     <string name="activities_geometry_line_unmoved_line">%1$s은(는) 이동하지 않았어요.</string>
