@@ -20809,7 +20809,7 @@
     },
     "/goals/{goalId}/mock-writing": {
       "get": {
-        "description": "The run writing the paper of a mock that is being prepared, for the wait on the mock chooser and on a mock stop: the mock the learner last asked to start. A supply run can write several papers. Each paper has its own stream namespace, whether supply started in the background or after a learner asked to start. Ask again every few seconds while `status` is `starting`. Only reads: it never starts a run. Uncached.",
+        "description": "The run writing a requested mock paper. A planned mock keeps its own stream when a learner chooses another paper. A supply run can write several papers. Each paper has its own stream namespace, whether supply started in the background or after a learner asked to start. Ask again every few seconds while `status` is `starting`. Only reads: it never starts a run. Uncached.",
         "operationId": "getMockWriting",
         "security": [
           {
@@ -20835,6 +20835,20 @@
             },
             "required": true,
             "description": "Goal ID"
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "description": "The planned mock when set to `plan`, otherwise the latest mock the learner requested.",
+              "type": "string",
+              "enum": [
+                "latest",
+                "plan"
+              ],
+              "x-zoonk-closed-enum": true
+            },
+            "description": "The planned mock when set to `plan`, otherwise the latest mock the learner requested."
           }
         ],
         "responses": {
@@ -55490,7 +55504,7 @@
               "starting",
               "none"
             ],
-            "description": "`writing`: the paper has a generation ID and stream namespace. `starting`: its run starts in a few seconds; ask again. `none`: nothing is writing it now (the mock is ready, or what was written fell short and the daily preparation goes on with it)"
+            "description": "`writing`: the paper has a generation ID and stream namespace. `starting`: its run is queued or its writer cannot be reached yet. `none`: nothing is writing it now (the mock is ready, or what was written fell short and the daily preparation goes on with it)"
           }
         },
         "required": [

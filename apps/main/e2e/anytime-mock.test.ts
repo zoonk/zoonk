@@ -220,7 +220,10 @@ test.describe("Mocks whenever the learner wants", () => {
 
       await page.goto("/today");
       await findTodayStart(page).click();
-      await lookup;
+      const response = await lookup;
+
+      expect(new URL(response.url()).searchParams.get("source")).toBe("plan");
+
       await page.clock.fastForward(60_000);
 
       const writing = page.getByRole("progressbar", { name: "Getting your mock exam ready" });

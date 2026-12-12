@@ -36,7 +36,7 @@ export async function clearStartedPaperRequest({
   const shape = saved.shape && mockPaperKey(saved.shape) === key ? null : saved.shape;
   const papers = saved.papers.filter((asked) => asked !== key);
 
-  if (saved.shape !== shape || saved.papers.length !== papers.length) {
+  if (saved.planned === key || saved.shape !== shape || saved.papers.length !== papers.length) {
     await tx.goal.update({
       data: {
         requestedMock: storedMockRequest({

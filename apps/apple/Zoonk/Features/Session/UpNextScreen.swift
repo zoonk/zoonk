@@ -172,7 +172,7 @@ struct UpNextScreen: View {
         if stop.kind == .mock, readiness == .writing {
           MockPreparingNote(
             title: MockPreparing.title, goalID: goalID, surface: "nextStop",
-            read: { [exam, goalID] in await exam.mockWriting(goalId: goalID) },
+            read: { [exam, goalID] in await exam.mockWriting(goalId: goalID, planned: true) },
             written: {
               ended = stop.key
               return true

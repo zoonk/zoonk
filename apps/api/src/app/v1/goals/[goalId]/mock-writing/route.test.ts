@@ -5,7 +5,7 @@ import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../../../../packages/core/src/_test-utils/mock-session";
-import { getHookByToken } from "../../../../../../mocks/workflow-api";
+import { getHookByToken, getRun } from "../../../../../../mocks/workflow-api";
 import { GET as readMockWriting } from "./route";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
@@ -35,9 +35,9 @@ async function owedMockGoal() {
   return goal.id;
 }
 
-async function readWriting(goalId: string) {
+async function readWriting(goalId: string, query = "") {
   const response = await readMockWriting(
-    new NextRequest(`http://localhost/v1/goals/${goalId}/mock-writing`),
+    new NextRequest(`http://localhost/v1/goals/${goalId}/mock-writing${query}`),
     { params: Promise.resolve({ goalId }) },
   );
 
@@ -45,6 +45,45 @@ async function readWriting(goalId: string) {
 }
 
 describe("GET mock writing", () => {
+  it("keeps a planned wait on its own stream when the chooser asks for another paper", async () => {
+    const goalId = await owedMockGoal();
+    const planned = JSON.stringify(["full", 2, null]);
+
+    await prisma.goal.update({
+      data: { requestedMock: { papers: [planned, DAY_1_PAPER], planned, shape: DAY_1 } },
+      where: { id: goalId },
+    });
+
+    await expect(readWriting(goalId, "?source=plan")).resolves.toMatchObject({
+      body: { status: "none" },
+    });
+
+    await expect(readWriting(goalId)).resolves.toMatchObject({ body: { status: "starting" } });
+
+    vi.mocked(getHookByToken).mockResolvedValue({ runId: "supply" });
+
+    vi.mocked(getRun).mockReturnValue({
+      exists: Promise.resolve(true),
+      status: Promise.resolve("running"),
+    });
+
+    await expect(readWriting(goalId, "?source=plan")).resolves.toMatchObject({
+      body: {
+        generationId: "supply",
+        namespace: `mock-paper:${goalId}:${planned}`,
+        status: "writing",
+      },
+    });
+
+    await expect(readWriting(goalId)).resolves.toMatchObject({
+      body: {
+        generationId: "supply",
+        namespace: `mock-paper:${goalId}:${DAY_1_PAPER}`,
+        status: "writing",
+      },
+    });
+  });
+
   it("keeps polling when the writer lookup fails, without opening an issue", async () => {
     const goalId = await owedMockGoal();
     const sent = recordFailureReports();
