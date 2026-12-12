@@ -11,7 +11,7 @@ import { getSession } from "../users/get-session";
 import { findOptionalStepIds, loadCompletionSteps } from "./_utils/completion-steps";
 import { announceFinishedRun, finishLessonRun } from "./_utils/finish-lesson-run";
 import { isOwnExplanation } from "./_utils/lesson-rows";
-import { findLessonRun, toSittings } from "./_utils/lesson-runs";
+import { findLessonRun, getRunStudySessionId, toSittings } from "./_utils/lesson-runs";
 import {
   type LessonProgress,
   type RunCompletion,
@@ -26,7 +26,7 @@ import { tallyLessonRun } from "./lesson-run";
 
 export type LibraryLessonCompletionOutcome =
   | { completion: LibraryLessonCompletion; status: "completed" }
-  | { status: "invalid" }
+  | { missingTimeline?: { sessionId: string | null }; status: "invalid" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
@@ -119,6 +119,30 @@ async function prepareCompletion({
     : { status: "invalid" as const };
 }
 
+function tallyCompletion({
+  attempts,
+  completionSteps,
+}: {
+  attempts: Awaited<ReturnType<typeof loadLessonAttempts>>;
+  completionSteps: NonNullable<Awaited<ReturnType<typeof loadCompletionSteps>>>;
+}) {
+  const optionalStepIds = findOptionalStepIds({ answers: attempts, completionSteps });
+  const tally = tallyLessonRun({ attempts, optionalStepIds, steps: completionSteps.steps });
+
+  const missingTimeline =
+    !tally.isComplete &&
+    completionSteps.steps.some(
+      (step) =>
+        step.kind === "activity" &&
+        step.content.template === "timeline" &&
+        step.content.check.kind === "interaction" &&
+        !optionalStepIds.has(step.id) &&
+        !attempts.some((attempt) => attempt.stepId === step.id),
+    );
+
+  return { missingTimeline, tally };
+}
+
 /** Requires all answerable screens completed or a valid skip; late numbered-picture screens are optional. Retries return the saved outcome without recounting. */
 export async function completeLibraryLesson({
   input,
@@ -185,14 +209,12 @@ export async function completeLibraryLesson({
 
   const attempts = await loadLessonAttempts({ sittings, steps: completionSteps.steps, userId });
 
-  const tally = tallyLessonRun({
-    attempts,
-    optionalStepIds: findOptionalStepIds({ answers: attempts, completionSteps }),
-    steps: completionSteps.steps,
-  });
+  const { missingTimeline, tally } = tallyCompletion({ attempts, completionSteps });
 
   if (!tally.isComplete) {
-    return { status: "invalid" };
+    return missingTimeline
+      ? { missingTimeline: { sessionId: getRunStudySessionId(run) }, status: "invalid" }
+      : { status: "invalid" };
   }
 
   const { brainPower: answerPoints } = await scoreLessonAnswers({
