@@ -228,5 +228,33 @@ describe(releaseConfirmedSetup, () => {
     });
 
     await expect(active()).resolves.toBe(0);
+
+    const released = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draftId } });
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds })).resolves.toMatchObject({
+      status: "allowed",
+    });
+
+    await expect(
+      prisma.onboardingDraft.findUnique({ where: { id: draftId } }),
+    ).resolves.toStrictEqual(released);
+
+    await expect(getOnboardingDraft({ draftId })).resolves.toMatchObject({
+      draft: { goalId: null, understanding: { status: "goals" } },
+    });
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds: [first.id] })).resolves.toMatchObject({
+      status: "conflict",
+    });
+
+    const replacement = await goalFixture(input);
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds })).resolves.toMatchObject({
+      status: "conflict",
+    });
+
+    await expect(getOnboardingDraft({ draftId })).resolves.toMatchObject({
+      draft: { goalId: replacement.id },
+    });
   });
 });

@@ -1,6 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { after } from "next/server";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
@@ -183,6 +184,12 @@ export async function releaseConfirmedSetup({
   const result = await writeLearnerChange<UsageDecision | { status: "conflict" }>(
     { planInputs: true, userId },
     async (tx) => {
+      const draft = await tx.onboardingDraft.findFirst({ where: { id: draftId, userId } });
+
+      if (!draft || !isJsonObject(draft.understanding)) {
+        return unchanged({ status: "conflict" });
+      }
+
       const goals = await tx.goal.findMany({
         where: {
           details: { equals: draftId, path: ["onboardingId"] },
@@ -191,8 +198,15 @@ export async function releaseConfirmedSetup({
         },
       });
 
+      // A lost response can be replayed only for the whole set released from this version of the card.
+      const releasedGoalIds = goalIds.toSorted();
+
+      if (goals.length === 0) {
+        const replay = isDeepStrictEqual(draft.understanding.releasedGoalIds, releasedGoalIds);
+        return unchanged({ status: replay ? "allowed" : "conflict" });
+      }
+
       if (
-        goals.length === 0 ||
         goals.length !== goalIds.length ||
         goals.some(
           (goal) => goal.planRevealedAt || goal.status !== "active" || !goalIds.includes(goal.id),
@@ -222,6 +236,11 @@ export async function releaseConfirmedSetup({
           saveMetadataInTransaction(tx, { goal, input: { status: "archived" }, userId }),
         ),
       );
+
+      await tx.onboardingDraft.update({
+        data: { understanding: { ...draft.understanding, releasedGoalIds } },
+        where: { id: draftId, userId },
+      });
 
       return decision;
     },
