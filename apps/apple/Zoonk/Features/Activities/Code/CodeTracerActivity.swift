@@ -353,7 +353,7 @@ private struct CodeTracerCanvas: View {
             Text(verbatim: option.text)
               .typeStyle(.code)
           }
-          .buttonStyle(ActivityTileStyle(mark: mark, isCompact: columns > 1))
+          .buttonStyle(ActivityTileStyle(mark: mark, isCompact: columns > 1, isGridChoice: true))
           .disabled(isChecked)
           .modifier(PickKey(index: position))
           .accessibilityAddTraits(isSelected ? .isSelected : [])

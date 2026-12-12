@@ -91,13 +91,7 @@ struct ChartsChoiceStyle: ButtonStyle {
       .frame(maxWidth: .infinity, minHeight: 44)
       .padding(.horizontal, 12)
       .answerSurface(tone, isPressed: configuration.isPressed)
-      // A tile has no mark of its own, so its pick also takes the text color's line.
-      .overlay {
-        if state == .selected {
-          RoundedRectangle(cornerRadius: Radius.option, style: .continuous)
-            .strokeBorder(Color(.foreground), lineWidth: 1)
-        }
-      }
+      .gridChoicePick(state == .selected)
   }
 
   private var foreground: Color {

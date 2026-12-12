@@ -72,9 +72,7 @@ struct NumericAnswerBox: View {
   }
 
   private func error(_ text: LocalizedStringResource) -> some View {
-    Text(text)
+    FailureLine(message: text, reports: nil)
       .typeStyle(.body)
-      .foregroundStyle(.destructiveText)
-      .accessibilityAddTraits(.updatesFrequently)
   }
 }
