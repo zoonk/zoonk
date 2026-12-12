@@ -6,6 +6,8 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { BASE_LESSONS } from "../lesson-quality-check/base-lessons";
+import { GUITAR_FRETS_LESSON } from "../lesson-writer/guitar-frets-lesson-spec";
+import { GUITAR_FRETS_FIRST_DRAFT, GUITAR_FRETS_FIRST_REVIEW } from "./guitar-frets-case";
 import realLessons from "./real-lessons.json";
 import { RECORDED_SCIENTIFIC_NOTATION_FIX } from "./scientific-notation-case";
 
@@ -16,7 +18,12 @@ type LessonFixInput = Omit<
   "analytics" | "model" | "reasoning" | "useFallback"
 >;
 
-export type LessonFixExpected = { screens: number[]; real?: "citation" | "term" };
+export type LessonFixExpected = {
+  /** Wrong claims, lowercased, that no screen or summary idea may still make after the fix. */
+  absent?: string[];
+  screens: number[];
+  real?: "citation" | "term";
+};
 
 function withScreens(base: BaseLesson, replacements: Record<number, WrittenScreen>): WrittenLesson {
   const lesson = structuredClone(base.lesson) as WrittenLesson;
@@ -202,5 +209,28 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
     expected: { screens: [9] },
     id: "en-scientific-notation-keeps-math",
     userInput: RECORDED_SCIENTIFIC_NOTATION_FIX,
+  },
+  {
+    expected: {
+      absent: [
+        "to the body.",
+        "to the body,",
+        "where it's tied",
+        "attachment on the body",
+        "from your finger",
+        "from the tuning pegs",
+      ],
+      screens: [1, 3, 6],
+    },
+    id: "en-guitar-frets-plan-fact",
+    origin: "production",
+    userInput: {
+      ...GUITAR_FRETS_LESSON,
+      activityTemplates: describeActivityTemplates(
+        GUITAR_FRETS_LESSON.spec.screens.flatMap((screen) => screen.activityTemplate ?? []),
+      ),
+      lesson: GUITAR_FRETS_FIRST_DRAFT,
+      problems: [...GUITAR_FRETS_FIRST_REVIEW],
+    },
   },
 ];
