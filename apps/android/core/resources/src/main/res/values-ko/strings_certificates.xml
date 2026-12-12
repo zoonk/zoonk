@@ -42,7 +42,7 @@
   "certificates_level_complete": "eff50704b3c23634ac951b3803c3488999df00f18779993f7d9d4c98f626b33f",
   "certificates_level_on_zoonk": "9942b3dbadd42dcbcca5d7ed39320047e6d5993073c83fc9f7429db4eb11e765",
   "certificates_link_copied": "9855b0eef3cb17904436b02b463f568dab7101093c52932576d6a66842f9227f",
-  "certificates_link_note": "0ee0180d27e1d6eb4e2130a8f0b3cf48b42c42f4982fa6b8aa9cc77d1e0b6015",
+  "certificates_link_note": "f546a33dfc9c4dfbb0f62f1b93441df001bf34a594632db15911851caa6a9b78",
   "certificates_linkedin_credential_id": "ccb6a6c383eaa93c7ca6ad5482c6adaf727b84115d2728b685e548e833226cf0",
   "certificates_linkedin_credential_url": "faac30fdc71216f4f836840c5056fd952703b112c22c89a55af4232f8b3b1108",
   "certificates_linkedin_description": "9661ba57dd9ec40cdab69d4819cfce9db92c25d1cb75eafee9ee04189ca52201",
@@ -71,6 +71,7 @@
   "certificates_print": "76cc37eab3020054d4093ebed2127b220546291aec2a37657bde322110f6c353",
   "certificates_recipient_name": "cf0c1ac82646884dcbe82670a60b9b088cfee8ab6b42e1cc0f2ee1aeee811fbb",
   "certificates_save": "b390ac37e7061ea024360fef33c44f7a52741c28e25e1bbaa903e4d7989bac1f",
+  "certificates_see_full": "3bfe5d82e18ce77c8355e97a8a2ebd19c7189197d86ca111db64db61a271df79",
   "certificates_share": "c53231c847ffa607d8ba737bacc96cf9790f2a0813425670739a82188f36c15b",
   "certificates_title": "5409f1bac51719b30e4fb2f7aa1f0bc32b9ec54f73f60c43f98e80ed7d82673e",
   "certificates_topics_covered": "0b4accb1eebf55dc3ff30935bb057a535fcc8b50e22d346172a2e3aab55c999f",
@@ -97,6 +98,7 @@
     <string name="certificates_gate_title">인증서를 받으려면 구독이 필요해요</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">인증서 보기</string>
+    <string name="certificates_see_full">인증서 크게 보기</string>
     <string name="certificates_view_several">인증서 보기</string>
     <!-- On a finished plan's card: issues the course's certificate, which wasn't issued yet. -->
     <string name="certificates_get">인증서 받기</string>
@@ -125,7 +127,7 @@
     <!-- Saves the certificate's picture to the phone's Pictures. -->
     <string name="certificates_download">다운로드</string>
     <string name="certificates_link_copied">링크를 복사했어요</string>
-    <string name="certificates_link_note">링크가 있으면 누구나 이 인증서를 볼 수 있어요. 이 페이지는 검색 결과에 나오지 않아요.</string>
+    <string name="certificates_link_note">링크가 있으면 누구나 이 인증서를 볼 수 있어요.</string>
     <!-- A short message after the certificate's picture was saved to the phone's Pictures. -->
     <string name="certificates_downloaded">Pictures 폴더에 저장했어요</string>
     <string name="certificates_picture_failed">인증서를 불러오지 못했어요. 다시 시도해 보세요.</string>

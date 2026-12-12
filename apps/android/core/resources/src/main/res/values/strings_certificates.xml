@@ -16,6 +16,7 @@
     <string name="certificates_gate_title">Certificates need a subscription</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">View certificate</string>
+    <string name="certificates_see_full">See full certificate</string>
     <string name="certificates_view_several">View certificates</string>
     <!-- On a finished plan's card: issues the course's certificate, which wasn't issued yet. -->
     <string name="certificates_get">Get your certificate</string>
@@ -46,7 +47,7 @@
     <!-- Saves the certificate's picture to the phone's Pictures. -->
     <string name="certificates_download">Download</string>
     <string name="certificates_link_copied">Link copied</string>
-    <string name="certificates_link_note">Anyone with the link can see this certificate. Its page doesn\'t show up in search.</string>
+    <string name="certificates_link_note">Anyone with the link can see this certificate.</string>
     <!-- A short message after the certificate's picture was saved to the phone's Pictures. -->
     <string name="certificates_downloaded">Saved to Pictures</string>
     <string name="certificates_picture_failed">The certificate didn\'t load. Try again.</string>

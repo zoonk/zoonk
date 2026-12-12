@@ -42,7 +42,7 @@
   "certificates_level_complete": "a13652607fbf5370bbe837c527761a65554c4be84de994cda021428105e00968",
   "certificates_level_on_zoonk": "41d443b1e5ddbe94fb9d0040dcb012e52b6c81280bbbcda3eeec309f7300c08b",
   "certificates_link_copied": "cc71403a8d392f2545666a320985451f6d5e17889cb32d2c3ed62a26644b5560",
-  "certificates_link_note": "a3e3ff89c0fe7f6cc907b3e3e5cefd41faf7dc9190252bd2d4a0b206937c881a",
+  "certificates_link_note": "92262c82e7388a7d6fe456da667c4b520392d9d91fdfe3057b7b998f5c487578",
   "certificates_linkedin_credential_id": "8b217abcbdad52c10bbc64f8d30ee9c48b6d399ea1ac3a7bd25704745aca6eea",
   "certificates_linkedin_credential_url": "5ec4a5334232e57d39985e52e9c648d58430c983835106d52a0291fd5406ae9a",
   "certificates_linkedin_description": "ab385d114d7c94445d2f85207d0b0f793157ade7b249e2aede3e7e1705ea9824",
@@ -71,6 +71,7 @@
   "certificates_print": "103aeacea9c31618fc4f79c27929acea6f62a38fdaad99df69e13125db974f2f",
   "certificates_recipient_name": "96e9761e6480d1f7fbdd962b3455dc7339b4fa428a06291435642e191e0cf950",
   "certificates_save": "fa64e3ff34da391c213ef64a868468feaf6bb9c54333f85f824b46e50a19fd28",
+  "certificates_see_full": "b7f84860e4b4d254adcf875b4d292f9aa9566b6a848ca83f170ab0817190149c",
   "certificates_share": "1667a04a3fa87ab77b2af29918c4e5937c3ed9b0dd266072e1aa943c71739091",
   "certificates_title": "e7dd358dc931effbbf24d9491bf7d473b1db8e856c697ea1209be98ea816e65c",
   "certificates_topics_covered": "0090afe0bb5329a502e5847116df80cbda15ab483a4fcd977b5d905a5908de0a",
@@ -97,6 +98,7 @@
     <string name="certificates_gate_title">Sertifikalar için abonelik gerekiyor</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Sertifikayı görüntüle</string>
+    <string name="certificates_see_full">Sertifikanın tamamını gör</string>
     <string name="certificates_view_several">Sertifikaları görüntüle</string>
     <!-- On a finished plan's card: issues the course's certificate, which wasn't issued yet. -->
     <string name="certificates_get">Sertifikanı al</string>
@@ -125,7 +127,7 @@
     <!-- Saves the certificate's picture to the phone's Pictures. -->
     <string name="certificates_download">İndir</string>
     <string name="certificates_link_copied">Bağlantı kopyalandı</string>
-    <string name="certificates_link_note">Bağlantıya sahip herkes bu sertifikayı görebilir. Sertifika sayfası arama sonuçlarında görünmez.</string>
+    <string name="certificates_link_note">Bağlantıya sahip herkes bu sertifikayı görebilir.</string>
     <!-- A short message after the certificate's picture was saved to the phone's Pictures. -->
     <string name="certificates_downloaded">Resimler klasörüne kaydedildi</string>
     <string name="certificates_picture_failed">Sertifika yüklenemedi. Tekrar dene.</string>

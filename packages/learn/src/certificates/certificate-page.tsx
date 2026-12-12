@@ -160,35 +160,26 @@ export function CertificatePaper({
   const date = useCertificateDate();
 
   return (
-    <div className="flex flex-col items-start gap-3">
-      <a
-        className="focus-visible:ring-ring/50 block w-full rounded-xl outline-none focus-visible:ring-[3px]"
-        href={links.imageUrls.print}
-        rel="noopener"
-        target="_blank"
-      >
-        <CertificateSheet
-          alt={`${sentence(facts)} · ${date.long(facts.completedOn)}`}
-          className="rounded-xl"
-          loading="eager"
-          images={links.imageUrls}
-        />
-      </a>
-
-      {/* A phone draws the sheet too small to read its fine print; the details below repeat it. */}
-      <a
-        className={cn(buttonVariants({ variant: "link" }), "inline-flex gap-1 text-sm sm:hidden")}
-        href={links.imageUrls.print}
-        rel="noopener"
-        target="_blank"
-      >
+    <a
+      className="focus-visible:ring-ring/50 flex flex-col items-start gap-3 rounded-xl outline-none focus-visible:ring-[3px]"
+      href={links.imageUrls.print}
+      rel="noopener"
+      target="_blank"
+    >
+      <CertificateSheet
+        alt={`${sentence(facts)} · ${date.long(facts.completedOn)}`}
+        className="rounded-xl"
+        loading="eager"
+        images={links.imageUrls}
+      />
+      <span className={cn(buttonVariants({ variant: "link" }), "inline-flex gap-1 text-sm")}>
         {t({
           description:
             "Link under a small picture of a certificate on a phone: opens the certificate's picture at full size.",
           message: "See full certificate",
         })}
         <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
-      </a>
-    </div>
+      </span>
+    </a>
   );
 }
