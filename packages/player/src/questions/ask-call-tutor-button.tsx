@@ -17,13 +17,12 @@ export function AskCallTutorButton({
 }) {
   const t = useExtracted();
   const identity = useTutorIdentity(buddy);
-  const { name } = identity;
 
-  const label = {
-    call: t("Ask {name} about this call", { name }),
-    speakingMock: t("Ask {name} about this speaking mock", { name }),
-    task: t("Ask {name} about this task", { name }),
+  const about = {
+    call: t("About this call"),
+    speakingMock: t("About this speaking mock"),
+    task: t("About this task"),
   }[getCallAbout(call)];
 
-  return <AskTutorButton identity={identity} label={label} onClick={onClick} size="task" />;
+  return <AskTutorButton identity={identity} about={about} onClick={onClick} size="task" />;
 }

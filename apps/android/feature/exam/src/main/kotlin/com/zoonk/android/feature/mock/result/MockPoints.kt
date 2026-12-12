@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ import com.zoonk.android.ui.format.pluralQuantity
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.MockPoints
 import com.zoonk.api.models.MockPointsUnjudgedInner
+import com.zoonk.api.models.MockScoreNotes
 import com.zoonk.api.models.PointsMinimum
 import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
@@ -53,6 +55,9 @@ internal fun testRows(points: MockPoints): List<TestRow> {
         points.parts.map {
             TestRow(it.name, it.asked, it.earned, it.max, it.met, it.minimum, it.projected, it.short, it.qualifying)
         }
+    val only = parts.singleOrNull()
+    if (only != null && !only.qualifying && only.asked == points.asked && only.minimum == points.minimum) return parts
+    val showObjective = parts.isEmpty() && points.asked > 0 && writtenRows(points).isNotEmpty()
     val together =
         TestRow(
             null,
@@ -64,7 +69,7 @@ internal fun testRows(points: MockPoints): List<TestRow> {
             points.projected,
             points.short,
             qualifying = false,
-        ).takeIf { points.minimum != null }
+        ).takeIf { points.minimum != null || showObjective }
     return parts + listOfNotNull(together)
 }
 
@@ -88,7 +93,10 @@ internal fun reachedEveryMinimum(points: MockPoints?): Boolean {
 
 /** Main's `MockResultPoints`: each test against its minimum, the whole exam's projection and the minimums it couldn't check. */
 @Composable
-internal fun PointsByTest(points: MockPoints) {
+internal fun PointsByTest(
+    points: MockPoints,
+    notes: MockScoreNotes,
+) {
     val rows = testRows(points)
     val written = writtenRows(points)
     if (rows.isEmpty() && written.isEmpty() && points.unjudged.isEmpty()) return
@@ -98,11 +106,33 @@ internal fun PointsByTest(points: MockPoints) {
             Column {
                 rows.forEachIndexed { index, row ->
                     if (index > 0) HorizontalDivider()
-                    TestRowItem(row)
+                    TestRowItem(row, points.parts.isEmpty())
                 }
                 written.forEachIndexed { index, part ->
                     if (rows.isNotEmpty() || index > 0) HorizontalDivider()
                     WrittenRowItem(part)
+                }
+                notes.total?.let {
+                    HorizontalDivider()
+                    val range = if (it.low == it.high) points(it.low) else scoreRange(it.low, it.high)
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 12.dp).semantics(mergeDescendants = true) {
+                        },
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.mock_chooser_full_exam),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            stringResource(R.string.mock_result_points_of, range, points(it.max)),
+                            style = MaterialTheme.typography.labelLarge.withTabularFigures(),
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 }
             }
         }
@@ -111,7 +141,10 @@ internal fun PointsByTest(points: MockPoints) {
 }
 
 @Composable
-private fun TestRowItem(row: TestRow) {
+private fun TestRowItem(
+    row: TestRow,
+    single: Boolean,
+) {
     val lines =
         listOfNotNull(
             row.minimum?.let { minimumLine(it) },
@@ -129,7 +162,7 @@ private fun TestRowItem(row: TestRow) {
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                row.name ?: stringResource(R.string.mock_result_tests_together),
+                row.name ?: stringResource(if (single) R.string.plan_written_objective else R.string.mock_result_tests_together),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
             )
@@ -185,6 +218,8 @@ private fun WrittenRowItem(part: WrittenPartPoints) {
                 stringResource(R.string.mock_result_points_of, pointsRange(range.low, range.high, decimals), points(max)),
                 style = MaterialTheme.typography.labelLarge.withTabularFigures(),
             )
+        } else {
+            Text("—", modifier = Modifier.clearAndSetSemantics {})
         }
     }
 }
@@ -201,6 +236,7 @@ internal fun minimumLine(minimum: PointsMinimum): String = stringResource(R.stri
 
 @Composable
 private fun projectedLine(points: MockPoints): String? {
+    if (!points.written.isNullOrEmpty()) return null
     val projected = points.projected ?: return null
     val max = points.max ?: return null
     return stringResource(R.string.mock_result_projected_total, points(projected.roundToLong().toDouble()), points(max))

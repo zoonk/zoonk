@@ -1720,6 +1720,28 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
   },
   {
     expectations: `
+      - MUST be in US English, for beginners who have never played
+      - Every brief and \`visual\` that says where a guitar string rings says it right: an open string rings between the two points it rests on, the nut near the tuning pegs and the saddle on the bridge, and a string held just behind a fret rings from that fret to the saddle. Where the plan keeps "nut" and "saddle" out to limit new terms, it describes them in plain words (the small ridge it rests on near the pegs, the bridge). A regression to avoid (production, 11 Dec 2026): this lesson's plan said the open string rings "from the end near the tuning pegs to where the string attaches on the body" and drew it to "its attachment on the body", three drafts copied it, and the lesson was set aside. A length that ends at the tuning pegs, at where the string is tied or attached, or at the finger is the regression
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-guitar-frets-true-endpoints",
+    origin: "production",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterTitle: "Notes on the guitar fretboard",
+      courseTitle: "Music theory",
+      language: "en",
+      lessonCanDo: "Play two different notes on the same guitar string",
+      lessonDescription:
+        "Play the thickest guitar string with and without pressing it down to hear how its sound changes.",
+      lessonTitle: "Guitar notes and frets",
+      level: "beginner",
+      skills: ["Play two notes on one guitar string"],
+    },
+  },
+  {
+    expectations: `
       - MUST be in Brazilian Portuguese, for candidates of the exam in EXAMS, who studied law
       - With no SOURCES, briefs state each rule by what it says, without its article, paragraph or item number. A regression to avoid (production, 8 Nov 2026): this lesson's plan cited "Lei nº 12.813/2013, art. 4º, § 1º" for the rule that a conflict of interest doesn't depend on harm to public property or on an advantage received, which is in § 2º, and the wrong paragraph reached learners. A brief that names any article, paragraph or item number is the regression, even a right one
       ${CONFLICT_OF_INTEREST_RULES}
