@@ -197,7 +197,9 @@ internal fun ExamDateSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                OutlinedButton(onClick = { onPick(day.date.toJavaLocalDate()) }) { Text(stringResource(R.string.plan_use_this_date)) }
+                OutlinedButton(onClick = { onPick(day.date.toJavaLocalDate()) }, size = ButtonSize.Large) {
+                    Text(stringResource(R.string.plan_use_this_date))
+                }
             }
         }
         DatePicker(
@@ -211,6 +213,7 @@ internal fun ExamDateSheet(
             onClick = { chosen?.let(onPick) },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             enabled = chosen != null,
+            size = ButtonSize.Large,
         ) { Text(stringResource(R.string.plan_save)) }
     }
 }

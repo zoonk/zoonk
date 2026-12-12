@@ -27,7 +27,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -124,14 +123,6 @@ internal fun ColumnScope.ChooseFocusBody(
         body = {
             focusTest?.let { FocusTestLink(it, onFocusTest) }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (focusTest != null) {
-                    Text(
-                        text = stringResource(R.string.plan_choose_focus_yourself),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
                 areas.forEach { choice ->
                     val name = choice.area.name
                     AreaChoice(

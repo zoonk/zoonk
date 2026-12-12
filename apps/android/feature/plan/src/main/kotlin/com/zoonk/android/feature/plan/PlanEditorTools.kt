@@ -4,8 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -28,12 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -41,14 +37,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectionChip
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WritingWait
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.PlanTool
 import java.util.UUID
 
@@ -67,10 +65,11 @@ internal fun PlanTools(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionLabel(stringResource(R.string.plan_tools_title))
+        val title = remember { FocusRequester() }
+        SectionHeader(stringResource(R.string.profile_questions_row_tools), Modifier.focusRequester(title).focusable())
         ToolRows(tools.filterNot { it.later }, onChoose = ::choose)
         LaterTools(tools.filter { it.later }, onChoose = ::choose)
-        NoToolsPath(tools, edits)
+        NoToolsPath(tools, edits, title)
     }
 
     drafts.tool?.let { draft ->
@@ -96,45 +95,15 @@ private fun ToolRow(
     tool: PlanTool,
     onChoose: () -> Unit,
 ) {
-    val parts = CHOICES_PATTERN.matchEntire(tool.name)?.groupValues
-    val action =
-        stringResource(if (tool.choice == null) R.string.plan_tool_choose_how else R.string.plan_tool_change_how, tool.name)
-    val button =
-        @Composable {
-            val described = Modifier.semantics { contentDescription = action }
-            if (tool.choice == null) {
-                OutlinedButton(onClick = onChoose, modifier = described) { Text(stringResource(R.string.plan_choose)) }
-            } else {
-                TextButton(onClick = onChoose, modifier = described, edge = ButtonEdge.End) {
-                    Text(stringResource(R.string.plan_tool_change))
-                }
-            }
-        }
-
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val stacked = maxWidth < STACKED_BELOW * LocalDensity.current.fontScale
-        Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp),
-            verticalAlignment = if (stacked) Alignment.Top else Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(painterResource(toolIcon(tool.name)), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(parts?.get(1) ?: tool.name, style = MaterialTheme.typography.bodyLarge)
-                parts
-                    ?.get(
-                        2,
-                    )?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                ToolStatus(tool)
-                if (stacked) Box(Modifier.padding(top = 6.dp)) { button() }
-            }
-            if (!stacked) button()
-        }
-    }
+    val name = CHOICES_PATTERN.matchEntire(tool.name)?.groupValues?.get(1) ?: tool.name
+    ListRow(
+        headline = { Text(name) },
+        leading = { MarkIcon(toolIcon(tool.name)) },
+        meta = { ToolStatus(tool) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        onClick = onChoose,
+    )
 }
-
-/** Main's `@max-2xs` (18rem): a row narrower than this, grown with the learner's font size, puts its button under the text. */
-private val STACKED_BELOW = 288.dp
 
 @Composable
 private fun ToolStatus(tool: PlanTool) {
@@ -236,10 +205,10 @@ private fun ToolRows(
 private fun NoToolsPath(
     tools: List<PlanTool>,
     edits: PlanEdits,
+    title: FocusRequester,
 ) {
     var asked by remember { mutableStateOf(false) }
     val opening = remember { UUID.randomUUID() }
-    val note = remember { FocusRequester() }
     val link = remember { FocusRequester() }
     val withoutTools = tools.all { it.choice == PlanTool.Choice.NONE }
     val failed = edits.sheetFailed(PlanPart.Tools, opening)
@@ -247,22 +216,15 @@ private fun NoToolsPath(
     LaunchedEffect(withoutTools, failed) {
         if (!asked) return@LaunchedEffect
         if (withoutTools) {
-            note.requestFocus()
+            asked = false
+            title.requestFocus()
         } else if (failed) {
             asked = false
             link.requestFocus()
         }
     }
 
-    if (withoutTools) {
-        Text(
-            text = stringResource(R.string.plan_tools_without),
-            modifier = Modifier.padding(top = 4.dp).focusRequester(note).focusable(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return
-    }
+    if (withoutTools) return
     LinkButton(
         text = stringResource(R.string.plan_tools_none),
         onClick = {
@@ -316,7 +278,7 @@ internal fun ColumnScope.ToolChoiceForm(
             }
             if (chosen == PlanTool.Choice.SETUP) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionLabel(stringResource(R.string.plan_tool_device))
+                    Text(stringResource(R.string.plan_tool_device), style = MaterialTheme.typography.titleSmall)
                     FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PlanTool.System.entries.filterNot { it == PlanTool.System.UNKNOWN_DEFAULT_OPEN_API }.forEach { option ->
                             SelectionChip(

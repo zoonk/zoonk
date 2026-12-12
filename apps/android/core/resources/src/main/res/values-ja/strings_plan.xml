@@ -52,11 +52,6 @@
   "plan_base_skip": "552585a162a0afc20ef80759f2bf29b5c39b875905d90964b5179d77c88872a1",
   "plan_base_studied": "92d0e832b3103418510345ee88f16bd11989449e45624d9304a9e70d7315cb0b",
   "plan_base_studied_name": "a454169a9af8b7b86cc8242a28fb083c898a6d1fe63d6fea7cc087ecd362f128",
-  "plan_bases_deep": "cf1e778f4e2858985d0232b18704adaf5c2f2aa49fe18785b8d6915d53c66e84",
-  "plan_bases_essential": "7bf9c4cb5841575378670d1aea5804cf6985ea6cf77407083fa6537d0bd0f946",
-  "plan_bases_mixed": "7526c7002f16b562563463d203c8f6275d8b23c70e8ecc27405a6d1335008d88",
-  "plan_bases_quick": "74014fd9d58d2114eea8b58e9ba31d602cbce64d2d2931279cd4c03a90ee2d8d",
-  "plan_bases_skip": "b5d659e2be9678c47a08bac4c50a95af6459fdfd0688a5471ae823b066bf86bb",
   "plan_building_description": "269fab99e20257f1339ed2a53744e9ea5322aa09cb7b2c8bf5a80029b092b6d3",
   "plan_building_eyebrow": "7c7c93b8fbcaa8ae1d6a99dd2c2f8b3bf4108250cf69432da85f478001018c1f",
   "plan_cadence_final_weeks": "9631865afe2b6636de0f45d2e6c07523849a75b91e1fea8947a72484bd1584ae",
@@ -124,7 +119,6 @@
   "plan_choice_picked": "c30162ad41f2906fc60d95c5df1e0ad7c998a5d7877cbeff519dbf1cd3f8f5d0",
   "plan_choose": "14ded916e745a67d61f1a77e3058d65e4d854092429d048a4cfe14012488c94d",
   "plan_choose_by_subject": "084aeb6ac1b4adf1210cf630c78134a45a3977d562b738abbd347f5e2dbd420b",
-  "plan_choose_focus_yourself": "4c86e87a7b83d9c67bee92e56e81f9d8549744a0b8d9d8f5f19257a8b977cebc",
   "plan_continue": "bd2e404806522127514d128b420df8296629368b35aed9b24fd7c694ccc70b15",
   "plan_couldnt_check_changes": "02911353e0032ee61fa6f97ad3dcffefca062efa169d72333b14ed98fe256950",
   "plan_course_complete": "f87bae4e8e3801088b6420c5b67b3a63f8c003a8e6a69bd09d454f7e9f8cf591",
@@ -270,9 +264,6 @@
   "plan_this_goal_paused": "d0ea2a5371d3ffaeee5346fc86ea4b1413ac4229784d107f4f18a2245247fa9c",
   "plan_title": "52a4e993f029b6b6a61e4a9e603e64ba509313815dd64f821a2edcdad5b64ce4",
   "plan_today": "a1a361005be628ee31e1794d5833fce1f6e4bef7544a5d2ad6bb7d74233e5b57",
-  "plan_tool_change": "cb8f6d46c6f91bec1532eb04eddfe4c2abc2987090502368a18f55bfb125c5f1",
-  "plan_tool_change_how": "6062770ca7103236151efa68fbc5ed43ec3e0d2672ee6027d2251f6cbd97511d",
-  "plan_tool_choose_how": "77697fa12964ab249a457b7859b9cf62097c67b9c8bf7f375111dd0af1e2266c",
   "plan_tool_device": "0af001b3aeb9429d4da2482f6931c02b2522cf0d23bf28f41cf5f1e90b9f045a",
   "plan_tool_examples_only": "6baf64928a35a04319f8723b874fd926fa2bff6498d709db6c4c389b21ef18bb",
   "plan_tool_have": "cc183bc10201f0814673e8646083f41e76343949a7abf031246086c78a4eb901",
@@ -294,8 +285,6 @@
   "plan_tool_writing_setup_line_3": "2ba52f9f13e1239877525e7492d100080f0da23c90aae13e2f21040cd67efeca",
   "plan_tool_writing_setup_phase": "ee7f623890c48c02f350678617b5a4c8499838572299c308ea8fbca01f157e1e",
   "plan_tools_none": "e96b05c561e7569389ba06cce8c1b062f064adc96c807b2ea188ae30cb0d534d",
-  "plan_tools_title": "bf4c97e75869c1b72a7214f309d4ee583e2825bc03db09a3bc730db02e87dd49",
-  "plan_tools_without": "e6abe1db99143e78d9c74da1126515a274bd476a8435d21c7fca44e9be4b221d",
   "plan_topics_studied": "89e5f087a3a8a05b5e4e50dbf99894a719dc9ae68f1c65b3eb9e2d99db01ac70",
   "plan_try_again": "b46975ecf35559a2aca2e1b0a6c7a852adbdb31040c92accd5813807ec7775ba",
   "plan_undo": "adba7f54b94d2f6e40b22509d74415b48dc62bd39836adc7dcbd9beebc1f6e4a",
@@ -593,24 +582,6 @@
     <string name="plan_exam_choice_not_set">未設定</string>
     <string name="plan_prerequisites">前提知識</string>
     <string name="plan_prerequisites_description">トピックの土台となる内容です。学習量を選べます。</string>
-    <plurals name="plan_bases_mixed">
-        <item quantity="other">前提知識%1$d項目・選んだ学び方・%2$s</item>
-    </plurals>
-    <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
-    <plurals name="plan_bases_deep">
-        <item quantity="other">前提知識%1$d項目・全レッスン・%2$s</item>
-    </plurals>
-    <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
-    <plurals name="plan_bases_quick">
-        <item quantity="other">前提知識が%1$dつ · それぞれに短いレッスン1つ</item>
-    </plurals>
-    <plurals name="plan_bases_skip">
-        <item quantity="other">%1$d項目の前提知識・スキップ</item>
-    </plurals>
-    <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
-    <plurals name="plan_bases_essential">
-        <item quantity="other">前提知識%1$d項目・最初の数レッスンのみ・%2$s</item>
-    </plurals>
     <!-- Choice to study a prerequisite with all its lessons. -->
     <string name="plan_base_deep">すべてのレッスン</string>
     <!-- Choice to study only the first, most important lessons of a prerequisite. -->
@@ -629,7 +600,6 @@
     <string name="plan_checking_changes">変更内容を確認しています…</string>
     <string name="plan_check_failed">変更内容を確認できませんでした。</string>
     <string name="plan_stays_as_it_is">学習計画は今のままです。</string>
-    <string name="plan_tools_title">使うツール</string>
     <string name="plan_tool_have_it">持っています</string>
     <string name="plan_tool_setup_for">%1$sの準備レッスン</string>
     <string name="plan_tool_setup_first">まずは準備レッスンから</string>
@@ -637,11 +607,7 @@
     <string name="plan_tool_needed">練習に必要</string>
     <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="plan_tool_optional">任意</string>
-    <string name="plan_tool_change">変更</string>
-    <string name="plan_tool_change_how">%1$sの使い方を変更する</string>
-    <string name="plan_tool_choose_how">%1$sの使い方を選ぶ</string>
     <string name="plan_tools_none">ツールを使わず、例だけですべて学ぶ</string>
-    <string name="plan_tools_without">自分の端末を使った練習はありません。レッスンでは代わりに例やシミュレーションを使います。</string>
     <!-- Opens the tools a plan uses later: %1$d is how many, %2$s lists their names, such as "Python, Docker". -->
     <plurals name="plan_more_tools_later">
         <item quantity="other">この先使えるツールがほかに%1$d個：%2$s</item>
@@ -677,7 +643,6 @@
     <string name="plan_where_to_focus">重点的に学ぶ科目</string>
     <!-- Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others. -->
     <string name="plan_where_to_focus_description">選んだ科目から先に学びます。</string>
-    <string name="plan_choose_focus_yourself">または自分で選ぶ</string>
     <string name="plan_focus_includes">%1$sを含みます</string>
     <string name="plan_focus_only">%1$sのみ</string>
     <string name="plan_focus_already_in">変更はありません。学習計画では、%1$sはすでにできるだけ早く配置されています。</string>

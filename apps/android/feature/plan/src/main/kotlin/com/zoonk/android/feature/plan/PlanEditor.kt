@@ -29,8 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -51,7 +49,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -70,6 +67,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FullScreenDialog
@@ -82,9 +80,11 @@ import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
+import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -267,7 +267,7 @@ internal fun PlanEditor(
     ActOn(edits.outcomes.audienceSaved) { drafts.audienceAsked = null }
 
     if (wide) {
-        SidePanel(onDismiss) { PlanEditorBody(page, edits, section, onClose = onDismiss, drafts = drafts) }
+        SidePanel(onDismiss) { PlanEditorBody(page, edits, section, onClose = onDismiss, drafts = drafts, panel = true) }
     } else {
         val title = stringResource(R.string.plan_adjust_plan)
         ModalBottomSheet(
@@ -281,8 +281,8 @@ internal fun PlanEditor(
 }
 
 /**
- * [onClose] is the close button in its title's row. The latest change shows at the foot on every width, as main's,
- * and the fields take the rest of the height, so a save's note moves nothing above it.
+ * [onClose] is the close button in its title's row. The latest change shows at the foot on every width, as main's.
+ * The panel fills the window, while a short sheet stops at its last setting.
  */
 @Composable
 internal fun ColumnScope.PlanEditorBody(
@@ -291,6 +291,7 @@ internal fun ColumnScope.PlanEditorBody(
     section: PlanSection? = null,
     onClose: (() -> Unit)? = null,
     drafts: EditorDrafts = remember { EditorDrafts() },
+    panel: Boolean = false,
 ) {
     val requesters = remember { PlanSection.entries.associateWith { BringIntoViewRequester() } }
 
@@ -299,7 +300,7 @@ internal fun ColumnScope.PlanEditorBody(
     LaunchedEffect(section) { section?.let { requesters.getValue(it).bringIntoView() } }
 
     Row(
-        modifier = Modifier.padding(start = SHEET_MARGIN, end = if (onClose != null) 12.dp else SHEET_MARGIN, bottom = 8.dp),
+        modifier = Modifier.padding(start = SHEET_MARGIN, end = SHEET_MARGIN, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -308,15 +309,17 @@ internal fun ColumnScope.PlanEditorBody(
             style = MaterialTheme.zoonkType.sheetTitle,
         )
         onClose?.let {
-            IconButton(onClick = it) {
-                Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.plan_editor_close))
-            }
+            CloseButton(
+                onClick = it,
+                label = stringResource(R.string.plan_editor_close),
+                modifier = Modifier.iconButtonEdge(ButtonEdge.End),
+            )
         }
     }
     Column(
         modifier =
             Modifier
-                .weight(1f)
+                .weight(1f, fill = panel)
                 .verticalScroll(rememberScrollState())
                 .padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
@@ -443,7 +446,7 @@ private fun LatestChange(
         }
         PlanChangeSummary(change = latest.change, icon = R.drawable.ic_tune)
         if (latest.canUndo) {
-            TextButton(edge = com.zoonk.android.ui.components.ButtonEdge.Start, busy = latest.undoing, onClick = {
+            TextButton(edge = ButtonEdge.Start, busy = latest.undoing, onClick = {
                 onUndo(latest.change)
             }, leadingIcon = { ButtonIcon(R.drawable.ic_undo) }) {
                 Text(stringResource(R.string.plan_undo))
@@ -469,14 +472,6 @@ internal fun UndoRefusedText(modifier: Modifier = Modifier) {
 internal fun SaveFailedText(modifier: Modifier = Modifier) {
     com.zoonk.android.ui.components
         .InlineFailure(stringResource(R.string.plan_save_failed), modifier, politeness = LiveRegionMode.Assertive)
-}
-
-@Composable
-internal fun SectionLabel(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(text = text, modifier = modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
 }
 
 /**

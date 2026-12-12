@@ -43,7 +43,7 @@ function Picks({ choice, onSave, pending, saveVariant = "default" }: ExamChoiceP
             choice.options.flatMap((option) => (draft.includes(option.name) ? [option.name] : [])),
           )
         }
-        size="sm"
+        size="lg"
         variant={saveVariant}
       >
         {t("Save")}

@@ -6,8 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -53,16 +53,15 @@ class PlanEditorTest {
     @Test
     fun anEarlierToolSaveLeavesTheNextToolsSheetOpen() {
         show(TOOLS)
-        compose.onNodeWithContentDescription(appString(R.string.plan_tool_choose_how, "Python")).performScrollTo().performClick()
+        compose.onNodeWithText("Python").performScrollTo().performClick()
+        compose.onNodeWithText(appString(R.string.plan_save)).assertIsNotEnabled()
+        compose.onNodeWithText(appString(R.string.plan_tool_setup)).performClick()
+        compose.onNodeWithText(appString(R.string.plan_save)).assertIsNotEnabled()
         compose.onNodeWithText(appString(R.string.plan_tool_have)).performClick()
         compose.onNodeWithText(appString(R.string.plan_save)).performClick()
         compose.onNodeWithText(appString(R.string.plan_cancel)).performClick()
         compose.onNodeWithText(appPlural(R.plurals.plan_more_tools_later, 1, 1, "Spreadsheet")).performScrollTo().performClick()
-        compose
-            .onNodeWithContentDescription(
-                appString(R.string.plan_tool_choose_how, "Spreadsheet (Google Sheets or Excel)"),
-            ).performScrollTo()
-            .performClick()
+        compose.onNodeWithText("Spreadsheet").performScrollTo().performClick()
 
         compose.runOnIdle {
             val opening = (toolAskers.single() as PlanAsker.Sheet).opening

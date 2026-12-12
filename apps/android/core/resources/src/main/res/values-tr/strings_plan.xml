@@ -52,11 +52,6 @@
   "plan_base_skip": "e1a281ed67f07d17d5afe747a6d755d413a2b28858cb965c4e3ed3c0b4ff76b3",
   "plan_base_studied": "b6b1b61bb1ac0fcb37f2984c5d7039ef161578f526102bc93d9c9b9b0df18478",
   "plan_base_studied_name": "e65f91fe5841bfa7feed6150c19d8d358559e14614f515339ed67d41e4142fe0",
-  "plan_bases_deep": "4f87e23d9e63e34f993a4db959692c72747cb0a564ee7f89d3f8e904836a093f",
-  "plan_bases_essential": "3f0cc9773a45c93126d9bcd9a7b3ad324c17bb1b898582cff90e51d73900fc03",
-  "plan_bases_mixed": "ccfab2adc0d14471b79312687a6127a7e8e861dac553d3bea52847233a0310ed",
-  "plan_bases_quick": "fd5ac927fbfabe7d79b0d1eea08ad18a0a819fd02bcd3b79c4bc9561f569c956",
-  "plan_bases_skip": "b12cf325e348fba2c1c8102f1ae943a4b1b0b1d35251eda1f4710068bc3ffcdb",
   "plan_building_description": "ae624dd58d76f494012883e072934d2bd3c615558a9c2f408b7146fe7c2fe016",
   "plan_building_eyebrow": "f0475ada06c2c84c525194b215d220c6a3d62d62f4cf586a9bd360394d2647f5",
   "plan_cadence_final_weeks": "0023fea27b77dad77211cffa41b7ec704a23eb7d3fe1dbd04185d217821206c2",
@@ -124,7 +119,6 @@
   "plan_choice_picked": "6d4374510787ae0033c374f44b58c6894cac4b4e571a87d18c2cc1c2e8ad81d6",
   "plan_choose": "df18bfcfcd2f9613d55ac8afc340c24db8f0bb06695d7ae6d4b5422c6b86f915",
   "plan_choose_by_subject": "1e1e7676fced84504e710f6ac498f34bab4676916a6c5397cd466eacbdfeb9b9",
-  "plan_choose_focus_yourself": "46686254f26a0cd37a5f4c1cd4d8579f9f64f5022ce7e749266be06a7b607286",
   "plan_continue": "abd240b4b4dc0678a7f12ba7ccf345aa786403dff53c8e8dc4daeb74f59773c7",
   "plan_couldnt_check_changes": "b80c51d21c7108cd3575fdf2efd4f3191fdf9580a5e861fee34ddf45a9089a54",
   "plan_course_complete": "d294c11d5f831abd524fd34ba246294c6e9cbd19ac08263b7a1a2c1d2b393007",
@@ -270,9 +264,6 @@
   "plan_this_goal_paused": "69a011921d29fcb8064ab699a4333b66af8613202e3b6764f63ecaafd1edea83",
   "plan_title": "f2fe19825d17f9dc0a051657f3b639875fcb4e0ead2701e248610686feed6abf",
   "plan_today": "b82ed4ee79a6e1d912c4b06c7b0939c2469704efeb51bea104daad1cef05c157",
-  "plan_tool_change": "ee62e7ab10e55186756d068bd8d34dacd2610f51c06aeeb3084ef253351c9d3b",
-  "plan_tool_change_how": "bda9b64a0c4225187cd00fac60152fa441d487fe2bb78afd1c8d2246681f524e",
-  "plan_tool_choose_how": "bf4bd2f2bd869de8cf92e0e1e3b2666d85d0dff9f3c70b3678ea5b5137f98949",
   "plan_tool_device": "904ce774f6d0d7ca12297cd6f2609e159802d607252db97d1c07781c40a802be",
   "plan_tool_examples_only": "c966e5bb7391253d926c02a5068aa6952884467cba1bb9d676ef89730c7f9b5e",
   "plan_tool_have": "df4647fa017c2c7435fd33d0acbaaaae99f11394ea868c6fc4c92f8808f1adaf",
@@ -294,8 +285,6 @@
   "plan_tool_writing_setup_line_3": "7f2dbb6d9e8c2790e10d00fc4778f3441fb3aa445cdd3dd4d95281511b35c13a",
   "plan_tool_writing_setup_phase": "3512ea16cb2a82d1b9c3c7a5806a9ee2f5c2f24c869f5473e87f16cc24714122",
   "plan_tools_none": "67a69cf1f31ba9c854ecd399557a38abab27734d24e1090dc96badf250dca757",
-  "plan_tools_title": "d23f3b81cb49a585dbcd3a6abd8b64bfe9a8ade3a23dfb465607d4a54ad99576",
-  "plan_tools_without": "d55d03ab8173aeaebbd03b389603dcf36aadad0e24929631b18a01cece9eaad5",
   "plan_topics_studied": "e1a300fa446e01cda154edd09207bd1c4b5bc82b48bea23d161e46ad4144bf7b",
   "plan_try_again": "50e02d0d3e47d8caa6a659dc55954ac010d31d3325bb5159c45e4891d509fb84",
   "plan_undo": "28728aeba8c09e920c42f4047c90175c836be9d323cfdd4d0dd7e295ed0089f9",
@@ -616,29 +605,6 @@
     <string name="plan_exam_choice_not_set">Belirtilmedi</string>
     <string name="plan_prerequisites">Ön bilgiler</string>
     <string name="plan_prerequisites_description">Konularının temel aldığı şeyler. Ne kadar çalışacağını seç.</string>
-    <plurals name="plan_bases_mixed">
-        <item quantity="one">%1$d ön bilgi · seçimlerin · %2$s</item>
-        <item quantity="other">%1$d ön bilgi · seçimlerin · %2$s</item>
-    </plurals>
-    <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
-    <plurals name="plan_bases_deep">
-        <item quantity="one">%1$d ön bilgi · tüm dersler · %2$s</item>
-        <item quantity="other">%1$d ön bilgi · tüm dersler · %2$s</item>
-    </plurals>
-    <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
-    <plurals name="plan_bases_quick">
-        <item quantity="one">%1$d ön bilgi · bir kısa ders</item>
-        <item quantity="other">%1$d ön bilgi · her biri için bir kısa ders</item>
-    </plurals>
-    <plurals name="plan_bases_skip">
-        <item quantity="one">%1$d ön bilgi · atlandı</item>
-        <item quantity="other">%1$d ön bilgi · atlandı</item>
-    </plurals>
-    <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
-    <plurals name="plan_bases_essential">
-        <item quantity="one">%1$d ön bilgi · sadece ilk dersler · %2$s</item>
-        <item quantity="other">%1$d ön bilgi · sadece ilk dersler · %2$s</item>
-    </plurals>
     <!-- Choice to study a prerequisite with all its lessons. -->
     <string name="plan_base_deep">Tüm dersler</string>
     <!-- Choice to study only the first, most important lessons of a prerequisite. -->
@@ -657,7 +623,6 @@
     <string name="plan_checking_changes">Nelerin değişeceğini kontrol ediyoruz…</string>
     <string name="plan_check_failed">Nelerin değişeceğini kontrol edemedik.</string>
     <string name="plan_stays_as_it_is">Planın olduğu gibi kalıyor.</string>
-    <string name="plan_tools_title">Kullanacakların</string>
     <string name="plan_tool_have_it">Sende var</string>
     <string name="plan_tool_setup_for">%1$s için kurulum dersi</string>
     <string name="plan_tool_setup_first">Önce kurulum dersi</string>
@@ -665,11 +630,7 @@
     <string name="plan_tool_needed">Pratik yapmak için gerekli</string>
     <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="plan_tool_optional">İsteğe bağlı</string>
-    <string name="plan_tool_change">Değiştir</string>
-    <string name="plan_tool_change_how">%1$s kullanma şeklini değiştir</string>
-    <string name="plan_tool_choose_how">%1$s kullanma şeklini seç</string>
     <string name="plan_tools_none">Araçların yok mu? Her şeyi örneklerle yapabilirsin.</string>
-    <string name="plan_tools_without">Kendi cihazında uygulama yapmayacaksın. Bunun yerine derslerde örnekler ve simülasyonlar kullanılır.</string>
     <!-- Opens the tools a plan uses later: %1$d is how many, %2$s lists their names, such as "Python, Docker". -->
     <plurals name="plan_more_tools_later">
         <item quantity="one">İleride %1$d araç daha: %2$s</item>
@@ -708,7 +669,6 @@
     <string name="plan_where_to_focus">Odaklanacağın alanlar</string>
     <!-- Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others. -->
     <string name="plan_where_to_focus_description">Seçtiğin branşlar önce çalışılır.</string>
-    <string name="plan_choose_focus_yourself">Ya da kendin seç</string>
     <string name="plan_focus_includes">%1$s dahil</string>
     <string name="plan_focus_only">Yalnızca %1$s</string>
     <string name="plan_focus_already_in">Hiçbir şey değişmedi. Planında %1$s zaten olabilecek en erken yerde.</string>

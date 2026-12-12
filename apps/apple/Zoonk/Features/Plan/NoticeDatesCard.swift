@@ -22,7 +22,7 @@ struct UseDateButton: View {
       Text("Use this date", tableName: "Plan", comment: "Takes the notice's day as the date")
     }
     .buttonStyle(.outline)
-    .controlSize(.small)
+    .controlSize(.large)
   }
 }
 

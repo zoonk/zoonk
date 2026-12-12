@@ -84,7 +84,7 @@ export function UseDateButton({
       disabled={disabled}
       focusableWhenDisabled
       icon={<CalendarCheckIcon aria-hidden="true" />}
-      size="sm"
+      size="lg"
       onClick={onUse}
       variant="outline"
     >

@@ -6,10 +6,6 @@ struct AdjustPlanSheet: View {
   enum Section: Hashable, Identifiable {
     /// Whom the lessons are written for.
     case audience
-    /// One of the exam's choices, by its group.
-    case choice(String)
-    /// A language plan's activities.
-    case practice
     case top
 
     var id: Self { self }
@@ -21,6 +17,9 @@ struct AdjustPlanSheet: View {
   @Environment(PlanStore.self) private var plans
   @State private var editor: PlanEditor
   @State private var audience = PlanAudienceVisit()
+  @State private var choosingTool: GoalPlan.Tool?
+  @State private var changingBases = false
+  @State private var listHeight: CGFloat?
   @State private var picker: GoalPicker?
   @State private var scriptSave = VisitRequest<Bool>()
   /// The alphabet being saved; nil while none is.
@@ -41,38 +40,39 @@ struct AdjustPlanSheet: View {
 
   var body: some View {
     NavigationStack {
-      ScrollViewReader { proxy in
-        ZoonkList {
-          if let languageAim = plan.languageAim, !languageAim.choices.isEmpty {
-            aimSection(languageAim)
-          }
-
-          if let focus = plan.languageFocus {
-            focusSection(focus)
-          }
-
-          if goal.kind == .exam {
-            PlanExamSettings(editor: editor, goal: goal, plan: plan, store: plans) {
-              isPickingExamDate = true
-            }
-          }
-
-          AdjustPlanSections(editor: editor, goal: goal, plan: plan, audience: audience) {
-            AdjustPlanLanguageSections(
-              goal: goal, open: { picker = $0 }, savingScript: savingScript, pickScript: saveScript)
-          }
-
-          // At the foot, as main's: over the settings, every save pushed them down under the finger.
-          PlanEditorLatestSection(editor: editor)
+      ZoonkList {
+        if section == .audience {
+          PlanAudienceSection(goal: goal, visit: audience)
         }
-        .disabled(editor.isSaving)
-        .announcesStatus(PlanEditorLatestSection.announcement(of: editor.latest))
-        .onAppear {
-          if section != .top {
-            proxy.scrollTo(section, anchor: .top)
+
+        if let languageAim = plan.languageAim, !languageAim.choices.isEmpty {
+          aimSection(languageAim)
+        }
+
+        if let focus = plan.languageFocus {
+          focusSection(focus)
+        }
+
+        if goal.kind == .exam {
+          PlanExamSettings(editor: editor, goal: goal, plan: plan, store: plans) {
+            isPickingExamDate = true
           }
         }
+
+        AdjustPlanSections(
+          editor: editor, goal: goal, plan: plan, audience: section == .audience ? nil : audience,
+          changeBases: { changingBases = true }, chooseTool: { choosingTool = $0 }
+        ) {
+          AdjustPlanLanguageSections(
+            goal: goal, open: { picker = $0 }, savingScript: savingScript, pickScript: saveScript)
+        }
+
+        // At the foot, as main's: over the settings, every save pushed them down under the finger.
+        PlanEditorLatestSection(editor: editor)
       }
+      .disabled(editor.isSaving)
+      .announcesStatus(PlanEditorLatestSection.announcement(of: editor.latest))
+      .sheetListHeight($listHeight)
       .navigationTitle(
         Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
       )
@@ -87,7 +87,20 @@ struct AdjustPlanSheet: View {
       }
       .saveFailedAlert(isPresented: failed)
     }
-    .presentationDetents([.medium, .large])
+    .presentationDetents([listHeight.map { .height($0) } ?? .large])
+    .sheet(item: $choosingTool) { tool in
+      PlanToolChoiceSheet(editor: editor, goal: goal, tool: tool)
+        .zoonkSheet()
+    }
+    .sheet(isPresented: $changingBases) {
+      if let bases = plan.bases {
+        NavigationStack {
+          PlanBasesView(editor: editor, goal: goal, plan: plan, bases: bases)
+            .sheetClose { changingBases = false }
+        }
+        .zoonkSheet()
+      }
+    }
     .sheet(item: $picker) { picker in
       GoalPickerSheet(picker: picker, goal: goal)
         .zoonkSheet()

@@ -16,16 +16,16 @@ import { QUIET_ACTION_CLASS } from "../_components/quiet-disclosure";
 import { SheetHeader } from "../_components/sheet-header";
 import { PlanEffectDiff, PlanEffectNote } from "../plan-diff/plan-effect-diff";
 import {
-  AllBasesChoice,
-  BasesBySubject,
+  type BaseChoice,
+  type PlanBase,
+  type PlanBases,
   chooseFor,
   getSharedChoice,
-  listOpen,
-} from "./plan-bases-choices";
+} from "./base-choices";
+import { AllBasesChoice, BasesBySubject } from "./plan-bases-choices";
 import { PlanChangeApplied } from "./plan-change-applied";
 import { type PlanChangeOutcome, usePlanScreen } from "./plan-context";
 import { type BasesPreview, useBasesPreview } from "./use-bases-preview";
-import { type BaseChoice, type PlanBase, type PlanBases } from "./use-bases-texts";
 import { usePlanChange } from "./use-plan-change";
 
 type Choices = ReadonlyMap<string, BaseChoice>;
@@ -115,7 +115,7 @@ function BasesChoices({ bases, onDone }: { bases: PlanBases; onDone: () => void 
   }
 
   const areas = [...Map.groupBy(bases.items, (item) => item.area)];
-  const shared = getSharedChoice(listOpen(bases.items), choiceOf);
+  const shared = getSharedChoice(bases.items, choiceOf);
 
   const save = () => {
     if (isPending || preview.status !== "ready") {
@@ -137,7 +137,7 @@ function BasesChoices({ bases, onDone }: { bases: PlanBases; onDone: () => void 
         ...draft,
         ...bases.items
           .filter((item) => skillIds.includes(item.skillId))
-          .map((item) => [item.skillId, chooseFor(item, choice, choiceOf(item))] as const),
+          .map((item) => [item.skillId, chooseFor(item, choice)] as const),
       ]),
     );
 
@@ -161,7 +161,7 @@ function BasesChoices({ bases, onDone }: { bases: PlanBases; onDone: () => void 
           <BasesBySubject
             areas={areas}
             choiceOf={choiceOf}
-            defaultOpen={getSharedChoice(listOpen(bases.items), (item) => item.choice) === null}
+            defaultOpen={getSharedChoice(bases.items, (item) => item.choice) === null}
             onChoose={choose}
             readOnly={isPending}
           />

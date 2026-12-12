@@ -175,17 +175,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
           }}
         >
           <fieldset className="flex flex-col gap-2">
-            <legend
-              className={testHref ? "text-muted-foreground pb-1 text-sm font-medium" : "sr-only"}
-            >
-              {testHref
-                ? t({
-                    description: "Use a gender-neutral invitation to pick exam subjects manually.",
-                    id: "chooseFocusSubjectsManually",
-                    message: "Or choose them yourself",
-                  })
-                : t("Subjects to focus on")}
-            </legend>
+            <legend className="sr-only">{t("Subjects to focus on")}</legend>
             {areas.map((area) => (
               <AreaChoice
                 checked={chosen.includes(area.name)}

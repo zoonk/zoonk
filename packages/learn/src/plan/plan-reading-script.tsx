@@ -4,6 +4,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";
+import { PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { ScriptChoices } from "../language-variety/script-choices";
 import { usePlanScreen } from "./plan-context";
@@ -45,13 +46,13 @@ export function PlanReadingScript() {
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium" id={titleId}>
+      <PageSectionTitle id={titleId}>
         {t({
           description:
             "[script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin",
           message: "Alphabet",
         })}
-      </h3>
+      </PageSectionTitle>
 
       <ScriptChoices
         choices={readingScript.choices}
