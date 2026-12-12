@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -236,7 +237,8 @@ fun RowScope.ActivityTile(
     ) {
         if (result == AnswerResult.Right || result == AnswerResult.Wrong) ActivityResultMark(result)
         CompositionLocalProvider(LocalContentColor provides tone.contentColor) {
-            val style = MaterialTheme.typography.bodyMedium
+            // Main balances a wrapped tile label, so no word is left alone on its last line.
+            val style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProvideTextStyle(if (picked || result == AnswerResult.Right) style.copy(fontWeight = FontWeight.Medium) else style) {
                     content()

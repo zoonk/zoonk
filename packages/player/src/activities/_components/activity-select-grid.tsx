@@ -78,7 +78,7 @@ export function ActivitySelectGridItem({
             )}
           </LineMarker>
         )}
-        <span className="min-w-0">
+        <span className="min-w-0 text-balance">
           <SpokenMath>{children}</SpokenMath>
         </span>
       </span>
