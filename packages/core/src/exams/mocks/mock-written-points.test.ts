@@ -68,6 +68,7 @@ describe(withMockWrittenPoints, () => {
           ...CONDITIONS,
           ...snapshotMockWriting({ day: null, essays: ESSAYS, structure }),
         },
+        essays: [],
         grades: new Map([
           ["short", graded({ high: 30, low: 30, max: 30 })],
           ["long", graded({ high: 70, low: 70, max: 70 })],
@@ -87,6 +88,7 @@ describe(withMockWrittenPoints, () => {
     expect(
       withMockWrittenPoints({
         conditions: CONDITIONS,
+        essays: [{ itemId: "long", status: "pending" }],
         grades: new Map([
           ["short", short],
           ["another-sitting", elsewhere],
@@ -98,6 +100,7 @@ describe(withMockWrittenPoints, () => {
       points: {
         written: [
           {
+            pending: true,
             range: null,
             standing: "unmeasured",
             tasks: [{ range: { high: 20, low: 18 } }, { range: null }],
@@ -108,6 +111,7 @@ describe(withMockWrittenPoints, () => {
 
     const result = withMockWrittenPoints({
       conditions: CONDITIONS,
+      essays: [],
       grades: new Map([
         ["short", short],
         ["long", graded({ high: 36, low: 33, max: 70 })],
@@ -125,6 +129,7 @@ describe(withMockWrittenPoints, () => {
     expect(
       withMockWrittenPoints({
         conditions: CONDITIONS,
+        essays: [],
         grades: new Map([["short", graded({ high: 20, low: 18, max: 30 })]]),
         numericBlankItems: new Set(["long"]),
         result: RESULT,

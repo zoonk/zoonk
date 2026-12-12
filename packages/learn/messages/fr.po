@@ -5056,10 +5056,11 @@ msgstr "Cartes mentales"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
+#: src/mock/mock-result-preparation.tsx
 #: src/syllabus/subject-readouts.tsx
-msgctxt "QlCPhj"
-msgid "{percent} prepared"
-msgstr "{percent} de préparation"
+msgctxt "e6gkxX"
+msgid "{percent} study progress"
+msgstr "{percent} de progression dans tes révisions"
 
 #. How much of the plan is done. {percent} is like "3%".
 #: src/journey/plan-summary.tsx
@@ -5088,9 +5089,9 @@ msgid "Add exam date"
 msgstr "Ajouter la date de l’examen"
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "6wpEuS"
-msgid "Take a full or half mock exam to see your estimated score."
-msgstr "Passe un examen blanc complet ou un demi-examen blanc pour voir ton score estimé."
+msgctxt "3sXmpb"
+msgid "Answer more mock exam questions across subjects to get an estimated score."
+msgstr "Réponds à plus de questions d’examen blanc dans différentes matières pour obtenir une estimation de ton Score."
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "eMlJUc"
@@ -5126,6 +5127,11 @@ msgstr "Chaque matière compte en fonction de son poids à l’examen. Son score
 msgctxt "z76dXn"
 msgid "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "La part des leçons de ton plan que tu as étudiées ou que tu connaissais déjà. Les bonnes réponses, ce dont tu te souviens et tes combats contre le Farceur montrent à quel point tu les connais."
+
+#: src/journey/preparation/preparation-details.tsx
+msgctxt "YOHl99"
+msgid "Study progress"
+msgstr "Progression dans tes révisions"
 
 #. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
@@ -5234,19 +5240,24 @@ msgid "Not measured yet"
 msgstr "Pas encore évalué"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "P8eo6O"
-msgid "{part}, half your final score, isn't measured yet."
-msgstr "La mesure de {part}, qui compte pour la moitié de ton Score final, n’est pas encore disponible."
+msgctxt "oqPO96"
+msgid "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}"
+msgstr "{count, plural, =1 {À partir de ton dernier examen blanc plus court} one {À partir de # examen blanc plus court} other {À partir de tes # examens blancs plus courts}}"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "Km7c1e"
-msgid "{part}, {share} of your final score, isn't measured yet."
-msgstr "Le résultat de {part} ({share} de ton Score final) n’est pas encore mesuré."
+msgctxt "Xxtutz"
+msgid "From shorter mock exams"
+msgstr "À partir d’examens blancs plus courts"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "XmqNXc"
-msgid "{part} isn't measured yet."
-msgstr "Le résultat de {part} n’est pas encore mesuré."
+msgctxt "-2rMAh"
+msgid "Full mock exam needed for a combined score"
+msgstr "Examen blanc complet nécessaire pour obtenir un Score combiné"
+
+#: src/journey/preparation/written-projection.tsx
+msgctxt "GLXLkB"
+msgid "From full mock exams"
+msgstr "À partir d’examens blancs complets"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-write-bar.tsx
@@ -5259,6 +5270,7 @@ msgstr "Écrire"
 #: src/journey/preparation/written-projection.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Épreuve objective"
@@ -8160,6 +8172,7 @@ msgstr "L’examen complet ou une matière"
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "L’examen complet"
@@ -8658,6 +8671,12 @@ msgctxt "ChuNUI"
 msgid "Your plan"
 msgstr "Ton plan"
 
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-points.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Points bruts"
+
 #. On a mock exam's result: the least points, like "60", or share, like "40%", an exam or one of its tests asks for to pass.
 #: src/mock/mock-result-points.tsx
 #: src/writing/written-standing.tsx
@@ -8677,6 +8696,7 @@ msgstr "Ne compte pas dans le total"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "Ensemble des épreuves objectives"
@@ -8697,20 +8717,24 @@ msgid "{name} needs {unit, select, percent {{minimum} of its points} other {{val
 msgstr "Pour {name}, il faut {unit, select, percent {{minimum} des points possibles} other {{value, plural, one {# point} other {# points}}}}, mais cette partie ne figure pas dans cet examen blanc."
 
 #: src/mock/mock-result-points.tsx
+msgctxt "XcIu-e"
+msgid "Awaiting grade"
+msgstr "En attente du Score"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "DLtMyQ"
 msgid "No points estimate yet"
 msgstr "Pas encore d’estimation en points"
 
 #: src/mock/mock-result-points.tsx
+msgctxt "sUornn"
+msgid "Likely below the {minimum} points needed"
+msgstr "Probablement sous les {minimum} points nécessaires"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "JOdrmN"
 msgid "By test"
 msgstr "Par épreuve"
-
-#. How prepared the learner is for the exam, like "18% prepared".
-#: src/mock/mock-result-preparation.tsx
-msgctxt "XP2M5d"
-msgid "{share} prepared"
-msgstr "{share} de préparation"
 
 #: src/mock/mock-result-preparation.tsx
 msgctxt "iaHiP_"
@@ -8721,12 +8745,6 @@ msgstr "En baisse par rapport à {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "En hausse par rapport à {before}"
-
-#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
-#: src/mock/mock-result-score.tsx
-msgctxt "9qJc_n"
-msgid "Raw points"
-msgstr "Points bruts"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -8947,6 +8965,11 @@ msgstr "Chaque tâche se déroule lors d’un appel en direct avec un examinateu
 msgctxt "TyZybQ"
 msgid "Net {score} of {total}"
 msgstr "Score net : {score} sur {total}"
+
+#: src/mock/use-mock-verdict.ts
+msgctxt "m1YYle"
+msgid "You need more points in {test}."
+msgstr "Tu as besoin de plus de points à {test}."
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"

@@ -25,6 +25,7 @@ struct WrittenPartPoints: Hashable, Decodable, Sendable {
   var max: Double?
   var minimum: PointsMinimum?
   var name: String
+  var pending: Bool?
   var range: WritingRange?
   /// Nil from a server before it said; then a part measured in points is in points.
   var scale: WritingScale?
@@ -55,13 +56,9 @@ struct WrittenProjection: Hashable, Decodable, Sendable {
   var max: Double?
   var objective: WritingRange?
   var objectiveMax: Double?
+  var objectiveScale: String?
+  var objectiveSource: String?
   var parts: [WrittenPartPoints]
-
-  /// A part in points not measured yet, which the sheet names under its total. A part graded by
-  /// level has no points to wait for.
-  var unmeasured: WrittenPartPoints? {
-    parts.first { $0.shownScale == .points && $0.range == nil }
-  }
 
   /// Writing is what moves a part not measured yet, or one below its minimum.
   var needsWriting: Bool {
@@ -75,6 +72,8 @@ struct WrittenProjection: Hashable, Decodable, Sendable {
 struct WrittenProjectionSections: View {
   let projection: WrittenProjection
   let goalId: String
+  var mocks: Int? = nil
+  var recentSource: Text? = nil
 
   var body: some View {
     Section {
@@ -86,23 +85,26 @@ struct WrittenProjectionSections: View {
         if let combined = projection.combined, let max = projection.max {
           PointsReadout(range: combined, max: max, decimals: 0)
         }
-
-        if let missing = projection.unmeasured {
-          unmeasured(missing)
-            .foregroundStyle(.mutedForeground)
-        }
       }
       .padding(.vertical, 4)
 
       ScoreRow(
         name: Text("Objective test", tableName: "Plan"),
-        range: projection.objective, max: projection.objectiveMax)
+        range: projection.objective, max: projection.objectiveMax, scale: projection.objectiveScale,
+        primary: projection.combined == nil
+      ) {
+        if projection.objective != nil {
+          source.typeStyle(.note).foregroundStyle(.mutedForeground)
+        }
+      }
 
       ForEach(projection.parts, id: \.name) { part in
         ScoreRow(
           name: Text(part.name), range: part.range, max: part.max, decimals: part.decimals,
           levels: part.shownScale == .levels,
-          minimum: part.minimumPoints, written: true
+          minimum: part.minimumPoints, written: true,
+          primary: projection.combined == nil && projection.objective == nil
+            && projection.parts.count == 1
         ) {
           if part.shownScale == .points, part.tasks.count > 1 {
             VStack(alignment: .leading, spacing: 4) {
@@ -137,21 +139,45 @@ struct WrittenProjectionSections: View {
     }
   }
 
-  /// "Written test, half your final score, isn't measured yet.": the part's share of the exam's
-  /// points, when both are known.
-  private func unmeasured(_ part: WrittenPartPoints) -> Text {
-    guard let partMax = part.max, let max = projection.max, max > 0 else {
-      return Text(
-        "\(part.name) isn't measured yet.", tableName: "Plan")
+  private var shorterMocks: Text {
+    guard let mocks else { return Text("From shorter mock exams", tableName: "Plan") }
+    if mocks == 1 { return Text("From your last shorter mock exam", tableName: "Plan") }
+    return Text("From your last \(mocks) shorter mock exams", tableName: "Plan")
+  }
+
+  @ViewBuilder
+  private var source: some View {
+    switch projection.objectiveSource {
+    case "short":
+      let evidence = shorterMocks
+      if projection.max == nil {
+        evidence
+      } else {
+        let condition = Text("Full mock exam needed for a combined score", tableName: "Plan")
+        Text("\(evidence) · \(condition)")
+      }
+    case "full":
+      Text("From full mock exams", tableName: "Plan")
+    case "recent":
+      recentSource
+    default: EmptyView()
     }
+  }
+}
 
-    let share = partMax / max
-
-    return share == 0.5
-      ? Text("\(part.name), half your final score, isn't measured yet.", tableName: "Plan")
-      : Text(
-        "\(part.name), \(WritingLabels.share(share)) of your final score, isn't measured yet.",
-        tableName: "Plan")
+enum PlanScore {
+  static func range(low: Double, high: Double, scale: String?) -> String {
+    if scale == "percent" {
+      let style = FloatingPointFormatStyle<Double>.Percent(locale: .appLanguage).precision(
+        .fractionLength(0))
+      let start = (low / 100).formatted(style)
+      let end = (high / 100).formatted(style)
+      return start == end ? start : String(localized: "\(start)–\(end)", table: "Plan")
+    }
+    let start = ActivityNumberFormat.format(low, digits: 2, grouping: false)
+    let end = ActivityNumberFormat.format(high, digits: 2, grouping: false)
+    let range = start == end ? start : String(localized: "\(start)–\(end)", table: "Plan")
+    return scale == "toefl" ? String(localized: "Band \(range)", table: "Plan") : range
   }
 }
 
@@ -192,45 +218,60 @@ private struct ScoreRow<Detail: View>: View {
   let range: WritingRange?
   let max: Double?
   var decimals: Int?
+  var scale: String?
   /// Graded by level: no points to wait for.
   var levels: Bool
   var minimum: Double?
   var written: Bool
+  var primary: Bool
   @ViewBuilder var detail: Detail
 
   init(
-    name: Text, range: WritingRange?, max: Double?, decimals: Int? = nil, levels: Bool = false,
-    minimum: Double? = nil, written: Bool = false,
+    name: Text, range: WritingRange?, max: Double?, decimals: Int? = nil, scale: String? = nil,
+    levels: Bool = false,
+    minimum: Double? = nil, written: Bool = false, primary: Bool = false,
     @ViewBuilder detail: () -> Detail = { EmptyView() }
   ) {
     self.name = name
     self.range = range
     self.max = max
     self.decimals = decimals
+    self.scale = scale
     self.levels = levels
     self.minimum = minimum
     self.written = written
+    self.primary = primary
     self.detail = detail()
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      LabeledContent {
-        if let range, let max {
-          Text(verbatim: WritingLabels.range(range, of: max, decimals: decimals, headline: written))
+      if primary, let range, let max {
+        name.typeStyle(.rowTitle)
+        PointsReadout(range: range, max: max, decimals: decimals)
+      } else {
+        LabeledContent {
+          if let range, let max {
+            Text(
+              verbatim: WritingLabels.range(range, of: max, decimals: decimals, headline: written)
+            )
             .typeStyle(.data)
             .foregroundStyle(Color(.foreground))
-        } else if levels {
-          Text("Graded by level", tableName: "Plan")
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        } else {
-          Text("Not measured yet", tableName: "Plan")
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+          } else if let range, !written {
+            Text(verbatim: PlanScore.range(low: range.low, high: range.high, scale: scale))
+              .typeStyle(.readout).foregroundStyle(Color(.foreground))
+          } else if levels {
+            Text("Graded by level", tableName: "Plan")
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+          } else {
+            Text("Not measured yet", tableName: "Plan")
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+          }
+        } label: {
+          name.typeStyle(.rowTitle)
         }
-      } label: {
-        name.typeStyle(.rowTitle)
       }
 
       if let max {

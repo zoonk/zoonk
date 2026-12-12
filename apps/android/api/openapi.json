@@ -36431,6 +36431,26 @@
             "minimum": 0,
             "exclusiveMinimum": true
           },
+          "objectiveScale": {
+            "description": "Unit of an objective range without a points maximum",
+            "type": "string",
+            "enum": [
+              "irt",
+              "percent",
+              "ap",
+              "sat",
+              "toefl"
+            ]
+          },
+          "objectiveSource": {
+            "description": "Complete objective papers, shortened mocks only, or other recent evidence. Only complete papers can contribute to the combined score.",
+            "type": "string",
+            "enum": [
+              "full",
+              "short",
+              "recent"
+            ]
+          },
           "parts": {
             "type": "array",
             "items": {
@@ -36486,6 +36506,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "pending": {
+            "description": "A submitted answer in this part still awaits grading",
+            "type": "boolean"
           },
           "range": {
             "nullable": true,

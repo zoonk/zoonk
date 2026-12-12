@@ -688,7 +688,7 @@ private struct FarTopicSheets: ViewModifier {
   }
 }
 
-/// Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40%
+/// Main's `SubjectReadouts`: how far into the subject as the headline ("36% study progress", or "40%
 /// done" where nothing is tested), what it rests on at the line's end ("11 of 15 right"), and the
 /// bar under both. An exam subject out of the plan keeps its preparation, since the exam still
 /// tests it; any other subject out of it has nothing to show.
@@ -746,9 +746,10 @@ private struct SubjectReadouts: View {
     let percent = preparation.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
 
     return AttributedString(
-      localized: "**\(percent)** prepared", table: "Plan",
+      localized: "**\(percent)** study progress", table: "Plan",
       comment:
-        "The exam preparation readout on the Plan, its share drawn large, like \"14% prepared\"")
+        "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
+    )
   }
 }
 

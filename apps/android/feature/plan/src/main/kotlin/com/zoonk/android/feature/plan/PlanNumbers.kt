@@ -133,14 +133,20 @@ internal fun PreparationDetails(
         } else {
             0.0
         }
+    val projection = preparation.writtenProjection
+    val scoreFirst =
+        forExam &&
+            (preparation.estimatedScore != null || projection?.objective != null || projection?.parts?.any { it.range != null } == true)
+    if (scoreFirst) EstimatedScoreBlock(preparation, links.writeNow)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (forExam) Text(stringResource(R.string.plan_study_progress), style = MaterialTheme.typography.labelLarge)
         Readout(
             if (lessons == null) formatPercent(share, locale) else formatProgressShare(share, locale),
-            style = MaterialTheme.typography.displaySmall,
+            style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall,
         )
         Meter(share.toFloat())
     }
-    if (forExam) EstimatedScoreBlock(preparation, links.writeNow)
+    if (forExam && !scoreFirst) EstimatedScoreBlock(preparation, links.writeNow)
     PreparationParts(preparation, if (forExam) null else lessons)
     NextSteps(preparation, progress.stillNeeded, forExam, links)
     QuietDisclosure(stringResource(R.string.plan_how_calculated)) {
@@ -156,7 +162,7 @@ private fun EstimatedScoreBlock(
     val score = preparation.estimatedScore
     val mocks = preparation.components.mocks
     preparation.writtenProjection?.let { projection ->
-        WrittenProjectionScore(projection, score?.let { estimateSource(it, mocks) }, writeNow)
+        WrittenProjectionScore(projection, score?.mocks?.toInt(), score?.let { estimateSource(it, mocks) }, writeNow)
         return
     }
     if (score == null) {
@@ -174,7 +180,7 @@ private fun EstimatedScoreBlock(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(scoreRange(score), style = MaterialTheme.typography.headlineMedium.withTabularFigures())
+        Text(scoreRange(score.low, score.high, score.scale), style = MaterialTheme.typography.headlineMedium.withTabularFigures())
         MetaLine(estimateSource(score, mocks))
     }
 }
@@ -206,14 +212,18 @@ private fun estimateSource(
 
 /** Always a range, so it never reads as a promise; whole-number scales as their reports print them. */
 @Composable
-private fun scoreRange(score: EstimatedScore): String {
+internal fun scoreRange(
+    start: Double,
+    end: Double,
+    scale: EstimatedScore.Scale?,
+): String {
     val locale = currentLocale()
-    val single = score.low == score.high
+    val single = start == end
     // Whole-number scales read as their score reports print them: "1170", never "1,170".
-    val grouping = score.scale == EstimatedScore.Scale.PERCENT || score.scale == EstimatedScore.Scale.TOEFL
-    val low = formatNumber(score.low, locale, grouping = grouping)
-    val high = formatNumber(score.high, locale, grouping = grouping)
-    return when (score.scale) {
+    val grouping = scale == EstimatedScore.Scale.PERCENT || scale == EstimatedScore.Scale.TOEFL
+    val low = formatNumber(start, locale, grouping = grouping)
+    val high = formatNumber(end, locale, grouping = grouping)
+    return when (scale) {
         EstimatedScore.Scale.PERCENT -> {
             if (single) stringResource(R.string.plan_score_percent, low) else stringResource(R.string.plan_score_percent_range, low, high)
         }

@@ -4,7 +4,6 @@ import SwiftUI
 struct PlanStandingSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(PlanStore.self) private var store
-  @Environment(ExamStore.self) private var exams
 
   let context: PlanContext
 
@@ -13,17 +12,19 @@ struct PlanStandingSheet: View {
       if context.goal.kind == .exam,
         let preparation = store.standing(goalId: context.goal.id).value?.preparation
       {
+        let projection = preparation.writtenProjection
+        let scoreFirst =
+          preparation.estimatedScore != nil || projection?.objective != nil
+          || projection?.parts.contains(where: { $0.range != nil }) == true
+        if scoreFirst { estimates(preparation) }
+
         readout(
           share: preparation.value,
           text: preparation.value.formatted(
             .percent.precision(.fractionLength(0)).locale(.appLanguage)),
-          line: Text(
-            "From what you've studied and how well you answer.", tableName: "Plan",
-            comment: "What the exam preparation number is made of"))
+          scoreFirst: scoreFirst)
 
-        if let projection = exams.exam(goalId: context.goal.id).value?.writtenProjection {
-          WrittenProjectionSections(projection: projection, goalId: context.goal.id)
-        }
+        if !scoreFirst { estimates(preparation) }
 
         if !preparation.areas.isEmpty {
           Section {
@@ -87,18 +88,64 @@ struct PlanStandingSheet: View {
     .navigationTitle(title)
     .toolbarTitleDisplayMode(.inline)
     .sheetClose { dismiss() }
-    .modifier(ExamLoading(goal: context.goal))
   }
 
-  private func readout(share: Double, text: String, line: Text) -> some View {
+  @ViewBuilder
+  private func estimates(_ preparation: GoalStanding.Preparation) -> some View {
+    if let projection = preparation.writtenProjection {
+      WrittenProjectionSections(
+        projection: projection, goalId: context.goal.id,
+        mocks: preparation.estimatedScore?.mocks,
+        recentSource: preparation.estimatedScore.map { estimateSource($0, preparation) })
+    } else if let score = preparation.estimatedScore {
+      Section {
+        VStack(alignment: .leading, spacing: 4) {
+          Text("Estimated score", tableName: "Plan").typeStyle(.note)
+          BigQuantity(PlanScore.range(low: score.low, high: score.high, scale: score.scale))
+          estimateSource(score, preparation).typeStyle(.note).foregroundStyle(.mutedForeground)
+        }
+        .accessibilityElement(children: .combine)
+      }
+    } else if preparation.components.mocks.kind == "mockExams",
+      (preparation.components.mocks.taken ?? 0) > 0
+    {
+      Section {
+        Text(
+          "Answer more mock exam questions across subjects to get an estimated score.",
+          tableName: "Plan"
+        )
+        .foregroundStyle(.mutedForeground)
+      }
+    }
+  }
+
+  private func estimateSource(
+    _ score: GoalStanding.Preparation.Estimate, _ preparation: GoalStanding.Preparation
+  ) -> Text {
+    if preparation.components.mocks.kind == "fullReviews" {
+      return Text("Based on \(score.mocks) reviews of every topic", tableName: "Plan")
+    }
+    if score.mocks == 1 {
+      return Text("Based on your last mock exam", tableName: "Plan")
+    }
+    return Text("Based on your last \(score.mocks) mock exams", tableName: "Plan")
+  }
+
+  private func readout(share: Double, text: String, line: Text? = nil, scoreFirst: Bool = false)
+    -> some View
+  {
     Section {
       VStack(alignment: .leading, spacing: 8) {
-        BigQuantity(text)
+        if line == nil {
+          Text("Study progress", tableName: "Plan", comment: "The study measure on an exam plan")
+            .typeStyle(.note)
+        }
+        BigQuantity(text, style: scoreFirst ? .section : .readout)
 
         Meter(value: share, fill: .success)
           .accessibilityHidden(true)
 
-        line
+        line?
           .foregroundStyle(.mutedForeground)
       }
       .padding(.vertical, 4)
@@ -123,20 +170,5 @@ struct PlanStandingSheet: View {
     context.goal.kind == .exam
       ? Text("Your preparation", tableName: "Plan", comment: "Title of the exam preparation sheet")
       : Text("Your progress", tableName: "Plan", comment: "Title of the goal progress sheet")
-  }
-}
-
-/// An exam goal's sheet reads its projected score beside its preparation.
-private struct ExamLoading: ViewModifier {
-  @Environment(ExamStore.self) private var exams
-
-  let goal: LearnerGoal
-
-  func body(content: Content) -> some View {
-    if goal.kind == .exam {
-      content.loads(exams.exam(goalId: goal.id), refreshable: false)
-    } else {
-      content
-    }
   }
 }

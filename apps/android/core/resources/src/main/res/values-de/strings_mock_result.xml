@@ -5,6 +5,9 @@
   "mock_result_about_title": "9adb0c9104b1453805e6451affdd6a5c48e5882ada059c6c5292dc81fcd3f0b3",
   "mock_result_after": "a1348cfaf06f21797dcc3dd5e735eb5210760950ca29fca551669514e8f28ad6",
   "mock_result_answers": "e8f2e9670e3c33a1d7b45c6ec133f3efa2e8e444f96aff0d4d81176c2224a740",
+  "mock_result_awaiting_grade": "84feed81ffd0959769f0ccac39d86656f30fd599880a447106a64bb158acaaa7",
+  "mock_result_below_minimum": "a2db8a9df09c74a762235a7eb1d3c188d1283a7ffc467f717c37ad5ad1154ac3",
+  "mock_result_below_points": "e07e77a1b6f257fc32d92ae875d50c5096b5e81b69205e2435f45ac8dbf652b9",
   "mock_result_blank": "6ff8984570d4864d0ff9eb210503d86638c1861a6b38899b1b06971368c6cb00",
   "mock_result_blank_gain": "a81f0fece586b47601e0af7e56d5295441184d6b1ef9583d8f459fab9183031b",
   "mock_result_blank_wrong": "016c40d3f1cec2484f971b275d4a97816d5e7857139225bcf03a0286a5ea5caf",
@@ -57,7 +60,6 @@
   "mock_result_plan_unchanged": "7714416e62bf8095419fc3762a5fa82236160faa90a75c13d48223928e02f11e",
   "mock_result_points": "1752b883d833524a846e4b7a6fe2d01720686c258829874ccc2407dd8c0ded82",
   "mock_result_points_of": "cc95bf81df79ade3138477c55ad04f764c13a9c4d69c0d14005d2cfe248d9fb5",
-  "mock_result_prepared": "5969a0689307fd345625adc8a15fe0a1b75d4508282b8657de0aba2ee27d8030",
   "mock_result_projected_total": "8d74baa51bc6382aef63beb3de5c55c8c9c6687054b07442f1eaf6c4f2ffacc5",
   "mock_result_qualifying": "959d5e2c6db2f04e604d2726f6b66c4e88b56ebbec0b41c3bff4a9655a42b9ee",
   "mock_result_question": "f4656bc925827e27795ab38659520e49d2d0a022df00028a95355dd877a74b29",
@@ -118,9 +120,10 @@
     <string name="mock_result_range">%1$s–%2$s</string>
     <!-- A mock exam's estimated score range, like "450–570 estimated": the range large, the word small after it. -->
     <string name="mock_result_range_estimated">%1$s geschätzt</string>
-    <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
-    <string name="mock_result_prepared">%1$s vorbereitet</string>
     <string name="mock_result_up">+%1$s seit der letzten Probeprüfung</string>
+    <string name="mock_result_below_minimum">Du brauchst mehr Punkte bei %1$s.</string>
+    <string name="mock_result_below_points">Wahrscheinlich unter den erforderlichen %1$s Punkten</string>
+    <string name="mock_result_awaiting_grade">Bewertung steht noch aus</string>
     <string name="mock_result_every_minimum">Du hast in dieser Probeprüfung alle Mindestwerte erreicht.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Am stärksten: %1$s. Hier solltest du üben: %2$s.</string>

@@ -12,6 +12,7 @@ import {
 } from "../scoring/written-points";
 import { type MockConditions, type MockResult } from "./mock-contract";
 import { type MockPoints } from "./mock-points-contract";
+import { type MockEssayView } from "./mock-view-contract";
 import { type MockEssayCandidate, getDayWrittenParts } from "./written-parts";
 
 export function snapshotMockWriting({
@@ -64,11 +65,13 @@ export function mockWrittenStanding({
 
 export function withMockWrittenPoints({
   conditions,
+  essays,
   grades,
   numericBlankItems,
   result,
 }: {
   conditions: MockConditions;
+  essays: readonly Pick<MockEssayView, "itemId" | "status">[];
   grades: ReadonlyMap<string, CalibratedWritingGrade>;
   numericBlankItems: ReadonlySet<string>;
   result: MockResult | null;
@@ -76,6 +79,10 @@ export function withMockWrittenPoints({
   if (!result || !conditions.writtenParts?.length) {
     return result;
   }
+
+  const awaiting = new Set(
+    essays.filter((essay) => essay.status === "pending").map((essay) => essay.itemId),
+  );
 
   const written = conditions.writtenParts.map(({ scoringName: _scoringName, ...part }) => {
     const tasks = part.tasks.map(({ count: _count, itemIds, ...task }) => {
@@ -99,7 +106,15 @@ export function withMockWrittenPoints({
     });
 
     const range = sumRanges(tasks.map((task) => task.range));
-    return { ...part, range, standing: mockWrittenStanding({ grades, part }), tasks };
+    const pending = part.tasks.some((task) => task.itemIds.some((id) => awaiting.has(id)));
+
+    return {
+      ...part,
+      ...(pending && { pending }),
+      range,
+      standing: mockWrittenStanding({ grades, part }),
+      tasks,
+    };
   });
 
   const points: MockPoints = result.points ?? {

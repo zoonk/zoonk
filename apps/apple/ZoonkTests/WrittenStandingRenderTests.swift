@@ -58,20 +58,36 @@ final class WrittenStandingRenderTests: XCTestCase {
       },
       height: 640, to: folder.appending(path: "ios-mock-converted.png"))
 
+    var pending = mock
+    pending.scoreNotes.total = nil
+    pending.scoreNotes.scale?.range = nil
+    pending.scoreNotes.scale?.score = nil
+    var waiting = result
+    waiting.points?.written?[0].pending = true
+    waiting.points?.written?[0].range = nil
+    pending.result = waiting
+    try await write(
+      ZoonkList { MockScoreSections(view: pending, result: waiting, part: .score) },
+      height: 380, to: folder.appending(path: "ios-mock-pending.png"))
+
     for state in Self.states {
       let part = """
         {"name":"Written test","max":100,"minimum":{"unit":"points","value":50},\
         "range":\(state.range),"standing":"\(state.standing)","scale":"points","decimals":0,\
         "tasks":[{"key":"q1","name":"Question 1","max":100,"range":\(state.range)}]}
         """
-      let projection = try decode(
+      var projection = try decode(
         WrittenProjection.self,
         """
-        {"objective":{"low":62,"high":68},"objectiveMax":100,"max":200,\
-        "combined":\(state.range == "null" ? "null" : #"{"low":118,"high":131}"#),"parts":[\(part)]}
+        {"objective":{"low":62,"high":68},"objectiveMax":100,"max":200,"objectiveSource":"\(state.range == "null" ? "short" : "full")",\
+        "parts":[\(part)]}
         """)
+      if let objective = projection.objective, let writing = projection.parts.first?.range {
+        projection.combined = WritingRange(
+          high: objective.high + writing.high, low: objective.low + writing.low)
+      }
       try await write(
-        ZoonkList { WrittenProjectionSections(projection: projection, goalId: "goal") }
+        ZoonkList { WrittenProjectionSections(projection: projection, goalId: "goal", mocks: 2) }
           .environment(store).environment(AppRouter()),
         height: 600, to: folder.appending(path: "ios-overview-\(state.name).png"))
 

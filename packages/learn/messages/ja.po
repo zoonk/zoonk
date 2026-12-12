@@ -5056,10 +5056,11 @@ msgstr "マインドマップ"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
+#: src/mock/mock-result-preparation.tsx
 #: src/syllabus/subject-readouts.tsx
-msgctxt "QlCPhj"
-msgid "{percent} prepared"
-msgstr "準備状況：{percent}"
+msgctxt "e6gkxX"
+msgid "{percent} study progress"
+msgstr "{percent}の学習進捗"
 
 #. How much of the plan is done. {percent} is like "3%".
 #: src/journey/plan-summary.tsx
@@ -5088,9 +5089,9 @@ msgid "Add exam date"
 msgstr "試験日を追加"
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "6wpEuS"
-msgid "Take a full or half mock exam to see your estimated score."
-msgstr "通常の模試か半分の長さの模試を受けると、推定スコアがわかります。"
+msgctxt "3sXmpb"
+msgid "Answer more mock exam questions across subjects to get an estimated score."
+msgstr "推定スコアを出すには、複数の科目で模試の問題にもっと答える必要があります。"
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "eMlJUc"
@@ -5126,6 +5127,11 @@ msgstr "各科目は、試験での配点に応じて準備状況に反映され
 msgctxt "z76dXn"
 msgid "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "学習した、またはすでに知っていた学習計画のレッスンの割合です。正解した数、覚えていること、トリックスターとの対戦から、どれだけ身についているかがわかります。"
+
+#: src/journey/preparation/preparation-details.tsx
+msgctxt "YOHl99"
+msgid "Study progress"
+msgstr "学習の進捗"
 
 #. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
@@ -5234,19 +5240,24 @@ msgid "Not measured yet"
 msgstr "まだ測定されていません"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "P8eo6O"
-msgid "{part}, half your final score, isn't measured yet."
-msgstr "{part}は最終スコアの半分を占めますが、まだ測定されていません。"
+msgctxt "oqPO96"
+msgid "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}"
+msgstr "{count, plural, =1 {直近の短時間模試から} other {直近の短時間模試#回分から}}"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "Km7c1e"
-msgid "{part}, {share} of your final score, isn't measured yet."
-msgstr "{part}は最終スコアの{share}を占めますが、まだ測定されていません。"
+msgctxt "Xxtutz"
+msgid "From shorter mock exams"
+msgstr "短縮版の模試から"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "XmqNXc"
-msgid "{part} isn't measured yet."
-msgstr "{part}はまだ測定されていません。"
+msgctxt "-2rMAh"
+msgid "Full mock exam needed for a combined score"
+msgstr "総合スコアを出すには、模試を最後まで受ける必要があります"
+
+#: src/journey/preparation/written-projection.tsx
+msgctxt "GLXLkB"
+msgid "From full mock exams"
+msgstr "全範囲の模試から"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-write-bar.tsx
@@ -5259,6 +5270,7 @@ msgstr "書く"
 #: src/journey/preparation/written-projection.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "選択式テスト"
@@ -8160,6 +8172,7 @@ msgstr "模試全体または1科目"
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "試験全体"
@@ -8658,6 +8671,12 @@ msgctxt "ChuNUI"
 msgid "Your plan"
 msgstr "学習計画"
 
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-points.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "素点"
+
 #. On a mock exam's result: the least points, like "60", or share, like "40%", an exam or one of its tests asks for to pass.
 #: src/mock/mock-result-points.tsx
 #: src/writing/written-standing.tsx
@@ -8677,6 +8696,7 @@ msgstr "合計には加算されません"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "選択式試験の合計"
@@ -8697,20 +8717,24 @@ msgid "{name} needs {unit, select, percent {{minimum} of its points} other {{val
 msgstr "{name}では{unit, select, percent {満点の{minimum}} other {{value, plural, other {#点}}}}が必要ですが、この模試には含まれていません。"
 
 #: src/mock/mock-result-points.tsx
+msgctxt "XcIu-e"
+msgid "Awaiting grade"
+msgstr "採点待ち"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "DLtMyQ"
 msgid "No points estimate yet"
 msgstr "ポイントの推定はまだありません"
 
 #: src/mock/mock-result-points.tsx
+msgctxt "sUornn"
+msgid "Likely below the {minimum} points needed"
+msgstr "必要な{minimum}点を下回る可能性があります"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "JOdrmN"
 msgid "By test"
 msgstr "試験別"
-
-#. How prepared the learner is for the exam, like "18% prepared".
-#: src/mock/mock-result-preparation.tsx
-msgctxt "XP2M5d"
-msgid "{share} prepared"
-msgstr "準備状況：{share}"
 
 #: src/mock/mock-result-preparation.tsx
 msgctxt "iaHiP_"
@@ -8721,12 +8745,6 @@ msgstr "{before}から低下"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before}から上がりました"
-
-#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
-#: src/mock/mock-result-score.tsx
-msgctxt "9qJc_n"
-msgid "Raw points"
-msgstr "素点"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -8947,6 +8965,11 @@ msgstr "各タスクでは、本番と同じように、試験官役のAIとリ�
 msgctxt "TyZybQ"
 msgid "Net {score} of {total}"
 msgstr "減点後のスコア {score}／{total}"
+
+#: src/mock/use-mock-verdict.ts
+msgctxt "m1YYle"
+msgid "You need more points in {test}."
+msgstr "{test}でもっと点数を取る必要があります。"
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type WrittenSample } from "../../learner/facts/written-samples";
-import { type EstimatedScore } from "../../preparation/estimated-score";
 import {
   calibrationFixture,
   rowCalibrationFixture,
@@ -34,13 +33,14 @@ for (const section of CGU.mock?.sections ?? []) {
   }
 }
 
-const OBJECTIVE: EstimatedScore = {
+const OBJECTIVE = {
   calibrated: false,
   high: 68,
   low: 62,
   mocks: 1,
   scale: "percent",
-};
+  source: "full",
+} as const;
 
 function sample({
   key,
@@ -159,6 +159,26 @@ describe(projectWritten, () => {
       expect(projection?.combined?.high).toBeCloseTo(combined.high, 8);
     },
   );
+
+  it("keeps a short objective separate even when both written tasks have scores", () => {
+    const projection = projectWritten({
+      objective: { ...OBJECTIVE, source: "short" },
+      samples: [
+        sample({ high: 19, key: "short", low: 17 }),
+        sample({ high: 44, key: "long", low: 39 }),
+      ],
+      structure: CGU,
+    });
+
+    expect(projection).toMatchObject({
+      combined: null,
+      max: 200,
+      objective: { high: 68, low: 62 },
+      objectiveMax: 100,
+      objectiveSource: "short",
+      parts: [{ range: { high: expect.closeTo(63), low: expect.closeTo(56) } }],
+    });
+  });
 
   it("uses only recent independent fresh responses and keeps writing visible without objective evidence", () => {
     const samples = [

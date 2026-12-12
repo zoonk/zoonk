@@ -5056,10 +5056,11 @@ msgstr "마인드맵"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
+#: src/mock/mock-result-preparation.tsx
 #: src/syllabus/subject-readouts.tsx
-msgctxt "QlCPhj"
-msgid "{percent} prepared"
-msgstr "{percent} 준비도"
+msgctxt "e6gkxX"
+msgid "{percent} study progress"
+msgstr "{percent} 학습 진도"
 
 #. How much of the plan is done. {percent} is like "3%".
 #: src/journey/plan-summary.tsx
@@ -5088,9 +5089,9 @@ msgid "Add exam date"
 msgstr "시험 날짜 추가"
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "6wpEuS"
-msgid "Take a full or half mock exam to see your estimated score."
-msgstr "예상 점수를 보려면 모의고사를 전체 또는 절반 분량으로 풀어 보세요."
+msgctxt "3sXmpb"
+msgid "Answer more mock exam questions across subjects to get an estimated score."
+msgstr "예상 점수를 확인하려면 여러 과목의 모의고사 문제를 더 풀어 보세요."
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "eMlJUc"
@@ -5126,6 +5127,11 @@ msgstr "각 과목은 시험에서 차지하는 비중만큼 반영돼요. 그 �
 msgctxt "z76dXn"
 msgid "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "계획에 있는 레슨 중 공부했거나 이미 알고 있던 레슨의 비율이에요. 정답, 기억하는 내용, 트릭스터와의 대결을 통해 얼마나 잘 알고 있는지 알 수 있어요."
+
+#: src/journey/preparation/preparation-details.tsx
+msgctxt "YOHl99"
+msgid "Study progress"
+msgstr "학습 진도"
 
 #. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
@@ -5234,19 +5240,24 @@ msgid "Not measured yet"
 msgstr "아직 측정되지 않았어요"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "P8eo6O"
-msgid "{part}, half your final score, isn't measured yet."
-msgstr "{part}은(는) 최종 점수의 절반인데 아직 측정되지 않았어요."
+msgctxt "oqPO96"
+msgid "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}"
+msgstr "{count, plural, =1 {최근에 본 짧은 모의고사에서} other {최근 짧은 모의고사 #회에서}}"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "Km7c1e"
-msgid "{part}, {share} of your final score, isn't measured yet."
-msgstr "{part}은(는) 최종 점수의 {share}에 해당하며 아직 측정되지 않았어요."
+msgctxt "Xxtutz"
+msgid "From shorter mock exams"
+msgstr "짧은 모의고사 기준"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "XmqNXc"
-msgid "{part} isn't measured yet."
-msgstr "{part}은(는) 아직 측정되지 않았어요."
+msgctxt "-2rMAh"
+msgid "Full mock exam needed for a combined score"
+msgstr "종합 점수를 확인하려면 전체 모의고사가 필요해요"
+
+#: src/journey/preparation/written-projection.tsx
+msgctxt "GLXLkB"
+msgid "From full mock exams"
+msgstr "전체 모의고사 기준"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-write-bar.tsx
@@ -5259,6 +5270,7 @@ msgstr "쓰기"
 #: src/journey/preparation/written-projection.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "객관식 시험"
@@ -8160,6 +8172,7 @@ msgstr "모의고사 전체 또는 과목 하나"
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "시험 전체"
@@ -8658,6 +8671,12 @@ msgctxt "ChuNUI"
 msgid "Your plan"
 msgstr "내 계획"
 
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-points.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "원점수"
+
 #. On a mock exam's result: the least points, like "60", or share, like "40%", an exam or one of its tests asks for to pass.
 #: src/mock/mock-result-points.tsx
 #: src/writing/written-standing.tsx
@@ -8677,6 +8696,7 @@ msgstr "총점에 합산되지 않음"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "객관식 시험 합계"
@@ -8697,20 +8717,24 @@ msgid "{name} needs {unit, select, percent {{minimum} of its points} other {{val
 msgstr "{name}에서는 {unit, select, percent {총점의 {minimum}} other {{value, plural, other {#점}}}} 이상을 받아야 하지만, 이번 모의고사에는 포함되어 있지 않아요."
 
 #: src/mock/mock-result-points.tsx
+msgctxt "XcIu-e"
+msgid "Awaiting grade"
+msgstr "채점 대기 중"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "DLtMyQ"
 msgid "No points estimate yet"
 msgstr "아직 점수 예상치가 없어요"
 
 #: src/mock/mock-result-points.tsx
+msgctxt "sUornn"
+msgid "Likely below the {minimum} points needed"
+msgstr "필요 점수인 {minimum}점보다 낮을 가능성이 높아요"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "JOdrmN"
 msgid "By test"
 msgstr "시험별"
-
-#. How prepared the learner is for the exam, like "18% prepared".
-#: src/mock/mock-result-preparation.tsx
-msgctxt "XP2M5d"
-msgid "{share} prepared"
-msgstr "{share} 준비도"
 
 #: src/mock/mock-result-preparation.tsx
 msgctxt "iaHiP_"
@@ -8721,12 +8745,6 @@ msgstr "{before}에서 하락"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before}에서 상승"
-
-#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
-#: src/mock/mock-result-score.tsx
-msgctxt "9qJc_n"
-msgid "Raw points"
-msgstr "원점수"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -8947,6 +8965,11 @@ msgstr "과제마다 실제 시험처럼 면접관과 실시간으로 대화해�
 msgctxt "TyZybQ"
 msgid "Net {score} of {total}"
 msgstr "감점 반영 {score}/{total}점"
+
+#: src/mock/use-mock-verdict.ts
+msgctxt "m1YYle"
+msgid "You need more points in {test}."
+msgstr "{test}에서 더 많은 점수가 필요해요."
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"

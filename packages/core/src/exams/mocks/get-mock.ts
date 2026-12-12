@@ -133,7 +133,7 @@ async function loadFinished({
     essays,
     practiceAvailable: practice.length > 0,
     reached,
-    result: withMockWrittenPoints({ conditions, grades, numericBlankItems, result }),
+    result: withMockWrittenPoints({ conditions, essays, grades, numericBlankItems, result }),
   };
 }
 

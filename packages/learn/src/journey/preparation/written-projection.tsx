@@ -2,9 +2,11 @@
 
 import { type WrittenProjection } from "@zoonk/core/exams/scoring/written-points-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted, useFormatter } from "next-intl";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { EnterButton } from "../../_components/enter-button";
+import { useScoreRange } from "../../_utils/use-score-range";
 import { useFormatScore } from "../../essay/essay-labels";
 import { useWriteNow } from "../../learn-context";
 import { getMinimumShare } from "../../writing/minimum-points";
@@ -18,8 +20,6 @@ type Range = { high: number; low: number };
 
 type Part = WrittenProjection["parts"][number];
 
-const HALF = 0.5;
-
 /** A server from before `scale` says a part is in points by having measured it in points. */
 function getPartScale(part: Part): "levels" | "points" {
   return part.scale ?? (part.range ? "points" : "levels");
@@ -32,7 +32,9 @@ function ScoreRow({
   max,
   minimumShare = null,
   name,
+  primary = false,
   range,
+  scale,
   written = false,
 }: {
   children?: React.ReactNode;
@@ -42,14 +44,22 @@ function ScoreRow({
   max: number | null;
   minimumShare?: number | null;
   name: string;
+  primary?: boolean;
   range: Range | null;
+  scale?: WrittenProjection["objectiveScale"];
   written?: boolean;
 }) {
   const t = useExtracted();
   const formatRange = useFormatPointsRange();
   const formatScore = useFormatScore();
 
+  const scoreRange = useScoreRange();
+
   const value = () => {
+    if (range && max === null) {
+      return scoreRange({ ...range, scale: scale ?? "irt" });
+    }
+
     if (range && max !== null) {
       return t("{range} of {max}", {
         max: formatScore(max),
@@ -62,17 +72,25 @@ function ScoreRow({
 
   return (
     <div className="flex flex-col gap-2 py-3" data-slot="score-row">
-      <p className="flex items-baseline justify-between gap-4 text-sm">
-        <span className="font-medium">{name}</span>
-        <span
-          className={cn(
-            "font-mono text-xs tabular-nums",
-            !range && "text-muted-foreground font-sans",
-          )}
-        >
-          {value()}
-        </span>
-      </p>
+      {primary && range && max !== null ? (
+        <>
+          <span className="text-sm font-medium">{name}</span>
+          <PointsReadout decimals={decimals} max={max} range={range} />
+        </>
+      ) : (
+        <p className="flex items-baseline justify-between gap-4 text-sm">
+          <span className="font-medium">{name}</span>
+          <span
+            className={cn(
+              "font-mono text-xs tabular-nums",
+              range && max === null && !written && "text-readout font-sans text-3xl",
+              !range && "text-muted-foreground font-sans",
+            )}
+          >
+            {value()}
+          </span>
+        </p>
+      )}
       {max !== null && <PointsMeter max={max} minimumShare={minimumShare} range={range} />}
       {children}
     </div>
@@ -116,31 +134,36 @@ function TaskRows({ part }: { part: Part }) {
   );
 }
 
-function useUnmeasuredLine(projection: WrittenProjection): string | null {
+function ObjectiveSource({
+  mocks,
+  projection,
+  source,
+}: {
+  mocks?: number;
+  projection: WrittenProjection;
+  source: string | null;
+}) {
   const t = useExtracted();
-  const format = useFormatter();
 
-  // A part graded by level has no points to wait for.
-  const unmeasured = projection.parts.find(
-    (part) => getPartScale(part) === "points" && !part.range,
-  );
+  const label = () => {
+    if (projection.objectiveSource === "short") {
+      const evidence = mocks
+        ? t(
+            "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}",
+            { count: mocks },
+          )
+        : t("From shorter mock exams");
 
-  if (!unmeasured) {
-    return null;
-  }
+      return projection.max === null
+        ? evidence
+        : [evidence, t("Full mock exam needed for a combined score")].join(FACT_SEPARATOR);
+    }
 
-  const share = unmeasured.max && projection.max ? unmeasured.max / projection.max : null;
+    return projection.objectiveSource === "full" ? t("From full mock exams") : source;
+  };
 
-  if (share === HALF) {
-    return t("{part}, half your final score, isn't measured yet.", { part: unmeasured.name });
-  }
-
-  return share
-    ? t("{part}, {share} of your final score, isn't measured yet.", {
-        part: unmeasured.name,
-        share: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
-      })
-    : t("{part} isn't measured yet.", { part: unmeasured.name });
+  const text = label();
+  return text && <p className="text-muted-foreground text-xs">{text}</p>;
 }
 
 function WriteAction({ goalId, taskKey }: { goalId: string; taskKey?: string }) {
@@ -177,15 +200,16 @@ function WriteAction({ goalId, taskKey }: { goalId: string; taskKey?: string }) 
  */
 export function WrittenProjectionScore({
   goalId,
+  mocks,
   projection,
   source,
 }: {
   goalId: string;
+  mocks?: number;
   projection: WrittenProjection;
   source: string | null;
 }) {
   const t = useExtracted();
-  const unmeasured = useUnmeasuredLine(projection);
   const write = getProjectionWriteTask(projection);
 
   return (
@@ -195,17 +219,18 @@ export function WrittenProjectionScore({
         {projection.combined && projection.max !== null && (
           <PointsReadout decimals={0} max={projection.max} range={projection.combined} />
         )}
-        {unmeasured && <p className="text-muted-foreground text-sm text-pretty">{unmeasured}</p>}
       </div>
 
       <div className="flex flex-col [&>div+div]:border-t">
         <ScoreRow
           max={projection.objectiveMax}
           name={t("Objective test")}
+          primary={!projection.combined}
           range={projection.objective}
+          scale={projection.objectiveScale}
         >
-          {projection.objective && source && (
-            <p className="text-muted-foreground text-xs">{source}</p>
+          {projection.objective && (
+            <ObjectiveSource mocks={mocks} projection={projection} source={source} />
           )}
         </ScoreRow>
         {projection.parts.map((part) => (
@@ -216,6 +241,7 @@ export function WrittenProjectionScore({
             max={part.max}
             minimumShare={part.minimum && getMinimumShare({ max: part.max, minimum: part.minimum })}
             name={part.name}
+            primary={!projection.combined && !projection.objective && projection.parts.length === 1}
             range={part.range}
             written
           >

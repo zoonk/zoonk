@@ -5,6 +5,9 @@
   "mock_result_about_title": "0c24309f8c43c74f562864519c9e3953587d95ec4d1827e7294267fd0361bcc4",
   "mock_result_after": "0c8f9fc74656f04c91aa972771f309ff6707e8a890594666a96844bb7de30239",
   "mock_result_answers": "b4ac3afaf2894ad82da294381edd44a65ea8bd3bc2730961f68096cd7c632bf9",
+  "mock_result_awaiting_grade": "46f0347edb192c36619f234d06a730cc14209bfcf2aa80a0cc400f63ad18b131",
+  "mock_result_below_minimum": "12bf7fbfc9b13f56fcd23c1943f139efaa58995177351454a9a3cea25cf32470",
+  "mock_result_below_points": "c39a8e6fc61daaa9bb8e03c2a19a4986e8020d0f41f1d7811fdbaea6085d2a47",
   "mock_result_blank": "6a20d73e618cb9f8be11638dc675584605cee36d678d80d27504a330d13c5c52",
   "mock_result_blank_gain": "32e5e42bf28af63d49fea706a21b093bf70b69f145a8625dcffaf13ef497efd4",
   "mock_result_blank_wrong": "5b909bdcef93f95a8eedad4a856a20860c811f2a6b5b5f9a63d6634b26606f32",
@@ -57,7 +60,6 @@
   "mock_result_plan_unchanged": "4b70e2cfb4059755071190d7c59a8f2382e89e7844ab0ec4bef77d7b458f9a44",
   "mock_result_points": "cd2f59bb462ea1e0d9171e23ecebe517d2a7907a9135f0279eb7da79681b3ebb",
   "mock_result_points_of": "d496fea74312d8ee6fbfbd9b8fa3f4f2992990cefa220cb18b69b7d8e5c6599f",
-  "mock_result_prepared": "0f0699fa8d616c179cda40853289dfe561d4a738ed0beb8de9aa9785f2bb9fd6",
   "mock_result_projected_total": "451017570fa15b0f263cc03f2eab53fc07683c4d54e6aa6dab327a3a20832244",
   "mock_result_qualifying": "6e3c9484e5e17997a14208556e185727a365d2ab965d22d064af25da5b984b4f",
   "mock_result_question": "824f18f4ba50d37ae948d20c6a795a915def874b1639e0705b8429ca06bd5ba1",
@@ -118,9 +120,10 @@
     <string name="mock_result_range">%1$s–%2$s</string>
     <!-- A mock exam's estimated score range, like "450–570 estimated": the range large, the word small after it. -->
     <string name="mock_result_range_estimated">%1$s tahmini</string>
-    <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
-    <string name="mock_result_prepared">%1$s hazır</string>
     <string name="mock_result_up">Önceki deneme sınavına göre +%1$s</string>
+    <string name="mock_result_below_minimum">%1$s için daha fazla puan alman gerekiyor.</string>
+    <string name="mock_result_below_points">Gereken %1$s puanın altında kalabilir</string>
+    <string name="mock_result_awaiting_grade">Puanlama bekleniyor</string>
     <string name="mock_result_every_minimum">Bu deneme sınavında tüm baraj puanlarına ulaştın.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">En güçlü alanın: %1$s. Çalışman gereken alan: %2$s.</string>

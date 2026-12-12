@@ -574,7 +574,10 @@ class PlanScreenshots {
                         .serializer(),
                     projection,
                 )
-        return progress.copy(preparation = progress.preparation?.copy(writtenProjection = written))
+        val estimate =
+            com.zoonk.api.models
+                .EstimatedScore(false, 68.0, 62.0, 1, com.zoonk.api.models.EstimatedScore.Scale.PERCENT)
+        return progress.copy(preparation = progress.preparation?.copy(writtenProjection = written, estimatedScore = estimate))
     }
 
     /** A far topic's sheet in each state, driven through its view model as the sheet is. */
@@ -1141,36 +1144,36 @@ class PlanScreenshots {
               "levelsSkipped":["A1"],"ranges":{"reading":{"low":"B1","high":"B2"},"listening":{"low":"A2","high":"B1"}}}}"""
 
         val WRITTEN_BEFORE =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":null,"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"short","combined":null,"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":null,"standing":"unmeasured","scale":"points",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":null},{"key":"long","name":"60-line question","max":70,"range":null}]}]}"""
 
         /** What learners see today: no rubric has passed its check, so the written test is graded by level. */
         val WRITTEN_LEVELS =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":null,"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"short","combined":null,"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":null,"standing":"unmeasured","scale":"levels",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":null},{"key":"long","name":"60-line question","max":70,"range":null}]}]}"""
 
         val WRITTEN_AFTER =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":118,"high":131},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":118,"high":131},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":56,"high":63},"standing":"met",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":17,"high":19}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":39,"high":44}}]}]}"""
 
         val WRITTEN_BELOW =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":103,"high":115},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":103,"high":115},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":41,"high":47},"standing":"below",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":12,"high":14}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":29,"high":33}}]}]}"""
 
         val WRITTEN_OVERLAPS =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":109,"high":122},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":109,"high":122},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":47,"high":54},"standing":"overlaps",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":14,"high":16}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":33,"high":38}}]}]}"""
 
         val WRITTEN_UNMEASURED =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":118,"high":131},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":118,"high":131},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":56,"high":63},"standing":"unmeasured",
               "scale":"points","tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":17,"high":19}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":39,"high":44}}]}]}"""
