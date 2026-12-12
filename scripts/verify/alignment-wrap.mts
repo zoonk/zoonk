@@ -148,7 +148,7 @@ function centeredLeads(context: Context): AlignmentFinding[] {
         level: "fail",
         measured: lines,
         message:
-          "start-align wrapped text in a single column except for a task bar’s two-line title",
+          "start-align wrapped text in a single column except for a laptop hero or a task bar’s two-line title",
         piece: "page",
         rule: "centered-lines",
       }),

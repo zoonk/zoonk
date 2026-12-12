@@ -66,6 +66,7 @@ extension View {
 }
 
 private struct TaskTitleToolbar: ViewModifier {
+  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   /// The screen's edges and the room the bar gives the title, both across the window.
   @State private var screen: ClosedRange<CGFloat>?
@@ -76,11 +77,31 @@ private struct TaskTitleToolbar: ViewModifier {
   let name: Text
   var reservesActions = false
 
+  /// The bookmark and menu together, including the bar's padding.
+  private var reservedSide: CGFloat { reservesActions ? 127 : 0 }
+
+  private var stacksTitle: Bool {
+    if typeSize > .large { return true }
+    guard let screen else { return false }
+    return screen.upperBound - screen.lowerBound - 2 * reservedSide < 136
+  }
+
+  private func heading(_ title: Text) -> some View {
+    title
+      .typeStyle(.rowTitle)
+      .lineLimit(2)
+      .minimumScaleFactor(stacksTitle ? 0.7 : 0.85)
+      .fixedSize(horizontal: false, vertical: true)
+      .multilineTextAlignment(.center)
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityShowsLargeContentViewer { title }
+  }
+
   private var inset: (leading: CGFloat, trailing: CGFloat) {
     guard let screen, let room else { return (0, 0) }
     let leading = room.lowerBound - screen.lowerBound
     let trailing = screen.upperBound - room.upperBound
-    let side = max(leading, trailing, reservesActions ? 127 : 0)
+    let side = max(leading, trailing, reservedSide)
     return (side - leading, side - trailing)
   }
 
@@ -95,15 +116,9 @@ private struct TaskTitleToolbar: ViewModifier {
       .navigationTitle(title ?? name)
       .toolbarTitleDisplayMode(.inline)
       .toolbar {
-        if let title, !isToolbarVertical {
+        if let title, !isToolbarVertical, !stacksTitle {
           ToolbarItem(placement: .principal) {
-            title
-              .typeStyle(.rowTitle)
-              .lineLimit(2)
-              .minimumScaleFactor(0.85)
-              .fixedSize(horizontal: false, vertical: true)
-              .multilineTextAlignment(.center)
-              .dynamicTypeSize(...DynamicTypeSize.large)
+            heading(title)
               .padding(.leading, inset.leading)
               .padding(.trailing, inset.trailing)
               // The bar sizes a title to its ideal width when it first lays it out, and then puts a
@@ -116,12 +131,18 @@ private struct TaskTitleToolbar: ViewModifier {
               } action: {
                 room = $0
               }
-              .accessibilityAddTraits(.isHeader)
           }
         }
       }
-      // Takes the title item with it.
-      .toolbar(removing: isToolbarVertical ? .title : nil)
+      .toolbar(removing: isToolbarVertical || stacksTitle ? .title : nil)
+      .safeAreaBar(edge: .top) {
+        if let title, !isToolbarVertical, stacksTitle {
+          heading(title)
+            .frame(maxWidth: .infinity)
+            .scenePadding(.horizontal)
+            .padding(.bottom, 4)
+        }
+      }
   }
 }
 

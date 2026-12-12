@@ -6,14 +6,18 @@ import { Eyebrow } from "../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { ESSAY_QUOTE_CLASS } from "../essay/essay-labels";
 
+function NextStepTitle({ children, hasScore }: { children: string; hasScore: boolean }) {
+  return hasScore ? <h2 className="text-title">{children}</h2> : <StepTitle>{children}</StepTitle>;
+}
+
 /** Every criterion complete and every line read: there's no next step, so no chip says there is. */
-export function NothingLeftComment() {
+export function NothingLeftComment({ hasScore }: { hasScore: boolean }) {
   const t = useExtracted();
 
   return (
     <StepCard>
       <StepHeader>
-        <StepTitle>{t("Nothing left to work on")}</StepTitle>
+        <NextStepTitle hasScore={hasScore}>{t("Nothing left to work on")}</NextStepTitle>
         <StepDetail>{t("Every criterion is complete.")}</StepDetail>
       </StepHeader>
     </StepCard>
@@ -23,11 +27,13 @@ export function NothingLeftComment() {
 /** The one thing to work on: the same card for every rubric's result. */
 export function NextStepCard({
   example,
+  hasScore = false,
   quote,
   text,
   title,
 }: {
   example: string | null | undefined;
+  hasScore?: boolean;
   quote: string | null | undefined;
   text?: string;
   title: string;
@@ -38,7 +44,7 @@ export function NextStepCard({
     <StepCard className="items-stretch">
       <StepHeader>
         <Eyebrow>{t("Next step")}</Eyebrow>
-        <StepTitle>{title}</StepTitle>
+        <NextStepTitle hasScore={hasScore}>{title}</NextStepTitle>
       </StepHeader>
 
       {quote && (

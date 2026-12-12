@@ -4,6 +4,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
 import { PageSectionTitle } from "./page";
+import { middleStyle } from "./size-task-bar";
 
 /** A column inside a task's body, such as a lesson step in mistake practice, is already in its gutter. */
 export const TASK_COLUMN_CLASS =
@@ -29,19 +30,21 @@ export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export const TASK_HEADER_BAR_CLASS =
-  "grid w-full grid-cols-2 items-center px-[16px] py-2 [--side:var(--control-height)] data-lesson:[--side:calc(2*var(--control-height))] lg:px-frame xl:py-3";
+  "@container grid w-full grid-cols-2 items-center px-[16px] py-2 data-lesson:[--reserve:calc(2*var(--control-height))] lg:px-frame xl:py-3";
 
 /** A task's title, wherever its header shows one: the Study view's and its zoom alike. */
 export const TASK_TITLE_CLASS =
   "text-foreground line-clamp-2 max-w-full text-sm leading-5 font-medium wrap-anywhere text-balance";
 
-export const TASK_HEADER_MIDDLE_CLASS =
-  "col-span-full row-start-1 mx-[calc(var(--side)+--spacing(2))] flex min-w-0 justify-center text-center [[data-stacked]>&]:row-start-2 [[data-stacked]>&]:mx-0";
+export function TaskHeaderMiddle({ className, ...props }: React.ComponentProps<"div">) {
+  const classes = cn("col-span-full flex min-w-0 justify-center text-center", className);
+  return <div className={classes} style={middleStyle} {...props} />;
+}
 
 export const TASK_HEADER_SIDE_CLASS = {
-  end: "col-start-2 row-start-1 flex min-h-9 w-max items-center justify-end justify-self-end self-start [[data-lesson]>&]:min-w-[calc(2*var(--control-height))] max-lg:[&_.edge]:me-[max(-16px,calc(-1*var(--edge-pull)))] lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
+  end: "col-start-2 row-start-1 flex min-h-9 w-max items-center justify-end justify-self-end self-start min-w-(--reserve) max-lg:[&_.edge]:-me-[min(16px,var(--edge-pull))] lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
   start:
-    "col-start-1 row-start-1 flex min-h-9 w-max items-center justify-self-start self-start max-lg:[&_.edge]:ms-[max(-14px,calc(-1*var(--edge-start)))] lg:*:-my-1 [&_[data-slot=task-close]]:-translate-x-[min(0.125rem,2px)] rtl:[&_[data-slot=task-close]]:translate-x-[min(0.125rem,2px)]",
+    "col-start-1 row-start-1 flex min-h-9 w-max items-center justify-self-start self-start max-lg:[&_.edge]:-ms-[min(14px,var(--edge-start))] lg:*:-my-1 [&_[data-slot=task-close]]:-start-[2px]",
 } as const;
 
 /**
@@ -276,7 +279,7 @@ export function TaskSkeleton({
           <div className={TASK_HEADER_SIDE_CLASS.start}>
             <Skeleton className="-ml-3 size-11 rounded-lg lg:-ml-2.5 lg:size-10" />
           </div>
-          <div className={TASK_HEADER_MIDDLE_CLASS}>{title}</div>
+          <TaskHeaderMiddle>{title}</TaskHeaderMiddle>
           <div className={TASK_HEADER_SIDE_CLASS.end}>
             {menu && (
               <Skeleton

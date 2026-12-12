@@ -16,11 +16,11 @@ import {
   type TaskSegment,
 } from "../_components/task-header";
 import {
-  TASK_HEADER_MIDDLE_CLASS,
   TaskActionBar,
   TaskAside,
   type TaskAsideWidth,
   TaskBody,
+  TaskHeaderMiddle,
   getTaskAsideRootProps,
 } from "../_components/task-layout";
 import { goBackToApp } from "./app-history";
@@ -153,9 +153,9 @@ export function TaskFrame({
               toApp={exitToApp}
             />
           </TaskHeaderSide>
-          <div className={cn(TASK_HEADER_MIDDLE_CLASS, "text-foreground text-sm font-medium")}>
+          <TaskHeaderMiddle className="text-foreground text-sm font-medium">
             {headerTitle}
-          </div>
+          </TaskHeaderMiddle>
           <TaskHeaderSide align="end">{headerEnd}</TaskHeaderSide>
         </TaskHeaderBar>
 

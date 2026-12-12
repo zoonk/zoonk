@@ -10,7 +10,7 @@ import {
   TaskHeaderSide,
   TaskHeaderTitle,
 } from "@zoonk/learn/_components/task-header";
-import { TASK_HEADER_MIDDLE_CLASS } from "@zoonk/learn/_components/task-layout";
+import { TaskHeaderMiddle } from "@zoonk/learn/_components/task-layout";
 import { LessonSaveButton } from "@zoonk/learn/saved-lessons/lesson-save-button";
 import { type LessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { Button } from "@zoonk/ui/components/button";
@@ -179,9 +179,9 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
           <LessonClose />
         </TaskHeaderSide>
 
-        <div className={TASK_HEADER_MIDDLE_CLASS}>
+        <TaskHeaderMiddle>
           <TaskHeaderTitle spoken={endShowsTitle} title={lesson.title} />
-        </div>
+        </TaskHeaderMiddle>
 
         <TaskHeaderSide align="end">
           <LessonHeaderEnd saves={saves} />

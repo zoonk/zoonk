@@ -15,7 +15,7 @@ import { useExtracted } from "next-intl";
 import { type ComponentProps, type ReactNode } from "react";
 import { MAX_SCALE } from "../mind-maps/_utils/pan-zoom";
 import { TaskHeaderBar, TaskHeaderSide } from "./task-header";
-import { TASK_HEADER_MIDDLE_CLASS, TASK_TITLE_CLASS } from "./task-layout";
+import { TASK_TITLE_CLASS, TaskHeaderMiddle } from "./task-layout";
 
 const PERCENT = 100;
 
@@ -53,9 +53,9 @@ export function ZoomDialogHeader({ children, title }: { children?: ReactNode; ti
           <span className="sr-only">{t("Close")}</span>
         </DialogClose>
       </TaskHeaderSide>
-      <div className={TASK_HEADER_MIDDLE_CLASS}>
+      <TaskHeaderMiddle>
         <DialogTitle className={TASK_TITLE_CLASS}>{title}</DialogTitle>
-      </div>
+      </TaskHeaderMiddle>
       <TaskHeaderSide align="end">{children}</TaskHeaderSide>
     </TaskHeaderBar>
   );

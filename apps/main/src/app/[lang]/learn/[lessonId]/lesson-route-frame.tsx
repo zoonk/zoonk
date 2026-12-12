@@ -9,10 +9,10 @@ import {
   TaskHeaderTitle,
 } from "@zoonk/learn/_components/task-header";
 import {
-  TASK_HEADER_MIDDLE_CLASS,
   TaskAside,
   TaskAsideContent,
   TaskBody,
+  TaskHeaderMiddle,
   getTaskAsideRootProps,
 } from "@zoonk/learn/_components/task-layout";
 import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
@@ -51,9 +51,9 @@ export function LessonRouteFrame({
             </WaitTopBarBack>
           </TaskHeaderSide>
 
-          <div className={TASK_HEADER_MIDDLE_CLASS}>
+          <TaskHeaderMiddle>
             <TaskHeaderTitle heading={!lead} title={lesson.title} />
-          </div>
+          </TaskHeaderMiddle>
 
           <TaskHeaderSide align="end">
             <TaskStudyBlockSkipMenu />
