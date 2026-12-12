@@ -56,6 +56,9 @@ type ExpectedFact =
       select?: OptionSelect;
       share?: number;
     }
+  | { kind: "noFormat"; format: ExtractionEvalOutput["formats"][number]["kind"] }
+  /** A later module's or section's questions depend on how the candidate did on an earlier one. */
+  | { kind: "adaptive"; value: boolean }
   | { kind: "scoring"; method: NonNullable<ExtractionEvalOutput["mock"]>["scoring"]["method"] }
   /** An empty `part` takes a row of any part, the whole exam's included. */
   | { kind: "markingRow"; part: string[]; points: number; wrongPoints?: number }
@@ -107,7 +110,10 @@ type Reading = {
     share?: number | null;
   })[];
   mock:
-    | (Pick<NonNullable<ExtractionEvalOutput["mock"]>, "timeLimitMinutes" | "totalQuestions"> & {
+    | (Pick<
+        NonNullable<ExtractionEvalOutput["mock"]>,
+        "adaptive" | "timeLimitMinutes" | "totalQuestions"
+      > & {
         scoring: Pick<NonNullable<ExtractionEvalOutput["mock"]>["scoring"], "method"> & {
           finalShares?: { parts: string[]; share: number }[];
           marking?: {
@@ -133,6 +139,8 @@ type Reading = {
         > & {
           breakAfterMinutes?: number | null;
           kind?: string;
+          /** The reading's equal modules, which the stored blueprint lists as sections. */
+          modules?: number | null;
           session?: string | null;
           tasks?: (WrittenTask & { plays?: number | null })[];
           tools?: string | null;
@@ -164,7 +172,20 @@ function hasSection({
   reading: Reading;
 }) {
   const sections = [
-    ...(reading.mock?.sections ?? []),
+    ...(reading.mock?.sections ?? []).flatMap((section) => {
+      const { minutes, modules, questions } = section;
+
+      return modules && modules > 1
+        ? [
+            section,
+            {
+              ...section,
+              minutes: minutes === null ? null : minutes / modules,
+              questions: questions === null ? null : questions / modules,
+            },
+          ]
+        : [section];
+    }),
     ...reading.subjects.map((subject) => ({
       day: null,
       minutes: null,
@@ -381,6 +402,7 @@ function hasFormat({
 }
 
 const MOCK_FACT_KINDS = [
+  "adaptive",
   "breakAfter",
   "session",
   "sharedClock",
@@ -623,9 +645,42 @@ function hasSharedClock(reading: Reading): boolean {
   );
 }
 
+const CONDITION_FACT_KINDS = ["adaptive", "timeLimit", "tools"] as const;
+
+type ConditionFact = Extract<MockFact, { kind: (typeof CONDITION_FACT_KINDS)[number] }>;
+
+function isConditionFact(fact: MockFact): fact is ConditionFact {
+  return CONDITION_FACT_KINDS.some((kind) => kind === fact.kind);
+}
+
+/** The exam's conditions as a whole: its clock, what it allows and whether it adapts. */
+function isConditionFound({ fact, reading }: { fact: ConditionFact; reading: Reading }): boolean {
+  const sections = reading.mock?.sections ?? [];
+
+  switch (fact.kind) {
+    case "adaptive":
+      return reading.mock?.adaptive === fact.value;
+    case "tools":
+      return sections.some((section) =>
+        normalizeString(section.tools ?? "").includes(normalizeString(fact.mentions)),
+      );
+    case "timeLimit":
+      return (
+        reading.mock?.timeLimitMinutes === fact.minutes ||
+        sections.some((section) => section.minutes === fact.minutes)
+      );
+    default:
+      return false;
+  }
+}
+
 function isMockFactFound({ fact, reading }: { fact: MockFact; reading: Reading }): boolean {
   if (isScoringFact(fact)) {
     return isScoringFactFound({ fact, scoring: reading.mock?.scoring ?? null });
+  }
+
+  if (isConditionFact(fact)) {
+    return isConditionFound({ fact, reading });
   }
 
   const sections = reading.mock?.sections ?? [];
@@ -658,15 +713,6 @@ function isMockFactFound({ fact, reading }: { fact: MockFact; reading: Reading }
           section.kind === "written" &&
           normalizeString(section.name).includes(normalizeString(fact.name)) &&
           (section.tasks ?? []).length >= fact.tasks,
-      );
-    case "tools":
-      return sections.some((section) =>
-        normalizeString(section.tools ?? "").includes(normalizeString(fact.mentions)),
-      );
-    case "timeLimit":
-      return (
-        reading.mock?.timeLimitMinutes === fact.minutes ||
-        (reading.mock?.sections ?? []).some((section) => section.minutes === fact.minutes)
       );
     default:
       return false;
@@ -744,6 +790,8 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
       return hasDomains({ fact, reading });
     case "format":
       return hasFormat({ fact, reading });
+    case "noFormat":
+      return reading.formats.every((format) => format.kind !== fact.format);
     case "testedLanguage":
       return reading.testedLanguage === fact.language;
     case "oneDatePerCandidate":
@@ -755,7 +803,11 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
 
 function fromExtraction(output: ExtractionEvalOutput): Reading {
   const shares = getFormatShares(
-    output.formats.map((format) => ({ count: format.count ?? null, kind: format.kind })),
+    output.formats.map((format) => ({
+      count: format.count ?? null,
+      kind: format.kind,
+      sections: format.sections,
+    })),
   );
 
   return {

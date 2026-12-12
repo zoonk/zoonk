@@ -98,6 +98,7 @@ function withFormatShares({ extraction, kept }: { extraction: Extraction; kept: 
           ? (format.count ?? null)
           : null,
       kind: format.kind,
+      sections: format.sections,
     })),
   );
 

@@ -169,6 +169,11 @@ function sectionFacts({
           id: `${id}.questions`,
           statement: `${name} has ${section.questions} questions${written.length > 0 ? NOT_WRITTEN : ""}`,
         },
+        typeof section.modules === "number" &&
+          section.modules > 1 && {
+            id: `${id}.modules`,
+            statement: `${name} is given in ${section.modules} separately timed modules of equal length`,
+          },
         Boolean(section.session) && {
           id: `${id}.session`,
           statement: `${name} takes place in the "${section.session}" session`,
@@ -257,7 +262,8 @@ export function mockFacts({ documents, extraction, found }: FactSource): FactEnt
       mock.order !== null && { id: "mock.order", statement: `The exam's order: ${mock.order}` },
       mock.adaptive && {
         id: "mock.adaptive",
-        statement: "A later section's questions depend on the results of an earlier one",
+        statement:
+          "The exam is adaptive: which questions a later module or section asks depends on how the candidate did on an earlier one",
       },
     ],
     documents,

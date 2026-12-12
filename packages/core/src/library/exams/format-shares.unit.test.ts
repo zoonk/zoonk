@@ -35,6 +35,17 @@ describe(getFormatShares, () => {
     expect(getFormatShares([{ count: percent(75), kind: "multipleChoice" }])).toStrictEqual([0.75]);
   });
 
+  it("works out shares within the parts a format is asked in, the remainder included", () => {
+    expect(
+      getFormatShares([
+        { count: null, kind: "multipleChoice", sections: ["Reading and Writing"] },
+        { count: percent(75), kind: "multipleChoice", sections: ["Math"] },
+        { count: null, kind: "numeric", sections: ["Math"] },
+        { count: null, kind: "essay", sections: [] },
+      ]),
+    ).toStrictEqual([null, 0.75, 0.25, null]);
+  });
+
   it("gives no share when an objective format has no count or counts differ in part or unit", () => {
     const subject = { per: "subject" as const, unit: "questions" as const, value: 20 };
 

@@ -13,6 +13,7 @@ function section(name: string, kind: Section["kind"]): Section {
     day: null,
     kind,
     minutes: 210,
+    modules: null,
     name,
     navigation: null,
     passages: [{ document: 1, passage: DURATION }],

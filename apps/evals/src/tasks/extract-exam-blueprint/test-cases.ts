@@ -799,11 +799,17 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     expected: {
       facts: [
         { kind: "questionCount", value: 98 },
-        { kind: "section", minutes: 64, questions: 54 },
-        { kind: "section", minutes: 70, questions: 44 },
+        // Each section is two separately timed modules, and the second adapts to the first.
+        { kind: "section", minutes: 32, name: "Reading and Writing", questions: 27 },
+        { kind: "section", minutes: 35, name: "Math", questions: 22 },
+        { kind: "adaptive", value: true },
         { kind: "timeLimit", minutes: 134 },
         { kind: "breakAfter", minutes: 10 },
         { format: "multipleChoice", kind: "format" },
+        // "four-option multiple-choice (≈75%) and student-produced response (SPR) (≈25%)"
+        { format: "numeric", kind: "format", share: 0.25 },
+        // The SAT Essay is a School Day add-on outside the exam's two sections.
+        { format: "essay", kind: "noFormat" },
         { date: "2027-03-06", dateKind: "exam", kind: "date" },
         { date: "2027-02-19", dateKind: "registrationEnd", kind: "date" },
         { kind: "oneDatePerCandidate", value: true },

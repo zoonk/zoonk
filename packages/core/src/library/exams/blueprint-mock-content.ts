@@ -96,6 +96,47 @@ function toTaskSubjects({
   return found.length > 0 ? { subjects: found } : {};
 }
 
+type MockSection = MockConditions["sections"][number];
+
+function splitEvenly(value: number | null, parts: number): number | null | undefined {
+  return value === null ? null : value % parts === 0 ? value / parts : undefined;
+}
+
+/**
+ * A section given in equal, separately timed modules is stored as its modules ("Math, module 1"),
+ * since each has its own clock and an adaptive exam routes the later ones.
+ */
+function toModules({
+  modules,
+  section,
+}: {
+  modules: number | null;
+  section: MockSection;
+}): MockSection[] {
+  const questions = modules ? splitEvenly(section.questions, modules) : undefined;
+  const minutes = modules ? splitEvenly(section.minutes, modules) : undefined;
+
+  if (
+    !modules ||
+    modules < 2 ||
+    section.kind !== "objective" ||
+    questions === undefined ||
+    minutes === undefined
+  ) {
+    return [section];
+  }
+
+  const { breakAfterMinutes, ...rest } = section;
+
+  return Array.from({ length: modules }, (_, index) => ({
+    ...rest,
+    minutes,
+    name: `${section.name}, module ${index + 1}`,
+    questions,
+    ...(index === modules - 1 && breakAfterMinutes ? { breakAfterMinutes } : {}),
+  }));
+}
+
 function toSections({
   kept,
   mock,
@@ -122,56 +163,61 @@ function toSections({
     (section, index) => section.day === null || kept.has(`${ids[index]}.day`),
   );
 
-  return mock.sections.map((section, index) => ({
-    day: daysKept ? section.day : null,
-    kind: section.kind,
-    minutes: keptOr({ gap: null, id: `${ids[index]}.minutes`, kept, value: section.minutes }),
-    name: section.name,
-    ...(section.session?.trim() && kept.has(`${ids[index]}.session`)
-      ? { session: section.session.trim() }
-      : {}),
-    questions:
-      section.kind === "written"
-        ? null
-        : keptOr({ gap: null, id: `${ids[index]}.questions`, kept, value: section.questions }),
-    tasks: (section.tasks ?? []).flatMap((task, taskIndex) => {
-      const id = `${ids[index]}.tasks.${taskIndex}`;
+  return mock.sections.flatMap((section, index) =>
+    toModules({
+      modules: kept.has(`${ids[index]}.modules`) ? section.modules : null,
+      section: {
+        day: daysKept ? section.day : null,
+        kind: section.kind,
+        minutes: keptOr({ gap: null, id: `${ids[index]}.minutes`, kept, value: section.minutes }),
+        name: section.name,
+        ...(section.session?.trim() && kept.has(`${ids[index]}.session`)
+          ? { session: section.session.trim() }
+          : {}),
+        questions:
+          section.kind === "written"
+            ? null
+            : keptOr({ gap: null, id: `${ids[index]}.questions`, kept, value: section.questions }),
+        tasks: (section.tasks ?? []).flatMap((task, taskIndex) => {
+          const id = `${ids[index]}.tasks.${taskIndex}`;
 
-      if (task.count <= 0 || !kept.has(id)) {
-        return [];
-      }
+          if (task.count <= 0 || !kept.has(id)) {
+            return [];
+          }
 
-      const plays = toPlays({ id, kept, task });
+          const plays = toPlays({ id, kept, task });
 
-      const description =
-        section.kind === "listening"
-          ? keptOr({ gap: "", id: `${id}.description`, kept, value: task.description })
-          : task.description;
+          const description =
+            section.kind === "listening"
+              ? keptOr({ gap: "", id: `${id}.description`, kept, value: task.description })
+              : task.description;
 
-      const { handwritten, lines, officialIdentifier, points } = task;
-      const grading = toWrittenGrading({ grading: task.grading, id, kept });
-      const verifiedPoints = points && points > 0 && kept.has(`${id}.points`) ? points : null;
+          const { handwritten, lines, officialIdentifier, points } = task;
+          const grading = toWrittenGrading({ grading: task.grading, id, kept });
+          const verifiedPoints = points && points > 0 && kept.has(`${id}.points`) ? points : null;
 
-      return [
-        {
-          count: task.count,
-          description,
-          ...(plays ? { plays } : {}),
-          ...(grading ? { grading } : {}),
-          ...(typeof handwritten === "boolean" && kept.has(`${id}.handwritten`)
-            ? { handwritten }
-            : {}),
-          ...(lines && lines > 0 && kept.has(`${id}.lines`) ? { lines } : {}),
-          ...(verifiedPoints ? { points: verifiedPoints } : {}),
-          ...(officialIdentifier?.trim() && kept.has(`${id}.officialIdentifier`)
-            ? { officialIdentifier: officialIdentifier.trim() }
-            : {}),
-          ...toTaskSubjects({ id, kept, names: task.subjects, subjects }),
-        },
-      ];
+          return [
+            {
+              count: task.count,
+              description,
+              ...(plays ? { plays } : {}),
+              ...(grading ? { grading } : {}),
+              ...(typeof handwritten === "boolean" && kept.has(`${id}.handwritten`)
+                ? { handwritten }
+                : {}),
+              ...(lines && lines > 0 && kept.has(`${id}.lines`) ? { lines } : {}),
+              ...(verifiedPoints ? { points: verifiedPoints } : {}),
+              ...(officialIdentifier?.trim() && kept.has(`${id}.officialIdentifier`)
+                ? { officialIdentifier: officialIdentifier.trim() }
+                : {}),
+              ...toTaskSubjects({ id, kept, names: task.subjects, subjects }),
+            },
+          ];
+        }),
+        ...toSectionDetails({ id: ids[index] ?? "", kept, section }),
+      },
     }),
-    ...toSectionDetails({ id: ids[index] ?? "", kept, section }),
-  }));
+  );
 }
 
 /**
