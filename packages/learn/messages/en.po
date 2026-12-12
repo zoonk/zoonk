@@ -3565,13 +3565,6 @@ msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, one {# time} other {# times}}"
 
 #: src/exam/exam-map-section.tsx
-#: src/syllabus/subject-screen.tsx
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tLzh0I"
-msgid "{share} of the exam"
-msgstr "{share} of the exam"
-
-#: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
 msgid "From past exams"
 msgstr "From past exams"
@@ -3874,6 +3867,37 @@ msgstr "{count, plural, one {# question} other {# questions}}"
 msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "Questions"
+
+#: src/exam/use-subject-score.ts
+msgctxt "QRfeh-"
+msgid "Minimum to pass: {share} of the points"
+msgstr "Minimum to pass: {share} of the points"
+
+#: src/exam/use-subject-score.ts
+msgctxt "B96Fmq"
+msgid "Minimum to pass: {minimum}"
+msgstr "Minimum to pass: {minimum}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "76yuN2"
+msgid "Minimum to pass: {minimum} of {max}"
+msgstr "Minimum to pass: {minimum} of {max}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "uvK70I"
+msgid "Pass required"
+msgstr "Pass required"
+
+#: src/exam/use-subject-score.ts
+#: src/mock/mock-result-points.tsx
+msgctxt "8Qf9bm"
+msgid "Doesn't count toward the total"
+msgstr "Doesn't count toward the total"
+
+#: src/exam/use-subject-score.ts
+msgctxt "FX6NJh"
+msgid "{share} of your final score"
+msgstr "{share} of your final score"
 
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
@@ -8679,11 +8703,6 @@ msgid "About {correct} of {total}"
 msgstr "About {correct} of {total}"
 
 #: src/mock/mock-result-points.tsx
-msgctxt "8Qf9bm"
-msgid "Doesn't count toward the total"
-msgstr "Doesn't count toward the total"
-
-#: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
@@ -12908,21 +12927,6 @@ msgstr "{count, plural, one {# version} other {# versions}}"
 msgctxt "5m07cc"
 msgid "Your answers"
 msgstr "Your answers"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "QRfeh-"
-msgid "Minimum to pass: {share} of the points"
-msgstr "Minimum to pass: {share} of the points"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "B96Fmq"
-msgid "Minimum to pass: {minimum}"
-msgstr "Minimum to pass: {minimum}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "76yuN2"
-msgid "Minimum to pass: {minimum} of {max}"
-msgstr "Minimum to pass: {minimum} of {max}"
 
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"

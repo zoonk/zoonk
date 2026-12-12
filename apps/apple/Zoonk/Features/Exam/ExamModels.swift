@@ -48,6 +48,7 @@ struct ExamView: Hashable, Decodable, Sendable {
       var frequency: String?
       var group: String?
       var name: String
+      var qualifyingParts: [QualifyingPart]?
       var questions: Int?
       var share: Double?
       var topics: [Topic]
@@ -190,4 +191,10 @@ struct ExamView: Hashable, Decodable, Sendable {
   var writtenProjection: WrittenProjection?
 
   var takesResult: Bool { stage == .examDay || stage == .afterExam }
+}
+
+struct QualifyingPart: Hashable, Decodable, Sendable {
+  let max: Double?
+  let minimum: PointsMinimum?
+  let name: String
 }

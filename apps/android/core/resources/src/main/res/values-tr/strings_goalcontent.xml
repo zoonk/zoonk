@@ -37,6 +37,7 @@
   "goalcontent_not_in_notice": "39651a845a9e10181ed34e4f7fea5ec78692c5b4f845f6b04476e2354e2269e0",
   "goalcontent_not_in_plan": "2b6bc017200119929a583870ff96a64b513fe2d87a919be054c00d3f5de9398a",
   "goalcontent_optional_study": "7f987d369475fc6129e30e86c22a929ca278c3ec3edc7df7d716a222e032ffd9",
+  "goalcontent_pass_required": "0c5ad08c5ed628676be2377c47068c292b618bb81be0f6a04484acfcfeb77c1f",
   "goalcontent_practice": "78a8a56d9f591a19c1d46ce03353fb0b9db299185b28b7392697c4a57f072f72",
   "goalcontent_practice_action": "2906303bf97ea72c1526ca432507728053935eea64ee51a6bb00b7ff92da08be",
   "goalcontent_practice_chapter": "997817fb5fc7b0c8c5c2c9795a67498c062eddba50dd8ef938c9c26b38f2591e",
@@ -48,8 +49,8 @@
   "goalcontent_questions_source_latest": "8c3561899da0c0c32be62a78a55aed2826d5d81c90435eaf271cf1e4a4dbfd24",
   "goalcontent_right_of_answered": "0277be42be733074f31f7626a28fb52419f775062b342defa4eeafc9f03a6c09",
   "goalcontent_save_failed": "3622d3d6c61a27177592b8aa029cc598e1f6f097129b42d16aabacbc6934191e",
+  "goalcontent_score_share": "662f433df4616dd0e3678e9f9e22016957018610ee5984fbe99b8e64d809f24e",
   "goalcontent_see_all": "d15382a6e1855dca0077f291de8574b440f0a3e45c8ed34efe852c8457d68a7f",
-  "goalcontent_share_of_exam": "37ebcb387da2021d5be4b7d9e22ab95ff4596936b6f57da87d9e5161031acff7",
   "goalcontent_shared_exams_counted": "cd465353242facc74f29e44eeaddbd536294d2d2566ee0705e5c892d679feb52",
   "goalcontent_shared_exams_named": "4361acd4e78d3f12dbc32198aeeee66c7620536564e456f50a14b65d8be36707",
   "goalcontent_shared_exams_practice": "a9800be2aceea954a6f3d640548c3404d3782b9ae9f5dda22624e62e1311fda8",
@@ -151,8 +152,8 @@
         <item quantity="other">%d sınavla da ortak</item>
     </plurals>
     <string name="goalcontent_from_material">Materyalinden</string>
-    <!-- How much of the exam a subject is: "20% of the exam". -->
-    <string name="goalcontent_share_of_exam">Sınavdaki payı: %1$s</string>
+    <string name="goalcontent_score_share">Final puana katkı: %1$s</string>
+    <string name="goalcontent_pass_required">Geçmek şart</string>
     <plurals name="goalcontent_topics_known_skipped">
         <item quantity="one">Zaten bildiğin %d konu</item>
         <item quantity="other">Zaten bildiğin %d konu</item>

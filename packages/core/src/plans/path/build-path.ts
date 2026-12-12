@@ -7,6 +7,7 @@ import { type ExistingPlanItem, getUnitCallKey } from "../path/plan-items";
 import { type PlanGraph } from "../path/plan-state";
 import { type QueueUnit, getBossKey } from "../path/plan-units";
 import { withoutRepeatedTitles } from "../path/repeated-titles";
+import { orderExamLessons } from "./exam-order";
 import { type PathItem, getItemKey } from "./path-item";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
@@ -191,7 +192,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);
   const previous = new Map(saved.map((item) => [item.key, item]));
 
-  const { units } = buildTeachingQueue({
+  const { ordered, units, prerequisites } = buildTeachingQueue({
     examPriority: isExam,
     input: {
       ...selected,
@@ -203,10 +204,16 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
 
   const finishedIds = new Set(finished.map((item) => item.id));
 
-  const teach = withoutRepeatedTitles({
+  const unique = withoutRepeatedTitles({
     kept: input.items.filter((item) => finishedIds.has(item.id)),
     units,
-  }).map((unit) => toItem(unit, previous));
+  });
+
+  const lessons = isExam
+    ? orderExamLessons({ graph: input.graph, prerequisites, skills: ordered, units: unique })
+    : unique;
+
+  const teach = lessons.map((unit) => toItem(unit, previous));
 
   const used = new Set(teach.map((item) => item.key));
   const retained = finished.filter((item) => LEARN_KINDS.has(item.kind) && !used.has(item.key));

@@ -240,17 +240,15 @@ private struct SubjectContent: View {
 
   private var sharedExams: [GoalSyllabus.SharedExam] { syllabus.sharedExams(of: subject) }
 
-  /// Main's `SubjectFacts`: where the subject comes from when its name doesn't say, and its weight
-  /// when the exam gives no question count. How far in it is, the readouts under it say.
   private var facts: [String] {
+    let score = subjectScore(share: subject.share, qualifyingParts: subject.qualifyingParts)
     if let written {
-      return writtenFacts(written)
+      return writtenFacts(written) + score
     }
 
-    return [origin, examShare].compactMap(\.self)
+    return [origin].compactMap { $0 } + score
   }
 
-  /// A written part says how many questions, its official time and its share of the exam.
   private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
     [
       written.questions.map {
@@ -259,15 +257,12 @@ private struct SubjectContent: View {
           comment: "[assessment-count] A written part's questions")
       },
       written.minutes.map { studyDuration(minutes: $0) },
-      written.share.map {
-        String(
-          localized: "\(WritingLabels.share($0)) of the exam",
-          table: "Exam", comment: "A subject's weight")
-      },
     ].compactMap(\.self)
   }
 
   private var origin: String? {
+    if subject.qualifyingParts?.isEmpty == false { return nil }
+
     if subject.isExtra {
       return syllabus.extraLabel
     }
@@ -278,17 +273,6 @@ private struct SubjectContent: View {
 
     return subject.source == "notice" && syllabus.fromMaterial
       ? String(localized: "From your material", table: "Plan") : nil
-  }
-
-  private var examShare: String? {
-    guard (subject.questions ?? 0) == 0, let share = subject.share else {
-      return nil
-    }
-
-    return String(
-      localized:
-        "\(share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) of the exam",
-      table: "Exam", comment: "A subject's weight")
   }
 
   private var knownLine: Text? {
