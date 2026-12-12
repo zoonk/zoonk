@@ -119,10 +119,15 @@ export function StartPlanForm({
       )}
       {failure?.status === "limitReached" && (
         <CourseStartFailureNote
-          actionClassName={buttonVariants({ size: "lg" })}
+          ActionBar={blocked ? PlanLinkStartBar : undefined}
+          actionClassName={buttonVariants({ className: "flex-1", size: "lg" })}
           failure={failure}
           onRetry={() => form.current?.requestSubmit()}
-          secondaryActionClassName={buttonVariants({ size: "lg", variant: "outline" })}
+          secondaryActionClassName={buttonVariants({
+            className: "flex-1",
+            size: "lg",
+            variant: "outline",
+          })}
         />
       )}
       {failure && failure.status !== "limitReached" && (

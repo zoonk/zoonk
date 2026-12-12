@@ -10,6 +10,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type ComponentType, Fragment, type ReactNode } from "react";
 import { getCourseStartRemedy } from "./course-start-remedy";
 import { START_FAILURE_SLOT } from "./public-start";
 import { type CourseStartFailure } from "./use-course-start";
@@ -68,12 +69,14 @@ function FailureAction({
 }
 
 export function CourseStartFailureNote({
+  ActionBar = Fragment,
   actionClassName,
   className,
   failure,
   onRetry,
   secondaryActionClassName,
 }: {
+  ActionBar?: ComponentType<{ children: ReactNode }>;
   actionClassName?: string;
   className?: string;
   failure: CourseStartFailure | null;
@@ -97,14 +100,16 @@ export function CourseStartFailureNote({
         {failure.status === "limitReached" ? limitText.text : t("We couldn't start this course.")}
       </p>
 
-      <div className="flex flex-wrap gap-2 empty:hidden">
-        <FailureAction
-          className={actionClassName ?? buttonVariants({ variant: "outline" })}
-          failure={failure}
-          onRetry={onRetry}
-          secondaryClassName={secondaryActionClassName ?? buttonVariants({ variant: "outline" })}
-        />
-      </div>
+      <ActionBar>
+        <div className="flex w-full flex-wrap gap-2 empty:hidden">
+          <FailureAction
+            className={actionClassName ?? buttonVariants({ variant: "outline" })}
+            failure={failure}
+            onRetry={onRetry}
+            secondaryClassName={secondaryActionClassName ?? buttonVariants({ variant: "outline" })}
+          />
+        </div>
+      </ActionBar>
     </div>
   );
 }
