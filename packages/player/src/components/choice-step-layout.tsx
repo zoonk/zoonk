@@ -1,6 +1,7 @@
 "use client";
 
 import { type ExerciseImage } from "@zoonk/core/library/steps/contract/language-exercises";
+import { type StepResult } from "../step-answer";
 import {
   PlayerChoiceScene,
   PlayerChoiceSceneContext,
@@ -25,7 +26,7 @@ function ChoiceStepImage({ image }: { image: ExerciseImage }) {
 export function ChoiceStepLayout({
   context,
   image,
-  isChecked,
+  result,
   onSelect,
   options,
   question,
@@ -33,7 +34,7 @@ export function ChoiceStepLayout({
 }: {
   context?: string | null;
   image?: ExerciseImage | null;
-  isChecked: boolean;
+  result?: StepResult;
   onSelect: (key: string) => void;
   options: readonly { isCorrect: boolean; key: string; text: string }[];
   question?: string | null;
@@ -55,7 +56,9 @@ export function ChoiceStepLayout({
       )}
 
       <PlayerChoiceSceneOptions
-        isChecked={isChecked}
+        isChecked={result !== undefined && result.checked !== false}
+        isLocked={result !== undefined}
+        pickedCorrect={result?.result.isCorrect}
         onSelect={onSelect}
         options={options.map((option) => ({
           content: <PlayerChoiceSceneOptionText>{option.text}</PlayerChoiceSceneOptionText>,

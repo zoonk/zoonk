@@ -363,7 +363,7 @@ private fun BlockActions(
         }
 
         RunPhase.FinishFailed -> {
-            SaveErrorText(run.saveFailures, onReport = onReportSaveFailure)
+            SaveErrorText(run.saveFailures, onReport = onReportSaveFailure, onReconnect = viewModel::finish)
             TaskActions { width ->
                 Button(onClick = viewModel::finish, modifier = width) { Text(stringResource(R.string.practice_try_again)) }
             }

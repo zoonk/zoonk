@@ -303,6 +303,8 @@ class LessonPlayerViewModel(
     private val screenLocks = mutableMapOf<String, Mutex>()
     private val unsentLock = Mutex()
     private var resending: Deferred<Boolean>? = null
+    var refusedSteps by mutableStateOf(emptySet<String>())
+        private set
     var hasUnsent by mutableStateOf(false)
         private set
 
@@ -383,6 +385,7 @@ class LessonPlayerViewModel(
         unverdicted.clear()
         screenLocks.clear()
         resending = null
+        refusedSteps = emptySet()
         hasUnsent = false
         exampleLinesWrite = null
         heldTake = null
@@ -970,19 +973,7 @@ class LessonPlayerViewModel(
                 // a rewrite, so a stale one is read again first, as Apple's player does. Offline, the copy plays.
                 val read = store.lesson(lessonId)
                 val reading = async { read.load() }
-                val queued =
-                    unsaved.values
-                        .flatten()
-                        .map(PendingCheck::attemptId)
-                        .toSet()
-                unsentAnswers()
-                    ?.value
-                    ?.first()
-                    .orEmpty()
-                    .map { PendingCheck(it.stepId, ApiJson.decodeFromJsonElement(it.input), it.isCorrect, it.answeredAt) }
-                    .filterNot { it.attemptId in queued }
-                    .forEach { unsaved.getOrPut(it.stepId) { mutableListOf() } += it }
-                sendUnsent()
+                restoreChecks(opened)
                 val shownSaved = runStarting(lessonId)
                 val outcome = start(runId = null)
                 if (outcome !is StartOutcome.Started) reading.cancel()
@@ -1175,6 +1166,8 @@ class LessonPlayerViewModel(
                         if (sessions.current == owner) hasUnsent = true
                         return@withLock false
                     }
+                    if (sessions.current != owner) return@withLock false
+                    refusedSteps = if (outcome == CheckOutcome.Refused) refusedSteps + stepId else refusedSteps - stepId
                     if (outcome is CheckOutcome.Checked) {
                         checked = true
                         dispatch(LessonAction.CheckConfirmed(stepId, pending.attemptId, outcome.result.savedMistake))
@@ -1229,7 +1222,41 @@ class LessonPlayerViewModel(
             }
         }
 
-    private fun unsentAnswers() = owner?.let { drafts.open(it, "player.unsent.$lessonId", ListSerializer(UnsentAnswer.serializer())) }
+    private fun unsentAnswers(guestId: String? = null) =
+        owner?.let {
+            val key = "player.unsent.$lessonId"
+            drafts.open(it, if (guestId == null) key else "guest.$guestId.$key", ListSerializer(UnsentAnswer.serializer()))
+        }
+
+    private suspend fun restoreChecks(opened: PlayableLesson) {
+        val kept =
+            unsentAnswers()
+                ?.value
+                ?.first()
+                .orEmpty()
+                .map { it.pending() }
+                .toMutableList()
+        val sources =
+            opened.guestRuns.values.toSet().mapNotNull { guestId ->
+                val handle = unsentAnswers(guestId) ?: return@mapNotNull null
+                val answers = handle.value.first() ?: return@mapNotNull null
+                val remaining =
+                    answers.filter { answer ->
+                        val check = answer.pending()
+                        val linked = opened.guestRuns[check.input.runId.toString()] == guestId
+                        if (linked) kept += check
+                        !linked
+                    }
+                suspend { handle.replace(answers, remaining.ifEmpty { null }) }
+            }
+        val queued = unsaved.values.flatten().mapTo(mutableSetOf(), PendingCheck::attemptId)
+        if (sources.isNotEmpty()) kept.sortBy { it.answeredAt }
+        kept.filter { queued.add(it.attemptId) }.forEach { unsaved.getOrPut(it.stepId) { mutableListOf() } += it }
+        sendUnsent()
+        sources.forEach { it() }
+    }
+
+    private fun UnsentAnswer.pending() = PendingCheck(stepId, ApiJson.decodeFromJsonElement(input), isCorrect, answeredAt)
 
     private fun markStarted(recorded: Boolean) = listOfNotNull(lessonStarted?.takeIf { recorded }?.replacing(true))
 

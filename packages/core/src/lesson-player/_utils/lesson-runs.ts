@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  AnyNull,
   type Attempt,
   DbNull,
   type LearningEvent,
@@ -206,35 +207,59 @@ export async function findLastLessonFinish({
   return finished?.endedAt ?? null;
 }
 
-/** Oldest first, bounded by until and the last completion, at most one week back. */
-export async function loadProgressRuns({
-  client = prisma,
+function progressStart(finished: Date | null, until: Date) {
+  const windowStart = new Date(until.getTime() - PROGRESS_WINDOW_MS);
+  return finished && finished > windowStart ? finished : windowStart;
+}
+
+type LessonWindow = { lessonId: string; until: Date; userId: string };
+
+/** The device can still owe a check for an open guest run after its progress expired. */
+export async function loadVisitRuns({
   finishedAt,
   lessonId,
   until,
   userId,
-}: {
-  client?: TransactionClient;
-  /** The last completion, when the caller already read it. */
-  finishedAt?: Date | null;
-  lessonId: string;
-  until: Date;
-  userId: string;
-}): Promise<ProgressRun[]> {
-  const lessonRuns = lessonRunsWhere({ lessonId, userId });
+}: LessonWindow & { finishedAt: Date | null }) {
+  const after = progressStart(finishedAt, until);
 
-  const finished =
-    finishedAt === undefined
-      ? await findLastLessonFinish({ client, lessonId, userId })
-      : finishedAt;
+  const runs = await prisma.learningEvent.findMany({
+    orderBy: { startedAt: "asc" },
+    select: { contentIds: true, id: true, startedAt: true },
+    where: {
+      ...lessonRunsWhere({ lessonId, userId }),
+      OR: [{ startedAt: { gte: after } }, { contentIds: { not: AnyNull, path: ["guestId"] } }],
+      endedAt: null,
+      startedAt: { lte: until },
+    },
+  });
 
-  const windowStart = new Date(until.getTime() - PROGRESS_WINDOW_MS);
-  const after = finished && finished > windowStart ? finished : windowStart;
+  const guestRuns = runs.flatMap(({ contentIds, id }) => {
+    const guestId = getString(contentIds, "guestId");
+    return guestId ? [{ guestId, runId: id }] : [];
+  });
+
+  return { guestRuns, since: runs.find((run) => run.startedAt >= after)?.startedAt };
+}
+
+/** Oldest first, bounded by until and the last completion, at most one week back. */
+export async function loadProgressRuns({
+  client = prisma,
+  lessonId,
+  until,
+  userId,
+}: LessonWindow & { client?: TransactionClient }): Promise<ProgressRun[]> {
+  const finished = await findLastLessonFinish({ client, lessonId, userId });
+  const after = progressStart(finished, until);
 
   return client.learningEvent.findMany({
     orderBy: { startedAt: "asc" },
     select: { contentIds: true, startedAt: true },
-    where: { ...lessonRuns, endedAt: null, startedAt: { gte: after, lte: until } },
+    where: {
+      ...lessonRunsWhere({ lessonId, userId }),
+      endedAt: null,
+      startedAt: { gte: after, lte: until },
+    },
   });
 }
 

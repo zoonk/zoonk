@@ -6,6 +6,7 @@ import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { RecordButton } from "@zoonk/learn/speech/record-button";
 import { RecordCue } from "@zoonk/learn/speech/record-cue";
 import { useRecordNote } from "@zoonk/learn/speech/record-note";
+import { Button } from "@zoonk/ui/components/button";
 import {
   type MicrophoneProblem,
   type Recording,
@@ -76,6 +77,7 @@ function RecordAnswer({ stepId }: { stepId: string }) {
     }
   };
 
+  const take = state.failedTake;
   const { limit, problem } = splitIssue(isRecording ? null : state.checkIssue);
 
   const micLine =
@@ -103,6 +105,11 @@ function RecordAnswer({ stepId }: { stepId: string }) {
       <RecordCue recorder={recorder} />
 
       <div aria-live="polite" className="empty:hidden">
+        {take?.stepId === stepId && (
+          <Button variant="outline" onClick={() => actions.submitSpokenAnswer(take)}>
+            {t("Try again")}
+          </Button>
+        )}
         {limit && <LessonHelpLimitNotice limit={limit} />}
       </div>
 

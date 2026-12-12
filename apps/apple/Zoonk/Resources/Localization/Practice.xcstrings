@@ -12464,64 +12464,6 @@
         }
       }
     },
-    "That didn't go through. Your answers are kept." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das hat nicht geklappt. Deine Antworten bleiben erhalten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo guardar. Conservamos tus respuestas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça n’a pas marché. Tes réponses sont conservées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’invio non è riuscito. Le tue risposte sono al sicuro."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信できませんでした。回答はそのまま残っています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전송하지 못했어요. 답은 그대로 남아 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się przesłać odpowiedzi. Nic nie przepadło."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não deu certo. Suas respostas foram mantidas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gönderilemedi. Cevapların saklanıyor."
-          }
-        }
-      }
-    },
     "The answers" : {
       "comment" : "Title of the sheet with a finished challenge's questions, the right answers and why.",
       "localizations" : {

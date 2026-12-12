@@ -84,6 +84,41 @@ describe("spoken answers", () => {
     expect(gradeSpokenAnswer.mock.calls[2]?.[0]).not.toHaveProperty("micStartupMs");
   });
 
+  it("resends the same failed take until a new recording or a change of mode", async () => {
+    allowMicrophone();
+    const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>().mockResolvedValue({ status: "failed" });
+    openSpokenLesson({ gradeSpokenAnswer, step: spokenSentenceStep() });
+    await sayIt();
+    const retry = page.getByRole("button", { exact: true, name: "Try again" });
+    await retry.click();
+
+    await expect.poll(() => gradeSpokenAnswer.mock.calls.length).toBe(2);
+
+    expect(gradeSpokenAnswer.mock.calls[1]?.[0]).toStrictEqual(
+      gradeSpokenAnswer.mock.calls[0]?.[0],
+    );
+
+    expect(gradeSpokenAnswer.mock.calls[1]?.[0].audio).toBe(
+      gradeSpokenAnswer.mock.calls[0]?.[0].audio,
+    );
+
+    await sayIt();
+
+    await expect.element(retry).toBeVisible();
+
+    expect(gradeSpokenAnswer.mock.calls[2]?.[0].attemptId).not.toBe(
+      gradeSpokenAnswer.mock.calls[0]?.[0].attemptId,
+    );
+
+    await page.getByRole("button", { name: "I can't talk now" }).click();
+
+    await expect.element(retry).not.toBeInTheDocument();
+
+    await expect
+      .element(page.getByText("We couldn't check your answer this time. Try again."))
+      .not.toBeInTheDocument();
+  });
+
   it("keeps the way back in place, turned off, while a recording is checked", async () => {
     allowMicrophone();
     const pending = Promise.withResolvers<SpokenAnswerOutcome>();

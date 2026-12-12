@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.player
 
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assert
@@ -49,6 +51,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowNetwork
+import org.robolectric.shadows.ShadowNetworkCapabilities
 
 @RunWith(AndroidJUnit4::class)
 class LessonPlayerFlowTest {
@@ -374,8 +379,36 @@ class LessonPlayerFlowTest {
         assertEquals(1, closed)
     }
 
+    private fun reconnect() {
+        val manager = requireNotNull(rule.activity.getSystemService(ConnectivityManager::class.java))
+        val network = ShadowNetwork.newInstance(8)
+        val usable = ShadowNetworkCapabilities.newInstance()
+        shadowOf(usable).addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        val callbacks = shadowOf(manager).networkCallbacks
+        rule.runOnIdle { callbacks.forEach { it.onLost(network) } }
+        rule.waitForIdle()
+        repeat(2) {
+            rule.runOnIdle { callbacks.forEach { it.onCapabilitiesChanged(network, usable) } }
+            rule.waitForIdle()
+        }
+    }
+
     @Test
-    fun aFinishThatFailedTriesAgainWhenTheLessonComesBack() {
+    fun reconnectResendsTheSameCheckOnceWithoutAdvancingOrFinishing() {
+        play(listOf(checkStep("quiz"), summaryStep("end"))) { checkFailures = 1 }
+        tap(RIGHT_OPTION)
+        tap(appString(R.string.player_action_check))
+        rule.waitUntil { api.checks.size == 1 }
+        reconnect()
+        rule.waitUntil { api.checks.size >= 2 }
+        assertEquals(2, api.checks.size)
+        assertEquals(api.checks.first(), api.checks.last())
+        rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
+        assertTrue(api.completions.isEmpty())
+    }
+
+    @Test
+    fun aFinishThatFailedTriesAgainWhenTheConnectionComesBack() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { completeFailures = 1 }
 
         tap(RIGHT_OPTION)
@@ -391,7 +424,7 @@ class LessonPlayerFlowTest {
         rule.waitUntil { status() == CompletionStatus.Failed }
         assertEquals(emptyList<String>(), api.completions)
 
-        rule.runOnIdle { viewModel.retryFailedFinish() }
+        reconnect()
 
         rule.waitUntil { status() == CompletionStatus.Saved }
         assertEquals(listOf(RUN_ID), api.completions)

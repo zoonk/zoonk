@@ -216,7 +216,7 @@ fun reduce(
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
     if (phase != LessonPhase.Playing) return this
     val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
-    val answer = action.answer ?: return changed.copy(answers = answers - action.stepId)
+    val answer = action.answer ?: return changed.copy(answers = answers - action.stepId, checkFailed = false, checkIssue = null)
     return changed.copy(answers = answers + (action.stepId to answer))
 }
 

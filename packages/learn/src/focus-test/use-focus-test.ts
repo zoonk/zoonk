@@ -10,6 +10,7 @@ import { answerOrRead } from "../placement-test/placement-test-phase";
 import { type TestPressed } from "../placement-test/test-offer";
 import { type TestAnalytics } from "../placement-test/use-test-analytics";
 import { useTestVisit } from "../placement-test/use-test-visit";
+import { dropSubmission, keepSubmission } from "./focus-submission";
 import { type FocusTestActions } from "./focus-test-actions";
 import { type FocusTestPhase, type QuestionPhase, toFocusTestPhase } from "./focus-test-phase";
 
@@ -71,6 +72,21 @@ async function readAfterClose({
   const current = toFocusTestPhase({ opening: true, outcome: now });
   const open = "sitting" in current ? current.sitting : null;
   return open?.id === sitting?.id && open?.answered === sitting?.answered ? null : current;
+}
+
+function submitAnswer(
+  actions: FocusTestActions,
+  from: QuestionPhase,
+  choice: PlacementAnswer,
+  durationMs: number,
+) {
+  keepSubmission(from, { answer: choice, durationMs });
+
+  return answerOrRead({
+    answer: actions.answer,
+    input: { answer: choice, attemptId: from.sitting.id, durationMs, itemId: from.question.itemId },
+    read: actions.get,
+  });
 }
 
 export function useFocusTest({
@@ -179,28 +195,24 @@ export function useFocusTest({
 
   const answer = (from: QuestionPhase) => (choice: PlacementAnswer, durationMs: number) =>
     run(async () => {
-      const outcome = await answerOrRead({
-        answer: actions.answer,
-        input: {
-          answer: choice,
-          attemptId: from.sitting.id,
-          durationMs,
-          itemId: from.question.itemId,
-        },
-        read: actions.get,
-      });
+      const outcome = await submitAnswer(actions, from, choice, durationMs);
 
       if (!outcome) {
         setPhase((current) => countFailure({ current, from }));
         return;
       }
 
+      dropSubmission(from);
       setFailed(!(await show(outcome, from.sitting.id).catch(() => false)));
     });
 
   const stop = (from: QuestionPhase) =>
     run(async () => {
-      if (!(await close(from.sitting).catch(() => false))) {
+      keepSubmission(from, { stop: from.sitting.answered });
+
+      if (await close(from.sitting).catch(() => false)) {
+        dropSubmission(from);
+      } else {
         setPhase((current) => countFailure({ current, from }));
       }
     });

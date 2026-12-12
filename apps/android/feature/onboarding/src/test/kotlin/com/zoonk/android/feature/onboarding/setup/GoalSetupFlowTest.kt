@@ -148,7 +148,7 @@ class GoalSetupFlowTest {
 
         first.complete(Unit)
         second.complete(Unit)
-        rule.onNodeWithText(appString(R.string.practice_save_error)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_not_saved)).assertIsDisplayed()
         rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
 
         rule.runOnIdle { fails = false }

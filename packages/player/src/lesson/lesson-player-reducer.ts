@@ -40,6 +40,9 @@ function selectAnswer(
       answers: Object.fromEntries(
         Object.entries(state.answers).filter(([id]) => id !== action.stepId),
       ),
+      checkFailed: false,
+      checkIssue: null,
+      failedTake: undefined,
       missedTry: null,
     };
   }
@@ -95,7 +98,9 @@ function confirmCheck(
   const first = state.firstAttempts[action.stepId];
   const setAside = settleSave(first?.result, action);
 
-  if (!current && !setAside) {
+  const refused = state.refusedSteps.includes(action.stepId);
+
+  if (!current && !setAside && refused === Boolean(action.refused)) {
     return state;
   }
 
@@ -105,13 +110,16 @@ function confirmCheck(
       first && setAside
         ? { ...state.firstAttempts, [action.stepId]: { ...first, result: setAside } }
         : state.firstAttempts,
+    refusedSteps: action.refused
+      ? [...new Set([...state.refusedSteps, action.stepId])]
+      : state.refusedSteps.filter((id) => id !== action.stepId),
     results: current ? { ...state.results, [action.stepId]: current } : state.results,
   };
 }
 
 function startChecking(state: LessonPlayerState): LessonPlayerState {
   return state.phase === "playing" && !state.missedTry
-    ? { ...state, checkFailed: false, checkIssue: null, phase: "checking" }
+    ? { ...state, checkFailed: false, checkIssue: null, failedTake: undefined, phase: "checking" }
     : state;
 }
 
@@ -120,7 +128,13 @@ function failCheck(state: LessonPlayerState, action: ActionOf<"checkFailed">): L
     return state;
   }
 
-  return { ...state, checkFailed: true, checkIssue: action.issue ?? null, phase: "playing" };
+  return {
+    ...state,
+    checkFailed: true,
+    checkIssue: action.issue ?? null,
+    failedTake: action.failedTake,
+    phase: "playing",
+  };
 }
 
 function completionSaved(
@@ -254,7 +268,9 @@ function reduceLearnerAction(
     case "tryAgain":
       return state.missedTry ? { ...state, missedTry: null } : state;
     case "recordingStarted":
-      return state.checkFailed ? { ...state, checkFailed: false, checkIssue: null } : state;
+      return state.checkFailed
+        ? { ...state, checkFailed: false, checkIssue: null, failedTake: undefined }
+        : state;
     case "checkResolved":
       return recordVerdict(state, action);
     case "checkFailed":

@@ -240,6 +240,12 @@ export const playableLibraryLessonResponseSchema = z
           description:
             "What this lesson settles in the question the signed-up learner's active goal asks, when that goal asks one narrow question; null otherwise",
         }),
+      guestRuns: z
+        .array(z.object({ guestId: uuidSchema(), runId: uuidSchema() }))
+        .optional()
+        .describe(
+          "Unfinished sittings of this lesson transferred to the learner at sign-up, with the guest ID that holds their pending answers on this device.",
+        ),
       lesson: playableLessonSchema.extend(readerScriptFields),
       resume: libraryLessonRunSchema.shape.answers
         .optional()

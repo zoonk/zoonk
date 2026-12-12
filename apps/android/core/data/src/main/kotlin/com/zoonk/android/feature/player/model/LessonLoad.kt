@@ -79,6 +79,7 @@ data class PlayableLesson(
     val tutorSuggestions: List<LessonTutorSuggestion>,
     val resume: List<LibraryLessonRunAnswer> = emptyList(),
     val saved: Boolean? = null,
+    val guestRuns: Map<String, String> = emptyMap(),
     /** The script the learner reads [targetLanguage] in, which the screens are written in; null for a language written one way. */
     val readingScript: ReadingScript? = null,
     /** The scripts the learner can switch to from the lesson's menu; empty for a language written one way. */
@@ -111,6 +112,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     tutorSuggestions = value.tutorSuggestions,
                     resume = value.resume.orEmpty(),
                     saved = value.saved,
+                    guestRuns = value.guestRuns.orEmpty().associate { it.runId.toString() to it.guestId.toString() },
                     readingScript = lesson.readingScript,
                     scriptChoices = lesson.scriptChoices,
                     goalConnection = value.goalConnection,

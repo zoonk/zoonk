@@ -146,6 +146,7 @@ import com.zoonk.android.feature.player.steps.offersDontKnow
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.player.steps.rememberScreenWork
+import com.zoonk.android.feature.practice.rememberOffline
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StudyBlockSkipAction
@@ -279,6 +280,10 @@ fun LessonPlayer(
     val promptStep = shownStep?.takeIf { viewModel.todayChoicesRead }
     language.prompt?.let { PromptAudioEffect(promptStep, state, viewModel.cantTalk, viewModel.cantListen, it) }
     val activity = LocalActivity.current
+    rememberOffline {
+        viewModel.resendUnsaved()
+        viewModel.retryFailedFinish()
+    }
     LifecycleStartEffect(viewModel) {
         viewModel.resume()
         viewModel.resendUnsaved()
@@ -926,6 +931,19 @@ private fun Notice(
     val quickCheck = screen.quickCheck
 
     if (!part.showsScreen) return
+
+    if (viewModel.refusedSteps.isNotEmpty() && state.notice == null) {
+        val message =
+            if (state.currentStep?.id in
+                viewModel.refusedSteps
+            ) {
+                R.string.player_notice_answer_not_saved
+            } else {
+                R.string.mock_answer_not_saved
+            }
+        NoticeLine(R.drawable.ic_cloud_off, message)
+        return
+    }
 
     if (quickCheck != null) {
         Eyebrow(

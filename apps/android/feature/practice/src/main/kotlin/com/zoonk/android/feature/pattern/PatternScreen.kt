@@ -125,6 +125,7 @@ fun PatternScreen(
                 app.patterns,
                 createSavedStateHandle(),
                 leadsOn = route.sessionId != null,
+                submission = app.sessions.current?.let { app.drafts.open(it, "pattern.unsent.$patternId", PatternSubmission.serializer()) },
             )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()

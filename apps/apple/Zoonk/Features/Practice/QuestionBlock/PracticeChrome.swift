@@ -488,6 +488,7 @@ struct PracticeSaveError: View {
     }
     .typeStyle(.body)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .onReconnect(retry)
   }
 }
 
@@ -498,13 +499,14 @@ struct SaveFailureNotice<Line: View>: View {
   @ViewBuilder var line: (LocalizedStringResource) -> Line
 
   var body: some View {
-    let isRepeated = failures > 1
+    let online = DeviceConnection.shared.online
+    let isRepeated = online && failures > 1
     VStack(alignment: .leading, spacing: 4) {
       line(
         isRepeated
           ? LocalizedStringResource(
             "Still not going through. You can come back later.", table: "Practice")
-          : firstMessage)
+          : online ? firstMessage : LocalizedStringResource("Connection lost", table: "Onboarding"))
 
       if isRepeated {
         SaveFailureReportButton(action: onReport)
@@ -517,7 +519,7 @@ struct SaveFailureNotice<Line: View>: View {
 extension SaveFailureNotice {
   static var answersKept: LocalizedStringResource {
     LocalizedStringResource(
-      "That didn't go through. Your answers are kept.", table: "Practice"
+      "Not saved yet", table: "Player"
     )
   }
 }

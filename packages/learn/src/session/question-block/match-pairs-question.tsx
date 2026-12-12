@@ -24,6 +24,7 @@ import { useSpokenText } from "../../rich-text/use-spoken-text";
  * the learner didn't finish ("I don't know yet").
  */
 export function MatchPairsQuestion({
+  initialMatches,
   answerKey,
   disabled,
   left,
@@ -32,6 +33,7 @@ export function MatchPairsQuestion({
   revealed,
   right,
 }: {
+  initialMatches?: number[];
   answerKey?: readonly number[] | null;
   disabled: boolean;
   left: readonly string[];
@@ -53,6 +55,7 @@ export function MatchPairsQuestion({
   const board = useMatchBoard({
     disabled,
     explainMiss: (attempt, side) => spoken.inline(correction(side, attempt[side]) ?? ""),
+    finished: initialMatches ? { pairs: initialMatches } : undefined,
     isPair: answerKey ? (attempt) => answerKey[attempt.left] === attempt.right : undefined,
     leftCount: left.length,
     onChange: (matches) => onChange(matches ? { matches } : null),

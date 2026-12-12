@@ -207,6 +207,7 @@ msgstr "Baştan başla"
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
+#: src/lesson/steps/spoken-answer-step.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"
@@ -3382,6 +3383,16 @@ msgid "Turn back on"
 msgstr "Yeniden aç"
 
 #: src/lesson/lesson-notice.tsx
+msgctxt "KC15MC"
+msgid "Your answer here didn't save. Answer it again to finish the lesson."
+msgstr "Bu soruya verdiğin cevap kaydedilmedi. Dersi bitirmek için tekrar cevapla."
+
+#: src/lesson/lesson-notice.tsx
+msgctxt "P-hmyB"
+msgid "An answer wasn't saved."
+msgstr "Bir cevap kaydedilmedi."
+
+#: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "Hızlı kontrol · {current} / {total}"
@@ -3391,11 +3402,6 @@ msgstr "Hızlı kontrol · {current} / {total}"
 msgctxt "dPDzyl"
 msgid "Again"
 msgstr "Tekrar"
-
-#: src/lesson/lesson-notice.tsx
-msgctxt "KC15MC"
-msgid "Your answer here didn't save. Answer it again to finish the lesson."
-msgstr "Bu soruya verdiğin cevap kaydedilmedi. Dersi bitirmek için tekrar cevapla."
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "rKXfRV"

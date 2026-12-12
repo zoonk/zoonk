@@ -119,10 +119,12 @@ class DraftStore internal constructor(
     ) {
         val guest = read(File(directory, fileName(from))) ?: return
         val account = read(File(directory, fileName(into))) ?: LearnerDrafts()
+        // Lesson checks stay separate until the lesson confirms which runs moved with this guest.
+        val moved = guest.entries.mapKeys { (key, _) -> if (key.startsWith("player.unsent.")) "guest.$from.$key" else key }
         File(directory, fileName(into)).writeText(
             json.encodeToString(
                 LearnerDrafts.serializer(),
-                LearnerDrafts(account.entries + guest.entries),
+                LearnerDrafts(account.entries + moved),
             ),
         )
     }

@@ -848,14 +848,20 @@ msgid "Report a problem"
 msgstr "Sorun bildir"
 
 #: src/_components/save-error.tsx
+#: src/generation/generation-failure-notice.tsx
+msgctxt "CN_B_k"
+msgid "Connection lost"
+msgstr "Bağlantı kesildi"
+
+#: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
 msgstr "Yine gönderilemedi. Daha sonra geri dönebilirsin."
 
 #: src/_components/save-error.tsx
-msgctxt "7i_b3c"
-msgid "That didn't go through. Your answers are kept."
-msgstr "Gönderilemedi. Cevapların saklanıyor."
+msgctxt "0WZ-rc"
+msgid "Not saved yet"
+msgstr "Henüz kaydedilmedi"
 
 #: src/_components/save-error.tsx
 msgctxt "DxPDlc"
@@ -4394,11 +4400,6 @@ msgstr "Yeniden bağlan"
 msgctxt "53pCO9"
 msgid "We stopped getting updates. It may still be working."
 msgstr "Güncellemeleri alamıyoruz. İşlem hâlâ sürüyor olabilir."
-
-#: src/generation/generation-failure-notice.tsx
-msgctxt "CN_B_k"
-msgid "Connection lost"
-msgstr "Bağlantı kesildi"
 
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"

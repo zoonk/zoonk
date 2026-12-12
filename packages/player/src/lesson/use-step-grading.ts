@@ -187,7 +187,14 @@ export function useStepGrading({
         missedStartRef.current = stepId;
       }
 
-      dispatch({ issue, stepId, type: "checkFailed" });
+      dispatch({
+        failedTake: issue
+          ? undefined
+          : { attemptId, audio, durationMs: spokenMs, micStartupMs, stepId },
+        issue,
+        stepId,
+        type: "checkFailed",
+      });
     },
     [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.phase, state.steps],
   );

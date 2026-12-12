@@ -399,7 +399,8 @@ private struct MultipleChoiceView: View {
       selectedId: context.answer.flatMap {
         if case .multipleChoice(let id) = $0 { id } else { nil }
       },
-      isChecked: context.result != nil,
+      isChecked: context.result?.checked == true,
+      pickedCorrect: context.result?.isCorrect,
       isLocked: context.isLocked
     ) { context.select(.multipleChoice(selectedOptionId: $0)) }
   }
@@ -437,7 +438,8 @@ private struct TranslationView: View {
       selectedId: context.answer.flatMap {
         if case .translation(let id) = $0 { id } else { nil }
       },
-      isChecked: context.result != nil,
+      isChecked: context.result?.checked == true,
+      pickedCorrect: context.result?.isCorrect,
       isLocked: context.isLocked
     ) { id in
       context.select(.translation(selectedOptionId: id))

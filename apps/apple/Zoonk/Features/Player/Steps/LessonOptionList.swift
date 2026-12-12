@@ -17,6 +17,7 @@ struct LessonOptionList: View {
   let options: [LessonOption]
   let selectedId: String?
   let isChecked: Bool
+  var pickedCorrect: Bool?
   let isLocked: Bool
   /// A guess is never wrong: a missed pick says "Your guess".
   var isGuess = false
@@ -214,11 +215,15 @@ struct LessonOptionList: View {
       return nil
     }
 
-    if option.isCorrect == true {
+    let picked = option.id == selectedId
+    if picked
+      ? (pickedCorrect ?? option.isCorrect == true)
+      : (pickedCorrect != true && option.isCorrect == true)
+    {
       return .right
     }
 
-    guard option.id == selectedId else {
+    guard picked else {
       return nil
     }
 

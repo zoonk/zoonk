@@ -10,6 +10,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
   @State private var isSlow = false
   @State private var grading: Task<Void, Never>?
   @State private var issue: Issue?
+  @State private var failedTake: VoiceRecording?
   // Ask for a retake once per screen; grade later takes as heard.
   @State private var sendsStartup = true
 
@@ -29,6 +30,12 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
     VStack(alignment: .leading) {
       if case .limit(let limit) = issue, !recorder.isRecording {
         LimitNotice(limit: limit)
+      } else if let failedTake, !checking {
+        Button {
+          grading = Task { await check(failedTake) }
+        } label: {
+          Text("Try again", tableName: "Voice")
+        }
       }
     }
     // Record stays when the microphone is off, so it works once the learner turns it on.
@@ -86,6 +93,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
 
   private func record() async {
     issue = nil
+    failedTake = nil
     voice.player.stopAny()
 
     await recorder.start { recording in
@@ -100,6 +108,9 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
   }
 
   private func check(_ recording: VoiceRecording) async {
+    guard !checking else { return }
+    failedTake = nil
+    issue = nil
     checking = true
     defer { checking = false }
 
@@ -115,6 +126,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
       issue = .limit(limit)
     case .failed:
       issue = .failed
+      failedTake = recording
     case .obsolete:
       break
     }

@@ -67584,6 +67584,29 @@
             "description": "What this lesson settles in the question the signed-up learner's active goal asks, when that goal asks one narrow question; null otherwise",
             "type": "string"
           },
+          "guestRuns": {
+            "description": "Unfinished sittings of this lesson transferred to the learner at sign-up, with the guest ID that holds their pending answers on this device.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "guestId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "runId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "guestId",
+                "runId"
+              ]
+            }
+          },
           "lesson": {
             "type": "object",
             "properties": {

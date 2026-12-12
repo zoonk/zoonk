@@ -1156,7 +1156,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let miss = heldAnswer("two", attemptId: "miss", isCorrect: false)
     let retry = heldAnswer("two", attemptId: "retry", isCorrect: true)
     let theirs = heldAnswer("three", attemptId: "theirs", isCorrect: true)
-    [lostReply, miss, retry].forEach(kept.keep)
+    let guest = HeldLessonAnswers(learnerId: "guest", lessonId: "lesson", defaults: defaults)
+    guest.keep(lostReply)
+    [miss, retry].forEach(kept.keep)
     someoneElses.keep(theirs)
 
     let transport = HeldAnswersTransport(
@@ -1170,10 +1172,12 @@ final class LessonPlayerLoadingTests: XCTestCase {
         """#
     )
     await transport.failChecks(on: ["two"])
-    let store = try checksPlayer(defaults: defaults, transport: transport)
+    let store = try checksPlayer(
+      defaults: defaults, transport: transport, guestRuns: ["run": "guest"])
 
     await store.load()
 
+    XCTAssertTrue(guest.read().isEmpty)
     let requests = await transport.requests
     let start = try XCTUnwrap(requests.firstIndex(of: "start"))
     XCTAssertEqual(
@@ -1542,10 +1546,12 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   private func checksPlayer(
     steps: [String] = ["one", "two", "three"], spoken: Set<String> = [], defaults: UserDefaults,
-    transport: HeldAnswersTransport
+    transport: HeldAnswersTransport, guestRuns: [String: String] = [:]
   ) throws -> LessonPlayerStore {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
-    let lesson = try checkLesson(steps, spoken: spoken)
+    var loaded = try checkLesson(steps, spoken: spoken)
+    loaded.guestRuns = guestRuns
+    let lesson = loaded
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
     return player(cache: cache, content: content, transport: transport, defaults: defaults)
   }

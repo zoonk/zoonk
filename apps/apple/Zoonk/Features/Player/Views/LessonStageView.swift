@@ -744,7 +744,16 @@ private struct LessonNotice: View {
   let store: LessonPlayerStore
 
   var body: some View {
-    if let quickCheck = state.quickCheckProgress {
+    if !store.refusedSteps.isEmpty, state.notice == nil {
+      let message =
+        state.currentStep.map { store.refusedSteps.contains($0.id) } == true
+        ? LessonPlayerState.Notice.answerNotSaved.line
+        : String(localized: "An answer wasn't saved.", table: "Mock")
+      Label(message, systemImage: "icloud.slash")
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .announcesStatus(message)
+    } else if let quickCheck = state.quickCheckProgress {
       Chip(
         Text(
           "Quick check · \(quickCheck.current) of \(quickCheck.total)", tableName: "Player"),

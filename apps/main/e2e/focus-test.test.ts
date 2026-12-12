@@ -212,7 +212,7 @@ test.describe("An exam's Focus test in onboarding", () => {
 
     await page.screenshot({ path: testInfo.outputPath("focus-recovered.png") });
 
-    await expect(page.getByRole("alert").filter({ hasText: "didn't go through" })).toBeHidden();
+    await expect(page.getByRole("alert").filter({ hasText: "Not saved yet" })).toBeHidden();
 
     const other = await page.context().newPage();
     await other.goto(`/start/${goal.id}`);
@@ -230,9 +230,41 @@ test.describe("An exam's Focus test in onboarding", () => {
 
     await expect(answer).toBeChecked();
 
+    // This answer never reaches the server. Reopening must keep the pick and its original duration.
+    const sends: string[] = [];
+
+    await page.route("**/*", async (route) => {
+      const request = route.request();
+      const body = request.postData() ?? "";
+
+      if (request.headers()["next-action"] && body.includes('"itemId"')) {
+        sends.push(body);
+
+        if (sends.length === 1) {
+          await route.abort();
+          return;
+        }
+      }
+
+      await route.fallback();
+    });
+
     await page.getByRole("button", { exact: true, name: "Confirm" }).click();
+    const retry = page.getByRole("button", { exact: true, name: "Try again" });
+
+    await expect(retry).toBeVisible();
+
+    await page.reload();
+
+    await expect(retry).toBeVisible();
+    await expect(answer).toBeChecked();
+    await expect(page.getByRole("button", { name: "I don't know yet" })).toBeDisabled();
+
+    await retry.click();
 
     await expect(question(page, 3)).toBeVisible();
+    expect(sends).toHaveLength(2);
+    expect(sends[1]).toBe(sends[0]);
 
     // A stop on the old question must follow the other device, leaving the sitting open.
     await stopTest(other);

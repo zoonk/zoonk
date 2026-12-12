@@ -41,7 +41,7 @@ export function CheckStepView({
 
       {hasPictureOptions ? (
         <LessonPictureOptions
-          isChecked={Boolean(result)}
+          result={result}
           isLocked={isLocked || isRequiredPictureDrawing}
           onSelect={select}
           options={step.content.options}
@@ -50,7 +50,7 @@ export function CheckStepView({
         />
       ) : (
         <LessonChoiceOptions
-          isChecked={Boolean(result)}
+          result={result}
           isLocked={isLocked || isRequiredPictureDrawing}
           onSelect={select}
           options={step.content.options}

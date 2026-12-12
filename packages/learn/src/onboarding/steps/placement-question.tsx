@@ -39,6 +39,7 @@ type SecondAction = {
 function PlacementActions({
   canConfirm,
   failures,
+  onRetry,
   onConfirm,
   onDontKnow,
   pending,
@@ -47,6 +48,7 @@ function PlacementActions({
 }: {
   canConfirm: boolean;
   failures: number;
+  onRetry?: () => void;
   onConfirm: () => void;
   onDontKnow: () => void;
   pending: boolean;
@@ -57,17 +59,21 @@ function PlacementActions({
 
   return (
     <OnboardingBottomBar
-      note={failures > 0 && !pending && <AnswersSaveError failures={failures} />}
+      note={failures > 0 && !pending && <AnswersSaveError failures={failures} onRetry={onRetry} />}
     >
       <QuestionActions>
-        <QuestionDontKnow busy={busy === "dontKnow"} disabled={pending} onPress={onDontKnow}>
+        <QuestionDontKnow
+          busy={busy === "dontKnow"}
+          disabled={pending || Boolean(onRetry)}
+          onPress={onDontKnow}
+        >
           {second?.label}
         </QuestionDontKnow>
         <QuestionMainAction
           action="confirm"
           // A stop sent from the ways out has no button of its own on this screen.
           busy={busy === "confirm" || busy === "stop"}
-          disabled={!canConfirm || pending}
+          disabled={!canConfirm || pending || Boolean(onRetry)}
           onPress={onConfirm}
         />
       </QuestionActions>
@@ -76,6 +82,8 @@ function PlacementActions({
 }
 
 export function PlacementQuestionScreen({
+  submission,
+  onRetry,
   answered,
   canStop,
   failures,
@@ -92,6 +100,8 @@ export function PlacementQuestionScreen({
   total,
   trueFalseLabels = "trueFalse",
 }: {
+  submission?: { answer: PlacementAnswer; durationMs: number } | { stop: number } | null;
+  onRetry?: () => void;
   answered: number;
   /** Saves from this screen (answers and Stop) that failed in a row. */
   failures: number;
@@ -131,7 +141,12 @@ export function PlacementQuestionScreen({
     title.current?.focus({ preventScroll: true });
   }, []);
 
-  const canConfirm = value !== null;
+  const sent = submission && "answer" in submission ? submission.answer : null;
+  const submittedButton = sent && "dontKnow" in sent ? "dontKnow" : "confirm";
+  const failedButton = sent ? submittedButton : "stop";
+  const active = sent ?? value;
+  const canConfirm = active !== null;
+  const locked = pending || Boolean(onRetry);
 
   const send = (answer: PlacementAnswer, control: PlacementControl) => {
     const durationMs = getSentDurationMs({
@@ -146,7 +161,7 @@ export function PlacementQuestionScreen({
   };
 
   const confirm = () => {
-    if (value !== null && !pending) {
+    if (value !== null && !locked) {
       send(value, "confirm");
     }
   };
@@ -165,7 +180,7 @@ export function PlacementQuestionScreen({
           : undefined
       }
       stopHint={stopHint}
-      stopWaits={pending}
+      stopWaits={locked}
       title={subject}
       total={total}
     >
@@ -186,7 +201,8 @@ export function PlacementQuestionScreen({
               send({ dontKnow: true }, "dontKnow");
             }}
             pending={pending}
-            pressed={pressed}
+            onRetry={onRetry}
+            pressed={submission ? failedButton : pressed}
             second={second}
           />
         }
@@ -209,9 +225,11 @@ export function PlacementQuestionScreen({
         </OnboardingHeading>
 
         <QuestionInputs
-          order={value && "order" in value ? value.order : undefined}
+          key={sent ? "submitted" : "open"}
+          initial={sent}
+          order={active && "order" in active ? active.order : undefined}
           allowBlank={false}
-          disabled={pending}
+          disabled={locked}
           onChange={(answer) => setValue(answer && toTestAnswer(answer))}
           onSubmit={confirm}
           question={toTestInputs(question)}

@@ -500,7 +500,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     await page.getByRole("button", { name: "See result" }).click();
 
-    await expect.element(page.getByText("That didn't go through.", { exact: false })).toBeVisible();
+    await expect.element(page.getByText("Not saved yet", { exact: false })).toBeVisible();
     expect(finish).toHaveBeenCalledOnce();
     expect(segments()).toStrictEqual(["right"]);
   });

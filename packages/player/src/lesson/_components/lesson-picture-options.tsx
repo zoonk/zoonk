@@ -193,14 +193,14 @@ function PictureOptionContent({
 }
 
 export function LessonPictureOptions({
-  isChecked,
+  result,
   isLocked,
   onSelect,
   options,
   selectedId,
   step,
 }: {
-  isChecked: boolean;
+  result: { checked: boolean; isCorrect: boolean } | undefined;
   isLocked: boolean;
   onSelect: (optionId: string | null) => void;
   options: readonly PictureOption[];
@@ -213,12 +213,19 @@ export function LessonPictureOptions({
     <div ref={ref}>
       <PlayerChoiceSceneOptions
         columns={columns}
-        isChecked={isChecked}
+        isChecked={result?.checked === true}
+        pickedCorrect={result?.isCorrect}
         isLocked={isLocked}
         layout="grid"
         onSelect={(id) => onSelect(id === selectedId ? null : id)}
         options={options.map((option) => ({
-          content: <PictureOptionContent isChecked={isChecked} option={option} step={step} />,
+          content: (
+            <PictureOptionContent
+              isChecked={result?.checked === true}
+              option={option}
+              step={step}
+            />
+          ),
           isCorrect: option.isCorrect,
           key: option.id,
         }))}

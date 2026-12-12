@@ -5,6 +5,19 @@ import SwiftUI
 struct PatternScreen: View {
   let patternId: String
 
+  private struct Submission: Codable {
+    let answers: [String]
+    let requestId: String
+  }
+
+  private var submissionKey: String { "pattern.unsent.\(patternId)" }
+
+  private var submission: Submission? {
+    UserDefaults.standard.data(forKey: submissionKey).flatMap {
+      try? JSONDecoder().decode(Submission.self, from: $0)
+    }
+  }
+
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.dismiss) private var dismiss
@@ -261,6 +274,18 @@ struct PatternScreen: View {
       let pattern = try await practice.api.pattern(
         token: identity.bearerToken, patternId: patternId)
       guard session.authenticatedSession == identity else { return }
+      if let pending = submission, pending.answers.count == pattern.drill.count,
+        let last = pending.answers.last,
+        let picked = pattern.drill.last?.options.firstIndex(of: last),
+        zip(pending.answers, pattern.drill).allSatisfy({ $1.options.contains($0) })
+      {
+        requestId = pending.requestId
+        picks = pending.answers
+        checked = picked
+        draft = .choice(picked)
+        saveFailures = 1
+        step = .question(pattern.drill.count - 1)
+      }
       load = .loaded(pattern)
     } catch let error as APIError {
       if error == .unauthorized { await session.expire(identity) }
@@ -282,6 +307,9 @@ struct PatternScreen: View {
 
     let answers = picks
     let requestId = requestId
+    if let data = try? JSONEncoder().encode(Submission(answers: answers, requestId: requestId)) {
+      UserDefaults.standard.set(data, forKey: submissionKey)
+    }
 
     switch await practice.write(
       .patternDone,
@@ -291,6 +319,9 @@ struct PatternScreen: View {
       })
     {
     case .done(let result):
+      if submission?.requestId == requestId {
+        UserDefaults.standard.removeObject(forKey: submissionKey)
+      }
       saveFailures = 0
       step = .result(result)
     case .refused, .failed: saveFailures += 1

@@ -498,7 +498,8 @@ private fun MultipleChoiceView(
             ChoiceOptions(
                 options = content.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
                 selectedId = selectedId,
-                isChecked = result != null,
+                isChecked = result?.checked == true,
+                pickedCorrect = result?.isCorrect,
                 isGuess = false,
                 locked = locked,
                 onSelect = { id -> select(id?.let(LessonAnswer::MultipleChoice)) },
@@ -549,7 +550,8 @@ private fun TranslationView(
             ChoiceOptions(
                 options = options.map { ChoiceOption(it.id, it.word, it.id == word.id) },
                 selectedId = (answer as? LessonAnswer.Translation)?.optionId,
-                isChecked = result != null,
+                isChecked = result?.checked == true,
+                pickedCorrect = result?.isCorrect,
                 isGuess = false,
                 locked = locked,
                 optionContent = { option ->

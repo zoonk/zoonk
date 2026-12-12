@@ -122,7 +122,7 @@ export type LessonPlayerProviderProps = {
   track?: TrackEvent;
   tutor?: LessonTutorConfig;
   takeNavigationStart?: () => boolean;
-  viewer: { learnerId: string | null };
+  viewer: { guestRuns?: { guestId: string; runId: string }[]; learnerId: string | null };
 };
 
 function noTracking() {
@@ -193,7 +193,10 @@ export function LessonPlayerProvider({
       dispatch({ opening: true, type: "skipWriting" });
     }
 
-    const held = viewer.learnerId && state.run.status === "idle" ? reopen(viewer.learnerId) : [];
+    const held =
+      viewer.learnerId && state.run.status === "idle"
+        ? reopen(viewer.learnerId, viewer.guestRuns)
+        : [];
 
     if (held.length > 0 && !(firstAnswer && state.phase === "feedback")) {
       dispatch({ answers: addHeldAnswers(resume, held), type: "unsentPlaced" });

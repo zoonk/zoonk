@@ -848,14 +848,20 @@ msgid "Report a problem"
 msgstr "Relatar um problema"
 
 #: src/_components/save-error.tsx
+#: src/generation/generation-failure-notice.tsx
+msgctxt "CN_B_k"
+msgid "Connection lost"
+msgstr "Conexão perdida"
+
+#: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
 msgstr "Ainda não deu certo. Você pode voltar mais tarde."
 
 #: src/_components/save-error.tsx
-msgctxt "7i_b3c"
-msgid "That didn't go through. Your answers are kept."
-msgstr "Não deu certo. Suas respostas foram mantidas."
+msgctxt "0WZ-rc"
+msgid "Not saved yet"
+msgstr "Ainda não salvas"
 
 #: src/_components/save-error.tsx
 msgctxt "DxPDlc"
@@ -4394,11 +4400,6 @@ msgstr "Reconectar"
 msgctxt "53pCO9"
 msgid "We stopped getting updates. It may still be working."
 msgstr "A gente parou de receber atualizações. O processo ainda pode estar em andamento."
-
-#: src/generation/generation-failure-notice.tsx
-msgctxt "CN_B_k"
-msgid "Connection lost"
-msgstr "Conexão perdida"
 
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"

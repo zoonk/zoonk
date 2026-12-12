@@ -168,6 +168,29 @@ class VoiceAnswerRecorderTest {
         assertEquals(listOf(first.attemptId, retry.attemptId, returned.attemptId), sent.map { it.attemptId })
     }
 
+    @Test
+    fun retrySendsTheSameTakeAndANoSpeechReplyRequiresANewRecording() {
+        lateinit var model: VoiceAnswerModel
+        val sent = mutableListOf<VoiceRecording>()
+        rule.setContent {
+            ZoonkTheme {
+                model =
+                    voiceAnswerModel(KEY) {
+                        sent.add(it)
+                        if (sent.size == 1) GradeOutcome.Failed else GradeOutcome.NoSpeech
+                    }
+                Recorder(model, rememberAppNavigator())
+            }
+        }
+        val take = VoiceRecording(ByteArray(8), 1_200)
+        rule.runOnIdle { model.check(take) }
+        rule.onNodeWithText(appString(R.string.audio_record)).assertIsDisplayed()
+        val retry = rule.onNodeWithText(appString(R.string.practice_try_again))
+        retry.performClick()
+        retry.assertDoesNotExist()
+        assertEquals(listOf(take, take), sent)
+    }
+
     /** The recorder leaves (another screen over it, the step left) while its take is graded, its view model kept. */
     @Test
     fun aTakeThatFailsAfterTheRecorderLeftSaysNothingOnReturn() {

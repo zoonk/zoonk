@@ -27,6 +27,41 @@ export type HeldAnswer = { check: HeldCheck; fromDevice: boolean; run: StartedRu
 /** `sending`: the screen's held answers going out, oldest first, which every trigger joins. */
 export type ScreenQueue = { last: Promise<unknown>; sending: Promise<boolean> | null };
 
+type GuestRun = { guestId: string; runId: string };
+
+function holdDeviceAnswers({
+  guestRuns,
+  held,
+  learnerId,
+  lessonId,
+}: {
+  guestRuns: GuestRun[];
+  held: Map<string, HeldAnswer>;
+  learnerId: string;
+  lessonId: string;
+}) {
+  const owners = new Map(guestRuns.map(({ guestId, runId }) => [runId, guestId]));
+
+  const kept = [learnerId, ...new Set(owners.values())]
+    .flatMap((id) =>
+      readUnsentAnswers({ learnerId: id, lessonId })
+        .filter((entry) => id === learnerId || owners.get(entry.runId) === id)
+        .map((entry) => ({ entry, id })),
+    )
+    .toSorted((a, b) => Date.parse(a.entry.answeredAt) - Date.parse(b.entry.answeredAt));
+
+  for (const {
+    entry: { runId, ...check },
+    id,
+  } of kept) {
+    if (!held.has(check.attemptId)) {
+      held.set(check.attemptId, { check, fromDevice: true, run: { learnerId: id, runId } });
+    }
+  }
+
+  return kept.map(({ entry }) => entry);
+}
+
 export type HeldLesson = Pick<LessonPlayerLesson, "id" | "language" | "steps">;
 
 export function toRunAnswer({
@@ -125,7 +160,14 @@ export function useHeldAnswers({
 
       if (outcome?.status === "checked" || outcome?.status === "refused") {
         const savedMistake = outcome.status === "checked" && outcome.result.savedMistake;
-        dispatch({ attemptId, savedMistake, stepId, type: "checkConfirmed" });
+
+        dispatch({
+          attemptId,
+          refused: outcome.status === "refused",
+          savedMistake,
+          stepId,
+          type: "checkConfirmed",
+        });
       }
 
       if (!run || (outcome?.status !== "checked" && outcome?.status !== "refused")) {
@@ -203,28 +245,15 @@ export function useHeldAnswers({
   );
 
   const holdKept = useCallback(
-    (learnerId: string): UnsentAnswer[] => {
-      const kept = readUnsentAnswers({ learnerId, lessonId });
-
-      for (const { runId, ...check } of kept) {
-        if (!heldRef.current.has(check.attemptId)) {
-          heldRef.current.set(check.attemptId, {
-            check,
-            fromDevice: true,
-            run: { learnerId, runId },
-          });
-        }
-      }
-
-      return kept;
-    },
+    (learnerId: string, guestRuns: GuestRun[] = []) =>
+      holdDeviceAnswers({ guestRuns, held: heldRef.current, learnerId, lessonId }),
     [heldRef, lessonId],
   );
 
   /** Holds the answers the device kept for this learner and sends them before the run starts. */
   const reopen = useCallback(
-    (learnerId: string): LessonRunAnswers => {
-      const kept = holdKept(learnerId);
+    (learnerId: string, guestRuns: GuestRun[] = []): LessonRunAnswers => {
+      const kept = holdKept(learnerId, guestRuns);
 
       if (kept.length > 0) {
         beforeStartRef.current = () => resendUnsaved(true);

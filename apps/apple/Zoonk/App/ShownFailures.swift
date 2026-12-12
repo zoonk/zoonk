@@ -53,7 +53,7 @@ struct ShownFailureReport: Equatable, Sendable {
 /// device is offline. Release builds send it (`ErrorReporting.start()`); elsewhere it goes nowhere.
 struct ShownFailures: Equatable {
   var screen = FailureScreen.today
-  var isOnline: @Sendable () -> Bool = { true }
+  var isOnline: @MainActor @Sendable () -> Bool = { true }
   var send: @MainActor (ShownFailureReport) -> Void = { _ in }
 
   /// The app sets where reports go once, at launch, so only the screen tells two apart, and the

@@ -109,7 +109,7 @@ struct TestOutRun: View {
       PracticeChoiceAnswer(
         answer: choice, durationMs: Int(Date.now.timeIntervalSince(shownAt) * 1000),
         itemId: question.itemId))
-    draft = nil
+    draft = sender == .notSure || given + 1 < questions.count ? nil : choice
     shownAt = .now
   }
 }

@@ -139,6 +139,7 @@ function QuestionBody({
         )}
 
         <QuestionInputs
+          key={selected && "dontKnow" in selected ? "skipped" : "answer"}
           allowBlank={false}
           disabled={locked}
           onChange={(value) => onSelect(value && toTestAnswer(value))}
@@ -238,6 +239,7 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
       return;
     }
 
+    setSelected(choice);
     setSender(by);
     finish();
   };
@@ -246,7 +248,6 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   const ended = isLast && sender !== null;
   const failed = saves.failures > 0 || finishFailures > 0;
   const pending = finishing || (ended && saves.saving);
-  const current = Math.min(index + 1, total);
 
   return (
     <TaskFrame
@@ -279,13 +280,13 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
       }
       headerTitle={<TaskHeaderTitle title={header.title} />}
       progress={{
-        label: t("Question {current, number} of {total, number}", { current, total }),
+        label: t("Question {current, number} of {total, number}", { current: index + 1, total }),
         value: (index / Math.max(total, 1)) * PERCENT,
       }}
     >
       {question && (
         <QuestionBody
-          current={current}
+          current={Math.min(index + 1, total)}
           hint={question && hint?.(question)}
           hintBesideAside={Boolean(aside)}
           locked={pending || failed || ended}

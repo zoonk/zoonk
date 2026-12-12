@@ -176,6 +176,7 @@ type QuestionInputsQuestion = Pick<
   Partial<Pick<StudyQuestion, "key">>;
 
 export function QuestionInputs({
+  initial = null,
   allowBlank,
   disabled,
   onChange,
@@ -191,6 +192,7 @@ export function QuestionInputs({
   onChange: (answer: StudyQuestionAnswer | null) => void;
   onSubmit: (answer: StudyQuestionAnswer) => void;
   order?: readonly number[];
+  initial?: StudyQuestionAnswer | null;
   /** `key` only on a learning match, which checks each pair as it's made. */
   question: QuestionInputsQuestion;
   result: QuestionResult | null;
@@ -237,6 +239,7 @@ export function QuestionInputs({
   if (question.format === "matchPairs") {
     return (
       <MatchPairsQuestion
+        initialMatches={initial && "matches" in initial ? initial.matches : undefined}
         answerKey={question.key}
         disabled={disabled}
         left={question.left ?? []}
@@ -254,6 +257,7 @@ export function QuestionInputs({
         allowBlank={allowBlank}
         disabled={disabled}
         onChange={onChange}
+        initialPick={initial && "isTrue" in initial ? initial : null}
         result={getTrueFalseResult(result)}
         statement={question.question}
         title={title}
@@ -267,6 +271,7 @@ export function QuestionInputs({
       disabled={disabled}
       onChange={onChange}
       options={question.options ?? []}
+      initialPicks={getPicks(initial)}
       result={getChoiceResult(result)}
       select={question.select}
     />

@@ -11,7 +11,9 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockSession } from "../_test-utils/mock-session";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
@@ -22,6 +24,7 @@ import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-s
 import { typedGrade } from "./_test-utils/typed-grade";
 import { checkLessonStep } from "./check-lesson-step";
 import { type LessonStepAnswer } from "./contract";
+import { getLessonVisit } from "./get-lesson-progress";
 import type * as SkillLevelRules from "../language/levels/skill-level-rules";
 
 vi.mock("../language/levels/skill-level-rules", async (importOriginal) => {
@@ -415,6 +418,93 @@ describe(checkLessonStep, () => {
       status: "open",
       stepId: step.id,
     });
+  });
+
+  it.each(["never sent", "lost reply"])(
+    "keeps a guest miss once after signup (%s)",
+    async (delivery) => {
+      const [{ lesson, run, steps, user }, account, other] = await Promise.all([
+        setupRun({ guest: true }),
+        userFixture(),
+        userFixture(),
+      ]);
+
+      const input = {
+        answer: { kind: "check", optionId: "size" } as const,
+        attemptId: randomUUID(),
+        runId: run.id,
+        stepId: stepOfKind(steps, "check").id,
+      };
+
+      const missed = { result: { isCorrect: false, savedMistake: true }, status: "checked" };
+
+      const first = delivery === "lost reply" ? await check(input) : null;
+
+      expect(first?.status ?? null).toBe(delivery === "lost reply" ? "checked" : null);
+
+      await linkGuestAccount({ account, guestUserId: user.id });
+      mockSession(other.id);
+
+      await expect(getLessonVisit({ lessonId: lesson.id })).resolves.not.toHaveProperty(
+        "guestRuns",
+      );
+
+      await expect(check(input)).resolves.toStrictEqual({ status: "notFound" });
+
+      mockSession(account.id);
+
+      await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+        guestRuns: [{ guestId: user.id, runId: run.id }],
+      });
+
+      await expect(Promise.all([check(input), check(input)])).resolves.toMatchObject([
+        missed,
+        missed,
+      ]);
+
+      const where = { stepId: input.stepId };
+
+      await expect(
+        prisma.attempt.findMany({ select: { userId: true }, where }),
+      ).resolves.toStrictEqual([{ userId: account.id }]);
+
+      await expect(
+        prisma.mistake.findMany({ select: { userId: true }, where }),
+      ).resolves.toStrictEqual([{ userId: account.id }]);
+    },
+  );
+
+  it("keeps the linked queue after progress expires without reopening a finished run", async () => {
+    const [{ lesson, steps, user }, account] = await Promise.all([
+      setupPlayableLesson({ guest: true }),
+      userFixture(),
+    ]);
+
+    const source = { lessonId: lesson.id, userId: user.id };
+    const startedAt = new Date(Date.now() - 8 * MS_PER_DAY);
+    const run = await lessonRunFixture({ ...source, startedAt });
+    const done = await lessonRunFixture({ ...source, endedAt: new Date(), startedAt });
+    await linkGuestAccount({ account, guestUserId: user.id });
+    mockSession(account.id);
+
+    const input = {
+      answer: { kind: "check", optionId: "size" } as const,
+      attemptId: randomUUID(),
+      stepId: stepOfKind(steps, "check").id,
+    };
+
+    await expect(check({ ...input, runId: done.id })).resolves.toMatchObject({
+      status: "runEnded",
+    });
+
+    const visit = await getLessonVisit({ lessonId: lesson.id });
+
+    await expect(check({ ...input, runId: run.id })).resolves.toMatchObject({
+      result: { savedMistake: true },
+    });
+
+    expect(visit.guestRuns).toStrictEqual([{ guestId: user.id, runId: run.id }]);
+    expect(visit.resume).toStrictEqual([]);
   });
 
   it("records an answer sent again with its id once, and gives the same result", async () => {

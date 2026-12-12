@@ -207,6 +207,7 @@ msgstr "Recomeçar"
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
+#: src/lesson/steps/spoken-answer-step.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"
@@ -3382,6 +3383,16 @@ msgid "Turn back on"
 msgstr "Reativar"
 
 #: src/lesson/lesson-notice.tsx
+msgctxt "KC15MC"
+msgid "Your answer here didn't save. Answer it again to finish the lesson."
+msgstr "Sua resposta aqui não foi salva. Responda de novo para concluir a aula."
+
+#: src/lesson/lesson-notice.tsx
+msgctxt "P-hmyB"
+msgid "An answer wasn't saved."
+msgstr "Uma resposta não foi salva."
+
+#: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "Teste rápido · {current} de {total}"
@@ -3391,11 +3402,6 @@ msgstr "Teste rápido · {current} de {total}"
 msgctxt "dPDzyl"
 msgid "Again"
 msgstr "De novo"
-
-#: src/lesson/lesson-notice.tsx
-msgctxt "KC15MC"
-msgid "Your answer here didn't save. Answer it again to finish the lesson."
-msgstr "Sua resposta aqui não foi salva. Responda de novo para concluir a aula."
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "rKXfRV"

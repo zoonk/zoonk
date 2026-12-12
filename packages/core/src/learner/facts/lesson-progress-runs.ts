@@ -4,7 +4,7 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import {
   findLastLessonFinish,
   loadProgressAnswers,
-  loadProgressRuns,
+  loadVisitRuns,
 } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
 import { getRequestInstant } from "./request-instant";
@@ -27,7 +27,7 @@ async function readLessonProgressRuns(userId: string, lessonId: string) {
     getRequestInstant(),
   ]);
 
-  return loadProgressRuns({ finishedAt, lessonId, until, userId });
+  return loadVisitRuns({ finishedAt, lessonId, until, userId });
 }
 
 /** What the learner answered in the lesson's unfinished sittings. */
@@ -36,13 +36,13 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
 
   cacheTag(getUserProgressCacheTag(userId));
 
-  const [first] = await readLessonProgressRuns(userId, lessonId);
+  const { guestRuns, since } = await readLessonProgressRuns(userId, lessonId);
 
-  if (!first) {
-    return { attempts: [], takes: [] };
+  if (!since) {
+    return { attempts: [], guestRuns, takes: [] };
   }
 
-  const progress = { lessonId, since: first.startedAt, userId };
+  const progress = { lessonId, since, userId };
 
   // A held take can become an attempt between reads. Read takes first and prefer the
   // recorded attempt if both reads found it.
@@ -50,5 +50,5 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
   const attempts = await loadProgressAnswers(progress);
   const countedIds = new Set(attempts.map((attempt) => attempt.id));
 
-  return { attempts, takes: takes.filter((take) => !countedIds.has(take.id)) };
+  return { attempts, guestRuns, takes: takes.filter((take) => !countedIds.has(take.id)) };
 }

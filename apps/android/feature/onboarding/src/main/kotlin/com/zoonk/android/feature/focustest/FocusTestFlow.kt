@@ -100,7 +100,9 @@ internal fun ColumnScope.FocusTestFlow(
     val open =
         shown != FocusTestPhase.Loading && shown != FocusTestPhase.Starting && shown != FocusTestPhase.LoadFailed &&
             shown !is FocusTestPhase.Offer
-    LaunchedEffect(question?.sitting, title, open, vm.busy) {
+    val held = question?.let(vm::held)
+    LaunchedEffect(question?.sitting?.id, question?.item?.itemId) { question?.let { vm.restore(it) } }
+    LaunchedEffect(question?.sitting, question?.item?.itemId, title, open, vm.busy, held) {
         onSitting(
             when {
                 question != null && title != null -> {
@@ -113,8 +115,8 @@ internal fun ColumnScope.FocusTestFlow(
                         stop =
                             TestStop(
                                 stopHint.takeIf { sitting.hint == FocusTestSitting.Hint.MANY_UNKNOWN },
-                                enabled = !vm.busy,
-                                onStop = { vm.stop(sitting) },
+                                enabled = !vm.busy && held == null,
+                                onStop = { vm.stop(question) },
                             ).takeIf { sitting.answered > 0 },
                     )
                 }
@@ -238,7 +240,9 @@ private fun ColumnScope.TestQuestion(
                 item = question.item,
                 labels = question.labels,
                 pending = vm.answering,
-                saveFailures = vm.saveFailures,
+                saveFailures = if (vm.held(question) != null) vm.saveFailures else 0,
+                heldAnswer = vm.held(question)?.answer,
+                onRetry = vm.held(question)?.let { { vm.retry(question) } },
                 onReportSaveFailure = onReportSaveFailure,
                 onAnswer = { answer, durationMs -> vm.answer(question, answer, durationMs) },
             )

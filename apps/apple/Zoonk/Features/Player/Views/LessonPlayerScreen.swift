@@ -283,6 +283,10 @@ private struct LessonPlayerContent: View {
           localized: "Not saved yet", table: "Player")
         : nil
     )
+    .onReconnect {
+      store.sendUnsaved()
+      Task { await store.retryFailedFinish() }
+    }
     .onAppear { store.setVisible(scenePhase == .active) }
     .onChange(of: scenePhase) { _, phase in
       store.setVisible(phase == .active)

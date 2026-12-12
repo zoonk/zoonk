@@ -186,6 +186,7 @@ final class LessonPlayerStore {
   private var exampleLinesWritten = false
   /// Device-graded answers the server hasn't taken yet, oldest first: the lesson can't finish
   /// without them.
+  private(set) var refusedSteps: Set<String> = []
   private(set) var held: [HeldAnswer] = []
   /// Device-graded answers given before the run started, held with its id once it does.
   private var heldForRun: [(_ runId: String) -> HeldAnswer] = []
@@ -309,6 +310,7 @@ final class LessonPlayerStore {
     // Another session's answers are never sent with this one's.
     if identity != self.identity {
       if self.identity != nil { activated = false }
+      refusedSteps = []
       held = []
       heldOnDevice = nil
       clock = nil
@@ -571,7 +573,8 @@ final class LessonPlayerStore {
     // Answers held from an earlier visit go first, so the run they place the learner by has them;
     // the run starts whatever happened to them.
     heldOnDevice = session.account.map {
-      HeldLessonAnswers(learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults)
+      HeldLessonAnswers(
+        learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults, guestRuns: lesson.guestRuns)
     }
     held = heldOnDevice?.read() ?? []
     sendUnsaved()
@@ -1233,13 +1236,16 @@ final class LessonPlayerStore {
         token: token)
     }
 
+    guard isCurrent(identity) else { return false }
     switch recorded {
     case .done(.checked(let verdict)):
+      refusedSteps.remove(answer.stepId)
       release(answer)
       state?.confirm(
         answer.stepId, attemptId: answer.attemptId, answer: answer.answer, verdict: verdict)
       return true
     case .done(.refused):
+      refusedSteps.insert(answer.stepId)
       release(answer)
       return true
     case .done(.failed), .failed, .obsolete:

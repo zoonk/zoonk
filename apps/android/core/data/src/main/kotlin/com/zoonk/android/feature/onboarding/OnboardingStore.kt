@@ -5,6 +5,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
@@ -53,6 +54,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
@@ -170,8 +172,14 @@ class OnboardingStore(
     private val clock: Clock = Clock.systemUTC(),
     /** Where a goal box keeps the text it holds on the device, for a reclaimed process to find. */
     val heldTexts: HeldTexts = HeldTexts.Unkept,
+    private val deviceDrafts: DraftStore? = null,
     private val startGuest: suspend () -> SignInResult,
 ) {
+    fun <T> openDraft(
+        key: String,
+        serializer: KSerializer<T>,
+    ) = sessions.current?.let { deviceDrafts?.open(it, key, serializer) }
+
     /**
      * Each fix answers with the whole new draft. Confirming it gives it a goal, and its room counts the goals followed
      * against the plan's cap, so goal and subscription changes read it again.

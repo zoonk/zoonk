@@ -407,6 +407,10 @@ struct LessonPlayerState: Equatable, Sendable {
       return
     }
 
+    if answer == nil {
+      checkFailed = false
+    }
+
     if isSelfCorrecting, answers[stepId] != answer {
       isSelfCorrecting = false
     }

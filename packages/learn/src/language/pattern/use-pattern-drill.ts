@@ -1,10 +1,17 @@
 "use client";
 
-import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
+import {
+  type MistakePatternView,
+  mistakePatternPracticeInputSchema,
+} from "@zoonk/core/language/patterns/pattern-contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
 import { useMemo, useState, useTransition } from "react";
 import { type TaskSegment } from "../../_components/task-header";
+import { deviceStorage } from "../../_utils/device-storage";
+import { useDeviceSubmission } from "../../_utils/use-device-submission";
+
+const pendingDrill = mistakePatternPracticeInputSchema.omit({ timeZone: true });
 
 export type PatternPracticeResult = ProgressCelebration & {
   brainPower: number;
@@ -22,18 +29,38 @@ type DrillStep =
 
 export function usePatternDrill({
   drill,
+  patternId,
   practice,
 }: {
   drill: MistakePatternView["drill"];
+  patternId: string;
   practice: (drill: PatternDrillAnswers) => Promise<PatternPracticeResult | null>;
 }) {
   // One id for this drill, sent again by "Try again", so a retry after a lost response counts once.
-  const requestId = useMemo(() => crypto.randomUUID(), []);
-  const [step, setStep] = useState<DrillStep>({ kind: "intro" });
-  const [answers, setAnswers] = useState<string[]>([]);
+  const key = `pattern.unsent.${patternId}`;
+  const freshId = useMemo(() => crypto.randomUUID(), []);
+  const [current, setCurrent] = useState<DrillStep>({ kind: "intro" });
+  const [given, setGiven] = useState<string[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
-  const [failures, setFailures] = useState(0);
+  const [failedSaves, setFailedSaves] = useState(0);
   const [isSaving, startSaving] = useTransition();
+  const storedSubmission = useDeviceSubmission(key);
+
+  const pending =
+    current.kind === "intro" ? pendingDrill.safeParse(storedSubmission).data : undefined;
+
+  const resumed =
+    pending &&
+    drill.length > 0 &&
+    pending.answers.length === drill.length &&
+    pending.answers.every((answer, index) => drill[index]?.options.includes(answer))
+      ? pending
+      : undefined;
+
+  const step: DrillStep = resumed ? { index: drill.length - 1, kind: "question" } : current;
+  const answers = resumed?.answers ?? given;
+  const requestId = resumed?.requestId ?? freshId;
+  const failures = resumed ? failedSaves + 1 : failedSaves;
 
   const index = step.kind === "question" ? step.index : 0;
   const question = step.kind === "question" ? drill[step.index] : undefined;
@@ -41,11 +68,18 @@ export function usePatternDrill({
 
   const save = (finished: string[]) =>
     startSaving(async () => {
-      const result = await practice({ answers: finished, requestId }).catch(() => null);
-      setFailures((count) => (result ? 0 : count + 1));
+      const submission = { answers: finished, requestId };
+      const stored = JSON.stringify(submission);
+      deviceStorage.set(key, stored);
+      const result = await practice(submission).catch(() => null);
+      setFailedSaves((count) => (result ? 0 : count + 1));
 
       if (result) {
-        setStep({ kind: "result", result });
+        if (deviceStorage.get(key) === stored) {
+          deviceStorage.remove(key);
+        }
+
+        setCurrent({ kind: "result", result });
       }
     });
 
@@ -63,7 +97,7 @@ export function usePatternDrill({
     answer,
     check: () => {
       if (step.kind === "question" && answer === null && picked !== null) {
-        setAnswers([...answers.slice(0, index), picked]);
+        setGiven([...answers.slice(0, index), picked]);
       }
     },
     /** The answers as this question's check left them, new for each check; null before it. */
@@ -76,7 +110,7 @@ export function usePatternDrill({
       setPicked(null);
 
       if (index + 1 < drill.length) {
-        setStep({ index: index + 1, kind: "question" });
+        setCurrent({ index: index + 1, kind: "question" });
         return;
       }
 
@@ -92,9 +126,9 @@ export function usePatternDrill({
     retry: () => save(answers),
     segments,
     start: () => {
-      setAnswers([]);
+      setGiven([]);
       setPicked(null);
-      setStep({ index: 0, kind: "question" });
+      setCurrent({ index: 0, kind: "question" });
     },
     step,
   };

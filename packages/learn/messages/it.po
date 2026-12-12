@@ -848,14 +848,20 @@ msgid "Report a problem"
 msgstr "Segnala un problema"
 
 #: src/_components/save-error.tsx
+#: src/generation/generation-failure-notice.tsx
+msgctxt "CN_B_k"
+msgid "Connection lost"
+msgstr "Connessione interrotta"
+
+#: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
 msgstr "L’invio non è riuscito neanche questa volta. Puoi tornare più tardi."
 
 #: src/_components/save-error.tsx
-msgctxt "7i_b3c"
-msgid "That didn't go through. Your answers are kept."
-msgstr "L’invio non è riuscito. Le tue risposte sono al sicuro."
+msgctxt "0WZ-rc"
+msgid "Not saved yet"
+msgstr "Salvataggio in sospeso"
 
 #: src/_components/save-error.tsx
 msgctxt "DxPDlc"
@@ -4394,11 +4400,6 @@ msgstr "Riconnettiti"
 msgctxt "53pCO9"
 msgid "We stopped getting updates. It may still be working."
 msgstr "Non riceviamo più aggiornamenti. La preparazione potrebbe essere ancora in corso."
-
-#: src/generation/generation-failure-notice.tsx
-msgctxt "CN_B_k"
-msgid "Connection lost"
-msgstr "Connessione interrotta"
 
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"

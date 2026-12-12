@@ -447,7 +447,14 @@ describe("saving answers", () => {
     other.unmount();
 
     const server = fakeServer(lesson);
-    renderLessonPlayer({ adapters: buildAdapters(lesson, server), lesson });
+    const runId = sessionEnded.mock.calls[0]?.[0].runId ?? "";
+    const unrelated = keepOnDevice({ isCorrect: false, lesson, stepId: lesson.steps[0]?.id });
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, server),
+      lesson,
+      viewer: { guestRuns: [{ guestId: LEARNER_ID, runId }], learnerId: "linked-account" },
+    });
 
     await expect.element(page.getByRole("heading", { name: EXPLANATION })).toBeVisible();
 
@@ -455,9 +462,36 @@ describe("saving answers", () => {
 
     await expect.poll(() => server.checkStep.mock.calls.length).toBe(1);
 
+    expect(unsentKeys()).toStrictEqual([
+      `lesson-unsent:${LEARNER_ID}:${lesson.id}:${unrelated.attemptId}`,
+    ]);
+
     expect(server.checkStep.mock.calls[0]?.[0].attemptId).toBe(
       sessionEnded.mock.calls[0]?.[0].attemptId,
     );
+  });
+
+  it("distinguishes a refused verdict from pending work without retrying it", async () => {
+    const lesson = buildLesson([teachingStep("check"), teachingStep("explanation")]);
+
+    const checkStep = vi
+      .fn<LessonPlayerAdapters["checkStep"]>()
+      .mockResolvedValue({ status: "refused" });
+
+    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
+    await answer(RIGHT_OPTION, "Correct!");
+
+    await expect
+      .element(
+        page.getByText("Your answer here didn't save. Answer it again to finish the lesson."),
+      )
+      .toBeVisible();
+
+    globalThis.dispatchEvent(new Event("online"));
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    expect(checkStep).toHaveBeenCalledOnce();
+    expect(unsentKeys()).toStrictEqual([]);
   });
 
   it("goes back to an answer the server refused when it was sent again, as the lesson ends", async () => {

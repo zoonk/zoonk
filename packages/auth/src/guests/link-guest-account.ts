@@ -86,7 +86,14 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
     }),
     transaction.mistake.updateMany({ data: toAccount, where: fromGuest }),
     transaction.memoryFact.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.learningEvent.updateMany({ data: toAccount, where: fromGuest }),
+    transaction.$executeRaw`
+      UPDATE learning_events
+      SET user_id = ${userId}::uuid,
+          content_ids = CASE WHEN kind IN ('lesson', 'review') AND content_ids ? 'lessonId'
+            THEN content_ids || jsonb_build_object('guestId', ${guestUserId}::text)
+            ELSE content_ids END
+      WHERE user_id = ${guestUserId}::uuid
+    `,
     transaction.feedback.updateMany({ data: toAccount, where: fromGuest }),
     transaction.aiCall.updateMany({ data: toAccount, where: fromGuest }),
     transaction.evaluationRun.updateMany({ data: toAccount, where: fromGuest }),

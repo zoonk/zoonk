@@ -270,7 +270,7 @@ test.describe("A chapter's test", () => {
       page.getByRole("progressbar", { name: `Question ${QUESTIONS} of ${QUESTIONS}` }),
     ).toBeVisible();
 
-    await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeVisible();
+    await expect(page.getByText("Not saved yet")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Finish" })).toBeDisabled();
 
     await expect(prisma.testOut.findUnique({ where: { id } })).resolves.toMatchObject({

@@ -74,6 +74,7 @@ class VoiceAnswerModel(
     internal val visit = Visit()
 
     internal val issue = visit.outcome<VoiceIssue>()
+    internal val failedTake = visit.outcome<VoiceRecording>()
 
     /** The learner turned the microphone off for the app. */
     var microphoneOff by mutableStateOf(false)
@@ -82,8 +83,11 @@ class VoiceAnswerModel(
     // Ask for a retake once per screen; grade later takes as heard.
     private var missedStartVisit: Int? = null
 
+    fun clearTake() = visit.end()
+
     internal fun record() {
         issue.clear()
+        failedTake.clear()
         recorder.start(::check)
     }
 
@@ -93,6 +97,9 @@ class VoiceAnswerModel(
     }
 
     internal fun check(recording: VoiceRecording) {
+        if (checking) return
+        failedTake.clear()
+        issue.clear()
         checking = true
         val started = visit.number
         val sent = if (missedStartVisit == started) recording.withoutMicStartup() else recording
@@ -115,6 +122,7 @@ class VoiceAnswerModel(
                     }
 
                     GradeOutcome.Failed -> {
+                        failedTake.send(started, sent)
                         issue.send(started, VoiceIssue.Failed)
                     }
                 }
@@ -201,6 +209,11 @@ fun VoiceAnswerLimit(
 ) {
     val status by model.recorder.state.collectAsStateWithLifecycle()
     val issue = model.issue.value.takeUnless { status is VoiceRecorder.Status.Recording }
+    if (issue == VoiceIssue.Failed) {
+        model.failedTake.value?.let { take ->
+            OutlinedButton(onClick = { model.check(take) }) { Text(stringResource(R.string.practice_try_again)) }
+        }
+    }
     if (issue !is VoiceIssue.Limited) return
 
     LimitNotice(

@@ -25,27 +25,41 @@ struct HeldAnswer: Codable, Hashable, Sendable {
 /// answers (two windows, or one closed while its send was still out).
 struct HeldLessonAnswers {
   private let key: String
+  private let guestKeys: [String: String]
   private let defaults: UserDefaults
 
-  init(learnerId: String, lessonId: String, defaults: UserDefaults) {
+  init(
+    learnerId: String, lessonId: String, defaults: UserDefaults, guestRuns: [String: String] = [:]
+  ) {
+    guestKeys = guestRuns.mapValues { "lesson.held.\($0).\(lessonId)" }
     key = "lesson.held.\(learnerId).\(lessonId)"
     self.defaults = defaults
   }
 
   func read() -> [HeldAnswer] {
+    let linked = Set(guestKeys.values).flatMap { guestKey in
+      entries(guestKey).filter { guestKeys[$0.runId] == guestKey }
+    }
+    let own = entries(key)
+    return linked.isEmpty ? own : (own + linked).sorted { $0.answeredAt < $1.answeredAt }
+  }
+
+  private func entries(_ key: String) -> [HeldAnswer] {
     defaults.data(forKey: key).flatMap { try? JSONDecoder().decode([HeldAnswer].self, from: $0) }
       ?? []
   }
 
   func keep(_ answer: HeldAnswer) {
-    write(read() + [answer])
+    write(entries(key) + [answer], to: key)
   }
 
   func drop(_ answer: HeldAnswer) {
-    write(read().filter { $0.attemptId != answer.attemptId })
+    for source in Set([key, guestKeys[answer.runId]].compactMap { $0 }) {
+      write(entries(source).filter { $0.attemptId != answer.attemptId }, to: source)
+    }
   }
 
-  private func write(_ answers: [HeldAnswer]) {
+  private func write(_ answers: [HeldAnswer], to key: String) {
     if answers.isEmpty {
       defaults.removeObject(forKey: key)
     } else if let data = try? JSONEncoder().encode(answers) {

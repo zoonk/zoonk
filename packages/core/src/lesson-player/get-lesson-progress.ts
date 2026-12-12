@@ -11,7 +11,11 @@ export async function getLessonVisit({
   lessonId,
 }: {
   lessonId: string;
-}): Promise<{ resume: LibraryLessonRun["answers"]; saved: boolean }> {
+}): Promise<{
+  guestRuns?: { guestId: string; runId: string }[];
+  resume: LibraryLessonRun["answers"];
+  saved: boolean;
+}> {
   "use cache: private";
 
   const session = isUuid(lessonId) ? await getSession() : null;
@@ -22,7 +26,7 @@ export async function getLessonVisit({
 
   const userId = session.user.id;
 
-  const [{ attempts, takes }, played, saved] = await Promise.all([
+  const [{ attempts, guestRuns, takes }, played, saved] = await Promise.all([
     readLessonProgressAnswers(userId, lessonId.toLowerCase()),
     getPlayableLibraryLesson({ lessonId }),
     readSavedLessonIds(userId),
@@ -32,7 +36,11 @@ export async function getLessonVisit({
 
   const resume = await restoreRunAnswers({ attempts, lesson, takes, userId });
 
-  return { resume, saved: saved.has(lessonId.toLowerCase()) };
+  return {
+    ...(lesson && guestRuns.length > 0 && { guestRuns }),
+    resume,
+    saved: saved.has(lessonId.toLowerCase()),
+  };
 }
 
 /** Whether a lesson's public page offers "Continue the lesson": an unfinished sitting with an answer. */

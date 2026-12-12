@@ -41,7 +41,7 @@ struct FocusTestFlow: View {
   @State private var failed = false
   @State private var isAnswering = false
   @State private var questionFailures = 0
-  @State private var failedAnswer: SentAnswer?
+  @State private var submission: FocusSubmission?
   @State private var shownAt = ContinuousClock.now
   @State private var showsSaveReport = false
   @State private var waitRound = 0
@@ -186,11 +186,14 @@ struct FocusTestFlow: View {
   private func question(_ asked: FocusTestQuestion) -> some View {
     let sitting = asked.sitting
     let analytics = context(questions: sitting.questions, attemptID: sitting.id)
+    let held = submission?.belongs(to: asked) == true ? submission : nil
 
     return PlacementQuestionScreen(
       subject: sitting.subject?.shown ?? subject, number: sitting.answered + 1,
       total: sitting.questions, question: asked.question, labels: asked.labels,
-      isSaving: isAnswering, failures: questionFailures,
+      isSaving: isAnswering, failures: held == nil ? 0 : max(1, questionFailures),
+      heldAnswer: held?.answer,
+      retry: held.map { value in { send(value, to: asked) } },
       stopHint: sitting.hint == .manyUnknown
         ? LocalizedStringResource(
           "Haven't studied most of this yet? That's fine. You can stop here and start learning.",
@@ -199,12 +202,20 @@ struct FocusTestFlow: View {
         : nil,
       context: analytics,
       onReport: { showsSaveReport = true },
-      onAnswer: { submit($0, to: asked) },
-      onStop: { stop(sitting) }
+      onAnswer: { answer in
+        let elapsed = shownAt.duration(to: .now).components
+        let durationMs = Int(elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
+        send(FocusSubmission(asked, answer: answer, durationMs: durationMs), to: asked)
+      },
+      onStop: { send(FocusSubmission(asked), to: asked) }
     )
     .id("\(sitting.id):\(asked.question.itemId)")
     // A question held behind the wait is timed from when it shows.
     .onAppear {
+      if submission?.belongs(to: asked) != true {
+        submission = FocusSubmission.restore(asked)
+        questionFailures = 0
+      }
       shownAt = .now
       visit.firstQuestion(
         analytics, number: sitting.answered + 1, sitting: sitting.id
@@ -318,7 +329,7 @@ struct FocusTestFlow: View {
       else {
         throw error
       }
-      failedAnswer = nil
+      submission = nil
       questionFailures = 0
       reached = current
       return
@@ -341,22 +352,29 @@ struct FocusTestFlow: View {
     }
   }
 
-  private func submit(_ answer: PracticeAnswer, to asked: FocusTestQuestion) {
-    guard !isAnswering, pressed == nil else {
-      return
-    }
-
+  private func send(_ sent: FocusSubmission, to asked: FocusTestQuestion) {
+    guard !isAnswering, pressed == nil, sent.belongs(to: asked) else { return }
     isAnswering = true
     failed = false
-    let sent = SentAnswer(
-      answer: answer, sender: answer.isDontKnow ? .notSure : .check,
-      measuredMs: Int(shownAt.duration(to: .now).components.seconds * 1000), failed: failedAnswer)
+    submission = sent
+    sent.keep()
 
     tasks.run {
       defer { isAnswering = false }
+      guard let answer = sent.answer else {
+        do {
+          try await close(asked.sitting)
+          sent.drop()
+          submission = nil
+          questionFailures = 0
+        } catch is CancellationError {
+        } catch {
+          questionFailures += 1
+        }
+        return
+      }
 
       let result: Components.Schemas.PlacementAnswerResult
-
       do {
         result = try await store.answerPlacement(
           goalID: goalID, itemID: asked.question.itemId, answer: answer,
@@ -366,52 +384,28 @@ struct FocusTestFlow: View {
       } catch {
         let read = try? await store.placement(goalID: goalID)
         guard !Task.isCancelled else { return }
-
         if let read {
           let current = FocusTestPhase(read, opening: true)
           if !current.isAsking(asked) {
-            failedAnswer = nil
+            sent.drop()
+            submission = nil
             questionFailures = 0
             reached = current
             return
           }
         }
-
-        failedAnswer = sent
         questionFailures += 1
         return
       }
 
+      sent.drop()
       questionFailures = 0
-      failedAnswer = nil
-
-      // The answer saved; a sitting it ended that didn't close holds its retry on its own screen.
+      submission = nil
       do {
         try await show(result.placement, from: asked.sitting.id)
       } catch is CancellationError {
       } catch {
         failed = true
-      }
-    }
-  }
-
-  /// "Stop and use my answers": its answers count at once.
-  private func stop(_ sitting: FocusTest.Sitting) {
-    guard !isAnswering, pressed == nil else {
-      return
-    }
-
-    isAnswering = true
-
-    tasks.run {
-      defer { isAnswering = false }
-
-      do {
-        try await close(sitting)
-        questionFailures = 0
-      } catch is CancellationError {
-      } catch {
-        questionFailures += 1
       }
     }
   }

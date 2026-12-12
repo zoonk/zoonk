@@ -1,7 +1,7 @@
 import Foundation
 import Network
 import Sentry
-import os
+import SwiftUI
 
 enum ErrorReporting {
   /// Only the Release Info.plist names a DSN, so Debug builds never report. Returns where the
@@ -35,7 +35,7 @@ enum ErrorReporting {
       }
     }
 
-    return ShownFailures(isOnline: connection(), send: sendShownFailure)
+    return ShownFailures(isOnline: { DeviceConnection.shared.online }, send: sendShownFailure)
   }
 
   private static func sendShownFailure(_ report: ShownFailureReport) {
@@ -46,25 +46,41 @@ enum ErrorReporting {
     }
   }
 
-  /// Whether the device has a way to the network, as main's `navigator.onLine`.
-  private static func connection() -> @Sendable () -> Bool {
-    let isOnline = OSAllocatedUnfairLock(initialState: true)
-    let monitor = NWPathMonitor()
-    monitor.pathUpdateHandler = { path in
-      isOnline.withLock { $0 = path.status == .satisfied }
-    }
-    monitor.start(queue: DispatchQueue(label: "com.zoonk.connection", qos: .utility))
-
-    return {
-      withExtendedLifetime(monitor) {
-        isOnline.withLock { $0 }
-      }
-    }
-  }
-
   private static func apiRequests() -> NSRegularExpression {
     let api = NSRegularExpression.escapedPattern(
       for: AppConfiguration.current.apiBaseURL.absoluteString)
     return try! NSRegularExpression(pattern: "^\(api)/")
+  }
+}
+
+@MainActor @Observable
+final class DeviceConnection {
+  static let shared = DeviceConnection()
+  private let monitor = NWPathMonitor()
+  private(set) var online = true
+
+  private init() {
+    monitor.pathUpdateHandler = { [weak self] path in
+      let available = path.status == .satisfied
+      Task { @MainActor [weak self] in self?.online = available }
+    }
+    monitor.start(queue: DispatchQueue(label: "com.zoonk.connection", qos: .utility))
+  }
+}
+
+private struct Reconnect: ViewModifier {
+  @Environment(\.scenePhase) private var phase
+  let retry: () -> Void
+
+  func body(content: Content) -> some View {
+    content.onChange(of: DeviceConnection.shared.online) { _, online in
+      if online, phase == .active { retry() }
+    }
+  }
+}
+
+extension View {
+  func onReconnect(_ retry: @escaping () -> Void) -> some View {
+    modifier(Reconnect(retry: retry))
   }
 }

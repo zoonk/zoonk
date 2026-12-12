@@ -71,6 +71,16 @@ export function LessonNotice() {
   const t = useExtracted();
   const { screen, state } = useLessonPlayer();
 
+  if (state.refusedSteps.length > 0 && !state.notice) {
+    return (
+      <NoticeLine icon={<CloudOffIcon aria-hidden="true" className="size-4" />}>
+        {screen.step && state.refusedSteps.includes(screen.step.id)
+          ? t("Your answer here didn't save. Answer it again to finish the lesson.")
+          : t("An answer wasn't saved.")}
+      </NoticeLine>
+    );
+  }
+
   if (screen.quickCheck) {
     return (
       <PlayerContentFrame className="pt-4">

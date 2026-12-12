@@ -324,9 +324,7 @@ test("Finish later waits for the last save and stays on failure so it can be ret
     fail.resolve(null);
   }
 
-  await expect(
-    page.getByRole("alert").filter({ hasText: "That didn't go through." }),
-  ).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Not saved yet" })).toBeVisible();
 
   await expect(page).toHaveURL(setupURL);
 
@@ -370,7 +368,7 @@ test("an answer that doesn't reach the server says so where the learner is, and 
 
   await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 
-  const failure = page.getByRole("alert").filter({ hasText: "That didn't go through." });
+  const failure = page.getByRole("alert").filter({ hasText: "Not saved yet" });
 
   await expect(failure).toBeVisible();
 
@@ -399,9 +397,7 @@ test("leaving after an answer didn't go through goes at once and asks it again n
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
-  await expect(
-    page.getByRole("alert").filter({ hasText: "That didn't go through." }),
-  ).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Not saved yet" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Finish later" }).click();

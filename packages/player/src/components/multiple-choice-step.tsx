@@ -40,7 +40,7 @@ export function MultipleChoiceStep({
     <ChoiceStepLayout
       context={content.context}
       image={content.image}
-      isChecked={result !== undefined}
+      result={result}
       onSelect={handleSelect}
       options={content.options.map((option) => ({
         isCorrect: option.isCorrect,

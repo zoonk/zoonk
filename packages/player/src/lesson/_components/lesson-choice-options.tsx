@@ -9,14 +9,14 @@ import {
 type ChoiceOption = { id: string; isCorrect: boolean; text: string };
 
 export function LessonChoiceOptions({
-  isChecked,
+  result,
   isGuess = false,
   isLocked,
   onSelect,
   options,
   selectedId,
 }: {
-  isChecked: boolean;
+  result: { checked: boolean; isCorrect: boolean } | undefined;
   isGuess?: boolean;
   isLocked: boolean;
   onSelect: (optionId: string | null) => void;
@@ -25,7 +25,8 @@ export function LessonChoiceOptions({
 }) {
   return (
     <PlayerChoiceSceneOptions
-      isChecked={isChecked}
+      isChecked={result?.checked === true}
+      pickedCorrect={result?.isCorrect}
       isGuess={isGuess}
       isLocked={isLocked}
       onSelect={(id) => onSelect(id === selectedId ? null : id)}

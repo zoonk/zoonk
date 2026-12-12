@@ -68,9 +68,7 @@ test.describe("Mistakes notebook", () => {
 
     await page.getByRole("button", { name: /^Check/u }).click();
 
-    await expect(
-      page.getByRole("alert").filter({ hasText: "Your answers are kept" }),
-    ).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Not saved yet" })).toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();
 
