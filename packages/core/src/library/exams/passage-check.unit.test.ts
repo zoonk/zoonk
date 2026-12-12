@@ -93,6 +93,15 @@ describe(findQuotedEntries, () => {
     ).toStrictEqual([{ entry: text.toLowerCase(), name: "Advanced Algebra" }]);
   });
 
+  it("lets an ellipsis stand for the skills listed between a heading and its share", () => {
+    const text =
+      "Algebra | Linear equations in one variable, systems of two equations in two variables | 35%";
+
+    expect(findQuotedEntries({ names, passage: "Algebra … 35%", text })).toStrictEqual([
+      { entry: text.toLowerCase().slice(0, -1), name: "Algebra" },
+    ]);
+  });
+
   it("reads only the quoted occurrence of a heading on a long line", () => {
     const text = `${"Algebra 20% | ".repeat(150)}${"1,".repeat(30)} Algebra 80%`;
 

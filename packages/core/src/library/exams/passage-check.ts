@@ -159,9 +159,10 @@ function splitAtNames({ names, page }: { names: readonly string[]; page: string 
   }));
 }
 
-/** A quote may leave out a few table cells, even when the page puts many rows on one line. */
+/** An ellipsis can stand for a description cell, such as a list of the skills a domain tests. */
 const MAX_SKIPPED_WORDS = 8;
-const MAX_EXTRA_CHARACTERS = 120;
+const MAX_ELLIPSIS_WORDS = 32;
+const MAX_EXTRA_CHARACTERS = 240;
 
 type WordAt = Span & { word: string };
 
@@ -175,18 +176,24 @@ function toWordsAt(text: string): WordAt[] {
 
 /** Only adjacent words may wrap. Omitted cells must sit on the line of the words around them. */
 function findPassageSpans({ page, passage }: { page: string; passage: string }): Span[] {
-  const normalized = normalizeText(passage);
-  const words = toWords(joinHyphenatedWords(passage));
+  const quote = joinHyphenatedWords(passage);
+  const words = toWordsAt(quote);
 
-  if (words.length === 0 || !isLongEnough(normalized)) {
+  if (words.length === 0 || !isLongEnough(normalizeText(passage))) {
     return [];
   }
 
   const pageWords = toWordsAt(page);
-  const maxLength = normalized.length + MAX_EXTRA_CHARACTERS;
+  const maxLength = quote.length + MAX_EXTRA_CHARACTERS;
+
+  const gaps = words.map(({ start }, index) =>
+    quote.slice(words[index - 1]?.end ?? 0, start).includes("...")
+      ? MAX_ELLIPSIS_WORDS
+      : MAX_SKIPPED_WORDS,
+  );
 
   function matchFrom({ first, from }: { first: WordAt; from: number }): Span[] {
-    if (first.word !== words[0]) {
+    if (first.word !== words[0]?.word) {
       return [];
     }
 
@@ -196,13 +203,13 @@ function findPassageSpans({ page, passage }: { page: string; passage: string }):
     for (let index = from; index < pageWords.length; index += 1) {
       const at = pageWords[index];
       const previous = pageWords[last];
-      const skipped = index - from - matched;
+      const skipped = index - last - 1;
 
-      if (!at || !previous || at.end - first.start > maxLength || skipped > MAX_SKIPPED_WORDS) {
+      if (!at || !previous || at.end - first.start > maxLength || skipped > (gaps[matched] ?? 0)) {
         return [];
       }
 
-      if (at.word === words[matched]) {
+      if (at.word === words[matched]?.word) {
         if (index - last > 1 && page.slice(previous.end, at.start).includes("\n")) {
           return [];
         }
