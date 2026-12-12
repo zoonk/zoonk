@@ -7,9 +7,7 @@ struct TutorPlanChangeCard: View {
   let turnID: String
   let conversation: TutorConversation
 
-  @State private var saving = VisitRequest<MutationResult<Void>>()
-  /// The learner's last answer was to apply it.
-  @State private var accepted = false
+  @Environment(TutorCardVisit.Saves.self) private var saves
   @AccessibilityFocusState private var isResultFocused: Bool
 
   private struct Facts: Decodable {
@@ -29,7 +27,7 @@ struct TutorPlanChangeCard: View {
       kind: change.kind, source: change.source, status: change.status.rawValue,
       operations: facts?.operations ?? [], reason: change.reason, effect: facts?.effect)
     // Accepted, and still proposed: its numbers moved, so it asks again with today's.
-    let repriced = accepted && change.status == .proposed
+    let repriced = saves.accepted && change.status == .proposed
 
     GroupBox {
       VStack(alignment: .leading, spacing: 12) {
@@ -78,7 +76,7 @@ struct TutorPlanChangeCard: View {
 
         actions(overridesNotice: facts?.officialDate != nil)
 
-        if case .failed = saving.outcome {
+        if case .failed = saves.decision.outcome {
           FailureLine(
             message: LocalizedStringResource(
               "That didn't save. Try again.", table: "Tutor")
@@ -89,7 +87,6 @@ struct TutorPlanChangeCard: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .accessibilityElement(children: .contain)
-    .onDisappear { saving.leave() }
   }
 
   @ViewBuilder
@@ -125,9 +122,9 @@ struct TutorPlanChangeCard: View {
         }
         .buttonStyle(.outline)
       }
-      .disabled(saving.isRunning)
+      .disabled(saves.decision.isRunning)
     case .applied where change.canUndo:
-      BusyButton(isBusy: saving.isRunning, icon: .undo) {
+      BusyButton(isBusy: saves.decision.isRunning, icon: .undo) {
         decide(.undone)
       } label: {
         Text("Undo", tableName: "Tutor", comment: "Undoes a plan change the learner applied")
@@ -157,11 +154,11 @@ struct TutorPlanChangeCard: View {
   }
 
   private func decide(_ decision: PlanChangeDecision) {
-    saving.run {
+    saves.decision.run {
       await conversation.decide(change, in: turnID, decision: decision)
     } then: { result in
       if case .done = result {
-        accepted = decision == .applied
+        saves.accepted = decision == .applied
         isResultFocused = true
       }
     }

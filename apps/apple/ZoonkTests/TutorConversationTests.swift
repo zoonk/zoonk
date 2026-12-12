@@ -547,8 +547,7 @@ final class TutorConversationTests: XCTestCase {
     api.decideFailure = APIError.network
     let conversation = makeConversation(api: api)
     let visit = try await PageVisit(in: self, goal: .learn) {
-      TutorPlanChangeCard(
-        change: .fixture(id: "change"), turnID: "turn", conversation: conversation)
+      ScrollingProposal(conversation: conversation)
     }
     let failure = String(localized: "That didn't save. Try again.", table: "Tutor")
     let apply = String(localized: "Change my plan", table: "Tutor")
@@ -556,6 +555,12 @@ final class TutorConversationTests: XCTestCase {
     try await waitForTestCondition("The refusal didn't appear") {
       spoken(in: visit.window).contains { $0.contains(failure) }
     }
+    try await visit.activate("Read earlier messages")
+    try await visit.activate("Return to proposal")
+    try await waitForTestCondition("The proposal did not return after scrolling") {
+      spoken(in: visit.window).contains { $0.contains(apply) }
+    }
+    XCTAssertTrue(spoken(in: visit.window).contains { $0.contains(failure) })
     try await visit.leaveAndComeBack()
     try await waitForTestCondition("Buddy did not return") {
       spoken(in: visit.window).contains { $0.contains(apply) }
@@ -1026,4 +1031,38 @@ extension CurrentAccount {
       image: nil,
       name: "Learner",
       username: "learner"))
+}
+
+private struct ScrollingProposal: View {
+  let conversation: TutorConversation
+  private let turn = TutorTurn.fixture(id: "turn", planChange: .fixture(id: "change"))
+  @State private var visible = true
+  @State private var cards = TutorCardVisit()
+
+  var body: some View {
+    ScrollViewReader { proxy in
+      VStack {
+        Button(visible ? "Read earlier messages" : "Return to proposal") {
+          proxy.scrollTo(visible ? 0 : 100)
+        }
+        ScrollView {
+          LazyVStack {
+            ForEach(0..<100, id: \.self) { index in
+              Text(verbatim: "Message \(index)").frame(height: 80)
+            }
+            TutorTurnView(
+              turn: turn, conversation: conversation, buddyName: "Zu", isPage: true,
+              showsTopic: false
+            )
+            .environment(cards[turn])
+            .onAppear { visible = true }
+            .onDisappear { visible = false }
+            .id(100)
+          }
+        }
+        .defaultScrollAnchor(.bottom)
+      }
+    }
+    .onDisappear { cards.leave() }
+  }
 }

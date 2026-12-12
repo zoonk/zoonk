@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.GenerationKind
@@ -78,6 +79,8 @@ class ConversationViewModel(
     var againWriting by mutableStateOf<ContentWritingWait?>(null)
         private set
 
+    private var owner: AuthenticatedSession? = null
+
     /** Null on the intro, before a start. */
     var call by mutableStateOf<LiveCall?>(null)
         private set
@@ -96,6 +99,7 @@ class ConversationViewModel(
         takeover: Boolean = false,
     ) {
         val task = conversation.callTask ?: return
+        val learner = store.learner ?: return
         val left = call
         left?.leave()
         save = null
@@ -103,8 +107,9 @@ class ConversationViewModel(
             // A dropped call's reconnect may still be reserving: the next start must name its connection.
             left?.settle()
             // Ended meanwhile, it's being saved under that connection: no other may start.
-            if (call !== left || left?.state?.value?.phase == LiveCallPhase.Ended) return@launch
-            val next = newCall(task, left?.soFar ?: CallSoFar())
+            if (store.learner != learner || call !== left || left?.state?.value?.phase == LiveCallPhase.Ended) return@launch
+            val next = newCall(task, left?.takeIf { owner == learner }?.soFar ?: CallSoFar())
+            owner = learner
             call = next
             next.start(microphone, takeover)
             // The notification's Hang up does what End does.
@@ -196,8 +201,6 @@ class ConversationViewModel(
         againWriting = null
     }
 
-    private val owner = store.learner
-
     fun saveAgain() {
         val current = call ?: return
         scope.launch { save(current) }
@@ -205,13 +208,14 @@ class ConversationViewModel(
 
     /** Nothing is saved, reviewed or rewarded until the server confirmed the call closed. */
     private suspend fun save(current: LiveCall) {
+        if (call !== current) return
         save = CallSave.Saving
         val summary = current.finish()
+        if (!stillSaving(current)) return
         if (summary == null) {
             save = CallSave.Closing
             return
         }
-        if (owner == null || store.learner != owner || call !== current) return
         val input =
             LanguageConversationCompletionInput(
                 summary.connectionId,
@@ -220,8 +224,10 @@ class ConversationViewModel(
                 summary.usedHelp,
                 timeZone(),
             )
+        val completion = store.complete(conversationId, input)
+        if (!stillSaving(current)) return
         save =
-            when (val completion = store.complete(conversationId, input)) {
+            when (completion) {
                 is CallCompletion.Completed -> {
                     completed = completion.conversation
                     null
@@ -239,6 +245,13 @@ class ConversationViewModel(
                     CallSave.Failed
                 }
             }
+    }
+
+    private fun stillSaving(current: LiveCall): Boolean {
+        if (call !== current) return false
+        if (store.learner == owner) return true
+        save = null
+        return false
     }
 
     override fun onCleared() {

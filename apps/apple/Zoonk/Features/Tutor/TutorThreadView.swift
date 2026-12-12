@@ -41,6 +41,37 @@ extension TutorThreadView where Header == EmptyView {
   }
 }
 
+/// A lazy row can disappear while the learner is still reading the conversation.
+@MainActor
+final class TutorCardVisit {
+  @MainActor
+  @Observable
+  final class Saves {
+    let decision = VisitRequest<MutationResult<Void>>()
+    let offer = VisitRequest<Bool>()
+    var accepted = false
+  }
+
+  private var turns: [String: Saves] = [:]
+
+  subscript(turn: TutorTurn) -> Saves? {
+    guard turn.planChange != nil || turn.toolOffer != nil else { return nil }
+    let turnID = turn.id
+    if let saves = turns[turnID] { return saves }
+    let saves = Saves()
+    turns[turnID] = saves
+    return saves
+  }
+
+  func leave() {
+    for saves in turns.values {
+      saves.decision.leave()
+      saves.offer.leave()
+      saves.accepted = false
+    }
+  }
+}
+
 private struct TutorConversationView<Header: View>: View {
   let conversation: TutorConversation
   let canTalk: Bool
@@ -55,6 +86,7 @@ private struct TutorConversationView<Header: View>: View {
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var position = ScrollPosition(idType: String.self)
+  @State private var cards = TutorCardVisit()
   @State private var pendingAsk: Task<Void, Never>?
 
   var body: some View {
@@ -145,7 +177,14 @@ private struct TutorConversationView<Header: View>: View {
         conversation.prepare(draft)
       }
     }
-    .onDisappear { pendingAsk?.cancel() }
+    .onChange(of: ObjectIdentifier(conversation)) {
+      cards.leave()
+      cards = TutorCardVisit()
+    }
+    .onDisappear {
+      pendingAsk?.cancel()
+      cards.leave()
+    }
     .onChange(of: conversation.turns.last?.id) { previous, latest in
       if previous != nil || conversation.turns.count == 1 {
         reveal(latest)
@@ -229,7 +268,9 @@ private struct TutorConversationView<Header: View>: View {
 
           TutorTurnView(
             turn: turn, conversation: conversation, buddyName: buddyName, isPage: isPage,
-            showsTopic: !turn.sharesTopic(with: index > 0 ? turns[index - 1] : nil))
+            showsTopic: !turn.sharesTopic(with: index > 0 ? turns[index - 1] : nil)
+          )
+          .environment(cards[turn])
         }
         .id(turn.id)
       }

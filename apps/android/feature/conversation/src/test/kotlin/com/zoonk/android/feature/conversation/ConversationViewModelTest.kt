@@ -2,6 +2,7 @@ package com.zoonk.android.feature.conversation
 
 import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.feature.livecall.CallReservation
 import com.zoonk.android.feature.livecall.LiveServerEvent
 import com.zoonk.android.feature.livecall.learnerSays
@@ -24,6 +25,43 @@ class ConversationViewModelTest {
     private val conversation get() = harness.api.stored
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    @Test
+    fun signingUpFromTheCallThenTryingAgainSavesTheNewCall() {
+        harness.session.session = AuthenticatedSession("guest", "guest-token", "guest-local")
+        client.reservations.addFirst(CallReservation.Failed)
+        model.start(conversation, microphone = true)
+        idle()
+
+        harness.session.session = AuthenticatedSession("ana", "token-a", "local-a")
+        model.start(conversation, microphone = true)
+        idle()
+        harness.transport.onEvent(LiveServerEvent.Started)
+        harness.transport.onEvent(learnerSays("Un café", 0.0, 1000.0))
+        model.end()
+        idle()
+
+        assertEquals(1, harness.api.completions.size)
+        assertNull(model.save)
+    }
+
+    @Test
+    fun aHangupThatFinishesAfterAnAccountSwitchDoesNotSaveAsTheNewLearner() {
+        val close = CompletableDeferred<Unit>()
+        client.endGate = close
+        model.start(conversation, microphone = true)
+        idle()
+        harness.transport.onEvent(LiveServerEvent.Started)
+        harness.transport.onEvent(learnerSays("Un café", 0.0, 1000.0))
+        model.end()
+        idle()
+        harness.session.session = AuthenticatedSession("bob", "token-b", "local-b")
+        close.complete(Unit)
+        idle()
+
+        assertEquals(0, harness.api.completions.size)
+        assertNull(model.save)
+    }
 
     /** A call that went live and dropped, then called again: [reconnect] is held until the gate opens. */
     private fun reconnectHeld(reconnect: LanguageConversationSetup): CompletableDeferred<Unit> {

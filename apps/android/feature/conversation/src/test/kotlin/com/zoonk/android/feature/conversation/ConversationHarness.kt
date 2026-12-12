@@ -67,7 +67,7 @@ internal class ConversationHarness {
     val opened = mutableListOf<AppRoute>()
     val context: Application = ApplicationProvider.getApplicationContext()
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
+    val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
     val runs = WritingRuns()
     val store = ConversationStore(api, AppCache(session, scope), writingWaits(runs, session))
     val exits =

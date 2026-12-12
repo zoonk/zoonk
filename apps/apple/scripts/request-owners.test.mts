@@ -140,11 +140,8 @@ const OWNERS: Record<string, string> = {
   "Features/Today/TodayScreen.swift: resuming": "A paused goal's Today has no split.",
   "Features/Today/TodayScreen.swift: revealStart":
     "Today itself, above its states: the reveal's start ends the reveal, which swaps Today's reveal for the day before the step opens.",
-  "Features/Tutor/TutorCards.swift: saving": "A decision belongs to this card in the conversation.",
-  "Features/Tutor/TutorThreadView.swift: pendingAsk":
-    "An offer is its panel's: dropped when the panel leaves; a panel drawn in its place takes it over once the thread is read (TutorConversation.ask).",
-  "Features/Tutor/TutorToolOfferCard.swift: saving":
-    "The offer owns its answer until the learner leaves the card.",
+  "Features/Tutor/TutorThreadView.swift: cards, pendingAsk":
+    "The conversation owns decisions and offers across lazy row removal. Leaving the thread also ends its pending question.",
   "Features/Tutor/TutorToolOfferCard.swift: start":
     "The practice call's own sheet, which the router presents above any pane: closing it is leaving.",
   "Features/Tutor/TutorTurnView.swift: blockOpen":
