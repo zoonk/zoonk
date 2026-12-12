@@ -83,6 +83,7 @@ import { createItems } from "./items/create-items";
 import { savePastQuestions } from "./items/past-questions";
 import { getAlphabetIdentityKey } from "./language/alphabet/alphabet-identity";
 import { publishAlphabetLesson } from "./language/alphabet/write-alphabet-lesson";
+import { readLessonRepairBase } from "./lessons/_utils/lesson-repair-base";
 import {
   type LessonScreenToSave,
   publishStagedLessonVersion,
@@ -1115,7 +1116,12 @@ async function setAsideCase(): Promise<WriterCase> {
     inputMarks: 1,
     plan,
     root: lessonRoot(lesson.id),
-    write: () => setAsidePublishedLesson({ lessonId: lesson.id, version: 1 }),
+    write: async () =>
+      setAsidePublishedLesson({
+        lessonId: lesson.id,
+        repairBase: (await readLessonRepairBase({ lessonId: lesson.id, version: 1 })) ?? "",
+        version: 1,
+      }),
   };
 }
 
