@@ -211,7 +211,6 @@
   "plan_no_goal_description": "4858e4db0cf121eb4a8a1c0070656abc323d4e34a8c75eeaf9ae37f9ff3a307b",
   "plan_not_in_your_plan": "3308e59fa71ed111c178bee05d5e34fea6095de3ee71a290632f1c8e6210e6e6",
   "plan_not_now": "623869a5480fb2df6bc6dcf187625e53a114b0ecd67c4ad38054cdb9eb1adb44",
-  "plan_not_yet": "dbde02159cafb3c67b3330e5eb61b6ef1de0a0efd6be86f92cec2b21dcbd4068",
   "plan_nothing_planned_until_resume": "25d01992c9aec48c87528ea92a3e09acea22ed1a7771d5ffedc915124fe0b563",
   "plan_options": "0ab0904d38b130834c08c677a870b42596577759d08f0a93ca8bf8221de48890",
   "plan_outside_not_ready": "312fd6510f6f386d5049cb0d90509a0b4c67297b6a3f3639d642b4570bc819a7",
@@ -321,7 +320,6 @@
   "plan_written_objective": "f14560237fd88c6164e71c40bc1f6769270a0fd38b296e78e060c46fecb01baa",
   "plan_year_estimate_spoken": "1673ae437f12e886bf1ecd8f6167e03b86c77b51d35b1f3c3a922dd245ec14bc",
   "plan_you_are_here_suffix": "b4bbc92b5333ed7afb16dbcafb380f29a355a161149af3547aaab24f2a60868c",
-  "plan_your_level": "8bf9296150c876aeda940092bd996f58382add41a83f18421e5b4d0a0b662ed3",
   "plan_your_path": "c0c70a16ce11042011ef153c568e72fe5258834fbf82b5634ebd9427346364ce",
   "plan_your_preparation": "5234c520330635b4effa49d4b4a405667c30766d9d9f37a49e636d87dd349c6b",
   "plan_your_progress": "f3c52a63053ef212b4d9444539a342ee5fd898742ccdde98ef62bbf67c7b680b"
@@ -464,7 +462,6 @@
     <string name="plan_nothing_planned_until_resume">Devam edene kadar hiçbir şey planlanmaz.</string>
     <string name="plan_your_preparation">Hazırlığın</string>
     <string name="plan_your_progress">İlerlemen</string>
-    <string name="plan_your_level">%1$s seviyen</string>
     <string name="plan_estimate_waits">Tahmini puanını görmek için tam veya yarım deneme sınavına gir.</string>
     <string name="plan_estimated_score">Tahmini puan</string>
     <string name="plan_estimate_based_on_last">Son deneme sınavına göre</string>
@@ -483,7 +480,6 @@
     <string name="plan_score_range">%1$s ile %2$s arası</string>
     <string name="plan_lessons">Dersler</string>
     <string name="plan_topics_studied">Çalışılan konular</string>
-    <string name="plan_not_yet">Henüz test edilmedi</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s / %2$s</string>
     <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->

@@ -2,22 +2,20 @@
 
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
+import { MeterTick } from "@zoonk/ui/components/meter";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { ArrowDownIcon, ArrowUpIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useLanguageNameInSentence } from "../../_utils/use-language-name";
+import { PageSectionTitle } from "../../_components/page";
+import { usePlanScreen } from "../../plan/plan-context";
 import { getLevelShare, listRises } from "../_utils/level-scale";
 import { useSkillName } from "../_utils/use-skill-name";
 import { LevelBar } from "../level-bar";
+import { LevelRanges } from "../level-test/level-test-parts";
+import { useLevelTestName } from "../level-test/use-level-test-name";
+import { NoLessonLevel } from "./level-value";
 
 type LanguageSkillLevel = LanguageProgressView["levels"][number];
-
-/**
- * `BAR_START` and `BAR_WIDTH` repeat these columns and gaps, so the target line sits over the bars.
- */
-const ROW_GRID = "grid grid-cols-[8rem_1fr_3.5rem] items-center gap-x-3";
-const BAR_START = "8rem + 0.75rem";
-const BAR_WIDTH = "100% - 8rem - 3.5rem - 1.5rem";
 
 function TargetLabel({ target }: Pick<LanguageProgressView, "target">) {
   const t = useExtracted();
@@ -28,10 +26,7 @@ function TargetLabel({ target }: Pick<LanguageProgressView, "target">) {
 
   return (
     <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-      <span
-        aria-hidden="true"
-        className="border-foreground/50 inline-block h-3 border-l-[1.5px] border-dashed"
-      />
+      <span aria-hidden="true" className="bg-foreground h-3 w-0.5 rounded-full" />
       {t("Goal {level}", { level: target.label })}
     </p>
   );
@@ -62,13 +57,15 @@ function useRisenEstimate() {
   return ({ label, skill }: LanguageSkillLevel): string => {
     switch (skill) {
       case "listening":
-        return t("Listening went up to {level}", { level: label });
+        return t("Your listening estimate has risen to {level} since you started", {
+          level: label,
+        });
       case "reading":
-        return t("Reading went up to {level}", { level: label });
+        return t("Your reading estimate has risen to {level} since you started", { level: label });
       case "speaking":
-        return t("Speaking went up to {level}", { level: label });
+        return t("Your speaking estimate has risen to {level} since you started", { level: label });
       case "writing":
-        return t("Writing went up to {level}", { level: label });
+        return t("Your writing estimate has risen to {level} since you started", { level: label });
       default:
         return skill satisfies never;
     }
@@ -76,18 +73,30 @@ function useRisenEstimate() {
 }
 
 /** The grid's name column fits only the skill's name, so the full sentence is what's read aloud. */
-function LevelRow({ level }: { level: LanguageSkillLevel }) {
+function LevelRow({
+  level,
+  targetShare,
+}: {
+  level: LanguageSkillLevel;
+  targetShare: number | null;
+}) {
   const t = useExtracted();
   const skillName = useSkillName();
   const estimatedLevel = useEstimatedLevel();
 
   return (
-    <li className={`${ROW_GRID} min-h-11 py-2.5`}>
+    <li className="col-span-full grid min-h-11 grid-cols-subgrid items-center gap-y-1.5 py-2.5">
       <span className="sr-only">{estimatedLevel(level)}</span>
-      <span aria-hidden="true" className="min-w-0 text-sm font-medium">
+      <span
+        aria-hidden="true"
+        className="col-span-full min-w-0 text-sm font-medium @min-[21rem]:col-span-1"
+      >
         {skillName(level.skill)}
       </span>
-      <LevelBar score={level.score} />
+      <span className="relative">
+        <LevelBar score={level.score} />
+        {targetShare !== null && <MeterTick share={targetShare} />}
+      </span>
       <span className="flex items-center justify-end gap-0.5 font-mono text-xs font-medium tabular-nums">
         <span aria-hidden="true">{level.label}</span>
         {level.trend === "up" && (
@@ -130,7 +139,7 @@ function RiseLine({ levels }: { levels: LanguageSkillLevel[] }) {
         : t({
             description:
               'Two or more skills\' levels rose since the learner started. {skills} lists them: "Speaking and Writing".',
-            message: "{skills} went up",
+            message: "{skills} estimates have risen since you started",
             values: { skills: format.list(rises.map((rise) => skillName(rise.skill))) },
           })}
     </p>
@@ -139,58 +148,73 @@ function RiseLine({ levels }: { levels: LanguageSkillLevel[] }) {
 
 export function SkillLevelsCard({ progress }: { progress: LanguageProgressView }) {
   const t = useExtracted();
-  const languageName = useLanguageNameInSentence();
-  const { levels, target } = progress;
+  const { placementTest } = usePlanScreen().plan;
+  const testName = useLevelTestName();
+  const result = placementTest?.kind === "language" ? placementTest.result : null;
+  const ranges = result?.ranges;
+  const { level, levels, target } = progress;
   const targetShare = target ? getLevelShare(target.score) : null;
 
-  const title = t("Your {language} level", {
-    language: languageName(progress.goal.targetLanguage),
-  });
-
-  if (levels.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        {t("Your level shows here once you practice.")}
-      </p>
-    );
-  }
-
   return (
-    <section aria-labelledby="language-levels-title" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-end gap-x-3 gap-y-1">
-        <span className="sr-only" id="language-levels-title">
-          {title}
-        </span>
-        <TargetLabel target={target} />
-      </div>
-
-      <div aria-hidden="true" className={ROW_GRID}>
-        <span />
-        <span className="text-muted-foreground text-2xs grid grid-cols-6 text-center font-mono font-medium">
-          {CEFR_LEVELS.map((band) => (
-            <span key={band}>{band}</span>
-          ))}
-        </span>
-        <span />
-      </div>
-
-      <div className="relative">
-        {targetShare !== null && (
-          <span
-            aria-hidden="true"
-            className="border-foreground/50 pointer-events-none absolute top-1 bottom-1 border-l-[1.5px] border-dashed"
-            data-slot="language-level-target"
-            style={{ left: `calc(${BAR_START} + (${BAR_WIDTH}) * ${targetShare})` }}
-          />
+    <>
+      <section className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <PageSectionTitle>{t("Lesson level")}</PageSectionTitle>
+          <span className="text-muted-foreground font-mono text-sm font-medium">
+            {level?.label ?? <NoLessonLevel />}
+          </span>
+        </div>
+      </section>
+      <section className="@container flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <PageSectionTitle>{t("Practice estimates")}</PageSectionTitle>
+          <TargetLabel target={target} />
+        </div>
+        {levels.length === 0 ? (
+          <>
+            <div className="relative" aria-hidden="true">
+              <LevelBar range={undefined} />
+              {targetShare !== null && <MeterTick share={targetShare} />}
+            </div>
+            <p className="text-muted-foreground text-sm">
+              {t("Your level shows here once you practice.")}
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 @min-[21rem]:grid-cols-[fit-content(40%)_minmax(0,1fr)_auto]">
+              <span
+                aria-hidden="true"
+                className="text-muted-foreground text-2xs grid grid-cols-6 gap-0.5 text-center font-mono font-medium @min-[21rem]:col-start-2"
+              >
+                {CEFR_LEVELS.map((band) => (
+                  <span key={band}>{band}</span>
+                ))}
+              </span>
+              <ul
+                aria-label={t("Practice estimates")}
+                className="col-span-full grid grid-cols-subgrid divide-y"
+              >
+                {levels.map((item) => (
+                  <LevelRow key={item.skill} level={item} targetShare={targetShare} />
+                ))}
+              </ul>
+            </div>
+            <RiseLine levels={levels} />
+            <p className="text-muted-foreground text-sm">
+              {t(
+                "These estimates guide practice difficulty. Certificates follow the lessons completed in your plan.",
+              )}
+            </p>
+          </>
         )}
-        <ul aria-label={title} className="flex flex-col [&>li+li]:border-t">
-          {levels.map((level) => (
-            <LevelRow key={level.skill} level={level} />
-          ))}
-        </ul>
-      </div>
-
-      <RiseLine levels={levels} />
-    </section>
+      </section>
+      {(ranges?.reading || ranges?.listening) && (
+        <section className="flex flex-col gap-1">
+          <PageSectionTitle>{testName(progress.goal.targetLanguage)}</PageSectionTitle>
+          <LevelRanges ranges={ranges} />
+        </section>
+      )}
+    </>
   );
 }

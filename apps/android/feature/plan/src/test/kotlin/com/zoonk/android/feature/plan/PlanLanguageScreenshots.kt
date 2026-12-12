@@ -40,6 +40,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue as TestRange
 
 /** Review screenshots of a language goal's level on the Plan, written only with `-Pzoonk.shots=<folder>`. No goldens. */
 @RunWith(AndroidJUnit4::class)
@@ -134,6 +135,7 @@ class PlanLanguageScreenshots {
         val sheetShots =
             if (sheets) {
                 mapOf(
+                    "plan-language-sheet-tested-$suffix" to languageProgress(),
                     "plan-language-sheet-paper-$suffix" to languageProgress().copy(speaking = speakingPaper(access = "plusRequired")),
                     "plan-language-sheet-mock-$suffix" to languageProgress(level = null, targetDate = null, speakingMock = "ielts"),
                     "plan-language-sheet-not-yet-$suffix" to languageProgressNotYet(),
@@ -163,7 +165,16 @@ class PlanLanguageScreenshots {
                 } else {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
-                            LanguageDetails(Standing.Language(sheet, callStarter { CallStart.Failed }), links)
+                            val ranges =
+                                if (shown == "plan-language-sheet-tested-$suffix") {
+                                    mapOf(
+                                        "reading" to TestRange(TestRange.High.C2, TestRange.Low.B1),
+                                        "listening" to TestRange(TestRange.High.B2, TestRange.Low.A2),
+                                    )
+                                } else {
+                                    emptyMap()
+                                }
+                            LanguageDetails(Standing.Language(sheet, callStarter { CallStart.Failed }), links, ranges)
                         }
                     }
                 }

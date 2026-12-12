@@ -21,29 +21,24 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.focustest.Pressed
 import com.zoonk.android.feature.onboarding.setup.InterfaceOffer
-import com.zoonk.android.feature.onboarding.setup.LevelRow
-import com.zoonk.android.feature.onboarding.setup.LevelRows
 import com.zoonk.android.feature.onboarding.setup.LevelTestSteps
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
 import com.zoonk.android.feature.onboarding.setup.PlanAttempt
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
-import com.zoonk.android.feature.plan.levelRange
+import com.zoonk.android.feature.plan.LevelRanges
 import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.LevelRangeBar
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestResult
-import com.zoonk.api.models.LanguageLevelTestResultLevelsInner
-import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanPlacementTest
 import kotlinx.coroutines.launch
@@ -277,7 +272,7 @@ internal fun ColumnScope.LevelResult(
         undo = undo,
     ) {
         val skipped = if (undo?.restoredLessons == null) lessons else 0
-        SkippedCaption(skipped) { LevelRows(levelRows(ranges), captioned = skipped > 0) }
+        SkippedCaption(skipped) { LevelRanges(ranges, captioned = skipped > 0) }
         result.result
             ?.nextLesson
             ?.takeIf { undo?.restoredLessons == null }
@@ -295,29 +290,5 @@ internal fun ColumnScope.LevelResult(
     }
 }
 
-/** Each tested skill's range on its bar, "Not tested yet" for one whose questions weren't finished. */
-@Composable
-private fun levelRows(ranges: Map<String, LanguageLevelTestResultResultRangesValue>): List<LevelRow> =
-    RANGE_SKILLS.map { (key, skill) ->
-        val range = ranges[key]
-        val name =
-            com.zoonk.android.feature.onboarding.setup
-                .skillName(skill)
-        if (range == null) {
-            LevelRow(name, stringResource(R.string.placementtest_not_tested), muted = true) { LevelRangeBar(-1, -1, it) }
-        } else {
-            LevelRow(name, levelRange(range)) {
-                LevelRangeBar(CEFR_LEVELS.indexOf(range.low.value), CEFR_LEVELS.indexOf(range.high.value), it)
-            }
-        }
-    }
-
-private val CEFR_LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private const val READING = "reading"
 private const val LISTENING = "listening"
-
-private val RANGE_SKILLS =
-    listOf(
-        READING to LanguageLevelTestResultLevelsInner.Skill.READING,
-        LISTENING to LanguageLevelTestResultLevelsInner.Skill.LISTENING,
-    )

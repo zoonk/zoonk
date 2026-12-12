@@ -811,15 +811,14 @@ enum PracticeCallAction: Equatable {
   }
 }
 
-/// Main's `CanDoMark`: a ring for what a unit will teach, filled green once it has.
-private struct CanDoMark: View {
+struct CanDoMark: View {
   let done: Bool
 
   var body: some View {
-    Image(systemName: done ? "circle.fill" : "circle")
+    Image(systemName: done ? "checkmark" : "circle")
       .imageScale(.small)
       .typeStyle(.small)
-      .foregroundStyle(done ? Color.success : Color(.foreground).opacity(0.3))
+      .foregroundStyle(done ? Color.successText : Color(.foreground).opacity(0.3))
       .markColumn()
       .accessibilityHidden(true)
   }

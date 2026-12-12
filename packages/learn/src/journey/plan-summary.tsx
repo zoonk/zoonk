@@ -15,7 +15,6 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
-import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
 import { LevelValue } from "../language/progress/level-value";
 import { PlanAudienceRow } from "../plan/plan-audience";
 import { usePlanScreen } from "../plan/plan-context";
@@ -28,13 +27,11 @@ import {
   useStandingTitle,
 } from "./standing-sheet";
 
-/** How far: "3% done", "14% prepared", or a language's level "A1 → B1+". Opens what it counts. */
+/** How far: "3% done", "14% prepared", or a language plan’s lesson level and goal. Opens what it counts. */
 function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: JourneyStanding }) {
   const t = useExtracted();
   const formatShare = useFormatShare();
   const formatProgressShare = useFormatProgressShare();
-  const formatRanges = useLevelRangeFacts();
-  const { placementTest } = usePlanScreen().plan;
 
   const readout = (() => {
     if (standing.kind === "preparation" && standing.forExam) {
@@ -73,17 +70,7 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
       );
     }
 
-    const result = placementTest?.kind === "language" ? placementTest.result : null;
-    const ranges = result ? formatRanges(result.ranges) : [];
-    const { level } = standing.language;
-
-    if (ranges.length > 0) {
-      return <span className="text-2xl">{ranges.join(" · ")}</span>;
-    }
-
-    return (
-      <LevelValue label={level?.label ?? t("Not tested yet")} target={level?.target ?? null} />
-    );
+    return <LevelValue progress={standing.language} />;
   })();
 
   return (

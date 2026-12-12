@@ -30,21 +30,7 @@ struct LanguageTestResultView: View {
 
       Section {
         SkippedCaption(lessons: skipped) {
-          Grid(horizontalSpacing: 16, verticalSpacing: 0) {
-            ForEach(Array(skills.enumerated()), id: \.element) { index, skill in
-              if index > 0 {
-                Divider()
-              }
-
-              row(skill)
-            }
-
-            // The caption under the rows is about every row: right under the last one, it would
-            // read as that row's own line.
-            if skipped > 0 {
-              Divider()
-            }
-          }
+          LanguageLevelRanges(ranges: result?.ranges, captioned: skipped > 0)
         }
       }
 
@@ -82,44 +68,6 @@ struct LanguageTestResultView: View {
     .environment(\.isSavingAnswer, pressed != nil || undo?.request.isRunning == true).testTop(.open)
   }
 
-  private let skills: [LevelTest.Skill] = [.reading, .listening]
-
-  @ViewBuilder
-  private func row(_ skill: LevelTest.Skill) -> some View {
-    let range = result?.ranges?[skill.rawValue]
-
-    GridRow {
-      Text(verbatim: languageSkillName(skill.rawValue))
-        .typeStyle(.meta.weight(.medium))
-        .gridColumnAlignment(.leading)
-        .frame(minHeight: 44)
-        .accessibilityLabel(
-          range.map { Text(PlacementTestCopy.skillRange(skill, $0)) }
-            ?? Text(
-              verbatim: [languageSkillName(skill.rawValue), String(localized: TestCopy.notTested)]
-                .joinedFacts()))
-
-      LevelRangeBar(range: range)
-        .frame(minWidth: 32, maxWidth: .infinity)
-
-      if let range {
-        Text(verbatim: range.shown)
-          .typeStyle(.note.weight(.medium))
-          .monospacedDigit()
-          .fixedSize()
-          .gridColumnAlignment(.trailing)
-          .accessibilityHidden(true)
-      } else {
-        Text(TestCopy.notTested)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-          .fixedSize()
-          .gridColumnAlignment(.trailing)
-          .accessibilityHidden(true)
-      }
-    }
-  }
-
   /// None when the test skipped lessons: the caption under the levels says so.
   private var lead: String? {
     if result?.lessonsSkipped ?? 0 > 0 {
@@ -132,27 +80,5 @@ struct LanguageTestResultView: View {
 
     return String(
       localized: "Your lessons keep adjusting as you answer.", table: "Onboarding")
-  }
-}
-
-/// Main's `LevelBar` with a range: the six levels, A1 to C2, those the skill lies within filled;
-/// none for a skill not tested yet.
-private struct LevelRangeBar: View {
-  private static let levels = ["A1", "A2", "B1", "B2", "C1", "C2"]
-
-  let range: LevelRange?
-
-  var body: some View {
-    let low = range.flatMap { Self.levels.firstIndex(of: $0.low) } ?? Self.levels.count
-    let high = range.flatMap { Self.levels.firstIndex(of: $0.high) } ?? low
-
-    HStack(spacing: 3) {
-      ForEach(Self.levels.indices, id: \.self) { band in
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(band >= low && band <= high ? Color.success : Color.surface3)
-          .frame(height: 4)
-      }
-    }
-    .accessibilityHidden(true)
   }
 }

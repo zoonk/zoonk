@@ -211,7 +211,6 @@
   "plan_no_goal_description": "be01399af5fda69328f0e009224160890f62387172109c64b4305619f11ec110",
   "plan_not_in_your_plan": "b2ee1c717e40a9e1d82b5a0cfb85cc07745e3e684555fc82ff9d6e7aec7f30eb",
   "plan_not_now": "e153c07d1c7db79701132b14f835fcd7096f897e06bac2bd834bc49b4364034f",
-  "plan_not_yet": "d036a926a447d3747fe1f6252e50de008db35357c6c5aaf390be25fd8c47ec7f",
   "plan_nothing_planned_until_resume": "1ad66fd19c19b73a063281b2263cbbc499e99748f55b685d98c8ad47fb2e01bb",
   "plan_options": "7c43156b903bd94b5789af13d74ebdab200dafccdeda34beb58a63b5e437ded8",
   "plan_outside_not_ready": "3d843ae3973a7a4e48dbcb032e3b133ef606b8e8ef72b4da71e792805450a3b6",
@@ -321,7 +320,6 @@
   "plan_written_objective": "cb8d0ad0774990dfa6c307920387d7fe28af84bf0ed80277797132fad5016e98",
   "plan_year_estimate_spoken": "b31ba843038e5399b605478a0a57d070934e5b710e18fc67ea36e17f89d2a9e7",
   "plan_you_are_here_suffix": "3ec98884f05171ebdb77ada2cd8676c8ef47815b28b4c352a40f04c6e1cd4858",
-  "plan_your_level": "51f8ff7fe2edd7b6e9756769ec8d4c95384c02532a61e7bb4c1531c5559d11b4",
   "plan_your_path": "ae5fc508231b32ae3faa2a780e55781e96bda85b38cac50873f86d2beda8a2c3",
   "plan_your_preparation": "9292aee401ce351273c6fb899aa2085fbd8d88541e2164451b73d4d9523bd79b",
   "plan_your_progress": "d9d2ebccb1aea211599e6c6de0f1a76894208132b76e09d9ed141dea33ed1439"
@@ -473,7 +471,6 @@
     <string name="plan_nothing_planned_until_resume">Non ci sono attività in programma finché non riprendi l’obiettivo.</string>
     <string name="plan_your_preparation">La tua preparazione</string>
     <string name="plan_your_progress">I tuoi progressi</string>
-    <string name="plan_your_level">Il tuo livello di %1$s</string>
     <string name="plan_estimate_waits">Fai una simulazione completa o una mezza simulazione per vedere il tuo punteggio stimato.</string>
     <string name="plan_estimated_score">Punteggio stimato</string>
     <string name="plan_estimate_based_on_last">In base alla tua ultima simulazione</string>
@@ -494,7 +491,6 @@
     <string name="plan_score_range">da %1$s a %2$s</string>
     <string name="plan_lessons">Lezioni</string>
     <string name="plan_topics_studied">Argomenti studiati</string>
-    <string name="plan_not_yet">Non ancora valutato</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s su %2$s</string>
     <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->

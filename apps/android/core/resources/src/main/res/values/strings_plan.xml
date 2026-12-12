@@ -145,7 +145,6 @@
 
     <string name="plan_your_preparation">Your preparation</string>
     <string name="plan_your_progress">Your progress</string>
-    <string name="plan_your_level">Your %1$s level</string>
     <string name="plan_estimate_waits">Take a full or half mock exam to see your estimated score.</string>
     <string name="plan_estimated_score">Estimated score</string>
     <string name="plan_estimate_based_on_last">Based on your last mock exam</string>
@@ -164,7 +163,6 @@
     <string name="plan_score_range">%1$s to %2$s</string>
     <string name="plan_lessons">Lessons</string>
     <string name="plan_topics_studied">Topics studied</string>
-    <string name="plan_not_yet">Not tested yet</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s of %2$s</string>
     <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->

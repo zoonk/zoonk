@@ -211,7 +211,6 @@
   "plan_no_goal_description": "640fb1bb6c3fc40bc46a9edb2b50c8731fcd94bbdbcadbe191471b6ce0e92f5b",
   "plan_not_in_your_plan": "cacdd5e1b933aca5d4f4261af56e3256d18607c796998fd969c9d7fa2b0983a6",
   "plan_not_now": "d2624ddbaeef64c7a86519efccfb1c5bfffee80404b8e4d755f98043c658d567",
-  "plan_not_yet": "ba449d2bef832d36c1ddaf0ec35ea15d178031a458d39945b004d03a1407d208",
   "plan_nothing_planned_until_resume": "1e05571e0cb22cfbff285c94fad39f052e3ed27e5c722af8e81e59bf9e26bccd",
   "plan_options": "28ccaa73a83f60b4ca956808cf2d2c806638026d68f3789dc15d2b88baac8311",
   "plan_outside_not_ready": "a4858cb7683d5719b3c1157f73490fb248a48e5a6e02d3da7196299b5964bd98",
@@ -321,7 +320,6 @@
   "plan_written_objective": "d2296c1b72bf30bd04d9de67c724edad17b81ee4fc9197ec6c658013d238fbc9",
   "plan_year_estimate_spoken": "2b9278792f64778668bbdf9fae6220aa828ce58de14bcac2d6bfc9c05ecce4ba",
   "plan_you_are_here_suffix": "a5de9bea67715eb66aac362d6169bd878da55ee2e9144be4df4648b3e09619e7",
-  "plan_your_level": "8d42ee1b842b7b2df49de28c84ddaf446bf1c17920c5a01443f825826ff36e47",
   "plan_your_path": "b937ee7be07604b0a21465ea631278d5eda15fd5bbc600c33a463f189611a7b3",
   "plan_your_preparation": "37f8d9a5165dd9586b37dd4f56fe873f4643ac48fabdedfc9ca057e7035024d6",
   "plan_your_progress": "4e81835ff21222d4f21cb42e18784475260ae3bee753a387076bce0aaef27c48"
@@ -455,7 +453,6 @@
     <string name="plan_nothing_planned_until_resume">다시 시작할 때까지는 학습 일정이 잡히지 않아요.</string>
     <string name="plan_your_preparation">내 준비도</string>
     <string name="plan_your_progress">내 진도</string>
-    <string name="plan_your_level">내 %1$s 레벨</string>
     <string name="plan_estimate_waits">예상 점수를 보려면 모의고사를 전체 또는 절반 분량으로 풀어 보세요.</string>
     <string name="plan_estimated_score">예상 점수</string>
     <string name="plan_estimate_based_on_last">최근 모의고사 기준</string>
@@ -472,7 +469,6 @@
     <string name="plan_score_range">%1$s에서 %2$s까지</string>
     <string name="plan_lessons">레슨</string>
     <string name="plan_topics_studied">공부한 주제</string>
-    <string name="plan_not_yet">아직 테스트 전</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s/%2$s</string>
     <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->

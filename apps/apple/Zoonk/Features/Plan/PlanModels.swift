@@ -530,23 +530,39 @@ struct PlanEnd: Decodable, Equatable, Sendable {
 struct LanguageStanding: Decodable, Equatable, Sendable {
   struct Level: Decodable, Equatable, Sendable {
     let label: String
-    /// `reading`, `listening`, `speaking` or `writing`.
+    let score: Double
     let skill: String
+    let startLabel: String
+    let trend: String
+  }
+
+  struct Target: Decodable, Equatable, Sendable {
+    let label: String
+    let score: Double
   }
 
   struct PlanLevel: Decodable, Equatable, Sendable {
     let label: String
-    /// Nil once the plan's level reaches the goal's.
-    let target: String?
   }
 
   struct Goal: Decodable, Equatable, Sendable {
+    let id: String
     let targetLanguage: String
   }
 
+  struct Ability: Decodable, Equatable, Sendable {
+    let done: Bool
+    let text: String
+  }
+
+  let canDo: [Ability]
   let goal: Goal
   let level: PlanLevel?
   let levels: [Level]
+  let speaking: LanguageTodayView.Speaking?
+  let speakingMock: ExamView.SpeakingMock?
+  let speakingMockPaused: Bool
+  let target: Target?
 }
 
 struct LanguageUnitsOverview: Decodable, Equatable, Sendable {

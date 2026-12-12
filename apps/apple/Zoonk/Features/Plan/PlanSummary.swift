@@ -17,9 +17,6 @@ struct PhasesMeter: View {
 /// plan's meter. Each readout opens what it sums up.
 struct PlanSummary: View {
   @Environment(PlanStore.self) private var store
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   let context: PlanContext
 
   var body: some View {
@@ -95,21 +92,7 @@ struct PlanSummary: View {
         return nil
       }
 
-      if let assessment = context.plan.placementTest?.languageResult {
-        let ranges = PlacementTestCopy.rangeFacts(assessment.skillRanges)
-
-        if !ranges.isEmpty {
-          return AnyView(
-            Text(verbatim: ranges.joined(separator: " · "))
-              .typeStyle(.readout)
-              .foregroundStyle(Color(.foreground)))
-        }
-      }
-
-      return AnyView(
-        language.levelValue(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight)
-          .typeStyle(.momentReadout)
-          .foregroundStyle(Color(.foreground)))
+      return AnyView(LessonLevelValue(standing: language))
     case .learn:
       return AnyView(
         FigureLine(

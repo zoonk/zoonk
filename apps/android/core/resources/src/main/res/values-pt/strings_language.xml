@@ -9,20 +9,20 @@
   "language_can_do_not_yet": "bc600f8f3609f69b27bc6bedafb9a87072d9d30eb2480269ed667e7ecc76f3ae",
   "language_estimate_listening": "cee486d8437c38032bd5c6fb1b127d9719d9d9d3f41312767e89e7747846683f",
   "language_estimate_reading": "2ca54c45ca2ccd451a66aba1987c0894eb364e47e0e32cf99420168c83879dfb",
-  "language_estimate_rose_listening": "67e29bac4f6bd04f570ecd527bdb6adde4fdcd8752628154f2edc790e008a183",
-  "language_estimate_rose_reading": "3fa8f482daa5b637e5d5806e6a8046fe2acaf927da2e081430abfca740cf5266",
-  "language_estimate_rose_speaking": "8b322b093ec5793dd3fcd4504134cf77664bc4c6deafbc29eb9a175171722adc",
-  "language_estimate_rose_writing": "9344f7149c4ce0e3dbf97be1fd6c15657e6d7b0bcb03cf633467871944db1985",
+  "language_estimate_rose_listening": "d1ba9d723d7acd5e034cf261303a02e9c0a53c1fce737b5934a2a9277df16e50",
+  "language_estimate_rose_reading": "98396ce67a9b36b2f481272b6429ba881d01666aa1492f5c0a76ff664d5b21a7",
+  "language_estimate_rose_speaking": "7cde3c08dd6c6302e15acc9281ec691235423319129a86d077c0ac8f9875bdf6",
+  "language_estimate_rose_writing": "66cc715f900ba07e9334fdeff75d1ac8c49a36f8e0cadbb8aba99d1bd86c21a0",
   "language_estimate_speaking": "1ddc5f92ba1743ecd0c554aace3ed50878e713ac58e99644936e8d7cb7cad8ff",
   "language_estimate_trend": "cd3a42edbeff23c0e589e6d02db87567db1b1bedb24eba6eb833431efc29ea42",
   "language_estimate_writing": "f42ba1213b843b7062e12e3a3dc20a813e8b699283ebcba4f829433398fee703",
   "language_estimates_note": "9ede16bd116b5b6506363e802c7e26cb2b89f96c4d304dd5fe89ab2141c07e86",
-  "language_estimates_rose": "e6bdb390401856fbebe51acd7e1c1fe65ae7624007a16eaeec4cc1d189b85fbf",
+  "language_estimates_rose": "8765808b9ff9e9ea9dc765d9a62bb1a2c6040c85e778286db480cb2b7c2da554",
+  "language_lesson_level": "d330e2523d88610ea41c4d4382f115915c990392bc2978aad2ff248dbf7d0728",
   "language_level_down": "6b412f95f129874fe04f83a304c2f91496889d06f609ea603ed2d1994da497bd",
   "language_level_goal": "5fb69ddbb3e877f1a47f9ef1043e03e06957e04f74aed3117addd80431cf8d0c",
-  "language_level_toward_goal": "b0030930880d7dc43d088ecd56c3348581b97544cd1588c6625f784bac80160a",
   "language_level_up": "621149501a5f2258c91acba00e2689c82a847fb07a8c6c9568ec9c7eef4fb693",
-  "language_levels_move": "cfbbaf171bfa3430b6598e5ca0bdf68e23bf5d53e3d84bf7134fa946fdeec2f9",
+  "language_levels_move": "5fa1dd094ea6046767af995adb9d82074a45f517e4212738cd0952acb48ca0ce",
   "language_pattern_noticed": "09c3395ac6ca85441d6db4d99e46009d2306ceb8ff5172e5cd198643884f0c19",
   "language_pattern_typos": "dc73eb5359217a091daed4821a48a0385e0af7afd5a1aabdd32f8fe45aae69f3",
   "language_pattern_typos_description": "2dbaa5a715e6c5045c1630a9779e251508ccb63be7957e19e7570d9f9f54d501",
@@ -90,26 +90,25 @@
     <string name="language_level_up">subiu desde que você começou</string>
     <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
     <string name="language_level_down">caiu desde que você começou</string>
-    <string name="language_levels_move">Os níveis mudam conforme você pratica. Eles ficam mais precisos a cada semana.</string>
+    <string name="language_levels_move">Seu nível aparece aqui depois que você praticar.</string>
     <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
     <string name="language_estimates_note">Essas estimativas ajudam a definir a dificuldade da prática. Os certificados dependem das aulas concluídas no seu plano.</string>
     <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
-    <string name="language_estimate_rose_reading">Seu nível estimado de leitura subiu para %1$s</string>
-    <string name="language_estimate_rose_listening">Seu nível estimado de escuta subiu para %1$s</string>
-    <string name="language_estimate_rose_speaking">Seu nível estimado de conversação subiu para %1$s</string>
-    <string name="language_estimate_rose_writing">Seu nível estimado de escrita subiu para %1$s</string>
-    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
+    <string name="language_estimate_rose_reading">Sua estimativa de leitura subiu para %1$s desde que você começou</string>
+    <string name="language_estimate_rose_listening">Sua estimativa de escuta subiu para %1$s desde que você começou</string>
+    <string name="language_estimate_rose_speaking">Sua estimativa de Conversação subiu para %1$s desde que você começou</string>
+    <string name="language_estimate_rose_writing">Sua estimativa de escrita subiu para %1$s desde que você começou</string>
+    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates have risen since you started". -->
     <plurals name="language_estimates_rose">
-        <item quantity="one">Os níveis estimados de %1$s subiram</item>
-        <item quantity="many">Os níveis estimados de %1$s subiram</item>
-        <item quantity="other">Os níveis estimados de %1$s subiram</item>
+        <item quantity="one">As estimativas de %1$s aumentaram desde que você começou</item>
+        <item quantity="many">As estimativas de %1$s aumentaram desde que você começou</item>
+        <item quantity="other">As estimativas de %1$s aumentaram desde que você começou</item>
     </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">Já consigo…</string>
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Ainda não</string>
-    <!-- What TalkBack says for a level and the level the learner aims for, shown as "B1 → B2": "B1, goal B2". -->
-    <string name="language_level_toward_goal">%1$s, objetivo %2$s</string>
+    <string name="language_lesson_level">Nível da aula</string>
     <string name="language_pattern_noticed">A gente percebeu um padrão</string>
     <string name="language_pattern_typos">Só erros de digitação</string>
     <string name="language_pattern_typos_description">Seus erros recentes foram de digitação, não uma regra para aprender.</string>

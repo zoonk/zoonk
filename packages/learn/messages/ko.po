@@ -5067,12 +5067,6 @@ msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "완료 {percent}"
 
-#: src/journey/plan-summary.tsx
-#: src/language/level-test/level-test-parts.tsx
-msgctxt "yaK5-i"
-msgid "Not tested yet"
-msgstr "아직 테스트 전"
-
 #. [status] Under the plan's top while the learner's goal is paused.
 #. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
@@ -5284,13 +5278,6 @@ msgstr "동시에 공부할 수 있는 목표 수를 다 채웠어요. 이 목�
 msgctxt "3y9DGg"
 msgid "Resume"
 msgstr "이어가기"
-
-#: src/journey/standing-sheet.tsx
-#: src/language/level-test/level-test-results.tsx
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "zSuk_8"
-msgid "Your {language} level"
-msgstr "내 {language} 레벨"
 
 #: src/journey/standing-sheet.tsx
 #: src/mock/mock-result-view.tsx
@@ -6578,6 +6565,11 @@ msgctxt "fFePx9"
 msgid "Listening {range}"
 msgstr "듣기 {range}"
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "yaK5-i"
+msgid "Not tested yet"
+msgstr "아직 테스트 전"
+
 #. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
 #: src/language/level-test/level-test-preparing.tsx
 #: src/onboarding/steps/placement-waiting.tsx
@@ -6606,6 +6598,11 @@ msgstr "이 문제 건너뛰기"
 msgctxt "H4wCrn"
 msgid "Use the app in {language}"
 msgstr "앱 언어를 {language}(으)로 바꾸기"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "zSuk_8"
+msgid "Your {language} level"
+msgstr "내 {language} 레벨"
 
 #. On a level test's result when listening wasn't tested, such as after the learner said they can't listen now.
 #: src/language/level-test/level-test-results.tsx
@@ -6707,11 +6704,19 @@ msgctxt "ckVYxx"
 msgid "I can already…"
 msgstr "이제 할 수 있어요…"
 
+#. [stat-placeholder] A stat without a value yet
 #: src/language/progress/level-value.tsx
-msgctxt "slNkkm"
-msgid "goal"
-msgstr "목표"
+msgctxt "lessonLevelPending"
+msgid "Not yet"
+msgstr "아직 없음"
 
+#: src/language/progress/level-value.tsx
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "oEQjpO"
+msgid "Lesson level"
+msgstr "레슨 레벨"
+
+#: src/language/progress/level-value.tsx
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "jnRTbQ"
 msgid "Goal {level}"
@@ -6738,24 +6743,24 @@ msgid "Estimated writing level: {level}"
 msgstr "쓰기 수준 추정치: {level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "-OF3zL"
-msgid "Listening went up to {level}"
-msgstr "듣기 레벨이 {level}까지 올랐어요"
+msgctxt "OoYyNQ"
+msgid "Your listening estimate has risen to {level} since you started"
+msgstr "시작한 뒤 듣기 예상 레벨이 {level}까지 올랐어요"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "msgwoN"
-msgid "Reading went up to {level}"
-msgstr "읽기 레벨이 {level}까지 올랐어요"
+msgctxt "yNWNUA"
+msgid "Your reading estimate has risen to {level} since you started"
+msgstr "시작한 뒤 읽기 예상 레벨이 {level}까지 올랐어요"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "rkXFzw"
-msgid "Speaking went up to {level}"
-msgstr "말하기 레벨이 {level}까지 올랐어요"
+msgctxt "xXVYpO"
+msgid "Your speaking estimate has risen to {level} since you started"
+msgstr "시작한 뒤 말하기 예상 레벨이 {level}까지 올랐어요"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "NRJ7bO"
-msgid "Writing went up to {level}"
-msgstr "쓰기 레벨이 {level}까지 올랐어요"
+msgctxt "zfnnO0"
+msgid "Your writing estimate has risen to {level} since you started"
+msgstr "시작한 뒤 쓰기 예상 레벨이 {level}까지 올랐어요"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
@@ -6769,14 +6774,24 @@ msgstr "시작한 뒤로 하락"
 
 #. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "4DuYAS"
-msgid "{skills} went up"
-msgstr "{skills} 레벨이 올랐어요"
+msgctxt "HL7jKl"
+msgid "{skills} estimates have risen since you started"
+msgstr "시작한 뒤 {skills} 예상 레벨이 올랐어요"
+
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "JinbRe"
+msgid "Practice estimates"
+msgstr "연습 수준 추정치"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "gShZPM"
 msgid "Your level shows here once you practice."
 msgstr "연습하면 여기에 레벨이 표시돼요."
+
+#: src/language/progress/skill-levels-card.tsx
+msgctxt "Ep338j"
+msgid "These estimates guide practice difficulty. Certificates follow the lessons completed in your plan."
+msgstr "이 추정치에 맞춰 연습 난이도를 정해요. 인증서는 계획에서 완료한 레슨을 기준으로 발급돼요."
 
 #: src/language/progress/speaking-mock-card.tsx
 msgctxt "v806h7"

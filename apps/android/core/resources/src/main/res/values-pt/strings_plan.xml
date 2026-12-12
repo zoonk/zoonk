@@ -211,7 +211,6 @@
   "plan_no_goal_description": "85d057c7b87c830e97ce5138e15f731c28b3c571fda96df52e6ebc790cc51ee4",
   "plan_not_in_your_plan": "0b30749e8760f031c5e2ed7904cf4b18a73f8259ce98cb1a63cc9d8eb0da8635",
   "plan_not_now": "8f2703f53d7b927f11a5ca4e89f8ff1282d071f25b3ee9dc6602c614c20d8c88",
-  "plan_not_yet": "b1943c6188884a1f088adfcf0a0b020d89078a9b2c177b9e5413f287d9195477",
   "plan_nothing_planned_until_resume": "b1f111ec47fc8436958b19cc9ba795c834f71fa9987ef6b9ff2d958748ccf723",
   "plan_options": "f3cee82c74a292395099a5d18d2a09eade63ced448764e4e972d49c2e215faec",
   "plan_outside_not_ready": "b87adf22ac18590e667e4e6ecb48ea6876b2d92322c3dc4645a560bd52fd9a13",
@@ -321,7 +320,6 @@
   "plan_written_objective": "105e4caff33ac7db474a1ee9eb181937b12c11af38739e1eac7e77863beda0f1",
   "plan_year_estimate_spoken": "734af6d94783b7c4dffdf6caaa06cf433924bb8866183b0a0577411af680b0f4",
   "plan_you_are_here_suffix": "a19417688343522f9a638b5f9e0ff5b54c018dc44958cef3b8c9d2bcf90ddf59",
-  "plan_your_level": "4f200dcfa59a2e6a143f3e4ba200d4ab9b36de48c814b4e0d1e74ec269dc31cd",
   "plan_your_path": "546f19f13c52d1c9feb0580b1be89e45ba0adec3eba55c3688845900dc729650",
   "plan_your_preparation": "0956c205931055cf7695c53cd91fafb0329f44a3db6a5ddce9b8f4722dd284c3",
   "plan_your_progress": "d63a29d7ddbc3be13f9c4231d498889f72b9497e625c138d03f4eaf8b3605c0e"
@@ -473,7 +471,6 @@
     <string name="plan_nothing_planned_until_resume">Nada está planejado até você retomar o objetivo.</string>
     <string name="plan_your_preparation">Seu preparo</string>
     <string name="plan_your_progress">Seu progresso</string>
-    <string name="plan_your_level">Seu nível de %1$s</string>
     <string name="plan_estimate_waits">Faça um simulado completo ou só metade dele para ver sua pontuação estimada.</string>
     <string name="plan_estimated_score">Pontuação estimada</string>
     <string name="plan_estimate_based_on_last">Com base no seu último simulado</string>
@@ -494,7 +491,6 @@
     <string name="plan_score_range">%1$s a %2$s</string>
     <string name="plan_lessons">Aulas</string>
     <string name="plan_topics_studied">Tópicos estudados</string>
-    <string name="plan_not_yet">Ainda não testado</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s de %2$s</string>
     <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->

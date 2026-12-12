@@ -5,18 +5,13 @@ import android.app.LocaleManager
 import android.os.Build
 import android.os.LocaleList
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,17 +29,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -68,7 +59,6 @@ import com.zoonk.android.feature.audio.canRetrySpeech
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.audio.withoutFailure
-import com.zoonk.android.feature.focustest.Note
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.placementtest.Sitting
@@ -82,7 +72,6 @@ import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.Select
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LinkButton
@@ -96,10 +85,7 @@ import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LanguageLevelTest
-import com.zoonk.api.models.LanguageLevelTestReadyNextQuestionQuestion
 import com.zoonk.api.models.LanguageLevelTestResult
-import com.zoonk.api.models.LanguageLevelTestResultLevelsInner
-import com.zoonk.api.models.LanguageLevelTestResultResult
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
 import java.util.UUID
@@ -440,72 +426,5 @@ private fun ListeningMessage(
     }
 }
 
-/** A skill's row: its name, its level's bar and its level, [muted] when the skill wasn't tested. */
-internal class LevelRow(
-    val name: String,
-    val label: String,
-    val muted: Boolean = false,
-    val bar: @Composable (Modifier) -> Unit,
-)
-
-/**
- * The names and levels take their widest one's width, so every bar starts and ends together. With [captioned], a
- * hairline closes the rows over the caption under them, which is about every row: right under the last row, it would
- * read as that row's own line.
- */
-@Composable
-internal fun LevelRows(
-    levels: List<LevelRow>,
-    captioned: Boolean = false,
-) {
-    val names = levels.map { it.name }
-    val labels = levels.map { it.label }
-    val nameStyle = MaterialTheme.typography.labelLarge
-    val labelStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val nameWidth = with(density) { names.maxOf { measurer.measure(it, nameStyle).size.width }.toDp() }
-    val labelWidth = with(density) { labels.maxOf { measurer.measure(it, labelStyle).size.width }.toDp() }
-
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val nameColumn = nameWidth.coerceAtMost(maxWidth * NAME_SHARE_LIMIT)
-        Column {
-            levels.forEachIndexed { index, level ->
-                if (index > 0) HorizontalDivider()
-                Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(names[index], modifier = Modifier.width(nameColumn), style = nameStyle)
-                    level.bar(Modifier.weight(1f))
-                    Text(
-                        labels[index],
-                        modifier = Modifier.width(labelWidth),
-                        color = if (level.muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                        style = if (level.muted) labelStyle.copy(fontWeight = FontWeight.Normal) else labelStyle,
-                        textAlign = layoutEnd(),
-                    )
-                }
-            }
-            if (captioned) HorizontalDivider()
-        }
-    }
-}
-
-@Composable
-internal fun skillName(skill: LanguageLevelTestResultLevelsInner.Skill): String {
-    return stringResource(
-        when (skill) {
-            LanguageLevelTestResultLevelsInner.Skill.READING -> R.string.onboarding_language_test_reading
-            LanguageLevelTestResultLevelsInner.Skill.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            LanguageLevelTestResultLevelsInner.Skill.LISTENING -> R.string.onboarding_language_test_listening
-            LanguageLevelTestResultLevelsInner.Skill.SPEAKING -> R.string.onboarding_language_test_speaking
-            LanguageLevelTestResultLevelsInner.Skill.WRITING -> R.string.onboarding_language_test_writing
-        },
-    )
-}
-
 private const val TICK_MS = 250L
 private const val HALF_SECOND_MS = 500L
-private const val NAME_SHARE_LIMIT = 0.4f
