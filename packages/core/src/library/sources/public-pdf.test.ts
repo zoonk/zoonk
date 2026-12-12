@@ -93,6 +93,24 @@ describe("public PDF readings", () => {
     });
   });
 
+  it("keeps page 41 in the research file when transcription stops at 40 pages", async () => {
+    keepPrivateBlobsInMemory();
+    const bytes = await readFile(new URL("_test-fixtures/long-scan.pdf", import.meta.url));
+    serve(bytes);
+
+    const source = await storeWebSource({
+      ...notice(),
+      readScan: async ({ indices }) => indices.map((index) => ({ index, text: "Scanned page" })),
+      topic: "exam",
+    });
+
+    const documents = await loadSourceDocuments([source.id], { preferText: true });
+
+    expect(source.structure).toMatchObject({ pages: 41, visualPages: expect.any(Array) });
+    expect(documents[0]?.text?.match(/Scanned page/gu)).toHaveLength(40);
+    expect(documents[0]?.file?.data).toStrictEqual(new Uint8Array(bytes));
+  });
+
   it("recovers a missing page on the next check without announcing a new edition", async () => {
     keepPrivateBlobsInMemory();
     serve(await pdf());

@@ -4,7 +4,7 @@ import { openPdf } from "./render-pdf-page";
 import { PAGE_BREAK } from "./source-contract";
 import { hasWords } from "./source-read-status";
 
-const MAX_VISUAL_PAGES = 40;
+export const MAX_VISUAL_PAGES = 40;
 
 const IMAGE_PAINT_OPERATORS = new Set<number>([
   OPS.paintImageMaskXObject,
