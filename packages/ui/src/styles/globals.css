@@ -297,8 +297,8 @@
    * `keep-touch-size` holds 44px for a screen's main action.
    */
   --control-height: 2.75rem;
-  --control-pad: 1rem;
-  --control-gap: 0.5rem;
+  --control-pad: min(1rem, 16px);
+  --control-gap: min(0.5rem, 8px);
   --control-text: 0.9375rem;
   --field-text: 1rem;
   --row-pad: 0.6875rem;
@@ -309,8 +309,8 @@
 
   @media (pointer: fine) {
     --control-height: 2.25rem;
-    --control-pad: 0.75rem;
-    --control-gap: 0.375rem;
+    --control-pad: min(0.75rem, 12px);
+    --control-gap: min(0.375rem, 6px);
     --control-text: 0.875rem;
     --field-text: 0.875rem;
     --row-pad: 0.4375rem;
@@ -875,6 +875,81 @@
   }
 }
 
+@utility task-header-row {
+  @variant max-lg {
+    gap: min(0.5rem, 8px);
+    padding-block: min(0.5rem, 12px);
+
+    & > div {
+      min-height: min(2.25rem, 48px);
+    }
+
+    & :is([data-slot="task-close"], [data-size="icon-bar"]) {
+      --control-size: min(var(--control-height), 48px);
+      --icon-size: min(1.25rem, 28px);
+      margin-block: max(-0.25rem, -4px);
+    }
+
+    & [data-slot="task-close"] {
+      margin-inline-start: max(calc(-1 * var(--edge-start)), -12px);
+    }
+
+    & .edge:not([data-slot="task-close"]) {
+      margin-inline-end: max(calc(-1 * var(--edge-pull)), -16px);
+    }
+  }
+}
+
+@utility task-aside {
+  @container task-aside (width < 14rem) {
+    & [data-slot="tutor-dock"] {
+      --spacing-frame: 16px;
+
+      & [data-align="inline-start"] {
+        display: none;
+      }
+
+      & [data-slot="input-group-control"]:placeholder-shown {
+        white-space: pre-wrap;
+      }
+
+      & [data-slot="composer-send"] {
+        --control-size: 48px;
+        --icon-size: 28px;
+      }
+    }
+  }
+}
+
+@utility question-controls {
+  @container bottom-bar (width < 18rem) {
+    &[data-slot="question-actions"] {
+      gap: 4px;
+    }
+
+    & > [data-size^="icon"],
+    & > .contents > :is([data-size^="icon"], [data-slot="question-ask"]) {
+      --icon-size: min(1rem, 28px);
+      width: clamp(44px, 13cqi, 80px);
+      height: auto;
+      min-height: 44px;
+      align-self: stretch;
+    }
+
+    @variant max-lg {
+      & > [data-enter] {
+        flex-basis: min(100%, 3.5rem);
+      }
+    }
+
+    & :is([data-enter], [data-slot="question-dont-know"], [data-slot="question-second-action"]) {
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 2px;
+    }
+  }
+}
+
 /*
  * A bar's buttons below `lg` (`BottomBarActions`): buttons that don't fit on one line each take
  * their own, and a button fills the line it has alone, so a stack is full width. On a line it
@@ -918,8 +993,8 @@
 @utility keep-touch-size {
   @media (pointer: fine) {
     --control-height: 2.75rem;
-    --control-pad: 1rem;
-    --control-gap: 0.5rem;
+    --control-pad: min(1rem, 16px);
+    --control-gap: min(0.5rem, 8px);
     --control-text: 0.9375rem;
     --field-text: 0.9375rem;
   }

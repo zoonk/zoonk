@@ -71,7 +71,14 @@ export function QuestionActions(props: React.ComponentProps<typeof TaskActions>)
     () => row.current?.querySelector<HTMLElement>("[data-enter]") ?? null,
   );
 
-  return <TaskActions data-slot="question-actions" ref={row} {...props} />;
+  return (
+    <TaskActions
+      data-slot="question-actions"
+      ref={row}
+      {...props}
+      className={cn("question-controls", props.className)}
+    />
+  );
 }
 
 /**
@@ -113,11 +120,7 @@ export function QuestionSecondAction({
 }: Omit<React.ComponentProps<typeof Button>, "size" | "variant">) {
   return (
     <Button
-      className={cn(
-        "max-w-full shrink-0 max-lg:px-4",
-        "[@media(width<20em)]:h-auto [@media(width<20em)]:min-h-11 [@media(width<20em)]:shrink [@media(width<20em)]:py-2 [@media(width<20em)]:whitespace-normal",
-        className,
-      )}
+      className={cn("max-lg:px-4", className)}
       data-slot="question-second-action"
       size="xl"
       variant="outline"

@@ -29,7 +29,7 @@ export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export const TASK_HEADER_BAR_CLASS =
-  "flex w-full items-center gap-2 px-[16px] py-2 lg:px-frame xl:py-3";
+  "task-header-row flex w-full items-center gap-2 px-[16px] py-2 lg:px-frame xl:py-3";
 
 /** The title leaves each side the close button's room, so the two sides stay equal around it. */
 export const TASK_HEADER_MIDDLE_CLASS =
@@ -43,7 +43,7 @@ export const TASK_HEADER_MIDDLE_CLASS =
 export const TASK_HEADER_SIDE_CLASS = {
   end: "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-end self-start *:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
   start:
-    "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-start self-start *:-my-1 [&_[data-slot=task-close]]:-translate-x-0.5 rtl:[&_[data-slot=task-close]]:translate-x-0.5",
+    "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-start self-start *:-my-1 [&_[data-slot=task-close]]:-translate-x-[min(0.125rem,2px)] rtl:[&_[data-slot=task-close]]:translate-x-[min(0.125rem,2px)]",
 } as const;
 
 /**
@@ -80,7 +80,7 @@ export const TASK_BACK_ACTION_CLASS = "size-11 shrink-0 lg:mr-auto";
 export type TaskAsideWidth = "default" | "half";
 
 const ASIDE_WIDTH_CLASS: Record<TaskAsideWidth, string> = {
-  default: "lg:[--task-aside:18.75rem] xl:[--task-aside:20rem]",
+  default: "lg:[--task-aside:min(18.75rem,40vw)] xl:[--task-aside:min(20rem,40vw)]",
   half: "lg:[--task-aside:min(40rem,50%)]",
 };
 
@@ -161,7 +161,7 @@ export function TaskAside({
     <aside
       aria-label={label}
       className={cn(
-        "bg-background with-aside:flex with-aside:flex-col with-aside:pb-(--task-aside-bottom) hidden",
+        "task-aside bg-background with-aside:flex with-aside:flex-col with-aside:pb-(--task-aside-bottom) @container/task-aside hidden",
         TASK_ASIDE_RAIL_CLASS,
       )}
       data-slot="task-aside"

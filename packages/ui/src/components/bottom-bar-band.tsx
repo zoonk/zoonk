@@ -40,13 +40,13 @@ const BAND_COLUMN_CLASS = cn(
  */
 const BAND_SCROLL_CLASS = cn(
   BAND_COLUMN_CLASS,
-  "@[70rem]/bottom-bar:py-frame supports-[animation-timeline:scroll()]:scroll-fade-b max-h-[max(4rem,min(50dvh,var(--bottom-bar-band-room,50dvh)))] overflow-y-auto overscroll-contain pt-4",
+  "@[70rem]/bottom-bar:py-frame supports-[animation-timeline:scroll()]:scroll-fade-b max-h-[max(min(4rem,20dvh),min(50dvh,var(--bottom-bar-band-room,50dvh)))] overflow-y-auto overscroll-contain pt-4",
   "in-data-cramped:max-h-none in-data-cramped:overflow-visible in-data-cramped:mask-none",
 );
 
 const BAND_FRAME_CLASS = cn(
   "min-h-0 overflow-y-clip",
-  "in-data-cramped:supports-[animation-timeline:scroll()]:scroll-fade-b in-data-cramped:max-h-[max(4rem,var(--bottom-bar-band-room))] in-data-cramped:overflow-y-auto in-data-cramped:overscroll-contain",
+  "in-data-cramped:supports-[animation-timeline:scroll()]:scroll-fade-b in-data-cramped:max-h-[max(min(4rem,20dvh),var(--bottom-bar-band-room))] in-data-cramped:overflow-y-auto in-data-cramped:overscroll-contain",
 );
 
 /** The band's words keep at least their first lines: the verdict's own line and a little more. */
@@ -281,7 +281,7 @@ export function BottomBarBandHost({ arrives, band }: { arrives: boolean; band: R
   return (
     <div
       className={cn(
-        "pointer-events-none z-10 col-start-1 row-start-1 grid grid-rows-[1fr] empty:hidden",
+        "pointer-events-none z-10 col-start-1 row-start-1 grid grid-cols-1 grid-rows-[1fr] empty:hidden",
         (arrives || placed?.arrives) && BAND_RISE_CLASS,
       )}
       data-slot="bottom-bar-band"

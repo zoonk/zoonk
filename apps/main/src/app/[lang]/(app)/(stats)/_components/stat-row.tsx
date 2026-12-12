@@ -11,7 +11,7 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** Narrower in a phone's narrow row, so the drawing stays on its title's line beside the value. */
-const DRAWING_CLASS = "w-20 shrink-0 @max-2xs:w-14";
+const DRAWING_CLASS = "w-20 shrink-0 @max-2xs:w-14 stacked:min-w-0 stacked:shrink";
 
 /**
  * A stat on Statistics: its mark, its name, its fact drawn small, and its value, opening its page.
@@ -39,9 +39,11 @@ export function StatRow({
         <ListRowContent>
           <ListRowTitle>{title}</ListRowTitle>
         </ListRowContent>
-        <ListRowTrailing className="grow justify-end gap-3">
+        <ListRowTrailing className="stacked:w-full stacked:justify-start grow justify-end gap-3">
           {children}
-          <span className="text-foreground w-12 text-end font-medium">{value}</span>
+          <span className="text-foreground stacked:w-auto stacked:shrink-0 w-12 text-end font-medium">
+            {value}
+          </span>
         </ListRowTrailing>
       </ListRowBody>
     </>
