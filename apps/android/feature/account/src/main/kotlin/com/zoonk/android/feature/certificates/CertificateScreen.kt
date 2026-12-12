@@ -309,40 +309,37 @@ private fun OwnerActions(
         }
 
         else -> {
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CertificateActionLayout(modifier) {
                 Button(
                     onClick = { actions.share(certificate, fileName, caption) },
-                    modifier = Modifier.fillMaxWidth(),
                     enabled = actions.busy == null,
                     busy = actions.busy == CertificateAction.Share,
+                    leadingIcon = { ButtonIcon(R.drawable.ic_share) },
                     size = ButtonSize.Large,
                 ) {
                     ActionText(stringResource(R.string.certificates_share))
                 }
-                SideBySideOrStacked {
-                    OutlinedButton(
-                        onClick = { actions.print(certificate, fileName) },
-                        enabled = actions.busy == null,
-                        busy = actions.busy == CertificateAction.Print,
-                        leadingIcon = { ButtonIcon(R.drawable.ic_print) },
-                        size = ButtonSize.Large,
-                    ) {
-                        ActionText(stringResource(R.string.certificates_print))
-                    }
-                    OutlinedButton(
-                        onClick = { actions.download(certificate, fileName) },
-                        enabled = actions.busy == null,
-                        busy = actions.busy == CertificateAction.Download,
-                        leadingIcon = { ButtonIcon(R.drawable.ic_download) },
-                        size = ButtonSize.Large,
-                    ) {
-                        ActionText(stringResource(R.string.certificates_download))
-                    }
+                OutlinedButton(
+                    onClick = { actions.print(certificate, fileName) },
+                    enabled = actions.busy == null,
+                    busy = actions.busy == CertificateAction.Print,
+                    leadingIcon = { ButtonIcon(R.drawable.ic_print) },
+                    size = ButtonSize.Large,
+                ) {
+                    ActionText(stringResource(R.string.certificates_print))
+                }
+                OutlinedButton(
+                    onClick = { actions.download(certificate, fileName) },
+                    enabled = actions.busy == null,
+                    busy = actions.busy == CertificateAction.Download,
+                    leadingIcon = { ButtonIcon(R.drawable.ic_download) },
+                    size = ButtonSize.Large,
+                ) {
+                    ActionText(stringResource(R.string.certificates_download))
                 }
                 OutlinedButton(
                     onClick = onAddToLinkedIn,
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = { ButtonIcon(R.drawable.ic_north_east) },
+                    leadingIcon = { ButtonIcon(R.drawable.ic_brand_linkedin) },
                     size = ButtonSize.Large,
                 ) {
                     ActionText(stringResource(R.string.certificates_add_to_linkedin))
@@ -355,29 +352,46 @@ private fun OwnerActions(
 @Composable
 private fun ActionText(text: String) = Text(text, textAlign = TextAlign.Center)
 
-/**
- * Main's two columns for Print and Download, one under the other when either's words need more than
- * half the width, so a long word (German's "Herunterladen") or a large font never cuts them.
- */
 @Composable
-private fun SideBySideOrStacked(content: @Composable () -> Unit) {
-    Layout(content) { buttons, constraints ->
+private fun CertificateActionLayout(
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(content, modifier) { buttons, constraints ->
         val gap = 8.dp.roundToPx()
-        val half = (constraints.maxWidth - gap) / 2
-        val sideBySide = buttons.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half }
-        val width = if (sideBySide) half else constraints.maxWidth
-        val placed = buttons.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
-        val height = if (sideBySide) placed.maxOf { it.height } else placed.sumOf { it.height } + gap * (placed.size - 1)
-
-        layout(constraints.maxWidth, height) {
-            var y = 0
-            placed.forEachIndexed { index, button ->
-                if (sideBySide) {
-                    button.placeRelative(index * (width + gap), 0)
-                } else {
-                    button.placeRelative(0, y)
-                    y += button.height + gap
+        val width = constraints.maxWidth
+        val half = (width - gap) / 2
+        val (share, print, download, linkedIn) = buttons
+        val files = listOf(print, download)
+        val natural = buttons.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val rows =
+            when {
+                natural.sum() + gap * (buttons.size - 1) <= width -> {
+                    listOf(buttons.zip(natural) { button, size -> button.measure(Constraints.fixedWidth(size)) })
                 }
+
+                files.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half } -> {
+                    listOf(
+                        listOf(share.measure(Constraints.fixedWidth(width))),
+                        files.map { it.measure(Constraints.fixedWidth(half)) },
+                        listOf(linkedIn.measure(Constraints.fixedWidth(width))),
+                    )
+                }
+
+                else -> {
+                    buttons.map { listOf(it.measure(Constraints.fixedWidth(width))) }
+                }
+            }
+        val height = rows.sumOf { row -> row.maxOf { it.height } } + gap * (rows.size - 1)
+        layout(width, height) {
+            var y = 0
+            for (row in rows) {
+                var x = 0
+                for (button in row) {
+                    button.placeRelative(x, y)
+                    x += button.width + gap
+                }
+                y += row.maxOf { it.height } + gap
             }
         }
     }

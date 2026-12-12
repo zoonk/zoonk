@@ -222,7 +222,10 @@ private struct CertificateDetail: View {
         Text(
           "Add to LinkedIn", tableName: "Certificates")
       } icon: {
-        Image(systemName: "arrow.up.right")
+        Image("Brands/linkedin")
+          .resizable()
+          .scaledToFit()
+          .frame(width: 18, height: 18)
       }
     }
   }
