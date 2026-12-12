@@ -1,39 +1,14 @@
 import { randomInt } from "node:crypto";
-import { createServer } from "node:net";
-import { RouteConflictError, RouteStore, parsePort } from "portless";
+import { RouteConflictError, RouteStore, isPortFree, parsePort } from "portless";
 
 /**
  * The app binds one loopback address (`localhost` is `::1` on macOS) and Portless dials both, so a
  * process the OS gives an ephemeral port (49152+, 32768+ on Linux) can take the other and get the
- * app's traffic. Stay below those ranges and apart from E2E's 41000–48999.
+ * app's traffic. Stay below those ranges and apart from E2E's 41000–48999, free on every address.
  */
 const FIRST_PORT = 20_000;
 const LAST_PORT = 29_999;
 const PORT_ATTEMPTS = 50;
-const ADDRESSES = ["127.0.0.1", "::1", "0.0.0.0", "::"];
-
-function isFreeOn({ address, port }: { address: string; port: number }) {
-  return new Promise<boolean>((resolve) => {
-    const server = createServer();
-
-    server.once("error", (error: NodeJS.ErrnoException) => {
-      resolve(error.code === "EADDRNOTAVAIL" || error.code === "EAFNOSUPPORT");
-    });
-
-    server.listen(port, address, () => server.close(() => resolve(true)));
-  });
-}
-
-async function isPortFree(port: number) {
-  for (const address of ADDRESSES) {
-    // oxlint-disable-next-line no-await-in-loop -- one address at a time, or the probes collide
-    if (!(await isFreeOn({ address, port }))) {
-      return false;
-    }
-  }
-
-  return true;
-}
 
 /**
  * Until the app binds, another checkout can pick the same port. Use Portless's atomic route-name
