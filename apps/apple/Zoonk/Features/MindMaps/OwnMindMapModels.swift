@@ -149,19 +149,21 @@ struct MindMapContent: Equatable, Sendable {
   init(title: String, outline: ChapterMindMap.Outline?, image: ChapterMindMap.Image?) {
     self.title = title
     self.outline = outline
-    picture = image.flatMap { image in
-      URL(string: image.url).map {
-        Picture(
-          url: $0, thumbnail: image.thumbnailUrl.flatMap(URL.init(string:)), width: image.width,
-          height: image.height)
-      }
-    }
+    picture = image?.picture
   }
 
   init(title: String, outline: ChapterMindMap.Outline?, picture: Picture?) {
     self.title = title
     self.outline = outline
     self.picture = picture
+  }
+}
+
+extension ChapterMindMap.Image {
+  var picture: MindMapContent.Picture? {
+    guard let url = URL(string: url) else { return nil }
+    return .init(
+      url: url, thumbnail: thumbnailUrl.flatMap(URL.init(string:)), width: width, height: height)
   }
 }
 

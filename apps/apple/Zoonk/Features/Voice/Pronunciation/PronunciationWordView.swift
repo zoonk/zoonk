@@ -104,8 +104,6 @@ enum ListenPace {
   case slow
 }
 
-/// One sentence's sound for its screen: the buttons under the sentence and the bar's replay are
-/// the same clip, so each shows what another started.
 struct SentenceListen {
   let sentence: PronunciationRound.Sentence
   let language: String
@@ -133,34 +131,6 @@ struct SentenceListen {
         owner: owner,
         fallback: (text, language))
     }
-  }
-}
-
-/// The sentence again from the bar, beside Record, where the thumb already is.
-struct SentenceReplayButton: View {
-  @Environment(VoiceServices.self) private var voice
-
-  let listen: SentenceListen
-
-  var body: some View {
-    Button {
-      listen.press(.normal, player: voice.player)
-    } label: {
-      Label {
-        Text("Hear the sentence again", tableName: "Voice")
-      } icon: {
-        ListenIcon(
-          value: .normal, pace: listen.pace.wrappedValue,
-          state: voice.player.state(for: listen.owner)
-        ) {
-          Image(systemName: "speaker.wave.2")
-        }
-      }
-      .labelStyle(.iconOnly)
-    }
-    .buttonStyle(.outline.icon)
-    .controlSize(.large)
-    .containerValue(\.isBarReplay, true)
   }
 }
 

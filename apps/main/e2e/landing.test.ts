@@ -113,7 +113,7 @@ async function pickMockExams(page: Page) {
       .click();
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "The real exam, before the real exam." }),
+      page.getByRole("heading", { level: 1, name: "Practice at exam pace." }),
     ).toBeVisible();
   });
 }

@@ -167,7 +167,7 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
     questions: [
       {
         answer: t(
-          "No. It's AI, answering from your lesson, your answer and your plan. AI can make mistakes. See one? Tell us and we'll look into it.",
+          "No. Your personal tutor is the AI study buddy you choose in the app. It uses your lesson, your answer and your plan to help you. AI can make mistakes.",
         ),
         id: "person",
         question: t("Is it a real person?"),

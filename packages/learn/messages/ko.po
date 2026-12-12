@@ -3112,6 +3112,7 @@ msgstr "{count, plural, =1 {계획에 따라 레슨마다 에세이를 연습하
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mind-maps/mind-map-row.tsx
+#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "열기"
@@ -5623,6 +5624,7 @@ msgid "Check that a microphone is connected and no other app is using it, or do 
 msgstr "마이크가 연결되어 있고 다른 앱에서 사용 중이지 않은지 확인해 보세요. 글을 입력해 대화할 수도 있어요."
 
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "LonDf3"
 msgid "We can't use your microphone"
 msgstr "마이크를 사용할 수 없어요"
@@ -6819,11 +6821,6 @@ msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "문장 전체를 듣지 못했어요. 다시 시도해 보세요."
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "5wuUzr"
-msgid "We can't use your microphone, so skip this sentence."
-msgstr "마이크를 사용할 수 없어요. 이 문장은 건너뛰어 보세요."
-
 #. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "JpnnKo"
@@ -6860,11 +6857,6 @@ msgstr "듣기"
 msgctxt "BvZ66J"
 msgid "Slowly"
 msgstr "느리게"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "ZuxJ26"
-msgid "Hear the sentence again"
-msgstr "문장 다시 듣기"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"

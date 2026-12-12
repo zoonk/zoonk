@@ -1,4 +1,4 @@
-import { replaceEmDashes } from "@zoonk/utils/string";
+import { ITEM_NUMBER, replaceEmDashes } from "@zoonk/utils/string";
 
 /** `asks` is what a written section asks, so a name that only numbers the section can say it. */
 export type ExamWordLine = { kind: string; text: string; asks?: readonly string[] };
@@ -24,6 +24,13 @@ function listNumbers(text: string): string[] {
   return text.match(NUMBER_PATTERN) ?? [];
 }
 
+/**
+ * A whole number up to ten that a line may spell as a word ("двумя экспертами") and a translation
+ * write as a digit, as Japanese and Korean count ("2人の採点者"). Never part of a decimal or a
+ * larger number, so "27.5" for a line's "27" still adds a number.
+ */
+const COUNTED_WORD = /(?<![\d.,])(?:10|[1-9])(?![\d]|[.,]\d)/gu;
+
 /** What a translation lost of a line's numbers, and what it added: each must be empty. */
 function compareNumbers({ line, translation }: { line: string; translation: string }) {
   const added = listNumbers(translation);
@@ -38,6 +45,14 @@ function compareNumbers({ line, translation }: { line: string; translation: stri
     added.splice(index, 1);
     return false;
   });
+
+  for (const counted of translation.match(COUNTED_WORD) ?? []) {
+    const index = added.indexOf(counted);
+
+    if (index !== -1) {
+      added.splice(index, 1);
+    }
+  }
 
   return { added, lost };
 }
@@ -60,14 +75,20 @@ function listScripts(language: string | null): string[] {
   return [...(SCRIPT_SETS[script] ?? [script])];
 }
 
-function readsInScripts({ scripts, text }: { scripts: readonly string[]; text: string }): boolean {
-  const patterns = ["Latn", "Zyyy", "Zinh", ...scripts].map(
-    (script) => new RegExp(`\\p{Script=${script}}`, "u"),
-  );
+/**
+ * Formulas name quantities with Greek and Cyrillic letters in every language: a lone one («А/В», Fл,
+ * Ф, ν) or a pair of Greek letters (ΔΦ/Δt, 4πε₀) is a symbol, and a longer run is a word.
+ */
+const SYMBOL = /^(?:[\p{Script=Greek}\p{Script=Cyrillic}]|\p{Script=Greek}{2})$/u;
 
-  return (text.match(/\p{L}/gu) ?? []).every((letter) =>
-    patterns.some((pattern) => pattern.test(letter)),
-  );
+function readsInScripts({ scripts, text }: { scripts: readonly string[]; text: string }): boolean {
+  const scriptClass = ["Latn", "Zyyy", "Zinh", ...scripts]
+    .map((script) => `\\p{Script=${script}}`)
+    .join("");
+
+  const foreign = new RegExp(`(?:(?![${scriptClass}])\\p{L})+`, "gu");
+
+  return (text.match(foreign) ?? []).every((run) => SYMBOL.test(run));
 }
 
 /** A line with words in it, not an acronym or a code, which reads the same in no two languages. */
@@ -116,9 +137,10 @@ function findWordedLineProblems({
 
 /**
  * What makes an exam's wording unusable whoever wrote it: a rule whose numbers changed, letters of
- * an alphabet the learner's language doesn't use (beyond Latin acronyms and, on a certificate, the
- * tested language's official words), or a batch copied back unchanged. Lines are named by their
- * position in `lines`, never by text: a notice read from a learner's own files is private.
+ * an alphabet the learner's language doesn't use (beyond Latin acronyms, a formula's symbols and,
+ * on a certificate, the tested language's official words), or a batch copied back unchanged. Lines
+ * are named by their position in `lines`, never by text: a notice read from a learner's own files
+ * is private.
  */
 export function findExamWordingProblems({
   language,
@@ -136,6 +158,15 @@ export function findExamWordingProblems({
     lines: lines.map((line, index) => ({ ...line, number: index + 1 })),
     testedLanguage,
   });
+}
+
+/** A topic's syllabus number ("3.2.3 ") is how a learner finds it in the codifier, so it stays. */
+function keepItemNumber({ line, translation }: { line: ExamWordLine; translation: string }) {
+  const itemNumber = line.kind === "topic" ? ITEM_NUMBER.exec(line.text)?.[0].trim() : undefined;
+
+  return itemNumber && translation && !translation.includes(itemNumber)
+    ? `${itemNumber} ${translation}`
+    : translation;
 }
 
 function cleanTranslation(text: string): string {
@@ -199,7 +230,10 @@ export function readExamWordTranslations({
 
   const read = lines.map((line, index) => {
     const number = index + 1;
-    const written = (byId.get(number) ?? []).map((entry) => cleanTranslation(entry.text));
+
+    const written = (byId.get(number) ?? []).map((entry) =>
+      keepItemNumber({ line, translation: cleanTranslation(entry.text) }),
+    );
 
     return { line, number, problem: findLineProblem({ number, written }), translation: written[0] };
   });

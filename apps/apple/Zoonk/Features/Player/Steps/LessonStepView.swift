@@ -456,6 +456,7 @@ struct LessonAnswerField: View {
         TextField(text: text, selection: selection, prompt: prompt.fieldPrompt()) {
           label ?? prompt
         }
+        .accessibilityLabel(label ?? prompt)
         .keyboardType(.numbersAndPunctuation)
         .onSubmit(submit)
       }

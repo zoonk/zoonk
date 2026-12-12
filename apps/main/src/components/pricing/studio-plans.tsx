@@ -78,7 +78,7 @@ async function FreePlate({ currency }: { currency: string | null }) {
         <PlanNextStep
           render={(reader) => (
             <>
-              <PageStartMark />
+              {reader.status !== "visitor" && <PageStartMark />}
               <FreePlanAction viewerState={reader} />
 
               {(reader.status === "visitor" || reader.status === "guest") && (
@@ -205,6 +205,7 @@ async function PlusPlate({
           render={(reader) => (
             <>
               <PlusAction
+                visitorVariant="outline"
                 billingSwitch={BILLING_SWITCH}
                 hasChoice={hasChoice}
                 viewerState={reader}

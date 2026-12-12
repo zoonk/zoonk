@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DOUBLE_TAP_SCALE,
   FIT,
@@ -40,7 +40,7 @@ function fromCenter({ element, point }: { element: HTMLElement; point: Point }):
   return { x: point.x - box.left - box.width / 2, y: point.y - box.top - box.height / 2 };
 }
 
-export function usePanZoom({ active }: { active: boolean }) {
+export function usePanZoom() {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [frame, setFrame] = useState<Frame>({ height: 0, width: 0 });
   const [view, setView] = useState<PanZoom>(FIT);
@@ -164,7 +164,11 @@ export function usePanZoom({ active }: { active: boolean }) {
     );
   };
 
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
     const arrow = ARROWS[event.key];
 
     if (arrow) {
@@ -177,16 +181,7 @@ export function usePanZoom({ active }: { active: boolean }) {
     } else if (event.key === "0") {
       setView(FIT);
     }
-  });
-
-  useEffect(() => {
-    if (!active) {
-      return;
-    }
-
-    globalThis.addEventListener("keydown", onKeyDown);
-    return () => globalThis.removeEventListener("keydown", onKeyDown);
-  }, [active]);
+  };
 
   return {
     fit: () => setView(FIT),
@@ -199,6 +194,7 @@ export function usePanZoom({ active }: { active: boolean }) {
       onPointerUp: onPointerEnd,
       ref: setElement,
     },
+    onKeyDown,
     view: clampPanZoom({ frame, view }),
     zoomIn: () => zoomBy(ZOOM_STEP),
     zoomOut: () => zoomBy(1 / ZOOM_STEP),

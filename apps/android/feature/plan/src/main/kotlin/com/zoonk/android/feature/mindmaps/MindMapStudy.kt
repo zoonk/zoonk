@@ -94,6 +94,7 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalMindMaps
 import com.zoonk.api.models.LessonMindMap
+import com.zoonk.api.models.MindMapImage
 import com.zoonk.api.models.SavedMindMapKind
 import com.zoonk.api.models.StudyBlockMapsInner
 import kotlinx.coroutines.flow.first
@@ -703,7 +704,7 @@ private fun ChapterSlide(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(Modifier.weight(1f, fill = false)) { ZoomablePicture(map, image.url, onZoom) }
+                        Box(Modifier.weight(1f, fill = false)) { ZoomablePicture(map, image, onZoom) }
                         Text(
                             stringResource(R.string.mindmaps_zoom_hint),
                             Modifier.clearAndSetSemantics {},
@@ -741,14 +742,15 @@ private fun ShownAsSwitch(
 @Composable
 private fun ZoomablePicture(
     map: ViewedMap,
-    url: String,
+    image: MindMapImage,
     onZoom: () -> Unit,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.lg)
     // The words aren't on screen beside the picture, so TalkBack reads them with it.
     val alt = mindMapDescription(map.outline, map.title)
     MapPicture(
-        url = url,
+        url = image.url,
+        thumbnailUrl = image.thumbnailUrl,
         contentDescription = null,
         // A square as wide as it can be, unless the page's height stops it first.
         modifier =

@@ -89,10 +89,12 @@ export async function PlusAction({
   billingSwitch,
   hasChoice,
   viewerState,
+  visitorVariant = "default",
 }: {
   billingSwitch: string;
   hasChoice: boolean;
   viewerState: PlusViewerState;
+  visitorVariant?: "default" | "outline";
 }) {
   const t = await getExtracted();
 
@@ -117,7 +119,13 @@ export async function PlusAction({
   return (
     <PlusLoginLink
       billingSwitch={billingSwitch}
-      className={cn(buttonVariants({ size: "lg" }), PLUS_CTA_CLASS)}
+      className={cn(
+        buttonVariants({
+          size: "lg",
+          variant: viewerState.status === "visitor" ? visitorVariant : "default",
+        }),
+        PLUS_CTA_CLASS,
+      )}
       hasChoice={hasChoice}
     />
   );

@@ -78,7 +78,6 @@ export function GoalForm({
 
   return (
     <div className="st-bar" key={reset.key}>
-      <PageStartMark />
       <GoalField
         action={action}
         aria-busy={sending}
@@ -149,6 +148,7 @@ export function GoalForm({
         </div>
 
         <GoalFieldSubmit busy={sending} className="st-bar-go" data-action-name="build-plan">
+          <PageStartMark />
           {t("Build my plan")}
         </GoalFieldSubmit>
       </GoalField>

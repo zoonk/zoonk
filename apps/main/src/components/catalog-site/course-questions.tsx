@@ -1,6 +1,7 @@
 import {
   getAiLessonsQuestion,
   getFreeQuestion,
+  getMockScoreQuestion,
 } from "@/components/marketing/pages/shared-questions";
 import { JsonLd } from "@/components/public/json-ld";
 import {
@@ -82,17 +83,7 @@ async function getQuestions({
   const length = await getLengthQuestion({ lessonCount, totalMinutes });
 
   if (kind === "exam") {
-    return [
-      {
-        answer: t(
-          "No. It's our estimate from your answers on a practice exam, shown as a range. It tells you where you stand and what to study next, and it isn't an official score.",
-        ),
-        id: "score",
-        question: t("Is the estimated score my real score?"),
-      },
-      length,
-      aiLessons,
-    ];
+    return [await getMockScoreQuestion(), length, aiLessons];
   }
 
   if (kind === "language") {
