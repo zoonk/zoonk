@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -183,6 +184,11 @@ final class QuestionBlockRunTests: XCTestCase {
   }
 }
 
+@MainActor @Observable
+private final class NumericDraft {
+  var answer: PracticeAnswer?
+}
+
 final class PracticeModelTests: XCTestCase {
   func testAnswersEncodeInTheAPIShape() throws {
     let encoder = JSONEncoder()
@@ -258,11 +264,43 @@ final class PracticeModelTests: XCTestCase {
     XCTAssertEqual(checked.barAnswer?.said, "0,00006 N")
   }
 
+  @MainActor
+  func testTypingBeforeTheCurrencyRedrawKeepsTheAmountAndCaret() async throws {
+    try XCTSkipIf(ProcessInfo.processInfo.isMacCatalystApp, "Exercises native iOS text input.")
+
+    @Bindable var draft = NumericDraft()
+    let window = try show(
+      NumericItemView(
+        entry: .init(kind: .decimals, places: 3, locale: "pt_BR"),
+        unit: .init(position: .prefix, symbol: "R$"), mark: nil, isLocked: false,
+        draft: $draft.answer, onSubmit: { _ in }))
+    try await waitForTestCondition {
+      self.requestViews(UITextField.self, in: window).first?.isFirstResponder == true
+    }
+    let field = try XCTUnwrap(requestViews(UITextField.self, in: window).first)
+
+    for key in "-1,234" {
+      field.insertText(String(key))
+    }
+
+    try await waitForTestCondition { field.text == "−R$\u{00A0}1,234" }
+    XCTAssertTrue(field.isFirstResponder)
+    XCTAssertEqual(draft.answer?.complete, .number(-1.234))
+
+    field.selectAll(nil)
+    field.insertText("-7,234")
+    try await waitForTestCondition { field.text == "−R$\u{00A0}7,234" }
+    field.deleteBackward()
+    XCTAssertEqual(draft.answer?.complete, .number(-7.23))
+  }
+
   func testCurrencyStaysOutOfTheValueThroughEdits() {
     let locale = Locale(identifier: "pt_BR")
     let amount = NumericFieldText("-80", prefix: "R$", locale: locale)
     XCTAssertEqual(amount.displayed, "−R$\u{00A0}80")
     XCTAssertEqual(parseLocalizedNumber(amount.read(amount.displayed), locale: locale), -80)
+    XCTAssertEqual(amount.read("−R$80"), "80")
+    XCTAssertEqual(amount.read("−R7$\u{00A0}80"), "-780")
     let sign = NumericFieldText("-", prefix: "R$", locale: locale)
     XCTAssertEqual(sign.read(String(sign.displayed.dropLast())), "")
   }

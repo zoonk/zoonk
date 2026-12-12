@@ -575,6 +575,7 @@ private var answerPlaceholder: String {
 }
 
 struct NumericItemView: View {
+  private var editor = NumericFieldEditor()
   let entry: PracticeNumericEntry?
   let unit: PracticeNumericUnit?
   let mark: AnswerOptionResult?
@@ -596,7 +597,7 @@ struct NumericItemView: View {
         }
 
         TextField(
-          text: Binding(get: { text.displayed }, set: { type(text.read($0)) }),
+          text: editor.binding(text, onChange: type), selection: editor.$selection,
           prompt: Text(answerPlaceholder).fieldPrompt()
         ) {
           Text(answerPlaceholder)

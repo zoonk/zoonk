@@ -166,6 +166,7 @@ struct ActivityDataNote: View {
 /// The field keeps what the learner typed ("0," on the way to "0,17") and answers with the number it
 /// reads.
 private struct NumericAnswerField: View {
+  private var editor = NumericFieldEditor()
   @ActivityState("typedNumber") private var typed: String? = nil
   @FocusState private var isFocused: Bool
 
@@ -193,7 +194,7 @@ private struct NumericAnswerField: View {
       let example = Text(
         "Your answer", tableName: "Player")
       TextField(
-        text: Binding(get: { text.displayed }, set: { type(text.read($0)) }),
+        text: editor.binding(text, onChange: type), selection: editor.$selection,
         prompt: example.fieldPrompt()
       ) { example }
       .accessibilityLabel(Text(verbatim: LessonRichText.spoken(question)))
