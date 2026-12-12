@@ -21,6 +21,7 @@ struct MissionsRow: View {
       isOpen: $isOpen, onDismiss: onDismiss
     ) {
       MissionsFace(missions: missions, size: 20)
+        .frame(width: MarkColumnMetrics.width)
     } trailing: {
       Text("\(done) of \(missions.count)", tableName: "DesignSystem")
     } content: {

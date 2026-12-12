@@ -10,45 +10,50 @@ struct BuddyArt: CharacterArt {
 
   /// Growth scales around the feet so a buddy always stands on the same ground line.
   private static let ground = CGPoint(x: 60, y: 116)
-  private static let faceSide = 96.0
-  private static let faceTop = 4.0
 
   var viewBox: CGRect {
     switch crop {
     case .whole: return CGRect(x: 0, y: 0, width: 120, height: 120)
     case .ink: return Self.ink(kind: look.kind, stage: look.stage)
-    case .face: break
+    case .face:
+      switch look.kind {
+      case .beep: return CGRect(x: 7, y: -5.5, width: 106, height: 106)
+      case .noodle: return CGRect(x: 10, y: 9.6, width: 100, height: 100)
+      case .otto: return CGRect(x: 14, y: 8, width: 92, height: 92)
+      case .zu, .unrecognized: return CGRect(x: 13.5, y: -1.75, width: 93, height: 93)
+      }
     }
-
-    let size = Self.faceSide * look.stage.scale
-    let faceCenter = Self.faceTop + Self.faceSide / 2
-    let centerY = Self.ground.y - (Self.ground.y - faceCenter) * look.stage.scale
-    return CGRect(x: Self.ground.x - size / 2, y: centerY - size / 2, width: size, height: size)
   }
 
-  var overflow: CGFloat { crop == .whole ? 0.25 : 0 }
+  var overflow: CGFloat { crop == .face ? 0 : 0.25 }
 
-  /// Each kind's and stage's drawn outline over every face, pair of glasses and Energy, with 2
-  /// units clear: main's `BODY_INK`, which measuring these drawings matches. A new buddy, a stage
-  /// or anything worn means measuring again.
+  /// Main's body outline. The glow and glasses can draw past it without moving the figure.
   private static func ink(kind: BuddyKind, stage: BuddyStage) -> CGRect {
-    let box: (Double, Double, Double, Double) =
+    let halfWidth: Double =
+      switch kind {
+      case .beep: 50.5
+      case .noodle: 50.4
+      case .otto: 48.6
+      case .zu, .unrecognized: 42
+      }
+    let (top, height): (Double, Double) =
       switch (kind, stage) {
-      case (.beep, .adult): (7, -16, 108, 137.5)
-      case (.beep, .young): (15, 3, 92.5, 118)
-      case (.beep, .baby): (22, 23, 77.5, 97.5)
-      case (.noodle, .adult): (7, 6, 108, 114)
-      case (.noodle, .young): (15, 22, 92.5, 97.5)
-      case (.noodle, .baby): (22.5, 38, 77, 81)
-      case (.otto, .adult): (9, 6, 106, 116)
-      case (.otto, .young): (16.5, 22, 91, 99)
-      case (.otto, .baby): (24, 38, 75.5, 83)
-      case (.zu, .adult), (.unrecognized, .adult): (7, -18, 108, 139)
-      case (.zu, .young), (.unrecognized, .young): (15, 2, 92.5, 119)
-      case (.zu, .baby), (.unrecognized, .baby): (22.5, 22, 77, 98)
+      case (.beep, .adult): (-16, 137.5)
+      case (.beep, .young): (3, 118)
+      case (.beep, .baby): (23, 97.5)
+      case (.noodle, .adult): (6, 114)
+      case (.noodle, .young): (22, 97.5)
+      case (.noodle, .baby): (38, 81)
+      case (.otto, .adult): (6, 116)
+      case (.otto, .young): (22, 99)
+      case (.otto, .baby): (38, 83)
+      case (.zu, .adult), (.unrecognized, .adult): (-18, 139)
+      case (.zu, .young), (.unrecognized, .young): (2, 119)
+      case (.zu, .baby), (.unrecognized, .baby): (22, 98)
       }
 
-    return CGRect(x: box.0, y: box.1, width: box.2, height: box.3)
+    let radius = halfWidth * stage.scale
+    return CGRect(x: ground.x - radius, y: top, width: 2 * radius, height: height)
   }
 
   static func act(_ name: BuddyAct) -> CharacterAct<BuddyExpression> { name.act }
@@ -60,19 +65,25 @@ struct BuddyArt: CharacterArt {
 
   func draw(_ painter: ArtPainter, face: BuddyExpression) {
     var painter = painter
-
     if crop == .face {
-      painter.context.clip(to: Path(viewBox))
+      var poses = painter.poses
+      for part in [
+        CharacterPart.shadow, .feet, .armLeft, .armRight, .torso, .tentacleLeft, .tentacleRight,
+        .tentacleMiddle, .snore,
+      ] {
+        poses[part] = .hidden
+      }
+      painter = ArtPainter(context: painter.context, poses: poses)
     }
 
-    let scale = look.stage.scale
+    let scale = crop == .face ? 1 : look.stage.scale
     let grow = CGAffineTransform(translationX: Self.ground.x, y: Self.ground.y)
       .scaledBy(x: scale, y: scale)
       .translatedBy(x: -Self.ground.x, y: -Self.ground.y)
 
     painter.group(grow) { body in
       let parts = BuddyBodyArt(
-        look: look, isNapping: face == .sleepy, faceTop: crop == .face ? Self.faceTop : nil
+        look: look, isNapping: face == .sleepy, faceOnly: crop == .face
       ) { head in
         head.part(.face, pivot: CGPoint(x: 60, y: 64)) { facePainter in
           BuddyFaceArt(expression: face).draw(facePainter)
@@ -96,7 +107,7 @@ private let beltEdge = ArtPaint.color(.black)
 private struct BuddyBodyArt {
   let look: BuddyLook
   let isNapping: Bool
-  let faceTop: Double?
+  let faceOnly: Bool
   let face: (ArtPainter) -> Void
 
   private var belt: ArtPaint { .color(look.belt.color) }
@@ -111,6 +122,7 @@ private struct BuddyBodyArt {
   }
 
   private func beltPiece(_ painter: ArtPainter, _ path: Path, edge: Double, width: CGFloat = 1) {
+    guard !faceOnly else { return }
     painter.fill(path, belt)
     painter.stroke(path, beltEdge, width: width, opacity: edge)
   }
@@ -121,8 +133,7 @@ private struct BuddyBodyArt {
     guard glow > 0 else { return }
 
     let gradient = Gradient(art: (0xffb35c, 0, 0.95), (0xff8a3d, 1, 0))
-    let reach = radius * (1 + 1.5 * glow)
-    let shownRadius = faceTop.map { min(reach, y - $0) } ?? reach
+    let shownRadius = faceOnly ? radius : radius * (1 + 1.5 * glow)
     painter.fill(
       ArtShape.circle(x, y, shownRadius),
       .radial(gradient, center: CGPoint(x: 0.5, y: 0.5), radius: 0.5), opacity: glow)

@@ -5,11 +5,12 @@ import SwiftUI
 struct TutorPanel: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.legibilityWeight) private var legibilityWeight
+  @Environment(\.stacksContent) private var isStacked
   @Environment(LearnerSummaryStore.self) private var summary
   @Environment(TutorStore.self) private var tutor
 
   let scope: TutorScope
-  var quote: String?
+  var quote: LessonTutorQuote?
   var isPane = false
   /// Main's offer when the learner seems stuck: the suggestion waits in the composer.
   var draft: TutorDraft?
@@ -19,50 +20,41 @@ struct TutorPanel: View {
       thread
     } else {
       NavigationStack {
-        thread
+        sheetThread
           .navigationTitle(Text(verbatim: name))
-          .navigationSubtitle(scope.panelDescription)
           .navigationBarTitleDisplayMode(.inline)
           .sheetClose { dismiss() }
       }
       .zoonkSheet()
-      .presentationDetents([Self.opening, .large])
-      .presentationBackgroundInteraction(.enabled(upThrough: Self.opening))
+      .presentationDetents(isStacked ? [.large] : [Self.opening, .large])
+      .presentationBackgroundInteraction(isStacked ? .disabled : .enabled(upThrough: Self.opening))
       .closesOnNavigation()
     }
   }
 
-  private var title: Text {
-    Text(
-      "Ask \(name)", tableName: "Tutor")
+  @ViewBuilder private var sheetThread: some View {
+    if scope.callTopic != nil, quote == nil {
+      thread.navigationSubtitle(scope.panelDescription)
+    } else {
+      thread
+    }
   }
 
   private var thread: some View {
-    // In a sheet the suggestions open the conversation, as main's do; beside a lesson they wait by
-    // the composer, as main's side panel does.
-    TutorThreadView(scope: scope, suggestions: isPane ? nil : [], draft: draft) {
+    TutorThreadView(scope: scope, draft: draft) {
       if isPane {
-        VStack(alignment: .leading, spacing: 8) {
-          title
-            .typeStyle(.body.weight(.semibold))
-            .accessibilityAddTraits(.isHeader)
-
-          scope.panelDescription
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
+        Text(verbatim: name)
+          .typeStyle(.body.weight(.semibold))
+          .accessibilityAddTraits(.isHeader)
       }
 
       if let quote {
-        let question = LessonRichText.typeset(quote)
+        let question = LessonRichText.typeset(quote.subject)
 
-        quoteLine(question.quoted(spoken: false, legibility: legibilityWeight))
+        quoteLine(question, answer: quote.answer, spoken: false)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-          .lineLimit(3)
-          .accessibilityLabel(
-            quoteLine(question.quoted(spoken: true, legibility: legibilityWeight))
-          )
+          .accessibilityLabel(quoteLine(question, answer: quote.answer, spoken: true))
           .padding(.leading, 10)
           .overlay(alignment: .leading) {
             Rectangle()
@@ -71,30 +63,35 @@ struct TutorPanel: View {
           }
       }
 
-      if conversation.turns.isEmpty, conversation.asking == nil {
-        intro
+      if conversation.turns.isEmpty, conversation.asking == nil, !loadFailed {
+        let buddy = summary.summary.value?.buddy ?? BuddyLook()
+        let layout =
+          isPane
+          ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+          : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+
+        layout {
+          if isPane {
+            BuddyFigure(look: buddy)
+              .accessibilityHidden(true)
+          } else {
+            BuddyCharacter(look: buddy, crop: .face)
+              .frame(width: 32, height: 32)
+              .accessibilityHidden(true)
+          }
+
+          Text("\(name) is an AI study buddy and can make mistakes.", tableName: "Tutor")
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+        }
       }
     }
   }
 
-  private var intro: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      VStack(alignment: .leading, spacing: 12) {
-        BuddyFigure(look: summary.summary.value?.buddy ?? BuddyLook())
-          .accessibilityHidden(true)
-
-        Text("\(name) is an AI study buddy and can make mistakes.", tableName: "Tutor")
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-      }
-
-      if !isPane {
-        TutorSuggestionChips(conversation: conversation, suggestions: scope.suggestions)
-      }
-    }
+  private var loadFailed: Bool {
+    if case .failed = conversation.thread.state { true } else { false }
   }
 
-  /// Main's sheet opens at 70% of the screen, so the welcome's suggestions show above the composer.
   private static let opening = PresentationDetent.fraction(0.7)
 
   private var conversation: TutorConversation {
@@ -105,16 +102,33 @@ struct TutorPanel: View {
     summary.buddyDisplayName
   }
 
-  private func quoteLine(_ question: Text) -> Text {
-    if scope.isAboutCheckedAnswer {
+  private func quoteLine(
+    _ subject: RichInline, answer: LessonTutorQuote.Answer?, spoken: Bool
+  ) -> Text {
+    let question = subject.quoted(spoken: spoken, legibility: legibilityWeight)
+    switch answer {
+    case .checked:
       return Text("About your answer to “\(question)”", tableName: "Tutor")
+    case .picked(let text):
+      let picked = LessonRichText.typeset(text).quoted(spoken: spoken, legibility: legibilityWeight)
+        .foregroundStyle(Color(.foreground)).fontWeight(.medium)
+      return Text(
+        "You picked \(picked) on “\(question)”", tableName: "Tutor",
+        comment: "The learner’s displayed choice followed by the lesson question or prompt.")
+    case .written(let text):
+      let written = Text(verbatim: text).foregroundStyle(Color(.foreground)).fontWeight(.medium)
+      return Text(
+        "You wrote \(written) on “\(question)”", tableName: "Tutor",
+        comment:
+          "The learner’s displayed typed or spoken answer followed by the lesson question or prompt."
+      )
+    case nil:
+      return Text(
+        "About “\(question)”", tableName: "Tutor",
+        comment:
+          "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen."
+      )
     }
-
-    return Text(
-      "About “\(question)”", tableName: "Tutor",
-      comment:
-        "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen."
-    )
   }
 }
 

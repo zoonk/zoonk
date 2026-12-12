@@ -4,7 +4,7 @@ extension LessonTutor {
   static let buddy = LessonTutor { scope, isBeside in
     AnyView(
       TutorPanel(
-        scope: TutorScope(scope), isPane: isBeside,
+        scope: TutorScope(scope), quote: scope.quote, isPane: isBeside,
         draft: scope.startingOffer.map { offer in
           TutorDraft(
             suggestion: TutorSuggestion(offer.suggestion), offer: offer.id,

@@ -101,6 +101,7 @@ extension StudyMission {
 
 struct MissionRow: View {
   @Environment(LearnerSummaryStore.self) private var learner
+  @ScaledMetric(relativeTo: .body) private var faceSize = MarkColumnMetrics.width
 
   let mission: StudyMission
   let buddyName: String
@@ -122,7 +123,11 @@ struct MissionRow: View {
     } words: {
       text
     } value: {
-      trailing
+      if justDone != nil {
+        Text("Just done", tableName: "Today", comment: "A mission the result just completed")
+          .typeStyle(.meta.weight(.medium))
+          .foregroundStyle(.successText)
+      }
     }
     .accessibilityElement(children: .combine)
     .accessibilityValue(
@@ -134,6 +139,7 @@ struct MissionRow: View {
       // Its caller ignores a second tap while it opens, so it keeps its look.
       Button(action: open) {
         row
+          .disclosureChevron(isBusy: isBusy)
       }
       .tint(.primary)
       .accessibilityBusy(isBusy)
@@ -163,20 +169,6 @@ struct MissionRow: View {
   }
 
   @ViewBuilder
-  private var trailing: some View {
-    if justDone != nil {
-      Text("Just done", tableName: "Today", comment: "A mission the result just completed")
-        .typeStyle(.meta.weight(.medium))
-        .foregroundStyle(.successText)
-    }
-
-    if opensSomewhere {
-      DisclosureChevron()
-        .coveredBySpinner(isBusy, alignment: .trailing)
-    }
-  }
-
-  @ViewBuilder
   private var mark: some View {
     if let justDone {
       StatusMark(status: .done)
@@ -184,8 +176,15 @@ struct MissionRow: View {
     } else if mission.isDone {
       StatusMark(status: .done)
     } else if mission.kind == .askBuddy {
-      let buddy = learner.summary.value?.buddy ?? BuddyLook()
-      BuddyFace(kind: buddy.kind, glasses: buddy.glasses)
+      BuddyCharacter(
+        look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face
+      )
+      .frame(width: faceSize, height: faceSize)
+      .accessibilityHidden(true)
+    } else if mission.kind == .challenge {
+      TricksterCharacter(faceOnly: true)
+        .frame(width: faceSize, height: faceSize)
+        .accessibilityHidden(true)
     } else {
       KindMark(kind: mission.kind.learnKind)
     }
