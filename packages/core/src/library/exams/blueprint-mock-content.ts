@@ -219,18 +219,10 @@ function toScoring({
   };
 }
 
-function toScale({
-  kept,
-  scale,
-}: {
-  kept: KeptFacts;
-  scale: NonNullable<Extraction["mock"]>["scoring"]["scale"];
-}): { scale: NonNullable<MockConditions["scoring"]["scale"]> } | null {
-  if (!scale || !kept.has("mock.scoring.scale") || scale.max <= scale.min) {
-    return null;
-  }
+type ReadScale = NonNullable<NonNullable<Extraction["mock"]>["scoring"]["scale"]>;
 
-  const { fromPercent, table } = scale;
+function toScoreTable({ kept, scale }: { kept: KeptFacts; scale: ReadScale }) {
+  const { table } = scale;
   const citations = kept.get("mock.scoring.scale.table");
 
   const verified =
@@ -243,6 +235,42 @@ function toScale({
         score >= scale.min && score <= scale.max && score >= (scores[index - 1] ?? scale.min),
     );
 
+  return verified ? { citations, scores: table.scores, year: table.year } : null;
+}
+
+function toScale({
+  kept,
+  scale,
+}: {
+  kept: KeptFacts;
+  scale: ReadScale | null;
+}): { scale: NonNullable<MockConditions["scoring"]["scale"]> } | null {
+  if (!scale || scale.max <= scale.min) {
+    return null;
+  }
+
+  const chart = toScoreTable({ kept, scale });
+
+  // The checked rows can establish both endpoints even if the notice never names the scale.
+  if (!kept.has("mock.scoring.scale")) {
+    if (!chart || chart.scores[0] !== scale.min || chart.scores.at(-1) !== scale.max) {
+      return null;
+    }
+
+    return {
+      scale: {
+        fromPercent: null,
+        max: scale.max,
+        min: scale.min,
+        name: null,
+        passScore: null,
+        step: null,
+        table: chart,
+      },
+    };
+  }
+
+  const { fromPercent } = scale;
   const PERCENT = 100;
 
   const landsOnScale =
@@ -253,8 +281,8 @@ function toScale({
 
   return {
     scale: {
-      fromPercent: landsOnScale && !verified ? fromPercent : null,
-      ...(verified && { table: { citations, scores: table.scores, year: table.year } }),
+      fromPercent: landsOnScale && !chart ? fromPercent : null,
+      ...(chart && { table: chart }),
       max: scale.max,
       min: scale.min,
       name: scale.name,

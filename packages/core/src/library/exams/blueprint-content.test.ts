@@ -752,6 +752,7 @@ describe("an official raw score conversion", () => {
 
   function read({
     official = true,
+    scaleSupported = true,
     supported = true,
     text = rows,
     values = scores,
@@ -784,6 +785,7 @@ describe("an official raw score conversion", () => {
 
     const supportedIds = toCitedFacts(facts)
       .map(({ id }) => id)
+      .filter((id) => scaleSupported || id !== "mock.scoring.scale")
       .filter((id) => supported || !id.endsWith(".table"));
 
     return toBlueprintContent({
@@ -802,6 +804,19 @@ describe("an official raw score conversion", () => {
       scores,
       year: 2027,
     });
+  });
+
+  it("keeps the checked chart even if the exam instructions do not confirm the passing score", () => {
+    expect(read({ scaleSupported: false })).toMatchObject({
+      max: 5,
+      min: 2,
+      passScore: null,
+      step: null,
+      table: { scores },
+    });
+
+    expect(read({ scaleSupported: false, supported: false })).toBeUndefined();
+    expect(read({ scaleSupported: false, values: [...scores.slice(0, -1), 4] })).toBeUndefined();
   });
 
   it("keeps the passing score without a stale, incomplete, decreasing, out-of-scale or unverified chart", () => {
