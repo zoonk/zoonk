@@ -885,8 +885,11 @@
   }
 }
 
-/* A narrow bar stacks: the prefix on its own line, the words wrap, the button under them. */
-@container (width < 640px) {
+/*
+ * A narrow bar stacks: the prefix on its own line, the words wrap, the button under them. Under
+ * 64rem the page's column stops at 640px, so a tablet's bar stacks like a phone's.
+ */
+@container (width <= 640px) {
   .st-bar-form {
     flex-direction: column;
     align-items: stretch;
