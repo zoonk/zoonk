@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { listOwed } from "../../_test-utils/follow-ups";
 import {
@@ -22,6 +22,7 @@ import {
   shortPlanExamGoalFixture,
   startSitting,
 } from "../_test-utils/exam-test-goal";
+import * as placementWrites from "./_utils/apply-placement";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
 import { readFocusTestRecord } from "./focus-test-state";
@@ -382,6 +383,62 @@ describe("an exam goal's Focus test", () => {
         where: { lessonKind: "focusTest", userId: user.id },
       }),
     ).resolves.toStrictEqual([{ incorrectAnswers: 3, seconds: 90 }]);
+  });
+
+  it("resumes an interrupted Stop without allowing another answer or counting time twice", async () => {
+    const { goal, user } = await examTestGoalFixture({
+      goal: PLAN_SHOWN,
+      subjects: THREE_SUBJECTS,
+    });
+
+    const first = await startSitting(goal.id);
+    const next = await answer({ goalId: goal.id, placement: first });
+    const attemptId = first.focusTest!.sitting!.id;
+    const stop = () => finishGoalPlacement({ goalId: goal.id, input: { answered: 1, attemptId } });
+
+    const interrupted = vi
+      .spyOn(placementWrites, "applyPlacement")
+      .mockRejectedValueOnce(new Error("interrupted"));
+
+    try {
+      await expect(stop()).rejects.toThrow("interrupted");
+    } finally {
+      interrupted.mockRestore();
+    }
+
+    await expect(read(goal.id)).resolves.toMatchObject({
+      focusTest: { sitting: { answered: 1, id: attemptId } },
+      next: null,
+      status: "done",
+    });
+
+    await expect(
+      answerPlacementQuestion({
+        goalId: goal.id,
+        input: { answer: DONT_KNOW, attemptId, durationMs: 5000, itemId: next.next!.itemId },
+      }),
+    ).resolves.toStrictEqual({ status: "invalidItem" });
+
+    const retries = await Promise.all([stop(), stop()]);
+
+    expect(retries.find((retry) => retry.status === "ready")).toMatchObject({
+      completion: { finish: { answered: 1, end: "stopped" }, focusTest: { sitting: null } },
+    });
+
+    expect(retries).toContainEqual({ status: "staleAttempt" });
+
+    await expect(listOwed(user.id)).resolves.toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: goal.id, kind: "prepareGoalLessons" }),
+      ]),
+    );
+
+    await expect(
+      prisma.learningEvent.findMany({
+        select: { correctAnswers: true, seconds: true },
+        where: { lessonKind: "focusTest", userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ correctAnswers: 1, seconds: 30 }]);
   });
 
   it("starts a continuation directly from an ended sitting and keeps its result", async () => {

@@ -1,32 +1,23 @@
 import { randomUUID } from "node:crypto";
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
-import { type z } from "zod";
 import { type AnalyticsEvent } from "../../../analytics/events";
 import { testEventContext, testStartRow, trackTestEvents } from "../../../analytics/test-events";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
-import {
-  getGoalsCacheTag,
-  getLearnerModelCacheTag,
-  getUserProgressCacheTag,
-} from "../../../cache/tags";
+import { getGoalsCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { loadLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { getPlanState } from "../../../plans/_utils/plan-context";
 import { type PlanState } from "../../../plans/path/plan-state";
-import { settleAnsweredActivity } from "../../../stats/_utils/settle-answered-activity";
-import { getCompletionEnergyContext } from "../../../stats/completion-energy";
 import { loadPlacementPlan } from "../../_utils/goal-skill-graph";
 import { unchanged, writeLearnerChange } from "../../_utils/write-learner-change";
 import { type SittingOffer } from "../focus-test-sitting";
 import { readFocusTestRecord } from "../focus-test-state";
-import { isPlacementSkipped, type placementFinishSchema } from "../placement-contract";
+import { isPlacementSkipped } from "../placement-contract";
 import { type OwnLevel } from "../placement-steps";
 import { changeFocusTestRecord } from "./focus-test-record";
 import { summaryInputsKey } from "./focus-test-setup";
 import { loadPlacementWithSummary } from "./load-placement-state";
-import { SITTING_ANSWER_FILTER } from "./placement-answers";
 
 /**
  * Opens the sitting the offer promised; one already open stays as it is. The first start also
@@ -120,127 +111,6 @@ export async function openTestSitting({
 
   trackTestEvents(goal, events);
   revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
-}
-
-export type ClosedSitting = {
-  answered: number;
-  dontKnow: number;
-  durationMs: number;
-  end: z.infer<typeof placementFinishSchema>["end"];
-  id: string;
-  questions: number;
-};
-
-function getSittingEnd({
-  answered,
-  focusTest,
-  questions,
-}: {
-  answered: number;
-  focusTest: Awaited<ReturnType<typeof loadPlacementWithSummary>>["focusTest"];
-  questions: number;
-}): ClosedSitting["end"] {
-  if (answered >= questions) {
-    return "question_cap";
-  }
-
-  if (focusTest?.sittingOver) {
-    return "material_exhausted";
-  }
-
-  return focusTest?.view.sitting?.hint === "manyUnknown" ? "unknown_streak" : "stopped";
-}
-
-/**
- * Closes only the observed sitting, once: on a plan the learner has seen, its time and Energy count in the
- * same write, so a repeated close counts nothing twice. Null when no sitting was open.
- */
-export async function closeTestSitting({
-  answered,
-  goal,
-  sittingId,
-  timeZone,
-}: {
-  answered?: number;
-  goal: Pick<Goal, "id" | "planRevealedAt" | "userId">;
-  sittingId: string | null;
-  timeZone: string;
-}): Promise<ClosedSitting | null> {
-  const { id: goalId, userId } = goal;
-
-  const closed = await writeLearnerChange<ClosedSitting | null>({ userId }, async (tx) => {
-    const current = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
-
-    if (!sittingId || readFocusTestRecord(current)?.sitting?.id !== sittingId) {
-      return unchanged(null);
-    }
-
-    const { focusTest } = await loadPlacementWithSummary({
-      goalId,
-      plan: await loadPlacementPlan(goalId, tx),
-      tx,
-      userId,
-    });
-
-    if (answered !== undefined && answered !== focusTest?.view.sitting?.answered) {
-      return unchanged(null);
-    }
-
-    const { before } = await changeFocusTestRecord({
-      change: (record) =>
-        record.sitting?.id === sittingId ? { ...record, sitting: null } : record,
-      goalId,
-      tx,
-    });
-
-    if (!before.sitting || before.sitting.id !== sittingId) {
-      return null;
-    }
-
-    const answers = await tx.attempt.findMany({
-      select: { answer: true, durationMs: true, isCorrect: true },
-      where: { focusTestId: before.sitting.id, ...SITTING_ANSWER_FILTER, userId },
-    });
-
-    if (goal.planRevealedAt && answers.length > 0) {
-      await settleAnsweredActivity(tx, {
-        answers,
-        contentIds: { focusTestId: before.sitting.id },
-        goalId,
-        lessonKind: "focusTest",
-        lock: await getCompletionEnergyContext({ timeZone, transaction: tx, userId }),
-        timeZone,
-        userId,
-      });
-    }
-
-    return {
-      answered: answers.length,
-      dontKnow: answers.filter(
-        (given) => isJsonObject(given.answer) && given.answer.dontKnow === true,
-      ).length,
-      durationMs: answers.reduce((total, given) => total + given.durationMs, 0),
-      end: getSittingEnd({
-        answered: answers.length,
-        focusTest,
-        questions: before.sitting.questions,
-      }),
-      id: before.sitting.id,
-      questions: before.sitting.questions,
-    };
-  });
-
-  if (!closed) {
-    return null;
-  }
-
-  revalidateCacheTags([
-    getGoalsCacheTag(userId),
-    getLearnerModelCacheTag(userId),
-    getUserProgressCacheTag(userId),
-  ]);
-
-  return closed;
 }
 
 type SummaryRead = {

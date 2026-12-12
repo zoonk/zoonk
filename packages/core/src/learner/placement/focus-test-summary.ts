@@ -53,7 +53,7 @@ export function readFocusTestSummary({ goal }: { goal: TestGoal }): FocusTestSum
   const record = readFocusTestRecord(goal);
   const summary = record?.summary ?? null;
   const sitting = record?.sitting ?? null;
-  const left = sitting ? sitting.questions - sitting.answered : 0;
+  const left = sitting && !sitting.end ? sitting.questions - sitting.answered : 0;
   const answered = summary ? summary.asked > 0 : isFocusTestStarted(goal);
   const rested = answered ? "checked" : "notStarted";
 

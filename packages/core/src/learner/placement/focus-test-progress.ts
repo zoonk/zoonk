@@ -81,10 +81,10 @@ export function getTestProgress({
   return {
     answers: answered,
     sitting: sitting && {
-      answered: sittingAnswers,
+      answered: sitting.end ? sitting.answered : sittingAnswers,
       id: sitting.id,
       kind: sitting.kind,
-      left: Math.max(0, sitting.questions - sittingAnswers),
+      left: sitting.end ? 0 : Math.max(0, sitting.questions - sittingAnswers),
       manyUnknown: hasUnknownStreak(sittingOutcomes),
       questions: sitting.questions,
     },
