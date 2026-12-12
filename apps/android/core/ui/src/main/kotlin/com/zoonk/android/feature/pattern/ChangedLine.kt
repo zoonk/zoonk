@@ -4,16 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -66,7 +61,6 @@ fun ChangedLine(
             withChipRoom(written, runs) to runs
         }
     val band = mark.copy(alpha = CHANGED_TINT)
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val textStyle = inLanguage(style, language).copy(fontWeight = FontWeight.Medium)
     val density = LocalDensity.current
     val markSize = with(density) { (if (small) SMALL_MARK else MARK).toDp() }
@@ -84,14 +78,11 @@ fun ChangedLine(
         )
         ReadingText(
             line,
-            Modifier
-                .alignByBaseline()
-                .drawBehind {
-                    val laid = layout ?: return@drawBehind
-                    runs.forEach { (start, end) -> drawChip(laid, start, end, band) }
-                },
+            Modifier.alignByBaseline(),
             style = textStyle,
-            onTextLayout = { layout = it },
+            drawMarks = { layout ->
+                runs.forEach { (start, end) -> drawChip(layout, start, end, band) }
+            },
         )
     }
 }

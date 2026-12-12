@@ -3,8 +3,12 @@ package com.zoonk.android.ui.components
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
@@ -15,6 +19,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import com.zoonk.android.ui.theme.balanced
 import kotlin.math.ceil
 
 @Composable
@@ -35,16 +40,19 @@ fun ReadingText(
     color: Color = Color.Unspecified,
     style: TextStyle = LocalTextStyle.current,
     maxLines: Int = Int.MAX_VALUE,
-    onTextLayout: (TextLayoutResult) -> Unit = {},
+    drawMarks: (DrawScope.(TextLayoutResult) -> Unit)? = null,
 ) {
+    val readingStyle = if (style.textAlign == TextAlign.Center) style.balanced() else style
+    val paragraph = modifier.paragraphWidth(text, readingStyle, maxLines)
+    val layout = if (drawMarks == null) null else remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         text,
-        modifier.paragraphWidth(text, style, maxLines),
+        if (drawMarks == null) paragraph else paragraph.drawBehind { layout?.value?.let { drawMarks(it) } },
         color = color,
-        style = style,
+        style = readingStyle,
         maxLines = maxLines,
         overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
-        onTextLayout = onTextLayout,
+        onTextLayout = { layout?.value = it },
     )
 }
 
@@ -71,7 +79,6 @@ private fun Modifier.paragraphWidth(
             when (style.textAlign) {
                 TextAlign.Right -> child.place(room, 0)
                 TextAlign.Left -> child.place(0, 0)
-                TextAlign.Center -> child.place(room / 2, 0)
                 TextAlign.End -> child.placeRelative(room, 0)
                 else -> child.placeRelative(0, 0)
             }
