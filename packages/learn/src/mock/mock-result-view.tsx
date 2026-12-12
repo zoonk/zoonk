@@ -77,6 +77,7 @@ function ScoreStep({ result }: { result: MockResult }) {
       <div className="flex w-full flex-col items-start gap-6">
         <ScoreHeading
           counts={runner.view.scoreNotes.counts}
+          scale={runner.view.scoreNotes.scale}
           result={result}
           title={title(runner.view)}
         />

@@ -571,6 +571,20 @@ private struct MockScoreSections: View {
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
         }
+        if let scale = view.scoreNotes.scale, let converted = scale.score {
+          let shown =
+            scale.range.map { MockLabels.range(low: $0.low, high: $0.high) }
+            ?? MockLabels.number(converted)
+          ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+              estimate(shown, max: scale.max)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+              estimate(shown, max: scale.max)
+            }
+          }
+          .accessibilityElement(children: .combine)
+        }
         if let gain {
           Label {
             Text(gain)
@@ -592,6 +606,16 @@ private struct MockScoreSections: View {
       .layoutBlock(.readout)
       .accessibilityElement(children: .combine)
     }
+  }
+
+  @ViewBuilder
+  private func estimate(_ value: String, max: Double) -> some View {
+    Text("Estimated score", tableName: "Plan")
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+    Text(MockLabels.points(value, of: max))
+      .typeStyle(.rowTitle)
+      .monospacedDigit()
   }
 
   @ViewBuilder
@@ -713,7 +737,7 @@ private struct MockScoreSections: View {
       let min = MockLabels.number(scale.min)
       let max = MockLabels.number(scale.max)
 
-      if let score = scale.score {
+      if let score = scale.score, scale.name != nil || scale.min != 0 {
         let shown =
           scale.range.map { MockLabels.range(low: $0.low, high: $0.high) }
           ?? MockLabels.number(score)
@@ -728,7 +752,7 @@ private struct MockScoreSections: View {
               localized:
                 "About \(shown) on the exam's scale, from \(min) to \(max).",
               table: "Mock", comment: "The mock's score on the exam's scale"))
-      } else {
+      } else if scale.score == nil {
         lines.append(
           scale.name.map {
             String(
@@ -762,7 +786,8 @@ private struct MockScoreSections: View {
           table: "Mock", comment: "A relative exam score"))
     }
 
-    if notes.noticeScoring != nil || notes.relative || notes.scale.map({ $0.score == nil }) == true
+    if notes.noticeScoring != nil || notes.relative
+      || (notes.total == nil && notes.scale.map({ $0.score == nil }) == true)
     {
       lines.append(countsLine(notes.counts))
     }

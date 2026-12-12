@@ -89,13 +89,15 @@ function TestRowLines({ row }: { row: TestRow }) {
   );
 }
 
-function TestRowItem({ row }: { row: TestRow }) {
+function TestRowItem({ row, single }: { row: TestRow; single: boolean }) {
   const t = useExtracted();
 
   return (
     <StepRow className="justify-between">
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium">{row.name ?? t("Objective tests together")}</span>
+        <span className="font-medium">
+          {row.name ?? (single ? t("Objective test") : t("Objective tests together"))}
+        </span>
         <TestRowLines row={row} />
       </span>
       <TestRowScore row={row} />
@@ -106,25 +108,18 @@ function TestRowItem({ row }: { row: TestRow }) {
 function ProjectedLine({ points }: { points: MockPoints }) {
   const t = useExtracted();
   const number = useMockNumber();
-  const range = useMockRange();
-  const { runner } = useMockScreen();
-  const { total } = runner.view.scoreNotes;
-  const max = total?.max ?? points.max;
+  const { max, projected } = points;
 
-  const objective =
-    points.projected !== null && !points.written?.length
-      ? number(Math.round(points.projected))
-      : null;
-
-  const projected = total ? range(total) : objective;
-
-  if (projected === null || max === null) {
+  if (points.written?.length || projected === null || max === null) {
     return null;
   }
 
   return (
     <p className="text-muted-foreground text-xs">
-      {t("About {projected} of {max} points on the whole exam.", { max: number(max), projected })}
+      {t("About {projected} of {max} points on the whole exam.", {
+        max: number(max),
+        projected: number(Math.round(projected)),
+      })}
     </p>
   );
 }
@@ -190,6 +185,10 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
 
 export function MockResultPoints({ points }: { points: MockPoints }) {
   const t = useExtracted();
+  const number = useMockNumber();
+  const range = useMockRange();
+  const { runner } = useMockScreen();
+  const { total } = runner.view.scoreNotes;
   const rows = toTestRows(points);
   const written = getWrittenRows(points);
 
@@ -199,11 +198,19 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
         {(rows.length > 0 || written.length > 0) && (
           <StepRows>
             {rows.map((row) => (
-              <TestRowItem key={row.name ?? "total"} row={row} />
+              <TestRowItem key={row.name ?? "total"} row={row} single={points.parts.length === 0} />
             ))}
             {written.map((part) => (
               <WrittenRowItem key={part.name} part={part} />
             ))}
+            {total && (
+              <StepRow className="justify-between">
+                <span className="font-semibold">{t("The full exam")}</span>
+                <span className="shrink-0 font-mono text-xs font-semibold tabular-nums">
+                  {t("{correct} of {total}", { correct: range(total), total: number(total.max) })}
+                </span>
+              </StepRow>
+            )}
           </StepRows>
         )}
 

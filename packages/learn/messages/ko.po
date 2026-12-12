@@ -5094,6 +5094,7 @@ msgstr "{count, plural, =1 {최근 모의고사 기준} other {최근 모의고�
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-score.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -5246,6 +5247,7 @@ msgid "Write"
 msgstr "쓰기"
 
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-points.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "객관식 시험"
@@ -7969,6 +7971,7 @@ msgstr "모의고사 전체 또는 과목 하나"
 
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-result-points.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "시험 전체"

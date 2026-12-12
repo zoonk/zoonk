@@ -555,6 +555,7 @@ class MockResultScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneConvertedPoints() {
         show(finishedMock(result = result(extra = COMBINED_POINTS), extra = CONVERTED_NOTES))
+        capture("result-converted")
         captureDetails("result-details-converted")
     }
 

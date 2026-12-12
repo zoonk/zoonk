@@ -5094,6 +5094,7 @@ msgstr "{count, plural, one {Na podstawie twojego ostatniego egzaminu próbnego}
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-score.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -5246,6 +5247,7 @@ msgid "Write"
 msgstr "Pisz"
 
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-points.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Test obiektywny"
@@ -7969,6 +7971,7 @@ msgstr "Cały egzamin lub jeden przedmiot"
 
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-result-points.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "Cały egzamin"

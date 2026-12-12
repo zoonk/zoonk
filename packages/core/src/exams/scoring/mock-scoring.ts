@@ -62,7 +62,7 @@ function sumOf(values: readonly number[]): number {
 
 function getObjectivePoints(points: NonNullable<MockResult["points"]>): number | null {
   if (points.projected !== null) {
-    return points.projected;
+    return points.written?.length ? Math.round(points.projected) : points.projected;
   }
 
   return points.max !== null && Math.abs(points.asked - points.max) < POINTS_TOLERANCE
@@ -114,9 +114,17 @@ export function getExamTotal({
     (part) => !isQualifying({ name: part.name, structure }),
   );
 
-  const writtenPoints = written.flatMap(({ max, range }) =>
-    max !== null && range ? [{ max, ...range }] : [],
-  );
+  const writtenPoints = written.flatMap(({ decimals = 0, max, range }) => {
+    if (max === null || !range) {
+      return [];
+    }
+
+    const unit = 10 ** decimals;
+
+    return [
+      { high: Math.round(range.high * unit) / unit, low: Math.round(range.low * unit) / unit, max },
+    ];
+  });
 
   if (objective === null || points.max === null || writtenPoints.length < written.length) {
     return null;

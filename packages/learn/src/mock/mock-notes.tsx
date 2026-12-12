@@ -121,13 +121,14 @@ function useScoreLines(notes: MockScoreNotes): string[] {
   const unconverted = scale !== null && scale.score === null;
 
   return [
-    scale && scaleLine(scale),
+    scale && (unconverted || scale.name || scale.min !== 0) && scaleLine(scale),
     scale?.passScore !== null &&
       scale?.passScore !== undefined &&
       t("To pass: {score} or more.", { score: format.number(scale.passScore) }),
     notes.noticeScoring && t("How the real exam scores it: {rule}", { rule: notes.noticeScoring }),
     notes.relative && t("The real exam ranks you against the other candidates."),
-    (notes.noticeScoring || notes.relative || unconverted) && countsLine(notes.counts),
+    (notes.noticeScoring || notes.relative || (unconverted && !notes.total)) &&
+      countsLine(notes.counts),
   ].filter((text) => typeof text === "string");
 }
 

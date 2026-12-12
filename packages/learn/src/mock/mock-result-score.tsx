@@ -136,13 +136,18 @@ function RangeHeading({
 export function ScoreHeading({
   counts,
   result,
+  scale,
   title,
 }: {
   counts: Counts;
+  scale?: MockScoreNotes["scale"];
   result: MockResult;
   title: string;
 }) {
   const score = useScore({ counts, result });
+  const t = useExtracted();
+  const number = useMockNumber();
+  const range = useMockRange();
 
   if (result.irt) {
     return <RangeHeading irt={result.irt} result={result} title={title} />;
@@ -156,6 +161,17 @@ export function ScoreHeading({
       <StepDetail className="text-sm">
         <FactSegments facts={[score.caption, score.minimum]} />
       </StepDetail>
+      {scale && scale.score !== null && (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-label">{t("Estimated score")}</span>
+          <span className="text-xl font-semibold tabular-nums">
+            {t("{correct} of {total}", {
+              correct: scale.range ? range(scale.range) : number(scale.score),
+              total: number(scale.max),
+            })}
+          </span>
+        </div>
+      )}
       <DeltaLine result={result} />
     </StepHeader>
   );

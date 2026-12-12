@@ -5094,6 +5094,7 @@ msgstr "{count, plural, =1 {前回の模試をもとに算出} other {直近#回
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-score.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -5246,6 +5247,7 @@ msgid "Write"
 msgstr "書く"
 
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-points.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "選択式テスト"
@@ -7969,6 +7971,7 @@ msgstr "模試全体または1科目"
 
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-result-points.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "試験全体"

@@ -196,8 +196,12 @@ enum MockLabels {
   }
 
   static func points(_ value: Double, of total: Double) -> String {
+    points(number(value), of: total)
+  }
+
+  static func points(_ value: String, of total: Double) -> String {
     String(
-      localized: "\(number(value)) of \(number(total))", table: "Mock",
+      localized: "\(value) of \(number(total))", table: "Mock",
       comment: "Points of a total, like '182 of 260'")
   }
 

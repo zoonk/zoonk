@@ -13,11 +13,15 @@ struct MockPointsSection: View {
           Text(test.score)
             .monospacedDigit()
         } label: {
-          Text(
-            test.name
-              ?? String(
-                localized: "Objective tests together", table: "Mock",
-                comment: "A mock result's row for the exam's objective tests counted together"))
+          if let name = test.name {
+            Text(name)
+          } else if points.parts.isEmpty {
+            Text("Objective test", tableName: "Plan")
+          } else {
+            Text(
+              "Objective tests together", tableName: "Mock",
+              comment: "A mock result's row for the exam's objective tests counted together")
+          }
 
           if let requirement = test.requirement {
             // A Label here splits into two lines of the label, so the mark sits beside the words.
@@ -38,13 +42,23 @@ struct MockPointsSection: View {
       ForEach(points.writtenRows, id: \.name) { part in
         MockWrittenRow(part: part)
       }
+      if let total {
+        LabeledContent {
+          Text(MockLabels.points(MockLabels.range(low: total.low, high: total.high), of: total.max))
+            .monospacedDigit()
+        } label: {
+          Text("The full exam", tableName: "Mock")
+        }
+        .fontWeight(.semibold)
+        .accessibilityElement(children: .combine)
+      }
     } header: {
       SectionTitle(
         Text("By test", tableName: "Mock", comment: "Each test's points in a mock's result"))
     } footer: {
       SectionFooter {
         let lines =
-          [points.projection(total: total)].compactMap { $0 } + points.unjudged.map(\.line)
+          [points.projection].compactMap { $0 } + points.unjudged.map(\.line)
 
         if !lines.isEmpty {
           VStack(alignment: .leading, spacing: 4) {
@@ -97,29 +111,19 @@ extension PointsMinimum {
 }
 
 extension MockPoints {
-  func projection(total: MockScoreNotes.Total?) -> String? {
-    let estimate: String
-    let maximum: Double
-    if let total {
-      estimate = MockLabels.range(low: total.low, high: total.high)
-      maximum = total.max
-    } else if let projected, let max, written?.isEmpty != false {
-      estimate = MockLabels.number(projected.rounded())
-      maximum = max
-    } else {
-      return nil
-    }
-
+  var projection: String? {
+    guard let projected, let max, written?.isEmpty != false else { return nil }
+    let estimate = MockLabels.number(projected.rounded())
     return String(
       localized:
-        "About \(estimate) of \(MockLabels.number(maximum)) points on the whole exam.",
+        "About \(estimate) of \(MockLabels.number(max)) points on the whole exam.",
       table: "Mock", comment: "A half mock's points projected onto the whole exam")
   }
 }
 
 extension MockPoints.Test {
   var score: String {
-    MockLabels.points(projected ?? earned, of: max ?? asked)
+    MockLabels.points(projected?.rounded() ?? earned, of: max ?? asked)
   }
 
   var scorePercent: Double {

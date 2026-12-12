@@ -226,6 +226,35 @@ private fun ScoreHeader(
         listOfNotNull(score.label, score.minimum).takeIf { it.isNotEmpty() }?.let {
             Text(it.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
+        view.scoreNotes.scale?.let { scale ->
+            scale.score?.let { converted ->
+                val locale = currentLocale()
+                val shown = scale.range?.let { scoreRange(it.low, it.high) } ?: formatNumber(converted, locale)
+                FlowRow(
+                    horizontalArrangement =
+                        Arrangement.spacedBy(
+                            12.dp,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier =
+                        Modifier.semantics(mergeDescendants = true) {
+                        },
+                ) {
+                    Text(
+                        stringResource(R.string.plan_estimated_score),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                    Text(
+                        stringResource(R.string.mock_result_points_of, shown, formatNumber(scale.max, locale)),
+                        style = MaterialTheme.typography.titleLarge.withTabularFigures(),
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                }
+            }
+        }
         Delta(result)
     }
 }

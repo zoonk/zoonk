@@ -266,6 +266,20 @@ describe(getExamTotal, () => {
     }
   });
 
+  it("adds the displayed whole marks for a projected objective test and scaled written estimates", () => {
+    const points = {
+      ...POINTS,
+      asked: 15,
+      earned: 7,
+      projected: 13.066667,
+      written: [writtenPart({ high: 11.9, low: 8.2 })],
+    };
+
+    expect(
+      getExamTotal({ leftOut: [], result: result({ points }), structure: null, wholeExam: true }),
+    ).toStrictEqual({ combined: true, high: 25, low: 21, max: 45 });
+  });
+
   it("converts nothing while the written part has no estimate yet", () => {
     const points = { ...POINTS, written: [writtenPart(null)] };
 

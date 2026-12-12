@@ -310,6 +310,11 @@ struct MockPoints: Hashable, Decodable, Sendable {
   /// The exam's tests in its order; the total joins them when it has a minimum of its own.
   var tests: [Test] {
     let showObjective = parts.isEmpty && asked > 0 && !writtenRows.isEmpty
+    if parts.count == 1, let only = parts.first, !only.qualifying, only.asked == asked,
+      only.minimum == minimum
+    {
+      return parts
+    }
     return parts
       + (minimum == nil && !showObjective
         ? []

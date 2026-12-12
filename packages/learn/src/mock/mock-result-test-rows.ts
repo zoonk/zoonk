@@ -14,6 +14,19 @@ export function toTestRows(points: MockPoints): TestRow[] {
   const showObjective =
     points.parts.length === 0 && points.asked > 0 && getWrittenRows(points).length > 0;
 
+  const [only] = points.parts;
+
+  if (
+    points.parts.length === 1 &&
+    only &&
+    !only.qualifying &&
+    only.asked === points.asked &&
+    only.minimum?.unit === points.minimum?.unit &&
+    only.minimum?.value === points.minimum?.value
+  ) {
+    return points.parts;
+  }
+
   return [
     ...points.parts,
     ...(points.minimum || showObjective ? [{ ...points, name: null, qualifying: false }] : []),
