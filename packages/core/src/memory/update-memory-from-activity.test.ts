@@ -11,6 +11,7 @@ import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { getCurrentUserMemory } from "./get-current-user-memory";
 import { proposeOnboardingMemory, rememberMemoryCandidate } from "./memory-follow-ups";
 import { gateMemoryCandidate } from "./remember-candidate";
 import { undoMemoryChanges } from "./undo-memory-changes";
@@ -67,6 +68,39 @@ function chat(userId: string, text = "I switched from Medicine to Law") {
     timeZone: "America/Sao_Paulo",
     userId,
   };
+}
+
+const OLD_DATE = "Has the ENEM on November 8";
+const NEW_DATE = "Has the ENEM on November 15";
+
+async function newerNotes({
+  userId,
+  goals,
+  routines = 0,
+}: {
+  userId: string;
+  goals: number;
+  routines?: number;
+}) {
+  await prisma.memoryFact.createMany({
+    data: Array.from({ length: goals + routines }, (_, index) => ({
+      category: index < goals ? ("goals" as const) : ("routine" as const),
+      origin: "said" as const,
+      statement:
+        index < goals ? `Wants to learn topic ${index}` : `Studies for ENEM at ${index} pm`,
+      userId,
+    })),
+  });
+}
+
+function replaceWhenVisible(statement: string) {
+  vi.mocked(reconcileMemoryFact).mockImplementation(async ({ existing }) => {
+    const index = existing.findIndex((fact) => fact.statement === statement);
+
+    return { decision: index === -1 ? { action: "add" } : { action: "replace", index } } as Awaited<
+      ReturnType<typeof reconcileMemoryFact>
+    >;
+  });
 }
 
 describe(updateMemoryFromActivity, () => {
@@ -181,6 +215,141 @@ describe(updateMemoryFromActivity, () => {
     expect(active.map((fact) => fact.statement)).toStrictEqual(["Wants Medicine"]);
   });
 
+  it("keeps only the corrected exam date after newer goals or matching routines", async () => {
+    mockExtraction([extracted({ statement: NEW_DATE })]);
+    replaceWhenVisible(OLD_DATE);
+
+    async function examDates({ goals, routines }: { goals: number; routines: number }) {
+      const { id: userId } = await userFixture();
+      mockSession(userId);
+      await memoryFactFixture({ createdAt: new Date("2020-01-01"), statement: OLD_DATE, userId });
+      await newerNotes({ goals, routines, userId });
+      await updateMemoryFromActivity(chat(userId, "My ENEM moved to November 15"));
+
+      const facts = (await getCurrentUserMemory())!.facts;
+
+      return facts
+        .filter((fact) => fact.category === "goals" && fact.statement.includes("ENEM"))
+        .map((fact) => fact.statement);
+    }
+
+    const eightGoals = await examDates({ goals: 8, routines: 0 });
+    const fiveGoalsAndThreeRoutines = await examDates({ goals: 5, routines: 3 });
+
+    expect({ eightGoals, fiveGoalsAndThreeRoutines }).toStrictEqual({
+      eightGoals: [NEW_DATE],
+      fiveGoalsAndThreeRoutines: [NEW_DATE],
+    });
+  });
+
+  it("reconciles a move against a differently worded background fact on a workflow replay", async () => {
+    const [{ id: userId }, other] = await Promise.all([userFixture(), userFixture()]);
+    const statement = "Moved to São Paulo last month";
+    const previous = "Lives in Recife";
+
+    const [home] = await Promise.all([
+      memoryFactFixture({
+        category: "background",
+        createdAt: new Date("2020-01-01"),
+        statement: previous,
+        userId,
+      }),
+      memoryFactFixture({ statement, userId: other.id }),
+      memoryFactFixture({ expiresAt: new Date("2020-01-01"), statement, userId }),
+      memoryFactFixture({ statement, status: "deleted", userId }),
+    ]);
+
+    mockExtraction([extracted({ category: "context", statement })]);
+    replaceWhenVisible(previous);
+    const proposed = await proposeMemoryUpdate(chat(userId, statement));
+
+    const input = {
+      candidate: proposed!.candidates[0]!,
+      context: proposed!.context,
+      gate: { sensitive: false },
+    };
+
+    await expect(rememberMemoryCandidate(input)).resolves.toMatchObject({
+      action: "replaced",
+      previous: { id: home.id },
+    });
+
+    await expect(rememberMemoryCandidate(input)).resolves.toBeNull();
+
+    const active = await prisma.memoryFact.findMany({
+      where: { expiresAt: null, status: "active", userId },
+    });
+
+    expect(active).toMatchObject([{ statement }]);
+  });
+
+  it("finds a job to forget past unrelated batches without removing another learner's fact", async () => {
+    const [{ id: userId }, other] = await Promise.all([userFixture(), userFixture()]);
+    const statement = "Works as a nurse";
+
+    const [job, foreign] = await Promise.all([
+      memoryFactFixture({ category: "background", statement, userId }),
+      memoryFactFixture({ category: "background", statement, userId: other.id }),
+    ]);
+
+    await newerNotes({ goals: 101, userId });
+
+    mockExtraction([
+      extracted({ category: "context", intent: "forget", statement: "Quit the hospital job" }),
+    ]);
+
+    vi.mocked(reconcileMemoryFact).mockImplementation(async ({ existing }) => {
+      const index = existing.findIndex((fact) => fact.statement === statement);
+
+      return {
+        decision: index === -1 ? { action: "ignore" } : { action: "remove", index },
+      } as Awaited<ReturnType<typeof reconcileMemoryFact>>;
+    });
+
+    const changes = await updateMemoryFromActivity(chat(userId, "I quit my hospital job"));
+
+    expect(changes).toMatchObject([{ action: "removed", previous: { id: job.id } }]);
+
+    const batches = vi.mocked(reconcileMemoryFact).mock.calls.map(([input]) => input.existing);
+
+    expect(batches).toHaveLength(13);
+    expect(batches.every((batch) => batch.length <= 8)).toBe(true);
+    expect(new Set(batches.flat().map((fact) => fact.statement)).size).toBe(102);
+
+    await expect(
+      prisma.memoryFact.findUniqueOrThrow({ where: { id: foreign.id } }),
+    ).resolves.toMatchObject({ status: "active" });
+  });
+
+  it("saves a concurrent replay only once", async () => {
+    const { id: userId } = await userFixture();
+    mockExtraction([extracted({})]);
+
+    await Promise.all([
+      updateMemoryFromActivity(chat(userId)),
+      updateMemoryFromActivity(chat(userId)),
+    ]);
+
+    await expect(prisma.memoryFact.findMany({ where: { userId } })).resolves.toMatchObject([
+      { statement: "Wants Law" },
+    ]);
+  });
+
+  it("leaves memory untouched if a later batch fails", async () => {
+    const { id: userId } = await userFixture();
+    await newerNotes({ goals: 9, userId });
+    mockExtraction([extracted({})]);
+
+    vi.mocked(reconcileMemoryFact)
+      .mockResolvedValueOnce({ decision: { action: "add" } } as Awaited<
+        ReturnType<typeof reconcileMemoryFact>
+      >)
+      .mockRejectedValueOnce(new Error("model down"));
+
+    await expect(updateMemoryFromActivity(chat(userId))).rejects.toThrow("model down");
+    await expect(prisma.memoryFact.count({ where: { userId } })).resolves.toBe(9);
+  });
+
   it("removes what the learner asks to forget without asking the gate", async () => {
     const user = await userFixture();
 
@@ -237,12 +406,26 @@ describe(updateMemoryFromActivity, () => {
 
   it("ignores an exact repeat without asking the reconcile model", async () => {
     const user = await userFixture();
-    await memoryFactFixture({ statement: "Wants law", userId: user.id });
+
+    await memoryFactFixture({
+      createdAt: new Date("2020-01-01"),
+      statement: "Wants law",
+      userId: user.id,
+    });
+
+    await newerNotes({ goals: 101, userId: user.id });
     mockExtraction([extracted({ statement: "Wants Law" })]);
 
     await expect(updateMemoryFromActivity(chat(user.id))).resolves.toStrictEqual([]);
+    await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(102);
+
+    mockExtraction([extracted({ category: "context", intent: "forget", statement: "Wants Law" })]);
+
+    await expect(
+      updateMemoryFromActivity(chat(user.id, "Forget my law goal")),
+    ).resolves.toMatchObject([{ action: "removed", previous: { statement: "Wants law" } }]);
+
     expect(reconcileMemoryFact).not.toHaveBeenCalled();
-    await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 
   it("learns nothing while memory is off", async () => {
@@ -267,16 +450,16 @@ describe(updateMemoryFromActivity, () => {
     expect(extractMemoryFacts).not.toHaveBeenCalled();
   });
 
-  it("changes nothing when another update replaced the fact first", async () => {
+  it.each([
+    { activeCount: 0, data: { status: "superseded" as const } },
+    { activeCount: 1, data: { statement: "Wants to study physics" } },
+  ])("preserves a concurrent edit to the target ($data)", async ({ data, activeCount }) => {
     const user = await userFixture();
     const medicine = await memoryFactFixture({ statement: "Wants Medicine", userId: user.id });
     mockExtraction([extracted({})]);
 
     vi.mocked(reconcileMemoryFact).mockImplementation(async () => {
-      await prisma.memoryFact.update({
-        data: { status: "superseded" },
-        where: { id: medicine.id },
-      });
+      await prisma.memoryFact.update({ data, where: { id: medicine.id } });
 
       return { decision: { action: "replace", index: 0 } } as Awaited<
         ReturnType<typeof reconcileMemoryFact>
@@ -287,7 +470,7 @@ describe(updateMemoryFromActivity, () => {
 
     const active = await prisma.memoryFact.count({ where: { status: "active", userId: user.id } });
 
-    expect(active).toBe(0);
+    expect(active).toBe(activeCount);
   });
 });
 

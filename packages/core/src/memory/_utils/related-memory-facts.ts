@@ -1,53 +1,48 @@
 import "server-only";
-import { MemoryCategory, type MemoryFact, prisma } from "@zoonk/db";
-import { type MemoryCandidate } from "./memory-candidates";
+import { type MemoryFact, type TransactionClient, prisma } from "@zoonk/db";
+import { isSameStatement } from "./memory-candidates";
 import { currentFactsWhere } from "./memory-fact-view";
-import { searchMemoryFactIds } from "./search-memory-facts";
 
-const MAX_RELATED = 8;
+const RECONCILE_BATCH_SIZE = 8;
+const REPEAT_PAGE_SIZE = 100;
 
-const MAX_OTHER_CATEGORY_MATCHES = 3;
+export type ReconcileTarget = Pick<MemoryFact, "id" | "statement">;
 
-async function findOtherCategoryMatches({
-  candidate,
-  language,
-  now,
-  userId,
-}: {
-  candidate: MemoryCandidate;
-  language: string;
-  now: Date;
-  userId: string;
-}): Promise<MemoryFact[]> {
-  const ids = await searchMemoryFactIds({
-    categories: Object.values(MemoryCategory).filter((category) => category !== candidate.category),
-    language,
-    limit: MAX_OTHER_CATEGORY_MATCHES,
-    now,
-    terms: candidate.statement.split(/\s+/u),
-    userId,
-  });
+type Scope = { before?: string; now: Date; userId: string };
 
-  const facts = await prisma.memoryFact.findMany({ where: { id: { in: ids }, userId } });
-  return ids.flatMap((id) => facts.find((fact) => fact.id === id) ?? []);
+function where({ before, now, userId }: Scope) {
+  return { ...currentFactsWhere({ now, userId }), ...(before && { id: { lt: before } }) };
 }
 
-export async function findRelatedMemoryFacts(params: {
-  candidate: MemoryCandidate;
-  language: string;
-  now: Date;
-  userId: string;
-}): Promise<MemoryFact[]> {
-  const { candidate, now, userId } = params;
+export async function findRepeatedFact(
+  input: Scope & { statement: string; client?: TransactionClient },
+): Promise<ReconcileTarget | null> {
+  const facts = await (input.client ?? prisma).memoryFact.findMany({
+    orderBy: { id: "desc" },
+    select: { id: true, statement: true },
+    take: REPEAT_PAGE_SIZE,
+    where: where(input),
+  });
 
-  const [sameCategory, others] = await Promise.all([
-    prisma.memoryFact.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_RELATED,
-      where: { ...currentFactsWhere({ now, userId }), category: candidate.category },
-    }),
-    findOtherCategoryMatches(params),
-  ]);
+  const match = facts.find((fact) => isSameStatement(fact.statement, input.statement));
 
-  return [...sameCategory.slice(0, MAX_RELATED - others.length), ...others];
+  const last = facts.at(-1);
+
+  if (match || !last || facts.length < REPEAT_PAGE_SIZE) {
+    return match ?? null;
+  }
+
+  return findRepeatedFact({ ...input, before: last.id });
+}
+
+export async function findRelatedMemoryFacts(scope: Scope) {
+  const rows = await prisma.memoryFact.findMany({
+    orderBy: { id: "desc" },
+    select: { category: true, id: true, statement: true },
+    take: RECONCILE_BATCH_SIZE + 1,
+    where: where(scope),
+  });
+
+  const facts = rows.slice(0, RECONCILE_BATCH_SIZE);
+  return { before: rows.length > facts.length ? facts.at(-1)?.id : undefined, facts };
 }

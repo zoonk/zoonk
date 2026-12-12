@@ -380,8 +380,6 @@ function rememberFromCall({
       statement,
     },
     context: {
-      language: "pt",
-      now: new Date(),
       provenance: null,
       source: { id: call.conversationId, kind: "call" },
       userId: call.userId,

@@ -38,13 +38,7 @@ export function toVectorSearchSql({ search, vector }: { search: TextSearch; vect
   return { matches: sql`${vector} @@ ${query}`, rank: sql`ts_rank(${vector}, ${query})` };
 }
 
-export function toTextSearchSql({
-  document,
-  search,
-}: {
-  document: SearchDocument;
-  search: TextSearch;
-}) {
+function toTextSearchSql({ document, search }: { document: SearchDocument; search: TextSearch }) {
   return toVectorSearchSql({ search, vector: toSearchVector(document) });
 }
 
