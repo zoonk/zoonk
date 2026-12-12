@@ -49,7 +49,7 @@ export function ThreadViewport({ children, className, ...props }: React.Componen
         </MessageScrollerViewport>
         <MessageScrollerButton
           aria-label={t("Scroll to latest")}
-          className="ring-background inset-s-8 ring-4 sm:inset-s-9"
+          className="inset-s-8 sm:inset-s-9"
         >
           <ArrowDownIcon aria-hidden="true" />
         </MessageScrollerButton>
