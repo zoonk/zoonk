@@ -12,6 +12,7 @@ struct MockPointsSection: View {
         LabeledContent {
           Text(test.score)
             .monospacedDigit()
+            .foregroundStyle(.primary)
         } label: {
           if let name = test.name {
             Text(name)
@@ -46,6 +47,7 @@ struct MockPointsSection: View {
         LabeledContent {
           Text(MockLabels.points(MockLabels.range(low: total.low, high: total.high), of: total.max))
             .monospacedDigit()
+            .foregroundStyle(.primary)
         } label: {
           Text("The full exam", tableName: "Mock")
         }
@@ -78,6 +80,9 @@ private struct MockWrittenRow: View {
       if let range = part.range, let max = part.max {
         Text(verbatim: WritingLabels.range(range, of: max, decimals: part.decimals))
           .monospacedDigit()
+          .foregroundStyle(.primary)
+      } else {
+        Text(verbatim: "—").accessibilityHidden(true)
       }
     } label: {
       Text(part.name)

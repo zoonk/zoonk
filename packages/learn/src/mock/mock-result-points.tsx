@@ -54,7 +54,7 @@ function TestRowScore({ row }: { row: TestRow }) {
   const points = useMockNumber();
 
   return (
-    <span className="shrink-0 font-mono text-xs tabular-nums">
+    <span className="shrink-0 text-sm tabular-nums">
       {row.projected === null
         ? t("{correct} of {total}", {
             correct: points(row.earned),
@@ -171,14 +171,14 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
           </span>
         )}
       </span>
-      {range && max !== null && (
-        <span className="shrink-0 font-mono text-xs tabular-nums">
-          {t("{range} of {max}", {
-            max: formatScore(max),
-            range: formatRange(range, { decimals: part.decimals }),
-          })}
-        </span>
-      )}
+      <span aria-hidden={!range || max === null} className="shrink-0 text-sm tabular-nums">
+        {range && max !== null
+          ? t("{range} of {max}", {
+              max: formatScore(max),
+              range: formatRange(range, { decimals: part.decimals }),
+            })
+          : "—"}
+      </span>
     </StepRow>
   );
 }
@@ -206,7 +206,7 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
             {total && (
               <StepRow className="justify-between">
                 <span className="font-semibold">{t("The full exam")}</span>
-                <span className="shrink-0 font-mono text-xs font-semibold tabular-nums">
+                <span className="shrink-0 text-sm font-semibold tabular-nums">
                   {t("{correct} of {total}", { correct: range(total), total: number(total.max) })}
                 </span>
               </StepRow>

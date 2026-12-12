@@ -37,6 +37,27 @@ final class WrittenStandingRenderTests: XCTestCase {
           baseURL: URL(string: "https://api.zoonk.test")!, transport: PageServer(holding: nil))),
       cache: AppCache(session: .preview(account: .planTestAccount)))
 
+    let mock = try decode(
+      MockView.self,
+      """
+      {"blockId":"mock","certificates":[],"essays":[],"examDocument":"guide","leftOut":[],\
+      "minutes":235,"mistakes":[],"number":1,"practiceAvailable":false,"purpose":"planned",\
+      "questions":20,"review":[],"scoring":"raw","sections":[],"status":"finished",\
+      "trueFalseLabels":"trueFalse","sizeSource":{"material":false,"questions":"notice","time":"notice"},\
+      "scoreNotes":{"counts":"rawPoints","relative":false,"total":{"low":24,"high":28,"max":45},\
+      "scale":{"max":100,"min":0,"passScore":36,"score":70,"range":{"low":68,"high":72}}},\
+      "result":{"areas":[],"blank":0,"correct":8,"minutesUsed":150,"plannedMinutes":235,"topics":[],\
+      "total":20,"unansweredAtTimeout":0,"points":{"asked":28,"earned":16,"max":28,"parts":[],\
+      "unjudged":[],"written":[{"name":"Written test","max":17,"range":{"low":8,"high":12},"tasks":[]}]}}}
+      """)
+    let result = try XCTUnwrap(mock.result)
+    try await write(
+      ZoonkList {
+        MockScoreSections(view: mock, result: result, part: .score)
+        MockScoreSections(view: mock, result: result, part: .details)
+      },
+      height: 640, to: folder.appending(path: "ios-mock-converted.png"))
+
     for state in Self.states {
       let part = """
         {"name":"Written test","max":100,"minimum":{"unit":"points","value":50},\

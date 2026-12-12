@@ -90,7 +90,7 @@ internal fun hasDetails(
     about: List<String>,
 ): Boolean =
     hasTestRows(result.points) ||
-        view.passMarks != null ||
+        view.passMarks != null || view.scoreNotes.scale?.passScore != null ||
         hasInsights(result) ||
         about.isNotEmpty() ||
         view.sizeSource.pastEdition != null
@@ -223,7 +223,11 @@ private fun ScoreHeader(
         result.irt?.let { irt ->
             BandScale(irt.low, irt.high, irt.scale.min, irt.scale.max, Modifier.fillMaxWidth().padding(vertical = 8.dp), page = true)
         }
-        listOfNotNull(score.label, score.minimum).takeIf { it.isNotEmpty() }?.let {
+        val objective =
+            result.points?.takeIf { !it.written.isNullOrEmpty() }?.let {
+                stringResource(if (it.parts.size > 1) R.string.mock_result_tests_together else R.string.plan_written_objective)
+            }
+        listOfNotNull(score.label, objective, score.minimum).takeIf { it.isNotEmpty() }?.let {
             Text(it.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
         view.scoreNotes.scale?.let { scale ->
@@ -367,10 +371,20 @@ private fun AnswerLegendItem(
 
 @Composable
 private fun PassMarks(view: MockExam) {
-    val marks = view.passMarks ?: return
+    val marks = view.passMarks
+    val scale = view.scoreNotes.scale
+    if (marks == null && scale?.passScore == null) return
 
     ResultSection(stringResource(R.string.mock_result_to_pass)) {
-        marks.texts.forEach {
+        scale?.passScore?.let {
+            val locale = currentLocale()
+            Text(
+                stringResource(R.string.mock_result_points_of, formatNumber(it, locale), formatNumber(scale.max, locale)),
+                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        marks?.texts?.forEach {
             Text(
                 AnnotatedString(it, SpanStyle(localeList = LocaleList(marks.language))),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -115,16 +115,12 @@ function useCountsLine() {
 function useScoreLines(notes: MockScoreNotes): string[] {
   const t = useExtracted();
   const countsLine = useCountsLine();
-  const format = useFormatter();
   const scaleLine = useScaleLine();
   const { scale } = notes;
   const unconverted = scale !== null && scale.score === null;
 
   return [
     scale && (unconverted || scale.name || scale.min !== 0) && scaleLine(scale),
-    scale?.passScore !== null &&
-      scale?.passScore !== undefined &&
-      t("To pass: {score} or more.", { score: format.number(scale.passScore) }),
     notes.noticeScoring && t("How the real exam scores it: {rule}", { rule: notes.noticeScoring }),
     notes.relative && t("The real exam ranks you against the other candidates."),
     (notes.noticeScoring || notes.relative || (unconverted && !notes.total)) &&

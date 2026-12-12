@@ -3764,7 +3764,6 @@ msgid "From {min} to {max}."
 msgstr "De {min} à {max}."
 
 #: src/exam/exam-scoring-section.tsx
-#: src/mock/mock-notes.tsx
 msgctxt "jTfOXz"
 msgid "To pass: {score} or more."
 msgstr "Pour réussir : {score} ou plus."
@@ -5257,6 +5256,7 @@ msgstr "Écrire"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Épreuve objective"
@@ -8523,6 +8523,7 @@ msgid "Blank answers count as wrong."
 msgstr "Les réponses laissées en blanc comptent comme des erreurs."
 
 #: src/mock/mock-result-breakdown.tsx
+#: src/mock/mock-result-details.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "3YnSzO"
@@ -8682,6 +8683,7 @@ msgid "Doesn't count toward the total"
 msgstr "Ne compte pas dans le total"
 
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "Ensemble des épreuves objectives"

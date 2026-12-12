@@ -3764,7 +3764,6 @@ msgid "From {min} to {max}."
 msgstr "{min}から{max}までです。"
 
 #: src/exam/exam-scoring-section.tsx
-#: src/mock/mock-notes.tsx
 msgctxt "jTfOXz"
 msgid "To pass: {score} or more."
 msgstr "合格ラインは{score}以上です。"
@@ -5257,6 +5256,7 @@ msgstr "書く"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "選択式テスト"
@@ -8523,6 +8523,7 @@ msgid "Blank answers count as wrong."
 msgstr "未回答の問題は不正解として扱います。"
 
 #: src/mock/mock-result-breakdown.tsx
+#: src/mock/mock-result-details.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "3YnSzO"
@@ -8682,6 +8683,7 @@ msgid "Doesn't count toward the total"
 msgstr "合計には加算されません"
 
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "選択式試験の合計"

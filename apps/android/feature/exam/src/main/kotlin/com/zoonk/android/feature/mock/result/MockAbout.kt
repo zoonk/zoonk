@@ -85,7 +85,6 @@ private fun scoreLines(notes: MockScoreNotes): List<String> {
                 else -> stringResource(R.string.mock_result_scale_score, shown, min, max)
             }
         },
-        scale?.passScore?.let { stringResource(R.string.mock_result_pass_score, formatNumber(it, locale)) },
         notes.noticeScoring?.let { stringResource(R.string.mock_result_notice_scoring, it) },
         stringResource(R.string.mock_result_relative).takeIf { notes.relative },
         countsLine(notes.counts).takeIf { notes.noticeScoring != null || notes.relative || (unconverted && notes.total == null) },

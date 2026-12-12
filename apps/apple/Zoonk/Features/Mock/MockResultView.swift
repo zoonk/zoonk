@@ -252,6 +252,7 @@ struct MockResultView: View {
     guard let result = view.result else { return false }
 
     return result.points?.hasTests == true || view.passMarks != nil
+      || view.scoreNotes.scale?.passScore != nil
       || MockInsightsSection(result: result).hasInsights
       || MockScoreSections(view: view, result: result, part: .details).hasScoreNote
       || MockNotesSection(view: view).hasNotes
@@ -528,7 +529,7 @@ private struct MockAnswersSection: View {
   }
 }
 
-private struct MockScoreSections: View {
+struct MockScoreSections: View {
   enum Part {
     /// The number and what it means, first on the page.
     case score
@@ -567,7 +568,7 @@ private struct MockScoreSections: View {
         } else {
           Text(score.value)
             .typeStyle(.momentReadout)
-          FactSegments([score.label, score.minimum].compactMap(\.self))
+          FactSegments([score.label, objective, score.minimum].compactMap(\.self))
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
         }
@@ -624,9 +625,14 @@ private struct MockScoreSections: View {
       MockPointsSection(points: points, total: view.scoreNotes.total)
     }
 
-    if let passMarks = view.passMarks {
+    if view.passMarks != nil || view.scoreNotes.scale?.passScore != nil {
       Section {
-        ForEach(passMarks.texts, id: \.self) { text in
+        if let scale = view.scoreNotes.scale, let pass = scale.passScore {
+          Text(MockLabels.points(pass, of: scale.max))
+            .fontWeight(.medium)
+            .monospacedDigit()
+        }
+        ForEach(view.passMarks?.texts ?? [], id: \.self) { text in
           Text(text)
         }
       } header: {
@@ -678,6 +684,15 @@ private struct MockScoreSections: View {
     case (nil, nil):
       return nil
     }
+  }
+
+  private var objective: String? {
+    guard let points = result.points, points.written?.isEmpty == false else { return nil }
+    return points.parts.count > 1
+      ? String(
+        localized: "Objective tests together", table: "Mock",
+        comment: "A mock result's row for the exam's objective tests counted together")
+      : String(localized: "Objective test", table: "Plan")
   }
 
   /// A range leads on its own, so only the other scores take a line that names the number.
@@ -762,13 +777,6 @@ private struct MockScoreSections: View {
             ?? String(
               localized: "The real exam scores from \(min) to \(max).", table: "Mock",
               comment: "The exam's scale"))
-      }
-
-      if let pass = scale.passScore {
-        lines.append(
-          String(
-            localized: "To pass: \(MockLabels.number(pass)) or more.", table: "Mock",
-            comment: "The pass score on the exam's scale"))
       }
     }
 
