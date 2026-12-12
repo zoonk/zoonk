@@ -33,6 +33,7 @@
   "exam_days": "f38ff8ef12c8f15837b75d2a1d1029faf80580e857ac0c949ac425816262dd77",
   "exam_did_you_pass": "70e36e20ac75b620701cf5d67464851802225559e865ddb4ba5646f22b367623",
   "exam_format_day": "57fc70ad17709d2f9c01a2b15f743895b6e13293dc10689270a5d54cc2ab70c2",
+  "exam_format_day_length": "6fc26e31ba19d4be424afa13a58200f1b74cc31d4e115856c044fe9296c5e806",
   "exam_format_day_time": "9b93ff096df17a4fa66bb26ececf919577a4d523445318bf20f96d09af01b4ae",
   "exam_format_days": "0f151fcb8139597f54b7fabc5d274c0ed019dfa2b23fb32b29b2a998fd25a13b",
   "exam_format_one_day": "4b63448509889fa360b07e51d177a3fcca1d81f7f62d7bd20abc1660800cac0b",
@@ -192,6 +193,8 @@
     <string name="exam_format_day">Tag %1$d</string>
     <!-- %1$s is an exam day's date, %2$s the time it starts. -->
     <string name="exam_format_day_time">%1$s um %2$s</string>
+    <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
+    <string name="exam_format_day_length">%1$s lang</string>
     <string name="exam_about">Über die Prüfung</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Aktuell</string>

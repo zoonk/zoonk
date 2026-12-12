@@ -3440,6 +3440,12 @@ msgctxt "qtyV8n"
 msgid "The {count, number} days"
 msgstr "{count, number}일간의 시험"
 
+#. [duration] How long an exam day lasts, beside its date and start time
+#: src/exam/exam-format-section.tsx
+msgctxt "viNhrP"
+msgid "{time} long"
+msgstr "{time} 소요"
+
 #: src/exam/exam-format-section.tsx
 #: src/exam/exam-hero.tsx
 msgctxt "Yym2vP"

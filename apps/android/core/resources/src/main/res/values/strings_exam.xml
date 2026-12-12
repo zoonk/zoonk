@@ -101,6 +101,8 @@
     <string name="exam_format_day">Day %1$d</string>
     <!-- %1$s is an exam day's date, %2$s the time it starts. -->
     <string name="exam_format_day_time">%1$s at %2$s</string>
+    <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
+    <string name="exam_format_day_length">%1$s long</string>
     <string name="exam_about">About the exam</string>
     <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Current</string>

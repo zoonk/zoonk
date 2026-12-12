@@ -1,5 +1,6 @@
 import { type UsageKind, prisma } from "@zoonk/db";
 import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
+import { writeAnaPhasedExam } from "@zoonk/db/prisma/seed/learners/personas/ana-phased-exam";
 import { buildPedroNarrowGoal } from "@zoonk/db/prisma/seed/learners/personas/pedro-narrow";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getUsageRule } from "../entitlements/limits";
@@ -31,6 +32,7 @@ export const SCENARIO_STATES = [
   "foreign-exam",
   "narrow-goal",
   "notice-unconfirmed",
+  "phased-exam",
 ] as const;
 
 export type ScenarioState = (typeof SCENARIO_STATES)[number];
@@ -142,7 +144,8 @@ export async function writeScenarioState({
     | "lessons-used-up"
     | "maps-used-up"
     | "narrow-goal"
-    | "notice-unconfirmed";
+    | "notice-unconfirmed"
+    | "phased-exam";
   userId: string;
 }): Promise<void> {
   if (state === "reveal") {
@@ -158,6 +161,11 @@ export async function writeScenarioState({
 
   if (state === "narrow-goal") {
     await makeGoalNarrow(goalId);
+    return;
+  }
+
+  if (state === "phased-exam") {
+    await writeAnaPhasedExam(prisma, { goalId, userId });
     return;
   }
 

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.exam
 
-import android.icu.text.ListFormatter
 import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +29,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
+import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -43,7 +43,6 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamDay
 import com.zoonk.api.models.ExamFormatDay
 import com.zoonk.api.models.ExamView
@@ -69,7 +68,7 @@ internal fun ExamAboutRows(
         mocks?.invoke()
         format?.let { days ->
             if (mocks != null) ListDivider()
-            ExamFormatRow(days, exam.days)
+            ExamFormatRow(days, exam.days, exam.daysEstimated)
         }
         if (scoring) {
             if (mocks != null || format != null) ListDivider()
@@ -81,7 +80,8 @@ internal fun ExamAboutRows(
 @Composable
 private fun ExamFormatRow(
     format: List<ExamFormatDay>,
-    examDays: List<ExamDay>,
+    days: List<ExamDay>,
+    estimated: Boolean,
 ) {
     val title =
         when (format.size) {
@@ -104,26 +104,39 @@ private fun ExamFormatRow(
         Column {
             format.forEachIndexed { index, day ->
                 if (index > 0) HorizontalDivider()
-                FormatDayRow(day, numbered = format.size > 1, startTime = examDays.find { it.date == day.date }?.startTime)
+                FormatDayRow(day, days, estimated, numbered = format.size > 1)
             }
         }
     }
 }
 
+/**
+ * Main's day row: its number and date with the time it starts, how long it lasts in words (so the length never
+ * reads as the hour it starts) and its questions, then each paper on a line of its own.
+ */
 @Composable
 private fun FormatDayRow(
     day: ExamFormatDay,
+    days: List<ExamDay>,
+    estimated: Boolean,
     numbered: Boolean,
-    startTime: String?,
 ) {
     val locale = currentLocale()
     val number = stringResource(R.string.exam_format_day, day.day.toInt())
-    val dated = day.date?.let { examDayDate(it.toJavaLocalDate(), LocalDate.now(), locale) }
-    val time = startTime?.let { formatTimeOfDay(LocalTime.parse(it), locale, DateFormat.is24HourFormat(LocalContext.current)) }
+    val dated =
+        day.date?.let {
+            val text = formatPlanDate(it.toJavaLocalDate(), LocalDate.now(), locale, weekday = !estimated)
+            if (estimated) stringResource(R.string.plan_date_estimate, text) else text
+        }
+    val start =
+        days.firstOrNull { it.date == day.date }?.startTime?.let {
+            formatTimeOfDay(LocalTime.parse(it), locale, DateFormat.is24HourFormat(LocalContext.current))
+        }
     val date =
         when {
-            dated != null && time != null -> stringResource(R.string.exam_format_day_time, dated, time)
-            else -> dated ?: stringResource(R.string.plan_date_to_be_confirmed)
+            dated != null && start != null -> stringResource(R.string.exam_format_day_time, dated, start)
+            dated != null -> dated
+            else -> stringResource(R.string.plan_date_to_be_confirmed)
         }
     val title = if (numbered) listOf(number, date).factsLine() else date
     val questions =
@@ -131,28 +144,25 @@ private fun FormatDayRow(
             .filterNot { it.written }
             .sumOf { it.questions ?: 0L }
             .toInt()
-    val names = ListFormatter.getInstance(locale).format(day.parts.map { it.name })
-    // Unbroken from " ·" on, so a wrapped line never starts or ends on the dot.
+    val length =
+        day.minutes?.takeIf { it > 0 }?.let {
+            stringResource(R.string.exam_format_day_length, formatDuration(it * SECONDS_PER_MINUTE, locale))
+        }
     val count = questions.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.exam_questions, it, it) }
-    val parts = if (count != null) listOf(names, count.replace(' ', NO_BREAK_SPACE)).factsLine() else names
+    val facts = listOfNotNull(length, count)
+    val papers = day.parts.map { it.name }.distinct()
 
     Column(
         Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            day.minutes
-                ?.takeIf { it > 0 }
-                ?.let {
-                    Text(
-                        formatDuration(it * SECONDS_PER_MINUTE, locale),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.zoonkType.data.withTabularFigures(),
-                    )
-                }
+        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        if (facts.isNotEmpty()) {
+            Text(facts.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
-        Text(parts, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        papers.forEach { paper ->
+            Text(paper, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
@@ -346,4 +356,3 @@ private fun Line(text: AnnotatedString) {
 }
 
 private const val SECONDS_PER_MINUTE = 60L
-private const val NO_BREAK_SPACE = '\u00A0'

@@ -6,6 +6,7 @@ import {
   type ExamView,
 } from "@zoonk/core/exams/view/exam-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isInAnotherYear } from "@zoonk/utils/calendar-day";
 import { FlagIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
@@ -14,7 +15,12 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "../_components/page";
-import { useFormatIsoDate, useFormatMomentDate } from "../_utils/iso-date";
+import {
+  useFormatIsoDate,
+  useFormatMomentDate,
+  useIsoToday,
+  useMomentDays,
+} from "../_utils/iso-date";
 import { LearnLink } from "../learn-link";
 import { getMockSubject, useMockTitle } from "../mock/mock-labels";
 import { useExamScreen } from "./exam-context";
@@ -54,18 +60,60 @@ function ColumnLabel({ children, className }: { children?: React.ReactNode; clas
 
 const COLUMN_CLASS = "flex min-w-0 shrink basis-12";
 
-const AXIS_LABEL_CLASS =
-  "block h-auto min-h-5 max-w-full text-center text-balance whitespace-normal";
+const AXIS_LABEL_CLASS = "h-auto min-h-5 flex-col justify-start pt-0.5";
+
+/**
+ * A day under the chart in figures ("28/03"), so it fits under its column in any language, and its
+ * year on a line of its own once it isn't this year's.
+ */
+function useAxisDate() {
+  const formatDate = useFormatIsoDate();
+  const today = useIsoToday();
+
+  return (isoDate: string): { day: string; year: string | null } => ({
+    day: formatDate(isoDate, "axis"),
+    year: isInAnotherYear({ isoDate, today }) ? formatDate(isoDate, "year") : null,
+  });
+}
+
+function AxisDate({ day, year }: { day: string; year: string | null }) {
+  return (
+    <>
+      <span>{day}</span>
+      {year && <span>{year}</span>}
+    </>
+  );
+}
 
 const COLUMN_BODY_CLASS = "group/column flex w-full flex-col items-center gap-1.5 outline-none";
 
 const BAR_CLASS =
   "relative flex h-24 w-full min-w-3 items-end overflow-hidden rounded-lg transition-[outline] group-focus-visible/column:outline-ring/60 group-focus-visible/column:outline-3 group-hover/column:brightness-95";
 
-function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummary }) {
+/**
+ * In a crowded row only the newest column keeps its words, wider than the column: they end on its
+ * edge and run back over the unlabeled columns, never into the next column's words. A running mock
+ * after it takes the axis there with "Continue", and the newest's date stays in its spoken name.
+ */
+const CROWDED_PERCENT_CLASS = "w-full justify-end";
+const CROWDED_DATE_CLASS = "w-full items-end";
+
+function TakenColumn({
+  crowded,
+  dated,
+  labeled,
+  mock,
+}: {
+  crowded: boolean;
+  dated: boolean;
+  labeled: boolean;
+  mock: ExamMockSummary;
+}) {
   const t = useExtracted();
   const { hrefs } = useExamScreen();
   const formatDay = useFormatMomentDate();
+  const axisDate = useAxisDate();
+  const { dayOf } = useMomentDays();
   const share = getMockShare(mock);
   const percent = `${Math.round(share * PERCENT)}%`;
   const date = formatDay(mock.finishedAt);
@@ -75,14 +123,18 @@ function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummar
 
   const content = (
     <>
-      <ColumnLabel className="text-foreground font-medium">{labeled && percent}</ColumnLabel>
+      <ColumnLabel className={cn("text-foreground font-medium", crowded && CROWDED_PERCENT_CLASS)}>
+        {labeled && percent}
+      </ColumnLabel>
       <span className={cn(BAR_CLASS, "bg-muted")}>
         <span
           className="bg-success w-full rounded-lg"
           style={{ height: `${Math.max(share * PERCENT, LEAST_FILL)}%` }}
         />
       </span>
-      <ColumnLabel className={AXIS_LABEL_CLASS}>{labeled && date}</ColumnLabel>
+      <ColumnLabel className={cn(AXIS_LABEL_CLASS, crowded && CROWDED_DATE_CLASS)}>
+        {labeled && dated && <AxisDate {...axisDate(dayOf(mock.finishedAt))} />}
+      </ColumnLabel>
     </>
   );
 
@@ -101,7 +153,7 @@ function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummar
   );
 }
 
-function RunningColumn({ running }: { running: ExamRunningMock }) {
+function RunningColumn({ crowded, running }: { crowded: boolean; running: ExamRunningMock }) {
   const t = useExtracted();
   const title = useMockTitle();
   const { hrefs } = useExamScreen();
@@ -122,7 +174,11 @@ function RunningColumn({ running }: { running: ExamRunningMock }) {
             className="fill-foreground absolute inset-x-0 bottom-2.5 mx-auto size-4"
           />
         </span>
-        <ColumnLabel className="text-foreground font-sans font-medium">{t("Continue")}</ColumnLabel>
+        <ColumnLabel
+          className={cn("text-foreground font-sans font-medium", crowded && CROWDED_PERCENT_CLASS)}
+        >
+          {t("Continue")}
+        </ColumnLabel>
       </LearnLink>
     </li>
   );
@@ -131,21 +187,36 @@ function RunningColumn({ running }: { running: ExamRunningMock }) {
 function ExamFlag() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
+  const axisDate = useAxisDate();
   const { exam } = useExamScreen();
   const [first] = exam.days;
-  const day = first && !exam.namedMonth ? formatDate(first.date) : null;
-  const date = day && exam.daysEstimated ? t("~{date}", { date: day }) : day;
+  const shown = first && !exam.namedMonth ? first.date : null;
+  const day = shown ? formatDate(shown) : null;
+  const spoken = day && exam.daysEstimated ? t("~{date}", { date: day }) : day;
+  const axis = shown ? axisDate(shown) : null;
 
   return (
     <li
-      aria-hidden={date ? undefined : true}
+      aria-hidden={spoken ? undefined : true}
       className="ms-auto flex max-w-1/3 shrink-0 flex-col items-center gap-1.5"
     >
       <ColumnLabel />
       <span className="flex h-24 items-end pb-5">
         <FlagIcon className="text-foreground size-5" />
       </span>
-      <ColumnLabel className={AXIS_LABEL_CLASS}>{date}</ColumnLabel>
+      <ColumnLabel className={AXIS_LABEL_CLASS}>
+        {axis && (
+          <>
+            <span aria-hidden="true" className="contents">
+              <AxisDate
+                day={exam.daysEstimated ? t("~{date}", { date: axis.day }) : axis.day}
+                year={axis.year}
+              />
+            </span>
+            <span className="sr-only">{spoken}</span>
+          </>
+        )}
+      </ColumnLabel>
     </li>
   );
 }
@@ -160,12 +231,14 @@ export function MockColumnsChart({ exam }: { exam: ExamView }) {
       {taken.map((mock, index) => (
         <TakenColumn
           key={mock.finishedAt}
+          crowded={!labeled}
+          dated={labeled || running.length === 0}
           labeled={labeled || index === taken.length - 1}
           mock={mock}
         />
       ))}
       {running.map((mock) => (
-        <RunningColumn key={mock.id} running={mock} />
+        <RunningColumn crowded={!labeled} key={mock.id} running={mock} />
       ))}
       {exam.days.length > 0 && <ExamFlag />}
     </ol>
