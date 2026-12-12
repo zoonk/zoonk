@@ -225,7 +225,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">Lesson complete</string>
     <string name="player_already_knew">You already knew this</string>
     <string name="player_saving_progress">Saving your progress…</string>
-    <string name="player_save_failed">That didn\'t go through. Your answers are kept.</string>
     <string name="player_lesson_not_saved">Your lesson isn\'t saved yet</string>
     <string name="player_next_lesson">Next lesson</string>
     <string name="player_back_to_chapter">Back to chapter</string>

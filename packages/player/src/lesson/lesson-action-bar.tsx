@@ -124,6 +124,7 @@ function useLessonCheckNote(): React.ReactNode {
   const { state } = useLessonPlayer();
 
   return useCheckNote({
+    canResend: Boolean(state.failedTake),
     checking: state.phase === "checking",
     failed: state.checkFailed && !state.checkIssue,
   });

@@ -483,13 +483,14 @@ describe("saving answers", () => {
 
     await expect
       .element(
-        page.getByText("Your answer here didn't save. Answer it again to finish the lesson."),
+        page.getByText("An answer wasn't saved. This question comes back at the end of the lesson"),
       )
       .toBeVisible();
 
     globalThis.dispatchEvent(new Event("online"));
     await page.getByRole("button", { name: /^Continue/u }).click();
 
+    await expect.element(page.getByText(/An answer wasn't saved/u)).not.toBeInTheDocument();
     expect(checkStep).toHaveBeenCalledOnce();
     expect(unsentKeys()).toStrictEqual([]);
   });

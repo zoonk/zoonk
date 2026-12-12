@@ -133,7 +133,6 @@
   "player_quick_check": "c38d1463f420bd218fb5945117117b75c10f022ddec6ca892535c553d040b6d0",
   "player_ready_now": "eb3c30106cb0eea6df872114e3ba8d2c8b897aac447884ec4ac407d6294b497e",
   "player_review_ideas": "0bc279247074a777c60e36e01699a99949c9a9e70c9d474681a3904b426cb429",
-  "player_save_failed": "ecb3f699e33fce633df023bf50ca2882de9579568a3e29243657204085776c62",
   "player_saving_progress": "1b97c936b457ec649c07c3914d357ef065ef365d1876f3a26d014053761a7678",
   "player_screen_options": "95751c6cf9db4249ccaaf7fa72763b2ce39d1d554b7e2b6c687b49c2353fcd6b",
   "player_set_aside_description": "c0927e7bf0dae246abb111715ddecf5154947be4da51be81ea262da60cd42a6f",
@@ -396,7 +395,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">レッスン完了</string>
     <string name="player_already_knew">もともと知っていました</string>
     <string name="player_saving_progress">学習の進捗を保存しています…</string>
-    <string name="player_save_failed">送信できませんでした。回答はそのまま残っています。</string>
     <string name="player_lesson_not_saved">レッスンはまだ保存されていません</string>
     <string name="player_next_lesson">次のレッスン</string>
     <string name="player_back_to_chapter">章に戻る</string>

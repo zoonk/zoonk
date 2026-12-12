@@ -133,7 +133,6 @@
   "player_quick_check": "f754b1f9784bfa066d7402ec7c9daf34948f9227ac6e7deedacb7a251468223b",
   "player_ready_now": "f6bfb3ff7c6efea7e4ef0b58f3ada3ca33b0902b6b9ba039307cea8354d44ba4",
   "player_review_ideas": "aa6c1037d8c827cab9204117f9f72f5b2aea492b0b09038a44e58715e67afd5a",
-  "player_save_failed": "e5c107216d6612c32f167bd53bc9cce7aa93ba4fb5e227cbd7dd10a95f3ec43a",
   "player_saving_progress": "e0f0153d3008188529aa478cfb12799887e47643c9b0df520bc9dc9cd890e614",
   "player_screen_options": "83c1b103275fc5175d841f5494cbb41ac2e95263767b268e1c8ae3fb6092e016",
   "player_set_aside_description": "dbdbeb9f44cc3855f56225a801b97a0a6c2ac9a2743010786479e7edaa57918e",
@@ -396,7 +395,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">레슨 완료</string>
     <string name="player_already_knew">이미 알고 있던 내용이에요</string>
     <string name="player_saving_progress">진도를 저장하고 있어요…</string>
-    <string name="player_save_failed">전송하지 못했어요. 답은 그대로 남아 있어요.</string>
     <string name="player_lesson_not_saved">레슨이 아직 저장되지 않았어요</string>
     <string name="player_next_lesson">다음 레슨</string>
     <string name="player_back_to_chapter">챕터로 돌아가기</string>

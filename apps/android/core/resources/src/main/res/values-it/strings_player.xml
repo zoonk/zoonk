@@ -133,7 +133,6 @@
   "player_quick_check": "18961a4947afada81ca5bb5cc1ba417f036f6cf50a79f4dc2952c1423b445e06",
   "player_ready_now": "010b5419a437cc18ae2ab3974e27156cc20c692003607108f07cd469ee47ff59",
   "player_review_ideas": "df8162dc07f8588ce5cd440612ef430dedaa0be9180d51834a2201e601151b57",
-  "player_save_failed": "98f18f2fbfd5c86d82eb552b2efb225544ffb184533063d31b7aaee80f0d6d45",
   "player_saving_progress": "1542f60588c4fd942d13968c40801fab95936ef723f4bdcd7dc5e441bd1e941e",
   "player_screen_options": "07a9bf9118bddaf8ebcee5f09450fc4aafcd0c08e787113976a2b31ca9617c44",
   "player_set_aside_description": "2dfe206907126b0d8a30395247cbff56f8b266b268b4639ffb6a0f988858c613",
@@ -404,7 +403,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">Lezione completata</string>
     <string name="player_already_knew">Lo sapevi già</string>
     <string name="player_saving_progress">Stiamo salvando i tuoi progressi…</string>
-    <string name="player_save_failed">L’invio non è riuscito. Le tue risposte sono al sicuro.</string>
     <string name="player_lesson_not_saved">La tua lezione non è ancora stata salvata</string>
     <string name="player_next_lesson">Vai alla prossima lezione</string>
     <string name="player_back_to_chapter">Torna al capitolo</string>

@@ -102,6 +102,13 @@ msgctxt "studyItemDone"
 msgid "Done"
 msgstr "Completato"
 
+#. Verdict when the learner's answer wasn't checked this time.
+#: src/_components/check-note.tsx
+#: src/_components/verdict-bar.tsx
+msgctxt "yRGkJi"
+msgid "Not checked this time"
+msgstr "Non controllata questa volta"
+
 #: src/_components/check-note.tsx
 msgctxt "N9yMCQ"
 msgid "We couldn't check your answer this time. Try again."
@@ -1258,12 +1265,6 @@ msgstr "Ecco una buona risposta"
 msgctxt "9DZ20y"
 msgid "Right, watch the spelling"
 msgstr "Giusto, attenzione all’ortografia"
-
-#. Verdict when the learner's answer wasn't checked this time.
-#: src/_components/verdict-bar.tsx
-msgctxt "yRGkJi"
-msgid "Not checked this time"
-msgstr "Non controllata questa volta"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "GVY4V5"

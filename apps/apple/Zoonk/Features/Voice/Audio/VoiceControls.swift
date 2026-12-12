@@ -102,7 +102,7 @@ enum RecordNote: Equatable {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "We couldn't check your answer this time. Try again.", table: "Voice"))
+          "Not checked this time", table: "Player"))
     case .slow:
       BarNote(
         LocalizedStringResource(

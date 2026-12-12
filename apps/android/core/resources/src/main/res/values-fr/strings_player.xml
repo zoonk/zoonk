@@ -133,7 +133,6 @@
   "player_quick_check": "c2eab67997816090dea681a548ed8258853926bfd53611e27e0efd02543fd9d4",
   "player_ready_now": "16aea0deb788102ea1e0b83f55a7077c47466902e1f1f2a0ac715536779c3018",
   "player_review_ideas": "327ae348479aa648083730680f21250a27967744c649ba1df33e6de8b29a662c",
-  "player_save_failed": "00535485a6a8bf386b3bb2a342dcabc564d64ea6cdef128793fbb2e1a6cfaab0",
   "player_saving_progress": "42a818f1e45dc359825f0f69f5b5aa7b4daf6b6cf667bf3ffd7b1c0c34bd36e7",
   "player_screen_options": "1371cbf567e6f1ecd49cd9197e5007149b44c3bb26d1cdedeb82d041104633d0",
   "player_set_aside_description": "424fa4963d4bd4787a939071557851369e4a71608e71b017d219b21a2c1b800a",
@@ -404,7 +403,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">Leçon terminée</string>
     <string name="player_already_knew">Tu savais déjà ça</string>
     <string name="player_saving_progress">Enregistrement de ta progression…</string>
-    <string name="player_save_failed">Ça n’a pas marché. Tes réponses sont conservées.</string>
     <string name="player_lesson_not_saved">Ta leçon n’est pas encore enregistrée</string>
     <string name="player_next_lesson">Leçon suivante</string>
     <string name="player_back_to_chapter">Retour au chapitre</string>

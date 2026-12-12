@@ -18,7 +18,6 @@
   "practice_net_wrong": "0200c37033d82998dec3fe2a6c0a1bcac9d42755cbca5316aaa2d3bfe6027752",
   "practice_next": "5f03a455487d7af03dc5a112100cf4e94170bfdcceb230cb932f339b9bf56cd7",
   "practice_progress": "ec4a6c86d92a50fe9723f08d798007031c4708aa73b8de760a1c9cc06d187b89",
-  "practice_save_error": "ef24919fed92ca180d002b565fa932de3f76cdd927edf1a7c25e2ee4a0f7aa78",
   "practice_save_error_repeat": "1b912e22001918f2f308c8b8fbae2ec9aa65940cc8c451f2ce7864d935e99e36",
   "practice_try_again": "abb96c63f3a375c87ae792cbf0fa3c24501d2a9a52cc32fbfcb0eea6fca316bf",
   "practice_undo": "93d9b3087ddab858838ce6a74c93aee37bed4870503408dd8f97c91ed82666bc",
@@ -42,7 +41,6 @@
     <string name="practice_finish_ready_title">더 답할 문제가 없어요</string>
     <string name="practice_finish_ready_detail">마치고 결과를 확인해 보세요.</string>
     <string name="practice_already_answered">이미 답한 문제예요.</string>
-    <string name="practice_save_error">전송하지 못했어요. 답은 그대로 남아 있어요.</string>
     <string name="practice_save_error_repeat">이번에도 전송하지 못했어요. 나중에 다시 와도 돼요.</string>
     <plurals name="practice_net_right">
         <item quantity="other">정답 %d개</item>

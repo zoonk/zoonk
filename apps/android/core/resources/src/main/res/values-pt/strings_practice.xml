@@ -18,7 +18,6 @@
   "practice_net_wrong": "69a5a6688f0c74d17d74bcc68357ec64de09ce20766ae7407559167a18986f61",
   "practice_next": "37b4be282afa03d2b386155772b9cf8b943f1cb1c75be09fc086b4fa63ecc978",
   "practice_progress": "2cd382938ae42c9ed75bda182d7e087e10d1212f3910c799ea5f0c2352f31018",
-  "practice_save_error": "168fc2b93ca9cceba86314e981bd0513044ef87a18a5c84a602c6cfdf9e8d0c5",
   "practice_save_error_repeat": "84e75b6ec06db8396af897616a2964d8fbfa6a0e6fb1f9cf9227d585c7bc31b5",
   "practice_try_again": "7393399edc6c2425b66e3fd700a9204ec71cb484e79491e0c44c2d2971033b46",
   "practice_undo": "6a1a2fde6514771b8d9439007a68a4cee7d8f3601a1658a9554dc3006990e1ae",
@@ -42,7 +41,6 @@
     <string name="practice_finish_ready_title">Nada mais para responder</string>
     <string name="practice_finish_ready_detail">Conclua para ver como foi.</string>
     <string name="practice_already_answered">Você já respondeu a esta pergunta.</string>
-    <string name="practice_save_error">Não deu certo. Suas respostas foram mantidas.</string>
     <string name="practice_save_error_repeat">Ainda não deu certo. Você pode voltar mais tarde.</string>
     <plurals name="practice_net_right">
         <item quantity="one">%d acerto</item>

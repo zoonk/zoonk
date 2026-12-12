@@ -72,11 +72,12 @@ fun recordNote(
     unavailable: String? = null,
     noSpeech: String? = null,
 ): (@Composable () -> Unit)? {
-    val check = checkNote(checking, failed = status == VoiceRecorder.Status.Idle && issue == VoiceIssue.Failed)
+    val check = checkNote(checking, failed = false)
     return when {
         status == VoiceRecorder.Status.Unavailable -> ({ NoteLine(unavailable ?: stringResource(R.string.audio_microphone_unavailable)) })
         status != VoiceRecorder.Status.Idle -> null
-        checking || issue == VoiceIssue.Failed -> check
+        checking -> check
+        issue == VoiceIssue.Failed -> ({ NoteLine(stringResource(R.string.player_verdict_unchecked), wrong = true) })
         issue == VoiceIssue.NoSpeech -> ({ NoteLine(noSpeech ?: stringResource(R.string.audio_no_speech), wrong = true) })
         issue == VoiceIssue.MissedStart -> ({ NoteLine(stringResource(R.string.audio_missed_start)) })
         issue == VoiceIssue.Refused -> ({ NoteLine(stringResource(R.string.audio_microphone_ask_again)) })

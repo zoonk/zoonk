@@ -13,9 +13,11 @@ export const CHECK_SLOW_MS = 15_000;
 export function useCheckNote({
   checking,
   failed = false,
+  canResend = false,
 }: {
   checking: boolean;
   failed?: boolean;
+  canResend?: boolean;
 }): React.ReactNode {
   const t = useExtracted();
   const isSlow = useTakingLong({ active: checking, afterMs: CHECK_SLOW_MS });
@@ -23,7 +25,9 @@ export function useCheckNote({
   if (failed) {
     return (
       <p className="text-destructive-text">
-        {t("We couldn't check your answer this time. Try again.")}
+        {canResend
+          ? t("Not checked this time")
+          : t("We couldn't check your answer this time. Try again.")}
       </p>
     );
   }

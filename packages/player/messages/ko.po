@@ -207,7 +207,6 @@ msgstr "처음부터 다시 시작하기"
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
-#: src/lesson/steps/spoken-answer-step.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"
@@ -3330,6 +3329,7 @@ msgid "This question was already checked a few times today, so this answer doesn
 msgstr "오늘 이미 이 문제를 몇 번 확인해서, 이번 답은 점수에 반영되지 않아요."
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/lesson-notice.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "이 문제는 레슨 마지막에 다시 나와요"
@@ -3383,11 +3383,6 @@ msgid "Turn back on"
 msgstr "다시 켜기"
 
 #: src/lesson/lesson-notice.tsx
-msgctxt "KC15MC"
-msgid "Your answer here didn't save. Answer it again to finish the lesson."
-msgstr "이 문제의 답이 저장되지 않았어요. 레슨을 마치려면 다시 답해 주세요."
-
-#: src/lesson/lesson-notice.tsx
 msgctxt "P-hmyB"
 msgid "An answer wasn't saved."
 msgstr "답변이 저장되지 않았어요."
@@ -3402,6 +3397,11 @@ msgstr "간단 확인 · {current}/{total}"
 msgctxt "dPDzyl"
 msgid "Again"
 msgstr "다시"
+
+#: src/lesson/lesson-notice.tsx
+msgctxt "KC15MC"
+msgid "Your answer here didn't save. Answer it again to finish the lesson."
+msgstr "이 문제의 답이 저장되지 않았어요. 레슨을 마치려면 다시 답해 주세요."
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "rKXfRV"
@@ -3628,6 +3628,11 @@ msgstr "브라우저 설정에서 마이크를 허용한 다음 녹음 버튼을
 msgctxt "idhizk"
 msgid "We can't use your microphone. Check it, then tap Record."
 msgstr "마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음 버튼을 눌러 보세요."
+
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "다시 보내기"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "begRkt"

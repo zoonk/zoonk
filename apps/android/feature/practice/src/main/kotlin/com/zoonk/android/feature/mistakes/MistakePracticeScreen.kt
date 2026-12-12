@@ -312,7 +312,7 @@ private fun PracticeDone(
             if (again && state.again == AgainLoad.Failed) {
                 @Composable {
                     Text(
-                        stringResource(R.string.practice_save_error),
+                        stringResource(R.string.player_not_saved),
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium,

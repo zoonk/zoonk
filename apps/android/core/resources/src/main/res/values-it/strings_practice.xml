@@ -18,7 +18,6 @@
   "practice_net_wrong": "0d1dc1a85b10014dcd3aaadecab9b85197ed4256f7861a47d029fd5ed3312118",
   "practice_next": "9f575ee0eb4faa6e4e3025dee6676540eb5baaa17ffd27e65661ded2b330b787",
   "practice_progress": "a954935d8fdb335e7b7eb21c3b1f137f11c45c5b42ea11e0f28d403ef0b137f6",
-  "practice_save_error": "493f47a58ca46c3ed2911649b9426ade122f21251988d8b915b229fd138fcfe8",
   "practice_save_error_repeat": "8f46b00a79a57ddbe492cca7d2c47d41a486a4a72267d293ce512b4b187b0eb9",
   "practice_try_again": "bb065067bef4f2987211b04701b54af4111b2a1d433a0701989801b1cc4e97b6",
   "practice_undo": "967d8f8ef9d170756eeef00d0abb413eb2d464d51c7179fcb26c1233a822aa7b",
@@ -42,7 +41,6 @@
     <string name="practice_finish_ready_title">Hai risposto a tutto</string>
     <string name="practice_finish_ready_detail">Concludi per vedere com’è andata.</string>
     <string name="practice_already_answered">Hai già risposto a questa domanda.</string>
-    <string name="practice_save_error">L’invio non è riuscito. Le tue risposte sono al sicuro.</string>
     <string name="practice_save_error_repeat">L’invio non è riuscito neanche questa volta. Puoi tornare più tardi.</string>
     <plurals name="practice_net_right">
         <item quantity="one">%d risposta giusta</item>

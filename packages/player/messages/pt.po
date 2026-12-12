@@ -207,7 +207,6 @@ msgstr "Recomeçar"
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
-#: src/lesson/steps/spoken-answer-step.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"
@@ -3330,6 +3329,7 @@ msgid "This question was already checked a few times today, so this answer doesn
 msgstr "Essa pergunta já foi conferida algumas vezes hoje, então esta resposta não conta."
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/lesson-notice.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "Esta pergunta volta no fim da aula"
@@ -3383,11 +3383,6 @@ msgid "Turn back on"
 msgstr "Reativar"
 
 #: src/lesson/lesson-notice.tsx
-msgctxt "KC15MC"
-msgid "Your answer here didn't save. Answer it again to finish the lesson."
-msgstr "Sua resposta aqui não foi salva. Responda de novo para concluir a aula."
-
-#: src/lesson/lesson-notice.tsx
 msgctxt "P-hmyB"
 msgid "An answer wasn't saved."
 msgstr "Uma resposta não foi salva."
@@ -3402,6 +3397,11 @@ msgstr "Teste rápido · {current} de {total}"
 msgctxt "dPDzyl"
 msgid "Again"
 msgstr "De novo"
+
+#: src/lesson/lesson-notice.tsx
+msgctxt "KC15MC"
+msgid "Your answer here didn't save. Answer it again to finish the lesson."
+msgstr "Sua resposta aqui não foi salva. Responda de novo para concluir a aula."
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "rKXfRV"
@@ -3628,6 +3628,11 @@ msgstr "Permita o acesso ao microfone nas configurações do navegador e toque e
 msgctxt "idhizk"
 msgid "We can't use your microphone. Check it, then tap Record."
 msgstr "Não conseguimos usar seu microfone. Confira se está funcionando e toque em Gravar."
+
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Tentar enviar de novo"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "begRkt"

@@ -133,7 +133,6 @@
   "player_quick_check": "b9efad793042c0ded7ab588d12a2454b715f008314b10e58a3fecc9e0dc174cd",
   "player_ready_now": "8cc7197e1faab3210ff9fd30afc8219e7d24179d3b1805b461abc620b92e5b00",
   "player_review_ideas": "4c5b1dbf33866dae3202445182fa371cb2770ccd2b646d1cb00efbc075259cdd",
-  "player_save_failed": "b19bb443c7dba08cd658c06faa0e5eb3c9c6178bce3d6238ba66ccb1ff86c289",
   "player_saving_progress": "88aa09188d40416edd4df3de80fd49db4cb8c2a8bb13ba2499afa5fbb231b67a",
   "player_screen_options": "be835b26bf9b4c281ae2970817fcd62f7c452f58b4b2553bcac85201fd10fe6e",
   "player_set_aside_description": "7eced5b009d76063395232120ecb8eac59fb7d68857fd592195e4c543a6677b7",
@@ -400,7 +399,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">Ders tamamlandı</string>
     <string name="player_already_knew">Bunu zaten biliyordun</string>
     <string name="player_saving_progress">İlerlemeni kaydediyoruz…</string>
-    <string name="player_save_failed">Gönderilemedi. Cevapların saklanıyor.</string>
     <string name="player_lesson_not_saved">Dersin henüz kaydedilmedi</string>
     <string name="player_next_lesson">Sonraki derse geç</string>
     <string name="player_back_to_chapter">Üniteye dön</string>

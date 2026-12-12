@@ -34,7 +34,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
         Button {
           grading = Task { await check(failedTake) }
         } label: {
-          Text("Try again", tableName: "Voice")
+          Text("Try sending again", tableName: "Voice")
         }
       }
     }

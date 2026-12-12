@@ -211,7 +211,7 @@ fun VoiceAnswerLimit(
     val issue = model.issue.value.takeUnless { status is VoiceRecorder.Status.Recording }
     if (issue == VoiceIssue.Failed) {
         model.failedTake.value?.let { take ->
-            OutlinedButton(onClick = { model.check(take) }) { Text(stringResource(R.string.practice_try_again)) }
+            OutlinedButton(onClick = { model.check(take) }) { Text(stringResource(R.string.audio_send_recording_again)) }
         }
     }
     if (issue !is VoiceIssue.Limited) return

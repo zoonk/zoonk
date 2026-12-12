@@ -89,7 +89,10 @@ describe("spoken answers", () => {
     const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>().mockResolvedValue({ status: "failed" });
     openSpokenLesson({ gradeSpokenAnswer, step: spokenSentenceStep() });
     await sayIt();
-    const retry = page.getByRole("button", { exact: true, name: "Try again" });
+    const retry = page.getByRole("button", { exact: true, name: "Try sending again" });
+
+    await expect.element(page.getByText("Not checked this time")).toBeVisible();
+
     await retry.click();
 
     await expect.poll(() => gradeSpokenAnswer.mock.calls.length).toBe(2);
@@ -114,9 +117,7 @@ describe("spoken answers", () => {
 
     await expect.element(retry).not.toBeInTheDocument();
 
-    await expect
-      .element(page.getByText("We couldn't check your answer this time. Try again."))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByText("Not checked this time")).not.toBeInTheDocument();
   });
 
   it("keeps the way back in place, turned off, while a recording is checked", async () => {

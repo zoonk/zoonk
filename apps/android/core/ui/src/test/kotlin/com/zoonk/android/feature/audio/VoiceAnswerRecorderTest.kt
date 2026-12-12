@@ -185,7 +185,7 @@ class VoiceAnswerRecorderTest {
         val take = VoiceRecording(ByteArray(8), 1_200)
         rule.runOnIdle { model.check(take) }
         rule.onNodeWithText(appString(R.string.audio_record)).assertIsDisplayed()
-        val retry = rule.onNodeWithText(appString(R.string.practice_try_again))
+        val retry = rule.onNodeWithText(appString(R.string.audio_send_recording_again))
         retry.performClick()
         retry.assertDoesNotExist()
         assertEquals(listOf(take, take), sent)
@@ -212,7 +212,7 @@ class VoiceAnswerRecorderTest {
         rule.waitForIdle()
         shown = true
         rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.audio_check_failed)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.player_verdict_unchecked)).assertDoesNotExist()
     }
 
     /** A guest's limit offers an account; Login opens over the take, and back from it the notice is gone. */

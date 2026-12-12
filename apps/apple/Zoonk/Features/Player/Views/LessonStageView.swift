@@ -744,11 +744,11 @@ private struct LessonNotice: View {
   let store: LessonPlayerStore
 
   var body: some View {
-    if !store.refusedSteps.isEmpty, state.notice == nil {
-      let message =
-        state.currentStep.map { store.refusedSteps.contains($0.id) } == true
-        ? LessonPlayerState.Notice.answerNotSaved.line
-        : String(localized: "An answer wasn't saved.", table: "Mock")
+    if let step = state.currentStep, store.refusedSteps.contains(step.id), state.notice == nil {
+      let message = [
+        String(localized: "An answer wasn't saved.", table: "Mock"),
+        String(localized: "This question comes back at the end of the lesson", table: "Player"),
+      ].joined(separator: " ")
       Label(message, systemImage: "icloud.slash")
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)

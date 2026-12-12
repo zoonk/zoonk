@@ -18,7 +18,6 @@
   "practice_net_wrong": "b9b03d9f30e99f32d2c4376f66b4cc95ae3f676de4603e65868078b249b3fac9",
   "practice_next": "8999e2bdefb4b90bdf069bfa0cb387b20503ab2373be5ee28b0bcd40a370c237",
   "practice_progress": "4707ca12868e3de449fba552a619c8e4e338c13064623ff54b6cf36c17fbb674",
-  "practice_save_error": "778cf93d508dc4084568a49aaabb120db91ad01f5828dd04ec26b01a94a00e8a",
   "practice_save_error_repeat": "efaeb3f5433f1712bd9eb668ad39de61576217520221aa824d396e013d1afb48",
   "practice_try_again": "c7adf520102d74767cc90274836afe4c1a2ff3aa76babd84d35aa76c7ada06eb",
   "practice_undo": "a7c761e56c979c59a363592921d4e0cbf8d00405b969beb041767736f6eed86c",
@@ -42,7 +41,6 @@
     <string name="practice_finish_ready_title">Alles beantwortet</string>
     <string name="practice_finish_ready_detail">Schließ ab, um dein Ergebnis zu sehen.</string>
     <string name="practice_already_answered">Du hast diese Frage schon beantwortet.</string>
-    <string name="practice_save_error">Das hat nicht geklappt. Deine Antworten bleiben erhalten.</string>
     <string name="practice_save_error_repeat">Das klappt immer noch nicht. Du kannst später wiederkommen.</string>
     <plurals name="practice_net_right">
         <item quantity="one">%d richtig</item>

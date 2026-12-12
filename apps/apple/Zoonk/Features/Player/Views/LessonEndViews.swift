@@ -256,8 +256,6 @@ struct LessonCompletionView: View {
     case .failed:
       SaveFailureNotice(
         failures: completion.saveFailures,
-        firstMessage: LocalizedStringResource(
-          "That didn't go through. Your answers are kept.", table: "Player"),
         onReport: { showsSaveReport = true })
     case .saved:
       EmptyView()

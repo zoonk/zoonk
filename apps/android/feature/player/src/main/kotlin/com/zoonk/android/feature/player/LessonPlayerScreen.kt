@@ -932,15 +932,12 @@ private fun Notice(
 
     if (!part.showsScreen) return
 
-    if (viewModel.refusedSteps.isNotEmpty() && state.notice == null) {
+    if (state.currentStep?.id in viewModel.refusedSteps && state.notice == null) {
         val message =
-            if (state.currentStep?.id in
-                viewModel.refusedSteps
-            ) {
-                R.string.player_notice_answer_not_saved
-            } else {
-                R.string.mock_answer_not_saved
-            }
+            listOf(
+                stringResource(R.string.mock_answer_not_saved),
+                stringResource(R.string.player_comes_back_at_end),
+            ).joinToString(" ")
         NoticeLine(R.drawable.ic_cloud_off, message)
         return
     }
@@ -981,7 +978,7 @@ private fun Notice(
             }
         }
 
-    NoticeLine(icon, text) {
+    NoticeLine(icon, stringResource(text)) {
         if (state.notice == LessonNotice.SkillSkipped && state.phase == LessonPhase.Playing) {
             TextButton(onClick = viewModel::restoreSkill, edge = ButtonEdge.End) { Text(stringResource(R.string.player_turn_back_on)) }
         }
@@ -991,7 +988,7 @@ private fun Notice(
 @Composable
 private fun NoticeLine(
     icon: Int,
-    text: Int,
+    text: String,
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
@@ -1006,7 +1003,7 @@ private fun NoticeLine(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = stringResource(text),
+            text = text,
             modifier = Modifier.weight(1f),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,

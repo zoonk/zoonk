@@ -107,7 +107,7 @@ function RecordAnswer({ stepId }: { stepId: string }) {
       <div aria-live="polite" className="empty:hidden">
         {take?.stepId === stepId && (
           <Button variant="outline" onClick={() => actions.submitSpokenAnswer(take)}>
-            {t("Try again")}
+            {t("Try sending again")}
           </Button>
         )}
         {limit && <LessonHelpLimitNotice limit={limit} />}

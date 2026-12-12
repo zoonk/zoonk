@@ -1,6 +1,7 @@
 "use client";
 
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -70,13 +71,16 @@ function TurnBackOnButton() {
 export function LessonNotice() {
   const t = useExtracted();
   const { screen, state } = useLessonPlayer();
+  const space = useSentenceSpace();
 
-  if (state.refusedSteps.length > 0 && !state.notice) {
+  if (screen.step && state.refusedSteps.includes(screen.step.id) && !state.notice) {
     return (
       <NoticeLine icon={<CloudOffIcon aria-hidden="true" className="size-4" />}>
-        {screen.step && state.refusedSteps.includes(screen.step.id)
-          ? t("Your answer here didn't save. Answer it again to finish the lesson.")
-          : t("An answer wasn't saved.")}
+        <span>
+          {t("An answer wasn't saved.")}
+          {space}
+          {t("This question comes back at the end of the lesson")}
+        </span>
       </NoticeLine>
     );
   }
