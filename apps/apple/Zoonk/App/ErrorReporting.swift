@@ -18,12 +18,8 @@ enum ErrorReporting {
       // Sentry's default frame tracking wakes the app for every frame of the display, even on a
       // still screen (https://github.com/getsentry/sentry-cocoa/pull/9541).
       options.experimental.enableUIUpdateLinkFramesTracking = true
-      // When iOS kills the app (a watchdog, the memory limit), Sentry's watchdog termination event
-      // has no stack trace; MetricKit's diagnostic of that run, when it comes within 30 seconds of
-      // the next launch, adds one and Apple's reason. Memory diagnostics need Sentry built with
-      // Xcode 27, so the app links the source-built `SentrySPM`, not the prebuilt `Sentry`.
-      // MetricKit alone reports CPU and disk overuse and slow launches. Sentry's hang tracking
-      // already reports hangs, so MetricKit's are left off.
+      // `.memoryException` needs the source-built `SentrySPM` product: the prebuilt `Sentry` binary
+      // lacks iOS 27's MetricManager. `.hang` stays off because Sentry's hang tracking reports hangs.
       options.experimental.metrickit.enabledDiagnosticReports = [
         .crash, .memoryException, .cpuException, .diskWriteException, .appLaunch,
       ]
