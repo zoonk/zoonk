@@ -167,7 +167,7 @@ fun TodayScreen(
                 TodayPlaceholder(padding)
             }
 
-            LearnerAccess.SignedIn, LearnerAccess.NoGoal, LearnerAccess.Learner -> {
+            LearnerAccess.SignedIn, is LearnerAccess.Learner -> {
                 TodayRead(app, navigator, viewModel, reveal, padding)
             }
         }

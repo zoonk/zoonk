@@ -23,6 +23,8 @@ extension AppRoute {
       LocalizedStringResource("Your exam", table: "Exam", comment: "Exam page title")
     case .mockChooser:
       LocalizedStringResource("An extra mock exam", table: "Mock")
+    case .lessons:
+      AppTab.lessons.title
     case .speaking:
       LocalizedStringResource(
         "Speaking practice", table: "Voice")
@@ -191,7 +193,7 @@ extension AppTab {
       TodayScreen()
     case .plan:
       ShellGate(
-        requirement: .goal, title: title, description: AppRoute.planDescription,
+        requirement: .followedGoal, title: title, description: AppRoute.planDescription,
         startsGoalHere: true
       ) {
         PlanScreen()

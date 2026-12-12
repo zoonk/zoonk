@@ -3,8 +3,7 @@ import SwiftUI
 /// Main's `Eyebrow`: the one small line over a title, as a chip with an optional mark before its
 /// words (rule 7). It holds a label of a few words, never a control or a sentence; `success` is main's
 /// `SuccessEyebrow`, green with a check (or the mark it's given), for what just finished or holds. Over a task's, a card's, a sheet's
-/// or a step's title only: a page that has the app's bar has no line over its title. A `filled` one
-/// is on the muted fill with no line, as main tags a mistake's cause.
+/// or a step's title only: a page that has the app's bar has no line over its title.
 struct Chip: View {
   enum Tone {
     case neutral
@@ -14,13 +13,11 @@ struct Chip: View {
   let text: Text
   var systemImage: String?
   var tone = Tone.neutral
-  var filled = false
 
-  init(_ text: Text, systemImage: String? = nil, tone: Tone = .neutral, filled: Bool = false) {
+  init(_ text: Text, systemImage: String? = nil, tone: Tone = .neutral) {
     self.text = text
     self.systemImage = tone == .success ? systemImage ?? "checkmark" : systemImage
     self.tone = tone
-    self.filled = filled
   }
 
   var body: some View {
@@ -33,8 +30,7 @@ struct Chip: View {
 
       text
     }
-    .chip(
-      wraps: true, filled: filled, foreground: tone == .success ? .successText : .mutedForeground)
+    .chip(wraps: true, foreground: tone == .success ? .successText : .mutedForeground)
   }
 }
 
