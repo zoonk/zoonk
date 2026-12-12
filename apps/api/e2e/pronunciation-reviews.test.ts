@@ -153,9 +153,10 @@ test.describe("Pronunciation reviews API", () => {
     });
 
     await Promise.all(
-      [true, false].map((isCorrect) =>
+      [false, true].map((isCorrect) =>
         attemptFixture({
           answer: { kind: "spoken", pronunciationReviewId: review.id, roundId, transcript: "rent" },
+          answeredAt: new Date(Date.now() - (isCorrect ? 0 : 2000)),
           durationMs: 1500,
           isCorrect,
           targetLanguage: "en",
@@ -190,7 +191,7 @@ test.describe("Pronunciation reviews API", () => {
         missions: [{ kind: "pronunciation", status: "done" }],
       },
       reached: { level: { brainPower: 251, color: "white", level: 2 } },
-      total: 2,
+      total: 1,
       week: { kind: "week" },
     });
 

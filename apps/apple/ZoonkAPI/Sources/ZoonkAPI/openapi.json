@@ -69875,6 +69875,10 @@
                   "__unknown_api_value__"
                 ]
               },
+              "xIsHour": {
+                "description": "True when x is a clock hour of the day (0 through 23), not elapsed time.",
+                "type": "boolean"
+              },
               "xLabel": {
                 "type": "string",
                 "minLength": 1,
@@ -77036,6 +77040,10 @@
                   "ratePerUnit",
                   "__unknown_api_value__"
                 ]
+              },
+              "xIsHour": {
+                "description": "True when x is a clock hour of the day (0 through 23), not elapsed time.",
+                "type": "boolean"
               },
               "xLabel": {
                 "type": "string",

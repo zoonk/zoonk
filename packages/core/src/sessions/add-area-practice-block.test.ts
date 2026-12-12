@@ -2,13 +2,16 @@ import { prisma } from "@zoonk/db";
 import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { itemFixture, itemSetFixture, textSetContent } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
+import { playBlock } from "../sets/_test-utils/play-stop";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
 import { addAreaPracticeBlock } from "./add-area-practice-block";
 import { readBlockPayload } from "./block-payload";
+import { getStudyBlock } from "./get-study-block";
 import { QUESTION_CAP } from "./question-cap";
 
 async function setup({ itemsPerSkill = 2 }: { itemsPerSkill?: number } = {}) {
@@ -115,6 +118,100 @@ describe(addAreaPracticeBlock, () => {
       block: { id: blockId },
       status: "ready",
     });
+  });
+
+  it("keeps a skill taught again in the selected chapter", async () => {
+    const { chapters, goal, planItems, skills } = await setup({ itemsPerSkill: 1 });
+
+    await prisma.planItem.updateMany({
+      data: { skillId: skills[0]?.id },
+      where: { id: { in: planItems.slice(2).map((item) => item.id) } },
+    });
+
+    await expect(
+      addAreaPracticeBlock({
+        goalId: goal.id,
+        input: { areaId: chapters[1]?.id ?? "", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({
+      block: { questions: 1, title: "Chapter 2", topics: ["Skill 1"] },
+      status: "ready",
+    });
+  });
+
+  it("asks and credits only the chosen chapter's questions from a shared passage", async () => {
+    const { chapters, goal, skills, user } = await setup({ itemsPerSkill: 0 });
+    const passage = textSetContent();
+    const set = await itemSetFixture({ content: passage });
+
+    const [outside, first, , second] = await Promise.all(
+      [0, 3, 1, 2].map((index, setPosition) =>
+        itemFixture({ setId: set.id, setPosition, skillId: skills[index]?.id ?? "" }),
+      ),
+    );
+
+    const opened = await addAreaPracticeBlock({
+      goalId: goal.id,
+      input: { areaId: chapters[1]?.id ?? "", timeZone: "UTC" },
+    });
+
+    if (opened.status !== "ready") {
+      throw new Error(`Expected chapter practice, got ${opened.status}`);
+    }
+
+    const ref = { blockId: opened.block.id, sessionId: opened.sessionId };
+    const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: ref.blockId } });
+
+    expect(readBlockPayload(saved).itemIds).toStrictEqual([first?.id, second?.id]);
+    expect(readBlockPayload(saved).skillIds).toStrictEqual([first?.skillId, second?.skillId]);
+
+    expect(opened.block).toMatchObject({
+      questions: 2,
+      title: "Chapter 2",
+      topics: ["Skill 4", "Skill 3"],
+    });
+
+    await expect(getStudyBlock(ref)).resolves.toMatchObject({
+      detail: {
+        questions: [first, second].map((item, position) => ({
+          itemId: item?.id,
+          set: { ...passage, count: 2, id: set.id, position },
+        })),
+      },
+    });
+
+    await playBlock({ ...ref, right: false });
+
+    const attempts = await prisma.attempt.findMany({
+      select: { itemId: true, skillId: true },
+      where: { studySessionId: ref.sessionId },
+    });
+
+    expect(attempts).toHaveLength(2);
+
+    expect(new Set(attempts)).toStrictEqual(
+      new Set([first, second].map((item) => ({ itemId: item?.id, skillId: item?.skillId }))),
+    );
+
+    await expect(
+      prisma.mistake.findFirstOrThrow({ where: { itemId: first?.id, userId: user.id } }),
+    ).resolves.toMatchObject({
+      skillId: first?.skillId,
+      snapshot: { set: { ...passage, count: 2, position: 0 } },
+    });
+
+    await expect(
+      prisma.learnerSkill.findFirstOrThrow({
+        where: { skillId: outside?.skillId, userId: user.id },
+      }),
+    ).resolves.toMatchObject({ reps: 2 });
+
+    await expect(
+      addAreaPracticeBlock({
+        goalId: goal.id,
+        input: { areaId: chapters[0]?.id ?? "", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ block: { questions: 2, title: "Chapter 1" }, status: "ready" });
   });
 
   it("gives two taps at once on two areas each its own area's block", async () => {

@@ -124,10 +124,15 @@ class LessonVisualTest {
     }
 
     @Test
-    fun barNamesStandUnderTheirBarsInAtMostTwoLines() {
+    fun theCutTakesPriorityOverARoundTick() {
+        assertEquals(listOf(19.0, 50.0, 75.0, 100.0), chartTicks(19.0..100.0, true, true))
+        assertEquals(listOf(31.0, 35.0, 40.0), chartTicks(31.0..40.0, true, true))
+    }
+
+    @Test
+    fun barNamesStandUnderTheirBarsOnOneLine() {
         assertEquals(listOf(listOf("2019"), listOf("2020")), uprightBarLabels(50f, listOf("2019", "2020"), 1, 16, 1f, width))
-        assertEquals(
-            listOf(listOf("Gross", "income"), listOf("Net", "income")),
+        assertNull(
             uprightBarLabels(50f, listOf("Gross income", "Net income"), 1, 16, 1f, width),
         )
     }
@@ -144,29 +149,37 @@ class LessonVisualTest {
         val widestValue = width("85.79%").toInt()
 
         assertNull(uprightBarLabels(62f, regions, 1, widestValue, 1f, width))
-        val upright = uprightBarLabels(80f, regions, 1, widestValue, 1f, width)
+        val upright = uprightBarLabels(120f, regions, 1, widestValue, 1f, width)
         assertEquals(regions, upright?.map { it.joinToString("") })
     }
 
     @Test
     fun aWordWiderThanTheWholeChartBreaksBetweenLettersInsideIt() {
         val word = "Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz"
-        val labels = categoryLabels(20f, listOf(word, "B"), width)
+        val lines = wrapLabel(word, 40f, width)
 
-        assertEquals(2, labels.step)
-        assertEquals(word, labels.lines.first().joinToString(""))
-        assertTrue(labels.lines.first().all { width(it) <= 40f })
+        assertEquals(word, lines.joinToString(""))
+        assertTrue(lines.all { width(it) <= 40f })
     }
 
     @Test
-    fun lineChartNamesWrapThenSkipWhenAWordDoesntFit() {
+    fun lineChartNamesWrapThenUseAKeyWhenAWordDoesntFit() {
         assertEquals(
-            CategoryLabels(listOf(listOf("North", "America"), listOf("South-", "East", "Asia")), 1),
+            CategoryLabels(listOf(listOf("North", "America"), listOf("South-", "East", "Asia"))),
             categoryLabels(60f, listOf("North America", "South-East Asia"), width),
         )
-        assertEquals(
-            CategoryLabels(listOf(listOf("2019"), listOf("2020"), listOf("2021"), listOf("2022")), 2),
-            categoryLabels(20f, listOf("2019", "2020", "2021", "2022"), width),
-        )
+        val names = listOf("Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste")
+        val labels = categoryLabels(40f, names, width)
+        assertEquals(names, labels.lines.map { line -> labels.key.single { it.marker == line.single() }.label })
+    }
+
+    @Test
+    fun narrowYearAxisKeepsDatesInsteadOfNumberingEveryPoint() {
+        val years = (2015..2024).map(Int::toString)
+        val labels = categoryLabels(28f, years, width)
+        assertEquals(2, labels.step)
+        assertEquals(5, categoryLabels(18f, years) { it.length * 13.2f + 6 }.step)
+        assertEquals(years, labels.lines.flatten())
+        assertTrue(labels.key.isEmpty())
     }
 }

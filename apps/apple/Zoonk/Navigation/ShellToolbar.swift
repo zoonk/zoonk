@@ -216,6 +216,9 @@ struct GoalSwitcher: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
+  @Environment(\.displayScale) private var displayScale
+  @Environment(\.colorScheme) private var colorScheme
+  @ScaledMetric(relativeTo: .subheadline) private var markWidth: CGFloat = 18
   @Environment(\.tabBarPlacement) private var tabBarPlacement
   @State private var pendingGoalId: String?
   @State private var isStartingWaitingGoal = false
@@ -224,6 +227,10 @@ struct GoalSwitcher: View {
   let summary: LearnerSummary
   let isCompact: Bool
   let maxTitleWidth: CGFloat
+
+  private var nameWidth: CGFloat {
+    shownGoal == nil ? maxTitleWidth : max(1, maxTitleWidth - markWidth - 4)
+  }
 
   /// The plain "New goal" row, with nothing in a menu to switch to: one quick explanation
   /// doesn't need a menu, two or more are listed in it.
@@ -252,7 +259,7 @@ struct GoalSwitcher: View {
       return .goal
     }
 
-    if followed == 0 && waiting > 0 {
+    if listsGoals(followed: followed, waiting: waiting) {
       return .yourGoals
     }
 
@@ -303,6 +310,7 @@ struct GoalSwitcher: View {
             ForEach(followed, id: \.id) { goal in
               Toggle(isOn: isShown(goal)) {
                 Text(goal.displayName)
+                menuMark(goal.displayName, flag: goal.languageFlag)
 
                 if let line = goalLine(goal) {
                   Text(verbatim: line)
@@ -317,6 +325,7 @@ struct GoalSwitcher: View {
                 start(goal)
               } label: {
                 Text(goal.displayName)
+                menuMark(goal.displayName, flag: goal.languageFlag)
 
                 if goal.locked && isGuest {
                   Text(
@@ -389,12 +398,20 @@ struct GoalSwitcher: View {
         }
       } label: {
         if isCompact {
-          Image(systemName: "target")
+          if let goal = shownGoal {
+            GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
+          } else {
+            Image(systemName: "target")
+          }
         } else {
           HStack(spacing: 4) {
+            if let goal = shownGoal {
+              GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
+            }
+
             visibleTitle
               .lineLimit(1)
-              .frame(maxWidth: maxTitleWidth)
+              .frame(maxWidth: nameWidth)
 
             Image(systemName: "chevron.down")
               .imageScale(.small)
@@ -415,6 +432,14 @@ struct GoalSwitcher: View {
     }
   }
 
+  private func menuMark(_ title: String, flag: String?) -> Image? {
+    let renderer = ImageRenderer(
+      content: GoalMark(title: title, flag: flag.flatMap(flagEmoji))
+        .environment(\.colorScheme, colorScheme))
+    renderer.scale = displayScale
+    return renderer.uiImage.map { Image(uiImage: $0.withRenderingMode(.alwaysOriginal)) }
+  }
+
   private var visibleTitle: Text {
     guard tabBarPlacement == .topBar, let name = shownGoal?.displayName else { return triggerTitle }
 
@@ -426,7 +451,7 @@ struct GoalSwitcher: View {
     var title = name[...]
     var fitting = name
     while !title.isEmpty,
-      (fitting as NSString).size(withAttributes: attributes).width > maxTitleWidth
+      (fitting as NSString).size(withAttributes: attributes).width > nameWidth
     {
       title = title.dropLast()
       fitting = String(title).trimmingCharacters(in: .whitespaces) + "…"

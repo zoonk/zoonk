@@ -23,10 +23,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Props = PageProps<"/[lang]/level-test">;
 
-/**
- * Kept for the learner's browser, so the Plan's link draws the test where it stands; each answer
- * expires it, and the test reads it again as it opens.
- */
 async function readInitialLevelTest(goalId: string) {
   "use cache: private";
 

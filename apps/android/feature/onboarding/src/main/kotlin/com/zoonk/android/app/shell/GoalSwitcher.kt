@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -77,8 +78,8 @@ fun GoalSwitcher(
     val goals = learner.goals.filter(LearnerSummaryGoal::isListed)
     val followed = goals.filter { it.kind != LearnerSummaryGoal.Kind.EXPLAIN }
     val explanations = goals.filter { it.kind == LearnerSummaryGoal.Kind.EXPLAIN }
-    val selectedId = pending ?: learner.activeGoalId ?: followed.firstOrNull()?.id
-    val selected = followed.firstOrNull { it.id == selectedId } ?: followed.firstOrNull()
+    val selectedId = pending ?: learner.activeGoalId
+    val selected = followed.firstOrNull { it.id == selectedId }
     val viewModel = viewModel { GoalSwitcherViewModel(app) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var makingRoomFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -120,10 +121,16 @@ fun GoalSwitcher(
         return
     }
 
+    val unselected =
+        if (followed.isNotEmpty() || learner.waitingGoals.isNotEmpty()) {
+            R.string.goal_switcher_your_goals
+        } else {
+            R.string.goal_switcher_quick_explanations
+        }
     val description =
         selected?.let {
             stringResource(R.string.goal_switcher_current_goal, goalSpokenName(it.displayName, it.targetLanguage, it.targetRegion))
-        } ?: stringResource(triggerTitle(waiting = learner.waitingGoals.size, explanations = explanations.size).label)
+        } ?: stringResource(unselected)
 
     Box {
         // The button keeps its role and click action; only the words it reads are replaced.
@@ -133,7 +140,7 @@ fun GoalSwitcher(
             modifier = Modifier.semantics { contentDescription = description },
         ) {
             Row(Modifier.clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically) {
-                SwitcherTitle(selected, triggerTitle(waiting = learner.waitingGoals.size, explanations = explanations.size))
+                SwitcherTitle(selected, unselected)
             }
         }
 
@@ -163,34 +170,15 @@ internal fun showsStartRow(
     explanations: Int,
 ): Boolean = followed == 0 && waiting == 0 && explanations <= 1
 
-/** What the trigger says with no goal selected: the menu it opens, so New goal shows only inside it. */
-internal enum class TriggerTitle(
-    val label: Int,
-) {
-    YourGoals(R.string.goal_switcher_your_goals),
-    QuickExplanations(R.string.goal_switcher_quick_explanations),
-    StartGoal(R.string.goal_switcher_start_goal),
-}
-
-internal fun triggerTitle(
-    waiting: Int,
-    explanations: Int,
-): TriggerTitle =
-    when {
-        waiting > 0 -> TriggerTitle.YourGoals
-        explanations > 0 -> TriggerTitle.QuickExplanations
-        else -> TriggerTitle.StartGoal
-    }
-
 @Composable
-private fun SwitcherTitle(
+private fun RowScope.SwitcherTitle(
     selected: LearnerSummaryGoal?,
-    unselected: TriggerTitle,
+    @StringRes unselected: Int,
 ) {
     if (selected != null) GoalMark(selected.displayName, selected.languageFlag)
     Text(
-        text = selected?.displayName ?: stringResource(unselected.label),
-        modifier = Modifier.padding(horizontal = 8.dp).widthIn(max = TITLE_WIDTH),
+        text = selected?.displayName ?: stringResource(unselected),
+        modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp).widthIn(max = TITLE_WIDTH),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.titleMedium,
