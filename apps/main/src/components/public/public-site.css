@@ -1340,14 +1340,14 @@
 /* Feature rows: a feature's name and its line, joined by hairlines. */
 .st-links {
   margin-top: 40px;
-  display: flex;
-  flex-direction: column;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: max-content;
+  overflow: clip;
 
-  /*
-   * A name and its line share the row when both fit whole; when they don't, the line wraps under
-   * the name and starts where the name does. The name's margin pushes a line that fits to the end.
-   */
+  /* The grid track measures the widest complete row. Only its empty end may extend past the list. */
   & a {
+    min-width: 100cqw;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1367,10 +1367,16 @@
     }
 
     & b {
+      max-width: 100cqw;
       margin-inline-end: auto;
     }
 
     & span {
+      /* If the track is wider than the list, give every description its own full line. */
+      --excess: max(0px, 100% - 100cqw);
+      margin-inline-end: var(--excess);
+      min-width: calc(sign(var(--excess)) * 100cqw);
+      max-width: 100cqw;
       color: var(--st-muted);
       font-weight: 400;
       text-wrap: pretty;
@@ -1389,6 +1395,10 @@
 
     & a span {
       font-size: 15px;
+    }
+
+    &[data-stacked] {
+      grid-template-columns: 100%;
     }
 
     &[data-stacked] a {
