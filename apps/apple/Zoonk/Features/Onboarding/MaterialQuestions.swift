@@ -81,14 +81,11 @@ struct MaterialQuestionsView: View {
     }
     .safeAreaInset(edge: .bottom) {
       HStack(alignment: .bottom, spacing: 8) {
+        let questionLabel = Text(
+          "Your question", tableName: "Onboarding",
+          comment: "The box for a question about the learner's material")
         MultilineTextField(
-          text: question, limit: Self.maxLength,
-          prompt: Text(
-            "E.g., why does glycolysis net only 2 ATP?", tableName: "Onboarding",
-            comment: "Placeholder of the box for a question about the learner's material"),
-          label: Text(
-            "Your question", tableName: "Onboarding",
-            comment: "The box for a question about the learner's material"),
+          text: question, limit: Self.maxLength, prompt: questionLabel, label: questionLabel,
           onSubmit: ask
         )
         .lineLimit(1...5)

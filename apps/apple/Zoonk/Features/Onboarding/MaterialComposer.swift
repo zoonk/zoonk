@@ -118,9 +118,13 @@ final class MaterialComposer {
     submitted = true
   }
 
-  /// Back keeps what was sent in the box. Only further edits make it unsent again.
+  /// Back makes the visible material unsent again, even without another edit.
   func returnedToStart() {
+    guard submitted else { return }
     submitted = false
+    if !items.sourceIDs.isEmpty {
+      draft?.save(items.sourceIDs)
+    }
   }
 
   /// Words typed where the words are the material, as an answer to an ask.

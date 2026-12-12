@@ -4899,65 +4899,6 @@
         }
       }
     },
-    "E.g., why does glycolysis net only 2 ATP?" : {
-      "comment" : "Placeholder of the box for a question about the learner's material",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z. B.: Warum liefert die Glykolyse netto nur 2 ATP?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P. ej., ¿por qué la glucólisis solo produce 2 ATP netos?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex. : pourquoi la glycolyse ne produit-elle que 2 ATP nets ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es. perché la glicolisi produce solo 2 ATP netti?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例：解糖系でATPが正味2分子しか得られないのはなぜですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예: 해당 과정에서 ATP가 2개만 순생성되는 이유는 무엇인가요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Np. dlaczego glikoliza daje tylko 2 ATP netto?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex.: por que a glicólise produz só 2 ATP líquidos?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Örneğin, glikolizde neden net olarak sadece 2 ATP elde edilir?"
-          }
-        }
-      }
-    },
     "Edit %@" : {
       "comment" : "Fixes one understood fact; names the fact",
       "localizations" : {

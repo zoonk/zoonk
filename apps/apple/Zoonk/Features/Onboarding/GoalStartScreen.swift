@@ -198,6 +198,8 @@ private struct GoalStartFlow: View {
           self.goalID = nil
           needsAccount = false
           words = ""
+          composer.clear()
+          composer.returnedToStart()
           draft = nil
           path = []
         }
@@ -283,7 +285,7 @@ private struct GoalStartFlow: View {
 
         // Back from the draft: its words and material wait in the box, and nothing still being sent
         // shows up.
-        if path.isEmpty {
+        if path.isEmpty, goalID == nil {
           sending?.cancel()
 
           if let shown = shownDraft {

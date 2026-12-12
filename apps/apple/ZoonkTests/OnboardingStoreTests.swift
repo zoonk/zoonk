@@ -339,7 +339,7 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertEqual(reopened.read.value?.sources.map(\.id), [])
   }
 
-  func testStartRestoresOnlyRegisteredSourcesAndClearsTheHandoffButKeepsBackEdits() async throws {
+  func testStartClearsOnHandoffAndRestoresOnlyRegisteredSourcesOnBack() async throws {
     let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
     let session = SessionStore.preview(account: .onboardingStoreTest)
     let store = makeStore(transport: server, session: session)
@@ -360,13 +360,33 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertEqual(box.items, [file])
     box.handedOff()
     try await waitForTestCondition { reopened.read.value?.sources.isEmpty == true }
+    let afterHandoff = store.startMaterial()
+    await afterHandoff.read.load()
+    XCTAssertEqual(afterHandoff.read.value?.sources.map(\.id), [])
+
     box.returnedToStart()
+    try await waitForTestCondition { reopened.read.value?.sources.map(\.id) == [Self.sourceID] }
+    let afterBack = store.startMaterial()
+    await afterBack.read.load()
+    XCTAssertEqual(afterBack.read.value?.sources.map(\.id), [Self.sourceID])
+
     box.items.append(
       BoxMaterial(
         sent: AttachedSource(id: Self.otherSourceID, title: "Photo", readStatus: .readable)))
     try await waitForTestCondition {
       reopened.read.value?.sources.map(\.id) == [Self.sourceID, Self.otherSourceID]
     }
+
+    box.handedOff()
+    try await waitForTestCondition { reopened.read.value?.sources.isEmpty == true }
+    let otherWindow = store.startMaterial()
+    await otherWindow.read.load()
+    await otherWindow.save([Self.otherSourceID]).value
+    box.returnedToStart()
+    try await waitForTestCondition { reopened.failed }
+    let afterConflict = store.startMaterial()
+    await afterConflict.read.load()
+    XCTAssertEqual(afterConflict.read.value?.sources.map(\.id), [Self.otherSourceID])
 
     await session.expire(try XCTUnwrap(session.authenticatedSession))
     XCTAssertFalse(reopened.isCurrent)
