@@ -3112,6 +3112,7 @@ msgstr "{count, plural, =1 {계획에 따라 레슨마다 에세이를 연습하
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mind-maps/mind-map-row.tsx
+#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "열기"

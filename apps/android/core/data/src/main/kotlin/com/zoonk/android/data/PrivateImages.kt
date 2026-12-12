@@ -2,6 +2,7 @@ package com.zoonk.android.data
 
 import android.content.Context
 import coil3.ImageLoader
+import coil3.memory.MemoryCache
 import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
@@ -33,9 +34,20 @@ class PrivateImages(
         context: Context,
         url: String,
         session: AuthenticatedSession?,
+        thumbnailUrl: String? = null,
     ): ImageRequest {
         val parsed = url.toHttpUrlOrNull()
         val builder = ImageRequest.Builder(context)
+        if (thumbnailUrl != null) {
+            val privateThumbnail = thumbnailUrl.toHttpUrlOrNull()?.let(::isPrivate) == true
+            val key =
+                if (privateThumbnail) {
+                    session?.let { MemoryCache.Key(thumbnailUrl, mapOf(SESSION_KEY to it.localId)) }
+                } else {
+                    MemoryCache.Key(thumbnailUrl)
+                }
+            builder.placeholderMemoryCacheKey(key)
+        }
         if (parsed == null || !isPrivate(parsed)) return builder.data(url).build()
         session ?: return builder.data(null).build()
         return builder
