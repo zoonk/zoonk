@@ -26,6 +26,9 @@ import { getFeatureNames, getSolutionNames } from "./marketing-names";
 import { MarketingQuestions } from "./marketing-questions";
 import { type MarketingQuestion } from "./pages/shared-questions";
 import { Plate, Statement } from "./site-pieces";
+import "@/components/public/public-site.css";
+import "@/components/public/public-site-solutions.css";
+import "@/components/public/public-site-pages.css";
 
 /** One of a solution page's four ideas: its label, its headline, one sentence and the feature it leads to. */
 type SolutionIdea = {

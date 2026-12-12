@@ -1,3 +1,5 @@
+@reference "../../app/globals.css";
+
 /*
  * The public site: home, the indexes and every page in the public frame (`PublicPage`). Its own
  * tokens, scoped to the frame's root (`.st`), so the app's screens never change. Laptop from 64rem:

@@ -22,6 +22,9 @@ import { CatalogHero, type Crumb } from "./catalog-hero";
 import { CatalogList } from "./catalog-list";
 import { CatalogTree, type CatalogTreeNode } from "./catalog-tree";
 import { getSubjectGoal } from "./subject-goals";
+import "@/components/public/public-site.css";
+import "@/components/public/public-site-solutions.css";
+import "@/components/public/public-catalog.css";
 
 const GOAL_FORM_ID = "catalog-goal";
 

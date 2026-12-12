@@ -17,6 +17,7 @@ import { lang } from "next/root-params";
 import { INDEX_NOTE_ID, IndexHero, em } from "./index-hero";
 import { getMarketingIndexTitles, getSolutionNames } from "./marketing-names";
 import { Plate } from "./site-pieces";
+import "@/components/public/public-site.css";
 
 export async function getSolutionsIndexMetadata(): Promise<Metadata> {
   const language = await lang();

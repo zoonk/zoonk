@@ -27,6 +27,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { type ReactNode } from "react";
+import "@/components/public/public-site.css";
 
 export const ensureStatic = "navigation";
 

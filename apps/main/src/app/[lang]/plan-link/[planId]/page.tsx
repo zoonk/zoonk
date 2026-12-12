@@ -27,6 +27,7 @@ import { PlanLinkTracker } from "./plan-link-tracker";
 import { SharedPlanAtLimit } from "./shared-plan-at-limit";
 import { startPlanAction } from "./start-plan-action";
 import { StartPlanForm } from "./start-plan-form";
+import "@/components/public/public-site.css";
 
 type Props = PageProps<"/[lang]/plan-link/[planId]">;
 

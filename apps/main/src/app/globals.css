@@ -1,9 +1,5 @@
 @import "@zoonk/ui/styles/globals.css";
 @import "@zoonk/player/questions/styles.css";
-@import "../components/public/public-site.css";
-@import "../components/public/public-site-solutions.css";
-@import "../components/public/public-catalog.css";
-@import "../components/public/public-site-pages.css";
 
 @source "../";
 @source "../../../../packages/learn/src";
