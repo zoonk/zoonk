@@ -185,6 +185,11 @@ describe("lesson marks", () => {
 
     await next();
     await answerCheck();
+
+    await expect
+      .element(page.getByRole("main").getByRole("heading", { name: "Lesson map" }))
+      .toBeVisible();
+
     const [first] = plainMap.ideas;
 
     expect(boxOf(first?.label ?? "").left).toBe(boxOf(first?.text ?? "").left);
