@@ -364,7 +364,7 @@ msgstr "Cancel"
 #: src/certificates/certificate-name.tsx
 #: src/conversation/tutor-country-offer.tsx
 #: src/mind-maps/mind-map-save-button.tsx
-#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/plan/exam-choice-picks.tsx
 #: src/plan/plan-bases-sheet.tsx
@@ -876,7 +876,7 @@ msgstr "{done, plural, =0 {# of {total, number} done} one {# of {total, number} 
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -3601,13 +3601,6 @@ msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, one {# time} other {# times}}"
 
 #: src/exam/exam-map-section.tsx
-#: src/syllabus/subject-screen.tsx
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tLzh0I"
-msgid "{share} of the exam"
-msgstr "{share} of the exam"
-
-#: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
 msgid "From past exams"
 msgstr "From past exams"
@@ -3911,6 +3904,37 @@ msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "Questions"
 
+#: src/exam/use-subject-score.ts
+msgctxt "QRfeh-"
+msgid "Minimum to pass: {share} of the points"
+msgstr "Minimum to pass: {share} of the points"
+
+#: src/exam/use-subject-score.ts
+msgctxt "B96Fmq"
+msgid "Minimum to pass: {minimum}"
+msgstr "Minimum to pass: {minimum}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "76yuN2"
+msgid "Minimum to pass: {minimum} of {max}"
+msgstr "Minimum to pass: {minimum} of {max}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "uvK70I"
+msgid "Pass required"
+msgstr "Pass required"
+
+#: src/exam/use-subject-score.ts
+#: src/mock/mock-result-points.tsx
+msgctxt "8Qf9bm"
+msgid "Doesn't count toward the total"
+msgstr "Doesn't count toward the total"
+
+#: src/exam/use-subject-score.ts
+msgctxt "FX6NJh"
+msgid "{share} of your final score"
+msgstr "{share} of your final score"
+
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
@@ -4006,14 +4030,14 @@ msgid "Send feedback"
 msgstr "Send feedback"
 
 #: src/feedback/feedback-form-dialog.tsx
-msgctxt "feedback.e60J1V"
-msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Ask a question, report a problem or share an idea. We answer by email."
-
-#: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
 msgstr "Thanks! We got your message."
+
+#: src/feedback/feedback-form-dialog.tsx
+msgctxt "feedback.e60J1V"
+msgid "Ask a question, report a problem or share an idea. We answer by email."
+msgstr "Ask a question, report a problem or share an idea. We answer by email."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"
@@ -8445,15 +8469,17 @@ msgid "{count, plural, one {# question was a repeat.} other {# questions were re
 msgstr "{count, plural, one {# question was a repeat.} other {# questions were repeats.}}"
 
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-question.tsx
+#: src/mock/mock-runner-view.tsx
+#: src/mock/use-question-cell-label.ts
+msgctxt "kyHVVK"
+msgid "Written part"
+msgstr "Written part"
+
+#: src/mock/mock-option-labels.ts
 msgctxt "EZ8FbD"
 msgid "{count, plural, =2 {Both tests} other {All # tests}}"
 msgstr "{count, plural, =2 {Both tests} other {All # tests}}"
-
-#. A mock exam option that is only the exam's written part, an essay.
-#: src/mock/mock-option-labels.ts
-msgctxt "uwjllL"
-msgid "Essay"
-msgstr "Essay"
 
 #: src/mock/mock-option-labels.ts
 msgctxt "7vfinR"
@@ -8469,18 +8495,6 @@ msgstr "The full exam, without {names}"
 msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "Day {day}"
-
-#. A mock exam option's size when it is only the exam's written part, such as “1 essay”.
-#: src/mock/mock-option-labels.ts
-msgctxt "by03BQ"
-msgid "{count, plural, one {# essay} other {# essays}}"
-msgstr "{count, plural, one {# essay} other {# essays}}"
-
-#. After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.
-#: src/mock/mock-option-labels.ts
-msgctxt "XC_KQJ"
-msgid "an essay"
-msgstr "an essay"
 
 #: src/mock/mock-options.tsx
 #: src/session/question-block/true-false-question.tsx
@@ -8503,13 +8517,6 @@ msgstr "About {time} left"
 msgctxt "VqcJmC"
 msgid "Written part · {area}"
 msgstr "Written part · {area}"
-
-#: src/mock/mock-question.tsx
-#: src/mock/mock-runner-view.tsx
-#: src/mock/use-question-cell-label.ts
-msgctxt "kyHVVK"
-msgid "Written part"
-msgstr "Written part"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/mock/mock-result-actions.tsx
@@ -8700,11 +8707,6 @@ msgstr "Minimum: {minimum}"
 msgctxt "_5ctpj"
 msgid "About {correct} of {total}"
 msgstr "About {correct} of {total}"
-
-#: src/mock/mock-result-points.tsx
-msgctxt "8Qf9bm"
-msgid "Doesn't count toward the total"
-msgstr "Doesn't count toward the total"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
@@ -9150,6 +9152,7 @@ msgid "We couldn't read “{title}”. Try a sharper photo or paste the text."
 msgstr "We couldn't read “{title}”. Try a sharper photo or paste the text."
 
 #: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
@@ -12880,21 +12883,6 @@ msgid "Your answers"
 msgstr "Your answers"
 
 #: src/syllabus/subject-written-standing.tsx
-msgctxt "QRfeh-"
-msgid "Minimum to pass: {share} of the points"
-msgstr "Minimum to pass: {share} of the points"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "B96Fmq"
-msgid "Minimum to pass: {minimum}"
-msgstr "Minimum to pass: {minimum}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "76yuN2"
-msgid "Minimum to pass: {minimum} of {max}"
-msgstr "Minimum to pass: {minimum} of {max}"
-
-#: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
 msgid "Your answers are graded by level. A points estimate isn't available for this test yet."
 msgstr "Your answers are graded by level. A points estimate isn't available for this test yet."
@@ -12943,6 +12931,7 @@ msgid "Skipped · you already know the basics"
 msgstr "Skipped · you already know the basics"
 
 #: src/syllabus/topic-note.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "QGcMHn"
 msgid "Skipped · your choice"
 msgstr "Skipped · your choice"

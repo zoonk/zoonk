@@ -101,14 +101,15 @@ struct RevealPathRow: View {
 
   /// "6 chapters", or an exam's "5 subjects".
   private var count: String? {
-    if let syllabus = syllabus.value, syllabus.hasSubjectPages {
+    guard let subjects = syllabus.revealSubjects else { return nil }
+    if !subjects.isEmpty {
       return String(
-        localized: "\(syllabus.subjects.count) subjects", table: "Plan", locale: .appLanguage,
+        localized: "\(subjects.count) subjects", table: "Plan", locale: .appLanguage,
         comment: "How many subjects a plan's path holds")
     }
 
-    let chapters = context.plan.phases.reduce(0) { total, phase in
-      total + phase.chapters.filter { !$0.isWritingAhead && !$0.title.isEmpty }.count
+    let chapters = context.plan.walkedPhases.reduce(0) { total, phase in
+      total + phase.revealChapters.count
     }
 
     return chapters > 0

@@ -12,9 +12,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -41,6 +42,7 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MockOptions
+import com.zoonk.api.models.MockShape
 import com.zoonk.api.models.MockWriting
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -101,7 +103,7 @@ class MockChooserGateTest {
             cache,
         )
 
-    private fun show() {
+    private fun show(pick: Int = 0) {
         val viewModel =
             MockChooserViewModel(GOAL, MockStarter(starts, cache, store), { store.paperWait(it, GOAL) }) { store.refused(GOAL) }
         rule.setContent {
@@ -111,7 +113,8 @@ class MockChooserGateTest {
                 state.value?.let { PracticeChooser(it, viewModel, navigator, rememberLazyListState()) }
             }
         }
-        rule.onAllNodes(isSelectable()).onFirst().performClick()
+        rule.onNodeWithText(appString(R.string.mock_chooser_start)).assertIsNotEnabled()
+        rule.onAllNodes(isSelectable())[pick].performClick()
     }
 
     private fun start() = rule.onNodeWithText(appString(R.string.mock_chooser_start)).performClick()
@@ -138,15 +141,42 @@ class MockChooserGateTest {
         rule.onNodeWithText(appString(R.string.mock_chooser_start)).assertIsEnabled()
     }
 
+    @Test
+    fun enterOnAnUnpickedRowChoosesItBeforeStarting() = chooseThenStart(Key.Enter)
+
+    @Test
+    fun numberPadEnterOnAnUnpickedRowChoosesItBeforeStarting() = chooseThenStart(Key.NumPadEnter)
+
+    private fun chooseThenStart(key: Key) {
+        answer = { TWO_DAYS }
+        show(pick = 1)
+        val rows = rule.onAllNodes(isSelectable())
+        rule.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
+        rows[0].requestFocus().assertIsFocused()
+        rows[1].assertIsSelected()
+        rows[0].performKeyInput { keyDown(key) }
+        rows[0].assertIsSelected()
+        rows[0].performKeyInput {
+            advanceEventTime(1000)
+            keyUp(key)
+        }
+        assertStart()
+        rule.runOnIdle { assertTrue(starts.started.isEmpty()) }
+        rows[0].performKeyInput { pressKey(key) }
+        rule.runOnIdle { assertEquals(listOf(OPEN.options.single().shape), starts.started) }
+    }
+
     /** The bar's Start takes its own Enter, and the page doesn't start a second mock on top of it. */
     @Test
     fun enterOnTheFocusedStartStartsOnce() {
-        answer = { OPEN }
-        show()
+        answer = { TWO_DAYS }
+        show(pick = 1)
 
         rule.onNodeWithText(appString(R.string.mock_chooser_start)).pressEnter()
 
-        rule.runOnIdle { assertEquals(1, starts.started.size) }
+        rule.runOnIdle {
+            assertEquals(listOf(MockShape(area = null, day = 2, kind = MockShape.Kind.FULL)), starts.started)
+        }
     }
 
     /** The options read open, then the subscription lapsed: the server's refusal is the gate. */
@@ -197,6 +227,7 @@ class MockChooserGateTest {
 
     private companion object {
         val OPEN = mockOptions("")
+        val TWO_DAYS = OPEN.copy(options = OPEN.options + OPEN.options.single().copy(day = 2, questions = 0, written = listOf("Law")))
         val LOCKED = mockOptions(""""access":"plusRequired"""")
     }
 }

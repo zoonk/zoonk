@@ -3,10 +3,10 @@ import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import { loadChosenExamNotice } from "../../../exams/_utils/load-chosen-exam-notice";
 import { getWrittenSections, getWrittenTasks } from "../../../exams/_utils/written-tasks";
 import { type ExamPicks } from "../../../exams/choices/exam-choices";
+import { listSubjectScores } from "../../../exams/subject-scores";
 import { getGroupLabel } from "../../../library/exams/group-label";
 import { getPassMarks } from "../../../library/exams/pass-marks";
 import { getSubjectQuestions } from "../../../library/exams/subject-questions";
-import { listPlanShares } from "../../../library/exams/subject-shares";
 import { getTopicFrequencySource, listTopicLevels } from "../../../library/exams/topic-frequency";
 import { getTopicHeadings } from "../../../library/exams/topic-groups";
 import {
@@ -61,16 +61,16 @@ export async function loadNotice(
 
   const { blueprint, edition, fromMaterial, questionsSource, structure, topicFrequency } = notice;
   const levels = listTopicLevels({ structure, topicFrequency });
-  const shares = listPlanShares(structure);
+  const scores = listSubjectScores(structure);
 
-  const subjects: NoticeSubject[] = structure.subjects.map((subject, index) => ({
+  const subjects: NoticeSubject[] = scores.map(({ score, subject, weight }) => ({
     frequencySource: getTopicFrequencySource({ structure, subject }),
     group: getGroupLabel({ structure, subject }),
     matrix: subject.matrix ?? [],
     name: subject.name,
     partOf: subject.partOf ?? null,
     questions: getSubjectQuestions({ structure, subject }),
-    share: shares[index] ?? null,
+    ...score,
     shortName: subject.shortName ?? null,
     topicFrequency: new Map(
       levels
@@ -79,6 +79,7 @@ export async function loadNotice(
     ),
     topicHeadings: getTopicHeadings(subject.topicGroups),
     topics: subject.topics,
+    weight,
     writtenSections: getWrittenSections({ structure, subject }),
     writtenTasks: getWrittenTasks({ structure, subject }),
   }));
