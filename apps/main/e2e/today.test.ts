@@ -91,6 +91,45 @@ test.describe("Today", () => {
     await context.close();
   });
 
+  test("a returning tab shows the new local day before Start saves the zone", async ({
+    browser,
+  }) => {
+    const home = "Etc/GMT+12";
+    const away = "Pacific/Kiritimati";
+    const { goal, lesson, user } = await createStudySet({ goal: { timezone: home } });
+    const context = await browser.newContext({ storageState: user.storageState, timezoneId: "" });
+    const page = await context.newPage();
+    const device = await context.newCDPSession(page);
+
+    const markedToday = (timeZone: string) => {
+      const day = new Intl.DateTimeFormat("en", { timeZone, weekday: "long" }).format(new Date());
+      return page.getByText(`${day}: today`, { exact: true });
+    };
+
+    const savedGoal = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await device.send("Emulation.setTimezoneOverride", { timezoneId: home });
+    await page.goto("/today");
+    await page.getByRole("button", { exact: true, name: "This week" }).click();
+
+    await expect(markedToday(home)).toBeAttached();
+
+    await device.send("Emulation.setTimezoneOverride", { timezoneId: away });
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+    await expect(markedToday(away)).toBeAttached();
+    await expect(savedGoal()).resolves.toMatchObject({ timezone: home });
+
+    await page.keyboard.press("Escape");
+    const started = waitForLessonStart(page, lesson.id);
+    await findTodayStart(page).click();
+    await started;
+
+    await expect(savedGoal()).resolves.toMatchObject({ timezone: away });
+
+    await context.close();
+  });
+
   test("the day's first finished lesson offers a Review, and Skip returns to the set", async ({
     browser,
   }) => {

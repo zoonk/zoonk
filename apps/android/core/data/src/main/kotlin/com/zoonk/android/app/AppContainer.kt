@@ -167,6 +167,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -411,6 +414,18 @@ class AppContainer private constructor(
             reminders.reconcile()
         }
         scope.launch { sessions.keepRestoreKeys() }
+        scope.launch {
+            isForeground
+                .filter { it }
+                .map { timeZone() }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    today.today.invalidate()
+                    learnerSummary.summary.invalidate()
+                    buddy.status.invalidate()
+                }
+        }
         if (preview == null) codeLanguages.refresh()
     }
 
