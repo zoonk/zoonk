@@ -118,7 +118,7 @@ describe("A new goal’s preparation", () => {
     );
   });
 
-  it("recovers a committed goal without HTTP, keeping research when scheduling its curriculum fails", async () => {
+  it("returns the research run and recovers only the curriculum when scheduling it fails", async () => {
     const { id: userId } = await userFixture();
     mockSession(userId);
 
@@ -137,6 +137,11 @@ describe("A new goal’s preparation", () => {
       return { runId: "research" } as Awaited<ReturnType<typeof start>>;
     });
 
+    await expect(startGoalWork([{ id: goalId, kind: "learn" }])).resolves.toStrictEqual({
+      generations: [],
+      research: [{ goalId, researchId: "research" }],
+    });
+
     await expect(followUpsWorkflow({ userId })).rejects.toThrow("scheduling unavailable");
 
     await expect(prisma.followUp.count({ where: { kind: "prepareGoal", userId } })).resolves.toBe(
@@ -152,6 +157,7 @@ describe("A new goal’s preparation", () => {
 
     expect(vi.mocked(start).mock.calls.map(([workflow]) => workflow)).toStrictEqual([
       researchWorkflow,
+      goalContentWorkflow,
       goalContentWorkflow,
       goalContentWorkflow,
     ]);

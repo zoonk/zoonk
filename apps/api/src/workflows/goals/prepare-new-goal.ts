@@ -32,10 +32,12 @@ async function prepareResearch(goalId: string, current: Preparation, resume: boo
 export async function prepareNewGoal({
   delivery,
   goalId,
+  onResearch,
   resume = false,
 }: {
   delivery?: Delivery;
   goalId: string;
+  onResearch?: (researchId: string) => void;
   resume?: boolean;
 }) {
   const current = await loadPreparationStep(goalId);
@@ -44,35 +46,58 @@ export async function prepareNewGoal({
     return null;
   }
 
-  const { generationId, kind, owed } = current;
+  const { owed } = current;
 
   if (delivery && (delivery.id !== owed?.id || delivery.revision !== owed.revision)) {
     return null;
   }
 
   const researchId = await prepareResearch(goalId, current, resume);
-  let generation: GoalGeneration | null = null;
 
-  if (generationId) {
-    generation = { generationId, goalId, kind: kind === "explain" ? "explanation" : "curriculum" };
-  } else if (owed || resume) {
-    generation = await startGoalRun({
-      goal: { id: goalId, kind },
-      platform: owed?.platform ?? null,
-      researchId,
-    });
-
-    await recordGoalRunStep({
-      clearFailure: false,
-      expectedGenerationId: null,
-      generationId: generation.generationId,
-      goalId,
-    });
+  if (researchId) {
+    onResearch?.(researchId);
   }
+
+  const generation = await prepareGeneration({ current, goalId, researchId, resume });
 
   if (owed && !delivery) {
     await endFollowUpStep({ id: owed.id, revision: owed.revision });
   }
 
-  return { generation, research: researchId ? { goalId, researchId } : null };
+  return generation;
+}
+
+async function prepareGeneration({
+  current: { generationId, kind, owed },
+  goalId,
+  researchId,
+  resume,
+}: {
+  current: Preparation;
+  goalId: string;
+  researchId: string | null;
+  resume: boolean;
+}): Promise<GoalGeneration | null> {
+  if (generationId) {
+    return { generationId, goalId, kind: kind === "explain" ? "explanation" : "curriculum" };
+  }
+
+  if (!owed && !resume) {
+    return null;
+  }
+
+  const generation = await startGoalRun({
+    goal: { id: goalId, kind },
+    platform: owed?.platform ?? null,
+    researchId,
+  });
+
+  await recordGoalRunStep({
+    clearFailure: false,
+    expectedGenerationId: null,
+    generationId: generation.generationId,
+    goalId,
+  });
+
+  return generation;
 }

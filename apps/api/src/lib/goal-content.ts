@@ -25,8 +25,8 @@ export async function startGoalGeneration({
   if (!previous.generationId && !goal.followUp && !researchId) {
     const prepared = await prepareNewGoal({ goalId: goal.id });
 
-    if (prepared?.generation) {
-      return prepared.generation;
+    if (prepared) {
+      return prepared;
     }
   }
 
@@ -43,14 +43,45 @@ export async function startGoalGeneration({
   return generation;
 }
 
-async function deliverGoal(goal: GoalRef, resume: boolean) {
-  const { data, error } = await safeAsync(() => prepareNewGoal({ goalId: goal.id, resume }));
+async function deliverGoal({
+  goal,
+  previous,
+  resume,
+}: {
+  goal: GoalRef;
+  previous?: SavedRuns;
+  resume: boolean;
+}) {
+  const goalId = goal.id;
 
-  if (error) {
-    reportFailure("A goal's run didn't start", { error, tags: { "goal.id": goal.id } });
+  if (previous?.generationId) {
+    const generation: GoalGeneration = {
+      generationId: previous.generationId,
+      goalId,
+      kind: goal.kind === "explain" ? "explanation" : "curriculum",
+    };
+
+    return {
+      generation,
+      research: previous.researchId ? [{ goalId, researchId: previous.researchId }] : [],
+    };
   }
 
-  return data;
+  const research: { goalId: string; researchId: string }[] = [];
+
+  const { data: generation, error } = await safeAsync(() =>
+    prepareNewGoal({
+      goalId,
+      onResearch: (researchId) => research.push({ goalId, researchId }),
+      resume: resume || Boolean(previous),
+    }),
+  );
+
+  if (error) {
+    reportFailure("A goal's run didn't start", { error, tags: { "goal.id": goalId } });
+  }
+
+  return { generation, research };
 }
 
 /** A repeated card or next level can predate transactional preparation. */
@@ -59,30 +90,13 @@ export async function startGoalWork(
   { resume = false, saved = [] }: { resume?: boolean; saved?: readonly SavedRuns[] } = {},
 ) {
   const results = await Promise.all(
-    goals.map(async (goal) => {
-      const previous = saved.find((run) => run.goalId === goal.id);
-
-      if (previous?.generationId) {
-        const generation: GoalGeneration = {
-          generationId: previous.generationId,
-          goalId: goal.id,
-          kind: goal.kind === "explain" ? "explanation" : "curriculum",
-        };
-
-        return {
-          generation,
-          research: previous.researchId
-            ? { goalId: goal.id, researchId: previous.researchId }
-            : null,
-        };
-      }
-
-      return deliverGoal(goal, resume || Boolean(previous));
-    }),
+    goals.map((goal) =>
+      deliverGoal({ goal, previous: saved.find((run) => run.goalId === goal.id), resume }),
+    ),
   );
 
   return {
-    generations: results.flatMap((result) => result?.generation ?? []),
-    research: results.flatMap((result) => result?.research ?? []),
+    generations: results.flatMap((result) => result.generation ?? []),
+    research: results.flatMap((result) => result.research),
   };
 }

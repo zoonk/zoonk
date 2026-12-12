@@ -10,6 +10,7 @@ struct PlanLinkScreen: View {
   @Environment(PlanStore.self) private var plans
   @Environment(SettingsStore.self) private var settings
   @State private var name = ""
+  @FocusState private var isNameFocused: Bool
   @State private var makesRoom = false
   @State private var isStarting = false
   @State private var error: GoalError?
@@ -198,12 +199,17 @@ struct PlanLinkScreen: View {
               .listRowSeparator(.hidden)
           } else if link.copyGoalId == nil && error?.needsAccount != true {
             if needsName {
-              FittedTextInput(text: $name, limit: 120) { text, selection in
-                TextField(text: text, selection: selection) {
-                  Text(
-                    "Name", tableName: "Plan", comment: "[item-name] Field holding the goal's name")
+              let label = Text(
+                "Name", tableName: "Plan", comment: "[item-name] Field holding the goal's name")
+              FormField(title: label, isFocused: isNameFocused) {
+                FittedTextInput(text: $name, limit: 120) { text, selection in
+                  TextField(text: text, selection: selection) { label }
+                    .textInputAutocapitalization(.sentences)
+                    .submitLabel(.done)
+                    .focused($isNameFocused)
                 }
               }
+              .listRowSeparator(.hidden)
             }
             Text(
               "You get your own plan for the same goal. It starts from what you already know.",
