@@ -3,7 +3,7 @@ import { type Source, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { followSourceRedirects } from "./own-sources";
-import { type DocumentImage, isCutText, parseDocument } from "./parse-document";
+import { type DocumentImage, hashDocument, isCutText, parseDocument } from "./parse-document";
 import { NATIVE_FILE_TYPES, OFFICE_TYPES, readPublicFileCopy } from "./public-file-copy";
 import { PDF_CONTENT_TYPE, SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
 import { readUploadedBlob } from "./upload-blob";
@@ -59,7 +59,19 @@ async function readSourceFile(source: Source): Promise<Uint8Array | null> {
     throw error;
   }
 
-  return fetched?.contentType === mimeType ? fetched.bytes : null;
+  if (!fetched || fetched.contentType !== mimeType) {
+    return null;
+  }
+
+  if (
+    source.visibility === "public" &&
+    sourceStructureSchema.safeParse(source.structure).data?.visualPages &&
+    hashDocument({ bytes: fetched.bytes, text: null }) !== source.contentHash
+  ) {
+    return null;
+  }
+
+  return fetched.bytes;
 }
 
 function isMixedPdf(source: Pick<Source, "structure">): boolean {
@@ -91,7 +103,11 @@ async function loadSourceFiles({ preferText, source }: { preferText: boolean; so
 
   const mixedPdf = isMixedPdf(source);
 
-  if (!mixedPdf && (source.readState !== null || (preferText && source.hasReadableText))) {
+  if (
+    !mixedPdf &&
+    ((source.visibility === "private" && source.readState !== null) ||
+      (preferText && source.hasReadableText && source.readState !== "failed"))
+  ) {
     return { file: null, images: [] };
   }
 

@@ -11,6 +11,7 @@ import {
   getNextSourceCheck,
   getSourceValidUntil,
 } from "../sources/freshness-schedule";
+import { type ReadScan } from "../sources/read-public-pdf";
 import { sourceStructureSchema } from "../sources/source-contract";
 import { type SourceToLookUp } from "../sources/source-lookup-identity";
 import { toLookupToRepeat } from "../sources/source-lookups";
@@ -50,8 +51,8 @@ export type FreshnessCheck =
 
 const NEXT_NOTICE_SEARCH_DAYS = 7;
 
-async function refreshSafely(sourceId: string) {
-  const { data, error } = await safeAsync(() => refreshWebSource(sourceId));
+async function refreshSafely({ sourceId, readScan }: { sourceId: string; readScan?: ReadScan }) {
+  const { data, error } = await safeAsync(() => refreshWebSource(sourceId, readScan));
 
   if (error) {
     logWarning(`Freshness check for source ${sourceId} failed; retrying at the next check.`, error);
@@ -183,9 +184,11 @@ async function searchNextNotice({
 }
 
 async function checkExam({
+  readScan,
   examBlueprintId,
   now,
 }: {
+  readScan?: ReadScan;
   examBlueprintId: string;
   now: Date;
 }): Promise<FreshnessCheck> {
@@ -221,7 +224,7 @@ async function checkExam({
     return { reason: reason ?? "noUrl", status: "stopped" };
   }
 
-  const refresh = await refreshSafely(blueprint.source.id);
+  const refresh = await refreshSafely({ readScan, sourceId: blueprint.source.id });
   const sourceHash = refresh?.source.contentHash ?? blueprint.source.contentHash;
 
   const nextCheckAt = getNextCheckAfterRefresh({
@@ -250,9 +253,11 @@ async function checkExam({
 }
 
 async function checkSource({
+  readScan,
   now,
   sourceId,
 }: {
+  readScan?: ReadScan;
   now: Date;
   sourceId: string;
 }): Promise<FreshnessCheck> {
@@ -286,7 +291,7 @@ async function checkSource({
     return { reason, status: "stopped" };
   }
 
-  const refresh = await refreshSafely(source.id);
+  const refresh = await refreshSafely({ readScan, sourceId: source.id });
 
   const nextCheckAt = getNextCheckAfterRefresh({
     now,
@@ -335,13 +340,15 @@ async function checkSource({
 }
 
 export function checkFreshness({
+  readScan,
   now = new Date(),
   target,
 }: {
+  readScan?: ReadScan;
   now?: Date;
   target: FreshnessTarget;
 }): Promise<FreshnessCheck> {
   return target.kind === "exam"
-    ? checkExam({ examBlueprintId: target.examBlueprintId, now })
-    : checkSource({ now, sourceId: target.sourceId });
+    ? checkExam({ examBlueprintId: target.examBlueprintId, now, readScan })
+    : checkSource({ now, readScan, sourceId: target.sourceId });
 }
