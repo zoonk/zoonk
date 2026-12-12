@@ -33,6 +33,9 @@ const MARKETING_CONTENT = [
   "apps/main/src/components/catalog-site/",
   "apps/main/src/components/tools/tool-heroes.tsx",
   "apps/main/src/lib/public/examples/",
+  // The pages' pictures. GitHub lists a PR's first 3,000 files by name, so a PR that retakes them
+  // all may list nothing after them.
+  "apps/main/public/marketing/",
   "apps/main/src/lib/public/marketing-pages.ts",
 ];
 

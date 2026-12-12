@@ -69,6 +69,7 @@ test("a learner feature that changes any marketing page's entry point or content
     "apps/main/src/components/catalog-site/course-intro.tsx",
     "apps/main/src/components/tools/tool-heroes.tsx",
     "apps/main/src/lib/public/examples/mind-maps/outlines.json",
+    "apps/main/public/marketing/stills/today/en-light-w470-3f9a1c2e.webp",
   ];
 
   expect(
