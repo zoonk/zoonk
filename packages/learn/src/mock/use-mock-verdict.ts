@@ -21,10 +21,8 @@ export function useMockVerdict({
     return t("You need more points in {test}.", { test: missed.name ?? name });
   }
 
-  const below = result.points?.written?.find((part) => part.standing === "below");
-
-  if (below) {
-    return t("You likely need more points in {test}.", { test: below.name });
+  if (result.points?.written?.some((part) => part.standing === "below")) {
+    return null;
   }
 
   if (reachedEveryMinimum(result.points)) {

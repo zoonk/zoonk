@@ -591,6 +591,9 @@ struct MockScoreSections: View {
         } else {
           Text(score.value)
             .typeStyle(.momentReadout)
+          if objective != nil, score.minimum != nil, let points = result.points {
+            MockObjectiveMeter(earned: points.earned, max: points.asked, minimum: points.minimum)
+          }
           FactSegments([objective, score.label, score.minimum].compactMap(\.self))
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
@@ -634,7 +637,7 @@ struct MockScoreSections: View {
           points: points,
           tests: combined == nil
             ? points.tests.filter { $0.name != nil && $0.met == false } : points.tests,
-          written: written)
+          written: written, summary: true)
       }
     }
   }
@@ -697,9 +700,7 @@ struct MockScoreSections: View {
             : String(localized: "Objective tests together", table: "Mock"))
         return String(localized: "You need more points in \(name).", table: "Mock")
       }
-      if let below = points.written?.first(where: { $0.standing == .below }) {
-        return String(localized: "You likely need more points in \(below.name).", table: "Mock")
-      }
+      if points.written?.contains(where: { $0.standing == .below }) == true { return nil }
       if points.reachedEveryMinimum {
         return String(localized: "You reached every minimum in this mock exam.", table: "Mock")
       }

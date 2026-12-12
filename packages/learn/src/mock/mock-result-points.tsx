@@ -5,8 +5,8 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
-import { getMinimumShare } from "../writing/minimum-points";
-import { PointsMeter } from "../writing/points-readout";
+import { getMinimumPoints, getMinimumShare } from "../writing/minimum-points";
+import { MinimumLegend, PointsMeter } from "../writing/points-readout";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
 import { useMockScreen } from "./mock-context";
@@ -91,18 +91,57 @@ function TestRowLines({ row }: { row: TestRow }) {
   );
 }
 
-function TestRowItem({ row, single }: { row: TestRow; single: boolean }) {
+export function ObjectiveMeter({
+  earned,
+  max,
+  minimum,
+}: {
+  earned: number;
+  max: number;
+  minimum: Minimum | null;
+}) {
+  if (earned < 0 || max <= 0) {
+    return null;
+  }
+
+  return (
+    <PointsMeter
+      max={max}
+      minimumShare={minimum && getMinimumShare({ max, minimum })}
+      range={{ high: earned, low: earned }}
+    />
+  );
+}
+
+function TestRowItem({
+  row,
+  single,
+  summary,
+}: {
+  row: TestRow;
+  single: boolean;
+  summary: boolean;
+}) {
   const t = useExtracted();
 
   return (
-    <StepRow className="justify-between">
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium">
-          {row.name ?? (single ? t("Objective test") : t("Objective tests together"))}
+    <StepRow className="flex-col items-stretch gap-2">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-medium">
+            {row.name ?? (single ? t("Objective test") : t("Objective tests together"))}
+          </span>
+          <TestRowLines row={row} />
         </span>
-        <TestRowLines row={row} />
-      </span>
-      <TestRowScore row={row} />
+        <TestRowScore row={row} />
+      </div>
+      {summary && (
+        <ObjectiveMeter
+          earned={row.projected ?? row.earned}
+          max={row.max ?? row.asked}
+          minimum={row.minimum}
+        />
+      )}
     </StepRow>
   );
 }
@@ -158,6 +197,7 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
   const formatRange = useFormatPointsRange();
   const formatScore = useFormatScore();
   const { max, range } = part;
+  const minimum = part.minimum && getMinimumPoints({ max, minimum: part.minimum });
 
   return (
     <StepRow className="flex-col items-stretch gap-2">
@@ -178,19 +218,21 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
       </div>
       {range && max !== null ? (
         <>
-          {part.minimum && (
-            <PointsMeter
-              max={max}
-              minimumShare={getMinimumShare({ max, minimum: part.minimum })}
-              range={range}
-            />
+          <PointsMeter
+            max={max}
+            minimumShare={part.minimum && getMinimumShare({ max, minimum: part.minimum })}
+            range={range}
+          />
+          {part.standing === "below" && minimum !== null ? (
+            <MinimumLegend>
+              {t("Likely below the {minimum} points needed", { minimum: formatScore(minimum) })}
+            </MinimumLegend>
+          ) : (
+            <WrittenStandingLine part={part} />
           )}
-          <WrittenStandingLine part={part} />
         </>
       ) : (
-        part.minimum && (
-          <span className="text-muted-foreground text-xs">{minimumLine(part.minimum)}</span>
-        )
+        part.minimum && <MinimumLegend>{minimumLine(part.minimum)}</MinimumLegend>
       )}
     </StepRow>
   );
@@ -199,20 +241,27 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
 export function TestRows({
   rows,
   single,
+  summary = false,
   written,
 }: {
   rows: TestRow[];
   single: boolean;
+  summary?: boolean;
   written: WrittenPart[];
 }) {
+  const first = summary ? written.find((part) => part.standing === "below") : null;
+
   return (
     <>
+      {first && <WrittenRowItem part={first} />}
       {rows.map((row) => (
-        <TestRowItem key={row.name ?? "total"} row={row} single={single} />
+        <TestRowItem key={row.name ?? "total"} row={row} single={single} summary={summary} />
       ))}
-      {written.map((part) => (
-        <WrittenRowItem key={part.name} part={part} />
-      ))}
+      {written
+        .filter((part) => part !== first)
+        .map((part) => (
+          <WrittenRowItem key={part.name} part={part} />
+        ))}
     </>
   );
 }

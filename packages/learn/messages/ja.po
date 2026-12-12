@@ -8729,6 +8729,11 @@ msgid "No points estimate yet"
 msgstr "ポイントの推定はまだありません"
 
 #: src/mock/mock-result-points.tsx
+msgctxt "sUornn"
+msgid "Likely below the {minimum} points needed"
+msgstr "必要な{minimum}点を下回る可能性があります"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "JOdrmN"
 msgid "By test"
 msgstr "試験別"
@@ -8973,11 +8978,6 @@ msgstr "減点後のスコア {score}／{total}"
 msgctxt "m1YYle"
 msgid "You need more points in {test}."
 msgstr "{test}でもっと点数を取る必要があります。"
-
-#: src/mock/use-mock-verdict.ts
-msgctxt "Lq_ys-"
-msgid "You likely need more points in {test}."
-msgstr "おそらく{test}でもっと点数が必要です。"
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"

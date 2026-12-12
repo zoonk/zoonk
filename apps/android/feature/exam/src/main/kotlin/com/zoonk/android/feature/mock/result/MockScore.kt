@@ -72,12 +72,15 @@ internal fun ScoreStep(
                         (result.irt == null && view.scoreNotes.total != null) ||
                             (it.name != null && it.met == false)
                     }
+                val written = points.written.orEmpty()
+                val first = written.firstOrNull { it.standing == WrittenPartPoints.Standing.BELOW }
+                first?.let { WrittenRowItem(it) }
                 rows.forEachIndexed { index, row ->
-                    if (index > 0) HorizontalDivider()
-                    TestRowItem(row, points.parts.isEmpty())
+                    if (index > 0 || first != null) HorizontalDivider()
+                    TestRowItem(row, points.parts.isEmpty(), summary = true)
                 }
-                points.written.orEmpty().forEachIndexed { index, part ->
-                    if (index > 0 || rows.isNotEmpty()) HorizontalDivider()
+                written.filterNot { it === first }.forEachIndexed { index, part ->
+                    if (index > 0 || rows.isNotEmpty() || first != null) HorizontalDivider()
                     WrittenRowItem(part)
                 }
             }
@@ -126,9 +129,7 @@ private fun verdict(
             val objective = if (points.parts.isEmpty()) R.string.plan_written_objective else R.string.mock_result_tests_together
             return stringResource(R.string.mock_result_below_minimum, it.name ?: stringResource(objective))
         }
-        points.written.orEmpty().firstOrNull { it.standing == WrittenPartPoints.Standing.BELOW }?.let {
-            return stringResource(R.string.mock_result_likely_below, it.name)
-        }
+        if (points.written.orEmpty().any { it.standing == WrittenPartPoints.Standing.BELOW }) return null
     }
     if (reachedEveryMinimum(result.points)) return stringResource(R.string.mock_result_every_minimum)
     val best = view.verdict?.strongest
@@ -277,6 +278,9 @@ private fun ScoreHeader(
             result.points?.takeIf { !it.written.isNullOrEmpty() }?.let {
                 stringResource(if (it.parts.size > 1) R.string.mock_result_tests_together else R.string.plan_written_objective)
             }
+        if (!combined && objective != null && score.minimum != null && points != null) {
+            ObjectiveMeter(points.earned, points.asked, points.minimum)
+        }
         val facts =
             if (combined) {
                 listOfNotNull(

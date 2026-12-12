@@ -124,9 +124,9 @@ describe("how did it go", () => {
 
     expect(preparation?.writtenProjection).toMatchObject({
       combined: null,
+      max: null,
       objective: { high: estimate?.high, low: estimate?.low },
-      objectiveMax: null,
-      objectiveScale: "irt",
+      objectiveMax: 1000,
       objectiveSource: "short",
     });
   });

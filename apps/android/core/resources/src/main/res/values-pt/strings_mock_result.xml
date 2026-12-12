@@ -7,6 +7,7 @@
   "mock_result_answers": "005bc631da67c68c41ee19b759fb11326dd31e050cdf1cf02c039fcab041d060",
   "mock_result_awaiting_grade": "a32644a7038c4f14ee2732c1f2cde6f41a80d1dbded4d8ecbfdf5d726866300d",
   "mock_result_below_minimum": "e7fcb7f98a1ea9eb5c640b22228162bf5563a36e5a1e714ed6f51c473b7d23ed",
+  "mock_result_below_points": "ab3a9421cdda09a5f1802e52974dfe1b5b67b6008303de6307a6c8d33a07c922",
   "mock_result_blank": "eaaca4de33a23a3f3f67e8bed6f78096e9717448e04a3de7a31b1d50050e352c",
   "mock_result_blank_gain": "23aa664445b33491ba115dcffea849182fbfe33517513e18fdd5f89ea582dd83",
   "mock_result_blank_wrong": "52f42a1cee24e8042ebaa037502bd3eeb11051258db6ad21ba375c808b18a990",
@@ -42,7 +43,6 @@
   "mock_result_left_out_practical_named": "a50522925493a92967fcc23996a115e32840126656f67f918afc43636d65ddef",
   "mock_result_left_out_speaking": "9e11a081d1b43e9482d4c0be7f64888e3e10ea762ea354b2d2e6bcf968895a24",
   "mock_result_left_out_written_in_full": "83543067f184859b014cc700cc6080d0a53717e0c37b47624bd819c3f3337dc0",
-  "mock_result_likely_below": "92246f3455920a87b2f2abced64fa96bf43b14cbb14e65c911b8a181bf76673f",
   "mock_result_more_topics": "cb29cc91507c42b35df3beee8f59825034c63f88f6171f1d345566669ee77c79",
   "mock_result_net_score": "ab8a46182b89e183e04a69bfc58280d8c872a04ed973b011cbd861e684a20b99",
   "mock_result_no_estimate": "0b3197e86a51c1ee5c403aee36e3d5766e6e485f91c6700eab65d8f2bca4ba88",
@@ -122,7 +122,7 @@
     <string name="mock_result_range_estimated">%1$s estimados</string>
     <string name="mock_result_up">+%1$s desde o último simulado</string>
     <string name="mock_result_below_minimum">Você precisa de mais pontos em %1$s.</string>
-    <string name="mock_result_likely_below">Você provavelmente precisa de mais pontos em %1$s.</string>
+    <string name="mock_result_below_points">Provavelmente abaixo dos %1$s pontos necessários</string>
     <string name="mock_result_awaiting_grade">Aguardando correção</string>
     <string name="mock_result_every_minimum">Você atingiu todas as pontuações mínimas neste simulado.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->

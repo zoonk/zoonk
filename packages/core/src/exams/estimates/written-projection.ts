@@ -14,6 +14,7 @@ import {
   calibratedAnswerBounds,
   getCalibratedWritingGrade,
 } from "../scoring/calibrated-written-standing";
+import { IRT_SCORE_BOUNDS } from "../scoring/irt";
 import {
   type WritingRange,
   type WrittenTask,
@@ -293,7 +294,8 @@ function objectiveScore(
       ? scaleWritingRange(objective, objectiveMax / 100)
       : { high: objective.high, low: objective.low };
 
-  const max = objective.scale === "percent" ? objectiveMax : null;
+  const scaleMax = objective.scale === "irt" ? IRT_SCORE_BOUNDS.max : null;
+  const max = objective.scale === "percent" ? objectiveMax : scaleMax;
 
   return {
     objective: objectiveRange,

@@ -19,8 +19,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.writing.MarkedLine
+import com.zoonk.android.feature.writing.MinimumLegend
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
+import com.zoonk.android.feature.writing.minimumPoints
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.ui.format.currentLocale
@@ -142,9 +144,20 @@ internal fun PointsByTest(
 }
 
 @Composable
+internal fun ObjectiveMeter(
+    earned: Double,
+    max: Double,
+    minimum: PointsMinimum?,
+) {
+    if (earned < 0 || max <= 0) return
+    RangeMeter(earned, earned, max, minimumShare = minimum?.let { minimumShare(it.unit == PointsMinimum.Unit.PERCENT, it.value, max) })
+}
+
+@Composable
 internal fun TestRowItem(
     row: TestRow,
     single: Boolean,
+    summary: Boolean = false,
 ) {
     val lines =
         listOfNotNull(
@@ -152,35 +165,41 @@ internal fun TestRowItem(
             stringResource(R.string.mock_result_qualifying).takeIf { row.qualifying },
         )
 
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .padding(vertical = 12.dp)
             .semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                row.name ?: stringResource(if (single) R.string.plan_written_objective else R.string.mock_result_tests_together),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-            )
-            if (lines.isNotEmpty()) {
-                MarkedLine(
-                    text = lines.factsLine(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    icon = R.drawable.ic_check.takeIf { row.met == true },
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    row.name ?: stringResource(if (single) R.string.plan_written_objective else R.string.mock_result_tests_together),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
                 )
+                if (lines.isNotEmpty()) {
+                    MarkedLine(
+                        text = lines.factsLine(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        icon = R.drawable.ic_check.takeIf { row.met == true },
+                    )
+                }
             }
+            val total = points(row.max ?: row.asked)
+            Text(
+                row.projected?.let { stringResource(R.string.mock_result_about_points, points(it.roundToLong().toDouble()), total) }
+                    ?: stringResource(R.string.mock_result_points_of, points(row.earned), total),
+                style = MaterialTheme.typography.labelLarge.withTabularFigures(),
+            )
         }
-        val total = points(row.max ?: row.asked)
-        Text(
-            row.projected?.let { stringResource(R.string.mock_result_about_points, points(it.roundToLong().toDouble()), total) }
-                ?: stringResource(R.string.mock_result_points_of, points(row.earned), total),
-            style = MaterialTheme.typography.labelLarge.withTabularFigures(),
-        )
+        if (summary) ObjectiveMeter(row.projected ?: row.earned, row.max ?: row.asked, row.minimum)
     }
 }
 
@@ -211,22 +230,21 @@ internal fun WrittenRowItem(part: WrittenPartPoints) {
             }
         }
         if (range != null && max != null) {
-            part.minimum?.let {
-                RangeMeter(
-                    range.low,
-                    range.high,
-                    max,
-                    minimumShare = minimumShare(it.unit == WrittenPartPointsMinimum.Unit.PERCENT, it.value, max),
-                )
+            RangeMeter(
+                range.low,
+                range.high,
+                max,
+                minimumShare = part.minimum?.let { minimumShare(it.unit == WrittenPartPointsMinimum.Unit.PERCENT, it.value, max) },
+            )
+            val minimum = part.minimumPoints()
+            if (part.standing == WrittenPartPoints.Standing.BELOW && minimum != null) {
+                MinimumLegend(stringResource(R.string.mock_result_below_points, points(minimum)))
+            } else {
+                WrittenStandingLine(part)
             }
-            WrittenStandingLine(part)
         } else {
             part.minimum?.let {
-                Text(
-                    minimumLine(it.toPointsMinimum()),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                MinimumLegend(minimumLine(it.toPointsMinimum()))
             }
         }
     }

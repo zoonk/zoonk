@@ -8729,6 +8729,11 @@ msgid "No points estimate yet"
 msgstr "Pas encore d’estimation en points"
 
 #: src/mock/mock-result-points.tsx
+msgctxt "sUornn"
+msgid "Likely below the {minimum} points needed"
+msgstr "Probablement sous les {minimum} points nécessaires"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "JOdrmN"
 msgid "By test"
 msgstr "Par épreuve"
@@ -8973,11 +8978,6 @@ msgstr "Score net : {score} sur {total}"
 msgctxt "m1YYle"
 msgid "You need more points in {test}."
 msgstr "Tu as besoin de plus de points à {test}."
-
-#: src/mock/use-mock-verdict.ts
-msgctxt "Lq_ys-"
-msgid "You likely need more points in {test}."
-msgstr "Tu as probablement besoin de plus de points à {test}."
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"

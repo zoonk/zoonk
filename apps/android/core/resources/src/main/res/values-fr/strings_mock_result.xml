@@ -7,6 +7,7 @@
   "mock_result_answers": "922646dae42204f91f570037bcb838f36c5537aa95ec2a87c13b8cd6af696541",
   "mock_result_awaiting_grade": "f28474e24f7fec31db75cd1d6d2ea6068e7690e9bdfffdef0e72a105ba2a84da",
   "mock_result_below_minimum": "4452f22654e353c64cdc25590333551084fa2f8bbd562e9ba022323e82dafecd",
+  "mock_result_below_points": "ba5c07e6763840723687caec162bd13767c24085537043aa4e4c284f6db6d864",
   "mock_result_blank": "6dbc169a2e15d62353f8bedc3a77e1c1fe68fa94e2736f1c18d5253e552acded",
   "mock_result_blank_gain": "9dd4a26d2d06fe5ab2d3ebcef70f47f210cc4b9f6a80a97be68fc8231307fedf",
   "mock_result_blank_wrong": "6baa92880c417b8ecc05e3dc807a9b8e22ec5a294136a98897f9d173b704037f",
@@ -42,7 +43,6 @@
   "mock_result_left_out_practical_named": "59a62354b4bf2cc7381b13dfd3ce5f45261cb5274d6e26f704f1483cdf2787ef",
   "mock_result_left_out_speaking": "0bca757e9f2e60557f43851e9d32dd10a65032a71bb62e9afb7de94decc7e115",
   "mock_result_left_out_written_in_full": "4ff2906bc6758c115189d886a9f0abcf577b8da0c660cb4ffb0bb590c8f1d050",
-  "mock_result_likely_below": "5fe2599479d65ac38163e34232f0541f09627cda7a2b0cf25fe20a1d03c9e0f6",
   "mock_result_more_topics": "7aab1e82c7ab58b91552dd72ec2c9d3e3214e629ff89b5f4305e45f80e74aee1",
   "mock_result_net_score": "d78758b0ca05cf53115f736634caaa4ea89754404388f04ef9e4ee323c48e8c6",
   "mock_result_no_estimate": "86ffd03060ca9c5a5267813ee529bf6ce993a0b42594f5ce0154fc3df875ea76",
@@ -122,7 +122,7 @@
     <string name="mock_result_range_estimated">%1$s estimé</string>
     <string name="mock_result_up">+%1$s depuis le dernier examen blanc</string>
     <string name="mock_result_below_minimum">Tu as besoin de plus de points à %1$s.</string>
-    <string name="mock_result_likely_below">Tu as probablement besoin de plus de points à %1$s.</string>
+    <string name="mock_result_below_points">Probablement sous les %1$s points nécessaires</string>
     <string name="mock_result_awaiting_grade">En attente du Score</string>
     <string name="mock_result_every_minimum">Tu as atteint tous les minimums requis dans cet examen blanc.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->

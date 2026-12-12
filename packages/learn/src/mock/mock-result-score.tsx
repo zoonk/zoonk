@@ -16,7 +16,7 @@ import { FactSegments } from "../_components/task-meta";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { useMockRange } from "./mock-result-breakdown";
-import { TestRows, useMinimumLine } from "./mock-result-points";
+import { ObjectiveMeter, TestRows, useMinimumLine } from "./mock-result-points";
 import { toTestRows } from "./mock-result-test-rows";
 
 type Counts = MockScoreNotes["counts"];
@@ -162,9 +162,19 @@ export function ScoreTests({
 
   return (
     <StepRows>
-      <TestRows rows={rows} single={points.parts.length === 0} written={points.written} />
+      <TestRows rows={rows} single={points.parts.length === 0} summary written={points.written} />
     </StepRows>
   );
+}
+
+function useObjectiveLabel(points: MockResult["points"]) {
+  const t = useExtracted();
+
+  if (!points?.written?.length) {
+    return null;
+  }
+
+  return points.parts.length > 1 ? t("Objective tests together") : t("Objective test");
 }
 
 export function ScoreHeading({
@@ -185,10 +195,7 @@ export function ScoreHeading({
   const number = useMockNumber();
   const range = useMockRange();
 
-  const label =
-    (result.points?.parts.length ?? 0) > 1 ? t("Objective tests together") : t("Objective test");
-
-  const objective = result.points?.written?.length ? label : null;
+  const objective = useObjectiveLabel(result.points);
 
   if (result.irt) {
     return <RangeHeading irt={result.irt} result={result} title={title} objective={objective} />;
@@ -222,6 +229,13 @@ export function ScoreHeading({
       <ScoreTitle title={title}>
         <StepTitleNumber>{headline}</StepTitleNumber>
       </ScoreTitle>
+      {!combined && objective && score.minimum && result.points && (
+        <ObjectiveMeter
+          earned={result.points.earned}
+          max={result.points.asked}
+          minimum={result.points.minimum}
+        />
+      )}
       <StepDetail className="text-sm">
         <FactSegments facts={facts} />
       </StepDetail>

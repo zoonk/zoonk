@@ -38,45 +38,69 @@ struct MockPointsSection: View {
   }
 }
 
+struct MockObjectiveMeter: View {
+  let earned: Double
+  let max: Double
+  let minimum: PointsMinimum?
+
+  var body: some View {
+    if earned >= 0, max > 0 {
+      RangeBar(
+        range: WritingRange(high: earned, low: earned), max: max,
+        minimum: minimum.map { $0.unit == .percent ? $0.value / 100 * max : $0.value })
+    }
+  }
+}
+
 struct MockTestRows: View {
   let points: MockPoints
   let tests: [MockPoints.Test]
   let written: [WrittenPartPoints]
+  var summary = false
 
   var body: some View {
+    let first = summary ? written.first { $0.standing == .below } : nil
+    if let first { MockWrittenRow(part: first) }
     ForEach(tests, id: \.name) { test in
-      LabeledContent {
-        Text(test.score)
-          .monospacedDigit()
-          .foregroundStyle(.primary)
-      } label: {
-        if let name = test.name {
-          Text(name)
-        } else if points.parts.isEmpty {
-          Text("Objective test", tableName: "Plan")
-        } else {
-          Text(
-            "Objective tests together", tableName: "Mock",
-            comment: "A mock result's row for the exam's objective tests counted together")
-        }
-
-        if let requirement = test.requirement {
-          // A Label here splits into two lines of the label, so the mark sits beside the words.
-          HStack(alignment: .firstTextBaseline, spacing: 4) {
-            if test.met == true {
-              Image(systemName: "checkmark")
-                .accessibilityHidden(true)
-            }
-
-            FactSegments(requirement)
+      VStack(alignment: .leading, spacing: 8) {
+        LabeledContent {
+          Text(test.score)
+            .monospacedDigit()
+            .foregroundStyle(.primary)
+        } label: {
+          if let name = test.name {
+            Text(name)
+          } else if points.parts.isEmpty {
+            Text("Objective test", tableName: "Plan")
+          } else {
+            Text(
+              "Objective tests together", tableName: "Mock",
+              comment: "A mock result's row for the exam's objective tests counted together")
           }
-          .foregroundStyle(.mutedForeground)
+
+          if let requirement = test.requirement {
+            // A Label here splits into two lines of the label, so the mark sits beside the words.
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+              if test.met == true {
+                Image(systemName: "checkmark")
+                  .accessibilityHidden(true)
+              }
+
+              FactSegments(requirement)
+            }
+            .foregroundStyle(.mutedForeground)
+          }
+        }
+        if summary {
+          MockObjectiveMeter(
+            earned: test.projected ?? test.earned, max: test.max ?? test.asked,
+            minimum: test.minimum)
         }
       }
       .accessibilityElement(children: .combine)
     }
 
-    ForEach(written, id: \.name) { part in
+    ForEach(written.filter { $0.name != first?.name }, id: \.name) { part in
       MockWrittenRow(part: part)
     }
   }
@@ -102,12 +126,16 @@ private struct MockWrittenRow: View {
       }
 
       if let range = part.range, let max = part.max {
-        if let minimum = part.minimumPoints {
-          RangeBar(range: range, max: max, minimum: minimum)
+        RangeBar(range: range, max: max, minimum: part.minimumPoints)
+        if part.standing == .below, let minimum = part.minimumPoints {
+          MinimumLegend(
+            Text(
+              "Likely below the \(WritingLabels.points(minimum)) points needed", tableName: "Mock"))
+        } else {
+          WrittenStandingLine(part: part).typeStyle(.note)
         }
-        WrittenStandingLine(part: part).typeStyle(.note)
       } else if let minimum = part.minimum {
-        Text(minimum.line).typeStyle(.note).foregroundStyle(.mutedForeground)
+        MinimumLegend(Text(minimum.line))
       }
     }
     .accessibilityElement(children: .combine)
