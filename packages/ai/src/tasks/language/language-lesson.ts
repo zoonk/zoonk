@@ -120,7 +120,7 @@ export function formatLanguageLessonInputs(params: LanguageLessonInputs): string
   return `
     TARGET_LANGUAGE: ${languages.targetLanguageName}
     LEARNER_LANGUAGE: ${languages.userLanguageName}
-${formatLocalContext({ country: null, language: params.targetLanguage, languagePractice: true, register: false })}
+${formatLocalContext({ country: null, language: params.targetLanguage, register: false, shared: false })}
     LEVEL: ${params.level}
     UNIT: ${params.unitTitle}
     UNIT_CAN_DOS:

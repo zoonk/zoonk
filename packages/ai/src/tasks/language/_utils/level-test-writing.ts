@@ -259,7 +259,7 @@ export function formatLevelTestLanguages({ learnerLanguage, targetLanguage }: Le
 
   return `TARGET_LANGUAGE: ${languages.targetLanguageName}
 LEARNER_LANGUAGE: ${languages.userLanguageName}
-${formatLocalContext({ country: null, language: targetLanguage, languagePractice: true, register: false })}`;
+${formatLocalContext({ country: null, language: targetLanguage, register: false, shared: false })}`;
 }
 
 export function formatWords({ max, min }: { max: number; min: number }): string {

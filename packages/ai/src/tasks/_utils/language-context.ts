@@ -166,14 +166,14 @@ function formatReadersLine(country: string): string {
  * The country content is set in, as a default the prompts let a title or exam that names another
  * place override (the SAT is American in any language). The register is how a text addresses its
  * reader, so a scene where people talk to each other leaves it out: a stranger at work there may
- * use the polite form a reader never gets. `languagePractice` is text in the language practiced,
- * set where it's spoken, which teaches no country's rules.
+ * use the polite form a reader never gets. `shared` is false for one learner's own content and for
+ * text in the language practiced, set where it's spoken: neither has readers in every country.
  */
 export function formatLocalContext({
-  languagePractice = false,
   register = true,
+  shared = true,
   ...place
-}: ContentPlace & { languagePractice?: boolean; register?: boolean }): string {
+}: ContentPlace & { register?: boolean; shared?: boolean }): string {
   const locale = getContentLocale(place.language);
   const settingCountry = resolveContentCountry(place);
 
@@ -196,8 +196,8 @@ export function formatLocalContext({
     : [];
 
   const registerLines = register ? [`- Register: ${getRegister({ locale, variety })}`] : [];
-  const shared = !place.country && !place.targetLanguage && !languagePractice;
-  const readersLines = shared ? [formatReadersLine(settingCountry)] : [];
+  const everyCountry = shared && !place.country && !place.targetLanguage;
+  const readersLines = everyCountry ? [formatReadersLine(settingCountry)] : [];
 
   return [
     "LOCAL_CONTEXT:",

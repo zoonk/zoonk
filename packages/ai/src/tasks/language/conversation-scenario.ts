@@ -61,7 +61,7 @@ function buildUserPrompt(params: GenerateConversationScenarioParams): string {
     UNIT_CAN_DO:
 ${params.canDo.map((item) => `- ${item}`).join("\n")}
 
-${formatLocalContext({ country: params.targetRegion ?? null, language: params.targetLanguage, languagePractice: true, register: false })}
+${formatLocalContext({ country: params.targetRegion ?? null, language: params.targetLanguage, register: false, shared: false })}
   `;
 }
 

@@ -488,4 +488,31 @@ describe(generateLessonSpec, () => {
     expect(polish.userPrompt).not.toContain("dollar");
     expect(general.userPrompt).toContain("- Place: the United States");
   });
+
+  it("tells a shared lesson that learners of every country read it, and never a private one", async () => {
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({
+        lessons: [oneSkillLesson({ kinds: ["hook", "explanation"], title: "Marketing email" })],
+      }),
+    );
+
+    const params = {
+      activityTemplates: [],
+      chapterTitle: "Acquisition compliance",
+      country: null,
+      courseTitle: "Customer acquisition",
+      language: "en",
+      lessonDescription: "Check the rules for marketing email.",
+      lessonTitle: "Marketing email",
+      level: "beginner",
+    } satisfies Parameters<typeof generateLessonSpec>[0];
+
+    const [shared, own] = await Promise.all([
+      generateLessonSpec(params),
+      generateLessonSpec({ ...params, isPrivate: true }),
+    ]);
+
+    expect(shared.userPrompt).toContain("- Readers: learners in every country share this content");
+    expect(own.userPrompt).not.toContain("- Readers:");
+  });
 });

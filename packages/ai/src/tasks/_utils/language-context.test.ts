@@ -129,10 +129,7 @@ describe(formatLocalContext, () => {
     ).toBeUndefined();
 
     expect(
-      lineOf(
-        formatLocalContext({ country: null, language: "es", languagePractice: true }),
-        "Readers",
-      ),
+      lineOf(formatLocalContext({ country: null, language: "es", shared: false }), "Readers"),
     ).toBeUndefined();
   });
 

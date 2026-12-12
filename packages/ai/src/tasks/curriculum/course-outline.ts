@@ -142,7 +142,7 @@ function buildUserPrompt(
   return `
 ${formatBandInputs(params)}${mixed.length > 0 ? `\n    MIXED_AREA_CHAPTERS: ${formatMixedAreaChapters(mixed)}` : ""}
 
-${formatLocalContext({ country: params.country, language: params.language, targetLanguage: params.targetLanguage })}
+${formatLocalContext({ country: params.country, language: params.language, shared: !params.material, targetLanguage: params.targetLanguage })}
 ${params.material ? `\n${formatUntrustedInput({ MATERIAL: params.material })}` : ""}
   `;
 }
