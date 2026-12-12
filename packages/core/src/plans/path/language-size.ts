@@ -303,9 +303,11 @@ function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
 /**
  * A situation's chapters are shared by every learner of the course and can hold more lessons than
  * this plan sizes it to, such as a band shrunk to a narrow gap or chapters written for another
- * plan. The plan takes the lessons the learner finished, skipped or asked to go deeper with, then
- * each situation's next lessons in course order up to its size, each lesson counted for the
- * situation the path assigns it to. A situation whose course outline is its size keeps it whole.
+ * plan. The plan takes the lessons the learner finished or skipped, then each situation's next
+ * lessons in course order up to its size, plus every lesson they asked to go deeper with. A lesson
+ * two situations share counts for the one the path assigns it to and is narrowed to it, so the
+ * path's own assignment of what's left can't move it. A situation whose course outline is its size
+ * keeps it whole.
  */
 export function keepSituationLessons<Lesson extends PlannerLesson>({
   graph,
@@ -318,34 +320,49 @@ export function keepSituationLessons<Lesson extends PlannerLesson>({
   lessons: readonly Lesson[];
   settings: Pick<PlanSettings, "deepenings">;
 }): Lesson[] {
-  const keepLessonIds = new Set([
-    ...items.flatMap((item) => (item.status !== "todo" && item.lessonId ? [item.lessonId] : [])),
-    ...(settings.deepenings ?? []).flatMap((deepening) => deepening.lessonIds),
-  ]);
+  const settled = new Set(
+    items.flatMap((item) => (item.status !== "todo" && item.lessonId ? [item.lessonId] : [])),
+  );
+
+  const deeper = new Set((settings.deepenings ?? []).flatMap((deepening) => deepening.lessonIds));
 
   const room = new Map(
     graph.skills.flatMap((skill) => (skill.outlined ? [] : [[skill.skillId, skill.lessons]])),
   );
 
   const assigned = assignLessonSkills({ lessons, skills: graph.skills });
-
-  const kept = (lesson: PlannerLesson) => keepLessonIds.has(lesson.lessonId);
+  const isSettled = (lesson: PlannerLesson) => settled.has(lesson.lessonId);
 
   const dropped = new Set(
     lessons
-      .toSorted((a, b) => Number(kept(b)) - Number(kept(a)) || compareCourseOrder(a, b))
+      .toSorted((a, b) => Number(isSettled(b)) - Number(isSettled(a)) || compareCourseOrder(a, b))
       .flatMap((lesson) => {
         const skillId = assigned.get(lesson.lessonId) ?? "";
         const left = room.get(skillId);
 
-        if (left === undefined) {
+        if (left === undefined || (deeper.has(lesson.lessonId) && !isSettled(lesson))) {
           return [];
         }
 
         room.set(skillId, left - 1);
-        return left > 0 || kept(lesson) ? [] : [lesson.lessonId];
+        return left > 0 || isSettled(lesson) ? [] : [lesson.lessonId];
       }),
   );
 
-  return lessons.filter((lesson) => !dropped.has(lesson.lessonId));
+  return lessons.flatMap((lesson) => {
+    const skillId = assigned.get(lesson.lessonId);
+
+    if (dropped.has(lesson.lessonId)) {
+      return [];
+    }
+
+    return skillId && room.has(skillId)
+      ? [
+          {
+            ...lesson,
+            skillIds: lesson.skillIds.filter((each) => each === skillId || !room.has(each)),
+          },
+        ]
+      : [lesson];
+  });
 }

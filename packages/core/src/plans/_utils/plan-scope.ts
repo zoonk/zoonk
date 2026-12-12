@@ -121,19 +121,23 @@ export async function loadPlanScope(
 
   const planned =
     goal.kind === "language"
-      ? keepSituationLessons({
-          graph: { ...graph, skills },
-          items: plan.items,
-          lessons: loaded,
-          settings: parsePlanSettings(plan.settings),
-        })
-      : loaded;
+      ? new Set(
+          keepSituationLessons({
+            graph: { ...graph, skills },
+            items: plan.items,
+            lessons: loaded,
+            settings: parsePlanSettings(plan.settings),
+          }).map((lesson) => lesson.lessonId),
+        )
+      : null;
+
+  const counted = loaded.filter((lesson) => !planned || planned.has(lesson.lessonId));
 
   const lessons = [
-    ...planned.map(({ chapterId, lessonId, skillIds }) => ({ chapterId, lessonId, skillIds })),
+    ...counted.map(({ chapterId, lessonId, skillIds }) => ({ chapterId, lessonId, skillIds })),
     ...listHeldLessons({
       items: plan.items,
-      loaded: new Set(planned.map((lesson) => lesson.lessonId)),
+      loaded: new Set(counted.map((lesson) => lesson.lessonId)),
       removed: new Set(graphSkillIds.filter((skillId) => !keptIds.has(skillId))),
     }),
   ];

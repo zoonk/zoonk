@@ -107,59 +107,61 @@ async function aimedGoal({
 }
 
 describe("a language situation's lessons, up to its size", () => {
-  it("studies chapters two situations share without waiting on lessons nobody will write", async () => {
-    const course = await courseFixture({ language: "pt", targetLanguage: "en" });
-    const [first, second] = await Promise.all([beginnerSkill(), beginnerSkill()]);
+  it.each([
+    {
+      chapters: [
+        { lessons: 6, teaches: [0, 1] },
+        { lessons: 6, teaches: [0, 1] },
+        { lessons: 6, teaches: [0] },
+        { lessons: 6, teaches: [1] },
+      ],
+      sizes: [12, 12],
+    },
+    {
+      chapters: [
+        { lessons: 14, teaches: [0] },
+        ...Array.from({ length: 4 }, () => ({ lessons: 4, teaches: [0, 1] })),
+      ],
+      sizes: [10, 12],
+    },
+  ])(
+    "studies chapters two situations share without waiting on lessons nobody will write (sizes $sizes)",
+    async ({ chapters, sizes }) => {
+      const course = await courseFixture({ language: "pt", targetLanguage: "en" });
+      const situations = await Promise.all(sizes.map(() => beginnerSkill()));
 
-    await addChapter({
-      courseId: course.id,
-      lessons: 6,
-      position: 0,
-      skillIds: [first.id, second.id],
-      title: "Both A",
-    });
+      for (const [position, chapter] of chapters.entries()) {
+        // oxlint-disable-next-line no-await-in-loop -- Chapters keep their course order.
+        await addChapter({
+          courseId: course.id,
+          lessons: chapter.lessons,
+          position,
+          skillIds: chapter.teaches.map((index) => situations[index]?.id ?? ""),
+          title: `Unit ${position}`,
+        });
+      }
 
-    await addChapter({
-      courseId: course.id,
-      lessons: 6,
-      position: 1,
-      skillIds: [first.id, second.id],
-      title: "Both B",
-    });
+      const skills = situations.map((skill, index) => ({
+        id: skill.id,
+        lessons: sizes[index] ?? 0,
+        name: skill.name,
+      }));
 
-    await addChapter({
-      courseId: course.id,
-      lessons: 6,
-      position: 2,
-      skillIds: [first.id],
-      title: "First",
-    });
+      const { goal, plan } = await aimedGoal({ courseId: course.id, skills });
 
-    await addChapter({
-      courseId: course.id,
-      lessons: 6,
-      position: 3,
-      skillIds: [second.id],
-      title: "Second",
-    });
+      const [items, extensions] = await Promise.all([
+        prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } }),
+        listSkillExtensions({ goalId: goal.id, skillIds: skills.map((skill) => skill.id) }),
+      ]);
 
-    const skills = [first, second].map((skill) => ({
-      id: skill.id,
-      lessons: 12,
-      name: skill.name,
-    }));
+      expect(items.filter((item) => item.lessonId)).toHaveLength(
+        sizes.reduce((sum, size) => sum + size, 0),
+      );
 
-    const { goal, plan } = await aimedGoal({ courseId: course.id, skills });
-
-    const [items, extensions] = await Promise.all([
-      prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } }),
-      listSkillExtensions({ goalId: goal.id, skillIds: skills.map((skill) => skill.id) }),
-    ]);
-
-    expect(items.filter((item) => item.lessonId)).toHaveLength(24);
-    expect(items.filter((item) => !item.lessonId)).toStrictEqual([]);
-    expect(extensions).toStrictEqual([]);
-  });
+      expect(items.filter((item) => !item.lessonId)).toStrictEqual([]);
+      expect(extensions).toStrictEqual([]);
+    },
+  );
 
   it("earns a level once every lesson the plan holds for it is studied", async () => {
     const course = await courseFixture({

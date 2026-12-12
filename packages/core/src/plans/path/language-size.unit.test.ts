@@ -116,4 +116,28 @@ describe(keepSituationLessons, () => {
       ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l13"].toSorted(),
     );
   });
+
+  it("keeps a lesson the learner asked to go deeper with on top of the situation's size", () => {
+    const written = Array.from({ length: 11 }, (_, index) => lesson(`l${index + 1}`, index + 1));
+
+    const kept = keepSituationLessons({
+      graph: GRAPH,
+      items: [{ lessonId: "l1", status: "done" }],
+      lessons: written,
+      settings: {
+        deepenings: [
+          {
+            anchorLessonId: "l1",
+            id: "d",
+            lessonIds: ["l11"],
+            objective: "More",
+            skillId: "s1",
+            write: false,
+          },
+        ],
+      },
+    });
+
+    expect(kept.map((each) => each.lessonId)).toStrictEqual(written.map((each) => each.lessonId));
+  });
 });
