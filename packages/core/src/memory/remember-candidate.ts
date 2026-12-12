@@ -1,9 +1,8 @@
 import "server-only";
-import { type MemoryReconcileAction } from "@zoonk/ai/tasks/memory/memory-decisions";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { type MemoryFact } from "@zoonk/db";
-import { type MemoryCandidate, isSameStatement } from "./_utils/memory-candidates";
+import { isMemoryEnabled } from "./_utils/memory-access";
+import { type MemoryCandidate } from "./_utils/memory-candidates";
 import { toMemoryFactView } from "./_utils/memory-fact-view";
 import {
   type NewMemoryFact,
@@ -11,12 +10,15 @@ import {
   removeMemoryFact,
   replaceMemoryFact,
 } from "./_utils/memory-writes";
-import { findRelatedMemoryFacts } from "./_utils/related-memory-facts";
+import {
+  type ReconcileTarget,
+  findRelatedMemoryFacts,
+  findRepeatedFact,
+} from "./_utils/related-memory-facts";
 import { type MemoryChange, type MemorySource } from "./memory-contract";
 
 export type CandidateContext = {
   language: string;
-  now: Date;
   provenance: NewMemoryFact["provenance"];
   source: MemorySource;
   userId: string;
@@ -34,81 +36,87 @@ export async function gateMemoryCandidate(candidate: MemoryCandidate): Promise<M
   return verdict.decision === "keep" ? { sensitive: verdict.sensitive } : null;
 }
 
-async function decide({
-  candidate,
-  related,
-}: {
-  candidate: MemoryCandidate;
-  related: MemoryFact[];
-}): Promise<MemoryReconcileAction> {
-  const repeat = related.findIndex((fact) => isSameStatement(fact.statement, candidate.statement));
-
-  if (repeat !== -1) {
-    return candidate.intent === "forget"
-      ? { action: "remove", index: repeat }
-      : { action: "ignore" };
-  }
-
-  const run = await reconcileMemoryFact({ existing: related, fact: candidate });
-
-  if (run) {
-    return run.decision;
-  }
-
-  return candidate.intent === "forget" ? { action: "ignore" } : { action: "add" };
-}
-
-async function applyDecision({
-  action,
-  fact,
-  related,
-  userId,
-}: {
-  action: MemoryReconcileAction;
-  fact: NewMemoryFact;
-  related: MemoryFact[];
-  userId: string;
-}): Promise<MemoryChange | null> {
-  if (action.action === "add") {
-    const added = await addMemoryFact({ fact, userId });
-    return added ? { action: "added", fact: toMemoryFactView(added), previous: null } : null;
-  }
-
-  const target = action.action === "ignore" ? undefined : related[action.index];
-
-  if (!target) {
-    return null;
-  }
-
-  if (action.action === "remove") {
-    const removed = await removeMemoryFact({ by: fact.source, factId: target.id, userId });
-    return removed ? { action: "removed", fact: null, previous: toMemoryFactView(removed) } : null;
-  }
-
-  const replaced = await replaceMemoryFact({ fact, previousId: target.id, userId });
-
-  return replaced
-    ? {
-        action: "replaced",
-        fact: toMemoryFactView(replaced.fact),
-        previous: toMemoryFactView(replaced.previous),
-      }
-    : null;
-}
-
-/** Decides against the facts it relates to and saves; a model failure throws before anything is saved. */
-export async function saveMemoryCandidate({
-  candidate,
-  context,
-  gate,
-}: {
+type SaveInput = {
   candidate: MemoryCandidate;
   context: CandidateContext;
   gate: MemoryGate;
-}): Promise<MemoryChange | null> {
-  const { language, now, provenance, source, userId } = context;
-  const related = await findRelatedMemoryFacts({ candidate, language, now, userId });
-  const action = await decide({ candidate, related });
+  remainingIds?: string[];
+};
+
+type Decision =
+  | { action: "add" }
+  | { action: "remove" | "replace"; target: ReconcileTarget }
+  | { remainingIds: string[] }
+  | null;
+
+async function decide({ candidate, context, remainingIds }: SaveInput): Promise<Decision> {
+  const { userId } = context;
+
+  if (!(await isMemoryEnabled(userId))) {
+    return null;
+  }
+
+  const now = new Date();
+  const forget = candidate.intent === "forget";
+
+  if (!remainingIds) {
+    const repeat = await findRepeatedFact({ now, statement: candidate.statement, userId });
+
+    if (repeat) {
+      return forget ? { action: "remove", target: repeat } : null;
+    }
+  }
+
+  const page = await findRelatedMemoryFacts({
+    language: context.language,
+    now,
+    remainingIds,
+    statement: candidate.statement,
+    userId,
+  });
+
+  const run = await reconcileMemoryFact({ existing: page.facts, fact: candidate });
+  const decision = run?.decision;
+
+  if (decision?.action === "replace" || decision?.action === "remove") {
+    const target = page.facts[decision.index];
+    return target ? { action: decision.action, target } : null;
+  }
+
+  if (!forget && decision?.action === "ignore") {
+    return null;
+  }
+
+  if (page.remainingIds.length > 0) {
+    return { remainingIds: page.remainingIds };
+  }
+
+  return forget ? null : { action: "add" };
+}
+
+/** One model call per step. Only a match or the last batch can cause a write. */
+export async function saveMemoryCandidate(
+  input: SaveInput,
+): Promise<MemoryChange | { remainingIds: string[] } | null> {
+  const decision = await decide(input);
+
+  if (!decision || "remainingIds" in decision) {
+    return decision;
+  }
+
+  const { candidate, context, gate } = input;
+  const { provenance, source, userId } = context;
+
+  if (decision.action === "remove") {
+    const removed = await removeMemoryFact({
+      by: source,
+      expectedStatement: decision.target.statement,
+      factId: decision.target.id,
+      userId,
+    });
+
+    return removed ? { action: "removed", fact: null, previous: toMemoryFactView(removed) } : null;
+  }
 
   const fact: NewMemoryFact = {
     category: candidate.category,
@@ -121,7 +129,33 @@ export async function saveMemoryCandidate({
     statement: candidate.statement,
   };
 
-  return applyDecision({ action, fact, related, userId });
+  if (decision.action === "add") {
+    const added = await addMemoryFact({ fact, userId });
+    return added ? { action: "added", fact: toMemoryFactView(added), previous: null } : null;
+  }
+
+  const replaced = await replaceMemoryFact({
+    expectedStatement: decision.target.statement,
+    fact,
+    previousId: decision.target.id,
+    userId,
+  });
+
+  return replaced
+    ? {
+        action: "replaced",
+        fact: toMemoryFactView(replaced.fact),
+        previous: toMemoryFactView(replaced.previous),
+      }
+    : null;
+}
+
+async function rememberInBatches(input: SaveInput): Promise<MemoryChange | null> {
+  const result = await saveMemoryCandidate(input);
+
+  return result && "remainingIds" in result
+    ? rememberInBatches({ ...input, remainingIds: result.remainingIds })
+    : result;
 }
 
 export async function rememberCandidate({
@@ -132,5 +166,5 @@ export async function rememberCandidate({
   context: CandidateContext;
 }): Promise<MemoryChange | null> {
   const gate = await gateMemoryCandidate(candidate);
-  return gate ? saveMemoryCandidate({ candidate, context, gate }) : null;
+  return gate ? rememberInBatches({ candidate, context, gate }) : null;
 }

@@ -12,6 +12,7 @@ import { type MemorySource } from "../memory-contract";
 import { forgetExampleLines } from "./forget-example-lines";
 import { isMemoryEnabled } from "./memory-access";
 import { LEARNER_CONFIDENCE } from "./memory-candidates";
+import { findRepeatedFact } from "./related-memory-facts";
 
 const MAX_HISTORY_DEPTH = 50;
 
@@ -43,7 +44,28 @@ function toFactData({ fact, userId }: { fact: NewMemoryFact; userId: string }) {
   };
 }
 
-/** Returns null, writing nothing, when memory is off. */
+async function canStore({
+  fact,
+  transaction,
+  userId,
+}: {
+  fact: NewMemoryFact;
+  transaction: TransactionClient;
+  userId: string;
+}) {
+  if (!(await isMemoryEnabled(userId, transaction))) {
+    return false;
+  }
+
+  // A concurrent candidate can commit while reconciliation waits on the model.
+  return !(await findRepeatedFact({
+    client: transaction,
+    now: new Date(),
+    statement: fact.statement,
+    userId,
+  }));
+}
+
 export async function addMemoryFact({
   fact,
   userId,
@@ -52,7 +74,7 @@ export async function addMemoryFact({
   userId: string;
 }): Promise<MemoryFact | null> {
   return writeLearnerChange({ userId }, async (transaction) => {
-    if (!(await isMemoryEnabled(userId, transaction))) {
+    if (!(await canStore({ fact, transaction, userId }))) {
       return unchanged(null);
     }
 
@@ -81,22 +103,25 @@ function changeableBy(source: MemorySource | null | undefined) {
  * removed the old fact, or when a call may not change it.
  */
 export async function replaceMemoryFact({
+  expectedStatement,
   fact,
   previousId,
   userId,
 }: {
+  expectedStatement?: string;
   fact: NewMemoryFact;
   previousId: string;
   userId: string;
 }): Promise<{ fact: MemoryFact; previous: MemoryFact } | null> {
   return writeLearnerChange({ userId }, async (transaction) => {
-    if (!(await isMemoryEnabled(userId, transaction))) {
+    if (!(await canStore({ fact, transaction, userId }))) {
       return unchanged(null);
     }
 
     const where = {
       ...changeableBy(fact.source),
       id: previousId,
+      statement: expectedStatement,
       status: "active" as const,
       userId,
     };
@@ -156,19 +181,31 @@ export async function findHistoryIds({
 
 export async function removeMemoryFact({
   by,
+  expectedStatement,
   factId,
   userId,
 }: {
   by?: MemorySource | null;
+  expectedStatement?: string;
   factId: string;
   userId: string;
 }): Promise<MemoryFact | null> {
   return writeLearnerChange({ userId }, async (transaction) => {
+    if (by && !(await isMemoryEnabled(userId, transaction))) {
+      return unchanged(null);
+    }
+
     const deletedAt = new Date();
 
     const [removed] = await transaction.memoryFact.updateManyAndReturn({
       data: { deletedAt, status: "deleted" },
-      where: { ...changeableBy(by), id: factId, status: "active", userId },
+      where: {
+        ...changeableBy(by),
+        id: factId,
+        statement: expectedStatement,
+        status: "active",
+        userId,
+      },
     });
 
     if (!removed) {
