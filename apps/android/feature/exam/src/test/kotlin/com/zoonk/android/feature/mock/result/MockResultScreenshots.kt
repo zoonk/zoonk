@@ -40,7 +40,6 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MockExam
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -344,12 +343,10 @@ class MockResultScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun essaysGrading() {
-        val api =
-            show(
-                runningMock(current = "null"),
-                afterFinish = essaysOnly(pendingEssay()),
-            )
-        api.gradeGate = CompletableDeferred()
+        show(
+            runningMock(current = "null"),
+            afterFinish = essaysOnly(pendingEssay(grading = true)),
+        )
         compose.onNodeWithText(appString(R.string.mock_see_result)).tapForRender()
         capture("result-essay-grading")
     }

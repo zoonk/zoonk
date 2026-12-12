@@ -30,6 +30,7 @@ export type MockActions = {
   endBreak: () => Promise<MockView | null>;
   finish: () => Promise<MockView | null>;
   gradeEssays: () => Promise<MockEssayGrading | null>;
+  readResult: () => Promise<MockView | null>;
   play: (setId: string) => Promise<MockPlayOutcome | null>;
   /** A GET, for when the deadline may now be abandoned; never scores the mock. */
   refresh?: () => void;
@@ -60,6 +61,7 @@ export type MockRunner = {
   failedDrafts: Partial<Record<string, MockDraft>>;
   finish: () => Promise<void>;
   gradeEssays: () => Promise<void>;
+  lastQuestion: boolean;
   endBreak: () => Promise<void>;
   go: (position: number) => void;
   moves: SectionMoves;

@@ -56711,6 +56711,10 @@
               }
             ]
           },
+          "grading": {
+            "description": "True while automatic grading of a submitted answer is pending or running",
+            "type": "boolean"
+          },
           "itemId": {
             "type": "string",
             "format": "uuid",
@@ -56727,7 +56731,7 @@
               "pending",
               "__unknown_api_value__"
             ],
-            "description": "`pending`: written and not graded yet: POST /v1/mocks/{blockId}/essay-grades right after hand-in, while the objective result already shows. `blank`: left blank"
+            "description": "`pending`: submitted without a grade yet. Hand-in starts grading automatically. When grading stops without a grade, POST /v1/mocks/{blockId}/essay-grades retries the missing answers. `blank`: left blank"
           },
           "text": {
             "nullable": true,

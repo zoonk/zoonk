@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { FREE_LESSON_LIMIT } from "@zoonk/core/entitlements/limits";
+import { gradeOwedMockEssay } from "@zoonk/core/exams/mocks/grade-mock-essays";
 import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { catchUpMockReplan } from "@zoonk/core/plans/replan-after-mock";
 import { prisma } from "@zoonk/db";
@@ -35,6 +36,8 @@ import {
 } from "../research/exam-notice-plans-workflow";
 import { backgroundTaskWorkflow } from "./background-task-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
+
+vi.mock("@zoonk/core/exams/mocks/grade-mock-essays", () => ({ gradeOwedMockEssay: vi.fn() }));
 
 // Force a competing plan write after core's quick retry without timing real database writers.
 vi.mock("@zoonk/core/plans/replan-after-mock", () => ({ catchUpMockReplan: vi.fn() }));
@@ -343,6 +346,34 @@ describe(followUpsWorkflow, () => {
     );
 
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("keeps grading visible through dispatch, then releases a failed essay for learner retry", async () => {
+    const { id: userId } = await userFixture();
+    const mockId = randomUUID();
+    const itemIds = [randomUUID(), randomUUID()];
+    const input = { itemIds, mockId, timeZone: "UTC" };
+    const task = { input, key: mockId, kind: "gradeMockEssays" as const, userId };
+    const { id, revision } = await prisma.followUp.create({ data: task });
+
+    await followUpsWorkflow({ userId });
+
+    expect(getStartMock()).toHaveBeenCalledExactlyOnceWith(
+      backgroundTaskWorkflow,
+      [{ ...task, id, revision }],
+      { hook: { token: `gradeMockEssays:${userId}:${mockId}` } },
+    );
+
+    await expect(prisma.followUp.findUnique({ where: { id } })).resolves.toBeTruthy();
+
+    vi.mocked(gradeOwedMockEssay).mockRejectedValueOnce(new Error("Grading failed"));
+
+    await expect(backgroundTaskWorkflow({ ...task, id, revision })).rejects.toThrow(
+      "Grading failed",
+    );
+
+    expect(gradeOwedMockEssay).toHaveBeenCalledTimes(2);
+    await expect(prisma.followUp.findUnique({ where: { id } })).resolves.toBeNull();
   });
 
   it("keeps mock supply owed until the writer finishes", async () => {

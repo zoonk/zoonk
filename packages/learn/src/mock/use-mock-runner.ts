@@ -6,6 +6,7 @@ import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { useEffect, useEffectEvent, useState } from "react";
+import { usePoll } from "../_utils/use-poll";
 import { isDraftAnswered } from "./mock-answer-progress";
 import { useIsSectionExpired } from "./mock-clock";
 import {
@@ -30,10 +31,6 @@ const STEP_BOUNDS = { slowMs: 10_000, timeoutMs: 45_000 } as const;
 
 /** Essays grade at once, about 9 to 17 s each and up to 24 s on the fallback model. */
 const ESSAY_GRADING_TIMEOUT_MS = 120_000;
-
-function hasPendingEssays(view: MockView): boolean {
-  return view.essays.some((essay) => essay.status === "pending");
-}
 
 function withPlayed({
   outcome,
@@ -75,14 +72,31 @@ async function countPlay({
 function useEssayGrading({
   actions,
   setView,
+  view,
 }: {
   actions: MockActions;
   setView: (view: MockView) => void;
+  view: MockView;
 }) {
-  const [essayGrading, setEssayGrading] = useState<MockEssayGradingStatus>("idle");
+  const [retry, setRetry] = useState<MockEssayGradingStatus>("idle");
+  const grading = view.essays.some((essay) => essay.grading);
+
+  usePoll({
+    active: grading,
+    intervalMs: 3000,
+    onPoll: async (signal) => {
+      const next = await actions.readResult().catch(() => null);
+
+      if (!signal.aborted && next?.status === "finished" && next.mockId === view.mockId) {
+        setView(next);
+      }
+    },
+    startNow: false,
+    timeoutMs: Number.POSITIVE_INFINITY,
+  });
 
   async function gradeEssays() {
-    setEssayGrading("grading");
+    setRetry("grading");
 
     const settled = await settleWithin({
       ms: ESSAY_GRADING_TIMEOUT_MS,
@@ -92,15 +106,15 @@ function useEssayGrading({
     const outcome = settled?.status === "settled" ? settled.value : null;
 
     if (!outcome) {
-      setEssayGrading("failed");
+      setRetry("failed");
       return;
     }
 
     setView(outcome.mock);
-    setEssayGrading("idle");
+    setRetry("idle");
   }
 
-  return { essayGrading, gradeEssays };
+  return { essayGrading: grading ? ("grading" as const) : retry, gradeEssays };
 }
 
 function hasExpiredFinalQuestion(view: MockView): boolean {
@@ -184,7 +198,7 @@ export function useMockRunner({
   const timeUp = sectionTimeUp || questionTimeUp;
   const [busy, setBusy] = useState<MockStep | null>(null);
   const [error, setError] = useState(false);
-  const { essayGrading, gradeEssays } = useEssayGrading({ actions, setView });
+  const { essayGrading, gradeEssays } = useEssayGrading({ actions, setView, view });
   const speaking = useSpeakingStart({ start: actions.startSpeaking, step });
   const slow = useTakingLong({ active: busy !== null, afterMs: STEP_BOUNDS.slowMs });
 
@@ -238,15 +252,6 @@ export function useMockRunner({
     drafts.reset(next);
     setQuestionTimeUp(false);
     setView(next);
-
-    if (
-      (kind === "submit" || kind === "finish") &&
-      next.status === "finished" &&
-      view.status !== "finished" &&
-      hasPendingEssays(next)
-    ) {
-      void gradeEssays();
-    }
   }
 
   function move(target: number, timedOut: boolean) {
@@ -310,6 +315,7 @@ export function useMockRunner({
     finish: () => step("finish", actions.finish),
     go: (target) => move(target, false),
     gradeEssays,
+    lastQuestion: position >= questions.length - 1,
     moves,
     pending,
     play: (setId) => countPlay({ play: actions.play, setId, setView }),

@@ -8,6 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { observeDatabaseQueries } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { endFollowUp, listFollowUps } from "../../follow-ups/follow-up-rows";
 import { loadWrittenSamples } from "../../learner/facts/written-samples";
 import { loadWritingEvidence } from "../../learner/written-evidence";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
@@ -32,7 +33,7 @@ import { loadExamHistory } from "../view/_utils/exam-history";
 import { CGU, CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { gradeMockEssays } from "./grade-mock-essays";
+import { gradeMockEssays, gradeOwedMockEssay } from "./grade-mock-essays";
 import { mockAnswerInputSchema } from "./mock-answer-contract";
 import { type MockShape, mockConditionsSchema } from "./mock-contract";
 import { listMockPrepWrites } from "./prepare-mock-questions";
@@ -573,11 +574,15 @@ describe("written mock sittings", () => {
       },
     });
 
-    await expect(gradeMockEssays({ blockId: id, input: UTC })).resolves.toStrictEqual({
-      status: "graded",
-    });
+    const followUps = await listFollowUps(user.id);
+    const owed = followUps.find((task) => task.kind === "gradeMockEssays");
 
-    await gradeMockEssays({ blockId: id, input: UTC });
+    expect(owed?.input).toMatchObject({ itemIds: [short.id] });
+
+    await Promise.all([
+      gradeOwedMockEssay({ itemId: short.id, mockId: id, timeZone: "UTC", userId: user.id }),
+      gradeMockEssays({ blockId: id, input: UTC }),
+    ]);
 
     expect(gradeWritingEvidence).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ text: text.slice(0, cut) }),
@@ -783,7 +788,7 @@ describe("written mock sittings", () => {
   });
 
   it("starts a full mock with both assigned essays, and retries a failed answer without regrading the saved answer", async () => {
-    const { goal, long, short } = await setup({ objectiveCount: 170 });
+    const { goal, long, short, user } = await setup({ objectiveCount: 170 });
     const id = await start(goal.id, FULL);
     const started = await view(id);
 
@@ -834,10 +839,15 @@ describe("written mock sittings", () => {
 
     await save({ id, itemId: short.id, text: "Short answer" });
     await save({ id, itemId: long?.id ?? "", text: "Long answer" });
-    await submitMockSection({ blockId: id, input: UTC, section: 1 });
+    const submit = () => submitMockSection({ blockId: id, input: UTC, section: 1 });
+    await Promise.all([submit(), submit()]);
+    await submit();
 
     await expect(view(id)).resolves.toMatchObject({
-      essays: [{ status: "pending" }, { status: "pending" }],
+      essays: [
+        { grading: true, status: "pending" },
+        { grading: true, status: "pending" },
+      ],
       result: { total: 170 },
       status: "finished",
     });
@@ -846,13 +856,36 @@ describe("written mock sittings", () => {
 
     vi.mocked(gradeWritingEvidence).mockRejectedValueOnce(new Error("Provider unavailable"));
 
-    await expect(gradeMockEssays({ blockId: id, input: UTC })).rejects.toThrow(
-      "Provider unavailable",
-    );
+    const followUps = await listFollowUps(user.id);
+    const tasks = followUps.filter((task) => task.kind === "gradeMockEssays");
 
-    await expect(view(id)).resolves.toMatchObject({
-      essays: [{ status: "pending" }, { status: "graded" }],
-    });
+    expect(tasks).toMatchObject([
+      { input: { itemIds: [short.id, long?.id], mockId: id }, revision: 0 },
+    ]);
+
+    const [task] = tasks;
+
+    if (!task || !long) {
+      throw new Error("Expected both written answers to be owed.");
+    }
+
+    const grade = (itemId: string) =>
+      gradeOwedMockEssay({
+        itemId,
+        mockId: task.input.mockId,
+        timeZone: task.input.timeZone,
+        userId: task.userId,
+      });
+
+    await expect(grade(short.id)).rejects.toThrow("Provider unavailable");
+
+    await Promise.all([grade(long.id), grade(long.id)]);
+    await endFollowUp(task);
+
+    const partial = await view(id);
+
+    expect(partial.essays).toMatchObject([{ status: "pending" }, { status: "graded" }]);
+    expect(partial.essays[0]?.grading).toBeUndefined();
 
     await expect(gradeMockEssays({ blockId: id, input: UTC })).resolves.toStrictEqual({
       status: "graded",

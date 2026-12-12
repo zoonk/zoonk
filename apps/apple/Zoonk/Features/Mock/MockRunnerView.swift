@@ -735,18 +735,20 @@ private struct MockAnswerSheet: View {
       }
     }
     .safeAreaBar(edge: .bottom) {
-      BusyButton(isBusy: run.busy == .submit, icon: .send, action: onHandIn) {
-        Text("Hand in", tableName: "Mock", comment: "Hands in from the answer sheet")
+      if !isBeside || run.position < run.questions.count - 1 {
+        BusyButton(isBusy: run.busy == .submit, icon: .send, action: onHandIn) {
+          Text("Hand in", tableName: "Mock", comment: "Hands in from the answer sheet")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.large)
+        .buttonSizing(.flexible)
+        .disabled(
+          run.busy != .submit
+            && (run.pending || !run.moves.canAdvance && run.position == run.questions.count - 1)
+        )
+        .scenePadding(.horizontal)
+        .padding(.vertical, 10)
       }
-      .buttonStyle(.outline)
-      .controlSize(.large)
-      .buttonSizing(.flexible)
-      .disabled(
-        run.busy != .submit
-          && (run.pending || !run.moves.canAdvance && run.position == run.questions.count - 1)
-      )
-      .scenePadding(.horizontal)
-      .padding(.vertical, 10)
     }
   }
 

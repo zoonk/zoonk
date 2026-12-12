@@ -12,6 +12,7 @@ import {
   checkMistakePatternStep,
   claimDailyInsightStep,
   endWebPlusBesideStoreStep,
+  gradeMockEssayStep,
   proposeOnboardingMemoryStep,
   resolveMistakeCauseStep,
   saveDailyInsightStep,
@@ -19,6 +20,7 @@ import {
   updateLessonsShowingStep,
   writeDailyInsightStep,
 } from "./steps/background-task-steps";
+import { endFollowUpStep } from "./steps/follow-up-steps";
 import {
   finishProfileToolSuggestionsStep,
   writeProfileToolSuggestionsStep,
@@ -91,10 +93,28 @@ async function voiceWord({ userId, wordId }: { userId: string; wordId: string })
   await voiceSilentAudio({ analytics: { distinctId: userId }, item: { id: wordId, kind: "word" } });
 }
 
+async function gradeMockEssays(task: Extract<BackgroundTask, { kind: "gradeMockEssays" }>) {
+  const { itemIds, mockId, timeZone } = task.input;
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Wait for every grade before offering retry, then rethrow the first failure.
+  const results = await Promise.allSettled(
+    itemIds.map((itemId) => gradeMockEssayStep({ itemId, mockId, timeZone, userId: task.userId })),
+  );
+
+  await endFollowUpStep({ id: task.id, revision: task.revision });
+  const failed = results.find((result) => result.status === "rejected");
+
+  if (failed) {
+    throw failed.reason;
+  }
+}
+
 async function runTask(task: BackgroundTask): Promise<void> {
   const { userId } = task;
 
   switch (task.kind) {
+    case "gradeMockEssays":
+      return gradeMockEssays(task);
     case "classifyMistakeCause":
       return resolveMistakeCauseStep({ ...task.input, userId });
     case "judgeGoalAudience":

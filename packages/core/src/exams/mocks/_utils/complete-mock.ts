@@ -4,6 +4,7 @@ import { trackLearnerEvents } from "../../../analytics/track-learner-event";
 import "server-only";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../../cache/tags";
+import { type FollowUp } from "../../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { restorePathLessons } from "../../../learner/_utils/restore-path-lessons";
@@ -23,9 +24,10 @@ import {
   readStoredMockResult,
 } from "../mock-contract";
 import { gradeMock } from "./grade-mock";
+import { readMockEssayText } from "./mock-answers";
 import { loadSkillAreas } from "./mock-candidates";
 import { MOCK_BLANK_ANSWER } from "./mock-item-grading";
-import { getAskedItemIds } from "./mock-sections";
+import { getAskedItemIds, getEssayItemIds } from "./mock-sections";
 import { type MockSitting, type OwnedMock } from "./owned-mock";
 import { settleAnytimeMock } from "./settle-anytime-mock";
 
@@ -258,7 +260,13 @@ export async function completeMock({
       where: { id: mock.id, status: "active" },
     });
 
-    if (count && mock.conditions.purpose !== "placement") {
+    if (!count) {
+      return unchanged(count);
+    }
+
+    const followUps: FollowUp[] = [];
+
+    if (mock.conditions.purpose !== "placement") {
       await tx.$executeRaw`
         UPDATE attempts
         SET evidence = CASE WHEN answer->'mockReplay' = 'true'::jsonb
@@ -270,7 +278,17 @@ export async function completeMock({
       `;
     }
 
-    if (count && mock.goalId && mock.conditions.purpose !== "placement") {
+    if (mock.conditions.writingAdmissionId) {
+      const itemIds = getEssayItemIds(mock.conditions).filter((itemId) =>
+        readMockEssayText(mock.answers.find((answer) => answer.itemId === itemId)?.answer),
+      );
+
+      if (itemIds.length > 0) {
+        followUps.push({ input: { itemIds, mockId: mock.id, timeZone }, kind: "gradeMockEssays" });
+      }
+    }
+
+    if (mock.goalId && mock.conditions.purpose !== "placement") {
       const now = new Date();
 
       await tx.mockItemUse.updateMany({
@@ -278,19 +296,14 @@ export async function completeMock({
         where: { OR: [{ spentAt: null }, { spentAt: { gt: now } }], mockExamId: mock.id },
       });
 
-      await oweFollowUps({
-        db: tx,
-        followUps: [
-          {
-            input: { examBlueprintId: mock.examBlueprintId, goalId: mock.goalId, later: true },
-            kind: "prepareMockSupply",
-          },
-        ],
-        userId: mock.userId,
+      followUps.push({
+        input: { examBlueprintId: mock.examBlueprintId, goalId: mock.goalId, later: true },
+        kind: "prepareMockSupply",
       });
     }
 
-    return count > 0 ? count : unchanged(count);
+    await oweFollowUps({ db: tx, followUps, userId: mock.userId });
+    return count;
   });
 
   if (finished === 0) {

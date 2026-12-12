@@ -177,6 +177,14 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     }),
     kind: z.literal("prepareMockSupply"),
   }),
+  z.object({
+    input: z.object({
+      itemIds: z.array(uuidSchema()).min(1),
+      mockId: uuidSchema(),
+      timeZone: z.string(),
+    }),
+    kind: z.literal("gradeMockEssays"),
+  }),
   z.object({ input: z.object({ mockId: uuidSchema() }), kind: z.literal("writeSpeakingPaper") }),
   z.object({
     input: z.object({ lessonId: uuidSchema(), version: z.number().int() }),
