@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.key.Key
@@ -439,10 +440,15 @@ internal fun Modifier.focusRing(
 fun Modifier.focusRing(
     shape: Shape,
     ink: Color,
+    insetBy: Dp = 0.dp,
     focused: () -> Boolean,
 ): Modifier =
     drawBehind {
-        if (focused()) drawRingOutside(shape.createOutline(size, layoutDirection, this), ink.copy(alpha = 0.5f), FOCUS_RING_WIDTH.toPx())
+        if (focused()) {
+            inset(insetBy.toPx()) {
+                drawRingOutside(shape.createOutline(size, layoutDirection, this), ink.copy(alpha = 0.5f), FOCUS_RING_WIDTH.toPx())
+            }
+        }
     }
 
 /** A ring [width] wide just outside [shape], its corners following the shape's own. */

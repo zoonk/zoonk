@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 enum class TaskBarKey { Sound, Main }
 
 /**
- * The keys a task's frame, which holds keyboard focus, hands to the buttons in its bar: each button takes its key while it shows
+ * The keys a task's frame hands to the buttons in its bar: each button takes its key while it shows
  * ([TakeTaskBarKey]), so the key does exactly what pressing it does, and nothing once it's gone.
  */
 class TaskBarKeys(
@@ -50,8 +50,9 @@ val LocalTaskBarKeys = staticCompositionLocalOf<TaskBarKeys?> { null }
 fun TakeTaskBarKey(
     key: TaskBarKey,
     onPress: (() -> Unit)?,
+    keys: TaskBarKeys? = LocalTaskBarKeys.current,
 ) {
-    val keys = LocalTaskBarKeys.current ?: return
+    if (keys == null) return
     val current by rememberUpdatedState(onPress)
     val pressable = onPress != null
     DisposableEffect(keys, key, pressable) {

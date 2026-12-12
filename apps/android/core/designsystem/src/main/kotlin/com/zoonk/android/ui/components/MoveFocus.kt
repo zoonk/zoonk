@@ -88,3 +88,12 @@ fun rememberPressFocus(
         PressFocus(requester, arm = { pressed = true }, moveNow = { if (moves()) requester.requestFocus() })
     }
 }
+
+/** The new question's first answer, or the action that replaces the one the learner pressed. */
+@Composable
+fun Modifier.focusOnShow(place: Any? = Unit): Modifier {
+    val target = remember { FocusRequester() }
+    val move = rememberMoveFocus()
+    LaunchedEffect(place) { move(target) }
+    return focusMoveTarget(target)
+}

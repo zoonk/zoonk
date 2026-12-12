@@ -3,7 +3,12 @@ package com.zoonk.android.feature.research
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -57,10 +62,16 @@ fun UploadRequestNotice(
     onSubscribe: () -> Unit,
     modifier: Modifier = Modifier,
     onAnswering: () -> Unit = {},
+    onDismissed: () -> Unit = {},
     allowance: AllowanceResponse? = null,
 ) {
     val vm = viewModel(key = "upload-request-$goalId") { UploadRequestViewModel(store, goalId, createSavedStateHandle()) }
     val answer = vm.on(visit)
+    var dismissed by remember(visit) { mutableStateOf(answer.dismissed) }
+    LaunchedEffect(answer.dismissed) {
+        if (answer.dismissed && !dismissed) onDismissed()
+        dismissed = answer.dismissed
+    }
     val shown = answer.answered ?: request
     if (shown == null || answer.dismissed) return
 
@@ -106,7 +117,7 @@ fun UploadRequestNotice(
                 SuggestionAction(stringResource(R.string.research_not_now), {
                     onAnswering()
                     vm.dismiss(visit)
-                }, enabled = idle, secondary = true)
+                }, enabled = idle, busy = vm.work == UploadWork.Dismissing, secondary = true)
             }
         }
         if (answer.saveFailed) SuggestionSaveError()

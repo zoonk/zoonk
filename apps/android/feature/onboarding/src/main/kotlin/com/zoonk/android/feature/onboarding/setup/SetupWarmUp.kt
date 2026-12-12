@@ -140,10 +140,12 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         PageActions(hold, visible = actionsVisible) {
             when {
                 hold.holding -> {
+                    hold.MainAction(hold::moveOn)
                     Button(onClick = hold::moveOn, modifier = Modifier.fillMaxWidth()) { Text(readyAction) }
                 }
 
                 startFirstLesson != null -> {
+                    hold.MainAction(startFirstLesson)
                     Text(
                         stringResource(R.string.warm_up_plan_waiting),
                         style = MaterialTheme.typography.bodySmall,

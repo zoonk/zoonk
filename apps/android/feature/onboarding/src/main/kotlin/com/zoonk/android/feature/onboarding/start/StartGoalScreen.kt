@@ -24,10 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -75,7 +72,9 @@ import com.zoonk.android.ui.components.QuestionPanel
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberGoalExamples
+import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
@@ -296,10 +295,22 @@ private fun ColumnScope.Entry(
     val resolver = LocalContext.current.contentResolver
     val words = remember { FocusRequester() }
     val paperclip = remember { FocusRequester() }
-    val keyboardInput = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    val moveFocus = rememberMoveFocus()
+    var returnToBox by remember { mutableStateOf(false) }
+    val remove = { key: String ->
+        vm.removeAttached(key)
+        returnToBox = true
+    }
     // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
     val canUpload = uploads?.limit == null && composer.uploadsOpen
     val showsPaperclip = !canAttach || canUpload
+    if (returnToBox) {
+        LaunchedEffect(Unit) {
+            // Wait for a full box to re-enable the paperclip. Enter on another chip's ✕ would remove it too.
+            moveFocus(if (showsPaperclip && !composer.isFull) paperclip else words)
+            returnToBox = false
+        }
+    }
     var openText by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { vm.takeHandedOver(canAttach, canUpload, language) }
 
@@ -320,8 +331,11 @@ private fun ColumnScope.Entry(
             if (showsPaperclip) {
                 {
                     AttachButton(
-                        onFile = { file, preview -> vm.addFile(file, language, preview) },
-                        modifier = Modifier.focusRequester(paperclip),
+                        onFile = { file, preview ->
+                            vm.addFile(file, language, preview)
+                            returnToBox = true
+                        },
+                        modifier = Modifier.focusMoveTarget(paperclip),
                         enabled = !composer.isFull,
                         onSignUp = vm::askSignUp.takeUnless { canAttach },
                         openAtStart = vm.opensAttach,
@@ -336,15 +350,7 @@ private fun ColumnScope.Entry(
                     Box {
                         MaterialChips(
                             shown,
-                            onRemove = { key ->
-                                vm.removeAttached(key)
-                                // Not the next chip's ✕: a learner still pressing Enter would remove that too.
-                                if (showsPaperclip && !composer.isFull) {
-                                    paperclip.requestFocus()
-                                } else if (keyboardInput) {
-                                    words.requestFocus()
-                                }
-                            },
+                            onRemove = remove,
                             onOpen = { openText = it },
                         )
                         ComposerAnnouncements(composer)
@@ -389,7 +395,7 @@ private fun ColumnScope.Entry(
             },
             onRemove = {
                 openText = null
-                vm.removeAttached(chip.key)
+                remove(chip.key)
             },
             onDismiss = { openText = null },
         )

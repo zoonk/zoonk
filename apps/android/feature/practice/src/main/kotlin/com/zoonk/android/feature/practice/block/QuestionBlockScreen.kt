@@ -55,6 +55,7 @@ import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
@@ -356,16 +357,13 @@ private fun BlockActions(
     onReportSaveFailure: () -> Unit,
 ) {
     when (run.phase) {
-        RunPhase.FinishReady -> {
+        RunPhase.FinishReady, RunPhase.FinishFailed -> {
+            val failed = run.phase == RunPhase.FinishFailed
+            if (failed) SaveErrorText(run.saveFailures, onReport = onReportSaveFailure)
             TaskActions { width ->
-                Button(onClick = viewModel::finish, modifier = width) { Text(stringResource(R.string.practice_finish)) }
-            }
-        }
-
-        RunPhase.FinishFailed -> {
-            SaveErrorText(run.saveFailures, onReport = onReportSaveFailure)
-            TaskActions { width ->
-                Button(onClick = viewModel::finish, modifier = width) { Text(stringResource(R.string.practice_try_again)) }
+                Button(onClick = viewModel::finish, modifier = width.focusOnShow()) {
+                    Text(stringResource(if (failed) R.string.practice_try_again else R.string.practice_finish))
+                }
             }
         }
 

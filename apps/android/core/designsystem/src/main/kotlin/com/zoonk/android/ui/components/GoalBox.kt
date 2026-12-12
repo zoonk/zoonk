@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -149,6 +150,13 @@ fun GoalBox(
     maxLength: Int = MAX_GOAL_LENGTH,
     label: String? = null,
 ) {
+    val moveFocus = rememberMoveFocus()
+    var hadWords by remember(state) { mutableStateOf(showsWords) }
+    LaunchedEffect(showsWords) {
+        if (hadWords != showsWords) moveFocus(focusRequester)
+        hadWords = showsWords
+    }
+
     val value = state.text.toString()
     val submit: () -> Unit = {
         val goal = state.text.trim().toString()
@@ -217,7 +225,8 @@ fun GoalBox(
                     )
                 }
 
-                val submitButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+                val submitButton: @Composable (Modifier) -> Unit = { width ->
+                    val buttonModifier = if (showsWords) width else width.focusMoveTarget(focusRequester)
                     // As main's, it's pressable at rest: with nothing typed, pressing it puts the cursor in the words.
                     val text: @Composable RowScope.() -> Unit = { Text(submitLabel ?: stringResource(R.string.goal_box_submit)) }
                     if (submitOutlined) {

@@ -162,6 +162,7 @@ fun AnswerOption(
                     scaleX = dip()
                     scaleY = dip()
                 }.fillMaxWidth()
+                .keyboardRing(shape)
                 .clip(shape)
                 .background(tone.container)
                 .border(tone.border, shape)

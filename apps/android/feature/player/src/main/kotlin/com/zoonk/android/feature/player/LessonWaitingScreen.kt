@@ -155,8 +155,10 @@ fun LessonWaitingScreen(
 
                 holding -> {
                     {
+                        val start: () -> Unit = { if (stuck) openRound++ else hold.moveOn() }
+                        hold.MainAction(start)
                         Button(
-                            onClick = { if (stuck) openRound++ else hold.moveOn() },
+                            onClick = start,
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(stringResource(words.start)) }
                     }

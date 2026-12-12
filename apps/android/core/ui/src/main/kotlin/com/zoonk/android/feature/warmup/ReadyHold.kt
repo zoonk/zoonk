@@ -16,6 +16,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
+import com.zoonk.android.ui.components.TakeTaskBarKey
+import com.zoonk.android.ui.components.TaskBarKey
+import com.zoonk.android.ui.components.TaskBarKeys
+import com.zoonk.android.ui.components.isMainKey
+import com.zoonk.android.ui.components.screenKeys
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -42,6 +47,11 @@ data class ReadyHold internal constructor(
     internal fun touch() = state.touch()
 
     internal val key: Any get() = state
+
+    @Composable
+    fun MainAction(onPress: (() -> Unit)?) = TakeTaskBarKey(TaskBarKey.Main, onPress, state.keys)
+
+    internal fun press() = state.keys.press(TaskBarKey.Main)
 }
 
 @Composable
@@ -52,22 +62,25 @@ fun rememberReadyHold(ready: Boolean): ReadyHold {
 }
 
 /** Every touch on the wait, a key press included, starts its quiet second again. */
+@Composable
 fun Modifier.watchTouches(hold: ReadyHold): Modifier =
-    onPreviewKeyEvent {
-        if (it.type == KeyEventType.KeyDown) hold.touch()
-        false
-    }.pointerInput(hold.key) {
-        awaitPointerEventScope {
-            while (true) {
-                if (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.changedToDown() }) hold.touch()
+    screenKeys { it.isMainKey && hold.press() }
+        .onPreviewKeyEvent {
+            if (it.type == KeyEventType.KeyDown) hold.touch()
+            false
+        }.pointerInput(hold.key) {
+            awaitPointerEventScope {
+                while (true) {
+                    if (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.changedToDown() }) hold.touch()
+                }
             }
         }
-    }
 
 internal class HoldState(
     guessed: Boolean = false,
     movedOn: Boolean = false,
 ) {
+    val keys = TaskBarKeys()
     private var guessed by mutableStateOf(guessed)
     private var movedOn by mutableStateOf(movedOn)
     private var quiet by mutableStateOf(true)

@@ -65,6 +65,7 @@ internal fun TodayNotice(
     state: TodayNoticeState,
     layout: SuggestionLayout,
     modifier: Modifier = Modifier,
+    onDismissed: () -> Unit = {},
 ) {
     val read = state.read
     val viewModel = state.viewModel
@@ -118,6 +119,7 @@ internal fun TodayNotice(
                     onCreateAccount = { state.navigate(AppRoute.Login) },
                     onSubscribe = { state.navigate(AppRoute.Subscription) },
                     modifier = modifier,
+                    onDismissed = onDismissed,
                     onAnswering = { viewModel.holdNotice(read, Today.Notice.UPLOAD_REQUEST, opens = true) },
                     allowance = read.today.allowance,
                 )

@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.busy
+import com.zoonk.android.ui.components.navigationRing
 
 @Composable
 fun BackButton(
@@ -41,7 +42,7 @@ private fun NavigationButton(
     enabled: Boolean,
     busy: Boolean,
 ) {
-    IconButton(onClick = { if (!busy) onClick() }, modifier = modifier.busy(busy), enabled = enabled) {
+    IconButton(onClick = { if (!busy) onClick() }, modifier = modifier.navigationRing().busy(busy), enabled = enabled) {
         BusyContent(busy) { Icon(painterResource(icon), contentDescription = label) }
     }
 }
