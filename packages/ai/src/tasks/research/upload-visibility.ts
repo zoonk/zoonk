@@ -10,7 +10,8 @@ import systemPrompt from "./upload-visibility.prompt.md";
 /**
  * Every candidate was right on the upload-visibility eval and Luna was cheapest. Jev can't do this:
  * the task also returns the title, publisher, language and kind, and reads PDF and image pages.
- * Qwen4 35B A3B matched Luna on the text cases for less (9 Dec 2026), but it can't read PDFs.
+ * Qwen4 35B A3B matched Luna on the text cases for less (9 Dec 2026), but the gateway refuses PDFs
+ * for it: it failed both PDF cases on every run while Luna and both Geminis passed (11 Dec 2026).
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash", "google/gemini-3.5-flash-lite"] as const;

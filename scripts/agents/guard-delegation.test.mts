@@ -7,7 +7,6 @@ const GUARD = join(import.meta.dirname, "guard-delegation.mts");
 
 test.each([
   { role: "implementation", target: { model: "claude-fable-5-2" } },
-  { role: "implementation", target: { model: "gpt-6.2-astra" } },
   { role: "test", target: { model: "claude-fable-5-2" } },
   { role: "implementation", target: {} },
   { role: "implementation" },
@@ -19,8 +18,8 @@ test.each([
 
 test.each([
   { role: "implementation", target: { model: "claude-opus-5-5" } },
-  { role: "implementation", target: { model: "gpt-6.2-sol" } },
-  { role: "design", target: { model: "gpt-6.2-astra" } },
+  { role: "implementation", target: { model: "gpt-6.3-astra" } },
+  { role: "design", target: { model: "gpt-6.3-astra" } },
   { role: "review", target: { model: "claude-fable-5-2" } },
   { role: "general", target: { model: "claude-fable-5-2" } },
   { target: { model: "claude-haiku-5-5" } },

@@ -67,6 +67,7 @@ const GENERATION_MODELS: ListedModel[] = [
   },
   { id: "google/gemini-3-flash", name: "gemini-3-flash" },
   { id: "google/gemini-omni-1.2-flash", name: "gemini-omni-1.2-flash" },
+  { id: "openai/gpt-6.3-astra", name: "gpt-6.3-astra" },
   { id: "openai/gpt-6.2-astra", name: "gpt-6.2-astra" },
   { id: "openai/gpt-6.2-sol", name: "gpt-6.2-sol" },
   { id: "openai/gpt-6-astra", name: "gpt-6-astra" },
