@@ -249,41 +249,16 @@ private struct OwnMindMapPage: View {
     .announcesStatus(map.stage.map { String(localized: $0.name) })
   }
 
-  /// The picture's square from the first frame, so nothing moves when it lands; tapping it zooms,
-  /// which a mark in its corner says: on a phone its small print is too small to read in place.
   private func pictureSlot(_ map: OwnMindMap) -> some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
     let source = map.image?.picture
 
-    return Button {
+    return MindMapPictureButton(
+      title: map.shownTitle,
+      image: picture.original(source?.url) ?? picture.preview(source?.thumbnail),
+      pending: source == nil
+    ) {
       zoomed = true
-    } label: {
-      ZStack {
-        if let source {
-          MindMapBitmap(image: picture.original(source.url) ?? picture.preview(source.thumbnail))
-        } else {
-          MediaPendingFill()
-        }
-      }
-      .aspectRatio(1, contentMode: .fit)
-      .clipShape(shape)
-      .overlay(shape.strokeBorder(.border))
-      .overlay(alignment: .bottomTrailing) {
-        if source != nil {
-          OpensFullSizeMark()
-            .padding(12)
-        }
-      }
-      .frame(maxWidth: 560)
-      .frame(maxWidth: .infinity)
     }
-    .buttonStyle(.plain)
-    .disabled(source == nil)
-    .accessibilityLabel(Text("Open \(map.shownTitle)", tableName: "MindMaps"))
-    .accessibilityHint(
-      Text(
-        "Opens the picture to zoom in.", tableName: "MindMaps",
-        comment: "What tapping a map's picture in the reader does"))
   }
 
   /// Main's actions under a finished map: on a phone Download takes the first row and the other
@@ -614,18 +589,49 @@ struct MindMapWaitMeter: View {
   }
 }
 
-/// Main's corner mark on a map's picture: it opens full size.
-struct OpensFullSizeMark: View {
-  var body: some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+struct MindMapPictureButton: View {
+  let title: String
+  let image: UIImage?
+  var pending = false
+  let open: () -> Void
 
-    Image(systemName: "arrow.down.left.and.arrow.up.right")
-      .font(.system(size: 14, weight: .medium))
-      .foregroundStyle(Color(.foreground))
-      .frame(width: 32, height: 32)
-      .background(Color(.background).opacity(0.9), in: shape)
-      .overlay(shape.strokeBorder(.border))
-      .accessibilityHidden(true)
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+
+    Button(action: open) {
+      VStack(spacing: 8) {
+        Group {
+          if pending {
+            MediaPendingFill()
+          } else {
+            MindMapBitmap(image: image)
+          }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(.border))
+
+        if !pending {
+          HStack(spacing: 6) {
+            Image(systemName: "arrow.down.left.and.arrow.up.right")
+            Text("Zoom in", tableName: "ZoomControls")
+          }
+          .typeStyle(.note.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+          .accessibilityHidden(true)
+        }
+      }
+      .frame(maxWidth: 560)
+      .frame(maxWidth: .infinity)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .disabled(pending)
+    .accessibilityLabel(Text("Open \(title)", tableName: "MindMaps"))
+    .accessibilityHint(
+      Text(
+        "Opens the picture to zoom in.", tableName: "MindMaps",
+        comment: "What tapping a map's picture in the reader does"))
   }
 }
 

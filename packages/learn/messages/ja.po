@@ -1343,6 +1343,7 @@ msgid "Fit to screen"
 msgstr "画面に合わせる"
 
 #: src/_components/zoom-dialog.tsx
+#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "xbi38c"
 msgid "Zoom in"
 msgstr "拡大"

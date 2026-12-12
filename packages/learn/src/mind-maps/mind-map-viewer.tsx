@@ -25,10 +25,6 @@ import { type MindMapSave, MindMapSaveButton } from "./mind-map-save-button";
 import { MindMapBitmap } from "./mind-map-thumbnail";
 import { usePanZoom } from "./use-pan-zoom";
 
-/**
- * The map's picture on its page, which opens it full size to zoom: on a phone its small print is
- * too small to read in place, so a mark in its corner says it opens.
- */
 export function MindMapPictureButton({
   image,
   onOpen,
@@ -46,21 +42,20 @@ export function MindMapPictureButton({
   return (
     <button
       aria-label={t("Open {title}", { title })}
-      className="group/picture focus-visible:ring-ring/50 bg-muted outline-border relative block aspect-square w-full overflow-hidden rounded-xl outline -outline-offset-1 focus-visible:ring-[3px]"
+      aria-haspopup="dialog"
+      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex w-full cursor-zoom-in flex-col items-center gap-2 rounded-xl outline-none focus-visible:ring-[3px]"
       onClick={onOpen}
       type="button"
     >
       <MindMapBitmap
         alt=""
-        className="size-full object-cover"
+        className="outline-border aspect-square h-auto w-full rounded-xl object-contain outline -outline-offset-1"
         fetchPriority={priority ? "high" : undefined}
         image={image}
       />
-      <span
-        aria-hidden="true"
-        className="bg-background/90 text-foreground ring-border group-hover/picture:bg-background absolute inset-e-2 bottom-2 flex size-7 items-center justify-center rounded-md ring-1 [&_svg]:size-4"
-      >
-        <Maximize2Icon />
+      <span aria-hidden="true" className="flex items-center gap-1.5 text-sm font-medium">
+        <Maximize2Icon className="size-4" />
+        {t("Zoom in")}
       </span>
     </button>
   );

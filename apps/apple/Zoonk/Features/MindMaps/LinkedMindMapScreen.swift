@@ -175,28 +175,12 @@ private struct LinkedMapPage: View {
   }
 
   private func pictureButton(_ source: MindMapContent.Picture) -> some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
-
-    return Button {
+    MindMapPictureButton(
+      title: content.title,
+      image: picture.original(source.url) ?? picture.preview(source.thumbnail)
+    ) {
       zoom(source)
-    } label: {
-      MindMapBitmap(image: picture.original(source.url) ?? picture.preview(source.thumbnail))
-        .aspectRatio(1, contentMode: .fit)
-        .clipShape(shape)
-        .overlay(shape.strokeBorder(.border))
-        .overlay(alignment: .bottomTrailing) {
-          OpensFullSizeMark()
-            .padding(12)
-        }
-        .frame(maxWidth: 560)
-        .frame(maxWidth: .infinity)
     }
-    .buttonStyle(.plain)
-    .accessibilityLabel(Text("Open \(content.title)", tableName: "MindMaps"))
-    .accessibilityHint(
-      Text(
-        "Opens the picture to zoom in.", tableName: "MindMaps",
-        comment: "What tapping a map's picture in the reader does"))
   }
 
   /// Main's actions under the map: on a phone Download takes the first row and the other two share
