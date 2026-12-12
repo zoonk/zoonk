@@ -1,6 +1,7 @@
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { DETECTOR_SCAN_PLOT } from "@zoonk/testing/fixtures/plot-visuals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -75,7 +76,10 @@ describe(loadMockWritingSkills, () => {
       }),
     ]);
 
-    await itemFixture({ content: choiceItemContent("Practice question?"), skillId: skill.id });
+    await itemFixture({
+      content: { ...choiceItemContent("Practice question?"), visual: DETECTOR_SCAN_PLOT },
+      skillId: skill.id,
+    });
 
     await itemFixture({
       content: choiceItemContent("New reserve?"),

@@ -1,6 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type Item, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { asStoredJson } from "../../../_utils/stored-json";
@@ -10,12 +11,14 @@ import { isSecondTakeIdentityKey } from "../../second-takes/second-take-identity
 import { type ScreenMathItem } from "../../steps/written-screens";
 import { CURRENT_STEPS } from "../lesson-versions";
 
+/** A screen's question carries the visual as core drew it, with its source, not as the writer wrote it. */
 export const screenQuestionSchema = z.discriminatedUnion("format", [
   GENERATED_ITEM_SCHEMAS.numeric,
-  GENERATED_ITEM_SCHEMAS.multipleChoice,
+  GENERATED_ITEM_SCHEMAS.multipleChoice.extend({ visual: lessonVisualSchema.nullable() }),
 ]);
 
 type ScreenQuestion = z.infer<typeof screenQuestionSchema>;
+export type CheckQuestion = Extract<ScreenQuestion, { format: "multipleChoice" }>;
 
 type QuestionScreen = {
   provenance: LibraryProvenance;

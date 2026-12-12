@@ -1,9 +1,7 @@
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { type CheckQuestion } from "../../lessons/_utils/screen-question-item";
 import { safeParseStepContent } from "../contract/step-contract";
 
-export function toCheckQuestion(
-  content: unknown,
-): Extract<GeneratedItem, { format: "multipleChoice" }> | null {
+export function toCheckQuestion(content: unknown): CheckQuestion | null {
   const parsed = safeParseStepContent("check", content);
 
   if (
