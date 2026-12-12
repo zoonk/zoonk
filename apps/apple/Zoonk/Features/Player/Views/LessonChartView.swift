@@ -13,7 +13,7 @@ struct LessonChartView: View {
     VStack(alignment: .leading, spacing: 8) {
       Text(chart.title)
         .typeStyle(.body.weight(.semibold))
-        .balancedLines()
+        .wholeWords(chart.title, in: .body.weight(.semibold), balanced: true)
         .fixedSize(horizontal: false, vertical: true)
 
       if chart.series.count > 1 {
@@ -225,12 +225,14 @@ struct LessonChartFormat {
       : LessonChartPoints.valuesFit(values, band: band, series: chart.series.count, width: measure)
   }
 
-  func namesFit(_ room: Double) -> Bool {
-    chart.categories.allSatisfy { width(Self.label, $0) <= room }
+  func lineNamesFit(_ room: Double) -> Bool {
+    chart.categories.flatMap(LessonChartNames.pieces).allSatisfy {
+      width(Self.label, $0.trimmingCharacters(in: .whitespaces)) <= room
+    }
   }
 
   func barsFitUpright(_ nameRoom: Double) -> Bool {
-    namesFit(nameRoom) && valuesFit(nameRoom)
+    chart.categories.allSatisfy { width(Self.label, $0) <= nameRoom } && valuesFit(nameRoom)
   }
 
   /// What VoiceOver reads for a category: each series' value, named when there are several.
@@ -263,8 +265,12 @@ private struct UprightChart: View {
     var id: String { "\(series)-\(category)" }
   }
 
+  private var needsWiderNames: Bool {
+    chart.chart == .line && nameRoom.map(format.lineNamesFit) == false
+  }
+
   private var usesKey: Bool {
-    chart.chart == .line && nameRoom.map(format.namesFit) == false
+    needsWiderNames && chart.categories.count <= 6
   }
 
   private var points: [Point] {
@@ -339,8 +345,9 @@ private struct UprightChart: View {
           .typeStyle(LessonChartFormat.label)
           .foregroundStyle(.mutedForeground)
           .multilineTextAlignment(.center)
-          .lineLimit(chart.chart == .line ? 2 : 1)
-          .frame(width: chart.chart == .bar ? nameRoom.map { CGFloat($0) } : nil)
+          .lineLimit(chart.chart == .line ? nil : 1)
+          .frame(width: needsWiderNames ? nil : nameRoom.map { max(1, $0) })
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
   }
@@ -349,15 +356,22 @@ private struct UprightChart: View {
     max(160, LessonChartFormat.label.uiFont(textSize, legibility: legibility).lineHeight * 10)
   }
 
-  private func lift(_ point: Point) -> Double {
+  private func placement(_ point: Point) -> (below: Bool, spacing: Double) {
+    let gap = LessonChartFormat.valueGap + LessonSeriesMark.pointSize / 2
     guard let nameRoom, let values = chart.series.first?.values,
       let index = chart.categories.firstIndex(of: point.category)
-    else { return 0 }
-    let high = values[max(0, index - 1)...min(index + 1, values.count - 1)].max() ?? point.value
-    let rise =
-      (high - point.value) / (scale.domain.upperBound - scale.domain.lowerBound) * plotHeight
+    else { return (false, gap) }
+    let adjacent = values[max(0, index - 1)...min(index + 1, values.count - 1)]
+    let pixels = plotHeight / (scale.domain.upperBound - scale.domain.lowerBound)
     let half = format.width(LessonChartFormat.value, format.value(point.value)) / 2
-    return rise * (half + 2) / (nameRoom + LessonChartFormat.nameGap)
+    let share = (half + 2) / (nameRoom + LessonChartFormat.nameGap)
+    let above = ((adjacent.max() ?? point.value) - point.value) * pixels * share
+    let below = (point.value - (adjacent.min() ?? point.value)) * pixels * share
+    let height = LessonChartFormat.value.uiFont(textSize, legibility: legibility).lineHeight
+    if below < above && below + gap + height <= (point.value - scale.domain.lowerBound) * pixels {
+      return (true, gap + below)
+    }
+    return (false, gap + above)
   }
 
   @ViewBuilder private var plot: some View {
@@ -404,13 +418,13 @@ private struct UprightChart: View {
         }
 
         if showsValues {
+          let label = placement(point)
           PointMark(
             x: .value(chart.categoryLabel, point.category), y: .value(chart.valueLabel, point.value)
           )
           .symbolSize(0)
           .annotation(
-            position: .top,
-            spacing: LessonChartFormat.valueGap + LessonSeriesMark.pointSize / 2 + lift(point),
+            position: label.below ? .bottom : .top, spacing: label.spacing,
             overflowResolution: .init(x: .disabled, y: .disabled)
           ) {
             Text(verbatim: format.value(point.value))

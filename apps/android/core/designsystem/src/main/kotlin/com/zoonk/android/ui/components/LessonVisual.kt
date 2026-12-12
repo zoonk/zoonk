@@ -589,9 +589,19 @@ private fun DrawScope.drawLines(
         points.forEachIndexed { index, point ->
             drawSeriesPoint(mark, point, surface)
             layout.valueLabels?.getOrNull(seriesIndex)?.getOrNull(index)?.let { label ->
-                val high = minOf(point.y, points.getOrNull(index - 1)?.y ?: point.y, points.getOrNull(index + 1)?.y ?: point.y)
-                val lift = (point.y - high) * (label.size.width / 2f + 2.dp.toPx()) / layout.band
-                drawValue(label, surface, Offset(point.x - label.size.width / 2f, point.y - dot - gap - label.size.height - lift))
+                val previous = points.getOrNull(index - 1)?.y ?: point.y
+                val next = points.getOrNull(index + 1)?.y ?: point.y
+                val share = (label.size.width / 2f + 2.dp.toPx()) / layout.band
+                val above = (point.y - minOf(point.y, previous, next)) * share
+                val below = (maxOf(point.y, previous, next) - point.y) * share
+                val lowerTop = point.y + dot + gap + below
+                val top =
+                    if (below < above && lowerTop + label.size.height <= layout.bottom) {
+                        lowerTop
+                    } else {
+                        point.y - dot - gap - label.size.height - above
+                    }
+                drawValue(label, surface, Offset(point.x - label.size.width / 2f, top))
             }
         }
     }
@@ -599,11 +609,12 @@ private fun DrawScope.drawLines(
 
 private fun DrawScope.drawCategories(layout: UprightLayout) {
     val inset = CHART_LABEL_GAP.toPx() / 2
+    val left = if (layout.categoryLines.step > 1) 0f else layout.left
     layout.categoryLayouts.forEachIndexed { index, lines ->
         if (index % layout.categoryLines.step != 0) return@forEachIndexed
         var y = layout.categoriesTop
         lines.forEach { line ->
-            val x = axisLabelStart(layout.center(index), line.size.width.toFloat(), layout.left, size.width, inset)
+            val x = axisLabelStart(layout.center(index), line.size.width.toFloat(), left, size.width, inset)
             drawText(line, topLeft = Offset(x, y))
             y += line.size.height
         }
@@ -660,12 +671,15 @@ fun categoryLabels(
     categories: List<String>,
     width: (String) -> Float,
 ): CategoryLabels {
-    if (categories.flatMap(::labelWords).any { width(it.trim()) > band }) {
+    val widest = categories.flatMap(::labelWords).maxOfOrNull { width(it.trim()) } ?: band
+    if (widest > band && categories.size <= MAX_KEY_ENTRIES) {
         val key = categories.mapIndexed { index, name -> KeyEntry((index + 1).toString(), name) }
         val step = ceil(width(key.size.toString()) / band).toInt().coerceAtLeast(1)
         return CategoryLabels(key.map { listOf(it.marker) }, key, step)
     }
-    return CategoryLabels(categories.map { wrapLabel(it, band, width) })
+    val inset = max(0f, widest - band) / 2
+    val step = ceil((widest + inset) / band).toInt().coerceIn(1, max(categories.size, 1))
+    return CategoryLabels(categories.map { wrapLabel(it, max(band, band * step - inset), width) }, step = step)
 }
 
 internal fun uprightBarLabels(
@@ -774,6 +788,7 @@ private val SWATCH_RADIUS = 2.dp
 private val DOT_RADIUS = 3.5.dp
 private val TIMELINE_DOT = 12.dp
 
+private const val MAX_KEY_ENTRIES = 6
 private const val GROUP_SHARE = 0.68f
 private val BAR_INSET = 1.dp
 private val MIN_BAR_VALUE_WIDTH = 30.dp

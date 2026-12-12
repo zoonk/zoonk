@@ -172,4 +172,14 @@ class LessonVisualTest {
         val labels = categoryLabels(40f, names, width)
         assertEquals(names, labels.lines.map { line -> labels.key.single { it.marker == line.single() }.label })
     }
+
+    @Test
+    fun narrowYearAxisKeepsDatesInsteadOfNumberingEveryPoint() {
+        val years = (2015..2024).map(Int::toString)
+        val labels = categoryLabels(28f, years, width)
+        assertEquals(2, labels.step)
+        assertEquals(5, categoryLabels(18f, years) { it.length * 13.2f + 6 }.step)
+        assertEquals(years, labels.lines.flatten())
+        assertTrue(labels.key.isEmpty())
+    }
 }

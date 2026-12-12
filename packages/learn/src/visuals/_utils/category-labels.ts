@@ -3,6 +3,8 @@ import { type KeyEntry } from "./point-labels";
 /** About how wide one character of a 12px Latin label is, where the chart's font can't be measured. */
 const LABEL_CHAR_WIDTH = 6.6;
 const LABEL_GAP = 6;
+// A longer key would take as much room as the plot. Keep longer sequences on the axis.
+const MAX_KEY_ENTRIES = 6;
 
 export type CategoryLabelLayout = { key: KeyEntry[]; lines: string[][]; step: number };
 
@@ -94,23 +96,32 @@ export function getCategoryLabels({
   categories: readonly string[];
   labelWidth?: LabelWidth;
 }): CategoryLabelLayout {
+  const widest = getWidestWord(categories, labelWidth);
+
   const key =
-    getWidestWord(categories, labelWidth) > band
+    widest > band && categories.length <= MAX_KEY_ENTRIES
       ? categories.map((label, index) => ({ label, marker: String(index + 1) }))
       : [];
+
+  const width = key.length > 0 ? labelWidth(String(key.length)) : widest;
+  // The first and last labels move inward when they extend past the plot.
+  const inset = Math.max(0, width - band) / 2;
+  const step = Math.min(Math.max(1, Math.ceil((width + inset) / band)), categories.length);
 
   return {
     key,
     lines:
       key.length > 0
         ? key.map(({ marker }) => [marker])
-        : categories.map((label) => wrapLabel({ label, labelWidth, room: band })),
-    step: key.length > 0 ? Math.max(1, Math.ceil(labelWidth(String(key.length)) / band)) : 1,
+        : categories.map((label) =>
+            wrapLabel({ label, labelWidth, room: Math.max(band, band * step - inset) }),
+          ),
+    step,
   };
 }
 
-export function fitsUnderBars({ lines, key }: CategoryLabelLayout): boolean {
-  return key.length === 0 && lines.every((name) => name.length === 1);
+export function fitsUnderBars({ lines, key, step }: CategoryLabelLayout): boolean {
+  return key.length === 0 && step === 1 && lines.every((name) => name.length === 1);
 }
 
 export function clampLabelCenter({

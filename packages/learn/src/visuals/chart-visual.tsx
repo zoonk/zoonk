@@ -15,7 +15,7 @@ import {
   LABEL_LINE_HEIGHT,
   PADDING,
   getLayout,
-  pointLabelLift,
+  pointLabelOffset,
 } from "./_utils/chart-layout";
 import { getSeriesMark } from "./_utils/series-marks";
 import { useChartSize } from "./_utils/use-chart-size";
@@ -24,8 +24,6 @@ import { useTextWidth } from "./_utils/use-text-width";
 import { BarRows } from "./chart-bar-rows";
 import { ChartDrawing, ChartFigure, PlotKey, ScreenReaderData, ValueGrid } from "./chart-frame";
 import { SeriesBar, SeriesLegend, SeriesLine, SeriesPoint } from "./series-marks";
-
-const POINT_RADIUS = 3.5;
 
 function CategoryLabels({ layout, visual }: { layout: ColumnLayout; visual: ChartVisual }) {
   const { lines, step } = layout.labels;
@@ -129,7 +127,7 @@ function Lines({
 
           const label = format(series.values[index] ?? 0, { unit: unit ?? undefined });
 
-          const lift = pointLabelLift({
+          const offset = pointLabelOffset({
             band: layout.band,
             next: points[index + 1]?.y,
             previous: points[index - 1]?.y,
@@ -146,7 +144,7 @@ function Lines({
                   strokeWidth={3}
                   textAnchor="middle"
                   x={point.x}
-                  y={point.y - LABEL_GAP - POINT_RADIUS - lift}
+                  y={point.y + offset}
                 >
                   {label}
                 </text>

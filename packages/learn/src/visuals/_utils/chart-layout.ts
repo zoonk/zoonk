@@ -29,6 +29,7 @@ export const BAR_THICKNESS = 14;
 export const VALUE_GAP = 4;
 export const GROUP_SHARE = 0.68;
 export const BAR_GAP = 2;
+const POINT_RADIUS = 3.5;
 const MIN_BAR_VALUE_WIDTH = 30;
 const BAR_SPACING = 2;
 const NAME_GAP = 4;
@@ -303,7 +304,7 @@ export function getLayout({
       clampLabelCenter({
         labelWidth,
         lines: labels.lines[index] ?? [category],
-        start: left,
+        start: labels.step > 1 ? 0 : left,
         width,
         x: center(index),
       }),
@@ -317,8 +318,8 @@ export function getLayout({
   };
 }
 
-// A segment rises linearly across the half of the label on its side of the point.
-export function pointLabelLift({
+// Measure both slopes at the edge of the label and use the closer side that fits.
+export function pointLabelOffset({
   band,
   width,
   y,
@@ -331,6 +332,10 @@ export function pointLabelLift({
   previous?: number;
   next?: number;
 }): number {
-  const rise = y - Math.min(y, previous ?? y, next ?? y);
-  return (rise * (width / 2 + BAR_GAP)) / band;
+  const share = (width / 2 + BAR_GAP) / band;
+  const above = (y - Math.min(y, previous ?? y, next ?? y)) * share;
+  const below = (Math.max(y, previous ?? y, next ?? y) - y) * share;
+  const gap = LABEL_GAP + POINT_RADIUS;
+  const bottom = below + gap + LABEL_LINE_HEIGHT;
+  return below < above && y + bottom <= HEIGHT - PADDING.bottom ? bottom : -gap - above;
 }

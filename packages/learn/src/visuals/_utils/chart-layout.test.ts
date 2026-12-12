@@ -8,7 +8,7 @@ import {
   PADDING,
   type RowLayout,
   getLayout,
-  pointLabelLift,
+  pointLabelOffset,
 } from "./chart-layout";
 
 const visual: ChartVisual = {
@@ -102,6 +102,30 @@ describe(getLayout, () => {
     expect(
       labels.lines.map(([marker]) => labels.key.find((entry) => entry.marker === marker)?.label),
     ).toStrictEqual(REGIONS);
+  });
+
+  it.each([
+    { categories: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), period: "months" },
+    { categories: Array.from({ length: 10 }, (_, index) => String(2015 + index)), period: "years" },
+  ])("keeps $period on a narrow axis", ({ categories }) => {
+    const layout = columns(
+      layoutFor(
+        {
+          ...visual,
+          categories,
+          chart: "line",
+          series: [{ name: "Visits", values: categories.map((_, index) => index) }],
+        },
+        NARROW,
+      ),
+    );
+
+    const { labels } = layout;
+
+    expect(layout.labelCenters[0]).toBe(layout.center(0));
+    expect(labels.key).toStrictEqual([]);
+    expect(labels.step).toBeGreaterThan(1);
+    expect(labels.lines.flat()).toStrictEqual(categories);
   });
 
   it("prints a cropped axis's ticks with the decimals that tell them apart", () => {
@@ -260,11 +284,15 @@ describe(getLayout, () => {
   });
 });
 
-describe(pointLabelLift, () => {
-  it("clears the incoming fall and both sides of a valley", () => {
+describe(pointLabelOffset, () => {
+  it("stays close below a valley unless the axis is in the way", () => {
     const point = { band: 50, previous: 20, width: 30, y: 100 };
 
-    expect(pointLabelLift({ ...point, next: 120 })).toBeGreaterThan(24);
-    expect(pointLabelLift({ ...point, next: 0 })).toBeGreaterThan(30);
+    const valley = pointLabelOffset({ ...point, next: 0 });
+
+    expect(pointLabelOffset({ ...point, next: 120 })).toBeGreaterThan(0);
+    expect(valley).toBeGreaterThan(0);
+    expect(valley).toBeLessThan(25);
+    expect(pointLabelOffset({ ...point, next: 0, y: 175 })).toBeLessThan(-50);
   });
 });
