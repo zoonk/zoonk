@@ -1,5 +1,6 @@
 import { parseArgs } from "node:util";
 import { describeParseError, usageError } from "./errors.ts";
+import { exampleMindMapsCommand } from "./example-mind-maps.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
@@ -55,6 +56,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     "whoami",
     { arguments: 0, build: () => ({ name: "request", request: WHOAMI_REQUEST }), options: [] },
   ],
+  ["staff seed-example-maps", { arguments: 0, build: exampleMindMapsCommand, options: ["apply"] }],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
   [
     "staff repair-picture-backgrounds",

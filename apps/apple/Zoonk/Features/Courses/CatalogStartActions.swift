@@ -14,8 +14,6 @@ struct CatalogStartActions: View {
   let tryLessonID: String?
   /// Nil shows the visitor's "Start free, no account needed."
   var note: Text?
-  /// Main's secondary start, where the page's main action is something else (a lesson's start).
-  var isSecondary = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
@@ -49,7 +47,7 @@ struct CatalogStartActions: View {
   @ViewBuilder
   private var startButtons: some View {
     if let goal {
-      BusyButton(isBusy: goalSwitch.switchingTo != nil) {
+      BusyButton(isBusy: goalSwitch.switchingTo != nil, icon: .forward) {
         continuePlan(goal)
       } label: {
         Text(
@@ -58,12 +56,16 @@ struct CatalogStartActions: View {
       }
       .layoutTarget("goal:\(goal.id)")
       .buttonStyle(.mainAction)
-    } else if isSecondary {
-      buildPlan
-        .buttonStyle(.outline)
     } else {
-      buildPlan
-        .buttonStyle(.mainAction)
+      BusyButton(isBusy: false, icon: .forward) {
+        router.open(.courseStart(courseId: courseID, chapterId: chapterID))
+      } label: {
+        Text(
+          "Build my plan", tableName: "Courses",
+          comment: "Opens the start screen that builds the learner's plan from this course")
+      }
+      .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
+      .buttonStyle(.mainAction)
     }
 
     if let tryLessonID {
@@ -77,17 +79,6 @@ struct CatalogStartActions: View {
       .layoutTarget("lesson:\(tryLessonID)")
       .buttonStyle(.outline)
     }
-  }
-
-  private var buildPlan: some View {
-    Button {
-      router.open(.courseStart(courseId: courseID, chapterId: chapterID))
-    } label: {
-      Text(
-        "Build my plan", tableName: "Courses",
-        comment: "Opens the start screen that builds the learner's plan from this course")
-    }
-    .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
   }
 
   /// Goes where the plan is: its setup while questions are left, or Today, after making the goal the

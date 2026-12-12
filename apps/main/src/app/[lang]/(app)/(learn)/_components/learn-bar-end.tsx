@@ -11,7 +11,7 @@ import { LearnLevelLink, PendingLevel } from "@zoonk/learn/shell/level-link";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { Suspense } from "react";
 
-export function LevelLink({ level }: { level: { color: BeltColor; level: number } }) {
+function LevelLink({ level }: { level: { color: BeltColor; level: number } }) {
   const belt = useBeltLabel(level.color);
 
   return <LearnLevelLink belt={belt} href={getMenu("stats").url} level={level} link={Link} />;
@@ -20,7 +20,7 @@ export function LevelLink({ level }: { level: { color: BeltColor; level: number 
 /** A learner's search is the tab bar's last item; a visitor's, with no tab bar, starts the bar. */
 type BarEndProps = { visitor: React.ReactNode };
 
-export function PendingBarEnd({ visitor }: BarEndProps) {
+function PendingBarEnd({ visitor }: BarEndProps) {
   return (
     <>
       <VisitorLook>{visitor}</VisitorLook>

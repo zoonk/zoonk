@@ -12,7 +12,6 @@ import {
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
 import {
@@ -52,91 +51,7 @@ async function createLanguageCourse() {
   return { course, language, organization, uniqueId };
 }
 
-function examDateAfter(days: number) {
-  return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
-}
-
-function examEdition(dates: string[], timeZone = "America/Sao_Paulo") {
-  return {
-    check: null,
-    citations: [],
-    dates: dates.map((value) => ({
-      citation: { passage: "Exam day", sourceId: "notice" },
-      date: value,
-      kind: "exam",
-      label: "Exam",
-      startTime: null,
-    })),
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
-    timeZone,
-    year: Number(dates[0]?.slice(0, 4)),
-  };
-}
-
 test.describe("Catalog resource API", () => {
-  test("course detail exposes upcoming exam days and reads revised notice dates without a stale cache", async () => {
-    const [organization, apiContext] = await Promise.all([
-      organizationFixture({ kind: "brand" }),
-      newApiContext(),
-    ]);
-
-    const course = await courseFixture({
-      format: "exam",
-      isPublished: true,
-      organizationId: organization.id,
-    });
-
-    const days = [examDateAfter(21), examDateAfter(28)];
-    const blueprint = await examBlueprintFixture({ edition: examEdition(days.toReversed()) });
-
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { phases: [], skills: [] },
-        language: blueprint.language,
-        model: "fixture",
-        primaryCourseId: course.id,
-        promptVersion: "fixture",
-        runId: "fixture",
-      },
-    });
-
-    const first = await readBody({
-      response: await apiContext.get(`/v1/courses/${course.id}`),
-      schema: courseResourceSchema,
-    });
-
-    expect(first.exam).toStrictEqual({ days, estimated: false, timeZone: "America/Sao_Paulo" });
-
-    const revised = [examDateAfter(35), examDateAfter(42)];
-
-    await prisma.examBlueprint.update({
-      data: { edition: examEdition(revised, "Asia/Tokyo") },
-      where: { id: blueprint.id },
-    });
-
-    const second = await readBody({
-      response: await apiContext.get(`/v1/courses/${course.id}`),
-      schema: courseResourceSchema,
-    });
-
-    expect(second.exam).toStrictEqual({ days: revised, estimated: false, timeZone: "Asia/Tokyo" });
-
-    const ordinary = await courseFixture({ isPublished: true, organizationId: organization.id });
-
-    const withoutExam = await readBody({
-      response: await apiContext.get(`/v1/courses/${ordinary.id}`),
-      schema: courseResourceSchema,
-    });
-
-    expect(withoutExam.exam).toBeNull();
-
-    await apiContext.dispose();
-  });
-
   test("searches courses and Library chapters through one bounded catalog resource", async () => {
     const [{ course, language, organization, uniqueId }, owner] = await Promise.all([
       createLanguageCourse(),

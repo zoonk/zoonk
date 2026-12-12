@@ -34,6 +34,8 @@ const REASONS: Record<string, string> = {
     "Private: the store's own upload call, awaited at once.",
   "core/data OnboardingStore.write(replacing, refuse, write)":
     "Private: the store's own write, its cache replacement and which API errors it refuses.",
+  "core/data OwnMindMapStore.changed(change)":
+    "Private: the store's own change to the map's reads it keeps.",
   "core/data PlanStore.saveGoal(write, saved)":
     "Private: the store's own write and what it records once saved.",
   "core/data PlanStore.write(write)": "Private: the store's own write.",

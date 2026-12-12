@@ -7,21 +7,10 @@ export type ExampleLessons = {
 
 type MockScore = { label: string; range: string };
 
-type DatedExamGoal = {
-  /** Its researched exam days come first while the Library course is published. */
-  course?: { brandSlug: string; courseSlug: string };
-  /** Gets the exam month's name; a language that inflects it ("w maju") writes the month itself. */
-  goal: (month: string) => string;
-  /** Published sittings in order; after the last one, later years keep its weekday until the list is updated. */
-  sittings: readonly [string, ...string[]];
-  /** An IANA zone; the example counts days from today there. */
-  timeZone: string;
-};
-
-type UndatedExamGoal = { goal: string };
-
 /** One country's exam, written in the page's language, since only that page shows it. */
-type ExamExample = (DatedExamGoal | UndatedExamGoal) & {
+type ExamExample = {
+  /** Written to follow the goal box's "I want to", with no date or duration. */
+  goal: string;
   /** How people there say they want it, such as "Passar no concurso": the example plan's name. */
   headline: string;
   lessons: ExampleLessons;
@@ -39,8 +28,6 @@ type ExamExample = (DatedExamGoal | UndatedExamGoal) & {
   /** A dozen or more of the exam's real topics, the first ones most often met, for a heap of everything at once. */
   topics: readonly string[];
 };
-
-export type DatedExamExample = Extract<ExamExample, { sittings: unknown }>;
 
 type CareerTopic = { lessons: number; title: string };
 

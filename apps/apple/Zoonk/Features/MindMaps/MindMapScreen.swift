@@ -147,9 +147,9 @@ struct MindMapOutlineView: View {
 
       ForEach(Array(outline.branches.enumerated()), id: \.offset) { index, branch in
         VStack(alignment: .leading, spacing: 8) {
-          HStack(alignment: .firstTextBaseline, spacing: 10) {
+          HStack(alignment: .firstTextBaseline, spacing: outlineLeadGap) {
             Text(verbatim: (index + 1).formatted(.number.locale(.appLanguage)))
-              .typeStyle(.data.weight(.medium))
+              .typeStyle(outlineNumber)
               .foregroundStyle(.mutedForeground)
               .accessibilityHidden(true)
             Text(branch.title)
@@ -220,14 +220,28 @@ private struct ComparisonTable: View {
   }
 }
 
-/// A branch's or a column's bullets, muted under its words.
+private let outlineNumber = TypeStyle.data.weight(.medium)
+private let outlineLeadGap: CGFloat = 10
+
+/// A branch's bullets, muted under its words, which start on its title's edge: each bullet takes
+/// the width of the branch's number.
 private struct OutlinePoints: View {
+  @State private var digit: CGFloat = 0
+
   let points: [String]
 
   var body: some View {
     ForEach(points, id: \.self) { point in
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
+      HStack(alignment: .firstTextBaseline, spacing: outlineLeadGap) {
         Text(verbatim: "•")
+          .frame(minWidth: digit, alignment: .leading)
+          .background(alignment: .leading) {
+            Text(verbatim: "0")
+              .typeStyle(outlineNumber)
+              .fixedSize()
+              .hidden()
+              .onGeometryChange(for: CGFloat.self, of: \.size.width) { digit = $0 }
+          }
           .accessibilityHidden(true)
         Text(point)
       }

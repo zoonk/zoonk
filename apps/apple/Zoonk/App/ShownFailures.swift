@@ -25,6 +25,8 @@ enum FailureScreen: String, Sendable {
   case learn, lessons, level
   case levelTest = "level-test"
   case login, logbook
+  /// Main's `/m/[code]` and `/map/[slug]`: a map shared by link, and a public map's page.
+  case m, map
   case
     mindMaps = "mind-maps"
   case mistakes, mock, pattern, patterns
@@ -116,7 +118,9 @@ extension AppRoute {
     switch self {
     case .subject: .plan
     case .chapter, .languageUnit: .content
-    case .mindMaps, .mindMap, .mindMapStudy: .mindMaps
+    case .mindMaps, .mindMap, .mindMapStudy, .ownMindMap: .mindMaps
+    case .publicMindMap: .map
+    case .sharedMindMap: .m
     case .exam: .exam
     case .mockChooser, .mock: .mock
     case .mistakes, .mistakePractice: .mistakes
@@ -166,6 +170,7 @@ extension AppSheet {
     case .account: .settings
     case .feedback: .support
     case .makeRoom: .plan
+    case .mindMapMaker: .mindMaps
     case .signIn: .login
     case .subscription: .subscription
     case .practiceCall: .speaking

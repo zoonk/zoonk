@@ -12,6 +12,7 @@ import { LearnerSummarySync } from "./[lang]/learner-summary-sync";
 import { SignedInHintScript } from "./[lang]/signed-in-hint-script";
 import { UsageNoticeScript } from "./[lang]/usage-notice-script";
 import "./globals.css";
+import "@/components/public/public-site.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted({ locale: routing.defaultLocale });

@@ -14,7 +14,7 @@ export const pl: ExampleSet = {
     ],
   },
   exam: {
-    goal: () => "przygotować się do matury w maju",
+    goal: "przygotować się do matury",
     headline: "Zdać maturę",
     lessons: {
       next: "Ciągi",
@@ -29,8 +29,6 @@ export const pl: ExampleSet = {
       review: ["Funkcja kwadratowa", "Ciągi"],
       scores: [{ label: "Matematyka", range: "62–70%" }],
     },
-    sittings: ["2027-05-04"],
-    timeZone: "Europe/Warsaw",
     topics: [
       "Funkcja kwadratowa",
       "Ciągi",

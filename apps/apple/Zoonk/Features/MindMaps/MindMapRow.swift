@@ -401,13 +401,9 @@ struct MindMapSlot<Mark: View>: View {
     Group {
       switch look {
       case .picture(let picture):
-        AsyncImage(url: picture) { image in
-          image.resizable().scaledToFill()
-        } placeholder: {
-          Color.muted
-        }
-        .clipShape(shape)
-        .overlay(shape.strokeBorder(.border))
+        MindMapPicture(url: picture, maxPixelSize: 160)
+          .clipShape(shape)
+          .overlay(shape.strokeBorder(.border))
       case .dashed:
         shape
           .strokeBorder(.input, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
@@ -422,6 +418,37 @@ struct MindMapSlot<Mark: View>: View {
     // The square keeps its size, so what's drawn in it does too.
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     .accessibilityHidden(true)
+  }
+}
+
+/// A map's picture filling its place, muted until it loads. A learner's private map is read from
+/// the API's files with their session, which `ImageLoader` adds only for those.
+struct MindMapPicture: View {
+  @Environment(\.imageLoader) private var images
+  @Environment(SessionStore.self) private var session
+  @State private var loaded: UIImage?
+
+  let url: URL
+  /// Decoded only as large as it's shown; nil for the whole picture.
+  var maxPixelSize: Int?
+
+  var body: some View {
+    let token = session.authenticatedSession?.bearerToken
+
+    Group {
+      if let image = images?.cachedImage(for: url, token: token, maxPixelSize: maxPixelSize)
+        ?? loaded
+      {
+        Image(uiImage: image)
+          .resizable()
+          .scaledToFill()
+      } else {
+        Color.muted
+      }
+    }
+    .task(id: url) {
+      loaded = await images?.image(for: url, token: token, maxPixelSize: maxPixelSize)
+    }
   }
 }
 

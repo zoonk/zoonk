@@ -52,6 +52,7 @@ media3 = "1.11.1"
 
 # Printing certificates.
 androidxPrint = "1.1.0"
+androidxExifinterface = "1.4.2"
 
 # Live calls.
 webrtc = "150.7871.09"
@@ -146,6 +147,7 @@ aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref
 
 # Printing certificates.
 androidx-print = { module = "androidx.print:print", version.ref = "androidxPrint" }
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "androidxExifinterface" }
 
 # Speech clips and recorded answers.
 androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }

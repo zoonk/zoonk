@@ -23,7 +23,7 @@ struct AllCoursesView: View {
       .sectionMargins(.trailing, leadingPageMargin)
       .sectionSpacing(.compact)
 
-      GoalStartEntry(part: .box, goal: $goal, example: goalExample)
+      GoalStartEntry(part: .box, goal: $goal, example: subjectGoalExample(category))
         .sectionMargins(.trailing, leadingPageMargin)
 
       if let counts = catalog.categoryCounts.value {
@@ -49,22 +49,115 @@ struct AllCoursesView: View {
     .loads(catalog.courses(category: category), catalog.categoryCounts)
   }
 
-  private var goalExample: LocalizedStringResource {
-    Locale.current.language.languageCode?.identifier == "pt"
-      ? LocalizedStringResource("get ready for the ENEM in November", table: "Courses")
-      : LocalizedStringResource(
-        "become a data analyst", table: "Courses",
-        comment:
-          "An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados”."
-      )
-  }
-
   private var hasCourses: Bool {
     if case .empty = catalog.courses(category: category).state {
       return false
     }
 
     return true
+  }
+}
+
+/// Main's `getSubjectGoal`: the box's example is about the open subject, so a page of law courses
+/// never suggests learning Spanish. With no subject open, main's Explore courses example.
+private func subjectGoalExample(_ category: CourseCategory?) -> LocalizedStringResource {
+  switch category {
+  case .arts:
+    LocalizedStringResource(
+      "learn to draw people", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .business:
+    LocalizedStringResource(
+      "get my first 10 customers", table: "Courses",
+      comment:
+        "The goal box's example after “I want to” on the Business courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “conseguir meus primeiros 10 clientes”."
+    )
+  case .communication:
+    LocalizedStringResource(
+      "speak with confidence in meetings", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .culture:
+    LocalizedStringResource(
+      "understand the world's religions", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .economics:
+    LocalizedStringResource(
+      "understand why prices go up", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .engineering:
+    LocalizedStringResource(
+      "understand how bridges stay up", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .exams:
+    LocalizedStringResource(
+      "get ready for the SAT", table: "Courses",
+      comment:
+        "The goal box's example after “I want to” on the Exams courses page. Each language shows its own learners' example here, not a translation, naming an exam its learners take: in Brazilian Portuguese “passar no concurso do INSS”."
+    )
+  case .geography:
+    LocalizedStringResource(
+      "understand how climate zones work", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .health:
+    LocalizedStringResource(
+      "understand nutrition labels", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .history:
+    LocalizedStringResource(
+      "understand the Cold War", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .languages, nil:
+    LocalizedStringResource(
+      "speak Spanish to live in Mexico City", table: "Courses",
+      comment:
+        "The goal box's example after “I want to” on Explore courses and the Languages courses page. Each language shows its own learners' example here, not a translation, naming a language its learners want: in Brazilian Portuguese “falar inglês para morar em Londres”."
+    )
+  case .law:
+    LocalizedStringResource(
+      "understand how contracts work", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .math:
+    LocalizedStringResource(
+      "pass my linear algebra exam", table: "Courses",
+      comment:
+        "The goal box's example after “I want to” on the Math courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “passar na prova de álgebra linear”."
+    )
+  case .science:
+    LocalizedStringResource(
+      "understand quantum physics", table: "Courses",
+      comment:
+        "The goal box's example after “I want to” on the Science courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “entender física quântica”."
+    )
+  case .society:
+    LocalizedStringResource(
+      "understand how elections work", table: "Courses",
+      comment:
+        "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
+    )
+  case .tech:
+    LocalizedStringResource(
+      "become a data analyst", table: "Courses",
+      comment:
+        "The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”."
+    )
   }
 }
 

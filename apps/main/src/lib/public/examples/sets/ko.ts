@@ -14,7 +14,7 @@ export const ko: ExampleSet = {
     ],
   },
   exam: {
-    goal: (month) => `${month} 수능 준비하기`,
+    goal: "수능 준비하기",
     headline: "수능 준비",
     lessons: {
       next: "적분",
@@ -30,8 +30,6 @@ export const ko: ExampleSet = {
       review: ["미분", "수열"],
       scores: [{ label: "수학", range: "2–3등급" }],
     },
-    sittings: ["2026-11-19", "2027-11-18"],
-    timeZone: "Asia/Seoul",
     topics: [
       "미분",
       "적분",

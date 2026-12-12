@@ -18,7 +18,37 @@ import { ChangeSaveError } from "../../_components/save-error";
 import { type MaterialKind, type StartAttachment } from "./material-goal";
 
 function isUnreadable(item: StartAttachment): boolean {
-  return Boolean(item.missing) || item.readStatus === "unreadable";
+  return Boolean(item.missing || item.overBound) || item.readStatus === "unreadable";
+}
+
+/** Shown on a guest's material refused whole: what it's past, in a few words. */
+function useOverBoundState(item: StartAttachment): string | null {
+  const t = useExtracted();
+
+  switch (item.overBound) {
+    case "pages":
+      return t({
+        description:
+          "On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add.",
+        message: "More than one page",
+      });
+    case "characters":
+      return t({
+        description:
+          "On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add.",
+        message: "Too much text",
+      });
+    case "size":
+      return t({
+        description:
+          "On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add.",
+        message: "Over 5 MB",
+      });
+    case undefined:
+      return null;
+    default:
+      return null;
+  }
 }
 
 const KIND_ICONS = {
@@ -54,6 +84,10 @@ function ChipMark({ item }: { item: StartAttachment }) {
 
 function useChipState(item: StartAttachment): string | null {
   const t = useExtracted();
+
+  if (item.overBound) {
+    return null;
+  }
 
   if (item.missing) {
     return t({
@@ -131,6 +165,7 @@ function AttachedChip({
   const title = item.title || t("Your text");
   const unreadable = isUnreadable(item);
   const state = useChipState(item);
+  const overBound = useOverBoundState(item);
 
   return (
     <li
@@ -142,6 +177,12 @@ function AttachedChip({
     >
       <ChipName capped={Boolean(onRemove)} item={item} onOpen={onOpen} title={title} />
       {state && <span className="sr-only">{`, ${state}`}</span>}
+      {overBound && (
+        <span className="shrink-0 font-medium whitespace-nowrap before:me-1.5 before:font-normal before:content-['·'/'']">
+          <span className="sr-only">{", "}</span>
+          {overBound}
+        </span>
+      )}
 
       {onRemove && (
         <Button
@@ -215,9 +256,12 @@ function NoWordsLine({ items }: { items: StartAttachment[] }) {
 }
 
 /** Gone files must be added again; files with nothing readable still go, so they get a hint instead. */
-export function UnreadableNote({ items }: { items: StartAttachment[] }) {
+export function UnreadableNote({ items }: { items: readonly StartAttachment[] }) {
   const missing = items.filter((item) => item.missing);
-  const noWords = items.filter((item) => !item.missing && item.readStatus === "unreadable");
+
+  const noWords = items.filter(
+    (item) => !item.missing && !item.overBound && item.readStatus === "unreadable",
+  );
 
   if (missing.length === 0 && noWords.length === 0) {
     return null;

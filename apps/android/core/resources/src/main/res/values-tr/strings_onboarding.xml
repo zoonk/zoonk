@@ -143,6 +143,9 @@
   "onboarding_musicianship_title": "af40183226a94d6b613d3c8c63d20b9c35005518b2243c3edc8bd124fb779f41",
   "onboarding_my_notes": "a5abc8f031e851552bb8edc62bc0ff50f4c9f4f433694632e8fc7e7b0f4b6f0b",
   "onboarding_open_text": "d68db186b92b415fae9c488f723ac93fc7d244608ae7e2425a16688c427231ef",
+  "onboarding_over_bound_characters": "9397acf98a657c1e00de4f6bc708308ed82f6148da71067e143c08ac9a287abb",
+  "onboarding_over_bound_pages": "3151e0d5bfbf89820edda23582ac54fe227b6e6282faafa206cab4e586f3a862",
+  "onboarding_over_bound_size": "528c6ae4ac8c47b1ba345f0a1982b30c10787016fc2a4c3211e002990091db52",
   "onboarding_paste_too_long": "6ef86db7f627d54604fcc307836f1e86c9c8366158e4e719d385c070535f0e7b",
   "onboarding_placement_answer_failed": "2808bf12c12da45bea49f19931e82b8b3bcb0475d5e707e7fbbf09ff34f4c7ee",
   "onboarding_placement_confirm": "cfb698156ee7a9af3eb6e58e0257743a3f5a5b20f109be1ca0ac473a17bb902f",
@@ -289,6 +292,7 @@
   "onboarding_subjects_title": "13a50317aaea844be3d58ce1cf4025b07632f1f662774189218ac14cee62727e",
   "onboarding_target_label": "af6eee1ad4d31df0dde87601bd20bdf084bcff1453b4197950941f8a0fe38364",
   "onboarding_test_question_progress": "998615036612e27be138670e7500f1911e16125b6c29fb6f37a35e5a2825d1ac",
+  "onboarding_to_add_material": "f718c98e736571c3db21a990dca33e3e9d46dccc3fbb097666bfc4f92ab6cd9d",
   "onboarding_try_another_goal": "dd62984eb51eba5953599d3b473d10dfdddbe982719ec376db0ceabfdff1cb06",
   "onboarding_unclear_description": "adba79e14f9d39e59ea943311f7e0be7b303c0836c947b80ff62acb4f4740182",
   "onboarding_unclear_title": "daf42c49f137592985b2d1fba17804633df5d9938996a9eff6827ae98b4fd51c",
@@ -485,6 +489,17 @@
     <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
     <string name="onboarding_attach_unreadable_link">Bu sayfayı okuyamadık. Başka bir bağlantı dene ya da metnini yapıştır.</string>
     <string name="onboarding_attach_sign_in">Kendi materyalini eklemek için hesap oluştur.</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
+    <string name="onboarding_over_bound_pages">Birden fazla sayfa</string>
+    <!-- On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add. -->
+    <string name="onboarding_over_bound_characters">Çok fazla metin</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
+    <string name="onboarding_over_bound_size">5 MB’tan büyük</string>
+    <!-- After the link “Create a free account”, under material a visitor without one added to the box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. -->
+    <plurals name="onboarding_to_add_material" tools:ignore="ImpliedQuantity">
+        <item quantity="one">eklemek için.</item>
+        <item quantity="other">eklemek için.</item>
+    </plurals>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">Bu belgeyi daha önce okuduk. Başka bir belge yükle.</string>
     <string name="onboarding_attach_failed">Bunu ekleyemedik. Birazdan tekrar dene.</string>

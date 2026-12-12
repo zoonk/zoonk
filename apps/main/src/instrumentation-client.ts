@@ -4,6 +4,7 @@ import { noteStudyNavigation, trackUserActivation } from "@/lib/lessons/wait-for
 import { noteNavigationStart } from "@/lib/session/tap-answer";
 import { waitForSharedProperties } from "@zoonk/core/analytics/posthog-browser";
 import { startSentryAfterPageLoad } from "@zoonk/core/analytics/sentry-browser";
+import { initBotId } from "botid/client/core";
 import { type RouterTransitionType } from "next";
 import { installTranslationResilience } from "translation-resilience";
 
@@ -20,6 +21,16 @@ if (process.env.NODE_ENV === "production") {
 
 /** PostHog starts from `AppAnalytics` once the visitor's choice and country allow it. */
 waitForSharedProperties();
+
+/**
+ * Server Actions that start a guest's AI work ask BotID about the caller (`isBotGuest`), and an
+ * action posts to the page it runs on, so every same-origin POST carries the challenge. Only on
+ * Vercel, which serves the challenge's script: elsewhere a POST would wait on a script that never
+ * loads.
+ */
+if (process.env.NEXT_PUBLIC_VERCEL_ENV) {
+  initBotId({ protect: [{ method: "POST", path: "/*" }] });
+}
 
 /** Before any page's first write. */
 noteAppWritesSent();

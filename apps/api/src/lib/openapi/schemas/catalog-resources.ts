@@ -1,4 +1,3 @@
-import { courseExamDaysSchema } from "@zoonk/core/catalog/course-exam-days-contract";
 import { coursePlanExampleSchema } from "@zoonk/core/catalog/course-plan-example-contract";
 import { goalContentCountrySchema } from "@zoonk/core/goals/country-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
@@ -88,17 +87,11 @@ export const courseResourceSchema = z
         description:
           "The course's published editions in every language, itself included; empty for a learner's private course",
       }),
-    exam: courseExamDaysSchema
-      .nullable()
-      .meta({
-        description:
-          "Upcoming exam days, matching a default course start; null for non-exam, private or unknown exam courses. Estimated when the next edition's notice is not stored",
-      }),
     examplePlan: coursePlanExampleSchema
       .nullable()
       .meta({
         description:
-          "What the course page shows of an exam course: each chapter's exam subject and the exam's upcoming days; null for a learner's private course",
+          "What the course page shows of an exam course: each chapter's exam subject; null for a learner's private course",
       }),
     format: z.enum(CourseFormat),
     generationId: z

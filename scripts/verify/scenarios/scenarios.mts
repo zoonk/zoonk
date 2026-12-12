@@ -204,7 +204,7 @@ export const SCENARIOS: Scenario[] = [
     evidence: ["[data-slot=maps-not-made]:not(:has([data-slot=limit-row]))"],
     id: "mind-maps.offer.lifted",
     prerequisites: { persona: { name: "maya" } },
-    proof: "No map yet",
+    proof: "Chapters without a map",
     reach: [{ click: "Chapter maps" }],
     screen: "/mind-maps",
     sizes: [...PHONE_AND_LAPTOP, LAPTOP_TEXT_2X],

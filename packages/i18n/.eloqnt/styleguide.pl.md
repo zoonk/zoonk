@@ -62,6 +62,7 @@
 
 ## Feature names and states
 
+- “personal tutor” (what marketing pages call the buddy): “osobisty korepetytor”
 - “Buddy”: “Kumpel”; “study buddy”: “kumpel do nauki”; “AI study buddy”: “kumpel do nauki z AI”
 - Buddy stages “Baby” / “Young” / “Adult”: “Maluch” / “Nastolatek” / “Dorosły”
 - “mission”: “misja”

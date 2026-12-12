@@ -14,7 +14,7 @@ export const de: ExampleSet = {
     ],
   },
   exam: {
-    goal: (month) => `fürs Abitur im ${month} lernen`,
+    goal: "fürs Abitur lernen",
     headline: "Das Abitur schaffen",
     lessons: {
       next: "Integrale",
@@ -28,8 +28,6 @@ export const de: ExampleSet = {
       review: ["Ableitungen", "Integrale"],
       scores: [{ label: "Mathematik", range: "10–12 Punkte" }],
     },
-    sittings: ["2027-04-13"],
-    timeZone: "Europe/Berlin",
     topics: [
       "Ableitungen",
       "Gedichtanalyse",

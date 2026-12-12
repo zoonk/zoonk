@@ -23,7 +23,7 @@
   "subscription_answer_unlimited": "a9c403b3a232cd6ac43a927e039d7cf61aeae421ff1b0c3b20afb1457d483581",
   "subscription_benefit_buddy": "f6dfadb3067c032bc8214c0c0fd9a4f6d6ab5ec7c54ff5a7db9bac69090122df",
   "subscription_benefit_calls": "0bc2aae919524fb94bea60da243033cac2b0d06b1722cd878180767ff2e701d7",
-  "subscription_benefit_certificates": "c2b76ee3038da5f051df1c486b94f8f575e87b6b65772cf36a67cd632df597f6",
+  "subscription_benefit_certificates": "695fa372a88fcd40ecd7dbdb1d00aab8bd50c37583043894c56fdac489773db9",
   "subscription_benefit_mocks": "a23014f90621820c37cb46c80116364dec62f6c900b3c0e2ced86aa93fea5136",
   "subscription_benefit_plan": "3c30a7ead917a5eaec95fbf18984b24be29ef75d3c0e229bc2cf2d61538ea8d5",
   "subscription_benefits_summary": "b74d5e574530831e7d7674d83973722a79d21edba4e261c5f1f5f5f86a86b585",
@@ -134,7 +134,7 @@
     <string name="subscription_benefit_mocks">Probeprüfungen mit Zeitvorgaben wie in der echten Prüfung</string>
     <string name="subscription_benefit_buddy">Ein KI-Lernbuddy, der dir hilft, wenn du nicht weiterkommst</string>
     <string name="subscription_benefit_calls">Mehr Gespräche zum Üben</string>
-    <string name="subscription_benefit_certificates">Ein Zertifikat für jedes Level, das du abschließt</string>
+    <string name="subscription_benefit_certificates">Ein Zertifikat für jeden Kurs und jedes Level, das du abschließt</string>
     <string name="subscription_start_free">Kostenlos starten</string>
     <string name="subscription_no_card_needed">Keine Karte nötig.</string>
     <!-- In the Free plan card, where the button would be, for a learner already on Free. -->

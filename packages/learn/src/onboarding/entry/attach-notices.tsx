@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -10,7 +11,9 @@ import { HelpLimitNotice } from "../../_components/help-limit-notice";
 import { type Allowance, AllowanceCells } from "../../_components/limit-row";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
-import { useMaterialFullLine } from "./attached-chips";
+import { type AttachedSource } from "../onboarding-actions";
+import { UnreadableNote, useMaterialFullLine } from "./attached-chips";
+import { type StartAttachment } from "./material-goal";
 import { type AttachFailure } from "./material-items";
 
 /** Every uploads limit draws what it limits, at the cap and on a refused add alike. */
@@ -174,5 +177,69 @@ export function UploadsLimit() {
       mark={UPLOADS_MARK}
       routes={routes}
     />
+  );
+}
+
+/** Read by screen readers once material is in; keyed, so a second "Your text" is heard too. */
+function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
+  const t = useExtracted();
+
+  return (
+    <p className="sr-only" role="status">
+      {added && (
+        <span key={added.id}>
+          {t({
+            description:
+              "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.",
+            message: "Added to your material: {title}",
+            values: { title: added.title || t("Your text") },
+          })}
+        </span>
+      )}
+    </p>
+  );
+}
+
+/**
+ * Under a box that takes material: what was added, what couldn't be read or added, the most it
+ * takes, and the uploads left. `children` is the box's own line, such as a sign-up prompt.
+ */
+export function MaterialNotices({
+  added,
+  attached,
+  capped,
+  children,
+  failure,
+}: {
+  added: AttachedSource | null;
+  attached: readonly StartAttachment[];
+  /** At the upload limit, which shows here untapped. */
+  capped: boolean;
+  children?: React.ReactNode;
+  failure: AttachFailure | null;
+}) {
+  const uploads = useShownUploads();
+  const fullLine = useMaterialFullLine();
+
+  return (
+    <>
+      <AddedAnnouncement added={attached.some((item) => item.id === added?.id) ? added : null} />
+      <UnreadableNote items={attached} />
+      <AttachFailureNotice failure={failure} />
+
+      {attached.length >= MAX_GOAL_SOURCES && failure?.status !== "full" && (
+        <p className="text-muted-foreground text-sm" role="status">
+          {fullLine}
+        </p>
+      )}
+
+      {children}
+
+      {capped && <UploadsLimit />}
+
+      {!capped && uploads && attached.some((item) => item.kind !== "text") && (
+        <UploadsLeft allowance={uploads.allowance} />
+      )}
+    </>
   );
 }

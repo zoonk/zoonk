@@ -169,7 +169,7 @@ private fun UploadBox(
         maxLength = MAX_PASTED_TEXT_LENGTH,
     )
     if (vm.addedOn == visit || composer.chips.isNotEmpty()) {
-        ComposerNotes(composer, uploads, hasAccount = true, signUpAsked = false, onCreateAccount, onSubscribe)
+        ComposerNotes(composer, uploads, canAttach = true, signUpAsked = false, onCreateAccount, onSubscribe)
     }
 }
 

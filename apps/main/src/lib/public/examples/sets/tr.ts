@@ -14,7 +14,7 @@ export const tr: ExampleSet = {
     ],
   },
   exam: {
-    goal: () => "Haziran'daki YKS'ye hazırlanmak",
+    goal: "YKS'ye hazırlanmak",
     headline: "YKS'ye hazırlanmak",
     lessons: {
       next: "Olasılık",
@@ -30,8 +30,6 @@ export const tr: ExampleSet = {
       review: ["Problemler", "Üslü sayılar"],
       scores: [{ label: "TYT", range: "395–420" }],
     },
-    sittings: ["2026-06-20"],
-    timeZone: "Europe/Istanbul",
     topics: [
       "Problemler",
       "Paragraf",

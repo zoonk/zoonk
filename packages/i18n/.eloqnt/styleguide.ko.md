@@ -70,6 +70,7 @@
 ## Feature names and states
 
 - “Buddy”: “짝꿍”; “study buddy”: “공부 짝꿍”
+- “personal tutor” (what marketing pages call the buddy): “개인 튜터”
 - Buddy stages “Baby” / “Young” / “Adult”: “아기” / “어린이” / “어른”
 - “Brain Power”: “두뇌력”
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “두뇌력” (the name is already short, so it stays whole)

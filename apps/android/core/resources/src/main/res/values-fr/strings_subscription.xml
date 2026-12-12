@@ -23,7 +23,7 @@
   "subscription_answer_unlimited": "3b83533c8442670693c7228e02b24dbcf38aedc19ee0669eca7ca29dae5f3ab0",
   "subscription_benefit_buddy": "7575f1668ba8b79c97d634ac285f37cea4769df6fc3fab83a2b7630e20654982",
   "subscription_benefit_calls": "abd0503fbeca2e6e8e57782d2c9015a33f7fbf77c687c55a9b6e780b68ce0cd2",
-  "subscription_benefit_certificates": "7073f2f3f067117b74bdb8db105f604ec38cb18bd307798c3c63ef744070e489",
+  "subscription_benefit_certificates": "a4216d45e5d77e217f04652fee2c60e93e62ab8b93deaa2efd28eb8b74f247be",
   "subscription_benefit_mocks": "cd1aad5ec78ec3baa29d102ab29033894fe8954cfa7bd4c6d28b26ebb833724e",
   "subscription_benefit_plan": "5960c565bac2a99d3a53d980d04d6e6cef56e90c100718deda117ebfd55ca7b8",
   "subscription_benefits_summary": "7116108eac44634461f8fd97a22a75d3b5aec127aded0b43a70d89544cbb9eae",
@@ -134,7 +134,7 @@
     <string name="subscription_benefit_mocks">Des examens blancs chronométrés comme le vrai</string>
     <string name="subscription_benefit_buddy">Un binôme d’étude IA quand tu bloques</string>
     <string name="subscription_benefit_calls">Plus d’appels pour t’entraîner à l’oral</string>
-    <string name="subscription_benefit_certificates">Un certificat pour chaque niveau que tu termines</string>
+    <string name="subscription_benefit_certificates">Un certificat pour chaque cours et chaque niveau que tu termines</string>
     <string name="subscription_start_free">Commencer gratuitement</string>
     <string name="subscription_no_card_needed">Pas de carte bancaire nécessaire.</string>
     <!-- In the Free plan card, where the button would be, for a learner already on Free. -->

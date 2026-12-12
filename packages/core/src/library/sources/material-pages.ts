@@ -33,6 +33,20 @@ export function getMaterialUnit(mimeType: string | null): MaterialPage["unit"] {
   return mimeType === PDF_CONTENT_TYPE ? "page" : "section";
 }
 
+function splitLongSection(text: string): string[] {
+  if (text.length <= SECTION_CHARACTERS) {
+    return [text];
+  }
+
+  const start = text.slice(0, SECTION_CHARACTERS);
+  const line = start.lastIndexOf("\n");
+  const boundary = line > 0 ? line : start.lastIndexOf(" ");
+  const limit = start.isWellFormed() ? start.length : start.length - 1;
+  const end = boundary > 0 ? boundary : limit;
+
+  return [text.slice(0, end), ...splitLongSection(text.slice(end).trimStart())];
+}
+
 function toSections(text: string): string[] {
   const paragraphs = text
     .split(/\n\s*\n/u)
@@ -44,9 +58,13 @@ function toSections(text: string): string[] {
     return Math.floor(before.length / SECTION_CHARACTERS);
   });
 
-  return Object.values(Object.groupBy(paragraphs, (_, index) => String(starts[index] ?? 0))).map(
-    (group) => (group ?? []).join("\n\n"),
-  );
+  return Object.values(Object.groupBy(paragraphs, (_, index) => String(starts[index] ?? 0)))
+    .map((group) => (group ?? []).join("\n\n"))
+    .flatMap((section) =>
+      section.length > LESSON_MATERIAL_CHARACTERS
+        ? splitLongSection(section).filter((part) => hasWords(part))
+        : [section],
+    );
 }
 
 export function toSourcePages({

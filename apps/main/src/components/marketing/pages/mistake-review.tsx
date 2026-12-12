@@ -1,88 +1,115 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { MistakeNotebook } from "../scenes/exam-scenes";
-import { SlipAndRule } from "../scenes/language-scenes";
-import { MistakeCauses, SavedMiss } from "../scenes/practice-scenes";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getMistakeReviewPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <SavedMiss />,
-    beats: [
-      {
-        art: <MistakeCauses />,
-        body: t(
-          "Didn't know it, misread it, fell for a trap, ran out of time or guessed. Each kind of miss gets its own practice: a gap is taught again first, and a trap asks you to find it before you answer.",
-        ),
-        fix: t("We work out why you missed it."),
-        pain: t("I don't know why I keep missing these."),
-      },
-      {
-        art: <MistakeNotebook />,
-        body: t(
-          "Your mistakes show up in your day as a short practice. A right answer on a later day fixes one, and it leaves your notebook.",
-        ),
-        fix: t("It comes back on its own, another day."),
-        pain: t("I'll review it later. I never do."),
-      },
-      {
-        art: <SlipAndRule />,
-        body: t(
-          "When your slips share a rule, we name the rule, show it and build practice around it. A typo is set aside as a typo.",
-        ),
-        fix: t("In a language, we find the pattern."),
-        link: { label: t("How language learning works"), slug: "language-learning" },
-        pain: t("My mistakes are always the same grammar."),
-      },
-    ],
+    closing: goals["school-and-college"],
     description: t(
-      "Zoonk saves every question you miss, works out why you missed it and brings it back another day until you get it right. Part of every study plan. Start free.",
+      "Every question you miss on Zoonk comes back on another day until you get it right, and your notebook shows what you fixed. Start free.",
     ),
     example: goals["exam-prep"],
-    lead: t(
-      "We save each question you miss, work out why you missed it and bring it back another day. It leaves your notebook only when you answer it right.",
+    headline: t.rich({
+      description:
+        "The Mistake review page's headline: a question the learner gets wrong keeps coming back until they get it right. <em> marks the highlighted phrase.",
+      message: "Every miss comes back <em>until it's fixed.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.25, side: "left", text: t("A wrong answer, back on another day") },
+            { at: 0.46, side: "left", text: t("Right this time") },
+            { at: 0.36, side: "right", text: t("Fixed, in your notebook") },
+            { at: 0.74, side: "right", text: t("Grouped by lesson") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t(
+                  "A question on percent change, answered wrong before and right on a later day.",
+                )}
+                key="answered"
+                name="mistakeHeroAnswered"
+              />,
+              <Plate
+                alt={t("The mistakes notebook: three fixed, each with a link to its lesson.")}
+                key="notebook"
+                name="mistakeHeroNotebook"
+              />,
+            ]}
+          </Pair>
+        </Stage>
+      </>
     ),
+    ideas: [
+      {
+        headline: t("It comes back on another day."),
+        label: t({
+          description: "The word beside an idea's number: when a missed question returns.",
+          message: "Later",
+        }),
+        lead: t(
+          "A question you miss returns in your review on a later day, so you know the fix stuck.",
+        ),
+        scene: (
+          <IdeaPlate
+            alt={t("Today's lessons in a study plan, with a review among them.")}
+            name="mistakePlan"
+          />
+        ),
+      },
+      {
+        headline: t("What you missed in a mock exam."),
+        label: t({
+          description: "The word beside an idea's number: mistakes made in a mock exam.",
+          message: "Mock exams",
+        }),
+        lead: t("Every question you got wrong waits in one list, to practice whenever you like."),
+        scene: (
+          <IdeaPlate
+            alt={t("A mock exam's questions to review, each one a question you got wrong.")}
+            name="mistakeMockReview"
+          />
+        ),
+      },
+    ],
+    mood: "proud",
     questions: [
       {
-        answer: t(
-          "When you answer it right on a later day. The same day doesn't count, because we want to know it stuck.",
-        ),
+        answer: t("When you answer it right on a later day, so we know it stuck."),
         id: "fixed",
         question: t("When does a mistake count as fixed?"),
       },
       {
-        answer: t(
-          "Yes: wrong answers in lessons, in practice and on practice exams all go to your notebook.",
-        ),
-        id: "every",
-        question: t("Does every wrong answer get saved?"),
-      },
-      {
-        answer: t(
-          "No. It's saved when you check your answer, and it comes back in your day on its own. You can also open your notebook and practice whenever you want.",
-        ),
-        id: "effort",
+        answer: t("No. It's saved when you check your answer, and it comes back on its own."),
+        id: "save",
         question: t("Do I have to do anything to save a mistake?"),
       },
-      {
-        answer: t("Yes. It's part of every plan."),
-        id: "free",
-        question: t("Is mistake review free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "exam-prep",
-        "language-learning",
-        "spaced-review",
-        "mock-exams",
-        "personal-tutor",
-        "study-plan",
-      ],
-      title: t("Where your mistakes come from, and where they go"),
-    },
+    related: ["spaced-review", "personal-tutor", "mock-exams"],
+    statement: t.rich({
+      description:
+        "The Mistake review page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>A wrong answer shows you exactly what to learn next.</b> Most of the time you see the right one and move on. <b>We bring it back until you get it.</b>",
+      values: { b },
+    }),
     title: t("Mistake review: wrong answers come back until fixed | Zoonk"),
   };
 }

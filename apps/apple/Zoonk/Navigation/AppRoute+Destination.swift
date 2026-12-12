@@ -48,7 +48,8 @@ extension AppRoute {
         comment: "What a language unit page shows, under its title until it can open")
     case .mindMaps:
       LocalizedStringResource(
-        "Each chapter's ideas on one map, to review how they connect.", table: "Navigation",
+        "Mind maps of any topic or your own notes, and of each chapter you study.",
+        table: "Navigation",
         comment: "What the mind maps page shows, under its title until it can open")
     case .exam:
       LocalizedStringResource(
@@ -157,6 +158,12 @@ extension AppRoute {
       MindMapScreen(goalId: goalId, chapterId: chapterId)
     case .mindMapStudy(let goalId, let tab, let start):
       MindMapReader(goalId: goalId, tab: tab, start: start)
+    case .ownMindMap(let id):
+      OwnMindMapScreen(id: id)
+    case .publicMindMap(let slug):
+      LinkedMindMapScreen(link: .page(slug: slug))
+    case .sharedMindMap(let code):
+      LinkedMindMapScreen(link: .shared(code: code))
     case .pronunciation(let goalId):
       PronunciationScreen(goalId: goalId)
     case .conversation(let conversationId):

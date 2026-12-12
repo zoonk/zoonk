@@ -3,7 +3,12 @@ import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, chooseServiceTier } from "../../provider-options";
+import {
+  type CallWait,
+  type Reasoning,
+  buildProviderOptions,
+  chooseServiceTier,
+} from "../../provider-options";
 import systemPrompt from "./mind-map-check.prompt.md";
 import { type MindMapStructure, listMindMapTexts } from "./mind-map-schema";
 import { compareMindMapText } from "./mind-map-text";
@@ -14,8 +19,10 @@ import { compareMindMapText } from "./mind-map-text";
  * passed or failed every picture rightly, at $1.11 per 1k. GPT-6.1 Terra reported 52, flagged 2 and
  * judged every picture rightly, at $1.43; Haiku 5.5 reported 47, flagged 9 and let one misspelled
  * map pass, at $0.42. Gemini 3.5 Flash Lite reported 60 but raised 3 false alarms on 2 of 8 clean
- * maps' runs, and Luna read most misspellings as the right word (18 of 68). The check runs after
- * the map is shown and asks for flex, which makes Gemini's p50 about a minute.
+ * maps' runs, and Luna read most misspellings as the right word (18 of 68). A chapter's check
+ * runs after its map is shown and asks for flex, which makes Gemini's p50 about a minute; a map
+ * whose picture waits for its check (`wait: "learner"`) asks for priority: on flex a visitor's
+ * map took three minutes (10 Dec 2026).
  */
 const defaultModel = "google/gemini-3.8-flash";
 const defaultReasoning: Reasoning = "none";
@@ -44,6 +51,8 @@ export type MindMapCheckParams = {
   model?: string;
   reasoning?: Reasoning;
   useFallback?: boolean;
+  /** Whether someone is waiting for the check to see the picture. */
+  wait?: Extract<CallWait, "later" | "learner">;
 };
 
 function quote(words: readonly string[]): string {
@@ -79,11 +88,12 @@ export async function checkMindMapImage({
   reasoning = defaultReasoning,
   structure,
   useFallback = true,
+  wait = "later",
 }: MindMapCheckParams) {
   const providerOptions = buildProviderOptions({
     fallbackModels,
     model,
-    serviceTier: chooseServiceTier({ wait: "later" }),
+    serviceTier: chooseServiceTier({ wait }),
     useFallback,
   });
 

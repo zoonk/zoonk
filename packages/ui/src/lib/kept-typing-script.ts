@@ -9,14 +9,15 @@ export const KEPT_READOUT_ATTRIBUTE = "data-kept-readout";
 /** What a radio that opted in keeps: it was picked. */
 export const KEPT_PICK = "picked";
 
-type KeptTyping = { taken: Set<string>; typed: Map<string, string> };
+type KeptTyping = { pasted: Map<string, string[]>; taken: Set<string>; typed: Map<string, string> };
 
 declare global {
   var zoonkKeptTyping: KeptTyping | undefined;
 }
 
 /**
- * Runs inline in the page's `<head>` so words typed and options picked before hydration survive it. React replays them
+ * Runs inline in the page's `<head>` so words typed and options picked before hydration survive it,
+ * and a box can tell what was pasted into it then from what was typed. React replays them
  * since https://github.com/facebook/react/pull/33129, but only with `enableHydrationChangeEvent`,
  * which the canary build Next runs leaves off. Serialized with `toString`, so it may use only its
  * argument and globals.
@@ -30,7 +31,7 @@ function keepTypingBeforeReady({
   pick: string;
   readout: string;
 }) {
-  const kept: KeptTyping = { taken: new Set(), typed: new Map() };
+  const kept: KeptTyping = { pasted: new Map(), taken: new Set(), typed: new Map() };
   globalThis.zoonkKeptTyping = kept;
 
   const showPicked = (key: string, value: string) => {
@@ -70,6 +71,20 @@ function keepTypingBeforeReady({
 
       if (field instanceof HTMLSelectElement) {
         showPicked(key, field.value);
+      }
+    },
+    { capture: true, passive: true },
+  );
+
+  document.addEventListener(
+    "paste",
+    (event) => {
+      const field = event.target;
+      const key = field instanceof HTMLTextAreaElement ? field.getAttribute(attribute) : null;
+      const text = event.clipboardData?.getData("text/plain");
+
+      if (key && text && !kept.taken.has(key)) {
+        kept.pasted.set(key, [...(kept.pasted.get(key) ?? []), text]);
       }
     },
     { capture: true, passive: true },

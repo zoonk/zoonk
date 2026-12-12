@@ -901,6 +901,9 @@ importers:
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../../packages/utils
+      botid:
+        specifier: 1.5.13
+        version: 1.5.13(next@16.5.0(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       eventsource-parser:
         specifier: 4.1.3
         version: 4.1.3
@@ -5934,6 +5937,17 @@ packages:
 
   bmp-js@0.1.0:
     resolution: {integrity: sha512-vHdS19CnY3hwiNdkaqk93DvjVLfbEcI8mys4UjuWrlX1haDmroo8o4xCzh4wD6DGV6HxRCyauwhHRqMTfERtjw==}
+
+  botid@1.5.13:
+    resolution: {integrity: sha512-bd1oGgunQXOXQOctgLm/XuJKji5E8EUJdHYQAHJhJPgFeBo/mLQMeEsokO9nbrjjOZsSoKZfGHRfM/VAux44GA==}
+    peerDependencies:
+      next: '*'
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      next:
+        optional: true
+      react:
+        optional: true
 
   boxen@8.0.1:
     resolution: {integrity: sha512-F3PH5k5juxom4xktynS7MoFY+NUWH5LC4CnH11YB8NPew+HLpmBLCybSAEyb2F+4pRXhuhWqFesoQd6DAyc2hw==}
@@ -12959,6 +12973,11 @@ snapshots:
       file-uri-to-path: 1.0.0
 
   bmp-js@0.1.0: {}
+
+  botid@1.5.13(next@16.5.0(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+    optionalDependencies:
+      next: 16.5.0(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
 
   boxen@8.0.1:
     dependencies:

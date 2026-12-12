@@ -33,6 +33,7 @@ enum FollowUpKind {
   /// Unused: study sessions no longer ask placement questions.
   settleSessionPlan          @map("settle_session_plan")
   makeChapterMindMap         @map("make_chapter_mind_map")
+  makeMindMap                @map("make_mind_map")
   prepareContentFixMedia     @map("prepare_content_fix_media")
   voiceContentFix            @map("voice_content_fix")
   writeSentenceOrders        @map("write_sentence_orders")

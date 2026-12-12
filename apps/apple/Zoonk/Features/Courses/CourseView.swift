@@ -71,15 +71,13 @@ private struct CourseLandingList: View {
 
   @ViewBuilder
   private var pitch: some View {
-    let example = detail.course.examplePlan
-
     if let edition = detail.course.edition(in: catalog.language) {
       EditionNotice(edition: edition)
     }
 
-    CourseHeroSection(detail: detail, exam: example?.exam, goal: goal)
+    CourseHeroSection(detail: detail, goal: goal)
 
-    if example?.exam == nil {
+    if !detail.course.isExam {
       CoursePlanSections(chapters: detail.chapters)
     }
   }
@@ -137,7 +135,6 @@ private struct EditionNotice: View {
 private struct CourseHeroSection: View {
 
   let detail: CourseDetail
-  let exam: CoursePlanExample.Exam?
   let goal: LearnerGoal?
 
   var body: some View {
@@ -151,10 +148,6 @@ private struct CourseHeroSection: View {
 
         HeroTitle(detail.course.title)
 
-        if let exam {
-          CourseExamDates(exam: exam)
-        }
-
         if let promise {
           Text(promise)
             .typeStyle(.lead)
@@ -167,7 +160,7 @@ private struct CourseHeroSection: View {
             forProfessionals: detail.course.audience == "practitioner")
         }
 
-        PlanLine(start: exam == nil ? .course : .examCourse)
+        PlanLine(start: detail.course.isExam ? .examCourse : .course)
 
         CatalogStartActions(
           courseID: detail.course.id, goal: goal, tryLessonID: detail.course.tryLessonID
@@ -232,34 +225,6 @@ private func contentCountryLine(_ name: String) -> String {
     comment:
       "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
   )
-}
-
-/// Main's `CourseExamDate`: the exam's days and the time left, as the facts under the course's title.
-private struct CourseExamDates: View {
-  let exam: CoursePlanExample.Exam
-
-  var body: some View {
-    let left = daysLeftText(exam.daysLeft, estimated: exam.estimated)
-
-    FactSegments([examLine, left.shown])
-      .typeStyle(.body)
-      .foregroundStyle(.mutedForeground)
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(Text(verbatim: [examLine, left.spoken].joined(separator: ", ")))
-  }
-
-  private var examLine: String {
-    let today = PlanDate.today()
-    let dates = exam.days.map { PlanDate.text($0, today: today) }.formatted(.list(type: .and))
-
-    return exam.estimated
-      ? String(
-        localized: "Exam around \(dates)", table: "Courses",
-        comment: "An exam course's estimated next sitting: its days")
-      : String(
-        localized: "Exam on \(dates)", table: "Courses",
-        comment: "An exam course's next sitting: its days")
-  }
 }
 
 struct PlanLine: View {

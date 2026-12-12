@@ -117,3 +117,20 @@ function drawTyped({ typed, value }: { typed: string | undefined; value: FieldVa
 
   return value === undefined ? { defaultValue: typed } : { value: typed };
 }
+
+/**
+ * The texts pasted into `field` before it hydrated, in order, with `KEEP_TYPING_SCRIPT` in the page's
+ * `<head>`: they're in its words with what was typed then, and each is handed over once.
+ */
+export function takeKeptPastes(field: Element): string[] {
+  const key = field.getAttribute(KEEP_TYPING_ATTRIBUTE);
+  const pasted = globalThis.zoonkKeptTyping?.pasted;
+
+  if (!key || !pasted) {
+    return [];
+  }
+
+  const texts = pasted.get(key) ?? [];
+  pasted.delete(key);
+  return texts;
+}

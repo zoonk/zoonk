@@ -46,6 +46,7 @@ import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.onboarding.start.DeclinedGoalPage
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.LessonEndSlot
 import com.zoonk.android.feature.player.LessonPlayerExits
@@ -159,7 +160,9 @@ private fun ExplanationView(
 
     LaunchedEffect(explanation, (session as? SessionState.SignedIn)?.session) { viewModel.show(explanation) }
 
-    if (playable != null && (readsAtOnce || started)) {
+    if (explanation.status == Explanation.Status.DECLINED) {
+        ExplainDeclined(explanation.question, onClose = navigator::closeTask) { finish(explanation, navigator) }
+    } else if (playable != null && (readsAtOnce || started)) {
         val exits = remember(navigator) { explainExits(navigator) }
 
         PlayingLesson(
@@ -209,6 +212,18 @@ private fun startGoal(
     navigator.open(AppRoute.StartGoal(goal = words))
 }
 
+/** A question too harmful to explain, said in Start's words, with a way to a new goal. */
+@Composable
+internal fun ExplainDeclined(
+    question: String,
+    onClose: () -> Unit,
+    onNewGoal: () -> Unit,
+) {
+    TaskScaffold(onClose = onClose, lonePage = true) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) { DeclinedGoalPage(question, onNewGoal) }
+    }
+}
+
 @Composable
 internal fun ExplainWaiting(
     explanation: Explanation,
@@ -220,6 +235,9 @@ internal fun ExplainWaiting(
     val run by viewModel.run.collectAsStateWithLifecycle()
     val ready = explanation.lesson != null
     val failed = run.status == GenerationRun.Status.Failed
+
+    // A run that stopped may have declined the question, which the explanation says once read again.
+    LaunchedEffect(failed) { if (failed) readAgain() }
 
     LaunchedEffect(run.status == GenerationRun.Status.Ready && !ready) {
         if (run.status == GenerationRun.Status.Ready && !ready) {

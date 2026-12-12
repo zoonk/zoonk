@@ -14,7 +14,7 @@ export const en: ExampleSet = {
     ],
   },
   exam: {
-    goal: (month) => `get ready for the SAT in ${month}`,
+    goal: "get ready for the SAT",
     headline: "Prep for the SAT",
     lessons: {
       next: "Quadratics",
@@ -34,22 +34,6 @@ export const en: ExampleSet = {
       ],
       total: "1180–1280",
     },
-    sittings: [
-      "2026-11-07",
-      "2026-12-05",
-      "2027-03-06",
-      "2027-05-01",
-      "2027-06-05",
-      "2027-08-28",
-      "2027-09-18",
-      "2027-10-09",
-      "2027-11-06",
-      "2027-12-04",
-      "2028-03-04",
-      "2028-05-06",
-      "2028-06-03",
-    ],
-    timeZone: "America/New_York",
     topics: [
       "Linear equations",
       "Words in context",

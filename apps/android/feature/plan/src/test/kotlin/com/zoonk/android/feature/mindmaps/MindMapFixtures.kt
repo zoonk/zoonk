@@ -168,7 +168,7 @@ internal class FakeMindMapApi : MindMapApi {
     }
 
     override suspend fun picture(
-        session: AuthenticatedSession,
+        session: AuthenticatedSession?,
         url: String,
     ) = picture()
 

@@ -7831,7 +7831,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phrases que tu peux utiliser"
+            "value" : "Des phrases à utiliser"
           }
         },
         "it" : {
@@ -7843,19 +7843,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使えるフレーズ"
+            "value" : "使えるフレーズ集"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "쓸 수 있는 표현"
+            "value" : "쓸 수 있는 표현들"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zwroty, których możesz użyć"
+            "value" : "2 zwroty do wykorzystania"
           }
         },
         "pt" : {

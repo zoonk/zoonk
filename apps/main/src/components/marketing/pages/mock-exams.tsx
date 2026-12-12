@@ -1,56 +1,85 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { MockResult, MockStart, MockTrend, PlanAfterMock } from "../scenes/mock-scenes";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getMockExamsPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+export async function getMockExamsPage(): Promise<FeaturePageContent> {
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <MockStart />,
-    beats: [
-      {
-        art: <MockResult />,
-        body: t(
-          "Your estimated score is a range, with each section under it, and you see what's going well and what to review.",
-        ),
-        fix: t("A score range, and what it's made of."),
-        pain: t("A number alone doesn't tell me what to fix."),
-      },
-      {
-        art: <PlanAfterMock />,
-        body: t(
-          "What you missed comes sooner, and your wrong answers go to your notebook to practice. Where you clearly know a topic, we offer to skip its lessons.",
-        ),
-        fix: t("Your plan changes with the result."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("I take a mock, then go back to the same plan."),
-      },
-      {
-        art: <MockTrend />,
-        body: t(
-          "Your plan brings one up now and then, and one a week in the last month. Start one yourself whenever you like. Each adds a bar, so you see where you're heading.",
-        ),
-        fix: t("Mock exams all the way to exam day."),
-        pain: t("One mock isn't enough to know."),
-      },
-    ],
+    closing: goals["exam-prep"],
     description: t(
-      "Take a full practice exam with the real exam's sections and clock. Zoonk gives you an estimated score range, section by section, and moves what you missed sooner in your plan.",
+      "Take mock exams timed like the real one and see an estimated score range, a range for each part and the questions to review. Start free.",
     ),
     example: goals["exam-prep"],
-    lead: t(
-      "A full practice exam with the real exam's sections and clock. Hand it in and get an estimated score range, section by section, and what to study next.",
+    headline: t.rich({
+      description:
+        "The Mock exams page's headline: a practice exam like the real one, taken before the real one. <em> marks the highlighted phrase.",
+      message: "The real exam, <em>before the real exam.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.12, side: "left", text: t("Your estimated score, as a range") },
+            { at: 0.42, side: "right", text: t("Your strongest part, and what to work on") },
+            { at: 0.6, side: "left", text: t("Every answer counted") },
+            { at: 0.86, side: "right", text: t("A range for each part") },
+          ]}
+          solo
+        >
+          <Plate
+            alt={t(
+              "A mock exam's result: an estimated score range, the strongest part and the one to work on, the answers, and a range for each part.",
+            )}
+            name="mockHeroResult"
+          />
+        </Stage>
+      </>
     ),
-    questions: [
+    ideas: [
       {
-        answer: t(
-          "Mock exams come with a subscription. You can build your plan and study free first.",
+        headline: t("Then go over what you missed."),
+        label: t({
+          description:
+            "The word beside an idea's number: the questions to review after a mock exam.",
+          message: "To review",
+        }),
+        lead: t("Every question you got wrong waits in one list, to practice whenever you like."),
+        scene: (
+          <IdeaPlate
+            alt={t("A mock exam's questions to review, each one a question you got wrong.")}
+            name="mockReview"
+          />
         ),
-        id: "free",
-        pricing: true,
-        question: t("Are mock exams free?"),
       },
+      {
+        headline: t("Already in your plan."),
+        label: t({
+          description: "The word beside an idea's number: mock exams placed in the study plan.",
+          message: "Your plan",
+        }),
+        lead: t("Mock exams come up between your lessons, so you see where you stand as you go."),
+        scene: (
+          <IdeaPlate
+            alt={t("Today's lessons in an exam plan, with a mock exam after them.")}
+            name="mockPlan"
+          />
+        ),
+      },
+    ],
+    mood: "proud",
+    questions: [
       {
         answer: t(
           "No. It's our estimate from your answers, shown as a range. It isn't an official score.",
@@ -60,34 +89,21 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "Any exam whose official format we can read: its sections, its number of questions and its time. If the format isn't published, you can upload the exam's guide.",
+          "Any exam whose official format we can read: its sections, its questions and its time. If the format isn't published, you can upload the exam's guide.",
         ),
         id: "which",
         question: t("Which exams have mock exams?"),
       },
-      {
-        answer: t(
-          "If your exam has a written test, you write it under the same clock and we score it by the exam's own criteria.",
-        ),
-        id: "written",
-        question: t("Does the written part count?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "exam-prep",
-        "school-and-college",
-        "mistake-review",
-        "writing-feedback",
-        "study-plan",
-        "spaced-review",
-      ],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What a mock exam works with",
-      }),
-    },
+    related: ["writing-feedback", "conversation-practice", "mistake-review"],
+    statement: t.rich({
+      description:
+        "The Mock exams page's statement: the pain, then what a mock exam does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>The first time you sit the real exam shouldn't be the first time you see it.</b> Its sections, its pace and its clock all take getting used to. <b>A mock exam is that first time.</b>",
+      values: { b },
+    }),
     title: t("Mock exams timed like the real exam | Zoonk"),
   };
 }

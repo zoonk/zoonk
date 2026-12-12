@@ -66,6 +66,7 @@ const NOT_FIXED: Record<string, string> = {
   LanguageSkillLevel: ONE_LEARNERS,
   LearnerCondition: ONE_LEARNERS,
   LearnerLanguage: ONE_LEARNERS,
+  LearnerMindMap: ONE_LEARNERS,
   LearnerSkill: ONE_LEARNERS,
   LearnerSource: ONE_LEARNERS,
   LearnerWord: ONE_LEARNERS,
@@ -83,6 +84,7 @@ const NOT_FIXED: Record<string, string> = {
   MemoryFact: ONE_LEARNERS,
   MemoryInsight: ONE_LEARNERS,
   Milestone: ONE_LEARNERS,
+  "MindMap: a private map": "Private content is one learner's.",
   Mistake: ONE_LEARNERS,
   MistakePattern: ONE_LEARNERS,
   MockExam: ONE_LEARNERS,
@@ -141,9 +143,6 @@ const NOT_FIXED: Record<string, string> = {
   WritingPromptSpend: BOOKKEEPING,
 };
 
-/** Shared rows learners see that no fix reaches yet. */
-const NO_FIX_PATH_YET: Record<string, string> = {};
-
 const ITEM_SET = "ItemSet replace";
 const STEP_SET = "Step set";
 const WORD_PATHS = ["Word set", "LessonWord set", "Word revoice"];
@@ -184,12 +183,11 @@ describe("content fix coverage", () => {
   const fixable = [...FIXABLE_MODELS.keys()];
   const excludedParts = Object.keys(NOT_FIXED).filter((key) => key.includes(":"));
 
-  it("gives every Prisma model one fix path, written exclusion or known gap", () => {
+  it("gives every Prisma model one fix path or written exclusion", () => {
     const declared = [
       ...fixable,
       ...Object.keys(FIXED_THROUGH),
       ...Object.keys(NOT_FIXED).filter((key) => !key.includes(":")),
-      ...Object.keys(NO_FIX_PATH_YET),
     ];
 
     const models = databaseSchema.models.map((model) => model.name);

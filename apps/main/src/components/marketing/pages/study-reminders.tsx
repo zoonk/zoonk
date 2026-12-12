@@ -1,69 +1,92 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { ReminderScene, WeekScene } from "../scenes/day-scenes";
-import { ExamLessons } from "../scenes/exam-scenes";
-import { LessonStep } from "../scenes/lesson-step-scenes";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <ReminderScene />,
-    beats: [
-      {
-        art: <ExamLessons />,
-        body: t("Open Zoonk and your next lessons are there."),
-        fix: t("Your next lesson is ready."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("When I sit down, I don't know where to start."),
-      },
-      {
-        art: <LessonStep />,
-        body: t("Lessons take a few minutes each, so a bus ride or a coffee is enough."),
-        fix: t("A few minutes is enough."),
-        link: { label: t("How short lessons work"), slug: "short-lessons" },
-        pain: t("I only have a few minutes here and there."),
-      },
-      {
-        art: <WeekScene plan="exam" />,
-        body: t("Nothing piles up while you're away. The lesson you left is still the next one."),
-        fix: t("Come back to the same lesson."),
-        pain: t("I stop for a few days, and starting again feels like too much."),
-      },
-    ],
+    closing: goals["language-learning"],
     description: t(
-      "Pick a time and Zoonk emails you each day with what comes next in your study plan. Start free.",
+      "Pick a time and Zoonk reminds you to study, with your next lesson ready to open. Start free.",
     ),
     example: goals["exam-prep"],
-    lead: t(
-      "Pick a time and we email you each day with what comes next in your plan. On a day you've already studied, we don't.",
+    headline: t.rich({
+      description:
+        "The Study reminders page's headline: a reminder to study at the time the visitor picks. <em> marks the highlighted word.",
+      message: "A nudge at <em>your</em> time.",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.66, side: "left", text: t("The time you pick") },
+            { at: 0.14, side: "right", text: t("On or off in one tap") },
+          ]}
+          solo
+        >
+          <Plate
+            alt={t(
+              "Email reminders turned on, every day at 7:00 PM, with a button to change the time.",
+            )}
+            name="remindersHero"
+          />
+        </Stage>
+      </>
     ),
-    questions: [
+    ideas: [
       {
-        answer: t(
-          "Not yet. Reminders come by email for now. The iPhone and Android apps, coming soon, will bring notifications.",
+        headline: t("Straight back to your lesson."),
+        label: t({
+          description: "The word beside an idea's number: the reminder email itself.",
+          message: "One email",
+        }),
+        lead: t(
+          "The email opens the lesson you're on. On a day you've already studied, it doesn't come.",
         ),
-        id: "notifications",
-        question: t("Do you send notifications to my phone?"),
-      },
-      {
-        answer: t(
-          "Once a day at most, at the time you pick. After a week without studying, they pause until you're back.",
+        scene: (
+          <IdeaPlate
+            alt={t("Today's lessons in a study plan, the next one ready to open.")}
+            name="remindersToday"
+          />
         ),
-        id: "often",
-        question: t("How often will you email me?"),
-      },
-      {
-        answer: t("Yes. They're part of every plan."),
-        id: "free",
-        question: t("Are reminders free?"),
       },
     ],
-    siblings: {
-      slugs: ["study-plan", "short-lessons", "language-learning", "exam-prep", "spaced-review"],
-      title: t("What reminders work with"),
-    },
+    mood: "happy",
+    questions: [
+      {
+        answer: t("At the time you pick. Change it or turn them off whenever you like."),
+        id: "when",
+        question: t("When do reminders come?"),
+      },
+      {
+        answer: t(
+          "By email for now. The iPhone and Android apps, coming soon, will bring notifications.",
+        ),
+        id: "phone",
+        question: t("Do you send notifications to my phone?"),
+      },
+      freeQuestion,
+    ],
+    related: ["study-plan", "spaced-review", "short-lessons"],
+    statement: t.rich({
+      description:
+        "The Study reminders page's statement: the pain, then what a reminder does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>The day fills up, and studying slips away.</b> It isn't that you stopped wanting to learn. <b>A reminder at your time brings you back.</b>",
+      values: { b },
+    }),
     title: t("Study reminders: an email at the time you pick | Zoonk"),
   };
 }

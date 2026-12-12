@@ -13,6 +13,7 @@ import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-ut
 import { mockSession } from "../../_test-utils/mock-session";
 import { moveLanguageGoalToExam } from "../../exams/move-language-goal";
 import { type GoalDraft } from "../../goals/goal-contract";
+import { loadExplainGoal } from "../../library/explanations/explain-goal";
 import { loadGoalMaterial } from "../../library/sources/goal-material";
 import { isInputRangeError } from "../../plans/target-date-range";
 import { getSession } from "../../users/get-session";
@@ -472,6 +473,29 @@ describe(createPathOnboardingGoals, () => {
       expect(again).toMatchObject({ goals: [{ id: goalId }] });
 
       await expect(findLinkedGoalIds([notes, extra])).resolves.toStrictEqual([[goalId], []]);
+    });
+
+    it("explains a question asked with a photo from that photo, as the goal box sends it", async () => {
+      const user = await userFixture();
+      const photo = await uploadFixture(user.id);
+      const question = "What does question 3 ask?";
+      const card = await onboardingDraftFixture({ sourceIds: [photo], userId: user.id });
+      mockSession(user.id);
+
+      const [goalId] = await confirm([
+        {
+          details: { onboardingId: card.id, question },
+          kind: "explain",
+          language: "en",
+          prompt: question,
+          title: "What question 3 asks",
+        },
+      ]);
+
+      await expect(loadExplainGoal(goalId ?? "")).resolves.toMatchObject({
+        question,
+        sourceIds: [photo],
+      });
     });
 
     it("leaves out a choice the learner didn't make on the card", async () => {

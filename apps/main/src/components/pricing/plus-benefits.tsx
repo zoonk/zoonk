@@ -1,3 +1,4 @@
+import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { getExtracted } from "next-intl/server";
 import { PlanIncludes } from "./plan-includes";
 import { getPlanSummaries } from "./pricing-words";
@@ -7,22 +8,38 @@ const PLUS_BENEFITS = ["plan", "mocks", "buddy", "calls", "certificates"] as con
 export const PLUS_BENEFIT_COUNT = PLUS_BENEFITS.length;
 
 /** Call minutes stay off it, with or without Plus: Plus has higher call limits, never a number. */
-export async function PlusBenefits({ summaryAs }: { summaryAs?: "card" | "section" }) {
-  const [t, summaries] = await Promise.all([getExtracted(), getPlanSummaries()]);
+export async function getPlusBenefits() {
+  const [t, summaries, features] = await Promise.all([
+    getExtracted(),
+    getPlanSummaries(),
+    getFeatureNames(),
+  ]);
 
   const texts: Record<(typeof PLUS_BENEFITS)[number], string> = {
-    buddy: t("An AI study buddy whenever you're stuck"),
-    calls: t("More speaking practice calls"),
-    certificates: t("A certificate for every level you finish"),
+    buddy: t({
+      description:
+        "A benefit of Plus. {feature} is the name of the AI tutor feature, such as “Personal tutor”.",
+      message: "{feature} whenever you're stuck",
+      values: { feature: features["personal-tutor"].name },
+    }),
+    calls: t({
+      description:
+        "A benefit of Plus. {feature} is the name of the speaking practice feature, such as “Conversation practice”.",
+      message: "{feature}, with more calls",
+      values: { feature: features["conversation-practice"].name },
+    }),
+    certificates: t("A certificate for every course and level you finish"),
     mocks: t("Mock exams, timed like the real one"),
     plan: t("Your whole study plan, with no monthly limit on lessons"),
   };
 
-  return (
-    <PlanIncludes
-      items={PLUS_BENEFITS.map((id) => ({ id, text: texts[id] }))}
-      summary={summaries.plus.summary}
-      summaryAs={summaryAs}
-    />
-  );
+  return {
+    items: PLUS_BENEFITS.map((id) => ({ id, text: texts[id] })),
+    summary: summaries.plus.summary,
+  };
+}
+
+export async function PlusBenefits({ summaryAs }: { summaryAs?: "card" | "section" }) {
+  const { items, summary } = await getPlusBenefits();
+  return <PlanIncludes items={items} summary={summary} summaryAs={summaryAs} />;
 }

@@ -13,8 +13,14 @@ import { getTutorQuestionsPath } from "./tutor-questions-path";
 
 export type LessonQuestionConnection = {
   apiUrl: string;
+  /** Answers in place of the API, such as an example tutor on the device (`getExampleTutorConnection`). */
+  fetch?: typeof fetch;
   getHeaders: () => Promise<Record<string, string>>;
 };
+
+export function getConnectionFetch(connection: LessonQuestionConnection): typeof fetch {
+  return connection.fetch ?? fetch;
+}
 
 type LessonQuestionApiErrorKind =
   | "authentication"
@@ -129,10 +135,10 @@ export async function getLessonQuestionThreadRequest({
   const checks = loadChecks();
 
   const { data: response, error } = await safeAsync(async () =>
-    fetch(questionsUrl({ connection, contextKind, cursor, mistakeId, stepId, target }), {
-      cache: "no-store",
-      headers: await connection.getHeaders(),
-    }),
+    getConnectionFetch(connection)(
+      questionsUrl({ connection, contextKind, cursor, mistakeId, stepId, target }),
+      { cache: "no-store", headers: await connection.getHeaders() },
+    ),
   );
 
   if (error || !response) {
@@ -166,7 +172,7 @@ export async function createLessonQuestionRequest({
   const checks = loadChecks();
 
   const { data: response, error } = await safeAsync(async () =>
-    fetch(questionsUrl({ connection, target }), {
+    getConnectionFetch(connection)(questionsUrl({ connection, target }), {
       body: JSON.stringify(input),
       cache: "no-store",
       headers: await getJsonHeaders(connection),
@@ -207,7 +213,11 @@ export async function getLessonQuestionRequest({
   const checks = loadChecks();
 
   const { data: response, error } = await safeAsync(async () =>
-    fetch(url, { cache: "no-store", headers: await connection.getHeaders(), signal }),
+    getConnectionFetch(connection)(url, {
+      cache: "no-store",
+      headers: await connection.getHeaders(),
+      signal,
+    }),
   );
 
   if (error || !response) {

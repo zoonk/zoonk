@@ -26,6 +26,7 @@ enum ContentFixUnit {
   languageSkillGraph @map("language_skill_graph")
   product
   organization
+  mindMap            @map("mind_map")
 }
 
 /// A reviewed change to shared Library content. Staff propose it from the CLI, and a staff person

@@ -56,6 +56,7 @@ import { learnerSummaryPaths } from "./paths/learner-summary";
 import { lessonQuestionPaths } from "./paths/lesson-questions";
 import { lessonRegenerationPaths } from "./paths/lesson-regenerations";
 import { libraryLessonPaths } from "./paths/library-lessons";
+import { libraryMindMapPaths, sharedMindMapPaths } from "./paths/library-mind-maps";
 import { memoryPaths } from "./paths/memory";
 import { milestonePaths } from "./paths/milestones";
 import { mindMapPaths } from "./paths/mind-maps";
@@ -63,6 +64,7 @@ import { mistakePaths } from "./paths/mistakes";
 import { mockSittingPaths } from "./paths/mock-sitting";
 import { mockPaths } from "./paths/mocks";
 import { onboardingPaths } from "./paths/onboarding";
+import { ownMindMapPaths } from "./paths/own-mind-maps";
 import { placementPaths } from "./paths/placement";
 import { planAdvicePaths } from "./paths/plan-advice";
 import { planChangedSincePaths } from "./paths/plan-changed-since";
@@ -175,6 +177,9 @@ const paths = withInternalErrorResponses({
   ...memoryPaths,
   ...milestonePaths,
   ...mindMapPaths,
+  ...libraryMindMapPaths,
+  ...ownMindMapPaths,
+  ...sharedMindMapPaths,
   ...savedLessonPaths,
   ...skillOutlinePaths,
   ...mistakePaths,

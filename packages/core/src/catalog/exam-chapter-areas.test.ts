@@ -25,7 +25,7 @@ describe(getExamChapterAreas, () => {
     const { result, writes } = await countDatabaseStatements(() => getCoursePathExample(course));
 
     expect(writes).toBe(0);
-    expect(result).toStrictEqual({ chapterAreas: new Map(areas), exam: null });
+    expect(result).toStrictEqual({ chapterAreas: new Map(areas) });
     await expect(getExamChapterAreas(course)).resolves.toStrictEqual(new Map(areas));
   });
 });

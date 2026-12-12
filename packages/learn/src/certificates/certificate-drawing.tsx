@@ -36,7 +36,8 @@ export function CertificateDrawing({
   title: React.ReactNode;
   tone?: keyof typeof TONE;
 }) {
-  const t = useExtracted();
+  // Its own namespace, so a public page can draw it with only these words.
+  const t = useExtracted("certificateDrawing");
 
   return (
     <span

@@ -143,6 +143,9 @@
   "onboarding_musicianship_title": "04681ced4d8a23a4d2a44cf55cfffedeb59471e65f819461d8627634de11d22c",
   "onboarding_my_notes": "bf0dccad914cc2f801f087004c7c5e4fe2dc44030216247ec0cc9b2406e32e5a",
   "onboarding_open_text": "ac85327a5fe65d1518ad14cb3449fad41d8becdb862d0b8fc85d247b597153a6",
+  "onboarding_over_bound_characters": "9ae0cd798aed9eac8faf38e9fcd022a61f23545ff67eb69c6cad359f7ffba3d4",
+  "onboarding_over_bound_pages": "63999298723b4c8c34ff59de8306fba850d57bba2d6561e75d2a51c5e1c614c6",
+  "onboarding_over_bound_size": "04508d93cb08fdea60f6fe1de5238d2804890625e749b83084b788514f64de69",
   "onboarding_paste_too_long": "629f33630fcd97651b2bec1f770949f55a05964a57ac7eafd0b672d18fb1dbf8",
   "onboarding_placement_answer_failed": "2404160739270a72f85f1070418910d753f1f7b5c61683fc2dbd265fcecf5abb",
   "onboarding_placement_confirm": "ede0d9d50d66e39dc9de5d4d037c01aa4e0a142e50e643c6b32e37e8479fc840",
@@ -289,6 +292,7 @@
   "onboarding_subjects_title": "664d38a4f8e5d4688af7bf6baea5ac527e5f530b05b4d9fce7b02087f198d2bd",
   "onboarding_target_label": "3443005e32ec7e183f854d10b00083093d83cd053c7966d471f04bae6e37c2ff",
   "onboarding_test_question_progress": "427c0d39a0211dc670c3693ff94a777548640d4de867bd620b934effb871c3ee",
+  "onboarding_to_add_material": "8a946c5819e4a2ff238159b6ff97e350436c0b9f2f943cc740dd957cffd35629",
   "onboarding_try_another_goal": "bbfcd5192b993aed7a7dfc6e3373180842f47a798e9acd76173e2f6dd932f3bf",
   "onboarding_unclear_description": "8f6d63354a1a0e25505e93edfb012a7ab13f86fc6d240d56aeb8cc9ad0d15512",
   "onboarding_unclear_title": "904f2e416debdd25f94d86334e31a8c42c1454f1930b2df778bafbbfc75e13c8",
@@ -486,6 +490,18 @@
     <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
     <string name="onboarding_attach_unreadable_link">No pudimos leer esa página. Prueba con otro enlace o pega el texto.</string>
     <string name="onboarding_attach_sign_in">Crea una cuenta para agregar tu propio material.</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
+    <string name="onboarding_over_bound_pages">Más de una página</string>
+    <!-- On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add. -->
+    <string name="onboarding_over_bound_characters">Demasiado texto</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
+    <string name="onboarding_over_bound_size">Más de 5 MB</string>
+    <!-- After the link “Create a free account”, under material a visitor without one added to the box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. -->
+    <plurals name="onboarding_to_add_material" tools:ignore="ImpliedQuantity">
+        <item quantity="one">para agregarlo.</item>
+        <item quantity="many">para agregarlos.</item>
+        <item quantity="other">para agregarlos.</item>
+    </plurals>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">Ya leímos este documento. Sube uno diferente.</string>
     <string name="onboarding_attach_failed">No pudimos agregarlo. Inténtalo de nuevo en un momento.</string>

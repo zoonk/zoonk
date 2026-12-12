@@ -5,10 +5,11 @@ import { getPastedTitle } from "./pasted-material";
 
 /**
  * `full`: as many as the box takes are in; `tooLong`: a paste past what a text can hold;
- * `unreadableLink`: a page with nothing to read on it.
+ * `unreadableLink`: a page with nothing to read on it. A guest's material past their bounds stays as
+ * its chip instead.
  */
 export type AttachFailure =
-  | Exclude<AttachOutcome, { status: "attached" }>
+  | Exclude<AttachOutcome, { status: "attached" | "overBound" }>
   | { status: "full" | "tooLong" | "unreadableLink" };
 
 export function localId(): string {
