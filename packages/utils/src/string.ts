@@ -331,3 +331,6 @@ export function pickAvailableSlug({
 
   return `${base}-${suffix}`;
 }
+
+/** A syllabus item's own number at the start of a topic ("3.2.3 ", "4. ", "2) "). */
+export const ITEM_NUMBER = /^\s*\d+(?:\.\d+)*[.)]?\s+/u;
