@@ -340,6 +340,30 @@ class StartGoalFlowTest {
         rule.waitForIdle()
         assertTrue(api.understandCalls.isEmpty())
         assertTrue(api.material.sources.isEmpty())
+        rule.runOnUiThread { backDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        leaveAndOpenAgain()
+        rule.onNodeWithText("Notes.pdf").assertExists()
+        assertEquals(1, api.attachRequests.size)
+    }
+
+    @Test
+    fun backFromTheCardRestoresUnsentMaterialEvenIfTheClearIsStillPending() {
+        val notes = draftSource("Notes.pdf", id = UUID.fromString(UPLOAD_ID))
+        api.understood = { understoodDraft(prompt = it).copy(sources = listOf(notes)) }
+        show()
+        addFile()
+        api.materialWriteGate = CompletableDeferred()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        rule.runOnUiThread { backDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        api.materialWriteGate?.complete(Unit)
+        rule.waitForIdle()
+        assertEquals(listOf(listOf(notes.id), emptyList(), listOf(notes.id)), api.materialWrites.map { it.sourceIds })
+        leaveAndOpenAgain()
+        rule.onNodeWithText("Notes.pdf").assertExists()
         assertEquals(1, api.attachRequests.size)
     }
 
@@ -362,16 +386,23 @@ class StartGoalFlowTest {
     }
 
     @Test
-    fun retryingAConflictNeverAdoptsTheOtherDevicesRevision() {
+    fun aConflictKeepsLocalWorkAndStopsWritingOverAnotherDevicesRevision() {
         api.materialFailure = ApiException(ApiError.Unavailable, status = 409)
         show()
         addFile()
         api.material = api.material.copy(revision = UUID.randomUUID(), sources = listOf(draftSource("Elsewhere.pdf")))
-        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
-        rule.waitForIdle()
-        assertEquals(listOf(null, null), api.materialWrites.map { it.revision })
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertDoesNotExist()
         rule.onNodeWithText("Notes.pdf").assertExists()
         rule.onNodeWithText(appString(R.string.onboarding_material_save_failed)).assertExists()
+        rule.runOnUiThread { vm().removeAttached(UPLOAD_ID) }
+        rule.waitForIdle()
+        assertEquals(1, api.materialWrites.size)
+        assertEquals(
+            "Elsewhere.pdf",
+            api.material.sources
+                .single()
+                .title,
+        )
     }
 
     @Test
@@ -404,11 +435,28 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun retryingAFailedReadLoadsTheOriginalMaterialBeforeAcceptingEdits() {
+        val notes = draftSource("Existing.pdf")
+        api.material = api.material.copy(revision = UUID.randomUUID(), sources = listOf(notes))
+        api.materialReadFailure = ApiException(ApiError.Network)
+        show()
+        rule.onNodeWithText(appString(R.string.onboarding_material_load_failed)).assertExists()
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+        api.materialReadFailure = null
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
+        rule.onNodeWithText(notes.title).assertExists()
+        rule.onNode(hasSetTextAction()).assertExists()
+        assertTrue(api.materialWrites.isEmpty())
+        assertTrue(api.attachRequests.isEmpty())
+    }
+
+    @Test
     fun aLateReadCannotReplaceANewFileOrOverwriteAnotherDevicesDraft() {
         val earlier = draftSource("Earlier.pdf")
         api.material = api.material.copy(revision = UUID.randomUUID(), sources = listOf(earlier))
         api.materialReadGate = CompletableDeferred()
         show()
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
         addFile()
         api.materialReadGate?.complete(Unit)
         rule.waitForIdle()

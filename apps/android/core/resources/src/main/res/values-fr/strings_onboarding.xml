@@ -177,7 +177,6 @@
   "onboarding_purpose_work": "ead879b47dbca2bd09298cda50dbd03feb3ee13da9a98fc2e035180024801455",
   "onboarding_put_back_text": "2162558867a700745a3bdf0155bdfd9282f45ec8f9ef6b643fc1652ed4677acb",
   "onboarding_question_failed": "2a3d41fd1c554a2a9b5b2d867a089f9e49a5d07a6c98d417499e029bc0806e00",
-  "onboarding_question_placeholder": "bad69b3021c464df47b975c95341992b893392384989de40759d4c82288dd72b",
   "onboarding_question_sign_in": "a6125be03eed05f36a700f880ce4bcea665e66dcdf791abbf37cd23266455e4e",
   "onboarding_question_slow_down": "e2138deeaf268291e6bcb8f36316ce37d9342f972d39e2e8dd16d1bda9e3dd6b",
   "onboarding_questions_reading": "b227ef613c16f71372c2a1b5207b8aec79d05956fdf04c6fe57043395fd3c9c5",
@@ -537,7 +536,6 @@
     <string name="onboarding_questions_title">Pose des questions sur tes documents</string>
     <string name="onboarding_questions_reading">Lecture de tes documents…</string>
     <string name="onboarding_your_question">Ta question</string>
-    <string name="onboarding_question_placeholder">Ex. : pourquoi la glycolyse ne produit-elle que 2 ATP nets ?</string>
     <string name="onboarding_ask">Poser une question</string>
     <string name="onboarding_question_failed">Nous n’avons pas pu répondre à ta question. Réessaie dans un instant.</string>
     <string name="onboarding_question_sign_in">Crée un compte pour poser des questions sur tes documents.</string>

@@ -177,7 +177,6 @@
   "onboarding_purpose_work": "4ffa1d9eb37f30976695fd1c14b9f0fb0fef25177368209d159390b3881ab2de",
   "onboarding_put_back_text": "d069ddafe6e42d496bf2451bde73991e4a688cfc38c29f45e0001d4b1165f75c",
   "onboarding_question_failed": "b6823017de78d0ee8b59e1926c447afe96fcfe3612a94c8bdeece81044289d05",
-  "onboarding_question_placeholder": "744a3b5030a06c86fb9e2d5f1776c4e59a8751f5d3bddd9d9464a7b99cf98cc2",
   "onboarding_question_sign_in": "e1d090d3a849a96a3b1e431376dfa9b1e8aeb35881a2a19cffae33d091bee645",
   "onboarding_question_slow_down": "73e29acca291668568c23e49bf026ebabb48c841c96e10f490f9225f61c74487",
   "onboarding_questions_reading": "2541262ce30c2ed6d3c8e93c44fadd73ea51ca32cf7e19712ad5cd6925c20ce9",
@@ -533,7 +532,6 @@
     <string name="onboarding_questions_title">資料について質問する</string>
     <string name="onboarding_questions_reading">資料を読み込んでいます…</string>
     <string name="onboarding_your_question">質問</string>
-    <string name="onboarding_question_placeholder">例：解糖系でATPが正味2分子しか得られないのはなぜですか？</string>
     <string name="onboarding_ask">質問する</string>
     <string name="onboarding_question_failed">質問に答えられませんでした。少し時間をおいて、もう一度お試しください。</string>
     <string name="onboarding_question_sign_in">アカウントを作成すると、資料について質問できます。</string>

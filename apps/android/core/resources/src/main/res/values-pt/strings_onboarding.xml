@@ -177,7 +177,6 @@
   "onboarding_purpose_work": "8d3df1e768516e6e13484d79bbbe43e27b484631efb0a36ed031970b2ebd272b",
   "onboarding_put_back_text": "bf9272d0aa6923b44efe78bbdad340d9db692b49e7ae4e3bff625d8554a5d8a3",
   "onboarding_question_failed": "31986071ea74ba4ee0279c62be3fba7c98674a9cb361842028e38bc7df8fd827",
-  "onboarding_question_placeholder": "69cef61a14a176aa0ca8af56a8b64505470c7ea6215a270105708433646f321c",
   "onboarding_question_sign_in": "13f9c0d50703d68d49e188ed15c602320383cf11c8cfb497cd9dd2f2478dce76",
   "onboarding_question_slow_down": "c86ed5695d7d2c23108e21be4d2a1ba256b0dce2c692865d504ee479561118f3",
   "onboarding_questions_reading": "2a9ac83994be2af80c916cdffe0936e800eada1d2d382e084a89f22d7c906009",
@@ -537,7 +536,6 @@
     <string name="onboarding_questions_title">Pergunte sobre seu material</string>
     <string name="onboarding_questions_reading">Lendo seu material…</string>
     <string name="onboarding_your_question">Sua pergunta</string>
-    <string name="onboarding_question_placeholder">Ex.: por que a glicólise produz só 2 ATP líquidos?</string>
     <string name="onboarding_ask">Perguntar</string>
     <string name="onboarding_question_failed">A gente não conseguiu responder. Tente de novo em instantes.</string>
     <string name="onboarding_question_sign_in">Crie uma conta para fazer perguntas sobre seu material.</string>

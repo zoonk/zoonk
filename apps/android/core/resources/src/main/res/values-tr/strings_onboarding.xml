@@ -177,7 +177,6 @@
   "onboarding_purpose_work": "ca4e06be6a27ae793dd014c71d4c55ea90be2dcb9ea62de649c4757eb6e24878",
   "onboarding_put_back_text": "79b6e01ff90dcbb39282bf45a269c9977dd17c895e8914bbe861302da6ffb1c7",
   "onboarding_question_failed": "6ffbb901ac4489e1ca5e38c345098bc15469a389ca812fa2f4f1271c96878d54",
-  "onboarding_question_placeholder": "9e6163e32b9496d7767d44dcd5eafac461a7c22caaf0afb08f57c9b325a2dd43",
   "onboarding_question_sign_in": "2c8bff70f9d86c21e43ca8493b75d040c01db323d22a9a269d0e5804d8bc1f4c",
   "onboarding_question_slow_down": "45f2e0c577052972ea42f465cfb17782a3bdcce09181ecf4e8523932cc438869",
   "onboarding_questions_reading": "8fb654c03c4ab5eb48e98c99446e50f86ffc8dbfb76ce8761c71cfcb9d335573",
@@ -535,7 +534,6 @@
     <string name="onboarding_questions_title">Materyalin hakkında soru sor</string>
     <string name="onboarding_questions_reading">Materyalini okuyoruz…</string>
     <string name="onboarding_your_question">Sormak istediğin soru</string>
-    <string name="onboarding_question_placeholder">Örneğin, glikolizde neden net olarak sadece 2 ATP elde edilir?</string>
     <string name="onboarding_ask">Sor</string>
     <string name="onboarding_question_failed">Bu soruyu cevaplayamadık. Birazdan tekrar dene.</string>
     <string name="onboarding_question_sign_in">Materyalinle ilgili soru sormak için hesap oluştur.</string>

@@ -199,12 +199,14 @@ class FakeOnboardingApi : OnboardingApi {
 
     var material = StartMaterial(revision = null, sources = emptyList())
     var materialReadGate: CompletableDeferred<Unit>? = null
+    var materialReadFailure: ApiException? = null
     var materialWriteGate: CompletableDeferred<Unit>? = null
     var materialFailure: ApiException? = null
     val materialWrites = mutableListOf<StartMaterialInput>()
 
     override suspend fun startMaterial(session: AuthenticatedSession): StartMaterial {
         materialReadGate?.await()
+        materialReadFailure?.let { throw it }
         return material
     }
 

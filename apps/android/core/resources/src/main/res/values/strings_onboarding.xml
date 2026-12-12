@@ -219,7 +219,6 @@
     <string name="onboarding_questions_title">Ask about your material</string>
     <string name="onboarding_questions_reading">Reading your material…</string>
     <string name="onboarding_your_question">Your question</string>
-    <string name="onboarding_question_placeholder">E.g., why does glycolysis net only 2 ATP?</string>
     <string name="onboarding_ask">Ask</string>
     <string name="onboarding_question_failed">We couldn\'t answer that. Try again in a moment.</string>
     <string name="onboarding_question_sign_in">Create an account to ask about your material.</string>

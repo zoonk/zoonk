@@ -553,7 +553,7 @@ class StartGoalViewModel(
             question.clearText()
             materialWords.clearText()
         }
-        if (freshStart && owner != null && unsent == null && (flow.screen == StartScreen.Entry || flow.screen == StartScreen.Intent)) {
+        if (freshStart && owner != null && unsent == null) {
             unsent = UnsentMaterial(owner, store, viewModelScope)
         }
         if (upgradesGuest) {
@@ -849,6 +849,7 @@ class StartGoalViewModel(
         stopWaiting()
         gone = emptySet()
         this.words.setTextAndPlaceCursorAtEnd(words)
+        if (flow.screen == StartScreen.Questions || flow.screen is StartScreen.Draft) unsent?.change(flow.material)
         update { it.copy(screen = StartScreen.Entry, editingMaterial = false, firstQuestion = null) }
     }
 

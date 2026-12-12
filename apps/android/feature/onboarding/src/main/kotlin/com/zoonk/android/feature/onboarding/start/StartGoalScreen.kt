@@ -127,11 +127,26 @@ fun StartGoalScreen(
         viewModel { StartGoalViewModel(store, createSavedStateHandle(), route.goal, route.draftId, route.planId, analytics, route.attach) }
     val hasSession = sessionKey != null
     LaunchedEffect(sessionKey, canAttach) { vm.followSession(sessionKey, hasAccount = canAttach) }
-    if (vm.flow.owner != null && vm.flow.owner != sessionKey) return
+    if ((canAttach || vm.flow.owner != null) && vm.flow.owner != sessionKey) return
     val caps by allowance.collectShown()
     val upFront = caps.value?.goalStartLimit()
     val language = currentLocale().language
     val screen = vm.flow.screen
+    val materialRead =
+        vm.unsent?.takeIf { screen == StartScreen.Entry || screen == StartScreen.Intent }?.let { material ->
+            val read by key(material) { material.read.collectShown() }
+            LaunchedEffect(material, read) {
+                read.value?.let {
+                    material.restore(
+                        it,
+                        vm.composer,
+                        untouched =
+                            vm.flow.screen == StartScreen.Entry && vm.words.text.isBlank(),
+                    )
+                }
+            }
+            read
+        }
     // While the sign-up line shows under the box, it's the one line about accounts: the free-start note gives way.
     val signUpShown = !canAttach && screen == StartScreen.Entry && (vm.signUpAsked || vm.composer.chips.isNotEmpty())
     val actions =
@@ -224,6 +239,14 @@ fun StartGoalScreen(
 
                     upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {
                         GoalLimitScreen(onSubscribe = actions.subscribe, onOpenPlan = actions.openPlan)
+                    }
+
+                    screen == StartScreen.Entry && materialRead is LoadState.Failed -> {
+                        MaterialSyncNotice(vm, loadFailed = true)
+                    }
+
+                    screen == StartScreen.Entry && (materialRead == LoadState.Idle || materialRead == LoadState.Loading) -> {
+                        PageLoading()
                     }
 
                     screen == StartScreen.Entry -> {
@@ -421,21 +444,21 @@ private fun ColumnScope.Entry(
 }
 
 @Composable
-private fun MaterialSyncNotice(vm: StartGoalViewModel) {
+private fun MaterialSyncNotice(
+    vm: StartGoalViewModel,
+    loadFailed: Boolean = false,
+) {
     val material = vm.unsent ?: return
-    val read by key(material) { material.read.collectShown() }
-    LaunchedEffect(material, read) {
-        read.value?.let { material.restore(it, vm.composer, untouched = vm.flow.screen == StartScreen.Entry && vm.words.text.isBlank()) }
-    }
-    if (read is LoadState.Failed || material.failed) {
-        val message = if (material.failed) R.string.onboarding_material_save_failed else R.string.onboarding_material_load_failed
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(message),
-                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+    if (!loadFailed && material.failure == null) return
+    val message = if (loadFailed) R.string.onboarding_material_load_failed else R.string.onboarding_material_save_failed
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(message),
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (material.failure != UnsentMaterial.Failure.Conflict) {
             TextButton(onClick = material::retry) { Text(stringResource(R.string.load_failed_try_again)) }
         }
     }
@@ -833,12 +856,13 @@ private fun ColumnScope.MaterialQuestions(
 
     // Main's `mt-auto`: on a short transcript the panel waits at the page's bottom, by the thumb and the keyboard.
     Spacer(Modifier.weight(1f))
+    val label = stringResource(R.string.onboarding_your_question)
     QuestionPanel(
         state = vm.question,
         onAsk = ask,
         isAsking = vm.isAsking,
-        label = stringResource(R.string.onboarding_your_question),
-        placeholder = stringResource(R.string.onboarding_question_placeholder),
+        label = label,
+        placeholder = label,
         askLabel = stringResource(R.string.onboarding_ask),
         maxLength = MAX_QUESTION_LENGTH,
     )

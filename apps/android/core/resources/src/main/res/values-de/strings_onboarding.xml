@@ -177,7 +177,6 @@
   "onboarding_purpose_work": "d1945edea2d08774a8b6a02f5aaaf410f0b026c2a7059b935add45e8577b0fa1",
   "onboarding_put_back_text": "85f30717387990183e6cf3688188b86de1e15aa7f0bd1c07abb7d22b5033006e",
   "onboarding_question_failed": "1a6b4979e8d7ef111976852b3566184e9a5af5f935085c42cd77b6e61ca40c40",
-  "onboarding_question_placeholder": "e59687713a45296ea996b0617f458940e3878f5fa9425ed03969450e80ca17a1",
   "onboarding_question_sign_in": "dad3f541fc82e66df5ca287236f215f6148eb528ed5e44fbd9cff8c323bc5b39",
   "onboarding_question_slow_down": "b8bb92980c79fd65b6ecea398a0fb2337ce76f24ebfda859de3f75631855232a",
   "onboarding_questions_reading": "c65a0b2eaf8980b68840179992b5a3f2e4f21db3f226b58a7fbba8e4b921e92e",
@@ -535,7 +534,6 @@
     <string name="onboarding_questions_title">Frag etwas zu deinem Material</string>
     <string name="onboarding_questions_reading">Wir lesen dein Material…</string>
     <string name="onboarding_your_question">Deine Frage</string>
-    <string name="onboarding_question_placeholder">Z. B.: Warum liefert die Glykolyse netto nur 2 ATP?</string>
     <string name="onboarding_ask">Frage stellen</string>
     <string name="onboarding_question_failed">Wir konnten das nicht beantworten. Versuch es gleich noch einmal.</string>
     <string name="onboarding_question_sign_in">Erstell ein Konto, um Fragen zu deinem Material zu stellen.</string>

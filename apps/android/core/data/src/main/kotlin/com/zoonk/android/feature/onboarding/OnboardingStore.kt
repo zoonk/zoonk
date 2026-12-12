@@ -190,9 +190,9 @@ class OnboardingStore(
         sessionKey: String,
         startMaterial: Resource<StartMaterial>,
         input: StartMaterialInput,
-    ): WriteOutcome<StartMaterial> {
-        if (sessions.current?.localId != sessionKey) return WriteOutcome.Obsolete
-        return write(replacing = { listOf(startMaterial.replacing(it)) }) { api.saveStartMaterial(it, input) }
+    ): MutationResult<StartMaterial> {
+        if (sessions.current?.localId != sessionKey) return MutationResult.Obsolete
+        return cache.mutate(replacing = { listOf(startMaterial.replacing(it)) }) { api.saveStartMaterial(it, input) }
     }
 
     val resume =

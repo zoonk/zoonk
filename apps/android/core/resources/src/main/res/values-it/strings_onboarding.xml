@@ -177,7 +177,6 @@
   "onboarding_purpose_work": "856c5e2178657811415b5bf045388b0ef3f121e41044b38922fd01b0b7145a4f",
   "onboarding_put_back_text": "93914ed5ec046ffc4386867a922085a16e829d7321639c6a80f79277264b3f4b",
   "onboarding_question_failed": "d73d28e614e46c7b107fa42e98fb319dc39d804e020be68d6468c54f08616f5c",
-  "onboarding_question_placeholder": "2e3e2e400d9064a747efb7e6fffdef76e45964831040146374a1fd3a46726719",
   "onboarding_question_sign_in": "e860c382ec5014835c558a772af002dd717d7dbb74035cd95153846f2862f6b3",
   "onboarding_question_slow_down": "d3322e8ef53a81dbca20297f8a4976f9b82da339b8aedd7247e9fdbec4f8d65a",
   "onboarding_questions_reading": "40238decb872a8a3662805518a243822e9cf463a5a1da52bd5c1644ac9e4101a",
@@ -537,7 +536,6 @@
     <string name="onboarding_questions_title">Fai domande sul tuo materiale</string>
     <string name="onboarding_questions_reading">Stiamo leggendo il tuo materiale…</string>
     <string name="onboarding_your_question">La tua domanda</string>
-    <string name="onboarding_question_placeholder">Es. perché la glicolisi produce solo 2 ATP netti?</string>
     <string name="onboarding_ask">Chiedi</string>
     <string name="onboarding_question_failed">Non siamo riusciti a rispondere alla domanda. Riprova tra poco.</string>
     <string name="onboarding_question_sign_in">Crea un account per fare domande sul tuo materiale.</string>

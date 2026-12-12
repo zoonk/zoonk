@@ -3,8 +3,8 @@ package com.zoonk.android.feature.onboarding.start
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.api.models.StartMaterial
 import com.zoonk.api.models.StartMaterialInput
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +26,9 @@ internal class UnsentMaterial(
     private var handedOff = false
     private var desired = emptyList<UUID>()
 
-    var failed by mutableStateOf(false)
+    enum class Failure { Temporary, Conflict }
+
+    var failure by mutableStateOf<Failure?>(null)
         private set
 
     fun restore(
@@ -34,18 +36,18 @@ internal class UnsentMaterial(
         composer: MaterialComposer,
         untouched: Boolean,
     ) {
-        if (basis != null || handedOff) return
+        if (basis != null || handedOff || failure == Failure.Conflict) return
         val prior = saved.sources.map { it.id }
         if (!changed && untouched && composer.chips.isEmpty()) {
             composer.restore(saved.sources)
         }
         desired = composer.sourceIds.map(UUID::fromString)
         if (prior != desired && (prior.isNotEmpty() || !changed)) {
-            failed = true
+            failure = Failure.Conflict
             return
         }
         basis = saved
-        failed = false
+        failure = null
         if (prior != desired) save()
     }
 
@@ -75,23 +77,24 @@ internal class UnsentMaterial(
     private fun save() {
         scope.launch {
             writes.withLock {
+                if (failure == Failure.Conflict) return@withLock
                 val saved = basis ?: return@withLock
                 val ids = desired
                 if (saved.sources.map { it.id } == ids) {
-                    failed = false
+                    failure = null
                     return@withLock
                 }
                 val input = StartMaterialInput(sourceIds = ids, revision = saved.revision)
                 when (val outcome = store.saveStartMaterial(sessionKey, read, input)) {
-                    is WriteOutcome.Done -> {
+                    is MutationResult.Done -> {
                         basis = outcome.value
-                        failed = false
+                        failure = null
                     }
 
-                    WriteOutcome.Obsolete -> {}
+                    MutationResult.Obsolete -> {}
 
-                    else -> {
-                        failed = true
+                    is MutationResult.Failed -> {
+                        failure = if (outcome.status == 409) Failure.Conflict else Failure.Temporary
                     }
                 }
             }

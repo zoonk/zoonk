@@ -177,7 +177,6 @@
   "onboarding_purpose_work": "aa8e9ed3cf94fc6f6c87d334b55f71430742a12fa2083d1363e84280b74a71e3",
   "onboarding_put_back_text": "05e84629acad8ea5c3d7cf3f92846bf4bae4964763c17e119291dd59eec6a450",
   "onboarding_question_failed": "8bf063d93f10086698bf6a5eee53474a4b08f04d994bd4e826897b33f29ef7c4",
-  "onboarding_question_placeholder": "383b42f1e6b285722dab897ea8f03db13421b7ddc116d05a9ac5f70e7a6fe15a",
   "onboarding_question_sign_in": "57ff57f7ae7023d774b0eb332f8679cfe18035049a9d0bf323a25ee10a3f60a4",
   "onboarding_question_slow_down": "702333e4e7481a31498d1618cd85bfbcd08a006d109531f2c0026ae43c189c30",
   "onboarding_questions_reading": "1cef3540ddaff48b769ba2e71f21028b5ef3ec206b34c69e00324879b6412614",
@@ -533,7 +532,6 @@
     <string name="onboarding_questions_title">자료에 대해 질문하기</string>
     <string name="onboarding_questions_reading">자료를 읽고 있어요…</string>
     <string name="onboarding_your_question">내 질문</string>
-    <string name="onboarding_question_placeholder">예: 해당 과정에서 ATP가 2개만 순생성되는 이유는 무엇인가요?</string>
     <string name="onboarding_ask">물어보기</string>
     <string name="onboarding_question_failed">답변하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
     <string name="onboarding_question_sign_in">자료에 대해 질문하려면 계정을 만드세요.</string>

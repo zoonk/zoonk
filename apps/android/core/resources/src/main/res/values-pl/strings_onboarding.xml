@@ -177,7 +177,6 @@
   "onboarding_purpose_work": "c0e3ea0d6e7c8c609af683b646f1aaa3305e1906cecda006b8c379aa72024405",
   "onboarding_put_back_text": "2b91945388e14a4121b3283d1b7e3052fb6cf23d888ac5586e13b61fac057e70",
   "onboarding_question_failed": "a143e6921ace338451770a4fdf17092825bba940903fa56e9b272803c23ef5d2",
-  "onboarding_question_placeholder": "e0b66da452700d8e257b42cad31424993cba7e854d84e7554ae66c5e8627d481",
   "onboarding_question_sign_in": "dc2ff0a1ad5327f6b6faea6c23afa1cc14e9df71dda7dbfb73fcb14c686a2a40",
   "onboarding_question_slow_down": "8dc90621d854089fe39867bf6ece896c3ba4718e59a08aed80715e724a34c195",
   "onboarding_questions_reading": "74c3dcbb7f456c68001b6fb2c1951223fcdcb710a7c4879f0047a82db364a973",
@@ -539,7 +538,6 @@
     <string name="onboarding_questions_title">Zapytaj o swoje materiały</string>
     <string name="onboarding_questions_reading">Czytamy twoje materiały…</string>
     <string name="onboarding_your_question">Twoje pytanie</string>
-    <string name="onboarding_question_placeholder">Np. dlaczego glikoliza daje tylko 2 ATP netto?</string>
     <string name="onboarding_ask">Zapytaj</string>
     <string name="onboarding_question_failed">Nie udało nam się odpowiedzieć. Spróbuj ponownie za chwilę.</string>
     <string name="onboarding_question_sign_in">Utwórz konto, aby zadawać pytania o swoje materiały.</string>
