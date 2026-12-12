@@ -2,7 +2,7 @@ import { type MemoryInsight } from "@zoonk/db";
 import { type MemoryInsightView } from "../../memory-contract";
 
 export function toMemoryInsightView(insight: MemoryInsight): MemoryInsightView | null {
-  if (insight.kind !== "tip" || !insight.message) {
+  if (!insight.kind || !insight.message) {
     return null;
   }
 

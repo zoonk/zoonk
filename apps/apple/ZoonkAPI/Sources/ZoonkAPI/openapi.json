@@ -29896,7 +29896,6 @@
                   "type": "string",
                   "enum": [
                     "tip",
-                    "planChange",
                     "__unknown_api_value__"
                   ]
                 },
@@ -32501,7 +32500,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped",
@@ -34758,7 +34756,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped",
@@ -46142,7 +46139,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Personal lesson estimate, rounded when the block is planned. For pending or active mistake practice, the estimate covers the assigned questions that are still playable. Other blocks use their planned duration."
+            "description": "Personal lesson estimate, rounded when the block is planned. For active mistake practice, the estimate covers the assigned questions that are still playable. Other blocks use their planned duration."
           },
           "fullReview": {
             "type": "boolean",
@@ -46190,7 +46187,7 @@
           },
           "maps": {
             "nullable": true,
-            "description": "The ordered mind map deck on the eve of an exam. Pending blocks contain a preview, and started blocks retain their selected deck. Null for other work.",
+            "description": "The ordered mind map deck on the eve of an exam, kept as the block started with it. Null for other work.",
             "type": "array",
             "items": {
               "type": "object",
@@ -46257,7 +46254,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Question count. For pending or active mistake practice, counts only the assigned questions that are still playable."
+            "description": "Question count. For active mistake practice, counts only the assigned questions that are still playable."
           },
           "refresh": {
             "type": "boolean",
@@ -46295,7 +46292,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped",
