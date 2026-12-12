@@ -12,7 +12,8 @@
   --st-sheet: transparent;
   --st-ink: oklch(0.17 0.006 270);
   --st-muted: oklch(0.5 0.012 270);
-  --st-faint: oklch(0.7 0.008 270);
+  /* Words of 24px and up only (a statement's middle, an example in the box): AA's 3:1 for large text. */
+  --st-faint: oklch(0.66 0.008 270);
   --st-line: oklch(0.17 0.006 270 / 10%);
   --st-line2: oklch(0.17 0.006 270 / 22%);
   --st-route: color-mix(in oklch, var(--st-ink) 46%, var(--st-paper));
@@ -61,7 +62,7 @@
     --st-sheet: #fefefe;
     --st-ink: oklch(0.96 0.003 270);
     --st-muted: oklch(0.72 0.01 270);
-    --st-faint: oklch(0.5 0.01 270);
+    --st-faint: oklch(0.52 0.01 270);
     --st-line: oklch(1 0 0 / 10%);
     --st-line2: oklch(1 0 0 / 24%);
     --st-lead: oklch(0.6 0.01 270);
@@ -187,7 +188,7 @@
 .st-nav-word {
   display: inline-flex;
   align-items: center;
-  height: 40px;
+  height: max(40px, var(--control-height));
   border-radius: 8px;
   outline: none;
   transition: color 150ms ease-out;
@@ -222,6 +223,7 @@
 }
 
 .st-login {
+  @apply hit-area;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -234,6 +236,8 @@
 }
 
 .st-top-start {
+  @apply hit-area;
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: 36px;
@@ -311,7 +315,7 @@
   content: "";
   position: absolute;
   left: calc(50% - 0.5px);
-  top: 31px;
+  top: calc(50% + 11px);
   width: 1px;
   height: 21px;
   background: var(--st-line2);
@@ -387,6 +391,8 @@
 }
 
 .st-more {
+  @apply hit-area;
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -522,7 +528,6 @@
 
   & i {
     font-style: normal;
-    color: var(--st-faint);
   }
 
   &::before {
@@ -824,9 +829,13 @@
     text-wrap: balance;
   }
 
+  /* As tall as a control where it's pressed, its words where they were: padding the margin takes back. */
   & textarea {
-    min-height: 40px;
-    max-height: 120px;
+    --st-field-pad: max(0px, (var(--control-height) - 1lh) / 2);
+    min-height: calc(1lh + 2 * var(--st-field-pad));
+    max-height: calc(3lh + 2 * var(--st-field-pad));
+    margin-block: calc(-1 * var(--st-field-pad));
+    padding-block: var(--st-field-pad);
     color: var(--st-ink);
     caret-color: var(--st-accent);
   }
@@ -896,10 +905,6 @@
   .st-bar-words {
     margin-left: 0;
     padding-left: 5px;
-
-    & textarea {
-      min-height: 32px;
-    }
 
     &::before {
       left: 0;
@@ -1095,10 +1100,23 @@
   }
 }
 
+/* A node's words can be one trimmed line; its ring is the `::before`, so the reach is the `::after`. */
+@media (width >= 64rem) {
+  .st-tree-t:is(a, button)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: max(100%, var(--control-height));
+    translate: 0 -50%;
+  }
+}
+
 /* Under 64rem the tree turns on its side: a rail down the left, a node per row. */
 @media (width < 64rem) {
   .st-tree-row {
-    display: block;
+    display: flow-root;
     position: relative;
     margin-top: 36px;
     text-align: left;
@@ -1123,6 +1141,12 @@
 
     &:last-child {
       padding-bottom: 0;
+    }
+
+    /* The last node keeps the room below its words that the others press on, and gives it back. */
+    &:is(a, button):last-child {
+      padding-bottom: 22px;
+      margin-bottom: -22px;
     }
 
     &::before {
@@ -1307,12 +1331,18 @@
   display: flex;
   flex-direction: column;
 
+  /*
+   * A name and its line share the row when both fit whole; when they don't, the line wraps under
+   * the name and starts where the name does. The name's margin pushes a line that fits to the end.
+   */
   & a {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    align-content: center;
+    gap: 2px 16px;
     min-height: 48px;
+    padding-block: 11px;
     border-top: 1px solid var(--st-line);
     font-size: 16px;
     line-height: 24px;
@@ -1324,15 +1354,13 @@
       border-bottom: 1px solid var(--st-line);
     }
 
-    /* When a row runs short, the line under the name wraps first: a long language's name stays whole. */
     & b {
-      flex: 0 0.25 auto;
+      margin-inline-end: auto;
     }
 
     & span {
       color: var(--st-muted);
       font-weight: 400;
-      text-align: right;
       text-wrap: pretty;
     }
 
@@ -1355,13 +1383,7 @@
       flex-direction: column;
       align-items: flex-start;
       justify-content: center;
-      gap: 2px;
       min-height: 72px;
-      padding: 12px 0;
-
-      & span {
-        text-align: left;
-      }
     }
   }
 }
@@ -1852,7 +1874,7 @@
   & > * {
     display: flex;
     align-items: center;
-    height: 40px;
+    height: max(40px, var(--control-height));
     padding: 0 16px;
     border-radius: 10px;
     white-space: nowrap;
@@ -1920,7 +1942,7 @@
   --st-ink: oklch(0.17 0.006 270);
   --st-paper: #fff;
   --st-surface: #fff;
-  --st-faint: oklch(0.7 0.008 270);
+  --st-faint: oklch(0.66 0.008 270);
   --st-accent: oklch(0.52 0.25 264);
   --st-go-edge: inset 0 1px 0 oklch(1 0 0 / 14%);
 }
@@ -2041,7 +2063,14 @@
     font-weight: 500;
   }
 
+  /* Under a finger each link's 44px reaches its neighbor's and no further. */
+  @media not (pointer: fine) {
+    gap: 24px;
+  }
+
   & a {
+    @apply hit-area;
+    position: relative;
     width: fit-content;
     color: var(--st-muted);
     border-radius: 4px;
@@ -2083,8 +2112,10 @@
     gap: 12px 28px;
   }
 
-  & a,
-  & button {
+  /* The footer's own links: the language menu that opens over them keeps its own colors. */
+  & > nav > :is(a, button) {
+    @apply hit-area;
+    position: relative;
     border-radius: 4px;
     outline: none;
 
@@ -2107,6 +2138,12 @@
 
     & > nav {
       gap: 12px 24px;
+    }
+  }
+
+  @media not (pointer: fine) {
+    & > nav {
+      row-gap: 24px;
     }
   }
 }
@@ -2187,7 +2224,7 @@
   }
 
   & span {
-    color: var(--st-faint);
+    color: var(--st-muted);
   }
 }
 
@@ -2225,6 +2262,11 @@
   color: var(--st-muted);
   outline: none;
 
+  /* Under a finger the rows are 44px apart, so each one's reach ends where the next begins. */
+  @media not (pointer: fine) {
+    padding-block: 7px;
+  }
+
   &:hover {
     color: var(--st-ink);
   }
@@ -2232,6 +2274,8 @@
 
 .st-tree-group,
 .st-tree-link {
+  @apply hit-area;
+  position: relative;
   border-radius: 4px;
 
   &:focus-visible {
@@ -2267,6 +2311,10 @@
       margin: 0 0 6px;
       font-size: 18px;
       line-height: 24px;
+
+      @media not (pointer: fine) {
+        margin-bottom: 10px;
+      }
     }
 
     /* A long name wraps inside its column, a long German word with a hyphen; a one-line name keeps its 32px row. */
@@ -2274,6 +2322,11 @@
       padding-block: 6px;
       font-size: 15px;
       line-height: 20px;
+
+      @media not (pointer: fine) {
+        padding-block: 12px;
+      }
+
       overflow-wrap: break-word;
       hyphens: auto;
       hyphenate-limit-chars: 12 4 4;

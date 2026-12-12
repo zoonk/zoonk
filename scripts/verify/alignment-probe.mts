@@ -685,8 +685,10 @@ export function readAlignment({
       return box.left >= outer.left - 1 && box.right <= outer.right + 1;
     };
 
-    // A card (a box drawn on all four sides) lays out what it holds inside its own padding.
+    // A card (a box drawn on all four sides) lays out what it holds inside its own padding. A box as
+    // wide as the window is the page's own background (a frame whose page color isn't the body's).
     const isCard = (cell: Element) =>
+      cell.getBoundingClientRect().width < innerWidth - 1 &&
       globalThis.zoonkPage.paints(cell, ["top", "right", "bottom", "left"]);
 
     for (let cell = element.parentElement; cell && cell !== column; cell = cell.parentElement) {

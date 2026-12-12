@@ -55,6 +55,8 @@
 }
 
 .st-crumb {
+  @apply hit-area;
+  position: relative;
   border-radius: 6px;
   outline: none;
 
@@ -363,7 +365,8 @@
   }
 }
 
-.st-och-head {
+.st-och-head,
+.st-och-top {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -404,11 +407,15 @@
   line-height: 24px;
   font-weight: 600;
   letter-spacing: -0.015em;
-  text-wrap: balance;
   border-radius: 6px;
   outline: none;
 
-  &:hover {
+  &:is(a) {
+    @apply hit-area;
+    position: relative;
+  }
+
+  &:is(a):hover {
     text-decoration: underline;
     text-decoration-color: var(--st-line2);
     text-underline-offset: 4px;
@@ -434,9 +441,16 @@
     line-height: 28px;
     letter-spacing: -0.005em;
     color: var(--st-muted);
+
+    /* Under a finger the lessons are 44px apart, each one's reach ending where the next begins. */
+    @media not (pointer: fine) {
+      padding-block: 8px;
+    }
   }
 
   & a {
+    @apply hit-area;
+    position: relative;
     border-radius: 4px;
     outline: none;
 
@@ -454,7 +468,7 @@
   }
 }
 
-/* On a laptop every chapter shows its lessons, whether or not its row is open. */
+/* On a laptop every chapter shows its lessons, whether or not its row is open, under a head of its own. */
 @media (width >= 64rem) {
   .st-och::details-content {
     content-visibility: visible;
@@ -462,12 +476,12 @@
   }
 
   .st-och-head {
-    cursor: default;
+    display: none;
   }
 }
 
 /* Four chapters to a group (an exam's sections): the name under its number. */
-.st-outline[data-columns="4"] .st-och-head {
+.st-outline[data-columns="4"] .st-och-top {
   @media (width >= 64rem) {
     flex-direction: column;
     gap: 14px;
@@ -484,6 +498,8 @@
 }
 
 .st-omore-go {
+  @apply hit-area;
+  position: relative;
   grid-column: 1 / -1;
   justify-self: start;
   display: inline-flex;
@@ -523,6 +539,10 @@
     cursor: pointer;
   }
 
+  .st-och-top {
+    display: none;
+  }
+
   .st-och-num::after {
     width: 12px;
     margin-left: 10px;
@@ -530,12 +550,12 @@
 
   .st-och-heading {
     flex: 1;
+    text-wrap: balance;
   }
 
   /* A press on the row opens it; the chapter's page is the open row's last line. */
   .st-och-title {
     font-size: 17px;
-    pointer-events: none;
   }
 
   .st-och-count {
@@ -563,6 +583,10 @@
     & li {
       padding: 4px 0;
       line-height: 22px;
+
+      @media not (pointer: fine) {
+        padding-block: 11px;
+      }
     }
   }
 
@@ -710,7 +734,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  min-height: 24px;
+  /* Rows 16px apart: under a finger each grows to 28px, so their 44px reaches meet and don't overlap. */
+  min-height: max(24px, var(--control-height) - 16px);
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.01em;
@@ -722,7 +747,7 @@
     content: "";
     position: absolute;
     left: -35px;
-    top: 8.5px;
+    top: calc(50% - 3.5px);
     width: 7px;
     height: 7px;
     border-radius: 50%;
@@ -737,6 +762,18 @@
   &:focus-visible {
     color: var(--st-ink);
     box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  @media (width >= 64rem) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: var(--control-height);
+      translate: 0 -50%;
+    }
   }
 
   &[aria-current="page"] {
@@ -1322,6 +1359,11 @@
     text-wrap: balance;
     border-radius: 6px;
     outline: none;
+  }
+
+  & a.st-next-title {
+    @apply hit-area;
+    position: relative;
   }
 
   & a.st-next-title:hover {
