@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -165,6 +166,37 @@ class CheckoutWindowTest {
         assertEquals(PurchaseState.Idle, CheckoutTest.store.purchase.value)
     }
 
+    @Test
+    fun aChangeWaitingOnPlayWhileTheWindowWidensAndNarrowsOpensPlaysDialogOnTheCurrentWindow() {
+        val (_, billing) = launchACheckout()
+
+        rule.onNodeWithText("Keep Plus").performClick()
+        setWindowQualifiers("w1280dp-h900dp")
+        scenario.recreate()
+        setWindowQualifiers("w411dp-h891dp")
+        scenario.recreate()
+        billing.connected.complete(Unit)
+        rule.waitForIdle()
+
+        scenario.onActivity { current -> assertEquals(current, billing.changeHosts.single()) }
+        assertFalse(billing.changeHosts.single().isDestroyed)
+    }
+
+    @Test
+    fun aChangeWaitingOnPlayWhenTheLearnerLeavesOpensNoDialog() {
+        val (_, billing) = launchACheckout()
+
+        rule.onNodeWithText("Keep Plus").performClick()
+        CheckoutTest.visible = false
+        rule.waitForIdle()
+        billing.connected.complete(Unit)
+        rule.waitForIdle()
+        CheckoutTest.visible = true
+        rule.waitForIdle()
+
+        assertEquals(emptyList<Activity>(), billing.changeHosts)
+    }
+
     /** The plan offer, signed in, with the checkout's plan read held until the returned read completes. */
     private fun launchACheckout(): Pair<CompletableDeferred<MeResponse>, HostRecordingBilling> {
         val application = RuntimeEnvironment.getApplication()
@@ -205,6 +237,21 @@ class CheckoutWindowTest {
         val bought get() = play.bought
         val hosts = mutableListOf<Activity>()
 
+        /** Play's connection, held until a test lets it through. */
+        val connected = CompletableDeferred<Unit>()
+        val changeHosts = mutableListOf<Activity>()
+
+        override suspend fun plusChange(accountId: String) = PlusChange("purchase", PlusChangeKind.Keep)
+
+        override suspend fun change(
+            host: suspend () -> Activity,
+            change: PlusChange,
+        ): PlusChangeOutcome {
+            connected.await()
+            changeHosts += host()
+            return PlusChangeOutcome.Dismissed
+        }
+
         override suspend fun buy(
             activity: Activity,
             offers: PlusOffers,
@@ -231,7 +278,11 @@ class CheckoutTestActivity : ComponentActivity() {
             ZoonkTheme {
                 if (CheckoutTest.visible) {
                     val checkout = rememberCheckout(CheckoutTest.store)
-                    Button(onClick = { checkout?.invoke(BillingPeriod.Yearly) }) { Text("Subscribe") }
+                    val changes = rememberPlusChange(CheckoutTest.store)
+                    Column {
+                        Button(onClick = { checkout?.invoke(BillingPeriod.Yearly) }) { Text("Subscribe") }
+                        Button(onClick = { changes?.let { it.onChange(it.change) } }) { Text("Keep Plus") }
+                    }
                 }
             }
         }
