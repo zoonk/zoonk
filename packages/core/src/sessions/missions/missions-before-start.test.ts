@@ -173,14 +173,14 @@ describe("an activity done from Today before the learner starts the day", () => 
     await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
   });
 
-  it("saves the day of the goal a pronunciation round is for, not another goal of its language", async () => {
+  it("credits a pronunciation round to the shown day after travel, only for its own goal", async () => {
     const round = await languageGoalFixture();
     const { user } = round;
     const newer = await languageGoalFixture({ userId: user.id });
 
     await Promise.all([
       prisma.goal.update({
-        data: { timezone: TIME_ZONE, updatedAt: new Date(SESSION_NOW.getTime() - 1000) },
+        data: { timezone: "Pacific/Kiritimati", updatedAt: new Date(SESSION_NOW.getTime() - 1000) },
         where: { id: round.goal.id },
       }),
       prisma.goal.update({
@@ -216,6 +216,10 @@ describe("an activity done from Today before the learner starts the day", () => 
       result: { missionMoment: { completed: ["pronunciation"] } },
       status: "ready",
     });
+
+    await expect(
+      prisma.studySession.findMany({ where: { goalId: round.goal.id } }),
+    ).resolves.toMatchObject([{ localDate: SESSION_TODAY }]);
 
     await expect(
       Promise.all([readSavedMissions(round.goal.id), readSavedMissions(newer.goal.id)]),

@@ -3,6 +3,7 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
+import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getWeeklyRecap } from "@zoonk/core/milestones/get-weekly-recap";
 import { getSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
@@ -28,7 +29,7 @@ async function LogbookContent() {
   // The root param, not `params`: a prefetch warms its caches with `params` still pending.
   const [goal, session] = await Promise.all([getCurrentGoal(), getSession()]);
 
-  const result = await getWeeklyRecap({ goalId: goal?.id });
+  const result = await getWeeklyRecap({ goalId: goal?.id, timeZone: await getStudyTimeZone() });
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next="/logbook" />;

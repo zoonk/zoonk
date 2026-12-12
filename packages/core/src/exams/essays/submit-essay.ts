@@ -1,7 +1,7 @@
 import { type Attempt, prisma } from "@zoonk/db";
 import "server-only";
 import { findSavedAttempt } from "../../learner/_utils/answer-once";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -58,7 +58,7 @@ export async function submitEssay({
     return { status: "blockNotActive" };
   }
 
-  const timeZone = getAnswerTimeZone({ goal, timeZone: input.timeZone });
+  const timeZone = await getStudyTimeZone({ goal, timeZone: input.timeZone });
 
   const rewrite = admissionId !== getWritingAdmissionId({ blockId: block.id });
   const completedRewrite = rewrite && block.status === "completed";

@@ -40,6 +40,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** What `GET /today` says, its "no" answers included. */
@@ -212,7 +213,7 @@ class TodayStore(
                 }.distinctUntilChanged()
                 .collectLatest { midnight ->
                     midnight ?: return@collectLatest
-                    delay((midnight - now()).milliseconds)
+                    delay((midnight - now()).milliseconds + 1.seconds)
                     today.invalidate()
                 }
         }

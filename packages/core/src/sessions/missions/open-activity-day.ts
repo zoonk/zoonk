@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
+import { studyGoalAt } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { loadGoalNext } from "../../sets/_utils/load-goal-next";
 import { loadMissionDocument } from "./goal-missions";
@@ -53,14 +54,17 @@ function findGoal({ goalId, userId }: { goalId: string | null | undefined; userI
 /** An activity outside the set can be the goal's first of the day, before any stop saved its missions. */
 export async function openActivityDay({
   now,
+  timeZone,
   source,
   userId,
 }: {
   now: Date;
+  timeZone: string;
   source: MissionCompletionSource;
   userId: string;
 }): Promise<void> {
-  const goal = await findSourceGoal({ source, userId });
+  const current = await findSourceGoal({ source, userId });
+  const goal = current && (await studyGoalAt({ goal: current, now, timeZone }));
   const next = goal && (await loadGoalNext({ goal, now }));
 
   if (!goal || !next) {

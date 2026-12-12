@@ -1,7 +1,7 @@
 "use server";
 
+import { readLearnerSummary } from "@/lib/learner/read-learner-summary";
 import { logRefusedInput } from "@/lib/refused-input";
-import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { learningProfileUpdateSchema } from "@zoonk/core/profile/learning-profile-contract";
 import { updateLearningProfile } from "@zoonk/core/profile/update-learning-profile";
@@ -37,5 +37,5 @@ export async function setHomeCountryAction(homeCountry: unknown): Promise<boolea
 }
 
 export async function applyHomeCountryAction(homeCountry: unknown): Promise<LearnerSummary | null> {
-  return (await saveProfile({ homeCountry })) ? getLearnerSummary() : null;
+  return (await saveProfile({ homeCountry })) ? readLearnerSummary() : null;
 }

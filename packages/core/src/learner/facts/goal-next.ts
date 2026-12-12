@@ -17,8 +17,7 @@ import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalMissionPicks, toGoalMissions } from "../../sessions/missions/goal-missions";
 import { completeGoalNext, loadSetAgenda, sizeSetAgenda } from "../../sets/_utils/load-goal-next";
 import { loadSetFacts } from "../../sets/_utils/set-facts";
-import { studyGoalAt } from "../_utils/goal-time-zone";
-import { getAnswerTimeZone } from "../_utils/owned-goal";
+import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
 import { readClaimEvents } from "./claim-events";
@@ -44,8 +43,7 @@ export async function readStudyZone(userId: string, goalId: string, timeZone?: s
 
   tagGoalDay(userId);
   const [goal, now] = await Promise.all([readOwnedGoal(userId, goalId), getRequestInstant()]);
-  const preview = goal && (await studyGoalAt({ goal, now, timeZone }));
-  return getAnswerTimeZone({ goal: preview, timeZone });
+  return getStudyTimeZone({ goal, now, timeZone });
 }
 
 function readGoalBlueprint({

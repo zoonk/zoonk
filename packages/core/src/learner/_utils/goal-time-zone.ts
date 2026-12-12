@@ -4,6 +4,7 @@ import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "./owned-goal";
 
+type StudyGoal = Pick<Goal, "id" | "timezone" | "userId">;
 type StudyReader = Pick<TransactionClient, "attempt" | "studySessionBlock" | "dailyProgress">;
 
 async function hasStudiedOn({
@@ -44,17 +45,17 @@ async function hasStudiedOn({
 }
 
 /** A device can move the goal until the learner starts work in its saved day. */
-export async function studyGoalAt({
+export async function studyGoalAt<T extends StudyGoal>({
   client,
   goal,
   now,
   timeZone,
 }: {
   client?: StudyReader;
-  goal: Goal;
+  goal: T;
   now: Date;
-  timeZone?: string;
-}): Promise<Goal> {
+  timeZone?: string | null;
+}): Promise<T> {
   if (!timeZone || timeZone === goal.timezone || !isValidTimeZone(timeZone)) {
     return goal;
   }
@@ -70,7 +71,19 @@ export async function studyGoalAt({
   return { ...goal, timezone: timeZone };
 }
 
-/** Uses the active goal's stored zone, then the request's zone, then UTC. */
+export async function getStudyTimeZone({
+  goal,
+  now = new Date(),
+  timeZone,
+}: {
+  goal: StudyGoal | null;
+  now?: Date;
+  timeZone?: string | null;
+}): Promise<string> {
+  const preview = goal && (await studyGoalAt({ goal, now, timeZone }));
+  return getAnswerTimeZone({ goal: preview, timeZone });
+}
+
 export async function getLearnerTimeZone({
   timeZone,
   userId,
@@ -81,8 +94,11 @@ export async function getLearnerTimeZone({
   const goalId = await findActiveGoalId(userId);
 
   const goal = goalId
-    ? await prisma.goal.findUnique({ select: { timezone: true }, where: { id: goalId } })
+    ? await prisma.goal.findUnique({
+        select: { id: true, timezone: true, userId: true },
+        where: { id: goalId },
+      })
     : null;
 
-  return getAnswerTimeZone({ goal, timeZone });
+  return getStudyTimeZone({ goal, timeZone });
 }

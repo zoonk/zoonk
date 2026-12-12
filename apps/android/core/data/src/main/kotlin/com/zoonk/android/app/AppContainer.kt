@@ -233,9 +233,14 @@ class AppContainer private constructor(
         } else {
             flowOf(false)
         }
+    private val timeZone = {
+        java.util.TimeZone
+            .getDefault()
+            .id
+    }
     val learnerSummary =
         LearnerSummaryStore(
-            api = { session -> perform { api.clients(session).account.getCurrentUserSummary() }.summary },
+            api = { session -> perform { api.clients(session).account.getCurrentUserSummary(timeZone = timeZone()) }.summary },
             cache = cache,
             scope = scope,
             isForeground = isForeground,
@@ -316,11 +321,6 @@ class AppContainer private constructor(
     val codeRuns: CodeRuns = LiveCodeRuns(api, cache)
 
     // Today and the session (lane L3).
-    private val timeZone = {
-        java.util.TimeZone
-            .getDefault()
-            .id
-    }
     val today = TodayStore(LiveTodayApi(api), cache, scope, timeZone)
     val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, today, timeZone)
     val recap =

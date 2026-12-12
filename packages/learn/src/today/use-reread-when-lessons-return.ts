@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useEffect, useEffectEvent } from "react";
 import { isRollingCap, useOpeningDay } from "../_components/comes-back-words";
 import { getLessonAllowance } from "./today-cap";
@@ -49,7 +50,7 @@ export function useRereadWhenLessonsReturn({
       return;
     }
 
-    const timer = setTimeout(readAgain, Math.max(0, dayEndsAt - Date.now()));
+    const timer = setTimeout(readAgain, Math.max(0, dayEndsAt + MS_PER_SECOND - Date.now()));
     return () => clearTimeout(timer);
   }, [dayEndsAt]);
 

@@ -1,10 +1,16 @@
 import { prisma } from "@zoonk/db";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { mockAccountSession } from "../_test-utils/mock-session";
+import { getLearnerSummary } from "../learner/summary/get-learner-summary";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
+import { startLibraryLesson } from "../lesson-player/start-library-lesson";
+import { getBuddyStatus } from "../milestones/get-buddy-status";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { decidePathChange } from "../plans/decide-plan-change";
+import { getStudiedToday } from "../progress/get-studied-today";
 import { getToday } from "../view-models/today/get-today";
 import { answerLessonCheck, expectSet } from "./_test-utils/play-stop";
 import { pick, setGoalFixture } from "./_test-utils/set-goal";
@@ -63,6 +69,37 @@ describe("the day Today opens", () => {
     const other = await readDay(goal.id, HOME);
 
     expect(other.week.today).toBe(today.week.today);
+  });
+
+  it("keeps the day shown after a lesson outside the set, including Zu and the tab badge", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date("2026-11-08T16:00:00Z"));
+    const { goal, user } = await setGoalFixture({ goal: { timezone: HOME } });
+    mockAccountSession({ user });
+    const before = await readDay(goal.id, AWAY);
+    const { lesson } = await playableLessonFixture({ steps: ["explanation", "summary"] });
+    const lessonId = lesson.id;
+    const started = await startLibraryLesson({ input: { timeZone: AWAY }, lessonId });
+
+    if (started.status !== "started") {
+      throw new Error(started.status);
+    }
+
+    vi.setSystemTime(new Date("2026-11-08T16:05:00Z"));
+
+    await completeLibraryLesson({ input: { runId: started.run.runId, timeZone: AWAY }, lessonId });
+
+    const after = await readDay(goal.id, AWAY);
+    const day = { goalId: goal.id, localDate: before.week.today };
+
+    expect(after.week.today).toBe(before.week.today);
+    expect(after.week.days[0]).toMatchObject({ date: before.week.today, studied: true });
+    await expect(getLearnerSummary(AWAY)).resolves.toMatchObject({ day });
+    await expect(getStudiedToday(AWAY)).resolves.toBe(true);
+
+    await expect(getBuddyStatus({ timeZone: AWAY })).resolves.toMatchObject({
+      buddy: { today: day },
+    });
   });
 
   it("opens just one local day when devices in different zones start together", async () => {

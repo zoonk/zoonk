@@ -4,6 +4,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
+import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { openGoalDay } from "../sets/_utils/day-record";
 
@@ -44,12 +45,13 @@ export async function saveDayBeforeActivity({
   userId: string;
 }): Promise<void> {
   const { error } = await safeAsync(async () => {
-    const goal = await findActivityGoal({ goalId, language, userId });
+    const saved = await findActivityGoal({ goalId, language, userId });
 
-    if (!goal) {
+    if (!saved) {
       return;
     }
 
+    const goal = await studyGoalAt({ goal: saved, now, timeZone });
     const zone = getAnswerTimeZone({ goal, timeZone });
 
     const localDate = getDateInTimeZone({ date: now, timeZone: zone });

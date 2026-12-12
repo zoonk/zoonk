@@ -14,7 +14,7 @@ import {
 } from "@zoonk/utils/buddy";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
-import { getActivityDay } from "../learner/_utils/activity-day";
+import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-profile";
 import { readPreparationInputs } from "../learner/facts/preparation-inputs";
@@ -115,17 +115,14 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
 
   const userId = session.user.id;
 
-  const [now, goal, profile] = await Promise.all([
+  const [now, saved, profile] = await Promise.all([
     getRequestInstant(),
     readActiveGoal(userId),
     readLearningProfile(userId),
   ]);
 
-  // Account study uses the learner's clock; the saved session still belongs to its goal's day.
-  const timeZone = getAnswerTimeZone({
-    goal: input.timeZone ? null : goal,
-    timeZone: input.timeZone,
-  });
+  const goal = saved && (await studyGoalAt({ goal: saved, now, timeZone: input.timeZone }));
+  const timeZone = getAnswerTimeZone({ goal, timeZone: input.timeZone });
 
   const today = getDateInTimeZone({ date: now, timeZone });
   const weekStart = getStartOfWeek(today);
@@ -168,13 +165,7 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
         : null,
       stage: getBuddyStage(belt.color),
       thisWeek,
-      today: goal
-        ? {
-            goalId: goal.id,
-            localDate: toIsoDate(getActivityDay({ finishedAt: now, goal })),
-            missions: goalMissions,
-          }
-        : null,
+      today: goal ? { goalId: goal.id, localDate: toIsoDate(today), missions: goalMissions } : null,
     },
     status: "ready",
   };

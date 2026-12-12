@@ -12,7 +12,7 @@ import { CHAPTERS, createStudySet, findTodayStart, seedMockStop } from "./study-
 const RETIRED_PLAN_WORDS = /\b(?:behind|missed|catch up|days ahead|rest day|minutes a day)\b/iu;
 
 test.describe("Today", () => {
-  test("a different local day updates the week and keeps the same open lesson", async ({
+  test("previews the new local day without moving the goal or changing the open lesson", async ({
     browser,
   }) => {
     const storedZone = "Etc/GMT+12";
@@ -49,6 +49,7 @@ test.describe("Today", () => {
 
     await prisma.$transaction([
       prisma.attempt.updateMany({ data: { localDate: past }, where: { userId: user.id } }),
+      prisma.dailyProgress.updateMany({ data: { date: past }, where: { userId: user.id } }),
       prisma.studySessionBlock.updateMany({
         data: { finishedOn: past },
         where: { session: { goalId: goal.id } },
@@ -63,13 +64,6 @@ test.describe("Today", () => {
 
     const page = await context.newPage();
     await page.goto("/today");
-
-    await expect
-      .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-        return saved.timezone;
-      })
-      .toBe(deviceZone);
 
     const weekday = new Intl.DateTimeFormat("en", { timeZone: "UTC", weekday: "long" }).format(
       deviceDay,
@@ -89,6 +83,10 @@ test.describe("Today", () => {
 
     await expect(page.getByText(`${weekday}: today`, { exact: true })).toBeAttached();
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(1);
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      timezone: storedZone,
+    });
 
     await context.close();
   });

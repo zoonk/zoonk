@@ -27,6 +27,7 @@ import { toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalAgenda } from "../../sets/set-contract";
 import { getSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
+import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { readGoalMissionPicks, readGoalStops } from "../facts/goal-next";
 import { readLearningProfile } from "../facts/learning-profile";
@@ -164,7 +165,7 @@ async function loadSummaryGoals({
 }
 
 /** Returns null without a session; reads only saved state and never creates, settles, or re-plans a day. */
-export async function getLearnerSummary(): Promise<LearnerSummary | null> {
+export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSummary | null> {
   "use cache: private";
 
   const session = await getSession();
@@ -203,12 +204,12 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
 
   const activeGoal = findActiveGoal({ activeGoalId: profile?.activeGoalId, goals });
   const activeGoalId = activeGoal ? activeGoal.id : null;
-  const timeZone = getAnswerTimeZone({ goal: activeGoal });
+  const timeZone = await getStudyTimeZone({ goal: activeGoal, now, timeZone: deviceZone });
   const localDate = getDateInTimeZone({ date: now, timeZone });
 
   const [subscription, facts, { listed, phaseFacts }, day, ready] = await Promise.all([
     isAnonymous ? null : getActiveSubscription(),
-    loadLearnerFacts(userId),
+    loadLearnerFacts(userId, toIsoDate(localDate)),
     loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
     activeGoal ? countReadyMistakes({ goalId: activeGoal.id, userId }) : 0,

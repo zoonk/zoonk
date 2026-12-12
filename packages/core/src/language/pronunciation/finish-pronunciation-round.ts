@@ -4,7 +4,8 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
-import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
+import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { publishLearnerAnswer } from "../../learner/record-learner-answer";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
@@ -114,7 +115,7 @@ export async function finishPronunciationRound({
     return owned;
   }
 
-  const timeZone = getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone });
+  const timeZone = await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone });
 
   const settled = await writeLearnerChange<RoundSettlement>(
     { planInputs: true, userId },

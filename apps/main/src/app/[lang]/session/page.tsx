@@ -139,7 +139,9 @@ async function NextView({
 
   const [facts, told, buddy] = await Promise.all([
     loadLessonFacts({ search, stop }),
-    finished ? getStudyBlockStory(finished) : null,
+    finished
+      ? getStudyTimeZone().then((timeZone) => getStudyBlockStory({ ...finished, timeZone }))
+      : null,
     getLearnerBuddy(),
   ]);
 
