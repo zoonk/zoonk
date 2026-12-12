@@ -37,7 +37,7 @@
   }
 }
 
-@container (width < 640px) {
+@container (width <= 640px) {
   .st .st-tool-form {
     & .st-bar-controls {
       gap: 8px;

@@ -172,7 +172,7 @@
   }
 }
 
-@container (width < 640px) {
+@container (width <= 640px) {
   .st-cbar .st-bar-say {
     flex-direction: row;
     align-items: center;
