@@ -67,7 +67,6 @@ struct TodayExamChoiceSection: View {
             save(choice)
           }
           .controlSize(.small)
-          .environment(\.barHoldsMainAction, true)
         } else {
           SuggestionLine {
             SuggestionMark(kind: .symbol("signpost.right"))
