@@ -32,6 +32,7 @@ import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.feature.mock.MockWritingProgress
 import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.LessonWritingProgress
@@ -280,7 +281,7 @@ internal fun UpNextScreen(
                         line = if (newToReviews) stringResource(R.string.session_review_intro_early) else null,
                     )
                     if (ready && stop.kind == StopKind.Review) ReviewIntro(Modifier.padding(top = 24.dp))
-                    if (written && !hold.holding) {
+                    if (written && !hold.holding && stop.kind == StopKind.Lesson) {
                         Text(
                             stringResource(R.string.session_next_lesson_ready),
                             Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -298,7 +299,13 @@ internal fun UpNextScreen(
                         }
 
                         stopRun != null -> {
-                            Column(Modifier.padding(top = 24.dp)) { LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null) }
+                            Column(Modifier.padding(top = 24.dp)) {
+                                if (waitKind == GenerationKind.MockPaper) {
+                                    MockWritingProgress(stringResource(R.string.mock_preparing_title), stopRun)
+                                } else {
+                                    LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null)
+                                }
+                            }
                         }
 
                         waiting || hold.holding -> {

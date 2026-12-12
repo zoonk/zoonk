@@ -193,11 +193,9 @@ test.describe("Mocks whenever the learner wants", () => {
       questionsPerSkill: 0,
     });
 
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
     await seedMockStop(goal.id);
     const runId = "scheduled-paper";
-    const namespace = `mock-paper:${goal.id}:${today.toISOString()}`;
+    const namespace = `mock-paper:${goal.id}:${JSON.stringify(["full", null, null])}`;
     const events = [{ at: Date.now(), status: "started", step: "writeMockQuestions" }];
     const page = await openAs(browser, user);
 
@@ -225,9 +223,11 @@ test.describe("Mocks whenever the learner wants", () => {
       await lookup;
       await page.clock.fastForward(60_000);
 
-      const writing = page.getByRole("list", { name: "Getting your mock exam ready" });
+      const writing = page.getByRole("progressbar", { name: "Getting your mock exam ready" });
 
-      await expect(writing).toBeVisible();
+      await expect(page.getByText("Getting your mock exam ready", { exact: true })).toBeVisible();
+      await expect(writing).toBeHidden();
+      await expect(page.getByText(/About .* left/u)).toBeHidden();
 
       const stream = page.waitForRequest(
         (request) =>
@@ -242,9 +242,8 @@ test.describe("Mocks whenever the learner wants", () => {
 
       const start = page.getByRole("button", { exact: true, name: "Start" });
 
-      await expect(
-        writing.getByRole("listitem").filter({ hasText: "Writing the questions" }),
-      ).toHaveText(/in progress/u);
+      await expect(writing).toBeVisible();
+      await expect(page.getByText(/Writing the questions.*About .* left/u)).toBeVisible();
 
       await expect(page.getByRole("link", { name: "Leave" })).toBeVisible();
       await expect(start).toBeHidden();
@@ -265,6 +264,10 @@ test.describe("Mocks whenever the learner wants", () => {
       events.push({ at: Date.now(), status: "completed", step: "mockPaperReady" });
 
       await expect(start).toBeEnabled();
+
+      await start.click();
+
+      await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
     } finally {
       await page.context().close();
     }

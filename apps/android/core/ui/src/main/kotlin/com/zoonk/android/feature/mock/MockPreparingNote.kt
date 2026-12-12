@@ -76,19 +76,10 @@ fun MockPreparingNote(
 }
 
 @Composable
-private fun MockWritingProgress(
+fun MockWritingProgress(
     title: String,
     run: GenerationRun,
 ) {
-    val kind = GenerationKind.MockPaper
-    val share = rememberGenerationProgress(kind, run)
-    val progress = kind.progress(run)
-    val step = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
-    val seconds = progress.phases.sumOf { it.phase.seconds } * (1 - share)
-    val minutes = ceil(seconds / SECONDS_PER_MINUTE).toLong().coerceAtLeast(1)
-    val left = stringResource(R.string.mock_writing_time_left, formatDuration(minutes * SECONDS_PER_MINUTE, currentLocale()))
-    val line = if (run.status == GenerationRun.Status.Ready) stringResource(R.string.mock_writing_done) else listOf(step, left).factsLine()
-
     // On a wide bar the bar keeps a short note's width (main's `max-w-sm`) instead of crossing the page.
     val align = barNoteTextAlign()
     Column(
@@ -97,6 +88,22 @@ private fun MockWritingProgress(
         horizontalAlignment = barNoteAlignment(),
     ) {
         Text(title, style = MaterialTheme.typography.titleSmall, textAlign = align)
+        if (run.steps.isEmpty()) return@Column
+
+        val kind = GenerationKind.MockPaper
+        val share = rememberGenerationProgress(kind, run)
+        val progress = kind.progress(run)
+        val step = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
+        val seconds = progress.phases.sumOf { it.phase.seconds } * (1 - share)
+        val minutes = ceil(seconds / SECONDS_PER_MINUTE).toLong().coerceAtLeast(1)
+        val left = stringResource(R.string.mock_writing_time_left, formatDuration(minutes * SECONDS_PER_MINUTE, currentLocale()))
+        val line =
+            if (run.status == GenerationRun.Status.Ready) {
+                stringResource(R.string.mock_writing_done)
+            } else {
+                listOf(step, left).factsLine()
+            }
+
         // The bar's note is a live region: TalkBack hears the line as it changes (a step, a minute), not every tick of the bar.
         Column(
             Modifier.clearAndSetSemantics { contentDescription = line },

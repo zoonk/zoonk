@@ -97,7 +97,9 @@ async function planTarget({
 }
 
 function askForMockPaper({ goal, paper }: { goal: Goal; paper: MockShape }): Promise<void> {
-  return writeLearnerChange({ userId: goal.userId }, (tx) => oweMockPaper({ goal, paper, tx }));
+  return writeLearnerChange({ userId: goal.userId }, (tx) =>
+    oweMockPaper({ goal, paper, planned: true, tx }),
+  );
 }
 
 async function passOver({

@@ -2,7 +2,7 @@ import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-qu
 import { safeAsync } from "@zoonk/utils/error";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce, waitForRunToken } from "../_shared/run-token";
-import { reportFromWorkflow, settle } from "../_shared/workflow-report";
+import { reportFromWorkflow, settle, settleEach } from "../_shared/workflow-report";
 import { endFollowUpStep } from "../follow-ups/steps/follow-up-steps";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { writeMockWritingPrompts } from "../sessions/writing-prompt-workflow";
@@ -34,31 +34,6 @@ export function startMockSupply(input: SupplyRequest, ask?: SupplyAsk) {
   return startOnce(mockSupplyWorkflow, [{ ...input, ask }], `${supplyKey(input)}:${request}`);
 }
 
-async function prepareSets({
-  goalId,
-  workflowRunId,
-  supply,
-}: {
-  goalId: string;
-  workflowRunId: string;
-  supply: MockQuestionWrites;
-}) {
-  const sets = await pickMockSetTargetsStep({
-    goalId,
-    quickFormat: supply.quickFormat,
-    writes: supply.writes,
-  });
-
-  const stored = await settle(
-    "mockItemSets",
-    sets.map((target) =>
-      prepareItemSet({ goalId, target, wait: supply.later ? "later" : "learner", workflowRunId }),
-    ),
-  );
-
-  return stored.some((result) => result.status === "fulfilled" && result.value);
-}
-
 type PaperProgress = Awaited<ReturnType<typeof openMockPaperProgress>>;
 type SupplyPlan = { goalId: string; priority?: string };
 
@@ -78,9 +53,26 @@ async function preparePaperSets({
   }
 
   try {
-    return await progress.step("writeMockTexts", () =>
-      prepareSets({ goalId, supply, workflowRunId }),
+    const sets = await pickMockSetTargetsStep({
+      goalId,
+      quickFormat: supply.quickFormat,
+      writes: supply.writes,
+    });
+
+    if (sets.length === 0) {
+      return false;
+    }
+
+    await progress.start("writeMockTexts");
+
+    const stored = await settle(
+      "mockItemSets",
+      sets.map((target) =>
+        prepareItemSet({ goalId, target, wait: supply.later ? "later" : "learner", workflowRunId }),
+      ),
     );
+
+    return stored.some((result) => result.status === "fulfilled" && result.value);
   } catch (error) {
     await reportFromWorkflow("Preparing a mock paper failed", { error });
     return false;
@@ -98,22 +90,23 @@ async function writePaperQuestions({
   supply: MockQuestionWrites;
   workflowRunId: string;
 }) {
-  const [questions] = await progress.step("writeMockQuestions", () =>
-    Promise.all([
-      writeMockQuestions({ ...supply, goalId, workflowRunId }),
-      writeMockWritingPrompts(supply.writing),
-    ]),
-  );
+  if (supply.writes.length > 0 || supply.writing.length > 0) {
+    await progress.start("writeMockQuestions");
+  }
+
+  const { mockQuestions } = await settleEach({
+    mockQuestions: writeMockQuestions({ ...supply, goalId, workflowRunId }),
+    mockWriting: writeMockWritingPrompts(supply.writing),
+  });
 
   const { recordings } = supply;
 
   if (recordings) {
-    await progress.step("recordMockListening", () =>
-      prepareMockRecordings({ goalId, later: supply.later, recordings, workflowRunId }),
-    );
+    await progress.start("recordMockListening");
+    await prepareMockRecordings({ goalId, later: supply.later, recordings, workflowRunId });
   }
 
-  return questions;
+  return mockQuestions;
 }
 
 function countQuestions({ writes }: MockQuestionWrites) {
@@ -150,17 +143,8 @@ async function writePaper({
   const [left] = data?.papers ?? [];
   const asked = countQuestions(supply);
 
-  // Writing that doesn't shorten a paper would be paid for again on every later pass. A paper a
-  // learner waits on is written before the papers written ahead, which the planner reserves first
-  // and which can take what was just written for it, so only papers written ahead are measured
-  // this way.
-  if (
-    supply.later &&
-    questions.data?.written &&
-    left &&
-    asked > 0 &&
-    countQuestions(left) >= asked
-  ) {
+  // A writer that never shortens the paper would be paid again on every daily pass.
+  if (questions.data?.written && left && asked > 0 && countQuestions(left) >= asked) {
     await reportFromWorkflow("A mock paper is as short after its questions were written", {
       details: { paper: supply.key },
     });
@@ -169,31 +153,17 @@ async function writePaper({
   await progress.end(data?.papers.length === 0 ? "written" : "short");
 }
 
-function reservedPapers(papers: MockQuestionWrites[]) {
-  return papers.filter(({ alternative }) => !alternative);
-}
-
-async function prepareAlternative({
+async function preparePaper({
   input,
-  key,
-  open,
+  progress,
+  supply,
   workflowRunId,
 }: {
   input: SupplyPlan;
-  key: string;
-  open: (paper: string) => Promise<PaperProgress>;
+  progress: PaperProgress;
+  supply: MockQuestionWrites;
   workflowRunId: string;
 }) {
-  const next = { ...input, only: key };
-  const { papers: short } = await listMockPrepWritesStep(next);
-  const [supply] = short;
-
-  if (!supply) {
-    return;
-  }
-
-  const progress = await open(key);
-
   const addedSets = await preparePaperSets({
     goalId: input.goalId,
     progress,
@@ -201,8 +171,8 @@ async function prepareAlternative({
     workflowRunId,
   });
 
-  const recounted = addedSets ? await listMockPrepWritesStep(next) : { papers: short };
-  const [remaining] = recounted.papers;
+  const plan = addedSets ? await listMockPrepWritesStep({ ...input, only: supply.key }) : null;
+  const remaining = plan ? plan.papers[0] : supply;
 
   if (remaining) {
     await writePaper({ input, progress, supply: remaining, workflowRunId });
@@ -219,60 +189,48 @@ async function preparePapers({
   workflowRunId: string;
 }) {
   const { goalId, priority } = input;
-  const progressByPaper = new Map<string, PaperProgress>();
 
-  async function open(paper: string) {
-    const progress = progressByPaper.get(paper) ?? (await openMockPaperProgress({ goalId, paper }));
-    progressByPaper.set(paper, progress);
-    return progress;
+  if (priority) {
+    const progress = await openMockPaperProgress({ goalId, paper: priority });
+
+    try {
+      const { papers } = await listMockPrepWritesStep(input);
+      const supply = papers.find(({ key }) => key === priority);
+
+      if (supply) {
+        await preparePaper({ input, progress, supply, workflowRunId });
+      } else {
+        await progress.end("written");
+      }
+    } finally {
+      await progress.end("short");
+    }
+
+    return;
   }
 
-  try {
-    const waited = priority ? await open(priority) : null;
-    const planned = await listMockPrepWritesStep(input);
-    const first = reservedPapers(planned.papers);
+  const { papers } = await listMockPrepWritesStep(input);
 
-    if (!first.some(({ key }) => key === priority)) {
-      await waited?.end("written");
+  const ordered = papers.toSorted(
+    (a, b) => Number(Boolean(a.alternative)) - Number(Boolean(b.alternative)),
+  );
+
+  /* oxlint-disable no-await-in-loop -- The next paper can use what the previous one just wrote. */
+  for (const [index, paper] of ordered.entries()) {
+    const fresh = index === 0 ? null : await listMockPrepWritesStep({ ...input, only: paper.key });
+    const supply = fresh ? fresh.papers[0] : paper;
+
+    if (supply) {
+      const progress = await openMockPaperProgress({ goalId, paper: supply.key });
+
+      try {
+        await preparePaper({ input, progress, supply, workflowRunId });
+      } finally {
+        await progress.end("short");
+      }
     }
-
-    const sets = await Promise.all(
-      first.map(async (supply) =>
-        preparePaperSets({ goalId, progress: await open(supply.key), supply, workflowRunId }),
-      ),
-    );
-
-    const { papers } = sets.some(Boolean) ? await listMockPrepWritesStep(input) : planned;
-
-    const reserved = reservedPapers(papers).toSorted((a, b) => Number(a.later) - Number(b.later));
-
-    await Promise.all(
-      first
-        .filter(({ key }) => !reserved.some((supply) => supply.key === key))
-        .map(async ({ key }) => {
-          const progress = await open(key);
-          await progress.end("written");
-        }),
-    );
-
-    /* oxlint-disable no-await-in-loop -- A paper the learner waits on is written first, and the papers after it can take what it wrote; each chooser alternative then recounts after the last write. */
-    for (const supply of reserved) {
-      await writePaper({ input, progress: await open(supply.key), supply, workflowRunId });
-    }
-
-    if (priority) {
-      return;
-    }
-
-    const current = reserved.length > 0 ? await listMockPrepWritesStep(input) : { papers };
-
-    for (const alternative of current.papers.filter((supply) => supply.alternative)) {
-      await prepareAlternative({ input, key: alternative.key, open, workflowRunId });
-    }
-    /* oxlint-enable no-await-in-loop */
-  } finally {
-    await Promise.all([...progressByPaper.values()].map((progress) => progress.end("short")));
   }
+  /* oxlint-enable no-await-in-loop */
 }
 
 async function prepareGoalSupply({
