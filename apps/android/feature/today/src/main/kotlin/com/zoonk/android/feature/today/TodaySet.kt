@@ -107,6 +107,7 @@ private fun TodayStops(
                     next.canStart(stop) -> ({ actions.start(stop, tap) })
                     else -> null
                 },
+            waiting = replay == null && !actions.canStart() && viewModel.pending != tap,
             busy = viewModel.pending == tap,
             openFailed = viewModel.failed == tap,
             locked = model.isLocked(stop),

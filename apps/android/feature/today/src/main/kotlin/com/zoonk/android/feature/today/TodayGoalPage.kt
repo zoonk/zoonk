@@ -99,6 +99,7 @@ internal class TodayModel(
 
 /** Where Today's taps lead; none does anything while a goal switch is on its way. */
 internal class TodayActions(
+    val canStart: () -> Boolean,
     val start: (SetStop, TodayTap) -> Unit,
     val skip: (SetStop) -> Unit,
     val openMission: (MissionOpens) -> Unit,
@@ -161,6 +162,7 @@ fun TodayGoalPage(
         remember(viewModel, skips, navigator, model, switching) {
             val idle = { !switching && !skips.busy }
             TodayActions(
+                canStart = { idle() && viewModel.pending == null },
                 start = { stop, tap -> if (idle()) viewModel.start(model, stop, tap) },
                 skip = { stop ->
                     model.set?.let { next ->
@@ -210,6 +212,7 @@ fun TodayGoalPage(
                     )
                     if (onboarding != null) UnfinishedGoal(onboarding, navigator::open)
                 },
+                canStart = actions.canStart,
                 onMission = actions.openMission,
                 pending = { viewModel.pending },
                 failed = { viewModel.failed },

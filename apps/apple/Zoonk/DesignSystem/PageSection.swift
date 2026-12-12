@@ -23,7 +23,7 @@ extension ContainerValues {
 extension View {
   /// `listRowSeparator(.hidden, edges: .bottom)` that a block keeps too.
   func rowSeparatorHiddenBelow() -> some View {
-    listRowSeparator(.hidden, edges: .bottom)
+    modifier(RowSeparators(hidden: .bottom))
       .containerValue(\.hidesSeparatorBelow, true)
   }
 

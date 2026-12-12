@@ -44,7 +44,7 @@ struct TodaySetSection: View {
       .disabled(busy != nil && busy != .stop(stop.key))
       .accessibilityBusy(busy == .stop(stop.key))
       // The tile's own highlight can't reach the list's hairlines from inside the button.
-      .listRowSeparator(isNext ? .hidden : .automatic)
+      .modifier(RowSeparators(hidden: isNext ? .all : []))
     } else if stop.status == .done || stop.status == .known, let lessonID = stop.lessonId {
       Button {
         router.open(.lesson(lessonId: lessonID))

@@ -233,7 +233,7 @@ private struct DimsOnceChecked: ViewModifier {
   @Environment(\.isLessonStepChecked) private var isChecked
 
   func body(content: Content) -> some View {
-    content.foregroundStyle(isChecked ? Color.mutedForeground : .primary)
+    content.foregroundStyle(isChecked ? Color.mutedForeground : Color(.foreground))
   }
 }
 

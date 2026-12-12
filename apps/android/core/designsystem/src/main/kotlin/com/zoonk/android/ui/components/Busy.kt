@@ -20,6 +20,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
@@ -50,7 +51,9 @@ fun Modifier.busyClickable(
     onClick: () -> Unit,
 ): Modifier {
     val held = held(busy, enabled, focusableWhenDisabled)
-    return clickable(enabled = enabled || held, onClickLabel = onClickLabel, role = Role.Button) { if (!held) onClick() }.busy(held)
+    return clickable(enabled = enabled || held, onClickLabel = onClickLabel, role = Role.Button) { if (!held) onClick() }
+        .busy(held)
+        .rowOpacity(enabled, busy)
 }
 
 /**
@@ -75,7 +78,7 @@ fun Modifier.busyClickable(
         role = Role.Button,
         onLongClickLabel = onLongClickLabel,
         onLongClick = onLongClick?.let { { if (!held) it() } },
-    ) { if (!held) onClick() }.busy(held)
+    ) { if (!held) onClick() }.busy(held).rowOpacity(enabled, busy)
 }
 
 /**
@@ -93,6 +96,13 @@ fun BusyContent(
         if (busy) Spinner(Modifier.matchParentSize().wrapContentSize(unbounded = true).size(ButtonDefaults.IconSize))
     }
 }
+
+private const val DISABLED_ROW_ALPHA = 0.5f
+
+private fun Modifier.rowOpacity(
+    enabled: Boolean,
+    busy: Boolean,
+) = if (!enabled && !busy) alpha(DISABLED_ROW_ALPHA) else this
 
 internal fun held(
     busy: Boolean,
