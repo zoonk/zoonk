@@ -29,19 +29,19 @@
       "kind": "remote",
       "repository": "https://github.com/PostHog/posthog-ios",
       "version": {
-        "up-to-next-major-version": "4.2.9",
+        "up-to-next-major-version": "4.5.5",
       },
     }, {
       "kind": "remote",
       "repository": "https://github.com/getsentry/sentry-cocoa",
       "version": {
-        "up-to-next-major-version": "9.36.1",
+        "up-to-next-major-version": "9.37.0",
       },
     }, {
       "kind": "remote",
       "repository": "https://github.com/stasel/WebRTC",
       "version": {
-        "up-to-next-major-version": "158.0.0",
+        "up-to-next-major-version": "159.0.0",
       },
     }, {
       "kind": "local",
