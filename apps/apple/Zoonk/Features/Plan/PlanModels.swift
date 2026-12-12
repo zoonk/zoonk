@@ -350,6 +350,10 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     examExtraLabel(hasNotice: hasNotice ?? true, document: examDocument)
   }
 
+  var walkedPhases: [PlanPhase] {
+    phases.filter { $0.lessonsTotal > 0 || $0.checkpoint != nil }
+  }
+
   var nextChapter: PlanChapter? {
     phases.lazy.flatMap(\.chapters).first { $0.state == .current }
   }

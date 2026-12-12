@@ -40,12 +40,14 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.RevealStructure
-import com.zoonk.android.feature.goalcontent.hasSubjectPages
+import com.zoonk.android.feature.goalcontent.revealChapters
+import com.zoonk.android.feature.goalcontent.revealSubjects
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.WhileShown
+import com.zoonk.android.feature.plan.walkedPhases
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.SetStop
@@ -370,13 +372,13 @@ private fun FirstSetRows(
 @Composable
 private fun RevealPathRow(shown: RevealShown) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val count = pathCount(shown)
+    val count = pathCount(shown) ?: return
     ListRow(
         headline = { Text(stringResource(R.string.plan_your_path)) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = { open = true },
         leading = { MarkIcon(R.drawable.ic_map) },
-        meta = count?.let { { Text(it, style = MaterialTheme.zoonkType.data) } },
+        meta = { Text(count, style = MaterialTheme.zoonkType.data) },
     )
     if (open) {
         TitledSheet(stringResource(R.string.plan_your_path), onDismiss = { open = false }) {
@@ -388,12 +390,15 @@ private fun RevealPathRow(shown: RevealShown) {
 /** An exam's subjects, or the path's chapters. */
 @Composable
 private fun pathCount(shown: RevealShown): String? {
-    val syllabus = shown.syllabus?.takeIf { it.hasSubjectPages }
-    if (syllabus != null) {
-        val subjects = syllabus.subjects.size
+    val subjects =
+        shown.syllabus
+            ?.revealSubjects
+            .orEmpty()
+            .size
+    if (subjects > 0) {
         return pluralStringResource(R.plurals.onboarding_reveal_subjects, subjects, subjects)
     }
-    val chapters = shown.plan.phases.sumOf { phase -> phase.chapters.count { it.title.isNotEmpty() } }
+    val chapters = shown.plan.walkedPhases.sumOf { it.revealChapters.size }
     return chapters.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.onboarding_course_chapters, it, it) }
 }
 
@@ -439,7 +444,7 @@ internal fun RevealFailureLine(failure: RevealFailure) {
 /** The supporting pane: "Your path", with its own scroll and margins, as the setup's plan-so-far pane has. */
 @Composable
 internal fun RevealPathPane(shown: RevealShown) {
-    if (!shown.syllabusRead) return
+    if (!shown.syllabusRead || pathCount(shown) == null) return
     Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_your_path))
         RevealStructure(shown.plan, shown.syllabus)

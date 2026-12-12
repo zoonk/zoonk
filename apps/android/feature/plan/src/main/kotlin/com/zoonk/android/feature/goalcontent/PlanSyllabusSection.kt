@@ -2,25 +2,21 @@ package com.zoonk.android.feature.goalcontent
 
 import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -32,7 +28,6 @@ import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.layoutEnd
@@ -57,7 +52,8 @@ fun PlanSyllabusSection(
     val extraLabel = optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val questions = maxWidth >= QUESTIONS_FROM
+        val stackNote = maxWidth < 512.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val questions = maxWidth >= QUESTIONS_FROM && !stackNote
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
 
         Column {
@@ -80,6 +76,7 @@ fun PlanSyllabusSection(
                         subject = subject,
                         alsoIn = alsoInLine(syllabus.sharedExams, subject.sharedWith),
                         questions = questions,
+                        stackNote = stackNote,
                         barWidth = barWidth,
                         module = !exam,
                         onClick = { onOpenSubject(subject.key) },
@@ -105,6 +102,7 @@ private fun SubjectRow(
     subject: PathSyllabusSubject,
     alsoIn: String?,
     questions: Boolean,
+    stackNote: Boolean,
     barWidth: Dp,
     module: Boolean,
     onClick: () -> Unit,
@@ -114,7 +112,7 @@ private fun SubjectRow(
     val bar = if (notPlanned || subject.isExtra) null else subject.bar
     val share = bar?.share ?: subject.preparation
     val locale = currentLocale()
-    val progressText = if (subject.isExtra) "" else share?.let { formatProgressShare(it, locale) }.orEmpty()
+    val progressText = share?.takeUnless { subject.isExtra }?.let { formatProgressShare(it, locale) }
     val questionCount = subject.questions?.takeIf { it > 0 }?.toInt()
 
     val name: @Composable (Modifier) -> Unit = { nameModifier ->
@@ -128,29 +126,13 @@ private fun SubjectRow(
             }
         }
     }
-    val progress: @Composable (Modifier) -> Unit = { progressModifier ->
+    val note =
         when {
-            bar != null -> {
-                CoverageBar(studied = bar.studied, known = bar.known, modifier = progressModifier)
-            }
-
-            notPlanned -> {
-                val reason = planOutsideReason(subject.notPlannedReason?.value, module)
-                DashedTrack(progressModifier.semantics { contentDescription = reason })
-            }
-
-            else -> {
-                Text(
-                    lessonsDoneText(subject),
-                    progressModifier,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            notPlanned -> planOutsideReason(subject.notPlannedReason?.value, module)
+            subject.isExtra -> lessonsDoneText(subject)
+            else -> null
         }
-    }
 
-    // Main's one line a subject: its name, then its bar, so the bars sort the subjects by eye.
     ListRow(
         headline = {
             Row(horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP), verticalAlignment = Alignment.CenterVertically) {
@@ -165,31 +147,35 @@ private fun SubjectRow(
                         maxLines = 1,
                     )
                 }
-                progress(Modifier.width(barWidth))
+                if (bar != null) {
+                    CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.width(barWidth))
+                } else if (note != null && !stackNote) {
+                    val space = if (progressText == null) SHARE_WIDTH + 12.dp else 0.dp
+                    Text(
+                        note,
+                        Modifier.widthIn(min = barWidth + space, max = barWidth + space + 48.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         },
         onClick = onClick,
-        meta = {
-            Text(
-                text = progressText,
-                modifier = Modifier.widthIn(min = SHARE_WIDTH),
-                color = if (notPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                style = factsStyle(),
-                textAlign = layoutEnd(),
-            )
-        },
+        supporting = if (note != null && stackNote) ({ Text(note) }) else null,
+        meta =
+            progressText?.let {
+                {
+                    Text(
+                        text = it,
+                        modifier = Modifier.widthIn(min = SHARE_WIDTH),
+                        color = if (notPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                        style = factsStyle(),
+                        textAlign = layoutEnd(),
+                    )
+                }
+            },
     )
 }
-
-/** Main's track for a subject the plan leaves out: empty and dashed, as the phases the time can't reach are. */
-@Composable
-private fun DashedTrack(modifier: Modifier) {
-    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = DASHED_ALPHA)
-    Box(modifier.height(TRACK_HEIGHT).dashedBorder(1.dp, ink, CircleShape))
-}
-
-private const val DASHED_ALPHA = 0.35f
-private val TRACK_HEIGHT = 6.dp
 
 /** Optional study isn't on the exam, so its row counts the lessons done instead of a readiness share. */
 @Composable
