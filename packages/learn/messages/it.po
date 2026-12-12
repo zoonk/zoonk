@@ -5620,6 +5620,7 @@ msgid "Check that a microphone is connected and no other app is using it, or do 
 msgstr "Controlla che ci sia un microfono collegato e che nessun’altra app lo stia usando, oppure partecipa alla conversazione scrivendo."
 
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "LonDf3"
 msgid "We can't use your microphone"
 msgstr "Non riusciamo a usare il tuo microfono"
@@ -6816,11 +6817,6 @@ msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "Non abbiamo sentito tutta la frase. Riprova."
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "5wuUzr"
-msgid "We can't use your microphone, so skip this sentence."
-msgstr "Non possiamo usare il microfono, quindi salta questa frase."
-
 #. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "JpnnKo"
@@ -6857,11 +6853,6 @@ msgstr "Ascolta"
 msgctxt "BvZ66J"
 msgid "Slowly"
 msgstr "Lentamente"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "ZuxJ26"
-msgid "Hear the sentence again"
-msgstr "Ascolta di nuovo la frase"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"

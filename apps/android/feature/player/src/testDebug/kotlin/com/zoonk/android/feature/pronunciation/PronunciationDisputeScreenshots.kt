@@ -121,7 +121,7 @@ class PronunciationDisputeScreenshots {
         compose.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
-                    PronunciationRoundScreen(model.round!!, model, previewSpeech(), rememberAppNavigator(), buddy = null)
+                    PronunciationRoundScreen(model.round!!, model, previewSpeech(), rememberAppNavigator())
                 }
             }
         }
