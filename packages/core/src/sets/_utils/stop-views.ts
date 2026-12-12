@@ -163,10 +163,16 @@ async function loadSize({
   facts,
   goal,
   now,
+  readMockPaper,
   set,
-}: Pick<NextContext, "facts" | "goal" | "now"> & { set: ShownSet }): Promise<StopContext["size"]> {
+}: Pick<NextContext, "facts" | "goal" | "now" | "readMockPaper"> & { set: ShownSet }): Promise<
+  StopContext["size"]
+> {
   if (set.kind === "mock") {
-    const { minutes, number, questions } = await loadMockPaper({ goal });
+    const { minutes, number, questions } = await (readMockPaper
+      ? readMockPaper()
+      : loadMockPaper({ goal }));
+
     return { minutes, number, questions: questions || null };
   }
 
@@ -195,12 +201,13 @@ export async function toStopViews({
   facts,
   goal,
   now,
+  readMockPaper,
   set,
 }: NextContext & { set: ShownSet }): Promise<GoalStop[]> {
   const [lessons, blocks, size, holds] = await Promise.all([
     loadLessons({ client, lessonIds: set.stops.flatMap((stop) => stop.lessonId ?? []) }),
     loadStopBlocks({ client, goal, set }),
-    loadSize({ facts, goal, now, set }),
+    loadSize({ facts, goal, now, readMockPaper, set }),
     loadLessonHolds({
       client,
       goal,

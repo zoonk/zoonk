@@ -1,12 +1,15 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
-import { loadListeningExam } from "../../exams/listening/listening-exam";
+import { type ExamPicks } from "../../exams/choices/exam-choices";
+import { toListeningExam } from "../../exams/listening/listening-exam";
 import { countFinishedMocksBefore } from "../../exams/mocks/_utils/mock-number";
+import { readMockSpeakingFormat } from "../../exams/mocks/_utils/mock-speaking-format";
+import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
 import { getFullDayOption } from "../../exams/mocks/mock-day-options";
 import { countOptionQuestions } from "../../exams/mocks/mock-option-size";
 import { getMockDays } from "../../exams/mocks/mock-plan";
-import { findExamSpeakingSetup } from "../../language/exam-speaking/_utils/exam-speaking-setup";
-import { loadExamStructure } from "../../sessions/_utils/exam-structure";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
+import { loadExamFacts } from "../../sessions/_utils/exam-structure";
 import { type BlockCheckpoint } from "../../sessions/block-payload";
 
 type MockIdentity = NonNullable<BlockCheckpoint["mockIdentity"]>;
@@ -14,23 +17,25 @@ type MockIdentity = NonNullable<BlockCheckpoint["mockIdentity"]>;
 /** A mock stop is always the exam's whole real paper, on the exam day its turn falls on. */
 export async function loadMockPaper({
   goal,
+  known,
 }: {
   goal: Goal;
+  known?: { blueprint: Promise<LearnerExamBlueprint | null>; picks: ExamPicks };
 }): Promise<{ identity: MockIdentity; minutes: number; number: number; questions: number }> {
-  const [structure, finished] = await Promise.all([
-    loadExamStructure(goal, { includePendingWriting: true }),
+  const [facts, finished] = await Promise.all([
+    loadExamFacts(goal, known),
     countFinishedMocksBefore({ goalId: goal.id }),
   ]);
 
+  const blueprint = facts?.blueprint ?? null;
+  const structure = facts ? readMockStructure({ ...facts, includePendingWriting: true }) : null;
   const sections = structure?.mock?.sections ?? [];
 
-  const [listening, speaking] = await Promise.all([
-    sections.some(({ kind }) => kind === "listening") ? loadListeningExam(goal.id) : null,
-    sections.some(({ kind }) => kind === "speaking")
-      ? findExamSpeakingSetup({ goalId: goal.id, userId: goal.userId })
-      : null,
-  ]);
+  const listening = sections.some(({ kind }) => kind === "listening")
+    ? toListeningExam({ ...goal, examBlueprint: blueprint })
+    : null;
 
+  const speaking = await readMockSpeakingFormat({ blueprint, goal, structure });
   const days = getMockDays(structure);
 
   const paper = getFullDayOption({

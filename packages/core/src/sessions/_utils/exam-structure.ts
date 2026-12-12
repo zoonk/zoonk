@@ -10,21 +10,18 @@ import {
   loadLearnerBlueprint,
 } from "../../library/exams/words/learner-exam";
 
-/** Includes only chosen exam options. */
-export async function loadExamStructure(
-  goal: Pick<Goal, "examBlueprintId" | "id" | "language">,
-  {
-    blueprint: knownBlueprint,
-    includePendingWriting,
-    picks: knownPicks,
-    tx = prisma,
-  }: {
-    blueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>;
-    includePendingWriting?: boolean;
-    picks?: ExamPicks;
-    tx?: TransactionClient;
-  } = {},
-): Promise<ExamStructure | null> {
+type ExamGoal = Pick<Goal, "examBlueprintId" | "id" | "language">;
+
+type ExamInputs = {
+  blueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>;
+  picks?: ExamPicks;
+  tx?: TransactionClient;
+};
+
+export async function loadExamFacts(
+  goal: ExamGoal,
+  { blueprint: knownBlueprint, picks: knownPicks, tx = prisma }: ExamInputs = {},
+) {
   if (!goal.examBlueprintId) {
     return null;
   }
@@ -40,5 +37,14 @@ export async function loadExamStructure(
     () => knownPicks ?? loadExamPicks(goal.id, tx),
   );
 
-  return blueprint ? readMockStructure({ blueprint, includePendingWriting, picks }) : null;
+  return blueprint ? { blueprint, picks } : null;
+}
+
+/** Includes only chosen exam options. */
+export async function loadExamStructure(
+  goal: ExamGoal,
+  inputs?: ExamInputs,
+): Promise<ExamStructure | null> {
+  const facts = await loadExamFacts(goal, inputs);
+  return facts ? readMockStructure(facts) : null;
 }

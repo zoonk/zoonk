@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { loadListeningExam } from "../../listening/listening-exam";
+import { type ListeningExam } from "../../listening/listening-exam";
 import { type ListeningPart } from "../../listening/listening-parts";
 import { pickListeningSets } from "../../listening/pick-listening-sets";
 import { type MockFormat, getItemFormatKey } from "../mock-format-mix";
@@ -14,23 +14,21 @@ export type MockListening = {
 
 export async function loadListeningCandidates({
   client = prisma,
+  exam,
   exclude,
-  goalId,
   mix,
   now,
   reuse,
   userId,
 }: {
   client?: TransactionClient;
+  exam: ListeningExam | null;
   exclude?: readonly string[];
-  goalId: string;
   now?: Date;
   mix: readonly MockFormat[];
   reuse?: boolean;
   userId: string;
 }): Promise<MockListening> {
-  const exam = await loadListeningExam(goalId, client);
-
   if (!exam) {
     return { missingParts: [], recordings: new Map(), unvoiced: new Set() };
   }
