@@ -8,7 +8,7 @@ import {
 } from "../../../library/quality/_test-utils/data-tables";
 import { drawWrittenVisual } from "../../../library/quality/_utils/drawn-visuals";
 import { type Json, toJson } from "../_utils/resolved-change";
-import { screenContentProblem } from "./screen-content";
+import { redrawTableReads, screenContentProblem } from "./screen-content";
 
 const tables = [censoLiteracyTable()];
 const visual = drawWrittenVisual({ tables, visual: regionLiteracyChart() }).visual;
@@ -108,5 +108,44 @@ describe(screenContentProblem, () => {
     expect(
       screenContentProblem({ before: content, content: edited, kind: "explanation", tables }),
     ).toContain("differ from what table");
+  });
+});
+
+describe(redrawTableReads, () => {
+  const page = "00000000-0000-4000-8000-000000000000";
+  const later = "99999999-9999-4999-8999-999999999999";
+  const table = censoLiteracyTable();
+  const chart = explanation(visual);
+
+  const olderChart = explanation({
+    ...visual,
+    drawnFrom: { observations: [], sourceHash: "old", table: table.id },
+  });
+
+  it("keeps a cited screen's citation once it first draws from a table", () => {
+    expect(
+      redrawTableReads({ after: [chart], before: [], citedSourceId: page, reads: [], tables }),
+    ).toStrictEqual([
+      { contentHash: null, sourceId: page },
+      { contentHash: table.sourceHash, sourceId: table.sourceId },
+    ]);
+  });
+
+  it("reads a table at any version when the screen and a variant draw different ones", () => {
+    expect(
+      redrawTableReads({
+        after: [olderChart, chart],
+        before: [olderChart, olderChart],
+        citedSourceId: null,
+        reads: [
+          { contentHash: "old", sourceId: table.sourceId },
+          { contentHash: "x", sourceId: later },
+        ],
+        tables,
+      }),
+    ).toStrictEqual([
+      { contentHash: null, sourceId: table.sourceId },
+      { contentHash: "x", sourceId: later },
+    ]);
   });
 });

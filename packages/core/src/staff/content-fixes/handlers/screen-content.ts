@@ -11,7 +11,7 @@ import { getChallengeEditableTexts } from "../../../library/challenges/challenge
 import { checkDrawnVisual } from "../../../library/quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../../../library/quality/_utils/source-credit";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
-import { type SourceRead, toSourceVersions } from "../../../library/sources/content-review-flags";
+import { type SourceRead } from "../../../library/sources/content-review-flags";
 import {
   describeContentIssues,
   safeParseStepContent,
@@ -56,27 +56,49 @@ function drawnTableSources({
 
 /**
  * What a screen reads once its contents (its own and its variants') change from `before` to
- * `after`: the version of each table `after` draws from replaces every read of a table either one
- * draws from, and its other reads stay.
+ * `after`: each table `after` draws from replaces every read of a table either one draws from,
+ * read at its drawn version (any version, when the contents draw it at more than one), and its
+ * other reads stay, in the order a lesson snapshot loads them. A screen with no reads is read from
+ * its citation, so that read is kept once a table read joins it.
  */
 export function redrawTableReads({
   after,
   before,
+  citedSourceId,
   reads,
   tables,
 }: {
   after: readonly unknown[];
   before: readonly unknown[];
+  citedSourceId: string | null;
   reads: readonly SourceRead[];
   tables: DataTables;
 }): SourceRead[] {
-  const drawn = drawnTableSources({ contents: after, tables });
-
-  const redrawn = new Set(
-    [...drawnTableSources({ contents: before, tables }), ...drawn].map(({ sourceId }) => sourceId),
+  const drawn = Map.groupBy(
+    drawnTableSources({ contents: after, tables }),
+    (read) => read.sourceId,
   );
 
-  return [...reads.filter(({ sourceId }) => !redrawn.has(sourceId)), ...toSourceVersions(drawn)];
+  const redrawn = new Set([
+    ...drawnTableSources({ contents: before, tables }).map(({ sourceId }) => sourceId),
+    ...drawn.keys(),
+  ]);
+
+  const cited =
+    reads.length === 0 && drawn.size > 0 && citedSourceId
+      ? [{ contentHash: null, sourceId: citedSourceId }]
+      : reads;
+
+  return [
+    ...cited.filter(({ sourceId }) => !redrawn.has(sourceId)),
+    ...[...drawn].map(([sourceId, versions]) => ({
+      contentHash:
+        new Set(versions.map((read) => read.sourceHash)).size === 1
+          ? (versions[0]?.sourceHash ?? null)
+          : null,
+      sourceId,
+    })),
+  ].toSorted((a, b) => a.sourceId.localeCompare(b.sourceId));
 }
 
 function screenSourceCredit({

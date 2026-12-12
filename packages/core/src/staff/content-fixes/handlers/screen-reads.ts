@@ -14,6 +14,7 @@ export async function redrawScreenReads(
       content: true,
       id: true,
       lessonId: true,
+      sourceId: true,
       sources: { select: { contentHash: true, sourceId: true } },
       variants: { select: { content: true, id: true } },
     },
@@ -25,6 +26,7 @@ export async function redrawScreenReads(
   const reads = redrawTableReads({
     after: rows.map((row) => (row.id === changed.id ? changed.content : row.content)),
     before: rows.map(({ content }) => content),
+    citedSourceId: step.sourceId,
     reads: step.sources,
     tables: await loadLessonDataTables(step.lessonId, tx),
   });

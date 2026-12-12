@@ -222,6 +222,7 @@ export function buildScreens({
     screen.sources = redrawTableReads({
       after: [screen.content, ...screen.variants.map(({ content }) => content)],
       before: [base.content, ...base.variants.map(({ content }) => content)],
+      citedSourceId: screen.sourceId,
       reads: base.sources,
       tables: lesson.tables,
     });
