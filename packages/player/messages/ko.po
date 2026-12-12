@@ -4212,6 +4212,11 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "물어보기"
 
+#: src/questions/tutor-dock.tsx
+msgctxt "3bqnOB"
+msgid "{name} can explain this another way."
+msgstr "{name}에게 다른 방식의 설명을 들을 수 있어요."
+
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"
 msgid "Open this link?"

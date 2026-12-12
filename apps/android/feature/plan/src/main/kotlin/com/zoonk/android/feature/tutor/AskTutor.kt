@@ -69,7 +69,7 @@ fun TutorAskButton(
     val identity = tutorIdentity(summary.value)
     val name = identity.askText()
     val label = askLabel(scope, identity)
-    val badge = if (nudged) stringResource(R.string.tutor_suggest_simpler) else null
+    val badge = if (nudged) stringResource(R.string.tutor_offer_simpler, identity.name) else null
 
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),

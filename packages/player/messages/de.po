@@ -4212,6 +4212,11 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Frage stellen"
 
+#: src/questions/tutor-dock.tsx
+msgctxt "3bqnOB"
+msgid "{name} can explain this another way."
+msgstr "{name} kann es dir auch anders erklären."
+
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"
 msgid "Open this link?"

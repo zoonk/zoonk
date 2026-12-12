@@ -15,7 +15,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
 import { AskTutorFace } from "./ask-tutor-face";
 import { QuestionComposer } from "./lesson-question-composer";
@@ -266,11 +266,12 @@ export function TutorConversationLink({ fallback = null }: { fallback?: React.Re
  * One size in every state, so a miss never resizes the main action beside it. On a phone it's the
  * buddy's face alone, leaving the row's room to the main action. `offer` is what the buddy opens
  * ready to answer: another way to explain an idea the learner keeps missing. The button shows it
- * has that until it's opened: the face glances once, a dot stays on its corner and its name says so.
+ * has that until it's opened: the face glances once, a dot stays on its corner and its description says so.
  */
 export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
   const t = useExtracted();
   const buddy = useTutorBuddy();
+  const descriptionId = useId();
 
   if (!buddy) {
     return null;
@@ -293,7 +294,7 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
   return (
     <Tooltip>
       <TooltipTrigger
-        aria-description={offers ? label : undefined}
+        aria-describedby={descriptionId}
         onClick={() => buddy.open(offer)}
         render={
           <Button
@@ -306,10 +307,7 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
         }
       >
         <AskTutorFace identity={buddy.identity} offers={offers} />
-        <span className="max-lg:hidden">
-          {t("Ask")}
-          <span className="sr-only"> {name}</span>
-        </span>
+        <span className="max-lg:hidden">{t("Ask")}</span>
         <span className="sr-only lg:hidden">{ask}</span>
         {offers && (
           <span
@@ -319,6 +317,13 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
           />
         )}
       </TooltipTrigger>
+      <span className="sr-only" id={descriptionId}>
+        {offers ? (
+          t("{name} can explain this another way.", { name })
+        ) : (
+          <span className="max-lg:hidden">{name}</span>
+        )}
+      </span>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );

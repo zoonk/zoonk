@@ -3824,7 +3824,7 @@ msgstr "Deneme sınavı {number}"
 #: src/questions/test-out-run.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} {total, number} sorudan cevaplandı"
+msgstr "{answered, number} / {total, number} cevaplandı"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -11355,7 +11355,7 @@ msgstr "Belleği aç"
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "IwTRj9"
 msgid "{answered, number} <rest>of {total, number} answered</rest>"
-msgstr "{answered, number} <rest>{total, number} sorudan cevaplandı</rest>"
+msgstr "{answered, number} <rest>/ {total, number} cevaplandı</rest>"
 
 #: src/profile-questions/profile-body-parts.ts
 msgctxt "Tc5eNs"

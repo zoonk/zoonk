@@ -27,8 +27,6 @@ export function AskTutorButton({
   const t = useExtracted();
   const name = t("Ask {name}", { name: identity.name });
 
-  const label = [name, about].join(" ");
-
   if (size === "task") {
     return (
       <Button
@@ -36,7 +34,7 @@ export function AskTutorButton({
         onFocus={onIntent}
         onPointerDown={onIntent}
         onPointerEnter={onIntent}
-        aria-label={label}
+        aria-description={about}
         className={TASK_ASK_CLASS}
         onClick={onClick}
         size="xl"
@@ -44,7 +42,7 @@ export function AskTutorButton({
         variant="outline"
       >
         <AskTutorFace identity={identity} />
-        <span className="truncate max-lg:hidden">{name}</span>
+        <span className="truncate max-lg:sr-only">{name}</span>
       </Button>
     );
   }
@@ -55,7 +53,7 @@ export function AskTutorButton({
       onFocus={onIntent}
       onPointerDown={onIntent}
       onPointerEnter={onIntent}
-      aria-label={label}
+      aria-description={about}
       className="pl-1.5"
       onClick={onClick}
       size={size}
