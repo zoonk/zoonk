@@ -156,15 +156,25 @@ struct NumberLineCanvas: View {
     .chartOverlay { proxy in
       GeometryReader { geometry in
         if let plot = proxy.plotFrame.map({ geometry[$0] }) {
-          let drag = DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-            .onChanged { drag in place(proxy.value(atX: drag.location.x - plot.minX)) }
-
           Rectangle()
             .fill(.clear)
             .contentShape(.rect)
             .frame(width: plot.width, height: 44)
             .position(x: plot.midX, y: plot.maxY)
-            .gesture(drag, isEnabled: !isChecked)
+            .gesture(
+              SpatialTapGesture(coordinateSpace: .named(ChartsPlot.space)).onEnded { tap in
+                place(proxy.value(atX: tap.location.x - plot.minX))
+              },
+              isEnabled: !isChecked
+            )
+            .simultaneousGesture(
+              DragGesture(coordinateSpace: .named(ChartsPlot.space))
+                .onChanged { drag in
+                  guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
+                  place(proxy.value(atX: drag.location.x - plot.minX))
+                },
+              isEnabled: !isChecked
+            )
             .accessibilityHidden(true)
 
           ChartsHandle(tint: .vizAccent, isEnabled: !isChecked)
@@ -175,7 +185,11 @@ struct NumberLineCanvas: View {
             ) { steps in
               place(position + Double(steps) * fields.step)
             }
-            .gesture(drag, isEnabled: !isChecked)
+            .gesture(
+              DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
+                .onChanged { drag in place(proxy.value(atX: drag.location.x - plot.minX)) },
+              isEnabled: !isChecked
+            )
             .position(x: plot.minX + (proxy.position(forX: position) ?? 0), y: plot.maxY)
         }
       }
