@@ -14,6 +14,7 @@ import com.zoonk.api.models.QualifyingPart
 fun subjectScore(
     share: Double?,
     qualifyingParts: List<QualifyingPart>?,
+    group: String? = null,
 ): List<String> {
     if (!qualifyingParts.isNullOrEmpty()) {
         val parts =
@@ -25,7 +26,7 @@ fun subjectScore(
                         PointsMinimum.Unit.POINTS -> minimumLine(minimum.value, false, part.max)
                         else -> stringResource(R.string.goalcontent_pass_required)
                     }
-                factsLine(part.name, line)
+                factsLine(part.name.takeUnless { it == group }, line)
             }
         return parts + stringResource(R.string.mock_result_qualifying)
     }

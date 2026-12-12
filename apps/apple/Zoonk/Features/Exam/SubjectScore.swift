@@ -1,6 +1,8 @@
 import Foundation
 
-func subjectScore(share: Double?, qualifyingParts: [QualifyingPart]?) -> [String] {
+func subjectScore(share: Double?, qualifyingParts: [QualifyingPart]?, group: String? = nil)
+  -> [String]
+{
   if let qualifyingParts, !qualifyingParts.isEmpty {
     let requirements = qualifyingParts.map { part in
       let minimum =
@@ -8,7 +10,7 @@ func subjectScore(share: Double?, qualifyingParts: [QualifyingPart]?) -> [String
         ?? String(
           localized: "Pass required", table: "Exam",
           comment: "A qualifying part without a stated minimum")
-      return [part.name, minimum].joinedFacts()
+      return part.name == group ? minimum : [part.name, minimum].joinedFacts()
     }
     return requirements + [
       String(

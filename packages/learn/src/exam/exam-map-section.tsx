@@ -55,7 +55,7 @@ function TopicRow({ showFrequency, topic }: { showFrequency: boolean; topic: Top
 }
 
 function SubjectScore({ subject }: { subject: Subject }) {
-  const score = useSubjectScore()(subject);
+  const score = useSubjectScore()(subject, subject.group);
 
   return score.length > 0 ? (
     <ListRowDescription>

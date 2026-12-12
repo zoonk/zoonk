@@ -971,7 +971,8 @@ private struct ExamMapSubjectRow: View {
       } label: {
         VStack(alignment: .leading, spacing: 4) {
           Text(subject.name)
-          let score = subjectScore(share: subject.share, qualifyingParts: subject.qualifyingParts)
+          let score = subjectScore(
+            share: subject.share, qualifyingParts: subject.qualifyingParts, group: subject.group)
           if !score.isEmpty {
             FactSegments(score)
               .typeStyle(.note)

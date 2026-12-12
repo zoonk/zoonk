@@ -79,7 +79,7 @@ private fun SubjectRow(
     hasFrequency: Boolean,
 ) {
     var expanded by rememberSaveable(subject.name) { mutableStateOf(false) }
-    val score = subjectScore(subject.share, subject.qualifyingParts)
+    val score = subjectScore(subject.share, subject.qualifyingParts, subject.group)
     val questions = subject.questions?.toInt()
     val frequent = showFrequency && subject.frequency == ExamMapSubjectsInner.Frequency.HIGH
 

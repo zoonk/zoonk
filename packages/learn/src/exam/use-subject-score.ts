@@ -42,15 +42,16 @@ export function useSubjectScore() {
   const format = useFormatter();
   const minimumLine = useMinimumLine();
 
-  return ({
-    qualifyingParts,
-    share,
-  }: Pick<SyllabusSubject, "qualifyingParts" | "share">): string[] => {
+  return (
+    { qualifyingParts, share }: Pick<SyllabusSubject, "qualifyingParts" | "share">,
+    group?: string | null,
+  ): string[] => {
     if (qualifyingParts?.length) {
       return [
-        ...qualifyingParts.map((part) =>
-          [part.name, minimumLine(part) ?? t("Pass required")].join(FACT_SEPARATOR),
-        ),
+        ...qualifyingParts.map((part) => {
+          const requirement = minimumLine(part) ?? t("Pass required");
+          return part.name === group ? requirement : [part.name, requirement].join(FACT_SEPARATOR);
+        }),
         t("Doesn't count toward the total"),
       ];
     }
