@@ -3,9 +3,22 @@ import { TIME_ZONE_COOKIE } from "@zoonk/utils/time-zone";
 
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 
-/** Written again when a tab comes back in another zone, as after a flight. */
-const SCRIPT = `(()=>{const w=()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;const c=${JSON.stringify(`${TIME_ZONE_COOKIE}=`)}+z;if(z&&!document.cookie.split("; ").includes(c))document.cookie=c+";path=/;max-age=${ONE_YEAR_SECONDS};samesite=lax"+(location.protocol==="https:"?";secure":"")};w();document.addEventListener("visibilitychange",w)})()`;
+/** A direct visit can still have the zone from before a flight. Correct it before showing a dated page. */
+export function TimeZoneCookieScript({ refreshPaths }: { refreshPaths?: string[] }) {
+  const paths = JSON.stringify(refreshPaths ?? []).replaceAll("<", String.raw`\u003c`);
 
-export function TimeZoneCookieScript() {
-  return <InlineScript script={SCRIPT} />;
+  const script = `(()=>{
+    const write=()=>{
+      const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const cookie=${JSON.stringify(`${TIME_ZONE_COOKIE}=`)}+zone;
+      const current=()=>document.cookie.split("; ").includes(cookie);
+      if(!zone||current())return false;
+      document.cookie=cookie+";path=/;max-age=${ONE_YEAR_SECONDS};samesite=lax"+(location.protocol==="https:"?";secure":"");
+      return current();
+    };
+    if(write()&&${paths}.some(path=>location.pathname.endsWith(path)))location.reload();
+    document.addEventListener("visibilitychange",write);
+  })()`;
+
+  return <InlineScript script={script} />;
 }

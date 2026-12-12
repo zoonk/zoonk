@@ -15,7 +15,6 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
-import { useFollowTimeZone } from "@/lib/goals/use-follow-time-zone";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { getMenu } from "@/lib/menu";
@@ -200,8 +199,6 @@ export function TodayClient({
   const missionLinks = useMissionLinks({ goalId, openStop: taps.startStop });
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
-
-  useFollowTimeZone(goalId);
 
   useReportTabMissions({
     day: { goalId, localDate: today.week.today },

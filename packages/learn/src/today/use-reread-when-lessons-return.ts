@@ -37,11 +37,21 @@ export function useRereadWhenLessonsReturn({
   today,
 }: {
   reread: () => void;
-  today: Pick<GoalTodayView, "allowance">;
+  today: Pick<GoalTodayView, "allowance" | "dayEndsAt">;
 }) {
   const returnsAt = getReturnsAt(today);
   const returned = useOpeningDay(returnsAt) === "open";
   const readAgain = useEffectEvent(reread);
+  const { dayEndsAt } = today;
+
+  useEffect(() => {
+    if (!dayEndsAt) {
+      return;
+    }
+
+    const timer = setTimeout(readAgain, Math.max(0, dayEndsAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [dayEndsAt]);
 
   // Once per moment: a read that still names the same moment doesn't ask again.
   useEffect(() => {

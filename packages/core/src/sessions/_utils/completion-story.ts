@@ -193,10 +193,12 @@ export async function keepBlockStory({
 export async function withLiveAwards({
   completedAt,
   story,
+  timeZone,
   userId,
 }: {
   completedAt: Date | null;
   story: CompletionStory;
+  timeZone: string;
   userId: string;
 }): Promise<CompletionStory> {
   const earnedMilestone = story.beats.find((beat) => beat.kind === "milestone");
@@ -225,7 +227,7 @@ export async function withLiveAwards({
         userId,
       },
     }),
-    findLiveWeek({ completedAt, story, userId }),
+    findLiveWeek({ completedAt, story, timeZone, userId }),
   ]);
 
   const saved = story.beats.filter((beat) => !LIVE_KINDS.has(beat.kind));

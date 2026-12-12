@@ -13,7 +13,10 @@ export const skipStopBodySchema = z
   .object({
     setId: uuidSchema().meta({ description: "The `id` of the set the stop was read with" }),
     stopKey: z.string().min(1).meta({ description: "The stop's `key`" }),
-    timeZone: answerTimeZoneSchema,
+    timeZone: answerTimeZoneSchema.meta({
+      description:
+        "The device's IANA time zone. Starting a stop saves it unless study has already started in the goal's day.",
+    }),
   })
   .strict()
   .meta({ id: "GoalStopSkipInput" });

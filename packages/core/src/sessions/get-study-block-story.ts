@@ -86,7 +86,12 @@ export async function getStudyBlockStory(input: { blockId: string; sessionId: st
   return {
     status: "ready" as const,
     story: await inLearnerScript(
-      await withLiveAwards({ completedAt: block.completedAt, story: settled, userId }),
+      await withLiveAwards({
+        completedAt: block.completedAt,
+        story: settled,
+        timeZone: getAnswerTimeZone({ goal: owned.session.goal }),
+        userId,
+      }),
       { language: getGoalContentLanguage(owned.session.goal), userId },
     ),
   };

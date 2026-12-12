@@ -24745,10 +24745,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA time zone, used for a goal that has no saved time zone.",
+              "description": "The device's IANA time zone. Today previews this zone until study has started in the saved day.",
               "type": "string"
             },
-            "description": "The device's IANA time zone, used for a goal that has no saved time zone."
+            "description": "The device's IANA time zone. Today previews this zone until study has started in the saved day."
           }
         ],
         "responses": {
@@ -27400,7 +27400,7 @@
             "description": "The stop's `key`"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone. Starting a stop saves it unless study has already started in the goal's day.",
             "type": "string"
           }
         },
@@ -27425,7 +27425,7 @@
             "description": "The stop's `key`"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone. Starting a stop saves it unless study has already started in the goal's day.",
             "type": "string"
           },
           "afterWriting": {
@@ -52916,7 +52916,7 @@
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                "description": "That goal's learner-local study day, the night before's while it carries over"
+                "description": "The current calendar date in the goal's time zone"
               },
               "missions": {
                 "type": "array",
@@ -59935,6 +59935,12 @@
       "Today": {
         "type": "object",
         "properties": {
+          "dayEndsAt": {
+            "description": "The start of the next study day, in milliseconds since the epoch",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "examChoice": {
             "nullable": true,
             "description": "One of the exam's choices the learner hasn't picked yet, such as ENEM's foreign language: the plan studies none of its options before. Null when every choice is picked or the exam has none",

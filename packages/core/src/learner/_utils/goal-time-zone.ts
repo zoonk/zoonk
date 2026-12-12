@@ -4,7 +4,7 @@ import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "./owned-goal";
 
-type StudyReader = Pick<TransactionClient, "attempt" | "studySessionBlock">;
+type StudyReader = Pick<TransactionClient, "attempt" | "studySessionBlock" | "dailyProgress">;
 
 async function hasStudiedOn({
   client = prisma,
@@ -26,6 +26,15 @@ async function hasStudiedOn({
     return true;
   }
 
+  const finished = await client.dailyProgress.findUnique({
+    select: { lessonsCompleted: true },
+    where: { userDate: { date: day, userId } },
+  });
+
+  if (finished?.lessonsCompleted) {
+    return true;
+  }
+
   const block = await client.studySessionBlock.findFirst({
     select: { id: true },
     where: { session: { goalId, localDate: day, userId }, startedAt: { not: null } },
@@ -34,28 +43,31 @@ async function hasStudiedOn({
   return block !== null;
 }
 
-/** Caller must hold the learner's lock and guard its update against the zone read here. */
-export async function canMoveGoalTimeZone({
+/** A device can move the goal until the learner starts work in its saved day. */
+export async function studyGoalAt({
   client,
   goal,
   now,
   timeZone,
 }: {
   client?: StudyReader;
-  goal: Pick<Goal, "id" | "timezone" | "userId">;
+  goal: Goal;
   now: Date;
-  timeZone: string | null | undefined;
-}): Promise<boolean> {
-  if (!timeZone || !isValidTimeZone(timeZone) || timeZone === goal.timezone) {
-    return false;
+  timeZone?: string;
+}): Promise<Goal> {
+  if (!timeZone || timeZone === goal.timezone || !isValidTimeZone(timeZone)) {
+    return goal;
   }
 
-  if (!goal.timezone || !isValidTimeZone(goal.timezone)) {
-    return true;
+  if (goal.timezone && isValidTimeZone(goal.timezone)) {
+    const day = getDateInTimeZone({ date: now, timeZone: goal.timezone });
+
+    if (await hasStudiedOn({ client, day, goalId: goal.id, userId: goal.userId })) {
+      return goal;
+    }
   }
 
-  const day = getDateInTimeZone({ date: now, timeZone: getAnswerTimeZone({ goal }) });
-  return !(await hasStudiedOn({ client, day, goalId: goal.id, userId: goal.userId }));
+  return { ...goal, timezone: timeZone };
 }
 
 /** Uses the active goal's stored zone, then the request's zone, then UTC. */

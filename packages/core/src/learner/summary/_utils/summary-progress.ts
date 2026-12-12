@@ -1,11 +1,11 @@
 import { type Subscription, type UserLearningProfile } from "@zoonk/db";
 import { calculateBeltLevel } from "@zoonk/utils/belt-level";
-import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getUsageResets } from "../../../entitlements/_utils/usage-periods";
 import { resolveProfileBuddy } from "../../../profile/default-buddy";
 import { projectPersistedEnergy } from "../../../progress/energy";
 import { hasUserLearningProgress } from "../../../progress/user-progress";
+import { getNextMidnight } from "../../_utils/local-time";
 import { type LearnerSummary } from "../learner-summary-contract";
 import { type LearnerFacts, type StudyDay } from "./load-learner-facts";
 
@@ -61,10 +61,6 @@ function getSubscriptionChanges(subscription: Subscription | null): Date[] {
   return [subscription.trialEnd, subscription.periodEnd, subscription.cancelAt].filter(
     (date): date is Date => date !== null,
   );
-}
-
-function getNextMidnight({ localDate, timeZone }: { localDate: Date; timeZone: string }): Date {
-  return getStartOfLocalDay({ localDate: new Date(localDate.getTime() + MS_PER_DAY), timeZone });
 }
 
 export function getNextChangeAt({

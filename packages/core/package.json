@@ -243,7 +243,6 @@
     "./language/reading-script/set-reading-script": "./src/language/reading-script/set-reading-script.ts",
     "./learner/contract": "./src/learner/contract.ts",
     "./learner/facts/request-instant": "./src/learner/facts/request-instant.ts",
-    "./learner/follow-goal-time-zone": "./src/learner/follow-goal-time-zone.ts",
     "./learner/get-owned-goal": "./src/learner/get-owned-goal.ts",
     "./learner/list-current-user-skills": "./src/learner/list-current-user-skills.ts",
     "./learner/placement/answer-placement-question": "./src/learner/placement/answer-placement-question.ts",

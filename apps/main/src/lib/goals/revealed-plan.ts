@@ -1,4 +1,5 @@
 import "server-only";
+import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
@@ -31,7 +32,7 @@ function toRevealedSubjects({
 export async function readRevealedPlan(goalId: string): Promise<RevealedPlan | null> {
   const [path, next, syllabus] = await Promise.all([
     getGoalPath(goalId),
-    getGoalNext({ goalId }),
+    getStudyTimeZone().then((timeZone) => getGoalNext({ goalId, timeZone })),
     getPathSyllabusView({ goalId }),
   ]);
 

@@ -5,6 +5,7 @@ import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
+import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
 import { LESSON_LIMIT_PARAM, readLessonLimitParam } from "@/lib/session/lesson-limit-param";
@@ -238,7 +239,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
     return null;
   }
 
-  const result = await getGoalNext({ goalId });
+  const result = await getGoalNext({ goalId, timeZone: await getStudyTimeZone() });
   const next = result.status === "ready" ? result.next : null;
   const named = findNamedBlock({ next, search });
   const block = named ? await getStudyBlock(named) : null;
