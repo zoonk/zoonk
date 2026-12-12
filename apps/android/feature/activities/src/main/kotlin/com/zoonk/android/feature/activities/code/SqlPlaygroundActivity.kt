@@ -76,6 +76,7 @@ import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.fractionDigitsFor
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -88,6 +89,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
+import java.math.RoundingMode
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSqlPlaygroundValue as SqlPlaygroundContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFields as SqlFields
 
@@ -338,10 +340,9 @@ private fun cellText(
                 formatNumber(
                     it,
                     currentLocale(),
-                    digits ?: MAX_DECIMALS,
+                    digits ?: sqlPrecision(it),
                     grouping = false,
-                    minimumFractionDigits =
-                        digits ?: 0,
+                    minimumFractionDigits = digits ?: 0,
                 )
             }
                 ?: cell.content
@@ -449,9 +450,10 @@ private fun SqlRows.columnDigits(column: Int): Int? {
     return values.maxOfOrNull {
         it.content
             .toBigDecimal()
+            .setScale(sqlPrecision(it.content.toDouble()), RoundingMode.HALF_UP)
             .stripTrailingZeros()
             .scale()
-            .coerceIn(0, MAX_DECIMALS)
+            .coerceAtLeast(0)
     }
 }
 
@@ -563,4 +565,4 @@ private fun SqlReview(
 
 private val CELL_PADDING = 14.dp
 
-private const val MAX_DECIMALS = 20
+private fun sqlPrecision(value: Double): Int = maxOf(3, fractionDigitsFor(value))

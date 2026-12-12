@@ -468,13 +468,12 @@ private struct SQLRowsTable: View {
     return Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
         ForEach(Array(columns.enumerated()), id: \.offset) { index, column in
-          Text(verbatim: column)
-            .fixedSize()
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .gridColumnAlignment(digits[index] != nil ? .trailing : .leading)
+          SQLCellLayout {
+            Text(verbatim: column).typeStyle(.data).foregroundStyle(.mutedForeground)
+          }
+          .padding(.horizontal, 12)
+          .padding(.vertical, 6)
+          .gridColumnAlignment(digits[index] != nil ? .trailing : .leading)
         }
       }
       .anchorPreference(key: SQLRowBounds.self, value: .bounds) { [-1: [$0]] }
@@ -487,10 +486,11 @@ private struct SQLRowsTable: View {
 
         GridRow {
           ForEach(Array(row.enumerated()), id: \.offset) { column, value in
-            SQLCell(value: value, digits: digits.indices.contains(column) ? digits[column] : nil)
-              .fixedSize()
-              .padding(.horizontal, 12)
-              .padding(.vertical, 8)
+            SQLCellLayout {
+              SQLCell(value: value, digits: digits.indices.contains(column) ? digits[column] : nil)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
           }
         }
         .anchorPreference(key: SQLRowBounds.self, value: .bounds) { [index: [$0]] }
@@ -523,7 +523,7 @@ private struct SQLRowsTable: View {
       guard case .number(let value) = row[index] else { return nil }
       let plain = value.formatted(
         .number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(
-          .fractionLength(0...20)))
+          .fractionLength(0...SQLCell.precision(value))))
       let fraction = plain.split(separator: ".").dropFirst().first
       digits = max(digits ?? 0, fraction?.count ?? 0)
     }
@@ -556,6 +556,20 @@ private struct SQLRowsTable: View {
   }
 }
 
+private struct SQLCellLayout: Layout {
+  private let limit = ProposedViewSize(width: 480, height: nil)
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    subviews.first?.sizeThatFits(limit) ?? .zero
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: limit)
+  }
+}
+
 private struct SQLRowBounds: PreferenceKey {
   static var defaultValue: [Int: [Anchor<CGRect>]] { [:] }
 
@@ -572,12 +586,18 @@ private struct SQLCell: View {
 
   let digits: Int?
 
+  static func precision(_ value: Double) -> Int {
+    max(3, ActivityNumberFormat.fractionDigits(value))
+  }
+
   static func text(_ value: JSONValue, digits: Int? = nil) -> String {
     switch value {
     case .number(let number):
       number.formatted(
-        .number.locale(.appLanguage).precision(.fractionLength((digits ?? 0)...(digits ?? 20)))
-          .grouping(.never))
+        .number.locale(.appLanguage).precision(
+          .fractionLength((digits ?? 0)...(digits ?? precision(number)))
+        )
+        .grouping(.never))
     case .string(let text): text
     default: "NULL"
     }

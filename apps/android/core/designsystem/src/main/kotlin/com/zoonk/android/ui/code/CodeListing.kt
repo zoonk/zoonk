@@ -64,6 +64,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -343,7 +344,8 @@ fun Modifier.wrapMarks(
     arrow: Painter,
     ink: Color,
     rows: () -> TextLayoutResult?,
-    left: Density.(em: Float) -> Float = { em -> -(NUMBER_GAP * 2).toPx() - em * ARROW_SIZE },
+    gap: Dp = NUMBER_GAP * 2,
+    left: Density.(em: Float) -> Float = { em -> -gap.toPx() - em * ARROW_SIZE },
 ): Modifier =
     drawBehind {
         val layout = rows() ?: return@drawBehind
@@ -353,6 +355,8 @@ fun Modifier.wrapMarks(
         val size = em * ARROW_SIZE
         val x = left(em)
         for (row in 1 until layout.lineCount) {
+            val start = layout.getLineStart(row)
+            if (start == 0 || layout.layoutInput.text[start - 1] == '\n') continue
             val top = layout.getLineTop(row) + (layout.getLineBottom(row) - layout.getLineTop(row) - size) / 2
             translate(left = x, top = top) {
                 with(arrow) { draw(Size(size, size), colorFilter = ColorFilter.tint(ink)) }

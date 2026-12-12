@@ -112,7 +112,7 @@ function HorizontalScroll({
           className={cn(
             SCROLL_BUTTON_CLASS,
             controls === "beside"
-              ? "static order-first size-(--control-height)"
+              ? "relative order-first size-(--control-height)"
               : "left-(--scroll-inset,0px)",
           )}
           onClick={() => scroll("left")}
@@ -127,7 +127,9 @@ function HorizontalScroll({
           aria-label={labels.right}
           className={cn(
             SCROLL_BUTTON_CLASS,
-            controls === "beside" ? "static size-(--control-height)" : "right-(--scroll-inset,0px)",
+            controls === "beside"
+              ? "relative size-(--control-height)"
+              : "right-(--scroll-inset,0px)",
           )}
           onClick={() => scroll("right")}
           type="button"

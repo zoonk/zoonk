@@ -253,6 +253,7 @@ internal fun CodeEditor(
     val style = MaterialTheme.zoonkType.code.copy(color = colors.onSurface)
     var focused by remember { mutableStateOf(false) }
     val measurer = rememberTextMeasurer()
+    val arrow = painterResource(R.drawable.ic_corner_down_right)
     val numberStyle = style.copy(color = colors.onSurfaceVariant)
     val digits = (state.text.count { it == '\n' } + 1).toString().length
     val gutter =
@@ -286,25 +287,30 @@ internal fun CodeEditor(
             cursorBrush = SolidColor(colors.primary),
             decorator = { field ->
                 Box(
-                    Modifier.padding(start = gutter).drawBehind {
-                        val lines = layout?.invoke() ?: return@drawBehind
-                        val text = lines.layoutInput.text
-                        var number = 0
-                        for (line in 0 until lines.lineCount) {
-                            val start = lines.getLineStart(line)
-                            val first = start == 0 || text[start - 1] == '\n'
-                            if (first) number++
-                            val label = measurer.measure(if (first) number.toString() else "↳", numberStyle)
-                            drawText(
-                                label,
-                                topLeft =
-                                    Offset(
-                                        -6.dp.toPx() - label.size.width,
-                                        lines.getLineBaseline(line) - label.firstBaseline,
-                                    ),
-                            )
-                        }
-                    },
+                    Modifier
+                        .padding(
+                            start = gutter,
+                        ).wrapMarks(arrow, colors.onSurfaceVariant, { layout?.invoke() }, gap = 6.dp)
+                        .drawBehind {
+                            val lines = layout?.invoke() ?: return@drawBehind
+                            val text = lines.layoutInput.text
+                            var number = 0
+                            for (line in 0 until lines.lineCount) {
+                                val start = lines.getLineStart(line)
+                                val first = start == 0 || text[start - 1] == '\n'
+                                if (!first) continue
+                                number++
+                                val label = measurer.measure(number.toString(), numberStyle)
+                                drawText(
+                                    label,
+                                    topLeft =
+                                        Offset(
+                                            -6.dp.toPx() - label.size.width,
+                                            lines.getLineBaseline(line) - label.firstBaseline,
+                                        ),
+                                )
+                            }
+                        },
                 ) {
                     if (state.text.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = style)
                     field()

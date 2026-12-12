@@ -5,7 +5,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
-import { getNumberFormatter } from "@zoonk/utils/localized-number";
+import { fractionDigitsFor, getNumberFormatter } from "@zoonk/utils/localized-number";
 import { Table2 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
@@ -16,7 +16,14 @@ type RowState = "extra" | "missing" | "plain" | "right";
 /** SQL's own word, never translated. */
 const NULL_TEXT = "NULL";
 
-const MAX_FRACTION_DIGITS = 20;
+const CELL_TEXT_CLASS = "inline-block w-max max-w-120 align-top wrap-anywhere whitespace-pre-wrap";
+
+function plainNumber(locale: string, value: number) {
+  return getNumberFormatter(locale, {
+    maximumFractionDigits: Math.max(3, fractionDigitsFor(value)),
+    useGrouping: false,
+  });
+}
 
 function columnFormat(
   rows: readonly (readonly ActivityCell[])[],
@@ -25,38 +32,38 @@ function columnFormat(
 ) {
   const values = rows.map((row) => row[position]).filter((value) => value !== null);
 
-  const plain = getNumberFormatter(locale, {
-    maximumFractionDigits: MAX_FRACTION_DIGITS,
-    useGrouping: false,
-  });
-
   if (values.length === 0 || !values.every((value) => typeof value === "number")) {
-    return { number: plain, numeric: false };
+    return null;
   }
 
   const digits = Math.max(
     ...values.map(
       (value) =>
-        plain.formatToParts(value).find((part) => part.type === "fraction")?.value.length ?? 0,
+        plainNumber(locale, value)
+          .formatToParts(value)
+          .find((part) => part.type === "fraction")?.value.length ?? 0,
     ),
   );
 
-  return {
-    number: getNumberFormatter(locale, {
-      maximumFractionDigits: digits,
-      minimumFractionDigits: digits,
-      useGrouping: false,
-    }),
-    numeric: true,
-  };
+  return getNumberFormatter(locale, {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: digits,
+    useGrouping: false,
+  });
 }
 
 function Cell({ value, format }: { value: ActivityCell; format: Intl.NumberFormat | null }) {
+  const locale = useAppLocale();
+
   if (value === null) {
     return <span className="text-muted-foreground italic">{NULL_TEXT}</span>;
   }
 
-  return typeof value === "number" && format ? format.format(value) : value;
+  if (typeof value === "number") {
+    return (format ?? plainNumber(locale, value)).format(value);
+  }
+
+  return <span className={CELL_TEXT_CLASS}>{value}</span>;
 }
 
 function SqlRow({
@@ -83,11 +90,11 @@ function SqlRow({
         <td
           className={cn(
             "px-3.5 py-2 whitespace-nowrap",
-            formats[position]?.numeric && "text-right tabular-nums",
+            formats[position] && "text-right tabular-nums",
           )}
           key={key}
         >
-          <Cell value={item} format={formats[position]?.number ?? null} />
+          <Cell value={item} format={formats[position] ?? null} />
           {position === cells.length - 1 && state === "extra" && (
             <span className="sr-only">{`, ${t("not expected")}`}</span>
           )}
@@ -116,26 +123,26 @@ export function SqlRowsTable({
   const locale = useAppLocale();
   const formats = columns.map((_, position) => columnFormat(rows, position, locale));
 
+  const headers = keyedByPosition(columns, (column) => column).map(({ item, key }, position) => (
+    <th
+      className={cn(
+        "px-3.5 py-1.5 text-left font-normal whitespace-nowrap",
+        formats[position] && "text-right",
+      )}
+      key={key}
+      scope="col"
+    >
+      <span className={CELL_TEXT_CLASS}>{item}</span>
+    </th>
+  ));
+
   return (
     <div className={cn(ACTIVITY_BOX_CLASS, "overflow-hidden", className)}>
       <SidewaysScroll label={caption}>
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-muted/60 text-muted-foreground font-mono text-xs">
-            <tr>
-              {keyedByPosition(columns, (column) => column).map(({ item, key }, position) => (
-                <th
-                  className={cn(
-                    "px-3.5 py-1.5 text-left font-normal whitespace-nowrap",
-                    formats[position]?.numeric && "text-right",
-                  )}
-                  key={key}
-                  scope="col"
-                >
-                  {item}
-                </th>
-              ))}
-            </tr>
+            <tr>{headers}</tr>
           </thead>
 
           <tbody>
