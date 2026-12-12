@@ -655,14 +655,19 @@ describe(freshnessWorkflow, () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("reads a notice again with the saved text of a PDF annex with no kept copy when its publisher is down", async () => {
+  it("reads a notice again with the saved text of a PDF annex with no kept copy when its publisher serves an error page", async () => {
     const { annex, blueprint, extraction } = await examWithLearner();
     usePdfCopyStore();
     const kept = await markAsOlderPdfAnnex(annex);
 
     vi.mocked(fetch)
       .mockClear()
-      .mockImplementation(async () => new PageResponse("Publisher unavailable", { status: 503 }));
+      .mockImplementation(
+        async () =>
+          new PageResponse("<p>Service temporarily unavailable</p>", {
+            headers: { "content-type": "text/html" },
+          }),
+      );
 
     vi.mocked(extractExamBlueprint).mockResolvedValue({
       ...TASK,
@@ -694,7 +699,13 @@ describe(freshnessWorkflow, () => {
       ),
     );
 
-    await markAsOlderPdfAnnex(annex);
+    const contentHash = await hashPreviousReading({
+      document: { bytes, contentType: PDF_CONTENT_TYPE },
+      topic: "exam",
+      version: 1,
+    });
+
+    await markAsOlderPdfAnnex({ contentHash, id: annex.id });
 
     vi.mocked(fetch)
       .mockClear()
