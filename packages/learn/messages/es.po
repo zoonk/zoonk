@@ -2380,14 +2380,14 @@ msgid "Win the required challenges"
 msgstr "Ganar los desafíos requeridos"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "GyTxyv"
-msgid "No certificates yet"
-msgstr "Aún no tienes certificados"
-
-#: src/certificates/certificates-screen.tsx
 msgctxt "0X-xfW"
 msgid "Continue learning"
 msgstr "Seguir aprendiendo"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "GyTxyv"
+msgid "No certificates yet"
+msgstr "Aún no tienes certificados"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx

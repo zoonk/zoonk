@@ -1,8 +1,14 @@
-import { AuthGatePage } from "@/components/auth-gate";
+import { AuthGate } from "@/components/auth-gate";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certificates";
-import { MEASURED_CLASS, PAGE_COLUMN_CLASS, pageMeasureClass } from "@zoonk/learn/_components/page";
 import {
+  MEASURED_CLASS,
+  PAGE_COLUMN_CLASS,
+  Page,
+  pageMeasureClass,
+} from "@zoonk/learn/_components/page";
+import {
+  CertificateRequirements,
   CertificatesBar,
   CertificatesHeader,
   CertificatesScreen,
@@ -26,18 +32,14 @@ async function CertificatesContent() {
   const result = await listCurrentUserCertificates();
 
   if (result.status !== "ready") {
-    const t = await getExtracted();
-
     return (
       <>
         <CertificatesBar back={BACK_HREF} />
-        <AuthGatePage
-          description={t(
-            "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied.",
-          )}
-          next="/certificates"
-          title={t("Certificates")}
-        />
+        <Page>
+          <CertificatesHeader />
+          <CertificateRequirements />
+          <AuthGate bar next="/certificates" />
+        </Page>
       </>
     );
   }

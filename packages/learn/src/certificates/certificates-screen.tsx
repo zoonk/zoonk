@@ -95,7 +95,7 @@ function CertificateList({ certificates }: { certificates: ListedCertificate[] }
   );
 }
 
-function CertificateRequirements() {
+export function CertificateRequirements() {
   const t = useExtracted();
 
   const requirements = [
@@ -109,28 +109,21 @@ function CertificateRequirements() {
   ];
 
   return (
-    <PageSection aria-labelledby="certificate-requirements">
-      <PageSectionHeader>
-        <PageSectionTitle id="certificate-requirements">
-          {t("No certificates yet")}
-        </PageSectionTitle>
-      </PageSectionHeader>
-      <ListGroup as="ul">
-        {requirements.map(({ icon, title, detail }) => (
-          <li key={title}>
-            <ListRow>
-              <ListRowLeading>
-                <ListRowIcon>{icon}</ListRowIcon>
-              </ListRowLeading>
-              <ListRowContent>
-                <ListRowTitle>{title}</ListRowTitle>
-                {detail && <ListRowDescription>{detail}</ListRowDescription>}
-              </ListRowContent>
-            </ListRow>
-          </li>
-        ))}
-      </ListGroup>
-    </PageSection>
+    <ListGroup as="ul">
+      {requirements.map(({ icon, title, detail }) => (
+        <li key={title}>
+          <ListRow>
+            <ListRowLeading>
+              <ListRowIcon>{icon}</ListRowIcon>
+            </ListRowLeading>
+            <ListRowContent>
+              <ListRowTitle>{title}</ListRowTitle>
+              {detail && <ListRowDescription>{detail}</ListRowDescription>}
+            </ListRowContent>
+          </ListRow>
+        </li>
+      ))}
+    </ListGroup>
   );
 }
 
@@ -181,7 +174,18 @@ export function CertificatesScreen({
       <CertificatesHeader />
 
       <DetailContent className="flex-1">
-        {empty ? <CertificateRequirements /> : <CertificateList certificates={certificates} />}
+        {empty ? (
+          <PageSection aria-labelledby="certificate-requirements">
+            <PageSectionHeader>
+              <PageSectionTitle id="certificate-requirements">
+                {t("No certificates yet")}
+              </PageSectionTitle>
+            </PageSectionHeader>
+            <CertificateRequirements />
+          </PageSection>
+        ) : (
+          <CertificateList certificates={certificates} />
+        )}
       </DetailContent>
     </DetailLayout>
   );

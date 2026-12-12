@@ -552,11 +552,6 @@ msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "Tu compa responde tus preguntas y ajusta tu plan."
 
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "tO3eyd"
-msgid "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied."
-msgstr "Completa un nivel o un plan y supera los desafíos requeridos. Debes estudiar al menos la mitad de las lecciones. Las lecciones que una prueba indicó que ya conocías no cuentan como estudiadas."
-
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"
 msgid "Glasses for your buddy and a medal for every challenge you win."
