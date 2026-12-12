@@ -13,6 +13,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import com.zoonk.android.R
+import java.text.Normalizer
 
 /**
  * The words a screen reader says for a formula's structure, in the learner's language: main's
@@ -458,7 +459,13 @@ private class MathParser(
                 gap + (run("mod", style, italic = false).copy(spoken = words.modulo) + gap + argument(style)).bracketed(style)
             }
 
-            "frac", "dfrac", "tfrac" -> {
+            "not" -> {
+                val relation = argument(style)
+                val negated = Normalizer.normalize(relation.plain + "\u0338", Normalizer.Form.NFC)
+                if (negated.length == 1) run(negated, style, italic = false) else run("¬", style, italic = false) + relation
+            }
+
+            "frac", "dfrac", "tfrac", "cfrac" -> {
                 val start = index
                 val numerator = argument(style)
                 val denominator = argument(style)
@@ -507,7 +514,7 @@ private class MathParser(
                 Piece(accented(base, ACCENTS.getValue(name)).text, " $spoken ")
             }
 
-            "begin", "end" -> {
+            "color", "textcolor", "begin", "end" -> {
                 textArgument(style)
                 Piece.Empty
             }
@@ -540,6 +547,12 @@ private class MathParser(
         }
     }
 
+    private fun followedByPower(): Boolean {
+        var next = index
+        while (next < source.length && source[next].isWhitespace()) next++
+        return source.getOrNull(next) == '^'
+    }
+
     private fun run(
         text: String,
         style: Script,
@@ -554,7 +567,8 @@ private class MathParser(
                 letterSpacing =
                     when {
                         !italic -> TextUnit.Unspecified
-                        source.getOrNull(index) == '^' -> 0.26.em
+                        followedByPower() -> 0.26.em
+                        source.getOrNull(index)?.isLetterOrDigit() == true -> TextUnit.Unspecified
                         else -> 0.1.em
                     },
             )
@@ -562,6 +576,7 @@ private class MathParser(
         return Piece(
             buildAnnotatedString { withStyle(span) { append(text) } },
             when (text) {
+                "⟶" -> " ${words.arrow} "
                 "⌊" -> " ${words.floor} "
                 "⌈" -> " ${words.ceiling} "
                 "⌋", "⌉" -> " "
@@ -648,6 +663,27 @@ private class MathParser(
 
         val RELATIONS =
             setOf(
+                "⟶",
+                "⟵",
+                "⟷",
+                "⟹",
+                "⟸",
+                "⟺",
+                "⇌",
+                "⇋",
+                "⊃",
+                "⊇",
+                "⊄",
+                "⊅",
+                "⊈",
+                "⊉",
+                "≰",
+                "≱",
+                "≢",
+                "∋",
+                "∌",
+                "∤",
+                "∦",
                 "∴",
                 "∵",
                 "=",
@@ -679,7 +715,7 @@ private class MathParser(
                 "⩾",
             )
 
-        val BINARY_OPERATORS = setOf("∨", "∧", "⊻", "mod", "+", "\u2212", "×", "÷", "·", "±", "∓", "∪", "∩", "∗", "⋆")
+        val BINARY_OPERATORS = setOf("∖", "⊕", "⊗", "∨", "∧", "⊻", "mod", "+", "\u2212", "×", "÷", "·", "±", "∓", "∪", "∩", "∗", "⋆")
 
         /** Marks an exponent attaches to its base, said as themselves ("90°", "f′"). */
         val ATTACHED_MARKS = setOf("°", "′", "″", "∗", "*", "+", "−")
@@ -731,6 +767,40 @@ private class MathParser(
 
         val SYMBOLS =
             mapOf(
+                "longrightarrow" to "⟶",
+                "longleftarrow" to "⟵",
+                "longleftrightarrow" to "⟷",
+                "Longrightarrow" to "⟹",
+                "Longleftarrow" to "⟸",
+                "Longleftrightarrow" to "⟺",
+                "rightleftharpoons" to "⇌",
+                "leftrightharpoons" to "⇋",
+                "gets" to "←",
+                "lvert" to "|",
+                "rvert" to "|",
+                "vert" to "|",
+                "Vert" to "‖",
+                "lVert" to "‖",
+                "rVert" to "‖",
+                "langle" to "⟨",
+                "rangle" to "⟩",
+                "lbrace" to "{",
+                "rbrace" to "}",
+                "setminus" to "∖",
+                "oplus" to "⊕",
+                "otimes" to "⊗",
+                "supset" to "⊃",
+                "supseteq" to "⊇",
+                "nsubseteq" to "⊈",
+                "nsupseteq" to "⊉",
+                "nleq" to "≰",
+                "ngeq" to "≱",
+                "nexists" to "∄",
+                "notni" to "∌",
+                "ni" to "∋",
+                "nmid" to "∤",
+                "nparallel" to "∦",
+                "impliedby" to "⇐",
                 "times" to "×",
                 "cdot" to "·",
                 "cdotp" to "·",

@@ -6,7 +6,9 @@ import {
   commandSymbol,
   join,
   namedSymbol,
+  negate,
   readEscaped,
+  scriptBase,
   spaced,
   stackReading,
   symbol,
@@ -193,6 +195,14 @@ function readNamedCommand({
   reader: Reader;
   style: Script;
 }): Read {
+  if (["color", "textcolor", "begin", "end"].includes(name)) {
+    return { end: readTextArgument({ at: end, reader, style }).end, piece: EMPTY };
+  }
+
+  if (["frac", "dfrac", "tfrac", "cfrac"].includes(name)) {
+    return scriptBase({ read: readFraction({ at: end, reader }), source: reader.source });
+  }
+
   if (TEXT_COMMANDS.has(name)) {
     return readTextArgument({ at: end, reader, style });
   }
@@ -232,15 +242,11 @@ function readNamedCommand({
     case "mathbb":
       return readTextArgument({ at: end, doubleStruck: true, reader, style });
 
-    case "frac":
-    case "dfrac":
-    case "tfrac":
-      return readFraction({ at: end, reader });
+    case "not":
+      return negate(readArgument({ at: end, reader, style }));
     case "sqrt":
       return readRoot({ at: end, reader, style });
-    case "begin":
-    case "end":
-      return { end: readTextArgument({ at: end, reader, style }).end, piece: EMPTY };
+
     case "quad":
     case "qquad":
       return { end, piece: symbol("  ") };
@@ -274,7 +280,10 @@ function readToken({ at, reader, result, style }: Cursor & { result: Piece }): R
       return { end: command.end, piece: spaced({ piece: command.piece, result, style }) };
     }
     case "{":
-      return readGroup({ from: at + 1, reader, style, until: "}" });
+      return scriptBase({
+        read: readGroup({ from: at + 1, reader, style, until: "}" }),
+        source: reader.source,
+      });
     case "^":
       return readScript({ at: at + 1, reader, style: "superscript" });
     case "_":

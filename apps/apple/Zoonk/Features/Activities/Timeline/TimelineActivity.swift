@@ -323,14 +323,17 @@ private struct TimelineAxis: View {
         let anchor: UnitPoint =
           x(mark.year) < size.width / 3
           ? .leading : x(mark.year) > size.width * 2 / 3 ? .trailing : .center
-        context.draw(
-          Text(
-            LessonRichText.typeset(mark.label).text,
-            legibility: context.environment.legibilityWeight
-          )
-          .font(TypeStyle.meta.font(in: context.environment)).foregroundStyle(
-            color == .mutedForeground ? .mutedForeground : .primary),
-          at: CGPoint(x: x(mark.year), y: y), anchor: anchor)
+        if let label = context.resolveSymbol(id: index) {
+          context.draw(label, at: CGPoint(x: x(mark.year), y: y), anchor: anchor)
+        }
+      }
+    } symbols: {
+      ForEach(Array(sorted.enumerated()), id: \.offset) { index, mark in
+        LessonRichText(mark.label)
+          .typeStyle(.meta)
+          .foregroundStyle(mark.kind == .anchor ? Color.mutedForeground : Color.primary)
+          .fixedSize()
+          .tag(index)
       }
     }
     .frame(height: rowHeight + 4 + rowHeight * Double(marks.count + 1) + 4)
@@ -371,6 +374,7 @@ private struct TimelineGaps: View {
   let fields: TimelineFields
 
   @Environment(\.legibilityWeight) private var legibilityWeight
+  @Environment(\.locale) private var locale
 
   var spoken: String {
     datedPairs.map(spokenGap).joined(separator: ". ")
@@ -393,23 +397,30 @@ private struct TimelineGaps: View {
             .frame(width: 8, height: 8)
             .accessibilityHidden(true)
 
-          gap(from: pair.earlier, to: pair.later)
-            .accessibilityLabel(spokenGap(pair))
+          let line = gap(from: pair.earlier, to: pair.later)
+          RichInlineText(line)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: line.said))
         }
         .typeStyle(.body)
       }
     }
   }
 
-  private func gap(from earlier: (String, Int), to later: (String, Int)) -> Text {
+  private func gap(from earlier: (String, Int), to later: (String, Int)) -> RichInline {
     let years = TimelineScale.yearsBetween(earlier.1, later.1)
-    let from = LessonRichText.typeset(earlier.0).quoted(
-      spoken: false, legibility: legibilityWeight)
-    let to = LessonRichText.typeset(later.0).quoted(spoken: false, legibility: legibilityWeight)
-
-    return Text(
-      "\(Text(gapText(years)).typeWeight(.semibold, legibility: legibilityWeight)) from \(from) (\(fields.formatYear(earlier.1))) to \(to) (\(fields.formatYear(later.1)))",
-      tableName: "Activities", comment: "The time between two dates of a timeline")
+    var distance = AttributedString(gapText(years))
+    distance.font = TypeStyle.body.weight(.semibold).runFont(legibility: legibilityWeight)
+    return RichInline(
+      localized: LocalizedStringResource(
+        "\(placeholder: .object) from \(placeholder: .object) (\(placeholder: .object)) to \(placeholder: .object) (\(placeholder: .object))",
+        table: "Activities", locale: locale, comment: "The time between two dates of a timeline"),
+      inserting: [
+        RichInline(text: distance), LessonRichText.typeset(earlier.0),
+        RichInline(text: AttributedString(fields.formatYear(earlier.1))),
+        LessonRichText.typeset(later.0),
+        RichInline(text: AttributedString(fields.formatYear(later.1))),
+      ])
   }
 
   private func spokenGap(_ pair: (earlier: (String, Int), later: (String, Int))) -> String {

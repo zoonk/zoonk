@@ -98,7 +98,7 @@ private struct StepSolverCanvas: View {
 
   @ActivityState private var picks: StepSolver.Picks
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
+  @Environment(\.locale) private var locale
 
   init(fields: StepSolverFields, context: ActivityCanvasContext) {
     self.fields = fields
@@ -186,22 +186,20 @@ private struct StepSolverCanvas: View {
         if isDone, isFirstPickWrong,
           let first = step.choices.first(where: { $0.id == stepPicks.first })
         {
-          let picked = LessonRichText.typeset(first.text)
-
-          firstPick(picked.quoted(spoken: false, legibility: legibilityWeight))
+          let line = RichInline(
+            localized: LocalizedStringResource(
+              "Your first pick: \(placeholder: .object)", table: "Activities", locale: locale,
+              comment:
+                "Under a solved step: the move the learner first picked on it, which was wrong"),
+            inserting: [LessonRichText.typeset(first.text)])
+          RichInlineText(line)
             .typeStyle(.body.weight(.medium))
             .foregroundStyle(.destructiveText)
-            .accessibilityLabel(
-              firstPick(picked.quoted(spoken: true, legibility: legibilityWeight)))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: line.said))
         }
       }
     }
-  }
-
-  private func firstPick(_ choice: Text) -> Text {
-    Text(
-      "Your first pick: \(choice)", tableName: "Activities",
-      comment: "Under a solved step: the move the learner first picked on it, which was wrong")
   }
 
   private func pick(_ choiceId: String, on step: StepSolverFields.Step) {

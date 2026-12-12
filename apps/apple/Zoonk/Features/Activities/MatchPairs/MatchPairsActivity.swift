@@ -45,6 +45,7 @@ private struct MatchPairsCanvas: View {
   let context: ActivityCanvasContext
 
   @Environment(\.legibilityWeight) private var legibilityWeight
+  @Environment(\.locale) private var locale
   @ActivityState private var progress: MatchPairs.Progress
   @ActivityState("picking") private var picking = MatchPicking()
   @ActivityState("missNote") private var missNote: MissNote? = nil
@@ -75,13 +76,14 @@ private struct MatchPairsCanvas: View {
       .matchBoardFeedback($picking, locked: progress.matched.count, isPlaying: !isChecked)
 
       if let missNote {
+        let line = missLine(missNote)
         Label {
-          missLine(missNote, spoken: false)
+          RichInlineText(line)
         } icon: {
           Image(systemName: "xmark.circle")
             .foregroundStyle(.destructive)
         }
-        .accessibilityLabel(missLine(missNote, spoken: true))
+        .accessibilityLabel(Text(verbatim: line.said))
         .typeStyle(.body)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
@@ -99,14 +101,17 @@ private struct MatchPairsCanvas: View {
     }
   }
 
-  private func missLine(_ miss: MissNote, spoken: Bool) -> Text {
-    let explanation = LessonRichText.typeset(miss.explanation)
-      .quoted(spoken: spoken, legibility: legibilityWeight)
-
-    return Text(
-      "\(Text("Not quite:", tableName: "Activities", comment: "Starts the explanation of why the learner's answer is wrong.").typeWeight(.semibold, legibility: legibilityWeight)) \(explanation)",
-      tableName: "Activities",
-      comment: "[joined-parts] Why two picked cards don't match, after a bold 'Not quite:'")
+  private func missLine(_ miss: MissNote) -> RichInline {
+    var lead = AttributedString(
+      localized: LocalizedStringResource(
+        "Not quite:", table: "Activities", locale: locale,
+        comment: "Starts the explanation of why the learner's answer is wrong."))
+    lead.font = TypeStyle.body.weight(.semibold).runFont(legibility: legibilityWeight)
+    return RichInline(
+      localized: LocalizedStringResource(
+        "\(placeholder: .object) \(placeholder: .object)", table: "Activities", locale: locale,
+        comment: "[joined-parts] Why two picked cards don't match, after a bold 'Not quite:'"),
+      inserting: [RichInline(text: lead), LessonRichText.typeset(miss.explanation)])
   }
 
   private func cardButton(

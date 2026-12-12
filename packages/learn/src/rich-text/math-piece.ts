@@ -56,6 +56,8 @@ export function spaced({
 
 export function namedSymbol({ plain, words }: { plain: string; words: MathWords }): Piece {
   switch (plain) {
+    case "⟶":
+      return { plain, spoken: ` ${words.arrow} ` };
     case "⌊":
       return { plain, spoken: ` ${words.floor} ` };
     case "⌈":
@@ -130,4 +132,24 @@ export function commandSymbol({
 
   const plain = SYMBOLS.get(name);
   return plain ? namedSymbol({ plain, words }) : null;
+}
+
+export function negate({ end, piece }: Read): Read {
+  const negated = `${piece.plain}\u0338`.normalize("NFC");
+  return { end, piece: negated.length === 1 ? symbol(negated) : join(symbol("¬"), piece) };
+}
+
+export function scriptBase({ read, source }: { read: Read; source: string }): Read {
+  const { end, piece } = read;
+  const next = source.slice(end).trimStart()[0];
+
+  if (
+    (next !== "^" && next !== "_") ||
+    piece.plain.length < 2 ||
+    (piece.spoken === piece.plain && /^[\d.,]+$/u.test(piece.plain))
+  ) {
+    return read;
+  }
+
+  return { end, piece: { ...piece, spoken: `${piece.spoken.trimEnd()}, ` } };
 }

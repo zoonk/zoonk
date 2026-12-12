@@ -4,7 +4,7 @@ import SwiftUI
 /// `TutorAskButton`.
 struct TutorPanel: View {
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.legibilityWeight) private var legibilityWeight
+  @Environment(\.locale) private var locale
   @Environment(LearnerSummaryStore.self) private var summary
   @Environment(TutorStore.self) private var tutor
 
@@ -54,15 +54,14 @@ struct TutorPanel: View {
       }
 
       if let quote {
-        let question = LessonRichText.typeset(quote)
+        let line = quoteLine(LessonRichText.typeset(quote))
 
-        quoteLine(question.quoted(spoken: false, legibility: legibilityWeight))
+        RichInlineText(line)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
           .lineLimit(3)
-          .accessibilityLabel(
-            quoteLine(question.quoted(spoken: true, legibility: legibilityWeight))
-          )
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Text(verbatim: line.said))
           .padding(.leading, 10)
           .overlay(alignment: .leading) {
             Rectangle()
@@ -105,16 +104,17 @@ struct TutorPanel: View {
     summary.buddyDisplayName
   }
 
-  private func quoteLine(_ question: Text) -> Text {
-    if scope.isAboutCheckedAnswer {
-      return Text("About your answer to “\(question)”", tableName: "Tutor")
-    }
-
-    return Text(
-      "About “\(question)”", tableName: "Tutor",
-      comment:
-        "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen."
-    )
+  private func quoteLine(_ question: RichInline) -> RichInline {
+    let resource =
+      scope.isAboutCheckedAnswer
+      ? LocalizedStringResource(
+        "About your answer to “\(placeholder: .object)”", table: "Tutor", locale: locale)
+      : LocalizedStringResource(
+        "About “\(placeholder: .object)”", table: "Tutor", locale: locale,
+        comment:
+          "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen."
+      )
+    return RichInline(localized: resource, inserting: [question])
   }
 }
 

@@ -365,7 +365,13 @@ enum LessonMath {
         mod.spoken = Words.modulo
         mod += gap + argument(style: style)
         return gap + bracketed(mod, style: style)
-      case "frac", "dfrac", "tfrac":
+      case "not":
+        let relation = argument(style: style)
+        let negated = (relation.plain + "\u{0338}").precomposedStringWithCanonicalMapping
+        return negated.unicodeScalars.count == 1
+          ? run(negated, style: style, italic: false)
+          : run("¬", style: style, italic: false) + relation
+      case "frac", "dfrac", "tfrac", "cfrac":
         let start = index
         let numerator = argument(style: style)
         let denominator = argument(style: style)
@@ -386,7 +392,7 @@ enum LessonMath {
         return followedByScript ? scriptBase(fraction, style: style) : fraction
       case "sqrt":
         return root(style: style)
-      case "begin", "end":
+      case "color", "textcolor", "begin", "end":
         _ = textArgument(style: style)
         return Piece()
       case "left", "right", "big", "Big", "bigl", "bigr", "Bigl", "Bigr", "displaystyle",
@@ -477,6 +483,7 @@ enum LessonMath {
 
       let spoken =
         switch text {
+        case "⟶": " \(Words.arrow) "
         case "⌊": " \(Words.floor) "
         case "⌈": " \(Words.ceiling) "
         case "⌋", "⌉": " "
@@ -507,12 +514,15 @@ enum LessonMath {
     static let spaces: Set<Character> = [" ", "\t", "\n", "\r", "\r\n"]
 
     static let relations: Set<String> = [
-      "∴", "∵", "=", "<", ">", "≤", "≥", "≠", "≈", "≡", "∼", "≃", "≅", "∝", "→", "←", "↔", "⇒", "⇐",
+      "⟶", "⟵", "⟷", "⟹", "⟸", "⟺", "⇌", "⇋", "⊃", "⊇", "⊄", "⊅", "⊈", "⊉", "≰", "≱", "≢", "∋", "∌",
+      "∤", "∦", "∴", "∵", "=", "<", ">", "≤", "≥", "≠", "≈", "≡", "∼", "≃", "≅", "∝", "→", "←", "↔",
+      "⇒", "⇐",
       "⇔", "↦",
       "∈", "∉", "⊂", "⊆", "≪", "≫", "⩽", "⩾",
     ]
     static let binaryOperators: Set<String> = [
-      "∨", "∧", "⊻", "mod", "+", "\u{2212}", "×", "÷", "·", "±", "∓", "∪", "∩", "∗", "⋆",
+      "∖", "⊕", "⊗", "∨", "∧", "⊻", "mod", "+", "\u{2212}", "×", "÷", "·", "±", "∓", "∪", "∩", "∗",
+      "⋆",
     ]
 
     /// Marks an exponent attaches to its base, said as themselves ("90°", "f′").
@@ -531,6 +541,13 @@ enum LessonMath {
     ]
 
     static let symbols: [String: String] = [
+      "longrightarrow": "⟶", "longleftarrow": "⟵", "longleftrightarrow": "⟷", "Longrightarrow": "⟹",
+      "Longleftarrow": "⟸", "Longleftrightarrow": "⟺", "rightleftharpoons": "⇌",
+      "leftrightharpoons": "⇋", "gets": "←", "lvert": "|", "rvert": "|", "vert": "|", "Vert": "‖",
+      "lVert": "‖", "rVert": "‖", "langle": "⟨", "rangle": "⟩", "lbrace": "{", "rbrace": "}",
+      "setminus": "∖", "oplus": "⊕", "otimes": "⊗", "supset": "⊃", "supseteq": "⊇",
+      "nsubseteq": "⊈", "nsupseteq": "⊉", "nleq": "≰", "ngeq": "≱", "nexists": "∄", "notni": "∌",
+      "ni": "∋", "nmid": "∤", "nparallel": "∦", "impliedby": "⇐",
       "times": "×", "cdot": "·", "cdotp": "·", "div": "÷", "pm": "±", "mp": "∓", "ast": "∗",
       "star": "⋆", "leq": "≤", "le": "≤", "leqslant": "⩽", "geq": "≥", "ge": "≥", "geqslant": "⩾",
       "lt": "<", "gt": ">", "neq": "≠", "ne": "≠", "approx": "≈", "equiv": "≡", "sim": "∼",

@@ -197,7 +197,7 @@ private struct DialogueExplain: View {
           VStack(alignment: .leading, spacing: 4) {
             Text(reply.translation)
 
-            Text(why(reply))
+            RichInlineText(why(reply))
               .foregroundStyle(Color(.foreground))
           }
         }
@@ -205,8 +205,8 @@ private struct DialogueExplain: View {
     }
   }
 
-  private func why(_ reply: DialogueFields.Reply) -> AttributedString {
-    var why = LessonRichText.typeset(reply.why).text
+  private func why(_ reply: DialogueFields.Reply) -> RichInline {
+    let why = LessonRichText.typeset(reply.why)
     guard reply.isBest else { return why }
 
     var best = AttributedString(
@@ -214,7 +214,6 @@ private struct DialogueExplain: View {
         localized: "Best reply:", table: "Activities") + " ")
     best.foregroundColor = .successText
     best.inlinePresentationIntent = .stronglyEmphasized
-    why = best + why
-    return why
+    return RichInline(text: best) + why
   }
 }

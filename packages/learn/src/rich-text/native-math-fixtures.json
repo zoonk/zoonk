@@ -68,5 +68,21 @@
     "spoken": "use 5 underlined in a box"
   },
   { "latex": "\\mathrm{\\unfamiliar{x}}", "symbols": "?(x)", "spoken": "unknown symbol (x)" },
-  { "latex": "\\overset{\\cancel{2}}{b}", "symbols": "b2", "spoken": "2 crossed out above b" }
+  { "latex": "\\overset{\\cancel{2}}{b}", "symbols": "b2", "spoken": "2 crossed out above b" },
+  {
+    "latex": "\\wedge \\;\\longrightarrow\\; \\vee",
+    "symbols": "∧⟶∨",
+    "spoken": "and right arrow or"
+  },
+  {
+    "latex": "2H_2 + O_2 \\longrightarrow 2H_2O",
+    "symbols": "2H2+O2⟶2H2O",
+    "spoken": "2H sub 2 + O sub 2 right arrow 2H sub 2 O"
+  },
+  { "latex": "x \\not= 3", "symbols": "x≠3", "spoken": "x ≠ 3" },
+  { "latex": "x \\not\\in A", "symbols": "x∉A", "spoken": "x ∉ A" },
+  { "latex": "\\lvert x \\rvert", "symbols": "|x|", "spoken": "|x|" },
+  { "latex": "{\\frac{x+1}{2}}^2", "symbols": "((x+1)/2)2", "spoken": "x + 1 over 2, squared" },
+  { "latex": "{2^3}^2", "symbols": "(23)2", "spoken": "2 cubed, squared" },
+  { "latex": "\\cfrac{1}{2}^2", "symbols": "(1⁄2)2", "spoken": "1 over 2, squared" }
 ]

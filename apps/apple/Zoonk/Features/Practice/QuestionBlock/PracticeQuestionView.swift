@@ -278,14 +278,10 @@ struct WorkedStepsView: View {
 enum PracticeAnswerText {
   static func rightAnswerLine(_ answer: RichInline) -> RichInline {
     RichInline(
-      text: AttributedString(
-        localized: "Right answer: \(answer.text)", table: "Practice",
+      localized: LocalizedStringResource(
+        "Right answer: \(placeholder: .object)", table: "Practice", locale: .appLanguage,
         comment: "The right answer in words, under a wrong answer's verdict."),
-      spoken: answer.spoken.map {
-        String(
-          localized: "Right answer: \($0)", table: "Practice",
-          comment: "The right answer in words, under a wrong answer's verdict.")
-      })
+      inserting: [answer])
   }
 
   /// The pairs the learner first mixed up on a match checked pair by pair, so the reason that
