@@ -74,14 +74,14 @@ export function FeedbackTopics({
       {FEEDBACK_TOPICS.map((topic) => (
         <label
           className={cn(
-            "border-input hover:bg-muted has-focus-visible:ring-ring/50 relative flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-medium transition-colors has-focus-visible:ring-[3px] sm:min-h-9 [&_svg]:size-4",
+            "border-input hover:bg-muted has-focus-visible:ring-ring/50 min-h-control relative flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-medium transition-colors has-focus-visible:ring-[3px] [&_svg]:size-4",
             "has-checked:bg-foreground has-checked:hover:bg-foreground has-checked:text-background has-checked:border-transparent",
           )}
           key={topic}
         >
           <RadioInput
             checked={value === topic}
-            className="absolute inset-0 m-0 cursor-pointer appearance-none rounded-lg opacity-0"
+            className="absolute -inset-px m-0 cursor-pointer appearance-none rounded-lg opacity-0"
             name="topic"
             onChange={() => onChange(topic)}
             value={topic}
