@@ -4,7 +4,7 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { planNextSet } from "./planned-set";
 import { loadReturningLesson } from "./returning-lesson";
-import { type OpenSet, type SetFacts } from "./set-facts";
+import { type OpenSet, type SetFacts, loadSetFacts } from "./set-facts";
 import { getGoalSetId } from "./set-id";
 import { loadSetTitle } from "./set-title";
 
@@ -117,4 +117,35 @@ export async function ensureOpenSet(
     goal,
     set: { ...created, stops: saved.toSorted((a, b) => a.position - b.position) },
   });
+}
+
+/** A test or its Undo can change what comes first before the learner has acted on any stop. */
+export async function replacePreparedSet(
+  tx: TransactionClient,
+  { goalId, now, restoredKey }: { goalId: string; now: Date; restoredKey?: string },
+): Promise<boolean> {
+  const { count } = await tx.goalSet.deleteMany({
+    where: {
+      finishedAt: null,
+      goalId,
+      kind: "lessons",
+      stops: {
+        every: { blockId: null, status: { in: ["todo", "known"] } },
+        ...(restoredKey && { none: { key: restoredKey } }),
+      },
+    },
+  });
+
+  if (count === 0) {
+    return false;
+  }
+
+  const goal = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const facts = await loadSetFacts({ client: tx, goal, now });
+
+  if (facts) {
+    await ensureOpenSet(tx, { facts, goal, now });
+  }
+
+  return true;
 }

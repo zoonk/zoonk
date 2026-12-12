@@ -4,7 +4,7 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { ensureOpenSet } from "./open-set";
+import { ensureOpenSet, replacePreparedSet } from "./open-set";
 import { readReturningKey } from "./returning-lesson";
 import { type OpenSet, type SetFacts, loadSetFacts } from "./set-facts";
 
@@ -41,7 +41,7 @@ function readStopStatus({
   }
 
   if (stop.kind === "lesson" && itemStatus === "testedOut") {
-    return "known";
+    return block?.status === "active" ? "todo" : "known";
   }
 
   return "todo";
@@ -215,6 +215,16 @@ export async function settleOpenSet(
     ...changes.find((change) => change.id === stop.id),
   }));
 
+  const lessons = stops.filter((stop) => stop.kind === "lesson" && !readReturningKey(stop.key));
+
+  if (
+    lessons.length > 0 &&
+    lessons.every((stop) => stop.status === "known") &&
+    (await replacePreparedSet(tx, { goalId, now }))
+  ) {
+    return;
+  }
+
   if (stops.some((stop) => stop.status === "todo")) {
     return;
   }
@@ -280,6 +290,10 @@ export async function settleLessonSets(
   tx: TransactionClient,
   { lessonIds, userId }: { lessonIds: readonly string[]; userId: string },
 ): Promise<void> {
+  if (lessonIds.length === 0) {
+    return;
+  }
+
   const stops = await tx.goalSetStop.findMany({
     select: { set: { select: { goalId: true } } },
     where: {
