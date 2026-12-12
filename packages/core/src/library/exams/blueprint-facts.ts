@@ -7,7 +7,7 @@ import { choiceFacts, describeChoice, onlyForFacts } from "./blueprint-choices";
 import { FORMAT_WORDS, type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
 import { groupFacts, namesEither } from "./blueprint-group-facts";
 import { testedLanguageFacts } from "./blueprint-language";
-import { mockFacts } from "./blueprint-mock-facts";
+import { listSittingPassages, mockFacts } from "./blueprint-mock-facts";
 import {
   type ExtractionDocument,
   type Passage,
@@ -16,6 +16,7 @@ import {
   listFoundPassages,
   listMarkingPassages,
   toPartPassages,
+  uniquePassages,
 } from "./blueprint-passages";
 
 type Extraction = BlueprintExtraction;
@@ -223,7 +224,10 @@ function editionFacts({ documents, extraction }: FactSource): FactEntry[] {
   });
 }
 
-function singleFacts({ documents, extraction }: FactSource): FactEntry[] {
+function singleFacts(source: FactSource): FactEntry[] {
+  const { documents, extraction } = source;
+  const sittings = listSittingPassages(source);
+
   const fact = (id: string, passage: Passage, statement: string) =>
     toFacts({ claims: [{ id, statement }], documents, passages: [passage] });
 
@@ -244,7 +248,10 @@ function singleFacts({ documents, extraction }: FactSource): FactEntry[] {
           },
         ],
         documents,
-        passages: [date],
+        passages: uniquePassages([
+          date,
+          ...(date.kind === "exam" ? (sittings.get(date.date) ?? []) : []),
+        ]),
       }),
     ),
     ...extraction.topicFrequency.flatMap((item, index) =>

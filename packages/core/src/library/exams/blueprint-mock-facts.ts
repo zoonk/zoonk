@@ -2,7 +2,7 @@ import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-
 import { normalizeString } from "@zoonk/utils/string";
 import { isValidDate } from "./blueprint-content";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
-import { keepFound, toPartPassages, uniquePassages } from "./blueprint-passages";
+import { type Passage, keepFound, toPartPassages, uniquePassages } from "./blueprint-passages";
 import { pointsFacts } from "./blueprint-points-facts";
 import { taskFacts } from "./blueprint-task-facts";
 
@@ -76,8 +76,8 @@ function listWrittenParts({
     : [];
 }
 
-/** A day number counts the notice's exam dates, so its claim reads them all. */
-function listExamDates({ extraction, found }: FactSource) {
+/** A part's date is stated on the notice's schedule, so its day claim reads the exam dates' lines. */
+function listExamDates({ extraction, found }: Pick<FactSource, "extraction" | "found">) {
   const dates = extraction.dates.filter(
     (date) =>
       date.kind === "exam" &&
@@ -95,27 +95,47 @@ function listExamDates({ extraction, found }: FactSource) {
 }
 
 /**
- * No passage says "day 4", so the claim names its date and the dates it counts, or the check
- * doubts a true day. A reading whose days aren't numbered 1 to its count of dates can't say which
- * date is which.
+ * No passage says "day 4", so a part's day is claimed as its date: the date in that place among the
+ * exam dates. Excerpts can't show that a list holds every exam date, so no claim says so. Only a
+ * reading that gives every part a day, numbered 1 to its count of dates, says which date is which;
+ * dates a candidate picks one of are never days of one exam.
  */
-function describeDays({ days, sections }: { days: string[]; sections: Mock["sections"] }) {
+function toDateOf({ extraction, found }: Pick<FactSource, "extraction" | "found">) {
+  const { days } = listExamDates({ extraction, found });
+  const sections = extraction.mock?.sections ?? [];
   const numbered = sections.flatMap((section) => (section.day === null ? [] : [section.day]));
 
   const isMatched =
+    !extraction.edition.oneDatePerCandidate &&
+    numbered.length === sections.length &&
     new Set(numbered).size === days.length &&
     numbered.every((day) => day >= 1 && day <= days.length);
 
-  return (day: number) => {
-    const date = isMatched ? days[day - 1] : undefined;
+  return (day: number | null): string | undefined => {
+    if (day === null) {
+      return days.length === 1 ? days[0] : undefined;
+    }
 
-    return date
-      ? {
-          day: `exam day ${day}: it takes place on ${date}, and the exam takes place on these dates, in order: ${days.join(", ")}`,
-          sitting: `on ${date}`,
-        }
-      : { day: `exam day ${day}`, sitting: `on exam day ${day}` };
+    return isMatched ? days[day - 1] : undefined;
   };
+}
+
+/**
+ * The lines of the parts sat on each exam date: a schedule row names one of a day's tests, and the
+ * time a sitting starts is often stated with its parts.
+ */
+export function listSittingPassages(source: FactSource): Map<string, Passage[]> {
+  const { extraction, found } = source;
+  const dateOf = toDateOf(source);
+
+  return new Map(
+    [...Map.groupBy(extraction.mock?.sections ?? [], (section) => dateOf(section.day) ?? "")]
+      .filter(([date]) => date !== "")
+      .map(([date, parts]) => [
+        date,
+        keepFound({ found, passages: parts.flatMap((part) => part.passages) }),
+      ]),
+  );
 }
 
 function sectionFacts({
@@ -124,8 +144,8 @@ function sectionFacts({
   found,
   mock,
 }: FactSource & { mock: Mock }): FactEntry[] {
-  const examDates = listExamDates({ documents, extraction, found });
-  const describeDay = describeDays({ days: examDates.days, sections: mock.sections });
+  const examDates = listExamDates({ extraction, found });
+  const dateOf = toDateOf({ extraction, found });
 
   // A one-day exam's day is its own claim, so a notice that never numbers its day keeps the times.
   const isMultiDay = new Set(mock.sections.map((section) => section.day ?? 1)).size > 1;
@@ -148,15 +168,16 @@ function sectionFacts({
       ],
     });
 
-    const day = section.day === null ? null : describeDay(section.day);
+    const day =
+      section.day === null ? null : `on ${dateOf(section.day) ?? `exam day ${section.day}`}`;
 
     const dayClaims = toFacts({
       claims: [
         section.minutes !== null && {
           id: `${id}.minutes`,
-          statement: `${name}${isMultiDay && day ? ` ${day.sitting}` : ""} lasts ${section.minutes} minutes`,
+          statement: `${name}${isMultiDay && day ? ` ${day}` : ""} lasts ${section.minutes} minutes`,
         },
-        day !== null && { id: `${id}.day`, statement: `${name} is on ${day.day}` },
+        day !== null && { id: `${id}.day`, statement: `${name} takes place ${day}` },
       ],
       documents,
       passages: day ? uniquePassages([...passages, ...examDates.passages]) : passages,
