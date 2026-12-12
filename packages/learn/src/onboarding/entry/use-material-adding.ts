@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useSpendAllowance } from "../../_components/allowance-context";
 import {
+  type AttachBound,
   type AttachOutcome,
   type AttachedSource,
   type GoalAttachActions,
@@ -17,10 +18,32 @@ function takesUpload(item: StartAttachment): boolean {
 
 /**
  * A refusal took none of the learner's uploads. A link is counted before it's read and a file when its
- * upload was signed, so any other failure stays counted, as the server counts it.
+ * upload was signed, so any other failure stays counted, as the server counts it. A guest's file too
+ * big to send was never signed.
  */
 function isRefusal(outcome: AttachOutcome): boolean {
+  if (outcome.status === "overBound") {
+    return outcome.bound === "size";
+  }
+
   return ["limitReached", "signInRequired", "slowDown"].includes(outcome.status);
+}
+
+/** A guest's material past their bounds stays, marked with what it's past, and is never sent. */
+function markOverBound({
+  bound,
+  id,
+  items,
+}: {
+  bound: AttachBound;
+  id: string;
+  items: StartAttachment[];
+}): StartAttachment[] {
+  return items.map((item) =>
+    item.id === id
+      ? { ...item, adding: false, held: false, overBound: bound, readStatus: "readable" }
+      : item,
+  );
 }
 
 /** An address read as a title: what a page with no title of its own is named by. */
@@ -101,6 +124,11 @@ export function useMaterialAdding({
         spend("upload", -1);
       }
 
+      if (outcome.status === "overBound") {
+        setItems((current) => markOverBound({ bound: outcome.bound, id: item.id, items: current }));
+        return null;
+      }
+
       if (!removed.current.has(item.id)) {
         const page = item.kind === "link" && outcome.status === "unsupported";
         setFailure(page ? { status: "unreadableLink" } : outcome);
@@ -142,7 +170,11 @@ export function useMaterialAdding({
 
     const added = settle({ item, run }).then((result) => {
       if (!result) {
-        setItems((current) => withoutItem({ id: item.id, items: current }));
+        setItems((current) =>
+          current.some((kept) => kept.id === item.id && kept.overBound)
+            ? current
+            : withoutItem({ id: item.id, items: current }),
+        );
       }
 
       return result;
@@ -203,7 +235,9 @@ export function useMaterialAdding({
       return null;
     }
 
-    return sent.filter((item, index) => sent.findIndex((other) => other.id === item.id) === index);
+    return sent.filter(
+      (item, index) => !item.overBound && sent.findIndex((other) => other.id === item.id) === index,
+    );
   };
 
   const forget = (id: string) => {

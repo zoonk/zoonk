@@ -670,6 +670,7 @@
         "version": 2,
         "measuredRules": ["one-height"],
         "notMeasurable": [
+          "centered-lines": "SwiftUI doesn't expose a text's alignment or where its lines sit",
           "line-end": "SwiftUI Text.Layout doesn't expose resolved strings",
           "lone-word": "SwiftUI Text.Layout doesn't expose resolved strings",
           "cut":

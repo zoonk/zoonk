@@ -53,6 +53,8 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.launch
         ? `${followUp.input.chapterId}:launch`
         : followUp.input.chapterId;
+    case "makeMindMap":
+      return followUp.input.learnerMapId;
     case "classifyMistakeCause":
       return followUp.input.mistakeId;
     case "findMistakePattern":

@@ -11,6 +11,7 @@ import { getSession } from "../../users/get-session";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { getUploadClaimId, isOwnUploadPathname } from "./create-upload-token";
 import { toSourceUrl } from "./fetch-document";
+import { type GuestMaterialBound, findGuestMaterialBound } from "./guest-material-bounds";
 import { type AdoptedUpload, linkUpload } from "./link-upload";
 import { type UploadContent, type UploadRead, getDefaultTitle, readUpload } from "./read-upload";
 import { SOURCE_READ_VERSION, type SourceStructure } from "./source-contract";
@@ -30,6 +31,7 @@ export type SourceUploadResult =
   | { status: "invalidPathname" }
   | { status: "notFound" }
   | { status: "unsupported" }
+  | { bound: GuestMaterialBound; status: "guestBounds" }
   | RefusedUsage
   | { checkVisibility: boolean; source: UploadedSource; status: "ready" };
 
@@ -331,6 +333,13 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
 
   if (read.status !== "ready") {
     return read;
+  }
+
+  const bound = session.user.isAnonymous ? findGuestMaterialBound(read.content.parsed) : null;
+
+  if (bound) {
+    await removeUnusedBlob({ blobUrl: read.content.blobUrl, keptUrl: null });
+    return { bound, status: "guestBounds" };
   }
 
   const uploadId = sentId ?? getUploadClaimId(`${userId}:${read.content.hash}`);

@@ -18,7 +18,7 @@ export function registerFollowUpStarter(starter: FollowUpStarter): void {
 }
 
 async function askApiToStartFollowUps(
-  input: { userId: string } | { chapterId: string },
+  input: { userId: string } | { chapterId: string } | { mindMapId: string },
 ): Promise<void> {
   const secret = process.env.APP_FOLLOW_UP_SECRET;
 
@@ -63,6 +63,9 @@ export async function startFollowUps(userId: string): Promise<void> {
   }
 }
 
-export async function startMindMapRedraw(chapterId: string): Promise<void> {
-  await askApiToStartFollowUps({ chapterId });
+/** A chapter's map or a standalone map whose fixed outline owes a new picture. */
+export async function startMindMapRedraw(
+  map: { chapterId: string } | { mindMapId: string },
+): Promise<void> {
+  await askApiToStartFollowUps(map);
 }

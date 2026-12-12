@@ -40,7 +40,13 @@ function hasSummary(result: MockResult): boolean {
   return hasAnswerCounts(result) || hasBreakdown(result);
 }
 
-function MockResultSummary({ result }: { result: MockResult }) {
+function MockResultSummary({
+  counts,
+  result,
+}: {
+  counts: MockView["scoreNotes"]["counts"];
+  result: MockResult;
+}) {
   const t = useExtracted();
 
   return (
@@ -50,8 +56,50 @@ function MockResultSummary({ result }: { result: MockResult }) {
           <MockResultAnswers result={result} />
         </ResultSection>
       )}
-      {hasBreakdown(result) && <MockResultBreakdown result={result} />}
+      {hasBreakdown(result) && <MockResultBreakdown counts={counts} result={result} />}
     </>
+  );
+}
+
+/**
+ * A mock's score, its verdict, its answers and each subject's or topic's rows: the result's first
+ * card. `counts` is the unit the score is in, so the rows under it add up to it.
+ */
+export function MockScoreCard({
+  children,
+  counts,
+  result,
+  scale,
+  title,
+  verdict,
+}: {
+  children?: React.ReactNode;
+  counts: MockView["scoreNotes"]["counts"];
+  result: MockResult;
+  scale?: MockView["scoreNotes"]["scale"];
+  title: string;
+  verdict: string | null;
+}) {
+  return (
+    <StepCard className="gap-8">
+      <div className="flex w-full flex-col items-start gap-6">
+        <ScoreHeading counts={counts} result={result} scale={scale} title={title} />
+
+        {verdict && (
+          <p className="text-reading font-medium" data-slot="mock-verdict">
+            {verdict}
+          </p>
+        )}
+      </div>
+
+      {hasSummary(result) && (
+        <div className="flex w-full flex-col gap-8" data-slot="mock-summary">
+          <MockResultSummary counts={counts} result={result} />
+        </div>
+      )}
+
+      {children}
+    </StepCard>
   );
 }
 
@@ -73,32 +121,17 @@ function ScoreStep({ result }: { result: MockResult }) {
   const verdict = useMockVerdict({ result, verdict: runner.view.verdict });
 
   return (
-    <StepCard className="gap-8">
-      <div className="flex w-full flex-col items-start gap-6">
-        <ScoreHeading
-          counts={runner.view.scoreNotes.counts}
-          scale={runner.view.scoreNotes.scale}
-          result={result}
-          title={title(runner.view)}
-        />
-
-        {verdict && (
-          <p className="text-reading font-medium" data-slot="mock-verdict">
-            {verdict}
-          </p>
-        )}
-      </div>
-
-      {hasSummary(result) && (
-        <div className="flex w-full flex-col gap-8" data-slot="mock-summary">
-          <MockResultSummary result={result} />
-        </div>
-      )}
-
+    <MockScoreCard
+      counts={runner.view.scoreNotes.counts}
+      result={result}
+      scale={runner.view.scoreNotes.scale}
+      title={title(runner.view)}
+      verdict={verdict}
+    >
       <div className="with-aside:hidden w-full">
         <ResultReview />
       </div>
-    </StepCard>
+    </MockScoreCard>
   );
 }
 

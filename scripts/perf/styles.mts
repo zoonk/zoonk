@@ -1,6 +1,9 @@
 import { dirname, join, sep } from "node:path";
 
 const LARGE_APP_CSS_BYTES = 75_000;
+// Public course pages load the site frame, catalog and questions on top of Main's shared styles:
+// 83,553 bytes when this was set, with room for a few rules before the next look.
+const PUBLIC_PAGE_CSS_BYTES = 85_000;
 const DEFAULT_CSS_BYTES = 40_000;
 const FONT_BYTES = 32_000;
 
@@ -40,22 +43,35 @@ export function sourceProblems({
   return problems;
 }
 
+function cssLimit({ app, html, where }: { app: string; html?: string; where: string }) {
+  // The global 404 and shared plan stream the public frame after their static shell.
+  const publicPage =
+    html?.includes('data-slot="public-page"') ||
+    where === "_not-found.html" ||
+    where.replaceAll(sep, "/").endsWith("/plan-link/[planId].html");
+
+  if (app === "main" && publicPage) {
+    return PUBLIC_PAGE_CSS_BYTES;
+  }
+
+  return ["main", "admin", "playground"].includes(app) ? LARGE_APP_CSS_BYTES : DEFAULT_CSS_BYTES;
+}
+
 export function budgetProblems({
   app,
   where,
   css,
   fonts,
+  html,
 }: {
   app: string;
   where: string;
   css: number;
   fonts: number[];
+  html?: string;
 }) {
   const problems = [];
-
-  const limit = ["main", "admin", "playground"].includes(app)
-    ? LARGE_APP_CSS_BYTES
-    : DEFAULT_CSS_BYTES;
+  const limit = cssLimit({ app, html, where });
 
   if (css > limit) {
     problems.push(

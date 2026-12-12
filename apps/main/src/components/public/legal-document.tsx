@@ -2,6 +2,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { FIRST_SCREEN_TOP_CLASS } from "./landing-styles";
 import { PUBLIC_COLUMN_CLASS, PublicPage } from "./public-page";
+import "./public-site.css";
 
 /**
  * Headings clear the sticky top bar when a link jumps to one. Japanese and Korean headings keep

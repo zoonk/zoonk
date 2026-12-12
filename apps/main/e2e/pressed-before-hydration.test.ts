@@ -357,7 +357,7 @@ test.describe("Presses made before the page hydrates", () => {
     ).resolves.toMatchObject({ cancelAtPeriodEnd: false, status: "active" });
   });
 
-  test("a held press is dropped when its control hydrates disabled", async ({ page }) => {
+  test("a held press on a blank goal puts the cursor in the box", async ({ page }) => {
     const sends = count(
       page,
       (request) => request.method() === "POST" && Boolean(request.headers()["next-action"]),
@@ -366,9 +366,9 @@ test.describe("Presses made before the page hydrates", () => {
     const release = await holdScripts(page);
     await page.goto("/courses", { waitUntil: "domcontentloaded" });
 
-    const field = page.getByRole("textbox", { name: "I want to" });
-    const send = page.getByRole("button", { exact: true, name: "Build my plan" });
-    // Native required validation allows a space; the app disables the button for a blank goal.
+    const field = page.getByRole("textbox", { name: "I want to" }).first();
+    const send = page.getByRole("button", { exact: true, name: "Build my plan" }).first();
+    // Native required validation allows a space; the app reads a blank goal as nothing typed.
     await field.fill(" ");
     await send.click();
 
@@ -376,8 +376,8 @@ test.describe("Presses made before the page hydrates", () => {
 
     await release();
 
-    await expect(send).toBeDisabled();
     await expect(send).not.toHaveAttribute("data-held");
+    await expect(field).toBeFocused();
     await expect(page).toHaveURL(/\/courses$/u);
     expect(sends).toHaveLength(0);
   });

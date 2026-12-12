@@ -107,7 +107,7 @@ class LayoutCaptureTest {
         assertTrue(parts.elements().any { it.optString("part") == "text" && it.optString("text") == "Legend entry" })
         val report = JSONObject(File(folder.root, "row.json").readText())
         assertFalse(report.has("notMeasurable"))
-        assertEquals(4, report.getJSONArray("measuredRules").length())
+        assertEquals(5, report.getJSONArray("measuredRules").length())
     }
 
     @Test
@@ -139,11 +139,12 @@ class LayoutCaptureTest {
         assertFalse(report.has("notMeasurable"))
         val measured = report.getJSONArray("measuredRules")
         assertEquals(
-            setOf("cut", "line-end", "lone-word", "one-height"),
+            setOf("centered-lines", "cut", "line-end", "lone-word", "one-height"),
             (0 until measured.length()).map { measured.getString(it) }.toSet(),
         )
         val readable = report.getJSONArray("elements").elements().first { it.optString("text") == "Readable elsewhere" }
         assertEquals("Readable elsewhere", readable.getJSONArray("lineTexts").getString(0))
+        assertEquals("start", readable.getString("align"))
         val area = report.getJSONArray("elements").part("unmeasured")
         assertTrue(area.getString("reason").contains("clearAndSetSemantics"))
     }

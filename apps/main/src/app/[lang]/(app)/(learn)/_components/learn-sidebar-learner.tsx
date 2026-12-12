@@ -102,7 +102,7 @@ function SectionSkeleton({ label, rows }: { label: string; rows: string[] }) {
 }
 
 /**
- * Only the row every learner has: how many more Study rows come isn't known yet, so Statistics,
+ * Only the rows every learner has: how many more Study rows come isn't known yet, so Statistics,
  * which follows them, appears with them rather than moving down.
  */
 function LearnerSectionsSkeleton() {
@@ -111,7 +111,7 @@ function LearnerSectionsSkeleton() {
   return (
     <PrivateShellPlaceholder>
       <div aria-hidden="true">
-        <SectionSkeleton label={t("Study")} rows={["mistakes"]} />
+        <SectionSkeleton label={t("Study")} rows={["mistakes", "mindMaps"]} />
       </div>
     </PrivateShellPlaceholder>
   );

@@ -1,11 +1,16 @@
 import { createStepStream } from "@/workflows/_shared/stream-status";
+import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { classifyQuestionGenerality } from "@zoonk/ai/tasks/explain/question-generality";
 import {
   type QuickExplanation,
   generateQuickExplanation,
 } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { findOrCreateGoalCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
-import { type ExplainGoal, loadExplainGoal } from "@zoonk/core/library/explanations/explain-goal";
+import {
+  type ExplainGoal,
+  declineExplanation,
+  loadExplainGoal,
+} from "@zoonk/core/library/explanations/explain-goal";
 import {
   type ExplanationStep,
   toExplanationSteps,
@@ -20,6 +25,8 @@ import {
 } from "@zoonk/core/library/explanations/save-explanation";
 import { resolveLibraryIdentity } from "@zoonk/core/library/identity/resolve-library-identity";
 import { createSkill } from "@zoonk/core/library/skills/create-skill";
+import { loadOwnMaterialText } from "@zoonk/core/library/sources/own-material-text";
+import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { type ExplanationStreamStep } from "./explain-progress-step";
 
@@ -54,6 +61,25 @@ export async function classifyQuestionStep({ goal }: { goal: ExplainGoal }): Pro
   await stream.status({ entityId: goal.id, status: "started", step: "writeExplanation" });
 
   return isGeneral;
+}
+
+/** The same check a goal's words get on `/start`, for a question sent straight to an explanation. */
+export async function isUnsafeQuestionStep({ goal }: { goal: ExplainGoal }): Promise<boolean> {
+  "use step";
+
+  const intent = await classifyCourseIntent({
+    analytics: { contentScope: "personal", distinctId: goal.userId, goalId: goal.id },
+    prompt: goal.question,
+  });
+
+  return intent.data.intent === "unsafe";
+}
+
+/** Saved on the question, so its page says why nothing was written and a retry asks no model. */
+export async function declineQuestionStep(goalId: string): Promise<void> {
+  "use step";
+
+  await declineExplanation(goalId);
 }
 
 export async function resolveQuestionSkillStep({
@@ -103,6 +129,26 @@ async function findQuestionSkill({
   return { identityKey: resolution.identityKey, kind: "new" };
 }
 
+/**
+ * A question about the learner's own material is never shared or matched with anyone's
+ * explanation: its skill is the goal's own, so a second photo never reuses the first one's answer.
+ */
+export async function startGroundedExplanationStep({
+  goal,
+}: {
+  goal: ExplainGoal;
+}): Promise<QuestionSkill> {
+  "use step";
+
+  await using stream = createStepStream<ExplanationStreamStep>();
+  await stream.status({ entityId: goal.id, status: "started", step: "writeExplanation" });
+
+  return {
+    identityKey: scopeIdentityKey({ key: `explain:${goal.id}`, ownerId: goal.userId }),
+    kind: "new",
+  };
+}
+
 export async function writeExplanationStep({
   analytics,
   goal,
@@ -116,10 +162,16 @@ export async function writeExplanationStep({
 }> {
   "use step";
 
+  const material =
+    goal.sourceIds.length > 0
+      ? await loadOwnMaterialText({ query: goal.question, sourceIds: goal.sourceIds })
+      : null;
+
   const { data, provenance } = await generateQuickExplanation({
     analytics: toContentAnalytics({ analytics, scope: { ownerId }, workflowRunId }),
     country: goal.country,
     language: goal.language,
+    material,
     question: goal.question,
   });
 

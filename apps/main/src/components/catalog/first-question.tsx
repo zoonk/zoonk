@@ -16,7 +16,7 @@ import { type ReactNode } from "react";
 import { LessonProgressSwitch } from "./course-progress";
 import { FirstScreenChoices } from "./first-screen-choices";
 
-export type FirstChoiceScreen = Extract<
+type FirstChoiceScreen = Extract<
   NonNullable<PublicLibraryLesson["firstScreen"]>,
   { kind: "choice" }
 >;

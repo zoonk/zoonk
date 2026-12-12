@@ -225,10 +225,12 @@ msgstr "Studied"
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/language/unit/practice-conversation.tsx
+#: src/mind-maps/own-map-parts.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
 #: src/session/story/story-bar.tsx
+#: src/tools/tool-attachments.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "Create a free account"
@@ -345,6 +347,7 @@ msgstr "Download"
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
+#: src/mind-maps/own-map-controls.tsx
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
@@ -1984,6 +1987,7 @@ msgid "Wear them"
 msgstr "Wear them"
 
 #: src/certificates/certificate-copy-button.tsx
+#: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "Copied"
@@ -1994,6 +1998,7 @@ msgid "Copy"
 msgstr "Copy"
 
 #: src/certificates/certificate-copy-button.tsx
+#: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Copy link"
@@ -2056,7 +2061,7 @@ msgstr "Anyone with the link can see this certificate."
 
 #. The kind of document, above the learner's name on a certificate.
 #: src/certificates/certificate-drawing.tsx
-msgctxt "zaINXN"
+msgctxt "certificateDrawing.zaINXN"
 msgid "Certificate of completion"
 msgstr "Certificate of completion"
 
@@ -2338,6 +2343,7 @@ msgid "Post on"
 msgstr "Post on"
 
 #: src/certificates/certificate-sharing.tsx
+#: src/mind-maps/own-map-controls.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Share"
@@ -5023,6 +5029,7 @@ msgstr ", in progress"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
 #: src/journey/plan-sections.tsx
+#: src/mind-maps/own-map-controls.tsx
 #: src/onboarding/start-over-menu.tsx
 msgctxt "I5NMJ8"
 msgid "More"
@@ -5038,6 +5045,8 @@ msgstr "Your lessons"
 #. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/mind-maps-screen.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+#: src/mind-maps/own-mind-maps-list.tsx
 #: src/session/use-block-copy.ts
 #: src/syllabus/subject-more.tsx
 msgctxt "Z9Sg5E"
@@ -7088,6 +7097,7 @@ msgid "Edit"
 msgstr "Edit"
 
 #: src/memory/memory-fact-row.tsx
+#: src/mind-maps/own-map-controls.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "Delete"
@@ -7243,6 +7253,7 @@ msgstr "Full screen"
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "Vxnu0A"
 msgid "Its picture had mistakes, so here's the mind map as text."
 msgstr "Its picture had mistakes, so here's the mind map as text."
@@ -7377,6 +7388,27 @@ msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
 msgstr "Saved {title}"
 
+#: src/mind-maps/mind-map-share-sheet.tsx
+msgctxt "LW1ha8"
+msgid "Share this map"
+msgstr "Share this map"
+
+#: src/mind-maps/mind-map-share-sheet.tsx
+msgctxt "UgnzJk"
+msgid "Anyone with the link can see this map. Your file stays private."
+msgstr "Anyone with the link can see this map. Your file stays private."
+
+#: src/mind-maps/mind-map-share-sheet.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "WhiGBX"
+msgid "Stop sharing"
+msgstr "Stop sharing"
+
+#: src/mind-maps/mind-map-viewer.tsx
+msgctxt "1KxA3D"
+msgid "Open {title}"
+msgstr "Open {title}"
+
 #. Button on the Mind maps page that starts studying its maps.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Ktc-vQ"
@@ -7437,6 +7469,12 @@ msgctxt "mindMapsSavedTab"
 msgid "Saved"
 msgstr "Saved"
 
+#. A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
+#: src/mind-maps/mind-maps-screen.tsx
+msgctxt "PeLLG7"
+msgid "Yours"
+msgstr "Yours"
+
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "1Eu-N_"
 msgid "Chapters with no map yet"
@@ -7452,11 +7490,11 @@ msgctxt "hWANIG"
 msgid "{count, plural, one {# chapter with no map} other {# chapters with no map}}"
 msgstr "{count, plural, one {# chapter with no map} other {# chapters with no map}}"
 
-#. Heading over the chapters whose mind map hasn't been made yet.
+#. Heading over the chapters whose mind map hasn't been made yet, each with a button that makes it.
 #: src/mind-maps/not-made-yet.tsx
-msgctxt "TeRns5"
-msgid "No map yet"
-msgstr "No map yet"
+msgctxt "JVa84V"
+msgid "Chapters without a map"
+msgstr "Chapters without a map"
 
 #: src/mind-maps/not-made-yet.tsx
 msgctxt "_Dbnvs"
@@ -7467,6 +7505,163 @@ msgstr "Creating maps counts toward your free lessons."
 msgctxt "Q3GPLT"
 msgid "Create all"
 msgstr "Create all"
+
+#: src/mind-maps/own-map-controls.tsx
+#: src/plan/use-share-plan.ts
+msgctxt "zU_q1N"
+msgid "Link copied"
+msgstr "Link copied"
+
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "gaSWIv"
+msgid "We couldn't share this map. Try again."
+msgstr "We couldn't share this map. Try again."
+
+#: src/mind-maps/own-map-controls.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "a6TGxl"
+msgid "We couldn't stop sharing. Try again."
+msgstr "We couldn't stop sharing. Try again."
+
+#: src/mind-maps/own-map-controls.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "T3M_P6"
+msgid "The link no longer opens this map."
+msgstr "The link no longer opens this map."
+
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "GkRQDR"
+msgid "Delete this map?"
+msgstr "Delete this map?"
+
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "ldnJ-5"
+msgid "Its link stops working. Files you added stay in your library."
+msgstr "Its link stops working. Files you added stay in your library."
+
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "i587uT"
+msgid "It leaves your list. Anyone can still find the map itself."
+msgstr "It leaves your list. Anyone can still find the map itself."
+
+#. A button that downloads a mind map's picture as a PNG file.
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "3HzddH"
+msgid "Download as PNG"
+msgstr "Download as PNG"
+
+#. A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them.
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "DTevKm"
+msgid "Read as text"
+msgstr "Read as text"
+
+#. A step under a progress bar while a mind map is made: its picture is being drawn. Not a school subject or a language skill.
+#: src/mind-maps/own-map-parts.tsx
+msgctxt "jPQp7Q"
+msgid "Drawing"
+msgstr "Drawing"
+
+#. A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill.
+#: src/mind-maps/own-map-parts.tsx
+msgctxt "A4sMcW"
+msgid "Understanding"
+msgstr "Understanding"
+
+#. A step under a progress bar while a mind map is made: its outline of ideas is being written. Not a school subject or a language skill.
+#: src/mind-maps/own-map-parts.tsx
+msgctxt "eZN5Fj"
+msgid "Outlining"
+msgstr "Outlining"
+
+#. After the link “Create a free account”, under a mind map a visitor made without one.
+#: src/mind-maps/own-map-parts.tsx
+msgctxt "Js08Sy"
+msgid "to keep it."
+msgstr "to keep it."
+
+#. Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made.
+#: src/mind-maps/own-map-stops.tsx
+msgctxt "T3wDHn"
+msgid "Maps you can open now"
+msgstr "Maps you can open now"
+
+#: src/mind-maps/own-map-stops.tsx
+msgctxt "f5D4Lt"
+msgid "We haven't drawn this one yet"
+msgstr "We haven't drawn this one yet"
+
+#. Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can.
+#: src/mind-maps/own-map-stops.tsx
+msgctxt "A0cWed"
+msgid "You've made all the maps you can without an account."
+msgstr "You've made all the maps you can without an account."
+
+#. Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.
+#: src/mind-maps/own-map-stops.tsx
+msgctxt "4Cvkf_"
+msgid "You've used your mind maps. Subscribe to make this one now."
+msgstr "You've used your mind maps. Subscribe to make this one now."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "y7-AgT"
+msgid "Your mind map"
+msgstr "Your mind map"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "pf4s2D"
+msgid "We couldn't delete this map. Try again."
+msgstr "We couldn't delete this map. Try again."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "BhZS6M"
+msgid "We can't make a map of that"
+msgstr "We can't make a map of that"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "Try another topic."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "_9uU8b"
+msgid "We couldn't make this map"
+msgstr "We couldn't make this map"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ya3Qru"
+msgid "Something went wrong on our side. Try again."
+msgstr "Something went wrong on our side. Try again."
+
+#. Under a mind map in the learner's list while it's still being made.
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "20CmSl"
+msgid "Being made"
+msgstr "Being made"
+
+#. Under a mind map in the learner's list that only they can open, made from their own material, whose link they shared: anyone with the link can see it.
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "7Zl_xm"
+msgid "Shared by link"
+msgstr "Shared by link"
+
+#. Under a mind map in the learner's list made from their own material: only they can open it.
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "9EOeQM"
+msgid "Only you can see it"
+msgstr "Only you can see it"
+
+#. A button and a sheet's title: make a new mind map.
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "z0D6wH"
+msgid "New map"
+msgstr "New map"
+
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "DU6a7Z"
+msgid "Your maps"
+msgstr "Your maps"
 
 #: src/mind-maps/use-mind-map-saves.ts
 msgctxt "w16BF2"
@@ -7755,17 +7950,17 @@ msgctxt "DWCSOn"
 msgid "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
 msgstr "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
 
-#. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
-#: src/mistakes/mistakes-tally.tsx
-msgctxt "yod7QT"
-msgid "{count, number} to fix"
-msgstr "{count, number} to fix"
-
 #. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.
 #: src/mistakes/mistakes-tally.tsx
 msgctxt "YVZ2Ms"
 msgid "{count, number} fixed"
 msgstr "{count, number} fixed"
+
+#. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
+#: src/mistakes/mistakes-tally.tsx
+msgctxt "yod7QT"
+msgid "{count, number} to fix"
+msgstr "{count, number} to fix"
 
 #: src/mistakes/practice-done.tsx
 msgctxt "qSu8Tu"
@@ -8847,6 +9042,39 @@ msgctxt "0Bb6cl"
 msgid "{count, plural, one {# upload left} other {# uploads left}}"
 msgstr "{count, plural, one {# upload left} other {# uploads left}}"
 
+#. Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.
+#: src/onboarding/entry/attach-notices.tsx
+msgctxt "B7hTRC"
+msgid "Added to your material: {title}"
+msgstr "Added to your material: {title}"
+
+#: src/onboarding/entry/attach-notices.tsx
+#: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/entry/pasted-text-sheet.tsx
+#: src/onboarding/understood/understood-material-row.ts
+#: src/writing/writing-text.tsx
+msgctxt "Uby0eW"
+msgid "Your text"
+msgstr "Your text"
+
+#. On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add.
+#: src/onboarding/entry/attached-chips.tsx
+msgctxt "XKtTbB"
+msgid "More than one page"
+msgstr "More than one page"
+
+#. On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add.
+#: src/onboarding/entry/attached-chips.tsx
+msgctxt "RIta6x"
+msgid "Too much text"
+msgstr "Too much text"
+
+#. On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add.
+#: src/onboarding/entry/attached-chips.tsx
+msgctxt "XKprgP"
+msgid "Over 5 MB"
+msgstr "Over 5 MB"
+
 #. Read by screen readers after the name of an attached file that's gone, so it must be added again.
 #: src/onboarding/entry/attached-chips.tsx
 msgctxt "S2mc8R"
@@ -8864,15 +9092,6 @@ msgstr "Nothing on it could be read"
 msgctxt "3oioAz"
 msgid "Being read"
 msgstr "Being read"
-
-#: src/onboarding/entry/attached-chips.tsx
-#: src/onboarding/entry/goal-attachments.tsx
-#: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/understood/understood-material-row.ts
-#: src/writing/writing-text.tsx
-msgctxt "Uby0eW"
-msgid "Your text"
-msgstr "Your text"
 
 #: src/onboarding/entry/attached-chips.tsx
 msgctxt "G5e8UX"
@@ -8925,12 +9144,6 @@ msgstr "musicianship"
 msgctxt "G3iV_U"
 msgid "Musicianship for {instrument}"
 msgstr "Musicianship for {instrument}"
-
-#. Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.
-#: src/onboarding/entry/goal-attachments.tsx
-msgctxt "B7hTRC"
-msgid "Added to your material: {title}"
-msgstr "Added to your material: {title}"
 
 #. Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.
 #: src/onboarding/entry/goal-box.tsx
@@ -10929,11 +11142,6 @@ msgctxt "U1dGge"
 msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
 msgstr "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
 
-#: src/plan/use-share-plan.ts
-msgctxt "zU_q1N"
-msgid "Link copied"
-msgstr "Link copied"
-
 #: src/plan/use-short-list.ts
 msgctxt "WeWUAR"
 msgid "{names} and {count, number} more"
@@ -12913,6 +13121,12 @@ msgstr "Your week"
 msgctxt "4JBtJN"
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, one {# left} other {# left}}"
+
+#. After the link “Create a free account”, under material a visitor without one added to a free tool's box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. {count} is how many such pieces.
+#: src/tools/tool-attachments.tsx
+msgctxt "eqqhzy"
+msgid "{count, plural, one {to add it.} other {to add them.}}"
+msgstr "{count, plural, one {to add it.} other {to add them.}}"
 
 #: src/topic-outline/far-topic-sheet.tsx
 msgctxt "xYCwcS"

@@ -18729,6 +18729,1070 @@
         }
       }
     },
+    "/library/mind-maps/{slug}": {
+      "get": {
+        "description": "A public map of a general topic, anyone's to open, signed in or not: its title, outline and picture. `indexable` says whether search engines may list its page. Private maps have no slug.",
+        "operationId": "getLibraryMindMap",
+        "security": [],
+        "summary": "Get a public mind map",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "A public map's slug"
+            },
+            "required": true,
+            "description": "A public map's slug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The public map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicMindMap"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/library/mind-maps/{slug}/save": {
+      "get": {
+        "description": "Whether a public map is in the learner's list, by its slug: their row for it, or null. Reads that one map only, so a public map's page can ask after it shows. Uncached.",
+        "operationId": "getSavedLibraryMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get whether a public mind map is saved",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "A public map's slug"
+            },
+            "required": true,
+            "description": "A public map's slug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's row for the map, or null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryMindMapSave"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Keeps a public map in the learner's list (`GET /mind-maps`). Free; saving it again changes nothing.",
+        "operationId": "saveLibraryMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Save a public mind map",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "A public map's slug"
+            },
+            "required": true,
+            "description": "A public map's slug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's row for the map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mind-maps": {
+      "get": {
+        "description": "The learner's own maps, newest first: the maps they made, the public maps their requests reused and the ones they saved, each map once, with what's still being read or drawn. Requests that made no map (refused, or not drawn for lack of allowance) aren't listed; `GET /mind-maps/{mindMapId}` still answers for them.",
+        "operationId": "listOwnMindMaps",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List the learner's own mind maps",
+        "tags": [
+          "Mind maps"
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's maps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMaps"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Makes a mind map of what the learner typed or of their own material, when they ask (never on a screen view); guests can call it. Typed words are read first by one small AI call (counted as small AI help, `resource: assist`), which decides whether they're a general topic or personal: a general topic's map is shared with everyone who asks for it and is written from its title alone, never the learner's words; a personal one, and any map of material (`sourceIds`), stays private to the learner. A topic is matched with the maps already made: an existing map, or a public chapter's finished map, opens free. Only a map nobody has drawn counts toward the learner's mind maps (`resource: mindMap`), claimed before it's drawn; when their mind maps are used up the request ends `notDrawn` with the closest maps, instead of being refused. A map of material counts when it's sent. Words that are exactly the title of a public map already made answer at once (200). Otherwise the answer is 202 and the client follows the map with `GET /mind-maps/{mindMapId}` every 3 seconds while it's `reading` or `drawing`. The same `clientKey` sent again answers with the same map and counts nothing more.",
+        "operationId": "createMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Make a mind map",
+        "tags": [
+          "Mind maps"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MindMapRequestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The map is ready, or the request already ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The request is being read or its map drawn",
+            "headers": {
+              "Location": {
+                "description": "The run's status URL, once it has one: GET /generations/{generationId}",
+                "schema": {
+                  "description": "The run's status URL, once it has one: GET /generations/{generationId}",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The free plan's small AI help or, for material, its mind maps are used up (`USAGE_LIMIT_REACHED`; Plus has more)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This `clientKey` was already sent with other words, material or language",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`MATERIAL_UNAVAILABLE`: ids in `sourceIds` name none of the learner's uploads, listed in `details.sourceIds`. Nothing is saved or counted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mind-maps/{mindMapId}": {
+      "delete": {
+        "description": "Takes the map out of the learner's list. A public map nobody owns stays for everyone else. A private map of theirs is deleted with its picture, outline and share link; the material it was made from stays in their library.",
+        "operationId": "deleteOwnMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Delete one of the learner's mind maps",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mindMapId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The learner's map: its `id`"
+            },
+            "required": true,
+            "description": "The learner's map: its `id`"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "description": "One of the learner's maps: its state while it's read and drawn, then the finished map, at the same address. The outline comes as soon as it's written and the picture once its words passed their check. Another account's map isn't found, private or not. Uncached.",
+        "operationId": "getOwnMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get one of the learner's mind maps",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mindMapId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The learner's map: its `id`"
+            },
+            "required": true,
+            "description": "The learner's map: its `id`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMap"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mind-maps/{mindMapId}/retry": {
+      "post": {
+        "description": "Sends a `failed` map's request again as the learner first sent it: the same words and material, each file checked again against the learner's uploads, so nobody types or attaches anything twice. A map the learner already paid for is drawn again for nothing; typed words are read again (`resource: assist`). Answers like `POST /mind-maps`, with the new request to follow; a map that isn't `failed` answers as it is. The same `clientKey` sent again answers with the same request.",
+        "operationId": "retryMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Try a failed mind map again",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mindMapId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The learner's map: its `id`"
+            },
+            "required": true,
+            "description": "The learner's map: its `id`"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MindMapRetryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The map is ready, or the request already ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The request is being read or its map drawn",
+            "headers": {
+              "Location": {
+                "description": "The run's status URL, once it has one: GET /generations/{generationId}",
+                "schema": {
+                  "description": "The run's status URL, once it has one: GET /generations/{generationId}",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The free plan's small AI help or mind maps are used up (`USAGE_LIMIT_REACHED`; Plus has more)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This `clientKey` was already sent with other input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`MATERIAL_UNAVAILABLE`: files the map was made from are no longer the learner's, listed in `details.sourceIds`. Nothing is saved or counted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mind-maps/{mindMapId}/share": {
+      "delete": {
+        "description": "Stops sharing a private map: its link, picture, thumbnail and download stop opening at once. Sharing it again makes a new link. Nothing to stop for a public map.",
+        "operationId": "stopSharingMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Stop sharing a mind map",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mindMapId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The learner's map: its `id`"
+            },
+            "required": true,
+            "description": "The learner's map: its `id`"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Not shared"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "The address to share a map: a public map's `slug`, or for a private map a share link code (`GET /shared/mind-maps/{code}`), made once and kept until sharing stops. Anyone with the code sees the map's title, outline and picture, never who made it or the material it came from.",
+        "operationId": "shareMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Share a mind map",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mindMapId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The learner's map: its `id`"
+            },
+            "required": true,
+            "description": "The learner's map: its `id`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The address to share",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MindMapShare"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shared/mind-maps/{code}": {
+      "get": {
+        "description": "A private map someone shared by link, for anyone with the code: its title, outline and the picture's size (`GET /shared/mind-maps/{code}/image` reads it). Never who made it, what they typed or the material it came from. Not found once sharing stops. Not for indexing.",
+        "operationId": "getSharedMindMap",
+        "security": [],
+        "summary": "Get a shared mind map",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0123456789ABCDEFGHJKMNPQRSTVWXYZ]{16}$",
+              "description": "A private map's share link code"
+            },
+            "required": true,
+            "description": "A private map's share link code"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The shared map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedMindMap"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shared/mind-maps/{code}/image": {
+      "get": {
+        "description": "A shared private map's picture, full size or its thumbnail, or as a file to save. Read through the code on every request (`Cache-Control: private, no-cache` with an `ETag`), so it stops opening once sharing stops.",
+        "operationId": "getSharedMindMapImage",
+        "security": [],
+        "summary": "Get a shared mind map's picture",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "if-none-match",
+            "schema": {
+              "description": "The ETag of the copy you have",
+              "type": "string"
+            },
+            "description": "The ETag of the copy you have"
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0123456789ABCDEFGHJKMNPQRSTVWXYZ]{16}$",
+              "description": "A private map's share link code"
+            },
+            "required": true,
+            "description": "A private map's share link code"
+          },
+          {
+            "in": "query",
+            "name": "download",
+            "schema": {
+              "description": "`true` sends it as a file to save",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "`true` sends it as a file to save"
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "default": "full",
+              "description": "`thumbnail`: the 640-pixel copy for lists and previews",
+              "type": "string",
+              "enum": [
+                "full",
+                "thumbnail"
+              ]
+            },
+            "description": "`thumbnail`: the 640-pixel copy for lists and previews"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "contentEncoding": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Your copy is current"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/goals/{goalId}/saved-lessons": {
       "get": {
         "description": "The learner's saves made from this goal or for a lesson in its plan, newest save first. Unavailable lessons retain their saved titles.",
@@ -21522,7 +22586,7 @@
     },
     "/goals/{goalId}/explanation": {
       "get": {
-        "description": "A quick explanation for one of the learner's questions: the story screens and one check, the \"Now you know\" recap and \"Want to go further?\" into the subject's Overview course. `preparing` while it's being written; ask again until it's `ready`.",
+        "description": "A quick explanation for one of the learner's questions: the story screens and one check, the \"Now you know\" recap and \"Want to go further?\" into the subject's Overview course. `preparing` while it's being written; ask again until it's `ready`, or `declined` for a question it won't answer.",
         "operationId": "getExplanation",
         "security": [
           {
@@ -22455,7 +23519,7 @@
     },
     "/uploads": {
       "post": {
-        "description": "A file or a link counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, or a link already stored, counts nothing more. Pasted text never counts for an account; a guest's is refused like a guest's file, asking for an account. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use.",
+        "description": "A file or a link counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, or a link already stored, counts nothing more. Pasted text never counts for an account; a guest's counts as one of their uploads, as a file does. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use. A guest's material is one photo or one page of at most 12,000 characters: past that the whole upload is refused with 403 `SIGN_UP_REQUIRED` and `details.bound` (`pages` or `characters`), and nothing is stored or cut.",
         "operationId": "createUpload",
         "security": [
           {
@@ -22575,7 +23639,7 @@
     },
     "/uploads/tokens": {
       "post": {
-        "description": "Counts as one of the plan's uploads, whether or not the file is then sent: signing the same path again, and registering its file with POST /uploads, count nothing more. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
+        "description": "Counts as one of the plan's uploads, whether or not the file is then sent: signing the same path again, and registering its file with POST /uploads, count nothing more. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. A guest's file may be at most 5 MiB; an account's 20 MiB. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
         "operationId": "createUploadToken",
         "security": [
           {
@@ -26094,7 +27158,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "sourceIds": {
-            "description": "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it",
+            "description": "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it. For an `explain` goal, its explanation is written from the material (a photographed page, a document) and stays private to the learner: it's never shared, matched with other explanations or turned into a public course to go further",
             "maxItems": 5,
             "type": "array",
             "items": {
@@ -26700,6 +27764,68 @@
           "lesson",
           "__unknown_api_value__"
         ]
+      },
+      "MindMapRequestInput": {
+        "type": "object",
+        "properties": {
+          "clientKey": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "A new id the client makes for each submit: the same id sent again answers with the same map and counts nothing more, and the same id with other input is a conflict"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "pt",
+              "fr",
+              "de",
+              "it",
+              "ja",
+              "ko",
+              "tr",
+              "pl"
+            ],
+            "description": "The language the map is written in: the app's language"
+          },
+          "sourceIds": {
+            "description": "The learner's own uploads (`POST /v1/uploads`) to map. A map made from material is private to the learner",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "words": {
+            "description": "What the learner typed: a topic, a question or notes. With material, what to map from it",
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "clientKey",
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "MindMapRetryInput": {
+        "type": "object",
+        "properties": {
+          "clientKey": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "A new id the client makes for each press: the same id sent again answers with the same map and counts nothing more"
+          }
+        },
+        "required": [
+          "clientKey"
+        ],
+        "additionalProperties": false
       },
       "SaveLessonInput": {
         "type": "object",
@@ -29973,18 +31099,9 @@
             },
             "description": "The course's published editions in every language, itself included; empty for a learner's private course"
           },
-          "exam": {
-            "nullable": true,
-            "description": "Upcoming exam days, matching a default course start; null for non-exam, private or unknown exam courses. Estimated when the next edition's notice is not stored",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CourseExamDays"
-              }
-            ]
-          },
           "examplePlan": {
             "nullable": true,
-            "description": "What the course page shows of an exam course: each chapter's exam subject and the exam's upcoming days; null for a learner's private course",
+            "description": "What the course page shows of an exam course: each chapter's exam subject; null for a learner's private course",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CoursePlanExample"
@@ -30119,7 +31236,6 @@
           "contentCountry",
           "description",
           "editions",
-          "exam",
           "examplePlan",
           "format",
           "generationId",
@@ -30187,32 +31303,6 @@
           "source"
         ]
       },
-      "CourseExamDays": {
-        "type": "object",
-        "properties": {
-          "days": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-            }
-          },
-          "estimated": {
-            "type": "boolean"
-          },
-          "timeZone": {
-            "type": "string",
-            "description": "IANA time zone for the exam days and countdown; UTC when the notice has no valid zone"
-          }
-        },
-        "required": [
-          "days",
-          "estimated",
-          "timeZone"
-        ]
-      },
       "CoursePlanExample": {
         "type": "object",
         "properties": {
@@ -30223,43 +31313,10 @@
             "items": {
               "$ref": "#/components/schemas/CourseChapterArea"
             }
-          },
-          "exam": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "days": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                }
-              },
-              "daysLeft": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "estimated": {
-                "type": "boolean"
-              },
-              "timeZone": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "days",
-              "daysLeft",
-              "estimated",
-              "timeZone"
-            ]
           }
         },
         "required": [
-          "chapterAreas",
-          "exam"
+          "chapterAreas"
         ]
       },
       "CourseChapterArea": {
@@ -40649,7 +41706,7 @@
               },
               "mindMaps": {
                 "type": "boolean",
-                "description": "The active goal has a Mind maps page (`GET /goals/{goalId}/mind-maps`): a learn or exam goal, from its first day; never a language's or a quick explanation"
+                "description": "The learner has the Mind maps place: always true, since every learner can make maps of their own (`GET /mind-maps`). A learn or exam goal also has chapter maps there (`GET /goals/{goalId}/mind-maps`)"
               },
               "readyMistakes": {
                 "type": "integer",
@@ -52810,6 +53867,295 @@
           "targetId"
         ]
       },
+      "PublicMindMap": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "nullable": true,
+            "description": "Set once the picture passed its word-by-word check",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MindMapImage"
+              }
+            ]
+          },
+          "indexable": {
+            "type": "boolean",
+            "description": "Whether search engines may list its page: a general topic whose picture passed its check and that more than one account asked for"
+          },
+          "language": {
+            "type": "string"
+          },
+          "outline": {
+            "nullable": true,
+            "description": "Null while it's being written",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MindMapOutline"
+              }
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "drawing",
+              "ready",
+              "__unknown_api_value__"
+            ],
+            "description": "`drawing`: still being written or drawn. `ready`: finished"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "image",
+          "indexable",
+          "language",
+          "outline",
+          "slug",
+          "status",
+          "title"
+        ]
+      },
+      "LibraryMindMapSave": {
+        "type": "object",
+        "properties": {
+          "mindMapId": {
+            "nullable": true,
+            "description": "The learner's row for the map (`DELETE /mind-maps/{mindMapId}` takes it out of their list); null when it isn't in their list",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "mindMapId"
+        ]
+      },
+      "OwnMindMapEnvelope": {
+        "type": "object",
+        "properties": {
+          "mindMap": {
+            "$ref": "#/components/schemas/OwnMindMap"
+          }
+        },
+        "required": [
+          "mindMap"
+        ]
+      },
+      "OwnMindMap": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "generationId": {
+            "nullable": true,
+            "description": "The run reading the request, once it has one: GET /generations/{generationId} for its status",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The learner's map: GET /v1/mind-maps/{id}"
+          },
+          "image": {
+            "nullable": true,
+            "description": "Set once the picture passed its word-by-word check",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MindMapImage"
+              }
+            ]
+          },
+          "nearMatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearMindMap"
+            },
+            "description": "Public maps close to a `notDrawn` request; empty otherwise"
+          },
+          "outline": {
+            "nullable": true,
+            "description": "Set as soon as it's written",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MindMapOutline"
+              }
+            ]
+          },
+          "shareCode": {
+            "nullable": true,
+            "description": "A private map's share link code while it's shared (GET /v1/shared/mind-maps/{code}); null when not shared or public",
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "description": "A public map's page (GET /v1/library/mind-maps/{slug}); null for a private map",
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reading",
+              "drawing",
+              "ready",
+              "failed",
+              "refused",
+              "notDrawn",
+              "__unknown_api_value__"
+            ],
+            "description": "`reading`: the request is being read and matched with maps already made; GET it again. `drawing`: being written and drawn; `outline` is set as soon as it's written, `image` once the picture passed its word check; GET it again. `ready`: finished; `image` is null when its picture failed its check twice. `failed`: the run failed; `POST /mind-maps/{mindMapId}/retry` sends the learner's request again, words and material as first sent (a map the learner already paid for counts nothing more). `refused`: the words can't become a map. `notDrawn`: the learner's mind maps are used up and no map like it exists yet; `nearMatches` lists maps close to it, free to open"
+          },
+          "title": {
+            "nullable": true,
+            "description": "The map's title, once the request is read",
+            "type": "string"
+          },
+          "visibility": {
+            "nullable": true,
+            "description": "`public`: a shared map of a general topic anyone can open, written from its title alone. `private`: made from the learner's material or personal words, only they can open it unless they share its link. Null until the request is read",
+            "type": "string",
+            "enum": [
+              "public",
+              "private",
+              "__unknown_api_value__"
+            ]
+          },
+          "words": {
+            "nullable": true,
+            "description": "What the learner typed, only ever returned to them",
+            "type": "string"
+          }
+        },
+        "required": [
+          "createdAt",
+          "generationId",
+          "id",
+          "image",
+          "nearMatches",
+          "outline",
+          "shareCode",
+          "slug",
+          "status",
+          "title",
+          "visibility",
+          "words"
+        ]
+      },
+      "NearMindMap": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Its public page: GET /v1/library/mind-maps/{slug}"
+          },
+          "thumbnailUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "thumbnailUrl",
+          "title"
+        ]
+      },
+      "OwnMindMaps": {
+        "type": "object",
+        "properties": {
+          "mindMaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnMindMap"
+            },
+            "description": "The learner's maps, newest first: made, reused and saved, each map once. Refused requests and ones not drawn aren't listed"
+          }
+        },
+        "required": [
+          "mindMaps"
+        ]
+      },
+      "MindMapShare": {
+        "type": "object",
+        "properties": {
+          "shareCode": {
+            "nullable": true,
+            "description": "A private map's share link code; null for a public map",
+            "type": "string"
+          },
+          "slug": {
+            "nullable": true,
+            "description": "A public map's page, its address to share; null for a private map",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shareCode",
+          "slug"
+        ]
+      },
+      "SharedMindMap": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "nullable": true,
+            "description": "The picture's size once it passed its check: GET /v1/shared/mind-maps/{code}/image reads it",
+            "type": "object",
+            "properties": {
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "height",
+              "width"
+            ]
+          },
+          "outline": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MindMapOutline"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "drawing",
+              "ready",
+              "__unknown_api_value__"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "image",
+          "outline",
+          "status",
+          "title"
+        ]
+      },
       "SavedLessonList": {
         "type": "object",
         "properties": {
@@ -56658,10 +58004,12 @@
           "status": {
             "type": "string",
             "enum": [
+              "declined",
               "preparing",
               "ready",
               "__unknown_api_value__"
-            ]
+            ],
+            "description": "`preparing` while it's being written, then `ready`. `declined` when the question asks for something that could hurt the learner or others, gambling or ways to cheat: nothing is written for it, and asking again changes nothing"
           },
           "title": {
             "type": "string"
@@ -58909,7 +60257,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "sourceIds": {
-            "description": "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it",
+            "description": "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it. For an `explain` goal, its explanation is written from the material (a photographed page, a document) and stays private to the learner: it's never shared, matched with other explanations or turned into a public course to go further",
             "maxItems": 5,
             "type": "array",
             "items": {
@@ -62839,7 +64187,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200000,
-            "description": "Text the learner pasted, kept whole: a longer one is refused, never cut. It takes none of an account's uploads, is refused for a guest, and stays private"
+            "description": "Text the learner pasted, kept whole: a longer one is refused, never cut. It takes none of an account's uploads and one of a guest's, within a guest's 12,000 characters, and stays private"
           }
         },
         "required": [

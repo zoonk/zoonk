@@ -48,11 +48,14 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.feature.goalcontent.WithPlanGoal
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -64,6 +67,7 @@ import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.OpeningDay
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
@@ -82,7 +86,9 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GoalMindMap
 import com.zoonk.api.models.GoalMindMaps
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MindMapAllowanceStop
+import com.zoonk.api.models.OwnMindMaps
 import com.zoonk.api.models.SavedMindMap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -97,14 +103,141 @@ fun MindMapsScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    WithPlanGoal(app.learnerSummary.summary, navigator) { goal ->
-        val host = mindMapsHost(app)
-        if (host == null) {
-            PageScaffold(onBack = { navigator.back() }) {
-                NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(it))
+    val host = mindMapsHost(app)
+    if (host == null) {
+        PageScaffold(onBack = { navigator.back() }) {
+            NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(it))
+        }
+        return
+    }
+    val summary by app.learnerSummary.summary.collectShown()
+    val own by app.ownMindMaps.list.collectShown()
+    val maker = rememberMindMapMaker(app)
+    val allowance by app.subscriptions.allowance.collectShown()
+    var newMap by rememberSaveable { mutableStateOf(false) }
+    val guest = host.tier() == LimitTier.Guest
+    val makerBox: @Composable (Modifier) -> Unit = { modifier ->
+        MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value, onMade = { newMap = false })
+    }
+    val yours =
+        own.value?.let { listed ->
+            YoursTab(
+                listed.mindMaps,
+                open = { navigator.open(AppRoute.OwnMindMap(it.toString())) },
+                maker = makerBox,
+                newMap = { newMap = true },
+            )
+        }
+    FollowOwnWhileOnItsWay(
+        app.ownMindMaps.list,
+        own.value
+            ?.mindMaps
+            .orEmpty()
+            .any { it.onItsWay },
+    )
+    // A learn or exam goal also has its chapters' maps here; any other learner has their own.
+    val goal = summary.value?.planGoal?.takeIf { it.kind == LearnerSummaryGoal.Kind.LEARN || it.kind == LearnerSummaryGoal.Kind.EXAM }
+    val back: () -> Unit = { navigator.back() }
+
+    when {
+        yours == null && own is LoadState.Failed -> {
+            val scope = rememberCoroutineScope()
+            PageScaffold(
+                onBack = back,
+            ) { LoadFailedMessage(onRetry = { scope.launch { app.ownMindMaps.list.refresh() } }, Modifier.padding(it)) }
+        }
+
+        yours == null || (summary.value == null && (summary == LoadState.Idle || summary == LoadState.Loading)) -> {
+            PageScaffold(onBack = back) { PageLoading(Modifier.padding(it), MaterialTheme.colorScheme.tertiary) }
+        }
+
+        goal != null -> {
+            MindMapsContent(goal.id, host, navigator, subject = route.subject, yours = yours)
+        }
+
+        else -> {
+            CompositionLocalProvider(LocalPrivatePictures provides host.pictures) { OwnMindMapsPage(yours, back) }
+        }
+    }
+
+    if (newMap) NewMapSheet(onDismiss = { newMap = false }, maker = makerBox)
+}
+
+/** The learner's list again every 5 seconds while one of their maps is read or drawn, only while the screen is started. */
+@Composable
+private fun FollowOwnWhileOnItsWay(
+    resource: Resource<OwnMindMaps>,
+    onItsWay: Boolean,
+) {
+    if (!onItsWay) return
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(resource, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(5.seconds)
+                resource.refresh()
             }
-        } else {
-            MindMapsContent(goal.id, host, navigator, subject = route.subject)
+        }
+    }
+}
+
+/** The Mind maps place of a learner whose goal has no chapter maps: their own maps, or the box that makes the first. */
+@Composable
+internal fun OwnMindMapsPage(
+    yours: YoursTab,
+    back: () -> Unit,
+) {
+    val title = stringResource(R.string.navigation_mind_maps)
+    PageScaffold(
+        onBack = back,
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        columnWidth = DETAIL_PAGE_WIDTH,
+    ) { padding ->
+        MapsColumn(null, Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) { column ->
+            LazyColumn(column, contentPadding = pagePadding()) {
+                item(key = "hero", contentType = "hero") { MindMapsTitle(title, yours.newMap.takeIf { yours.maps.isNotEmpty() }) }
+                yoursTab(yours)
+            }
+        }
+    }
+}
+
+/**
+ * The maps' column with its main action under it: across a book's fold both keep to the page before it, so the action
+ * stays with the maps it acts on.
+ */
+@Composable
+private fun MapsColumn(
+    bar: (@Composable ColumnScope.() -> Unit)?,
+    modifier: Modifier,
+    list: @Composable (Modifier) -> Unit,
+) {
+    BeforeFold(modifier) { beforeFold ->
+        Column(beforeFold.fillMaxSize()) {
+            list(Modifier.weight(1f).centeredColumn(DETAIL_PAGE_WIDTH))
+            bar?.let { BottomBar(columnWidth = DETAIL_PAGE_WIDTH, content = it) }
+        }
+    }
+}
+
+/**
+ * Main's `MindMapsTitle`: the page's title, and New map at its end, small, as a page's own action is where no bar holds
+ * it; [newMap] is null where the maker's box shows under the title, which makes it needless.
+ */
+@Composable
+internal fun MindMapsTitle(
+    title: String,
+    newMap: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    PageTitleRow(title, modifier, verticalAlignment = Alignment.CenterVertically) {
+        newMap?.let {
+            OutlinedButton(
+                onClick = it,
+                Modifier.weight(1f, fill = false),
+                size = ButtonSize.Small,
+                leadingIcon = { ButtonIcon(R.drawable.ic_add) },
+            ) { Text(stringResource(R.string.mindmaps_new_map)) }
         }
     }
 }
@@ -115,6 +248,7 @@ internal fun MindMapsContent(
     host: MindMapsHost,
     navigator: AppNavigator,
     subject: String? = null,
+    yours: YoursTab? = null,
 ) {
     val resource = host.store.list[goalId]
     val state by resource.collectShown()
@@ -155,6 +289,7 @@ internal fun MindMapsContent(
                             study = { tab, place -> navigator.open(AppRoute.MindMapStudy(goalId.toString(), tab.key, place?.start)) },
                         ),
                     subject = subject,
+                    yours = yours,
                 )
             }
         }
@@ -263,8 +398,12 @@ internal fun MindMapsPage(
     subject: String? = null,
     initialTab: StudyTab? = null,
     notMadeShown: Boolean = false,
+    yours: YoursTab? = null,
 ) {
-    var picked by rememberSaveable { mutableStateOf(initialTab?.key) }
+    // A learner who made maps of their own finds them first; a link to a subject's maps opens at its chapters.
+    val opensOnYours = yours != null && yours.maps.isNotEmpty() && subject == null && initialTab == null
+    var picked by rememberSaveable { mutableStateOf(if (opensOnYours) YOURS_KEY else initialTab?.key) }
+    val showsYours = yours != null && picked == YOURS_KEY
     val tab = StudyTab.of(picked) ?: mindMaps.firstTab.tab
     var opened by rememberSaveable { mutableStateOf(listOfNotNull(subject)) }
     var showAll by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -282,9 +421,15 @@ internal fun MindMapsPage(
             toggleNotMade = { notMadeOpen = !notMadeOpen },
         )
 
-    val study = { actions.study(tab, null) }.takeIf { mindMaps.listedSaves(state.saves).deck(tab).isNotEmpty() }
+    val study = { actions.study(tab, null) }.takeIf { !showsYours && mindMaps.listedSaves(state.saves).deck(tab).isNotEmpty() }
     val studyBar: (@Composable ColumnScope.() -> Unit)? =
-        study?.let { { TaskActions { main -> Button(onClick = it, modifier = main) { Text(stringResource(R.string.mindmaps_study)) } } } }
+        study?.let {
+            {
+                TaskActions { main ->
+                    Button(onClick = it, modifier = main) { Text(stringResource(R.string.mindmaps_study)) }
+                }
+            }
+        }
     // With No map yet beside them, the maps' column is no longer the page's middle: the page's bars keep to its edges,
     // and Study maps goes under the maps, ending where their column does, as main's.
     var notMadeBeside by remember { mutableStateOf(false) }
@@ -293,7 +438,6 @@ internal fun MindMapsPage(
         onBack = actions.back,
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         columnWidth = if (notMadeBeside) Dp.Unspecified else DETAIL_PAGE_WIDTH,
-        bottomBar = studyBar.takeUnless { notMadeBeside },
     ) { padding ->
         val shown = IndexState(opened.toSet(), tab.key in showAll)
 
@@ -315,24 +459,26 @@ internal fun MindMapsPage(
                 },
         ) { beside ->
             SideEffect { notMadeBeside = beside }
-            Column(Modifier.fillMaxSize()) {
-                BeforeFold(Modifier.weight(1f)) { beforeFold ->
-                    LazyColumn(beforeFold.centeredColumn(DETAIL_PAGE_WIDTH), listState, pagePadding()) {
-                        item(key = "hero", contentType = "hero") {
-                            PageTitleRow(title, Modifier.padding(bottom = 16.dp))
-                        }
-                        stickyHeader(key = "tabs", contentType = "tabs") {
-                            MindMapsTabs(tab, mindMaps.tabCounts(state.saves)) { picked = it.key }
-                        }
+            MapsColumn(studyBar, Modifier.fillMaxSize()) { column ->
+                LazyColumn(column, listState, pagePadding()) {
+                    item(key = "hero", contentType = "hero") {
+                        MindMapsTitle(
+                            title,
+                            yours?.newMap.takeIf { !(showsYours && yours.maps.isEmpty()) },
+                            Modifier.padding(bottom = 16.dp),
+                        )
+                    }
+                    stickyHeader(key = "tabs", contentType = "tabs") {
+                        MindMapsTabs(tab.takeUnless { showsYours }, mindMaps.tabCounts(state.saves), yours?.maps?.size) { picked = it }
+                    }
 
-                        when (tab) {
-                            StudyTab.Chapters -> chaptersTab(mindMaps, shown, notMadeOpen, tabActions, listsNotMade = !beside)
-                            StudyTab.Lessons -> lessonsTab(mindMaps, shown, tabActions)
-                            StudyTab.Saved -> savedTab(mindMaps, shown, tabActions)
-                        }
+                    when {
+                        showsYours -> yoursTab(yours)
+                        tab == StudyTab.Chapters -> chaptersTab(mindMaps, shown, notMadeOpen, tabActions, listsNotMade = !beside)
+                        tab == StudyTab.Lessons -> lessonsTab(mindMaps, shown, tabActions)
+                        else -> savedTab(mindMaps, shown, tabActions)
                     }
                 }
-                if (beside) studyBar?.let { BottomBar(columnWidth = DETAIL_PAGE_WIDTH, content = it) }
             }
         }
     }
@@ -375,25 +521,32 @@ internal class TabActions(
     ) = state.saves[target] ?: server
 }
 
-/** Material's tabs, each with how many maps it lists. */
+/** Material's tabs, each with how many maps it lists: the learner's own first when [yoursCount] says they have the tab. */
 @Composable
 private fun MindMapsTabs(
-    tab: StudyTab,
+    tab: StudyTab?,
     counts: Map<StudyTab, Int>,
-    onPick: (StudyTab) -> Unit,
+    yoursCount: Int?,
+    onPick: (String) -> Unit,
 ) {
+    val locale = currentLocale()
+    val keys = listOfNotNull(YOURS_KEY.takeIf { yoursCount != null }) + StudyTab.entries.map { it.key }
     CountTabs(
         tabs =
-            StudyTab.entries.map { each ->
-                val label = stringResource(each.label)
-                val count = counts.getValue(each)
-                val number = formatNumber(count.toDouble(), currentLocale())
+            keys.map { key ->
+                val each = StudyTab.of(key)
+                val label = stringResource(each?.label ?: R.string.mindmaps_tab_yours)
+                val count = if (each == null) yoursCount ?: 0 else counts.getValue(each)
+                val number = formatNumber(count.toDouble(), locale)
                 CountTab(label, count, spoken = pluralStringResource(R.plurals.mindmaps_tab_spoken, count, label, number))
             },
-        selected = tab.ordinal,
-        onPick = { onPick(StudyTab.entries[it]) },
+        selected = keys.indexOf(tab?.key ?: YOURS_KEY),
+        onPick = { onPick(keys[it]) },
     )
 }
+
+/** The Yours tab's key beside the study tabs' own. */
+private const val YOURS_KEY = "yours"
 
 private val StudyTab.label: Int
     get() =

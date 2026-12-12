@@ -1,4 +1,5 @@
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
+import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { PageStartMark } from "@/components/public/page-start";
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
@@ -24,7 +25,7 @@ import { getStudyBuddyAllowance } from "./study-buddy-allowance";
 
 const FREE_PLAN_ID = "free-plan";
 
-async function FreePlanAction({ viewerState }: { viewerState: PlusViewerState }) {
+export async function FreePlanAction({ viewerState }: { viewerState: PlusViewerState }) {
   const t = await getExtracted();
 
   if (viewerState.status === "visitor") {
@@ -65,17 +66,12 @@ async function FreePlanAction({ viewerState }: { viewerState: PlusViewerState })
   );
 }
 
-export async function FreePlan({
-  currency,
-  viewerState,
-}: {
-  currency: string | null;
-  viewerState?: PlusViewerState;
-}) {
-  const [t, locale, summaries] = await Promise.all([
+/** What a free account includes, in the order its card lists it. */
+export async function getFreePlanItems() {
+  const [t, summaries, features] = await Promise.all([
     getExtracted(),
-    getAppLocale(),
     getPlanSummaries(),
+    getFeatureNames(),
   ]);
 
   const limits = getFreePlanLimits();
@@ -84,6 +80,30 @@ export async function FreePlan({
     per30Days: limits.tutorMessagesPer30Days,
     perDay: limits.tutorMessagesPerDay,
   });
+
+  return {
+    items: [
+      { id: "plan", text: t("A study plan for your goal") },
+      { id: "buddy", text: studyBuddy },
+      { id: "calls", text: features["conversation-practice"].name },
+    ],
+    summary: summaries.free.summary,
+  };
+}
+
+export async function FreePlan({
+  currency,
+  viewerState,
+}: {
+  currency: string | null;
+  viewerState?: PlusViewerState;
+}) {
+  const [t, locale, summaries, includes] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    getPlanSummaries(),
+    getFreePlanItems(),
+  ]);
 
   return (
     <section
@@ -115,14 +135,7 @@ export async function FreePlan({
       />
 
       <div className="mt-6 border-t pt-5">
-        <PlanIncludes
-          items={[
-            { id: "plan", text: t("A study plan for your goal") },
-            { id: "buddy", text: studyBuddy },
-            { id: "calls", text: t("Speaking practice calls") },
-          ]}
-          summary={summaries.free.summary}
-        />
+        <PlanIncludes items={includes.items} summary={includes.summary} />
       </div>
     </section>
   );

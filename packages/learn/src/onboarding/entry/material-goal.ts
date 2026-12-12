@@ -3,7 +3,7 @@
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type AttachedSource, type SentMaterial } from "../onboarding-actions";
+import { type AttachBound, type AttachedSource, type SentMaterial } from "../onboarding-actions";
 import { type MaterialIntent } from "./material-intent";
 import { type SettledRead, settleReads } from "./use-follow-reading";
 
@@ -14,13 +14,15 @@ export type MaterialKind = "file" | "image" | "link" | "text";
  * `missing` once a send was refused because it's gone; adding it again brings an unmarked one.
  * `adding` while a file or link is on its way, under this device's own id until it's in. `held`
  * stays on this device until the goal is sent: pasted text, and a guest's link. `text` is a paste's
- * words, kept for the visit so it can be read or put back.
+ * words, kept for the visit so it can be read or put back. `overBound` is a guest's material past
+ * their bounds, refused whole: its chip says why, and it's never sent.
  */
 export type StartAttachment = AttachedSource & {
   adding?: boolean;
   held?: boolean;
   kind?: MaterialKind;
   missing?: boolean;
+  overBound?: AttachBound;
   /** A photo's own picture, drawn as its chip's mark. */
   preview?: string;
   text?: string;

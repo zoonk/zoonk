@@ -8,22 +8,27 @@ import { ACCEPTED_FILES } from "./use-attach-material";
 
 const PAPERCLIP_CLASS = "text-muted-foreground me-auto shrink-0 @xl:ms-0 @xl:me-0";
 
-/** Opens the picker itself: a phone's picker already offers the camera, photos and files. */
+/**
+ * Opens the picker itself: a phone's picker already offers the camera, photos and files. A box with
+ * words of its own names it in them (`label`).
+ */
 export function Paperclip({
   canAttach,
   full,
+  label: ownLabel,
   onAsk,
   onFiles,
   ref,
 }: {
   canAttach: boolean;
   full: boolean;
+  label?: string;
   onAsk: () => void;
   onFiles: (files: File[]) => void;
-  ref: React.Ref<HTMLInputElement & HTMLButtonElement>;
+  ref?: React.Ref<HTMLInputElement & HTMLButtonElement>;
 }) {
   const t = useExtracted();
-  const label = t("Add a file or a photo");
+  const label = ownLabel ?? t("Add a file or a photo");
 
   if (!canAttach) {
     return (

@@ -861,9 +861,10 @@ describe(registerSourceUpload, () => {
     await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
   });
 
-  it("doesn't download a guest's link", async () => {
+  it("doesn't download a link once a guest's uploads are used", async () => {
     const guest = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await usageRecordsFixture({ count: 2, kind: "upload", userId: guest.id });
     mockGuestSession(guest.id);
     serveLinkedPage();
 
@@ -962,16 +963,52 @@ describe(registerSourceUpload, () => {
     await expect(countUploads()).resolves.toBe(3);
   });
 
-  it("keeps no pasted text for a guest", async () => {
+  it("refuses a guest's two-page PDF whole, keeps nothing, and accepts their photo", async () => {
+    const guest = await userFixture();
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    mockGuestSession(guest.id);
+
+    const pdfPath = `sources/${guest.id}/${randomUUID()}.pdf`;
+    const pdf = await readFile(new URL("_test-fixtures/two-pages.pdf", import.meta.url));
+
+    const pdfUrl = mockUploadedFile({
+      bytes: pdf,
+      contentType: "application/pdf",
+      pathname: pdfPath,
+    });
+
+    await expect(
+      registerSourceUpload({ kind: "file", language: "pt", pathname: pdfPath }),
+    ).resolves.toStrictEqual({ bound: "pages", status: "guestBounds" });
+
+    expect(del).toHaveBeenCalledWith(pdfUrl, PRIVATE_STORE);
+    await expect(prisma.source.count({ where: { ownerId: guest.id } })).resolves.toBe(0);
+
+    const photoPath = `sources/${guest.id}/${randomUUID()}.png`;
+    const photo = await readFile(new URL("_test-fixtures/diagram.png", import.meta.url));
+    mockUploadedFile({ bytes: photo, contentType: "image/png", pathname: photoPath });
+
+    await expect(
+      registerSourceUpload({ kind: "file", language: "pt", pathname: photoPath }),
+    ).resolves.toMatchObject({ source: { ownerId: guest.id }, status: "ready" });
+  });
+
+  it("refuses a guest's pasted text past 12,000 characters instead of cutting it", async () => {
     const guest = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
     mockGuestSession(guest.id);
 
     await expect(
-      registerSourceUpload({ kind: "text", language: "pt", text: uniqueText() }),
-    ).resolves.toMatchObject({ status: "limitReached" });
+      registerSourceUpload({ kind: "text", language: "pt", text: "a ".repeat(6001) }),
+    ).resolves.toStrictEqual({ bound: "characters", status: "guestBounds" });
 
-    await expect(prisma.source.count({ where: { ownerId: guest.id } })).resolves.toBe(0);
+    await expect(
+      registerSourceUpload({ kind: "text", language: "pt", text: uniqueText() }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "upload", userId: guest.id } }),
+    ).resolves.toBe(1);
   });
 
   it("keeps pasted text past the day's uploads, takes none and owes no visibility check", async () => {

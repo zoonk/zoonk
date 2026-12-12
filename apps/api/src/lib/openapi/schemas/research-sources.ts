@@ -136,7 +136,7 @@ export const createUploadRequestSchema = z
         .max(MAX_PASTED_TEXT_LENGTH)
         .meta({
           description:
-            "Text the learner pasted, kept whole: a longer one is refused, never cut. It takes none of an account's uploads, is refused for a guest, and stays private",
+            "Text the learner pasted, kept whole: a longer one is refused, never cut. It takes none of an account's uploads and one of a guest's, within a guest's 12,000 characters, and stays private",
         }),
     }),
   ])

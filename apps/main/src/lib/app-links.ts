@@ -3,11 +3,18 @@ import { getAndroidApps } from "@zoonk/utils/android-apps";
 const HANDLE_ALL_URLS = "delegate_permission/common.handle_all_urls";
 
 /**
- * The links that open in the native apps instead of the browser: a plan someone shared, in any
- * locale. Everything else stays on the web until the apps have a place for it. Apple's
- * `apple-app-site-association` and Android's `assetlinks.json` read paths the same way.
+ * The links that open in the native apps instead of the browser, in any locale: a plan someone
+ * shared, a public mind map, a map shared by link and the learner's own map. Everything else stays
+ * on the web until the apps have a place for it. Apple's `apple-app-site-association` and Android's
+ * `assetlinks.json` read paths the same way.
  */
-export const APP_LINK_COMPONENTS = [{ "/": "/plan-link/*" }, { "/": "/*/plan-link/*" }];
+export const APP_LINK_COMPONENTS = [
+  "/plan-link/*",
+  "/map/*",
+  // A share code is 16 characters, and the learner's map is a UUID, so `/mind-maps/study` stays.
+  "/m/????????????????",
+  "/mind-maps/????????-????-????-????-????????????",
+].flatMap((path) => [{ "/": path }, { "/": `/*${path}` }]);
 
 /**
  * Apple sign-in's return on Android (the API's `/auth/apple/android` redirects there). The Auth Tab

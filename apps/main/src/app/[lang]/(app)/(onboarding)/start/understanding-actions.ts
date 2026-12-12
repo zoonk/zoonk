@@ -2,6 +2,7 @@
 
 import { postAsLearner } from "@/lib/api/learner-api";
 import { refusedLimitSchema } from "@/lib/api/refused-limit-schema";
+import { isBotGuest } from "@/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@/lib/refused-input";
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
@@ -97,6 +98,10 @@ export async function startUnderstandingAction(input: unknown): Promise<StartUnd
     return { status: "failed" };
   }
 
+  if (await isBotGuest()) {
+    return { status: "signUpRequired" };
+  }
+
   const { data: result, error } = await safeAsync(() => startGoalUnderstanding(parsed.data));
 
   if (error) {
@@ -145,6 +150,10 @@ export async function retryUnderstandingAction(
 
   if (!draft) {
     return { status: "failed" };
+  }
+
+  if (draft.status !== "understood" && (await isBotGuest())) {
+    return { status: "signUpRequired" };
   }
 
   return draft.status === "understood" ? { draft, status: "started" } : startRun(draft);

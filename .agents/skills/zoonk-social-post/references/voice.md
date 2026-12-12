@@ -34,7 +34,7 @@ Personal, first line says the problem, the example does the work, no adjective s
 
 > Apresentamos o Zoonk 2.
 >
-> Escreva seu objetivo como você contaria a um amigo: "Quero passar no Enem em novembro e entrar em Medicina na USP."
+> Escreva seu objetivo como você contaria a um amigo: "Quero passar no Enem e entrar em Medicina na USP."
 
 Zoonk's account in Portuguese: the opening names the release, the example is the one the app suggests in Portuguese.
 

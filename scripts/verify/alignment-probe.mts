@@ -685,8 +685,10 @@ export function readAlignment({
       return box.left >= outer.left - 1 && box.right <= outer.right + 1;
     };
 
-    // A card (a box drawn on all four sides) lays out what it holds inside its own padding.
+    // A card (a box drawn on all four sides) lays out what it holds inside its own padding. A box as
+    // wide as the window is the page's own background (a frame whose page color isn't the body's).
     const isCard = (cell: Element) =>
+      cell.getBoundingClientRect().width < innerWidth - 1 &&
       globalThis.zoonkPage.paints(cell, ["top", "right", "bottom", "left"]);
 
     for (let cell = element.parentElement; cell && cell !== column; cell = cell.parentElement) {
@@ -1601,6 +1603,22 @@ export function readAlignment({
     };
   }
 
+  function alignOf(element: Element): CaptureElement["align"] {
+    const { direction, textAlign } = getComputedStyle(element);
+
+    if (textAlign === "center" || textAlign === "-webkit-center") {
+      return "center";
+    }
+
+    if (textAlign === "justify") {
+      return "justify";
+    }
+
+    return textAlign === "end" || textAlign === (direction === "rtl" ? "left" : "right")
+      ? "end"
+      : "start";
+  }
+
   function textRole(flow: Element): CaptureElement["textRole"] {
     if (
       flow.closest(
@@ -1688,6 +1706,7 @@ export function readAlignment({
         ...pagePart(element, "text", index),
         ...lines,
         ...textColumn(element, letters),
+        align: alignOf(element),
         text: element.textContent?.trim() ?? "",
         ...(textRole(element) ? { textRole: textRole(element) } : {}),
       };
@@ -1903,6 +1922,26 @@ export function readAlignment({
     const style = getComputedStyle(child);
     const box = child.getBoundingClientRect();
     const outer = clip.getBoundingClientRect();
+
+    // A public page's stage shows a screen of the product anchored to its top and cut at its
+    // bottom edge on purpose; words on the stage itself still count.
+    if (
+      clip.matches("[data-slot=marketing-stage]") &&
+      (child.closest("[data-slot=product-frame]") || child.matches("img"))
+    ) {
+      return true;
+    }
+
+    // A picture that fills its frame past every edge is cropped to it, as `object-fit: cover` crops.
+    if (
+      child.matches("img") &&
+      box.left <= outer.left &&
+      box.right >= outer.right &&
+      box.top <= outer.top &&
+      box.bottom >= outer.bottom
+    ) {
+      return true;
+    }
 
     // FactSegments hangs only the separator before a fact, never the fact's words.
     if (style.position === "absolute" && child.textContent?.trim() === "·") {

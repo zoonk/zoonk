@@ -70,6 +70,16 @@ export function withLinksCapped({
   return fits ? { kind: "inline" } : { kind: "text", text: pasted.url };
 }
 
+/**
+ * The words a paste landed in, without it: a text box keeps its lines with `\n` only. Null when the
+ * paste isn't in them whole anymore.
+ */
+export function withoutPasted({ pasted, words }: { pasted: string; words: string }): string | null {
+  const text = pasted.replaceAll(/\r\n?/gu, "\n");
+  const at = words.lastIndexOf(text);
+  return at === -1 ? null : `${words.slice(0, at)}${words.slice(at + text.length)}`;
+}
+
 /** What a title can hold where it's stored; a longer first line is cut at a word. */
 const MAX_PASTED_TITLE_LENGTH = 120;
 

@@ -22,7 +22,7 @@ const mindMapComparisonSchema = z
   });
 
 /** Text fallback must remain usable when the picture is missing, including for screen readers. */
-const mindMapOutlineSchema = z
+export const mindMapOutlineSchema = z
   .object({
     branches: z
       .array(mindMapBranchSchema)
@@ -34,7 +34,7 @@ const mindMapOutlineSchema = z
   })
   .meta({ id: "MindMapOutline" });
 
-const mindMapImageSchema = z
+export const mindMapImageSchema = z
   .object({
     height: z.int().min(1),
     thumbnailUrl: z.string().meta({ description: "A 640-pixel copy for lists of maps" }),
@@ -299,7 +299,10 @@ export const goalMindMapGenerationsSchema = z
 
 export type GoalMindMapGenerations = z.infer<typeof goalMindMapGenerationsSchema>;
 
-/** A goal whose plan is made of chapters has a Mind maps page from its first day. */
-export function hasMindMapsPage(kind: GoalKind): boolean {
+/**
+ * A goal whose plan is made of chapters has chapter maps from its first day. Every learner has the
+ * Mind maps place itself, for the maps they make.
+ */
+export function hasChapterMindMaps(kind: GoalKind): boolean {
   return kind === "learn" || kind === "exam";
 }

@@ -73,6 +73,14 @@ const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
   source: `${prefix}/study-reminders/unsubscribe`,
 }));
 
+/** A still's file name carries its content's hash, so a browser keeps it for good. */
+const stillHeaders = [
+  {
+    headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    source: "/marketing/stills/:path*",
+  },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: mainCatalogCacheLife,
@@ -92,7 +100,11 @@ const nextConfig: NextConfig = {
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },
-  headers: async () => [...(await getPublicAppSecurityHeaders()), ...unsubscribePageHeaders],
+  headers: async () => [
+    ...(await getPublicAppSecurityHeaders()),
+    ...unsubscribePageHeaders,
+    ...stillHeaders,
+  ],
   images: {
     minimumCacheTTL: 60 * 60 * 24 * CACHE_IMAGE_DAYS,
     remotePatterns: [

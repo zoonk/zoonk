@@ -54,6 +54,12 @@ enum AppRoute: Hashable, Identifiable {
   /// The Mind maps page's reader: a goal's tab of maps one per screen, from `start` or this device's
   /// place.
   case mindMapStudy(goalId: String, tab: GoalMindMaps.Tab, start: MindMapPosition? = nil)
+  /// A map the learner asked for, at its one address: its wait, then the map.
+  case ownMindMap(id: String)
+  /// A public map's page, anyone's to open.
+  case publicMindMap(slug: String)
+  /// A private map someone shared by link.
+  case sharedMindMap(code: String)
   case pronunciation(goalId: String? = nil)
   case conversation(conversationId: String)
   /// `goal` only fills the box: reading the words waits for the learner's tap. `draftId` opens a
@@ -92,9 +98,11 @@ enum AppRoute: Hashable, Identifiable {
   /// `AuthGateScreen`).
   var requirement: Requirement {
     switch self {
-    case .subject, .mindMaps, .exam, .mockChooser, .mistakes, .lessons, .speaking:
+    case .subject, .exam, .mockChooser, .mistakes, .lessons, .speaking:
       .goal
-    case .chapter, .languageUnit, .statistics, .certificates, .certificate, .collection:
+    // Every learner makes maps of their own, whatever their goal.
+    case .chapter, .languageUnit, .mindMaps, .statistics, .certificates, .certificate,
+      .collection, .ownMindMap:
       .account
     default:
       .none

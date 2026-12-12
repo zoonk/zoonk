@@ -234,6 +234,8 @@ struct AppSheetView: View {
         FeedbackSheet(api: FeedbackAPI.live(), context: FeedbackContext(screen: screen))
       case .makeRoom(let waitingGoal):
         WaitingGoalRoomSheet(waitingGoal: waitingGoal)
+      case .mindMapMaker:
+        MindMapMakerSheet()
       case .signIn:
         AccountSheet(signsIn: true)
       case .subscription:

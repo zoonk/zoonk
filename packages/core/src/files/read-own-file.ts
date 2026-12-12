@@ -31,15 +31,20 @@ async function ownsMediaAsset({ pathname, userId }: { pathname: string; userId: 
   return picture !== null;
 }
 
+/** A chapter's or a standalone map's picture, still in the guest folder it was drawn in. */
 async function ownsMovedMindMap({ pathname, userId }: { pathname: string; userId: string }) {
   const url = { endsWith: `/${pathname}` };
+  const picture = [{ imageUrl: url }, { thumbnailUrl: url }];
 
-  const map = await prisma.chapterMindMap.findFirst({
-    select: { id: true },
-    where: { OR: [{ imageUrl: url }, { thumbnailUrl: url }], chapter: { ownerId: userId } },
-  });
+  const [chapterMap, map] = await Promise.all([
+    prisma.chapterMindMap.findFirst({
+      select: { id: true },
+      where: { OR: picture, chapter: { ownerId: userId } },
+    }),
+    prisma.mindMap.findFirst({ select: { id: true }, where: { OR: picture, ownerId: userId } }),
+  ]);
 
-  return map !== null;
+  return chapterMap !== null || map !== null;
 }
 
 /** A sent recording opens only while its disputed take is kept. */

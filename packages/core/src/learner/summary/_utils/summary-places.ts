@@ -1,9 +1,9 @@
 import { type Goal } from "@zoonk/db";
 import { hasSpeakingPaper } from "../../../language/exam-speaking/_utils/exam-speaking-setup";
-import { hasMindMapsPage } from "../../../mind-maps/mind-map-contract";
 import { type LearnerSummaryGoal, type LearnerSummaryPlaces } from "../learner-summary-contract";
 import { type LearnerFacts } from "./load-learner-facts";
 
+/** Mind maps is listed for every learner: anyone can make maps of their own, with or without a goal. */
 export function getPlaces({
   activeGoal,
   facts,
@@ -20,7 +20,7 @@ export function getPlaces({
       certificates: facts.hasCertificates,
       exam: false,
       lessons: false,
-      mindMaps: false,
+      mindMaps: true,
       readyMistakes: 0,
       speaking: false,
     };
@@ -34,7 +34,7 @@ export function getPlaces({
     certificates: facts.hasCertificates,
     exam: goal.kind === "exam",
     lessons: facts.lessonGoalIds.includes(goal.id),
-    mindMaps: hasMindMapsPage(goal.kind),
+    mindMaps: true,
     readyMistakes,
     speaking: hasSpeakingPaper({
       blueprintName: facts.blueprintNames[activeGoal.id] ?? null,

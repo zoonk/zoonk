@@ -473,7 +473,7 @@ class MindMapScreenshots {
                 },
                 "mind-map-viewer-text" to {
                     val map = chapterMindMap("ready", image = false)
-                    MindMapViewer(ViewedMap(map.title, null, map.outline!!), onClose = {}, onSave = null)
+                    MindMapViewer(ViewedMap(map.title, null, map.outline!!), onClose = {}, onSave = null, onBookmark = {})
                 },
             )
     }

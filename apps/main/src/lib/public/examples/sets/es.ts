@@ -14,7 +14,7 @@ export const es: ExampleSet = {
     ],
   },
   exam: {
-    goal: (month) => `estudiar para el EXANI-II de ${month}`,
+    goal: "estudiar para el EXANI-II",
     headline: "Pasar el EXANI-II",
     lessons: {
       next: "Porcentajes",
@@ -32,9 +32,6 @@ export const es: ExampleSet = {
       ],
       total: "1080–1140",
     },
-    // The UANL's sittings; each university sets its own.
-    sittings: ["2026-11-07"],
-    timeZone: "America/Monterrey",
     topics: [
       "Ecuaciones",
       "Inferencias",

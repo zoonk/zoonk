@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ui/components/enter-button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { LearnLink } from "../learn-link";
-import { TASK_MAIN_ACTION_CLASS } from "./task-layout";
+import { TASK_MAIN_ACTION_CLASS } from "./task-action-class";
 
 type Size = "lg" | "xl";
 

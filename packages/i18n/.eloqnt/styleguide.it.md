@@ -53,6 +53,7 @@
 ## Feature names and states
 
 - “Buddy”: “Socio”; “your buddy”: “il tuo socio”; “study buddy”: “socio di studio”; “AI study buddy”: “socio di studio con l'IA”. Never “compagno”, which reads as a romantic partner
+- “personal tutor” (what marketing pages call the buddy): “tutor personale”
 - Buddy stages “Baby” / “Young” / “Adult”: “Piccolo” / “Giovane” / “Adulto”
 - “mission”: “missione”
 - “call” (speaking practice): “conversazione”, not “chiamata”

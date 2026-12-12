@@ -44,7 +44,10 @@ function select(value: string, key: string) {
   return field;
 }
 
-type Listener = (event: { target: unknown }) => void;
+type Listener = (event: {
+  clipboardData?: { getData: (format: string) => string };
+  target: unknown;
+}) => void;
 
 function readoutBox(key: string, values: string[]) {
   const box = document.createElement("span");
@@ -79,11 +82,16 @@ function openPage(readouts: HTMLElement[] = []) {
 
   runInThisContext(KEEP_TYPING_SCRIPT);
 
-  const type = (target: unknown) => {
-    listeners.forEach(({ listener }) => listener({ target }));
+  const dispatch = (kind: string, event: Parameters<Listener>[0]) => {
+    listeners.filter((item) => item.type === kind).forEach(({ listener }) => listener(event));
   };
 
-  return { listeners, type };
+  const type = (target: unknown) => dispatch("input", { target });
+
+  const paste = (target: unknown, text: string) =>
+    dispatch("paste", { clipboardData: { getData: () => text }, target });
+
+  return { listeners, paste, type };
 }
 
 describe("the keeper of words typed before a field's code arrives", () => {
@@ -161,5 +169,30 @@ describe("the keeper of words typed before a field's code arrives", () => {
     type(goal);
 
     expect(globalThis.zoonkKeptTyping?.typed.has("goal")).toBe(false);
+  });
+
+  it("keeps each text pasted into a box that opted in, apart from what was typed", () => {
+    const { paste, type } = openPage();
+    const goal = new TextField("Coral reefs", "goal", "textarea");
+
+    type(goal);
+    paste(goal, "Reefs grow slowly.");
+    paste(goal, "They need light.");
+    paste(new TextField("", null, "textarea"), "Not kept");
+    paste(new TextField("", "name"), "Not a box");
+
+    expect(globalThis.zoonkKeptTyping?.pasted).toStrictEqual(
+      new Map([["goal", ["Reefs grow slowly.", "They need light."]]]),
+    );
+  });
+
+  it("stops keeping a box's pastes once its code hears them itself", () => {
+    const { paste } = openPage();
+    const goal = new TextField("", "goal", "textarea");
+
+    globalThis.zoonkKeptTyping?.taken.add("goal");
+    paste(goal, "Reefs grow slowly.");
+
+    expect(globalThis.zoonkKeptTyping?.pasted.size).toBe(0);
   });
 });

@@ -345,7 +345,6 @@ private fun LessonCourseStart(
                 place.chapter.id
                     .toString()
                     .takeIf { startsHere },
-            secondary = true,
         )
     }
 }

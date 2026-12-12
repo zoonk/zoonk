@@ -14,7 +14,7 @@ export const ja: ExampleSet = {
     ],
   },
   exam: {
-    goal: (month) => `${month}の共通テストに備える`,
+    goal: "共通テストに備える",
     headline: "共通テスト対策",
     lessons: {
       next: "図形と計量",
@@ -29,8 +29,6 @@ export const ja: ExampleSet = {
       review: ["2次関数", "場合の数と確率"],
       scores: [{ label: "数学Ⅰ・A", range: "62–70点" }],
     },
-    sittings: ["2027-01-16"],
-    timeZone: "Asia/Tokyo",
     topics: [
       "2次関数",
       "図形と計量",

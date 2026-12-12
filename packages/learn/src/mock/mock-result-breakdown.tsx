@@ -1,6 +1,7 @@
 "use client";
 
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockScoreNotes } from "@zoonk/core/exams/mocks/mock-view-contract";
 import {
   Collapsible,
   CollapsibleContent,
@@ -13,7 +14,6 @@ import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatRange } from "../_utils/range";
 import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
 import { BandScale } from "./band-scale";
-import { useMockScreen } from "./mock-context";
 import { useMockNumber } from "./mock-labels";
 import { ResultSection } from "./mock-result-section";
 
@@ -27,13 +27,13 @@ function byShare(first: Topic, second: Topic): number {
 }
 
 type Tally = Pick<Area, "correct" | "points" | "total">;
+type Counts = MockScoreNotes["counts"];
 
 /** A subject's or a topic's tally in the headline's unit, so the rows add up to it. */
-function useTallyOf() {
+function useTallyOf(counts: Counts) {
   const t = useExtracted();
   const number = useMockNumber();
-  const { runner } = useMockScreen();
-  const inPoints = runner.view.scoreNotes.counts !== "rightAnswers";
+  const inPoints = counts !== "rightAnswers";
 
   return ({ correct, points, total }: Tally) =>
     inPoints && points
@@ -49,9 +49,9 @@ export function useMockRange() {
 
 const TOPICS_SHOWN = 5;
 
-function TopicRows({ topics }: { topics: readonly Topic[] }) {
+function TopicRows({ counts, topics }: { counts: Counts; topics: readonly Topic[] }) {
   const t = useExtracted();
-  const tallyOf = useTallyOf();
+  const tallyOf = useTallyOf(counts);
   const sorted = topics.toSorted(byShare);
   const hidden = sorted.length - TOPICS_SHOWN;
   const [open, setOpen] = useState(false);
@@ -103,8 +103,8 @@ function TopicRows({ topics }: { topics: readonly Topic[] }) {
   );
 }
 
-function AreaFacts({ area }: { area: Area }) {
-  const tallyOf = useTallyOf();
+function AreaFacts({ area, counts }: { area: Area; counts: Counts }) {
+  const tallyOf = useTallyOf(counts);
   const range = useMockRange();
 
   return (
@@ -126,11 +126,19 @@ function AreaFacts({ area }: { area: Area }) {
   );
 }
 
-function AreaRow({ area, topics }: { area: Area; topics: readonly Topic[] }) {
+function AreaRow({
+  area,
+  counts,
+  topics,
+}: {
+  area: Area;
+  counts: Counts;
+  topics: readonly Topic[];
+}) {
   if (topics.length === 0) {
     return (
       <StepRow className="gap-4">
-        <AreaFacts area={area} />
+        <AreaFacts area={area} counts={counts} />
       </StepRow>
     );
   }
@@ -139,12 +147,12 @@ function AreaRow({ area, topics }: { area: Area; topics: readonly Topic[] }) {
     <li className="border-border border-b last:border-b-0">
       <Collapsible>
         <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-h-12 w-full items-center gap-4 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-[3px]">
-          <AreaFacts area={area} />
+          <AreaFacts area={area} counts={counts} />
           <FoldChevron />
         </CollapsibleTrigger>
         <CollapsibleContent>
           <div className="pb-2 pl-4">
-            <TopicRows topics={topics} />
+            <TopicRows counts={counts} topics={topics} />
           </div>
         </CollapsibleContent>
       </Collapsible>
@@ -162,13 +170,14 @@ export function hasBreakdown(result: MockResult): boolean {
   return result.areas.length > 1 || result.topics.length > 1;
 }
 
-export function MockResultBreakdown({ result }: { result: MockResult }) {
+/** `counts` is the unit the score above it is in, so the rows add up to it. */
+export function MockResultBreakdown({ counts, result }: { counts: Counts; result: MockResult }) {
   const t = useExtracted();
 
   if (result.areas.length <= 1) {
     return (
       <ResultSection rows title={t("By topic")}>
-        <TopicRows topics={result.topics} />
+        <TopicRows counts={counts} topics={result.topics} />
       </ResultSection>
     );
   }
@@ -179,6 +188,7 @@ export function MockResultBreakdown({ result }: { result: MockResult }) {
         {result.areas.toSorted(byWidth).map((area) => (
           <AreaRow
             area={area}
+            counts={counts}
             key={area.name}
             topics={result.topics.filter((topic) => topic.area === area.name)}
           />

@@ -8,7 +8,6 @@ import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { CheckIcon, ChevronDownIcon, GlobeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
-import { FOOTER_LINK_CLASS } from "./landing-styles";
 
 const MIDDLE_BUTTON = 1;
 const LANGUAGES_MENU_ID = "languages-menu";
@@ -21,7 +20,7 @@ const LANGUAGES_MENU_CLASS = cn(
   "bg-popover text-popover-foreground m-0 overflow-y-auto overscroll-contain border p-2 shadow-lg",
   "inset-x-0 top-auto bottom-0 max-h-[85dvh] w-full max-w-none rounded-t-2xl border-x-0 border-b-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop:bg-black/40",
   "sm:inset-0 sm:m-auto sm:h-fit sm:w-60 sm:rounded-xl sm:border sm:pb-2 sm:backdrop:bg-transparent",
-  "supports-[anchor-name:--a]:sm:inset-auto supports-[anchor-name:--a]:sm:bottom-[calc(anchor(top)+0.5rem)] supports-[anchor-name:--a]:sm:left-[anchor(left)] supports-[anchor-name:--a]:sm:m-0 supports-[anchor-name:--a]:sm:[position-anchor:--languages-word]",
+  "supports-[anchor-name:--a]:sm:inset-auto supports-[anchor-name:--a]:sm:bottom-[calc(anchor(top)+0.5rem)] supports-[anchor-name:--a]:sm:left-[anchor(left)] supports-[anchor-name:--a]:sm:m-0 supports-[anchor-name:--a]:sm:[position-anchor:--languages-word] supports-[anchor-name:--a]:sm:[position-try-fallbacks:flip-inline]",
 );
 
 /**
@@ -36,10 +35,7 @@ function LanguageLinks({ pathname }: { pathname: string }) {
   return (
     <>
       <button
-        className={cn(
-          FOOTER_LINK_CLASS,
-          "hidden gap-1.5 [anchor-name:--languages-word] supports-[selector(:popover-open)]:inline-flex",
-        )}
+        className="hidden items-center gap-1.5 [anchor-name:--languages-word] supports-[selector(:popover-open)]:inline-flex"
         popoverTarget={LANGUAGES_MENU_ID}
         type="button"
       >

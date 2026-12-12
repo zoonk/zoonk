@@ -28,7 +28,7 @@ import {
 
 const MODEL = "ChapterMindMap";
 
-const pictureSchema = z.object({
+export const pictureSchema = z.object({
   imageHeight: z.int().nullable(),
   imageModel: z.string().nullable(),
   imageUrl: z.string().nullable(),
@@ -38,7 +38,7 @@ const pictureSchema = z.object({
 
 type Picture = z.infer<typeof pictureSchema>;
 
-const NO_PICTURE: Picture = {
+export const NO_PICTURE: Picture = {
   imageHeight: null,
   imageModel: null,
   imageUrl: null,
@@ -75,6 +75,28 @@ function drawingShape(map: MindMapStructure): string {
   ]);
 }
 
+/** A fixed outline keeps the stored one's branches, points, columns and drawing descriptions. */
+export function checkOutline({
+  after,
+  before,
+}: {
+  after: MindMapStructure;
+  before: unknown;
+}): string | null {
+  const stored = mindMapStructureSchema.safeParse(before);
+
+  if (!stored.success) {
+    return "The stored map must have a valid structure.";
+  }
+
+  return drawingShape(stored.data) === drawingShape(after)
+    ? null
+    : "Keep the map's structure and drawing descriptions.";
+}
+
+export const RUNNING_MAP =
+  "Wait for the current mind-map run before fixing its text. If that run died, the map frees up when a learner asks for it again or its owed redraw is settled by the daily sweep.";
+
 async function loadMap(db: TransactionClient, id: string) {
   const row = await db.chapterMindMap.findUnique({
     include: { chapter: { select: { ownerId: true, visibility: true } } },
@@ -90,10 +112,7 @@ async function loadMap(db: TransactionClient, id: string) {
   }
 
   if (row.status === "running") {
-    return {
-      problem:
-        "Wait for the current mind-map run before fixing its text. If that run died, the map frees up when a learner asks for it again or its owed redraw is settled by the daily sweep.",
-    };
+    return { problem: RUNNING_MAP };
   }
 
   return { row };
@@ -115,14 +134,10 @@ async function resolve(
     return refuse(parsed.error.message);
   }
 
-  const before = mindMapStructureSchema.safeParse(row.structure);
+  const outlineProblem = checkOutline({ after: parsed.data.structure, before: row.structure });
 
-  if (!before.success) {
-    return refuse("The stored map must have a valid structure.");
-  }
-
-  if (drawingShape(before.data) !== drawingShape(parsed.data.structure)) {
-    return refuse("Keep the map's structure and drawing descriptions.");
+  if (outlineProblem) {
+    return refuse(outlineProblem);
   }
 
   const fields = changedFields({ structure: toJson(row.structure) }, [
@@ -160,7 +175,7 @@ async function apply(tx: TransactionClient, stored: Stored, context: FixContext)
   });
 
   if (!restored) {
-    afterResponse(() => startMindMapRedraw(row.chapterId));
+    afterResponse(() => startMindMapRedraw({ chapterId: row.chapterId }));
   }
 }
 

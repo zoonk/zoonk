@@ -153,7 +153,7 @@ export const onboardingPaths = {
   "/goals/{goalId}/explanation": {
     get: {
       description:
-        "A quick explanation for one of the learner's questions: the story screens and one check, the \"Now you know\" recap and \"Want to go further?\" into the subject's Overview course. `preparing` while it's being written; ask again until it's `ready`.",
+        "A quick explanation for one of the learner's questions: the story screens and one check, the \"Now you know\" recap and \"Want to go further?\" into the subject's Overview course. `preparing` while it's being written; ask again until it's `ready`, or `declined` for a question it won't answer.",
       operationId: "getExplanation",
       requestParams: { path: goalPathParamsSchema },
       responses: {

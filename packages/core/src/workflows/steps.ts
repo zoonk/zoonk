@@ -1,6 +1,11 @@
 type StepStatus = "started" | "completed" | "error";
 
-type WorkflowErrorReason = "aiGenerationFailed" | "contentValidationFailed" | "notFound";
+/** `declined`: the request was too harmful to answer, and nothing was made for it. */
+type WorkflowErrorReason =
+  | "aiGenerationFailed"
+  | "contentValidationFailed"
+  | "declined"
+  | "notFound";
 
 export type StepStreamMessage<TStep extends string = string> = {
   /** Server epoch milliseconds at report time, not replay time; absent on older runs. */

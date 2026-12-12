@@ -66,20 +66,12 @@ export function TaskActionBar(props: Omit<React.ComponentProps<typeof BottomBar>
 }
 
 export { BottomBarActions as TaskActions } from "@zoonk/ui/components/bottom-bar";
-
-export const TASK_WRAPPING_ACTION_CLASS =
-  "h-auto min-h-11 max-w-full shrink py-2 text-center text-balance whitespace-normal";
+export { TASK_MAIN_ACTION_CLASS, TASK_WRAPPING_ACTION_CLASS } from "./task-action-class";
 
 /** A button's bare text can't shrink below its longest word, so a word wider than the whole line would spill out. */
 export function TaskActionLabel({ children }: { children: React.ReactNode }) {
   return <span className="min-w-0 wrap-break-word">{children}</span>;
 }
-
-/** Its label wraps only when it's wider than a whole line: beside another button it takes its own line first. */
-export const TASK_MAIN_ACTION_CLASS = cn(
-  TASK_WRAPPING_ACTION_CLASS,
-  "grow lg:min-w-40 lg:shrink-0 lg:grow-0",
-);
 
 export const TASK_OPTION_CLASS = "w-full lg:w-auto";
 

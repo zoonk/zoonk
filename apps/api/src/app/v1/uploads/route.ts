@@ -1,6 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { usageDecisionError } from "@/lib/lesson-player-errors";
+import { signUpRequiredError, usageDecisionError } from "@/lib/lesson-player-errors";
 import { createUploadRequestSchema } from "@/lib/openapi/schemas/research-sources";
 import { readBody } from "@/lib/request-input";
 import { toSourceResource } from "@/lib/source-resources";
@@ -29,6 +29,10 @@ async function createUpload(request: NextRequest) {
     return errors.unprocessableEntity(
       "This file can't be read. Try a PDF, image, Word, PowerPoint, text or Markdown file.",
     );
+  }
+
+  if (result.status === "guestBounds") {
+    return signUpRequiredError({ bound: result.bound });
   }
 
   if (isRefusedUsage(result)) {

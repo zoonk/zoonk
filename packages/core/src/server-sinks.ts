@@ -2,6 +2,7 @@ import "server-only";
 import { registerEvaluationRunSink } from "@zoonk/ai/evaluate/evaluation-run-sink";
 import { registerAiGenerationSink } from "@zoonk/ai/provenance/ai-generation-sink";
 import { registerAuthEventSink } from "@zoonk/auth/auth-events";
+import { registerOwedWorkStarter } from "@zoonk/auth/owed-work";
 import {
   registerPlusGrantSink,
   registerSubscriptionChangeSink,
@@ -20,6 +21,15 @@ export function registerServerSinks(): void {
   registerAuthEventSink(async (event) => {
     const { trackAuthEvent } = await import("./analytics/auth-events");
     trackAuthEvent(event);
+  });
+
+  registerOwedWorkStarter(async (userId) => {
+    const [{ after }, { startFollowUps }] = await Promise.all([
+      import("next/server"),
+      import("./follow-ups/follow-up-starter"),
+    ]);
+
+    after(() => startFollowUps(userId));
   });
 
   registerPlusGrantSink(async (tx, userId) => {

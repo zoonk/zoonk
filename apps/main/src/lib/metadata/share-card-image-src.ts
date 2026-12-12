@@ -7,8 +7,11 @@ import { logWarning } from "@zoonk/utils/logger";
 
 const ROOT_OPEN_GRAPH_IMAGE_PATH = "src/app/icon.svg";
 
+/** The only pictures a card reads from `public`: a subject's default chapter art. */
+const CHAPTER_ART_PATH = "/catalog/chapters/";
+
 type CatalogImageSource =
-  | { kind: "public"; path: string }
+  | { kind: "chapter"; file: string }
   | { kind: "remote"; url: string }
   | { kind: "root" };
 
@@ -16,7 +19,10 @@ function isImageSource(source: CatalogImageSource | null): source is CatalogImag
   return Boolean(source);
 }
 
-/** Typed sources avoid dynamic filesystem joins, which make the build trace too much. */
+/**
+ * Typed sources avoid dynamic filesystem joins, which make the build trace too much: a local file is
+ * read only from the chapter art's own folder, so the rest of `public` stays out of the function.
+ */
 function getImageSource(source: string | null | undefined): CatalogImageSource | null {
   if (!source) {
     return null;
@@ -26,8 +32,8 @@ function getImageSource(source: string | null | undefined): CatalogImageSource |
     return { kind: "remote", url: source };
   }
 
-  if (source.startsWith("/")) {
-    return { kind: "public", path: source.slice(1) };
+  if (source.startsWith(CHAPTER_ART_PATH)) {
+    return { file: source.slice(CHAPTER_ART_PATH.length), kind: "chapter" };
   }
 
   return null;
@@ -83,8 +89,8 @@ async function readImageBytes(source: CatalogImageSource): Promise<Buffer | null
     return fetchRemoteImage(source.url);
   }
 
-  if (source.kind === "public") {
-    return readLocalImage(join(process.cwd(), "public", source.path));
+  if (source.kind === "chapter") {
+    return readLocalImage(join(process.cwd(), "public/catalog/chapters", source.file));
   }
 
   return readLocalImage(join(process.cwd(), ROOT_OPEN_GRAPH_IMAGE_PATH));

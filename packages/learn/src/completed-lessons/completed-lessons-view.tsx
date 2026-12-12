@@ -16,7 +16,7 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "../_components/page";
-import { PageTab, PageTabsScroll } from "../_components/page-tabs";
+import { PageTab, PageTabs } from "../_components/page-tabs";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { type LessonSaves } from "../saved-lessons/use-lesson-saves";
 import { GroupDot, type GroupTones, LessonRow } from "./completed-lesson-row";
@@ -208,9 +208,9 @@ export function CompletedLessonsView({
   return (
     <>
       {filter && (
-        <PageTabsScroll className="min-[72rem]:hidden" label={groupsTitle}>
+        <PageTabs className="min-[72rem]:hidden" label={groupsTitle}>
           <GroupTabs current={group} filter={filter} hrefs={hrefs} tones={tones} />
-        </PageTabsScroll>
+        </PageTabs>
       )}
 
       <DetailContent>

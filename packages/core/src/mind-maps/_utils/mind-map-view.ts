@@ -18,7 +18,7 @@ export type MindMapRow = Pick<
  * Excludes picture-only sketches; returns null for invalid stored structures. Its words are written
  * to be lettered on the picture, so a power comes as a caret; the text reads it raised, as drawn.
  */
-function toMindMapOutline(structure: unknown): MindMapOutline | null {
+export function toMindMapOutline(structure: unknown): MindMapOutline | null {
   const parsed = mindMapStructureSchema.safeParse(structure);
 
   if (!parsed.success) {
@@ -46,7 +46,7 @@ function toMindMapOutline(structure: unknown): MindMapOutline | null {
   };
 }
 
-function toMindMapImage(row: MindMapRow | null): ChapterMindMapView["image"] {
+export function toMindMapImage(row: MindMapRow | null): ChapterMindMapView["image"] {
   if (!row?.imageUrl || !row.thumbnailUrl || !row.imageWidth || !row.imageHeight) {
     return null;
   }
@@ -59,8 +59,22 @@ function toMindMapImage(row: MindMapRow | null): ChapterMindMapView["image"] {
   };
 }
 
-function isRunActive({ now, row }: { now: Date; row: Pick<MindMapRow, "updatedAt"> }) {
+export function isRunActive({ now, row }: { now: Date; row: Pick<MindMapRow, "updatedAt"> }) {
   return now.getTime() - row.updatedAt.getTime() < MIND_MAP_STALE_AFTER_MS;
+}
+
+/**
+ * A finished map, or one whose run still updates it, is joined instead of drawn again. A run that
+ * stopped updating its map left it failed, so the next request draws it anew.
+ */
+export function isDrawnOrDrawing({
+  map,
+  now,
+}: {
+  map: Pick<MindMapRow, "status" | "updatedAt">;
+  now: Date;
+}): boolean {
+  return map.status === "completed" || (map.status === "running" && isRunActive({ now, row: map }));
 }
 
 /** A map that's owed counts as on its way, even while its run waits for a failed start's retry. */

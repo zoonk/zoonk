@@ -17,16 +17,19 @@ test.describe("Home page", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "What's your goal?" })).toBeVisible();
 
-    const field = page.getByRole("textbox", { name: "I want to" });
+    const field = page.getByRole("main").getByRole("textbox", { name: "I want to" });
 
     await expect(field).toHaveValue("");
 
-    await page.getByRole("link", { name: "I want to understand quantum physics" }).click();
+    await page
+      .getByRole("group", { name: "Examples" })
+      .getByRole("link", { name: /become a data analyst/u })
+      .click();
 
-    await expect(field).toHaveValue("understand quantum physics");
+    await expect(field).toHaveValue("become a data analyst");
     await expect(page).toHaveURL(/\/$/u);
 
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Build my plan" }).click();
 
     await expect(page).toHaveURL(DRAFT_URL);
 
@@ -34,7 +37,7 @@ test.describe("Home page", () => {
 
     await expect(
       prisma.onboardingDraft.findUniqueOrThrow({ select: { prompt: true }, where: { id } }),
-    ).resolves.toStrictEqual({ prompt: "understand quantum physics" });
+    ).resolves.toStrictEqual({ prompt: "become a data analyst" });
   });
 
   test("a visitor's long paste opens Start with it whole as material, beside their words", async ({
@@ -42,7 +45,7 @@ test.describe("Home page", () => {
   }) => {
     await page.goto("/");
 
-    const field = page.getByRole("textbox", { name: "I want to" });
+    const field = page.getByRole("main").getByRole("textbox", { name: "I want to" });
 
     await expectHydrated(field);
     await field.fill("pass my bio exam on May 12");
@@ -59,21 +62,24 @@ test.describe("Home page", () => {
     const release = await holdScripts(page);
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    const field = page.getByRole("textbox", { name: "I want to" });
-    await field.fill(LONG_NOTES);
+    const main = page.getByRole("main");
+    const field = main.getByRole("textbox", { name: "I want to" });
+    await field.fill("pass my bio exam on May 12");
+    await pasteInto(field, LONG_NOTES);
     await release();
     await expectHydrated(field);
 
     await expect(page).toHaveURL(/\/$/u);
-    await expect(field).toHaveValue(LONG_NOTES);
+    await expect(field).toHaveValue(/^pass my bio exam on May 12/u);
 
-    await field.evaluate((box: HTMLTextAreaElement) => box.setSelectionRange(0, 0));
-    await page.keyboard.type("pass my bio exam ");
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await main.getByRole("button", { name: "Build my plan" }).click();
 
     await expect(page).toHaveURL(/\/start$/u);
     await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
-    await expect(field).toHaveValue("pass my bio exam");
+
+    await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(
+      "pass my bio exam on May 12",
+    );
   });
 });
 
@@ -82,9 +88,9 @@ test.describe("Solutions and features", () => {
     page,
   }) => {
     await page.goto("/features/study-plan");
-    await pickShortLessons(page);
+    await pickMockExams(page);
 
-    await expect(page).toHaveURL(/\/features\/short-lessons$/u);
+    await expect(page).toHaveURL(/\/features\/mock-exams$/u);
   });
 });
 
@@ -92,22 +98,22 @@ test.describe("Solutions and features", () => {
  * Opening the menu shows its rows, which starts their prefetch; under `instant()` nothing the server
  * renders at the click arrives, so the page must come whole from that prefetch.
  */
-async function pickShortLessons(page: Page) {
+async function pickMockExams(page: Page) {
   const trigger = page.getByRole("button", { exact: true, name: "Features" });
   await expectHydrated(trigger);
 
-  const prefetched = waitForStaticPagePrefetch(page, "/features/short-lessons");
+  const prefetched = waitForStaticPagePrefetch(page, "/features/mock-exams");
   await trigger.click();
   await prefetched;
 
   await instant(page, async () => {
     await page
       .locator("#features-menu")
-      .getByRole("link", { name: /^Short lessons/u })
+      .getByRole("link", { name: /^Mock exams/u })
       .click();
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Short lessons, a few minutes each." }),
+      page.getByRole("heading", { level: 1, name: "The real exam, before the real exam." }),
     ).toBeVisible();
   });
 }

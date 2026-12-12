@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -26,6 +27,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -34,7 +36,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -168,6 +172,16 @@ internal fun MindMapOutlineText(
 ) {
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     val heading = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+    val number = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
+    // A branch's number and a point's bullet take one width, so their words start on one edge.
+    val measurer = rememberTextMeasurer()
+    val lead =
+        with(LocalDensity.current) {
+            measurer
+                .measure("0", number)
+                .size.width
+                .toDp()
+        }
 
     ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(32.dp)) {
@@ -178,17 +192,20 @@ internal fun MindMapOutlineText(
 
             outline.branches.forEachIndexed { index, branch ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.semantics(mergeDescendants = true) { heading() }, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        Modifier.semantics(mergeDescendants = true) { heading() },
+                        horizontalArrangement = Arrangement.spacedBy(OUTLINE_LEAD_GAP),
+                    ) {
                         Text(
                             "${index + 1}",
-                            Modifier.alignByBaseline().clearAndSetSemantics {},
+                            Modifier.alignByBaseline().widthIn(min = lead).clearAndSetSemantics {},
                             color = quiet,
-                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                            style = number,
                         )
                         Text(branch.title, Modifier.alignByBaseline(), style = heading)
                     }
                     Text(branch.explanation)
-                    Points(branch.points)
+                    Points(branch.points, lead)
                 }
             }
 
@@ -242,16 +259,22 @@ private fun ComparisonTable(columns: List<Pair<String, List<String>>>) {
     }
 }
 
+/** A branch's points, their words on its title's edge. */
 @Composable
-private fun Points(points: List<String>) {
+private fun Points(
+    points: List<String>,
+    lead: Dp,
+) {
     val style = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     points.forEach { point ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("•", Modifier.clearAndSetSemantics {}, style = style)
+        Row(horizontalArrangement = Arrangement.spacedBy(OUTLINE_LEAD_GAP)) {
+            Text("•", Modifier.widthIn(min = lead).clearAndSetSemantics {}, style = style)
             Text(point, Modifier.weight(1f), style = style)
         }
     }
 }
+
+private val OUTLINE_LEAD_GAP = 10.dp
 
 /**
  * Saves a map's picture where the learner picks (the system's Save dialog, which needs no storage
@@ -259,19 +282,19 @@ private fun Points(points: List<String>) {
  */
 @Composable
 internal fun rememberSavePicture(
-    maps: MindMapViewModel,
+    save: (url: String, to: Uri) -> Unit,
     image: MindMapImage,
     chapterTitle: String,
 ): () -> Unit {
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PICTURE_TYPE)) { uri ->
-            if (uri != null) maps.savePicture(image.url, uri)
+            if (uri != null) save(image.url, uri)
         }
 
     return { launcher.launch(mindMapFileName(chapterTitle)) }
 }
 
-private const val PICTURE_TYPE = "image/webp"
+private const val PICTURE_TYPE = "image/png"
 
 /** Keys reach a screen only from focus inside it; this takes that focus as the screen opens, without a stop for TalkBack. */
 @Composable

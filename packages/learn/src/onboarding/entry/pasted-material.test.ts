@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getPastedTitle, toPastedMaterial, withLinksCapped } from "./pasted-material";
+import {
+  getPastedTitle,
+  toPastedMaterial,
+  withLinksCapped,
+  withoutPasted,
+} from "./pasted-material";
 
 const SHORT = { selectionLength: 0, wordsLength: 0 };
 
@@ -84,5 +89,26 @@ describe(getPastedTitle, () => {
 
     expect(title.length).toBeLessThanOrEqual(121);
     expect(title).toMatch(/word…$/u);
+  });
+});
+
+describe(withoutPasted, () => {
+  it("takes the paste out of the words typed around it", () => {
+    expect(
+      withoutPasted({ pasted: "Reefs grow slowly.", words: "Coral reefs Reefs grow slowly." }),
+    ).toBe("Coral reefs ");
+  });
+
+  it("finds a paste whose line breaks the box changed", () => {
+    expect(
+      withoutPasted({
+        pasted: "Week 1\r\nWeek 2\rWeek 3",
+        words: "Biology Week 1\nWeek 2\nWeek 3",
+      }),
+    ).toBe("Biology ");
+  });
+
+  it("is null once the paste isn't in the words whole", () => {
+    expect(withoutPasted({ pasted: "Reefs grow slowly.", words: "Reefs grow fast." })).toBeNull();
   });
 });

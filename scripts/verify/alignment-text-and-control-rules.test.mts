@@ -107,7 +107,7 @@ describe("alignment rules for controls and text", () => {
   });
 
   it.each(["web", "android"] as const)(
-    "marks four new relationships unmeasured in an old %s capture",
+    "marks every page rule unmeasured in an old %s capture",
     (platform) => {
       const capture = {
         ...fixtureCapture([]),
@@ -123,10 +123,10 @@ describe("alignment rules for controls and text", () => {
           .filter((finding) => finding.level === "not-measured")
           .map((finding) => finding.rule)
           .toSorted(),
-        ["cut", "line-end", "lone-word", "one-height"],
+        ["centered-lines", "cut", "line-end", "lone-word", "one-height"],
       );
 
-      assert.equal(summary.notMeasured, 4);
+      assert.equal(summary.notMeasured, 5);
       assert.equal(summary.failed, true);
     },
   );

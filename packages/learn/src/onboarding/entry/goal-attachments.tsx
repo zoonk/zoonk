@@ -1,7 +1,6 @@
 "use client";
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
-import { useExtracted } from "next-intl";
 import { startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../../_components/suggestion-focus";
 import { useAppLocale } from "../../_utils/locale";
@@ -17,14 +16,8 @@ import {
   OnboardingHeading,
   OnboardingTitle,
 } from "../onboarding-frame";
-import {
-  AttachFailureNotice,
-  SignUpPrompt,
-  UploadsLeft,
-  UploadsLimit,
-  useShownUploads,
-} from "./attach-notices";
-import { AttachedChips, UnreadableNote, useMaterialFullLine } from "./attached-chips";
+import { MaterialNotices, SignUpPrompt, useShownUploads } from "./attach-notices";
+import { AttachedChips } from "./attached-chips";
 import { carryMaterial, takeCarriedMaterial } from "./carried-material";
 import { GoalEntry } from "./goal-entry";
 import { useGoalFieldAction } from "./goal-field";
@@ -35,26 +28,6 @@ import { PastedTextSheet } from "./pasted-text-sheet";
 import { useAttachMaterial } from "./use-attach-material";
 import { useFollowReading } from "./use-follow-reading";
 import { usePastedText } from "./use-pasted-text";
-
-/** Read by screen readers once material is in; keyed, so a second "Your text" is heard too. */
-function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
-  const t = useExtracted();
-
-  return (
-    <p className="sr-only" role="status">
-      {added && (
-        <span key={added.id}>
-          {t({
-            description:
-              "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.",
-            message: "Added to your material: {title}",
-            values: { title: added.title || t("Your text") },
-          })}
-        </span>
-      )}
-    </p>
-  );
-}
 
 type HeldSend = { attached: StartAttachment[]; typed: string };
 
@@ -162,7 +135,6 @@ function AttachableGoalEntry({
   // Always drawn, so it hears focus on the chips that come and go inside it.
   const entry = useRef<HTMLDivElement>(null);
   const paperclip = useRef<HTMLInputElement & HTMLButtonElement>(null);
-  const fullLine = useMaterialFullLine();
   const holdSend = useHeldSend(onSubmit);
 
   useFollowReading({ onSettled: settle, read: attach.readStatus, sources: attached });
@@ -207,11 +179,7 @@ function AttachableGoalEntry({
     });
   };
 
-  const goal = useGoalFieldAction({
-    canSendEmpty: attached.length > 0,
-    defaultValue: heldWords ?? defaultGoal,
-    onSend: send,
-  });
+  const goal = useGoalFieldAction({ canSendEmpty: attached.length > 0, onSend: send });
 
   useTakeCarried({ goal, setItems: setAttached });
 
@@ -235,17 +203,7 @@ function AttachableGoalEntry({
   const pasted = usePastedText({ attached, goal, material });
 
   const notices = (
-    <>
-      <AddedAnnouncement added={attached.some((item) => item.id === added?.id) ? added : null} />
-      <UnreadableNote items={attached} />
-      <AttachFailureNotice failure={material.failure} />
-
-      {attached.length >= MAX_GOAL_SOURCES && material.failure?.status !== "full" && (
-        <p className="text-muted-foreground text-sm" role="status">
-          {fullLine}
-        </p>
-      )}
-
+    <MaterialNotices added={added} attached={attached} capped={capped} failure={material.failure}>
       {material.asksAccount && (
         <SignUpPrompt
           holding={attached.length > 0}
@@ -253,13 +211,7 @@ function AttachableGoalEntry({
           signUpHref={routes.signUp}
         />
       )}
-
-      {capped && <UploadsLimit />}
-
-      {!capped && uploads && attached.some((item) => item.kind !== "text") && (
-        <UploadsLeft allowance={uploads.allowance} />
-      )}
-    </>
+    </MaterialNotices>
   );
 
   return (

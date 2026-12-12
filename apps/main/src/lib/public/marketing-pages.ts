@@ -14,18 +14,18 @@ export const SOLUTION_SLUGS = [
 
 export type SolutionSlug = (typeof SOLUTION_SLUGS)[number];
 
-/** Grouped by when a learner meets them, as the menu, the index and the footer show them. */
+/** Grouped by what they do for a learner, as the menu, the index and the footer show them. */
 export const FEATURE_GROUPS = [
   {
-    id: "everyDay",
-    slugs: ["study-plan", "short-lessons", "skip-what-you-know", "study-reminders"],
+    id: "plan",
+    slugs: ["study-plan", "skip-what-you-know", "your-own-material", "study-reminders"],
   },
   {
-    id: "soItSticks",
-    slugs: ["mistake-review", "spaced-review", "personal-tutor", "mind-maps", "your-own-material"],
+    id: "learn",
+    slugs: ["short-lessons", "personal-tutor", "mind-maps", "mistake-review", "spaced-review"],
   },
   {
-    id: "beforeTheRealThing",
+    id: "practice",
     slugs: [
       "mock-exams",
       "conversation-practice",
@@ -43,6 +43,31 @@ export type FeatureSlug = (typeof FEATURE_GROUPS)[number]["slugs"][number];
 export const FEATURE_SLUGS: readonly FeatureSlug[] = FEATURE_GROUPS.flatMap((group) => group.slugs);
 
 export type MarketingSlug = FeatureSlug | SolutionSlug;
+
+/**
+ * Features a visitor can use on their page right away, without an account: the menus, the phone
+ * sheet and the footer list them first, as "Tools", by their tool names.
+ */
+export const TOOL_SLUGS = [
+  "mind-maps",
+  "short-lessons",
+  "study-plan",
+] as const satisfies readonly FeatureSlug[];
+
+export type ToolSlug = (typeof TOOL_SLUGS)[number];
+
+/**
+ * Tools whose page is the tool itself: its box takes the hero and the page goes by the tool's
+ * name, so the menus mark the tool's row there and not the feature's.
+ */
+const TOOL_PAGE_SLUGS: ReadonlySet<MarketingSlug> = new Set<ToolSlug>([
+  "mind-maps",
+  "short-lessons",
+]);
+
+export function isToolPage(slug: MarketingSlug): slug is ToolSlug {
+  return TOOL_PAGE_SLUGS.has(slug);
+}
 
 export function isSolutionSlug(value: string): value is SolutionSlug {
   return SOLUTION_SLUGS.some((slug) => slug === value);

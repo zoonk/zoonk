@@ -13,13 +13,19 @@ export function useTutorSuggestions({
   asksWhy = false,
   context,
   lessonSuggestions,
+  suggestionsOnly = false,
 }: {
   /** Sent as the learner's own question, so it's answered for their goal and never shared. */
   asksWhy?: boolean;
   context: LessonQuestionContext;
   lessonSuggestions: readonly LessonTutorSuggestion[];
+  suggestionsOnly?: boolean;
 }): OfferedSuggestion[] {
   const t = useExtracted();
+
+  if (suggestionsOnly) {
+    return toOffered(lessonSuggestions);
+  }
 
   switch (context.kind) {
     case "answer":

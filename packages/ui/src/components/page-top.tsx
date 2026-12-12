@@ -178,20 +178,25 @@ const TITLE_CLASS = {
  * so the role also moves the link (`[data-slot="page-top-bar"]` in `globals.css`).
  */
 function PageTitle({
+  as: Tag = "h1",
   children,
   className,
   variant = "title",
   ...props
-}: React.ComponentProps<"h1"> & { variant?: keyof typeof TITLE_CLASS }) {
+}: Omit<React.ComponentProps<"h1">, "ref"> & {
+  /** A picture of the screen drawn inside another page is text there, so that page keeps one heading. */
+  as?: "h1" | "p";
+  variant?: keyof typeof TITLE_CLASS;
+}) {
   return (
-    <h1
+    <Tag
       className={cn("text-balance", TITLE_CLASS[variant], className)}
       data-slot="page-title"
       data-title={variant}
       {...props}
     >
       {children}
-    </h1>
+    </Tag>
   );
 }
 

@@ -129,6 +129,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     }),
     kind: z.literal("makeChapterMindMap"),
   }),
+  z.object({ input: z.object({ learnerMapId: uuidSchema() }), kind: z.literal("makeMindMap") }),
   z.object({
     input: z.object({ cause: mistakeCauseInputSchema, mistakeId: uuidSchema() }),
     kind: z.literal("classifyMistakeCause"),
