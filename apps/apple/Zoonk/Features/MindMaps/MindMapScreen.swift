@@ -43,11 +43,11 @@ struct MindMapScreen: View {
   private func content(_ map: Resource<ChapterMindMap>) -> some View {
     switch map.state {
     case .loaded(let value):
-      let url = value.image.flatMap { URL(string: $0.url) }
+      let picture = value.image?.picture
 
       Group {
-        if let url, !showsOutline {
-          ZoomableRemoteImage(url: url, title: value.title)
+        if let picture, !showsOutline {
+          ZoomableRemoteImage(picture: picture, title: value.title)
         } else if let outline = value.outline {
           ScrollView {
             MindMapOutlineView(outline: outline)
@@ -76,7 +76,7 @@ struct MindMapScreen: View {
           }
         }
 
-        if url != nil, value.outline != nil {
+        if picture != nil, value.outline != nil {
           ToolbarItem(placement: .primaryAction) {
             Toggle(isOn: $showsOutline) {
               Label {
@@ -251,28 +251,31 @@ private struct OutlinePoints: View {
 }
 
 struct ZoomableRemoteImage: View {
-  @State private var image: UIImage?
-  @State private var failed = false
+  var load = MindMapPictureLoad()
 
-  let url: URL
+  let picture: MindMapContent.Picture
   let title: String
 
   var body: some View {
+    let original = load.original(picture.url)
     Group {
-      if let image {
+      if let image = original ?? load.preview(picture.thumbnail) {
         ZoomableImage(
           image: image, showsControls: true,
           imageLabel: Text(
             "Mind map of \(title)", tableName: "MindMaps")
         )
+        .id(picture.url)
         .toolbar {
-          ToolbarItem(placement: .primaryAction) {
-            ShareLink(
-              item: Image(uiImage: image),
-              preview: SharePreview(title, image: Image(uiImage: image)))
+          if let original {
+            ToolbarItem(placement: .primaryAction) {
+              ShareLink(
+                item: Image(uiImage: original),
+                preview: SharePreview(title, image: Image(uiImage: original)))
+            }
           }
         }
-      } else if failed {
+      } else if load.failed(picture.url) {
         StateMessage {
           Label {
             Text(
@@ -287,14 +290,8 @@ struct ZoomableRemoteImage: View {
         ProgressView()
       }
     }
-    .task(id: url) {
-      do {
-        let (data, _) = try await URLSession.shared.data(from: url)
-        image = UIImage(data: data)
-        failed = image == nil
-      } catch {
-        failed = !(error is CancellationError)
-      }
+    .task(id: load.key(picture.url)) {
+      await load.load(picture.url)
     }
   }
 }

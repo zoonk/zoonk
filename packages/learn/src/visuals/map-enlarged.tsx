@@ -93,7 +93,7 @@ export function MapEnlargeButton({
 }) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
-  const zoom = usePanZoom({ active: open });
+  const zoom = usePanZoom();
   const enlargedReadoutId = `${readoutId}-enlarged`;
 
   return (
@@ -120,7 +120,7 @@ export function MapEnlargeButton({
           }}
           open={open}
         >
-          <ZoomDialogPopup data-slot="map-enlarged">
+          <ZoomDialogPopup data-slot="map-enlarged" onKeyDown={zoom.onKeyDown}>
             <ZoomDialogHeader>
               <ZoomDialogTitle>{state.visual.title}</ZoomDialogTitle>
               <span aria-hidden="true" className="size-(--control-height) shrink-0" />

@@ -3112,6 +3112,7 @@ msgstr "{count, plural, one {Esercitazione prevista ogni # lezione del tuo piano
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mind-maps/mind-map-row.tsx
+#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "Apri"

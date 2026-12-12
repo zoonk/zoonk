@@ -3112,6 +3112,7 @@ msgstr "{count, plural, =1 {学習計画のレッスンごとに練習し、草�
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mind-maps/mind-map-row.tsx
+#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "開く"
