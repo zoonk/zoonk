@@ -902,9 +902,14 @@
 
 @utility task-aside {
   @container task-aside (width < 14rem) {
+    & > :is([data-slot="task-aside-body"], [data-slot="task-aside-header"]),
+    & [data-slot="tutor-dock"] > div {
+      padding-inline: 16px;
+    }
+
     & [data-slot="tutor-dock"] {
-      & > div {
-        padding-inline: 16px;
+      & [data-slot="enter-hint"] > span > span {
+        gap: 8px;
       }
 
       & [data-align="inline-start"] {
@@ -935,39 +940,6 @@
   }
 }
 
-@utility question-controls {
-  @container bottom-bar (width < 18rem) {
-    &[data-slot="question-actions"] {
-      gap: 4px;
-    }
-
-    & > [data-size^="icon"],
-    & > .contents > :is([data-size^="icon"], [data-slot="question-ask"]) {
-      --icon-size: min(1rem, 28px);
-      width: clamp(44px, 13cqi, 80px);
-      height: auto;
-      min-height: 44px;
-      align-self: stretch;
-    }
-
-    @variant max-lg {
-      & > [data-enter] {
-        flex-basis: min(100%, 3.5rem);
-      }
-    }
-
-    & :is([data-enter], [data-slot="question-dont-know"], [data-slot="question-second-action"]) {
-      min-width: 0;
-      min-height: 44px;
-      padding: 8px 2px;
-
-      @variant lg {
-        padding-inline: 16px;
-      }
-    }
-  }
-}
-
 /*
  * A bar's buttons below `lg` (`BottomBarActions`): buttons that don't fit on one line each take
  * their own, and a button fills the line it has alone, so a stack is full width. On a line it
@@ -976,7 +948,100 @@
  * line's end. A form that only wraps a button (`contents`) is looked through.
  */
 @utility bar-actions {
+  @container bottom-bar (width < 18rem) {
+    &[data-slot="question-actions"] {
+      & > [data-size^="icon"],
+      & > .contents > [data-size^="icon"] {
+        --icon-size: min(1rem, 28px);
+      }
+
+      & > [data-size^="icon"] {
+        width: clamp(44px, 13cqi, 80px);
+        height: auto;
+        min-height: 44px;
+        align-self: stretch;
+      }
+
+      @variant max-lg {
+        & > [data-enter] {
+          flex-basis: min(100%, 3.5rem);
+        }
+
+        @container bottom-bar (width < 12rem) {
+          &:has(> [data-size^="icon"]) {
+            gap: 4px;
+
+            & > .contents > :is([data-size^="icon"], [data-slot="question-ask"]) {
+              width: 44px;
+            }
+
+            & > [data-enter] {
+              padding-inline: 2px;
+            }
+          }
+        }
+      }
+
+      @variant lg {
+        gap: 4px;
+
+        & > .contents > :is([data-size^="icon"], [data-slot="question-ask"]) {
+          width: clamp(44px, 13cqi, 80px);
+          height: auto;
+          min-height: 44px;
+          align-self: stretch;
+        }
+
+        &
+          :is(
+            [data-enter],
+            [data-slot="question-dont-know"],
+            [data-slot="question-second-action"]
+          ) {
+          min-width: 0;
+          min-height: 44px;
+          padding: 8px 16px;
+        }
+      }
+    }
+  }
+
   @variant max-lg {
+    @container bottom-bar (width < 18rem) {
+      &[data-slot="question-actions"] {
+        gap: 8px;
+
+        & > [data-slot="bottom-bar-back"] > *,
+        & > [data-slot="bottom-bar-ask"] > * {
+          width: max(44px, 1.75rem);
+          height: auto;
+          min-height: max(44px, 1.75rem);
+          align-self: stretch;
+        }
+
+        & > [data-slot="question-main-action"],
+        & > [data-slot="bottom-bar-secondary"] > [data-slot="question-dont-know"] {
+          padding: 8px;
+          height: auto;
+          min-height: 44px;
+        }
+
+        & > [data-slot="question-main-action"]:has(> [data-slot="key-hint"]) {
+          & > [data-slot="key-hint"] {
+            display: none;
+          }
+
+          & > [data-slot="busy-spinner"] {
+            display: flex;
+          }
+
+          &:is([aria-busy="true"], [data-held], :has([data-busy])) > [data-slot="busy-content"] {
+            opacity: 0;
+          }
+        }
+      }
+    }
+
     & > :not([data-size^="icon"], .contents),
     & > .contents:not([data-slot="bottom-bar-ask"]) > :not([data-size^="icon"]) {
       flex-grow: 1;

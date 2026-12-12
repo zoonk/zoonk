@@ -44,7 +44,7 @@ async function AccountRow() {
   return (
     <ListGroup>
       <ListRowLink className="@container" href={getMenu("profile").url}>
-        <span className="stacked:hidden flex size-14 shrink-0 self-center overflow-hidden rounded-full text-xl">
+        <span className="stacked:size-[36px] flex size-14 shrink-0 self-center overflow-hidden rounded-full text-xl">
           <UserAvatar image={session.user.image} name={session.user.name || session.user.email} />
         </span>
         <ListRowContent>

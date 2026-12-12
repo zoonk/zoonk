@@ -50,7 +50,6 @@
     "./_components/notice-card": "./src/_components/notice-card.tsx",
     "./_components/numbered-line": "./src/_components/numbered-line.tsx",
     "./_components/page": "./src/_components/page.tsx",
-    "./_components/page-tabs": "./src/_components/page-tabs.tsx",
     "./_components/phases-meter": "./src/_components/phases-meter.tsx",
     "./_components/picture-box": "./src/_components/picture-box.ts",
     "./_components/progress-ring": "./src/_components/progress-ring.tsx",
