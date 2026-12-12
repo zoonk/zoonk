@@ -16,6 +16,7 @@ import { runLessonActivities } from "./lesson-activities.ts";
 import { logIn, logOut } from "./login.ts";
 import { type Note } from "./notes.ts";
 import { type OutputShape, shapeOutput } from "./output.ts";
+import { runRepairPages } from "./repair-pages.ts";
 import { notLoggedIn, sendAuthorized } from "./session.ts";
 
 function apiError({ origin, result }: { origin: string; result: HttpResult }): CliError {
@@ -153,6 +154,18 @@ async function run(argv: string[]) {
       await runDisputedTakes({
         send: (request) => sendJson({ file, origin, request }),
         sendFile: (path) => sendFile({ file, origin, path }),
+      }),
+    );
+
+    return;
+  }
+
+  if (command.name === "repair") {
+    printJson(
+      await runRepairPages({
+        apply: command.apply,
+        path: command.path,
+        send: (request) => sendJson({ file, origin, request }),
       }),
     );
 

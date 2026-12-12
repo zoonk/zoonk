@@ -2,7 +2,8 @@ import "server-only";
 import { type Goal, type Plan, type PlanItem, type TransactionClient } from "@zoonk/db";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
-import { type PlanGraphSkill, parsePlanGraph } from "../path/plan-state";
+import { keepSituationLessons } from "../path/language-size";
+import { type PlanGraphSkill, parsePlanGraph, parsePlanSettings } from "../path/plan-state";
 import { type CountedLesson, type PlanScope, type UnwrittenLessons } from "./half-studied";
 import { loadGoalPlannerLessons } from "./planner-lessons";
 import { getWorkProgress } from "./work-progress";
@@ -69,7 +70,7 @@ function listUnwritten({
 
 /**
  * Read from content links, never from how the planner shares lessons out: none in an area the
- * learner removed or held back for good. A merged graph entry keeps its own area and estimate under
+ * learner removed or held back for good, and on a language plan none past a situation's size. A merged graph entry keeps its own area and estimate under
  * the skill it merged into; otherwise a skill's first entry stands for it, as a re-plan resolves it.
  */
 export async function loadPlanScope(
@@ -118,11 +119,25 @@ export async function loadPlanScope(
     userId: goal.userId,
   });
 
+  const planned =
+    goal.kind === "language"
+      ? new Set(
+          keepSituationLessons({
+            graph: { ...graph, skills },
+            items: plan.items,
+            lessons: loaded,
+            settings: parsePlanSettings(plan.settings),
+          }).map((lesson) => lesson.lessonId),
+        )
+      : null;
+
+  const counted = loaded.filter((lesson) => !planned || planned.has(lesson.lessonId));
+
   const lessons = [
-    ...loaded.map(({ chapterId, lessonId, skillIds }) => ({ chapterId, lessonId, skillIds })),
+    ...counted.map(({ chapterId, lessonId, skillIds }) => ({ chapterId, lessonId, skillIds })),
     ...listHeldLessons({
       items: plan.items,
-      loaded: new Set(loaded.map((lesson) => lesson.lessonId)),
+      loaded: new Set(counted.map((lesson) => lesson.lessonId)),
       removed: new Set(graphSkillIds.filter((skillId) => !keptIds.has(skillId))),
     }),
   ];
