@@ -129,6 +129,9 @@ jobs:
       - name: Check Main's server functions ship only the files they read
         run: pnpm perf:traces
 
+      - name: Check what each Main page blocks on and preloads
+        run: pnpm perf:styles --built main --dist apps/main/.next-e2e
+
       # Every Turbopack build lists each page's first-load chunks, so this measures without a rebuild.
       - name: Measure the JavaScript each Main page loads first
         env:

@@ -1,0 +1,6 @@
+@import "@zoonk/ui/styles/globals.css";
+
+@source "../";
+@source "../../../../packages/learn/src";
+@source "../../../../packages/player/src";
+@source "../../../../packages/ui/src";

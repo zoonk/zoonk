@@ -1,0 +1,73 @@
+import { dirname, join, sep } from "node:path";
+
+const LARGE_APP_CSS_BYTES = 75_000;
+const DEFAULT_CSS_BYTES = 40_000;
+const FONT_BYTES = 32_000;
+
+export function sourceProblems({
+  entry,
+  text,
+  where,
+}: {
+  entry: boolean;
+  text: string;
+  where: string;
+}) {
+  const problems = [];
+  const workspace = where.split(sep).slice(0, 2).join(sep);
+
+  const sources = [...text.matchAll(/@source\s+["'](?<path>[^"']+)["']/gu)].map((match) =>
+    join(dirname(where), match.groups?.path ?? ""),
+  );
+
+  if (entry && !sources.some((source) => source.startsWith(workspace + sep))) {
+    problems.push(`${where} needs @source for its own files.`);
+  }
+
+  for (const source of sources) {
+    const [folder, name] = source.split(sep);
+
+    if (
+      !source.startsWith(workspace + sep) &&
+      !(folder === "packages" && name && /^[\w-]+$/u.test(name))
+    ) {
+      problems.push(
+        `${where} scans ${source}. Limit @source to this workspace and the packages it renders.`,
+      );
+    }
+  }
+
+  return problems;
+}
+
+export function budgetProblems({
+  app,
+  where,
+  css,
+  fonts,
+}: {
+  app: string;
+  where: string;
+  css: number;
+  fonts: number[];
+}) {
+  const problems = [];
+
+  const limit = ["main", "admin", "playground"].includes(app)
+    ? LARGE_APP_CSS_BYTES
+    : DEFAULT_CSS_BYTES;
+
+  if (css > limit) {
+    problems.push(
+      `${where} blocks on ${css} bytes of gzipped CSS (maximum ${limit}). Check Tailwind sources and root imports.`,
+    );
+  }
+
+  if (fonts.length > 1 || (fonts[0] ?? 0) > FONT_BYTES) {
+    problems.push(
+      `${where} preloads ${fonts.length} fonts (${fonts.join(", ")} bytes). Only preload the Latin text face in @zoonk/ui/fonts.`,
+    );
+  }
+
+  return problems;
+}

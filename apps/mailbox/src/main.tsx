@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import "@zoonk/ui/styles/globals.css";
+import "./styles.css";
 import "./fonts.css";
 import { App } from "./app";
 

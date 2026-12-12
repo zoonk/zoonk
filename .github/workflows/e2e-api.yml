@@ -102,6 +102,7 @@ jobs:
         run: |
           pnpm --filter @zoonk/db db:setup:e2e
           pnpm turbo run build:e2e --filter api --env-mode=loose --log-order=stream --log-prefix=none
+          pnpm perf:styles --built api --dist apps/api/.next-e2e
           selected=$(
             node scripts/e2e/shard-tests.mts --root apps/api --dir e2e --suite api \
               --shard "${{ matrix.shard }}" --format playwright-regex
