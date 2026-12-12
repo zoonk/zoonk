@@ -70,6 +70,8 @@ export const TEST_CASES: FindExamDaysCase[] = [
   },
   {
     expected: {
+      // On December 7 the fall sittings were still under "Anticipated SAT Weekend 2027-28 Test Dates".
+      officialDays: ["2027-03-06", "2027-05-01", "2027-06-05"],
       officialDomains: ["collegeboard.org"],
       oneDatePerCandidate: true,
       statuses: ["official"],

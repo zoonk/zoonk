@@ -17,6 +17,7 @@ import {
   examEditionSchema,
   examStructureSchema,
 } from "./blueprint-contract";
+import { separateProvisionalDays } from "./exam-days-check";
 import { type ExamIdentity, buildExamIdentityKey } from "./exam-identity";
 import { type ExamRequest, findSameExam } from "./find-same-exam";
 import { findNoticeReading } from "./notice-reading";
@@ -169,6 +170,44 @@ function subjectNames(blueprint: { structure: unknown }): string[] {
 }
 
 describe(saveExamBlueprint, () => {
+  it("a reread keeps a timetable marked Datas previstas as estimates without losing the deadline", async () => {
+    const text = [
+      "CRONOGRAMA PREVISTO",
+      "| Atividade | Datas previstas |",
+      "| Fim das inscrições | 05/10/2026 |",
+      "| Aplicação das provas | 22/11/2026 |",
+    ].join("\n");
+
+    const source = await sourceFixture({ extractedText: text, language: "pt" });
+
+    const input = {
+      board: "Cebraspe",
+      identity: identity(),
+      provenance: PROVENANCE,
+      sourceId: source.id,
+    };
+
+    const read = content({ questions: 120, sourceHash: source.contentHash, sourceId: source.id });
+    const day = read.edition.dates[1]!;
+    day.citation = { passage: "Aplicação das provas | 22/11/2026", sourceId: source.id };
+
+    await saveExamBlueprint({ ...input, content: read });
+
+    const edition = separateProvisionalDays({
+      documents: [{ sourceId: source.id, text }],
+      edition: { ...read.edition, dates: [day] },
+    });
+
+    const saved = await saveExamBlueprint({ ...input, content: { ...read, edition } });
+
+    expect(saved.blueprint).toMatchObject({
+      edition: { dates: [{ kind: "registrationEnd" }], expectedFrom: { dates: [day] } },
+      examDate: null,
+      registrationEndsAt: new Date("2026-10-05"),
+      validUntil: null,
+    });
+  });
+
   it("creates the canonical blueprint with the dates freshness reads", async () => {
     const source = await sourceFixture({ language: "pt" });
     const examIdentity = identity();

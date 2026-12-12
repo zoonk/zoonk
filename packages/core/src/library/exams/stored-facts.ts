@@ -130,6 +130,19 @@ export function keepStoredFacts({
     ? keepFromSameNotice({ read, stored })
     : keepFromChangedNotice({ isCited, read, stored });
 
+  // A provisional timetable accounts for the exam days. Only other kinds can be missing.
+  const provisional = read.edition.expectedFrom?.dates;
+
+  if (provisional?.length) {
+    const dates = keepLeftOutKinds({
+      isCited,
+      read: [...read.edition.dates, ...provisional],
+      stored: kept.edition.dates,
+    }).filter((day) => !provisional.includes(day));
+
+    return { ...kept, edition: { ...kept.edition, dates } };
+  }
+
   return withDatesGrouping({ kept, read, stored });
 }
 

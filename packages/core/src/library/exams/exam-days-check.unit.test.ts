@@ -57,6 +57,54 @@ function stated(
 }
 
 describe(toStatedExamDays, () => {
+  it("keeps confirmed sittings on both sides of a provisional list, even for date-only quotes", () => {
+    const heading = "Anticipated SAT Weekend 2027-28 Test Dates";
+
+    const text = [
+      "SAT Weekend October 2026–June 2027 Test Dates",
+      "| June 5, 2027 | May 21, 2027 |",
+      heading,
+      "Fall 2027",
+      "- August 28, 2027",
+      "- September 18, 2027",
+      "Confirmed test dates",
+      "October 9, 2027 (tentative)",
+      "December 4, 2027",
+    ].join("\n");
+
+    const finding = {
+      ...found("official", { date: "2027-06-05", passage: "June 5, 2027" }),
+      dates: [
+        { date: "2027-06-05", passage: "June 5, 2027" },
+        { date: "2027-08-28", passage: `${heading} … August 28, 2027` },
+        { date: "2027-09-18", passage: "September 18, 2027" },
+        { date: "2027-10-09", passage: "October 9, 2027" },
+        { date: "2027-12-04", passage: "December 4, 2027" },
+      ].map((day) => ({ ...day, label: "SAT" })),
+      oneDatePerCandidate: true,
+    };
+
+    expect(stated(finding, text, "en")).toMatchObject({
+      days: [{ date: "2027-06-05" }, { date: "2027-12-04" }],
+      oneDatePerCandidate: true,
+      status: "official",
+    });
+  });
+
+  it.each([
+    ["pt", "Datas previstas"],
+    ["es", "Fechas provisionales"],
+    ["fr", "Calendrier prévisionnel"],
+    ["de", "Voraussichtliche Prüfungstermine"],
+    ["ru", "Предварительное расписание\nОсновной период"],
+    ["en", "Draft timetable"],
+  ])("uses a %s provisional schedule only to estimate", (language, heading) => {
+    const day = { date: "2027-06-10", passage: "2027-06-10" };
+    const text = [heading, "| 2027-06-01 |", "| 2027-06-10 |"].join("\n");
+
+    expect(stated(found("official", day), text, language)).toMatchObject({ status: "draft" });
+  });
+
   it("keeps last year's sitting, quoted with the heading that names its year, as a basis", () => {
     const day = {
       date: "2026-06-04",

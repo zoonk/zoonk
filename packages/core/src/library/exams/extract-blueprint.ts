@@ -19,6 +19,7 @@ import { type ReusePolicy } from "../sources/source-contract";
 import { isUsableBlueprint, toBlueprintContent, toReusePolicy } from "./blueprint-content";
 import { type BlueprintContent, type ReadingProblem } from "./blueprint-contract";
 import { listBlueprintFacts, toCheckBatches, toCitedFacts } from "./blueprint-facts";
+import { separateProvisionalDays } from "./exam-days-check";
 import { toMaterialContent } from "./material-topics";
 import { findReadingProblems, findWholeExamSubjects, toReadingCorrections } from "./reading-check";
 
@@ -207,7 +208,15 @@ export function assembleBlueprint({
     : toMaterialContent({ content: checked, documents: extractionDocuments });
 
   return {
-    content,
+    content: shared
+      ? {
+          ...content,
+          edition: separateProvisionalDays({
+            documents: extractionDocuments,
+            edition: content.edition,
+          }),
+        }
+      : content,
     problems: findings
       ? findReadingProblems({
           checked: toReadSubjects(extraction),
