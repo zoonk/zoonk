@@ -9,13 +9,14 @@ import {
 } from "../../language/aims/language-aims";
 import { AIM_BANDS } from "../../language/aims/language-bands";
 import { getBandRank } from "../../learner/placement/placement-graph";
+import { type ExistingPlanItem } from "./plan-items";
 import {
   type PlanGraph,
   type PlanGraphSkill,
   type PlanSettings,
   type PlanState,
 } from "./plan-state";
-import { DEFAULT_LESSON_MINUTES, type PlannerLesson } from "./plan-units";
+import { DEFAULT_LESSON_MINUTES, type PlannerLesson, assignLessonSkills } from "./plan-units";
 
 const MINUTES_PER_HOUR = 60;
 
@@ -302,35 +303,49 @@ function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
 /**
  * A situation's chapters are shared by every learner of the course and can hold more lessons than
  * this plan sizes it to, such as a band shrunk to a narrow gap or chapters written for another
- * plan. The plan takes each situation's first lessons in course order up to its size, where a
- * course puts what the situation needs most, a lesson two situations share counting for one of
- * them, and always the ones in `keepLessonIds`, such as lessons the learner finished.
+ * plan. The plan takes the lessons the learner finished, skipped or asked to go deeper with, then
+ * each situation's next lessons in course order up to its size, each lesson counted for the
+ * situation the path assigns it to. A situation whose course outline is its size keeps it whole.
  */
-export function keepSituationLessons({
+export function keepSituationLessons<Lesson extends PlannerLesson>({
   graph,
-  keepLessonIds,
+  items,
   lessons,
+  settings,
 }: {
   graph: PlanGraph;
-  keepLessonIds: ReadonlySet<string>;
-  lessons: readonly PlannerLesson[];
-}): PlannerLesson[] {
-  const room = new Map(graph.skills.map((skill) => [skill.skillId, skill.lessons]));
+  items: readonly Pick<ExistingPlanItem, "lessonId" | "status">[];
+  lessons: readonly Lesson[];
+  settings: Pick<PlanSettings, "deepenings">;
+}): Lesson[] {
+  const keepLessonIds = new Set([
+    ...items.flatMap((item) => (item.status !== "todo" && item.lessonId ? [item.lessonId] : [])),
+    ...(settings.deepenings ?? []).flatMap((deepening) => deepening.lessonIds),
+  ]);
 
-  const kept = new Set(
-    lessons.toSorted(compareCourseOrder).flatMap((lesson) => {
-      const sized = lesson.skillIds.filter((skillId) => room.has(skillId));
-      const open = sized.find((skillId) => (room.get(skillId) ?? 0) > 0);
-
-      if (open) {
-        room.set(open, (room.get(open) ?? 0) - 1);
-      }
-
-      return open || sized.length === 0 || keepLessonIds.has(lesson.lessonId)
-        ? [lesson.lessonId]
-        : [];
-    }),
+  const room = new Map(
+    graph.skills.flatMap((skill) => (skill.outlined ? [] : [[skill.skillId, skill.lessons]])),
   );
 
-  return lessons.filter((lesson) => kept.has(lesson.lessonId));
+  const assigned = assignLessonSkills({ lessons, skills: graph.skills });
+
+  const kept = (lesson: PlannerLesson) => keepLessonIds.has(lesson.lessonId);
+
+  const dropped = new Set(
+    lessons
+      .toSorted((a, b) => Number(kept(b)) - Number(kept(a)) || compareCourseOrder(a, b))
+      .flatMap((lesson) => {
+        const skillId = assigned.get(lesson.lessonId) ?? "";
+        const left = room.get(skillId);
+
+        if (left === undefined) {
+          return [];
+        }
+
+        room.set(skillId, left - 1);
+        return left > 0 || kept(lesson) ? [] : [lesson.lessonId];
+      }),
+  );
+
+  return lessons.filter((lesson) => !dropped.has(lesson.lessonId));
 }

@@ -1,8 +1,6 @@
 import { type CourseLevel } from "@zoonk/db";
 import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state";
 
-export type SourceGraph = { runId: string | null; sizes: ReadonlyMap<string, number> };
-
 function sumOf(counts: Iterable<number>): number {
   return [...counts].reduce((sum, count) => sum + count, 0);
 }
@@ -16,46 +14,36 @@ export function countLessons(graph: PlanGraph): number {
 }
 
 /**
- * A language plan with its situations back at their skill graph's sizes, which its sizing used to
- * stretch to a band's hours: the graph it was made from, else another graph's size for the same
- * situation. A situation no graph lists takes its band's ratio, since a band was stretched in
- * proportion. Null when every situation already has its graph's size.
+ * A language plan with its situations back at the sizes of the skill graph it was made from,
+ * which its sizing used to stretch to a band's hours. A situation that graph doesn't list shrinks
+ * by its band's ratio only when the band was stretched, since a band was stretched in proportion.
+ * Null when every situation already has its graph's size.
  */
 export function restoreGraphSizes({
   bands,
   graph,
-  runId,
-  sources,
+  sizes,
 }: {
   bands: ReadonlyMap<string, CourseLevel | null>;
   graph: PlanGraph;
-  runId: string | null;
-  sources: readonly SourceGraph[];
+  /** The lessons the plan's own skill graph gives each situation. */
+  sizes: ReadonlyMap<string, number>;
 }): PlanGraph | null {
-  const own = sources.find((source) => runId !== null && source.runId === runId)?.sizes;
-
-  const sourceSize = (skillId: string) => {
-    const sizes = sources.flatMap((source) => source.sizes.get(skillId) ?? []);
-    return own?.get(skillId) ?? (sizes.length > 0 ? Math.min(...sizes) : undefined);
-  };
+  const bandOf = (skill: PlanGraphSkill) => bands.get(skill.skillId) ?? null;
 
   const ratios = new Map(
-    [...Map.groupBy(graph.skills, (skill) => bands.get(skill.skillId) ?? null)].map(
-      ([band, skills]) => {
-        const known = skills.flatMap((skill) => {
-          const size = sourceSize(skill.skillId);
-          return size === undefined ? [] : [{ size, stored: ownSize(skill) }];
-        });
+    [...Map.groupBy(graph.skills, bandOf)].map(([band, skills]) => {
+      const known = skills.filter((skill) => sizes.has(skill.skillId));
+      const stored = sumOf(known.map((skill) => ownSize(skill)));
+      const given = sumOf(known.map((skill) => sizes.get(skill.skillId) ?? 0));
 
-        const stored = sumOf(known.map((entry) => entry.stored));
-        return [band, stored > 0 ? sumOf(known.map((entry) => entry.size)) / stored : 1] as const;
-      },
-    ),
+      return [band, stored > 0 ? Math.min(1, given / stored) : 1] as const;
+    }),
   );
 
   const restore = (skill: PlanGraphSkill) =>
-    sourceSize(skill.skillId) ??
-    Math.max(1, Math.round(ownSize(skill) * (ratios.get(bands.get(skill.skillId) ?? null) ?? 1)));
+    sizes.get(skill.skillId) ??
+    Math.max(1, Math.round(ownSize(skill) * (ratios.get(bandOf(skill)) ?? 1)));
 
   if (graph.skills.every((skill) => restore(skill) === ownSize(skill))) {
     return null;

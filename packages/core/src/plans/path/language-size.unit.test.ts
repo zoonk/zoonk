@@ -102,17 +102,18 @@ describe(sizeLanguageGraph, () => {
 });
 
 describe(keepSituationLessons, () => {
-  it("plans a situation's first lessons in course order up to its size, and every one the learner finished", () => {
+  it("plans the lessons a learner finished, then a situation's next ones in course order up to its size", () => {
     const written = Array.from({ length: 14 }, (_, index) => lesson(`l${index + 1}`, index + 1));
 
     const kept = keepSituationLessons({
       graph: GRAPH,
-      keepLessonIds: new Set(["l13"]),
+      items: [{ lessonId: "l13", status: "done" }],
       lessons: written.toReversed(),
+      settings: {},
     });
 
     expect(kept.map((each) => each.lessonId).toSorted()).toStrictEqual(
-      ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l13"].toSorted(),
+      ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l13"].toSorted(),
     );
   });
 });

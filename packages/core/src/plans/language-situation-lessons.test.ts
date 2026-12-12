@@ -1,0 +1,263 @@
+import { prisma } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import {
+  courseChapterFixture,
+  libraryChapterFixture,
+} from "@zoonk/testing/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  lessonSkillFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { awardLanguageLevelCertificates } from "../certificates/_utils/award-language-certificates";
+import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
+import { getPlanLevelLabel, listPlanLevels } from "../language/levels/plan-levels";
+import { listSkillExtensions } from "../library/curriculum/skill-extensions";
+import { unplannedGoalFixture } from "./_test-utils/plan-library";
+import { loadPlanScope } from "./_utils/plan-scope";
+import { createGoalPath } from "./create-goal-plan";
+import { DEFAULT_LESSON_MINUTES } from "./path/plan-units";
+
+async function addChapter({
+  courseId,
+  lessons,
+  position,
+  skillIds,
+  title,
+}: {
+  courseId: string;
+  lessons: number;
+  position: number;
+  skillIds: string[];
+  title: string;
+}) {
+  const chapter = await libraryChapterFixture({ language: "pt", targetLanguage: "en", title });
+
+  const created = await Promise.all(
+    Array.from({ length: lessons }, (_, index) =>
+      libraryLessonFixture({
+        estimatedMinutes: DEFAULT_LESSON_MINUTES,
+        homeChapterId: chapter.id,
+        language: "pt",
+        targetLanguage: "en",
+        title: `${title} ${index + 1}`,
+      }),
+    ),
+  );
+
+  await Promise.all([
+    courseChapterFixture({ chapterId: chapter.id, courseId, level: "beginner", position }),
+    ...skillIds.map((skillId) =>
+      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId } }),
+    ),
+    ...created.map((lesson, index) =>
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: index }),
+    ),
+  ]);
+
+  return chapter;
+}
+
+function beginnerSkill() {
+  return skillFixture({ cefrLevel: "A1", language: "pt", level: "beginner", targetLanguage: "en" });
+}
+
+async function aimedGoal({
+  courseId,
+  skills,
+}: {
+  courseId: string;
+  skills: { id: string; lessons: number; name: string }[];
+}) {
+  const user = await userFixture();
+
+  const { goal, plan } = await unplannedGoalFixture({
+    details: { level: "none", targetScore: "A2" },
+    kind: "language",
+    language: "pt",
+    primaryCourseId: courseId,
+    settings: { startDate: "2020-09-28", stopsAtAim: true },
+    targetLanguage: "en",
+    userId: user.id,
+  });
+
+  mockSession(user.id);
+
+  await createGoalPath({
+    goalId: goal.id,
+    graph: {
+      phases: [{ milestone: null, name: "First" }],
+      skills: skills.map((skill) => ({
+        area: "English",
+        courseIds: [courseId],
+        lessons: skill.lessons,
+        name: skill.name,
+        phase: 0,
+        skillId: skill.id,
+        weight: null,
+      })),
+    },
+  });
+
+  return { goal, plan };
+}
+
+describe("a language situation's lessons, up to its size", () => {
+  it("studies chapters two situations share without waiting on lessons nobody will write", async () => {
+    const course = await courseFixture({ language: "pt", targetLanguage: "en" });
+    const [first, second] = await Promise.all([beginnerSkill(), beginnerSkill()]);
+
+    await addChapter({
+      courseId: course.id,
+      lessons: 6,
+      position: 0,
+      skillIds: [first.id, second.id],
+      title: "Both A",
+    });
+
+    await addChapter({
+      courseId: course.id,
+      lessons: 6,
+      position: 1,
+      skillIds: [first.id, second.id],
+      title: "Both B",
+    });
+
+    await addChapter({
+      courseId: course.id,
+      lessons: 6,
+      position: 2,
+      skillIds: [first.id],
+      title: "First",
+    });
+
+    await addChapter({
+      courseId: course.id,
+      lessons: 6,
+      position: 3,
+      skillIds: [second.id],
+      title: "Second",
+    });
+
+    const skills = [first, second].map((skill) => ({
+      id: skill.id,
+      lessons: 12,
+      name: skill.name,
+    }));
+
+    const { goal, plan } = await aimedGoal({ courseId: course.id, skills });
+
+    const [items, extensions] = await Promise.all([
+      prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } }),
+      listSkillExtensions({ goalId: goal.id, skillIds: skills.map((skill) => skill.id) }),
+    ]);
+
+    expect(items.filter((item) => item.lessonId)).toHaveLength(24);
+    expect(items.filter((item) => !item.lessonId)).toStrictEqual([]);
+    expect(extensions).toStrictEqual([]);
+  });
+
+  it("earns a level once every lesson the plan holds for it is studied", async () => {
+    const course = await courseFixture({
+      format: "language",
+      language: "pt",
+      targetLanguage: "en",
+    });
+
+    const skill = await beginnerSkill();
+
+    for (const position of [0, 1, 2]) {
+      // oxlint-disable-next-line no-await-in-loop -- Chapters keep their course order.
+      await addChapter({
+        courseId: course.id,
+        lessons: 8,
+        position,
+        skillIds: [skill.id],
+        title: `Unit ${position}`,
+      });
+    }
+
+    const { goal, plan } = await aimedGoal({
+      courseId: course.id,
+      skills: [{ id: skill.id, lessons: 10, name: skill.name }],
+    });
+
+    await prisma.planItem.updateMany({
+      data: { completedAt: new Date(), status: "done" },
+      where: { planId: plan.id },
+    });
+
+    const saved = await prisma.plan.findUniqueOrThrow({
+      include: { items: true },
+      where: { id: plan.id },
+    });
+
+    const scope = await loadPlanScope(prisma, { goal, plan: saved });
+
+    const levels = listPlanLevels({
+      items: saved.items,
+      scope,
+      skills: new Map([[skill.id, skill]]),
+    });
+
+    await prisma.$transaction((tx) =>
+      awardLanguageLevelCertificates(tx, { finished: saved.items }),
+    );
+
+    expect(levels[0]).toMatchObject({ size: 10, studied: 10 });
+    expect(getPlanLevelLabel(levels)).toBe("A1+");
+
+    await expect(
+      prisma.certificate.count({ where: { goalId: goal.id, level: "A1" } }),
+    ).resolves.toBe(1);
+  });
+
+  it("keeps a whole course chapter a learner starts from", async () => {
+    const user = await userFixture();
+
+    const course = await courseFixture({
+      format: "language",
+      isPublished: true,
+      language: "pt",
+      targetLanguage: "en",
+      visibility: "public",
+    });
+
+    const skill = await beginnerSkill();
+
+    const chapter = await addChapter({
+      courseId: course.id,
+      lessons: 10,
+      position: 0,
+      skillIds: [skill.id],
+      title: "Unit",
+    });
+
+    const last = await prisma.chapterLesson.findFirstOrThrow({
+      orderBy: { position: "desc" },
+      where: { chapterId: chapter.id },
+    });
+
+    await lessonSkillFixture({ lessonId: last.lessonId, skillId: skill.id });
+    mockSession(user.id);
+
+    const result = await startCourseWithPlan({
+      courseId: course.id,
+      input: { chapterId: chapter.id },
+    });
+
+    if (result.status !== "created") {
+      throw new Error(`The course didn't start: ${result.status}`);
+    }
+
+    const items = await prisma.planItem.findMany({
+      where: { kind: "lesson", plan: { goalId: result.goal.id } },
+    });
+
+    expect(items).toHaveLength(10);
+  });
+});

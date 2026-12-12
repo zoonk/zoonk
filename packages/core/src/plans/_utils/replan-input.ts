@@ -54,13 +54,6 @@ export function shapePlannerInputs<
     pastBasicsAreas: state.settings.pastBasicsAreas,
   });
 
-  const keepLessonIds = new Set([
-    ...context.items.flatMap((item) =>
-      item.status !== "todo" && item.lessonId ? [item.lessonId] : [],
-    ),
-    ...(state.settings.deepenings ?? []).flatMap((deepening) => deepening.lessonIds),
-  ]);
-
   return {
     fullGraph,
     graph,
@@ -68,7 +61,7 @@ export function shapePlannerInputs<
       ...loaded,
       lessons:
         context.goal.kind === "language"
-          ? keepSituationLessons({ graph, keepLessonIds, lessons })
+          ? keepSituationLessons({ graph, items: context.items, lessons, settings: state.settings })
           : lessons,
     },
   };

@@ -6,7 +6,7 @@ import { logInfo } from "@zoonk/utils/logger";
 import { readLanguageAim } from "../language/aims/language-aims";
 import { type PlanGraph, parsePlanGraph } from "../plans/path/plan-state";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
-import { type SourceGraph, countLessons, restoreGraphSizes } from "./_utils/restore-graph-sizes";
+import { countLessons, restoreGraphSizes } from "./_utils/restore-graph-sizes";
 import { getStaffActor } from "./get-staff-actor";
 
 const PAGE_SIZE = 10;
@@ -18,20 +18,25 @@ export type LanguagePlanSizeRepair =
       checked: number;
       /** Each plan whose situations its sizing stretched past the skill graph, by its lessons. */
       stretched: { after: number; before: number; planId: string }[];
+      /** Plans with an aim whose skill graph is gone, so their sizes can't be checked. */
+      unverified: string[];
       repaired: number;
       /** The id to pass as `after` for the next page, or null after the last one. */
       next: string | null;
     };
 
-async function loadSourceGraphs(): Promise<SourceGraph[]> {
+type GraphSizes = ReadonlyMap<string, ReadonlyMap<string, number>>;
+
+/** Each language skill graph's lessons per situation, by the run that wrote it and its plans keep. */
+async function loadGraphSizes(): Promise<GraphSizes> {
   const rows = await prisma.languageSkillGraph.findMany({ select: { graph: true, runId: true } });
 
-  return rows.map((row) => ({
-    runId: row.runId,
-    sizes: new Map(
-      parsePlanGraph(row.graph).skills.map((skill) => [skill.skillId, skill.lessons] as const),
-    ),
-  }));
+  return new Map(
+    rows.map((row) => [
+      row.runId,
+      new Map(parsePlanGraph(row.graph).skills.map((skill) => [skill.skillId, skill.lessons])),
+    ]),
+  );
 }
 
 async function loadBands(graph: PlanGraph): Promise<Map<string, CourseLevel | null>> {
@@ -46,25 +51,19 @@ async function loadBands(graph: PlanGraph): Promise<Map<string, CourseLevel | nu
 async function repairPlan({
   apply,
   plan,
-  sources,
+  sizes,
 }: {
   apply: boolean;
-  plan: {
-    goal: { details: unknown };
-    goalId: string;
-    graph: unknown;
-    id: string;
-    runId: string | null;
-  };
-  sources: readonly SourceGraph[];
+  plan: { goalId: string; graph: unknown; id: string };
+  sizes: ReadonlyMap<string, number> | undefined;
 }) {
-  if (!readLanguageAim(isJsonObject(plan.goal.details) ? plan.goal.details : {})) {
-    return null;
+  if (!sizes) {
+    return { planId: plan.id, unverified: true } as const;
   }
 
   const graph = parsePlanGraph(plan.graph);
   const bands = await loadBands(graph);
-  const restored = restoreGraphSizes({ bands, graph, runId: plan.runId, sources });
+  const restored = restoreGraphSizes({ bands, graph, sizes });
 
   if (!restored) {
     return null;
@@ -81,12 +80,7 @@ async function repairPlan({
     selectUpdate: async (context) => {
       const current = await loadBands(context.state.graph);
 
-      const fresh = restoreGraphSizes({
-        bands: current,
-        graph: context.state.graph,
-        runId: plan.runId,
-        sources,
-      });
+      const fresh = restoreGraphSizes({ bands: current, graph: context.state.graph, sizes });
 
       return fresh ? { state: { ...context.state, graph: fresh } } : null;
     },
@@ -128,7 +122,7 @@ export async function repairLanguagePlanSizes({
     return { status: actor.status };
   }
 
-  const [plans, sources] = await Promise.all([
+  const [plans, graphSizes] = await Promise.all([
     prisma.plan.findMany({
       orderBy: { id: "asc" },
       select: {
@@ -144,25 +138,37 @@ export async function repairLanguagePlanSizes({
         id: after ? { gt: after } : undefined,
       },
     }),
-    loadSourceGraphs(),
+    loadGraphSizes(),
   ]);
+
+  const aimed = plans.filter((plan) =>
+    readLanguageAim(isJsonObject(plan.goal.details) ? plan.goal.details : {}),
+  );
 
   const results = [];
 
-  for (const plan of plans) {
+  for (const plan of aimed) {
     // oxlint-disable-next-line no-await-in-loop -- Each plan's path is laid out under its own lock, one at a time.
-    const result = await repairPlan({ apply, plan, sources });
+    const result = await repairPlan({ apply, plan, sizes: graphSizes.get(plan.runId ?? "") });
 
     if (result) {
       results.push(result);
     }
   }
 
-  const repaired = results.filter((result) => result.repaired).length;
+  const unverified = results.flatMap((result) => ("unverified" in result ? result.planId : []));
+  const sized = results.flatMap((result) => ("unverified" in result ? [] : [result]));
+  const repaired = sized.filter((result) => result.repaired).length;
   const next = plans.length === PAGE_SIZE ? (plans.at(-1)?.id ?? null) : null;
-  const stretched = results.map(({ repaired: _repaired, ...result }) => result);
+  const stretched = sized.map(({ repaired: _repaired, ...result }) => result);
 
-  audit({ checked: plans.length, repaired, status: "ready", stretched: stretched.length });
+  audit({
+    checked: plans.length,
+    repaired,
+    status: "ready",
+    stretched: stretched.length,
+    unverified: unverified.length,
+  });
 
-  return { checked: plans.length, next, repaired, status: "ready", stretched };
+  return { checked: plans.length, next, repaired, status: "ready", stretched, unverified };
 }
