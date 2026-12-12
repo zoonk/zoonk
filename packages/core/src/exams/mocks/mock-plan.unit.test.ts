@@ -535,6 +535,65 @@ describe(planMock, () => {
     },
   );
 
+  it("routes each SAT section's second module and keeps Math's numeric answers in both routes", () => {
+    const sat: ExamStructure = {
+      ...structure({
+        adaptive: true,
+        sections: [
+          satModule("Reading and Writing, module 1", 27, 32),
+          { ...satModule("Reading and Writing, module 2", 27, 32), breakAfterMinutes: 10 },
+          satModule("Math, module 1", 22, 35),
+          satModule("Math, module 2", 22, 35),
+        ],
+      }),
+      formats: [
+        format({ options: 4, sections: ["Reading and Writing"] }),
+        format({ options: 4, sections: ["Math"], share: 0.75 }),
+        format({ kind: "numeric", options: null, sections: ["Math"], share: 0.25 }),
+      ],
+      subjects: [
+        { citation, name: "Reading and Writing", questions: 54, topics: [], weight: null },
+        { citation, name: "Math", questions: 44, topics: [], weight: null },
+      ],
+    };
+
+    const numeric = (index: number): MockCandidate => ({
+      ...candidates("Math", 1)[0]!,
+      difficulty: index,
+      format: "numeric:number:",
+      itemFormat: "numeric",
+      itemId: `Math-numeric-${index}`,
+    });
+
+    const plan = planMock({
+      adaptive: true,
+      candidates: [
+        ...candidates("Reading and Writing", 90).map((item) => ({ ...item, format: "choice:4" })),
+        ...candidates("Math", 60).map((item) => ({ ...item, format: "choice:4" })),
+        ...Array.from({ length: 20 }, (_, index) => numeric(index)),
+      ],
+      fullLength: true,
+      mockNumber: 0,
+      structure: sat,
+    });
+
+    expect(
+      plan.sections.map((section) => [section.questions, Boolean(section.routing)]),
+    ).toStrictEqual([
+      [27, false],
+      [27, true],
+      [22, false],
+      [22, true],
+    ]);
+
+    const mathRoutes = plan.sections[3]?.routing;
+
+    // A quarter of 22 questions, as module 1 asks them.
+    for (const route of [mathRoutes?.easier ?? [], mathRoutes?.harder ?? []]) {
+      expect(route.filter((id) => id.startsWith("Math-numeric"))).toHaveLength(5);
+    }
+  });
+
   it("holds an adaptive exam's second module until the first is done", () => {
     const plan = planMock({
       adaptive: true,
@@ -567,6 +626,10 @@ describe(planMock, () => {
     ).toBe(false);
   });
 });
+
+function satModule(name: string, questions: number, minutes: number) {
+  return { day: 1, kind: "objective" as const, minutes, name, questions };
+}
 
 function sitting(name: string) {
   return { day: 1, kind: "objective" as const, minutes: 210, name, questions: null };

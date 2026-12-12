@@ -1,12 +1,8 @@
-import { apportion } from "@zoonk/utils/apportion";
 import { namesMatch } from "../_utils/name-match";
 import { type MockCandidate } from "./mock-plan";
+import { type Unit, takeQuestions, toUnits } from "./mock-sets";
 
 export type MockRouting = { easier: string[]; harder: string[] };
-
-function byDifficulty(first: MockCandidate, second: MockCandidate): number {
-  return (first.difficulty ?? 0) - (second.difficulty ?? 0);
-}
 
 function withoutNumbers(name: string): string {
   return name.replaceAll(/\d+/gu, " ");
@@ -27,42 +23,85 @@ export function isNextModule({
   );
 }
 
-export function toRouting({
-  pool,
+function difficultyOf(unit: Unit): number {
+  return unit.reduce((sum, candidate) => sum + (candidate.difficulty ?? 0), 0) / unit.length;
+}
+
+/** Units by difficulty within each subject, the subjects mixed in proportion, so a route keeps every subject's share. */
+function byDifficulty({ direction, units }: { direction: 1 | -1; units: readonly Unit[] }) {
+  return [...Map.groupBy(units, (unit) => unit[0]?.area ?? null).values()]
+    .flatMap((group) =>
+      group
+        .toSorted((first, second) => direction * (difficultyOf(first) - difficultyOf(second)))
+        .map((unit, index) => ({ at: (index + 1) / (group.length + 1), unit })),
+    )
+    .toSorted((first, second) => first.at - second.at)
+    .map(({ unit }) => unit);
+}
+
+function takeRoute({
+  quotas,
+  units,
   wanted,
 }: {
-  pool: MockCandidate[];
+  quotas: ReadonlyMap<string, number>;
+  units: readonly Unit[];
+  wanted: number;
+}): string[] {
+  const ids = new Set(takeQuestions({ pool: units.flat(), quotas, wanted }));
+  const chosen = units.filter((unit) => unit.every((candidate) => ids.has(candidate.itemId)));
+
+  // A route asks from easiest to hardest, as the module before it did.
+  return takeQuestions({
+    pool: byDifficulty({ direction: 1, units: chosen }).flat(),
+    quotas,
+    wanted,
+  });
+}
+
+/**
+ * Both routes of an adaptive module, picked as any section is (whole texts in their own order, the
+ * section's format mix), from the pool's first two routes' worth: the easier route takes their
+ * easiest units, the harder one the hardest of the rest. They come out the same length, so routing cuts no text.
+ */
+export function toRouting({
+  pool,
+  quotas = new Map(),
+  wanted,
+}: {
+  pool: readonly MockCandidate[];
+  quotas?: ReadonlyMap<string, number>;
   wanted: number;
 }): MockRouting {
-  const subjects = [...Map.groupBy(pool, (item) => item.area).values()];
-  const size = Math.min(wanted * 2, pool.length);
-  const quotas = apportion({ total: size, weights: subjects.map((items) => items.length) });
-  const easierQuotas = apportion({ total: Math.ceil(size / 2), weights: quotas });
+  // Each half of the reserve fills a route on its own, so the split by difficulty can fill both.
+  const first = new Set(takeQuestions({ pool, quotas, wanted }));
+  const rest = pool.filter((candidate) => !first.has(candidate.itemId));
+  const reserved = new Set([...first, ...takeQuestions({ pool: rest, quotas, wanted })]);
+  const units = toUnits(pool.filter((candidate) => reserved.has(candidate.itemId)));
+  let size = Math.min(wanted, Math.floor(reserved.size / 2));
 
-  const routes = subjects.map((items, index) => {
-    const quota = quotas[index] ?? 0;
+  for (;;) {
+    const easier = takeRoute({
+      quotas,
+      units: byDifficulty({ direction: 1, units }),
+      wanted: size,
+    });
 
-    const eligible = items.some((item) => item.lastMockUse !== undefined)
-      ? items
-          .toSorted((first, second) => (first.lastMockUse ?? 0) - (second.lastMockUse ?? 0))
-          .slice(0, quota)
-      : items;
+    const taken = new Set(easier);
 
-    const sorted = eligible.toSorted(byDifficulty);
-    const easier = easierQuotas[index] ?? 0;
-    const harder = quota - easier;
+    const harder = takeRoute({
+      quotas,
+      units: byDifficulty({
+        direction: -1,
+        units: units.filter((unit) => !unit.some((candidate) => taken.has(candidate.itemId))),
+      }),
+      wanted: size,
+    });
 
-    return {
-      easier: sorted.slice(0, easier).map((item) => item.itemId),
-      harder: sorted
-        .toReversed()
-        .slice(0, harder)
-        .map((item) => item.itemId),
-    };
-  });
+    if (easier.length === harder.length) {
+      return { easier, harder };
+    }
 
-  return {
-    easier: routes.flatMap((route) => route.easier),
-    harder: routes.flatMap((route) => route.harder),
-  };
+    size = Math.min(easier.length, harder.length);
+  }
 }

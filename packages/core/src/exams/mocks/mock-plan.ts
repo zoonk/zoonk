@@ -172,14 +172,11 @@ export function planMock({
     });
 
     const { pool } = placement;
-    const routing = routed ? toRouting({ pool, wanted }) : null;
-    const quotas = getFormatQuotas({ mix: sectionMix, wanted: routed ? wanted * 2 : wanted });
+    const quotas = getFormatQuotas({ mix: sectionMix, wanted });
+    const routing = routed ? toRouting({ pool, quotas, wanted }) : null;
     const picked = routing ? [] : takeQuestions({ pool, quotas, wanted });
     const reserved = routing ? [...routing.easier, ...routing.harder] : picked;
-
-    const questions = routing
-      ? Math.min(wanted, routing.easier.length, routing.harder.length)
-      : picked.length;
+    const questions = routing ? routing.easier.length : picked.length;
 
     planned.push({
       ...toSectionRules(section),
@@ -191,8 +188,9 @@ export function planMock({
       routing,
     });
 
+    // Both routes of a routed module are written, though a learner answers one.
     for (const [key, count] of quotas) {
-      formatsWanted[key] = (formatsWanted[key] ?? 0) + count;
+      formatsWanted[key] = (formatsWanted[key] ?? 0) + (routing ? count * 2 : count);
     }
 
     reserved.forEach((itemId) => used.add(itemId));
