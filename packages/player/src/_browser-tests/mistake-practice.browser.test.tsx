@@ -187,6 +187,11 @@ describe("exact lesson mistake practice", () => {
     await page.getByRole("button", { name: "I don't know yet" }).click();
 
     await expect.element(page.getByText(sample)).toBeVisible();
+
+    await expect
+      .element(verdict().getByRole("button", { name: "Explain" }))
+      .not.toBeInTheDocument();
+
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
   });
 

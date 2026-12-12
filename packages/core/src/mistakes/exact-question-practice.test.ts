@@ -75,7 +75,13 @@ async function typedSetup() {
   });
 
   await prisma.mistake.update({
-    data: { snapshot: { answer: "Original wrong", question: "Explain the original idea" } },
+    data: {
+      snapshot: {
+        answer: "Original wrong",
+        explanation: "Watch the ending.",
+        question: "Explain the original idea",
+      },
+    },
     where: { id: fixture.mistake.id },
   });
 
@@ -456,6 +462,24 @@ describe("exact-question practice", () => {
     ).resolves.toBe(1);
 
     await expect(prisma.workClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("reveals the typed sample without grading the earlier attempt again", async () => {
+    const { input, mistake } = await typedSetup();
+
+    const result = await answerMistakePractice({
+      input: { ...input, answer: { dontKnow: true }, run: { answerIds: [] } },
+      mistakeId: mistake.id,
+    });
+
+    expect(result).toMatchObject({
+      feedback: {
+        lessonResult: { checked: false, correctAnswer: "Original sample answer", feedback: null },
+      },
+      status: "ready",
+    });
+
+    expect(gradeTypedAnswer).not.toHaveBeenCalled();
   });
 
   it("returns unchecked feedback without fixing or counting an over-cap typed answer", async () => {

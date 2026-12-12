@@ -4,8 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -557,13 +555,13 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun longSampleAnswerInExplain() {
+    fun longSampleAnswerInPlace() {
         val sample =
             "A cloud forms when moist air rises and cools. Water vapor then condenses on tiny particles in the air, " +
                 "creating droplets that scatter light and become visible."
         val feedback = readingFeedback(isCorrect = false)
         show(
-            "long-mistake-sample-explain",
+            "long-mistake-sample-bar",
             entry =
                 replay(
                     "typedAnswer",
@@ -579,14 +577,11 @@ class MistakePracticeScreenshots {
                     lessonResult = feedback.lessonResult?.copy(checked = false, correctAnswer = sample, feedback = null),
                 )
             },
-            sheet = true,
             play = {
                 rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()
                 rule.onNodeWithText(appString(R.string.player_verdict_sample_answer)).assertIsDisplayed()
                 rule.onNodeWithText(sample).assertIsDisplayed()
-                write("long-mistake-sample-bar")
-                rule.onNodeWithText(appString(R.string.verdict_explain)).tapForRender()
-                rule.onNode(hasText(sample) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.verdict_explain)).assertDoesNotExist()
             },
         )
     }

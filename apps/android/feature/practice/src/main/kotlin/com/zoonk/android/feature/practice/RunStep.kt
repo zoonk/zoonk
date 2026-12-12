@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -52,7 +51,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
@@ -113,7 +111,6 @@ import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
-import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.PickKeys
 import com.zoonk.android.ui.components.RevealPage
 import com.zoonk.android.ui.components.SectionLabel
@@ -121,8 +118,6 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.TaskBarKeys
-import com.zoonk.android.ui.components.TaskSegment
-import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
@@ -370,52 +365,6 @@ internal val PAGE_PADDING = 8.dp
 /** The gap between a run's parts on its page. */
 internal val PAGE_SPACING = 16.dp
 
-@Composable
-internal fun RunSegments(
-    questions: List<Question>,
-    run: QuestionRun,
-) {
-    if (questions.isEmpty()) return
-    RunMeter(index = run.index, total = questions.size, segments(questions, run))
-}
-
-@Composable
-internal fun RunMeter(
-    index: Int,
-    total: Int,
-    segments: List<TaskSegment>,
-    done: Int = index,
-) {
-    val current = minOf(index + 1, total)
-    val label = stringResource(R.string.practice_progress, current, total)
-    RunHeader {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (total > 40) {
-                Meter(done.toFloat() / total, Modifier.weight(1f), height = 4.dp, contentDescription = label)
-            } else {
-                TaskSegments(segments, Modifier.weight(1f), contentDescription = label, done = done)
-            }
-            Text(
-                "$current / $total",
-                modifier = Modifier.clearAndSetSemantics {},
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-}
-
-/** A run's progress over its question, on the question's edges. */
-@Composable
-internal fun RunHeader(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Box(Modifier.taskColumn().padding(bottom = 8.dp).then(modifier)) { content() }
-    }
-}
-
 /** [part] says what of the question this page draws: the question, or the learner's turn and feedback. */
 @Composable
 internal fun RunQuestion(
@@ -576,6 +525,7 @@ internal fun AnswerActions(
     ask: @Composable () -> Unit,
     openLesson: (lessonId: String) -> Unit,
     onReportSaveFailure: () -> Unit,
+    netScored: Boolean = false,
 ) {
     val phase = run.phase
     val answeredElsewhere = phase == RunPhase.AlreadyAnswered
@@ -604,7 +554,8 @@ internal fun AnswerActions(
         }
         if (answeredElsewhere) AlreadyAnsweredText()
         TaskActions(ask = ask.takeIf { !answeredElsewhere }) { width ->
-            val offer = notSureOffer(question.drill, question.format == QuestionFormat.Typed || question.key != null)
+            val canLeaveBlank = netScored && question.format != QuestionFormat.TrueFalse
+            val offer = notSureOffer(question.drill, canLeaveBlank || question.format == QuestionFormat.Typed || question.key != null)
             if (!done && offer != null) {
                 NotSureButton(
                     onClick = {
@@ -614,7 +565,14 @@ internal fun AnswerActions(
                     enabled = run.canAnswer,
                     busy = sender == AnswerSender.NotSure,
                     focusableWhenDisabled = sender != null,
-                    dontKnowYet = offer == NotSure.DontKnowYet,
+                    label =
+                        stringResource(
+                            when {
+                                offer == NotSure.Drill -> R.string.questions_drill_not_sure
+                                canLeaveBlank -> R.string.questions_leave_blank
+                                else -> R.string.questions_dont_know_yet
+                            },
+                        ),
                 )
             }
             // One button through Check and Continue, so focus stays on it as it changes.

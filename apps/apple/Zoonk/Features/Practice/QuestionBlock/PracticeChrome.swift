@@ -458,19 +458,28 @@ struct PracticeSecondaryButton: View {
 struct PracticeNotSureButton: View {
   let drill: PracticeDrill?
   var question: PracticeQuestion?
+  var netScored = false
   var freeResponse = false
   let isBusy: Bool
   let isDisabled: Bool
   let action: () -> Void
 
+  private var title: LocalizedStringResource {
+    if drill?.kind == .noGuessing {
+      return LocalizedStringResource("I'm not sure", table: "Practice")
+    }
+    if netScored { return LocalizedStringResource("Leave blank", table: "Practice") }
+    return LocalizedStringResource("I don't know yet", table: "Practice")
+  }
+
   var body: some View {
     let noGuessing = drill?.kind == .noGuessing
-    if noGuessing || question?.format == .typed || question?.checksEachPair == true || freeResponse
+    let canLeaveBlank = netScored && question?.format != .trueFalse
+    if noGuessing || canLeaveBlank || question?.format == .typed || question?.checksEachPair == true
+      || freeResponse
     {
       QuestionDontKnowButton(
-        title: noGuessing
-          ? LocalizedStringResource("I'm not sure", table: "Practice")
-          : LocalizedStringResource("I don't know yet", table: "Practice"),
+        title: title,
         isBusy: isBusy, isDisabled: isDisabled, action: action
       )
       .practiceFocus(.notSure)

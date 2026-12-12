@@ -37,7 +37,6 @@ const lessonAnswerVerdictSchema = lessonStepCheckResultSchema
   .extend({ answerText: z.string().nullable() });
 
 function skippedAnswer(step: PlayableLibraryStep, snapshot: unknown): LessonAnswerVerdict {
-  const saved = readMistakeSnapshot(snapshot);
   const check = step.kind === "activity" ? step.content.check : null;
   const choice = check?.kind === "choice" ? check : null;
   const options = step.kind === "check" ? step.content.options : choice?.options;
@@ -46,9 +45,13 @@ function skippedAnswer(step: PlayableLibraryStep, snapshot: unknown): LessonAnsw
 
   return {
     ...NOT_CHECKED,
-    correctAnswer: right?.text ?? getStepSampleAnswer(step) ?? saved.correctAnswer ?? null,
+    correctAnswer:
+      right?.text ??
+      getStepSampleAnswer(step) ??
+      readMistakeSnapshot(snapshot).correctAnswer ??
+      null,
     expected: step.kind === "activity" ? getActivityExpected(step.content) : null,
-    feedback: explanation ?? saved.explanation ?? null,
+    feedback: explanation ?? null,
   };
 }
 

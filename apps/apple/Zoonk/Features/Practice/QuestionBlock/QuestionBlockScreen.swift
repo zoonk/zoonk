@@ -350,7 +350,7 @@ struct QuestionBlockView: View {
 
     PracticeActionRow {
       PracticeNotSureButton(
-        drill: run.drill, question: question,
+        drill: run.drill, question: question, netScored: run.detail.isNetScored(question),
         isBusy: phase.checking == .notSure, isDisabled: !accepts, action: notSure)
 
       // A learning match sends itself with its last pair, so its main action waits as Continue.

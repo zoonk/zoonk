@@ -372,7 +372,17 @@ private fun BlockActions(
 
         else -> {
             question?.let {
-                AnswerActions(read.questions, it, run, draft, viewModel, ask, openLesson, onReportSaveFailure)
+                AnswerActions(
+                    read.questions,
+                    it,
+                    run,
+                    draft,
+                    viewModel,
+                    ask,
+                    openLesson,
+                    onReportSaveFailure,
+                    netScored = isNetScored(it, read.detail),
+                )
             }
         }
     }

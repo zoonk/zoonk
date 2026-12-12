@@ -256,7 +256,8 @@ fun ShownVerdict.explains(
     if (fixing || result.disputed) return false
     val answer = barAnswer()
     val more = verdictReason(result.feedback, language).more
-    val longAnswer = result.correctAnswer != null && answer !is BarAnswer.Text
+    val inlineSample = step.kind == StepKind.TypedAnswer && verdict == Verdict.SampleAnswer
+    val longAnswer = result.correctAnswer != null && answer !is BarAnswer.Text && !inlineSample
 
     return more ||
         (longAnswer && !result.isCorrect && answer !is BarAnswer.Diff) ||

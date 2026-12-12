@@ -21,6 +21,7 @@ import {
   BarAnswerText,
   type ShownVerdict,
   getBarAnswer,
+  getVerdict,
 } from "./lesson-verdict";
 
 function getQuestion(step: PlayableLibraryStep): string | null {
@@ -129,7 +130,8 @@ export function useExplains({
   const answer = getBarAnswer(shown);
   const board = checkedBoard(shown);
   const { more } = getVerdictReason({ feedback: result.feedback, language: lesson.language });
-  const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text";
+  const inlineSample = step.kind === "typedAnswer" && getVerdict(shown) === "sampleAnswer";
+  const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text" && !inlineSample;
 
   return [
     more,

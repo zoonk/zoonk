@@ -284,8 +284,9 @@ extension ShownVerdict {
     guard let result, !fixing else { return false }
 
     let answer = barAnswer(answersOnCanvas: answersOnCanvas)
+    let inlineSample = step.kind == .typedAnswer && result.isSampleAnswer
     let isLong =
-      result.correctAnswer != nil && !result.isCorrect
+      result.correctAnswer != nil && !result.isCorrect && !inlineSample
       && (answer == nil || answer?.isMissing == true)
 
     return [

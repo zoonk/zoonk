@@ -6,15 +6,18 @@ export type Drill = NonNullable<StudyQuestion["drill"]>;
 
 export function offersNotSure({
   drill,
+  netScored = false,
   question,
   step,
 }: {
   drill: Drill | null;
+  netScored?: boolean;
   question: Pick<StudyQuestion, "format" | "key"> | null;
   step?: PlayableLibraryStep;
 }) {
   return (
     drill?.kind === "noGuessing" ||
+    (netScored && question?.format !== "trueFalse") ||
     question?.format === "typed" ||
     Boolean(question?.key) ||
     step?.kind === "typedAnswer" ||
