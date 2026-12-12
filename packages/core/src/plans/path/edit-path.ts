@@ -1,5 +1,4 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOfficialDate } from "../_utils/official-date-conflict";
@@ -10,6 +9,7 @@ import { type PlanContext } from "../_utils/plan-context";
 import { assertPlanTargetDates } from "../_utils/plan-target-dates";
 import { loadPlanAtToken } from "../_utils/plan-token";
 import { ensureQuickBaseLessons } from "../_utils/quick-bases";
+import { readChangeWithUndo } from "../_utils/read-plan-changes";
 import { replaceWaitingProposals } from "../_utils/replace-waiting-proposals";
 import { type PlanChangeRecord, revalidatePlanTags } from "../_utils/replan";
 import { type ProposalAnswer, savePlanProposal } from "../_utils/save-plan-proposal";
@@ -208,7 +208,7 @@ export async function applyPathEdit({
     userId: context.goal.userId,
   });
 
-  const change = await loadPathEditResult({ changeId, context, readLatest: true });
+  const change = await loadPathEditResult({ changeId, context });
   return change ? { change, changeId, status: "applied" } : { status: "notFound" };
 }
 
@@ -297,27 +297,17 @@ export async function proposePathChange({
 
 export async function loadPathEditResult({
   context,
-  readLatest = false,
   changeId,
 }: {
   context: PlanContext;
-  readLatest?: boolean;
   changeId: string;
 }): Promise<PathChangeView | null> {
-  const [plan, row] = await Promise.all([
-    readLatest
-      ? prisma.plan.findUnique({ select: { version: true }, where: { id: context.plan.id } })
-      : context.plan,
-    prisma.planChange.findFirst({
-      include: { snapshot: { select: { changeId: true } } },
-      where: { id: changeId, planId: context.plan.id },
-    }),
-  ]);
+  const row = await readChangeWithUndo({ changeId, goalId: context.goal.id });
 
-  return plan && row && isVisiblePathChange(row, context)
+  return row && isVisiblePathChange(row, context)
     ? toPathChangeView({
         change: row,
-        context: { ...context, plan: { ...context.plan, version: plan.version } },
+        context: { ...context, plan: { ...context.plan, version: row.plan.version } },
         hasSnapshot: row.snapshot !== null,
       })
     : null;

@@ -18,6 +18,7 @@ import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
+import { findActiveGoalId } from "./goal-view";
 import { newPathSettings } from "./new-plan-settings";
 
 export type CourseGoalOrigin = {
@@ -55,6 +56,7 @@ type GoalRecord = {
 
 type NewGoalRecord = GoalRecord & {
   input: Partial<GoalCreateInput>;
+  select: boolean;
   /** Material a request sent for its main goal, read only when the goal's card kept none. */
   sentSourceIds?: readonly string[];
   viewer: EntitlementViewer;
@@ -152,13 +154,11 @@ export async function insertGoalWithPlan(
 
 async function pauseGoal(
   tx: TransactionClient,
-  { goalId, userId }: { goalId?: string; userId: string },
+  { goalId, userId }: { goalId: string; userId: string },
 ): Promise<void> {
-  const goal = goalId
-    ? await tx.goal.findFirst({
-        where: { id: goalId, kind: { not: "explain" }, status: "active", userId },
-      })
-    : null;
+  const goal = await tx.goal.findFirst({
+    where: { id: goalId, kind: { not: "explain" }, status: "active", userId },
+  });
 
   if (goal) {
     await saveMetadataInTransaction(tx, { goal, input: { status: "paused" }, userId });
@@ -227,7 +227,7 @@ async function linkMaterial(
 }
 
 /**
- * Claims the goal in its own write, under the plan→user lock, so the claim's active-goal count is
+ * Claims the goal in its own write, under the learner lock, so the claim's active-goal count is
  * the one the insert sees and a refused start charges nothing and leaves the goal it would have
  * paused active. The same lock makes the card lookup and the insert one step, so a card confirmed
  * twice, at once or after a lost response, gets the goal the first confirm made.
@@ -238,8 +238,10 @@ export async function createGoal(
   const { draft, id, input, sentSourceIds = [], userId, viewer } = record;
   const isExplanation = draft.kind === "explain";
 
+  const pauseGoalId = record.select && !isExplanation ? input.pauseGoalId : undefined;
+
   return writeLearnerChange<UsageDecision, UsageDecision | { goalId: string; status: "existing" }>(
-    { planInputs: true, userId },
+    { ...(pauseGoalId && { goalIds: [pauseGoalId], planInputs: true }), userId },
     async (transaction) => {
       if (record.courseStart) {
         const goals = await getCourseGoalIds(transaction, userId);
@@ -258,8 +260,8 @@ export async function createGoal(
         return unchanged({ goalId, status: "existing" });
       }
 
-      if (!isExplanation) {
-        await pauseGoal(transaction, { goalId: input.pauseGoalId, userId });
+      if (pauseGoalId) {
+        await pauseGoal(transaction, { goalId: pauseGoalId, userId });
       }
 
       const claims = [
@@ -285,6 +287,14 @@ export async function createGoal(
         userId,
       });
 
+      if (record.select) {
+        const activeGoalId = isExplanation
+          ? ((await findActiveGoalId(userId, undefined, transaction)) ?? id)
+          : id;
+
+        await setActiveGoal(transaction, { activeGoalId, userId });
+      }
+
       return decision;
     },
   );
@@ -307,16 +317,4 @@ export async function setActiveGoal(
   });
 
   return true;
-}
-
-export async function selectCreatedGoal({
-  activeGoalId,
-  userId,
-}: {
-  activeGoalId: string;
-  userId: string;
-}): Promise<void> {
-  await writeLearnerChange({ planInputs: true, userId }, async (tx) =>
-    (await setActiveGoal(tx, { activeGoalId, userId })) ? null : unchanged(null),
-  );
 }

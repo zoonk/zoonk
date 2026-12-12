@@ -4,6 +4,7 @@ import { countActiveGoalsLeft } from "../../entitlements/_utils/active-goals-lef
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { getActiveGoalLimit } from "../../entitlements/limits";
+import { fallbackGoalId } from "./current-goal";
 
 export class ActiveGoalLimitError extends Error {
   readonly limit: AllowanceLimit;
@@ -51,14 +52,14 @@ export async function moveActiveGoalAway({
     return 0;
   }
 
-  const next = await tx.goal.findFirst({
-    orderBy: { updatedAt: "desc" },
-    select: { id: true },
-    where: { id: { not: goalId }, kind: { not: "explain" }, status: "active", userId },
-  });
+  const activeGoalId = await fallbackGoalId(tx, userId);
+
+  if (activeGoalId === goalId) {
+    return 0;
+  }
 
   const moved = await tx.userLearningProfile.updateMany({
-    data: { activeGoalId: next?.id ?? null },
+    data: { activeGoalId },
     where: { activeGoalId: goalId, userId },
   });
 
