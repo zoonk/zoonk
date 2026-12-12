@@ -36,6 +36,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   bash: {
     ...defaultResources,
     errorLine: /main\.sh: line (?<line>\d+):/u,
+    errorMessage: /^main\.sh: line \d+: (?<message>[^\n]+)/mu,
     install: apt("bash"),
     run: ["bash", "--noprofile", "--norc", "main.sh"],
     smoke: {
@@ -85,6 +86,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   dart: {
     ...defaultResources,
     errorLine: /main\.dart:(?<line>\d+):/u,
+    errorMessage: /^Unhandled exception:\n(?<message>[^\n]+)/mu,
     install: `${apt("unzip")} && curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/${PINNED_SANDBOX_TOOLCHAINS.dart.version}/sdk/dartsdk-linux-x64-release.zip -o dart.zip && echo '648ebde962aab334099dcb5f9bbbce7c58e7b89a343ae8b28290c9723bfabe02  dart.zip' | sha256sum -c - && unzip -q -o dart.zip -d /opt && rm dart.zip`,
     run: ["/opt/dart-sdk/bin/dart", "--disable-dart-dev", "main.dart"],
     smoke: {
@@ -105,7 +107,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   },
   erlang: {
     ...defaultResources,
-    errorLine: /main\.erl:(?<line>\d+):/u,
+    errorLine: /main\.erl:(?<line>\d+)/u,
     install: apt("erlang-base"),
     run: ["escript", "main.erl"],
     smoke: {
@@ -146,7 +148,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       "-o:main.dll",
       "Program.fs",
     ],
-    errorLine: /Program\.fs\((?<line>\d+),\d+\)/u,
+    errorLine: /Program\.fs(?:\(|:line )(?<line>\d+)/u,
     files: dotnetFiles,
     install: dotnetInstall,
     run: dotnetRun,
@@ -160,7 +162,8 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     ...defaultResources,
     compile: ["ghc", "-v0", "-o", "main", "Main.hs"],
     errorLine: /Main\.hs:(?<line>\d+):/u,
-    errorMessage: /^Main\.hs:\d+:\d+: error:\s*(?:\[GHC-\d+\]\s*)?(?:•\s*)?(?<message>[^\n]+)/mu,
+    errorMessage:
+      /^(?:main: |Main\.hs:\d+:\d+: error:\s*(?:\[GHC-\d+\]\s*)?(?:•\s*)?)(?<message>[^\n]+)/mu,
     install: apt("ghc libc6-dev"),
     run: nativeRun,
     smoke: {
@@ -189,6 +192,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   lua: {
     ...defaultResources,
     errorLine: /main\.lua:(?<line>\d+):/u,
+    errorMessage: /^lua5\.4: main\.lua:\d+: (?<message>[^\n]+)/mu,
     install: apt("lua5.4"),
     run: ["lua5.4", "main.lua"],
     smoke: { hello: 'print("hello")', invalid: "\n\n)", message: "unexpected symbol near ')'" },
@@ -286,7 +290,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
       scalaLibrary,
       "Main.scala",
     ],
-    errorLine: /Main\.scala:(?<line>\d+):/u,
+    errorLine: /Main\.scala:(?<line>\d+)/u,
     errorMessage:
       /^[ \t]*\|[ \t]*(?<message>[A-Za-z][^\n]*)(?:\n[ \t]*\|[ \t]*(?<detail>Required:[^\n]*))?/mu,
     install: `${apt("openjdk-25-jdk-headless")} && curl -fsSL ${scalaArchive} -o scala.tar.gz && echo '02bffb7cb800138fc78f54a42fa802feac50918d2202f58d4cd781abf6e953c9  scala.tar.gz' | sha256sum -c - && mkdir -p /opt/scala && tar -xzf scala.tar.gz -C /opt/scala --strip-components=1 && rm scala.tar.gz`,
