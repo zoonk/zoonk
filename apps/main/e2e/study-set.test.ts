@@ -4,7 +4,7 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
-import { type StreamEvent, followRun } from "./generation-run";
+import { type StreamEvent, followRun, reply } from "./generation-run";
 import { confirmLessonWriter } from "./lesson-writer";
 import {
   LESSON_QUESTION,
@@ -172,23 +172,55 @@ test.describe("A lesson that isn't written yet", () => {
     await page.context().close();
   });
 
-  test("writes again from Try again when its writing failed", async ({ browser }) => {
+  test("keeps Try again when a writer stops and follows the new run on retry", async ({
+    browser,
+  }) => {
     const { lesson, user } = await createStudySet({ written: false });
-    await prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } });
+    const runId = `e2e-set-lesson-${randomUUID()}`;
+
+    await prisma.lesson.update({
+      data: { contentRunId: runId, contentStatus: "running" },
+      where: { id: lesson.id },
+    });
 
     const page = await openAs(browser, user);
-    await page.goto("/session");
+    const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
+    await followRun({ events: [], page, runId });
+    await page.route(readiness, (route) => route.abort());
+
+    await page.route(
+      readiness,
+      async (route) => {
+        await prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } });
+
+        await reply(route, {
+          json: { generationId: null, setAside: false, status: "failed" },
+          status: 200,
+        });
+      },
+      { times: 1 },
+    );
+
+    await Promise.all([
+      page.waitForEvent("requestfailed", (request) =>
+        request.url().endsWith(`/lessons/${lesson.id}/readiness`),
+      ),
+      page.goto(`/session?stop=lesson:${lesson.id}&generation=${runId}`),
+    ]);
+
     const retry = page.getByRole("button", { name: "Try again" });
 
     await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
 
     await expectHydrated(retry);
+    await page.unroute(readiness);
     await retry.click();
 
     await expect(page.getByRole("list", { name: "Writing your lesson" })).toBeVisible();
     await expect(retry).toHaveCount(0);
 
-    await expect.poll(() => readRunId(lesson.id)).not.toBeNull();
+    await expect.poll(() => readRunId(lesson.id)).not.toBe(runId);
+    expect(await readRunId(lesson.id)).not.toBeNull();
 
     await page.context().close();
   });
