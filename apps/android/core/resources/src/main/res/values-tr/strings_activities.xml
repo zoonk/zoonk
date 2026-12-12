@@ -3,10 +3,6 @@
 {
   "activities_badge_before_after": "629c42d265d97c8b409b1432b2264c920bc2d5572a338dd9ab1b189ec93470ea",
   "activities_badge_estimate_first": "7ae1585522d385e6e92ce5d12c9c1ca68457b0182d6820e688b2c88eec8264b7",
-  "activities_badge_find_error": "54a2fd12c08e4340657679e171fb74fd6a88a4e92b9f21c1f65ca16ddafe3a57",
-  "activities_badge_read_chart": "963ec87b3b9330ee1e832bc48d4b4b80a121480c3e2dffac03661f4963f186a3",
-  "activities_badge_reply": "22b41ad534300f513e365e73eb5e8518ae605e30183544906d6d1dcfaeca4420",
-  "activities_badge_spot_pattern": "b6dd8caccecc92b6502f1cfa131a7248c7a3eb51465ceaf298db12ebb324d5aa",
   "activities_badge_step_by_step": "32c09e8b22fb35beee8b0d0a7a9ed23ccc9e23c34d9097bdcd9d4ca8073f45c7",
   "activities_before_after_less": "1302aa7c5b9e49522e70f1a3ebfcb9c91be7e3ee3e528d60a65644998d679e6c",
   "activities_before_after_more": "11e791a61595141ad21c5d317ac3ed11e73c8f1ca6923aaeea03a7e1cc28a926",
@@ -64,12 +60,8 @@
 <resources>
     <!-- A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count. -->
     <string name="activities_badge_estimate_first">Tahminin puan kazandırır</string>
-    <string name="activities_badge_read_chart">Grafiği oku</string>
     <string name="activities_badge_before_after">Öncesi ve sonrası</string>
-    <string name="activities_badge_find_error">Hatayı bul</string>
     <string name="activities_badge_step_by_step">Adım adım</string>
-    <string name="activities_badge_spot_pattern">Örüntüyü bul</string>
-    <string name="activities_badge_reply">Cevap ver</string>
     <string name="activities_guess_scale">%1$s ile %2$s arasında bir ölçek.</string>
     <string name="activities_guess_scale_revealed">%1$s ile %2$s arasında bir ölçek. Gerçek değer %3$s.</string>
     <string name="activities_guess_real_value">Gerçek değer: %1$s</string>

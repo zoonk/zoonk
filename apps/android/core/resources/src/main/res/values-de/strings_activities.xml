@@ -3,10 +3,6 @@
 {
   "activities_badge_before_after": "214117353394809accdf8dcce39d85c4735c6f7f6624eca3c7d65ad8ec4f2adb",
   "activities_badge_estimate_first": "688dd0dd17381e07964482e095777aa9b5946e741f917b73a6f90501fdffb064",
-  "activities_badge_find_error": "bbb1cda2c14e4286211582f948a82bbe440142e508bcdf8a4bf46406498d8788",
-  "activities_badge_read_chart": "c5d57e0bacd234bbc55de680556c62a632a6627e11431001595e88a35cab217b",
-  "activities_badge_reply": "7ed79040956633b7437351e953ff86af02be52249f0979e3b5fc093c24b2b4d3",
-  "activities_badge_spot_pattern": "5ddc7e6a5e8a9693bec4fb397358995f6ef8b0256ab07d832ed29d2b90d6d11f",
   "activities_badge_step_by_step": "b4ce2a061566fd9b590fe5f3be1eeeed68fd46c7eada4d35ab6aa46afcba37fd",
   "activities_before_after_less": "a099efeb19abd0f7d848ff053ea791edae43d8d96b22cea2975d8714f24b5893",
   "activities_before_after_more": "9be97fd1342d924751e7cb0b3f7202db56909a3de818ef43d95d19272ecb52f2",
@@ -64,12 +60,8 @@
 <resources>
     <!-- A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count. -->
     <string name="activities_badge_estimate_first">Deine Schätzung zählt</string>
-    <string name="activities_badge_read_chart">Lies das Diagramm</string>
     <string name="activities_badge_before_after">Vergleich vorher und nachher</string>
-    <string name="activities_badge_find_error">Finde den Fehler</string>
     <string name="activities_badge_step_by_step">Geh Schritt für Schritt vor</string>
-    <string name="activities_badge_spot_pattern">Erkenne das Muster</string>
-    <string name="activities_badge_reply">Antworte</string>
     <string name="activities_guess_scale">Eine Skala von %1$s bis %2$s.</string>
     <string name="activities_guess_scale_revealed">Eine Skala von %1$s bis %2$s. Der tatsächliche Wert ist %3$s.</string>
     <string name="activities_guess_real_value">Tatsächlicher Wert: %1$s</string>
