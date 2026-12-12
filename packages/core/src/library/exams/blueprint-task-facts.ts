@@ -10,6 +10,7 @@ import {
   uniquePassages,
 } from "./blueprint-passages";
 import { writtenRuleFacts } from "./blueprint-written-facts";
+import { findNamesInDocument } from "./passage-check";
 import { findTaskSubjects } from "./written-task-subjects";
 
 type Section = NonNullable<BlueprintExtraction["mock"]>["sections"][number];
@@ -18,6 +19,24 @@ type Task = Section["tasks"][number];
 function namePart({ task, taskIndex }: { task: Task; taskIndex: number }): string {
   const own = task.passages[0];
   return own ? `the recording part quoted as "${own.passage}"` : `recording part ${taskIndex + 1}`;
+}
+
+/**
+ * Tasks a plan describes alike (24 and 25) each claim "1 answer like this", which the check read as
+ * the exam's only such task until the claim named the task: on 11 readings of one plan it kept 175
+ * of 192 task claims, and 188 named. Only a label the task's own line quotes is named, since
+ * readings invent labels ("Questão 1") that would drop the task with them.
+ */
+function nameQuotedTask(task: Task): string {
+  const label = task.officialIdentifier?.trim();
+  const own = task.passages[0]?.passage;
+  const parts = label?.split(",").map((part) => part.trim()) ?? [];
+
+  return own &&
+    parts.length > 0 &&
+    findNamesInDocument({ names: parts, text: own }).size === parts.length
+    ? ` (task "${label}")`
+    : "";
 }
 
 const WRITTEN_FORMATS = new Set<BlueprintExtraction["formats"][number]["kind"]>([
@@ -180,7 +199,7 @@ export function taskFacts({
           : {
               id: taskId,
               // A description often repeats its count ("Duas questões…"), which "2 ×" would double.
-              statement: `${name} asks for ${task.count} ${task.count === 1 ? "answer" : "answers"} like this: ${task.description}`,
+              statement: `${name} asks for ${task.count} ${task.count === 1 ? "answer" : "answers"} like this${nameQuotedTask(task)}: ${task.description}`,
             },
         isListening && {
           id: `${taskId}.description`,
