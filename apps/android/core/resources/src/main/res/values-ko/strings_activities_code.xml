@@ -45,6 +45,7 @@
   "activities_code_query_that_works": "0f7db5af84480876b8cf8484e95dd44de085bd0ce7086cdb3615fea1525c39c5",
   "activities_code_query_timeout": "bfacc1e8b40ee0a1927832f6a686bed37f1e15184cc1ed8fb4dfdf7b095cb1b6",
   "activities_code_query_too_many_rows": "9b7afb4d117c0e1723f1048c679eead9d87c0f64b669e2cd6e97c73042ef050c",
+  "activities_code_query_too_wide": "12fc3bc5de934c770b6c262c931f9a95a399392095a73e458b9e15bb13aea6fc",
   "activities_code_regex_alternative": "729dfb0fa7e7876315ddf7d09b1bc989da3264c0ffa76068dc98203c0a53e34c",
   "activities_code_repeating_group": "29490b709cc68bca7b332c2a2c4dc9f33d71b54a1e696c34818ceff45bdeb3e6",
   "activities_code_reset_input": "dc7d89e8da7d3c11ea9ce734a9ef4137a1febb5ba91fc34f33d6046d14beadf8",
@@ -223,6 +224,7 @@
     <plurals name="activities_code_query_timeout">
         <item quantity="other">쿼리 실행 시간이 %d초를 넘어 중단됐어요.</item>
     </plurals>
+    <string name="activities_code_query_too_wide">열을 더 적게 선택하거나 이름을 더 짧게 지정해 보세요.</string>
     <string name="activities_code_query_too_many_rows">쿼리 결과에 행이 너무 많아요. 조인 조건이 빠졌나요?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="other">%d개의 행</item>

@@ -72,10 +72,12 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -250,6 +252,17 @@ internal fun CodeEditor(
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.zoonkType.code.copy(color = colors.onSurface)
     var focused by remember { mutableStateOf(false) }
+    val measurer = rememberTextMeasurer()
+    val numberStyle = style.copy(color = colors.onSurfaceVariant)
+    val digits = (state.text.count { it == '\n' } + 1).toString().length
+    val gutter =
+        with(LocalDensity.current) {
+            measurer
+                .measure("0".repeat(digits), numberStyle)
+                .size.width
+                .toDp() + 6.dp
+        }
+    var layout by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
     Box(modifier.fillMaxWidth().codeField(colors, focused)) {
         BasicTextField(
             state = state,
@@ -257,7 +270,6 @@ internal fun CodeEditor(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = EDITOR_PADDING, vertical = 12.dp)
-                    .heightIn(min = CODE_FIELD_TOUCH_HEIGHT)
                     .focusRequester(focusRequester)
                     .onFocusChanged { focused = it.isFocused }
                     .semantics { contentDescription = label }
@@ -269,10 +281,31 @@ internal fun CodeEditor(
             readOnly = readOnly,
             textStyle = style,
             keyboardOptions = codeKeyboard,
+            onTextLayout = { layout = it },
             outputTransformation = Highlighting(scanner, codeColors()),
             cursorBrush = SolidColor(colors.primary),
             decorator = { field ->
-                Box {
+                Box(
+                    Modifier.padding(start = gutter).drawBehind {
+                        val lines = layout?.invoke() ?: return@drawBehind
+                        val text = lines.layoutInput.text
+                        var number = 0
+                        for (line in 0 until lines.lineCount) {
+                            val start = lines.getLineStart(line)
+                            val first = start == 0 || text[start - 1] == '\n'
+                            if (first) number++
+                            val label = measurer.measure(if (first) number.toString() else "↳", numberStyle)
+                            drawText(
+                                label,
+                                topLeft =
+                                    Offset(
+                                        -6.dp.toPx() - label.size.width,
+                                        lines.getLineBaseline(line) - label.firstBaseline,
+                                    ),
+                            )
+                        }
+                    },
+                ) {
                     if (state.text.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = style)
                     field()
                 }

@@ -45,6 +45,7 @@
   "activities_code_query_that_works": "c0e98c850be4db6558fe8d44c735c8906a3117de74c0df7a5e9b2a5e77f6326d",
   "activities_code_query_timeout": "b18367aad55ac5d32cfdfd1d1f43566781380144302aa287f077d6ca7ddf2111",
   "activities_code_query_too_many_rows": "d07c27ceb4dcc7af21ab4ec16f664d075b8c9580727f5ba915692bd7d2f0858f",
+  "activities_code_query_too_wide": "e68a4d97299863003e5cb94fcb1808202c243695c00f7563eac330c4b3d0d54e",
   "activities_code_regex_alternative": "ab56ab949d826587281c671455877208736725a1c7d2bc86a5ae1f1871404ba1",
   "activities_code_repeating_group": "c9b1ab7e3944f5b30df0d6d1355224170636b9de7f41319367e55cd8cb16fe34",
   "activities_code_reset_input": "a0e9fc86898cd6d5523b8e336424f8e166e8fefd88aced4aa804605903c97501",
@@ -228,6 +229,7 @@
         <item quantity="one">Sorgu %d saniyeden uzun sürdüğü için durduruldu.</item>
         <item quantity="other">Sorgu %d saniyeden uzun sürdüğü için durduruldu.</item>
     </plurals>
+    <string name="activities_code_query_too_wide">Daha az sütun seç ya da sütunlara daha kısa adlar ver.</string>
     <string name="activities_code_query_too_many_rows">Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik mi?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d satır</item>

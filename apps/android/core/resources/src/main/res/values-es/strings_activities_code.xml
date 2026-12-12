@@ -45,6 +45,7 @@
   "activities_code_query_that_works": "fe7f3a3206b6badbf255e2e9a2d9073d12b506b59485571666e1fc399fbb65cf",
   "activities_code_query_timeout": "21c47e661360b519116bdec70902bec554a1dcb3114dafc28807c4d4334124e9",
   "activities_code_query_too_many_rows": "c800edb285717c606bdab740c71d272a7b4a079c7c1a99b25396967aaa97c073",
+  "activities_code_query_too_wide": "6cb36f2e328723e07a6bcb975b8e43f5e1b50dec711d4ecf33e91c1e86312872",
   "activities_code_regex_alternative": "54a6c313aa1f6c02ccb49c5e21eafe429e71bab571c498150667c90f4a81427c",
   "activities_code_repeating_group": "156f763f61be746956b2d36344ecc7cc5c6c4a30560a08af22cc400339d4d5ab",
   "activities_code_reset_input": "61ceafa0f1d7b9d610ca74ba98e705809cf9b452d003e964448dede61e617b1a",
@@ -233,6 +234,7 @@
         <item quantity="many">La consulta tardó más de %d segundos y se detuvo.</item>
         <item quantity="other">La consulta tardó más de %d segundos y se detuvo.</item>
     </plurals>
+    <string name="activities_code_query_too_wide">Selecciona menos columnas o ponles nombres más cortos.</string>
     <string name="activities_code_query_too_many_rows">La consulta devolvió demasiadas filas. ¿Falta una condición para unir las tablas?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d fila</item>

@@ -61,6 +61,17 @@ enum NumberedRowSize {
   case lesson, row
 }
 
+struct LessonListNumber: View {
+  let number: Int
+  let size: NumberedRowSize
+
+  var body: some View {
+    Text(verbatim: number.formatted() + ".")
+      .typeStyle((size == .row ? TypeStyle.body : .lessonText).weight(.semibold).monospacedDigit())
+      .foregroundStyle(.faint)
+  }
+}
+
 struct NumberedRows<Item, Row: View>: View {
   let items: [Item]
   var size = NumberedRowSize.lesson
@@ -92,9 +103,7 @@ struct NumberedRows<Item, Row: View>: View {
         if divided, index > 0 { Divider() }
         HStack(alignment: .firstTextBaseline, spacing: size == .row ? 8 : 12) {
           if numbered {
-            Text(index + 1, format: .number)
-              .typeStyle(size == .row ? .data : .body.monospaced())
-              .foregroundStyle(.mutedForeground)
+            LessonListNumber(number: index + 1, size: size)
               .frame(minWidth: numberWidth, alignment: .leading)
           }
           VStack(alignment: .leading, spacing: 4 + lineGap) {

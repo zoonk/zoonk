@@ -45,6 +45,7 @@
   "activities_code_query_that_works": "cb03179f54c8ef1d3b4dd56b2ae8951be7aa4aa6f73b2ff1a37327d079d987fc",
   "activities_code_query_timeout": "db15fdcba6132d0999bece7964e6a0501e40ef5e23986b08886b351ef5266134",
   "activities_code_query_too_many_rows": "7f99af91099c0b5a9f4bddf5e3730296c0b038783d9e794791915fff80ebd69b",
+  "activities_code_query_too_wide": "91eb85a22a8ce11e92c5361e9c96c3c6fd6000a47a9f589b379f1ce7b0de6dcf",
   "activities_code_regex_alternative": "6f4bf1a63278ea14bc58be015899ac411f2405292666aa9b25631dc99e0da3b0",
   "activities_code_repeating_group": "291d17fb05d4def0598e04ea2f8118208f6def9bf3d302d782dec0e2713a9eed",
   "activities_code_reset_input": "7063d7d9a3362c1977c239e61e361a72f50c0efeb7d6034d131172897dcd2aef",
@@ -223,6 +224,7 @@
     <plurals name="activities_code_query_timeout">
         <item quantity="other">クエリの実行時間が%d秒を超えたため、停止しました。</item>
     </plurals>
+    <string name="activities_code_query_too_wide">列を減らすか、列名を短くしてください。</string>
     <string name="activities_code_query_too_many_rows">クエリの結果の行数が多すぎます。結合条件が抜けていませんか？</string>
     <plurals name="activities_code_table_rows">
         <item quantity="other">%d行</item>

@@ -1,6 +1,8 @@
 package com.zoonk.android.feature.player.steps
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -385,7 +387,9 @@ internal fun ExploredActivityCanvas(
                 ),
             )
         }
-        if (renderer.showsData(explore.content)) ActivityDataNote(explore.frame)
+        if (renderer.showsData(explore.content)) {
+            Box(Modifier.background(MaterialTheme.colorScheme.surface)) { ActivityDataNote(explore.frame) }
+        }
     }
 }
 

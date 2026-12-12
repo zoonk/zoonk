@@ -8,11 +8,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -36,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -51,6 +56,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
@@ -70,7 +76,6 @@ import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.fractionDigitsFor
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -152,10 +157,22 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { fields.tables.forEach { SqlTableViewer(it) } }
 
         // Main keeps a checked query read-only, with its tools disabled, so nothing under it moves.
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val controls = remember { BringIntoViewRequester() }
+        var editing by remember { mutableStateOf(false) }
+        val ime = WindowInsets.ime
+        val density = LocalDensity.current
+        LaunchedEffect(editing, ime, density) {
+            if (editing) {
+                snapshotFlow { ime.getBottom(density) }.collect { height ->
+                    if (height > 0) controls.bringIntoView()
+                }
+            }
+        }
+        Column(Modifier.bringIntoViewRequester(controls), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val label = stringResource(R.string.activities_code_query)
             Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             CodeEditor(
+                modifier = Modifier.onFocusChanged { editing = it.hasFocus },
                 state = query,
                 scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
                 label = label,
@@ -220,6 +237,10 @@ private fun QueryFailure(failure: QueryRun) {
         QueryRun.Timeout -> {
             val seconds = SandboxLanguage.Sql.timeLimitSeconds
             RunFailure(AnnotatedString(pluralStringResource(R.plurals.activities_code_query_timeout, seconds, seconds)), mine = true)
+        }
+
+        QueryRun.TooWide -> {
+            RunFailure(AnnotatedString(stringResource(R.string.activities_code_query_too_wide)), mine = true)
         }
 
         QueryRun.TooManyRows -> {
@@ -299,11 +320,32 @@ private fun SqlTableViewer(table: SqlTable) {
 }
 
 @Composable
-private fun cellText(cell: JsonPrimitive): String =
+private fun cellText(
+    cell: JsonPrimitive,
+    digits: Int?,
+): String =
     when {
-        cell is JsonNull -> NULL_TEXT
-        cell.isString -> if (cell.content.length > MAX_CELL_LENGTH) cell.content.take(MAX_CELL_LENGTH) + "…" else cell.content
-        else -> cell.doubleOrNull?.let { formatNumber(it, currentLocale(), fractionDigitsFor(it), grouping = false) } ?: cell.content
+        cell is JsonNull -> {
+            NULL_TEXT
+        }
+
+        cell.isString -> {
+            cell.content
+        }
+
+        else -> {
+            cell.doubleOrNull?.let {
+                formatNumber(
+                    it,
+                    currentLocale(),
+                    digits ?: MAX_DECIMALS,
+                    grouping = false,
+                    minimumFractionDigits =
+                        digits ?: 0,
+                )
+            }
+                ?: cell.content
+        }
     }
 
 /** Main's `SqlRowsTable`: columns as wide as their widest cell, scrolling sideways when the table is wider than the screen. */
@@ -321,16 +363,18 @@ private fun SqlRowsTable(
     // Digits share one width, so a column of numbers lines up by place.
     val body = MaterialTheme.typography.bodyMedium.withTabularFigures()
     val header = MaterialTheme.typography.labelSmall.copy(fontFamily = GeistMono)
-    val texts = rows.map { row -> row.map { cellText(it) } }
+    val digits = columns.indices.map { rows.columnDigits(it) }
+    val texts = rows.map { row -> row.mapIndexed { column, cell -> cellText(cell, digits.getOrNull(column)) } }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    val constraints = Constraints(maxWidth = with(density) { 480.dp.roundToPx() })
     val naturalWidths =
         columns.indices.map { column ->
             val widest =
                 texts
-                    .maxOfOrNull { measurer.measure(it.getOrElse(column) { "" }, body).size.width }
-                    ?.coerceAtLeast(measurer.measure(columns[column], header).size.width)
-                    ?: measurer.measure(columns[column], header).size.width
+                    .maxOfOrNull { measurer.measure(it.getOrElse(column) { "" }, body, constraints = constraints).size.width }
+                    ?.coerceAtLeast(measurer.measure(columns[column], header, constraints = constraints).size.width)
+                    ?: measurer.measure(columns[column], header, constraints = constraints).size.width
             with(density) { widest.toDp() } + CELL_PADDING * 2
         }
     val extra = stringResource(R.string.activities_code_row_extra)
@@ -357,7 +401,7 @@ private fun SqlRowsTable(
                         name,
                         Modifier.width(widths[index]).padding(horizontal = CELL_PADDING, vertical = 6.dp),
                         color = colors.onSurfaceVariant,
-                        textAlign = if (rows.isNumberColumn(index)) TextAlign.End else TextAlign.Start,
+                        textAlign = if (digits[index] != null) TextAlign.End else TextAlign.Start,
                         style = header,
                     )
                 }
@@ -382,7 +426,7 @@ private fun SqlRowsTable(
                         },
                 ) {
                     row.forEachIndexed { column, cell ->
-                        val isNumber = cell !is JsonNull && !cell.isString
+                        val isNumber = digits.getOrNull(column) != null
                         Text(
                             texts[index].getOrElse(column) { "" },
                             Modifier
@@ -390,7 +434,6 @@ private fun SqlRowsTable(
                                 .padding(horizontal = CELL_PADDING, vertical = 8.dp),
                             color = if (cell is JsonNull) colors.onSurfaceVariant else colors.onSurface,
                             textAlign = if (isNumber) TextAlign.End else TextAlign.Start,
-                            softWrap = false,
                             style = body.copy(fontStyle = if (cell is JsonNull) FontStyle.Italic else FontStyle.Normal),
                         )
                     }
@@ -400,9 +443,16 @@ private fun SqlRowsTable(
     }
 }
 
-private fun SqlRows.isNumberColumn(column: Int): Boolean {
+private fun SqlRows.columnDigits(column: Int): Int? {
     val values = mapNotNull { row -> row.getOrNull(column)?.takeUnless { it is JsonNull } }
-    return values.isNotEmpty() && values.none { it.isString }
+    if (values.any { it.isString }) return null
+    return values.maxOfOrNull {
+        it.content
+            .toBigDecimal()
+            .stripTrailingZeros()
+            .scale()
+            .coerceIn(0, MAX_DECIMALS)
+    }
 }
 
 /** Main's `SqlResult`: the learner's rows, marked against the expected ones once checked. */
@@ -513,5 +563,4 @@ private fun SqlReview(
 
 private val CELL_PADDING = 14.dp
 
-/** Wider text would make a column wider than a layout can hold. */
-private const val MAX_CELL_LENGTH = 200
+private const val MAX_DECIMALS = 20

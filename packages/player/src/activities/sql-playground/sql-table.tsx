@@ -1,10 +1,11 @@
 "use client";
 
 import { type ActivityCell } from "@zoonk/core/library/activities/activity-expected-answer";
-import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getNumberFormatter } from "@zoonk/utils/localized-number";
 import { Table2 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
@@ -15,22 +16,58 @@ type RowState = "extra" | "missing" | "plain" | "right";
 /** SQL's own word, never translated. */
 const NULL_TEXT = "NULL";
 
-function Cell({ value }: { value: ActivityCell }) {
-  const format = useFormatNumber();
+const MAX_FRACTION_DIGITS = 20;
 
+function columnFormat(
+  rows: readonly (readonly ActivityCell[])[],
+  position: number,
+  locale: string,
+) {
+  const values = rows.map((row) => row[position]).filter((value) => value !== null);
+
+  const plain = getNumberFormatter(locale, {
+    maximumFractionDigits: MAX_FRACTION_DIGITS,
+    useGrouping: false,
+  });
+
+  if (values.length === 0 || !values.every((value) => typeof value === "number")) {
+    return { number: plain, numeric: false };
+  }
+
+  const digits = Math.max(
+    ...values.map(
+      (value) =>
+        plain.formatToParts(value).find((part) => part.type === "fraction")?.value.length ?? 0,
+    ),
+  );
+
+  return {
+    number: getNumberFormatter(locale, {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: digits,
+      useGrouping: false,
+    }),
+    numeric: true,
+  };
+}
+
+function Cell({ value, format }: { value: ActivityCell; format: Intl.NumberFormat | null }) {
   if (value === null) {
     return <span className="text-muted-foreground italic">{NULL_TEXT}</span>;
   }
 
-  return typeof value === "number" ? format(value, { grouping: false }) : value;
+  return typeof value === "number" && format ? format.format(value) : value;
 }
 
-function isNumberColumn(rows: readonly (readonly ActivityCell[])[], position: number): boolean {
-  const values = rows.map((row) => row[position]).filter((value) => value !== null);
-  return values.length > 0 && values.every((value) => typeof value === "number");
-}
-
-function SqlRow({ row, state }: { row: readonly ActivityCell[]; state: RowState }) {
+function SqlRow({
+  row,
+  state,
+  formats,
+}: {
+  row: readonly ActivityCell[];
+  state: RowState;
+  formats: ReturnType<typeof columnFormat>[];
+}) {
   const t = useExtracted();
   const cells = keyedByPosition(row, (value) => String(value));
 
@@ -46,11 +83,11 @@ function SqlRow({ row, state }: { row: readonly ActivityCell[]; state: RowState 
         <td
           className={cn(
             "px-3.5 py-2 whitespace-nowrap",
-            typeof item === "number" && "text-right tabular-nums",
+            formats[position]?.numeric && "text-right tabular-nums",
           )}
           key={key}
         >
-          <Cell value={item} />
+          <Cell value={item} format={formats[position]?.number ?? null} />
           {position === cells.length - 1 && state === "extra" && (
             <span className="sr-only">{`, ${t("not expected")}`}</span>
           )}
@@ -76,6 +113,9 @@ export function SqlRowsTable({
   rowStates?: readonly RowState[];
   rows: readonly (readonly ActivityCell[])[];
 }) {
+  const locale = useAppLocale();
+  const formats = columns.map((_, position) => columnFormat(rows, position, locale));
+
   return (
     <div className={cn(ACTIVITY_BOX_CLASS, "overflow-hidden", className)}>
       <SidewaysScroll label={caption}>
@@ -87,7 +127,7 @@ export function SqlRowsTable({
                 <th
                   className={cn(
                     "px-3.5 py-1.5 text-left font-normal whitespace-nowrap",
-                    isNumberColumn(rows, position) && "text-right",
+                    formats[position]?.numeric && "text-right",
                   )}
                   key={key}
                   scope="col"
@@ -100,7 +140,12 @@ export function SqlRowsTable({
 
           <tbody>
             {keyedByPosition(rows, (row) => JSON.stringify(row)).map(({ item, key }, position) => (
-              <SqlRow key={key} row={item} state={rowStates?.[position] ?? "plain"} />
+              <SqlRow
+                formats={formats}
+                key={key}
+                row={item}
+                state={rowStates?.[position] ?? "plain"}
+              />
             ))}
           </tbody>
         </table>

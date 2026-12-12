@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@zoonk/ui/components/button";
 import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
@@ -67,7 +68,7 @@ export function ActivitySnippetBar({
 
   return (
     <HorizontalScroll
-      className="has-[>button]:px-12 [&>button]:size-11 [&>button]:pointer-coarse:inline-flex"
+      controls="beside"
       labels={{ left: t("Scroll left"), right: t("Scroll right") }}
     >
       <div
@@ -77,11 +78,13 @@ export function ActivitySnippetBar({
         role="group"
       >
         {snippets.map((snippet) => (
-          <button
+          <Button
             aria-label={
               snippet.name === snippet.label ? undefined : `${snippet.label}, ${snippet.name}`
             }
-            className="bg-secondary text-secondary-foreground hover:bg-secondary/80 held-pressed:bg-secondary/80 focus-visible:ring-ring/50 flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-3 font-mono text-sm outline-none select-none focus-visible:ring-[3px] focus-visible:ring-inset disabled:opacity-50"
+            className="min-w-(--control-height) px-3 font-mono text-sm font-normal focus-visible:ring-inset"
+            size="lg"
+            variant="secondary"
             disabled={disabled}
             key={snippet.label}
             onClick={() => onInsert(snippet)}
@@ -89,7 +92,7 @@ export function ActivitySnippetBar({
             type="button"
           >
             {snippet.label}
-          </button>
+          </Button>
         ))}
       </div>
     </HorizontalScroll>

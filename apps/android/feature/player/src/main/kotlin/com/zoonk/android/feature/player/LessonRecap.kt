@@ -3,7 +3,6 @@ package com.zoonk.android.feature.player
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -13,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -31,16 +29,15 @@ import com.zoonk.android.feature.player.model.WorkedExampleStepContent
 import com.zoonk.android.feature.player.steps.GrammarTipSteps
 import com.zoonk.android.feature.player.steps.LessonStepVisual
 import com.zoonk.android.feature.player.steps.TipScale
-import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.isProgramOutputLanguage
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.NumberedLine
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.isBlankWords
-import com.zoonk.android.ui.components.monoNumber
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
@@ -138,17 +135,9 @@ private fun WorkedExampleRecap(
 
     Column(Modifier.semantics { contentDescription = stepsLabel }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         worked.steps.forEachIndexed { index, line ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = count(index + 1),
-                    modifier = Modifier.clearAndSetSemantics {},
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall.monoNumber(),
-                )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    RichText(text = line.text, mark = mark, style = style)
-                    line.math?.let { MathText(it) }
-                }
+            NumberedLine(index + 1, small = true) {
+                RichText(text = line.text, mark = mark, style = style)
+                line.math?.let { MathText(it) }
             }
         }
     }

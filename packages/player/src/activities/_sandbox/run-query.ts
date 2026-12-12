@@ -2,6 +2,7 @@ import { type ActivityCell } from "@zoonk/core/library/activities/activity-expec
 import { MAX_QUERY_ROWS } from "@zoonk/core/library/activities/programs/program-limits";
 import {
   type SqlTable,
+  queryColumnsFit,
   sqlSetupStatements,
   toSqlCell,
 } from "@zoonk/core/library/activities/programs/sql-setup";
@@ -12,7 +13,7 @@ export type QueryResult = { columns: string[]; rows: ActivityCell[][] };
 export type QueryRun =
   | { result: QueryResult; status: "done" }
   | { message: string; status: "error" }
-  | { status: "timeout" | "tooManyRows" | "unavailable" };
+  | { status: "timeout" | "tooManyRows" | "tooWide" | "unavailable" };
 
 export async function runQuery({
   query,
@@ -32,6 +33,10 @@ export async function runQuery({
 
     if (table.rows.length > MAX_QUERY_ROWS) {
       return { status: "tooManyRows" };
+    }
+
+    if (!queryColumnsFit(table.columns)) {
+      return { status: "tooWide" };
     }
 
     return {

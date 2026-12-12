@@ -148,7 +148,7 @@ private struct RichTable: View {
   var body: some View {
     Group {
       if let visibleWidth, visibleWidth < narrowestWidth {
-        HorizontalScroll {
+        HorizontalScroll(keyboardScroll: true) {
           cells
             .frame(width: narrowestWidth, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
