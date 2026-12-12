@@ -141,6 +141,7 @@ describe("a staff fix that draws a kept chart from another table", () => {
   it("reads the table a screen version's chart draws from, beside the screen's own", async () => {
     const lesson = await chartLesson();
     const { chart, draw, page, tableA, tableB } = lesson;
+
     const variant = await stepVariantFixture({
       content: { text, visual: draw(tableA.id) },
       stepId: chart.id,
