@@ -351,7 +351,7 @@ internal fun ReadingPrompt(
     val style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Eyebrow(stringResource(R.string.player_language_translate), icon = R.drawable.ic_translate)
+        Eyebrow(stringResource(R.string.player_language_translate))
         // The words run in their own language's direction, so a mirrored screen doesn't reverse the sentence.
         TargetDirection(language) {
             FlowRow(

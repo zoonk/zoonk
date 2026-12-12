@@ -41,7 +41,6 @@
   "exam_how_did_it_go": "5f1cbc7ef2042effd91354ec569400615787d1945e0d338ad2841275431b528b",
   "exam_map_from_past_exams": "8eb0c98c32f507349166b08571d80f7338aad59ff5813c7cb26e8335bcb9f48c",
   "exam_map_title": "4df81e659568dd86cd26abbb248201c417d047d8b537352df89224e8363152c9",
-  "exam_mock_continue_label": "f56a5f6bcc1dec69fd01246d4daf7f275c3ca1d46f478874064442d994944bef",
   "exam_mocks": "42f9aeafa0972c49589556e2fe3773f48c2a09af80ab2a052061582ba87a3ab7",
   "exam_mocks_right_answers": "9bb6c9e6da34cffa15b11418124c26d691285cf68da802b92d81465dcae929a4",
   "exam_mocks_score": "442033572d9c3292912cd2dbcb92cb23f0d7179c698a3c194e577cb9bbe99b17",
@@ -234,11 +233,6 @@
     <string name="exam_mocks_right_answers">Doğru cevaplar</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Puan</string>
-    <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
-    <plurals name="exam_mock_continue_label">
-        <item quantity="one">%1$s sınavına devam: %3$d sorudan %2$d cevaplandı</item>
-        <item quantity="other">%1$s sınavını sürdür: %3$d sorudan %2$d tanesi cevaplandı</item>
-    </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">Devam et</string>
     <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->

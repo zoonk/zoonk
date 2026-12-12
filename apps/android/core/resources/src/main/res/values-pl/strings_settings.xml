@@ -20,7 +20,6 @@
   "settings_download": "55edef2f7e1a929109c5e880324a0ffdd765ca8aa3c30e1dbe5535babf52181e",
   "settings_download_data": "27b0f3b7768f73b40f150685045281b8b3b1e19a6c9b4d075e9e541b13372315",
   "settings_download_failed": "5e8f08e3b629dc1a974de40c05c133868502df5576d5f27b5383465e013fb6b5",
-  "settings_download_your_data": "25c6fdcab1101adb26b74a5c2d48785a8c0233146169c455814f803bbe3e89cd",
   "settings_home_country": "e313061b57e29bb7bbab04a887d927fde684e2a897ed9d7a0781d1d1e4921377",
   "settings_home_country_none": "a4411b40463f944f77f9e06db6c0d5d1a066e0749c341f143e9bfced1bcfc961",
   "settings_licenses": "26e7d1b874199d72c39e01b1920ca4b8305cb1726f6218ea56b4dcc8af51a2d2",
@@ -64,7 +63,6 @@
     <string name="settings_saved">Zapisano.</string>
     <string name="settings_your_data">Twoje dane</string>
     <string name="settings_download_data">Kopia twoich danych</string>
-    <string name="settings_download_your_data">Pobierz swoje dane</string>
     <string name="settings_download">Pobierz</string>
     <string name="settings_download_failed">Nie udało się przygotować pliku do pobrania. Spróbuj ponownie.</string>
     <string name="settings_your_account">Twoje konto</string>

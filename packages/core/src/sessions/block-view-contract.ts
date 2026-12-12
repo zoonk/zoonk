@@ -83,7 +83,7 @@ export const studyBlockSchema = z
       .min(0)
       .meta({
         description:
-          "Personal lesson estimate, rounded when the block is planned. For pending or active mistake practice, the estimate covers the assigned questions that are still playable. Other blocks use their planned duration.",
+          "Personal lesson estimate, rounded when the block is planned. For active mistake practice, the estimate covers the assigned questions that are still playable. Other blocks use their planned duration.",
       }),
     fullReview: z
       .boolean()
@@ -115,7 +115,7 @@ export const studyBlockSchema = z
       .array(studyMapRefSchema)
       .nullable()
       .describe(
-        "The ordered mind map deck on the eve of an exam. Pending blocks contain a preview, and started blocks retain their selected deck. Null for other work.",
+        "The ordered mind map deck on the eve of an exam, kept as the block started with it. Null for other work.",
       ),
     mistakesOnly: z
       .boolean()
@@ -149,7 +149,7 @@ export const studyBlockSchema = z
       .int()
       .min(0)
       .describe(
-        "Question count. For pending or active mistake practice, counts only the assigned questions that are still playable.",
+        "Question count. For active mistake practice, counts only the assigned questions that are still playable.",
       ),
     refresh: z
       .boolean()

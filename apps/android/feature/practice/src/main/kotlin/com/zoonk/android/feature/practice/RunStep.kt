@@ -117,6 +117,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.focusReadingAction
@@ -584,6 +585,7 @@ internal fun AnswerActions(
                 },
                 modifier = width.focusMoveTarget(main),
                 enabled = done || (run.canAnswer && draft != null),
+                trailingIcon = enterHint(),
                 focusableWhenDisabled = sender != null,
             ) {
                 // A learning match checks each pair and sends its last one by itself, so it has nothing to check by hand.

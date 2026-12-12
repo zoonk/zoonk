@@ -281,15 +281,17 @@ function reusePolicyFacts({ documents, extraction }: FactSource): FactEntry[] {
 
 export function listBlueprintFacts({
   documents,
+  exam,
   extraction,
   material,
 }: {
   documents: ExtractionDocument[];
+  exam?: string;
   extraction: BlueprintExtraction;
   material?: boolean;
 }): FactEntry[] {
   const found = listFoundPassages({ documents, extraction });
-  const source = { documents, extraction, found, material };
+  const source = { documents, exam, extraction, found, material };
 
   return [
     ...subjectFacts(source),

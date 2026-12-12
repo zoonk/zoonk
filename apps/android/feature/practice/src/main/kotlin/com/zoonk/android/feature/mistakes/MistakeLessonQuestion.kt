@@ -84,6 +84,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.VerdictSave
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.focusReadingAction
 
@@ -259,6 +260,7 @@ internal fun MistakeLessonQuestion(
                             modifier = if (checked || lesson.phase == LessonPhase.Checking) width.focusOnShow() else width,
                             enabled = checked || (primary?.enabled == true && lesson.phase != LessonPhase.Checking),
                             busy = lesson.phase == LessonPhase.Checking,
+                            trailingIcon = enterHint(),
                         ) {
                             Text(stringResource(primaryLabel))
                         }

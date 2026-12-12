@@ -526,7 +526,7 @@ struct LessonActionBar: View {
         store.tryAgain()
       }
     } label: {
-      Text(primary.title)
+      TaskActionLabel(title: primary.title)
     }
     .disabled(primary.isDisabled)
     .keyboardShortcut(.defaultAction)
@@ -536,7 +536,7 @@ struct LessonActionBar: View {
   private var askButton: some View {
     let offers = store.showsStruggleOffer
 
-    return Button {
+    return TutorAskControl(offers: offers) {
       // Beside the lesson, Ask also closes the panel, as an inspector's button does; elsewhere it
       // opens it, including one left open beside the lesson before iPhone Duo closed.
       if isInExplain {
@@ -546,8 +546,6 @@ struct LessonActionBar: View {
       } else {
         store.ask(suggestionId: offers ? "simpler" : nil)
       }
-    } label: {
-      TutorAskLabel(offers: offers)
     }
     .tutorAskIcon()
     .overlay(alignment: .topTrailing) {
@@ -556,6 +554,7 @@ struct LessonActionBar: View {
           .fill(Color(.foreground))
           .frame(width: 8, height: 8)
           .padding(4)
+          .allowsHitTesting(false)
           .accessibilityHidden(true)
       }
     }

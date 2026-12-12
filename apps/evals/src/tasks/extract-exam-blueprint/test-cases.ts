@@ -307,7 +307,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "writtenTask", points: 3 },
         { count: 1, kind: "writtenTask", points: 4 },
         { count: 6, kind: "writtenTasks" },
-        { kind: "scale", max: 100, min: 0 },
+        { kind: "scale", max: 100, min: 0, scores: null },
         /** Tasks 5, 6, 9, 10, 14, 15, 17 and 18 earn 2 points. */
         { kind: "markingRow", part: [], points: 2 },
         { kind: "timeLimit", minutes: 235 },
@@ -327,6 +327,38 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         },
       ],
       exam: "ЕГЭ, Физика",
+    },
+  },
+  {
+    expected: {
+      facts: [
+        {
+          kind: "scale",
+          max: 100,
+          min: 0,
+          scores: [
+            0, 2, 4, 6, 8, 9, 11, 13, 14, 16, 17, 19, 20, 21, 23, 24, 25, 27, 28, 29, 31, 32, 33,
+            35, 36, 37, 38, 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59,
+            61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 81, 81, 82,
+            83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 97, 98, 99, 100,
+          ],
+        },
+      ],
+    },
+    id: "regents-physics-june-2025",
+    language: "en",
+    userInput: {
+      documents: [
+        {
+          title: "Regents Examination in Physical Setting/Physics, June 2025",
+          url: "https://www.nysedregents.org/physics/625/phys62025-exam.pdf",
+        },
+        {
+          title: "Physical Setting/Physics Conversion Chart, June 2025",
+          url: "https://www.nysedregents.org/physics/625/phys62025-cc.pdf",
+        },
+      ],
+      exam: "Regents Examination in Physical Setting/Physics, June 2025",
     },
   },
   {

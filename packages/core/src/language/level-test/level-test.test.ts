@@ -978,7 +978,7 @@ describe("a post-start level test", () => {
     });
 
     const blocks = await Promise.all(
-      (["active", "pending"] as const).map((status, position) =>
+      (["active", "skipped"] as const).map((status, position) =>
         studySessionBlockFixture({
           lessonId: lowLesson.id,
           position,

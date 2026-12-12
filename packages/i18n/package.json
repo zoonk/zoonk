@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@eloqnt/cli": "catalog:",
-    "@eloqnt/format-po": "0.1.2",
+    "@eloqnt/format-po": "0.1.3",
     "@formatjs/icu-messageformat-parser": "3.5.23",
     "@zoonk/utils": "workspace:*",
     "ai": "catalog:",

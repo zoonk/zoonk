@@ -47,7 +47,9 @@ export function PickMark({
       )}
       data-slot="answer-option-mark"
     >
-      {verdict && <span className={cn(ANSWER_MARK_CLASS, "pointer-fine:hidden")}>{verdict}</span>}
+      {verdict && (
+        <span className={cn(ANSWER_MARK_CLASS, "size-4 pointer-fine:hidden")}>{verdict}</span>
+      )}
 
       <span
         className={cn(

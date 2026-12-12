@@ -170,7 +170,7 @@ describe(getChapterView, () => {
         lessonId: lessons[1]?.id,
         position: 0,
         sessionId: session.id,
-        status: "pending",
+        status: "skipped",
       }),
       studySessionBlockFixture({
         lessonId: lessons[0]?.id,

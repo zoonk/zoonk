@@ -9,7 +9,8 @@ export function LearnShell({ children, className, ...props }: React.ComponentPro
   return (
     <div
       className={cn(
-        "bg-background text-foreground flex min-h-dvh flex-col in-data-task-layer:hidden lg:has-[>[data-slot=sidebar]]:flex-row",
+        "bg-background text-foreground flex min-h-dvh flex-col lg:has-[>[data-slot=sidebar]]:flex-row",
+        "has-data-task-layer:[&>:not([data-slot=learn-shell-content])]:hidden",
         className,
       )}
       data-slot="learn-shell"
@@ -31,6 +32,7 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
       className={cn(
         "flex min-w-0 flex-1 flex-col [--page-bottom:--spacing(12)] lg:[--page-bottom:--spacing(16)]",
         FRAME_GUTTER_CLASS,
+        "has-data-task-layer:contents has-data-task-layer:[&>:not([data-slot=learn-shell-main])]:hidden",
         "max-lg:has-data-[slot=learn-bottom-navigation]:[--page-dock:var(--tab-bar-height)] max-lg:has-data-[slot=learn-bottom-navigation]:[--page-safe-bottom:0px]",
         className,
       )}
@@ -112,7 +114,7 @@ export function LearnShellMain({ children, className, ...props }: React.Componen
     <main
       className={cn(
         FRAME_COLUMN_CLASS,
-        "flex flex-1 flex-col pb-(--page-bottom) outline-none",
+        "flex flex-1 flex-col pb-(--page-bottom) outline-none has-data-task-layer:contents",
         className,
       )}
       data-slot="learn-shell-main"

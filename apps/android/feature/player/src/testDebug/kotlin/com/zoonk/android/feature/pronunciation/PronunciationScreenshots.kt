@@ -132,6 +132,7 @@ class PronunciationScreenshots {
     private val states: List<State> =
         listOf(
             State("sentence"),
+            State("microphone-off"),
             State("wrong", listOf(grade(isCorrect = false, heard = "Ola", of = hola))),
             State("missed", listOf(grade(isCorrect = false, of = hola))),
             State("right", listOf(grade(isCorrect = true, of = hola))),
@@ -173,6 +174,7 @@ class PronunciationScreenshots {
                     }
                 val store = PronunciationStore(api, cache) { "UTC" }
                 PronunciationViewModel(compose.activity).apply { start(GOAL_ID, api.sentences, store) }.also { model ->
+                    if (state.name == "microphone-off") model.refused(lasting = true)
                     runBlocking {
                         state.grades.forEach { _ -> model.round!!.record(model.round!!.attempt, RECORDING) }
                         repeat(state.skips) { model.round!!.next() }
@@ -193,7 +195,6 @@ class PronunciationScreenshots {
                             model,
                             previewSpeech(),
                             rememberAppNavigator(),
-                            buddy = null,
                         )
                     }
                 }

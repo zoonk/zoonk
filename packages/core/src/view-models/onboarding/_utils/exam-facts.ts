@@ -144,6 +144,7 @@ export async function searchStoredExam({
 
   const search = await searchSameExam({
     acrossLanguages: !lookup.testedLanguage,
+    contentCountry: exam.country ?? null,
     request: {
       board: null,
       country: exam.country ?? null,

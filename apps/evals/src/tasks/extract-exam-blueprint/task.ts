@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import { type NumericEntry, type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
@@ -70,7 +71,7 @@ type ExpectedFact =
   | { kind: "totalMinimum"; minimum: PointsMinimum | null }
   | { kind: "finalShare"; parts: string[]; share: number }
   | { kind: "wrongPenalty"; value: number }
-  | { kind: "scale"; max: number; min: number }
+  | { kind: "scale"; max: number; min: number; scores?: number[] | null }
   | { kind: "breakAfter"; minutes: number }
   | { kind: "tools"; mentions: string }
   | { kind: "testedLanguage"; language: string | null }
@@ -123,7 +124,7 @@ type Reading = {
             qualifying: boolean;
             questions: number | null;
           }[];
-          scale?: { max: number; min: number } | null;
+          scale?: { max: number; min: number; table?: { scores: number[] } | null } | null;
           totalMinimum?: PointsMinimum | null;
           wrongPenalty?: number | null;
         };
@@ -546,7 +547,12 @@ function isScoringFactFound({
     case "wrongPenalty":
       return scoring?.wrongPenalty === fact.value;
     case "scale":
-      return scoring?.scale?.min === fact.min && scoring.scale.max === fact.max;
+      return (
+        scoring?.scale?.min === fact.min &&
+        scoring.scale.max === fact.max &&
+        (fact.scores === undefined ||
+          isDeepStrictEqual(scoring.scale.table?.scores ?? null, fact.scores))
+      );
     case "finalShare":
     case "markingRow":
     case "scoredPart":

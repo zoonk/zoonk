@@ -606,7 +606,7 @@ describe(disputeSpokenTake, () => {
 
     await expect(
       finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
-    ).resolves.toMatchObject({ result: { correct: 0, total: 2 }, status: "ready" });
+    ).resolves.toMatchObject({ result: { correct: 0, total: 1 }, status: "ready" });
 
     await expect(
       prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),

@@ -39,7 +39,6 @@ export async function getCurrentMemoryInsight(
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     where: {
       createdAt: { gte: new Date(now.getTime() - SHOWN_FOR_DAYS * MS_PER_DAY) },
-      kind: "tip",
       message: { not: null },
       userId,
       ...(input.goalId && { OR: [{ goalId: input.goalId }, { goalId: null }] }),

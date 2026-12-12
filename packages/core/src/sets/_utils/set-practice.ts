@@ -11,6 +11,7 @@ import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { loadPracticeItems } from "../../sessions/_utils/load-practice";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
 import { getPlanTopics, getPracticeLabels } from "../../sessions/_utils/practice-blocks";
+import { getPlanSkillIds, getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../../sessions/block-minutes";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
@@ -43,10 +44,6 @@ function toPlanLessons(items: readonly PathItem[]) {
   );
 }
 
-/**
- * The questions of a practice on `skillIds`, weakest first, with every set of questions asked
- * whole. `everySkill` asks about every topic, studied or not, as an all-topic test does.
- */
 async function loadQuestions({
   everySkill = false,
   facts,
@@ -88,12 +85,14 @@ export async function buildSetPractice({
   now,
   skillIds,
 }: PracticeInput & { skillIds: readonly string[] }): Promise<PracticeBlock | null> {
+  const skipped = getSkippedSkillIds(facts);
+
   const { items, listeningSkillIds, picks, structure } = await loadQuestions({
     facts,
     goal,
     now,
     questions: SET_PRACTICE_QUESTIONS,
-    skillIds,
+    skillIds: skillIds.filter((id) => !skipped.has(id)),
   });
 
   if (items.length === 0) {
@@ -113,9 +112,7 @@ export async function buildSetPractice({
     picks,
     planLessons: toPlanLessons(facts.items),
     reserved: asked,
-    skillIds: facts.graph.skills
-      .map((skill) => skill.skillId)
-      .filter((id) => !skillIds.includes(id)),
+    skillIds: getPlanSkillIds(facts).filter((id) => !skillIds.includes(id)),
     userId: goal.userId,
   });
 
@@ -148,7 +145,7 @@ export async function buildTopicTest({
   goal,
   now,
 }: PracticeInput): Promise<PracticeBlock | null> {
-  const skillIds = facts.graph.skills.map((skill) => skill.skillId);
+  const skillIds = getPlanSkillIds(facts);
 
   const { items, structure } = await loadQuestions({
     everySkill: true,

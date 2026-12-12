@@ -105,9 +105,14 @@ async function plannedLesson(lessonId: string) {
       lessonId: other.id,
       position: 1,
       sessionId: today.id,
-      status: "pending",
+      status: "completed",
     }),
-    studySessionBlockFixture({ lessonId, position: 0, sessionId: yesterday.id, status: "pending" }),
+    studySessionBlockFixture({
+      lessonId,
+      position: 0,
+      sessionId: yesterday.id,
+      status: "completed",
+    }),
   ]);
 
   return { block, item, nextBlock, otherItem, pastBlock };
@@ -191,8 +196,8 @@ describe("held-back lessons", () => {
 
     expect([block.status, nextBlock.status, pastBlock.status]).toStrictEqual([
       "skipped",
-      "pending",
-      "pending",
+      "completed",
+      "completed",
     ]);
   });
 

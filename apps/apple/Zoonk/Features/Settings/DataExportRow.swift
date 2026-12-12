@@ -7,28 +7,30 @@ struct DataExportRow: View {
   @State private var isPreparing = false
   @State private var failed = false
 
-  let title: Text
-  /// What Download is called aloud, since the button's own word doesn't say what it downloads.
-  let spokenAction: Text
+  let title: String
   let filename: String
   let prepare: () async -> Data?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       AccessibilityStack(spacing: 12, stackedSpacing: 8) {
-        ListRow(title)
+        ListRow(Text(verbatim: title))
           .frame(maxWidth: .infinity, alignment: .leading)
 
+        let downloadLabel = String(
+          localized: "Download", table: "Settings",
+          comment: "Downloads a file of the learner's data")
         BusyButton(isBusy: isPreparing, icon: .download) {
           Task {
             await download()
           }
         } label: {
-          Text("Download", tableName: "Settings", comment: "Downloads a file of the learner's data")
+          Text(verbatim: downloadLabel)
         }
         .buttonStyle(.outline)
         .controlSize(.small)
-        .accessibilityLabel(spokenAction)
+        .accessibilityLabel(Text(verbatim: [downloadLabel, title].joinedFacts()))
+        .accessibilityInputLabels([Text(verbatim: downloadLabel)])
       }
 
       if failed {

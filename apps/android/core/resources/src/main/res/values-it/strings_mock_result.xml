@@ -52,7 +52,6 @@
   "mock_result_pass_floor": "16f75d3d48bd7d9c92c2813b167d3392d9c86961ba2972e85751c4b9d3a4551d",
   "mock_result_pass_group": "8b857ba5e86a1b55172e7517238fd1951192c7f7b26ea302f2f38e42e855163c",
   "mock_result_pass_paper": "83f72028248ece82a821bee6d5bebe69c5d232a59517a6aa0387459bf3126c28",
-  "mock_result_pass_score": "2fc284bd64dc34e16dfbc0eb7cbb8dfafbfcdc1e330a52bddad2fb96c750a753",
   "mock_result_plan_moved": "1be1751d1028a380e965acd5ffc59b8c104166d3dae6fe5f02de601070658e72",
   "mock_result_plan_not_saved": "36d9dcfe5889bd80f8cd5bb667dd9f96d89f3a3315c4e006a919757a5e1bd2df",
   "mock_result_plan_unchanged": "c3b946b53cfd7da14e8b3db55f70bb2cfb415ceae877b8512efca53d1d443caf",
@@ -157,7 +156,6 @@
     <!-- %1$s is the mock's score on the exam's scale; %2$s is the scale's name; %3$s and %4$s are its lowest and highest scores. -->
     <string name="mock_result_scale_score_named">Circa %1$s sulla scala %2$s, da %3$s a %4$s.</string>
     <string name="mock_result_scale_score">Circa %1$s sulla scala dell’esame, da %2$s a %3$s.</string>
-    <string name="mock_result_pass_score">Per superare l’esame: almeno %1$s.</string>
     <!-- %1$s is the rule in the notice's own words. -->
     <string name="mock_result_notice_scoring">Come si calcola il punteggio nell’esame vero e proprio: %1$s</string>
     <string name="mock_result_relative">L’esame vero ti colloca in classifica rispetto agli altri candidati.</string>

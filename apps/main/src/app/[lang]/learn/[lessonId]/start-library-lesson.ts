@@ -75,6 +75,16 @@ function toStartOutcome({
     : { reason: "failed" };
 }
 
+async function waitForStudyStart() {
+  await waitForUserActivation();
+
+  if (!navigator.onLine) {
+    await new Promise<void>((resolve) => {
+      globalThis.addEventListener("online", () => resolve(), { once: true });
+    });
+  }
+}
+
 export async function startLibraryLesson({
   lessonId,
   runId,
@@ -98,7 +108,7 @@ export async function startLibraryLesson({
 
   if (opening && !runId) {
     const stillInVisit = stayingHere(renderedLearnerId);
-    await waitForUserActivation();
+    await waitForStudyStart();
 
     if (!(await stillInVisit())) {
       return { reason: "failed" };

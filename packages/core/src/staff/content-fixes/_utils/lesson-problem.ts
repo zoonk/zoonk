@@ -17,15 +17,25 @@ export function changesLessonOutline(changes: readonly StoredChange[]): boolean 
   );
 }
 
+/** Changes only a lesson's plan, which a set-aside lesson's next draft is written from. */
+export function changesLessonPlan(changes: readonly StoredChange[]): boolean {
+  return changes.every((change) => change.model === "Lesson" && change.op === "setPlan");
+}
+
 export async function lessonProblem(
   db: TransactionClient,
-  { lessonId, outline = false }: { lessonId: string; outline?: boolean },
+  {
+    lessonId,
+    outline = false,
+    plan = false,
+  }: { lessonId: string; outline?: boolean; plan?: boolean },
 ): Promise<string | null> {
   const lesson = await db.lesson.findUnique({
     select: {
       contentStatus: true,
       identityKey: true,
       ownerId: true,
+      setAsideAt: true,
       specStatus: true,
       targetLanguage: true,
       visibility: true,
@@ -45,13 +55,16 @@ export async function lessonProblem(
     return "This lesson is being written right now; fix it once it's published.";
   }
 
-  if (lesson.contentStatus !== "completed" && !outline) {
-    return "This lesson isn't written yet: until it's published, a fix may set only its title, description and canDo.";
+  // A set-aside lesson waits for staff to write it again, and that draft follows its plan.
+  const unwritten = lesson.contentStatus !== "completed" && !(plan && lesson.setAsideAt);
+
+  if (unwritten && !outline) {
+    return "This lesson isn't written yet: until it's published, a fix may set only its title, description and canDo, or the plan of a lesson that was set aside.";
   }
 
   const planned = lesson.specStatus === "running" || lesson.specStatus === "completed";
 
-  if (lesson.contentStatus !== "completed" && planned && writesFromPlan(lesson)) {
+  if (unwritten && planned && writesFromPlan(lesson)) {
     return "This lesson's plan was already written from its outline, and its writer reads that plan: fix it once it's published.";
   }
 

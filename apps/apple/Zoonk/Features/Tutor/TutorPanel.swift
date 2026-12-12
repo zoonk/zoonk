@@ -148,7 +148,7 @@ struct TutorAskButton: View {
   var body: some View {
     // The router presents the panel over the screen: the button can sit in a pane or a bar that a
     // resize draws again, and the panel stays.
-    Button {
+    TutorAskControl(spoken: Text(scope.askLabel(summary.buddyDisplayName))) {
       let sheet = AppSheet.tutor(scope, quote: quote)
 
       if let opensTutor {
@@ -156,38 +156,41 @@ struct TutorAskButton: View {
       } else {
         router.present(sheet)
       }
-    } label: {
-      TutorAskLabel()
     }
-    .accessibilityLabel(Text(scope.askLabel(summary.buddyDisplayName)))
   }
 }
 
-/// The one ask-the-buddy label: "Ask" and the buddy's name beside its face.
-struct TutorAskLabel: View {
+struct TutorAskControl: View {
   @Environment(LearnerSummaryStore.self) private var summary
 
+  var spoken: Text?
   var offers = false
+  let action: () -> Void
 
   var body: some View {
-    Label {
-      if offers {
-        Text(
-          "Ask \(summary.buddyDisplayName). \(summary.buddyDisplayName) can explain this another way.",
-          tableName: "Tutor",
-          comment:
-            "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name."
-        )
-      } else {
-        Text(
-          "Ask \(summary.buddyDisplayName)", tableName: "Tutor")
+    let name = summary.buddyDisplayName
+    let ask = Text("Ask \(name)", tableName: "Tutor")
+    let title =
+      offers
+      ? Text(
+        "Ask \(name). \(name) can explain this another way.",
+        tableName: "Tutor",
+        comment:
+          "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name."
+      ) : ask
+
+    Button(action: action) {
+      Label {
+        title
+      } icon: {
+        let buddy = summary.summary.value?.buddy ?? BuddyLook()
+        BuddyFace(
+          kind: buddy.kind, glasses: buddy.glasses,
+          cue: offers ? ActCue(id: 1, act: .glance) : nil)
       }
-    } icon: {
-      let buddy = summary.summary.value?.buddy ?? BuddyLook()
-      BuddyFace(
-        kind: buddy.kind, glasses: buddy.glasses,
-        cue: offers ? ActCue(id: 1, act: .glance) : nil)
     }
+    .accessibilityLabel(spoken ?? title)
+    .accessibilityInputLabels([ask, spoken ?? title])
   }
 }
 

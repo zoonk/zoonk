@@ -1,3 +1,4 @@
+import { LazyLessonPlayer } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
@@ -36,9 +37,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { GuestLessonPlayer } from "./guest-lesson-player";
-import { LessonGuestGate } from "./lesson-guest-gate";
-import { LessonPlayerClient, type LessonRouting } from "./lesson-player-client";
+import { LazyGuestLessonPlayer, LazyLessonGuestGate } from "./lazy-lesson-states";
+import { type LessonRouting } from "./lesson-player-client";
 import { getLessonRouting } from "./lesson-routing";
 import { LessonWaitingView } from "./lesson-waiting-view";
 
@@ -122,7 +122,7 @@ function LessonWithoutScreens({
   waiting: Awaited<ReturnType<typeof loadWaiting>>;
 }) {
   if (result.status === "sessionRequired") {
-    return <LessonGuestGate exitHref={origin?.path ?? "/"} lesson={result.lesson} />;
+    return <LazyLessonGuestGate exitHref={origin?.path ?? "/"} lesson={result.lesson} />;
   }
 
   return (
@@ -265,7 +265,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     <TaskStudyBlockSkip offer={skip}>
       <DrawnMath content={played?.lesson}>
         {result.status === "ready" && isGuest && (
-          <GuestLessonPlayer
+          <LazyGuestLessonPlayer
             challengeTeam={challengeTeam}
             firstAnswer={firstAnswer}
             fit={fit}
@@ -280,7 +280,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
         )}
 
         {played && !isGuest && (
-          <LessonPlayerClient
+          <LazyLessonPlayer
             goalId={goalId}
             challengeTeam={challengeTeam}
             firstAnswer={firstAnswer}

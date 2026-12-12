@@ -13,13 +13,13 @@ const TASK_ASK_CLASS = cn(
 
 export function AskTutorButton({
   identity,
-  label,
+  about,
   onClick,
   onIntent,
   size,
 }: {
   identity: TutorIdentity;
-  label: string;
+  about: string;
   onClick: () => void;
   onIntent?: () => void;
   size: AskTutorSize;
@@ -34,7 +34,7 @@ export function AskTutorButton({
         onFocus={onIntent}
         onPointerDown={onIntent}
         onPointerEnter={onIntent}
-        aria-label={label}
+        aria-description={about}
         className={TASK_ASK_CLASS}
         onClick={onClick}
         size="xl"
@@ -42,7 +42,7 @@ export function AskTutorButton({
         variant="outline"
       >
         <AskTutorFace identity={identity} />
-        <span className="truncate max-lg:hidden">{name}</span>
+        <span className="truncate max-lg:sr-only">{name}</span>
       </Button>
     );
   }
@@ -53,7 +53,7 @@ export function AskTutorButton({
       onFocus={onIntent}
       onPointerDown={onIntent}
       onPointerEnter={onIntent}
-      aria-label={label}
+      aria-description={about}
       className="pl-1.5"
       onClick={onClick}
       size={size}

@@ -4,7 +4,6 @@
   "account_agreement": "fc35f4f8530cc85cb53022c93063b58c71a56ca36396ea233aece1768b40b4a7",
   "account_change": "76585369b0d98d23e5773d163ff962eb07a6b780bf7fc4206193c16fdc8375bb",
   "account_change_email": "44034a0fa187165c47e184b9bb7a61f00bc3d4b6c5a5df0d2735839f2037764b",
-  "account_change_username": "61a210346bcb9883d36b03daed603fe5a4505ad1e34f77337f8a7bdff9613070",
   "account_check_email_description": "51df482fa061ab79bfed460d8fb8da5b971f37cafde94311361db6b5e94e6441",
   "account_check_email_title": "98c9803fd6684941c0aca04292c542b59e25b5d110cf29116634c302d7b9da1a",
   "account_code_label": "2c558bfc9dad8d2b09323cf3e7ab885c6033b3860daeb251a3b4b9e82a9b0fc6",
@@ -97,7 +96,6 @@
     <!-- %1$s is a username. -->
     <string name="account_username_line">ユーザー名：@%1$s</string>
     <string name="account_change">変更</string>
-    <string name="account_change_username">ユーザー名を変更する</string>
     <string name="account_username_checking">確認しています…</string>
     <!-- %1$s is a username. -->
     <string name="account_username_available">%1$sは使えます</string>

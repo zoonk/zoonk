@@ -173,6 +173,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.VerdictExplainSheet
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.pickIndex
@@ -616,7 +617,7 @@ fun LessonPlayer(
                     state,
                     screen,
                     actions,
-                    remember { TaskBarKeys() },
+                    barKeys = null,
                     dontKnow = false,
                     prompt = language.prompt,
                     primaryFocus = remember { FocusRequester() },
@@ -1025,7 +1026,7 @@ private fun ActionBar(
     state: LessonPlayerState,
     screen: LessonScreen,
     actions: StepActions,
-    barKeys: TaskBarKeys,
+    barKeys: TaskBarKeys?,
     dontKnow: Boolean,
     prompt: PromptAudio?,
     primaryFocus: FocusRequester,
@@ -1063,6 +1064,7 @@ private fun ActionBar(
                     onClick = onPrimary,
                     modifier = width.focusMoveTarget(primaryFocus),
                     enabled = primary.enabled,
+                    trailingIcon = if (barKeys != null) enterHint() else null,
                 ) { Text(stringResource(primary.label.text())) }
             }
         }

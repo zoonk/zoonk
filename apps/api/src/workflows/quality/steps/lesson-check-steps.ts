@@ -48,6 +48,7 @@ export async function citePublishedLessonStep(
 }
 
 export async function setAsidePublishedLessonStep(input: {
+  heldBackDrafts?: HeldBackDraft[];
   lessonId: string;
   version: number;
 }): Promise<boolean> {

@@ -195,10 +195,11 @@ private struct ReminderTimeReadout: View {
 
         Spacer(minLength: 0)
 
+        let change = String(
+          localized: "Change", table: "Reminders",
+          comment: "Opens the times to pick when the study reminder goes out")
         Label {
-          Text(
-            "Change", tableName: "Reminders",
-            comment: "Opens the times to pick when the study reminder goes out")
+          Text(verbatim: change)
         } icon: {
           Image(systemName: "clock")
         }
@@ -213,18 +214,17 @@ private struct ReminderTimeReadout: View {
         .accessibilityHidden(true)
         .overlay {
           // The system's picker lies over Change, so a tap there opens it.
+          let timeLabel = String(
+            localized: "Time", table: "Reminders",
+            comment: "The time of day a study reminder goes out, not an amount of time")
           DatePicker(selection: $time, displayedComponents: .hourAndMinute) {
-            Text(
-              "Time", tableName: "Reminders",
-              comment: "The time of day a study reminder goes out, not an amount of time")
+            Text(verbatim: timeLabel)
           }
           .labelsHidden()
           .environment(\.timeZone, .gmt)
           .opacity(0.02)
-          .accessibilityLabel(
-            Text(
-              "Time", tableName: "Reminders",
-              comment: "The time of day a study reminder goes out, not an amount of time"))
+          .accessibilityLabel(Text(verbatim: [change, timeLabel].joinedFacts()))
+          .accessibilityInputLabels([Text(verbatim: change), Text(verbatim: timeLabel)])
         }
       }
 

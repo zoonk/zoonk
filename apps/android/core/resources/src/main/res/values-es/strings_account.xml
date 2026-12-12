@@ -4,7 +4,6 @@
   "account_agreement": "ad89688da82e9c47c6442181407d23ef6c689baf4e6daa9479c71937d70ce23a",
   "account_change": "a7c79f435e9fa6ed1732e6aa761cbee18cb416bdaa075c7e1cdb48d0d60f336f",
   "account_change_email": "6ea8b11b6e97a450d951b228b9a41fccce9f3bb83635d8955d3ece16d1dcb738",
-  "account_change_username": "70c9bbfee3b2876a6934c53837bfa384551208281a75352dbc1d932ea5d78aac",
   "account_check_email_description": "228f2cbedeb23c40949a610e6a4eae72bdeef4a101f872e3d5a42a17280eafce",
   "account_check_email_title": "1553b830596d08e4a2bf7c7ea51d31eb8edd1a74fc2ad29cb6c3b9f083074efa",
   "account_code_label": "7af06b966dc72ee6ff2485dafda5b2234b4339bda95266113238417e463b47e0",
@@ -97,7 +96,6 @@
     <!-- %1$s is a username. -->
     <string name="account_username_line">Tu nombre de usuario: @%1$s</string>
     <string name="account_change">Cambiar</string>
-    <string name="account_change_username">Cambiar nombre de usuario</string>
     <string name="account_username_checking">Comprobando…</string>
     <!-- %1$s is a username. -->
     <string name="account_username_available">%1$s está disponible</string>

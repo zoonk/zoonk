@@ -105,6 +105,7 @@
   "tutor_offer_plus_subscribed": "de20207e91448ea92e21078366af0e1d37ec173c796adee22ad9330e1a3e5c6f",
   "tutor_offer_practice": "0f60249f121e6062d6e12e177f1b1286b35f7d309dcc805373c385e68d45490b",
   "tutor_offer_pronunciation": "3ec5e6b5c93e390b125aa6e2e56bfaaf1889353a5adaddfc6c766b77f8b1bb7f",
+  "tutor_offer_simpler": "ef358d1471e9ece73e58540562511a6f7f04a7017708abb4e151eda7dfc7b6c2",
   "tutor_offer_start_goal": "695d6b0305988acd081a805846471a75ef053de1dfe17a5b68227031a3c15e8b",
   "tutor_offer_stats": "16ebe02b1c4b0b489e247e95b845993cd24728864d10684cbf28f5168e0621f7",
   "tutor_offer_stats_description": "9feb54bf3566918054243f09622d38a0c7aa46c3acfe61f390dd4fb86ebf41d5",
@@ -156,6 +157,8 @@
     <string name="tutor_ask">%1$sに聞く</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">相談する</string>
+    <!-- What the dot on the lesson Ask button offers after two misses. -->
+    <string name="tutor_offer_simpler">%1$sが別の方法で説明してくれます。</string>
     <string name="tutor_ask_chapter">この章について%1$sに質問する</string>
     <string name="tutor_ask_mock">この模試について%1$sに質問する</string>
     <string name="tutor_ask_plan">学習計画について%1$sに質問する</string>

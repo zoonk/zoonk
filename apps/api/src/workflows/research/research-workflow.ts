@@ -204,6 +204,7 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
   const isPrivate = plan.classTest || (await hasPrivateUploadsStep(uploads));
 
   const lookup = await findExamBlueprintStep({
+    contentCountry: goal.contentCountry,
     identity: {
       board: plan.board,
       country: plan.country,
