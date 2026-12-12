@@ -35,7 +35,7 @@ test("a service in another checkout cannot take a port before its owner starts l
     ]);
 
     await expect(claimServicePort({ fixedPort, stateDirectory })).rejects.toThrow(
-      `Port ${fixedPort} is already reserved`,
+      `Port ${fixedPort} is already in use or reserved`,
     );
 
     owner.kill("SIGKILL");
