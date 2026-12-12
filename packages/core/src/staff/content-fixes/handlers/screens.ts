@@ -34,6 +34,7 @@ import {
   toSetProposal,
 } from "./fix-handler";
 import { prepareScreenContent } from "./screen-content";
+import { redrawScreenReads } from "./screen-reads";
 
 type ScreenModel = "Step" | "StepVariant";
 
@@ -298,6 +299,7 @@ export const stepSet = defineFixHandler({
   apply: async (tx, stored, context) => {
     const content = contentOf(stored.fields);
     const marks = await remarkedStep(tx, { content, id: stored.id, media: context.media });
+    await redrawScreenReads(tx, { changed: { content, id: stored.id }, stepId: stored.id });
 
     const step = await tx.step.update({
       data: { content, ...owedClipsData(content), ...(marks && { marks }) },
@@ -325,11 +327,15 @@ export const stepSet = defineFixHandler({
 
 export const variantSet = defineFixHandler({
   apply: async (tx, stored) => {
-    const { stepId } = await tx.stepVariant.update({
-      data: { content: contentOf(stored.fields) },
+    const content = contentOf(stored.fields);
+
+    const { stepId } = await tx.stepVariant.findUniqueOrThrow({
       select: { stepId: true },
       where: { id: stored.id },
     });
+
+    await redrawScreenReads(tx, { changed: { content, id: stored.id }, stepId });
+    await tx.stepVariant.update({ data: { content }, where: { id: stored.id } });
 
     await deleteWrittenFromScreens(tx, [stepId]);
   },
