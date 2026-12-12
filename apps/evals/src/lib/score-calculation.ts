@@ -4,7 +4,7 @@ import { type CategoryScore, type EvalResult, type ScoreStep } from "./types";
 const STEP_WEIGHTS = { majorErrors: 3, minorErrors: 2, potentialImprovements: 1 } as const;
 
 /** The text judges whose scores carry a version; the image judge and tasks' own judges don't. */
-const TEXT_JUDGES = new Set([SCORING_JUDGE_MODEL_ID, "openai/gpt-6-astra"]);
+const TEXT_JUDGES = new Set([SCORING_JUDGE_MODEL_ID, "openai/gpt-6.2-astra", "openai/gpt-6-astra"]);
 
 type Scored = Pick<
   EvalResult,
