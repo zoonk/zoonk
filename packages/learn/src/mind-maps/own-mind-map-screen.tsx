@@ -7,6 +7,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
 import { usePoll } from "../_utils/use-poll";
+import { GenerationFailureNotice } from "../generation/generation-failure-notice";
 import { LearnPageBar } from "../shell/learn-bar";
 import { MindMapOutline } from "./mind-map-outline";
 import { MindMapShareSheet } from "./mind-map-share-sheet";
@@ -31,7 +32,7 @@ function useOwnMindMap({
   const [map, setMap] = useState(initial);
   const waiting = map.status === "reading" || map.status === "drawing";
 
-  usePoll({
+  const poll = usePoll({
     active: waiting,
     intervalMs: READ_AGAIN_MS,
     onPoll: async (signal) => {
@@ -48,7 +49,8 @@ function useOwnMindMap({
     startNow: false,
   });
 
-  return { map, setMap, waiting };
+  const reconnect = poll.status === "failed" || poll.status === "timedOut" ? poll.restart : null;
+  return { map, reconnect, setMap };
 }
 
 /** The map as text: while it's made, where its picture failed its check, or when asked for. */
@@ -79,6 +81,7 @@ function MapBody({
   links,
   map,
   onChange,
+  reconnect,
 }: {
   actions: OwnMindMapActions;
   goalBox: React.ComponentType<{ title: string }>;
@@ -86,6 +89,7 @@ function MapBody({
   links: OwnMindMapLinks;
   map: OwnMindMapView;
   onChange: (map: OwnMindMapView) => void;
+  reconnect: (() => void) | null;
 }) {
   const t = useExtracted();
   const [viewing, setViewing] = useState(false);
@@ -110,9 +114,14 @@ function MapBody({
 
       {/* The map is the page's one thing: on a wide screen it takes the room a shared map's page gives it. */}
       <DetailContent className="max-w-3xl">
-        {!ready && <MapProgress map={map} />}
-
-        <PictureSlot map={map} onOpen={() => setViewing(true)} title={title} />
+        {reconnect ? (
+          <GenerationFailureNotice failure="connection" retry={reconnect} />
+        ) : (
+          <>
+            {!ready && <MapProgress map={map} />}
+            <PictureSlot map={map} onOpen={() => setViewing(true)} title={title} />
+          </>
+        )}
 
         {ready && (
           <MapActions
@@ -183,7 +192,7 @@ export function OwnMindMapScreen({
   retry: React.ComponentType<{ mapId: string; words: string | null }>;
 }) {
   const t = useExtracted();
-  const { map, setMap } = useOwnMindMap({ initial, read: actions.read });
+  const { map, reconnect, setMap } = useOwnMindMap({ initial, read: actions.read });
   const [deleting, setDeleting] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -234,6 +243,7 @@ export function OwnMindMapScreen({
           links={links}
           map={map}
           onChange={setMap}
+          reconnect={reconnect}
         />
       )}
 
