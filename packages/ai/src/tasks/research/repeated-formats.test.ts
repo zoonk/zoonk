@@ -114,6 +114,32 @@ describe(mergeRepeatedFormats, () => {
     expect(mergeRepeatedFormats(formats)).toStrictEqual(formats);
   });
 
+  it("keeps a format for every part that asks something else than a scoped one", () => {
+    const passage =
+      "All sections include table completion; Section B also includes diagram labelling.";
+
+    const table = format({ description: "Complete the table", kind: "shortAnswer", passage });
+    const diagram = { ...table, description: "Label the diagram", sections: ["Section B"] };
+
+    expect(mergeRepeatedFormats([table, diagram])).toStrictEqual([table, diagram]);
+  });
+
+  it("merges a repeat that words the same task differently", () => {
+    const digits = format({
+      description: "Ответ — последовательность цифр",
+      kind: "shortAnswer",
+      passage: DIGITS,
+    });
+
+    const scoped = {
+      ...digits,
+      description: "Записать последовательность цифр",
+      sections: [PAPER],
+    };
+
+    expect(mergeRepeatedFormats([digits, scoped])).toStrictEqual([scoped]);
+  });
+
   it("keeps one entry for a format listed twice for the same parts", () => {
     const picks = format({ kind: "multipleChoice", passage: PICKS, sections: [PAPER] });
 

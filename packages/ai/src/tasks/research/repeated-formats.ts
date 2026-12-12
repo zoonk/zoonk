@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { type QuestionFormat } from "./extract-question-formats";
+import { isSameFormat } from "./format-words";
 
 function isSameStatement(first: QuestionFormat, second: QuestionFormat): boolean {
   return (
@@ -14,6 +15,10 @@ function fills<T>({ scoped, unscoped }: { scoped: T | null; unscoped: T | null }
   return scoped === null || isDeepStrictEqual(scoped, unscoped);
 }
 
+function asksSameThing({ scoped, unscoped }: { scoped: QuestionFormat; unscoped: QuestionFormat }) {
+  return !scoped.description || !unscoped.description || isSameFormat(scoped, unscoped);
+}
+
 function withSortedSections(format: QuestionFormat): QuestionFormat {
   return { ...format, sections: format.sections.toSorted() };
 }
@@ -23,7 +28,8 @@ function withSortedSections(format: QuestionFormat): QuestionFormat {
  * formats of one kind ("8 single-answer and 2 select-all questions"). A copy tied to parts repeats
  * the copy for every part (no `sections`) when it states nothing that copy doesn't: a format for
  * every part that leaves out a fact the scoped one states (one answer, where the scoped one picks
- * several) is a format of its own. Copies of one passage tied to different parts are each part's own.
+ * several), or asks something else (completing a table, where the scoped one labels a diagram), is a
+ * format of its own. Copies of one passage tied to different parts are each part's own.
  */
 function isRepeat({ kept, next }: { kept: QuestionFormat; next: QuestionFormat }): boolean {
   if (isDeepStrictEqual(withSortedSections(kept), withSortedSections(next))) {
@@ -36,6 +42,7 @@ function isRepeat({ kept, next }: { kept: QuestionFormat; next: QuestionFormat }
     scoped.sections.length > 0 &&
     unscoped.sections.length === 0 &&
     isSameStatement(scoped, unscoped) &&
+    asksSameThing({ scoped, unscoped }) &&
     fills({ scoped: scoped.options, unscoped: unscoped.options }) &&
     fills({ scoped: scoped.select, unscoped: unscoped.select }) &&
     fills({ scoped: scoped.entry, unscoped: unscoped.entry }) &&
