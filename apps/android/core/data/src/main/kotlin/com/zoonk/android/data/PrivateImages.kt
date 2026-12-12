@@ -68,6 +68,8 @@ class PrivateImages(
     }
 }
 
+// Coil's HttpEngine fetcher would bring HTTP/3, but Vercel's CDN and Blob serve only HTTP/1.1 and HTTP/2 (no alt-svc,
+// no QUIC), so it would be a second network stack for no gain; switch once a picture's response advertises h3.
 fun imageLoader(
     context: Context,
     http: OkHttpClient,
