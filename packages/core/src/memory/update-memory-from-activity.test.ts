@@ -236,7 +236,10 @@ describe(updateMemoryFromActivity, () => {
     const eightGoals = await examDates({ goals: 8, routines: 0 });
     const fiveGoalsAndThreeRoutines = await examDates({ goals: 5, routines: 3 });
 
-    expect({ eightGoals, fiveGoalsAndThreeRoutines }).toStrictEqual({
+    const crowdedCategory = await examDates({ goals: 225, routines: 0 });
+
+    expect({ crowdedCategory, eightGoals, fiveGoalsAndThreeRoutines }).toStrictEqual({
+      crowdedCategory: [NEW_DATE],
       eightGoals: [NEW_DATE],
       fiveGoalsAndThreeRoutines: [NEW_DATE],
     });
@@ -292,7 +295,7 @@ describe(updateMemoryFromActivity, () => {
       memoryFactFixture({ category: "background", statement, userId: other.id }),
     ]);
 
-    await newerNotes({ goals: 101, userId });
+    await newerNotes({ goals: 225, userId });
 
     mockExtraction([
       extracted({ category: "context", intent: "forget", statement: "Quit the hospital job" }),
@@ -314,7 +317,7 @@ describe(updateMemoryFromActivity, () => {
 
     expect(batches).toHaveLength(13);
     expect(batches.every((batch) => batch.length <= 8)).toBe(true);
-    expect(new Set(batches.flat().map((fact) => fact.statement)).size).toBe(102);
+    expect(new Set(batches.flat().map((fact) => fact.statement)).size).toBe(100);
 
     await expect(
       prisma.memoryFact.findUniqueOrThrow({ where: { id: foreign.id } }),

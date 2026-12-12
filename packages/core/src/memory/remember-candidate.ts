@@ -18,6 +18,7 @@ import {
 import { type MemoryChange, type MemorySource } from "./memory-contract";
 
 export type CandidateContext = {
+  language: string;
   provenance: NewMemoryFact["provenance"];
   source: MemorySource;
   userId: string;
@@ -36,19 +37,19 @@ export async function gateMemoryCandidate(candidate: MemoryCandidate): Promise<M
 }
 
 type SaveInput = {
-  before?: string;
   candidate: MemoryCandidate;
   context: CandidateContext;
   gate: MemoryGate;
+  remainingIds?: string[];
 };
 
 type Decision =
   | { action: "add" }
   | { action: "remove" | "replace"; target: ReconcileTarget }
-  | { before: string }
+  | { remainingIds: string[] }
   | null;
 
-async function decide({ before, candidate, context }: SaveInput): Promise<Decision> {
+async function decide({ candidate, context, remainingIds }: SaveInput): Promise<Decision> {
   const { userId } = context;
 
   if (!(await isMemoryEnabled(userId))) {
@@ -58,7 +59,7 @@ async function decide({ before, candidate, context }: SaveInput): Promise<Decisi
   const now = new Date();
   const forget = candidate.intent === "forget";
 
-  if (!before) {
+  if (!remainingIds) {
     const repeat = await findRepeatedFact({ now, statement: candidate.statement, userId });
 
     if (repeat) {
@@ -66,7 +67,14 @@ async function decide({ before, candidate, context }: SaveInput): Promise<Decisi
     }
   }
 
-  const page = await findRelatedMemoryFacts({ before, now, userId });
+  const page = await findRelatedMemoryFacts({
+    language: context.language,
+    now,
+    remainingIds,
+    statement: candidate.statement,
+    userId,
+  });
+
   const run = await reconcileMemoryFact({ existing: page.facts, fact: candidate });
   const decision = run?.decision;
 
@@ -79,8 +87,8 @@ async function decide({ before, candidate, context }: SaveInput): Promise<Decisi
     return null;
   }
 
-  if (page.before) {
-    return { before: page.before };
+  if (page.remainingIds.length > 0) {
+    return { remainingIds: page.remainingIds };
   }
 
   return forget ? null : { action: "add" };
@@ -89,10 +97,10 @@ async function decide({ before, candidate, context }: SaveInput): Promise<Decisi
 /** One model call per step. Only a match or the last batch can cause a write. */
 export async function saveMemoryCandidate(
   input: SaveInput,
-): Promise<MemoryChange | { before: string } | null> {
+): Promise<MemoryChange | { remainingIds: string[] } | null> {
   const decision = await decide(input);
 
-  if (!decision || "before" in decision) {
+  if (!decision || "remainingIds" in decision) {
     return decision;
   }
 
@@ -145,8 +153,8 @@ export async function saveMemoryCandidate(
 async function rememberInBatches(input: SaveInput): Promise<MemoryChange | null> {
   const result = await saveMemoryCandidate(input);
 
-  return result && "before" in result
-    ? rememberInBatches({ ...input, before: result.before })
+  return result && "remainingIds" in result
+    ? rememberInBatches({ ...input, remainingIds: result.remainingIds })
     : result;
 }
 

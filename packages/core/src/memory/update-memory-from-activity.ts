@@ -152,7 +152,12 @@ export async function proposeMemoryUpdate(
 
   return {
     candidates: toMemoryCandidates({ facts, today }),
-    context: { provenance: toProvenanceData(provenance), source: extraction.source, userId },
+    context: {
+      language: extraction.language,
+      provenance: toProvenanceData(provenance),
+      source: extraction.source,
+      userId,
+    },
   };
 }
 

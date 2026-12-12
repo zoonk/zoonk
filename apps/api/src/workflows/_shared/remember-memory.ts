@@ -15,19 +15,19 @@ async function gateMemoryCandidateStep(candidate: Candidate): Promise<MemoryGate
 
 async function rememberMemoryCandidateStep(
   input: Parameters<typeof rememberMemoryCandidate>[0],
-): Promise<string | null> {
+): Promise<string[] | null> {
   "use step";
   const result = await rememberMemoryCandidate(input);
-  return result && "before" in result ? result.before : null;
+  return result && "remainingIds" in result ? result.remainingIds : null;
 }
 
 async function rememberInBatches(
   input: Parameters<typeof rememberMemoryCandidate>[0],
 ): Promise<void> {
-  const before = await rememberMemoryCandidateStep(input);
+  const remainingIds = await rememberMemoryCandidateStep(input);
 
-  if (before) {
-    await rememberInBatches({ ...input, before });
+  if (remainingIds) {
+    await rememberInBatches({ ...input, remainingIds });
   }
 }
 
