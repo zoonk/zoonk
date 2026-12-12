@@ -13,7 +13,6 @@
   "activities_before_after_no_change": "1bd7f90240370bd36dfb38363d900b5274f93ec3dfa4f1e716ed971718253f33",
   "activities_before_after_show": "d70ed2dceaf81d709803d1dcfaa9d389da81fe6dcdb55ad6a255b981d0ca7166",
   "activities_chart_description": "0ad6d2360d047f7ca9a0074e3e3cafbf278805c03d14e07a03582a38dc3f54b7",
-  "activities_chart_rate": "7660404cd8dd40ed1508d36c01444285906f4d52ebf5db7a2ffd4cb95cbf42a2",
   "activities_chart_span": "56f2a02e4a2b3a21a8264bc5b4ab673d7b82ebbbe7876e9dcb78c54584622da3",
   "activities_chart_spans": "2e0319e1e30d0ffa69ce186a3314f9a55655fabbe39d69fd71295563ff5349c2",
   "activities_correct_answer": "e7d6702225d79f942e32cc5d89be31f9d31a3ce9163391780b5394133ae01834",
@@ -90,7 +89,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_spans">Grafiğin ölçülecek bölümleri</string>
-    <string name="activities_chart_rate">%1$s (%2$s başına)</string>
     <string name="activities_find_error_ai_asked">Biri bir yapay zekâ asistanına sordu</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Soru</string>

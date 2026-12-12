@@ -33,8 +33,8 @@ function isPlainAxis(values: readonly number[]): boolean {
   return values.every((value) => Number.isInteger(value) && Math.abs(value) < PLAIN_NUMBER_LIMIT);
 }
 
-function useFormatMeasure(fields: Fields) {
-  const t = useExtracted();
+/** A rate's unit is the numeric question's own ("clicks/second"); the chart doesn't name x's unit. */
+function useFormatMeasure({ check, fields }: ChartReaderProps["content"]) {
   const format = useFormatNumber();
 
   return (value: number) => {
@@ -42,30 +42,37 @@ function useFormatMeasure(fields: Fields) {
       return format(value, { signed: true, unit: "%" });
     }
 
-    const change = format(value, { signed: true, unit: fields.yUnit });
+    if (fields.statistic === "ratePerUnit") {
+      return format(value, { unit: check.kind === "numeric" ? check.unit : undefined });
+    }
 
-    return fields.statistic === "ratePerUnit"
-      ? t("{value} per {unit}", { unit: fields.xLabel, value: change })
-      : change;
+    return format(value, { signed: true, unit: fields.yUnit });
   };
+}
+
+/** The span a numeric question measures (the first when it names none), or the one a choice names. */
+function askedSpan({ check, fields }: ChartReaderProps["content"]): string | null {
+  if (check.kind === "numeric") {
+    return check.output ?? fields.spans[0]?.id ?? null;
+  }
+
+  return check.kind === "choice" ? (check.output ?? null) : null;
 }
 
 function pointAt(fields: Fields, x: number): number {
   return fields.points.find((point) => point.x === x)?.y ?? 0;
 }
 
-export function ChartReaderActivity({
-  content,
-  expected,
-  labelId,
-  onAnswerChange,
-  phase,
-}: ChartReaderProps) {
+/**
+ * Measuring a span marks it and its two readings; the learner works out the change, so the
+ * measure itself waits for the check, whether the question is typed or chosen.
+ */
+export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProps) {
   const t = useExtracted();
   const format = useFormatNumber();
-  const formatMeasure = useFormatMeasure(content.fields);
+  const formatMeasure = useFormatMeasure(content);
   const space = useSentenceSpace();
-  const { check, fields } = content;
+  const { fields } = content;
   const [selected, setSelected] = useState<string[]>([]);
   const isChecked = phase === "checked";
   const xs = fields.points.map((point) => point.x);
@@ -77,7 +84,7 @@ export function ChartReaderActivity({
   );
 
   const measure = (spanId: string) => computeActivityValue(content, { output: spanId });
-  const targetId = check.kind === "numeric" ? (check.output ?? fields.spans[0]?.id) : null;
+  const targetId = askedSpan(content);
   const plainX = isPlainAxis(xs);
   const locale = useAppLocale();
   const hour = fields.xIsHour ? getHourFormatter(locale) : null;
@@ -90,24 +97,16 @@ export function ChartReaderActivity({
   const hours = hour ? niceTicks(xDomain).filter((tick) => Number.isInteger(tick)) : null;
 
   function handleToggle(spanId: string) {
-    const next = selected.includes(spanId)
-      ? selected.filter((id) => id !== spanId)
-      : [...selected, spanId];
-
-    const last = next.at(-1);
-    const value = last === undefined ? null : measure(last);
-    setSelected(next);
-
-    if (check.kind === "numeric") {
-      onAnswerChange(value === null ? null : { kind: "numeric", value });
-    }
+    setSelected((current) =>
+      current.includes(spanId) ? current.filter((id) => id !== spanId) : [...current, spanId],
+    );
   }
 
   const shownSpans = fields.spans.filter(
-    (span) =>
-      selected.includes(span.id) ||
-      (isChecked && expected?.kind === "numeric" && span.id === targetId),
+    (span) => selected.includes(span.id) || (isChecked && span.id === targetId),
   );
+
+  const measuredSpans = isChecked ? shownSpans : [];
 
   return (
     <ActivityCanvas labelId={labelId}>
@@ -137,7 +136,7 @@ export function ChartReaderActivity({
         <ActivityPlotLine className="stroke-foreground stroke-2" points={fields.points} />
 
         {shownSpans.map((span) => {
-          const value = measure(span.id);
+          const value = isChecked ? measure(span.id) : null;
 
           return (
             <g key={span.id}>
@@ -177,7 +176,6 @@ export function ChartReaderActivity({
             isSelected={selected.includes(span.id)}
             key={span.id}
             onToggle={() => handleToggle(span.id)}
-            resultState={isChecked && span.id === targetId ? "correct" : null}
           >
             {span.label}
             <span className="text-muted-foreground mt-1 block text-xs">
@@ -199,7 +197,7 @@ export function ChartReaderActivity({
           y: fields.yLabel,
         })}
         {space}
-        {shownSpans
+        {measuredSpans
           .map((span) => {
             const value = measure(span.id);
 

@@ -100,16 +100,18 @@ describe("lesson activities", () => {
     await expect.element(page.getByText("Your first pick: Add the tax")).toBeVisible();
   });
 
-  it("chart reader: tapping a span measures it", async () => {
+  it("chart reader: a span's change waits for the check", async () => {
     openActivity({ template: "chartReader" });
-    await page.getByRole("button", { name: "2010 to 2020" }).click();
+    const span = page.getByRole("button", { name: /2010 to 2020/u });
+    await span.click();
 
-    await expect
-      .element(page.getByRole("button", { name: "2010 to 2020" }))
-      .toHaveAttribute("aria-pressed", "true");
+    await expect.element(span).toHaveAttribute("aria-pressed", "true");
+    await expect.element(page.getByText("+24")).not.toBeInTheDocument();
 
     await page.getByRole("radio", { name: /24 ppm/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
+
+    await expect.element(page.getByText("+24").first()).toBeVisible();
   });
 });
