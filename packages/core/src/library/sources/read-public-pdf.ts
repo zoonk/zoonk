@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, type TransactionClient, prisma } from "@zoonk/db";
 import { type PageReading, withPageReadings } from "./_utils/page-readings";
 import { type FetchedDocument } from "./fetch-document";
 import { type ParsedDocument, getMaxTextLength, hashPreviousReading } from "./parse-document";
@@ -72,19 +72,16 @@ export async function hashStoredReading({
   stored: Pick<Source, "id" | "contentHash" | "readVersion">;
   topic: SourceTopic;
 }) {
-  if (
-    stored.readVersion >= SOURCE_READ_VERSION ||
-    !hasOwnFreshnessChecks(topic) ||
-    topic === "dataArtifact"
-  ) {
+  if (stored.readVersion >= SOURCE_READ_VERSION || topic === "dataArtifact") {
     return null;
   }
 
   // The old text hash can't distinguish two editions with the same typed pages.
-  if (
+  const scan =
     fetched.contentType === PDF_CONTENT_TYPE &&
-    (fetched.parsed.visualPages || !fetched.parsed.text?.trim())
-  ) {
+    (fetched.parsed.visualPages || !fetched.parsed.text?.trim());
+
+  if (scan) {
     const copy = await readPublicFileCopy(stored);
 
     if (copy) {
@@ -92,5 +89,40 @@ export async function hashStoredReading({
     }
   }
 
-  return hashPreviousReading({ document: fetched.document, topic, version: stored.readVersion });
+  if (!scan && !hasOwnFreshnessChecks(topic)) {
+    return null;
+  }
+
+  const previous = await hashPreviousReading({
+    document: fetched.document,
+    topic,
+    version: stored.readVersion,
+  });
+
+  return previous === stored.contentHash ? previous : null;
+}
+
+/** A different fingerprint for the same scan must not start a paid reading of a saved exam. */
+export async function keepExamReading({
+  contentHash,
+  previousHash,
+  sourceId,
+  tx,
+}: {
+  contentHash: string;
+  previousHash: string;
+  sourceId: string;
+  tx: TransactionClient;
+}) {
+  await tx.$executeRaw`
+    UPDATE exam_blueprints
+    SET edition = jsonb_set(edition, '{sourceHash}', to_jsonb(${contentHash}::text))
+    WHERE source_id = ${sourceId}::uuid AND edition->>'sourceHash' = ${previousHash}
+  `;
+
+  await tx.$executeRaw`
+    UPDATE exam_blueprints
+    SET edition = jsonb_set(edition, '{setAside,sourceHash}', to_jsonb(${contentHash}::text))
+    WHERE source_id = ${sourceId}::uuid AND edition #>> '{setAside,sourceHash}' = ${previousHash}
+  `;
 }

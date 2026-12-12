@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -19,6 +20,7 @@ import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { mockDecision, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { getSourceValidUntil } from "../sources/freshness-schedule";
+import { hashPreviousReading } from "../sources/parse-document";
 import { findStoredResearchSources } from "../sources/stored-research-sources";
 import { storeWebSource } from "../sources/web-sources";
 import { examEditionSchema } from "./blueprint-contract";
@@ -162,6 +164,65 @@ describe(checkFreshness, () => {
       editionCheck: null,
       nextCheckAt: daysFromNow(7).toISOString(),
       status: "scheduled",
+    });
+  });
+
+  it("keeps a reading and a set-aside decision when only the scan hash changes", async () => {
+    const { blueprint, source } = await examWithLearner({ examDate: daysFromNow(90) });
+
+    const bytes = await readFile(
+      new URL("../sources/_test-fixtures/typed-with-scan.pdf", import.meta.url),
+    );
+
+    const contentHash = await hashPreviousReading({
+      document: { bytes, contentType: "application/pdf" },
+      topic: "exam",
+      version: 2,
+    });
+
+    await prisma.source.update({
+      data: { contentHash, mimeType: "application/pdf", readVersion: 2 },
+      where: { id: source.id },
+    });
+
+    const edition = examEditionSchema.parse(blueprint.edition);
+
+    await prisma.examBlueprint.update({
+      data: { edition: { ...edition, sourceHash: contentHash } },
+      where: { id: blueprint.id },
+    });
+
+    const other = await examBlueprintFixture({
+      edition: {
+        ...edition,
+        setAside: { checkedAt: NOW.toISOString(), problems: [], sourceHash: contentHash },
+      },
+      sourceId: source.id,
+    });
+
+    vi.mocked(fetch).mockImplementation(
+      async () => new PageResponse(bytes, { headers: { "content-type": "application/pdf" } }),
+    );
+
+    const target = { examBlueprintId: blueprint.id, kind: "exam" } as const;
+
+    await expect(checkFreshness({ now: NOW, target })).resolves.toMatchObject({
+      blueprintUpdate: null,
+    });
+
+    const saved = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+
+    expect(saved.contentHash).not.toBe(contentHash);
+
+    const kept = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: other.id } });
+
+    expect(kept.edition).toMatchObject({
+      setAside: { sourceHash: saved.contentHash },
+      sourceHash: edition.sourceHash,
+    });
+
+    await expect(checkFreshness({ now: NOW, target })).resolves.toMatchObject({
+      blueprintUpdate: null,
     });
   });
 

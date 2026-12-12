@@ -27,12 +27,25 @@ export async function researchExamDays({
   const { data } = await findExamDays({
     ...lookup,
     analytics,
-    readPage: (url) =>
-      readExamDocument(url, async (input) => {
-        const pages = await readScan(input);
+    readPage: async (url) => {
+      const page = await readExamDocument(url, async (input) => {
+        const known = scans.get(url);
+
+        const pages =
+          known?.contentHash === input.contentHash ? known.pages : await readScan(input);
+
         scans.set(url, { contentHash: input.contentHash, pages });
         return pages;
-      }),
+      });
+
+      const scan = scans.get(url);
+
+      if (scan) {
+        scans.set(page.url, scan);
+      }
+
+      return page;
+    },
     serviceTier: chooseServiceTier({ wait: weekly ? "later" : "soon" }),
     today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
   });

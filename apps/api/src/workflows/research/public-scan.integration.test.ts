@@ -57,10 +57,12 @@ describe("a scanned timetable", () => {
 
     const url = `https://example.gov/file/pdf?id=${crypto.randomUUID()}`;
 
-    vi.mocked(fetch).mockImplementation(
-      async () =>
-        new PageResponse(bytes, { headers: { "content-type": "application/octet-stream" } }),
-    );
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(new PageResponse(null, { headers: { location: url }, status: 302 }))
+      .mockImplementation(
+        async () =>
+          new PageResponse(bytes, { headers: { "content-type": "application/octet-stream" } }),
+      );
 
     const heading = "Расписание ЕГЭ 2026 года";
     const line = "4 июня (четверг) – физика";
@@ -68,11 +70,12 @@ describe("a scanned timetable", () => {
     vi.mocked(transcribeMaterial).mockResolvedValue(taskResult({ text: `${heading}\n${line}` }));
 
     vi.mocked(findExamDays).mockImplementation(async ({ readPage }) => {
-      const page = await readPage(url);
+      const page = await readPage(url.replace("https:", "http:"));
 
       expect(page).toMatchObject({
         kind: "page",
         text: `Biology notes\f${heading}\n${line}\fCell division`,
+        url,
       });
 
       return taskResult({

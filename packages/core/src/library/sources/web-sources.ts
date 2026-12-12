@@ -10,7 +10,12 @@ import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./f
 import { getSourceValidUntil } from "./freshness-schedule";
 import { hashDocument, parseDocument } from "./parse-document";
 import { keepPublicFileCopy } from "./public-file-copy";
-import { type ReadScan, hashStoredReading, readPublicText } from "./read-public-pdf";
+import {
+  type ReadScan,
+  hashStoredReading,
+  keepExamReading,
+  readPublicText,
+} from "./read-public-pdf";
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
 import {
@@ -116,23 +121,36 @@ function saveChangedContent({
   topic: SourceTopic;
 }): Promise<WebSource> {
   return prisma.$transaction(async (tx) => {
+    const scanned =
+      content.mimeType === PDF_CONTENT_TYPE &&
+      (Boolean(content.structure.visualPages) || !content.extractedText);
+
     const owed = await oweSourceChangeNotice({
       contentHash: content.contentHash,
       previousReadingHash,
-      scanned:
-        content.mimeType === PDF_CONTENT_TYPE &&
-        (Boolean(content.structure.visualPages) || !content.extractedText),
+      scanned,
       sourceId,
       text: content.extractedText,
       topic,
       tx,
     });
 
-    return tx.source.update({
+    const saved = await tx.source.update({
       data: { ...content, ...owed },
       omit: { extractedText: true },
       where: { id: sourceId },
     });
+
+    if (scanned && previousReadingHash && previousReadingHash !== saved.contentHash) {
+      await keepExamReading({
+        contentHash: saved.contentHash,
+        previousHash: previousReadingHash,
+        sourceId,
+        tx,
+      });
+    }
+
+    return saved;
   });
 }
 

@@ -233,11 +233,13 @@ async function checkExam({
     scheduled: schedule.nextCheckAt,
   });
 
-  await prisma.examBlueprint.update({ data: { nextCheckAt }, where: { id: blueprint.id } });
+  const updated = await prisma.examBlueprint.update({
+    data: { nextCheckAt },
+    where: { id: blueprint.id },
+  });
 
-  const isBehind =
-    sourceHash !== content.edition.sourceHash &&
-    sourceHash !== content.edition.setAside?.sourceHash;
+  const { edition } = readBlueprintContent(updated);
+  const isBehind = sourceHash !== edition.sourceHash && sourceHash !== edition.setAside?.sourceHash;
 
   return {
     blueprintUpdate: isBehind ? { examBlueprintId: blueprint.id } : null,
