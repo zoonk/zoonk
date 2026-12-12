@@ -107,7 +107,7 @@ struct PlanPathRows: View {
   let context: PlanContext
 
   var body: some View {
-    let phases = context.plan.phases
+    let phases = context.plan.walkedPhases
     let open =
       (phases.first { phase in phase.chapters.contains { $0.state == .current } }
       ?? phases.first { $0.state == .current })?.index
@@ -761,13 +761,12 @@ struct SyllabusSubjectRow: View {
     let shownShare = subject.isExtra ? nil : (measured ? share : subject.preparation)
     let shareWidth = Self.shareWidth(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight)
 
-    // Main's one line a subject: its name, then its bar, so the bars sort the subjects by eye.
     RowLayout {
     } words: {
-      if isStacked || dynamicTypeSize.isAccessibilitySize {
-        VStack(alignment: .leading, spacing: 6) {
+      if isStacked || dynamicTypeSize.isAccessibilitySize || (!measured && width < Self.wideFrom) {
+        VStack(alignment: .leading, spacing: measured ? 6 : 2) {
           name
-          meter(measured: measured)
+          if measured { bar } else { note }
         }
       } else {
         HStack(spacing: Self.columnGap) {
@@ -779,9 +778,14 @@ struct SyllabusSubjectRow: View {
               .frame(width: Self.questionsWidth, alignment: .trailing)
           }
 
-          meter(measured: measured)
-            .frame(width: Self.barWidth(width))
-            .padding(.trailing, shownShare == nil ? shareWidth : 0)
+          if measured {
+            bar.frame(width: Self.barWidth(width))
+          } else {
+            note
+              .frame(
+                minWidth: Self.barWidth(width) + (shownShare == nil ? shareWidth + 12 : 0),
+                alignment: .leading)
+          }
         }
       }
     } value: {
@@ -804,24 +808,17 @@ struct SyllabusSubjectRow: View {
     .accessibilityElement(children: .combine)
   }
 
-  /// How far into the subject. One the plan leaves out is an empty dashed track, as the phases the
-  /// time can't reach are, its reason said aloud; the optional study counts its lessons.
-  @ViewBuilder private func meter(measured: Bool) -> some View {
-    if measured {
-      bar
-    } else if subject.notPlannedReason != nil {
-      MeterParts(parts: [MeterParts.Part(fill: .dashed)])
-        .layoutPart(.note, words: false)
-        .accessibilityRepresentation {
-          planOutsideReason(subject.notPlannedReason, module: !isExam)
-        }
-    } else {
-      Text("\(subject.lessonsDone) of \(subject.lessonsTotal) lessons", tableName: "Plan")
-        .typeStyle(.meta)
-        .foregroundStyle(.mutedForeground)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .layoutPart(.note)
+  private var note: some View {
+    Group {
+      if let reason = subject.notPlannedReason {
+        planOutsideReason(reason, module: !isExam)
+      } else {
+        Text("\(subject.lessonsDone) of \(subject.lessonsTotal) lessons", tableName: "Plan")
+      }
     }
+    .typeStyle(.meta)
+    .foregroundStyle(.mutedForeground)
+    .layoutPart(.note)
   }
 
   /// Main's subject bar: an exam's preparation, else the lessons studied and those already known.

@@ -160,8 +160,8 @@ struct PlanSummary: View {
         Meter(value: preparation.value, fill: .success)
           .accessibilityHidden(true)
       }
-    } else if !context.plan.phases.isEmpty {
-      PhasesMeter(phases: context.plan.phases)
+    } else if !context.plan.walkedPhases.isEmpty {
+      PhasesMeter(phases: context.plan.walkedPhases)
         .accessibilityHidden(true)
     }
   }
