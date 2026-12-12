@@ -16,7 +16,7 @@ import { FactSegments } from "../_components/task-meta";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { useMockRange } from "./mock-result-breakdown";
-import { TestRowItem, WrittenRowItem, useMinimumLine } from "./mock-result-points";
+import { TestRows, useMinimumLine } from "./mock-result-points";
 import { toTestRows } from "./mock-result-test-rows";
 
 type Counts = MockScoreNotes["counts"];
@@ -162,12 +162,7 @@ export function ScoreTests({
 
   return (
     <StepRows>
-      {rows.map((row) => (
-        <TestRowItem key={row.name ?? "total"} row={row} single={points.parts.length === 0} />
-      ))}
-      {points.written.map((part) => (
-        <WrittenRowItem key={part.name} part={part} />
-      ))}
+      <TestRows rows={rows} single={points.parts.length === 0} written={points.written} />
     </StepRows>
   );
 }

@@ -5055,6 +5055,7 @@ msgstr "Zihin haritaları"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
+#: src/mock/mock-result-preparation.tsx
 msgctxt "e6gkxX"
 msgid "{percent} study progress"
 msgstr "{percent} çalışma ilerlemesi"
@@ -8730,12 +8731,6 @@ msgctxt "JOdrmN"
 msgid "By test"
 msgstr "Testlere göre"
 
-#. How prepared the learner is for the exam, like "18% prepared".
-#: src/mock/mock-result-preparation.tsx
-msgctxt "XP2M5d"
-msgid "{share} prepared"
-msgstr "{share} hazır"
-
 #: src/mock/mock-result-preparation.tsx
 msgctxt "iaHiP_"
 msgid "Down from {before}"
@@ -8973,14 +8968,14 @@ msgid "Net {score} of {total}"
 msgstr "Net {score} / {total}"
 
 #: src/mock/use-mock-verdict.ts
-msgctxt "C53kkG"
-msgid "{test} fell below the minimum."
-msgstr "{test} minimum puanın altında kaldı."
+msgctxt "m1YYle"
+msgid "You need more points in {test}."
+msgstr "{test} için daha fazla puan alman gerekiyor."
 
 #: src/mock/use-mock-verdict.ts
-msgctxt "BTUOt6"
-msgid "{test} is likely below the minimum."
-msgstr "{test} muhtemelen minimum puanın altında."
+msgctxt "Lq_ys-"
+msgid "You likely need more points in {test}."
+msgstr "{test} için muhtemelen daha fazla puan alman gerekiyor."
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"

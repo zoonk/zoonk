@@ -5055,6 +5055,7 @@ msgstr "マインドマップ"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
+#: src/mock/mock-result-preparation.tsx
 msgctxt "e6gkxX"
 msgid "{percent} study progress"
 msgstr "{percent}の学習進捗"
@@ -8730,12 +8731,6 @@ msgctxt "JOdrmN"
 msgid "By test"
 msgstr "試験別"
 
-#. How prepared the learner is for the exam, like "18% prepared".
-#: src/mock/mock-result-preparation.tsx
-msgctxt "XP2M5d"
-msgid "{share} prepared"
-msgstr "準備状況：{share}"
-
 #: src/mock/mock-result-preparation.tsx
 msgctxt "iaHiP_"
 msgid "Down from {before}"
@@ -8973,14 +8968,14 @@ msgid "Net {score} of {total}"
 msgstr "減点後のスコア {score}／{total}"
 
 #: src/mock/use-mock-verdict.ts
-msgctxt "C53kkG"
-msgid "{test} fell below the minimum."
-msgstr "{test}は最低基準を下回りました。"
+msgctxt "m1YYle"
+msgid "You need more points in {test}."
+msgstr "{test}でもっと点数を取る必要があります。"
 
 #: src/mock/use-mock-verdict.ts
-msgctxt "BTUOt6"
-msgid "{test} is likely below the minimum."
-msgstr "{test}は最低基準を下回る可能性があります。"
+msgctxt "Lq_ys-"
+msgid "You likely need more points in {test}."
+msgstr "おそらく{test}でもっと点数が必要です。"
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"

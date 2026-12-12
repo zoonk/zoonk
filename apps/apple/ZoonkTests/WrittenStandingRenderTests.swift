@@ -76,12 +76,16 @@ final class WrittenStandingRenderTests: XCTestCase {
         "range":\(state.range),"standing":"\(state.standing)","scale":"points","decimals":0,\
         "tasks":[{"key":"q1","name":"Question 1","max":100,"range":\(state.range)}]}
         """
-      let projection = try decode(
+      var projection = try decode(
         WrittenProjection.self,
         """
         {"objective":{"low":62,"high":68},"objectiveMax":100,"max":200,"objectiveSource":"\(state.range == "null" ? "short" : "full")",\
-        "combined":\(state.range == "null" ? "null" : #"{"low":118,"high":131}"#),"parts":[\(part)]}
+        "parts":[\(part)]}
         """)
+      if let objective = projection.objective, let writing = projection.parts.first?.range {
+        projection.combined = WritingRange(
+          high: objective.high + writing.high, low: objective.low + writing.low)
+      }
       try await write(
         ZoonkList { WrittenProjectionSections(projection: projection, goalId: "goal") }
           .environment(store).environment(AppRouter()),

@@ -240,7 +240,7 @@ private struct ScoreRow<Detail: View>: View {
             .foregroundStyle(Color(.foreground))
         } else if let range, !written {
           Text(verbatim: PlanScore.range(low: range.low, high: range.high, scale: scale))
-            .typeStyle(.data).foregroundStyle(Color(.foreground))
+            .typeStyle(.readout).foregroundStyle(Color(.foreground))
         } else if levels {
           Text("Graded by level", tableName: "Plan")
             .typeStyle(.note)

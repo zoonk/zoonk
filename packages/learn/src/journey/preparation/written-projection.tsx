@@ -74,6 +74,7 @@ function ScoreRow({
         <span
           className={cn(
             "font-mono text-xs tabular-nums",
+            range && max === null && !written && "text-readout font-sans text-2xl",
             !range && "text-muted-foreground font-sans",
           )}
         >

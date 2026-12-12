@@ -161,7 +161,7 @@ private fun ScoreRow(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             if (score != null) {
-                Text(score, style = MaterialTheme.typography.labelLarge)
+                Text(score, style = MaterialTheme.typography.headlineSmall)
             } else {
                 PointsValue(range?.low, range?.high, max, decimals = decimals, levels = levels, headline = written)
             }

@@ -89,7 +89,7 @@ function TestRowLines({ row }: { row: TestRow }) {
   );
 }
 
-export function TestRowItem({ row, single }: { row: TestRow; single: boolean }) {
+function TestRowItem({ row, single }: { row: TestRow; single: boolean }) {
   const t = useExtracted();
 
   return (
@@ -150,7 +150,7 @@ function UnjudgedLine({ entry }: { entry: MockPoints["unjudged"][number] }) {
   );
 }
 
-export function WrittenRowItem({ part }: { part: WrittenPart }) {
+function WrittenRowItem({ part }: { part: WrittenPart }) {
   const t = useExtracted();
   const minimumLine = useMinimumLine();
   const formatRange = useFormatPointsRange();
@@ -186,6 +186,27 @@ export function WrittenRowItem({ part }: { part: WrittenPart }) {
   );
 }
 
+export function TestRows({
+  rows,
+  single,
+  written,
+}: {
+  rows: TestRow[];
+  single: boolean;
+  written: WrittenPart[];
+}) {
+  return (
+    <>
+      {rows.map((row) => (
+        <TestRowItem key={row.name ?? "total"} row={row} single={single} />
+      ))}
+      {written.map((part) => (
+        <WrittenRowItem key={part.name} part={part} />
+      ))}
+    </>
+  );
+}
+
 export function MockResultPoints({ points }: { points: MockPoints }) {
   const t = useExtracted();
   const number = useMockNumber();
@@ -200,12 +221,7 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
       <div className="flex flex-col gap-3">
         {(rows.length > 0 || written.length > 0) && (
           <StepRows>
-            {rows.map((row) => (
-              <TestRowItem key={row.name ?? "total"} row={row} single={points.parts.length === 0} />
-            ))}
-            {written.map((part) => (
-              <WrittenRowItem key={part.name} part={part} />
-            ))}
+            <TestRows rows={rows} single={points.parts.length === 0} written={written} />
             {total && (
               <StepRow className="justify-between">
                 <span className="font-semibold">{t("The full exam")}</span>

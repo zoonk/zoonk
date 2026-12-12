@@ -17,13 +17,13 @@ export function useMockVerdict({
   const missed = result.points && toTestRows(result.points).find((row) => row.met === false);
 
   if (missed) {
-    return t("{test} fell below the minimum.", { test: missed.name ?? t("Objective test") });
+    return t("You need more points in {test}.", { test: missed.name ?? t("Objective test") });
   }
 
   const below = result.points?.written?.find((part) => part.standing === "below");
 
   if (below) {
-    return t("{test} is likely below the minimum.", { test: below.name });
+    return t("You likely need more points in {test}.", { test: below.name });
   }
 
   if (reachedEveryMinimum(result.points)) {

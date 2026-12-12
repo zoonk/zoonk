@@ -310,7 +310,6 @@ struct MockResultView: View {
 
           skip
         } header: {
-          // "48% prepared" already says what it measures.
           if preparation != nil {
             EmptyView()
           } else if moved != nil {
@@ -692,10 +691,10 @@ struct MockScoreSections: View {
     if let points = result.points {
       if let missed = points.tests.first(where: { $0.met == false }) {
         let name = missed.name ?? String(localized: "Objective test", table: "Plan")
-        return String(localized: "\(name) fell below the minimum.", table: "Mock")
+        return String(localized: "You need more points in \(name).", table: "Mock")
       }
       if let below = points.written?.first(where: { $0.standing == .below }) {
-        return String(localized: "\(below.name) is likely below the minimum.", table: "Mock")
+        return String(localized: "You likely need more points in \(below.name).", table: "Mock")
       }
       if points.reachedEveryMinimum {
         return String(localized: "You reached every minimum in this mock exam.", table: "Mock")
@@ -1326,7 +1325,7 @@ private struct MockMovedTopics: View {
   }
 }
 
-/// Main's `PreparationReadout` over its `PreparationMeter`: how prepared the learner is now, large,
+/// Main's `PreparationReadout` over its `PreparationMeter`: study progress, large,
 /// with the points it moved beside it as a day's end writes its gain, an arrow and the points; the
 /// meter's lighter part is what this mock added.
 private struct MockPreparationRow: View {
@@ -1339,8 +1338,8 @@ private struct MockPreparationRow: View {
     VStack(alignment: .leading, spacing: 12) {
       let figure = BigQuantity(
         String(
-          localized: "\(percent(preparation.after)) prepared", table: "Mock",
-          comment: "How prepared the learner is for the exam, like “18% prepared”."),
+          localized: "\(percent(preparation.after)) study progress", table: "Mock",
+          comment: "Study progress after a mock exam, like “18% study progress”."),
         style: style)
 
       ViewThatFits(in: .horizontal) {
