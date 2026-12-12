@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -175,6 +176,7 @@ fun GoalBox(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val left = rememberCharactersLeft(state, maxLength)
+    val scroll = rememberScrollState()
     val paste by rememberUpdatedState(onPasteMaterial.takeUnless { isSubmitting })
     val input = remember(maxLength) { PasteAsMaterial { paste }.then(InputTransformation.fitTo(maxLength)) }
     val files by rememberUpdatedState(onReceiveFiles.takeUnless { isSubmitting })
@@ -195,12 +197,14 @@ fun GoalBox(
                                 .submitOnEnter(state, submit)
                                 .semantics {
                                     contentDescription = label
-                                }.charactersLeftSemantics(left),
+                                }.charactersLeftSemantics(left)
+                                .editorScrollSign(scroll),
                         readOnly = isSubmitting,
                         textStyle = words.forEditing(),
                         cursorBrush = SolidColor(colors.primary),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Go),
                         onKeyboardAction = { submit() },
+                        scrollState = scroll,
                         lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = maxLines),
                         interactionSource = interaction,
                         decorator = { field ->
@@ -216,7 +220,13 @@ fun GoalBox(
                                 }
                                 // Build my plan, at the end of the words, ends with the field: the number centers on it.
                                 val row = if (hiddenLabel == null) 0.dp else largeButtonHeight() - WORDS_PADDING * 2
-                                CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = row, words = field)
+                                CharactersLeftBeside(
+                                    left,
+                                    singleLine = false,
+                                    lineStyle = words,
+                                    row = row,
+                                    words = { EditorViewport(scroll, words.lineHeight, field) },
+                                )
                             }
                         },
                     )
@@ -377,6 +387,7 @@ fun QuestionPanel(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val left = rememberCharactersLeft(state, maxLength)
+    val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val inView = remember { BringIntoViewRequester() }
@@ -406,11 +417,13 @@ fun QuestionPanel(
                     .focusRequester(focus)
                     .submitOnEnter(state, onAsk)
                     .semantics { contentDescription = label }
-                    .charactersLeftSemantics(left),
+                    .charactersLeftSemantics(left)
+                    .editorScrollSign(scroll),
             textStyle = words.forEditing(),
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
             onKeyboardAction = { onAsk() },
+            scrollState = scroll,
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = QUESTION_LINES),
             interactionSource = interaction,
             decorator = { field ->
@@ -421,7 +434,9 @@ fun QuestionPanel(
                 ) {
                     Box(Modifier.weight(1f).heightIn(min = sendSize), contentAlignment = Alignment.CenterStart) {
                         if (state.text.isEmpty()) ReadingText(placeholder, color = colors.onSurfaceVariant, style = words)
-                        CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = sendSize, words = field)
+                        CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = sendSize, words = {
+                            EditorViewport(scroll, words.lineHeight, field)
+                        })
                     }
                     FilledIconButton(
                         busy = isAsking,

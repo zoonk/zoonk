@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
@@ -50,6 +51,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fadingHorizontalScroll
+import com.zoonk.android.ui.components.foldedPassage
 import com.zoonk.android.ui.components.layoutNoWords
 import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.components.listRowDescription
@@ -261,12 +263,40 @@ class LayoutCaptureTest {
                 Box(Modifier.width(40.dp).height(12.dp).clipToBounds()) {
                     Text("Content that continues", softWrap = false)
                 }
+                Box(
+                    Modifier
+                        .width(40.dp)
+                        .height(12.dp)
+                        .clipToBounds()
+                        .foldedPassage(),
+                ) {
+                    Text("Sideways cut", Modifier.requiredWidth(160.dp), softWrap = false)
+                }
                 Row(Modifier.width(40.dp).horizontalScroll(rememberScrollState())) { Text("Content that scrolls") }
                 Row(Modifier.width(40.dp).fadingHorizontalScroll(rememberScrollState())) { Text("Content with the kit sign") }
             }
         val cuts = parts.elements().filter { it.optString("part") == "cut" }
         assertTrue(cuts.any { it.optString("text") == "Content that continues" })
+        assertTrue(parts.toString(), cuts.any { it.optString("text") == "Sideways cut" })
         assertEquals(1, cuts.count { it.optString("reason") == "horizontal scroll has no kit scroll sign" })
+    }
+
+    @Test
+    fun aFilledEndIsMeasuredToItsEdgeAndNotToTheMarkInsideIt() {
+        val parts =
+            capture {
+                ListRow(
+                    headline = { Text("Biology") },
+                    trailing = {
+                        Box(Modifier.size(20.dp).background(Color.Black), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(8.dp).background(Color.White))
+                        }
+                    },
+                    onClick = {},
+                )
+            }
+        val end = parts.part("end")
+        assertEquals(20.0, end.getJSONArray("ink").getDouble(2), 0.5)
     }
 
     @Test
