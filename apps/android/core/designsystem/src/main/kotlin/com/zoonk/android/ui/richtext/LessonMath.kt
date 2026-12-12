@@ -130,7 +130,7 @@ private data class Script(
     ): Script {
         val distance =
             when {
-                label -> if (raise) 0.82f else -0.62f
+                label -> if (raise) 0.82f else -0.82f
                 raise -> 0.37f
                 else -> -0.19f
             }

@@ -34,7 +34,8 @@ struct LessonRichText: View {
       case .math, .displayMath:
         var math = LessonMath.typeset(segment.text)
         math.text[FormulaText.self] = FormulaText(
-          spoken: math.said, display: segment.kind == .displayMath)
+          spoken: math.said,
+          display: segment.kind == .displayMath || FormulaMark.hasStackedWords(in: math.text))
         return result + math
       }
     }

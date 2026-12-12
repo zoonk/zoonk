@@ -486,7 +486,7 @@ struct TutorAnswerBlock: Identifiable {
       let formula = formulas[index]
       let math = LessonMath.typeset(formula.latex)
 
-      if formula.display {
+      if formula.display || FormulaMark.hasStackedWords(in: math.text) {
         endLine()
         pieces.append(Piece(isFormula: true, text: math))
       } else {

@@ -33,6 +33,15 @@ struct FormulaMark: AttributedStringKey, Hashable {
     }
   }
 
+  static func hasStackedWords(in text: AttributedString) -> Bool {
+    guard text.characters.contains(" ") else { return false }
+    let string = String(text.characters) as NSString
+    return spans(in: text).contains { span in
+      guard case .stack = span.kind else { return false }
+      return string.substring(with: NSRange(span.range)).contains(" ")
+    }
+  }
+
   static func draw(
     _ marks: [Span], glyphs: [Text.Layout.RunSlice], start: Text.Layout.CharacterIndex,
     in context: inout GraphicsContext

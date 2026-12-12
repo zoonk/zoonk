@@ -271,9 +271,7 @@ fun richText(
                         SegmentKind.Math, SegmentKind.DisplayMath -> {
                             val math = typesetMath(segment.text, words)
                             hasMath = true
-                            append(math.text)
-                            val tag = if (segment.kind == SegmentKind.DisplayMath) DISPLAY else INLINE
-                            addStringAnnotation(tag, math.spoken, start, length)
+                            appendMath(math, display = segment.kind == SegmentKind.DisplayMath)
                             spoken.append(math.spoken)
                         }
 
@@ -339,6 +337,20 @@ private fun RichLines(
 
 internal const val DISPLAY = "zoonk.display"
 private const val INLINE = "zoonk.inline"
+
+internal fun AnnotatedString.Builder.appendMath(
+    math: TypesetMath,
+    display: Boolean = false,
+) {
+    val text = math.text
+    val stackedWords =
+        text.getStringAnnotations(MATH_MARK, 0, text.length).any {
+            it.item.startsWith("stack:") && ' ' in text.text.substring(it.start, it.end)
+        }
+    val start = length
+    append(text)
+    addStringAnnotation(if (display || stackedWords) DISPLAY else INLINE, math.spoken, start, length)
+}
 
 internal fun splitAtDisplayMath(text: AnnotatedString): List<SpokenText> {
     val parts = mutableListOf<SpokenText>()

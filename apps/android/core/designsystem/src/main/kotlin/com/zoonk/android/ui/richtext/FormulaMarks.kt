@@ -35,21 +35,21 @@ private fun ContentDrawScope.drawStacks(
         boundaries.add(stack.end)
         if (middle !in (stack.start + 1) until stack.end) continue
         boundaries.add(middle)
-        if (layout.getLineForOffset(stack.start) != layout.getLineForOffset(stack.end - 1)) continue
-        val left = layout.getBoundingBox(stack.start).left
-        val right = layout.getBoundingBox(stack.end - 1).right
-        val split = layout.getBoundingBox(middle).left
-        for (i in stack.start until middle) shifts[i] += (right - split) / 2
-        for (i in middle until stack.end) shifts[i] -= (split - left) / 2
+        for (span in layout.lineSpans(stack.start, stack.end)) {
+            if (middle !in (span.start + 1) until span.end) continue
+            val split = layout.getBoundingBox(middle).left
+            for (i in span.start until middle) shifts[i] += (span.right - split) / 2
+            for (i in middle until span.end) shifts[i] -= (split - span.left) / 2
+        }
     }
     boundaries.zipWithNext().forEach { (start, end) ->
         if (stacks.none { start >= it.start && start < it.end }) return@forEach
-        val part = text.subSequence(start, end)
-        val line = layout.getLineForOffset(start)
-        if (start >= layout.getLineEnd(line, visibleEnd = true)) return@forEach
-        val measured = measurer.measure(part, style = layout.layoutInput.style, softWrap = false)
-        val x = layout.getBoundingBox(start).left + shifts[start]
-        drawText(measured, color = color, topLeft = Offset(x, layout.getLineBaseline(line) - measured.firstBaseline))
+        for (span in layout.lineSpans(start, end)) {
+            val part = text.subSequence(span.start, span.end)
+            val measured = measurer.measure(part, style = layout.layoutInput.style, softWrap = false)
+            val position = Offset(span.left + shifts[span.start], span.baseline - measured.firstBaseline)
+            drawText(measured, color = color, topLeft = position)
+        }
     }
     return shifts
 }
@@ -76,9 +76,9 @@ internal fun ContentDrawScope.drawFormulaMarks(
             } ?: 0.17f
         layout.lineSpans(mark.start, mark.end).forEach { span ->
             val weight = em * 0.055f
-            val shift = shifts?.getOrNull(mark.start) ?: 0f
+            val shift = shifts?.getOrNull(span.start) ?: 0f
             val left = span.left + shift + weight / 2
-            val right = span.right + (shifts?.getOrNull(mark.end - 1) ?: 0f) - weight / 2
+            val right = span.right + (shifts?.getOrNull(span.end - 1) ?: 0f) - weight / 2
             val high = span.baseline - top * em
             val low = span.baseline + bottom * em
             when (mark.item) {

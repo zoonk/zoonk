@@ -64,6 +64,20 @@ class LessonMathTest {
         assertEquals(listOf("2", "2"), marks.map { fraction.text.substring(it.start, it.end) })
     }
 
+    @Test
+    fun keepsAWordLabelAndItsBaseTogetherBetweenSpokenPhrases() {
+        val line =
+            buildAnnotatedString {
+                append("Given ")
+                appendMath(math("x^2"))
+                append(", ")
+                appendMath(math("\\overset{\\text{a very long label}}{x}"))
+                append(", then continue.")
+            }
+        val parts = splitAtDisplayMath(line)
+        assertEquals(listOf("Given x squared,", "a very long label above x,", "then continue."), parts.map { it.spoken ?: it.text.text })
+    }
+
     @Test fun punctuationAfterDisplayMathStaysWithTheFormula() {
         val parts =
             splitAtDisplayMath(

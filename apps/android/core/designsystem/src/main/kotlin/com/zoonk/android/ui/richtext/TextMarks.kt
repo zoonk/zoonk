@@ -86,6 +86,8 @@ internal fun withCodeRoom(text: AnnotatedString): AnnotatedString {
 
 /** A mark's part on one line: its edges, its baseline, and whether the line reads right to left. */
 internal data class LineSpan(
+    val start: Int,
+    val end: Int,
     val left: Float,
     val right: Float,
     val baseline: Float,
@@ -107,6 +109,8 @@ internal fun TextLayoutResult.lineSpans(
         val first = getBoundingBox(from)
         val final = getBoundingBox(to)
         LineSpan(
+            from,
+            to + 1,
             minOf(first.left, final.left),
             maxOf(first.right, final.right),
             getLineBaseline(line),

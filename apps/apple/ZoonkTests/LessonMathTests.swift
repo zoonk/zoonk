@@ -130,6 +130,16 @@ final class LessonMathTests: XCTestCase {
     }
   }
 
+  func testKeepsAWordLabelAndItsBaseTogetherBetweenSpokenPhrases() {
+    let line = LessonRichText.typeset(
+      #"Given $x^2$, $\overset{\text{a very long label}}{x}$, then continue."#)
+    let parts = FormulaText.split(line.text)
+    XCTAssertEqual(parts?.map(\.display), [false, true, false])
+    XCTAssertEqual(
+      parts?.map(\.inline.said),
+      ["Given x squared,", "a very long label above x,", "then continue."])
+  }
+
   func testDisplayMathKeepsItsPunctuationAndTheSurroundingInlineSpeech() {
     let line = LessonRichText.typeset(#"Given $x^2$, $$x = 1$$, then continue."#)
     let parts = FormulaText.split(line.text)

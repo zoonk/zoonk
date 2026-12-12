@@ -25,7 +25,7 @@ enum LessonMath {
     static let normal = Style()
 
     func child(raised: Bool, label: Bool = false) -> Style {
-      let distance = label ? (raised ? 0.82 : -0.62) : (raised ? 0.37 : -0.19)
+      let distance = label ? (raised ? 0.94 : -0.82) : (raised ? 0.37 : -0.19)
       return Style(offset: offset + distance * size, size: max(0.62, size * 0.75))
     }
 

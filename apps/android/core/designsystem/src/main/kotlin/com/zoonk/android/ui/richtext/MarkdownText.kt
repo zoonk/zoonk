@@ -678,7 +678,7 @@ private class InlineWriter(
         FORMULA.findAll(literal).forEach { match ->
             append(literal.substring(from, match.range.first))
             val math = typesetMath(formulas[match.groupValues[1].toInt()].latex, words)
-            builder.append(math.text)
+            builder.appendMath(math)
             spoken.append(math.spoken)
             hasMath = true
             from = match.range.last + 1
