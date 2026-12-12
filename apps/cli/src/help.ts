@@ -37,6 +37,11 @@ Disputed recordings
                                            A learner's voice: never save the output.
 
 Release repairs
+  staff repair-language-plan-sizes [--apply]
+                                           List the language plans whose situations their sizing
+                                           stretched past the skill graph's lessons; with --apply,
+                                           put them back and lay out each path again. Running it
+                                           again finds nothing left.
   staff repair-picture-backgrounds [--apply]
                                            List the stored lesson pictures with a transparent
                                            background; with --apply, store each on white as a new

@@ -842,6 +842,7 @@
     "./staff/models": "./src/staff/models.ts",
     "./staff/read": "./src/staff/read.ts",
     "./staff/records": "./src/staff/records.ts",
+    "./staff/repair-language-plan-sizes": "./src/staff/repair-language-plan-sizes.ts",
     "./staff/repair-picture-backgrounds": "./src/staff/repair-picture-backgrounds.ts",
     "./staff/seed-example-mind-maps": "./src/staff/seed-example-mind-maps.ts",
     "./staff/staff-write-approval": "./src/staff/staff-write-approval.ts",

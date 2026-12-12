@@ -15,13 +15,14 @@ import {
   type PlanSettings,
   type PlanState,
 } from "./plan-state";
-import { DEFAULT_LESSON_MINUTES } from "./plan-units";
+import { DEFAULT_LESSON_MINUTES, type PlannerLesson } from "./plan-units";
 
 const MINUTES_PER_HOUR = 60;
 
 // About half of a level's study hours go to new lessons; practice and reviews take the rest.
 const LESSON_SHARE = 0.5;
 
+/** The most new lessons a band's hours could hold, which only a narrow gap to the aim ever reaches. */
 function getLessonCount(hours: number): number {
   return Math.round((hours * MINUTES_PER_HOUR * LESSON_SHARE) / DEFAULT_LESSON_MINUTES);
 }
@@ -96,9 +97,17 @@ function listLeftOut({
   return { aboveAim: idsWhere(isAboveAim), covered: idsWhere(isCovered) };
 }
 
+function getGraphLessons(skill: PlanGraphSkill): number {
+  return skill.graphLessons ?? skill.lessons;
+}
+
 /**
- * Each band's open situations share the lessons left after its settled situations, with at least one per situation. A band that
- * gets none of the hours keeps its situations' sizes.
+ * A situation teaches what its skill graph says it takes, and a band's guided hours never stretch
+ * it: those hours count practice, reviews and calls too, which every set already brings, and a
+ * situation stretched to fill them gets padding lessons a learner doesn't need. The hours only
+ * shrink a band when the learner's gap in it is narrower than its situations, such as A2+ to B1:
+ * its open situations then share what the hours hold, by graph size, at least one apiece. A band
+ * outside the learner's hours keeps its graph sizes.
  */
 function resize({
   aim,
@@ -122,13 +131,14 @@ function resize({
 
   const sized = new Map(
     [...byBand].flatMap(([band, skills]) => {
-      const total = getLessonCount(getStudiedHours({ aim, band, start }));
+      const hours = getLessonCount(getStudiedHours({ aim, band, start }));
 
-      if (total === 0) {
+      if (hours === 0) {
         return [];
       }
 
       const open = skills.filter((skill) => !settledSkillIds.has(skill.skillId));
+      const own = open.map((skill) => getGraphLessons(skill));
 
       const settled = skills.reduce(
         (count, skill) => count + (settledSkillIds.has(skill.skillId) ? skill.lessons : 0),
@@ -137,8 +147,14 @@ function resize({
 
       const sizes = apportion({
         minimumOneIfPossible: true,
-        total: Math.max(open.length, total - settled),
-        weights: open.map((skill) => skill.lessons),
+        total: Math.max(
+          open.length,
+          Math.min(
+            hours - settled,
+            own.reduce((sum, lessons) => sum + lessons, 0),
+          ),
+        ),
+        weights: own,
       });
 
       return open.map((skill, index) => [skill.skillId, sizes[index] ?? 1] as const);
@@ -147,14 +163,21 @@ function resize({
 
   return {
     ...graph,
-    skills: graph.skills.map((skill) => ({
-      ...skill,
-      lessons: sized.get(skill.skillId) ?? skill.lessons,
-    })),
+    skills: graph.skills.map((skill) => {
+      if (settledSkillIds.has(skill.skillId)) {
+        return skill;
+      }
+
+      const { graphLessons: _graphLessons, ...rest } = skill;
+      const own = getGraphLessons(skill);
+      const lessons = sized.get(skill.skillId) ?? own;
+
+      return lessons === own ? { ...rest, lessons } : { ...rest, graphLessons: own, lessons };
+    }),
   };
 }
 
-/** A graph written before every band had situations still owes its empty bands' hours. */
+/** A graph written before every band had situations shows its empty bands as later phases. */
 function listUnwrittenBands({
   aim,
   bandOf,
@@ -184,7 +207,7 @@ function markPastLevel({ covered, graph }: { covered: ReadonlySet<string>; graph
 
 /**
  * A language goal with an aim studies the situations from the learner's level up to the aim's
- * band, each band sized to its share of the hours from that level to the aim. `graph` keeps every
+ * band, each at most the size its skill graph gives it (see `resize`). `graph` keeps every
  * situation for the plan to save, so a higher aim or a lower level later brings the rest back;
  * `planned` is what the plan lays out.
  */
@@ -248,11 +271,6 @@ export function sizeLanguageGraph({
 
   const missing = studied ? listUnwrittenBands({ aim, bandOf, graph, start }) : [];
 
-  const unwrittenLessons = missing.reduce(
-    (sum, band) => sum + getLessonCount(getStudiedHours({ aim, band, start: start ?? 0 })),
-    0,
-  );
-
   const skills = sized.skills.filter((skill) => !leftOut.has(skill.skillId));
   const lastPhase = Math.max(-1, ...skills.map((skill) => skill.phase));
   const phases = leftOut.size > 0 ? sized.phases.slice(0, lastPhase + 1) : sized.phases;
@@ -261,7 +279,6 @@ export function sizeLanguageGraph({
     graph: sized,
     planned: {
       ...sized,
-      ...(unwrittenLessons > 0 && { unwrittenLessons }),
       phases: [
         ...phases,
         ...missing.map((band) => ({
@@ -273,4 +290,47 @@ export function sizeLanguageGraph({
       skills,
     },
   };
+}
+
+function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
+  return (
+    (a.courseOrder?.phase ?? 0) - (b.courseOrder?.phase ?? 0) ||
+    (a.courseOrder?.position ?? 0) - (b.courseOrder?.position ?? 0)
+  );
+}
+
+/**
+ * A situation's chapters are shared by every learner of the course and can hold more lessons than
+ * this plan sizes it to, such as a band shrunk to a narrow gap or chapters written for another
+ * plan. The plan takes each situation's first lessons in course order up to its size, where a
+ * course puts what the situation needs most, a lesson two situations share counting for one of
+ * them, and always the ones in `keepLessonIds`, such as lessons the learner finished.
+ */
+export function keepSituationLessons({
+  graph,
+  keepLessonIds,
+  lessons,
+}: {
+  graph: PlanGraph;
+  keepLessonIds: ReadonlySet<string>;
+  lessons: readonly PlannerLesson[];
+}): PlannerLesson[] {
+  const room = new Map(graph.skills.map((skill) => [skill.skillId, skill.lessons]));
+
+  const kept = new Set(
+    lessons.toSorted(compareCourseOrder).flatMap((lesson) => {
+      const sized = lesson.skillIds.filter((skillId) => room.has(skillId));
+      const open = sized.find((skillId) => (room.get(skillId) ?? 0) > 0);
+
+      if (open) {
+        room.set(open, (room.get(open) ?? 0) - 1);
+      }
+
+      return open || sized.length === 0 || keepLessonIds.has(lesson.lessonId)
+        ? [lesson.lessonId]
+        : [];
+    }),
+  );
+
+  return lessons.filter((lesson) => kept.has(lesson.lessonId));
 }
