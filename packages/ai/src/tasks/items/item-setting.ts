@@ -26,6 +26,6 @@ export function formatItemSetting({
     ? `    TARGET_LANGUAGE: ${getPromptLanguageName({ language: targetLanguage, userLanguage: language })}\n`
     : "";
 
-  return `${targetLanguageLine}${formatLocalContext({ ...place, register: place.language === language })}
+  return `${targetLanguageLine}${formatLocalContext({ ...place, register: place.language === language, shared: !targetLanguage })}
     ${formatCast({ ...place, seed })}`;
 }

@@ -10,7 +10,10 @@ import { getPromptVarietyName } from "./prompt-language";
 
 export type ContentPlace = {
   language: string;
-  /** The country the content is set in; null is the language's own country. */
+  /**
+   * The country the content is set in; null is the language's own country, for content learners of
+   * every country share.
+   */
   country: string | null;
   /** The language practiced: without a country of its own, content happens where it's spoken. */
   targetLanguage?: string | null;
@@ -150,15 +153,27 @@ function getWritingVariety({
 }
 
 /**
+ * Content with no country is shared by learners of every country, so its setting gives examples
+ * and never a rule that changes across borders, unless the subject itself is about one country.
+ */
+function formatReadersLine(country: string): string {
+  const place = COUNTRY_PACKS[country]?.place ?? getCountryName(country);
+
+  return `- Readers: learners in every country share this content, so ${place} gives its examples their money, names and places, never the rules it teaches. A rule that differs between countries (a law, regulation, tax, license, benefit, deadline or public body) is taught as what most countries' rules share, and the learner finds out how it works where they are. No question, worked example or answer depends on one country's rule, and a named law, agency, form or rate appears only in passing, labeled with its country. When the course's subject itself depends on a country (personal finance, taxes, a country's law, driving, its school system or national exams), it teaches the rules of ${place}`;
+}
+
+/**
  * The country content is set in, as a default the prompts let a title or exam that names another
  * place override (the SAT is American in any language). The register is how a text addresses its
  * reader, so a scene where people talk to each other leaves it out: a stranger at work there may
- * use the polite form a reader never gets.
+ * use the polite form a reader never gets. `shared` is false for one learner's own content and for
+ * text in the language practiced, set where it's spoken: neither has readers in every country.
  */
 export function formatLocalContext({
   register = true,
+  shared = true,
   ...place
-}: ContentPlace & { register?: boolean }): string {
+}: ContentPlace & { register?: boolean; shared?: boolean }): string {
   const locale = getContentLocale(place.language);
   const settingCountry = resolveContentCountry(place);
 
@@ -181,8 +196,17 @@ export function formatLocalContext({
     : [];
 
   const registerLines = register ? [`- Register: ${getRegister({ locale, variety })}`] : [];
+  const everyCountry = shared && !place.country && !place.targetLanguage;
+  const readersLines = everyCountry ? [formatReadersLine(settingCountry)] : [];
 
-  return ["LOCAL_CONTEXT:", ...lines, ...writingLines, ...registerLines, BRANDS_LINE].join("\n");
+  return [
+    "LOCAL_CONTEXT:",
+    ...lines,
+    ...readersLines,
+    ...writingLines,
+    ...registerLines,
+    BRANDS_LINE,
+  ].join("\n");
 }
 
 const MONEY_EXAMPLE = 2400;

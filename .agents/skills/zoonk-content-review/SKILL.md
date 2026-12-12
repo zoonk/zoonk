@@ -32,7 +32,7 @@ Take model and field names from `staff models`, never from memory or the code: p
 - **Not true:** a fact, date, number, law, answer key, translation, pronunciation or worked step that's wrong.
 - **Dropped or defaulted:** a null that the source states, an empty list, a count that disagrees with its parts or the source, the same default value across unrelated rows.
 - **Inconsistent:** a title that doesn't match its content, totals that don't add up, one fact told two ways.
-- **Wrong for the learner:** the wrong level, language, country or exam edition.
+- **Wrong for the learner:** the wrong level, language, country or exam edition. A course with no country is shared by learners of every country, so one country's law, tax or agency taught as the rule there is wrong, unless the course is about that country's system (`LOCAL_CONTEXT`'s `Readers` line).
 - **Reads badly:** leaked prompt text, placeholders, raw markup, a screen repeated, the wrong language mid-lesson, a picture or clip missing or not matching its text.
 - **Personal data in shared content:** a learner's own details in a shared lesson, skill or course.
 
