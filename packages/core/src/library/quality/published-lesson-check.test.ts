@@ -278,7 +278,7 @@ describe(checkPublishedLesson, () => {
     await expect(
       checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
     ).resolves.toMatchObject({
-      draft: { problems: [expect.objectContaining({ screen: 4 })] },
+      draft: { problems: [{ problem: expect.stringContaining(wrongRise.problem), screen: 4 }] },
       status: "heldBack",
     });
   });

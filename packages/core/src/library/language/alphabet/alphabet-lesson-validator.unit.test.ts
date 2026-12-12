@@ -102,7 +102,11 @@ describe(checkAlphabetFix, () => {
     ).toStrictEqual(["Screen 2 wasn't changed.", "Screen 4 wasn't changed."]);
   });
 
-  it("rejects padding that disappears when the letter is saved", () => {
+  it("rejects changes that disappear when the screens are saved", () => {
+    const intro = [{ text: "— Read left to right.", title: "Direction" }];
+
+    expect(checkFix({ ...CYRILLIC, intro }, 0)).toStrictEqual(["Screen 1 wasn't changed."]);
+
     expect(checkFix(withLetter(CYRILLIC, 0, { readingAid: " v " }), 1)).toStrictEqual([
       "Screen 2 wasn't changed.",
     ]);
