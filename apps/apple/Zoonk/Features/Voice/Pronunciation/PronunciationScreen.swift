@@ -1,10 +1,9 @@
 import SwiftUI
 
 struct PronunciationScreen: View {
-  @Environment(VoiceServices.self) private var voice
+  @Environment(SessionStore.self) private var session
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.dismiss) private var dismiss
-  @State private var reviews: Resource<Components.Schemas.PronunciationReviews>?
 
   /// Nil for the active goal.
   var goalId: String? = nil
@@ -13,37 +12,56 @@ struct PronunciationScreen: View {
 
   var body: some View {
     NavigationStack {
-      Group {
-        if let reviews {
-          content(reviews)
-            .loads(reviews, refreshable: false)
+      content
+        .loads(goalId == nil ? [learner.summary] : [], refreshable: false)
+        .navigationTitle(Text("Say it again", tableName: "Voice"))
+        .navigationBarTitleDisplayMode(.inline)
+        .taskClose {
+          Button(role: .close) { dismiss() }
+            .leavesOnEscape()
         }
-      }
-      .navigationTitle(
-        Text("Say it again", tableName: "Voice")
-      )
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) {
-            dismiss()
-          }
-        }
+    }
+  }
+
+  @ViewBuilder private var content: some View {
+    if let resolved = goalId ?? learner.summary.value?.activeGoalID {
+      PronunciationReviewsView(goalId: resolved, round: round)
+        .id(resolved)
+        .id(session.authenticatedSession)
+    } else {
+      switch learner.summary.state {
+      case .idle, .loading:
+        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+      case .empty, .loaded:
+        PronunciationResultView(isEmpty: true, nextDay: nil, result: nil) { dismiss() }
+      case .failed:
+        PronunciationLoadFailure { await learner.summary.refresh() }
       }
     }
-    .onAppear {
-      guard reviews == nil, let goalId = goalId ?? learner.summary.value?.activeGoalID else {
-        return
-      }
+  }
+}
 
-      // Read once: what grading changes belongs to the next round.
-      reviews = voice.cache.resource(audience: .signedIn) { [api = voice.api] session in
-        guard let session else {
-          return nil
+private struct PronunciationReviewsView: View {
+  @Environment(VoiceServices.self) private var voice
+  @Environment(\.dismiss) private var dismiss
+  @State private var reviews: Resource<Components.Schemas.PronunciationReviews>?
+
+  let goalId: String
+  let round: PronunciationRound?
+
+  var body: some View {
+    if let reviews {
+      content(reviews)
+        .loads(reviews, refreshable: false)
+    } else {
+      ProgressView()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear {
+          reviews = voice.cache.resource(audience: .signedIn) { [api = voice.api] session in
+            guard let session else { return nil }
+            return try await api.pronunciationReviews(goalId: goalId, token: session.bearerToken)
+          }
         }
-
-        return try await api.pronunciationReviews(goalId: goalId, token: session.bearerToken)
-      }
     }
   }
 
@@ -51,25 +69,31 @@ struct PronunciationScreen: View {
   private func content(_ reviews: Resource<Components.Schemas.PronunciationReviews>) -> some View {
     switch reviews.state {
     case .idle, .loading:
-      ProgressView()
+      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
     case .empty, .failed(.notFound):
-      PronunciationEmpty()
-        .lonePage()
+      PronunciationResultView(isEmpty: true, nextDay: nil, result: nil) { dismiss() }
     case .failed:
-      PageLoadFailure {
-        Label {
-          Text(
-            "The sentences didn't load", tableName: "Voice",
-            comment: "Loading the pronunciation round failed")
-        } icon: {
-          Image(systemName: "wifi.exclamationmark")
-        }
-      } retry: {
-        await reviews.refresh()
-      }
+      PronunciationLoadFailure { await reviews.refresh() }
     case .loaded(let value):
       PronunciationRoundView(reviews: value, round: round)
-        .id(value.goalId)
+    }
+  }
+}
+
+private struct PronunciationLoadFailure: View {
+  let retry: () async -> Void
+
+  var body: some View {
+    PageLoadFailure {
+      Label {
+        Text(
+          "The sentences didn't load", tableName: "Voice",
+          comment: "Loading the pronunciation round failed")
+      } icon: {
+        Image(systemName: "wifi.exclamationmark")
+      }
+    } retry: {
+      await retry()
     }
   }
 }
@@ -154,7 +178,7 @@ private struct PronunciationRoundView: View {
               finishError(round)
             }
 
-            sentenceActions(round, state: state, listen: listen)
+            sentenceActions(round, state: state)
           }
         }
         .taskOptions(
@@ -254,7 +278,7 @@ private struct PronunciationRoundView: View {
       return .microphoneOff(
         String(
           localized:
-            "Turn on the microphone for Zoonk in Settings to say the sentence. You can skip it for now.",
+            "Allow the microphone in Settings.",
           table: "Voice", comment: "How to say a sentence when the microphone is off"))
     case nil:
       break
@@ -297,13 +321,11 @@ private struct PronunciationRoundView: View {
 
   @ViewBuilder
   private func sentenceActions(
-    _ round: PronunciationRound, state: PronunciationRound.SentenceState, listen: SentenceListen
+    _ round: PronunciationRound, state: PronunciationRound.SentenceState
   ) -> some View {
     switch state {
     case .graded(let grade):
       PracticeActionRow {
-        SentenceReplayButton(listen: listen)
-
         if !grade.isCorrect {
           Button {
             round.tryAgain()
@@ -351,9 +373,6 @@ private struct PronunciationRoundView: View {
           .practiceMainAction()
           .disabled(round.isPending)
         } else {
-          SentenceReplayButton(listen: listen)
-            .disabled(isTakeOn)
-
           RecordButton(recorder: recorder, isChecking: round.isPending) {
             Task {
               guard !round.isPending else { return }

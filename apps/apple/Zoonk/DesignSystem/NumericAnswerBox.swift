@@ -14,6 +14,8 @@ struct NumericAnswerBox: View {
   let isLocked: Bool
   var keyboard: UIKeyboardType = .decimalPad
   var focusesOnAppear = false
+  /// What VoiceOver calls the field, such as the question it answers.
+  var label = Text("Your answer", tableName: "Practice")
   var onSubmit: () -> Void = {}
 
   @FocusState private var isFocused: Bool
@@ -45,7 +47,7 @@ struct NumericAnswerBox: View {
       }
 
       TextField(text: $text, prompt: Text(verbatim: "")) {
-        Text("Your answer", tableName: "Practice")
+        label
       }
       .keyboardType(keyboard)
       .submitLabel(.done)

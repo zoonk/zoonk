@@ -109,7 +109,7 @@ export function readTextLines(): TextLine[] {
   const LEADING = 1.2;
 
   const OVERLAYS =
-    "[role=menu], [role=dialog], [role=alertdialog], [role=listbox], [role=tooltip], [popover], [data-slot$=popup]";
+    "[role=menu], dialog:modal, [role=dialog], [role=alertdialog], [role=listbox], [role=tooltip], [popover], [data-slot$=popup]";
 
   const CLIPS = new Set(["auto", "clip", "hidden", "scroll"]);
   const { label, pixels, shown } = globalThis.zoonkPage;

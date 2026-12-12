@@ -4,11 +4,10 @@
   "pronunciation_continue": "8dd5f087670b30801618d8224a5f64ea11ad4675843051882d66cdf5c94be897",
   "pronunciation_continue_studying": "b6e542b4764f6a24c6a5bf63dd236e89afbe4569f63650a833296312bcada8db",
   "pronunciation_done": "5227b650e8fcf92e9c0218364aa8040be3db47ca8a0bf6301b932544fe96aa57",
-  "pronunciation_hear_again": "289d8d1ece0270b9153dcf373b3ec9fb6c3722f62ccb7a4e4cdf625a7d0ad6a3",
   "pronunciation_heard": "d5a96ceef2a9a907d288e2c14b53d6c7b31d9c1dac9157a9d5ed88832d657455",
   "pronunciation_listen": "76ac75c032492fa7783783865e222450324c2d02fb6203521896c51b8b1980b8",
-  "pronunciation_microphone_off": "e6b20e483c462244798bf7d93eff000e9f4a17d89dcdabe42ba93c905ae7c849",
-  "pronunciation_microphone_unavailable": "2a0819effb7a875a0f6d6d0999fec69fdb025c3ed18b19bc831201768a6a2320",
+  "pronunciation_microphone_off": "e775144bbe208cca601f0ad0238cafb3c89a58410d31498d568781b302c79854",
+  "pronunciation_microphone_unavailable": "03de637c917c2228f2456d0ec11a76a584ef1d7c76a307b841a9198ec4f7cff0",
   "pronunciation_next_words": "dc365e86ab580da9fdec1846ca1edf390c7c7e281c5f7f1a12e625b8ea5b0f1f",
   "pronunciation_no_speech": "0501a3b82ad2f25d53a08d2be482f6e007b79f88ed14dd2edff987b40f6166ba",
   "pronunciation_no_words": "ffa22b809255546d55e33781476ab9768e622b060707863ae58680bdf0f310d9",
@@ -30,11 +29,10 @@
     <string name="pronunciation_title">Tekrar söyle</string>
     <string name="pronunciation_position">Cümle %1$s / %2$s</string>
     <string name="pronunciation_listen">Dinle</string>
-    <string name="pronunciation_hear_again">Cümleyi tekrar dinle</string>
     <string name="pronunciation_options">Ekran seçenekleri</string>
     <string name="pronunciation_skip">Atla</string>
-    <string name="pronunciation_microphone_off">Cümleyi söylemek için Ayarlar’dan Zoonk’un mikrofonunu aç. Şimdilik geçebilirsin.</string>
-    <string name="pronunciation_microphone_unavailable">Mikrofonunu kullanamıyoruz, bu yüzden bu cümleyi atla.</string>
+    <string name="pronunciation_microphone_off">Ayarlar’dan mikrofon erişimine izin ver.</string>
+    <string name="pronunciation_microphone_unavailable">Mikrofonunu kullanamıyoruz</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">“Şimdi konuş”tan sonra cümleyi söyle</string>
     <string name="pronunciation_heard">“%1$s” duyduk</string>

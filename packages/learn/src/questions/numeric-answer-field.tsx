@@ -110,6 +110,10 @@ function describeField(ids: Record<"hint" | "rule" | "unit", string | false>): s
   return [ids.unit, ids.rule, ids.hint].filter(Boolean).join(" ") || undefined;
 }
 
+function isDegreeSuffix(unit: NumericUnit | null) {
+  return unit?.position === "suffix" && unit.symbol === "°";
+}
+
 function UnitAddon({
   id,
   hasValue = true,
@@ -226,7 +230,7 @@ export function NumericAnswerField({
   const [invalid, setInvalid] = useState(false);
   const hasRule = entry !== null && entry.kind !== "number";
 
-  const showsDegree = unit?.position === "suffix" && unit.symbol === "°";
+  const showsDegree = isDegreeSuffix(unit);
   const showsRule = hasRule && !invalid;
 
   const describedBy = describeField({
@@ -295,6 +299,7 @@ export function NumericAnswerField({
             onChange?.(parseEntryAnswer({ entry, locale, text: event.target.value }));
           }}
           onKeyDown={ignoreHeldEnter}
+          placeholder={labelledBy ? t("Your answer") : undefined}
           readOnly={locked}
           ref={focusOnPointer}
           spellCheck={false}

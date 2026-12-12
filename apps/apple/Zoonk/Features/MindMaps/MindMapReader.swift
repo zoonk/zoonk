@@ -172,7 +172,7 @@ struct MindMapReader: View {
           shown: $shown
         ) { image in
           zoomed = ZoomedMap(
-            url: image,
+            picture: image,
             target: SaveTarget(
               key: MindMapKey(kind: .chapter, targetId: chapterId), title: map.title,
               chapterId: chapterId))
@@ -369,18 +369,18 @@ struct MindMapPage: View {
 
   let content: MindMapContent
   @Binding var shown: Shown
-  let zoom: (URL) -> Void
+  let zoom: (MindMapContent.Picture) -> Void
 
   var body: some View {
-    let url = content.picture?.url
+    let source = content.picture
     let outline = content.outline
 
-    if let outline, let url {
+    if let outline, let source {
       ScrollView {
         switch shown {
         case .map:
           VStack(spacing: 12) {
-            picture(url)
+            picture(source)
               .wholeOnPage()
 
             Text(
@@ -428,20 +428,20 @@ struct MindMapPage: View {
         .taskColumn(alignment: .leading)
       }
       .lonePage()
-    } else if let url {
+    } else if let source {
       ScrollView {
-        picture(url)
+        picture(source)
           .scenePadding()
       }
     }
   }
 
-  private func picture(_ url: URL) -> some View {
+  private func picture(_ source: MindMapContent.Picture) -> some View {
     Button {
-      zoom(url)
+      zoom(source)
     } label: {
-      MindMapPicture(url: url)
-        .aspectRatio(content.picture?.aspectRatio ?? 1, contentMode: .fit)
+      MindMapPicture(url: source.url, thumbnail: source.thumbnail)
+        .aspectRatio(source.aspectRatio, contentMode: .fit)
         .clipShape(.rect(cornerRadius: Radius.lg, style: .continuous))
         .overlay(
           RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.border))
@@ -474,10 +474,10 @@ extension View {
 }
 
 private struct ZoomedMap: Identifiable {
-  let url: URL
+  let picture: MindMapContent.Picture
   let target: SaveTarget
 
-  var id: URL { url }
+  var id: URL { picture.url }
 }
 
 /// The existing zoom viewer over the reader, which keeps the deck's swipes and keys until it
@@ -495,7 +495,7 @@ private struct MindMapZoom: View {
       ?? false
 
     NavigationStack {
-      ZoomableRemoteImage(url: map.url, title: map.target.title)
+      ZoomableRemoteImage(picture: map.picture, title: map.target.title)
         .taskTitle(Text(map.target.title))
         .taskClose {
           Button(role: .close) {

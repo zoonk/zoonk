@@ -47,8 +47,8 @@
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",
-    "@streamdown/math": "1.0.4",
-    "@streamdown/mermaid": "1.0.4",
+    "@streamdown/math": "1.1.0",
+    "@streamdown/mermaid": "1.0.5",
     "@zoonk/core": "workspace:*",
     "@zoonk/learn": "workspace:*",
     "@zoonk/testing": "workspace:*",
@@ -60,7 +60,7 @@
     "react-dom": "catalog:",
     "rehype-katex": "7.0.1",
     "smplr": "1.3.0",
-    "streamdown": "2.8.1",
+    "streamdown": "2.8.2",
     "web-haptics": "0.0.6"
   },
   "devDependencies": {

@@ -16,18 +16,13 @@ export const de: ExampleSet = {
   exam: {
     goal: "fürs Abitur lernen",
     headline: "Das Abitur schaffen",
+    label: "Abitur",
     lessons: {
       next: "Integrale",
       title: "Ableitungen",
       titles: ["Was die Ableitung misst", "Die Potenzregel", "Die Kettenregel"],
     },
-    mock: {
-      firm: ["Vektoren", "Wahrscheinlichkeit"],
-      mistakes: 3,
-      name: "Mathematik",
-      review: ["Ableitungen", "Integrale"],
-      scores: [{ label: "Mathematik", range: "10–12 Punkte" }],
-    },
+    more: ["beim TOEFL gut abschneiden", "die IHK-Abschlussprüfung bestehen"],
     topics: [
       "Ableitungen",
       "Gedichtanalyse",
@@ -64,5 +59,13 @@ export const de: ExampleSet = {
     laterChapters: 7,
     name: "Quantenphysik von Grund auf",
     subjects: "Quantenphysik, Kunstgeschichte, wie die Börse funktioniert",
+  },
+  writing: {
+    goal: "einen Aufsatz fürs Deutsch-Abitur schreiben",
+    lessons: {
+      next: "Der Schluss",
+      title: "Die Erörterung",
+      titles: ["Eine These formulieren", "Argumente belegen", "Ein Gegenargument entkräften"],
+    },
   },
 };

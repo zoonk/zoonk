@@ -38,7 +38,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -68,8 +67,8 @@ import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.navigation.PlaceIcon
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerResult
-import com.zoonk.android.ui.components.AnswerTag
 import com.zoonk.android.ui.components.Belt
 import com.zoonk.android.ui.components.BeltLevel
 import com.zoonk.android.ui.components.BeltMark
@@ -136,7 +135,6 @@ import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.components.VerdictStreak
-import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -655,12 +653,12 @@ private fun Belts() {
 @Composable
 private fun Answers() {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AnswerSample("1", "Ribosome", picked = false, result = null)
-        AnswerSample("2", "Mitochondria (picked)", picked = true, result = null)
-        AnswerSample("2", "Mitochondria", picked = true, result = AnswerResult.Right)
-        AnswerSample("3", "Golgi apparatus", picked = false, result = AnswerResult.Right)
-        AnswerSample("4", "Nucleus", picked = true, result = AnswerResult.Wrong)
-        AnswerSample("1", "A guess", picked = true, result = AnswerResult.Guess)
+        AnswerSample(1, "Ribosome", picked = false, result = null)
+        AnswerSample(2, "Mitochondria (picked)", picked = true, result = null)
+        AnswerSample(2, "Mitochondria", picked = true, result = AnswerResult.Right)
+        AnswerSample(3, "Golgi apparatus", picked = false, result = AnswerResult.Right)
+        AnswerSample(4, "Nucleus", picked = true, result = AnswerResult.Wrong)
+        AnswerSample(1, "A guess", picked = true, result = AnswerResult.Guess)
         listOf(
             FeedbackTone.Right to "Correct",
             FeedbackTone.Neutral to "Not graded",
@@ -678,32 +676,12 @@ private fun Answers() {
 
 @Composable
 private fun AnswerSample(
-    key: String,
+    key: Int,
     text: String,
     picked: Boolean,
     result: AnswerResult?,
 ) {
-    val tone = answerTone(picked, result)
-
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = tone.container,
-        contentColor = tone.contentColor,
-        border = tone.border,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(key, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
-            Text(text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-
-            if (result != null) {
-                AnswerTag(picked = picked, result = result)
-            }
-        }
-    }
+    AnswerOption(marker = key, picked = picked, result = result, enabled = result == null, onClick = {}) { Text(text) }
 }
 
 /** Main's map fixtures, each as a lesson shows it and the first as a question does; the drawings load first, as a lesson's do. */

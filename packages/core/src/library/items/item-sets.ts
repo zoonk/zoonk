@@ -27,15 +27,50 @@ export type ItemSetPick = {
   skillIds: string[];
 };
 
+type PracticeSelection = {
+  picks: readonly OptionSelect[];
+  /** A due skill or claim can bring along other studied listening skills on the same recording. */
+  recordingReview?: { skillIds: readonly string[]; todayStart: Date };
+};
+
+function getPracticeScope(
+  target: { skillId: { in: string[] } },
+  review: PracticeSelection["recordingReview"],
+  userId: string | null,
+) {
+  if (!review || !userId) {
+    return target;
+  }
+
+  return {
+    OR: [
+      target,
+      {
+        skill: {
+          learnerSkills: {
+            some: {
+              OR: [{ lastReviewedAt: null }, { lastReviewedAt: { lt: review.todayStart } }],
+              reps: { gt: 0 },
+              userId,
+            },
+          },
+        },
+        skillId: { in: [...review.skillIds] },
+      },
+    ],
+  };
+}
+
 export async function listItemSetsForSkills({
   examBlueprintId,
-  picks,
+  practice,
   skillIds,
   tx = prisma,
   userId,
 }: {
   examBlueprintId: string | null;
-  picks?: readonly OptionSelect[];
+  /** Practice asks only the matching questions. A boss needs the complete recording. */
+  practice?: PracticeSelection;
   skillIds: readonly string[];
   tx?: TransactionClient;
   userId: string | null;
@@ -44,13 +79,19 @@ export async function listItemSetsForSkills({
     return [];
   }
 
+  const onSkill = { skillId: { in: [...skillIds] } };
+
+  const scope = getPracticeScope(onSkill, practice?.recordingReview, userId);
+
   const sets = await tx.itemSet.findMany({
     include: {
+      _count: { select: { items: true } },
       items: {
         orderBy: { setPosition: "asc" },
         select: { id: true, skillId: true },
         where: {
           AND: [
+            ...(practice ? [scope] : []),
             getItemAudienceFilter({ examBlueprintId, inSets: true, userId }),
             ...(userId ? [] : [getPublicItemFilter()]),
           ],
@@ -60,17 +101,25 @@ export async function listItemSetsForSkills({
     orderBy: { id: "asc" },
     where: {
       AND: [
-        { items: { some: { skillId: { in: [...skillIds] } } } },
-        // A set is asked whole, so one member it can't ask leaves out the set, never the member.
-        ...(picks ? [{ items: { every: getPickFilter(picks) } }] : []),
+        { items: { some: onSkill } },
+        ...(practice
+          ? [{ items: { none: { ...scope, NOT: getPickFilter(practice.picks) } } }]
+          : []),
         ...(userId ? [] : getPublicMaterialFilters()),
       ],
       NOT: { kind: "audio", mediaAssetId: null },
       OR: [{ examBlueprintId: null }, ...(examBlueprintId ? [{ examBlueprintId }] : [])],
+      kind: practice?.recordingReview ? "audio" : undefined,
     },
   });
 
-  const itemIds = sets.flatMap((set) => set.items.map((item) => item.id));
+  const eligible = sets.filter(
+    (set) =>
+      set.items.length > 0 &&
+      (!practice || set.kind !== "audio" || set.items.length === set._count.items),
+  );
+
+  const itemIds = eligible.flatMap((set) => set.items.map((item) => item.id));
 
   const answers =
     userId && itemIds.length > 0
@@ -83,7 +132,7 @@ export async function listItemSetsForSkills({
 
   const lastAnswers = new Map(answers.map((answer) => [answer.itemId, answer._max.answeredAt]));
 
-  return sets
+  return eligible
     .map((set) => {
       const answeredAt = set.items.flatMap((item) => lastAnswers.get(item.id) ?? []);
 
@@ -97,7 +146,6 @@ export async function listItemSetsForSkills({
         skillIds: [...new Set(set.items.map((item) => item.skillId))],
       };
     })
-    .filter((set) => set.items.length > 0)
     .toSorted((a, b) => Number(a.lastAnsweredAt ?? 0) - Number(b.lastAnsweredAt ?? 0));
 }
 

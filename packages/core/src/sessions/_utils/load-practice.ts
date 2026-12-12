@@ -266,7 +266,14 @@ export async function loadPracticeItems({
           ...getItemAudienceFilter({ examBlueprintId, field, picks, userId }),
         },
       }),
-    () => listItemSetsForSkills({ examBlueprintId, picks, skillIds: candidates, tx, userId }),
+    () =>
+      listItemSetsForSkills({
+        examBlueprintId,
+        practice: { picks },
+        skillIds: candidates,
+        tx,
+        userId,
+      }),
   );
 
   const itemIds = [...items, ...sets.flatMap((set) => set.items)].map((item) => item.id);

@@ -83,13 +83,17 @@ private struct ZoomableImageCanvas: UIViewRepresentable {
     return scrollView
   }
 
-  /// A picture replaced, such as a mind map drawn again, fits the space again.
+  /// A thumbnail sharpening in place keeps the same frame and zoom.
   func updateUIView(_ scrollView: FittingScrollView, context: Context) {
     guard let imageView = context.coordinator.imageView, imageView.image !== image else {
       return
     }
 
+    let previous = imageView.image?.size
     imageView.image = image
+    if let previous, previous.width * image.size.height == previous.height * image.size.width {
+      return
+    }
     context.coordinator.refit(in: scrollView)
   }
 

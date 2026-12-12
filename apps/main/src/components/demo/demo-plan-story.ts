@@ -2,7 +2,6 @@ import "server-only";
 import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type ExampleLessons } from "@/lib/public/examples/example-set";
-import { getExampleExams } from "@/lib/public/examples/exams";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type SolutionSlug } from "@/lib/public/marketing-pages";
 import todayFixtures from "@zoonk/core/fixtures/today.json";
@@ -232,8 +231,8 @@ export async function getSolutionPlan(slug: PlanSolution): Promise<DemoPlan> {
   return { goal: goals[slug], lessons: plans[slug] };
 }
 
-export async function getExamPlan(index: 0 | 1): Promise<DemoPlan> {
-  const [locale, goals] = await Promise.all([getAppLocale(), getExampleGoals()]);
-  const exam = getExampleExams({ firstGoal: goals["exam-prep"], locale })[index];
-  return { goal: exam.goal, lessons: exam.lessons };
+export async function getExamPlan(kind: "essay" | "exam"): Promise<DemoPlan> {
+  const locale = await getAppLocale();
+  const { exam, writing } = getLocaleExampleSet(locale);
+  return kind === "essay" ? writing : exam;
 }

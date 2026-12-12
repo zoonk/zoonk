@@ -126,8 +126,8 @@ struct ActivityStepView: View {
       LessonRichText(question)
         .typeStyle(.body.weight(.semibold))
       NumericAnswerField(
-        value: answer?.number, expected: expected, tolerance: tolerance, unit: unit,
-        rule: content.roundedAnswer?.places.map { decimalEntryRule($0) },
+        question: question, value: answer?.number, expected: expected, tolerance: tolerance,
+        unit: unit, rule: content.roundedAnswer?.places.map { decimalEntryRule($0) },
         checkedText: checkedText, isRight: context.result?.isCorrect, isLocked: context.isLocked
       ) { number in
         context.select(number.map { .activity(.numeric($0)) })
@@ -171,6 +171,7 @@ struct ActivityDataNote: View {
 private struct NumericAnswerField: View {
   @ActivityState("typedNumber") private var typed: String? = nil
 
+  let question: String
   let value: Double?
   let expected: Double
   let tolerance: ActivityCheck.Tolerance
@@ -186,7 +187,8 @@ private struct NumericAnswerField: View {
     NumericAnswerBox(
       text: Binding(get: { checkedText ?? typed ?? shown }, set: type), unit: unit,
       unitLeads: unit.map { ActivityNumberFormat.unitLeads($0) } ?? false, rule: rule,
-      isRight: isRight, isLocked: isLocked
+      isRight: isRight, isLocked: isLocked,
+      label: Text(verbatim: LessonRichText.spoken(question))
     )
     .onChange(of: value) {
       // An answer set elsewhere (going back to the screen) shows as itself.
