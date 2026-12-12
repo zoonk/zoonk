@@ -8034,6 +8034,12 @@ msgctxt "v5Hndp"
 msgid "Not sorted yet"
 msgstr "未分類"
 
+#: src/mistakes/use-mistake-practice.ts
+#: src/session/question-block/question-block-status.tsx
+msgctxt "iMYxZV"
+msgid "You already answered this question."
+msgstr "この問題にはすでに答えています。"
+
 #: src/mock/mock-answer-sheet.tsx
 msgctxt "0CHpAw"
 msgid "{answered, plural, =0 {# answered} one {# answered} other {# answered}}"
@@ -12104,11 +12110,6 @@ msgstr "手順（並べた順）"
 msgctxt "2vhowQ"
 msgid "Leave. Your answers are saved."
 msgstr "中断する。回答は保存されています。"
-
-#: src/session/question-block/question-block-status.tsx
-msgctxt "iMYxZV"
-msgid "You already answered this question."
-msgstr "この問題にはすでに答えています。"
 
 #: src/session/question-block/question-feedback.tsx
 msgctxt "ZnZgUJ"

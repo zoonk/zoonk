@@ -8034,6 +8034,12 @@ msgctxt "v5Hndp"
 msgid "Not sorted yet"
 msgstr "아직 분류 안 됨"
 
+#: src/mistakes/use-mistake-practice.ts
+#: src/session/question-block/question-block-status.tsx
+msgctxt "iMYxZV"
+msgid "You already answered this question."
+msgstr "이미 답한 문제예요."
+
 #: src/mock/mock-answer-sheet.tsx
 msgctxt "0CHpAw"
 msgid "{answered, plural, =0 {# answered} one {# answered} other {# answered}}"
@@ -12104,11 +12110,6 @@ msgstr "내가 정한 단계 순서"
 msgctxt "2vhowQ"
 msgid "Leave. Your answers are saved."
 msgstr "나가기. 답한 내용은 저장되어 있어요."
-
-#: src/session/question-block/question-block-status.tsx
-msgctxt "iMYxZV"
-msgid "You already answered this question."
-msgstr "이미 답한 문제예요."
 
 #: src/session/question-block/question-feedback.tsx
 msgctxt "ZnZgUJ"

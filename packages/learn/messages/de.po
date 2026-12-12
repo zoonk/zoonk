@@ -8034,6 +8034,12 @@ msgctxt "v5Hndp"
 msgid "Not sorted yet"
 msgstr "Noch nicht eingeordnet"
 
+#: src/mistakes/use-mistake-practice.ts
+#: src/session/question-block/question-block-status.tsx
+msgctxt "iMYxZV"
+msgid "You already answered this question."
+msgstr "Du hast diese Frage schon beantwortet."
+
 #: src/mock/mock-answer-sheet.tsx
 msgctxt "0CHpAw"
 msgid "{answered, plural, =0 {# answered} one {# answered} other {# answered}}"
@@ -12104,11 +12110,6 @@ msgstr "Schritte in deiner Reihenfolge"
 msgctxt "2vhowQ"
 msgid "Leave. Your answers are saved."
 msgstr "Verlassen. Deine Antworten sind gespeichert."
-
-#: src/session/question-block/question-block-status.tsx
-msgctxt "iMYxZV"
-msgid "You already answered this question."
-msgstr "Du hast diese Frage schon beantwortet."
 
 #: src/session/question-block/question-feedback.tsx
 msgctxt "ZnZgUJ"

@@ -8034,6 +8034,12 @@ msgctxt "v5Hndp"
 msgid "Not sorted yet"
 msgstr "Henüz sınıflandırılmadı"
 
+#: src/mistakes/use-mistake-practice.ts
+#: src/session/question-block/question-block-status.tsx
+msgctxt "iMYxZV"
+msgid "You already answered this question."
+msgstr "Bu soruyu daha önce cevapladın."
+
 #: src/mock/mock-answer-sheet.tsx
 msgctxt "0CHpAw"
 msgid "{answered, plural, =0 {# answered} one {# answered} other {# answered}}"
@@ -12104,11 +12110,6 @@ msgstr "Senin sıraladığın adımlar"
 msgctxt "2vhowQ"
 msgid "Leave. Your answers are saved."
 msgstr "Çık. Cevapların kaydedildi."
-
-#: src/session/question-block/question-block-status.tsx
-msgctxt "iMYxZV"
-msgid "You already answered this question."
-msgstr "Bu soruyu daha önce cevapladın."
 
 #: src/session/question-block/question-feedback.tsx
 msgctxt "ZnZgUJ"
