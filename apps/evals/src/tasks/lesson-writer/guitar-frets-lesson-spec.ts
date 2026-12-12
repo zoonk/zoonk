@@ -134,7 +134,7 @@ export const GUITAR_FRETS_LESSON: Pick<
   },
 };
 
-/** What the reviewer held each of those drafts back for (screen numbers are the drafts', from 0). */
+/** What held the first of those drafts back, as the next redraft reads it (screen numbers from 0). */
 export const GUITAR_FRETS_HELD_BACK: NonNullable<WriteLessonDraftParams["heldBackProblems"]> = [
   {
     problem:
@@ -144,26 +144,6 @@ export const GUITAR_FRETS_HELD_BACK: NonNullable<WriteLessonDraftParams["heldBac
   {
     problem:
       "“Only the part from your finger to the body can shake” gives the wrong endpoint for a fretted string. The image also extends the highlighted length “to its attachment on the body.” Screen 7 repeats “from your finger to the body.” The finger presses behind the fret; the fret itself sets the vibrating endpoint. Fix: Say that pressing behind the first fret holds the string against that fret, so the note-producing length runs from the first fret to the bridge saddle. Use those endpoints in the image and in screen 7.",
-    screen: 3,
-  },
-  {
-    problem:
-      "“The whole string shakes, from its support near the tuning pegs to where it's tied on at the body” gives the wrong body-side endpoint for the ringing length. The picture likewise extends “length that rings” to the string’s attachment rather than its saddle contact. Fix: Explain that the open string’s main vibrating length runs from the nut near the tuning pegs to the saddle on the body. Draw the arrow between those contact points, not to the tie or anchor.",
-    screen: 1,
-  },
-  {
-    problem:
-      "“Holding the string down stops it at your finger, so only the part from there to the body shakes” incorrectly identifies the finger as the vibrating endpoint. Screen 7 repeats this with “only the part from your finger to the body rings.” On a fretted guitar, the fret—not the finger behind it—sets that endpoint. Screen 4’s picture also incorrectly ends the ringing length at the string’s attachment. Fix: In screens 4 and 7, say that pressing behind the fret holds the string against the fret, leaving the section from the fret to the saddle free to vibrate. Make screen 4’s image and alt text show those endpoints.",
-    screen: 3,
-  },
-  {
-    problem:
-      "“It shakes from its end near the tuning pegs all the way to where it's fastened on the body” gives the wrong endpoints for the open string’s sounding length. The picture also extends the ringing length to the attachment point. The summary repeats this error with “it shakes from the tuning pegs to the body.” Fix: Explain and illustrate that the open string’s sounding length runs from the nut (the support near the tuning pegs) to the saddle on the bridge—not from the tuning pegs to the string’s fastening point. Use this same definition in the summary and the open-string explanations on screens 7 and 10.",
-    screen: 1,
-  },
-  {
-    problem:
-      "“Your finger stops the string, so now only the part from your finger to the body shakes” incorrectly identifies the finger as the endpoint of the fretted string’s sounding length. The picture’s “from the strip to its attachment on the body” also uses the wrong body-side endpoint. Screen 7 repeats “only the part from your finger to the body rings.” Fix: Say that pressing just behind the first fret holds the string against that fret, and the sounding length runs from the fret to the bridge saddle. Draw the highlighted length between those two points and correct the repeated explanation on screen 7.",
     screen: 3,
   },
 ];
