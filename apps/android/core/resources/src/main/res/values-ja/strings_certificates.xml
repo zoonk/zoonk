@@ -33,6 +33,7 @@
   "certificates_details": "8be19b77aca939881be3c2441557f18236acabdc7af0f09bd501e790bcb6ea58",
   "certificates_download": "04e5caa22326567e200bbaf01d5f0238219daa2e2be32e5caa6b7c4e36ade40c",
   "certificates_downloaded": "083108a6d0fd9f1f7c6735599f733e18ea88c5c963182e69369e70f62787b785",
+  "certificates_empty_description": "aae038a1b239df1e3e3e483f4b62153a6d964f52e836c22d64e6f3377dc6ed87",
   "certificates_empty_title": "a1f1ba3e8d0c1a793bff88a9475431777c97b52b2ab4e87b3e19d6e5c5276d82",
   "certificates_gate_title": "b88826404c2541834cdf7857e2fabb69b72385d9547fffb279f9a2ab9e9889b9",
   "certificates_get": "eb3ce16cce76f8c7be697c59beadba0b23014aefaaeeb0c9e3c0877cea22b3af",
@@ -67,7 +68,6 @@
   "certificates_not_found": "6c99237141dfc9c2937bbc811cd62081c2a11550435aa3ded34d9d4295a63d46",
   "certificates_of_completion": "b2c5ec96f352874aed669a10b3136e5f83eeb4c8f1c4d10d640d5f7563f153df",
   "certificates_picture_failed": "8fd152897f58246cfadc029c83a52f7b6fd137143a41933f1b705aed97f668e2",
-  "certificates_plan_share": "025cbf9a215e1f61d7b8a558b3c20b3d5810d7c9b26db225851598e5339afaed",
   "certificates_print": "b0c4227f3521cb49ab4d36185ffea0247cb3cb3cb822aceb14742f611ed4666e",
   "certificates_recipient_name": "dedc18eff38c5f6d102ddf2470b21582fb0d34ea1e5ace792fb591f2980007f2",
   "certificates_save": "28b88ce6609575f763b5f8dbfe3ef4207939b589e45e0858b4b8f8ecdfc6f053",
@@ -77,8 +77,7 @@
   "certificates_topics_covered": "d20d81c6286d247451cc79f6a8ec27169378ec6a5102fa42c7deec58c1ab7fda",
   "certificates_verified": "aeeb04205281e25f8b44ac5d71a78ae25ccaec88346e1961c1b6859571b8898a",
   "certificates_view": "7cfaf61c3e9e471b53090e894fcb8ebd2f93968a876c2dcfd955a9a3b8fe9f5e",
-  "certificates_view_several": "0f7c78974441e69337b1508e5ddb5ca98eb6b82afe29e7206a127927bf98260c",
-  "certificates_your_next": "f0bcc287cb126d0ea5cda9b3fd55a637c56a13df5341da6b469714f4b5b95d2a"
+  "certificates_view_several": "0f7c78974441e69337b1508e5ddb5ca98eb6b82afe29e7206a127927bf98260c"
 }
 -->
 <resources>
@@ -90,9 +89,7 @@
     <string name="certificates_course_level">%1$s・%2$s</string>
     <string name="certificates_empty_title">まだ証明書はありません</string>
     <string name="certificates_continue_learning">学習を続ける</string>
-    <string name="certificates_your_next">次の証明書</string>
-    <!-- Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”. -->
-    <string name="certificates_plan_share">学習計画の%1$s</string>
+    <string name="certificates_empty_description">レベルまたは学習計画を完了し、必要なチャレンジをクリアしてください。レッスンの半分以上を学習する必要があります。テストでスキップしたレッスンは、学習したレッスンに含まれません。</string>
     <!-- The kind of document, above the learner's name on a certificate. -->
     <string name="certificates_of_completion">修了証明書</string>
     <string name="certificates_gate_title">証明書にはサブスクリプションが必要です</string>

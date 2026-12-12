@@ -2359,11 +2359,10 @@ msgctxt "L2bkq_"
 msgid "Add to LinkedIn"
 msgstr "LinkedInに追加する"
 
-#. Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.
 #: src/certificates/certificates-screen.tsx
-msgctxt "TU8gRr"
-msgid "{share} of your plan"
-msgstr "学習計画の{share}"
+msgctxt "0X-xfW"
+msgid "Continue learning"
+msgstr "学習を続ける"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "GyTxyv"
@@ -2371,14 +2370,9 @@ msgid "No certificates yet"
 msgstr "まだ証明書はありません"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "GTvW0W"
-msgid "Your next certificate"
-msgstr "次の証明書"
-
-#: src/certificates/certificates-screen.tsx
-msgctxt "0X-xfW"
-msgid "Continue learning"
-msgstr "学習を続ける"
+msgctxt "tO3eyd"
+msgid "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied."
+msgstr "レベルまたは学習計画を完了し、必要なチャレンジをクリアしてください。レッスンの半分以上を学習する必要があります。テストでスキップしたレッスンは、学習したレッスンに含まれません。"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx

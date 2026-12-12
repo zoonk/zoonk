@@ -1,11 +1,8 @@
 import { AuthGatePage } from "@/components/auth-gate";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certificates";
-import { type GoalView } from "@zoonk/core/goals/goal-contract";
-import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { MEASURED_CLASS, PAGE_COLUMN_CLASS, pageMeasureClass } from "@zoonk/learn/_components/page";
 import {
-  type CertificateUpNext,
   CertificatesBar,
   CertificatesHeader,
   CertificatesScreen,
@@ -19,34 +16,14 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 const BACK_HREF = "/today";
-const CERTIFIED_GOAL_KINDS = new Set(["exam", "language", "learn"]);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t("Certificates") };
 }
 
-/** What each active goal still has to do for its certificate. */
-function toUpNext(goals: GoalView[]): CertificateUpNext[] {
-  return goals
-    .filter((goal) => goal.status === "active" && CERTIFIED_GOAL_KINDS.has(goal.kind))
-    .filter((goal) => goal.kind === "language" || goal.plan?.lessonsTotal)
-    .map(
-      ({ displayName, id, kind, languageFlag, examDate, plan, targetLanguage, targetRegion }) => ({
-        endDate: examDate,
-        goal: { displayName, languageFlag, targetLanguage, targetRegion },
-        id,
-        progress:
-          kind === "language" || !plan?.lessonsTotal ? null : plan.lessonsDone / plan.lessonsTotal,
-      }),
-    );
-}
-
 async function CertificatesContent() {
-  const [result, goals] = await Promise.all([
-    listCurrentUserCertificates(),
-    listCurrentUserGoalPaths(),
-  ]);
+  const result = await listCurrentUserCertificates();
 
   if (result.status !== "ready") {
     const t = await getExtracted();
@@ -56,7 +33,7 @@ async function CertificatesContent() {
         <CertificatesBar back={BACK_HREF} />
         <AuthGatePage
           description={t(
-            "A certificate for every course level, language level and plan you finish.",
+            "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied.",
           )}
           next="/certificates"
           title={t("Certificates")}
@@ -77,7 +54,6 @@ async function CertificatesContent() {
           links: facts.locked ? null : getCertificateLinks({ ...facts, origin }),
         }))}
         continueHref={BACK_HREF}
-        upNext={result.certificates.length > 0 ? [] : toUpNext(goals?.goals ?? [])}
       />
     </>
   );

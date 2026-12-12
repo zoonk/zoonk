@@ -7,6 +7,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { observeDatabaseQueries } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mergeSkills } from "../../_test-utils/merge-skills";
 import { mockSession } from "../../_test-utils/mock-session";
 import { loadWrittenSamples } from "../../learner/facts/written-samples";
 import { loadWritingEvidence } from "../../learner/written-evidence";
@@ -780,6 +781,18 @@ describe("written mock sittings", () => {
 
     expect(afterPartRemoval.history).toStrictEqual([{ answers: [], trend: [] }]);
     expect(afterPartRemoval.detail).toMatchObject({ status: "ready" });
+
+    const survivor = await skillFixture();
+    await mergeSkills({ duplicateId: writing.id, survivorId: survivor.id });
+
+    await expect(
+      loadWritingEvidence({
+        examBlueprintId: blueprint.id,
+        skillIds: new Set([survivor.id]),
+        tx: prisma,
+        userId: user.id,
+      }),
+    ).resolves.toStrictEqual(before.evidence.map((entry) => ({ ...entry, skillId: survivor.id })));
   });
 
   it("starts a full mock with both assigned essays, and retries a failed answer without regrading the saved answer", async () => {

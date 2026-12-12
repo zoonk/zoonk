@@ -2359,11 +2359,10 @@ msgctxt "L2bkq_"
 msgid "Add to LinkedIn"
 msgstr "Zu LinkedIn hinzufügen"
 
-#. Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.
 #: src/certificates/certificates-screen.tsx
-msgctxt "TU8gRr"
-msgid "{share} of your plan"
-msgstr "{share} deines Plans"
+msgctxt "0X-xfW"
+msgid "Continue learning"
+msgstr "Weiterlernen"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "GyTxyv"
@@ -2371,14 +2370,9 @@ msgid "No certificates yet"
 msgstr "Noch keine Zertifikate"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "GTvW0W"
-msgid "Your next certificate"
-msgstr "Dein nächstes Zertifikat"
-
-#: src/certificates/certificates-screen.tsx
-msgctxt "0X-xfW"
-msgid "Continue learning"
-msgstr "Weiterlernen"
+msgctxt "tO3eyd"
+msgid "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied."
+msgstr "Schließe ein Level oder einen Plan ab und gewinne die dafür nötigen Herausforderungen. Du musst mindestens die Hälfte der Lektionen lernen. Lektionen, die du durch einen Test überspringst, zählen nicht als gelernt."
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx

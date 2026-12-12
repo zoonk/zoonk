@@ -4,6 +4,7 @@ import { type z } from "zod";
 import { readEssayContent } from "../exams/essays/_utils/essay-content";
 import { type writtenAnswerSchema } from "../exams/essays/writing-contract";
 import { type ClaimEvent } from "./_utils/skill-claims";
+import { loadSkillSurvivors } from "./_utils/update-learner-skill";
 import { type WrittenSample, loadWrittenSamples } from "./facts/written-samples";
 
 type WrittenAnswer = z.infer<typeof writtenAnswerSchema>;
@@ -102,7 +103,19 @@ export async function loadWritingEvidence({
     userId,
   });
 
-  return readWritingEvidence(samples, skillIds);
+  if (samples.length === 0) {
+    return [];
+  }
+
+  const ids = new Set([...skillIds, ...samples.flatMap(({ prompt }) => prompt.assessedSkillIds)]);
+  const survivorOf = await loadSkillSurvivors([...ids], tx);
+
+  const resolved = samples.map(({ prompt, ...sample }) => ({
+    ...sample,
+    prompt: { assessedSkillIds: [...new Set(prompt.assessedSkillIds.map((id) => survivorOf(id)))] },
+  }));
+
+  return readWritingEvidence(resolved, new Set([...skillIds].map((id) => survivorOf(id))));
 }
 
 export async function creditWrittenSkills({

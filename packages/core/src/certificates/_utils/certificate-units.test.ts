@@ -150,6 +150,27 @@ describe(listCertificateUnits, () => {
     expect(finished(units({ items: challengeLeft }))).toStrictEqual([]);
   });
 
+  it("requires half the lessons studied and a won challenge even at ten of ten done", () => {
+    const chapters = [chapter("physics")];
+
+    const earned = (studied: number, challenge: "done" | "todo") => {
+      const lessons = Array.from({ length: 10 }, (_, index) =>
+        lesson({ chapterId: "physics", status: index < studied ? "done" : "testedOut" }),
+      );
+
+      return finished(
+        units({
+          chapters,
+          items: [...lessons, item("boss", { status: challenge })],
+        }),
+      );
+    };
+
+    expect(earned(4, "done")).toStrictEqual([]);
+    expect(earned(5, "todo")).toStrictEqual([]);
+    expect(earned(5, "done")).toStrictEqual(["course:beginner"]);
+  });
+
   it("certifies nothing tested out without one lesson studied", () => {
     const items = TWO_LEVELS.items.map((entry) =>
       entry.kind === "lesson" && entry.phase === 0

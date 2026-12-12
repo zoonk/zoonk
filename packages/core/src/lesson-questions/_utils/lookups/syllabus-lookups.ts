@@ -6,13 +6,13 @@ import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-s
 import { openVisibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { buildSyllabus } from "../../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../../view-models/syllabus/_utils/load-syllabus";
-import { type SyllabusInput } from "../../../view-models/syllabus/_utils/syllabus-input";
 import {
   type SyllabusChapter,
   type SyllabusSubject,
   type SyllabusTopic,
 } from "../../../view-models/syllabus/syllabus-contract";
 import { matchesArea, matchesQuery } from "./lookup-text";
+import { matchingSkills } from "./matching-skills";
 
 const MAX_SUBJECT_TOPICS = 80;
 const MAX_TOPICS_EACH = 25;
@@ -153,27 +153,12 @@ function loadOpenMistakes({ skillIds, userId }: { skillIds: string[]; userId: st
 }
 
 /** Answers and mistakes are recorded on the finer lesson skills too. */
-function getSubjectSkillIds({
-  input,
-  members,
-  subject,
-}: {
-  input: SyllabusInput;
-  members: ReadonlyMap<string, readonly string[]>;
-  subject: SyllabusSubject;
-}): Set<string> {
-  return new Set(
-    input.skills
-      .filter((skill) => subject.areas.includes(skill.area))
-      .flatMap((skill) => members.get(skill.skillId) ?? [skill.skillId]),
-  );
-}
-
 function toChapter(chapter: SyllabusChapter) {
   return {
-    lessonsDone: chapter.lessonsDone,
+    lessonsStudied: chapter.lessonsDone - (chapter.lessonsKnown ?? 0),
+    lessonsTestedOut: chapter.lessonsKnown ?? 0,
     lessonsTotal: chapter.lessonsTotal,
-    state: chapter.state,
+    state: chapter.known ? "testedOut" : chapter.state,
     title: chapter.title,
   };
 }
@@ -214,7 +199,11 @@ export async function lookUpSubjectProgress({
   );
 
   const bySubject = picked.map((subject) => ({
-    skillIds: getSubjectSkillIds({ input, members, subject }),
+    skillIds: new Set(
+      matchingSkills(input, (name) => subject.areas.includes(name)).flatMap(
+        (id) => members.get(id) ?? [id],
+      ),
+    ),
     subject,
   }));
 
@@ -242,8 +231,7 @@ export async function lookUpSubjectProgress({
     return {
       answers: total > 0 ? { right, total } : null,
       chapters,
-      // Done includes tested-out lessons, which are also named separately.
-      lessonsDone: subject.lessonsDone + subject.lessonsKnown,
+      lessonsStudied: subject.lessonsDone,
       lessonsTestedOut: subject.lessonsKnown,
       lessonsTotal: subject.lessonsTotal,
       moreChapters: more,

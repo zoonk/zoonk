@@ -1,22 +1,24 @@
 "use client";
 
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@zoonk/ui/components/empty";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@zoonk/ui/components/empty";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { type CertificateLinks, getCertificatePath } from "@zoonk/utils/certificate-links";
 import { AwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
-import { useFormatProgressShare } from "../_utils/percent";
 import { LearnLink } from "../learn-link";
-import { GoalCountryName } from "../shell/goal-mark";
 import { LearnPageBar } from "../shell/learn-bar";
-import { CertificateDrawing, DrawnCertificate } from "./certificate-drawing";
+import { DrawnCertificate } from "./certificate-drawing";
 import {
   useCertificateDate,
   useCertificateRowName,
@@ -26,21 +28,6 @@ import { CertificateSheet } from "./certificate-sheet";
 
 /** `links` is null exactly when its owner needs a subscription to open it. */
 export type ListedCertificate = { facts: OwnedCertificateFacts; links: CertificateLinks | null };
-
-/** A goal that can still earn a certificate: a course by finishing its plan, a language by levels. */
-export type CertificateUpNext = {
-  goal: {
-    displayName: string;
-    languageFlag: string | null;
-    targetLanguage: string | null;
-    targetRegion: string | null;
-  };
-  id: string;
-  /** The day the plan is set to finish, when it has one. */
-  endDate: string | null;
-  /** The plan's share of lessons done, 0 to 1; null for a language. */
-  progress: number | null;
-};
 
 const LIST_ID = "certificates-list";
 
@@ -105,86 +92,6 @@ function CertificateList({ certificates }: { certificates: ListedCertificate[] }
   );
 }
 
-const SMALLEST_SHOWN_SHARE = 0.01;
-
-/** A begun plan reads at least 1%, and its meter shows a sliver. */
-function shownShare(share: number): number {
-  return share > 0 ? Math.max(share, SMALLEST_SHOWN_SHARE) : 0;
-}
-
-/** The certificate a goal will earn, drawn with its name still to come, over how much of its plan is done. */
-function NextCertificate({ item }: { item: CertificateUpNext }) {
-  const t = useExtracted();
-  const formatShare = useFormatProgressShare();
-  const date = useCertificateDate();
-
-  return (
-    <li className="flex flex-col gap-4">
-      <CertificateDrawing
-        className="rounded-xl"
-        date={null}
-        label={item.goal.displayName}
-        name={null}
-        title={
-          <>
-            {item.goal.displayName}
-            <GoalCountryName goal={item.goal} />
-          </>
-        }
-        tone="ahead"
-      />
-
-      {item.progress !== null && (
-        <div className="flex flex-col gap-3">
-          <p className="flex items-end justify-between gap-3">
-            <BigQuantity className="text-4xl">
-              {t({
-                description:
-                  "Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.",
-                message: "{share} of your plan",
-                values: { share: formatShare(shownShare(item.progress)) },
-              })}
-            </BigQuantity>
-            {item.endDate && (
-              <span className="text-muted-foreground mb-1 font-mono text-sm tabular-nums">
-                {date.short(item.endDate)}
-              </span>
-            )}
-          </p>
-          <Meter className="h-2">
-            <MeterFill className="bg-success" share={shownShare(item.progress)} />
-          </Meter>
-        </div>
-      )}
-    </li>
-  );
-}
-
-function EmptyCertificates({ upNext }: { upNext: CertificateUpNext[] }) {
-  const t = useExtracted();
-
-  if (upNext.length === 0) {
-    return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <AwardIcon aria-hidden="true" />
-          </EmptyMedia>
-          <EmptyTitle>{t("No certificates yet")}</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
-    );
-  }
-
-  return (
-    <ul aria-label={t("Your next certificate")} className="flex w-full max-w-xl flex-col gap-12">
-      {upNext.map((item) => (
-        <NextCertificate item={item} key={item.id} />
-      ))}
-    </ul>
-  );
-}
-
 export function CertificatesHeader() {
   const t = useExtracted();
 
@@ -206,12 +113,10 @@ export function CertificatesScreen({
   back,
   certificates,
   continueHref,
-  upNext,
 }: {
   back: string;
   certificates: ListedCertificate[];
   continueHref: string;
-  upNext: CertificateUpNext[];
 }) {
   const t = useExtracted();
   const empty = certificates.length === 0;
@@ -235,7 +140,19 @@ export function CertificatesScreen({
 
       <DetailContent className="flex-1">
         {empty ? (
-          <EmptyCertificates upNext={upNext} />
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <AwardIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{t("No certificates yet")}</EmptyTitle>
+              <EmptyDescription>
+                {t(
+                  "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied.",
+                )}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <CertificateList certificates={certificates} />
         )}

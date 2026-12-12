@@ -319,65 +319,6 @@
         }
       }
     },
-    "%@ of your plan" : {
-      "comment" : "Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ deines Plans"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ de tu plan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ de ton plan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ del tuo piano"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画の%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획의 %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ twojego planu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ do seu plano"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planının %@ kadarı"
-          }
-        }
-      }
-    },
     "%@, completed on Zoonk" : {
       "localizations" : {
         "de" : {
@@ -1785,6 +1726,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İndir"
+          }
+        }
+      }
+    },
+    "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied." : {
+      "comment" : "How to earn a certificate when the learner has none",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe ein Level oder einen Plan ab und gewinne die dafür nötigen Herausforderungen. Du musst mindestens die Hälfte der Lektionen lernen. Lektionen, die du durch einen Test überspringst, zählen nicht als gelernt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa un nivel o un plan y supera los desafíos requeridos. Debes estudiar al menos la mitad de las lecciones. Las lecciones que una prueba indicó que ya conocías no cuentan como estudiadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine un niveau ou un plan et réussis les défis requis. Tu dois étudier au moins la moitié des leçons. Les leçons que le test t’a permis de sauter ne comptent pas comme étudiées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa un livello o un piano e supera le sfide richieste. Devi studiare almeno metà delle lezioni. Le lezioni che il test indica come già note non contano come studiate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レベルまたは学習計画を完了し、必要なチャレンジをクリアしてください。レッスンの半分以上を学習する必要があります。テストでスキップしたレッスンは、学習したレッスンに含まれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레벨이나 계획을 완료하고 필수 챌린지를 통과하면 인증서를 받을 수 있어요. 레슨의 절반 이상은 학습해야 해요. 테스트로 건너뛴 레슨은 학습한 것으로 인정되지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ poziom lub plan i wygraj wymagane wyzwania. Musisz przerobić co najmniej połowę lekcji. Lekcje pominięte podczas testu nie liczą się jako przerobione."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conclua um nível ou plano e vença os desafios obrigatórios. Você precisa estudar pelo menos metade das aulas. Aulas que você pulou no teste de nível não contam como estudadas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir seviyeyi veya planı tamamla ve gerekli meydan okumaları kazan. Derslerin en az yarısına çalışmış olman gerekir. Seviye tespit testinde bildiğin için atlanan dersler çalışılmış sayılmaz."
           }
         }
       }

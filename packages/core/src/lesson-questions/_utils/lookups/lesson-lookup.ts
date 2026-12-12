@@ -55,18 +55,14 @@ export async function lookUpLesson({
   }
 
   return {
-    lessons: matches.map((item) => {
-      const done =
-        item.status === "done" || item.status === "testedOut" || finished.has(item.lessonId);
-
-      return {
-        canDo: item.lesson.canDo,
-        description: item.lesson.description,
-        done,
-        ideas: readLessonMapSentences(item.lesson.summary),
-        title: item.lesson.title,
-      };
-    }),
+    lessons: matches.map((item) => ({
+      canDo: item.lesson.canDo,
+      description: item.lesson.description,
+      ideas: readLessonMapSentences(item.lesson.summary),
+      studied: item.status === "done" || finished.has(item.lessonId),
+      testedOut: item.status === "testedOut",
+      title: item.lesson.title,
+    })),
     status: "found",
     what,
   };

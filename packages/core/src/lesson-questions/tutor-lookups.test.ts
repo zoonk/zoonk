@@ -9,11 +9,14 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
+import { mergeSkills } from "../_test-utils/merge-skills";
 import { mockSession } from "../_test-utils/mock-session";
 import { type MockConditions, type MockResult } from "../exams/mocks/mock-contract";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { createGoalPath } from "../plans/create-goal-plan";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
+import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
@@ -22,10 +25,11 @@ import { lookUpTutorData } from "./look-up-tutor-data";
 
 const MODEL = "openai/gpt-6-luna";
 
-async function plannedLearner() {
+async function plannedLearner(chapterPerSkill = false) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
+    chapterPerSkill,
     skills: [
       { area: "Math", lessons: 3 },
       { area: "Biology", lessons: 3 },
@@ -175,7 +179,7 @@ describe(lookUpTutorData, () => {
     await expect(lookUp(asked, { area: "math", what: "subjectProgress" })).resolves.toMatchObject({
       status: "found",
       subjects: [
-        { answers: { right: 2, total: 3 }, lessonsDone: 0, lessonsTotal: 3, openMistakes: 2 },
+        { answers: { right: 2, total: 3 }, lessonsStudied: 0, lessonsTotal: 3, openMistakes: 2 },
       ],
       what: "subjectProgress",
     });
@@ -205,7 +209,7 @@ describe(lookUpTutorData, () => {
     const asked = await answering(goal.id);
 
     await expect(lookUp(asked, { query: lesson.title, what: "lesson" })).resolves.toMatchObject({
-      lessons: [{ done: false, ideas: ["Fractions are parts of a whole."] }],
+      lessons: [{ ideas: ["Fractions are parts of a whole."], studied: false, testedOut: false }],
       status: "found",
       what: "lesson",
     });
@@ -302,16 +306,19 @@ describe(lookUpTutorData, () => {
 
     const math = library.skills[0]?.id ?? "";
 
-    await prisma.skill.update({ data: { mergedIntoId: survivor.id }, where: { id: math } });
+    await saveDayBeforeActivity({ goalId: goal.id, userId: user.id });
 
     await Promise.all([
-      attemptFixture({ isCorrect: true, skillId: survivor.id, userId: user.id }),
+      attemptFixture({ isCorrect: true, skillId: math, userId: user.id }),
       mistakeFixture({
-        skillId: survivor.id,
+        skillId: math,
         snapshot: { answer: "12", question: "What is 3 × 5?" },
         userId: user.id,
       }),
     ]);
+
+    await mergeSkills({ duplicateId: math, survivorId: survivor.id });
+    mockSession(user.id);
 
     const asked = await answering(goal.id);
 
@@ -322,6 +329,31 @@ describe(lookUpTutorData, () => {
 
     await expect(lookUp(asked, { area: "math", what: "subjectProgress" })).resolves.toMatchObject({
       subjects: [{ answers: { right: 1, total: 1 }, openMistakes: 1 }],
+    });
+  });
+
+  it("finds mistakes in the original subject when a rebuild combines its skill with another subject", async () => {
+    const { goal, library, user } = await plannedLearner(true);
+    const math = library.skills[0]?.id ?? "";
+    const biology = library.skills[1]?.id ?? "";
+
+    await prisma.planItem.updateMany({
+      data: { completedAt: new Date(), status: "done" },
+      where: { lessonId: library.lessons[0]?.id ?? "" },
+    });
+
+    await mistakeFixture({ skillId: math, userId: user.id });
+    await mergeSkills({ duplicateId: math, survivorId: biology });
+    await refreshGoalPath({ goalId: goal.id });
+    mockSession(user.id);
+    const asked = await answering(goal.id);
+
+    await expect(lookUp(asked, { area: "Math", what: "mistakes" })).resolves.toMatchObject({
+      status: "found",
+    });
+
+    await expect(lookUp(asked, { area: "Math", what: "subjectProgress" })).resolves.toMatchObject({
+      subjects: [{ lessonsStudied: 1, openMistakes: 1 }],
     });
   });
 
@@ -478,7 +510,7 @@ describe(lookUpTutorData, () => {
   });
 
   it("tells the lessons a test skipped apart from the ones the learner finished", async () => {
-    const { goal, library } = await plannedLearner();
+    const { goal, library } = await plannedLearner(true);
     const [first, second] = library.lessons;
 
     await prisma.planItem.updateMany({
@@ -489,8 +521,19 @@ describe(lookUpTutorData, () => {
     const asked = await answering(goal.id);
 
     await expect(lookUp(asked, { area: "Math", what: "subjectProgress" })).resolves.toMatchObject({
-      subjects: [{ lessonsDone: 2, lessonsTestedOut: 2, lessonsTotal: 3 }],
+      subjects: [
+        {
+          chapters: [{ lessonsStudied: 0, lessonsTestedOut: 2, lessonsTotal: 3 }],
+          lessonsStudied: 0,
+          lessonsTestedOut: 2,
+          lessonsTotal: 3,
+        },
+      ],
     });
+
+    await expect(
+      lookUp(asked, { query: first?.title ?? "", what: "lesson" }),
+    ).resolves.toMatchObject({ lessons: [{ studied: false, testedOut: true }] });
   });
 });
 

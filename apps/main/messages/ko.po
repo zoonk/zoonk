@@ -553,9 +553,9 @@ msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "짝꿍이 질문에 답하고 계획을 조정해 줘요."
 
 #: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "xQ7ze5"
-msgid "A certificate for every course level, language level and plan you finish."
-msgstr "코스 레벨, 언어 레벨, 계획을 마칠 때마다 인증서를 받아요."
+msgctxt "tO3eyd"
+msgid "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied."
+msgstr "레벨이나 계획을 완료하고 필수 챌린지를 통과하면 인증서를 받을 수 있어요. 레슨의 절반 이상은 학습해야 해요. 테스트로 건너뛴 레슨은 학습한 것으로 인정되지 않아요."
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"

@@ -131,6 +131,7 @@ const subjectScopeSnapshotSchema = z.object({
   chapters: z.array(
     z.object({
       lessonsDone: z.number(),
+      lessonsKnown: z.number().optional(),
       lessonsTotal: z.number(),
       state: z.string(),
       title: z.string(),

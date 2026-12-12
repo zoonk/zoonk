@@ -107,10 +107,16 @@ async function renamePlans(
         });
       }
 
-      const settings = renameSettingNames(
-        renameSettingNames(plan.settings, names.areas),
-        listSettledAreaNames({ after: graph, before: renamed }),
-      );
+      const settled = listSettledAreaNames({ after: graph, before: renamed });
+      const settings = renameSettingNames(renameSettingNames(plan.settings, names.areas), settled);
+      const areas = new Map([...names.areas, ...settled]);
+
+      await tx.$executeRaw`
+        UPDATE plan_items AS item
+        SET facts = jsonb_set(item.facts, '{subject,area}', to_jsonb(renamed.name)), updated_at = now()
+        FROM unnest(${[...areas.keys()]}::text[], ${[...areas.values()].map((name) => settled.get(name) ?? name)}::text[]) AS renamed(old, name)
+        WHERE item.plan_id = ${plan.id}::uuid AND item.facts #>> '{subject,area}' = renamed.old
+      `;
 
       if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
         // A new version retires the Undo of the change before, whose snapshot keeps the old names.
