@@ -13,7 +13,7 @@ const MAX_DRILL_GROUPS = 10;
 
 type DrillFormat = Extract<ItemFormat, "multipleChoice" | "trueFalse" | "typed">;
 
-const STYLE_BY_FORMAT = { multipleChoice: "fgv", trueFalse: "cebraspe", typed: "generic" } as const;
+const STYLE_BY_FORMAT = { multipleChoice: "fgv", trueFalse: "cebraspe", typed: "typed" } as const;
 
 export type FlaggedDrillGroup = {
   article: StatuteArticleText;

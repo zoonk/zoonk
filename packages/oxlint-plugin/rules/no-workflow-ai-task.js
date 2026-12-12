@@ -2,6 +2,17 @@ import { defineRule } from "@oxlint/plugins";
 
 const TASKS = "@zoonk/ai/tasks/";
 
+function isGenerationModule(source) {
+  return (
+    source.startsWith(TASKS) ||
+    source.startsWith("@zoonk/ai/evaluate/") ||
+    source === "@zoonk/ai/direct-providers" ||
+    source === "@zoonk/ai/gateway" ||
+    source.startsWith("@ai-sdk/") ||
+    source === "ai"
+  );
+}
+
 // These run in workflow code between steps. None calls a model.
 const WORKFLOW_HELPERS = new Set([
   "audio/judge-clip:PRONUNCIATION_LISTENS",
@@ -22,7 +33,10 @@ function isAllowed(specifier, source) {
     return true;
   }
 
-  if (specifier.type !== "ImportSpecifier" && specifier.type !== "ExportSpecifier") {
+  if (
+    !source.startsWith(TASKS) ||
+    (specifier.type !== "ImportSpecifier" && specifier.type !== "ExportSpecifier")
+  ) {
     return false;
   }
 
@@ -40,7 +54,7 @@ export default defineRule({
           ? sourceNode.quasis[0]?.value.cooked
           : sourceNode?.value;
 
-      if (typeof source !== "string" || !source.startsWith(TASKS) || isType(node)) {
+      if (typeof source !== "string" || !isGenerationModule(source) || isType(node)) {
         return;
       }
 
