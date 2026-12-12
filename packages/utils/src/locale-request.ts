@@ -58,7 +58,8 @@ function getLocaleFromHeaders(acceptLanguage: string | null): SupportedLocale {
   }
 
   const negotiator = new Negotiator({ headers: { "accept-language": acceptLanguage } });
-  const languages = negotiator.languages();
+  // "*" accepts any language, which is no preference, and the matcher refuses it as a tag.
+  const languages = negotiator.languages().filter((language) => language !== "*");
 
   try {
     const locale = match(languages, SUPPORTED_LOCALES, DEFAULT_LOCALE);
