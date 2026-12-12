@@ -4,6 +4,7 @@ import SwiftUI
 /// `TutorAskButton`.
 struct TutorPanel: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.locale) private var locale
   @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(\.stacksContent) private var isStacked
   @Environment(LearnerSummaryStore.self) private var summary
@@ -49,12 +50,13 @@ struct TutorPanel: View {
       }
 
       if let quote {
-        let question = LessonRichText.typeset(quote.subject)
+        let line = quoteLine(quote)
 
-        quoteLine(question, answer: quote.answer, spoken: false)
+        RichInlineText(line)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-          .accessibilityLabel(quoteLine(question, answer: quote.answer, spoken: true))
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Text(verbatim: line.said))
           .padding(.leading, 10)
           .overlay(alignment: .leading) {
             Rectangle()
@@ -102,33 +104,45 @@ struct TutorPanel: View {
     summary.buddyDisplayName
   }
 
-  private func quoteLine(
-    _ subject: RichInline, answer: LessonTutorQuote.Answer?, spoken: Bool
-  ) -> Text {
-    let question = subject.quoted(spoken: spoken, legibility: legibilityWeight)
-    switch answer {
+  private func quoteLine(_ quote: LessonTutorQuote) -> RichInline {
+    func response(_ value: RichInline) -> RichInline {
+      var result = value
+      result.text.foregroundColor = Color(.foreground)
+      result.text.font = TypeStyle.note.weight(.medium).runFont(legibility: legibilityWeight)
+      return result
+    }
+
+    let question = LessonRichText.typeset(quote.subject)
+    let format: LocalizedStringResource
+    let values: [RichInline]
+    switch quote.answer {
     case .checked:
-      return Text("About your answer to “\(question)”", tableName: "Tutor")
+      format = LocalizedStringResource(
+        "About your answer to “\(placeholder: .object)”", table: "Tutor", locale: locale)
+      values = [question]
     case .picked(let text):
-      let picked = LessonRichText.typeset(text).quoted(spoken: spoken, legibility: legibilityWeight)
-        .foregroundStyle(Color(.foreground)).fontWeight(.medium)
-      return Text(
-        "You picked \(picked) on “\(question)”", tableName: "Tutor",
+      format = LocalizedStringResource(
+        "You picked \(placeholder: .object) on “\(placeholder: .object)”", table: "Tutor",
+        locale: locale,
         comment: "The learner’s displayed choice followed by the lesson question or prompt.")
+      values = [response(LessonRichText.typeset(text)), question]
     case .written(let text):
-      let written = Text(verbatim: text).foregroundStyle(Color(.foreground)).fontWeight(.medium)
-      return Text(
-        "You wrote \(written) on “\(question)”", tableName: "Tutor",
+      format = LocalizedStringResource(
+        "You wrote \(placeholder: .object) on “\(placeholder: .object)”", table: "Tutor",
+        locale: locale,
         comment:
           "The learner’s displayed typed or spoken answer followed by the lesson question or prompt."
       )
+      values = [response(RichInline(text: AttributedString(text))), question]
     case nil:
-      return Text(
-        "About “\(question)”", tableName: "Tutor",
+      format = LocalizedStringResource(
+        "About “\(placeholder: .object)”", table: "Tutor", locale: locale,
         comment:
           "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen."
       )
+      values = [question]
     }
+    return RichInline(localized: format, inserting: values)
   }
 }
 
