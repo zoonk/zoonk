@@ -579,8 +579,12 @@
     display: block;
   }
 
+  .st-och-body {
+    padding-inline-start: 48px;
+  }
+
   .st-och-lessons {
-    margin: 0 0 0 38px;
+    margin: 0;
 
     & li {
       padding: 4px 0;
@@ -597,7 +601,7 @@
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    margin: 4px 0 8px 38px;
+    margin: 4px 0 8px;
     font-size: 15px;
     font-weight: 500;
 

@@ -19,7 +19,7 @@ const QUALITY = 75;
 const THEMES = ["light", "dark"] as const;
 
 export type Theme = (typeof THEMES)[number];
-export type StillFile = { height: number; src: string; width: number };
+type StillFile = { height: number; src: string; width: number };
 
 /**
  * A plate is one step up from a dark page (the public site's `--st-surface`), so a dark plate

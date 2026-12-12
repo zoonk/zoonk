@@ -12454,6 +12454,7 @@
       "dark": {
         "w368": {
           "height": 872,
+          "planRows": { "following": 401, "lesson": 196, "practice": 346.5, "review": 256.5 },
           "src": "/marketing/stills/plan-career-change/de-dark-w368-3c7f0377.webp",
           "width": 736
         },
@@ -12476,6 +12477,7 @@
       "light": {
         "w368": {
           "height": 872,
+          "planRows": { "following": 401, "lesson": 196, "practice": 346.5, "review": 256.5 },
           "src": "/marketing/stills/plan-career-change/de-light-w368-e12f80eb.webp",
           "width": 736
         },
@@ -12500,6 +12502,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/en-dark-w368-7650522d.webp",
           "width": 736
         },
@@ -12522,6 +12525,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/en-light-w368-f9c31427.webp",
           "width": 736
         },
@@ -12546,6 +12550,7 @@
       "dark": {
         "w368": {
           "height": 872,
+          "planRows": { "following": 401, "lesson": 196, "practice": 346.5, "review": 256.5 },
           "src": "/marketing/stills/plan-career-change/es-dark-w368-9b84440b.webp",
           "width": 736
         },
@@ -12568,6 +12573,7 @@
       "light": {
         "w368": {
           "height": 872,
+          "planRows": { "following": 401, "lesson": 196, "practice": 346.5, "review": 256.5 },
           "src": "/marketing/stills/plan-career-change/es-light-w368-77eef258.webp",
           "width": 736
         },
@@ -12592,6 +12598,7 @@
       "dark": {
         "w368": {
           "height": 872,
+          "planRows": { "following": 401, "lesson": 196, "practice": 346.5, "review": 256.5 },
           "src": "/marketing/stills/plan-career-change/fr-dark-w368-7d1b3877.webp",
           "width": 736
         },
@@ -12614,6 +12621,7 @@
       "light": {
         "w368": {
           "height": 872,
+          "planRows": { "following": 401, "lesson": 196, "practice": 346.5, "review": 256.5 },
           "src": "/marketing/stills/plan-career-change/fr-light-w368-11f88e9a.webp",
           "width": 736
         },
@@ -12638,6 +12646,7 @@
       "dark": {
         "w368": {
           "height": 832,
+          "planRows": { "following": 391, "lesson": 196, "practice": 346.5, "review": 256.5 },
           "src": "/marketing/stills/plan-career-change/it-dark-w368-35bd29d2.webp",
           "width": 736
         },
@@ -12660,6 +12669,7 @@
       "light": {
         "w368": {
           "height": 832,
+          "planRows": { "following": 391, "lesson": 196, "practice": 346.5, "review": 256.5 },
           "src": "/marketing/stills/plan-career-change/it-light-w368-ca8a8d1d.webp",
           "width": 736
         },
@@ -12684,6 +12694,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/ja-dark-w368-c1a97baf.webp",
           "width": 736
         },
@@ -12706,6 +12717,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/ja-light-w368-95a2f29f.webp",
           "width": 736
         },
@@ -12730,6 +12742,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/ko-dark-w368-ee29f5a6.webp",
           "width": 736
         },
@@ -12752,6 +12765,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/ko-light-w368-89cdd313.webp",
           "width": 736
         },
@@ -12776,6 +12790,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/pl-dark-w368-57fa3bbe.webp",
           "width": 736
         },
@@ -12798,6 +12813,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/pl-light-w368-04c66220.webp",
           "width": 736
         },
@@ -12822,6 +12838,7 @@
       "dark": {
         "w368": {
           "height": 872,
+          "planRows": { "following": 411, "lesson": 216, "practice": 366.5, "review": 276.5 },
           "src": "/marketing/stills/plan-career-change/pt-dark-w368-cc303c7b.webp",
           "width": 736
         },
@@ -12844,6 +12861,7 @@
       "light": {
         "w368": {
           "height": 872,
+          "planRows": { "following": 411, "lesson": 216, "practice": 366.5, "review": 276.5 },
           "src": "/marketing/stills/plan-career-change/pt-light-w368-2f922b85.webp",
           "width": 736
         },
@@ -12868,6 +12886,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/tr-dark-w368-301ae063.webp",
           "width": 736
         },
@@ -12890,6 +12909,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-career-change/tr-light-w368-4050258e.webp",
           "width": 736
         },
@@ -13640,6 +13660,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/de-dark-w368-9edf59c0.webp",
           "width": 736
         },
@@ -13672,6 +13693,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/de-light-w368-bd1bc71f.webp",
           "width": 736
         },
@@ -13706,6 +13728,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/en-dark-w368-208b715a.webp",
           "width": 736
         },
@@ -13738,6 +13761,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/en-light-w368-fe7ee23b.webp",
           "width": 736
         },
@@ -13772,6 +13796,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/es-dark-w368-2e230f9e.webp",
           "width": 736
         },
@@ -13804,6 +13829,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/es-light-w368-90f0decc.webp",
           "width": 736
         },
@@ -13838,6 +13864,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/fr-dark-w368-433bf0b3.webp",
           "width": 736
         },
@@ -13870,6 +13897,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/fr-light-w368-f9896524.webp",
           "width": 736
         },
@@ -13904,6 +13932,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/it-dark-w368-ab995bee.webp",
           "width": 736
         },
@@ -13936,6 +13965,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/it-light-w368-299b3f5a.webp",
           "width": 736
         },
@@ -13970,6 +14000,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/ja-dark-w368-88af7be5.webp",
           "width": 736
         },
@@ -14002,6 +14033,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/ja-light-w368-ab3179f6.webp",
           "width": 736
         },
@@ -14036,6 +14068,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/ko-dark-w368-4b7656df.webp",
           "width": 736
         },
@@ -14068,6 +14101,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/ko-light-w368-d2d3aa67.webp",
           "width": 736
         },
@@ -14102,6 +14136,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/pl-dark-w368-55056c02.webp",
           "width": 736
         },
@@ -14134,6 +14169,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/pl-light-w368-459cd164.webp",
           "width": 736
         },
@@ -14168,6 +14204,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/pt-dark-w368-ea8fa6ff.webp",
           "width": 736
         },
@@ -14200,6 +14237,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/pt-light-w368-ef610434.webp",
           "width": 736
         },
@@ -14234,6 +14272,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/tr-dark-w368-1fb84030.webp",
           "width": 736
         },
@@ -14266,6 +14305,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-exam-0/tr-light-w368-91091995.webp",
           "width": 736
         },
@@ -15026,6 +15066,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/de-dark-w368-55289659.webp",
           "width": 736
         },
@@ -15043,6 +15084,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/de-light-w368-70b582bb.webp",
           "width": 736
         },
@@ -15062,6 +15104,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/en-dark-w368-8b6f03d5.webp",
           "width": 736
         },
@@ -15079,6 +15122,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/en-light-w368-894b903e.webp",
           "width": 736
         },
@@ -15098,6 +15142,7 @@
       "dark": {
         "w368": {
           "height": 824,
+          "planRows": { "following": 377, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/es-dark-w368-8a1f617e.webp",
           "width": 736
         },
@@ -15115,6 +15160,7 @@
       "light": {
         "w368": {
           "height": 824,
+          "planRows": { "following": 377, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/es-light-w368-d5c12393.webp",
           "width": 736
         },
@@ -15134,6 +15180,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/fr-dark-w368-429807bc.webp",
           "width": 736
         },
@@ -15151,6 +15198,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/fr-light-w368-286f4bad.webp",
           "width": 736
         },
@@ -15170,6 +15218,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/it-dark-w368-4ad53130.webp",
           "width": 736
         },
@@ -15187,6 +15236,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/it-light-w368-83578be2.webp",
           "width": 736
         },
@@ -15206,6 +15256,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/ja-dark-w368-d9f1b240.webp",
           "width": 736
         },
@@ -15223,6 +15274,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/ja-light-w368-781b9478.webp",
           "width": 736
         },
@@ -15242,6 +15294,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/ko-dark-w368-d74ab20b.webp",
           "width": 736
         },
@@ -15259,6 +15312,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/ko-light-w368-9dc9f1e8.webp",
           "width": 736
         },
@@ -15278,6 +15332,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/pl-dark-w368-02914571.webp",
           "width": 736
         },
@@ -15295,6 +15350,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/pl-light-w368-3f0df50d.webp",
           "width": 736
         },
@@ -15314,6 +15370,7 @@
       "dark": {
         "w368": {
           "height": 824,
+          "planRows": { "following": 377, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/pt-dark-w368-b778431c.webp",
           "width": 736
         },
@@ -15331,6 +15388,7 @@
       "light": {
         "w368": {
           "height": 824,
+          "planRows": { "following": 377, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/pt-light-w368-5e7109a6.webp",
           "width": 736
         },
@@ -15350,6 +15408,7 @@
       "dark": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/tr-dark-w368-abf3f46f.webp",
           "width": 736
         },
@@ -15367,6 +15426,7 @@
       "light": {
         "w368": {
           "height": 784,
+          "planRows": { "following": 367, "lesson": 184, "practice": 322.5, "review": 232.5 },
           "src": "/marketing/stills/plan-language-learning/tr-light-w368-838bea3c.webp",
           "width": 736
         },

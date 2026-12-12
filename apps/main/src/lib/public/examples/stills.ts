@@ -7,7 +7,12 @@ import manifest from "./stills.json";
  * `w470x400` when cut, from `getPlateCrop`). Content only: the frame and the stage are drawn by
  * the page.
  */
-export type StillFile = { height: number; src: string; width: number };
+export type StillFile = {
+  height: number;
+  planRows?: { following: number; lesson: number; practice: number; review: number };
+  src: string;
+  width: number;
+};
 type StillCrop = `w${number}` | `w${number}x${number}`;
 
 type StillShots = {

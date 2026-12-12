@@ -190,6 +190,8 @@
 .st-nav-word {
   display: inline-flex;
   align-items: center;
+  margin-inline: -4px;
+  padding-inline: 4px;
   height: max(40px, var(--control-height));
   border-radius: 8px;
   outline: none;
@@ -697,6 +699,10 @@
       display: inline-block;
       max-width: 100%;
       white-space: normal;
+
+      &:lang(ja) {
+        display: inline;
+      }
     }
   }
 }
@@ -905,6 +911,11 @@
     padding: 0 8px 12px;
     font-size: 24px;
     line-height: 32px;
+  }
+
+  .st-bar-label {
+    white-space: normal;
+    text-wrap: balance;
   }
 
   .st-bar-words {
@@ -1333,14 +1344,14 @@
 /* Feature rows: a feature's name and its line, joined by hairlines. */
 .st-links {
   margin-top: 40px;
-  display: flex;
-  flex-direction: column;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: max-content;
+  overflow: clip;
 
-  /*
-   * A name and its line share the row when both fit whole; when they don't, the line wraps under
-   * the name and starts where the name does. The name's margin pushes a line that fits to the end.
-   */
+  /* The grid track measures the widest complete row. Only its empty end may extend past the list. */
   & a {
+    min-width: 100cqw;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1360,10 +1371,16 @@
     }
 
     & b {
+      max-width: 100cqw;
       margin-inline-end: auto;
     }
 
     & span {
+      /* If the track is wider than the list, give every description its own full line. */
+      --excess: max(0px, 100% - 100cqw);
+      margin-inline-end: var(--excess);
+      min-width: calc(sign(var(--excess)) * 100cqw);
+      max-width: 100cqw;
       color: var(--st-muted);
       font-weight: 400;
       text-wrap: pretty;
@@ -1382,6 +1399,10 @@
 
     & a span {
       font-size: 15px;
+    }
+
+    &[data-stacked] {
+      grid-template-columns: 100%;
     }
 
     &[data-stacked] a {
@@ -1418,10 +1439,7 @@
 .st-said {
   align-self: flex-start;
   max-width: 100%;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  padding: 0 20px;
+  padding: 16px 20px;
   border-radius: 16px;
   background: var(--st-surface);
   box-shadow: var(--st-plate);
@@ -1432,7 +1450,6 @@
   & span {
     font-weight: 600;
     margin-right: 6px;
-    white-space: nowrap;
   }
 }
 
@@ -1956,6 +1973,14 @@
 .st-close {
   padding: 144px 0 128px;
   text-align: var(--st-align);
+
+  @media (width >= 64rem) {
+    & .st-display {
+      max-width: calc(100% - 256px);
+      margin-inline: auto;
+      text-wrap: balance;
+    }
+  }
 
   & .st-note {
     margin-top: 20px;

@@ -25,7 +25,14 @@ const MANIFEST = join(MAIN, "src/lib/public/examples/stills.json");
 
 const AT_ONCE = 6;
 
-const stillFileSchema = z.object({ height: z.number(), src: z.string(), width: z.number() });
+const stillFileSchema = z.object({
+  height: z.number(),
+  planRows: z
+    .object({ following: z.number(), lesson: z.number(), practice: z.number(), review: z.number() })
+    .optional(),
+  src: z.string(),
+  width: z.number(),
+});
 /** A plate's capture is named by its size (`w470`, or `w470x400` when cut). */
 const cropsSchema = z.record(z.string(), stillFileSchema);
 const shotsSchema = z.object({ dark: cropsSchema, light: cropsSchema });

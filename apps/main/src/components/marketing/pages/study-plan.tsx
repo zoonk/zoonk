@@ -1,13 +1,14 @@
+import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type PlateName } from "@/lib/public/plate-stills";
 import { getExtracted } from "next-intl/server";
 import { ExampleTabs } from "../example-tabs";
 import { FEATURE_FORM_ID, type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Stage } from "../feature-stage";
+import { IdeaPlate, Stage, stagePicture } from "../feature-stage";
 import { b } from "../feature-words";
 import { em } from "../index-hero";
 import { getFeatureNames, getSolutionNames } from "../marketing-names";
-import { Plate, Said, Scene, Stem } from "../site-pieces";
+import { Plate, Said } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
 const EXAMPLES = [
@@ -17,20 +18,31 @@ const EXAMPLES = [
 ] as const satisfies readonly { plate: PlateName; slug: string }[];
 
 export async function getStudyPlanPage(): Promise<FeaturePageContent> {
-  const [t, goals, solutions, names, freeQuestion] = await Promise.all([
+  const [t, goals, solutions, names, freeQuestion, locale] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getSolutionNames(),
     getFeatureNames(),
     getFreeQuestion(),
+    getAppLocale(),
   ]);
 
-  const notes = [
-    { at: 0.5, side: "left", text: t("The next lesson, ready to start") },
-    { at: 0.6, side: "right", text: t("A review mixed in") },
-    { at: 0.76, side: "left", text: t("Practice on what you learned") },
-    { at: 0.86, side: "right", text: t("What comes after") },
-  ] as const;
+  function notesFor(name: PlateName) {
+    const { height, inset, planRows: rows } = stagePicture({ locale, name });
+
+    if (!rows) {
+      throw new Error(`Missing study plan row positions for ${locale}/${name}`);
+    }
+
+    const at = (y: number) => (inset + y) / height;
+
+    return [
+      { at: at(rows.lesson), side: "left", text: t("The next lesson, ready to start") },
+      { at: at(rows.review), side: "right", text: t("A review mixed in") },
+      { at: at(rows.practice), side: "left", text: t("Practice on what you learned") },
+      { at: at(rows.following), side: "right", text: t("What comes after") },
+    ] as const;
+  }
 
   return {
     closing: goals["career-change"],
@@ -55,10 +67,11 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
         }))}
       >
         {EXAMPLES.map(({ plate, slug }) => (
-          <Stage key={slug} notes={notes} solo>
-            <Scene>
+          <div key={slug}>
+            <div className="st-asked">
               <Said lead={t("I want to")} words={goals[slug]} />
-              <Stem center />
+            </div>
+            <Stage notes={notesFor(plate)} solo>
               <Plate
                 alt={t({
                   description:
@@ -69,8 +82,8 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
                 })}
                 name={plate}
               />
-            </Scene>
-          </Stage>
+            </Stage>
+          </div>
         ))}
       </ExampleTabs>
     ),
