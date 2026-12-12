@@ -60,6 +60,7 @@ export type SyllabusInput = {
   /** The plan's lessons in plan order. */
   items: readonly SyllabusItem[];
   notice: {
+    excluded?: readonly { name: string; shortName?: string | null }[];
     courseWeights: SyllabusView["courseWeights"];
     /** Read from the learner's own material (a class test's slides or notes), not a notice. */
     fromMaterial: boolean;

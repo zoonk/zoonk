@@ -9,7 +9,7 @@ import {
 } from "../_components/suggestion";
 import { SuggestionChoices } from "../_components/suggestion-choices";
 import { useChoiceLeftOutLine } from "../_utils/use-choice-left-out";
-import { ExamChoicePicks } from "./exam-choice-picks";
+import { ExamChoicePicks, UnavailableChoice } from "./exam-choice-picks";
 
 /** The question an exam choice asks, on the Plan and on Today alike. */
 export function useExamChoiceQuestion() {
@@ -36,6 +36,7 @@ export function ExamChoiceAnswers({
 
   return (
     <>
+      <UnavailableChoice choice={choice} />
       <SuggestionDescription>{leftOutLine}</SuggestionDescription>
 
       {choice.take > 1 ? (

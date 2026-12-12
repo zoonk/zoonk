@@ -31,6 +31,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.layoutEnd
+import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusCourseWeights
 import com.zoonk.api.models.PathSyllabusSubject
@@ -46,8 +47,11 @@ fun PlanSyllabusSection(
     syllabus: PathSyllabus,
     onOpenSubject: (String) -> Unit,
     modifier: Modifier = Modifier,
+    choices: List<ExamChoice> = emptyList(),
 ) {
-    val groups = groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES)
+    val pending = choices.filter { it.subjects.isEmpty() && it.section != null }.groupBy { it.section }
+    val groups =
+        groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES, pending = pending.keys.filterNotNull())
     val exam = syllabus.isExam
     val extraLabel = optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
 
@@ -81,6 +85,19 @@ fun PlanSyllabusSection(
                         module = !exam,
                         onClick = { onOpenSubject(subject.key) },
                     )
+                }
+                pending[group.name].orEmpty().forEach { choice ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = PAGE_PADDING, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(choice.group, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.plan_exam_choice_not_set),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
 

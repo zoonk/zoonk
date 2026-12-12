@@ -1213,6 +1213,7 @@ private struct ExamChoiceQuestion: View {
             fixedPick: $0.fixedPick, name: $0.name, shortName: $0.shortName)
         }
 
+        UnavailableChoice(names: choice.unavailable)
         if choice.take > 1 {
           Section {
             ExamPickLimit(take: choice.take)

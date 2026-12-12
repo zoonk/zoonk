@@ -109,7 +109,7 @@ fun ExamChoicePicks(
         Button(busy = saving, onClick = onClick, enabled = canSave, size = ButtonSize.Large) { Text(stringResource(R.string.plan_save)) }
     },
 ) {
-    var draft by rememberSaveable(choice.subjects) { mutableStateOf(choice.subjects) }
+    var draft by rememberSaveable(choice.group, choice.options, choice.subjects) { mutableStateOf(choice.subjects) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ExamOptionChecks(choice, draft, onChange = { draft = it }, readOnly = !enabled || saving)
@@ -233,7 +233,19 @@ fun ExamPickLimit(take: Long) {
 }
 
 @Composable
+fun UnavailableChoice(choice: ExamChoice) {
+    choice.unavailable?.takeIf { it.isNotEmpty() }?.let { names ->
+        Text(
+            text = "${joinList(names)} · ${stringResource(R.string.savedlessons_no_longer_available)}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
 fun ExamChoiceDescription(choice: ExamChoice) {
+    UnavailableChoice(choice)
     SuggestionDescription(
         if (choice.take > 1) {
             stringResource(R.string.exam_choice_left_out_several, choice.take)

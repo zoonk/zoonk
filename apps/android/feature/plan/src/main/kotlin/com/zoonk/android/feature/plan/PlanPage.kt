@@ -447,7 +447,12 @@ internal fun PlanContent(
                                 item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
                             }
                             item(key = "structure", contentType = "structure") {
-                                PlanSyllabusSection(structure, onOpenSubject = links::subject, modifier = Modifier.bleed(LIST_ITEM_INSET))
+                                PlanSyllabusSection(
+                                    structure,
+                                    onOpenSubject = links::subject,
+                                    choices = page.plan.examChoices,
+                                    modifier = Modifier.bleed(LIST_ITEM_INSET),
+                                )
                             }
                         } else {
                             if (!page.plan.pendingRedos.isNullOrEmpty()) {

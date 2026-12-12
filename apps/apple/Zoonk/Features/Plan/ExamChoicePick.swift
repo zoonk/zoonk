@@ -170,3 +170,42 @@ struct ExamOptionChecks: View {
       )
   }
 }
+
+struct UnavailableChoice: View {
+  let names: [String]?
+
+  var body: some View {
+    if let names, !names.isEmpty {
+      let list = names.formatted(.list(type: .and))
+      let unavailable = String(localized: "No longer available", table: "SavedLessons")
+      Text(verbatim: "\(list) · \(unavailable)")
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+    }
+  }
+}
+
+struct ExamChoiceAnswers: View {
+  let options: [GoalPlan.ExamChoice.Option]
+  let take: Int
+  let unavailable: [String]?
+  @Binding var draft: [String]
+  let choose: ([String]) -> Void
+
+  var body: some View {
+    UnavailableChoice(names: unavailable)
+    if take > 1 {
+      DividedRows {
+        ExamOptionChecks(options: options, take: take, picked: $draft)
+      }
+    } else {
+      VStack(spacing: 8) {
+        ForEach(options, id: \.self) { option in
+          Button(option.shortName ?? option.name) { choose([option.name]) }
+            .buttonStyle(.outline)
+            .buttonSizing(.flexible)
+        }
+      }
+    }
+  }
+}

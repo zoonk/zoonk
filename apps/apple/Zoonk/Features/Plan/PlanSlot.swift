@@ -390,49 +390,32 @@ struct PlanSuggestionSection: View {
   @ViewBuilder
   private func slot(_ item: PlanSlotItem) -> some View {
     switch item {
-    case .choice(let choice) where choice.take > 1:
-      PlanSlotCard(
-        title: Text.examChoiceQuestion(group: choice.group, take: choice.take),
-        description: Text.examChoiceDescription(take: choice.take)
-      ) {
-        DividedRows {
-          ExamOptionChecks(
-            options: choice.options, take: choice.take,
-            picked: Binding(
-              get: { draft(choice) },
-              set: { names in
-                store.setSuggestionState(store.suggestionKey(goalId: context.goal.id)) {
-                  $0.choiceDrafts[choice.group] = names
-                }
-              }))
-        }
-      } actions: {
-        Button {
-          choose(draft(choice), in: choice, item: item)
-        } label: {
-          Text(
-            "Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
-        }
-        .mainActionUnlessBarHoldsOne()
-        .disabled(draft(choice).isEmpty)
-      }
     case .choice(let choice):
       PlanSlotCard(
         title: Text.examChoiceQuestion(group: choice.group, take: choice.take),
         description: Text.examChoiceDescription(take: choice.take)
       ) {
-        // Equal picks: one under the other in their order, none drawn as the main answer.
-        VStack(spacing: 8) {
-          ForEach(choice.options, id: \.self) { option in
-            Button(option.shortName ?? option.name) {
-              choose([option.name], in: choice, item: item)
-            }
-            .buttonStyle(.outline)
-            .buttonSizing(.flexible)
-          }
-        }
+        ExamChoiceAnswers(
+          options: choice.options, take: choice.take, unavailable: choice.unavailable,
+          draft: Binding(
+            get: { draft(choice) },
+            set: { names in
+              store.setSuggestionState(store.suggestionKey(goalId: context.goal.id)) {
+                $0.choiceDrafts[choice.group] = names
+              }
+            })
+        ) { choose($0, in: choice, item: item) }
       } actions: {
-        EmptyView()
+        if choice.take > 1 {
+          Button {
+            choose(draft(choice), in: choice, item: item)
+          } label: {
+            Text(
+              "Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
+          }
+          .mainActionUnlessBarHoldsOne()
+          .disabled(draft(choice).isEmpty)
+        }
       }
     case .courseComplete:
       PlanSlotCard(title: completeTitle, description: nil) {

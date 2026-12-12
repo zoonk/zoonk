@@ -19,10 +19,29 @@ final class PlanSubjectsRenderTests: XCTestCase {
     for exam in [true, false] {
       let syllabus = try Self.syllabus(exam: exam)
 
+      let choice = GoalPlan.ExamChoice(
+        group: "Subject modules",
+        options: ["Economics", "History", "Law", "Premedicine"].map {
+          .init(fixedPick: $0 == "Premedicine" ? [$0] : nil, name: $0, shortName: nil)
+        },
+        section: "Day 1", subjects: [], take: 2)
       for width in [390.0, 820.0] {
         let window = try show(
           ZoonkList {
-            PlanSyllabusSection(goalKind: exam ? .exam : .learn, syllabus: syllabus)
+            if exam {
+              PlanSlotCard(
+                title: Text.examChoiceQuestion(group: choice.group, take: choice.take),
+                description: Text.examChoiceDescription(take: choice.take)
+              ) {
+                ExamChoiceAnswers(
+                  options: choice.options, take: choice.take, unavailable: nil, draft: .constant([])
+                ) { _ in }
+              } actions: {
+                Button("Save") {}.disabled(true)
+              }
+            }
+            PlanSyllabusSection(
+              goalKind: exam ? .exam : .learn, syllabus: syllabus, choices: exam ? [choice] : [])
           }
           .environment(AppRouter())
           .zoonkStyles())

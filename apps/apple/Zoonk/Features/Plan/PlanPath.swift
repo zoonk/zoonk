@@ -549,15 +549,17 @@ struct PlanSyllabusSection: View {
 
   let goalKind: LearnerGoal.Kind
   let syllabus: GoalSyllabus
+  var choices: [GoalPlan.ExamChoice] = []
 
   var body: some View {
+    let pending = choices.filter { $0.subjects.isEmpty && $0.section != nil }
     let isExam = goalKind == .exam
 
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)
 
       // Main's groups: the notice's in its order, then the optional study.
-      ForEach(syllabus.subjectGroups) { group in
+      ForEach(syllabus.subjectGroups(pending: pending.compactMap(\.section))) { group in
         if group.extra {
           SectionLabel(Text(syllabus.extraLabel))
             .listRowSeparator(.hidden)
@@ -571,6 +573,14 @@ struct PlanSyllabusSection: View {
             SyllabusSubjectRow(
               subject: subject, isExam: isExam, sharedExams: syllabus.sharedExams(of: subject),
               width: $rowWidth)
+          }
+        }
+        ForEach(pending.filter { $0.section == group.name }) { choice in
+          LabeledContent {
+            Text("Not set", tableName: "Plan", comment: "An exam choice not made yet")
+              .foregroundStyle(.mutedForeground)
+          } label: {
+            Text(choice.group)
           }
         }
       }

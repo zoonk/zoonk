@@ -10,8 +10,12 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
+  ENGLISH,
+  FOREIGN,
   SOFTWARE,
+  SPANISH,
   SPECIALTY,
+  choiceBlueprintFixture,
   specialtyBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
 import { parsePlanSettings } from "../../plans/path/plan-state";
@@ -66,6 +70,70 @@ describe(toResearchPlanInput, () => {
 });
 
 describe(linkGoalToExamBlueprint, () => {
+  it("keeps an ENEM answer when research links a translated record with different labels", async () => {
+    const user = await userFixture();
+
+    const original = await examBlueprintFixture({
+      language: "en",
+      name: "ENEM",
+      structure: {
+        formats: [],
+        mock: null,
+        rules: [],
+        subjects: ["English", "Spanish"].map((name) => ({
+          choiceGroup: "Foreign language",
+          citation: { passage: "English or Spanish", sourceId: "notice" },
+          name,
+          questions: 5,
+          topics: [],
+          weight: null,
+        })),
+      },
+    });
+
+    const blueprint = await choiceBlueprintFixture();
+
+    const translations = new Map([
+      [FOREIGN, "Foreign language paper"],
+      [ENGLISH, "English language"],
+      [SPANISH, "Spanish language"],
+      ["Inglês", "English"],
+      ["Espanhol", "Spanish"],
+    ]);
+
+    const words = Object.fromEntries(
+      listExamWords(toExamText(blueprint)).map(({ text }) => [
+        text,
+        translations.get(text) ?? text,
+      ]),
+    );
+
+    await prisma.examBlueprintWords.create({
+      data: { examBlueprintId: blueprint.id, language: "en", words },
+    });
+
+    const goal = await goalFixture({
+      details: { answered: ["examChoice"] },
+      examBlueprintId: original.id,
+      kind: "exam",
+      language: "en",
+      userId: user.id,
+    });
+
+    await planFixture({
+      goalId: goal.id,
+      phases: [],
+      settings: { examChoices: [{ group: "Foreign language", subjects: ["English"] }] },
+    });
+
+    await linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: goal.id });
+    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
+    expect(parsePlanSettings(saved.settings).examChoices).toStrictEqual([
+      { group: "Foreign language paper", subjects: ["English language"] },
+    ]);
+  });
+
   it("gives an exam goal the language its exam's notice says it tests, and keeps it without one", async () => {
     const user = await userFixture();
 

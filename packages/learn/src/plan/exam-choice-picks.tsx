@@ -2,8 +2,9 @@
 
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
+import { SuggestionAction, SuggestionActions } from "../_components/suggestion";
 import { CheckList, type Choice } from "../onboarding/choice-list";
 import { toggleExamOption } from "./exam-option-toggle";
 
@@ -11,7 +12,7 @@ type ExamChoicePicksProps = {
   choice: ExamChoiceView;
   onSave: (subjects: string[]) => void;
   pending: boolean;
-  saveSize?: "sm" | "lg";
+  editor?: boolean;
   /** Outline where the page beside it keeps its own filled action. */
   saveVariant?: "default" | "outline";
 };
@@ -20,7 +21,7 @@ function Picks({
   choice,
   onSave,
   pending,
-  saveSize = "sm",
+  editor = false,
   saveVariant = "default",
 }: ExamChoicePicksProps) {
   const t = useExtracted();
@@ -29,6 +30,16 @@ function Picks({
   const isSaved =
     draft.length === choice.subjects.length &&
     draft.every((name) => choice.subjects.includes(name));
+
+  const action = {
+    busy: pending,
+    disabled: draft.length === 0 || isSaved,
+    onClick: () =>
+      onSave(
+        choice.options.flatMap((option) => (draft.includes(option.name) ? [option.name] : [])),
+      ),
+    variant: saveVariant,
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -40,21 +51,13 @@ function Picks({
         value={draft}
       />
 
-      <Button
-        busy={pending}
-        className="self-start"
-        disabled={draft.length === 0 || isSaved}
-        focusableWhenDisabled
-        onClick={() =>
-          onSave(
-            choice.options.flatMap((option) => (draft.includes(option.name) ? [option.name] : [])),
-          )
-        }
-        size={saveSize}
-        variant={saveVariant}
-      >
-        {t("Save")}
-      </Button>
+      {editor ? (
+        <Button {...action} className="self-start" focusableWhenDisabled size="lg">
+          {t("Save")}
+        </Button>
+      ) : (
+        <SuggestionActions main={<SuggestionAction {...action}>{t("Save")}</SuggestionAction>} />
+      )}
     </div>
   );
 }
@@ -143,5 +146,23 @@ export function ExamPickLimit({ take }: { take: number }) {
  * on every tick; the draft starts again from the saved pick whenever it changes, as after an undo.
  */
 export function ExamChoicePicks(props: ExamChoicePicksProps) {
-  return <Picks key={props.choice.subjects.join("\n")} {...props} />;
+  return (
+    <Picks
+      key={JSON.stringify([props.choice.group, props.choice.options, props.choice.subjects])}
+      {...props}
+    />
+  );
+}
+
+export function UnavailableChoice({ choice }: { choice: ExamChoiceView }) {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  return choice.unavailable?.length ? (
+    <p className="text-muted-foreground text-sm">
+      {format.list(choice.unavailable, { type: "conjunction" })}
+      {" · "}
+      {t("No longer available")}
+    </p>
+  ) : null;
 }

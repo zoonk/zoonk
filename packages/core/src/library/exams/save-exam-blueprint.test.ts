@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { prisma } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -169,6 +169,107 @@ function subjectNames(blueprint: { structure: unknown }): string[] {
 }
 
 describe(saveExamBlueprint, () => {
+  it("keeps the same ENEM language across a reordered reading with new group and option names", async () => {
+    const source = await sourceFixture({ language: "pt" });
+
+    const input = {
+      identity: identity({ name: `ENEM ${randomUUID()}` }),
+      provenance: PROVENANCE,
+      sourceId: source.id,
+    };
+
+    const original = content({ questions: 5, sourceHash: source.contentHash, sourceId: source.id });
+
+    function reading(choiceGroup: string, options: string[][]) {
+      return {
+        ...original,
+        structure: examStructureSchema.parse({
+          ...original.structure,
+          subjects: options.map(([name, shortName]) => ({
+            choiceGroup,
+            citation: { passage: "Inglês ou Espanhol", sourceId: source.id },
+            name,
+            questions: 5,
+            shortName,
+            topics: [],
+            weight: null,
+          })),
+        }),
+      };
+    }
+
+    const { blueprint } = await saveExamBlueprint({
+      ...input,
+      content: reading("Língua estrangeira", [
+        ["Inglês", "Inglês"],
+        ["Espanhol", "Espanhol"],
+      ]),
+    });
+
+    const user = await userFixture();
+
+    const goal = await goalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      language: "pt",
+      userId: user.id,
+    });
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      phases: [],
+      settings: { examChoices: [{ group: "Língua estrangeira", subjects: ["Inglês"] }] },
+    });
+
+    const reader = await userFixture();
+
+    const english = await goalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      language: "en",
+      userId: reader.id,
+    });
+
+    const translated = await planFixture({
+      goalId: english.id,
+      phases: [],
+      settings: { examChoices: [{ group: "Foreign language", subjects: ["English"] }] },
+    });
+
+    await prisma.examBlueprintWords.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        language: "en",
+        registered: false,
+        words: {
+          Idioma: "Language",
+          Inglês: "English",
+          "Língua Inglesa": "English paper",
+          "Língua estrangeira": "Foreign language",
+        },
+      },
+    });
+
+    await saveExamBlueprint({
+      ...input,
+      content: reading("Idioma", [
+        ["Língua Espanhola", "Espanhol"],
+        ["Língua Inglesa", "Inglês"],
+      ]),
+      reread: true,
+    });
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: { examChoices: [{ group: "Idioma", subjects: ["Língua Inglesa"] }] },
+    });
+
+    await expect(
+      prisma.plan.findUniqueOrThrow({ where: { id: translated.id } }),
+    ).resolves.toMatchObject({
+      settings: { examChoices: [{ group: "Language", subjects: ["English paper"] }] },
+    });
+  });
+
   it("creates the canonical blueprint with the dates freshness reads", async () => {
     const source = await sourceFixture({ language: "pt" });
     const examIdentity = identity();

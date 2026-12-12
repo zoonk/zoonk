@@ -5,7 +5,7 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PageSectionTitle } from "../../_components/page";
-import { ExamOptionChecks, ExamPickLimit } from "../../plan/exam-choice-picks";
+import { ExamOptionChecks, ExamPickLimit, UnavailableChoice } from "../../plan/exam-choice-picks";
 import { ChoiceList } from "../choice-list";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
@@ -70,6 +70,7 @@ export function ExamChoiceStep({
         return (
           <section className="flex flex-col gap-1" key={choice.group}>
             <PageSectionTitle>{choice.group}</PageSectionTitle>
+            <UnavailableChoice choice={choice} />
 
             {choice.take > 1 ? (
               <>

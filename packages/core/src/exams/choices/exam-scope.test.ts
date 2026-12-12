@@ -10,6 +10,7 @@ import {
   MATH_II_B_C,
   MATH_I_A,
 } from "./_test-utils/choice-blueprint";
+import { listExamChoiceViews } from "./exam-choice-views";
 import { scopeExamStructure } from "./exam-scope";
 
 const structure = examStructureSchema.parse(COMMON_TEST_STRUCTURE);
@@ -224,9 +225,28 @@ describe(scopeExamStructure, () => {
     ]);
   });
 
-  it("keeps the whole exam when the learner names no subject of it", () => {
+  it("keeps the whole exam only when the learner did not limit their preparation", () => {
     expect(scope([])).toBe(structure);
-    expect(scope(["地学"])).toBe(structure);
+    expect(scope(["地学"])).toMatchObject({ mock: null, subjects: [] });
+  });
+
+  it("asks again for an unmatched paper without adding other subjects to a partial match", () => {
+    const exam = examStructureSchema.parse({
+      ...COMMON_TEST_STRUCTURE,
+      subjects: ["Физика", "Математика", "Русский язык"].map((name) => ({
+        ...science(name),
+        shortName: null,
+      })),
+    });
+
+    const picks = { examChoices: [], examSubjects: ["Physics", "Математика"] };
+
+    expect(names(scope(["Physics"], exam))).toStrictEqual([]);
+    expect(names(scope(picks.examSubjects, exam))).toStrictEqual(["Математика"]);
+
+    expect(listExamChoiceViews({ picks, structure: exam })).toMatchObject([
+      { group: "Physics", required: true, subjects: [], unavailable: ["Physics"] },
+    ]);
   });
 
   it("keeps the options of a choice the learner names as a whole", () => {
