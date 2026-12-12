@@ -1,3 +1,4 @@
+// Scalar's default theme is below AA contrast (https://github.com/scalar/scalar/issues/11512).
 const MIN_CONTRAST_COLORS = `
 :root .light-mode {
   --scalar-color-2: #5e5e5e;

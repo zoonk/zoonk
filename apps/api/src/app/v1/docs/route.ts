@@ -4,7 +4,7 @@ import { REFERENCE_CSS } from "./reference-css";
 // oxlint-disable-next-line new-cap -- Scalar's ApiReference is a factory, not a class.
 const renderReference = ApiReference({
   customCss: REFERENCE_CSS,
-  // Scalar draws an open first tag before the introduction above it, which then pushes it down a screen.
+  // An open first tag jumps a screen down while Scalar loads (https://github.com/scalar/scalar/issues/11513).
   defaultOpenFirstTag: false,
   showDeveloperTools: "never",
   theme: "default",
