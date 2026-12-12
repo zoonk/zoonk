@@ -336,7 +336,7 @@ extension View {
   }
 }
 
-/// A task's main action, which Return presses: its label alone, as main's `TaskMainButton`. While
+/// A task's main action, which Return presses, as on main. While
 /// busy it ignores `isDisabled`: the button that sent the request keeps its look and its focus.
 struct PracticeMainButton: View {
   let title: LocalizedStringResource
@@ -346,7 +346,7 @@ struct PracticeMainButton: View {
 
   var body: some View {
     BusyButton(isBusy: isBusy, action: action) {
-      Text(title)
+      TaskActionLabel(title: title)
     }
     .buttonStyle(.mainAction)
     .disabled(isDisabled && !isBusy)

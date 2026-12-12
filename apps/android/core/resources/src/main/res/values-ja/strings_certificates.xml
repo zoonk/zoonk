@@ -42,7 +42,7 @@
   "certificates_level_complete": "043bc1152f69d1518b8977e962d53b1fe6e9b281559ba8cb658e593a97c74ce3",
   "certificates_level_on_zoonk": "03778862a2554912a2628c550c67fa0a19a278b8a480bae2071ff6abe8f23493",
   "certificates_link_copied": "f46445552ff45def0a289fef0200127a9523517660d3cde5bc96bb595b3bce30",
-  "certificates_link_note": "ef04afd240b01364ea2753df5d20dd2386b8bbeafdebe17a477921c12ae03719",
+  "certificates_link_note": "09cda48d115f4feb84271667dbf3c94622fee56d77d02d8186d7970a395e76d8",
   "certificates_linkedin_credential_id": "9e91cd88c907f1b7445ab6fdb038c503d54853576021eb23cd5efc3ad675c2c0",
   "certificates_linkedin_credential_url": "a9f242fad564281dbc14e14227ea9ea35ba6826edf7dc65e3c0f9e000dddcdeb",
   "certificates_linkedin_description": "30ef33bccd0d8bc50015e006113a513e59046ca88859f0be6b1304da16aa1550",
@@ -71,6 +71,7 @@
   "certificates_print": "b0c4227f3521cb49ab4d36185ffea0247cb3cb3cb822aceb14742f611ed4666e",
   "certificates_recipient_name": "dedc18eff38c5f6d102ddf2470b21582fb0d34ea1e5ace792fb591f2980007f2",
   "certificates_save": "28b88ce6609575f763b5f8dbfe3ef4207939b589e45e0858b4b8f8ecdfc6f053",
+  "certificates_see_full": "5db55429211c2b28d6dcf9858bf2c0797180c91b731c680576ca714323bf8668",
   "certificates_share": "e174d22c06fa98deb257b555ec93c8286f261cb3afd9e8047cb33ff08c9e6927",
   "certificates_title": "33912b1ce8262645256d1c08d7ad232613a7098990ce0192789c2deefcc698d9",
   "certificates_topics_covered": "d20d81c6286d247451cc79f6a8ec27169378ec6a5102fa42c7deec58c1ab7fda",
@@ -97,6 +98,7 @@
     <string name="certificates_gate_title">証明書にはサブスクリプションが必要です</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">証明書を見る</string>
+    <string name="certificates_see_full">証明書を拡大して見る</string>
     <string name="certificates_view_several">証明書を見る</string>
     <!-- On a finished plan's card: issues the course's certificate, which wasn't issued yet. -->
     <string name="certificates_get">証明書を受け取る</string>
@@ -125,7 +127,7 @@
     <!-- Saves the certificate's picture to the phone's Pictures. -->
     <string name="certificates_download">ダウンロード</string>
     <string name="certificates_link_copied">リンクをコピーしました</string>
-    <string name="certificates_link_note">リンクを知っている人なら誰でもこの証明書を見られます。このページは検索結果に表示されません。</string>
+    <string name="certificates_link_note">リンクを知っていれば、誰でもこの証明書を見られます。</string>
     <!-- A short message after the certificate's picture was saved to the phone's Pictures. -->
     <string name="certificates_downloaded">「Pictures」に保存しました</string>
     <string name="certificates_picture_failed">証明書を読み込めませんでした。もう一度試してください。</string>

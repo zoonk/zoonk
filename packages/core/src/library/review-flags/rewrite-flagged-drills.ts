@@ -1,5 +1,8 @@
 import "server-only";
-import { type StatuteDrill } from "@zoonk/ai/tasks/items/statute-drills";
+import {
+  STATUTE_DRILL_OPTION_COUNT,
+  type StatuteDrill,
+} from "@zoonk/ai/tasks/items/statute-drills";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type KeyCheckedItem } from "../items/check-item-keys";
@@ -13,12 +16,10 @@ import { type FlaggedDrillGroup, recordFailedDrillRewrites } from "./flagged-con
 export async function replaceFlaggedDrills({
   drills,
   group,
-  optionCount,
   provenance,
 }: {
   drills: readonly KeyCheckedItem<StatuteDrill>[];
   group: FlaggedDrillGroup;
-  optionCount: number;
   provenance: LibraryProvenance;
 }): Promise<number> {
   const pairs = group.itemIds.flatMap((itemId, index) => {
@@ -29,13 +30,18 @@ export async function replaceFlaggedDrills({
     }
 
     const { reference: _reference, ...written } = drill;
-    const item = repairItem({ item: written, language: group.language, optionCount });
+
+    const item = repairItem({
+      item: written,
+      language: group.language,
+      optionCount: STATUTE_DRILL_OPTION_COUNT,
+    });
 
     const problems = checkItem({
       expectedFormat: group.format,
       item,
       language: group.language,
-      optionCount,
+      optionCount: STATUTE_DRILL_OPTION_COUNT,
     });
 
     return problems.length === 0 ? [{ item, itemId }] : [];

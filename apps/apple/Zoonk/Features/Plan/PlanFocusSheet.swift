@@ -94,7 +94,6 @@ struct PlanFocusSheet: View {
           Section {
             if showsTest, let focusTest = plan.focusTest {
               testRow(focusTest)
-              chooseLine
             }
 
             ForEach(choices) { area in
@@ -207,20 +206,6 @@ struct PlanFocusSheet: View {
     }
     .buttonStyle(CardRowStyle())
     .cardRowInList()
-  }
-
-  /// Main's 20pt under the Focus test and 12pt over the first subject's card.
-  private var chooseLine: some View {
-    Text(
-      "Or choose them yourself", tableName: "Plan",
-      comment: "Above the subjects to focus on, under the Focus test that suggests them"
-    )
-    .typeStyle(.note.weight(.medium))
-    .foregroundStyle(.mutedForeground)
-    .listRowInsets(.top, 16)
-    .listRowInsets(.bottom, 8)
-    .listRowSeparator(.hidden)
-    .layoutSectionText()
   }
 
   private func pick(_ area: GoalPlan.Area, selection: Set<String>) -> some View {

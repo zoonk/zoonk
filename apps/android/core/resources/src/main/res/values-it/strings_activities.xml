@@ -16,7 +16,6 @@
   "activities_chart_rate": "8d94a5a41740fdf74bf5514eca6688d7b40f2e821e93f3e3cec3d766592f7650",
   "activities_chart_span": "c6893f1684024303131c96088d3469467bf7f79c2adc6bf8cca3b4ebd1d82d62",
   "activities_chart_spans": "5b398d2bbb2b525065212ad8200b908a5d4bc50fe148387fae67f11315fd7460",
-  "activities_chart_tap_span": "ba2f2220f49ea95262a8a93f89f884921fa4dbbcde7382c085657dddba3d7a6d",
   "activities_correct_answer": "0b9f3cec4f7af6fba38736136b0fb6121690b29b855436ce9f42acb294284021",
   "activities_dialogue_best_reply": "33351b7636a8b366645a9a4ef705ad130daeeb02df70a20abb14926490769e1f",
   "activities_dialogue_conversation": "f348b6ff27eb0806505c46719a1438ad18c5a6acaedcbab05ccd8ce9c1a234dd",
@@ -90,7 +89,6 @@
     <string name="activities_chart_description">Un grafico a linee di %1$s in funzione di %2$s, da %3$s in corrispondenza di %4$s a %5$s in corrispondenza di %6$s.</string>
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
-    <string name="activities_chart_tap_span">Scegli una parte del grafico per misurarla</string>
     <string name="activities_chart_spans">Parti del grafico da misurare</string>
     <string name="activities_chart_rate">%1$s per %2$s</string>
     <string name="activities_find_error_ai_asked">Qualcuno ha fatto una domanda a un assistente IA</string>

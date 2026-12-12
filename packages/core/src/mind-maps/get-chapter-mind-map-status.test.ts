@@ -2,7 +2,7 @@ import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import { getChapterMindMap } from "./get-chapter-mind-map";
@@ -28,7 +28,16 @@ describe(getChapterMindMapStatus, () => {
     });
 
     const chapterId = chapters[0]!.id;
-    await prisma.chapterMindMap.create({ data: { chapterId, language: "en", status: "running" } });
+    const reader = vi.fn<() => Promise<string | null>>().mockResolvedValue("writing");
+    vi.stubGlobal("zoonkMapRunReader", reader);
+
+    await prisma.chapterMindMap.create({
+      data: { chapterId, language: "en", runId: "writing", status: "running" },
+    });
+
+    await prisma.usageRecord.create({
+      data: { kind: "mindMap", targetId: chapterId, userId: user.id },
+    });
 
     const counts = await countDatabaseStatements(() =>
       getChapterMindMapStatus({ chapterId, goalId: goal.id }),
@@ -51,6 +60,8 @@ describe(getChapterMindMapStatus, () => {
       data: { updatedAt: new Date("2020-01-01T00:00:00Z") },
       where: { chapterId },
     });
+
+    reader.mockResolvedValue(null);
 
     await prisma.followUp.create({
       data: {
@@ -91,6 +102,8 @@ describe(getChapterMindMapStatus, () => {
       data: { contentStatus: "completed" },
       where: { chapters: { some: { chapterId } } },
     });
+
+    vi.stubGlobal("zoonkMapRunReader", async () => (state.stale ? null : "live"));
 
     const row = await prisma.chapterMindMap.create({
       data: {

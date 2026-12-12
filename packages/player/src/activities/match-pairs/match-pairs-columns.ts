@@ -27,7 +27,11 @@ export function arrangeMatchColumns(fields: MatchFields): {
     seededShuffle(rightCards, `right ${attempt} ${seed}`),
   );
 
-  const right = candidates.find((candidate) => !hasAlignedPair(left, candidate)) ?? rightCards;
+  const right =
+    candidates.find((candidate) => !hasAlignedPair(left, candidate)) ??
+    seededShuffle(rightCards, `left ${seed}`).map(
+      (_, index, cards) => cards[(index + 1) % cards.length] ?? _,
+    );
 
   return { left, right };
 }

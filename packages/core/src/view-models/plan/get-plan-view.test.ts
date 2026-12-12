@@ -6,8 +6,11 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
+import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
+import { updatePathGoal } from "../../goals/update-goal";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
+import { getToday } from "../today/get-today";
 import { getPlanTabPathView } from "./get-plan-view";
 
 describe(getPlanTabPathView, () => {
@@ -26,6 +29,55 @@ describe(getPlanTabPathView, () => {
       status: "ready",
       view: { goal: { id: active.goal.id }, plan: { planId: active.plan.id } },
     });
+  });
+
+  it("starts fresh when even the stored selection is archived", async () => {
+    const user = await userFixture();
+    mockAccountSession({ user });
+    const archived = await goalFixture({ status: "archived", userId: user.id });
+    await learningProfileFixture({ activeGoalId: archived.id, userId: user.id });
+
+    await expect(getToday({})).resolves.toMatchObject({ status: "noGoal" });
+    await expect(getPlanTabPathView()).resolves.toStrictEqual({ status: "noGoal" });
+    await expect(getLearnerSummary()).resolves.toMatchObject({ activeGoalId: null, goals: [] });
+  });
+
+  it("keeps a paused goal reachable from Today, Plan and the switcher after archive", async () => {
+    const user = await userFixture();
+    mockAccountSession({ user });
+    const { goal } = await learnerGoalFixture({ phases: [1], userId: user.id });
+    const current = await goalFixture({ userId: user.id });
+    await learningProfileFixture({ activeGoalId: current.id, userId: user.id });
+    await updatePathGoal({ goalId: goal.id, input: { status: "paused" } });
+    await updatePathGoal({ goalId: current.id, input: { status: "archived" } });
+
+    await expect(
+      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+    ).resolves.toMatchObject({ activeGoalId: goal.id });
+
+    // Older profiles lost the selection on archive.
+    await prisma.userLearningProfile.update({
+      data: { activeGoalId: null },
+      where: { userId: user.id },
+    });
+
+    await expect(getToday({})).resolves.toMatchObject({ status: "goalNotActive" });
+
+    await expect(getPlanTabPathView()).resolves.toMatchObject({
+      status: "ready",
+      view: { goal: { id: goal.id } },
+    });
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      activeGoalId: goal.id,
+      goals: [{ id: goal.id, isActive: true, status: "paused" }],
+    });
+
+    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({ activeGoalId: goal.id });
+
+    await expect(
+      updatePathGoal({ goalId: goal.id, input: { status: "active" } }),
+    ).resolves.toMatchObject({ goal: { isActive: true, status: "active" }, status: "updated" });
   });
 
   it("opens the plan and marks the goal ready once its path questions are answered", async () => {

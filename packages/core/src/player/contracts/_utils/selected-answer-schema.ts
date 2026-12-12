@@ -1,8 +1,8 @@
 import { z } from "zod";
+import { MAX_MATCH_COLUMNS_MISTAKES } from "../../../sessions/answer-limits";
 
 const MAX_ANSWER_ITEMS = 50;
 const MAX_ANSWER_TEXT_LENGTH = 500;
-const MAX_MATCH_COLUMNS_MISTAKES = 50;
 
 const answerTextSchema = z.string().max(MAX_ANSWER_TEXT_LENGTH);
 const answerItemsSchema = z.array(answerTextSchema).max(MAX_ANSWER_ITEMS);

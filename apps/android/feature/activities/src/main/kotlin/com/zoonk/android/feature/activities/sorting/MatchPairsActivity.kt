@@ -31,7 +31,6 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
-import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.steps.FocusPrimaryOnceChecked
 import com.zoonk.android.feature.questions.Announcement
@@ -74,8 +73,8 @@ private fun MatchPairsActivity(props: ActivityProps) {
             goesWith = { l, r -> left[l].id == right[r].id },
             name = { spot -> (if (spot.side == MatchSide.Left) left else right)[spot.index].text },
             fields,
-            why = { miss -> right[miss.right].why ?: left[miss.left].why },
-            initial = { workFromAnswer(left, right, props.answer.assignmentPairs) },
+            why = { miss, _ -> right[miss.right].why ?: left[miss.left].why },
+            initial = { workFromAnswer(left, right, props.answer) },
         )
     val work = board.work
     val ended = board.isComplete || props.isChecked
@@ -171,7 +170,7 @@ private fun MatchPairsMisses(
     answer: ActivityAnswer?,
 ) {
     val (left, right) = remember(content) { arrangeMatchColumns(content.value.fields) }
-    MatchMisses(workFromAnswer(left, right, answer.assignmentPairs).misses) { side, index ->
+    MatchMisses(workFromAnswer(left, right, answer).misses) { side, index ->
         itemLine((if (side == MatchSide.Left) left else right)[index].text)
     }
 }

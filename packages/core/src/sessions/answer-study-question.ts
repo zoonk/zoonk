@@ -10,6 +10,7 @@ import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE } from "../library/items/item-sets";
 import { applyDrillRules } from "../mistakes/drill-answer";
 import { isLeftBlank } from "./_utils/net-score";
+import { practiceSetView } from "./_utils/practice-sets";
 import { recordStudyAnswer } from "./_utils/record-study-answer";
 import { getBlockAnswers } from "./_utils/session-answers";
 import { loadAnsweredSession } from "./_utils/session-events";
@@ -23,7 +24,7 @@ import {
 import { loadAnsweredTranscript } from "./_utils/set-transcript";
 import { settleSavedSessionRecheck } from "./_utils/settle-saved-session-recheck";
 import { type StudySessionRow, findOwnedStudyBlock } from "./_utils/study-session-access";
-import { getBlockItemIds, readBlockPayload } from "./block-payload";
+import { getBlockItemIds, getBlockOrder, readBlockPayload } from "./block-payload";
 import { getHyperdriveLevel, scoreAnswers } from "./brain-power";
 import { type StudyAnswerInput, type StudyAnswerResult } from "./contract";
 
@@ -88,18 +89,18 @@ async function gradeStudyAnswer({
   answer,
   blockId,
   item,
-  keepsStoredOrder,
+  order,
   session,
   userId,
 }: {
   answer: StudyAnswerInput["answer"];
   blockId: string;
   item: SessionItem;
-  keepsStoredOrder?: boolean;
+  order: ReturnType<typeof getBlockOrder>;
   session: StudySessionRow;
   userId: string;
 }): Promise<GradedSessionAnswer> {
-  const graded = gradeSessionAnswer({ answer, blockId, item, keepsStoredOrder });
+  const graded = gradeSessionAnswer({ answer, blockId, item, ...order });
 
   if (item.format !== "typed" || graded.isCorrect || !("text" in answer)) {
     return graded;
@@ -118,6 +119,26 @@ async function gradeStudyAnswer({
     isCorrect: verdict.isCorrect,
     snapshot: { ...graded.snapshot, explanation: verdict.feedback },
   };
+}
+
+async function loadStudyItem({ itemId, practiceIds }: { itemId: string; practiceIds: string[] }) {
+  const row = await prisma.item.findUnique({
+    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
+    where: { id: itemId },
+  });
+
+  const item = row ? parseSessionItem(row) : null;
+
+  if (!item?.set || item.set.kind === "audio" || !practiceIds.includes(itemId)) {
+    return item;
+  }
+
+  const members = await prisma.item.findMany({
+    select: { id: true, setId: true },
+    where: { id: { in: practiceIds }, setId: item.set.id },
+  });
+
+  return { ...item, set: practiceSetView({ itemId, members, practiceIds, set: item.set }) };
 }
 
 /** Requires an owned session; diagnostic placement avoids notebook entries, while blank net-scored statements are not mistakes. */
@@ -148,10 +169,10 @@ export async function answerStudyQuestion({
     return { status: "invalidItem" };
   }
 
-  const [row, previous] = await Promise.all([
-    prisma.item.findUnique({
-      include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
-      where: { id: input.itemId },
+  const [item, previous] = await Promise.all([
+    loadStudyItem({
+      itemId: input.itemId,
+      practiceIds: block.kind === "practice" ? payload.itemIds : [],
     }),
     prisma.attempt.findFirst({
       orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
@@ -164,9 +185,7 @@ export async function answerStudyQuestion({
     }),
   ]);
 
-  const item = row ? parseSessionItem(row) : null;
-
-  if (!row || !item) {
+  if (!item) {
     return { status: "invalidItem" };
   }
 
@@ -183,13 +202,13 @@ export async function answerStudyQuestion({
         answer: storedAnswer,
         blockId: block.id,
         item,
-        keepsStoredOrder: !payload.shufflesOptions,
+        ...getBlockOrder(payload),
       })
     : await gradeStudyAnswer({
         answer: input.answer,
         blockId: block.id,
         item,
-        keepsStoredOrder: !payload.shufflesOptions,
+        order: getBlockOrder(payload),
         session,
         userId,
       });
@@ -237,7 +256,7 @@ export async function answerStudyQuestion({
       blockItemIds: getBlockItemIds(payload),
       duelOver: isBlockDuelDecided({ answers: blockAnswers, payload }),
       itemId: item.id,
-      setId: row.setId,
+      set: item.set,
     }),
     loadAnswerReinforcement({ block, userId }),
   ]);

@@ -203,14 +203,14 @@ fun pagePadding(): PaddingValues {
 fun pageListMargin(): Dp = pageMargin() - LIST_ITEM_INSET
 
 /**
- * Material's window margin: 16dp on a phone, 24dp from medium windows up. A book foldable's pages are each
+ * The frame's gutter: 16dp on a phone, 20dp from medium windows up. A book foldable's pages are each
  * about a phone wide, so a window a fold splits keeps a phone's margin, the way back and the bars included.
  */
 @Composable
 fun pageMargin(): Dp {
     val window = windowAdaptiveInfo()
     val wide = window.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-    return if (wide && window.windowPosture.allVerticalHingeBounds.isEmpty()) 24.dp else 16.dp
+    return if (wide && window.windowPosture.allVerticalHingeBounds.isEmpty()) 20.dp else 16.dp
 }
 
 /**
