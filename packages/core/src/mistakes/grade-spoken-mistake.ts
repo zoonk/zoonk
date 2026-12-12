@@ -301,6 +301,7 @@ async function recordSpokenPractice({
       questionId: mistake.id,
       recording,
       saidAt: new Date(answer.answeredAt),
+      startsPractice: input.run?.blockId ? undefined : { goalId: input.run?.goalId, timeZone },
       surface: "replay",
       targetText: step.content.targetText,
       transcript: grade.transcript,

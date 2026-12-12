@@ -5,7 +5,11 @@ import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "./owned-goal";
 
 type StudyGoal = Pick<Goal, "id" | "timezone" | "userId">;
-type StudyReader = Pick<TransactionClient, "attempt" | "studySessionBlock" | "dailyProgress">;
+
+type StudyReader = Pick<
+  TransactionClient,
+  "attempt" | "studySessionBlock" | "dailyProgress" | "learningEvent"
+>;
 
 async function hasStudiedOn({
   client = prisma,
@@ -41,7 +45,16 @@ async function hasStudiedOn({
     where: { session: { goalId, localDate: day, userId }, startedAt: { not: null } },
   });
 
-  return block !== null;
+  if (block) {
+    return true;
+  }
+
+  const lesson = await client.learningEvent.findFirst({
+    select: { id: true },
+    where: { endedAt: null, goalId, kind: "lesson", lessonKind: "library", localDate: day, userId },
+  });
+
+  return lesson !== null;
 }
 
 /** A device can move the goal until the learner starts work in its saved day. */
@@ -69,6 +82,38 @@ export async function studyGoalAt<T extends StudyGoal>({
   }
 
   return { ...goal, timezone: timeZone };
+}
+
+/** Under the learner lock, before the first answer can count as study in the old zone. */
+export async function adoptStudyZone(
+  tx: TransactionClient,
+  {
+    goalId,
+    now,
+    timeZone,
+    userId,
+  }: { goalId?: string | null; now: Date; timeZone?: string; userId: string },
+): Promise<string> {
+  const id = goalId === undefined ? await findActiveGoalId(userId, undefined, tx) : goalId;
+
+  const saved = id
+    ? await tx.goal.findFirst({
+        select: { id: true, timezone: true, userId: true },
+        where: { id, status: "active", userId },
+      })
+    : null;
+
+  if (!saved) {
+    return getAnswerTimeZone({ goal: null, timeZone });
+  }
+
+  const goal = await studyGoalAt({ client: tx, goal: saved, now, timeZone });
+
+  if (goal.timezone !== saved.timezone) {
+    await tx.goal.update({ data: { timezone: goal.timezone }, where: { id: goal.id } });
+  }
+
+  return getAnswerTimeZone({ goal, timeZone });
 }
 
 export async function getStudyTimeZone({

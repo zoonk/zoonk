@@ -5,7 +5,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
-import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
+import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
@@ -166,10 +166,16 @@ export async function practiceMistakePattern({
     saveDayBeforeActivity({ language: row.language, timeZone: input.timeZone, userId }),
   ]);
 
-  const timeZone = await getLearnerTimeZone({ timeZone: input.timeZone, userId });
   const incorrect = verdicts.length - correct;
 
   const counted = await writeLearnerChange({ userId }, async (tx) => {
+    const timeZone = await adoptStudyZone(tx, {
+      goalId,
+      now: new Date(),
+      timeZone: input.timeZone,
+      userId,
+    });
+
     const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
 
     const earlier = await tx.learningEvent.findFirst({
@@ -183,7 +189,7 @@ export async function practiceMistakePattern({
     });
 
     if (earlier) {
-      return unchanged({ event: earlier, progress: null, retry: true });
+      return unchanged({ event: earlier, progress: null, retry: true, timeZone });
     }
 
     const energyDelta = getAnswersEnergyDelta({ correct, incorrect });
@@ -226,10 +232,10 @@ export async function practiceMistakePattern({
       userId,
     });
 
-    return { event: recorded, progress, retry: false };
+    return { event: recorded, progress, retry: false, timeZone };
   });
 
-  const { event } = counted;
+  const { event, timeZone } = counted;
   const source = { id: event.id, kind: "patternDrill" };
 
   const celebration = await celebrateProgress({

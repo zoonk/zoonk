@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { persistLearnerAnswer } from "../../../learner/record-learner-answer";
 import { nextPronunciationReview } from "../pronunciation-rules";
@@ -8,6 +9,7 @@ import { nextPronunciationReview } from "../pronunciation-rules";
 export const pronunciationAnswerSchema = z.object({
   answeredAt: z.iso.datetime(),
   durationMs: z.number(),
+  goalId: uuidSchema().optional(),
   isCorrect: z.boolean(),
   roundId: z.string(),
   score: z.number(),
@@ -61,6 +63,7 @@ export async function writePronunciationAnswer(
       graded: { durationMs: answer.durationMs, isCorrect: answer.isCorrect, score: answer.score },
       language: review.userLanguage,
       purpose: "learning",
+      startsPractice: answer.goalId ? { goalId: answer.goalId } : undefined,
       targetLanguage: review.language,
       timeZone: answer.timeZone,
       userId,

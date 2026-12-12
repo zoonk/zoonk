@@ -85,6 +85,10 @@ describe("the day Today opens", () => {
       throw new Error(started.status);
     }
 
+    const other = await readDay(goal.id, HOME);
+
+    expect(other.week.today).toBe(before.week.today);
+
     vi.setSystemTime(new Date("2026-11-08T16:05:00Z"));
 
     await completeLibraryLesson({ input: { runId: started.run.runId, timeZone: AWAY }, lessonId });
@@ -100,6 +104,38 @@ describe("the day Today opens", () => {
     await expect(getBuddyStatus({ timeZone: AWAY })).resolves.toMatchObject({
       buddy: { today: day },
     });
+  });
+
+  it("credits a library lesson after midnight where the learner started it", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date("2026-12-12T23:50:00Z"));
+    const timeZone = "Europe/London";
+    const { goal, user } = await setGoalFixture({ goal: { timezone: "America/New_York" } });
+    mockAccountSession({ user });
+    const { lesson, steps } = await playableLessonFixture({ steps: ["check"] });
+    const lessonId = lesson.id;
+
+    const before = await readDay(goal.id, timeZone);
+
+    expect(before.dayEndsAt).toBe(Date.parse("2026-12-13T00:00:00Z"));
+
+    const runId = await answerLessonCheck({ lessonId, steps, timeZone });
+
+    vi.setSystemTime(new Date("2026-12-13T00:05:00Z"));
+    const finish = () => completeLibraryLesson({ input: { runId, timeZone }, lessonId });
+
+    await expect(finish()).resolves.toMatchObject({ status: "completed" });
+
+    await finish();
+
+    await expect(
+      prisma.dailyProgress.findMany({ where: { lessonsCompleted: { gt: 0 }, userId: user.id } }),
+    ).resolves.toMatchObject([{ date: new Date("2026-12-13T00:00:00Z"), lessonsCompleted: 1 }]);
+
+    const today = await readDay(goal.id, timeZone);
+
+    expect(today.week.today).toBe("2026-12-13");
+    expect(today.dayEndsAt).toBe(Date.parse("2026-12-14T00:00:00Z"));
   });
 
   it("opens just one local day when devices in different zones start together", async () => {

@@ -50,6 +50,7 @@ test.describe("Today", () => {
     await prisma.$transaction([
       prisma.attempt.updateMany({ data: { localDate: past }, where: { userId: user.id } }),
       prisma.dailyProgress.updateMany({ data: { date: past }, where: { userId: user.id } }),
+      prisma.learningEvent.updateMany({ data: { localDate: past }, where: { userId: user.id } }),
       prisma.studySessionBlock.updateMany({
         data: { finishedOn: past },
         where: { session: { goalId: goal.id } },

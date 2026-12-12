@@ -14,6 +14,7 @@ import {
   learnerWithReview,
   sayReview,
 } from "./_test-utils/spoken-takes";
+import { countHeldTakes } from "./_utils/count-held-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
 import { SPOKEN_TAKE_RETENTION_DAYS } from "./spoken-take-contract";
 import { deleteExpiredSpokenTakes } from "./spoken-take-sweeps";
@@ -37,6 +38,28 @@ function submitReview({
 }
 
 describe("held pronunciation review takes", () => {
+  it("saves the zone when the learner speaks and leaves a later trip alone when the take counts", async () => {
+    const { goal, review, user } = await learnerWithReview();
+    const where = { id: goal.id };
+    const saved = () => prisma.goal.findUniqueOrThrow({ select: { timezone: true }, where });
+    await prisma.goal.update({ data: { timezone: "UTC" }, where });
+
+    const take = await sayReview({
+      goalId: goal.id,
+      heard: "hent",
+      reviewId: review.id,
+      roundId: crypto.randomUUID(),
+    });
+
+    await expect(saved()).resolves.toMatchObject({ timezone: TIME_ZONE });
+
+    await prisma.goal.update({ data: { timezone: "Europe/London" }, where });
+    const held = { userId: user.id, where: { id: take.attemptId } };
+
+    await expect(countHeldTakes(held)).resolves.toBe(1);
+    await expect(saved()).resolves.toMatchObject({ timezone: "Europe/London" });
+  });
+
   it("a later pronunciation success retains its schedule when an earlier hold is retried", async () => {
     const { goal, review, word } = await learnerWithReview({ stage: 1 });
     const round = { goalId: goal.id, roundId: crypto.randomUUID() };

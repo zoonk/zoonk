@@ -94,6 +94,23 @@ function loadRuns(userId: string) {
 }
 
 describe(finishMistakePractice, () => {
+  it("keeps a traveler's first practice answer and midnight finish on their local dates", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date("2026-12-12T23:50:00Z"));
+    const { mistake, original, user } = await setup();
+    const goal = await goalFixture({ timezone: "America/New_York", userId: user.id });
+    const answerId = await answer({ itemId: original.id, mistakeId: mistake.id });
+
+    vi.setSystemTime(new Date("2026-12-13T00:05:00Z"));
+    await finishMistakePractice({ answerIds: [answerId], timeZone: "UTC" });
+
+    await expect(loadToday(user.id)).resolves.toMatchObject({ lessonsCompleted: 1 });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      timezone: "UTC",
+    });
+  });
+
   it("counts a run like practice: today's totals, a learning day, Brain Power and the ledger", async () => {
     const { extra, mistake, original, user } = await setup();
 
