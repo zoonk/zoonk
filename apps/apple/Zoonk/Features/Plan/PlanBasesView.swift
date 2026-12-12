@@ -32,7 +32,7 @@ struct PlanBasesView: View {
   }
 
   var body: some View {
-    let open = bases.items.filter { !$0.studied }
+    let open = bases.items.filter { !$0.choices.isEmpty }
     let changed = open.filter { choices[$0.skillId] != $0.choice }
 
     ZoonkList {
@@ -45,8 +45,8 @@ struct PlanBasesView: View {
                 return
               }
 
-              for item in open where item.choices.contains(choice) {
-                choices[item.skillId] = choice
+              for item in open {
+                choices[item.skillId] = item.applying(choice)
               }
             })
         ) {
@@ -55,8 +55,8 @@ struct PlanBasesView: View {
               .tag(BaseChoice?.none)
           }
 
-          ForEach([BaseChoice.deep, .essential, .quick, .skip], id: \.self) { choice in
-            option(choice, lessons: open.reduce(0) { $0 + $1.lessons.count(choice) })
+          ForEach(bases.options, id: \.self) { choice in
+            option(choice, lessons: bases.remainingLessons(for: choice))
               .tag(BaseChoice?.some(choice))
           }
         } label: {
@@ -65,6 +65,7 @@ struct PlanBasesView: View {
             comment: "Picks one choice for every prerequisite")
         }
         .pickerStyle(.inline)
+        .disabled(editor.isSaving)
       } header: {
         Text("What your topics build on. Choose how much to study.", tableName: "Plan")
           .typeStyle(.note)
@@ -74,7 +75,7 @@ struct PlanBasesView: View {
 
       Section {
         ForEach(bases.items) { item in
-          if item.studied {
+          if item.choices.isEmpty {
             LabeledContent {
               Text(
                 "Studied", tableName: "Plan",
@@ -88,12 +89,20 @@ struct PlanBasesView: View {
                 get: { choices[item.skillId] ?? item.choice },
                 set: { choices[item.skillId] = $0 })
             ) {
+              if !item.choices.contains(item.choice) {
+                Text(
+                  "Studied", tableName: "Plan",
+                  comment: "[prerequisite-status] A prerequisite already studied"
+                )
+                .tag(item.choice)
+              }
               ForEach(item.choices, id: \.self) { choice in
-                option(choice, lessons: item.lessons.count(choice)).tag(choice)
+                option(choice, lessons: item.remainingLessons(choice)).tag(choice)
               }
             } label: {
               Text(item.name)
             }
+            .disabled(editor.isSaving)
           }
         }
       }
@@ -125,11 +134,13 @@ struct PlanBasesView: View {
             PlanEffectDiff(effect: previewed.effect)
           }
 
-          BusyButton(isBusy: editor.isSaving, isRow: true) {
-            saving = Task { await save(changed, open: open) }
+          BusyButton(isBusy: editor.isSaving) {
+            saving = Task { await save(changed) }
           } label: {
             Text("Save", tableName: "Plan", comment: "Saves the prerequisites' choices")
           }
+          .buttonStyle(.mainAction)
+          .controlSize(.large)
           .disabled(!preview.canSave && !editor.isSaving)
         }
       }
@@ -153,7 +164,7 @@ struct PlanBasesView: View {
   /// An option's name and the lessons it holds, the recommended one marked.
   private func option(_ choice: BaseChoice, lessons: Int) -> some View {
     VStack(alignment: .leading, spacing: 2) {
-      choice == .skip
+      choice == .skip && lessons == 0
         ? planBaseChoiceName(choice)
         : Text(
           "\(planBaseChoiceName(choice))\u{00A0}· \(planLessonCount(lessons))", tableName: "Plan",
@@ -169,8 +180,9 @@ struct PlanBasesView: View {
   }
 
   private func sharedChoice(_ open: [GoalPlan.Bases.Item]) -> BaseChoice? {
-    let picked = Set(open.compactMap { choices[$0.skillId] })
-    return picked.count == 1 ? picked.first : nil
+    bases.options.first { option in
+      open.allSatisfy { choices[$0.skillId] == $0.applying(option) }
+    }
   }
 
   private var recommended: BaseChoice? {
@@ -203,10 +215,10 @@ struct PlanBasesView: View {
     }
   }
 
-  private func save(_ changed: [GoalPlan.Bases.Item], open: [GoalPlan.Bases.Item]) async {
+  private func save(_ changed: [GoalPlan.Bases.Item]) async {
     let saved = await editor.change(
       [edit(changed)],
-      sentence: planBaseChoicesStatement(open.map { choices[$0.skillId] ?? $0.choice }))
+      sentence: planBaseChoicesStatement(changed.map { choices[$0.skillId] ?? $0.choice }))
 
     if saved {
       dismiss()
@@ -240,41 +252,27 @@ func planLessonCount(_ count: Int) -> String {
     comment: "How many lessons something holds")
 }
 
-/// "12 prerequisites · first lessons only · 18 lessons".
-func planBasesSummary(_ bases: GoalPlan.Bases) -> String {
-  let open = bases.items.filter { !$0.studied }
-  let count = bases.items.count
-  let picked = Set(open.map(\.choice))
-  let time = planLessonCount(open.reduce(0) { $0 + $1.lessons.count($1.choice) })
-
-  guard picked.count == 1, let choice = picked.first else {
-    return String(
-      localized: "\(count) prerequisites\u{00A0}· your choices\u{00A0}· \(time)", table: "Plan",
-      locale: .appLanguage,
-      comment: "The plan's prerequisites with different choices, and the lessons they hold")
+extension GoalPlan.Bases.Item {
+  func applying(_ proposed: BaseChoice) -> BaseChoice {
+    choices.contains(proposed) ? proposed : choice
   }
 
-  switch choice {
-  case .deep:
-    return String(
-      localized: "\(count) prerequisites\u{00A0}· every lesson\u{00A0}· \(time)", table: "Plan",
-      locale: .appLanguage,
-      comment: "The plan's prerequisites, all studied with every lesson, and the lessons they hold")
-  case .essential:
-    return String(
-      localized: "\(count) prerequisites\u{00A0}· first lessons only\u{00A0}· \(time)",
-      table: "Plan",
-      locale: .appLanguage,
-      comment:
-        "The plan's prerequisites, all studied with their first lessons only, and the lessons they hold"
-    )
-  case .quick:
-    return String(
-      localized: "\(count) prerequisites\u{00A0}· one short lesson each", table: "Plan",
-      locale: .appLanguage, comment: "The plan's prerequisites, each studied with one short lesson")
-  case .skip:
-    return String(
-      localized: "\(count) prerequisites\u{00A0}· skipped", table: "Plan",
-      locale: .appLanguage, comment: "The plan's prerequisites, all skipped")
+  func remainingLessons(_ selection: BaseChoice) -> Int {
+    guard studied else { return lessons.count(selection) }
+    return selection == .deep ? max(0, lessons.deep - lessons.essential) : 0
+  }
+}
+
+extension GoalPlan.Bases {
+  var options: [BaseChoice] {
+    [BaseChoice.deep, .essential, .quick, .skip].filter { option in
+      items.contains { $0.choices.contains(option) }
+    }
+  }
+
+  func remainingLessons(for option: BaseChoice? = nil) -> Int {
+    items.reduce(0) { total, item in
+      total + item.remainingLessons(option.map(item.applying) ?? item.choice)
+    }
   }
 }

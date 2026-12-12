@@ -4,9 +4,9 @@ import { safeAsync } from "@zoonk/utils/error";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { useEffect, useEffectEvent, useState } from "react";
 import { type ChangeEffect } from "../plan-diff/change-names";
+import { type BaseChoice } from "./base-choices";
 import { getPlanAdviceRevision } from "./plan-advice-revision";
 import { type PathChangePreview, usePlanScreen } from "./plan-context";
-import { type BaseChoice } from "./use-bases-texts";
 
 const PREVIEW_DELAY_MS = 300;
 const PREVIEW_TIMEOUT_MS = 45_000;

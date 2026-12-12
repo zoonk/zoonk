@@ -1496,8 +1496,6 @@ msgstr "Il tuo socio"
 #. Opens the list of times to pick when the study reminder goes out.
 #: src/appearance/buddy-settings.tsx
 #: src/certificates/certificate-details.tsx
-#: src/plan/plan-bases.tsx
-#: src/plan/plan-tools.tsx
 #: src/reminders/reminder-schedule.tsx
 msgctxt "BY343C"
 msgid "Change"
@@ -3300,7 +3298,6 @@ msgstr "Per le simulazioni serve un abbonamento"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/plan/plan-exam-choices.tsx
-#: src/plan/plan-tools.tsx
 #: src/today/today-exam-choice.tsx
 msgctxt "TuQ18m"
 msgid "Choose"
@@ -10570,12 +10567,6 @@ msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Solo {part}"
 
-#. Use a gender-neutral invitation to pick exam subjects manually.
-#: src/plan/plan-focus.tsx
-msgctxt "chooseFocusSubjectsManually"
-msgid "Or choose them yourself"
-msgstr "Oppure sceglile tu"
-
 #: src/plan/plan-focus.tsx
 msgctxt "JLgN5q"
 msgid "Subjects to focus on"
@@ -10730,21 +10721,6 @@ msgctxt "InWqys"
 msgid "Optional"
 msgstr "Facoltativo"
 
-#: src/plan/plan-tools.tsx
-msgctxt "-fGv0z"
-msgid "Change how you'll use {tool}"
-msgstr "Cambia come userai {tool}"
-
-#: src/plan/plan-tools.tsx
-msgctxt "EQmYkj"
-msgid "Choose how you'll use {tool}"
-msgstr "Scegli come userai {tool}"
-
-#: src/plan/plan-tools.tsx
-msgctxt "u4q1Pf"
-msgid "You won't practice on your own device. Lessons use examples and simulations instead."
-msgstr "Non ti eserciterai sul tuo dispositivo. Le lezioni usano invece esempi e simulazioni."
-
 #. A link that switches the plan to learning from examples, without installing tools.
 #: src/plan/plan-tools.tsx
 msgctxt "xMezs8"
@@ -10757,9 +10733,10 @@ msgid "{count, plural, one {# more tool later: {tools}} other {# more tools late
 msgstr "{count, plural, one {# altro strumento più avanti: {tools}} other {# altri strumenti più avanti: {tools}}}"
 
 #: src/plan/plan-tools.tsx
-msgctxt "z1Z_Hg"
-msgid "You'll use"
-msgstr "Userai"
+#: src/profile-questions/about-you-names.tsx
+msgctxt "yz1Dho"
+msgid "Apps and tools"
+msgstr "App e strumenti"
 
 #: src/plan/tested-out-change-card.tsx
 msgctxt "cTvbeT"
@@ -10776,31 +10753,6 @@ msgstr "Dopo questa modifica, il tuo piano è cambiato e non puoi annullarla. Mo
 msgctxt "sNh2SZ"
 msgid "{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}"
 msgstr "{count, plural, =0 {# lezioni} one {# lezione} other {# lezioni}}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "J8A9uf"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · your choices · {lessons}"
-msgstr "{count, plural, one {# prerequisito} other {# prerequisiti}} · le tue scelte · {lessons}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "yMx2Wc"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · every lesson · {lessons}"
-msgstr "{count, plural, one {# prerequisito} other {# prerequisiti}} · tutte le lezioni · {lessons}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "eqFQv9"
-msgid "{count, plural, one {# prerequisite · one short lesson} other {# prerequisites · one short lesson each}}"
-msgstr "{count, plural, one {# prerequisito · una lezione breve} many {# prerequisiti · una lezione breve per ciascuno} other {# prerequisiti · una lezione breve per ciascuno}}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "TAEj0x"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · skipped"
-msgstr "{count, plural, one {# prerequisito · saltato} other {# prerequisiti · saltati}}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "MMw5wA"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · first lessons only · {lessons}"
-msgstr "{count, plural, one {# prerequisito} other {# prerequisiti}} · solo le prime lezioni · {lessons}"
 
 #: src/plan/use-change-sentence.ts
 msgctxt "vTRlTp"
@@ -11272,11 +11224,6 @@ msgstr "Tempo libero"
 msgctxt "MtgfzO"
 msgid "How you learn"
 msgstr "Come impari"
-
-#: src/profile-questions/about-you-names.tsx
-msgctxt "yz1Dho"
-msgid "Apps and tools"
-msgstr "App e strumenti"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OjkF5k"

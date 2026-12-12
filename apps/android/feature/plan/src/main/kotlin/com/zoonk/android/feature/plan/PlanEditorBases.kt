@@ -32,12 +32,13 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.readOnlyFieldState
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.PathBase
 import com.zoonk.api.models.PathBaseLessons
 import com.zoonk.api.models.PathBases
@@ -53,15 +54,16 @@ internal fun PlanBases(
 ) {
     val bases = page.plan.bases?.takeIf { it.items.isNotEmpty() } ?: return
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(stringResource(R.string.plan_prerequisites))
-        Text(basesSummary(bases), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        // Opening the sheet is the learner's ask for a recommendation, so the tap that opens it sends it.
-        OutlinedButton(onClick = {
+    ListRow(
+        headline = { Text(stringResource(R.string.plan_prerequisites)) },
+        leading = { MarkIcon(R.drawable.ic_layers) },
+        meta = { Text(lessonCount(lessonsOf(bases.items) { it.choice }.toInt())) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        onClick = {
             drafts.bases = BasesDraft()
             edits.askBasesAdvice(page.plan)
-        }) { Text(stringResource(R.string.plan_choice_change)) }
-    }
+        },
+    )
 
     drafts.bases?.let { draft ->
         PlanSheet(onDismiss = { drafts.bases = null }) {
@@ -110,14 +112,13 @@ internal fun ColumnScope.BasesChoices(
         return
     }
 
-    val open = listOpen(bases.items)
-    val shared = sharedChoice(open, ::choiceOf)
+    val shared = sharedChoice(bases.items, ::choiceOf)
 
     fun choose(
         items: List<PathBase>,
         choice: PathBase.Choice,
     ) {
-        onDraft(draft.copy(choices = draft.choices + items.associate { it.skillId to it.chooseFor(choice, choiceOf(it)) }))
+        onDraft(draft.copy(choices = draft.choices + items.associate { it.skillId to it.chooseFor(choice) }))
     }
 
     PlanSheetContent(
@@ -130,7 +131,7 @@ internal fun ColumnScope.BasesChoices(
                 BasesBySubject(
                     areas = areas,
                     choiceOf = ::choiceOf,
-                    startOpen = sharedChoice(open) { it.choice } == null,
+                    startOpen = sharedChoice(bases.items) { it.choice } == null,
                     enabled = !pending,
                     onChoose = ::choose,
                 )
@@ -157,11 +158,10 @@ private fun AllBasesChoice(
     enabled: Boolean,
     onChoose: (PathBase.Choice) -> Unit,
 ) {
-    val locale = currentLocale()
-
     Column(Modifier.padding(top = 8.dp)) {
-        SectionLabel(stringResource(R.string.plan_all_prerequisites))
+        SectionHeader(stringResource(R.string.plan_all_prerequisites))
         ChoiceRows(openChoices(items), selected = { it == value }) { choice ->
+            val count = lessonsOf(items) { it.chooseFor(choice) }.toInt()
             ChoiceRow(
                 label = baseChoiceName(choice),
                 description = null,
@@ -171,10 +171,10 @@ private fun AllBasesChoice(
                 markRoom = stringResource(R.string.plan_recommended),
                 marked = choice == recommended,
                 trailing =
-                    if (choice == PathBase.Choice.SKIP) {
+                    if (choice == PathBase.Choice.SKIP && count == 0) {
                         null
                     } else {
-                        lessonCount(lessonsOf(items) { it.chooseFor(choice, it.choice) }.toInt())
+                        lessonCount(count)
                     },
             )
         }
@@ -214,7 +214,7 @@ private fun SubjectChoice(
     onChoose: (PathBase.Choice) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val value = sharedChoice(listOpen(items), choiceOf)
+    val value = sharedChoice(items, choiceOf)
     val lessons = lessonsOf(items, choiceOf)
     val studied = items.all { it.studied }
     val names = joinList(items.map { if (it.studied) stringResource(R.string.plan_base_studied_name, it.name) else it.name })
@@ -339,26 +339,6 @@ private fun rememberPreviewCheck(
 private const val PREVIEW_DELAY_MS = 300L
 
 @Composable
-private fun basesSummary(bases: PathBases): String {
-    val count = bases.items.size
-    val time = lessonCount(lessonsOf(bases.items) { it.choice }.toInt())
-    val plural =
-        when (
-            bases.items
-                .map { it.choice }
-                .toSet()
-                .singleOrNull()
-        ) {
-            PathBase.Choice.UNKNOWN_DEFAULT_OPEN_API, null -> R.plurals.plan_bases_mixed
-            PathBase.Choice.DEEP -> R.plurals.plan_bases_deep
-            PathBase.Choice.QUICK -> R.plurals.plan_bases_quick
-            PathBase.Choice.SKIP -> R.plurals.plan_bases_skip
-            PathBase.Choice.ESSENTIAL -> R.plurals.plan_bases_essential
-        }
-    return pluralStringResource(plural, count, count, time)
-}
-
-@Composable
 private fun baseChoiceName(choice: PathBase.Choice): String {
     return stringResource(
         when (choice) {
@@ -397,11 +377,8 @@ internal fun lessonsOf(
 @Composable
 private fun lessonCount(count: Int): String = pluralStringResource(R.plurals.plan_lesson_count, count, count)
 
-/** A choice the prerequisite isn't open to keeps its current one. */
-internal fun PathBase.chooseFor(
-    choice: PathBase.Choice,
-    current: PathBase.Choice,
-): PathBase.Choice = if (choices.any { it.value == choice.value }) choice else current
+internal fun PathBase.chooseFor(proposed: PathBase.Choice): PathBase.Choice =
+    if (choices.any { it.value == proposed.value }) proposed else choice
 
 internal fun openChoices(items: List<PathBase>): List<PathBase.Choice> =
     PathBase.Choice.entries.filter { choice ->
@@ -409,10 +386,11 @@ internal fun openChoices(items: List<PathBase>): List<PathBase.Choice> =
             items.any { item -> item.choices.any { it.value == choice.value } }
     }
 
-/** The prerequisites still to study, or all of them when every one is studied. */
-internal fun listOpen(items: List<PathBase>): List<PathBase> = items.filterNot { it.studied }.ifEmpty { items }
-
 internal fun sharedChoice(
     items: List<PathBase>,
     choiceOf: (PathBase) -> PathBase.Choice,
-): PathBase.Choice? = items.map(choiceOf).toSet().singleOrNull()
+): PathBase.Choice? {
+    val open = items.filterNot { it.studied }.ifEmpty { items }
+    val shared = open.map(choiceOf).toSet().singleOrNull() ?: return null
+    return shared.takeIf { items.all { it.chooseFor(shared) == choiceOf(it) } }
+}

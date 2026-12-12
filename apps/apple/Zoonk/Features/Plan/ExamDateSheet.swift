@@ -58,7 +58,7 @@ struct ExamDateSheet: View {
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
 
-              UseDateButton { save(noticeDay.date) }
+              UseDateButton(size: .large) { save(noticeDay.date) }
             }
           }
         }

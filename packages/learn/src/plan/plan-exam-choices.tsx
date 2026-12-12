@@ -6,6 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { SignpostIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";
+import { PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { SelectRow } from "../_components/select-row";
 import {
@@ -109,9 +110,7 @@ function ManyOptionsChoice({ choice }: { choice: ExamChoiceView }) {
 
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium" id={labelId}>
-        {choice.group}
-      </h3>
+      <PageSectionTitle id={labelId}>{choice.group}</PageSectionTitle>
 
       <div className="flex flex-col gap-3">
         <ExamPickLimit take={choice.take} />
@@ -120,6 +119,7 @@ function ManyOptionsChoice({ choice }: { choice: ExamChoiceView }) {
           choice={choice}
           onSave={(subjects) => choose({ group: choice.group, subjects })}
           pending={isPending}
+          saveSize="lg"
         />
       </div>
     </section>

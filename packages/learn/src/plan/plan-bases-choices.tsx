@@ -11,9 +11,11 @@ import { FactSegments } from "../_components/task-meta";
 import {
   type BaseChoice,
   type PlanBase,
+  chooseFor,
   countBaseLessons,
-  useLessonCount,
-} from "./use-bases-texts";
+  getSharedChoice,
+} from "./base-choices";
+import { useLessonCount } from "./use-bases-texts";
 
 const BASE_CHOICES = ["deep", "essential", "quick", "skip"] as const satisfies BaseChoice[];
 
@@ -41,26 +43,8 @@ function useChoiceName() {
   return (choice: BaseChoice) => names[choice];
 }
 
-export function chooseFor(item: PlanBase, choice: BaseChoice, current: BaseChoice): BaseChoice {
-  return item.choices.includes(choice) ? choice : current;
-}
-
 function listOpenChoices(items: readonly PlanBase[]): BaseChoice[] {
   return BASE_CHOICES.filter((choice) => items.some((item) => item.choices.includes(choice)));
-}
-
-export function listOpen(items: readonly PlanBase[]): readonly PlanBase[] {
-  const open = items.filter((item) => !item.studied);
-  return open.length > 0 ? open : items;
-}
-
-export function getSharedChoice(
-  items: readonly PlanBase[],
-  choiceOf: (base: PlanBase) => BaseChoice,
-): BaseChoice | null {
-  const choices = new Set(items.map((item) => choiceOf(item)));
-  const [only] = choices;
-  return choices.size === 1 && only ? only : null;
 }
 
 export function AllBasesChoice({
@@ -82,15 +66,16 @@ export function AllBasesChoice({
 
   const recommendedMark = t("Recommended");
 
-  const choices = listOpenChoices(items).map((choice) => ({
-    label: choiceName(choice),
-    mark: choice === recommended ? recommendedMark : undefined,
-    trailing:
-      choice === "skip"
-        ? undefined
-        : lessonCount(countBaseLessons(items, (item) => chooseFor(item, choice, item.choice))),
-    value: choice,
-  }));
+  const choices = listOpenChoices(items).map((choice) => {
+    const count = countBaseLessons(items, (item) => chooseFor(item, choice));
+
+    return {
+      label: choiceName(choice),
+      mark: choice === recommended ? recommendedMark : undefined,
+      trailing: choice === "skip" && count === 0 ? undefined : lessonCount(count),
+      value: choice,
+    };
+  });
 
   return (
     <ChoiceRows
@@ -122,7 +107,7 @@ function SubjectChoice({
   const format = useFormatter();
   const choiceName = useChoiceName();
   const lessonCount = useLessonCount();
-  const value = getSharedChoice(listOpen(items), choiceOf);
+  const value = getSharedChoice(items, choiceOf);
   const lessons = countBaseLessons(items, choiceOf);
   const studied = items.every((item) => item.studied);
 

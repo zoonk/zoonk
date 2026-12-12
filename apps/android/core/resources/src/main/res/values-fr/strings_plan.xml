@@ -52,11 +52,6 @@
   "plan_base_skip": "f0cd3533dbafced15d130de80fbff72576a3549cc48ca420b60d2963e6f1c2e7",
   "plan_base_studied": "6541150ee45bd67b57cc9680e30f31979fb0393e0eda5d2a07bfb50d8a7a4c36",
   "plan_base_studied_name": "83bcb4d960ce536abff0ac6067143107bdffaaccba9765a24876898b960edc7c",
-  "plan_bases_deep": "0b99f58ed4111492a760f98a4f52361defed83ef08fe0b306d3cbcaaaa42feb3",
-  "plan_bases_essential": "55870085c0cd8d0571b08bfd61e8a172d5da8c1fbd4aae8836075702e1e0336e",
-  "plan_bases_mixed": "e4c8e0e171935029fce5fcfa1fb80706d2b60d84abad646d764dd497940e3cf2",
-  "plan_bases_quick": "2b659d375200144066e43dd25ced6030c0c1f9080b35e8145b76f5e1db7642bd",
-  "plan_bases_skip": "8a631b02d775552d2e027265d25a86636aaa6f1fb411e497987394b9109eebfb",
   "plan_building_description": "608c7036f78c01e8640a7918350521dea0c128cba520662549532d3af5736831",
   "plan_building_eyebrow": "af5050c5511fc9b289360aa853b79cf6548b17d5162acc06abd8dd3cc55d53ec",
   "plan_cadence_final_weeks": "373a5868de0477b372d987a9ab97cf811b08b4e9321560d3900c4795578d5d5b",
@@ -124,7 +119,6 @@
   "plan_choice_picked": "b5e4ce2645fb99429f8a3bbf5ff9ac895cc82bbf520eef73ba17415db2917717",
   "plan_choose": "046463549f44bff5b492b95c07894d76a68b090b5a9cccb1a633f0fe5a200415",
   "plan_choose_by_subject": "e1f2211b3c0a9d66491032a2c09c87f4de3b544759e280e9721c3d5e1b0e29be",
-  "plan_choose_focus_yourself": "3786ee2857851ced832fe50fe67bb46b6e9eae69f1000a0d31e750657684b6bc",
   "plan_continue": "2d515d9943ff4cf2277fabf8ffe4c10160be602d8d1025deef870bace6b1163b",
   "plan_couldnt_check_changes": "9fb2f337186da6212c8bdcbef4cd556f51c368b196e53d255929af25aa59a286",
   "plan_course_complete": "17a82e5f4c466d30e57cc744b5212199aa390ba6c2d93e736f1882754422b8fb",
@@ -270,9 +264,6 @@
   "plan_this_goal_paused": "ce841ba710ee59da4d4308e6f129b4d8416d4d417bccb49b5e459088cd37b8e7",
   "plan_title": "81d7f27f34743aa6c2d197b6ed51fcdbe4815141f0c407013c132d23ba7658fc",
   "plan_today": "2022584b81ce590faf72404e5198a8c89fc0e004beece84f7b2206913655a67b",
-  "plan_tool_change": "c11c7824b82675ecd1e3179a28a2df5c924a8ae881682fd717cb6ec18f068b27",
-  "plan_tool_change_how": "01b45438df4aa269983f9e2baa2db4b23bdc013bd35a95d9feacd090d99d42eb",
-  "plan_tool_choose_how": "e4e6eb1b1c35cef0bb674587aadf3a1c1b89573fc9ee60a0113ac3c94030981c",
   "plan_tool_device": "928eb894bfeca94c51de918b70e944e6125182640298629ae3a2cdecb734b580",
   "plan_tool_examples_only": "7d12d7406df0a474ff7c555bb456b08eb8e93b42507f642e891d3e2b6e3bed90",
   "plan_tool_have": "e079463c3bcc1718f6671d60c448f86a58696e6641a2e601c13f6f49580a4b5e",
@@ -294,8 +285,6 @@
   "plan_tool_writing_setup_line_3": "4021e8fc93385756c3d3b0aecbdc450293e1bd5279a4ec0e38ab8e5336b705d5",
   "plan_tool_writing_setup_phase": "611d56b8a55072dbf43aecf07990a66f76592fedd266dce06de013c155e79535",
   "plan_tools_none": "9f9ba03e01ef9108b5974346ec1256e428c076be6f42abdf85c1c661063ebd03",
-  "plan_tools_title": "62f0a775b5355993fa93a607061e354aad6d0924309af5375b9143f353c61598",
-  "plan_tools_without": "36d0264c21815210f8fcd111058b6b5d4566bb27b6b5061ead02aa710df4460f",
   "plan_topics_studied": "d48af310ae1a8726448767d73a17e67989002ffa23d2abd7a1b5609062662697",
   "plan_try_again": "baa3c7b71a4b469ac86ea64ef2586ed7705e320ff2b0ff9e3488d30095c6a388",
   "plan_undo": "cda6f251fd92fe01aeba0cc26f47eb069a94f835678716857307cea32bd61c1c",
@@ -639,34 +628,6 @@
     <string name="plan_exam_choice_not_set">Non renseigné</string>
     <string name="plan_prerequisites">Prérequis</string>
     <string name="plan_prerequisites_description">Les bases de tes sujets. Choisis combien tu veux étudier.</string>
-    <plurals name="plan_bases_mixed">
-        <item quantity="one">%1$d prérequis · tes choix · %2$s</item>
-        <item quantity="many">%1$d prérequis · tes choix · %2$s</item>
-        <item quantity="other">%1$d prérequis · tes choix · %2$s</item>
-    </plurals>
-    <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
-    <plurals name="plan_bases_deep">
-        <item quantity="one">%1$d prérequis · toutes les leçons · %2$s</item>
-        <item quantity="many">%1$d prérequis · toutes les leçons · %2$s</item>
-        <item quantity="other">%1$d prérequis · toutes les leçons · %2$s</item>
-    </plurals>
-    <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
-    <plurals name="plan_bases_quick">
-        <item quantity="one">%1$d prérequis · une leçon courte</item>
-        <item quantity="many">%1$d prérequis · une leçon courte chacun</item>
-        <item quantity="other">%1$d prérequis · une leçon courte chacun</item>
-    </plurals>
-    <plurals name="plan_bases_skip">
-        <item quantity="one">%1$d prérequis · sauté</item>
-        <item quantity="many">%1$d prérequis · sautés</item>
-        <item quantity="other">%1$d prérequis · sautés</item>
-    </plurals>
-    <!-- %1$d is how many prerequisites; %2$s is the time all of them take together, such as "2 h". -->
-    <plurals name="plan_bases_essential">
-        <item quantity="one">%1$d prérequis · premières leçons uniquement · %2$s</item>
-        <item quantity="many">%1$d prérequis · premières leçons uniquement · %2$s</item>
-        <item quantity="other">%1$d prérequis · premières leçons uniquement · %2$s</item>
-    </plurals>
     <!-- Choice to study a prerequisite with all its lessons. -->
     <string name="plan_base_deep">Toutes les leçons</string>
     <!-- Choice to study only the first, most important lessons of a prerequisite. -->
@@ -685,7 +646,6 @@
     <string name="plan_checking_changes">Vérification des changements…</string>
     <string name="plan_check_failed">Impossible de vérifier les changements.</string>
     <string name="plan_stays_as_it_is">Ton plan reste tel quel.</string>
-    <string name="plan_tools_title">Tu utiliseras</string>
     <string name="plan_tool_have_it">Tu l’as déjà</string>
     <string name="plan_tool_setup_for">Leçon de configuration pour %1$s</string>
     <string name="plan_tool_setup_first">Leçon de configuration en premier</string>
@@ -693,11 +653,7 @@
     <string name="plan_tool_needed">Nécessaire pour s’entraîner</string>
     <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="plan_tool_optional">Facultatif</string>
-    <string name="plan_tool_change">Modifier</string>
-    <string name="plan_tool_change_how">Modifier la façon dont tu utiliseras %1$s</string>
-    <string name="plan_tool_choose_how">Choisir comment tu utiliseras %1$s</string>
     <string name="plan_tools_none">Pas d’outils ? Tu peux tout faire avec des exemples.</string>
-    <string name="plan_tools_without">Tu ne t’entraîneras pas sur ton propre appareil. Les leçons utilisent plutôt des exemples et des simulations.</string>
     <!-- Opens the tools a plan uses later: %1$d is how many, %2$s lists their names, such as "Python, Docker". -->
     <plurals name="plan_more_tools_later">
         <item quantity="one">%1$d autre outil pour plus tard : %2$s</item>
@@ -739,7 +695,6 @@
     <string name="plan_where_to_focus">Matières à privilégier</string>
     <!-- Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others. -->
     <string name="plan_where_to_focus_description">Les matières que tu choisis passent en premier.</string>
-    <string name="plan_choose_focus_yourself">Ou choisis-les toi-même</string>
     <string name="plan_focus_includes">Comprend %1$s</string>
     <string name="plan_focus_only">%1$s uniquement</string>
     <string name="plan_focus_already_in">Rien n’a changé. Ton plan place déjà %1$s le plus tôt possible.</string>

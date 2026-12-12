@@ -28,6 +28,7 @@ import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.android.ui.format.varietyNameInSentence
@@ -159,7 +160,7 @@ internal fun ReadingScriptChoice(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(stringResource(R.string.language_reading_script))
+        SectionHeader(stringResource(R.string.language_reading_script))
         ReadingScriptList(choices, selected, onPick, pending)
         if (failed) SaveFailedText()
     }

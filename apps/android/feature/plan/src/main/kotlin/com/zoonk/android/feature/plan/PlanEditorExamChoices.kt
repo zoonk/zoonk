@@ -30,16 +30,17 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
@@ -80,7 +81,7 @@ internal fun ExamChoiceSection(
     val asked = edits.askedExamChoice(choice.group)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(choice.group)
+        SectionHeader(choice.group)
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ExamPickLimit(choice.take)
             ExamChoicePicks(
@@ -105,7 +106,7 @@ fun ExamChoicePicks(
     onSave: (subjects: List<String>) -> Unit,
     enabled: Boolean = true,
     save: @Composable (onClick: () -> Unit, enabled: Boolean) -> Unit = { onClick, canSave ->
-        Button(busy = saving, onClick = onClick, enabled = canSave) { Text(stringResource(R.string.plan_save)) }
+        Button(busy = saving, onClick = onClick, enabled = canSave, size = ButtonSize.Large) { Text(stringResource(R.string.plan_save)) }
     },
 ) {
     var draft by rememberSaveable(choice.subjects) { mutableStateOf(choice.subjects) }
@@ -295,7 +296,9 @@ internal fun ExamChoiceSuggestion(
         }
         ExamChoiceDescription(choice)
         if (choice.take > 1) {
-            ExamChoicePicks(choice, saving, onChoose, enabled = !pending || saving)
+            ExamChoicePicks(choice, saving, onChoose, enabled = !pending || saving) { save, enabled ->
+                SuggestionMainAction(stringResource(R.string.plan_save), save, enabled, busy = saving)
+            }
         } else {
             ExamChoiceButtons(choice, enabled = !pending, onChoose = onChoose)
         }
