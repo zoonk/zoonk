@@ -1,18 +1,18 @@
 "use client";
 
-import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { useRouter } from "@/i18n/navigation";
-import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
-import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
-import { LessonMoment } from "@zoonk/learn/session/lesson-moment";
-import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
 import { type LessonPlayerProviderProps } from "@zoonk/player/lesson/lesson-player-provider";
-import { useEffect, useMemo, useState } from "react";
-import { MainStoryHost } from "./main-story-host";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo } from "react";
 
 type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
-type LessonEnd = Parameters<NonNullable<LessonPlayerSlots["completion"]>>[0];
+
+const LessonStory = dynamic(() => import("./lesson-story").then((mod) => mod.LessonStory));
+
+const SessionLessonMoment = dynamic(() =>
+  import("./lesson-story").then((mod) => mod.SessionLessonMoment),
+);
 
 /**
  * A lesson's end tells its story from Main: what it marks as seen, plays and links to, and, for a
@@ -31,6 +31,12 @@ export function useLessonStorySlots({
   const router = useRouter();
 
   useEffect(() => {
+    if (!navigator.onLine) {
+      return;
+    }
+
+    void import("./lesson-story").catch(() => null);
+
     if (inSession) {
       router.prefetch("/session");
     }
@@ -38,11 +44,9 @@ export function useLessonStorySlots({
 
   return useMemo(() => {
     const providers = (story: React.ReactNode, soundsEnabled: boolean) => (
-      <MainFinishedChapterMaps>
-        <MainStoryHost buddy={buddy} soundsEnabled={soundsEnabled}>
-          {story}
-        </MainStoryHost>
-      </MainFinishedChapterMaps>
+      <LessonStory buddy={buddy} soundsEnabled={soundsEnabled}>
+        {story}
+      </LessonStory>
     );
 
     if (!inSession) {
@@ -57,52 +61,4 @@ export function useLessonStorySlots({
         ),
     };
   }, [buddy, inSession, lessonId]);
-}
-
-function SessionLessonMoment({
-  buddy,
-  end,
-  lessonId,
-}: {
-  buddy: LearnBuddy | null;
-  end: LessonEnd;
-  lessonId: string;
-}) {
-  const { completion } = end;
-  const [dismissed, setDismissed] = useState(false);
-
-  const offer =
-    !dismissed && completion.status === "saved" ? completion.result?.placementOffer : null;
-
-  const continueStudy = useContinueStudy();
-
-  return (
-    <LessonMoment
-      answers={{ correct: end.correctCount, total: end.correctCount + end.incorrectCount }}
-      buddy={buddy}
-      completion={completion}
-      exitHref="/today"
-      headerEnd={end.menu}
-      lessonId={lessonId}
-      offer={
-        offer && (
-          <LevelCheckOfferCard
-            href={getLevelCheckHref(offer)}
-            offer={offer}
-            onDismiss={async () => {
-              const saved = await end.onDismissOffer();
-
-              if (saved) {
-                setDismissed(true);
-              }
-
-              return saved;
-            }}
-          />
-        )
-      }
-      onContinue={continueStudy}
-      onRetry={end.onRetry}
-    />
-  );
 }

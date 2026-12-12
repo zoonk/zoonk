@@ -9,19 +9,17 @@ import {
 } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Activity, useRef, useState } from "react";
+import { Activity, lazy, useEffect, useRef, useState } from "react";
 import { type ScreenTurn } from "../components/screen-turn";
 import { PlayerAudioProvider } from "../player-audio-context";
 import { getPlayerStepAudioUrl } from "../player-step";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isLanguageStep, isReadStep } from "./_utils/lesson-steps";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
-import { LessonCompletionMoment } from "./completion/lesson-completion-moment";
 import { LessonCompletionReady } from "./completion/lesson-completion-ready";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { LessonActionBar } from "./lesson-action-bar";
 import { LessonAside } from "./lesson-aside";
-import { LessonMapScreen } from "./lesson-map-screen";
 import {
   LessonPlayerRuntimeContext,
   useLessonPlayer,
@@ -37,6 +35,16 @@ import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
 import { useSwipeNavigation } from "./use-swipe-navigation";
 import { useIsQuietListening } from "./use-today-choice";
+
+const LessonCompletionMoment = lazy(() =>
+  import("./completion/lesson-completion-moment").then((mod) => ({
+    default: mod.LessonCompletionMoment,
+  })),
+);
+
+const LessonMapScreen = lazy(() =>
+  import("./lesson-map-screen").then((mod) => ({ default: mod.LessonMapScreen })),
+);
 
 function usePromptAudioUrl(step: PlayableLibraryStep): string | null {
   const isQuiet = useIsQuietListening(step.kind);
@@ -188,7 +196,7 @@ function useDotPaper(): boolean {
 
 function LessonPlayerFrame() {
   const t = useExtracted();
-  const { adapters, slots } = useLessonPlayerConfig();
+  const { adapters, lesson, slots } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
   // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
@@ -203,6 +211,20 @@ function LessonPlayerFrame() {
     state.run.status === "refused" || hostDrawsEnd ? undefined : getTaskAsideRootProps();
 
   const turns = useScreenTurns();
+
+  useEffect(() => {
+    if (state.run.status !== "started") {
+      return;
+    }
+
+    if (lesson.summary) {
+      void import("./lesson-map-screen").catch(() => null);
+    }
+
+    if (!slots.completion) {
+      void import("./completion/lesson-completion-moment").catch(() => null);
+    }
+  }, [lesson.summary, slots.completion, state.run.status]);
 
   useLessonKeyboard();
   useSkipUnanswerableSteps();

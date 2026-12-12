@@ -10,7 +10,6 @@ import {
   decidePlanChangeAction,
 } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { getFocusTestActions } from "@/app/[lang]/(app)/(onboarding)/start/focus-test-client-actions";
-import { UploadRequestClient } from "@/components/learn/upload-request-client";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
@@ -21,7 +20,6 @@ import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { getMenu } from "@/lib/menu";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
-import { getStopLessonHref } from "@/lib/session/stop-lesson-href";
 import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
@@ -31,35 +29,33 @@ import { getSessionHref } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
-import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
-import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
-import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
-import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useState } from "react";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
+import { writtenLessonHref } from "./written-lesson-href";
 
-/** Again each time the router drops the prefetch; it fetches nothing for a copy it still holds fresh. */
-function usePrefetchSessionFrame(href: string) {
-  const router = useRouter();
+const UploadRequestClient = dynamic(() =>
+  import("@/components/learn/upload-request-client").then((mod) => mod.UploadRequestClient),
+);
 
-  useEffect(() => {
-    let active = true;
+const SpeakingPracticeRow = dynamic(() =>
+  import("@zoonk/learn/language/exam-speaking/speaking-practice-row").then(
+    (mod) => mod.SpeakingPracticeRow,
+  ),
+);
 
-    const prefetch = () => {
-      if (active) {
-        router.prefetch(href, { onInvalidate: prefetch });
-      }
-    };
+const PronunciationNotice = dynamic(() =>
+  import("@zoonk/learn/language/today/language-today-section").then(
+    (mod) => mod.PronunciationNotice,
+  ),
+);
 
-    prefetch();
-
-    return () => {
-      active = false;
-    };
-  }, [href, router]);
-}
+const MockEntryRow = dynamic(() =>
+  import("@zoonk/learn/mock/mock-entry").then((mod) => mod.MockEntryRow),
+);
 
 /**
  * An upload ask answered here shows its thanks while the learner stays, whatever Today read since,
@@ -161,18 +157,13 @@ function toStopOpen({
   today: GoalTodayView;
 }): StopOpen {
   const { goal } = today;
-  const { lessonId } = stop;
 
   if (stop.hold) {
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
   }
 
-  return stop.kind === "lesson" && lessonId && today.lessonStatus[lessonId] === "ready"
-    ? {
-        href: getStopLessonHref({ goalId: goal.id, setId, stop: { ...stop, lessonId } }),
-        lessonWritten: true,
-      }
-    : { start: () => start({ setId, stop }) };
+  const href = writtenLessonHref({ setId, stop, today });
+  return href ? { href, lessonWritten: true } : { start: () => start({ setId, stop }) };
 }
 
 /** The page keys it by goal, so a goal switch draws fresh. */
@@ -211,8 +202,6 @@ export function TodayClient({
   });
 
   const refreshOnPlanChange = useRefreshOnPlanChange({ goalId, readAt, watch: "today" });
-
-  usePrefetchSessionFrame(getSessionHref({ goalId, limit: null }));
 
   return (
     <>

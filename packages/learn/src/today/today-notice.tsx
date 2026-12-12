@@ -2,15 +2,21 @@
 
 import { type GoalTodayNoticeKind } from "@zoonk/core/view-models/today/today-notice";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useRef, useState } from "react";
+import { lazy, useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../_components/suggestion-focus";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { useTodayScreen } from "./today-context";
-import { TodayExamChoice } from "./today-exam-choice";
-import { TodayExamMoment } from "./today-exam-moment";
 import { TodayFocusTest } from "./today-focus-test";
 import { TodayInsight } from "./today-insight";
 import { TodayRebuild } from "./today-rebuild";
+
+const TodayExamChoice = lazy(() =>
+  import("./today-exam-choice").then((mod) => ({ default: mod.TodayExamChoice })),
+);
+
+const TodayExamMoment = lazy(() =>
+  import("./today-exam-moment").then((mod) => ({ default: mod.TodayExamMoment })),
+);
 
 /**
  * Today's notice follows its latest read until the learner touches it, so a notice due now replaces

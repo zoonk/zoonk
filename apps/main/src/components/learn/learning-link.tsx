@@ -1,5 +1,7 @@
 "use client";
 
+import { preloadToday } from "@/app/[lang]/(app)/(learn)/today/today-client-code";
+import { preloadLessonPlayer } from "@/app/[lang]/explain/[goalId]/lesson-player-code";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { getLessonWritingHref } from "@/lib/lessons/lesson-writing-href";
@@ -49,6 +51,21 @@ export function LearningLink({
   const [requesting, setRequesting] = useState(false);
   const [navigating, startTransition] = useTransition();
   const pending = busy || requesting || navigating;
+
+  const { href, prefetch } = props;
+
+  useEffect(() => {
+    if (prefetch === false) {
+      return;
+    }
+
+    if (lessonWritten) {
+      preloadLessonPlayer();
+    } else if (href === "/today" && !location.pathname.endsWith("/today")) {
+      preloadToday();
+      router.prefetch(href, { kind: prefetch === "auto" ? "auto" : "full" });
+    }
+  }, [href, lessonWritten, prefetch, router]);
 
   async function openLesson(lessonId: string) {
     const signIn = ensureGuestSession();
