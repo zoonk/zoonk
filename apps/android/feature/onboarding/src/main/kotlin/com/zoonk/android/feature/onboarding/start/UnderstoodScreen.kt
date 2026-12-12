@@ -67,6 +67,7 @@ import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.IconNote
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
@@ -89,7 +90,6 @@ import com.zoonk.api.models.PathOnboardingDraftEditTargetDate
 import com.zoonk.api.models.PathOnboardingDraftEditTargetRegion
 import com.zoonk.api.models.PathUnderstoodGoal
 import com.zoonk.api.models.ReadingScript
-import com.zoonk.api.models.SourceReadStatus
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
 
@@ -195,11 +195,7 @@ internal fun ColumnScope.UnderstoodScreen(
                     saving = edits.saving != null,
                     failed = edits.failed == key,
                     onEdit = { edits.onEdit(if (it) key else null) },
-                    editMaterial =
-                        onEditMaterial?.takeIf {
-                            row.id == "material" && !isCreating && edits.saving == null &&
-                                (materialMissing || material.any { source -> source.readStatus == SourceReadStatus.UNREADABLE })
-                        },
+                    editMaterial = onEditMaterial?.takeIf { row.materialWarning && !isCreating && edits.saving == null },
                     onSave = reviseTo,
                     editField = editField,
                     onSubmitEdit = { saveEdit?.invoke() },
@@ -531,7 +527,11 @@ private fun RowNote(row: UnderstoodRow) {
                 ) { append("$sourceText ↗") }
             }
         }
-    Text(text, color = muted, style = MaterialTheme.typography.bodySmall)
+    if (row.materialWarning) {
+        IconNote(R.drawable.ic_warning, text, color = MaterialTheme.colorScheme.error)
+    } else {
+        Text(text, color = muted, style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 /** The row's words in a field; Done on the keyboard saves them, as the bar's Save does. */

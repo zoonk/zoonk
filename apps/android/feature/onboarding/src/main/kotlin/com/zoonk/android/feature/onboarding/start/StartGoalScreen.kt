@@ -227,57 +227,60 @@ fun StartGoalScreen(
             }
             return@PageScaffold
         }
-        PageWithSupportingPane(
-            supportingPane = if (showsHowItWorks(upFront, draft)) ({ HowItWorks(freeNote = !canAttach && !signUpShown) }) else null,
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-        ) { paneBeside ->
-            SetupColumn {
-                when {
-                    upFront == GoalLimitReason.Guest && screen == StartScreen.Entry -> {
-                        GuestGoalEntry(store, actions, onBackToToday = { navigator.showRoot(AppTab.Today) })
-                    }
+        val showSteps = showsHowItWorks(upFront, draft, hasMaterial = vm.composer.chips.isNotEmpty())
+        BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding)) { beforeFold ->
+            PageWithSupportingPane(
+                supportingPane = if (showSteps) ({ HowItWorks(freeNote = !canAttach && !signUpShown) }) else null,
+                modifier = if (showSteps) Modifier else beforeFold,
+            ) { paneBeside ->
+                SetupColumn {
+                    when {
+                        upFront == GoalLimitReason.Guest && screen == StartScreen.Entry -> {
+                            GuestGoalEntry(store, actions, onBackToToday = { navigator.showRoot(AppTab.Today) })
+                        }
 
-                    upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {
-                        GoalLimitScreen(onSubscribe = actions.subscribe, onOpenPlan = actions.openPlan)
-                    }
+                        upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {
+                            GoalLimitScreen(onSubscribe = actions.subscribe, onOpenPlan = actions.openPlan)
+                        }
 
-                    screen == StartScreen.Entry && materialRead is LoadState.Failed -> {
-                        MaterialSyncNotice(vm, loadFailed = true)
-                    }
+                        screen == StartScreen.Entry && materialRead is LoadState.Failed -> {
+                            MaterialSyncNotice(vm, loadFailed = true)
+                        }
 
-                    screen == StartScreen.Entry && (materialRead == LoadState.Idle || materialRead == LoadState.Loading) -> {
-                        PageLoading()
-                    }
+                        screen == StartScreen.Entry && (materialRead == LoadState.Idle || materialRead == LoadState.Loading) -> {
+                            PageLoading()
+                        }
 
-                    screen == StartScreen.Entry -> {
-                        Entry(
-                            vm,
-                            store,
-                            route,
-                            canAttach,
-                            language,
-                            actions,
-                            freeNote = !canAttach && !paneBeside && !signUpShown,
-                            uploads = vm.composer.shownUploads(caps.value),
-                        )
-                    }
+                        screen == StartScreen.Entry -> {
+                            Entry(
+                                vm,
+                                store,
+                                route,
+                                canAttach,
+                                language,
+                                actions,
+                                freeNote = !canAttach && !paneBeside && !signUpShown,
+                                uploads = vm.composer.shownUploads(caps.value),
+                            )
+                        }
 
-                    screen is StartScreen.Sending -> {
-                        UnderstandingWait(
-                            screen.goal,
-                            GenerationRun(),
-                            onRetry = null,
-                            since = vm.flow.waitStartedAt,
-                            attemptId = vm.flow.attemptId,
-                            onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
-                        )
-                    }
+                        screen is StartScreen.Sending -> {
+                            UnderstandingWait(
+                                screen.goal,
+                                GenerationRun(),
+                                onRetry = null,
+                                since = vm.flow.waitStartedAt,
+                                attemptId = vm.flow.attemptId,
+                                onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
+                            )
+                        }
 
-                    screen is StartScreen.Draft -> {
-                        MaterialSyncNotice(vm)
-                        Draft(vm, store, screen.id, hasSession, canAttach, upFront, language, actions)
-                        if (draft != null && vm.flow.editingMaterial) {
-                            MaterialEditor(vm, store, draft, language, vm.composer.shownUploads(caps.value), actions)
+                        screen is StartScreen.Draft -> {
+                            MaterialSyncNotice(vm)
+                            Draft(vm, store, screen.id, hasSession, canAttach, upFront, language, actions)
+                            if (draft != null && vm.flow.editingMaterial) {
+                                MaterialEditor(vm, store, draft, language, vm.composer.shownUploads(caps.value), actions)
+                            }
                         }
                     }
                 }
@@ -352,11 +355,14 @@ private fun ColumnScope.Entry(
     )
 
     val shown = followedChips(store.sources, composer.chips, vm.gone)
+    val hasMaterial = composer.chips.isNotEmpty()
     GoalBox(
         state = vm.words,
-        onSubmit = { typed -> if (!canAttach && composer.chips.isNotEmpty()) actions.createAccount() else vm.submit(typed, language) },
-        canSubmitEmpty = composer.chips.isNotEmpty(),
-        submitLabel = if (composer.chips.isNotEmpty()) stringResource(R.string.onboarding_continue) else null,
+        onSubmit = { typed -> if (!canAttach && hasMaterial) actions.createAccount() else vm.submit(typed, language) },
+        canSubmitEmpty = hasMaterial,
+        submitLabel = if (hasMaterial) stringResource(R.string.onboarding_continue) else null,
+        hiddenLabel = if (hasMaterial) stringResource(R.string.goal_box_label) else null,
+        buttonBeside = false,
         isSubmitting = vm.heldGoal != null || vm.isRegistering,
         focusRequester = words,
         pinSubmit = { button -> OnboardingActions { button() } },
@@ -416,7 +422,7 @@ private fun ColumnScope.Entry(
 
     // A goal waiting on its material goes as the box shows it: nothing here changes it meanwhile.
     val waiting = vm.heldGoal != null || vm.isRegistering
-    if (composer.chips.isEmpty()) {
+    if (!hasMaterial) {
         GoalExamples(examples = rememberGoalExamples(), onPick = { vm.pickExample(it, language) }, enabled = !waiting)
     }
 
@@ -784,9 +790,10 @@ private fun MaterialEditor(
         GoalBox(
             state = vm.materialWords,
             onSubmit = { save() },
+            modifier = Modifier.padding(vertical = 4.dp),
             canSubmitEmpty = replacement,
             isSubmitting = vm.isRegistering,
-            placeholder = stringResource(R.string.research_upload_placeholder),
+            placeholder = stringResource(if (canUpload) R.string.research_upload_placeholder else R.string.onboarding_your_text),
             hiddenLabel = stringResource(R.string.onboarding_row_material),
             buttonBeside = false,
             pinSubmit = {},
@@ -904,8 +911,12 @@ private fun StartFreeNote() {
 /** Core's `MAX_MATERIAL_QUESTION_LENGTH`: as long as a goal, so the words a goal was sent with can be asked. */
 private const val MAX_QUESTION_LENGTH = 2000
 
-/** "How it works" describes making a plan, so it isn't beside the goals-at-once gate or an explanation offer. */
-internal fun showsHowItWorks(
+/** Material may be for a question. Wait until the draft is a plan before showing the steps. */
+private fun showsHowItWorks(
     upFront: GoalLimitReason?,
     draft: PathOnboardingDraft?,
-): Boolean = upFront != GoalLimitReason.ActiveGoals && draft?.understanding !is PathGoalUnderstanding.PathGoalUnderstandingExplainValue
+    hasMaterial: Boolean,
+): Boolean =
+    upFront != GoalLimitReason.ActiveGoals &&
+        (!hasMaterial || draft != null) &&
+        draft?.understanding !is PathGoalUnderstanding.PathGoalUnderstandingExplainValue

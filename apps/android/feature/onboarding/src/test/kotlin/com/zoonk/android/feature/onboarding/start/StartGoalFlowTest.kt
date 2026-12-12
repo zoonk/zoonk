@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -340,6 +341,10 @@ class StartGoalFlowTest {
         rule.waitForIdle()
         assertTrue(api.understandCalls.isEmpty())
         assertTrue(api.material.sources.isEmpty())
+        rule.onNode(hasSetTextAction()).performTextInput("Why does mitosis have four phases?")
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_ask)).performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("Why does mitosis have four phases?"), api.asked)
         rule.runOnUiThread { backDispatcher.onBackPressed() }
         rule.waitForIdle()
         leaveAndOpenAgain()
@@ -799,6 +804,7 @@ class StartGoalFlowTest {
         rule.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.PasteText)
         rule.waitForIdle()
 
+        rule.onNode(hasSetTextAction()).assertIsFocused()
         assertEquals(typed, vm().words.text.toString())
         assertEquals(listOf("mitosis"), vm().composer.chips.map { it.text })
     }

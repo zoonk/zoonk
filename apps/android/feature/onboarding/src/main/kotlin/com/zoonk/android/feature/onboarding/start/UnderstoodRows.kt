@@ -97,6 +97,7 @@ data class UnderstoodRow(
     val value: String,
     val badge: String? = null,
     val note: String? = null,
+    val materialWarning: Boolean = false,
     val source: RowSource? = null,
     val editable: EditableField? = null,
     /** What the editor starts with when the fact has no value of its own yet. */
@@ -252,6 +253,7 @@ class UnderstoodRows(
             label = text(R.string.onboarding_row_material),
             value = read.ifEmpty { material }.joinToString(", ") { title(it) },
             note = note,
+            materialWarning = missing || unread.isNotEmpty(),
         )
     }
 

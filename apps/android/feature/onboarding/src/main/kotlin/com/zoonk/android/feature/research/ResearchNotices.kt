@@ -75,6 +75,7 @@ fun UploadRequestNotice(
     val hint = unreadable?.let { unreadHint(listOf(it)) }
     val idle = vm.work == null
     val uploads = vm.composer.shownUploads(allowance)
+    val canUpload = uploads?.limit == null && vm.composer.uploadsOpen
 
     Suggestion(
         label = stringResource(R.string.research_upload_label),
@@ -90,7 +91,7 @@ fun UploadRequestNotice(
         if (answered) {
             SuggestionResult(thanks)
         } else {
-            SuggestionDescription(copy.body)
+            if (canUpload) SuggestionDescription(copy.body)
             hint?.let {
                 SuggestionDescription(
                     it,
@@ -98,7 +99,7 @@ fun UploadRequestNotice(
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            UploadBox(vm, store, visit, shown, copy.action, idle, uploads, onCreateAccount, onSubscribe, onAnswering)
+            UploadBox(vm, store, visit, shown, copy.action, idle, uploads, canUpload, onCreateAccount, onSubscribe, onAnswering)
             answer.attachFailure?.let { failure ->
                 Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { AttachFailure(failure, onCreateAccount, onSubscribe) }
             }
@@ -126,12 +127,12 @@ private fun UploadBox(
     action: String,
     idle: Boolean,
     uploads: ShownAllowance?,
+    canUpload: Boolean,
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
     onAnswering: () -> Unit,
 ) {
     val composer = vm.composer
-    val canUpload = uploads?.limit == null && composer.uploadsOpen
     val chips = followedChips(store.sources, composer.chips)
     GoalBox(
         state = vm.words,
@@ -141,10 +142,10 @@ private fun UploadBox(
         },
         canSubmitEmpty = composer.chips.isNotEmpty(),
         isSubmitting = !idle || composer.isAdding,
-        placeholder = stringResource(R.string.research_upload_placeholder),
+        placeholder = stringResource(if (canUpload) R.string.research_upload_placeholder else R.string.onboarding_your_text),
         hiddenLabel = stringResource(R.string.onboarding_your_text),
         buttonBeside = false,
-        submitLabel = action,
+        submitLabel = if (canUpload) action else stringResource(R.string.conversation_send),
         submitOutlined = suggestionMainActionOutlined(),
         wordsStyle = MaterialTheme.typography.bodyLarge,
         showsWords = composer.chips.isEmpty(),
@@ -168,7 +169,7 @@ private fun UploadBox(
         onPasteMaterial = { vm.paste(visit, request, it, canUpload) },
         maxLength = MAX_PASTED_TEXT_LENGTH,
     )
-    if (vm.addedOn == visit || composer.chips.isNotEmpty()) {
+    if (uploads?.limit != null || vm.addedOn == visit || composer.chips.isNotEmpty()) {
         ComposerNotes(composer, uploads, canAttach = true, signUpAsked = false, onCreateAccount, onSubscribe)
     }
 }
