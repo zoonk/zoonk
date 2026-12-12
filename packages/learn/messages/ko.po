@@ -1074,6 +1074,11 @@ msgctxt "3ojf5v"
 msgid ", locked until more free lessons come back"
 msgstr ", 무료 레슨이 더 충전될 때까지 잠김"
 
+#: src/_components/stop-row.tsx
+msgctxt "PFPoFb"
+msgid ", counts toward a mission"
+msgstr ", 미션 달성에 반영돼요"
+
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
 msgctxt "TWsknG"
