@@ -1970,6 +1970,14 @@
   padding: 144px 0 128px;
   text-align: var(--st-align);
 
+  @media (width >= 64rem) {
+    & .st-display {
+      max-width: calc(100% - 256px);
+      margin-inline: auto;
+      text-wrap: balance;
+    }
+  }
+
   & .st-note {
     margin-top: 20px;
   }
