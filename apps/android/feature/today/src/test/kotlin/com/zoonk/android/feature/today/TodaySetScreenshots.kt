@@ -36,7 +36,6 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.MistakeListAvailability
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -196,7 +195,7 @@ class TodaySetScreenshots {
                             {},
                             examOver = shown.examOver,
                             practice = {
-                                TodayPracticeRows(MistakeListAvailability(ready = 4), null, null, lessons = true) {}
+                                TodayPracticeRows(4, null, null, lessons = true) {}
                             },
                         )
                     }

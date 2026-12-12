@@ -6,6 +6,7 @@
   "mistakes_cause_misread": "9e383f8a43876a3ccecb795c19447dbd1d277c2f0133fd1189af54110fa5ffdb",
   "mistakes_cause_time": "45b4297178f51dc1edda0fdc5f34b0a220da69c0c0689ac88df7fe472b189fc8",
   "mistakes_cause_trap": "d130329c49a53a216fe435ec208728eccc6dbec08d943f36a70e7b8f12bbfd27",
+  "mistakes_continue_practice": "d9b2379831abdf24931833abdca7364be226496a361545bb8c23fe4bc3114d6e",
   "mistakes_empty_fixed": "585727e71bced9077d932771d4a39ed608f390a3e05940f8e12f75ae5be2984e",
   "mistakes_empty_open": "bcefbdc045fa951b95c3a98ccb98cdda756880b5d2fcaeeb1baa51496f097d09",
   "mistakes_fixed_count": "1d1fab9ed340a14b3ae15702b1b1f09a1cf468593c48359448269a75a214bcf7",
@@ -32,7 +33,9 @@
   "mistakes_show_more": "fbdcddf3523e8bb73b50514112e00efbea9b4eb1c309ea23abf36451e29f5670",
   "mistakes_tab_fixed": "7c59e777b0e30c36372bb513b85b50070189678edfa7aa14ec5410fca9296d34",
   "mistakes_tab_open": "0d5993f61863ff6f49df6f616f485c2707c0d26ce0b43fb4703a38bb1d1d438b",
-  "mistakes_to_fix_count": "ab88f902f006707006deb6bce5c34c7cb585a74dac293ab9de31f60475628811"
+  "mistakes_tab_unavailable": "1b57521b795960fa165b7cf003fb33a1349d51207ec5c099fe886b6d023962fe",
+  "mistakes_to_fix_count": "ab88f902f006707006deb6bce5c34c7cb585a74dac293ab9de31f60475628811",
+  "mistakes_unavailable_reason": "e8e3819faa31bd64581138275a84039a834f0c3122b1fd8c12270aec97686e9c"
 }
 -->
 <resources>
@@ -53,6 +56,9 @@
     <string name="mistakes_tab_open">Noch offen</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Korrigiert</string>
+    <string name="mistakes_tab_unavailable">Nicht verfügbar</string>
+    <string name="mistakes_unavailable_reason">Diese Fragen wurden geändert oder entfernt, deshalb musst du sie nicht mehr üben.</string>
+    <string name="mistakes_continue_practice">Weiter üben</string>
     <string name="mistakes_other_questions">Andere Fragen</string>
     <string name="mistakes_empty_open">Gerade gibt es nichts zu korrigieren. Hier erscheinen Fehler aus deinen Lektionen und Wiederholungen.</string>
     <string name="mistakes_empty_fixed">Fehler, die du beim Üben korrigierst, erscheinen hier.</string>

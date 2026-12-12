@@ -107,10 +107,37 @@ struct DrillIdeaActions: View {
   }
 }
 
+struct MistakeAnswerNotes: View {
+  let drill: PracticeDrill
+  let grade: MistakePracticeGrade
+  let notSure: Bool
+
+  init?(drill: PracticeDrill, grade: MistakePracticeGrade, notSure: Bool) {
+    guard
+      drill.isIdeaFirst || FixedMistakesNote.has(grade)
+        || DrillAnswerNotes.has(drill: drill, notSure: notSure, trap: grade.trap)
+    else { return nil }
+    self.drill = drill
+    self.grade = grade
+    self.notSure = notSure
+  }
+
+  var body: some View {
+    DrillAnswerNotes(drill: drill, notSure: notSure, trap: grade.trap)
+    FixedMistakesNote(grade: grade)
+    if drill.isIdeaFirst, let lesson = drill.lesson {
+      VStack(alignment: .leading, spacing: 8) {
+        Text(lesson.title).typeStyle(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+        LessonSummaryIdeas(ideas: lesson.ideas)
+      }
+    }
+  }
+}
+
 /// What the verdict's "Fixed" mark can't say, for Explain: how many entries one answer fixed, as
 /// an answer can fix more than the mistake it replays when others were the same mistake, or why a
 /// right answer on the day of the miss fixed none yet.
-struct FixedMistakesNote: View {
+private struct FixedMistakesNote: View {
   let grade: MistakePracticeGrade
 
   static func has(_ grade: MistakePracticeGrade) -> Bool {

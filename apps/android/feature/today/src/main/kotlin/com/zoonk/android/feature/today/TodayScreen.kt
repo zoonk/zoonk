@@ -242,6 +242,7 @@ private fun TodayRead(
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
                                 isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
                                 lessons = summary.value?.places?.lessons == true,
+                                readyMistakes = summary.value?.places?.readyMistakes ?: 0,
                                 mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
@@ -454,6 +455,7 @@ private fun GoalAtRest(
     GoalAtRestPage(
         goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
         lessons = summary?.places?.lessons == true,
+        readyMistakes = summary?.places?.readyMistakes ?: 0,
         viewModel = viewModel,
         today = app.today,
         mocks = app.mocks,
@@ -469,6 +471,7 @@ private fun GoalAtRest(
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
     lessons: Boolean,
+    readyMistakes: Long,
     viewModel: TodayViewModel,
     today: TodayStore,
     mocks: MockStore,
@@ -513,6 +516,7 @@ internal fun GoalAtRestPage(
                 isExam = false,
                 isLanguage = false,
                 lessons = lessons,
+                readyMistakes = readyMistakes,
                 navigate = navigate,
             )
         }

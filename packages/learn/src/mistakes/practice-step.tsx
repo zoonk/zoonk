@@ -3,6 +3,7 @@
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
+import { LessonSummaryIdeas } from "../_components/lesson-summary-ideas";
 import { MainActionSlot, usePlacedSound } from "../_components/main-action-slot";
 import { checksEachPair } from "../_components/match-board-state";
 import {
@@ -195,7 +196,9 @@ function NotebookNote({ feedback }: { feedback: NonNullable<MistakePracticeFeedb
 function getNotes({ drill, graded }: { drill: Drill; graded: Graded }): React.ReactNode {
   const answer = { drill, notSure: "dontKnow" in graded.answer, trap: graded.feedback.trap };
 
-  if (!hasDrillAnswerNotes(answer) && !hasNotebookNote(graded)) {
+  const lesson = isIdeaFirst(drill) ? drill.lesson : null;
+
+  if (!lesson && !hasDrillAnswerNotes(answer) && !hasNotebookNote(graded)) {
     return null;
   }
 
@@ -203,6 +206,12 @@ function getNotes({ drill, graded }: { drill: Drill; graded: Graded }): React.Re
     <>
       <DrillAnswerNotes {...answer} />
       <NotebookNote feedback={graded.feedback} />
+      {lesson && (
+        <section>
+          <h3 className="text-sm font-medium">{lesson.title}</h3>
+          <LessonSummaryIdeas ideas={lesson.ideas} />
+        </section>
+      )}
     </>
   );
 }

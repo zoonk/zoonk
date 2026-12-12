@@ -147,11 +147,12 @@ export async function getNotebookStory(): Promise<DemoNotebookStory> {
   });
 
   return {
-    availability: { ready: 0 },
+    availability: { ready: 0, resume: false },
     counts: {
       byCause: { gap: 0, guess: 0, misread: 0, time: 0, trap: 0, unsorted: 0 },
       fixed: 3,
       open: 0,
+      unavailable: 0,
     },
     hasMore: false,
     mistakes: [

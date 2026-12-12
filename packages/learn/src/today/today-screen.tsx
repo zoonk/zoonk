@@ -38,7 +38,7 @@ const WRITING_STALE_AFTER_MS = 900_000;
 
 /** Outlasts a learner's ask for lessons' outlines, so a screen left open reads Today again once it lapses. */
 const WRITING_WAIT_MS = WRITING_STALE_AFTER_MS + WRITING_REFRESH_MS;
-const NO_MISTAKES: MistakeAvailability = { ready: 0 };
+const NO_MISTAKES: MistakeAvailability = { ready: 0, resume: false };
 
 const NOTICE_CLASS = "max-[72rem]:-mt-4";
 

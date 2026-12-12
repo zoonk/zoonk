@@ -25,13 +25,14 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { PageTab, PageTabs, PageTabsGroup } from "../_components/page-tabs";
+import { PageTabsGroup } from "../_components/page-tabs";
 import { PatternRow } from "../language/today/language-today-section";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { LearnPageBar } from "../shell/learn-bar";
 import { MistakeEntryCard, getMistakeEntryLinks } from "./mistake-entry";
 import { MistakeDots, MistakesTally } from "./mistakes-tally";
+import { type NotebookStatus, NotebookTabs, buildNotebookHref } from "./notebook-tabs";
 import { useMistakesInbox } from "./use-mistakes-inbox";
 
 type Notebook = Extract<CurrentUserMistakes, { status: "ready" }>;
@@ -39,25 +40,7 @@ export type MistakeEntry = Notebook["mistakes"][number];
 
 type MistakesHrefs = { lesson: string; notebook: string; pattern: string; practice: string };
 
-type MistakesFilters = { nextOffset: number | null; status: "fixed" | "open" };
-
-function buildNotebookHref({
-  notebook,
-  offset,
-  status,
-}: {
-  notebook: string;
-  offset?: number;
-  status: "fixed" | "open";
-}) {
-  const params = new URLSearchParams([
-    ...(status === "fixed" ? [["status", "fixed"]] : []),
-    ...(offset ? [["offset", String(offset)]] : []),
-  ]);
-
-  const query = params.toString();
-  return query ? `${notebook}?${query}` : notebook;
-}
+type MistakesFilters = { nextOffset: number | null; status: NotebookStatus };
 
 function groupBySkill(mistakes: readonly MistakeEntry[]) {
   return [...Map.groupBy(mistakes, (mistake) => mistake.skill?.id ?? "none").values()];
@@ -83,7 +66,9 @@ function NotebookHero({ counts }: { counts: Notebook["counts"] }) {
 function PracticeBar({ hrefs, notebook }: { hrefs: MistakesHrefs; notebook: Notebook }) {
   const t = useExtracted();
 
-  if (notebook.availability.ready === 0) {
+  const { ready, resume } = notebook.availability;
+
+  if (!resume && ready === 0) {
     return null;
   }
 
@@ -97,52 +82,17 @@ function PracticeBar({ hrefs, notebook }: { hrefs: MistakesHrefs; notebook: Note
           prefetch={false}
           size="lg"
         >
-          {t({
-            description:
-              "Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”.",
-            message: "Practice {count, plural, one {# mistake} other {# mistakes}}",
-            values: { count: notebook.availability.ready },
-          })}
+          {resume
+            ? t("Continue practice")
+            : t({
+                description:
+                  "Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”.",
+                message: "Practice {count, plural, one {# mistake} other {# mistakes}}",
+                values: { count: ready },
+              })}
         </EnterLink>
       </BottomBarActions>
     </BottomBar>
-  );
-}
-
-function NotebookTabs({
-  notebookHref,
-  showingFixed,
-}: {
-  notebookHref: string;
-  showingFixed: boolean;
-}) {
-  const t = useExtracted();
-
-  const tabs = [
-    { current: !showingFixed, label: t("To fix"), status: "open" as const },
-    {
-      current: showingFixed,
-      label: t({
-        description: "[notebook-tab] The tab listing mistakes the learner has fixed.",
-        id: "fixedMistakesTab",
-        message: "Fixed",
-      }),
-      status: "fixed" as const,
-    },
-  ];
-
-  return (
-    <PageTabs data-slot="mistakes-tabs" label={t("Mistakes")}>
-      {tabs.map((tab) => (
-        <PageTab
-          current={tab.current}
-          href={buildNotebookHref({ notebook: notebookHref, status: tab.status })}
-          key={tab.status}
-        >
-          {tab.label}
-        </PageTab>
-      ))}
-    </PageTabs>
   );
 }
 
@@ -150,11 +100,13 @@ function MistakesInbox({
   groups,
   hrefs,
   openLesson,
+  status,
   trueFalseLabels,
 }: {
   groups: MistakeEntry[][];
   hrefs: MistakesHrefs;
   openLesson: (mistakeId: string) => Promise<boolean>;
+  status: NotebookStatus;
   trueFalseLabels: Notebook["trueFalseLabels"];
 }) {
   const t = useExtracted();
@@ -195,9 +147,11 @@ function MistakesInbox({
                 <ListRowContent>
                   <ListRowTitle>{name}</ListRowTitle>
                 </ListRowContent>
-                <ListRowTrailing>
-                  <MistakeDots count={group.length} fixed={group[0]?.status === "fixed"} />
-                </ListRowTrailing>
+                {status !== "unavailable" && (
+                  <ListRowTrailing>
+                    <MistakeDots count={group.length} fixed={status === "fixed"} />
+                  </ListRowTrailing>
+                )}
               </ListRowBody>
               <FoldChevron className="lg:hidden" />
             </button>
@@ -232,12 +186,16 @@ function MistakesInbox({
   );
 }
 
-function EmptyNotebook({ showingFixed }: { showingFixed: boolean }) {
+function EmptyNotebook({ status }: { status: NotebookStatus }) {
   const t = useExtracted();
+
+  if (status === "unavailable") {
+    return <p className="text-muted-foreground text-sm">{t("No unavailable questions.")}</p>;
+  }
 
   return (
     <p className="text-muted-foreground text-sm" data-slot="mistakes-empty">
-      {showingFixed
+      {status === "fixed"
         ? t("Mistakes you fix in practice show up here.")
         : t("Nothing to fix right now. Mistakes from your lessons and reviews show up here.")}
     </p>
@@ -268,7 +226,7 @@ export function MistakesNotebook({
 }) {
   const t = useExtracted();
   const { counts, mistakes } = notebook;
-  const showingFixed = filters.status === "fixed";
+  const { status } = filters;
   const groups = groupBySkill(mistakes);
 
   return (
@@ -282,26 +240,42 @@ export function MistakesNotebook({
       </DetailAside>
 
       <PageTabsGroup>
-        <NotebookTabs notebookHref={hrefs.notebook} showingFixed={showingFixed} />
+        <NotebookTabs
+          notebookHref={hrefs.notebook}
+          status={status}
+          unavailable={counts.unavailable}
+        />
 
         <DetailContent>
-          {pattern && !showingFixed && (
+          {pattern && status === "open" && (
             <ListGroup>
               <PatternRow href={`${hrefs.pattern}/${pattern.id}`} pattern={pattern} />
             </ListGroup>
           )}
 
+          {status === "unavailable" && groups.length > 0 && (
+            <p className="text-muted-foreground text-sm">
+              {t(
+                "These questions changed or were removed, so you no longer need to practice them.",
+              )}
+            </p>
+          )}
+
           {groups.length > 0 ? (
-            <section aria-label={showingFixed ? t("What you fixed") : t("What you got wrong")}>
+            <section
+              aria-label={status === "fixed" ? t("What you fixed") : t("What you got wrong")}
+            >
               <MistakesInbox
                 groups={groups}
                 hrefs={hrefs}
+                key={status}
                 openLesson={openLesson}
+                status={status}
                 trueFalseLabels={notebook.trueFalseLabels}
               />
             </section>
           ) : (
-            <EmptyNotebook showingFixed={showingFixed} />
+            <EmptyNotebook status={status} />
           )}
 
           {filters.nextOffset !== null && (

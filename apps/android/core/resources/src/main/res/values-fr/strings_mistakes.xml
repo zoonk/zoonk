@@ -6,6 +6,7 @@
   "mistakes_cause_misread": "d7931cd9da9a60ee8c80f75c10fec8dd48da8f445d273565bf2d751961ca79fa",
   "mistakes_cause_time": "0838baba4f57ea7c35df6768f3547cd498f5e1ccd1a56c2b7af1697d0862e45b",
   "mistakes_cause_trap": "c77550171a548d3c5d429b6fbe423fb2b1f477c0f0cc17b27f594bf9a27ba388",
+  "mistakes_continue_practice": "7424fac848a90719d3273c72873e44fe3e2efca33c9e7ca8b72e4fba1ba4c1bd",
   "mistakes_empty_fixed": "74343964ffc040ef2ee5b1c959ecd450e601469d7717b38f928c06e22c788bb1",
   "mistakes_empty_open": "e625c6979d6ed80a872413a2e9ac57ae0a868dacc473036d0107531d7c3c3757",
   "mistakes_fixed_count": "b45d9b39be5b2a55af07710354d2e38d19b9b076889d6841d6c5f782df7fef40",
@@ -32,7 +33,9 @@
   "mistakes_show_more": "2c164cf6dd85af6fd66b971327e578dc1827b991d436b1d26aa2b4894d171035",
   "mistakes_tab_fixed": "be174f021dc1934a24a022c95e48d8062e838ddf136a5b59de6c79a6461b9c18",
   "mistakes_tab_open": "542177898f2094b1c2fb785d6be3995d5c21f21e458e6da9b53cd8f21c4de1a8",
-  "mistakes_to_fix_count": "1e6ac106fe01194850cf9c9269b5bdf437d62423d05ab1650ef9bc2bd4fc3eef"
+  "mistakes_tab_unavailable": "84624180436b1296bdab73dc2163baf040a28fc55556d29d3ef7163e11b7a2ce",
+  "mistakes_to_fix_count": "1e6ac106fe01194850cf9c9269b5bdf437d62423d05ab1650ef9bc2bd4fc3eef",
+  "mistakes_unavailable_reason": "c2bbe4733282bdb31b74af908e967f63c3ab2550d487bdc61a260ecfb9348196"
 }
 -->
 <resources>
@@ -54,6 +57,9 @@
     <string name="mistakes_tab_open">À corriger</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corrigées</string>
+    <string name="mistakes_tab_unavailable">Indisponibles</string>
+    <string name="mistakes_unavailable_reason">Ces questions ont changé ou ont été supprimées, tu n’as donc plus besoin de t’entraîner à y répondre.</string>
+    <string name="mistakes_continue_practice">Continuer à corriger tes erreurs</string>
     <string name="mistakes_other_questions">Autres questions</string>
     <string name="mistakes_empty_open">Rien à corriger pour le moment. Les erreurs de tes leçons et de tes révisions apparaîtront ici.</string>
     <string name="mistakes_empty_fixed">Les erreurs que tu corriges en t’entraînant apparaissent ici.</string>

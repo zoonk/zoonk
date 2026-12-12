@@ -1,0 +1,172 @@
+import "server-only";
+import { type MistakePracticeRound, type TransactionClient, prisma } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
+import { z } from "zod";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import {
+  type MistakePracticeFinishInput,
+  type MistakePracticeInput,
+  type MistakePracticeProgress,
+} from "../contract";
+import { readFixedMistakeIds } from "./practice-runs";
+
+const stepsSchema = z.array(z.object({ answerId: z.string().nullable(), mistakeId: z.string() }));
+
+export function roundSteps(round: MistakePracticeRound) {
+  return stepsSchema.parse(round.steps);
+}
+
+export function practiceScopeKey({ blockId, goalId, mockId, skillId }: MistakePracticeInput) {
+  if (blockId) {
+    return `block:${blockId}`;
+  }
+
+  if (mockId) {
+    return `mock:${mockId}`;
+  }
+
+  return `notebook:${goalId ?? ""}:${skillId ?? ""}`;
+}
+
+export function openPracticeRound({
+  input,
+  localDate,
+  userId,
+}: {
+  input: MistakePracticeInput;
+  localDate: Date;
+  userId: string;
+}) {
+  return prisma.mistakePracticeRound.findFirst({
+    where: { endedAt: null, localDate, scope: practiceScopeKey(input), userId },
+  });
+}
+
+export async function readRoundProgress(
+  round: MistakePracticeRound | null,
+): Promise<MistakePracticeProgress[]> {
+  if (!round) {
+    return [];
+  }
+
+  const steps = roundSteps(round);
+  const ids = steps.flatMap((step) => step.answerId ?? []);
+  const where = { id: { in: ids }, userId: round.userId };
+
+  const [attempts, takes] =
+    ids.length > 0
+      ? await Promise.all([
+          prisma.attempt.findMany({ select: { answer: true, id: true, isCorrect: true }, where }),
+          prisma.spokenTake.findMany({
+            select: { disputedAt: true, id: true },
+            where: { ...where, surface: "replay" },
+          }),
+        ])
+      : [[], []];
+
+  const byId = new Map(attempts.map((attempt) => [attempt.id, attempt]));
+  const held = new Map(takes.map((take) => [take.id, take]));
+
+  return steps.map(({ answerId }) => {
+    const attempt = answerId ? byId.get(answerId) : null;
+    const take = answerId ? held.get(answerId) : null;
+    const disputed = Boolean(answerId && !attempt && (!take || take.disputedAt));
+
+    const neutral =
+      !answerId || disputed || (isJsonObject(attempt?.answer) && attempt.answer.dontKnow === true);
+
+    const checked = attempt?.isCorrect ? "right" : "wrong";
+
+    return {
+      answerId,
+      disputed,
+      fixed: attempt ? readFixedMistakeIds(attempt.answer).length : 0,
+      verdict: neutral ? "read" : checked,
+    };
+  });
+}
+
+type RoundWrite = MistakePracticeInput & { roundId?: string };
+
+/** Written under the learner lock in the transaction that records the attempt or holds the take. */
+export async function recordRoundStep(
+  tx: TransactionClient,
+  {
+    answerId,
+    mistakeId,
+    run,
+    userId,
+  }: { answerId: string | null; mistakeId: string; run?: RoundWrite; userId: string },
+) {
+  if (!run?.roundId) {
+    return true;
+  }
+
+  const round = await tx.mistakePracticeRound.findFirst({
+    where: { endedAt: null, id: run.roundId, scope: practiceScopeKey(run), userId },
+  });
+
+  if (!round?.mistakeIds.includes(mistakeId)) {
+    return false;
+  }
+
+  const steps = roundSteps(round);
+  const prior = steps.find((step) => step.mistakeId === mistakeId);
+
+  if (prior) {
+    return prior.answerId === answerId;
+  }
+
+  await tx.mistakePracticeRound.update({
+    data: { steps: [...steps, { answerId, mistakeId }] },
+    where: { userId_id: { id: round.id, userId } },
+  });
+
+  return true;
+}
+
+export async function completionRound(input: MistakePracticeFinishInput, userId: string) {
+  const round = input.roundId
+    ? await prisma.mistakePracticeRound.findFirst({
+        where: { id: input.roundId, scope: practiceScopeKey(input), userId },
+      })
+    : null;
+
+  if (input.roundId && !round && !(input.blockId && input.answerIds.length === 0)) {
+    return null;
+  }
+
+  const answerIds = round
+    ? roundSteps(round).flatMap((step) => step.answerId ?? [])
+    : input.answerIds;
+
+  return { answerIds, round };
+}
+export async function closePracticeRound(round: MistakePracticeRound | null) {
+  if (!round || round.endedAt) {
+    return true;
+  }
+
+  const { userId } = round;
+
+  return writeLearnerChange({ userId }, async (tx) => {
+    const current = await tx.mistakePracticeRound.findUniqueOrThrow({
+      where: { userId_id: { id: round.id, userId } },
+    });
+
+    if (roundSteps(current).length !== roundSteps(round).length) {
+      return unchanged(false);
+    }
+
+    if (current.endedAt) {
+      return unchanged(true);
+    }
+
+    await tx.mistakePracticeRound.update({
+      data: { endedAt: new Date() },
+      where: { userId_id: { id: round.id, userId } },
+    });
+
+    return true;
+  });
+}

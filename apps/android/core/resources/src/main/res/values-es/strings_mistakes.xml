@@ -6,6 +6,7 @@
   "mistakes_cause_misread": "71bc39ba246e167056bddfdc48d2c9831593d66726b3d3f85527c085323cdfdf",
   "mistakes_cause_time": "0229c9a54cef09b7b6f69ed6e4a2bc504a8dc2e73984c66e66a9ae042399bfee",
   "mistakes_cause_trap": "8c62a3314e7c29f486071778321453ebadf59112690767109a2153c4f6075463",
+  "mistakes_continue_practice": "55d982cb8577b9b79351ab6e282df4a558947456c4ddbc762fbcd4820142a390",
   "mistakes_empty_fixed": "bdf1fef53e4b56cab8b17e74be47000dc347af6021430c675146d9583edbb0ea",
   "mistakes_empty_open": "389e2161327b333b8a5c7378d2ef705e4ea8a0577aaad3575df9b9fe4b9ec5c3",
   "mistakes_fixed_count": "7edb1db9174680fe34351ad082a5c498322c18f09edaee8ae1486584d0a7c0e9",
@@ -32,7 +33,9 @@
   "mistakes_show_more": "45b16433397b1e8928f987a566228052a9c5cdd47c916ecf81b9cf75c38dd4ff",
   "mistakes_tab_fixed": "66f569aba50ec576228b92b14888c5058c35029d32d3784b52ef9d24677aca4f",
   "mistakes_tab_open": "1248564e111b35af6060236a48f82d29c7141c328a133554fc930a7e80f806d1",
-  "mistakes_to_fix_count": "31fe966e0f62cc2d0405e72d9b5eb42166a54c38ba82243d7e0149b818aeb3e2"
+  "mistakes_tab_unavailable": "e0d07c8f6f145196226d8a7edd9e8dc2cd66a071541303dbbffca5a1fae91916",
+  "mistakes_to_fix_count": "31fe966e0f62cc2d0405e72d9b5eb42166a54c38ba82243d7e0149b818aeb3e2",
+  "mistakes_unavailable_reason": "1d20626877ce2b69c2562e9a5bbfc3b54bd421a56909bffb0970d4f19f9966a8"
 }
 -->
 <resources>
@@ -54,6 +57,9 @@
     <string name="mistakes_tab_open">Por corregir</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corregidos</string>
+    <string name="mistakes_tab_unavailable">No disponibles</string>
+    <string name="mistakes_unavailable_reason">Estas preguntas cambiaron o se eliminaron, así que ya no necesitas practicarlas.</string>
+    <string name="mistakes_continue_practice">Continuar practicando</string>
     <string name="mistakes_other_questions">Otras preguntas</string>
     <string name="mistakes_empty_open">No hay nada que corregir por ahora. Aquí aparecen los errores de tus lecciones y repasos.</string>
     <string name="mistakes_empty_fixed">Aquí aparecen los errores que corriges al practicar.</string>

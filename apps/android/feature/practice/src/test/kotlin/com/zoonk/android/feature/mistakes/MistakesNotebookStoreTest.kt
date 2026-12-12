@@ -26,7 +26,7 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class)
 class MistakesNotebookStoreTest {
     private val dispatcher = StandardTestDispatcher()
-    private val key = NotebookKey(UUID.fromString("00000000-0000-4000-8000-0000000000a1"), fixed = false)
+    private val key = NotebookKey(UUID.fromString("00000000-0000-4000-8000-0000000000a1"), NotebookTab.Open)
     private val pages = mutableMapOf<String?, () -> MistakeList>()
     private var gate: CompletableDeferred<Unit>? = null
 
@@ -41,7 +41,7 @@ class MistakesNotebookStoreTest {
     ): MistakeList =
         ApiJson.decodeFromString(
             MistakeList.serializer(),
-            """{"availability":{"ready":3},"counts":{"byCause":{"gap":3,"guess":0,"misread":0,"time":0,"trap":0,"unsorted":0},
+            """{"availability":{"resume":false,"ready":3},"counts":{"unavailable":0,"byCause":{"gap":3,"guess":0,"misread":0,"time":0,"trap":0,"unsorted":0},
             "fixed":0,"open":3},"data":[${ids.joinToString(",") { mistake(it) }}],
             "pagination":{"hasMore":${nextCursor != null},"nextCursor":${nextCursor?.let {
                 "\"$it\""

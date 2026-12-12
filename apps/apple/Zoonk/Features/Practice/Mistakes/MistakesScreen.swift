@@ -5,33 +5,28 @@ struct MistakesScreen: View {
   @Environment(\.practiceHooks) private var hooks
   @Environment(LearnerSummaryStore.self) private var summary
   @State private var lesson = NotebookLesson()
-  @State private var showsFixed = false
+  @State private var status = MistakeListStatus.open
 
   private var goalId: String? { summary.summary.value?.activeGoalID }
 
-  private func mistakes(fixed: Bool) -> Resource<Components.Schemas.MistakeList> {
-    practice.mistakes(goalId: goalId, fixed: fixed)
-  }
-
   var body: some View {
-    let open = mistakes(fixed: false)
-    let fixed = mistakes(fixed: true)
+    let open = practice.mistakes(goalId: goalId, status: .open)
+    let fixed = practice.mistakes(goalId: goalId, status: .fixed)
     let pattern = goalId.map { practice.pattern(goalId: $0) }
+    let hasUnavailable = (open.value?.counts.unavailable ?? 0) > 0 || status == .unavailable
 
-    // The list to fix keeps its rows, and what's open in them, as the fixed list comes and goes.
-    // Side by side, the two need no picker between them.
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
         listTitle(fixed: true, counts: fixed.value?.counts)
-        MistakeListSections(resource: fixed, goalId: goalId, fixed: true)
+        MistakeListSections(resource: fixed, goalId: goalId, status: .fixed)
       }
       .loads(fixed)
     } content: { isBeside in
-      let showsFixedHere = showsFixed && !isBeside
-      let shown = showsFixedHere ? fixed : open
+      let selection = isBeside && status == .fixed ? MistakeListStatus.open : status
+      let shown = practice.mistakes(goalId: goalId, status: selection)
 
       ZoonkList {
-        if isBeside {
+        if isBeside && !hasUnavailable {
           listTitle(fixed: false, counts: open.value?.counts)
         }
 
@@ -46,28 +41,36 @@ struct MistakesScreen: View {
           }
         }
 
-        if !isBeside {
-          picker()
+        if !isBeside || hasUnavailable {
+          picker(
+            selection: selection, includesFixed: !isBeside, includesUnavailable: hasUnavailable)
         }
 
-        if !showsFixedHere {
+        if selection == .open {
           patternSection(pattern)
         }
 
-        MistakeListSections(resource: shown, goalId: goalId, fixed: showsFixedHere)
+        MistakeListSections(resource: shown, goalId: goalId, status: selection)
       }
-      .loads(shown)
+      .loads(selection == .open ? [open] : [open, shown])
     }
     .bottomBar {
-      if let ready = open.value?.availability.ready, ready > 0 {
+      if let availability = open.value?.availability, availability.resume || availability.ready > 0
+      {
         Button {
           hooks.navigate(.mistakePractice(.notebook))
         } label: {
-          Text(
-            "Practice \(ready) mistakes", tableName: "Practice",
-            comment:
-              "Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”."
-          )
+          if availability.resume {
+            Text(
+              "Continue practice", tableName: "Practice",
+              comment: "Resume an unfinished round in the mistakes notebook.")
+          } else {
+            Text(
+              "Practice \(availability.ready) mistakes", tableName: "Practice",
+              comment:
+                "Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”."
+            )
+          }
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -87,17 +90,27 @@ struct MistakesScreen: View {
       "Mistakes notebook", table: "Practice")
   }
 
-  private func picker() -> some View {
+  private func picker(
+    selection: MistakeListStatus, includesFixed: Bool, includesUnavailable: Bool
+  ) -> some View {
     Section {
       PageTabs {
-        Picker(selection: $showsFixed) {
+        Picker(selection: Binding(get: { selection }, set: { status = $0 })) {
           Text("To fix", tableName: "Practice")
-            .tag(false)
-          Text(
-            "Fixed", tableName: "Practice",
-            comment: "[notebook-tab] Notebook list of fixed mistakes."
-          )
-          .tag(true)
+            .tag(MistakeListStatus.open)
+          if includesFixed {
+            Text(
+              "Fixed", tableName: "Practice",
+              comment: "[notebook-tab] Notebook list of fixed mistakes."
+            )
+            .tag(MistakeListStatus.fixed)
+          }
+          if includesUnavailable {
+            Text(
+              "Unavailable", tableName: "Practice",
+              comment: "Notebook tab for questions that can no longer be practiced."
+            ).tag(MistakeListStatus.unavailable)
+          }
         } label: {
           Text(
             "Mistakes", tableName: "Practice")
@@ -268,13 +281,24 @@ private struct MistakeListSections: View {
 
   let resource: Resource<Components.Schemas.MistakeList>
   let goalId: String?
-  let fixed: Bool
+  let status: MistakeListStatus
 
   var body: some View {
     if let list = resource.value {
       let labels = PracticeTrueFalseLabels(list.trueFalseLabels.value1)
 
-      if list.data.isEmpty {
+      if status == .unavailable, !list.data.isEmpty {
+        Section {
+          Text(
+            "These questions changed or were removed, so you no longer need to practice them.",
+            tableName: "Practice",
+            comment:
+              "Why past mistakes are still readable in the notebook but no longer count toward practice."
+          )
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+        }
+      } else if list.data.isEmpty {
         Section {
           Text(emptyText).foregroundStyle(.mutedForeground)
         }
@@ -292,7 +316,9 @@ private struct MistakeListSections: View {
           }
         } header: {
           SectionTitle(Text(group.name)) {
-            MistakeDots(count: group.mistakes.count, fixed: fixed)
+            if status != .unavailable {
+              MistakeDots(count: group.mistakes.count, fixed: status == .fixed)
+            }
           }
         }
       }
@@ -320,12 +346,19 @@ private struct MistakeListSections: View {
   }
 
   private var emptyText: LocalizedStringResource {
-    fixed
-      ? LocalizedStringResource(
+    switch status {
+    case .unavailable:
+      LocalizedStringResource(
+        "No unavailable questions.", table: "Practice",
+        comment: "The selected notebook tab is now empty.")
+    case .fixed:
+      LocalizedStringResource(
         "Mistakes you fix in practice show up here.", table: "Practice")
-      : LocalizedStringResource(
+    case .open:
+      LocalizedStringResource(
         "Nothing to fix right now. Mistakes from your lessons and reviews show up here.",
         table: "Practice")
+    }
   }
 
   private struct SkillGroup {
@@ -369,7 +402,7 @@ private struct MistakeListSections: View {
 
     guard
       let next = try? await practice.api.mistakes(
-        token: identity.bearerToken, goalId: goalId, fixed: fixed,
+        token: identity.bearerToken, goalId: goalId, status: status,
         cursor: cursor),
       resource.revision == revision
     else { return }

@@ -25,6 +25,36 @@ async function openExplain() {
 }
 
 describe("exact standalone bank mistake practice", () => {
+  it("opens the question while the recap saves and keeps those ideas in Explain on a later question", async () => {
+    const saving = Promise.withResolvers<boolean>();
+    const acknowledgeIdeas = vi.fn<Actions["acknowledgeIdeas"]>().mockReturnValue(saving.promise);
+    const lesson = { id: "lesson", ideas: ["Divide the whole by five."], title: "Percentages" };
+    const [first] = practiceEntries(null, question("numeric"), { kind: "reteach", lesson });
+
+    openPractice(
+      null,
+      { acknowledgeIdeas, answer: async () => bankFeedback() },
+      undefined,
+      undefined,
+      { practice: [first!, { ...first!, ideasFirst: false, mistakeId: "second" }] },
+    );
+
+    await page.getByRole("button", { name: /Start the questions/u }).click();
+
+    await expect.element(page.getByRole("textbox")).toBeVisible();
+
+    saving.resolve(true);
+    await page.getByRole("textbox").fill("8");
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await page.getByRole("textbox").fill("8");
+    await page.getByRole("button", { name: /^Check/u }).click();
+    const explain = await openExplain();
+
+    await expect.element(explain.getByText("Divide the whole by five.")).toBeVisible();
+    expect(acknowledgeIdeas).toHaveBeenCalledOnce();
+  });
+
   it("keeps the original numeric values and draft after a lost response", async () => {
     const answer = vi
       .fn<Actions["answer"]>()

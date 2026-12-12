@@ -7899,6 +7899,11 @@ msgctxt "SMv32M"
 msgid "Help with this question"
 msgstr "Pomoc przy tym pytaniu"
 
+#: src/mistakes/mistakes-notebook.tsx
+msgctxt "M0U5UE"
+msgid "Continue practice"
+msgstr "Kontynuuj ćwiczenia"
+
 #. Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”.
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "iM0Anq"
@@ -7906,25 +7911,14 @@ msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
 msgstr "{count, plural, few {Popraw # błędy} many {Popraw # błędów} one {Popraw # błąd} other {Popraw # błędu}}"
 
 #: src/mistakes/mistakes-notebook.tsx
-msgctxt "GvnPe5"
-msgid "To fix"
-msgstr "Do poprawy"
-
-#. [notebook-tab] The tab listing mistakes the learner has fixed.
-#: src/mistakes/mistakes-notebook.tsx
-msgctxt "fixedMistakesTab"
-msgid "Fixed"
-msgstr "Poprawione"
-
-#: src/mistakes/mistakes-notebook.tsx
-msgctxt "8anod9"
-msgid "Mistakes"
-msgstr "Błędy"
-
-#: src/mistakes/mistakes-notebook.tsx
 msgctxt "BHcX0A"
 msgid "Other questions"
 msgstr "Inne pytania"
+
+#: src/mistakes/mistakes-notebook.tsx
+msgctxt "OuslXH"
+msgid "No unavailable questions."
+msgstr "Nie ma niedostępnych pytań."
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "XhoaEf"
@@ -7935,6 +7929,11 @@ msgstr "Tu pojawią się błędy poprawione podczas ćwiczeń."
 msgctxt "1TA3cp"
 msgid "Nothing to fix right now. Mistakes from your lessons and reviews show up here."
 msgstr "Na razie nie ma nic do poprawy. Tu pojawią się błędy z twoich lekcji i powtórek."
+
+#: src/mistakes/mistakes-notebook.tsx
+msgctxt "R62dbz"
+msgid "These questions changed or were removed, so you no longer need to practice them."
+msgstr "Te pytania zostały zmienione lub usunięte, więc nie musisz już ich ćwiczyć."
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "LMzcFu"
@@ -7962,6 +7961,27 @@ msgstr "Poprawione: {count, number}"
 msgctxt "yod7QT"
 msgid "{count, number} to fix"
 msgstr "{count, number} do poprawy"
+
+#: src/mistakes/notebook-tabs.tsx
+msgctxt "GvnPe5"
+msgid "To fix"
+msgstr "Do poprawy"
+
+#. [notebook-tab] The tab listing mistakes the learner has fixed.
+#: src/mistakes/notebook-tabs.tsx
+msgctxt "fixedMistakesTab"
+msgid "Fixed"
+msgstr "Poprawione"
+
+#: src/mistakes/notebook-tabs.tsx
+msgctxt "UpwcFd"
+msgid "Unavailable"
+msgstr "Niedostępne"
+
+#: src/mistakes/notebook-tabs.tsx
+msgctxt "8anod9"
+msgid "Mistakes"
+msgstr "Błędy"
 
 #: src/mistakes/practice-done.tsx
 msgctxt "qSu8Tu"

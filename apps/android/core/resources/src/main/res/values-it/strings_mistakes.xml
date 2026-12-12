@@ -6,6 +6,7 @@
   "mistakes_cause_misread": "5fd8fdcf437562c51606f1d2467d23c8de820e49c01425f4b88453e5ed527f8c",
   "mistakes_cause_time": "50b8f22bf3d2bd3d85ea4fcafd648a487c1367f2f1fbfa536e8b7c71c65813c9",
   "mistakes_cause_trap": "a6cb7bdb65f34de90475b28e5ad586b3c4a368d8e855e46c3ad9fbe22eeb4251",
+  "mistakes_continue_practice": "de12a8412ed7fe1dab6fc2a5751947b4865ec5237099252d60e45f674fb63eab",
   "mistakes_empty_fixed": "a39375a44abf9da4d0b649d1f59347f6a4a31991e70259689e2799a0f8fb9885",
   "mistakes_empty_open": "6359f7a39b70cfefff26d05aad0b1566724d2b1dbfd9b88759231d39ef4769bf",
   "mistakes_fixed_count": "2ba237653ebfd549bf7f409be4c99972a1ad91f8d4c6d2e0fa5e838fa0fe8c43",
@@ -32,7 +33,9 @@
   "mistakes_show_more": "146ece201b3697c70880e37b2f15c23147053cbae60f9fafb68228c97a3aef9c",
   "mistakes_tab_fixed": "5ccf921294cd847e17dcca3cc26e549453b774d99c04ccc2bd8d9e556972ebfe",
   "mistakes_tab_open": "264f0ed71fed89b9f5a6a05ba87794aea2d87bc4defb8aef8df82882988085c8",
-  "mistakes_to_fix_count": "065a258ee0dbfbde6a5c9ba506038d7d6c11c36530a6d163ede369233d4b58f8"
+  "mistakes_tab_unavailable": "98035f4e316e3f31edd151aac4ddd17e99f1dad06f89cd379ba5b45618e35504",
+  "mistakes_to_fix_count": "065a258ee0dbfbde6a5c9ba506038d7d6c11c36530a6d163ede369233d4b58f8",
+  "mistakes_unavailable_reason": "30fcade234402d43d9ab30f48ba82a909638e57367ec5adcd1874995edd410a6"
 }
 -->
 <resources>
@@ -54,6 +57,9 @@
     <string name="mistakes_tab_open">Da correggere</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corretti</string>
+    <string name="mistakes_tab_unavailable">Non disponibile</string>
+    <string name="mistakes_unavailable_reason">Queste domande sono cambiate o sono state rimosse, quindi non devi più esercitarti.</string>
+    <string name="mistakes_continue_practice">Continua a esercitarti</string>
     <string name="mistakes_other_questions">Altre domande</string>
     <string name="mistakes_empty_open">Per ora non c’è nulla da correggere. Qui compaiono gli errori delle tue lezioni e dei tuoi ripassi.</string>
     <string name="mistakes_empty_fixed">Qui compaiono gli errori che correggi durante le esercitazioni.</string>

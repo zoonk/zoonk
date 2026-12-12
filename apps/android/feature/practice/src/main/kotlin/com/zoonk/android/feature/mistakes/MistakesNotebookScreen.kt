@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -158,12 +159,6 @@ fun MistakesNotebookScreen(
     }
 }
 
-/**
- * The notebook's two lists, what's to fix and what's fixed. Tabs switch between them; an unfolded
- * book shows both, as the open iPhone Duo does: what's to fix under the notebook's hero on the page
- * before the fold and what's fixed on the page after it, each under its own title. Where the text is
- * too large for both pages, the tabs and their list keep to the page before the fold.
- */
 @Composable
 internal fun Notebook(
     goalId: UUID,
@@ -175,69 +170,79 @@ internal fun Notebook(
     VisitOf(lesson.visit)
     ActOn(lesson.opened) { navigator.open(AppRoute.Lesson(it.toString())) }
 
-    var fixed by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable(goalId) { mutableStateOf(NotebookTab.Open) }
     // Each list keeps what's open in it and where it's scrolled, under the tabs or on its own page of a book.
     val toFix = rememberListMemory()
     val fixedOnes = rememberListMemory()
+    val unavailable = rememberListMemory()
     var span by remember { mutableStateOf<PageSpan?>(null) }
-    val ready =
-        store.notebooks[NotebookKey(goalId, false)]
-            .collectShown()
-            .value.value
-            ?.availability
-            ?.ready ?: 0L
+    val open by store.notebooks[NotebookKey(goalId, NotebookTab.Open)].collectShown()
+    val availability = open.value?.availability
+    val ready = availability?.ready ?: 0L
+    val resume = availability?.resume == true
+    val hasMainAction = ready > 0 || resume
+    val memory =
+        when (tab) {
+            NotebookTab.Open -> toFix
+            NotebookTab.Fixed -> fixedOnes
+            NotebookTab.Unavailable -> unavailable
+        }
 
     Column {
         BoxWithConstraints(Modifier.weight(1f).onPageSpan { span = it }) {
             val fold = spreadFold(maxWidth, span)
             val beforeFold = pageFold(maxWidth, span)?.start
             val wide = beforeFold == null && maxWidth >= INBOX_WIDTH
-            val first = if (fold == null && fixed) fixedOnes else toFix
+            val history = tab == NotebookTab.Unavailable
 
             // The first list keeps its place either way, so what's open in it stays as the book opens or closes.
             Row(Modifier.fillMaxSize()) {
                 NotebookList(
                     goalId = goalId,
-                    fixed = fixed && fold == null,
+                    tab = if (fold == null) tab else NotebookTab.Open,
                     store = store,
                     lesson = lesson,
                     navigator = navigator,
-                    memory = first,
+                    memory = if (fold == null) memory else toFix,
                     nextChangeAt = nextChangeAt,
                     hero = true,
-                    onTab = if (fold == null) ({ fixed = it }) else null,
+                    onTab = if (fold == null) ({ tab = it }) else null,
                     wide = wide,
-                    hasMainAction = ready > 0,
+                    hasMainAction = hasMainAction,
                     modifier = beforeFold?.let { Modifier.width(it) } ?: Modifier.weight(1f),
                 )
                 if (fold != null) {
                     NotebookList(
                         goalId = goalId,
-                        fixed = true,
+                        tab = if (history) NotebookTab.Unavailable else NotebookTab.Fixed,
                         store = store,
                         lesson = lesson,
                         navigator = navigator,
-                        memory = fixedOnes,
+                        memory = if (history) unavailable else fixedOnes,
                         nextChangeAt = nextChangeAt,
                         hero = false,
-                        onTab = null,
+                        onTab = { tab = it },
                         wide = false,
-                        hasMainAction = ready > 0,
+                        hasMainAction = hasMainAction,
                         modifier = Modifier.weight(1f).padding(start = fold.end - fold.start),
                     )
                 }
             }
         }
-        if (ready > 0) {
+        if (hasMainAction) {
             BottomBar {
                 TaskActions { main ->
                     Button(onClick = { navigator.open(AppRoute.MistakePractice()) }, modifier = main) {
                         Text(
-                            pluralStringResource(
-                                R.plurals.mistakes_practice_count,
-                                ready.toInt(),
-                                formatNumber(ready.toDouble(), currentLocale()),
-                            ),
+                            if (resume) {
+                                stringResource(R.string.mistakes_continue_practice)
+                            } else {
+                                pluralStringResource(
+                                    R.plurals.mistakes_practice_count,
+                                    ready.toInt(),
+                                    formatNumber(ready.toDouble(), currentLocale()),
+                                )
+                            },
                         )
                     }
                 }
@@ -299,24 +304,23 @@ private class NotebookLessonViewModel(
     }
 }
 
-/** One of the notebook's lists: what's to fix or what's fixed, under the tabs that switch them or under its own title. */
 @Composable
 private fun NotebookList(
     goalId: UUID,
-    fixed: Boolean,
+    tab: NotebookTab,
     store: MistakesNotebookStore,
     lesson: NotebookLessonViewModel,
     navigator: AppNavigator,
     memory: ListMemory,
     nextChangeAt: Long?,
     hero: Boolean,
-    onTab: ((Boolean) -> Unit)?,
+    onTab: ((NotebookTab) -> Unit)?,
     wide: Boolean,
     hasMainAction: Boolean,
     modifier: Modifier,
 ) {
-    val key = NotebookKey(goalId, fixed)
-    val loaded by store.notebooks[key].collectShown()
+    val key = NotebookKey(goalId, tab)
+    val loaded by key(key) { store.notebooks[key].collectShown() }
     val pattern by store.patterns[goalId].collectShown()
     val scope = rememberCoroutineScope()
     var loadingMore by remember(key) { mutableStateOf(false) }
@@ -349,8 +353,8 @@ private fun NotebookList(
             head = head,
             list = list,
             failed = loaded is LoadState.Failed,
-            fixed = fixed,
-            pattern = pattern.value?.pattern?.takeUnless { fixed },
+            tab = tab,
+            pattern = pattern.value?.pattern?.takeIf { tab == NotebookTab.Open },
             loadingMore = loadingMore,
             moreFailed = moreFailed,
         )
@@ -407,11 +411,11 @@ private fun rememberListMemory(): ListMemory {
 }
 
 private class NotebookPage(
-    /** The counts and availability: the same on both tabs, so a tab that's loading keeps showing them. */
+    /** The counts and availability: the same on every tab, so a tab that's loading keeps showing them. */
     val head: MistakeList,
     val list: MistakeList?,
     val failed: Boolean,
-    val fixed: Boolean,
+    val tab: NotebookTab,
     val pattern: GoalMistakePatternPattern?,
     val loadingMore: Boolean,
     val moreFailed: Boolean,
@@ -433,7 +437,7 @@ private class NotebookLead(
 )
 
 private class NotebookActions(
-    val onTab: (Boolean) -> Unit,
+    val onTab: (NotebookTab) -> Unit,
     val onPick: (groupKey: String, open: Boolean) -> Unit,
     val onRetry: () -> Unit,
     val onPattern: (UUID) -> Unit,
@@ -462,7 +466,7 @@ private fun NarrowNotebook(
                         expanded = groupKey in open,
                         onExpandedChange = { actions.onPick(groupKey, it) },
                         leading = group.fixedMark(),
-                        meta = { group.Dots() },
+                        meta = if (page.tab == NotebookTab.Unavailable) null else ({ group.Dots() }),
                     ) { Entries(group, page, actions) }
                 }
             }
@@ -499,7 +503,7 @@ private fun WideNotebook(
                             onClick = { actions.onPick(groupKey, true) },
                             highlighted = groupKey == selectedKey,
                             leading = group.fixedMark(),
-                            meta = { group.Dots() },
+                            meta = if (page.tab == NotebookTab.Unavailable) null else ({ group.Dots() }),
                             chevron = false,
                         )
                     }
@@ -534,7 +538,7 @@ private fun LazyListScope.notebookBody(
                 }
 
                 page.groups.isEmpty() -> {
-                    EmptyNotebook(page.fixed)
+                    if (page.tab != NotebookTab.Unavailable) EmptyNotebook(page.tab == NotebookTab.Fixed)
                 }
 
                 else -> {
@@ -560,7 +564,17 @@ private fun LazyListScope.notebookHead(
             }
         }
     }
-    item { if (lead.tabs) NotebookTabs(page, actions.onTab) else NotebookListTitle(page) }
+    item { NotebookTabs(page, lead, actions.onTab) }
+    if (page.tab == NotebookTab.Unavailable) {
+        item {
+            Text(
+                stringResource(R.string.mistakes_unavailable_reason),
+                Modifier.padding(top = ITEM_GAP),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
     page.pattern?.let { pattern ->
         item {
             PatternRow(
@@ -593,30 +607,37 @@ private fun LazyListScope.notebookMore(
     }
 }
 
-/** Main's "To fix / Fixed" toggle, as the app's tabs, with no counts: the readout above them says. */
 @Composable
 private fun NotebookTabs(
     page: NotebookPage,
-    onTab: (Boolean) -> Unit,
+    lead: NotebookLead,
+    onTab: (NotebookTab) -> Unit,
 ) {
-    CountTabs(
-        tabs =
-            listOf(
-                CountTab(stringResource(R.string.mistakes_tab_open)),
-                CountTab(stringResource(R.string.mistakes_tab_fixed)),
-            ),
-        selected = if (page.fixed) 1 else 0,
-        onPick = { onTab(it == 1) },
-    )
-}
-
-@Composable
-private fun NotebookListTitle(page: NotebookPage) {
-    Text(
-        stringResource(if (page.fixed) R.string.mistakes_tab_fixed else R.string.mistakes_tab_open),
-        Modifier.semantics { heading() },
-        style = MaterialTheme.typography.titleMedium,
-    )
+    val tabs =
+        buildList {
+            if (lead.hero) add(NotebookTab.Open)
+            if (lead.tabs) {
+                add(NotebookTab.Fixed)
+                if (page.head.counts.unavailable > 0 || page.tab == NotebookTab.Unavailable) add(NotebookTab.Unavailable)
+            }
+        }
+    val labels =
+        tabs.map {
+            when (it) {
+                NotebookTab.Open -> stringResource(R.string.mistakes_tab_open)
+                NotebookTab.Fixed -> stringResource(R.string.mistakes_tab_fixed)
+                NotebookTab.Unavailable -> stringResource(R.string.mistakes_tab_unavailable)
+            }
+        }
+    if (tabs.size == 1) {
+        Text(labels.single(), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+    } else {
+        CountTabs(
+            tabs = labels.map { CountTab(it) },
+            selected = tabs.indexOf(page.tab),
+            onPick = { onTab(tabs[it]) },
+        )
+    }
 }
 
 @Composable

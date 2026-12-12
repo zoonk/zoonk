@@ -6,6 +6,7 @@
   "mistakes_cause_misread": "5b0ef6a7d3cd78204b4b99f9ef435d6e1b949ff662deb4d719ad6f74fa234e89",
   "mistakes_cause_time": "11a4c46ac7517bce6b4cf14c9a7d10ec6080e7c2cee24404d2216a26b31340ba",
   "mistakes_cause_trap": "9e006037776a5485f9364a6fa5890a560f026b512ae4ee7554f7c1a71ae38036",
+  "mistakes_continue_practice": "14bc201d400fae02a1b040f513e7af90a191058911958d6e609889dc0182aa65",
   "mistakes_empty_fixed": "089f7835a8aee2076e39b281f0a78c404279ae9ac3e37e1c5c7c3c3134caea54",
   "mistakes_empty_open": "dd89bd9c81715cd3f9d13beadc0f2d44b4876298bdb3435e4bd8bdff7c358806",
   "mistakes_fixed_count": "61574db25d9e4ee7166bc8217b3afc2701a2d599243233a2483a68ba77501d78",
@@ -32,7 +33,9 @@
   "mistakes_show_more": "1bbf067f3904e72e52deee339ed8cee6edb550ab76ac93bde1baed01175334b7",
   "mistakes_tab_fixed": "4acfc7cacde8862796dc0b9cc3731a58d756d4a5b5a5d970173de6e8f5ade37f",
   "mistakes_tab_open": "6c6fdd6b252f936f5dbe7fcbc3a5cbbbcb066fc0d91e6f63b954b63c5c88c398",
-  "mistakes_to_fix_count": "f95c872734deaf99f61626363d782a4970b3337e14e1d10c8dbebe353b8c5f46"
+  "mistakes_tab_unavailable": "f595208b8a749787152e7c60c0ea1aa236d9de4301ae81319d60247e4fbb7ca5",
+  "mistakes_to_fix_count": "f95c872734deaf99f61626363d782a4970b3337e14e1d10c8dbebe353b8c5f46",
+  "mistakes_unavailable_reason": "17893c93c4e0e5218034b685c12c85113a6fb8996d3e1302ddce61332b5f19aa"
 }
 -->
 <resources>
@@ -53,6 +56,9 @@
     <string name="mistakes_tab_open">Düzeltilecekler</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Düzeltilenler</string>
+    <string name="mistakes_tab_unavailable">Kullanılamayanlar</string>
+    <string name="mistakes_unavailable_reason">Bu sorular değişti ya da kaldırıldı; artık bunları çalışmana gerek yok.</string>
+    <string name="mistakes_continue_practice">Çalışmaya devam et</string>
     <string name="mistakes_other_questions">Diğer sorular</string>
     <string name="mistakes_empty_open">Şu an düzeltecek bir yanlışın yok. Derslerde ve tekrarlarda yaptığın yanlışlar burada görünür.</string>
     <string name="mistakes_empty_fixed">Alıştırmalarda düzelttiğin yanlışlar burada görünür.</string>

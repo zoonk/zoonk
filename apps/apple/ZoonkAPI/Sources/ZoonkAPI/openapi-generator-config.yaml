@@ -22,6 +22,7 @@ typeOverrides:
     StudyCheckpoint: "ZoonkAPI.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
 filter:
   operations:
+    - acknowledgeMistakeIdeas
     - adaptPlanFromMock
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest

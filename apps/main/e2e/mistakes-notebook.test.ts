@@ -86,7 +86,13 @@ test.describe("Mistakes notebook", () => {
       .poll(() => prisma.mistake.findUnique({ select: { status: true }, where: { id: other.id } }))
       .toStrictEqual({ status: "open" });
 
-    await page.getByRole("button", { name: "Leave. What you answered counts." }).click();
+    await page.getByRole("link", { name: "Leave. What you answered counts." }).click();
+    await page.getByRole("link", { name: "Continue practice" }).click();
+
+    await expect(page.getByRole("progressbar", { name: "Question 2 of 2" })).toBeVisible();
+
+    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
 

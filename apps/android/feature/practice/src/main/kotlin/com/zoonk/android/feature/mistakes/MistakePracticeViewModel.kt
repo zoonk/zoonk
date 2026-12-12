@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
@@ -49,6 +50,8 @@ import com.zoonk.api.models.MistakePractice
 import com.zoonk.api.models.MistakePracticeCompletion
 import com.zoonk.api.models.MistakePracticeFeedback
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
+import com.zoonk.api.models.MistakePracticeProgress
+import com.zoonk.api.models.MistakePracticeProgress.Verdict
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,6 +89,9 @@ sealed interface MistakePracticeTask {
  * finish names them so the block can end without them.
  */
 data class PracticeQuestions(
+    val roundId: UUID,
+    val progress: List<MistakePracticeProgress>,
+    val ideasFirst: Set<String>,
     val questions: List<Question>,
     val words: TrueFalseWords,
     val tasks: List<MistakePracticeTask> = questions.map(MistakePracticeTask::Bank),
@@ -95,19 +101,13 @@ data class PracticeQuestions(
     val needsUpdate: Boolean get() = tasks.isEmpty() && leftOut.isNotEmpty()
 }
 
-/** How the run ended; [summary] is null when its count didn't get through. */
-data class PracticeEnd(
-    val summary: MistakePracticeCompletion?,
-)
-
 /** The run keeps the questions it started with: an answer refreshes the practice, and a fixed mistake leaves it. */
 data class PracticeState(
     val read: PracticeQuestions,
     val run: QuestionRun,
-    val answerIds: List<UUID> = emptyList(),
+    val answerIds: List<UUID> = read.progress.mapNotNull { it.answerId },
     val reached: ReachedFacts = ReachedFacts(level = null, energy = null),
-    val end: PracticeEnd? = null,
-    /** A day block's completion that didn't get through: the run isn't over until it does. */
+    val summary: MistakePracticeCompletion? = null,
     val finishFailures: Int = 0,
     val finishing: Boolean = false,
     val again: AgainLoad = AgainLoad.Idle,
@@ -118,21 +118,24 @@ data class PracticeState(
     /** The questions whose take the learner said they said right: neither right nor wrong. */
     val disputed: Set<Int> = emptySet(),
 ) {
-    /** A day block's completion failed and hasn't got through since: the run waits on "Try again". */
-    val unsaved: Boolean get() = end == null && finishFailures > 0
+    val place: Int get() = read.progress.size + run.index
+
+    val unsaved: Boolean get() = summary == null && finishFailures > 0
 
     /**
      * Going again can fix something today only while a mistake from an earlier day is still open in
      * the scope, which the finish says; today's misses wait for another day.
      */
     val offersAgain: Boolean
-        get() = end?.summary?.hasMorePractice == true && again != AgainLoad.NothingLeft
+        get() = summary?.hasMorePractice == true && again != AgainLoad.NothingLeft
 
     /** The run's own answers, so a batch whose answers counted nothing new still shows how it went; a disputed take counts neither way. */
     val score: MomentScore
         get() {
             val counted = run.answers.filterKeys { it !in disputed }.values
-            return MomentScore(counted.size, counted.count { it.isCorrect })
+            val earlier = read.progress.filterNot { it.disputed }
+            val notCounted = disputed.size + read.progress.count { it.disputed && it.answerId != null }
+            return MomentScore(answerIds.size - notCounted, counted.count { it.isCorrect } + earlier.count { it.verdict == Verdict.RIGHT })
         }
 }
 
@@ -177,6 +180,7 @@ class MistakePracticeViewModel(
     val closed: StateFlow<Boolean> = closing.asStateFlow()
     private var closeWhenEnded = false
     private var leaveWhenChecked = false
+    private var refreshedFinish = false
 
     private var shownAt = now()
     private var sent: Submission? = null
@@ -194,16 +198,9 @@ class MistakePracticeViewModel(
     /** Only from a read made since the last answer: a kept one may hold mistakes this run already fixed. */
     fun begin(practice: MistakePractice) {
         if (mutableState.value != null || this.practice.freshState.value !is LoadState.Loaded) return
+        if ((this.practice.state.value as? LoadState.Loaded)?.value != practice) return
         day.read(sessions.current, viewModelScope)
         start(practice.toQuestions())
-    }
-
-    /** A day's block whose mistakes are all gone still ends through its finish, which completes it. */
-    fun beginEmpty() {
-        if (mutableState.value != null || key.blockId == null) return
-        val read = PracticeQuestions(emptyList(), TrueFalseWords.TrueFalse)
-        mutableState.value = PracticeState(read, QuestionRun(0, RunPhase.Finishing, DrillStage.Open))
-        finish()
     }
 
     /** A run holds a batch of the scope's mistakes, so going again reads the next one rather than replaying this. */
@@ -215,12 +212,7 @@ class MistakePracticeViewModel(
             practice.refresh()
             val read = (practice.state.value as? LoadState.Loaded)?.value?.takeIf { practice.freshState.value is LoadState.Loaded }
             when {
-                read != null && read.practice.isNotEmpty() -> {
-                    attempts.clear()
-                    sent = null
-                    lessonSent = null
-                    spokenSent = null
-                    closeWhenEnded = false
+                read != null && (read.practice.isNotEmpty() || read.progress.isNotEmpty()) -> {
                     start(read.toQuestions())
                 }
 
@@ -235,20 +227,25 @@ class MistakePracticeViewModel(
         }
     }
 
-    /** Sends a day block's completion again after it didn't get through. */
     fun retryFinish() {
         val current = mutableState.value ?: return
-        if (current.run.phase != RunPhase.Finishing || current.end != null || current.finishing) return
+        if (current.run.phase != RunPhase.Finishing || current.summary != null || current.finishing) return
+        refreshedFinish = false
         finish()
     }
 
     private fun start(read: PracticeQuestions) {
-        if (read.needsUpdate) {
-            // Nothing here this app can show: the run ends at once, and a day block's still completes so the day goes on.
+        attempts.clear()
+        sent = null
+        lessonSent = null
+        spokenSent = null
+        closeWhenEnded = false
+        if (read.tasks.isEmpty()) {
             mutableState.value = PracticeState(read, QuestionRun(0, RunPhase.Finishing, DrillStage.Open))
-            if (key.blockId != null) finish()
+            if (key.blockId != null || read.progress.isNotEmpty()) finish()
             return
         }
+        refreshedFinish = false
         val lesson = restoreLesson(read, 0)
         val phase = if (lessonSent != null) RunPhase.AnswerFailed else RunPhase.Answering
         mutableState.value = PracticeState(read, QuestionRun(0, phase, read.openingStage(0)), lesson = lesson)
@@ -256,8 +253,12 @@ class MistakePracticeViewModel(
     }
 
     override fun startDrill() {
+        val current = mutableState.value ?: return
+        if (current.run.stage != DrillStage.Ideas) return
+        val task = current.read.tasks[current.run.index]
         shownAt = now()
         updateRun(QuestionRun::start)
+        viewModelScope.launch { store.acknowledgeIdeas(key, current.read.roundId, task.mistakeId) }
     }
 
     override fun submit(
@@ -284,14 +285,27 @@ class MistakePracticeViewModel(
         viewModelScope.launch {
             if (!settleDisputesForSession()) return@launch
             val (question, answer, _, duration) = submission
-            when (val result = store.answer(key, mistakeId, question.itemId, showing, answer, duration, attemptId, current.answerIds)) {
+            when (
+                val result =
+                    store.answer(
+                        key,
+                        current.read.roundId,
+                        mistakeId,
+                        question.itemId,
+                        showing,
+                        answer,
+                        duration,
+                        attemptId,
+                        current.answerIds,
+                    )
+            ) {
                 is MutationResult.Done -> {
                     sent = null
                     mutableState.update { it?.answered(answer, result.value) }
                 }
 
                 is MutationResult.Failed -> {
-                    updateRun { it.failed(RunPhase.AnswerFailed) }
+                    if (result.stale) refreshRound() else updateRun { it.failed(RunPhase.AnswerFailed) }
                 }
 
                 MutationResult.Obsolete -> {
@@ -327,61 +341,66 @@ class MistakePracticeViewModel(
         if (mutableState.value?.run?.phase == RunPhase.Finishing) finish()
     }
 
-    /**
-     * Close or Back: after an answer the run ends and what was answered counts. Leaving never
-     * cancels a write: while an answer is checked or the end saves, it waits for it.
-     */
     fun leave() {
         val current = mutableState.value
         when {
-            current == null -> {
-                closing.value = true
-            }
-
-            current.run.phase is RunPhase.Checking -> {
+            current?.run?.phase is RunPhase.Checking -> {
                 leaveWhenChecked = true
             }
 
-            current.run.phase == RunPhase.Finishing -> {
-                if (current.finishing) closeWhenEnded = true else closing.value = true
-            }
-
-            current.answerIds.isNotEmpty() -> {
-                updateRun(QuestionRun::finishing)
-                finish()
+            current?.finishing == true -> {
+                closeWhenEnded = true
             }
 
             else -> {
-                closing.value = true
+                viewModelScope.launch {
+                    if (!settleDisputesForSession()) return@launch
+                    practice.invalidate()
+                    closing.value = true
+                }
             }
         }
     }
 
+    private val MutationResult.Failed.stale: Boolean get() = error == ApiError.NotFound || status == 422
+
+    private fun refreshRound() {
+        val current = mutableState.value ?: return
+        current.lesson?.currentStep?.let { clearLesson(it.id) }
+        practice.invalidate()
+        mutableState.value = null
+        if (leaveWhenChecked || closeWhenEnded) closing.value = true
+    }
+
     private fun finish() {
-        val current = mutableState.value
-        val answerIds = current?.answerIds.orEmpty()
-        val leftOut =
-            current
-                ?.read
-                ?.leftOut
-                .orEmpty()
-                .map(UUID::fromString)
-        mutableState.update { it?.copy(finishing = true) }
+        val current = mutableState.value ?: return
+        val leftOut = current.read.leftOut.map(UUID::fromString)
+        mutableState.value = current.copy(finishing = true)
         viewModelScope.launch {
             if (!settleDisputesForSession()) return@launch
-            val counts = answerIds.isNotEmpty() || key.blockId != null
-            val summary = if (counts) (store.finish(key, answerIds, leftOut) as? MutationResult.Done)?.value else null
-            // Each answer was counted as it came, so a count that didn't get through still ends the run, except a
-            // day block's: its completion is what marks its row done on Today.
-            if (summary == null && key.blockId != null) {
-                mutableState.update { it?.copy(finishing = false, finishFailures = it.finishFailures + 1) }
-            } else {
-                mutableState.update { state ->
-                    state?.copy(
-                        finishing = false,
-                        end = PracticeEnd(summary),
-                        reached = summary?.let { state.reached.then(ReachedFacts(it.reached.level, it.reached.energy)) } ?: state.reached,
-                    )
+            when (val result = store.finish(key, current.read.roundId, current.answerIds, leftOut)) {
+                is MutationResult.Done -> {
+                    val summary = result.value
+                    mutableState.update { state ->
+                        state?.copy(
+                            finishing = false,
+                            summary = summary,
+                            reached = state.reached.then(ReachedFacts(summary.reached.level, summary.reached.energy)),
+                        )
+                    }
+                }
+
+                is MutationResult.Failed -> {
+                    if (result.stale && !refreshedFinish) {
+                        refreshedFinish = true
+                        refreshRound()
+                    } else {
+                        mutableState.update { it?.copy(finishing = false, finishFailures = it.finishFailures + 1) }
+                    }
+                }
+
+                MutationResult.Obsolete -> {
+                    return@launch
                 }
             }
             if (closeWhenEnded) closing.value = true
@@ -442,9 +461,21 @@ class MistakePracticeViewModel(
             )
         viewModelScope.launch {
             if (!settleDisputesForSession()) return@launch
-            when (val result = store.answerLesson(key, task.mistakeId, task.step.id, input, duration, attemptId, current.answerIds)) {
+            when (
+                val result =
+                    store.answerLesson(
+                        key,
+                        current.read.roundId,
+                        task.mistakeId,
+                        task.step.id,
+                        input,
+                        duration,
+                        attemptId,
+                        current.answerIds,
+                    )
+            ) {
                 is MutationResult.Done -> lessonAnswered(task, result.value)
-                is MutationResult.Failed -> lessonFailed()
+                is MutationResult.Failed -> if (result.stale) refreshRound() else lessonFailed()
                 MutationResult.Obsolete -> Unit
             }
         }
@@ -465,8 +496,22 @@ class MistakePracticeViewModel(
             spokenSent?.takeIf { it.first.contentEquals(recording.audio) }
                 ?: Triple(recording.audio, now() - shownAt, UUID.randomUUID()).also { spokenSent = it }
         if (!settleDisputesForSession()) return GradeOutcome.Obsolete
-        val outcome = store.speak(key, task.mistakeId, task.step.id, recording, held.third, current.answerIds, held.second).toGradeOutcome()
-        return when (outcome) {
+        val grade =
+            store.speak(
+                key,
+                current.read.roundId,
+                task.mistakeId,
+                task.step.id,
+                recording,
+                held.third,
+                current.answerIds,
+                held.second,
+            )
+        if (grade is MutationResult.Failed && grade.error == ApiError.NotFound) {
+            refreshRound()
+            return GradeOutcome.Obsolete
+        }
+        return when (val outcome = grade.toGradeOutcome()) {
             is GradeOutcome.Graded -> {
                 val feedback = outcome.value.practice
                 if (feedback == null) {
@@ -516,10 +561,7 @@ class MistakePracticeViewModel(
         feedback: MistakePracticeFeedback,
         spokenResult: StepResult? = null,
     ) {
-        saved.remove<String>("answer:${task.step.id}")
-        saved.remove<String>("sent.id:${task.step.id}")
-        saved.remove<Long>("sent.duration:${task.step.id}")
-        saved.remove<String>("sent.answer:${task.step.id}")
+        clearLesson(task.step.id)
         val notSure = lessonSent != null && lessonSent?.first == null
         lessonSent = null
         spokenSent = null
@@ -592,6 +634,13 @@ class MistakePracticeViewModel(
             leaveWhenChecked = false
             leave()
         }
+    }
+
+    private fun clearLesson(stepId: String) {
+        saved.remove<String>("answer:$stepId")
+        saved.remove<String>("sent.id:$stepId")
+        saved.remove<Long>("sent.duration:$stepId")
+        saved.remove<String>("sent.answer:$stepId")
     }
 
     private fun heldLesson(stepId: String): Triple<LessonStepAnswer?, Long, UUID>? {
@@ -705,6 +754,9 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
             }
         }
     return PracticeQuestions(
+        roundId = roundId,
+        progress = progress,
+        ideasFirst = practice.filter { it.ideasFirst }.mapTo(mutableSetOf()) { it.mistakeId.toString() },
         questions = tasks.mapNotNull { (it as? MistakePracticeTask.Bank)?.question },
         words = trueFalseLabels.recode<TrueFalseLabels, TrueFalseWords>(),
         tasks = tasks,
@@ -714,7 +766,9 @@ internal fun MistakePractice.toQuestions(): PracticeQuestions {
 
 private fun PracticeQuestions.openingStage(index: Int): DrillStage {
     val task = tasks.getOrNull(index)
-    return if (task?.drill?.isIdeaFirst == true && tasks.getOrNull(index - 1)?.mistakeId != task.mistakeId) {
+    return if (task?.drill?.isIdeaFirst == true && task.mistakeId in ideasFirst &&
+        tasks.getOrNull(index - 1)?.mistakeId != task.mistakeId
+    ) {
         DrillStage.Ideas
     } else {
         DrillStage.Open

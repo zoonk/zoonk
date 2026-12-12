@@ -21,6 +21,7 @@ type RecordingIssue =
 type PracticeRecordingOutcome =
   | { status: "graded"; feedback: NonNullable<MistakePracticeFeedback>; grade: SpokenAnswerGrade }
   | { status: "failed" }
+  | { status: "stale" }
   | RecordingIssue;
 
 export type RecordMistakeAction = (
@@ -29,6 +30,7 @@ export type RecordMistakeAction = (
     practiceDurationMs: number;
     mistakeId: string;
     stepId: string;
+    roundId: string;
     runAnswerIds: string[];
   },
 ) => Promise<PracticeRecordingOutcome>;
@@ -38,15 +40,19 @@ export function usePracticeRecording({
   dispatch,
   elapsedMs,
   index,
+  onStale,
   record,
+  roundId,
   step,
 }: {
   answerIds: string[];
   dispatch: Dispatch<PracticeAction>;
   elapsedMs: () => number;
   index: number;
+  onStale: () => void;
   record: RecordMistakeAction | undefined;
-  step: PracticeStep | undefined;
+  roundId: string;
+  step: PracticeStep | null | undefined;
 }) {
   const [recordIssue, setRecordIssue] = useState<RecordingIssue | null>(null);
 
@@ -65,9 +71,15 @@ export function usePracticeRecording({
     const outcome = await record({
       ...input,
       mistakeId: step.entry.mistakeId,
+      roundId,
       runAnswerIds: answerIds,
       stepId: step.lesson.step.id,
     }).catch(() => ({ status: "failed" as const }));
+
+    if (outcome.status === "stale") {
+      onStale();
+      return;
+    }
 
     if (outcome.status === "graded") {
       dispatch({

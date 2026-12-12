@@ -239,9 +239,9 @@ private struct SpokenServer: ClientTransport {
     """#
 
   private static let practice = #"""
-    {"trueFalseLabels": "trueFalse", "practice": [
+    {"trueFalseLabels": "trueFalse", "roundId": "e24b324e-592e-4220-9d1a-169afae3867c", "progress": [], "practice": [
       {"cause": "gap", "drill": {"kind": "retry", "lesson": null},
-       "mistakeId": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a61", "questions": [],
+       "ideasFirst": false, "mistakeId": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a61", "questions": [],
        "showing": "mistake:0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a61:1",
        "snapshot": {"answer": "Is the apartment steel available?",
          "question": "Fale em voz alta\n\nIs the apartment still available?"},

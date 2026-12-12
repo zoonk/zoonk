@@ -29,8 +29,10 @@ import {
 import { getSession } from "../users/get-session";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { countRunSoFar, finishPracticeAnswer } from "./_utils/practice-feedback";
+import { recordRoundStep } from "./_utils/practice-round";
 import { heldPracticeFeedback, recordSpokenPracticeAnswer } from "./_utils/record-spoken-practice";
 import { type RecordingInput, replaySpokenPractice } from "./_utils/spoken-practice-grade";
+import { startPracticeRound } from "./_utils/start-practice-round";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { applyDrillRules } from "./drill-answer";
 import { getDrillKind } from "./mistake-drills";
@@ -74,14 +76,7 @@ export async function gradeSpokenMistake({
 
   const [saved, scope] = await Promise.all([
     findSavedAttempt({ attemptId, userId }),
-    getPracticeAnswerScope({
-      blockId: fields.blockId,
-      goalId: fields.goalId,
-      mistakeId: mistake.id,
-      mockId: fields.mockId,
-      timeZone: fields.timeZone,
-      userId,
-    }),
+    getPracticeAnswerScope({ ...fields, mistakeId: mistake.id, userId }),
   ]);
 
   if (!scope) {
@@ -94,6 +89,8 @@ export async function gradeSpokenMistake({
       blockId: fields.blockId,
       goalId: scope.goalId,
       mockId: fields.mockId,
+      roundId: fields.roundId,
+      skillId: fields.skillId,
     },
     timeZone: scope.timeZone,
   };
@@ -119,6 +116,14 @@ export async function gradeSpokenMistake({
 
   if (!(await isValidSpokenAudio(audio))) {
     return { status: "invalidAudio" };
+  }
+
+  const { run } = input;
+  const { timeZone } = scope;
+  const started = await startPracticeRound({ mistakeId: mistake.id, run, timeZone, userId });
+
+  if (!started) {
+    return { status: "notFound" };
   }
 
   const result = await gradeOpenRecording({
@@ -294,6 +299,8 @@ async function recordSpokenPractice({
 
   if (!drilled.isCorrect) {
     const held = await holdSpokenTake({
+      canHold: (tx) =>
+        recordRoundStep(tx, { answerId: attemptId, mistakeId: mistake.id, run: input.run, userId }),
       context: answer,
       id: attemptId,
       language: step.content.language,
@@ -308,6 +315,10 @@ async function recordSpokenPractice({
       userLanguage: lesson.language,
       words: grade.words,
     });
+
+    if (held === "unavailable") {
+      return { status: "notFound" };
+    }
 
     if (held === "held") {
       return graded(heldPracticeFeedback({ attemptId, feedback, mistake }), attemptId);

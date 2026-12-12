@@ -17,6 +17,9 @@
     <string name="mistakes_tab_open">To fix</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Fixed</string>
+    <string name="mistakes_tab_unavailable">Unavailable</string>
+    <string name="mistakes_unavailable_reason">These questions changed or were removed, so you no longer need to practice them.</string>
+    <string name="mistakes_continue_practice">Continue practice</string>
     <string name="mistakes_other_questions">Other questions</string>
     <string name="mistakes_empty_open">Nothing to fix right now. Mistakes from your lessons and reviews show up here.</string>
     <string name="mistakes_empty_fixed">Mistakes you fix in practice show up here.</string>

@@ -17,9 +17,17 @@ import com.zoonk.api.models.GoalMistakePattern
 import com.zoonk.api.models.MistakeList
 import java.util.UUID
 
+enum class NotebookTab(
+    val status: StatusListCurrentUserMistakes,
+) {
+    Open(StatusListCurrentUserMistakes.OPEN),
+    Fixed(StatusListCurrentUserMistakes.FIXED),
+    Unavailable(StatusListCurrentUserMistakes.UNAVAILABLE),
+}
+
 data class NotebookKey(
     val goalId: UUID,
-    val fixed: Boolean,
+    val tab: NotebookTab,
 )
 
 interface NotebookApi {
@@ -59,7 +67,7 @@ class LiveNotebookApi(
         api.clients(session).mistakes.listCurrentUserMistakes(
             goalId = key.goalId,
             limit = PAGE_SIZE,
-            status = if (key.fixed) StatusListCurrentUserMistakes.FIXED else StatusListCurrentUserMistakes.OPEN,
+            status = key.tab.status,
             timeZone = timeZone,
             cursor = cursor,
         )

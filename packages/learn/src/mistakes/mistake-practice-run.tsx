@@ -27,7 +27,7 @@ import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../session/study
 import { useSpokenDisputeNote } from "../speech/spoken-dispute";
 import { type LessonHref } from "./drill/drill-types";
 import {
-  type PracticeEntry,
+  type PracticeBatch,
   canPracticeAgain,
   getPracticeScore,
   getPracticeSegments,
@@ -45,7 +45,7 @@ export type { LessonPracticeRenderer } from "./practice-step";
 export type {
   MistakePracticeFeedback,
   MistakePracticeSummary,
-  PracticeEntry,
+  PracticeBatch,
 } from "./mistake-practice-state";
 
 type Run = ReturnType<typeof useMistakePractice>;
@@ -55,32 +55,10 @@ function isOver(kind: Run["state"]["phase"]["kind"]): boolean {
   return kind === "ending" || kind === "finishFailed" || kind === "ended";
 }
 
-/** The run asked something and its finish is in, or it has nothing left to ask. */
-function hasFinished(run: Run): boolean {
-  const { kind } = run.state.phase;
-
-  if (run.steps.length === 0 || kind === "ending" || kind === "finishFailed") {
-    return false;
-  }
-
-  return kind === "ended" || !run.step;
-}
-
-function EndButton({ backHref, run }: { backHref: string; run: Run }) {
+function PracticeClose({ backHref, run }: { backHref: string; run: Run }) {
   const t = useExtracted();
-  const { phase } = run.state;
-
-  if (run.state.answerIds.length === 0 || isOver(phase.kind)) {
-    return <TaskClose href={backHref} />;
-  }
-
-  return (
-    <TaskClose
-      disabled={phase.kind === "checking"}
-      label={t("Leave. What you answered counts.")}
-      onPress={run.end}
-    />
-  );
+  const label = run.state.verdicts.length > 0 ? t("Leave. What you answered counts.") : undefined;
+  return <TaskClose href={backHref} label={label} />;
 }
 
 function QuestionMenu({ run }: { run: Run }) {
@@ -184,7 +162,7 @@ function PracticeBody({
 
   // An emptied block has no answers to keep: only marking it done didn't go through.
   if (phase.kind === "finishFailed") {
-    const answered = run.state.answerIds.length > 0;
+    const answered = run.state.verdicts.length > 0;
 
     return (
       <FailedMoment
@@ -263,6 +241,8 @@ export function MistakePracticeRun({
   doneHref,
   lessonHref,
   practice,
+  progress,
+  roundId,
   renderLesson,
   trueFalseLabels,
   tutor = null,
@@ -274,66 +254,65 @@ export function MistakePracticeRun({
   /** Where the done screen's main action goes; a day's block goes on to the day's next stop. */
   doneHref?: string;
   lessonHref: LessonHref | null;
-  practice: PracticeEntry[];
   renderLesson: LessonPracticeRenderer;
   trueFalseLabels: TrueFalseLabels;
   tutor?: QuestionTutor | null;
-}) {
-  usePreloadBaseMaps(practice);
+} & PracticeBatch) {
   const t = useExtracted();
-  const run = useMistakePractice({ actions, dayBlock, practice });
+  const run = useMistakePractice({ actions, batch: { practice, progress, roundId }, dayBlock });
+  usePreloadBaseMaps(run.state.steps);
   const feel = usePracticeFeel(run);
   const { phase } = run.state;
   usePreloadMath(run.state.steps);
 
-  const asking = !isOver(phase.kind) && run.step !== null;
+  const asking = !isOver(phase.kind) && Boolean(run.step);
   const asideRoot = tutor && asking ? getTaskAsideRootProps() : null;
 
-  const done = hasFinished(run);
-
-  const content = done ? (
-    <PracticeDone
-      again={!dayBlock && canPracticeAgain(run.state) ? run.again : null}
-      backHref={backHref}
-      buddy={buddy}
-      dayBlock={dayBlock}
-      doneHref={doneHref ?? backHref}
-      score={getPracticeScore(run.state)}
-      summary={phase.kind === "ended" ? phase.summary : null}
-    />
-  ) : (
-    <div
-      className={cn("flex flex-1 flex-col", asideRoot?.className)}
-      data-aside={asideRoot?.["data-aside"]}
-    >
-      <QuestionBlockHeader
-        close={<EndButton backHref={backHref} run={run} />}
-        index={run.state.index}
-        menu={<QuestionMenu run={run} />}
-        segments={getPracticeSegments(run.state)}
-        title={t("Practice mistakes")}
-        total={isOver(phase.kind) ? 0 : run.steps.length}
+  const content =
+    phase.kind === "ended" && run.steps.length > 0 ? (
+      <PracticeDone
+        again={!dayBlock && canPracticeAgain(run.state) ? run.again : null}
+        backHref={backHref}
+        buddy={buddy}
+        dayBlock={dayBlock}
+        doneHref={doneHref ?? backHref}
+        score={getPracticeScore(run.state)}
+        summary={phase.summary}
       />
-
-      <AnswerFeelContext value={feel}>
-        <PracticeBody
-          askButton={tutor?.button}
-          doneHref={doneHref ?? backHref}
-          dayBlock={dayBlock}
-          lessonHref={lessonHref}
-          renderLesson={renderLesson}
-          run={run}
-          trueFalseLabels={trueFalseLabels}
+    ) : (
+      <div
+        className={cn("flex flex-1 flex-col", asideRoot?.className)}
+        data-aside={asideRoot?.["data-aside"]}
+      >
+        <QuestionBlockHeader
+          close={<PracticeClose backHref={backHref} run={run} />}
+          index={run.state.index}
+          menu={<QuestionMenu run={run} />}
+          segments={getPracticeSegments(run.state)}
+          title={t("Practice mistakes")}
+          total={isOver(phase.kind) ? 0 : run.steps.length}
         />
-      </AnswerFeelContext>
 
-      {tutor && asking && (
-        <TaskAside label={t("Help with this question")} meta={tutor.asideMeta(null)}>
-          {tutor.aside}
-        </TaskAside>
-      )}
-    </div>
-  );
+        <AnswerFeelContext value={feel}>
+          <PracticeBody
+            askButton={tutor?.button}
+            doneHref={doneHref ?? backHref}
+            dayBlock={dayBlock}
+            key={`${run.state.roundId}:${run.step?.entry.mistakeId}`}
+            lessonHref={lessonHref}
+            renderLesson={renderLesson}
+            run={run}
+            trueFalseLabels={trueFalseLabels}
+          />
+        </AnswerFeelContext>
+
+        {tutor && asking && (
+          <TaskAside label={t("Help with this question")} meta={tutor.asideMeta(null)}>
+            {tutor.aside}
+          </TaskAside>
+        )}
+      </div>
+    );
 
   return tutor ? tutor.wrap(getPracticeTutorItem(run), content) : content;
 }

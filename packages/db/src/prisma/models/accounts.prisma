@@ -43,6 +43,7 @@ model User {
   learnerSkills         LearnerSkill[]
   attempts              Attempt[]
   mistakes              Mistake[]
+  mistakePracticeRounds MistakePracticeRound[]
   studySessions         StudySession[]
   profileAnswers        ProfileAnswer[]
   learnerConditions     LearnerCondition[]

@@ -55,8 +55,6 @@ import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.Story
-import com.zoonk.android.feature.story.StoryBeat
-import com.zoonk.android.feature.story.StoryTask
 import com.zoonk.android.feature.story.beats
 import com.zoonk.android.feature.story.shownBeats
 import com.zoonk.android.navigation.AppNavigator
@@ -139,15 +137,6 @@ private fun PracticeRead(
             }
         }
 
-        LoadState.Empty -> {
-            if (viewModel.practicesAgain) {
-                NothingToPractice(onClose)
-            } else {
-                LaunchedEffect(Unit) { viewModel.beginEmpty() }
-                RunLoading(onClose)
-            }
-        }
-
         is LoadState.Failed -> {
             if (read.error == ApiError.NotFound) {
                 TaskNotFound(navigator)
@@ -172,14 +161,14 @@ internal fun PracticeRun(
     val saveReport = rememberSaveFailureReport(app, "mistake-practice")
     val run = state.run
     val ending = run.phase == RunPhase.Finishing
-    val endsRun = state.answerIds.isNotEmpty() && !ending
+    val hasAnswers = state.place > 0 || run.phase is RunPhase.Checked
     BackHandler(onBack = viewModel::leave)
 
     if (ending) {
         if (state.read.needsUpdate) {
             NeedsUpdate(state, viewModel, navigator)
-        } else if (state.read.tasks.isEmpty()) {
-            AlreadyFixed(state, viewModel, navigator)
+        } else if (state.read.tasks.isEmpty() && state.read.progress.isEmpty()) {
+            if (viewModel.practicesAgain) NothingToPractice(viewModel::leave) else AlreadyFixed(state, viewModel, navigator)
         } else {
             PracticeDone(state, viewModel, navigator)
         }
@@ -196,7 +185,7 @@ internal fun PracticeRun(
         return
     }
     var saved by rememberDraft()
-    val draft = saved.answerFor(run.index, question)
+    val draft = saved.answerFor(state.place, question)
     val ask: @Composable () -> Unit = { question?.let { RunAskButton(it, run, blockId = null, app, navigator) } }
     val checked = run.checked(question, state.read.words)
     val note = checked?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
@@ -204,7 +193,7 @@ internal fun PracticeRun(
     RunFrame(
         title = stringResource(R.string.mistakes_practice_title),
         question = question,
-        place = run.index,
+        place = state.place,
         app = app,
         onClose = viewModel::leave,
         mainAction = answerAction(questions, question, run, draft, viewModel),
@@ -225,7 +214,7 @@ internal fun PracticeRun(
                 )
             }
         },
-        closeLabel = if (endsRun) stringResource(R.string.mistakes_practice_end) else null,
+        closeLabel = if (hasAnswers) stringResource(R.string.mistakes_practice_end) else null,
         verdict =
             questionRunVerdict(
                 checked,
@@ -254,7 +243,7 @@ internal fun PracticeRun(
                     part = part,
                     inlineSet = inlineSet,
                     draft = draft,
-                    onDraft = { answer -> saved = Draft(run.index, it.itemId, answer) },
+                    onDraft = { answer -> saved = Draft(state.place, it.itemId, answer) },
                 )
             }
         }
@@ -271,7 +260,7 @@ private fun PracticeDone(
     viewModel: MistakePracticeViewModel,
     navigator: AppNavigator,
 ) {
-    if (state.unsaved || state.finishing || state.end == null) {
+    if (state.unsaved || state.finishing || state.summary == null) {
         RunFinished(
             title = stringResource(if (state.unsaved) R.string.mistakes_practice_not_saved else R.string.practice_done_title),
             action = stringResource(R.string.mistakes_practice_done),
@@ -283,21 +272,7 @@ private fun PracticeDone(
         return
     }
 
-    val summary = state.end.summary
-    val beats =
-        remember(summary, state.score) {
-            summary?.story?.let { shownBeats(it.beats()) }
-                ?: listOf(
-                    StoryBeat.Done(
-                        id = "done:mistakes",
-                        task = StoryTask.Practice,
-                        brainPower = 0,
-                        correct = state.score.correct,
-                        total = state.score.answered,
-                        mistakesFixed = state.score.correct,
-                    ),
-                )
-        }
+    val beats = remember(state.summary) { shownBeats(state.summary.story.beats()) }
     val again = state.offersAgain && viewModel.practicesAgain
 
     Story(

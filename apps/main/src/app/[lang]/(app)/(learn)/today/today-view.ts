@@ -64,7 +64,7 @@ async function loadExamOver({ exam, goal }: GoalTodayView): Promise<boolean> {
 
 async function countOpenMistakes(goalId: string): Promise<MistakeAvailability> {
   const result = await listCurrentUserMistakes({ goalId, limit: 1, offset: 0, status: "open" });
-  return result.status === "ready" ? result.availability : { ready: 0 };
+  return result.status === "ready" ? result.availability : { ready: 0, resume: false };
 }
 
 export async function loadTodayPractice(goalId: string) {
