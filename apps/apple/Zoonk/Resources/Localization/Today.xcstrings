@@ -1624,13 +1624,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ミッションが進みます"
+            "value" : "ミッションの達成にカウントされます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "미션에 반영"
+            "value" : "미션 달성에 반영돼요"
           }
         },
         "pl" : {
@@ -1648,7 +1648,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir görevde ilerlemeni sağlar"
+            "value" : "Bir görevde ilerleme sağlar"
           }
         }
       }

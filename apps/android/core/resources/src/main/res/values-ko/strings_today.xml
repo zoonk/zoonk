@@ -45,7 +45,7 @@
   "today_start_goal": "7928edd39720a8720972b82434ff2ab44fd86c33bdb099da274f7b5bf2c803f2",
   "today_start_session": "d647d4a74920c19693992201efe49e9535389212039c143cf5c665a85472e7de",
   "today_step_being_written": "4c9040fd40b5f431fe8493c75636c1f5d82721fedd8cd34c11cf36e882c28332",
-  "today_step_counts_toward_mission": "f3e8045031baf95a256e7eb24c236e9d0404f7f586012b0ca3dd5f262bfa7fbc",
+  "today_step_counts_toward_mission": "7a572de7dded3284933837202c50639c465c516bf68ead1548c0057e2eb98b98",
   "today_step_done": "5a4b1abee341260d4a954a2c58b91ec6f958ad4c6a482cb829ec30cd223ec254",
   "today_step_locked": "4cf819d42fe6d75988f2e09ff8577421090311ad83e8624d2756f24c3216903a",
   "today_step_more_options": "84b55963e6d2ced2e3d83f4c0e3bcce78b57954a2da23ba48eb88eb091f974d1",
@@ -82,7 +82,7 @@
     <string name="today_step_skipped">건너뜀</string>
     <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
     <string name="today_step_locked">무료 레슨이 더 충전될 때까지 잠겨 있어요</string>
-    <string name="today_step_counts_toward_mission">미션 달성에 반영</string>
+    <string name="today_step_counts_toward_mission">미션 달성에 반영돼요</string>
     <string name="today_step_being_written">준비하고 있어요…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">시작</string>
