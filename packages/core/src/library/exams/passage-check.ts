@@ -159,6 +159,11 @@ function splitAtNames({ names, page }: { names: readonly string[]; page: string 
   }));
 }
 
+/** An ellipsis can stand for a description cell, such as a list of the skills a domain tests. */
+const MAX_SKIPPED_WORDS = 8;
+const MAX_ELLIPSIS_WORDS = 32;
+const MAX_EXTRA_CHARACTERS = 240;
+
 type WordAt = Span & { word: string };
 
 function toWordsAt(text: string): WordAt[] {
@@ -169,62 +174,59 @@ function toWordsAt(text: string): WordAt[] {
   }));
 }
 
-/**
- * Where the passage's words, from the page's word `from`, end. Words the quote skips (cells,
- * "…") must sit on the line of the words around them; adjacent words may wrap to the next line.
- */
-function findSpanEnd({
-  from,
-  page,
-  pageWords,
-  words,
-}: {
-  from: number;
-  page: string;
-  pageWords: readonly WordAt[];
-  words: readonly string[];
-}): number | null {
-  let matched = 0;
-  let last = from;
-
-  for (let index = from; index < pageWords.length; index += 1) {
-    const at = pageWords[index];
-    const previous = pageWords[last];
-
-    if (!at || !previous) {
-      return null;
-    }
-
-    if (index - last > 1 && page.slice(previous.end, at.start).includes("\n")) {
-      return null;
-    }
-
-    if (at.word === words[matched]) {
-      matched += 1;
-      last = index;
-    }
-
-    if (matched === words.length) {
-      return at.end;
-    }
-  }
-
-  return null;
-}
-
+/** Only adjacent words may wrap. Omitted cells must sit on the line of the words around them. */
 function findPassageSpans({ page, passage }: { page: string; passage: string }): Span[] {
-  const words = toWords(joinHyphenatedWords(passage));
+  const quote = joinHyphenatedWords(passage);
+  const words = toWordsAt(quote);
 
   if (words.length === 0 || !isLongEnough(normalizeText(passage))) {
     return [];
   }
 
   const pageWords = toWordsAt(page);
+  const maxLength = quote.length + MAX_EXTRA_CHARACTERS;
 
-  return pageWords.flatMap((at, from) => {
-    const end = at.word === words[0] ? findSpanEnd({ from, page, pageWords, words }) : null;
-    return end === null ? [] : [{ end, start: at.start }];
-  });
+  const gaps = words.map(({ start }, index) =>
+    quote.slice(words[index - 1]?.end ?? 0, start).includes("...")
+      ? MAX_ELLIPSIS_WORDS
+      : MAX_SKIPPED_WORDS,
+  );
+
+  function matchFrom({ first, from }: { first: WordAt; from: number }): Span[] {
+    if (first.word !== words[0]?.word) {
+      return [];
+    }
+
+    let matched = 0;
+    let last = from;
+
+    for (let index = from; index < pageWords.length; index += 1) {
+      const at = pageWords[index];
+      const previous = pageWords[last];
+      const skipped = index - last - 1;
+
+      if (!at || !previous || at.end - first.start > maxLength || skipped > (gaps[matched] ?? 0)) {
+        return [];
+      }
+
+      if (at.word === words[matched]?.word) {
+        if (index - last > 1 && page.slice(previous.end, at.start).includes("\n")) {
+          return [];
+        }
+
+        matched += 1;
+        last = index;
+
+        if (matched === words.length) {
+          return [{ end: at.end, start: first.start }];
+        }
+      }
+    }
+
+    return [];
+  }
+
+  return pageWords.flatMap((first, from) => matchFrom({ first, from }));
 }
 
 /**
