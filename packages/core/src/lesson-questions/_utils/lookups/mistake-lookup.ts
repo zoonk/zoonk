@@ -24,7 +24,12 @@ async function loadAreaSkillIds({ area, goal }: { area: string; goal: Goal }) {
   const input = await loadSyllabusMembership(goal);
 
   return new Set(
-    input ? matchingSkills(input, (name) => matchesArea({ area, names: [name] })) : [],
+    input
+      ? matchingSkills(
+          input,
+          (name) => !input.skippedAreas.includes(name) && matchesArea({ area, names: [name] }),
+        )
+      : [],
   );
 }
 

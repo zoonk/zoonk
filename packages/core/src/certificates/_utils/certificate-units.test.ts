@@ -159,10 +159,7 @@ describe(listCertificateUnits, () => {
       );
 
       return finished(
-        units({
-          chapters,
-          items: [...lessons, item("boss", { status: challenge })],
-        }),
+        units({ chapters, items: [...lessons, item("boss", { status: challenge })] }),
       );
     };
 

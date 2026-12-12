@@ -21,7 +21,12 @@ import {
   renameWritingNames,
 } from "./rename-stored-names";
 import { renameWritingAttempts } from "./rename-writing-attempts";
-import { listSettledAreaNames, settleStoredAreas, storedSkills } from "./settle-stored-areas";
+import {
+  listSettledAreaNames,
+  renameLessonSubjects,
+  settleStoredAreas,
+  storedSkills,
+} from "./settle-stored-areas";
 
 type RenameInput = {
   examBlueprintId: string;
@@ -111,12 +116,11 @@ async function renamePlans(
       const settings = renameSettingNames(renameSettingNames(plan.settings, names.areas), settled);
       const areas = new Map([...names.areas, ...settled]);
 
-      await tx.$executeRaw`
-        UPDATE plan_items AS item
-        SET facts = jsonb_set(item.facts, '{subject,area}', to_jsonb(renamed.name)), updated_at = now()
-        FROM unnest(${[...areas.keys()]}::text[], ${[...areas.values()].map((name) => settled.get(name) ?? name)}::text[]) AS renamed(old, name)
-        WHERE item.plan_id = ${plan.id}::uuid AND item.facts #>> '{subject,area}' = renamed.old
-      `;
+      await renameLessonSubjects(
+        tx,
+        plan.id,
+        new Map([...areas].map(([from, to]) => [from, settled.get(to) ?? to])),
+      );
 
       if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
         // A new version retires the Undo of the change before, whose snapshot keeps the old names.

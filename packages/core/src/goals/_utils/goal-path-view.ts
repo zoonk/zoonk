@@ -52,6 +52,7 @@ export async function readGoalPathView(projected: GoalView): Promise<GoalPathVie
         phases: phaseCount,
       }).current,
       lessonsDone: counts.known + counts.studied,
+      lessonsKnown: counts.known,
       lessonsTotal: counts.total,
       phaseCount,
       ready: projected.plan.ready,

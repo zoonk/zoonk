@@ -126,7 +126,7 @@ describe("the learner's data the buddy looks up", () => {
       kind: "learn",
       link: { kind: "page", page: "plan" },
       open: true,
-      plan: { lessonsDone: 0, lessonsTotal: 0 },
+      plan: { lessonsStudied: 0, lessonsTestedOut: 0, lessonsTotal: 0 },
       status: "active",
       thisGoal: true,
       title: goal.title,

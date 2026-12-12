@@ -82,7 +82,7 @@ export function readWritingEvidence(
   });
 }
 
-export async function loadWritingEvidence({
+async function loadResolvedEvidence({
   examBlueprintId,
   skillIds,
   tx,
@@ -94,7 +94,7 @@ export async function loadWritingEvidence({
   userId: string;
 }) {
   if (skillIds.size === 0) {
-    return [];
+    return null;
   }
 
   const samples = await loadWrittenSamples({
@@ -104,7 +104,7 @@ export async function loadWritingEvidence({
   });
 
   if (samples.length === 0) {
-    return [];
+    return null;
   }
 
   const ids = new Set([...skillIds, ...samples.flatMap(({ prompt }) => prompt.assessedSkillIds)]);
@@ -115,7 +115,23 @@ export async function loadWritingEvidence({
     prompt: { assessedSkillIds: [...new Set(prompt.assessedSkillIds.map((id) => survivorOf(id)))] },
   }));
 
-  return readWritingEvidence(resolved, new Set([...skillIds].map((id) => survivorOf(id))));
+  const requested = Map.groupBy(skillIds, survivorOf);
+  const events = readWritingEvidence(resolved, new Set(requested.keys()));
+  return { events, requested };
+}
+
+export async function loadWritingEvidence(
+  input: Parameters<typeof loadResolvedEvidence>[0],
+): Promise<ClaimEvent[]> {
+  const resolved = await loadResolvedEvidence(input);
+
+  if (!resolved) {
+    return [];
+  }
+
+  return resolved.events.flatMap((event) =>
+    (resolved.requested.get(event.skillId) ?? []).map((skillId) => ({ ...event, skillId })),
+  );
 }
 
 export async function creditWrittenSkills({
@@ -142,15 +158,19 @@ export async function creditWrittenSkills({
     where: { id: attemptId },
   });
 
-  const evidence = await loadWritingEvidence({
+  const evidence = await loadResolvedEvidence({
     examBlueprintId: item.examBlueprintId,
     skillIds: new Set(writing.assessedSkillIds),
     tx,
     userId: attempt.userId,
   });
 
+  if (!evidence) {
+    return;
+  }
+
   await Promise.all(
-    evidence.flatMap((entry) => {
+    evidence.events.flatMap((entry) => {
       if (entry.kind !== "writing" || entry.attemptId !== attemptId) {
         return [];
       }

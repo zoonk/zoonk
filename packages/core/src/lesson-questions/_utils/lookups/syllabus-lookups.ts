@@ -236,9 +236,12 @@ export async function lookUpSubjectProgress({
       lessonsTotal: subject.lessonsTotal,
       moreChapters: more,
       name: subject.name,
-      openMistakes: mistakes
-        .filter((group) => group.skillId && ids.has(group.skillId))
-        .reduce((sum, group) => sum + group._count.id, 0),
+      openMistakes:
+        subject.notPlannedReason === "skipped"
+          ? 0
+          : mistakes
+              .filter((group) => group.skillId && ids.has(group.skillId))
+              .reduce((sum, group) => sum + group._count.id, 0),
       topics: subject.topics.length,
       topicsStudied: subject.topicsStudied,
     };

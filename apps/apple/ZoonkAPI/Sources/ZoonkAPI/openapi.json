@@ -34557,6 +34557,12 @@
                 "maximum": 9007199254740991,
                 "description": "Lessons studied or already known"
               },
+              "lessonsKnown": {
+                "description": "Of the lessons done, those the learner tested out of",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "lessonsTotal": {
                 "type": "integer",
                 "minimum": 0,

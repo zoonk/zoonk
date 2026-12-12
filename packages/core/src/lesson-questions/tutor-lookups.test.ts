@@ -133,6 +133,7 @@ describe(lookUpTutorData, () => {
     const biology = library.skills[1]?.id ?? "";
 
     await mistakeFixture({ skillId: biology, userId: user.id });
+    await attemptFixture({ isCorrect: true, skillId: biology, userId: user.id });
 
     await expect(
       changeGoalPath({
@@ -145,7 +146,7 @@ describe(lookUpTutorData, () => {
 
     await expect(
       lookUp(asked, { area: "Biology", what: "subjectProgress" }),
-    ).resolves.toMatchObject({ subjects: [{ openMistakes: 0 }] });
+    ).resolves.toMatchObject({ subjects: [{ answers: { right: 1, total: 1 }, openMistakes: 0 }] });
 
     await expect(lookUp(asked, { what: "mistakes" })).resolves.toMatchObject({
       status: "notFound",
@@ -529,6 +530,10 @@ describe(lookUpTutorData, () => {
           lessonsTotal: 3,
         },
       ],
+    });
+
+    await expect(lookUp(asked, { what: "goals" })).resolves.toMatchObject({
+      goals: [{ plan: { lessonsStudied: 0, lessonsTestedOut: 2, lessonsTotal: 6 } }],
     });
 
     await expect(

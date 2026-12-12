@@ -107,6 +107,7 @@ function toPlanSummary({
   return {
     currentPhase: progress.currentPhases.get(plan.id) ?? null,
     lessonsDone: counts.known + counts.studied,
+    lessonsKnown: counts.known,
     lessonsTotal: counts.total,
     phaseCount: phases.length,
     ready: phases.length > 0,
