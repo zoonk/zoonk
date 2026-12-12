@@ -428,6 +428,7 @@ internal fun ChapterRow(
     val title = chapterTitle(chapter)
     val node = rail != null && chapter.onRailNode(isNext)
     val known = chapter.skills.isNotEmpty() && links != null
+    val pending = chapter.writing && !chapter.far && chapterId == null
     var open by rememberSaveable(chapter.skillId, chapter.title) { mutableStateOf(false) }
 
     Column {
@@ -449,6 +450,7 @@ internal fun ChapterRow(
                     chapterId != null -> ({ links.chapter(chapterId) })
                     else -> null
                 },
+            supporting = if (pending) ({ Text(stringResource(R.string.plan_outside_not_ready)) }) else null,
             expanded = open.takeIf { known },
             highlighted = isNext && links != null,
             indent = indent,
