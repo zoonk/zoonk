@@ -58,6 +58,7 @@ import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.optionKeysShown
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -266,7 +267,7 @@ private fun PairNumber(
 @Composable
 internal fun matchTextStyle(wide: Boolean): TextStyle {
     val body = if (wide) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium
-    return body.copy(fontWeight = FontWeight.Medium, lineHeight = MaterialTheme.typography.bodyLarge.lineHeight)
+    return body.copy(fontWeight = FontWeight.Medium, lineHeight = MaterialTheme.typography.bodyLarge.lineHeight).balanced()
 }
 
 /** The board's text style, which every card on it takes; it changes with the board's width. */

@@ -29,14 +29,11 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.activities.ActivityFixtures
-import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.audio.previewSpeech
 import com.zoonk.android.feature.player.language.step
-import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepKind
-import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.tutor.TutorAvatar
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
@@ -133,8 +130,8 @@ class MatchStepScreenshots {
                     "inquilino",
                     "caução",
                     "aluguel",
-                    "contrato de aluguel",
                     "proprietário",
+                    "contrato de aluguel",
                 ).joinToString(",", "[", "]") { "\"$it\"" },
         )
 
@@ -159,10 +156,15 @@ class MatchStepScreenshots {
         settle: Boolean = true,
         check: Boolean = false,
         unsettled: Long = FRAME * 4,
+        result: LessonStepCheckResult = checkResult(isCorrect = true),
     ) {
-        val lesson = playable(listOf(step)).copy(targetLanguage = "pt")
+        val lesson =
+            playable(listOf(step)).copy(
+                title = if (step == columns) "Renting a home" else "Making plans",
+                targetLanguage = if (step == columns) "pt" else "it",
+            )
         val api = FakeLessonPlayerApi(LessonLoad.Ready(lesson))
-        api.grade = { _, input -> graded(input.answer.toLessonAnswer()) }
+        api.grade = { _, _ -> result }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
         val cache = AppCache(session, scope)
@@ -214,19 +216,15 @@ class MatchStepScreenshots {
         writeRender(File(folder, "$name.png").apply { parentFile?.mkdirs() }, rule.onRoot().captureRender().asAndroidBitmap())
     }
 
-    /** As the server grades a board: right only when every first try was its pair, a miss saved to the learner's mistakes. */
-    private fun graded(answer: LessonAnswer): LessonStepCheckResult {
-        val isCorrect =
-            when (answer) {
-                is LessonAnswer.MatchColumns -> answer.mistakes == 0
-                is LessonAnswer.Activity -> answer.answer.assignmentPairs?.all { (left, right) -> left == right } == true
-                else -> true
-            }
-        return ApiJson.decodeFromString(
-            """{"checked":true,"correctAnswer":null,"corrections":[],"expected":null,"feedback":null,"isCorrect":$isCorrect,
-               "keyPoints":null,"savedMistake":${!isCorrect},"score":null,"spelling":null}""",
-        )
-    }
+    private val activityMiss =
+        checkResult(
+            isCorrect = false,
+            feedback = "Each reply answers the last line of its exchange.",
+            expected =
+                ApiJson.decodeFromString(
+                    """{"kind":"interaction","answer":{"kind":"assignment","pairs":{"a":"a","b":"b","c":"c","d":"d"}}}""",
+                ),
+        ).copy(savedMistake = true)
 
     /** The lesson's buddy, as a learner's summary gives it, with its ask at the bar's end. */
     private val tutor: LessonTutor by lazy {
@@ -255,7 +253,7 @@ class MatchStepScreenshots {
         show("activity-midway$suffix", activity, listOf(left("a"), right("a"), left("b"), right("b")))
         // The first card stays picked after its miss, so its partner is one tap away.
         val solved = listOf(left("a"), right("b"), right("a"), left("b"), right("b"), left("c"), right("c"), left("d"), right("d"))
-        show("activity-solved$suffix", activity, solved, check = true)
+        show("activity-solved$suffix", activity, solved, check = true, result = activityMiss)
         show("columns-untouched$suffix", columns, emptyList())
         show("columns-selected$suffix", columns, listOf("landlord"))
         show("columns-miss$suffix", columns, listOf("landlord", "caução"), settle = false)
@@ -266,7 +264,12 @@ class MatchStepScreenshots {
         // Mid-slide: the last pair just made, the cards on their way to their rows.
         show("columns-sliding$suffix", columns, all, settle = false, unsettled = FRAME)
         // The first card stays picked after its miss, so its partner is one tap away.
-        show("columns-solved-miss$suffix", columns, listOf("landlord", "caução", "proprietário", "rent", "aluguel") + all.drop(4))
+        show(
+            "columns-solved-miss$suffix",
+            columns,
+            listOf("landlord", "caução", "proprietário", "rent", "aluguel") + all.drop(4),
+            result = checkResult(isCorrect = true).copy(score = 0.8),
+        )
     }
 
     @Test
@@ -304,6 +307,7 @@ class MatchStepScreenshots {
             activity,
             listOf(left("a"), right("b"), right("a"), left("b"), right("b"), left("c"), right("c"), left("d"), right("d")),
             check = true,
+            result = activityMiss,
         )
     }
 
