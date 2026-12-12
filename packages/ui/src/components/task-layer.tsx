@@ -21,7 +21,11 @@ export function TaskLayer({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div data-task-layer="" ref={layer}>
+    <div
+      className="absolute inset-x-0 top-0 [--page-bottom:0px] [--page-dock:0px] [--page-gutter:0px] [--page-safe-bottom:env(safe-area-inset-bottom)]"
+      data-task-layer=""
+      ref={layer}
+    >
       {children}
     </div>
   );
