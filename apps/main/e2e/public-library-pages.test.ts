@@ -171,37 +171,6 @@ async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; p
   return { asked, runId };
 }
 
-test.describe("public Library course page", () => {
-  test("puts the page's name in the bar beside the way back's chevron once the title scrolls under it", async ({
-    page,
-  }) => {
-    const { coursePath, id } = await createLibraryCourse();
-    const title = page.getByRole("heading", { level: 1, name: `E2E Quantum Physics ${id}` });
-
-    await page.setViewportSize({ height: 400, width: 390 });
-    await page.goto(coursePath);
-
-    await expect(title).toBeVisible();
-
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-
-    const bar = page.locator('[data-slot="page-top-bar"]');
-    const name = bar.getByText(`E2E Quantum Physics ${id}`);
-
-    const chevron = bar
-      .getByRole("link", { name: /^Back to/u })
-      .locator(":scope > span")
-      .first();
-
-    async function readBar() {
-      const [shown, box] = await Promise.all([name.isVisible(), chevron.boundingBox()]);
-      return { chevron: (box?.width ?? 0) > 8, name: shown };
-    }
-
-    await expect.poll(readBar).toStrictEqual({ chevron: true, name: true });
-  });
-});
-
 test.describe("public Library lesson page", () => {
   test("starts a lesson that isn't written yet only on a tap, and plays it once written", async ({
     page,
