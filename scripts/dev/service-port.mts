@@ -1,21 +1,19 @@
-import { createServer } from "node:net";
-import { RouteConflictError, RouteStore, parsePort } from "portless";
-
-export const SERVICE_HOST = "127.0.0.1";
-const PORT_ATTEMPTS = 5;
-
-function listen(port: number) {
-  return new Promise<ReturnType<typeof createServer>>((resolve, reject) => {
-    const server = createServer((socket) => socket.destroy());
-    server.once("error", reject);
-    server.listen(port, SERVICE_HOST, () => resolve(server));
-  });
-}
+import { randomInt } from "node:crypto";
+import { RouteConflictError, RouteStore, isPortFree, parsePort } from "portless";
 
 /**
- * Portless probes for an unused port before registering it. Until the app binds, another checkout
- * can pick it too. Use its atomic route-name claim in a store shared by both proxy modes, where
- * the name identifies the port and the owner is the service launcher.
+ * The app binds one loopback address (`localhost` is `::1` on macOS) and Portless dials both, so a
+ * process the OS gives an ephemeral port (49152+, 32768+ on Linux) can take the other and get the
+ * app's traffic. Stay below those ranges and apart from E2E's 41000–48999, free on every address.
+ */
+const FIRST_PORT = 20_000;
+const LAST_PORT = 29_999;
+const PORT_ATTEMPTS = 50;
+
+/**
+ * Until the app binds, another checkout can pick the same port. Use Portless's atomic route-name
+ * claim in a store shared by both proxy modes, where the name identifies the port and the owner is
+ * the service launcher.
  */
 export async function claimServicePort({
   fixedPort,
@@ -34,34 +32,28 @@ export async function claimServicePort({
   store.ensureDir();
 
   for (let attempt = 0; attempt < PORT_ATTEMPTS; attempt += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- choose a new port if the previous one was claimed
-    const server = await listen(desiredPort);
-    const address = server.address();
+    const port = desiredPort || randomInt(FIRST_PORT, LAST_PORT + 1);
 
-    try {
-      if (!address || typeof address === "string") {
-        throw new Error("Could not determine the service port.");
-      }
-
-      const { port } = address;
+    // oxlint-disable-next-line no-await-in-loop -- a busy port moves on to the next attempt
+    if (await isPortFree(port)) {
       const claim = `port-${port}`;
 
-      // oxlint-disable-next-line no-await-in-loop -- a claimed port moves on to the next attempt
-      await store.register({ hostnames: [claim], pid: process.pid, port });
+      try {
+        // oxlint-disable-next-line no-await-in-loop -- a claimed port moves on to the next attempt
+        await store.register({ hostnames: [claim], pid: process.pid, port });
 
-      return { port, release: () => store.remove([claim], process.pid) };
-    } catch (error) {
-      if (!(error instanceof RouteConflictError)) {
-        throw error;
+        return { port, release: () => store.remove([claim], process.pid) };
+      } catch (error) {
+        if (!(error instanceof RouteConflictError)) {
+          throw error;
+        }
       }
+    }
 
-      if (desiredPort) {
-        throw new Error(`Port ${desiredPort} is already reserved by another Zoonk service.`, {
-          cause: error,
-        });
-      }
-    } finally {
-      server.close();
+    if (desiredPort) {
+      throw new Error(
+        `Port ${desiredPort} is already in use or reserved by another Zoonk service.`,
+      );
     }
   }
 
