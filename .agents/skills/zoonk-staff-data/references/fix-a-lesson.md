@@ -15,7 +15,7 @@ How to fix any Library lesson: its plan, its screens, its words and sentences, a
 ## Choose the operation
 
 - **One screen's words, answer key or options, a wrong picture to take off, or one word's translation:** the in-place operations in [fix operations](operations.md) (`Step` `set`, `setOptions`, `LessonWord` `set`…). They change the live screen, so learners mid-lesson see the fix at once.
-- **The plan:** `Lesson` `setPlan`. Screens don't change.
+- **The plan:** `Lesson` `setPlan`. Screens don't change. A lesson set aside because its plan states something wrong takes a `setPlan` too, before a staff person writes it again with **Write again** on its Admin page (a passkey approval), since that draft follows the plan.
 - **Anything about which screens there are:** `Lesson` `setScreens`. Adding, removing, reordering or changing a screen's kind, adding or removing words and sentences, a new picture, a new numeric check, and adding, rewording or reordering map ideas.
 - **A screen fix that corrects a fact the plan also states:** put a `setPlan` with the same correction in the same fix, or the next repair writes the error back.
 
