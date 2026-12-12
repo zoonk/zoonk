@@ -11,7 +11,7 @@ import {
   type GraphCourseScope,
   getGraphCourseScope,
 } from "./curriculum-scope";
-import { resolveScopeSkills } from "./resolve-lesson-skills";
+import { planScopeSkills, storeScopeSkills } from "./resolve-lesson-skills";
 
 export type GoalSkillGraph = Awaited<ReturnType<typeof generateSkillGraph>>["data"];
 type GraphSkill = GoalSkillGraph["skills"][number];
@@ -47,7 +47,7 @@ async function findReusedIds({
 }
 
 /** Internal workflow bridge: the owner must come from the goal the public boundary authorized. */
-async function saveGoalSkillsInScope({
+async function planGoalSkillsInScope({
   analytics,
   provenance,
   scope,
@@ -59,12 +59,12 @@ async function saveGoalSkillsInScope({
   scope: CurriculumScope;
   serviceTier?: ServiceTier;
   skills: readonly GraphSkill[];
-}): Promise<Record<string, string>> {
+}) {
   const reused = await findReusedIds({ scope, skills });
   const isReused = (skill: GraphSkill) => Boolean(skill.libraryId && reused.has(skill.libraryId));
   const fresh = skills.filter((skill) => !isReused(skill));
 
-  const ids = await resolveScopeSkills({
+  const plan = planScopeSkills({
     analytics,
     provenance,
     scope,
@@ -72,24 +72,36 @@ async function saveGoalSkillsInScope({
     skills: fresh.map((skill) => ({ ...skill, course: skill.subject ?? skill.area })),
   });
 
-  const freshIds = new Map(fresh.map((skill, index) => [skill.key, ids[index] ?? ""]));
-
-  return Object.fromEntries(
-    skills.map((skill) => [
-      skill.key,
-      isReused(skill) ? (skill.libraryId ?? "") : (freshIds.get(skill.key) ?? ""),
-    ]),
-  );
+  return {
+    freshKeys: fresh.map((skill) => skill.key),
+    plan,
+    reused: skills.flatMap((skill) =>
+      isReused(skill) ? [[skill.key, skill.libraryId ?? ""] as const] : [],
+    ),
+  };
 }
 
-export async function saveGoalSkills({
+export async function storeGoalSkills({
+  group,
+  resolutions,
+}: {
+  group: Awaited<ReturnType<typeof planGoalSkillsInScope>>;
+  resolutions: Parameters<typeof storeScopeSkills>[0]["resolutions"];
+}) {
+  const rows = await storeScopeSkills({ plan: group.plan, resolutions });
+
+  return Object.fromEntries([
+    ...group.reused,
+    ...group.freshKeys.map((key, index) => [key, rows[index]?.id ?? ""] as const),
+  ]);
+}
+
+export async function planGoalSkills({
   courses,
   ...input
-}: Parameters<typeof saveGoalSkillsInScope>[0] & {
-  courses?: readonly GraphCourseScope[];
-}): Promise<Record<string, string>> {
+}: Parameters<typeof planGoalSkillsInScope>[0] & { courses?: readonly GraphCourseScope[] }) {
   if (!courses) {
-    return saveGoalSkillsInScope(input);
+    return [await planGoalSkillsInScope(input)];
   }
 
   const scopes = new Map(
@@ -103,17 +115,15 @@ export async function saveGoalSkills({
     return contentIdentityKey({ audience, country: country ?? null, key: "" });
   });
 
-  const saved = await Promise.all(
+  return Promise.all(
     [...groups.values()].map((skills) =>
-      saveGoalSkillsInScope({
+      planGoalSkillsInScope({
         ...input,
         scope: scopes.get(skills[0]?.course ?? "") ?? unscoped,
         skills,
       }),
     ),
   );
-
-  return Object.fromEntries(saved.flatMap((ids) => Object.entries(ids)));
 }
 
 /** The links a reused skill doesn't have yet, so a graph that adds none writes nothing. */
