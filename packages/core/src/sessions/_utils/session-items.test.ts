@@ -37,7 +37,13 @@ describe(toSessionQuestion, () => {
     const first = toSessionQuestion({ blockId, item });
 
     expect(first.left).toStrictEqual(["20% off", "Buy 3, pay 2", "Up 10%, down 10%"]);
-    expect(first.right).not.toStrictEqual(["Pay 80%", "About 33% off", "1% less"]);
+
+    for (const id of Array.from({ length: 32 }, (_, index) => String(index))) {
+      const board = toSessionQuestion({ blockId: id, item, revealMatchKey: true });
+
+      expect(board.key?.some((card, row) => row === card)).toBe(false);
+    }
+
     expect(toSessionQuestion({ blockId, item }).right).toStrictEqual(first.right);
     expect(first.key).toBeNull();
 

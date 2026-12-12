@@ -14,5 +14,5 @@ export function matchCredit({
     return null;
   }
 
-  return { count: `${total - 1}/${total}`, score: (total - 1) / total };
+  return { score: (total - 1) / total };
 }

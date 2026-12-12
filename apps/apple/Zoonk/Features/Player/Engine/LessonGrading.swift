@@ -114,16 +114,9 @@ enum LessonGrading {
         return nil
       }
 
-      let isCorrect = gradeInteraction(content, answer)
-      var feedback = explanation
-      if isCorrect, content.template == ActivityRenderer.matchPairs.template,
-        answer.kind == "links",
-        let links = answer.links, let count = correctedMatch(total: links.count - 1, mistakes: 1)
-      {
-        feedback = "\(count) · \(explanation)"
-      }
       return LocalGrade(
-        isCorrect: isCorrect, answerText: nil, correctAnswer: nil, feedback: feedback)
+        isCorrect: gradeInteraction(content, answer), answerText: nil, correctAnswer: nil,
+        feedback: explanation)
     }
   }
 
@@ -295,12 +288,12 @@ enum LessonGrading {
       }
 
       let complete = pairCounts(expected) == pairCounts(pairs)
-      let credit = complete ? correctedMatch(total: expected.count, mistakes: mistakes) : nil
       return LocalGrade(
-        isCorrect: (mistakes == 0 && complete) || credit != nil,
+        isCorrect: complete
+          && (mistakes == 0 || correctedMatch(total: expected.count, mistakes: mistakes)),
         answerText: pairs.map { "\($0.left) → \($0.right)" }.joined(separator: "; "),
         correctAnswer: nil,
-        feedback: credit)
+        feedback: nil)
     default:
       return nil
     }
@@ -312,8 +305,8 @@ enum LessonGrading {
     }.joined()
   }
 
-  static func correctedMatch(total: Int, mistakes: Int) -> String? {
-    total >= 5 && mistakes == 1 ? "\(total - 1)/\(total)" : nil
+  static func correctedMatch(total: Int, mistakes: Int) -> Bool {
+    total >= 5 && mistakes == 1
   }
 
   private static func pairCounts(_ pairs: [LessonAnswer.Pair]) -> [LessonAnswer.Pair: Int] {

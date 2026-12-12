@@ -9,14 +9,15 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { mistakeShowing } from "../_test-utils/shown-choice";
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { isUnaidedRecall, rateAnswer } from "../learner/answer-rating";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
+import { getShownOrder } from "./_utils/shown-order";
 import { answerStudyQuestion } from "./answer-study-question";
+import { toBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
 
@@ -88,6 +89,8 @@ async function reviewBoard() {
     throw new Error("Expected an interactive review board");
   }
 
+  expect(board.key).toStrictEqual(corrected(board.right).matches);
+
   return { answer: corrected(board.right), ids, itemId: item.id, userId: user.id };
 }
 
@@ -98,7 +101,7 @@ describe("corrected matches", () => {
 
     expect(result).toMatchObject({
       feedback: {
-        explanation: "4/5 · il martedì → Tuesday · il giovedì → Thursday",
+        explanation: "il martedì → Tuesday · il giovedì → Thursday",
         isCorrect: true,
         savedToNotebook: false,
       },
@@ -141,11 +144,14 @@ describe("corrected matches", () => {
     });
 
     const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
-    const board = practice.status === "ready" ? practice.practice[0]?.questions[0] : null;
+    const entry = practice.status === "ready" ? practice.practice[0] : null;
+    const board = entry?.questions[0];
 
-    if (!board?.right) {
+    if (!entry || !board?.right) {
       throw new Error("Expected the original match question");
     }
+
+    expect(board.key?.some((card, row) => row === card)).toBe(false);
 
     const attemptId = crypto.randomUUID();
 
@@ -154,7 +160,7 @@ describe("corrected matches", () => {
       attemptId,
       durationMs,
       itemId,
-      showing: await mistakeShowing(mistake.id),
+      showing: entry.showing,
     };
 
     const fixed = await answerMistakePractice({ input, mistakeId: mistake.id });
@@ -206,4 +212,89 @@ describe("corrected matches", () => {
       result: { isCorrect: true, score: 0.8 },
     });
   });
+});
+
+describe("checkpoint match order", () => {
+  it.each([true, undefined] as const)(
+    "keeps the shown indexes on resume, retry and recap (separatesMatches %s)",
+    async (separatesMatches) => {
+      const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
+
+      const item = await itemFixture({
+        content: { pairs, question, reason: "Weekdays." },
+        format: "matchPairs",
+        skillId: skill.id,
+      });
+
+      const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
+
+      const originalOrder = (id: string) =>
+        getShownOrder({ count: pairs.length, seed: `${id}:${item.id}` });
+
+      const blockId = Array.from({ length: 50 }, () => crypto.randomUUID()).find((id) =>
+        originalOrder(id).some((card, row) => card === row),
+      );
+
+      if (!blockId) {
+        throw new Error("Expected a shuffle with a hint");
+      }
+
+      await studySessionBlockFixture({
+        id: blockId,
+        kind: "checkpoint",
+        payload: toBlockPayload({
+          checkpoint: {
+            kind: "boss",
+            mock: false,
+            passMark: 1,
+            phase: 0,
+            rematch: false,
+            timeLimitMinutes: null,
+          },
+          itemIds: [item.id],
+          separatesMatches,
+        }),
+        sessionId: session.id,
+        startedAt: new Date(),
+        status: "active",
+      });
+
+      mockSession(user.id);
+      const ids = { blockId, sessionId: session.id };
+      const detail = await getStudyBlock(ids);
+      const board = detail.status === "ready" ? detail.detail.questions[0] : null;
+
+      if (!board?.right) {
+        throw new Error("Expected a match question");
+      }
+
+      expect(board.key).toBeNull();
+
+      const answer = { matches: corrected(board.right).matches };
+
+      const stored = originalOrder(blockId).map((card) => pairs[card]?.right);
+      const aligned = answer.matches.some((card, row) => card === row);
+
+      expect(aligned).toBe(!separatesMatches);
+      expect(board.right.every((label, index) => label === stored[index])).toBe(!separatesMatches);
+
+      await expect(getStudyBlock(ids)).resolves.toMatchObject({
+        detail: { questions: [{ right: board.right }] },
+      });
+
+      const input = { answer, durationMs, itemId: item.id };
+
+      await expect(answerStudyQuestion({ ...ids, input })).resolves.toMatchObject({
+        feedback: { isCorrect: true },
+      });
+
+      await expect(
+        answerStudyQuestion({ ...ids, input: { ...input, answer: { dontKnow: true } } }),
+      ).resolves.toMatchObject({ feedback: { isCorrect: true } });
+
+      await expect(finishStudyBlock({ ...ids, input: { timeZone: "UTC" } })).resolves.toMatchObject(
+        { completion: { checkpoint: { answers: [{ correctAnswer: answer, isCorrect: true }] } } },
+      );
+    },
+  );
 });

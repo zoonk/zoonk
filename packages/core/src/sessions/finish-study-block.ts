@@ -22,7 +22,7 @@ import { trackBlockCompleted } from "./_utils/session-events";
 import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
-import { isMapReview, readBlockPayload } from "./block-payload";
+import { getBlockOrder, isMapReview, readBlockPayload } from "./block-payload";
 import { type CheckpointResultView, type StudyBlockCompletion } from "./completion-contract";
 import { type StudySessionTimeZoneInput } from "./contract";
 import { type MissionCompletionSource } from "./missions/settle-missions";
@@ -64,12 +64,12 @@ async function toCheckpointResult({
   blockId,
   checkpoint,
   itemIds,
-  keepsStoredOrder,
+  order,
 }: {
   blockAnswers: readonly SessionAnswer[];
   blockId: string;
   checkpoint: CheckpointOutcome | null;
-  keepsStoredOrder?: boolean;
+  order: ReturnType<typeof getBlockOrder>;
   itemIds: string[];
 }): Promise<CheckpointResultView | null> {
   if (!checkpoint) {
@@ -95,7 +95,7 @@ async function toCheckpointResult({
       return [];
     }
 
-    const graded = gradeSessionAnswer({ answer, blockId, item, keepsStoredOrder });
+    const graded = gradeSessionAnswer({ answer, blockId, item, ...order });
 
     return [
       {
@@ -154,7 +154,7 @@ async function finishQuestionBlock(
       blockId: owned.block.id,
       checkpoint: settlement.checkpoint,
       itemIds: answeredItemIds,
-      keepsStoredOrder: !payload.shufflesOptions,
+      order: getBlockOrder(payload),
     }),
     netItemIds.size > 0
       ? getNetScore({

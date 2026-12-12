@@ -159,7 +159,7 @@ export function VerdictBarHeader({ children, className, ...props }: React.Compon
   return (
     <div
       className={cn(
-        "flex min-h-5 min-w-0 items-center gap-2 has-data-[slot=verdict-action]:flex-wrap has-data-[slot=verdict-action]:*:data-[slot=verdict-word]:shrink-0",
+        "flex min-h-5 min-w-0 items-center gap-2 has-data-[slot=verdict-action]:flex-wrap has-data-[slot=verdict-count]:flex-wrap has-data-[slot=verdict-count]:gap-x-[8px] has-data-[slot=verdict-action]:*:data-[slot=verdict-word]:shrink-0",
         className,
       )}
       data-slot="verdict-header"
@@ -208,7 +208,11 @@ export function VerdictBarVerdict({
 export function VerdictBarCount({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
-      className={cn(VERDICT_END_CLASS, "shrink-0 font-mono tabular-nums", className)}
+      className={cn(
+        VERDICT_END_CLASS,
+        "dark:text-foreground shrink-0 font-mono tabular-nums",
+        className,
+      )}
       data-slot="verdict-count"
       data-verdict-end=""
       {...props}
@@ -294,12 +298,10 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
 }
 
 /**
- * The bar's heaviest line, three lines at most, in plain text on the reason's edge: the right
- * answer, or with `missing` the point a part-right answer left out. A line that shows a fix is
- * never cut, since the fix is the one thing the learner came for. It takes no mark of its own: a
- * check under "Not quite" would read as "you were right", so the verdict's mark is the bar's only
- * one. A sentence the learner wrote, built or said shows where it went wrong (`VerdictBarStruck`,
- * `VerdictBarFix`).
+ * The bar's heaviest line is the right answer, or with `missing` the point a part-right answer
+ * left out. Only Explain can take over after three lines, and a fix always stays whole.
+ * A check under "Not quite" would read as "you were right", so only the verdict has a mark.
+ * A sentence the learner wrote, built or said shows where it went wrong (`VerdictBarStruck`, `VerdictBarFix`).
  */
 export function VerdictBarAnswer({
   children,
@@ -312,7 +314,7 @@ export function VerdictBarAnswer({
   return (
     <p
       className={cn(
-        "mt-3 line-clamp-3 min-w-0 text-xl leading-7 font-semibold tracking-[-0.02em] wrap-break-word has-[del]:line-clamp-none has-[ins]:line-clamp-none",
+        "mt-3 min-w-0 text-xl leading-7 font-semibold tracking-[-0.02em] wrap-break-word group-has-data-[slot=verdict-door]/verdict:not-has-[del]:not-has-[ins]:line-clamp-3",
         className,
       )}
       data-slot="verdict-answer"

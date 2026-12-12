@@ -31,13 +31,7 @@ import { type ItemSetView } from "../../library/items/item-set-view";
 import { toItemSetView } from "../../library/items/item-sets";
 import { type RecordedMistakeSnapshot as MistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { type QuestionAnswer, studyAnswerInputSchema } from "../contract";
-import {
-  type MatchItem,
-  getMatchKey,
-  gradeMatch,
-  parseMatchItem,
-  toMatchQuestion,
-} from "./match-items";
+import { type MatchItem, gradeMatch, parseMatchItem, toMatchQuestion } from "./match-items";
 import { type OrderItem, gradeOrder, parseOrderItem, toOrderQuestion } from "./order-items";
 
 /** Review capsules draw fresh numeric values on each visit. */
@@ -146,11 +140,13 @@ export function toSessionQuestion({
   item,
   keepsStoredOrder,
   revealMatchKey = false,
+  separatesMatches,
 }: {
   blockId: string;
   item: SessionItem;
   keepsStoredOrder?: boolean;
   revealMatchKey?: boolean;
+  separatesMatches?: boolean;
 }) {
   switch (item.format) {
     case "numeric": {
@@ -160,8 +156,7 @@ export function toSessionQuestion({
     case "matchPairs":
       return {
         ...NO_EXTRAS,
-        ...toMatchQuestion({ blockId, item }),
-        key: revealMatchKey ? getMatchKey({ blockId, item }) : null,
+        ...toMatchQuestion({ blockId, item, revealMatchKey, separatesMatches }),
       };
     case "order":
       return { ...NO_EXTRAS, ...toOrderQuestion({ blockId, item }) };
@@ -251,15 +246,17 @@ export function gradeSessionAnswer({
   blockId,
   item,
   keepsStoredOrder,
+  separatesMatches,
 }: {
   answer: QuestionAnswer;
   blockId: string;
   item: SessionItem;
   keepsStoredOrder?: boolean;
+  separatesMatches?: boolean;
 }): GradedSessionAnswer {
   switch (item.format) {
     case "matchPairs":
-      return gradeMatch({ answer, blockId, item });
+      return gradeMatch({ answer, blockId, item, separatesMatches });
     case "numeric":
       return gradeMathAnswer({
         answer: "number" in answer ? answer.number : null,

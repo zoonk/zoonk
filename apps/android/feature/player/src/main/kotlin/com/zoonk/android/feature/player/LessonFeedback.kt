@@ -9,6 +9,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.interaction
+import com.zoonk.android.feature.activities.links
 import com.zoonk.android.feature.audio.DisputedVerdict
 import com.zoonk.android.feature.audio.SaidItRight
 import com.zoonk.android.feature.audio.TakeDispute
@@ -27,7 +30,6 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.boardExplains
-import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.ui.components.AnswerDiffPart
 import com.zoonk.android.ui.components.AnswerFix
 import com.zoonk.android.ui.components.FeedbackTone
@@ -43,7 +45,6 @@ import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.diffAnswer
 import com.zoonk.android.ui.components.placeCorrections
 import com.zoonk.android.ui.components.verdictReason
-import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 
@@ -175,10 +176,10 @@ private fun countArrangement(
     expected: ActivityExpectedAnswer,
 ): Pair<Int, Int>? =
     when {
-        answer is LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerAssignmentValue &&
-            expected is ActivityExpectedAnswer.ActivityExpectedAssignmentValue -> {
+        expected is ActivityExpectedAnswer.ActivityExpectedAssignmentValue -> {
             val pairs = expected.value.pairs
-            pairs.count { (item, place) -> answer.value.pairs[item] == place } to pairs.size
+            val firstTries = answer.assignmentPairs ?: answer.links?.asReversed()?.toMap()
+            firstTries?.let { tried -> pairs.count { (item, place) -> tried[item] == place } to pairs.size }
         }
 
         answer is LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOrderValue &&
@@ -203,16 +204,18 @@ private fun countArrangement(
     }
 
 /**
- * Main's `getVerdictCount`: how much of a missed answer was right, where it has parts the learner can count (a written answer's
+ * Main's `getVerdictCount`: how much of an answer was right on the first try, where it has parts the learner can count (a written answer's
  * key points, an arrangement's tiles, pairs or links). Null when it's all or nothing, or when every part was right.
  */
 fun ShownVerdict.verdictCount(): Pair<Int, Int>? {
-    if (fixing || result.isCorrect || result.disputed) return null
+    if (fixing || result.disputed) return null
     val points = result.keyPoints
-    val expected = (result.expected as? ActivityExpected.ActivityExpectedInteractionValue)?.value?.answer
+    val expected = result.expected.interaction
     val activity = (answer as? LessonAnswer.Activity)?.answer
     val count =
         when {
+            result.isCorrect && answer is LessonAnswer.MatchColumns && answer.mistakes == 1 -> answer.pairs.size - 1 to answer.pairs.size
+            result.isCorrect && expected !is ActivityExpectedAnswer.ActivityExpectedAssignmentValue -> null
             points != null -> points.count(AnswerKeyPoint::met) to points.size
             activity != null && expected != null -> countArrangement(activity, expected)
             else -> null
@@ -338,7 +341,7 @@ fun LessonVerdict(
         ) {
             when {
                 count != null || save != null -> {
-                    count?.let { (right, total) -> VerdictCount(stringResource(R.string.verdict_count_of, count(right), count(total))) }
+                    count?.let { (right, total) -> VerdictCount(right, total) }
                     save?.let { VerdictSaveMark(it) }
                 }
 

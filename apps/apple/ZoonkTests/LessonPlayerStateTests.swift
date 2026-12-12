@@ -945,9 +945,13 @@ final class LessonGradingTests: XCTestCase {
       LessonGrading.grade(.matchColumns(userPairs: answer, mistakes: mistakes), step: step)
     }
 
-    let corrected = grade(pairs.reversed(), mistakes: 1)
-    XCTAssertEqual(corrected?.isCorrect, true)
-    XCTAssertEqual(corrected?.feedback, "4/5")
+    let corrected = try XCTUnwrap(grade(pairs.reversed(), mistakes: 1))
+    XCTAssertTrue(corrected.isCorrect)
+    XCTAssertNil(corrected.feedback)
+    let shown = ShownVerdict(
+      step: step, answer: .matchColumns(userPairs: pairs, mistakes: 1),
+      result: LessonStepResult(corrected))
+    XCTAssertEqual(shown.count?.right, 4)
     XCTAssertEqual(grade(pairs, mistakes: 2)?.isCorrect, false)
     XCTAssertEqual(grade(pairs.dropLast() + [pairs[0]], mistakes: 1)?.isCorrect, false)
   }

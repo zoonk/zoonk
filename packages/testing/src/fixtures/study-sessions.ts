@@ -63,7 +63,7 @@ export async function studySessionBlockFixture(
     payload !== null &&
     !Array.isArray(payload) &&
     !("shufflesOptions" in payload)
-      ? { ...payload, shufflesOptions: true }
+      ? { separatesMatches: true, ...payload, shufflesOptions: true }
       : payload;
 
   // A stop's block is active from its start: no learner reaches a block that is still pending.

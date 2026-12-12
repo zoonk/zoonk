@@ -95,7 +95,7 @@ export function checkMatchColumnsAnswer(
 
   return {
     correctAnswer: null,
-    feedback: credit?.count ?? null,
+    feedback: null,
     isCorrect: (complete && mistakes === 0) || credit !== null,
     ...(credit && { score: credit.score }),
   };

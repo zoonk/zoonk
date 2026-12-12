@@ -24,14 +24,17 @@ const PASSING_SCORE = 0.5;
 
 /** Uses only first answers and ignores timing; returns null for lessons with no answers. */
 export function gradeLessonAnswers(
-  firstAnswers: readonly Pick<GradedAnswer, "isCorrect" | "score">[],
+  firstAnswers: readonly (Pick<GradedAnswer, "isCorrect" | "score"> & { isMatch?: boolean })[],
 ): GradedAnswer | null {
   if (firstAnswers.length === 0) {
     return null;
   }
 
   const right = firstAnswers.filter((answer) => answer.isCorrect);
-  const score = right.reduce((sum, answer) => sum + (answer.score ?? 1), 0) / firstAnswers.length;
+
+  const score =
+    right.reduce((sum, answer) => sum + (answer.isMatch ? (answer.score ?? 1) : 1), 0) /
+    firstAnswers.length;
 
   return {
     durationMs: DEFAULT_EXPECTED_DURATION_MS,

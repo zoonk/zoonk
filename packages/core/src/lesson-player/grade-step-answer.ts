@@ -108,7 +108,7 @@ function gradeActivity({
       answerText: null,
       correctAnswer: null,
       expected: getActivityExpected(step.content),
-      feedback: credit ? `${credit.count} · ${check.explanation}` : check.explanation,
+      feedback: check.explanation,
       isCorrect,
       ...(credit && { score: credit.score }),
     };

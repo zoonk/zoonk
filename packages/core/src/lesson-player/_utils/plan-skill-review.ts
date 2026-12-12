@@ -15,12 +15,22 @@ export async function loadLessonAttempts({
   userId,
 }: {
   sittings: Awaited<ReturnType<typeof loadPlayedLesson>>["sittings"];
-  steps: Pick<PlayableLibraryStep, "id" | "kind">[];
+  steps: PlayableLibraryStep[];
   userId: string;
 }) {
   const answerable = steps.filter((step) => isAnswerableStep(step)).map((step) => step.id);
 
-  return prisma.attempt.findMany({
+  const boards = new Set(
+    steps
+      .filter(
+        (step) =>
+          step.kind === "matchColumns" ||
+          (step.kind === "activity" && step.content.template === "matchPairs"),
+      )
+      .map((step) => step.id),
+  );
+
+  const attempts = await prisma.attempt.findMany({
     orderBy: { answeredAt: "asc" },
     select: {
       answeredAt: true,
@@ -38,11 +48,17 @@ export async function loadLessonAttempts({
       userId,
     },
   });
+
+  return attempts.map((attempt) => ({
+    ...attempt,
+    isMatch: attempt.stepId !== null && boards.has(attempt.stepId),
+  }));
 }
 
 /** Input answers are oldest first. */
 type RunAnswer = {
   isCorrect: boolean;
+  isMatch: boolean;
   score: number | null;
   skillId: string | null;
   stepId: string | null;

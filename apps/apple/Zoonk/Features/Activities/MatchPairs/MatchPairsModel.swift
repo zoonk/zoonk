@@ -98,6 +98,23 @@ enum MatchPairs {
       matched: Array(pairs.keys))
   }
 
+  static func firstTryCount(_ content: ActivityStepContent, answer: ActivityAnswer) -> VerdictCount?
+  {
+    guard let fields = try? content.fields(as: MatchPairsFields.self) else { return nil }
+    let first: [String: String]
+    if answer.kind == "links", let links = answer.links {
+      first = Dictionary(links.map { ($0.from, $0.to) }, uniquingKeysWith: { first, _ in first })
+    } else if answer.kind == "assignment", let pairs = answer.pairs {
+      first = pairs
+    } else {
+      return nil
+    }
+
+    let ids = Set(fields.pairs.map(\.id))
+    let right = ids.count { first[$0] == $0 }
+    return ids.count > 1 && right < ids.count ? (right, ids.count) : nil
+  }
+
   static func grade(_ content: ActivityStepContent, answer: ActivityAnswer) -> Bool {
     guard let fields = try? content.fields(as: MatchPairsFields.self) else { return false }
     let pairIds = fields.pairs.map(\.id)
@@ -106,7 +123,7 @@ enum MatchPairs {
     var ids = Set(pairIds)
     guard answer.kind == "links", let links = answer.links, answer == .links(links),
       let miss = links.first, miss.from != miss.to, ids.contains(miss.from), ids.contains(miss.to),
-      LessonGrading.correctedMatch(total: ids.count, mistakes: links.count - ids.count) != nil
+      LessonGrading.correctedMatch(total: ids.count, mistakes: links.count - ids.count)
     else { return false }
 
     return links.dropFirst().allSatisfy { $0.from == $0.to && ids.remove($0.from) != nil }

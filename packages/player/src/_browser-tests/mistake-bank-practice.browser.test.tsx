@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { moveWithKeyboard } from "../_test-utils/keyboard";
+import { atLargeTextOnSmallPhone } from "../_test-utils/large-text";
 import {
   type Actions,
   openPractice,
@@ -138,6 +139,8 @@ describe("exact standalone bank mistake practice", () => {
   });
 
   it("keeps the first card picked after a wrong pair, sends the miss and names it in the result", async () => {
+    await atLargeTextOnSmallPhone();
+
     const answer = vi
       .fn<Actions["answer"]>()
       .mockResolvedValue({
@@ -160,7 +163,9 @@ describe("exact standalone bank mistake practice", () => {
       )
       .toBeInTheDocument();
 
-    await expect.element(page.getByText("Proton → Positive charge", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByText("Proton → Positive charge", { exact: true }))
+      .toBeInViewport();
 
     await expect
       .element(page.getByRole("button", { exact: true, name: "Positive charge" }))

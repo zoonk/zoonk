@@ -2,7 +2,7 @@ import "server-only";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { z } from "zod";
 import { inReaderScript } from "../../language/reading-script/_utils/in-reader-script";
-import { firstAssignments } from "../../library/activities/match-attempts";
+import { firstAssignments } from "../../library/activities/activity-answer-schema";
 import { type LessonStepAnswer, type LibraryLessonRun, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";

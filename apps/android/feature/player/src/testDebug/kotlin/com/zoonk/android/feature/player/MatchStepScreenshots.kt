@@ -220,6 +220,10 @@ class MatchStepScreenshots {
         checkResult(
             isCorrect = false,
             feedback = "Each reply answers the last line of its exchange.",
+            expected =
+                ApiJson.decodeFromString(
+                    """{"kind":"interaction","answer":{"kind":"assignment","pairs":{"a":"a","b":"b","c":"c","d":"d"}}}""",
+                ),
         ).copy(savedMistake = true)
 
     /** The lesson's buddy, as a learner's summary gives it, with its ask at the bar's end. */
@@ -264,7 +268,7 @@ class MatchStepScreenshots {
             "columns-solved-miss$suffix",
             columns,
             listOf("landlord", "caução", "proprietário", "rent", "aluguel") + all.drop(4),
-            result = checkResult(isCorrect = true, feedback = "4/5").copy(score = 0.8),
+            result = checkResult(isCorrect = true).copy(score = 0.8),
         )
     }
 

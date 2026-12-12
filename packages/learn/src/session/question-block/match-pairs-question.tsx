@@ -1,6 +1,7 @@
 "use client";
 
 import { MAX_MATCH_MISSES } from "@zoonk/core/sessions/answer-limits";
+import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useRef } from "react";
 import { MatchBoard } from "../../_components/match-board";
 import { MatchEntry } from "../../_components/match-entry";
@@ -86,9 +87,11 @@ export function MatchPairsQuestion({
         solved={board.solved}
       />
       {note && (
-        <div className="text-foreground mt-3 text-sm leading-relaxed">
-          <ItemLine text={note} />
-        </div>
+        <BottomBarBand tone="neutral">
+          <div aria-hidden="true" className="text-foreground text-sm leading-relaxed">
+            <ItemLine text={note} />
+          </div>
+        </BottomBarBand>
       )}
       <p aria-live="polite" className="sr-only">
         {board.announcement}

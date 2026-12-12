@@ -313,6 +313,8 @@ final class ActivityRenderersTests: XCTestCase {
     let right = MatchPairs.cards(fields, side: .right)
     let ids = left.map(\.id)
     let solution = ids.map { ActivityExpectedAnswer.Link(from: $0, to: $0) }
+    let step = LessonStep(id: "match", position: 0, content: .activity(content))
+    let old = ActivityAnswer.assignment(["a": "b", "b": "b", "c": "c", "d": "d", "e": "e"])
     var tries = MatchPairs.Progress()
     for count in 1...2 {
       tries = MatchPairs.recordTry(tries, left: left[0], right: right[1])
@@ -323,14 +325,19 @@ final class ActivityRenderersTests: XCTestCase {
       XCTAssertEqual(
         answer.links, Array(repeating: .init(from: "a", to: "b"), count: count) + solution)
       XCTAssertEqual(MatchPairs.progress(from: answer), done)
-      let grade = LessonGrading.grade(
-        .activity(answer), step: LessonStep(id: "match", position: 0, content: .activity(content)),
-        gradeActivity: ActivityRenderer.matchPairs.grade)
-      XCTAssertEqual(grade?.isCorrect, count == 1)
-      XCTAssertEqual(grade?.feedback, count == 1 ? "4/5 · x" : "x")
+      let grade = try XCTUnwrap(
+        LessonGrading.grade(
+          .activity(answer), step: step, gradeActivity: ActivityRenderer.matchPairs.grade))
+      XCTAssertEqual(grade.isCorrect, count == 1)
+      XCTAssertEqual(grade.feedback, "x")
+      for saved in [answer, old] {
+        let shown = ShownVerdict(
+          step: step, answer: .activity(saved), result: LessonStepResult(grade))
+        XCTAssertEqual(shown.count?.right, 4)
+        XCTAssertEqual(shown.count?.total, 5)
+      }
     }
 
-    let old = ActivityAnswer.assignment(["a": "b", "b": "b", "c": "c", "d": "d", "e": "e"])
     XCTAssertEqual(MatchPairs.progress(from: old).misses, [.init(from: "a", to: "b")])
     XCTAssertFalse(grade(.matchPairs, content, old))
     XCTAssertFalse(

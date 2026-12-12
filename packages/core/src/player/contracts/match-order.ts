@@ -2,13 +2,13 @@ import { stripWrappingQuotes } from "@zoonk/utils/string";
 import { type MatchColumnsStepContent } from "../../library/steps/contract/language-exercises";
 
 /** Assign shuffled cards to non-answer rows. Repeated labels can make a perfect assignment impossible. */
-export function hideMatchPairs({
+export function hideMatchPairs<T extends string | number>({
   pairs,
   right,
 }: {
   pairs: MatchColumnsStepContent["pairs"];
-  right: string[];
-}): string[] {
+  right: T[];
+}): T[] {
   const answers = new Map<string, Set<string>>();
 
   for (const pair of pairs) {
@@ -18,9 +18,14 @@ export function hideMatchPairs({
     answers.set(left, labels);
   }
 
+  const rightLabels = right.map((card: string | number) =>
+    stripWrappingQuotes(typeof card === "number" ? (pairs[card]?.right ?? "") : card),
+  );
+
   const choices = pairs.map((pair) => {
     const labels = answers.get(stripWrappingQuotes(pair.left));
-    return right.flatMap((text, index) => (labels?.has(stripWrappingQuotes(text)) ? [] : [index]));
+
+    return rightLabels.flatMap((label, index) => (labels?.has(label) ? [] : [index]));
   });
 
   const owners = new Map<number, number>();

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -85,7 +84,6 @@ import com.zoonk.android.feature.questions.QuestionExplain
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.QuestionVerdict
-import com.zoonk.android.feature.questions.QuestionVerdictEnd
 import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
@@ -481,7 +479,6 @@ internal fun questionRunVerdict(
     index: Int,
     onContinue: () -> Unit,
     ask: (@Composable () -> Unit)?,
-    end: (@Composable RowScope.() -> Unit)? = null,
     notes: (@Composable () -> Unit)? = null,
 ): RunVerdict? {
     var explaining by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -527,7 +524,6 @@ internal fun questionRunVerdict(
             checked,
             onExplain = if (explains) ({ explaining = index }) else null,
             explainFocus = row,
-            end = end ?: { QuestionVerdictEnd(checked.feedback) },
         )
     }
 }
