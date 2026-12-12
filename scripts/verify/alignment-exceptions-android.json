@@ -1945,26 +1945,6 @@
     "words": "We'll see what you know in your first few days"
   },
   {
-    "configuration": "phone touch en-US",
-    "issue": 3761,
-    "maxMeasured": 3.3,
-    "piece": "page",
-    "reason": "The same Android render leaves its column on main",
-    "relation": "text-column",
-    "scenario": "TestTopScreenshots.courseQuestionLongTopic",
-    "words": "Civil procedure, from the complaint to the final judgment and its appeals"
-  },
-  {
-    "configuration": "phone touch en-US text ×2",
-    "issue": 3761,
-    "maxMeasured": 7.9,
-    "piece": "page",
-    "reason": "The same Android render leaves its column on main",
-    "relation": "text-column",
-    "scenario": "TestTopScreenshots.courseQuestionLongTopic",
-    "words": "Civil procedure, from the complaint to the final judgment and its appeals"
-  },
-  {
     "configuration": "tablet touch en-US",
     "issue": 3761,
     "maxMeasured": 8,
