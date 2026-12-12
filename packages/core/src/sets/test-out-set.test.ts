@@ -168,4 +168,47 @@ describe("a chapter test with a set on Today", () => {
       status: "active",
     });
   });
+
+  it("keeps a requested replay when a pass covers the last new lessons", async () => {
+    const { goalId, lessons, pass, userId } = await chapterTest();
+    const lessonId = pick(lessons, 4).id;
+
+    await prisma.planItem.updateMany({
+      data: { completedAt: new Date(), status: "done" },
+      where: { lessonId: { in: lessons.slice(4).map(({ id }) => id) }, plan: { goalId } },
+    });
+
+    await prisma.plan.update({
+      data: {
+        settings: {
+          lessonRedos: [
+            { from: "2026-09-30", id: "again", lessonId, minutes: 4, status: "pending" },
+          ],
+        },
+      },
+      where: { goalId },
+    });
+
+    await ensureOpenSetFor({ goalId, userId });
+    const stopKey = "redo:again";
+
+    await expect(readNext(goalId)).resolves.toMatchObject({ nextKey: stopKey });
+
+    const { undo } = await pass();
+    await refreshGoalPath({ goalId });
+
+    await expect(readNext(goalId)).resolves.toMatchObject({ nextKey: stopKey });
+
+    const { stop } = await startedStop({ goalId, stopKey });
+
+    await expect(undo()).resolves.toMatchObject({ status: "updated" });
+
+    const restored = await readNext(goalId);
+
+    expect(restored.set.stops[0]).toMatchObject({
+      blockId: stop.blockId,
+      key: stopKey,
+      status: "active",
+    });
+  });
 });

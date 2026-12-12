@@ -196,7 +196,7 @@ export async function settleOpenSet(
     ...changes.find((change) => change.id === stop.id),
   }));
 
-  const lessons = stops.filter((stop) => stop.kind === "lesson" && !readReturningKey(stop.key));
+  const lessons = stops.filter((stop) => stop.kind === "lesson");
 
   if (
     lessons.length > 0 &&
