@@ -68,8 +68,11 @@ export function getFormatShares(formats: readonly CountedFormat[]): (number | nu
   const isCounted = objective.every(({ count }) => count && count.value > 0);
   const whole = getScopeShares(objective);
 
+  // A format asked in every part belongs to each part's mix, so no part's own counts are complete.
+  const isScoped = objective.every((format) => (format.sections ?? []).length > 0);
+
   const scopes =
-    isCounted && whole.every((share) => share !== null)
+    (isCounted && whole.every((share) => share !== null)) || !isScoped
       ? [objective]
       : [...Map.groupBy(objective, (format) => toScopeKey(format)).values()];
 

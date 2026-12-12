@@ -106,6 +106,15 @@ describe(toRouting, () => {
     expect(routes.easier.some((id) => routes.harder.includes(id))).toBe(false);
   });
 
+  it("keeps two full routes when the easiest questions would leave a text unsplittable", () => {
+    const routes = toRouting({
+      pool: [...text("a", 0.5), ...text("b", 1), single("s0", 0), single("s1", 0)],
+      wanted: 3,
+    });
+
+    expect([routes.easier.length, routes.harder.length]).toStrictEqual([3, 3]);
+  });
+
   it("keeps the section's format mix in both routes when one format is harder", () => {
     const pool: MockCandidate[] = Array.from({ length: 12 }, (_, index) => ({
       answered: false,

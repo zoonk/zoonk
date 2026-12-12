@@ -292,6 +292,7 @@ describe(toBlueprintContent, () => {
 
     const extraction = {
       ...base,
+      formats: base.formats.map((format) => ({ ...format, sections: ["Linguagens"] })),
       mock: base.mock && {
         ...base.mock,
         sections: [
@@ -301,7 +302,15 @@ describe(toBlueprintContent, () => {
       },
     };
 
-    const sections = readWith({ extraction, keep: () => true }).structure.mock?.sections ?? [];
+    const { formats, mock } = readWith({ extraction, keep: () => true }).structure;
+    const sections = mock?.sections ?? [];
+
+    // A format asked in the section stays tied to its modules, never to the whole exam.
+    expect(formats[0]?.sections).toStrictEqual([
+      "Linguagens, module 1",
+      "Linguagens, module 2",
+      "Linguagens, module 3",
+    ]);
 
     expect(
       sections.map(({ breakAfterMinutes, minutes, name, questions }) => [

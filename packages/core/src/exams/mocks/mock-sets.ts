@@ -89,3 +89,51 @@ export function takeQuestions({
     .toSorted((first, second) => (quotas.size > 1 ? rank(first) - rank(second) : 0))
     .flatMap((unit) => unit.map((candidate) => candidate.itemId));
 }
+
+function isReused(unit: Unit): boolean {
+  return unit.some((candidate) => candidate.answered || candidate.lastMockUse !== undefined);
+}
+
+/**
+ * Units in the share of each format the section asks, fresh ones still first, so filling each
+ * subject's questions from the front keeps the format mix.
+ */
+export function mixFormats({
+  pool,
+  quotas,
+}: {
+  pool: readonly MockCandidate[];
+  quotas: ReadonlyMap<string, number>;
+}): MockCandidate[] {
+  const units = toUnits(pool);
+  const formats = new Set(units.map((unit) => unit[0]?.format ?? ""));
+
+  if (formats.size < 2) {
+    return [...pool];
+  }
+
+  const placed = [false, true].flatMap((reused) =>
+    [
+      ...Map.groupBy(
+        units.filter((unit) => isReused(unit) === reused),
+        (unit) => unit[0]?.format ?? "",
+      ),
+    ]
+      .flatMap(([key, group]) => {
+        const weight = quotas.get(key) ?? 0;
+
+        return group.map((unit, index) => ({
+          at: weight > 0 ? (index + 1) / weight : Number.POSITIVE_INFINITY,
+          unit,
+        }));
+      })
+      .toSorted((first, second) => first.at - second.at),
+  );
+
+  const kept = new Set(placed.flatMap(({ unit }) => unit.map((candidate) => candidate.itemId)));
+
+  return [
+    ...placed.flatMap(({ unit }) => unit),
+    ...pool.filter((candidate) => !kept.has(candidate.itemId)),
+  ];
+}

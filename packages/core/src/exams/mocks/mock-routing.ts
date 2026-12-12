@@ -59,10 +59,42 @@ function takeRoute({
   });
 }
 
+function splitByDifficulty({
+  quotas,
+  size,
+  units,
+}: {
+  quotas: ReadonlyMap<string, number>;
+  size: number;
+  units: readonly Unit[];
+}): MockRouting {
+  const easier = takeRoute({ quotas, units: byDifficulty({ direction: 1, units }), wanted: size });
+  const taken = new Set(easier);
+
+  const harder = takeRoute({
+    quotas,
+    units: byDifficulty({
+      direction: -1,
+      units: units.filter((unit) => !unit.some((candidate) => taken.has(candidate.itemId))),
+    }),
+    wanted: size,
+  });
+
+  return easier.length === harder.length
+    ? { easier, harder }
+    : splitByDifficulty({ quotas, size: Math.min(easier.length, harder.length), units });
+}
+
+function meanDifficulty(ids: readonly string[], pool: readonly MockCandidate[]): number {
+  const asked = pool.filter((candidate) => ids.includes(candidate.itemId));
+  return asked.reduce((sum, candidate) => sum + (candidate.difficulty ?? 0), 0) / asked.length;
+}
+
 /**
  * Both routes of an adaptive module, picked as any section is (whole texts in their own order, the
  * section's format mix), from the pool's first two routes' worth: the easier route takes their
- * easiest units, the harder one the hardest of the rest. They come out the same length, so routing cuts no text.
+ * easiest units, the harder one the hardest of the rest. They come out the same length, so routing
+ * cuts no text; when texts won't split that way, each route keeps one of the two picks whole.
  */
 export function toRouting({
   pool,
@@ -73,35 +105,40 @@ export function toRouting({
   quotas?: ReadonlyMap<string, number>;
   wanted: number;
 }): MockRouting {
-  // Each half of the reserve fills a route on its own, so the split by difficulty can fill both.
-  const first = new Set(takeQuestions({ pool, quotas, wanted }));
-  const rest = pool.filter((candidate) => !first.has(candidate.itemId));
-  const reserved = new Set([...first, ...takeQuestions({ pool: rest, quotas, wanted })]);
+  const first = takeQuestions({ pool, quotas, wanted });
+
+  const second = takeQuestions({
+    pool: pool.filter((item) => !first.includes(item.itemId)),
+    quotas,
+    wanted,
+  });
+
+  const reserved = new Set([...first, ...second]);
   const units = toUnits(pool.filter((candidate) => reserved.has(candidate.itemId)));
-  let size = Math.min(wanted, Math.floor(reserved.size / 2));
 
-  for (;;) {
-    const easier = takeRoute({
-      quotas,
-      units: byDifficulty({ direction: 1, units }),
-      wanted: size,
-    });
+  const split = splitByDifficulty({
+    quotas,
+    size: Math.min(wanted, Math.floor(reserved.size / 2)),
+    units,
+  });
 
-    const taken = new Set(easier);
-
-    const harder = takeRoute({
-      quotas,
-      units: byDifficulty({
-        direction: -1,
-        units: units.filter((unit) => !unit.some((candidate) => taken.has(candidate.itemId))),
-      }),
-      wanted: size,
-    });
-
-    if (easier.length === harder.length) {
-      return { easier, harder };
-    }
-
-    size = Math.min(easier.length, harder.length);
+  if (first.length !== second.length || split.easier.length >= first.length) {
+    return split;
   }
+
+  const [easier, harder] =
+    meanDifficulty(first, pool) <= meanDifficulty(second, pool) ? [first, second] : [second, first];
+
+  return {
+    easier: takeRoute({
+      quotas,
+      units: toUnits(pool.filter((item) => easier.includes(item.itemId))),
+      wanted,
+    }),
+    harder: takeRoute({
+      quotas,
+      units: toUnits(pool.filter((item) => harder.includes(item.itemId))),
+      wanted,
+    }),
+  };
 }

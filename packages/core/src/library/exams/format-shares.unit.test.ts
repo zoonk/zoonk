@@ -46,6 +46,15 @@ describe(getFormatShares, () => {
     ).toStrictEqual([null, 0.75, 0.25, null]);
   });
 
+  it("works out no part's own shares when a format is asked in every part", () => {
+    expect(
+      getFormatShares([
+        { count: null, kind: "multipleChoice", sections: [] },
+        { count: count(5), kind: "numeric", sections: ["Math"] },
+      ]),
+    ).toStrictEqual([null, null]);
+  });
+
   it("gives no share when an objective format has no count or counts differ in part or unit", () => {
     const subject = { per: "subject" as const, unit: "questions" as const, value: 20 };
 

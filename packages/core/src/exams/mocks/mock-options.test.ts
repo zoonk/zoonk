@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
+import { satBank, satStructure } from "./_test-utils/sat-structure";
 import { getMockFormatMix } from "./mock-format-mix";
 import { planOptionMock } from "./mock-option-plan";
 import { getSubjectShares, listMockOptions } from "./mock-options";
-import { type MockCandidate } from "./mock-plan";
+import { type MockCandidate, countPlannedQuestions } from "./mock-plan";
 import { getMockQuestionsShortfall } from "./mock-shortfall";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -604,6 +605,39 @@ describe(getMockQuestionsShortfall, () => {
     expect(
       shortfall([...candidates("Matemática", 45), ...candidates("Ciências da Natureza", 45)]),
     ).toStrictEqual([]);
+  });
+});
+
+describe("an adaptive SAT with an empty bank", () => {
+  it("asks for enough questions of each format to fill both routes of every module", () => {
+    const structure = satStructure();
+
+    const full = listMockOptions({
+      goalAreas: structure.subjects.map(({ name }) => name),
+      structure,
+    }).find((option) => option.kind === "full");
+
+    if (!full) {
+      throw new Error("Expected the full exam");
+    }
+
+    const writesFor = (bank: MockCandidate[]) =>
+      getMockQuestionsShortfall({
+        candidates: bank,
+        mix: getMockFormatMix(structure),
+        option: full,
+        plan: planOptionMock({ candidates: bank, option: full, structure }),
+        skills: structure.subjects.map(({ name }) => ({ area: name, id: name })),
+        structure,
+      });
+
+    const written = writesFor([]).flatMap((write) =>
+      write.skillIds.flatMap((area) => satBank(area, write.format.key, write.questionsPerSkill)),
+    );
+
+    const plan = planOptionMock({ candidates: written, option: full, structure });
+
+    expect(countPlannedQuestions(plan)).toBe(98);
   });
 });
 

@@ -20,7 +20,7 @@ import {
   recordSeatedParts,
   sectionPool,
 } from "./mock-section-pool";
-import { takeQuestions } from "./mock-sets";
+import { mixFormats, takeQuestions } from "./mock-sets";
 import { type SubjectShare, splitPartShares } from "./mock-subject-shares";
 import {
   type MockDayWrittenPart,
@@ -158,21 +158,25 @@ export function planMock({
     const sectionMix = getSectionMix({ parts: sectionParts, structure });
     const asked = new Set(sectionMix.map((format) => format.key));
 
+    const quotas = getFormatQuotas({ mix: sectionMix, wanted });
+
     const placement = orderBySubjectShares({
       eligible: areaParts
         ? new Set(shares)
         : getSittingShares({ allSections: sectionNames, asked: [section.name], shares }),
-      pool: sectionPool({ areaSections, candidates, section }).filter(
-        (candidate) =>
-          !used.has(candidate.itemId) && (!candidate.format || asked.has(candidate.format)),
-      ),
+      pool: mixFormats({
+        pool: sectionPool({ areaSections, candidates, section }).filter(
+          (candidate) =>
+            !used.has(candidate.itemId) && (!candidate.format || asked.has(candidate.format)),
+        ),
+        quotas,
+      }),
       portion: routed ? share * 2 : share,
       subjectShares: shares,
       wanted: routed ? wanted * 2 : wanted,
     });
 
     const { pool } = placement;
-    const quotas = getFormatQuotas({ mix: sectionMix, wanted });
     const routing = routed ? toRouting({ pool, quotas, wanted }) : null;
     const picked = routing ? [] : takeQuestions({ pool, quotas, wanted });
     const reserved = routing ? [...routing.easier, ...routing.harder] : picked;
