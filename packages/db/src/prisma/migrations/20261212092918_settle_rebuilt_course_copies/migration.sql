@@ -62,6 +62,14 @@ BEGIN
     SET "plan" = replace("plan"::text, "copy"."old_id"::text, "copy"."kept_id"::text)::jsonb
     WHERE "plan"::text LIKE '%' || "copy"."old_id"::text || '%';
 
+    UPDATE "localized_exam_skill_graphs"
+    SET "graph" = replace("graph"::text, "copy"."old_id"::text, "copy"."kept_id"::text)::jsonb
+    WHERE "graph"::text LIKE '%' || "copy"."old_id"::text || '%';
+
+    UPDATE "language_skill_graphs"
+    SET "graph" = replace("graph"::text, "copy"."old_id"::text, "copy"."kept_id"::text)::jsonb
+    WHERE "graph"::text LIKE '%' || "copy"."old_id"::text || '%';
+
     DELETE FROM "courses" WHERE "id" = "copy"."old_id";
   END LOOP;
 END $$;

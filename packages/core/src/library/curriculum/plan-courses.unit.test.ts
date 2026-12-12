@@ -49,7 +49,7 @@ describe(keepPlanCourses, () => {
     expect(kept.graph.courses).toStrictEqual([{ ...rewritten, countrySpecific: true }]);
   });
 
-  it("leaves a course to the Library when the plan's is another audience's or another country's", () => {
+  it("leaves a course to the Library when the plan's is another audience's, country's or owner's", () => {
     const graph = graphWith([{ ...rewritten, practitioner: true }]);
 
     const practitioner = keepPlanCourses({
@@ -64,7 +64,21 @@ describe(keepPlanCourses, () => {
       scope,
     });
 
+    const nowCountrySpecific = keepPlanCourses({
+      graph: graphWith([{ ...rewritten, countrySpecific: true }]),
+      planCourses: [planCourse({})],
+      scope,
+    });
+
+    const owned = keepPlanCourses({
+      graph: graphWith([rewritten]),
+      planCourses: [planCourse({ ownerId: "learner" })],
+      scope,
+    });
+
     expect(practitioner).toStrictEqual({ courseIdsByKey: {}, graph });
     expect(otherCountry.courseIdsByKey).toStrictEqual({});
+    expect(nowCountrySpecific.courseIdsByKey).toStrictEqual({});
+    expect(owned.courseIdsByKey).toStrictEqual({});
   });
 });

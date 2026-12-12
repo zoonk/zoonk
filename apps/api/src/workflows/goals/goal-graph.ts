@@ -61,7 +61,13 @@ export async function buildGraph({
 
   const merged = await mergeSkillTwinsStep({ ...context, graph, scope });
   const opened = keepOpeningFirst({ graph: merged, opening: first });
-  const kept = keepPlanCourses({ graph: opened.graph, planCourses: inputs.planCourses, scope });
+
+  const kept = keepPlanCourses({
+    graph: opened.graph,
+    planCourses: inputs.planCourses,
+    productCourseTitle: inputs.product?.courseTitle,
+    scope,
+  });
 
   const courseIdsByKey = {
     ...built.courseIdsByKey,
