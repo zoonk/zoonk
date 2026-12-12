@@ -18,13 +18,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
-import com.zoonk.android.R
 import com.zoonk.android.ui.components.DrawnDescriptionsKey
 import com.zoonk.android.ui.components.LayoutNoWordsKey
 import com.zoonk.android.ui.components.LayoutPageMarginKey
@@ -256,6 +256,7 @@ internal object LayoutCapture {
                         fun width(line: Int) = layout.getLineRight(line) - layout.getLineLeft(line)
                         val widest = (0 until layout.lineCount).maxOf(::width)
                         if (widest > 0f) put("lastLineShare", width(layout.lineCount - 1) / widest)
+                        loneWordRoom(layout)?.let { put("loneWordRoom", it) }
                     }
                     val role =
                         when {
@@ -647,6 +648,19 @@ internal object LayoutCapture {
             }
         }
 
+        private fun loneWordRoom(layout: TextLayoutResult): Boolean? {
+            val input = layout.layoutInput
+            val last = layout.lineCount - 1
+            val gap = input.text.text.lastIndexOf(' ')
+            if (gap < 1 || layout.getLineStart(last) != gap + 1 || input.placeholders.isNotEmpty()) return null
+            val start = input.text.text.lastIndexOf(' ', gap - 1) + 1
+            if (start <= layout.getLineStart(last - 1)) return null
+            val pair = input.text.subSequence(start, input.text.length)
+            val measurer =
+                TextMeasurer(input.fontFamilyResolver, input.defaultLocaleList, input.density, input.layoutDirection, cacheSize = 0)
+            return measurer.measure(pair, input.style, softWrap = false).size.width <= input.constraints.maxWidth
+        }
+
         /**
          * A text's paragraph can be laid out at the width it was offered while the text takes less: its lines'
          * positions are the paragraph's, and an end-aligned or centered line is drawn that much further in.
@@ -979,7 +993,7 @@ internal object LayoutCapture {
             val draws: (Int) -> Boolean,
         )
 
-        private val faces = mutableMapOf<Int, Face>()
+        private val faces = mutableMapOf<String, Face>()
 
         fun capRatio(
             family: FontFamily?,
@@ -1002,11 +1016,11 @@ internal object LayoutCapture {
         ): Face? {
             val id =
                 when (family) {
-                    Geist -> R.font.geist
-                    GeistMono -> R.font.geist_mono
+                    Geist -> "fonts/geist.ttf"
+                    GeistMono -> "fonts/geist_mono.ttf"
                     else -> return null
                 }
-            return faces.getOrPut(id) { read(resources.openRawResource(id).use { it.readBytes() }) }
+            return faces.getOrPut(id) { read(resources.assets.open(id).use { it.readBytes() }) }
         }
 
         private fun read(bytes: ByteArray): Face {

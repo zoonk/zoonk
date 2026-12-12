@@ -57,6 +57,7 @@ struct LoginView: View {
             }
             .typeStyle(.body.weight(.medium))
             .padding(.horizontal, 16)
+            .wholeButtonLabel()
             .authenticationButtonFrame()
             .foregroundStyle(.tint)
             .background(.background)

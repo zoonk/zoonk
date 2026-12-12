@@ -16,7 +16,6 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import com.zoonk.android.ui.theme.zoonk
@@ -49,14 +48,12 @@ fun UnderlinedText(
         }
     val marks = remember(text) { textMarks(text) }
     val ink = MaterialTheme.zoonk.warning
-    val measurer = rememberTextMeasurer(cacheSize = 1)
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
 
     Text(
         text,
         modifier
-            .drawBehind { layout?.let { drawTextMarks(it, marks, Color.Transparent, ink, Color.Transparent) } }
-            .fallbackWeight(measurer) { layout },
+            .drawBehind { layout?.let { drawTextMarks(it, marks, Color.Transparent, ink, Color.Transparent) } },
         style = inLanguage(style, language),
         onTextLayout = { layout = it },
     )

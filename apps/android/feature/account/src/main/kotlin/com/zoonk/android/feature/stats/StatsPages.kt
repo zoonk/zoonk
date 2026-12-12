@@ -84,6 +84,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.wrappedAs
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CurrentUserActivityResponseActivity
@@ -195,7 +196,7 @@ private fun StatRow(
     drawing: (@Composable () -> Unit)? = null,
 ) {
     ListRow(
-        headline = { WholeWordsText(title, LocalTextStyle.current) },
+        headline = { WholeWordsText(title, LocalTextStyle.current.wrappedAs(MaterialTheme.typography.labelLarge)) },
         onClick = onClick,
         leading = { Box(Modifier.width(STAT_MARK), contentAlignment = Alignment.Center) { mark() } },
         trailing = {
@@ -866,7 +867,7 @@ private fun PatternsFinding(summary: PatternsSummary) {
         Text(
             stringResource(R.string.stats_best_day),
             modifier = Modifier.padding(start = FINDING_ICON + FINDING_GAP),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmall.wrappedAs(MaterialTheme.typography.labelLarge),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

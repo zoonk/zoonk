@@ -60,6 +60,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.iconButtonEdge
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -141,7 +142,7 @@ private fun Loaded(
 
     ListRow(
         headline = { Text(stringResource(R.string.memory_use)) },
-        supporting = { Text(stringResource(R.string.memory_use_description)) },
+        supporting = listRowDescription(stringResource(R.string.memory_use_description)),
         trailing = { Switch(checked = memory.enabled, onCheckedChange = null) },
         modifier = Modifier.toggleable(value = memory.enabled, role = Role.Switch, onValueChange = screen::setEnabled),
     )

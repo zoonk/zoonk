@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +58,7 @@ import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.steps.StepWayOut
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.theme.ZoonkRadius
 
@@ -590,12 +588,16 @@ private fun WordHint(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(
-            painterResource(icon),
+        FirstLineIcon(
+            icon,
+            MaterialTheme.typography.bodyMedium,
+            buttonIconSize(),
             contentDescription = kind,
-            modifier = Modifier.padding(top = 2.dp).size(buttonIconSize()),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        RichInlineText(text = text, modifier = Modifier.widthIn(max = 640.dp), style = MaterialTheme.typography.bodyMedium)
+        RichInlineText(
+            text = text,
+            modifier = Modifier.alignByBaseline().widthIn(max = 640.dp),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
