@@ -6,7 +6,8 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { focusWhenLost, isFocusLost } from "../_utils/is-focus-lost";
 import { useSentenceSpace } from "../_utils/locale";
 import { SENTENCE_WITH_ACTION_CLASS } from "../_utils/sentence-action";
 import { useContentFeedback } from "../feedback/feedback-context";
@@ -52,6 +53,30 @@ export function AnswersSaveError({
 }) {
   const t = useExtracted();
   const space = useSentenceSpace();
+  const retry = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const button = retry.current;
+    const bar = button?.closest("[data-slot=bottom-bar]");
+
+    if (!button || !bar) {
+      return;
+    }
+
+    const active = document.activeElement;
+
+    if (
+      isFocusLost(active) ||
+      bar.contains(active) ||
+      active?.matches("[data-slot=question-title]")
+    ) {
+      button.focus();
+    }
+
+    return () => {
+      focusWhenLost(bar.querySelector<HTMLElement>("button[aria-busy=true]"));
+    };
+  }, []);
 
   useEffect(() => {
     reportShownFailure("answers that didn't go through");
@@ -65,7 +90,7 @@ export function AnswersSaveError({
         {onRetry && (
           <>
             {space}
-            <Button onClick={onRetry} variant="link">
+            <Button onClick={onRetry} ref={retry} variant="link">
               {t("Try again")}
             </Button>
           </>

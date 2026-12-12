@@ -6,6 +6,9 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 import { EnterButton } from "../../_components/enter-button";
+import { useFocusOnRemovedControl } from "../../_components/suggestion-focus";
+import { AddedAnnouncement } from "./attach-notices";
+import { type StartAttachment } from "./material-goal";
 
 /** A line as tall as the button beside it, so one line of words and the button share a center. */
 const GOAL_FIELD_TEXT_CLASS = "py-[calc((var(--control-height)-1.5rem)/2)] text-lg leading-6";
@@ -66,13 +69,34 @@ export function useGoalFieldAction({
 export const GOAL_PANEL_CLASS =
   "bg-card inset-ring-input has-[textarea[data-autofocused]:focus]:inset-ring-foreground/35 contrast-more:has-[textarea[data-autofocused]:focus]:inset-ring-ring contrast-more:has-[textarea:focus-visible]:ring-ring/50 contrast-more:has-[textarea:focus-visible]:ring-[3px] has-[textarea:focus-visible:not([data-autofocused])]:inset-ring-ring has-[textarea:focus-visible:not([data-autofocused])]:ring-ring/50 rounded-xl inset-ring transition-shadow has-[textarea:focus-visible:not([data-autofocused])]:ring-[3px] motion-reduce:transition-none";
 
-export function GoalField({ className, ...props }: React.ComponentProps<"form">) {
+export function GoalField({
+  children,
+  className,
+  requestedMaterial,
+  ...props
+}: React.ComponentProps<"form"> & {
+  /** In a document request, the attachment takes the place of the text field. */
+  requestedMaterial?: StartAttachment | null;
+}) {
+  const field = useRef<HTMLFormElement>(null);
+
+  useFocusOnRemovedControl(
+    field,
+    () => field.current?.querySelector<HTMLElement>("textarea, button[type=submit]") ?? null,
+  );
+
   return (
     <form
       className={cn(GOAL_PANEL_CLASS, "flex items-end gap-2 p-3 text-left", className)}
       data-slot="goal-field"
+      ref={requestedMaterial === undefined ? undefined : field}
       {...props}
-    />
+    >
+      {children}
+      {requestedMaterial !== undefined && (
+        <AddedAnnouncement added={requestedMaterial?.adding ? null : requestedMaterial} />
+      )}
+    </form>
   );
 }
 

@@ -181,7 +181,7 @@ export function UploadsLimit() {
 }
 
 /** Read by screen readers once material is in; keyed, so a second "Your text" is heard too. */
-function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
+export function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
   const t = useExtracted();
 
   return (

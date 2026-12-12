@@ -19,6 +19,7 @@ import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { usePreloadBaseMaps } from "../maps/base-map-store";
+import { focusQuestion } from "../questions/focus-question";
 import { type QuestionTutor } from "../questions/question-tutor";
 import { usePreloadMath } from "../rich-text/use-preload-math";
 import { FailedMoment } from "../session/failed-moment";
@@ -180,7 +181,8 @@ function PracticeBody({
 }) {
   const t = useExtracted();
   const { phase } = run.state;
-  useScreenAtTop(`${run.state.index}:${getScreen(phase.kind)}`);
+  const screen = `${run.state.index}:${getScreen(phase.kind)}`;
+  useScreenAtTop(screen);
 
   // An emptied block has no answers to keep: only marking it done didn't go through.
   if (phase.kind === "finishFailed") {
@@ -232,11 +234,9 @@ function PracticeBody({
     <MainActionSlotProvider>
       <BottomBarBandSlot>
         {/* A lesson's step keeps the lesson's room above the actions, so its word bank sits where it does there. */}
-        <TaskBody className={cn(run.step.lesson && "pb-6")}>
-          {/* Each step starts fresh: two entries can replay one item with different numbers. */}
+        <TaskBody className={cn(run.step.lesson && "pb-6")} key={screen} ref={focusQuestion}>
           <PracticeStepView
             ask={askButton}
-            key={run.state.index}
             lessonHref={lessonHref}
             renderLesson={renderLesson}
             run={run}

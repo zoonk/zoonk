@@ -7,3 +7,9 @@ export function isFocusLost(active: Element | null): boolean {
     (active instanceof HTMLElement && !active.checkVisibility())
   );
 }
+
+export function focusWhenLost(target: HTMLElement | null) {
+  if (target && isFocusLost(document.activeElement)) {
+    target.focus({ preventScroll: true });
+  }
+}

@@ -12,6 +12,7 @@ import {
   VerdictBarReason,
   VerdictBarVerdict,
 } from "../../_components/verdict-bar";
+import { focusQuestion } from "../../questions/focus-question";
 import { ItemLine } from "../../questions/item-text";
 import { MomentHeader } from "../../session/moment-header";
 import { ChoiceQuestion } from "../../session/question-block/choice-question";
@@ -64,7 +65,7 @@ export function PatternDrillQuestion({
   const right = feedback?.correctAnswer.selectedIndex ?? -1;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" ref={focusQuestion}>
       <div className="flex flex-col gap-1">
         <QuestionTitle tabIndex={-1} text={question.sentence} />
         {question.translation && (
