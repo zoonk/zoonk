@@ -89,6 +89,7 @@ export function builtDocumentProblems({ app, dist }: { app: string; dist: string
         inline ? gzipSync(inline).length : 0,
       ),
       fonts: fonts.map((href) => assetSize(href)),
+      html,
       where,
     });
   }

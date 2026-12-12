@@ -18,6 +18,8 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { LessonJsonLd } from "./lesson-json-ld";
+import "@/components/public/public-site.css";
+import "@/components/public/public-catalog.css";
 
 type Params = { brandSlug: string; courseSlug: string };
 

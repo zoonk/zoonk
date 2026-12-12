@@ -30,6 +30,9 @@ import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { EditionNotice } from "./edition-notice";
+import "@/components/public/public-site.css";
+import "@/components/public/public-catalog.css";
+import "@/components/public/public-site-pages.css";
 
 type Params = { brandSlug: string; courseSlug: string };
 type Course = LibraryCourseRoute["course"];

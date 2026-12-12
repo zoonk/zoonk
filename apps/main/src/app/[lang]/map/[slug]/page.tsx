@@ -11,6 +11,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
+import "@/components/public/public-site.css";
 
 type Props = PageProps<"/[lang]/map/[slug]">;
 

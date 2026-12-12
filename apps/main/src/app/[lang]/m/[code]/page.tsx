@@ -11,6 +11,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
+import "@/components/public/public-site.css";
 
 type Props = PageProps<"/[lang]/m/[code]">;
 

@@ -17,6 +17,8 @@ import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-l
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { CheckIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import "@/components/public/public-site.css";
+import "@/components/public/public-catalog.css";
 
 type Params = { brandSlug: string; courseSlug: string };
 

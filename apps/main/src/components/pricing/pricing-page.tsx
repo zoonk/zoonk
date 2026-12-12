@@ -14,6 +14,9 @@ import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { StudioMonth } from "./studio-month";
 import { StudioPlans } from "./studio-plans";
+import "@/components/public/public-site.css";
+import "@/components/public/public-site-solutions.css";
+import "@/components/public/public-site-pages.css";
 
 /** Every currency variant of the pricing page is the pricing page: one address, `/pricing`. */
 export async function getPricingPageMetadata(): Promise<Metadata> {

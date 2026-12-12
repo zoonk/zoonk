@@ -1,3 +1,5 @@
+@reference "../../app/globals.css";
+
 /*
  * The catalog in the public site's frame: Explore courses, each subject, and the public course,
  * chapter and lesson pages. Scoped to the frame's root (`.st`) like `public-site.css`, whose tokens,
