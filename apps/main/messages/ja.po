@@ -1128,11 +1128,6 @@ msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it the
 msgstr "アカウントを削除しても、Google Playで購入したPlusは解約されません。Google Playで解約してください。"
 
 #: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
-msgctxt "tTFZyH"
-msgid "Download your data"
-msgstr "データをダウンロード"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
 msgctxt "y8jK2R"
 msgid "A copy of your data"
 msgstr "データのコピー"

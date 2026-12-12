@@ -4,7 +4,6 @@
   "account_agreement": "61659e9d2c422de0c030ee2ce07f6f7154913a6cebfc968f9c4bf7af7f2f9658",
   "account_change": "29dd8da7a4002acc4fe052562d52aacdcf32f8a90fcb1afa9e3bfa885990d982",
   "account_change_email": "faf054401856f18184782a14cd71f4544dfa3c511a691573fd78038c08328086",
-  "account_change_username": "2b7c3193793da2d886c15b82d987ac33ff2f4250a219b70886461ed1dec24827",
   "account_check_email_description": "ddc486bd193302a01f439da92edd9b036b79d04a16a4f6b8e13955e4411ca693",
   "account_check_email_title": "c2b7d0098802ba27ada7b2ad54652f58d9e1ac909e913cc506c92104e04b5b10",
   "account_code_label": "53967a6d0dae8be1a597e90932c3e684f4ab01a04455576bd6a024550fe7f55e",
@@ -97,7 +96,6 @@
     <!-- %1$s is a username. -->
     <string name="account_username_line">Kullanıcı adın: @%1$s</string>
     <string name="account_change">Değiştir</string>
-    <string name="account_change_username">Kullanıcı adını değiştir</string>
     <string name="account_username_checking">Kontrol ediyoruz…</string>
     <!-- %1$s is a username. -->
     <string name="account_username_available">%1$s kullanılabilir</string>

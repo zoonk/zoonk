@@ -30,8 +30,7 @@ struct PrivacyView: View {
       if let deleteAccount {
         Section {
           DataExportRow(
-            title: Text("A copy of your data", tableName: "Account"),
-            spokenAction: Text("Download your data", tableName: "Account"),
+            title: String(localized: "A copy of your data", table: "Account"),
             filename: "zoonk-data"
           ) {
             await settings.exportAccountData()

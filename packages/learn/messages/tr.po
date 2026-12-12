@@ -332,17 +332,17 @@ msgid "Start"
 msgstr "Başla"
 
 #: src/_components/download-row.tsx
-msgctxt "owirfw"
-msgid "We couldn't prepare the download. Try again."
-msgstr "İndirilecek dosyayı hazırlayamadık. Tekrar dene."
-
-#: src/_components/download-row.tsx
 #: src/certificates/certificate-page.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "İndir"
+
+#: src/_components/download-row.tsx
+msgctxt "owirfw"
+msgid "We couldn't prepare the download. Try again."
+msgstr "İndirilecek dosyayı hazırlayamadık. Tekrar dene."
 
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
@@ -3820,9 +3820,10 @@ msgid "Mock exam {number}"
 msgstr "Deneme sınavı {number}"
 
 #: src/exam/mock-columns.tsx
-msgctxt "FY0BTG"
-msgid "Continue {mock}: {answered, number} of {questions, number} answered"
-msgstr "Deneme sınavına devam et ({mock}): {answered, number} / {questions, number} cevaplandı"
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr "{answered, number} / {total, number} cevaplandı"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -11359,7 +11360,7 @@ msgstr "Belleği aç"
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "IwTRj9"
 msgid "{answered, number} <rest>of {total, number} answered</rest>"
-msgstr "{answered, number} <rest>{total, number} sorudan cevaplandı</rest>"
+msgstr "{answered, number} <rest>/ {total, number} cevaplandı</rest>"
 
 #: src/profile-questions/profile-body-parts.ts
 msgctxt "Tc5eNs"
@@ -11725,11 +11726,6 @@ msgid "Not yet, and that's fine"
 msgstr "Henüz olmadı, sorun değil"
 
 #: src/questions/test-out-run.tsx
-msgctxt "xQamGP"
-msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} {total, number} sorudan cevaplandı"
-
-#: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
 msgstr "{correct, number} doğru"
@@ -11761,17 +11757,17 @@ msgctxt "REceTa"
 msgid "Daily push reminder"
 msgstr "Günlük bildirim hatırlatması"
 
-#. Under the time a study reminder goes out: how often it does.
-#: src/reminders/reminder-schedule.tsx
-msgctxt "1ooK0d"
-msgid "Every day"
-msgstr "Her gün"
-
 #. The time of day a study reminder goes out, not an amount of time
 #: src/reminders/reminder-schedule.tsx
 msgctxt "studyReminderTime"
 msgid "Time"
 msgstr "Saat"
+
+#. Under the time a study reminder goes out: how often it does.
+#: src/reminders/reminder-schedule.tsx
+msgctxt "1ooK0d"
+msgid "Every day"
+msgstr "Her gün"
 
 #: src/reminders/reminders-screen.tsx
 msgctxt "ZZS4vO"

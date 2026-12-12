@@ -3778,19 +3778,22 @@ msgid "This map isn't available anymore."
 msgstr "Bu harita artık kullanılamıyor."
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "CAiqzz"
-msgid "Ask {name} about this call"
-msgstr "{name} ile bu sohbet hakkında konuş"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "XuQ262"
+msgid "About this call"
+msgstr "Bu sohbet hakkında"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "WGQBhH"
-msgid "Ask {name} about this speaking mock"
-msgstr "{name} ile bu konuşma deneme sınavı hakkında konuş"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "x4cOvx"
+msgid "About this speaking mock"
+msgstr "Bu konuşma deneme sınavı hakkında"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "l-k0h1"
-msgid "Ask {name} about this task"
-msgstr "{name} ile bu bölüm hakkında konuş"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "K1pQ_6"
+msgid "About this task"
+msgstr "Bu bölüm hakkında"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
@@ -3811,6 +3814,30 @@ msgstr "Bu modül hakkında {name} ile konuş"
 msgctxt "dHV3p3"
 msgid "Ask {name} about this subject"
 msgstr "Bu branş hakkında {name} ile konuş"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "xY7fiy"
+msgid "About this chapter"
+msgstr "Bu ünite hakkında"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "zRzcwu"
+msgid "About this mock exam"
+msgstr "Bu deneme sınavı hakkında"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "W40WkX"
+msgid "About this module"
+msgstr "Bu modül hakkında"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "XHGiOR"
+msgid "About this subject"
+msgstr "Bu branş hakkında"
 
 #: src/questions/call-tutor-drawer.tsx
 msgctxt "_gj3u_"
@@ -3862,11 +3889,6 @@ msgid "Questions about this call"
 msgstr "Bu sohbet hakkında sorular"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "XuQ262"
-msgid "About this call"
-msgstr "Bu sohbet hakkında"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "lvM925"
 msgid "Ask questions about this speaking mock"
 msgstr "Bu konuşma deneme sınavı hakkında sorular sor"
@@ -3877,11 +3899,6 @@ msgid "Questions about this speaking mock"
 msgstr "Bu konuşma deneme sınavı hakkında sorular"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "x4cOvx"
-msgid "About this speaking mock"
-msgstr "Bu konuşma deneme sınavı hakkında"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "0AnU41"
 msgid "Ask questions about this task"
 msgstr "Bu bölüm hakkında sorular sor"
@@ -3890,11 +3907,6 @@ msgstr "Bu bölüm hakkında sorular sor"
 msgctxt "gbwlzK"
 msgid "Questions about this task"
 msgstr "Bu bölüm hakkında sorular"
-
-#: src/questions/call-tutor-drawer.tsx
-msgctxt "K1pQ_6"
-msgid "About this task"
-msgstr "Bu bölüm hakkında"
 
 #: src/questions/item-tutor.tsx
 msgctxt "_DwRra"
@@ -4093,19 +4105,9 @@ msgid "About your answer"
 msgstr "Cevabın hakkında"
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "xY7fiy"
-msgid "About this chapter"
-msgstr "Bu ünite hakkında"
-
-#: src/questions/lesson-question-turn.tsx
 msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "Bu ders hakkında"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "zRzcwu"
-msgid "About this mock exam"
-msgstr "Bu deneme sınavı hakkında"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "l3FRj0"
@@ -4116,16 +4118,6 @@ msgstr "Planın hakkında"
 msgctxt "e0zkbG"
 msgid "About this part"
 msgstr "Bu kısım hakkında"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "W40WkX"
-msgid "About this module"
-msgstr "Bu modül hakkında"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "XHGiOR"
-msgid "About this subject"
-msgstr "Bu branş hakkında"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "aEX9_r"
@@ -4203,11 +4195,6 @@ msgctxt "LxqaIF"
 msgid "Questions to {name}"
 msgstr "{name} için sorular"
 
-#: src/questions/tutor-dock.tsx
-msgctxt "IcW6Yo"
-msgid "{count, plural, one {# question to {name}} other {# questions to {name}}}"
-msgstr "{count, plural, other {{name} için # soru}}"
-
 #. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
 msgctxt "tutorQuestionCount"
@@ -4224,6 +4211,11 @@ msgstr "{name} ile konuş. {name} bunu sana başka bir şekilde açıklayabilir.
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Sor"
+
+#: src/questions/tutor-dock.tsx
+msgctxt "3bqnOB"
+msgid "{name} can explain this another way."
+msgstr "{name} bunu sana başka bir şekilde açıklayabilir."
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"
