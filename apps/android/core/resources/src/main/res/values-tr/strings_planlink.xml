@@ -7,7 +7,6 @@
   "planlink_make_it_yours": "8264740d8b2c8ecf36eef53918cde7ca75033c7e7b5b677fa81a8fd9ebf22012",
   "planlink_make_room": "e905e4d82f5d665efdb74a8d91886485113006dc4a7293cf53984262106b4790",
   "planlink_phases": "bdbafcbec535856dd8ecbad08777ae62037381da7b4b3e8fbca12f044fcdd943",
-  "planlink_refused": "00a8f93b3dd7673c98b1c974613467b8dc18a0fb85b18c5c74b8355a7ad0d451",
   "planlink_signed_out": "b60f489cfcfdcc4e5e4483dcf63a255b8963c5430cf197b792a49e304c16a907",
   "planlink_start": "ffc16e7da44b748c3ddae7f2f52b0459ffcd9bed46ef40874c657a149fb42c18",
   "planlink_study_plan": "04f72ae9fb14d41547c3a39fde935ea06245a7ad668b41a049927cd03ccf177a",
@@ -25,7 +24,6 @@
     <string name="planlink_make_it_yours">Aynı hedef için kendi planın olur. Plan, zaten bildiklerinden başlar.</string>
     <!-- Under a shared plan, for a reader who isn't signed in. -->
     <string name="planlink_signed_out">Aynı hedef için zaten bildiklerinden yola çıkan, sana özel bir çalışma planı hazırlarız. Ücretsiz başla, hesap gerekmez.</string>
-    <string name="planlink_refused">Şu anda başka bir hedefe başlayamazsın. Önce bir hedefini bitir ya da duraklat.</string>
     <string name="planlink_failed">Olmadı. Birazdan tekrar dene.</string>
     <plurals name="planlink_phases">
         <item quantity="one">%d aşama</item>

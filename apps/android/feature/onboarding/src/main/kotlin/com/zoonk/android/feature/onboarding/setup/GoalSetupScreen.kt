@@ -354,7 +354,11 @@ private fun ColumnScope.SetupStep(
     val firstLesson = run.firstLesson.withRead(view.firstLesson, view.generationId, run.id)
     val startFirstLesson = firstLesson?.let { first -> { navigator.open(AppRoute.Lesson(first.id)) } }
     // Placement follows the run itself, so only the questions say it stopped.
-    val planStart = PlanStart(run, onRetryRun).takeIf { step != PathOnboardingStep.PLACEMENT && step != PathOnboardingStep.PLAN }
+    val planStart =
+        PlanStart(run, onRetryRun).takeIf {
+            !view.planReadiness.ready && step != PathOnboardingStep.PLACEMENT &&
+                step != PathOnboardingStep.PLAN
+        }
 
     CompositionLocalProvider(
         LocalPlanStart provides planStart,

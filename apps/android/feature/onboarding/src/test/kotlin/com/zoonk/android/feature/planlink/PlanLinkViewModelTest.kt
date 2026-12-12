@@ -11,6 +11,7 @@ import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.course.CourseStartFailure
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PlanLinkStartInput
 import kotlinx.coroutines.CompletableDeferred
@@ -26,6 +27,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 /**
  * A goal started from a shared plan opens the Plan, or says it failed, only on the visit that tapped
@@ -59,7 +61,12 @@ class PlanLinkViewModelTest {
                 }
             val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
             val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
-            body(PlanLinkViewModel(store).also { models.put("plan-link", it) })
+            body(
+                PlanLinkViewModel(store, { true }, {
+                    gate.await()
+                    false
+                }).also { models.put("plan-link", it) },
+            )
         } finally {
             models.clear()
             Dispatchers.resetMain()
@@ -79,6 +86,21 @@ class PlanLinkViewModelTest {
         gate.complete(Unit)
         runCurrent()
     }
+
+    @Test
+    fun aLatePauseFailureDoesNotBelongToTheNextSheet() =
+        check { vm ->
+            vm.openRoom()
+            vm.makeRoom(UUID.randomUUID())
+            runCurrent()
+            vm.sheet.end()
+            vm.openRoom()
+            gate.complete(Unit)
+            runCurrent()
+
+            assertEquals(false, vm.pauseFailed)
+            assertNull(vm.pausing)
+        }
 
     @Test
     fun aPlanStartedAfterTheLinkWasLeftOpensNothingOnReturn() =
@@ -116,7 +138,7 @@ class PlanLinkViewModelTest {
         check(fails = true) { vm ->
             recreateWhileStarting(vm)
 
-            assertEquals(StartFailure.Failed, vm.failure)
+            assertEquals(CourseStartFailure.Failed, vm.failure)
         }
 }
 

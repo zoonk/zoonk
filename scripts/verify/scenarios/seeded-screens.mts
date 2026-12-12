@@ -59,6 +59,23 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     proofWithin: "[data-slot=shared-plan-slots]",
     screen: "/plan-link/[plan]",
   }),
+  seeded({
+    evidence: ['form button:has-text("See plan")'],
+    fixture: "copied-plan",
+    free: true,
+    id: "plan-link.existing-copy",
+    proof: "See plan",
+    proofWithin: "form",
+    screen: "/plan-link/[plan]",
+  }),
+  seeded({
+    evidence: ['form input[name="title"]'],
+    fixture: "private-plan",
+    id: "plan-link.private-subject",
+    proof: "Name",
+    proofWithin: "form",
+    screen: "/plan-link/[plan]",
+  }),
   {
     anchors: [],
     evidence: ['button[aria-pressed=true]:has-text("Not sure")'],

@@ -10,10 +10,12 @@ import { findCountryExamId } from "../../library/exams/exam-country";
 import { linkGoalSources } from "../../library/sources/link-goal-sources";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate } from "../../plans/path/plan-date";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { type CourseStart } from "../course-start-details";
 import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
 import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
+import { oweGoalPreparation } from "../goal-preparation";
 import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
@@ -42,7 +44,10 @@ function toCardColumns(card?: CardPlace) {
   return { onboardingDraftId: card?.draftId ?? null, onboardingPlace: card?.place ?? null };
 }
 
+export type LinkedPlanStart = { audience: Goal["audience"]; graph: PlanGraph; planId: string };
+
 type GoalRecord = {
+  linkedPlan?: LinkedPlanStart;
   card?: CardPlace;
   courseStart?: CourseGoalOrigin;
 
@@ -62,29 +67,47 @@ type NewGoalRecord = GoalRecord & {
   viewer: EntitlementViewer;
 };
 
+type GoalStart = GoalRecord & {
+  /** The learner reaches this goal's plan without a reveal, so none is owed. */
+  planShown?: boolean;
+  seed?: boolean;
+  replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
+};
+
+function initialAudience({ courseStart, linkedPlan, replacesGoal }: GoalStart) {
+  if (linkedPlan?.graph.skills.length) {
+    return linkedPlan.audience;
+  }
+
+  return courseStart ? courseStart.audience : replacesGoal?.audience;
+}
+
+function originColumns(start: GoalStart) {
+  return {
+    audience: initialAudience(start),
+    planRevealedAt: start.planShown || start.linkedPlan ? new Date() : null,
+    sourceCourseId: start.courseStart?.sourceCourseId,
+    sourcePlanId: start.linkedPlan?.planId,
+  };
+}
+
 /** Runs in the caller's learner write, so a goal can be created atomically with other writes. */
-export async function insertGoalWithPlan(
-  tx: TransactionClient,
-  {
+export async function insertGoalWithPlan(tx: TransactionClient, start: GoalStart): Promise<void> {
+  const {
     card,
     courseStart,
-
     draft,
     id,
     input,
     keptReading,
-    planShown = false,
+    linkedPlan,
     replacesGoal,
     testedLanguage,
     userId,
-  }: GoalRecord & {
-    /** The learner reaches this goal's plan without a reveal, so none is owed. */
-    planShown?: boolean;
-    replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
-  },
-): Promise<void> {
+  } = start;
+
   const { examSubjects, ...details } = draft.details ?? {};
-  const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
+  const { audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
 
   const country = await resolveNewGoalCountry({
     courseCountry: courseStart?.country,
@@ -107,9 +130,9 @@ export async function insertGoalWithPlan(
     kind: draft.kind,
   });
 
-  await tx.goal.create({
+  const goal = await tx.goal.create({
     data: {
-      audience: courseStart ? courseStart.audience : audience,
+      ...originColumns(start),
       audienceChoice,
       contentCountry: country.contentCountry,
 
@@ -126,11 +149,9 @@ export async function insertGoalWithPlan(
       kind: draft.kind,
       language: draft.language,
       ...toCardColumns(card),
-      planRevealedAt: planShown ? new Date() : null,
       primaryCourseId: draft.primaryCourseId ?? null,
       prompt: draft.prompt,
       replacesGoalId,
-      sourceCourseId: courseStart?.sourceCourseId,
 
       subjectIsDiscipline,
       targetDate: draft.kind === "exam" && draft.targetDate ? fromIsoDate(draft.targetDate) : null,
@@ -148,8 +169,16 @@ export async function insertGoalWithPlan(
   await saveDraftReadingScript(tx, { draft, userId });
 
   await tx.plan.create({
-    data: { goalId: id, settings: newPathSettings({ examSubjects, kind: draft.kind }) },
+    data: {
+      goalId: id,
+      ...(linkedPlan && { graph: linkedPlan.graph, setupTasks: ["placement"] }),
+      settings: newPathSettings({ examSubjects, kind: draft.kind }),
+    },
   });
+
+  if (!start.seed) {
+    await oweGoalPreparation(tx, goal, Boolean(courseStart));
+  }
 }
 
 async function pauseGoal(
@@ -240,9 +269,22 @@ export async function createGoal(
 
   const pauseGoalId = record.select && !isExplanation ? input.pauseGoalId : undefined;
 
-  return writeLearnerChange<UsageDecision, UsageDecision | { goalId: string; status: "existing" }>(
+  return writeLearnerChange<UsageDecision | { goalId: string; status: "existing" }>(
     { ...(pauseGoalId && { goalIds: [pauseGoalId], planInputs: true }), userId },
     async (transaction) => {
+      if (record.linkedPlan) {
+        const copy = await transaction.goal.findFirst({
+          select: { id: true },
+          where: { sourcePlanId: record.linkedPlan.planId, status: "active", userId },
+        });
+
+        if (copy) {
+          const opened = await setActiveGoal(transaction, { activeGoalId: copy.id, userId });
+          const result = { goalId: copy.id, status: "existing" } as const;
+          return opened ? result : unchanged(result);
+        }
+      }
+
       if (record.courseStart) {
         const goals = await getCourseGoalIds(transaction, userId);
         const existing = goals.get(record.courseStart.courseId);

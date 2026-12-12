@@ -206,7 +206,8 @@ class OnboardingStoreTest {
             ),
             allowance(
                 "free",
-                """"dailyLimit":null,"rollingLimit":3,"totalLimit":null,"usedToday":1,"usedLast30Days":3,"usedTotal":3""",
+                """"dailyLimit":3,"rollingLimit":10,"totalLimit":null,"usedToday":3,"usedLast30Days":10,"usedTotal":10""",
+                activeGoals = """{"limit":3,"used":3}""",
                 availableAt = "\"2026-11-20T09:00:00Z\"",
             ).goalStartLimit(),
         )

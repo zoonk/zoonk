@@ -180,12 +180,13 @@ fun AllowanceResponse.goalStartLimit(): GoalLimitReason? {
         when {
             goal == null -> null
             goal.totalLimit?.let { goal.usedTotal >= it } == true -> "total"
-            goal.dailyLimit?.let { goal.usedToday >= it } == true -> "day"
             goal.rollingLimit?.let { goal.usedLast30Days >= it } == true -> "rolling30Days"
+            goal.dailyLimit?.let { goal.usedToday >= it } == true -> "day"
             else -> null
         }
     val limit =
         when {
+            period == "rolling30Days" -> UsageLimit(period, "goal", tier.value, goal?.availableAt?.toString())
             activeGoals.limit?.let { activeGoals.used >= it } == true -> UsageLimit("total", "activeGoals", tier.value)
             period != null -> UsageLimit(period, "goal", tier.value, goal?.availableAt?.toString())
             else -> return null

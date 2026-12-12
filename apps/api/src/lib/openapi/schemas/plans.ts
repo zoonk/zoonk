@@ -138,6 +138,11 @@ export const planResponseSchema = z
 
 export const planLinkResponseSchema = z
   .object({
+    copyGoalId: uuidSchema()
+      .optional()
+      .meta({
+        description: "The viewer’s active goal already started from this link, when one exists.",
+      }),
     outline: z.object({
       estimatedMinutes: z
         .int()

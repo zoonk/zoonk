@@ -118,7 +118,6 @@ async function PlanLinkBody({ params }: Props) {
   const t = await getExtracted();
   const { lang, planId } = await params;
   const [result, session] = await Promise.all([getPathLink(planId), getSession()]);
-  const heldGoals = await loadHeldGoals(Boolean(session));
 
   if (result.status !== "ready") {
     return (
@@ -132,6 +131,7 @@ async function PlanLinkBody({ params }: Props) {
     redirect({ href: "/plan", locale: getSupportedLocaleFromLanguage(lang) });
   }
 
+  const heldGoals = await loadHeldGoals(Boolean(session && !result.copyGoalId));
   const { outline } = result;
 
   const makeItYours = t(
@@ -186,7 +186,12 @@ async function PlanLinkBody({ params }: Props) {
           {session && !heldGoals && (
             <div className="mt-7 flex max-w-sm flex-col gap-3 sm:mt-9">
               <ClientMessagesProvider scope="learn">
-                <StartPlanForm action={startPlanAction.bind(null, planId)} note={makeItYours} />
+                <StartPlanForm
+                  action={startPlanAction.bind(null, planId)}
+                  copyGoalId={result.copyGoalId}
+                  needsTitle={!outline.subject && !result.copyGoalId}
+                  note={makeItYours}
+                />
               </ClientMessagesProvider>
             </div>
           )}

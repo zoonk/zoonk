@@ -16647,7 +16647,7 @@
     },
     "/plan-links/{planId}/goals": {
       "post": {
-        "description": "Starts a goal from a shared plan’s public outline. The owner receives their existing goal. For an exam, targetDate sets the exam date. A link without a public subject requires a title. The new goal’s preparation run is available on its onboarding view.",
+        "description": "Starts a goal from a shared plan’s public outline. The owner receives their existing goal. Starting the same link again opens the learner’s active copy. For an exam, targetDate sets the exam date. A link without a public subject requires a title. The new goal’s preparation run is available on its onboarding view.",
         "operationId": "createGoalFromPlanLink",
         "security": [
           {
@@ -16687,7 +16687,7 @@
         },
         "responses": {
           "200": {
-            "description": "The owner's goal",
+            "description": "The existing goal",
             "content": {
               "application/json": {
                 "schema": {
@@ -52132,6 +52132,12 @@
       "PlanLink": {
         "type": "object",
         "properties": {
+          "copyGoalId": {
+            "description": "The viewer’s active goal already started from this link, when one exists.",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "outline": {
             "type": "object",
             "properties": {

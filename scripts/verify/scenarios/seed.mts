@@ -91,11 +91,11 @@ async function seedFailedPlan({ goal }: SeedContext) {
   return `/start/${goal.id}`;
 }
 
-async function seedGoalLimit({ goal, userId }: SeedContext) {
+async function seedSharedPlan({ goal, state, userId }: SeedContext) {
   const owner = await userFixture();
 
   const sharedGoal = await goalFixture({
-    primaryCourseId: goal.primaryCourseId,
+    primaryCourseId: state === "private-plan" ? null : goal.primaryCourseId,
     status: "paused",
     title: "Shared statistics plan",
     userId: owner.id,
@@ -106,6 +106,14 @@ async function seedGoalLimit({ goal, userId }: SeedContext) {
     graph: isJsonObject(goal.plan?.graph) ? goal.plan.graph : {},
     phases: Array.isArray(goal.plan?.phases) ? goal.plan.phases : [],
   });
+
+  if (state === "private-plan") {
+    return `/plan-link/${shared.id}`;
+  }
+
+  if (state === "copied-plan") {
+    await prisma.goal.update({ data: { sourcePlanId: shared.id }, where: { id: goal.id } });
+  }
 
   const count = await prisma.goal.count({ where: { status: "active", userId } });
 
@@ -245,6 +253,7 @@ async function seedMistakes({ goal, userId }: SeedContext) {
 const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
   call: seedUnit,
   challenge: seedChallenge,
+  "copied-plan": seedSharedPlan,
   "course-match": seedCourseMatch,
   "failed-lesson": seedFirstSet,
   "failed-plan": seedFailedPlan,
@@ -252,10 +261,11 @@ const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
   "first-set": seedFirstSet,
   "focus-match": seedFocusQuestion,
   "focus-select-all": seedFocusQuestion,
-  "goal-limit": seedGoalLimit,
+  "goal-limit": seedSharedPlan,
   lost: seedChallenge,
   mistakes: seedMistakes,
   paused: seedPaused,
+  "private-plan": seedSharedPlan,
   understood: seedUnderstood,
   unit: seedUnit,
   uploads: seedUploads,

@@ -11,6 +11,7 @@ import { callContentWorkflow } from "../calls/call-content-workflow";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { placementItemsWorkflow } from "../goals/placement-items-workflow";
+import { prepareNewGoal } from "../goals/prepare-new-goal";
 import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
 import { replenishLevelTestChecksWorkflow } from "../language/replenish-level-test-checks";
 import {
@@ -117,6 +118,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
     case "prepareMockSupply":
       return startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
+    case "prepareGoal":
+      return prepareNewGoal({ delivery: followUp, goalId: followUp.input.goalId });
     case "prepareGoalLessons":
       await retryPlanConflicts(refreshPathStep, { goalId: followUp.input.goalId });
       return start(sessionPreparationWorkflow, [{ ...followUp.input, userId }]);

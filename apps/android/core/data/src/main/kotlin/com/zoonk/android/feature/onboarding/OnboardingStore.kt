@@ -383,10 +383,13 @@ class OnboardingStore(
         cache.keyed<String, PlanLink>(Audience.Viewer, setOf(DataDomain.Goals)) { session, planId -> api.planLink(session, planId) }
 
     /** A signed-in learner's own goal from a shared plan; the owner gets their own goal back. */
-    suspend fun startFromPlanLink(planId: String): WriteOutcome<String> =
+    suspend fun startFromPlanLink(
+        planId: String,
+        title: String? = null,
+    ): WriteOutcome<String> =
         write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             api
-                .createFromPlanLink(session, planId, PlanLinkStartInput(timeZone = TimeZone.getDefault().id))
+                .createFromPlanLink(session, planId, PlanLinkStartInput(timeZone = TimeZone.getDefault().id, title = title))
                 .id
                 .toString()
         }

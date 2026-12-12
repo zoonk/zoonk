@@ -173,7 +173,7 @@ export const planPaths = {
   "/plan-links/{planId}/goals": {
     post: {
       description:
-        "Starts a goal from a shared plan’s public outline. The owner receives their existing goal. For an exam, targetDate sets the exam date. A link without a public subject requires a title. The new goal’s preparation run is available on its onboarding view.",
+        "Starts a goal from a shared plan’s public outline. The owner receives their existing goal. Starting the same link again opens the learner’s active copy. For an exam, targetDate sets the exam date. A link without a public subject requires a title. The new goal’s preparation run is available on its onboarding view.",
       operationId: "createGoalFromPlanLink",
       requestBody: {
         content: {
@@ -188,7 +188,7 @@ export const planPaths = {
         ...planErrors,
         "200": {
           content: { "application/json": { schema: goalResponseSchema } },
-          description: "The owner's goal",
+          description: "The existing goal",
         },
         "201": {
           content: { "application/json": { schema: goalResponseSchema } },

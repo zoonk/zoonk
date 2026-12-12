@@ -206,6 +206,39 @@ describe("plan links", () => {
     const questions = await getPathOnboarding({ goalId });
 
     expect(questions.status === "ready" && questions.onboarding.steps).not.toContain("schedule");
+
+    expect(questions).toMatchObject({
+      onboarding: { generationId: null, planReadiness: { ready: false } },
+    });
+
+    await prisma.plan.update({ data: { setupTasks: [] }, where: { goalId } });
+
+    await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
+      onboarding: { generationId: null, planReadiness: { ready: true } },
+    });
+  });
+
+  it("keeps one copy and its preparation when two devices retry a lost start", async () => {
+    const [{ plan }, visitor] = await Promise.all([setup(), userFixture()]);
+    mockSession(visitor.id);
+    const start = () => startGoalFromPathLink({ input: { timeZone: "UTC" }, planId: plan.id });
+    const first = await start();
+
+    expect(first.status).toBe("created");
+
+    const goalId = first.status === "created" ? first.goal.id : "";
+
+    await expect(listOwed(visitor.id)).resolves.toContainEqual(
+      expect.objectContaining({ key: goalId, kind: "prepareGoal" }),
+    );
+
+    const retries = await Promise.all([start(), start()]);
+
+    for (const retry of retries) {
+      expect(retry).toMatchObject({ goal: { id: goalId } });
+    }
+
+    await expect(prisma.goal.count({ where: { userId: visitor.id } })).resolves.toBe(1);
   });
 
   it("copies practitioner lessons while letting the visitor choose their own audience", async () => {

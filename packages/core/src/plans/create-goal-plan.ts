@@ -94,7 +94,15 @@ async function planFromGraph({
   }
 
   const { goal } = context;
-  const isFirst = context.state.graph.skills.length === 0;
+
+  const isFirst =
+    linkedAudience === undefined
+      ? context.state.graph.skills.length === 0
+      : context.plan.inputsKey === null;
+
+  if (linkedAudience !== undefined && !isFirst) {
+    return null;
+  }
 
   const [target, skills] = await Promise.all([
     getExamTarget({

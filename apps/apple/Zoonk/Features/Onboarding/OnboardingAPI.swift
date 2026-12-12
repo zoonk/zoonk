@@ -860,11 +860,13 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func startFromPlanLink(id: String, token: String) async throws -> (goalID: String, isNew: Bool) {
+  func startFromPlanLink(id: String, title: String?, token: String) async throws -> (
+    goalID: String, isNew: Bool
+  ) {
     let output = try await clients.perform(token: token) { client in
       try await client.createGoalFromPlanLink(
         path: .init(planId: id),
-        body: .json(.init(value1: .init(timeZone: TimeZone.current.identifier))))
+        body: .json(.init(value1: .init(timeZone: TimeZone.current.identifier, title: title))))
     }
 
     switch output {

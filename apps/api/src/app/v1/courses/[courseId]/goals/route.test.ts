@@ -1,41 +1,55 @@
 import { goalContentWorkflow } from "@/workflows/goals/goal-content-workflow";
 import { researchWorkflow } from "@/workflows/research/research-workflow";
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
-import { startCoursePath } from "@zoonk/core/goals/start-course-goal";
+import { prisma } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { mockSession } from "../../../../../../../../packages/core/src/_test-utils/mock-session";
 import { POST as startFromCourse } from "./route";
 
-vi.mock("@zoonk/core/goals/start-course-goal", () => ({ startCoursePath: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
-vi.mock("@zoonk/core/goals/get-goal-generation-id", () => ({
-  getGoalGenerationId: vi.fn(async () => ({ generationId: null, status: "ready" })),
-}));
+async function startRequest(format: "core" | "exam", stored = false) {
+  const [user, course] = await Promise.all([
+    userFixture(),
+    courseFixture({ format, isPublished: true, visibility: "public" }),
+  ]);
 
-vi.mock("@zoonk/core/goals/record-goal-generation", () => ({ recordGoalGeneration: vi.fn() }));
+  if (stored) {
+    const blueprint = await examBlueprintFixture();
 
-const COURSE_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190b";
-const GOAL_ID = "019c9bd7-bf11-73cb-9cc8-fe371298190c";
+    await prisma.examSkillGraph.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        generatedAt: new Date(),
+        graph: {},
+        language: blueprint.language,
+        model: "test",
+        primaryCourseId: course.id,
+        promptVersion: "test",
+        runId: crypto.randomUUID(),
+      },
+    });
+  }
 
-function startRequest(input = {}) {
-  return startFromCourse(
-    new NextRequest(`http://localhost/v1/courses/${COURSE_ID}/goals`, {
-      body: JSON.stringify(input),
+  mockSession(user.id);
+
+  const response = await startFromCourse(
+    new NextRequest(`http://localhost/v1/courses/${course.id}/goals`, {
+      body: JSON.stringify({}),
       method: "POST",
     }),
-    { params: Promise.resolve({ courseId: COURSE_ID }) },
+    { params: Promise.resolve({ courseId: course.id }) },
   );
-}
 
-function createdGoal(
-  goal: Pick<GoalPathView, "examBlueprintId" | "kind"> &
-    Partial<Pick<GoalPathView, "primaryCourseId">>,
-) {
-  vi.mocked(startCoursePath).mockResolvedValue({
-    goal: { id: GOAL_ID, primaryCourseId: COURSE_ID, ...goal } as GoalPathView,
-    status: "created",
-  });
+  expect(response.status).toBe(201);
+
+  const goal = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
+
+  return goal.id;
 }
 
 describe("POST /v1/courses/{courseId}/goals", () => {
@@ -49,35 +63,29 @@ describe("POST /v1/courses/{courseId}/goals", () => {
   });
 
   it("reads the notice of an exam course nobody stored an exam for before writing its plan", async () => {
-    createdGoal({ examBlueprintId: null, kind: "exam" });
+    const goalId = await startRequest("exam");
 
-    const response = await startRequest();
-
-    expect(response.status).toBe(201);
-
-    expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId: GOAL_ID }], {
-      hook: { token: `research-goal:${GOAL_ID}` },
+    expect(start).toHaveBeenCalledWith(researchWorkflow, [{ goalId }], {
+      hook: { token: `research-goal:${goalId}` },
     });
 
     expect(start).toHaveBeenCalledWith(
       goalContentWorkflow,
-      [expect.objectContaining({ goalId: GOAL_ID, researchId: "wrun_research" })],
-      { hook: { token: `goal-content:${GOAL_ID}` } },
+      [expect.objectContaining({ goalId, researchId: "wrun_research" })],
+      { hook: { token: `goal-content:${goalId}` } },
     );
   });
 
   it.each([
-    ["an exam course with its stored exam", { examBlueprintId: GOAL_ID, kind: "exam" as const }],
-    ["a learn course", { examBlueprintId: null, kind: "learn" as const }],
-  ])("starts only the plan's run for %s", async (_label, goal) => {
-    createdGoal(goal);
-
-    await startRequest();
+    ["an exam course with its stored exam", "exam" as const],
+    ["a learn course", "core" as const],
+  ])("starts only the plan's run for %s", async (_label, format) => {
+    const goalId = await startRequest(format, format === "exam");
 
     expect(start).toHaveBeenCalledExactlyOnceWith(
       goalContentWorkflow,
-      [expect.objectContaining({ goalId: GOAL_ID, researchId: null })],
-      { hook: { token: `goal-content:${GOAL_ID}` } },
+      [expect.objectContaining({ goalId, researchId: null })],
+      { hook: { token: `goal-content:${goalId}` } },
     );
   });
 });

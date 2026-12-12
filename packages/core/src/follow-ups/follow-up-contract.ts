@@ -34,6 +34,12 @@ export const researchUploadAnswerSchema = z.object({
   sourceIds: z.array(uuidSchema()).min(1),
 });
 
+export const goalPreparationSchema = z.object({
+  goalId: uuidSchema(),
+  platform: z.enum(["android", "ios", "web"]).nullable(),
+  research: z.boolean(),
+});
+
 export const followUpSchema = z.discriminatedUnion("kind", [
   z.object({
     input: z.object({
@@ -110,6 +116,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("settleTestOutPlans"),
   }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("refreshPath") }),
+  z.object({ input: goalPreparationSchema, kind: z.literal("prepareGoal") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("researchGoal") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("prepareGoalWarmUp") }),
   z.object({

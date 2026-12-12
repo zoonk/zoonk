@@ -1,22 +1,14 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { startGoalGenerationOrReport, startGoalWork } from "@/lib/goal-content";
+import { startGoalWork } from "@/lib/goal-content";
 import { coursePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
-import { isResearchedCourseStart } from "@zoonk/core/goals/goal-research";
 import { startCoursePath } from "@zoonk/core/goals/start-course-goal";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
-
-async function startCourseGoalGeneration(goal: GoalPathView) {
-  await (isResearchedCourseStart(goal)
-    ? startGoalWork([goal])
-    : startGoalGenerationOrReport({ goal }));
-}
 
 async function startFromCourse(
   request: NextRequest,
@@ -31,9 +23,10 @@ async function startFromCourse(
 
   switch (result.status) {
     case "created":
-      await startCourseGoalGeneration(result.goal);
+      await startGoalWork([result.goal]);
       return NextResponse.json(result.goal, { status: CREATED });
     case "existing":
+      await startGoalWork([result.goal]);
       return NextResponse.json(result.goal);
     case "refused":
       return result.refusals[0] ? goalRefusedError(result.refusals[0].decision) : errors.internal();

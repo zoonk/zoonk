@@ -447,7 +447,9 @@ final class OnboardingStore {
       return resource
     }
 
-    let resource: Resource<Components.Schemas.PlanLink> = cache.resource(audience: .viewer) {
+    let resource: Resource<Components.Schemas.PlanLink> = cache.resource(
+      audience: .viewer, domains: [.goals]
+    ) {
       [api] session in
       try await api.planLink(id: id, token: session?.bearerToken)
     }
@@ -456,11 +458,11 @@ final class OnboardingStore {
     return resource
   }
 
-  func startFromPlanLink(id: String) async throws -> (goalID: String, isNew: Bool) {
+  func startFromPlanLink(id: String, title: String?) async throws -> (goalID: String, isNew: Bool) {
     try await ensureSession()
-    return try await cache.onboardingWrite(invalidating: [.goals, .learningProfile]) {
+    return try await cache.onboardingWrite(invalidating: [.goals, .learningProfile, .allowance]) {
       [api] identity in
-      try await api.startFromPlanLink(id: id, token: identity.bearerToken)
+      try await api.startFromPlanLink(id: id, title: title, token: identity.bearerToken)
     }
   }
 

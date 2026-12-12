@@ -19,7 +19,12 @@ import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { toIsoDate } from "../plans/path/plan-date";
 import { assertTargetDates, withPlannableDate } from "../plans/target-date-range";
 import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
-import { type CardPlace, type CourseGoalOrigin, createGoal } from "./_utils/create-goal-records";
+import {
+  type CardPlace,
+  type CourseGoalOrigin,
+  type LinkedPlanStart,
+  createGoal,
+} from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { type GoalReading } from "./goal-breadth";
 import {
@@ -30,7 +35,12 @@ import {
 } from "./goal-contract";
 import { type PathGoalCreateInput, pathGoalCreateInputSchema } from "./goal-path-contract";
 
-type CreateOrigin = { courseStart?: CourseGoalOrigin; keptReading?: GoalReading };
+type CreateOrigin = {
+  linkedPlan?: LinkedPlanStart;
+  courseStart?: CourseGoalOrigin;
+  keptReading?: GoalReading;
+};
+
 type SharedCreateInput = GoalCreateInput;
 
 export type GoalRefusal = { decision: RefusedUsage; index: number };
@@ -152,13 +162,12 @@ type CreatedGoals = {
 
 export type PathGoalCreateResult = GoalCreateResult<GoalPathView>;
 
+export function createPathGoals(requested: PathGoalCreateInput): Promise<PathGoalCreateResult>;
 export function createPathGoals(
   requested: PathGoalCreateInput,
-  origin?: { courseStart?: never; keptReading: GoalReading },
-): Promise<PathGoalCreateResult>;
-export function createPathGoals(
-  requested: PathGoalCreateInput,
-  origin: { courseStart: CourseGoalOrigin; keptReading?: never },
+  origin:
+    | { courseStart: CourseGoalOrigin }
+    | { linkedPlan: LinkedPlanStart; keptReading: GoalReading },
 ): Promise<PathGoalCreateResult | { goalId: string; status: "existing" }>;
 export async function createPathGoals(requested: PathGoalCreateInput, origin: CreateOrigin = {}) {
   const viewer = await getEntitlementViewer();
@@ -180,7 +189,7 @@ export async function createPathGoals(requested: PathGoalCreateInput, origin: Cr
 
 async function saveGoals({
   input,
-  origin: { courseStart, keptReading },
+  origin: { courseStart, keptReading, linkedPlan },
   viewer,
 }: {
   input: SharedCreateInput;
@@ -213,6 +222,7 @@ async function saveGoals({
         id,
         input,
         keptReading,
+        linkedPlan,
         select: draft.kind === "explain" ? state.ids.length === 0 : !state.createdStudy,
         sentSourceIds: index === 0 ? input.sourceIds : undefined,
         testedLanguage:
@@ -222,7 +232,7 @@ async function saveGoals({
       });
 
       if (decision.status === "existing") {
-        return courseStart
+        return courseStart || linkedPlan
           ? { ...state, existingId: decision.goalId }
           : {
               ...state,
@@ -249,6 +259,10 @@ async function saveGoals({
   );
 
   if (results.existingId) {
+    if (linkedPlan) {
+      revalidateCacheTags([getGoalsCacheTag(userId), getLearningProfileCacheTag(userId)]);
+    }
+
     return { goalId: results.existingId, status: "existing" };
   }
 

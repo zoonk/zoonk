@@ -12,7 +12,7 @@ async function readPlanLink(_request: Request, context: RouteContext<"/v1/plan-l
 
   return result.status === "ready"
     ? NextResponse.json(
-        { outline: result.outline, owner: result.owner },
+        { copyGoalId: result.copyGoalId, outline: result.outline, owner: result.owner },
         { headers: { "X-Robots-Tag": "noindex" } },
       )
     : errors.notFound();

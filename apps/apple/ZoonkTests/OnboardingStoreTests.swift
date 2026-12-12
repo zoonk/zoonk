@@ -8,6 +8,55 @@ import XCTest
 
 @MainActor
 final class OnboardingStoreTests: XCTestCase {
+  func testSharedPlanRefusalsReachTheRemedyForTheirOwnLimit() async throws {
+    let cases: [(HTTPResponse.Status, String, GoalLimitReason?)] = [
+      (.forbidden, #"{"code":"SIGN_UP_REQUIRED","message":"Sign up"}"#, .signUpRequired),
+      (.tooManyRequests, #"{"code":"SLOW_DOWN","message":"Wait"}"#, .slowDown),
+      (
+        .tooManyRequests,
+        #"{"code":"GOAL_LIMIT_REACHED","message":"Limit","details":{"tier":"guest","period":"total","resource":"goal"}}"#,
+        .guest
+      ),
+      (
+        .tooManyRequests,
+        #"{"code":"GOAL_LIMIT_REACHED","message":"Limit","details":{"tier":"free","period":"total","resource":"activeGoals"}}"#,
+        .activeGoals
+      ),
+      (
+        .tooManyRequests,
+        #"{"code":"GOAL_LIMIT_REACHED","message":"Limit","details":{"tier":"plus","period":"day","resource":"goal"}}"#,
+        .dailyGoals
+      ),
+      (
+        .tooManyRequests,
+        #"{"code":"GOAL_LIMIT_REACHED","message":"Limit","details":{"tier":"free","period":"rolling30Days","resource":"goal"}}"#,
+        .monthlyGoals(.usedUp(tier: .free, availableAt: nil))
+      ),
+      (.internalServerError, #"{"code":"INTERNAL","message":"Failed"}"#, nil),
+    ]
+    for (status, payload, reason) in cases {
+      let store = makeStore(
+        transport: LinkResponse(status: status, json: #"{"error":\#(payload)}"#))
+      do {
+        _ = try await store.startFromPlanLink(id: Self.goalID, title: nil)
+        XCTFail("A refused copy opened a plan")
+      } catch {
+        let failure = GoalError.creating(error)
+        XCTAssertEqual(failure.limit, reason, payload)
+        XCTAssertEqual(failure.needsAccount, reason == .guest || reason == .signUpRequired)
+      }
+    }
+  }
+
+  func testRetryingASharedPlanFollowsTheExistingGoal() async throws {
+    for status in [HTTPResponse.Status.created, .ok] {
+      let store = makeStore(transport: LinkResponse(status: status, json: createdGoal))
+      let result = try await store.startFromPlanLink(id: Self.goalID, title: "Markets")
+      XCTAssertEqual(result.goalID, "00000000-0000-0000-0000-000000000001")
+      XCTAssertEqual(result.isNew, status == .created)
+    }
+  }
+
   func testTheRevealShowsTheAudienceChangeBeforeTheNewPlanIsReady() throws {
     var onboarding = try view(status: "ready")
     onboarding.goal.audience = try PracticeJSON.recode(
@@ -438,6 +487,20 @@ final class OnboardingStoreTests: XCTestCase {
         #"""
         {"profile":{"memoryEnabled":true,"questions":[]},"bookedExam":false,"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":null,"followUps":[],"generationId":"follower-run","goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"libraryCourse":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":[],"timeChoices":[],"warmUp":{"id":"shared-deck","status":"\#(status)"}}
         """#.utf8))
+  }
+}
+
+private struct LinkResponse: ClientTransport {
+  let status: HTTPResponse.Status
+  let json: String
+
+  func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws
+    -> (HTTPResponse, HTTPBody?)
+  {
+    XCTAssertEqual(operationID, "createGoalFromPlanLink")
+    return (
+      HTTPResponse(status: status, headerFields: [.contentType: "application/json"]), HTTPBody(json)
+    )
   }
 }
 

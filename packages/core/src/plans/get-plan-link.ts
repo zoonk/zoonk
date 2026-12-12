@@ -1,4 +1,5 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag } from "../cache/tags";
@@ -34,13 +35,24 @@ async function readLink(planId: string) {
 
   cacheTag(getGoalsCacheTag(plan.goal.userId));
 
-  const [size, graph, subject] = await Promise.all([
+  if (session) {
+    cacheTag(getGoalsCacheTag(session.user.id));
+  }
+
+  const [size, graph, subject, copy] = await Promise.all([
     getLinkedCourseSize(plan.goal),
     keepPublicGraph(parsePlanGraph(plan.graph)),
     getLinkSubject(plan.goal),
+    session && !isOwner
+      ? prisma.goal.findFirst({
+          select: { id: true },
+          where: { sourcePlanId: planId, status: "active", userId: session.user.id },
+        })
+      : null,
   ]);
 
   return {
+    copyGoalId: copy?.id,
     outline: {
       estimatedMinutes: size?.estimatedMinutes ?? null,
       goalKind: plan.goal.kind,
@@ -63,7 +75,12 @@ async function readLink(planId: string) {
 export async function getPathLink(
   planId: string,
 ): Promise<
-  | { outline: PathLinkOutline; owner: { goalId: string } | null; status: "ready" }
+  | {
+      copyGoalId?: string;
+      outline: PathLinkOutline;
+      owner: { goalId: string } | null;
+      status: "ready";
+    }
   | { status: "notFound" }
 > {
   "use cache: private";

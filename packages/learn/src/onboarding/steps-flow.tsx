@@ -249,7 +249,11 @@ export function StepsFlow({
       >
         {/* Placement follows the run itself, so only the questions say it stopped. */}
         <PlanStartNoticeProvider
-          run={showDots && state.current !== "placement" ? generation : null}
+          run={
+            showDots && state.current !== "placement" && !shown.view.planReadiness.ready
+              ? generation
+              : null
+          }
         >
           {isWaitingForAnswers(state) ? (
             <AnswersWait failed={state.queue.failed} onRetry={queue.retry} />

@@ -720,6 +720,7 @@ msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, one {# question left} other {# questions left}}"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 #: src/components/public/course-start-failure.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
@@ -2433,6 +2434,12 @@ msgstr "Subscribe"
 msgctxt "2JMqAA"
 msgid "Make room"
 msgstr "Make room"
+
+#. [item-name] A learning goal's name, not a person's name
+#: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
+msgctxt "goalDisplayName"
+msgid "Name"
+msgstr "Name"
 
 #: src/app/[lang]/privacy/page.tsx
 msgctxt "afKQHy"

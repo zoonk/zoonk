@@ -33,14 +33,14 @@ extension PlanAllowance {
   /// Said before the learner types, checked in core's order; creating a goal checks it again.
   var goalStartLimit: GoalLimitReason? {
     let reached: (period: String, resource: String, availableAt: Date?)? =
-      if activeGoals.isReached {
+      if newGoalsMonthly.isReached {
+        ("rolling30Days", "goal", newGoalsMonthly.availableAt)
+      } else if activeGoals.isReached {
         ("total", "activeGoals", nil)
       } else if newGoalsTotal.isReached {
         ("total", "goal", nil)
       } else if newGoalsToday.isReached {
         ("day", "goal", nil)
-      } else if newGoalsMonthly.isReached {
-        ("rolling30Days", "goal", newGoalsMonthly.availableAt)
       } else {
         nil
       }

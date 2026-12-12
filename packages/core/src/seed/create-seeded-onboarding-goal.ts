@@ -51,6 +51,7 @@ export async function createSeededOnboardingGoal({
       },
       id,
       input: { timeZone: source.timezone ?? undefined },
+      seed: true,
       testedLanguage: null,
       userId,
     });

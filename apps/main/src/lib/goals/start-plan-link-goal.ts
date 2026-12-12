@@ -5,17 +5,14 @@ import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { z } from "zod";
 import { toGoalStartFailure } from "./goal-limit-reason";
 
-const CREATED = 201;
-
 const goalSchema = z.object({ id: z.string() });
 
 type PlanLinkStart =
-  | { goalId: string; status: "created" }
-  | { goalId: string; status: "owner" }
+  | { goalId: string; status: "started" }
   | ({ status: "limitReached" } & GoalLimit)
   | { status: "failed" };
 
-/** The API starts a new goal's run before it answers. */
+/** A successful retry and a first start both open the goal the server returned. */
 export async function startPlanLinkGoal({
   input,
   planId,
@@ -38,7 +35,5 @@ export async function startPlanLinkGoal({
     return { status: "failed" };
   }
 
-  return response.status === CREATED
-    ? { goalId: goal.id, status: "created" }
-    : { goalId: goal.id, status: "owner" };
+  return { goalId: goal.id, status: "started" };
 }

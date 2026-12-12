@@ -41,11 +41,6 @@ import java.util.UUID
  * Main's `SharedPlanAtLimit`: a learner whose goals fill every slot sees them, and this plan as the dashed one that doesn't
  * fit. Make room pauses one of them; the page then reads the allowance again and offers the plan's own start.
  */
-internal class PlanLinkRoom(
-    val goals: List<LearnerSummaryGoal>,
-    val pause: suspend (UUID) -> Boolean,
-)
-
 @Composable
 internal fun GoalSlots(
     goals: List<LearnerSummaryGoal>,

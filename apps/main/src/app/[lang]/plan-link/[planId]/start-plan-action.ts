@@ -15,6 +15,7 @@ export async function startPlanAction(
 ): Promise<StartPlanState> {
   const input = pathLinkStartInputSchema.safeParse({
     timeZone: formData.get("timeZone") || undefined,
+    title: formData.get("title") || undefined,
   });
 
   if (!input.success || !isUuid(planId)) {

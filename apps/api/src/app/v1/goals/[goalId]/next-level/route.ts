@@ -1,6 +1,6 @@
 import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { resumeGoalWork, startGoalWork } from "@/lib/goal-content";
+import { startGoalWork } from "@/lib/goal-content";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { continueGoalAtNextLevel } from "@zoonk/core/goals/continue-goal-at-next-level";
@@ -40,9 +40,7 @@ async function postNextLevel(
   const goal = { ...result.goal, examDate: null };
   const isNew = result.status === "created";
 
-  const { generations, research } = await (isNew
-    ? startGoalWork([result.goal])
-    : resumeGoalWork(result.goal));
+  const { generations, research } = await startGoalWork([result.goal], { resume: !isNew });
 
   return NextResponse.json(
     { generations, goal, research },

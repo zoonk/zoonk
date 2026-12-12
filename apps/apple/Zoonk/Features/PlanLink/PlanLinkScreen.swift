@@ -9,6 +9,7 @@ struct PlanLinkScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
   @Environment(SettingsStore.self) private var settings
+  @State private var name = ""
   @State private var makesRoom = false
   @State private var isStarting = false
   @State private var error: GoalError?
@@ -84,7 +85,7 @@ struct PlanLinkScreen: View {
   /// pause.
   private var heldGoals: [LearnerGoal]? {
     guard let allowance = settings.allowance.value, allowance.tier != .guest,
-      allowance.activeGoals.isReached
+      allowance.goalStartLimit == .activeGoals
     else {
       return nil
     }
@@ -94,7 +95,7 @@ struct PlanLinkScreen: View {
 
   @ViewBuilder
   private func plan(_ link: Components.Schemas.PlanLink) -> some View {
-    if let heldGoals {
+    if link.copyGoalId == nil, let heldGoals {
       planAtLimit(link, goals: heldGoals)
     } else {
       planToStart(link)
@@ -183,6 +184,7 @@ struct PlanLinkScreen: View {
 
   private func planToStart(_ link: Components.Schemas.PlanLink) -> some View {
     let outline = link.outline
+    let needsName = outline.subject == nil && link.copyGoalId == nil
 
     return ZoonkList {
       Section {
@@ -194,7 +196,15 @@ struct PlanLinkScreen: View {
             GateWords(title: gate.title, line: gate.line)
               .announcesAlert(gate.said)
               .listRowSeparator(.hidden)
-          } else {
+          } else if link.copyGoalId == nil && error?.needsAccount != true {
+            if needsName {
+              FittedTextInput(text: $name, limit: 120) { text, selection in
+                TextField(text: text, selection: selection) {
+                  Text(
+                    "Name", tableName: "Plan", comment: "[item-name] Field holding the goal's name")
+                }
+              }
+            }
             Text(
               "You get your own plan for the same goal. It starts from what you already know.",
               tableName: "PlanLink"
@@ -220,11 +230,21 @@ struct PlanLinkScreen: View {
         } else if error?.needsAccount == true {
           CreateAccountButton()
         } else {
-          BusyButton(isBusy: isStarting, action: start) {
-            Text(
-              "Start my own plan", tableName: "PlanLink",
-              comment: "Starts the learner's own plan from a shared one")
+          BusyButton(
+            isBusy: isStarting,
+            action: { start(copyID: link.copyGoalId, title: needsName ? name : nil) }
+          ) {
+            if link.copyGoalId != nil {
+              Text(
+                "See plan", tableName: "Onboarding",
+                comment: "Opens the Plan, whose menu pauses a goal and keeps its progress")
+            } else {
+              Text(
+                "Start my own plan", tableName: "PlanLink",
+                comment: "Starts the learner's own plan from a shared one")
+            }
           }
+          .disabled(needsName && name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
           .buttonStyle(.mainAction)
           .keyboardShortcut(.defaultAction)
         }
@@ -258,7 +278,7 @@ struct PlanLinkScreen: View {
     }
   }
 
-  private func start() {
+  private func start(copyID: String?, title: String?) {
     guard !isStarting else {
       return
     }
@@ -270,7 +290,19 @@ struct PlanLinkScreen: View {
       defer { isStarting = false }
 
       do {
-        let started = try await onboarding.startFromPlanLink(id: planId)
+        if let copyID {
+          switch await learner.switchGoal(to: copyID) {
+          case .done:
+            try Task.checkCancellation()
+            router.showRoot(of: .plan)
+          case .failed: throw APIError.unavailable
+          case .obsolete: break
+          }
+          return
+        }
+
+        let started = try await onboarding.startFromPlanLink(id: planId, title: title)
+        try Task.checkCancellation()
 
         if started.isNew {
           goalID = started.goalID

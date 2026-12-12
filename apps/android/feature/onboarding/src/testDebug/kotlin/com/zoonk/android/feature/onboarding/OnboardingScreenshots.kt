@@ -80,8 +80,8 @@ import com.zoonk.android.feature.placementtest.PlacementSetupEnd
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.learnerSummary
-import com.zoonk.android.feature.planlink.PlanLinkRoom
 import com.zoonk.android.feature.planlink.PlanLinkScreen
+import com.zoonk.android.feature.planlink.PlanLinkViewModel
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
 import com.zoonk.android.feature.session.FakeGoalStopApi
@@ -1364,7 +1364,7 @@ class OnboardingScreenshots {
                 },
                 "setup-buddy" to { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("buddy", "plan")) } }) },
                 "plan-link" to { PlanLink(FakeOnboardingApi()) },
-                "plan-link-at-limit" to { PlanLink(FakeOnboardingApi(), room = PlanLinkRoom(heldGoals()) { true }) },
+                "plan-link-at-limit" to { PlanLink(FakeOnboardingApi(), room = heldGoals()) },
                 "course-start" to { CourseStart(AppRoute.CourseStart(COURSE)) },
                 "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE)) },
                 "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
@@ -1438,14 +1438,16 @@ class OnboardingScreenshots {
         @Composable
         private fun PlanLink(
             api: FakeOnboardingApi,
-            room: PlanLinkRoom? = null,
+            room: List<LearnerSummaryGoal>? = null,
         ) {
+            val store = rememberStore(api)
             PlanLinkScreen(
                 AppRoute.PlanLink("3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f"),
-                rememberStore(api),
+                store,
                 signedIn = true,
                 rememberAppNavigator(),
                 room = room,
+                vm = remember { PlanLinkViewModel(store, { true }, { true }) },
             )
         }
 
