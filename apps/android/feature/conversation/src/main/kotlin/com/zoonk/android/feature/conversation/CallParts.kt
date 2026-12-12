@@ -45,11 +45,11 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.ui.components.HeldSlot
@@ -156,7 +156,7 @@ internal fun CallFrame(
 
 @Composable
 internal fun CallTitle(text: String) {
-    Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    LessonTitle(text)
 }
 
 /** Whether the bar is as wide as main's `lg` for a task, off a book's page, where its main action keeps its own width. */

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
@@ -15,11 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
@@ -142,23 +139,12 @@ fun PageScaffold(
                                 windowInsets = insets,
                             )
                         } else {
-                            val fold = screenSplit(maxWidth, span)
-                            CenterAlignedTopAppBar(
-                                title = { if (fold == null) middle() },
+                            CenteredTopBar(
+                                foldStart = screenSplit(maxWidth, span)?.start,
                                 modifier = Modifier.pageBar(focus),
-                                navigationIcon = {
-                                    if (fold == null) {
-                                        back()
-                                    } else {
-                                        // Material's bar starts its navigation slot [BAR_INSET] in, so the spacer is that much wider to center the middle on the page.
-                                        Row(Modifier.width(fold.start - BAR_INSET), verticalAlignment = Alignment.CenterVertically) {
-                                            back()
-                                            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { middle() }
-                                            Spacer(Modifier.width(BACK_WIDTH + BAR_INSET))
-                                        }
-                                    }
-                                },
-                                actions = { PageBarActions(actions) },
+                                navigationIcon = { Box(Modifier.offset(x = BAR_INSET)) { back() } },
+                                title = middle,
+                                actions = actions,
                                 windowInsets = insets,
                             )
                         }
@@ -223,9 +209,8 @@ private val BACK_INK_START = 4.dp + (48.dp - 24.dp) / 2 + 4.dp
 /** `ic_close` leaves 5dp blank before its ink. */
 private val CLOSE_INK_START = 4.dp + (48.dp - 24.dp) / 2 + 5.dp
 
-/** Where Material's bar starts its navigation slot, and the back button's width there. */
+/** Where Material's bar starts its navigation slot. */
 private val BAR_INSET = 4.dp
-private val BACK_WIDTH = 48.dp
 
 /** Where Material's bar puts a bare icon button's glyph: its actions end 4dp from the window, the button 12dp past its glyph. */
 private val BAR_GLYPH_END = 4.dp + ICON_BUTTON_BLANK

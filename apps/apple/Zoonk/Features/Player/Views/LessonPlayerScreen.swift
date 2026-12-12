@@ -169,7 +169,7 @@ private struct LessonPlayerContent: View {
                 store.state?.progress ?? 0, format: .percent.precision(.fractionLength(0))))
           }
         )
-        .taskTitle(title, isShown: !endShowsTitle && !isInStory)
+        .taskTitle(title, isShown: !endShowsTitle && !isInStory, reservesActions: true)
         .taskClose { closeButton }
         .toolbar {
           if showsUnsavedAnswers {

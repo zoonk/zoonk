@@ -59,7 +59,7 @@ const OPTIONAL = z
     target: z.string(),
     text: z.string(),
     textBox: z.enum(["capitals", "ideographic face"]),
-    textRole: z.enum(["button", "facts", "label", "title"]),
+    textRole: z.enum(["button", "facts", "label", "task-title", "title"]),
     texts: z.union([z.int().nonnegative(), NOT_MEASURED]),
     type: z.string(),
     variant: z.string(),

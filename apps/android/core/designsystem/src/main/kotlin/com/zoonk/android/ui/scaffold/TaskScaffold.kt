@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,11 +19,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -43,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -50,12 +48,14 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.FeedbackTone
+import com.zoonk.android.ui.components.ICON_BUTTON_BLANK
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.TASK_COLUMN_WIDTH
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WithStatusAction
 import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.layoutTarget
 import com.zoonk.android.ui.theme.TextStartsOnLayoutStart
 
 /** What leaving a task asks first when it would leave unsent work behind, in the screen's own words. */
@@ -92,55 +92,85 @@ private fun TaskTopBar(
     onClose: () -> Unit,
     closeLabel: String?,
     focus: TitleTarget,
+    reserveActions: Boolean,
 ) {
     var span by remember { mutableStateOf<PageSpan?>(null) }
 
     BoxWithConstraints(Modifier.onPageSpan { span = it }) {
-        val fold = screenSplit(maxWidth, span)
-
-        CenterAlignedTopAppBar(
-            colors = TopAppBarDefaults.topAppBarColors(actionIconContentColor = MaterialTheme.colorScheme.onSurface),
-            title = { if (fold == null) Box(Modifier.titleTarget(focus)) { ProvideTextStyle(TASK_TITLE) { title() } } },
+        CenteredTopBar(
+            foldStart = screenSplit(maxWidth, span)?.start,
+            reserveActions = reserveActions,
             navigationIcon = {
-                if (fold == null) {
-                    CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = closePull()))
-                } else {
-                    // Material's bar starts its navigation slot [BAR_INSET] in, so the spacer is that much wider to center the title on the page.
-                    Row(Modifier.width(fold.start - BAR_INSET), verticalAlignment = Alignment.CenterVertically) {
-                        CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = closePull()))
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            Box(Modifier.titleTarget(focus)) { ProvideTextStyle(TASK_TITLE) { title() } }
-                        }
-                        Spacer(Modifier.width(CLOSE_WIDTH + BAR_INSET))
-                    }
+                CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = pageMargin() - ICON_BUTTON_BLANK - 5.dp))
+            },
+            title = {
+                Box(Modifier.titleTarget(focus)) {
+                    ProvideTextStyle(MaterialTheme.typography.titleSmall) { title() }
                 }
             },
-            actions = {
-                Row(
-                    Modifier.offset(x = 4.dp + com.zoonk.android.ui.components.ICON_BUTTON_BLANK - pageMargin()),
-                    content = actions,
-                )
-            },
+            actions = actions,
         )
     }
 }
 
-/** Main's task title (`text-label`), in every pose: a screen's plain text doesn't take Material's larger bar title. */
-private val TASK_TITLE
-    @Composable get() = MaterialTheme.typography.titleSmall
-
-/** Where Material's bar starts its navigation slot. */
-private val BAR_INSET = 4.dp
-
-/** Material's icon button, which the way out is: the space that keeps the title centered over its page. */
-private val CLOSE_WIDTH = 48.dp
-
-/**
- * The ✕ lines up by its ink with the task column's edge (main's `edge="start"`): Material's bar insets its
- * navigation icon 4dp, the button centers the 24dp glyph in its width, and `ic_close` leaves 5dp blank before its ink.
- */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun closePull() = pageMargin() - (BAR_INSET + (CLOSE_WIDTH - 24.dp) / 2 + 5.dp)
+internal fun CenteredTopBar(
+    foldStart: Dp?,
+    navigationIcon: @Composable () -> Unit,
+    title: @Composable () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
+    reserveActions: Boolean = false,
+) {
+    val margin = pageMargin()
+    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
+        Layout(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(windowInsets)
+                    .heightIn(min = TopAppBarDefaults.TopAppBarExpandedHeight),
+            content = {
+                Box { navigationIcon() }
+                Box(Modifier.layoutTarget("task-title")) { title() }
+                Row(Modifier.offset(x = ICON_BUTTON_BLANK - margin), content = actions)
+            },
+        ) { (closeSlot, titleSlot, actionSlot), constraints ->
+            val width = constraints.maxWidth
+            val page = foldStart?.roundToPx() ?: width
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val close = closeSlot.measure(loose)
+            val end = actionSlot.measure(loose.copy(maxWidth = width - close.width))
+            val gap = 8.dp.roundToPx()
+            // Hold the bookmark and menu's room while a lesson opens. Across a fold they're on the other page.
+            val side =
+                when {
+                    foldStart != null -> close.width
+                    reserveActions -> maxOf(end.width, 2 * close.width)
+                    else -> maxOf(end.width, close.width)
+                }
+            val middle = page - 2 * (side + gap)
+            val below = middle < (160.dp * fontScale).roundToPx()
+            val label =
+                titleSlot.measure(
+                    loose.copy(maxWidth = if (below) (page - 2 * margin.roundToPx()).coerceAtLeast(0) else middle),
+                )
+            val controls = maxOf(close.height, end.height)
+            val stack = below && label.height > 0
+            val height = if (stack) controls + label.height + gap else maxOf(controls, label.height)
+            val barHeight = (height + 2 * gap).coerceIn(constraints.minHeight, constraints.maxHeight)
+            layout(width, barHeight) {
+                val top = (barHeight - height) / 2
+                val line = if (stack) controls else height
+                close.placeRelative(0, top + (line - close.height) / 2)
+                end.placeRelative(width - end.width, top + (line - end.height) / 2)
+                label.placeRelative((page - label.width) / 2, if (stack) top + controls + gap else top + (height - label.height) / 2)
+            }
+        }
+    }
+}
 
 /** In a [TaskScaffold]'s slots, whether its aside shows beside the task; where it doesn't, the screen shows that content its own way. */
 @Composable
@@ -174,6 +204,8 @@ fun TaskScaffold(
     note: (@Composable () -> Unit)? = null,
     aside: TaskAside? = null,
     lonePage: Boolean = false,
+    /** Hold two action slots while the lesson is opening. */
+    reserveActions: Boolean = false,
     barBand: (@Composable () -> Unit)? = null,
     barTone: FeedbackTone? = null,
     barArrives: Boolean = false,
@@ -189,7 +221,11 @@ fun TaskScaffold(
     val frame: @Composable (snackbars: Boolean) -> Unit = { snackbars ->
         WithStatusAction(enabled = bottomBar == null) { retry ->
             Scaffold(
-                topBar = { Box(Modifier.pageBar(focus)) { TaskTopBar(title, actions, onClose = leave, closeLabel, focus.bar) } },
+                topBar = {
+                    Box(
+                        Modifier.pageBar(focus),
+                    ) { TaskTopBar(title, actions, onClose = leave, closeLabel, focus.bar, reserveActions) }
+                },
                 bottomBar = {
                     // A verdict drawn in the page ([BottomBarBand]) still gets a bar when the task has no buttons left.
                     val bandOnly = LocalBarBandSlot.current?.band != null

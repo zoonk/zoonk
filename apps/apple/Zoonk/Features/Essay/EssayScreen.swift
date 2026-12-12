@@ -168,7 +168,7 @@ private struct EssayContent: View {
           ? .task(blockID: essay.blockId) : nil,
         beforeSkip: { await writer.flush() }
       )
-      .navigationTitle(WritingLabels.header(essay.writing.unit))
+      .taskTitle(Text(WritingLabels.header(essay.writing.unit)))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) {

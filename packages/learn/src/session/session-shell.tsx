@@ -8,7 +8,7 @@ import {
   TaskHeaderSide,
   TaskHeaderTitle,
 } from "../_components/task-header";
-import { TaskBody } from "../_components/task-layout";
+import { TASK_HEADER_MIDDLE_CLASS, TaskBody } from "../_components/task-layout";
 import { SessionFrame } from "./session-frame";
 
 /** The session's frame while what's next loads: what it holds depends on the learner's set. */
@@ -22,7 +22,9 @@ export function SessionShell({ exitHref }: { exitHref: string }) {
           <TaskHeaderSide align="start">
             <TaskClose href={exitHref} />
           </TaskHeaderSide>
-          <TaskHeaderTitle title={t("Today")} />
+          <div className={TASK_HEADER_MIDDLE_CLASS}>
+            <TaskHeaderTitle title={t("Today")} />
+          </div>
           <TaskHeaderSide align="end" />
         </TaskHeaderBar>
       </TaskHeader>

@@ -36,8 +36,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -55,6 +53,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunColumn
 import com.zoonk.android.feature.practice.RunLoadFailed
@@ -275,7 +274,7 @@ private fun WritingStart(
             TrackShown(AnalyticsEvent.WritingPromptWaitViewed(shown.generationId, AnalyticsEvent.WritingSurface.Practice))
             TaskScaffold(
                 onClose = navigator::closeTask,
-                title = { BarTitle(stringResource(if (exercise) R.string.essay_writing_practice else R.string.essay_written_answer)) },
+                title = { LessonTitle(stringResource(if (exercise) R.string.essay_writing_practice else R.string.essay_written_answer)) },
                 actions = { TaskBlockMenu(skip) },
             ) { padding ->
                 RunColumn(Modifier.padding(padding)) {
@@ -314,7 +313,7 @@ internal fun WritingAvailable(
 ) {
     RunPage(
         onClose = onClose,
-        title = { BarTitle(header) },
+        title = { LessonTitle(header) },
         headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
@@ -357,7 +356,7 @@ internal fun WritingSignUp(
     // The same page a failed question gets, as the web's: the title says what's needed, the bar's one action gives it.
     RunPage(
         onClose = onClose,
-        title = { BarTitle(header) },
+        title = { LessonTitle(header) },
         headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
@@ -383,7 +382,7 @@ internal fun WritingFailed(
 ) {
     RunPage(
         onClose = onClose,
-        title = { BarTitle(header) },
+        title = { LessonTitle(header) },
         headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
@@ -421,7 +420,7 @@ internal fun WritingRemoved(
 ) {
     RunPage(
         onClose = onClose,
-        title = { BarTitle(header) },
+        title = { LessonTitle(header) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
@@ -516,11 +515,6 @@ private fun EssayLoaded(
 }
 
 @Composable
-private fun BarTitle(title: String) {
-    Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleSmall)
-}
-
-@Composable
 internal fun WritingQuestionScreen(
     essay: Essay,
     ui: EssayUi,
@@ -531,7 +525,7 @@ internal fun WritingQuestionScreen(
     TaskScaffold(
         onClose = navigator::closeTask,
         actions = { TaskBlockMenu(blockSkip) },
-        title = { BarTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(writingLabel(essay.writing)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
@@ -587,7 +581,7 @@ internal fun WriteScreen(
 
     TaskScaffold(
         onClose = close,
-        title = { BarTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(writingLabel(essay.writing)) },
         actions = {
             if (!taskAsideBeside()) {
                 TextButton(onClick = { questionOpen = true }) { Text(stringResource(R.string.essay_question)) }
@@ -794,7 +788,7 @@ internal fun WritingResultScreen(
 
     TaskScaffold(
         onClose = navigator::closeTask,
-        title = { BarTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(writingLabel(essay.writing)) },
         bottomBar = {
             TaskActionBar {
                 if (ui.unsent != null && !ui.closed) {
@@ -929,7 +923,7 @@ private fun SkippedEssay(
 ) {
     RunPage(
         onClose = navigator::closeTask,
-        title = { BarTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(writingLabel(essay.writing)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
@@ -967,7 +961,7 @@ fun WritingAnswerScreen(
         is LoadState.Loaded -> {
             val answer = read.value
             val grade = remember(answer.grade) { answer.grade.toGrade() }
-            RunPage(onClose = navigator::closeTask, title = { BarTitle(answer.writing.title) }) {
+            RunPage(onClose = navigator::closeTask, title = { LessonTitle(answer.writing.title) }) {
                 if (grade != null) WritingResultView(grade, answer.writing, answer.text)
             }
         }

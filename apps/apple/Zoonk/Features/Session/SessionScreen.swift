@@ -28,8 +28,7 @@ struct SessionScreen: View {
       } else {
         NavigationStack {
           SessionContent()
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .taskTitle(Text(title), isShown: !title.isEmpty)
             .toolbar {
               ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) {

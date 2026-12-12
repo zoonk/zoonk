@@ -3,14 +3,8 @@
 import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import { estimateWritingLines } from "@zoonk/core/exams/essays/writing-lines";
 import { useExtracted, useFormatter } from "next-intl";
-import {
-  LabeledStepTitle,
-  StepCard,
-  StepDetail,
-  StepHeader,
-  StepRow,
-  StepRows,
-} from "../_components/step-card";
+import { Eyebrow } from "../_components/eyebrow";
+import { StepCard, StepDetail, StepHeader, StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
 import { getMinimumPoints, getMinimumShare } from "./minimum-points";
 import { MinimumLegend, PointsMeter, PointsReadout } from "./points-readout";
@@ -66,7 +60,8 @@ function ScoreHeader({ children }: { children: React.ReactNode }) {
 
   return (
     <StepHeader>
-      <LabeledStepTitle label={t("Your answer")}>{children}</LabeledStepTitle>
+      <Eyebrow>{t("Your answer")}</Eyebrow>
+      <div className="text-title">{children}</div>
       <StepDetail className="text-sm">{t("Estimated score")}</StepDetail>
     </StepHeader>
   );

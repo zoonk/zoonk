@@ -1,17 +1,13 @@
 import SwiftUI
 
 extension View {
-  /// A task's title in its bar, on the screen's middle whatever the bar holds beside it, as the
-  /// system's own title is, with `maximumLines` choosing how much room a long title takes. Like the
-  /// system's, a title that doesn't fit on one line on the middle moves off
-  /// it, up to the whole room between the bar's buttons, so it wraps or shortens only when that
-  /// room is too narrow too. The system still has it as the screen's title (VoiceOver, the window,
-  /// Back's menu), and a vertical bar (iPhone Duo) has no room for it. A screen that shows the same
-  /// title large in its body keeps it out of the bar (`isShown` false) and only names the screen.
+  /// A task's two-line title. The system keeps its name for VoiceOver and Back even when the
+  /// body already shows it or the toolbar runs vertically. A lesson holds room for its actions
+  /// while waiting, so its title stays put when the bookmark and menu arrive.
   @ViewBuilder
-  func taskTitle(_ title: Text, isShown: Bool = true, maximumLines: Int = 1) -> some View {
+  func taskTitle(_ title: Text, isShown: Bool = true, reservesActions: Bool = false) -> some View {
     if isShown {
-      modifier(TaskTitleToolbar(title: title, name: title, maximumLines: maximumLines))
+      modifier(TaskTitleToolbar(title: title, name: title, reservesActions: reservesActions))
     } else {
       barName(title)
     }
@@ -78,31 +74,14 @@ private struct TaskTitleToolbar: ViewModifier {
   let title: Text?
   /// What the system calls the screen (VoiceOver, the window, Back's menu): the title when it shows.
   let name: Text
-  var maximumLines = 1
+  var reservesActions = false
 
-  /// Takes from the side nearer the screen's edge what the other side lacks, so the title's room is
-  /// as wide on each side of the screen's middle, as main's: a long title is cut sooner rather
-  /// than drawn off center.
   private var inset: (leading: CGFloat, trailing: CGFloat) {
-    guard let screen, let room else {
-      return (0, 0)
-    }
-
+    guard let screen, let room else { return (0, 0) }
     let leading = room.lowerBound - screen.lowerBound
     let trailing = screen.upperBound - room.upperBound
-    return (max(0, trailing - leading), max(0, leading - trailing))
-  }
-
-  @ViewBuilder
-  private func styled(_ title: Text) -> some View {
-    let text = title.font(.headline).tracking(0)
-    if maximumLines > 1 {
-      text.balancedLines(maximumLines: maximumLines)
-        .multilineTextAlignment(.center)
-        .dynamicTypeSize(...DynamicTypeSize.large)
-    } else {
-      text.lineLimit(1)
-    }
+    let side = max(leading, trailing, reservesActions ? 127 : 0)
+    return (side - leading, side - trailing)
   }
 
   func body(content: Content) -> some View {
@@ -116,9 +95,15 @@ private struct TaskTitleToolbar: ViewModifier {
       .navigationTitle(title ?? name)
       .toolbarTitleDisplayMode(.inline)
       .toolbar {
-        if let title, maximumLines == 1 || !isToolbarVertical {
-          ToolbarItem(placement: maximumLines > 1 ? .principal : .title) {
-            styled(title)
+        if let title, !isToolbarVertical {
+          ToolbarItem(placement: .principal) {
+            title
+              .typeStyle(.rowTitle)
+              .lineLimit(2)
+              .minimumScaleFactor(0.85)
+              .fixedSize(horizontal: false, vertical: true)
+              .multilineTextAlignment(.center)
+              .dynamicTypeSize(...DynamicTypeSize.large)
               .padding(.leading, inset.leading)
               .padding(.trailing, inset.trailing)
               // The bar sizes a title to its ideal width when it first lays it out, and then puts a

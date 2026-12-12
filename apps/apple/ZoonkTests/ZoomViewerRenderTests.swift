@@ -86,7 +86,7 @@ final class ZoomViewerRenderTests: XCTestCase {
               onZoomOut: {}, onFit: {}, onZoomIn: {})
           }
           .taskTitle(
-            Text(verbatim: "Literacy across Brazil's states (ages 15 and older)"), maximumLines: 2
+            Text(verbatim: "Literacy across Brazil's states (ages 15 and older)")
           )
           .taskClose { Button(role: .close, action: {}) }
         }, size: size, to: folder.appending(path: "toolbar-\(size).png"))

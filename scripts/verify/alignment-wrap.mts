@@ -115,7 +115,7 @@ function beside(text: CaptureElement, elements: CaptureElement[]) {
 /**
  * In a one-column layout, a text that wraps is left-aligned: centered lines start and end in a
  * different place each, ragged on both sides, so the eye hunts for every line's start. What stays
- * centered: a button's label, a dialog's or a sheet's text, a single line (a readout, an empty
+ * centered: a task bar's two-line title, a button's label, a dialog's or a sheet's text, a single line (a readout, an empty
  * state's title), a text in a narrow form or card, and a text with another beside it (a tile in a
  * grid). A laptop's hero may center.
  */
@@ -134,6 +134,7 @@ function centeredLeads(context: Context): AlignmentFinding[] {
       text.align !== "center" ||
       lines < 2 ||
       text.textRole === "button" ||
+      (text.textRole === "task-title" && lines === 2) ||
       (text.surface ?? "page") !== "page" ||
       text.bounds[2] < width * FULL_WIDTH ||
       beside(text, elements)
@@ -147,7 +148,7 @@ function centeredLeads(context: Context): AlignmentFinding[] {
         level: "fail",
         measured: lines,
         message:
-          "a text that wraps is centered in a one-column layout: left-align it there; only a laptop layout's hero may center",
+          "start-align wrapped text in a single column except for a task bar’s two-line title",
         piece: "page",
         rule: "centered-lines",
       }),

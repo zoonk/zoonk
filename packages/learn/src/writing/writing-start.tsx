@@ -249,7 +249,10 @@ export function WritingStartScreen({
   }
 
   const headerTitle = (
-    <TaskHeaderTitle title={unit === "drill" ? t("Writing practice") : t("Written answer")} />
+    <TaskHeaderTitle
+      heading={false}
+      title={unit === "drill" ? t("Writing practice") : t("Written answer")}
+    />
   );
 
   if (generationId) {

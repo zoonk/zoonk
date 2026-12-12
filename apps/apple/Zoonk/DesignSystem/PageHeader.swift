@@ -100,6 +100,7 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
           .foregroundStyle(.mutedForeground)
       }
     }
+    .fixedSize(horizontal: false, vertical: true)
     .padding(.bottom, 8)
     .listRowSeparator(.hidden)
   }

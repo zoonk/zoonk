@@ -10,7 +10,6 @@ import {
   ZoomDialogDescription,
   ZoomDialogHeader,
   ZoomDialogPopup,
-  ZoomDialogTitle,
 } from "../_components/zoom-dialog";
 import { fitSide } from "../mind-maps/_utils/pan-zoom";
 import { usePanZoom } from "../mind-maps/use-pan-zoom";
@@ -121,10 +120,7 @@ export function MapEnlargeButton({
           open={open}
         >
           <ZoomDialogPopup data-slot="map-enlarged" onKeyDown={zoom.onKeyDown}>
-            <ZoomDialogHeader>
-              <ZoomDialogTitle>{state.visual.title}</ZoomDialogTitle>
-              <span aria-hidden="true" className="size-(--control-height) shrink-0" />
-            </ZoomDialogHeader>
+            <ZoomDialogHeader title={state.visual.title} />
             <ZoomDialogDescription />
 
             <ZoomedMap state={state} zoom={zoom} />

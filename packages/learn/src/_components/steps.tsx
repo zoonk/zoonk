@@ -11,7 +11,7 @@ import { QuestionBack } from "./question-actions";
 import { STEP_TITLE_SLOT } from "./step-card";
 import { StepDots } from "./step-dots";
 import { useTaskAsideShown } from "./task-header";
-import { TaskActions } from "./task-layout";
+import { TASK_TITLE_CLASS, TaskActions } from "./task-layout";
 
 export type StepsItem = {
   action?: React.ReactNode;
@@ -87,8 +87,12 @@ function StepsTitle({
   }
 
   return (
-    <span className="flex flex-col items-center gap-1.5">
-      {title && <span className="max-w-full truncate">{title}</span>}
+    <span className="flex min-w-0 flex-col items-center gap-1.5">
+      {title && (
+        <span className={TASK_TITLE_CLASS} data-slot="task-title">
+          {title}
+        </span>
+      )}
       {phoneTotal > 1 && (
         <StepDots
           className={cn(split && "with-aside:hidden")}

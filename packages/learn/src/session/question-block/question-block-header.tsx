@@ -10,6 +10,7 @@ import {
   TaskHeaderTitle,
   type TaskSegment,
 } from "../../_components/task-header";
+import { TASK_HEADER_MIDDLE_CLASS } from "../../_components/task-layout";
 
 const PERCENT = 100;
 
@@ -40,7 +41,9 @@ export function QuestionBlockHeader({
     <TaskHeader className="bg-background sticky top-0">
       <TaskHeaderBar>
         <TaskHeaderSide align="start">{close}</TaskHeaderSide>
-        <TaskHeaderTitle title={title} />
+        <div className={TASK_HEADER_MIDDLE_CLASS}>
+          <TaskHeaderTitle title={title} />
+        </div>
         <TaskHeaderSide align="end">{menu}</TaskHeaderSide>
       </TaskHeaderBar>
 

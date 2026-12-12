@@ -9,6 +9,7 @@ import {
   TaskHeaderTitle,
 } from "@zoonk/learn/_components/task-header";
 import {
+  TASK_HEADER_MIDDLE_CLASS,
   TaskAside,
   TaskAsideContent,
   TaskBody,
@@ -43,14 +44,16 @@ export function LessonRouteFrame({
       data-aside={asideRoot["data-aside"]}
     >
       <TaskHeader className="bg-background sticky top-0">
-        <TaskHeaderBar>
+        <TaskHeaderBar data-lesson="">
           <TaskHeaderSide align="start">
             <WaitTopBarBack>
               <TaskClose href={exitHref} link={Link} />
             </WaitTopBarBack>
           </TaskHeaderSide>
 
-          <TaskHeaderTitle title={lesson.title} />
+          <div className={TASK_HEADER_MIDDLE_CLASS}>
+            <TaskHeaderTitle heading={!lead} title={lesson.title} />
+          </div>
 
           <TaskHeaderSide align="end">
             <TaskStudyBlockSkipMenu />

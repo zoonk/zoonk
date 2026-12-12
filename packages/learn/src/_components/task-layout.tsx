@@ -29,21 +29,19 @@ export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export const TASK_HEADER_BAR_CLASS =
-  "flex w-full items-center gap-2 px-[16px] py-2 lg:px-frame xl:py-3";
+  "grid w-full grid-cols-2 items-center px-[16px] py-2 [--side:var(--control-height)] data-lesson:[--side:calc(2*var(--control-height))] lg:px-frame xl:py-3";
 
-/** The title leaves each side the close button's room, so the two sides stay equal around it. */
+/** A task's title, wherever its header shows one: the Study view's and its zoom alike. */
+export const TASK_TITLE_CLASS =
+  "text-foreground line-clamp-2 max-w-full text-sm leading-5 font-medium wrap-anywhere text-balance";
+
 export const TASK_HEADER_MIDDLE_CLASS =
-  "flex min-w-0 max-w-[calc(100%-(--spacing(22)))] justify-center text-center";
+  "col-span-full row-start-1 mx-[calc(var(--side)+--spacing(2))] flex min-w-0 justify-center text-center [[data-stacked]>&]:row-start-2 [[data-stacked]>&]:mx-0";
 
-/**
- * A side keeps the bar's first 36 px line, so a taller middle (a clock) never moves the close
- * button, and every button centers on that line: a 44 px one hangs past it instead of growing it,
- * so the bar is as tall as the aside's header beside it.
- */
 export const TASK_HEADER_SIDE_CLASS = {
-  end: "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-end self-start *:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
+  end: "col-start-2 row-start-1 flex min-h-9 w-max items-center justify-end justify-self-end self-start [[data-lesson]>&]:min-w-[calc(2*var(--control-height))] max-lg:[&_.edge]:me-[max(-16px,calc(-1*var(--edge-pull)))] lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
   start:
-    "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-start self-start *:-my-1 [&_[data-slot=task-close]]:-translate-x-0.5 rtl:[&_[data-slot=task-close]]:translate-x-0.5",
+    "col-start-1 row-start-1 flex min-h-9 w-max items-center justify-self-start self-start max-lg:[&_.edge]:ms-[max(-14px,calc(-1*var(--edge-start)))] lg:*:-my-1 [&_[data-slot=task-close]]:-translate-x-[min(0.125rem,2px)] rtl:[&_[data-slot=task-close]]:translate-x-[min(0.125rem,2px)]",
 } as const;
 
 /**

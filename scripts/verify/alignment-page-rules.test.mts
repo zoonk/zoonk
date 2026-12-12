@@ -148,6 +148,16 @@ describe("a text that wraps in one column is left-aligned: centered texts of two
     );
   });
 
+  it("centers a task title over its column for up to two lines, even below its controls", () => {
+    assert.deepEqual(
+      findings("centered-lines", [
+        centered(["Adding numbers", "in code"], { textRole: "task-title" }),
+        centered(["Adding", "numbers", "in code"], { textRole: "task-title" }),
+      ]),
+      ['"Adding numbers in code": 3 centered lines'],
+    );
+  });
+
   it("passes a title in a narrow centered form on a tablet", () => {
     assert.deepEqual(
       centeredAt(820, [

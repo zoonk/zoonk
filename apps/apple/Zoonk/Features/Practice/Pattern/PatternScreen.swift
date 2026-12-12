@@ -126,7 +126,7 @@ struct PatternScreen: View {
         } wayOn: {
           doneButton
         }
-        .navigationTitle(Text(pattern.title))
+        .taskTitle(Text(pattern.title))
       }
     }
   }

@@ -41,8 +41,7 @@ struct QuestionBlockScreen: View {
           label: LocalizedStringResource("Leave. Your answers are saved.", table: "Practice")
         ) { dismiss() }
       }
-      .navigationTitle(title)
-      .navigationBarTitleDisplayMode(.inline)
+      .taskTitle(Text(title), isShown: !title.isEmpty)
     }
     .task(id: session.authenticatedSession) { await read() }
   }

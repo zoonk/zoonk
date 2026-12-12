@@ -496,6 +496,7 @@ fun LessonPlayer(
             // A lesson that isn't there has no name or options to show, only the way out; a host's own end
             // heads the screen with the lesson's name itself (main's `completionTitled`).
             title = { if (!missing && ownEnd == null) LessonTitle(lesson.title) },
+            reserveActions = true,
             actions = {
                 if (viewModel.hasUnsent) UnsavedAnswers()
                 if (!missing) bookmark?.invoke()

@@ -82,7 +82,9 @@ export function TestOutPreparing({
     <TaskFrame
       exitHref={closeHref}
       footer={!run && <TestOutStart limit={limit} onStart={onStart} starting={starting} />}
-      headerTitle={<TaskHeaderTitle title={t("Test: {chapter}", { chapter: title })} />}
+      headerTitle={
+        <TaskHeaderTitle heading={!run} title={t("Test: {chapter}", { chapter: title })} />
+      }
     >
       {run ? (
         <GenerationWait kind="testOutQuestions" run={run}>
