@@ -35,4 +35,7 @@ try {
   throw error;
 }
 
-afterAll(closeWorld);
+// The local workflow queue can spend 10 seconds draining a delivery before we remove the data directory.
+const CLOSE_WORLD_TIMEOUT_MS = 15_000;
+
+afterAll(closeWorld, CLOSE_WORLD_TIMEOUT_MS);
