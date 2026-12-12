@@ -64,7 +64,14 @@ async function proposeFacts({
   today: string;
 }) {
   const { language, read } = extraction;
-  const { data, provenance } = await extractMemoryFacts({ ...read, analytics, language, today });
+
+  const { data, provenance } = await extractMemoryFacts({
+    ...read,
+    analytics,
+    language,
+    today,
+    wait: read.source === "chat" ? "soon" : "later",
+  });
 
   return { facts: data.facts, provenance };
 }

@@ -4,7 +4,12 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import {
+  type CallWait,
+  type Reasoning,
+  buildProviderOptions,
+  chooseServiceTier,
+} from "../../provider-options";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import {
@@ -112,8 +117,9 @@ export async function extractMemoryFacts({
   model = defaultModel,
   reasoning,
   useFallback = true,
+  wait,
   ...params
-}: MemoryExtractionParams) {
+}: MemoryExtractionParams & { wait: Extract<CallWait, "soon" | "later"> }) {
   const isCall = params.source === "call";
 
   const systemPrompt = fillPromptLanguages({
@@ -130,7 +136,7 @@ export async function extractMemoryFacts({
   const providerOptions = buildProviderOptions({
     fallbackModels,
     model,
-    serviceTier: taskServiceTier("memory-extraction"),
+    serviceTier: chooseServiceTier({ wait }),
     useFallback,
   });
 
