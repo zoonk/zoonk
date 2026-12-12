@@ -243,7 +243,13 @@ export async function loadReviewCapsules({
     dueListeningIds.length > 0
       ? listItemSetsForSkills({
           examBlueprintId,
-          practice: { picks },
+          practice: {
+            picks,
+            recordingReview: {
+              skillIds: skillIds.filter((id) => listeningSkillIds.has(id)),
+              todayStart: horizon.todayStart,
+            },
+          },
           skillIds: dueListeningIds,
           userId,
         })

@@ -27,6 +27,40 @@ export type ItemSetPick = {
   skillIds: string[];
 };
 
+type PracticeSelection = {
+  picks: readonly OptionSelect[];
+  /** A due skill or claim can bring along other studied listening skills on the same recording. */
+  recordingReview?: { skillIds: readonly string[]; todayStart: Date };
+};
+
+function getPracticeScope(
+  target: { skillId: { in: string[] } },
+  review: PracticeSelection["recordingReview"],
+  userId: string | null,
+) {
+  if (!review || !userId) {
+    return target;
+  }
+
+  return {
+    OR: [
+      target,
+      {
+        skill: {
+          learnerSkills: {
+            some: {
+              OR: [{ lastReviewedAt: null }, { lastReviewedAt: { lt: review.todayStart } }],
+              reps: { gt: 0 },
+              userId,
+            },
+          },
+        },
+        skillId: { in: [...review.skillIds] },
+      },
+    ],
+  };
+}
+
 export async function listItemSetsForSkills({
   examBlueprintId,
   practice,
@@ -36,7 +70,7 @@ export async function listItemSetsForSkills({
 }: {
   examBlueprintId: string | null;
   /** Practice asks only the matching questions. A boss needs the complete recording. */
-  practice?: { picks: readonly OptionSelect[] };
+  practice?: PracticeSelection;
   skillIds: readonly string[];
   tx?: TransactionClient;
   userId: string | null;
@@ -47,6 +81,8 @@ export async function listItemSetsForSkills({
 
   const onSkill = { skillId: { in: [...skillIds] } };
 
+  const scope = getPracticeScope(onSkill, practice?.recordingReview, userId);
+
   const sets = await tx.itemSet.findMany({
     include: {
       _count: { select: { items: true } },
@@ -55,7 +91,7 @@ export async function listItemSetsForSkills({
         select: { id: true, skillId: true },
         where: {
           AND: [
-            ...(practice ? [onSkill] : []),
+            ...(practice ? [scope] : []),
             getItemAudienceFilter({ examBlueprintId, inSets: true, userId }),
             ...(userId ? [] : [getPublicItemFilter()]),
           ],
@@ -67,12 +103,13 @@ export async function listItemSetsForSkills({
       AND: [
         { items: { some: onSkill } },
         ...(practice
-          ? [{ items: { none: { ...onSkill, NOT: getPickFilter(practice.picks) } } }]
+          ? [{ items: { none: { ...scope, NOT: getPickFilter(practice.picks) } } }]
           : []),
         ...(userId ? [] : getPublicMaterialFilters()),
       ],
       NOT: { kind: "audio", mediaAssetId: null },
       OR: [{ examBlueprintId: null }, ...(examBlueprintId ? [{ examBlueprintId }] : [])],
+      kind: practice?.recordingReview ? "audio" : undefined,
     },
   });
 

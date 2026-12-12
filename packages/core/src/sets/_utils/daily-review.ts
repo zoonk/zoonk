@@ -165,7 +165,17 @@ async function chooseReview(
 
   const drilled = new Set(drills.flatMap((drill) => drill.itemIds));
 
-  const claims = await loadClaimCapsules({ ...audience, claimSkillIds, reserved: drilled });
+  const kept = plan.skills.filter((skill) => !skill.removed).map((skill) => skill.id);
+
+  const claims = await loadClaimCapsules({
+    ...audience,
+    claimSkillIds,
+    recordingReview: {
+      skillIds: kept.filter((id) => audience.listeningSkillIds.has(id)),
+      todayStart: getStartOfLocalDay({ localDate: day.today, timeZone: day.timeZone }),
+    },
+    reserved: drilled,
+  });
 
   const claimed = new Set(claims.flatMap((capsule) => capsule.skillIds));
 
@@ -173,9 +183,7 @@ async function chooseReview(
     ...day,
     audience,
     reserved: new Set([...drilled, ...claims.flatMap((capsule) => capsule.itemIds)]),
-    skillIds: plan.skills
-      .filter((skill) => !skill.removed && !claimed.has(skill.id))
-      .map((skill) => skill.id),
+    skillIds: kept.filter((id) => !claimed.has(id)),
   });
 
   const groups: ReviewGroup[] = [

@@ -174,7 +174,7 @@ async function listeningPhaseFixture() {
   return fixture;
 }
 
-async function readReview(goalId: string) {
+async function readReview(goalId: string, readClaims?: () => Promise<string[]>) {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
   const facts = await loadSetFacts({ goal, now: new Date() });
 
@@ -185,6 +185,7 @@ async function readReview(goalId: string) {
   const review = await buildDailyReview({
     goal,
     items: facts.items,
+    readClaims,
     timeZone: facts.timeZone,
     today: facts.today,
   });
@@ -291,27 +292,38 @@ describe("an exam's listening skills outside practice", () => {
     expect(readBlockPayload(block)).toMatchObject({ itemIds: expected, skillIds: [heardId] });
   });
 
-  it("asks a recording shared by two due topics once and credits both", async () => {
-    const { goal, heardId, plan, readIds, skills, user } = await listeningLearnerFixture();
-    const otherId = readIds[0] ?? "";
+  it.each(["both due", "one due", "one claimed"])(
+    "asks the whole recording once when both topics are eligible (%s)",
+    async (reason) => {
+      const { goal, heardId, plan, readIds, skills, user } = await listeningLearnerFixture();
+      const otherId = readIds[0] ?? "";
+      const readClaims = reason === "one claimed" ? async () => [heardId] : undefined;
 
-    const [recording] = await Promise.all([
-      recordingFixture(heardId),
-      dueSkillFixture({ skillId: heardId, userId: user.id }),
-      dueSkillFixture({ skillId: otherId, userId: user.id }),
-      setGraphAreas({
-        planId: plan.id,
-        skills: skills.map((skill) => ({ area: "Listening", skill })),
-      }),
-    ]);
+      const [recording] = await Promise.all([
+        recordingFixture(heardId),
+        readClaims ? null : dueSkillFixture({ skillId: heardId, userId: user.id }),
+        setGraphAreas({
+          planId: plan.id,
+          skills: skills.map((skill) => ({ area: "Listening", skill })),
+        }),
+      ]);
 
-    await prisma.item.update({ data: { skillId: otherId }, where: { id: recording[0]?.id } });
+      await prisma.item.update({ data: { skillId: otherId }, where: { id: recording[0]?.id } });
 
-    const [review] = await readReview(goal.id);
+      await expect(readReview(goal.id, readClaims)).resolves.toStrictEqual([]);
 
-    expect(review?.itemIds).toStrictEqual(recording.map((item) => item.id));
-    expect(review?.payload.skillIds.toSorted()).toStrictEqual([otherId, heardId].toSorted());
-  });
+      await dueSkillFixture({
+        due: reason === "both due" ? daysAgo(1) : daysAgo(-5),
+        skillId: otherId,
+        userId: user.id,
+      });
+
+      const [review] = await readReview(goal.id, readClaims);
+
+      expect(review?.itemIds).toStrictEqual(recording.map((item) => item.id));
+      expect(review?.payload.skillIds.toSorted()).toStrictEqual([otherId, heardId].toSorted());
+    },
+  );
 
   it("comes back in a review with one whole voiced recording when it's due", async () => {
     const { goal, heardId, heardItemIds, user } = await listeningLearnerFixture();

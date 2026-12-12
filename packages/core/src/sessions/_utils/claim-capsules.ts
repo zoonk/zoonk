@@ -34,6 +34,7 @@ export async function loadClaimCapsules({
   listeningSkillIds = new Set(),
   picks,
   planLessons,
+  recordingReview,
   reserved = new Set(),
   userId,
 }: {
@@ -43,6 +44,7 @@ export async function loadClaimCapsules({
   listeningSkillIds?: ReadonlySet<string>;
   picks: readonly OptionSelect[];
   planLessons: readonly PlanLesson[];
+  recordingReview: { skillIds: readonly string[]; todayStart: Date };
   reserved?: ReadonlySet<string>;
   userId: string;
 }): Promise<BlockCapsule[]> {
@@ -65,7 +67,12 @@ export async function loadClaimCapsules({
       },
     }),
     listening.length > 0
-      ? listItemSetsForSkills({ examBlueprintId, practice: { picks }, skillIds: listening, userId })
+      ? listItemSetsForSkills({
+          examBlueprintId,
+          practice: { picks, recordingReview },
+          skillIds: listening,
+          userId,
+        })
       : [],
   ]);
 
