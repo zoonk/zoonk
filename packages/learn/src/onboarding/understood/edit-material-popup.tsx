@@ -13,13 +13,19 @@ export type EditMaterialProps = {
   sources: AttachedSource[];
 };
 
-export function EditMaterialPopup({ attach, disabled, onSave, sources }: EditMaterialProps) {
+export function EditMaterialPopup({
+  attach,
+  disabled,
+  onSave,
+  ref,
+  sources,
+}: EditMaterialProps & { ref: React.Ref<HTMLDivElement> }) {
   const t = useExtracted();
   const language = useAppLocale();
   const kept = sources.filter((item) => item.readStatus !== "unreadable");
 
   return (
-    <DrawerPopup>
+    <DrawerPopup ref={ref}>
       <DrawerHeader closeLabel={t("Close")}>
         <DrawerTitle>{t("Your material")}</DrawerTitle>
       </DrawerHeader>
