@@ -2,6 +2,7 @@
 
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
@@ -140,7 +141,13 @@ function useStart({
   const [failure, setFailure] = useState<StartFailure | null>(null);
 
   const open = async (): Promise<StartFailure | "opened"> => {
-    if (!(await markRevealed())) {
+    const saved = await untilNavigation(markRevealed());
+
+    if (saved === LEFT) {
+      return "opened";
+    }
+
+    if (!saved) {
       return "saveFailed";
     }
 

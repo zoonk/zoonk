@@ -2,6 +2,7 @@
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type GoalError, useStartError } from "../goal-errors";
@@ -77,9 +78,12 @@ export function useDraftActions({
 
     startRetrying(async () => {
       const signal = beginRead();
-      const { data: outcome } = await safeAsync(() => understanding.retry(draft.id));
 
-      if (signal.aborted) {
+      const { data: outcome } = await safeAsync(() =>
+        untilNavigation(understanding.retry(draft.id)),
+      );
+
+      if (outcome === LEFT || signal.aborted) {
         return;
       }
 
@@ -128,9 +132,12 @@ export function useDraftActions({
     }
 
     const signal = beginRead();
-    const { data: next } = await safeAsync(() => understanding.revise({ draftId: draft.id, edit }));
 
-    if (signal.aborted) {
+    const { data: next } = await safeAsync(() =>
+      untilNavigation(understanding.revise({ draftId: draft.id, edit })),
+    );
+
+    if (next === LEFT || signal.aborted) {
       return false;
     }
 

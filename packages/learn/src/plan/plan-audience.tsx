@@ -4,6 +4,7 @@ import {
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { BriefcaseIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -124,7 +125,11 @@ export function usePlanAudienceChoice(open: boolean) {
     const picked = asking.audience;
 
     startSaving(async () => {
-      const { data: saved } = await safeAsync(() => audience.onChange(picked));
+      const { data: saved } = await safeAsync(() => untilNavigation(audience.onChange(picked)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (isCurrent(visit)) {
         startSaving(() => {
@@ -144,7 +149,11 @@ export function usePlanAudienceChoice(open: boolean) {
     }
 
     startRetry(async () => {
-      const { data: started } = await safeAsync(audience.onRetry);
+      const { data: started } = await safeAsync(() => untilNavigation(audience.onRetry()));
+
+      if (started === LEFT) {
+        return;
+      }
 
       if (!started && isCurrent(visit)) {
         saveFailed();

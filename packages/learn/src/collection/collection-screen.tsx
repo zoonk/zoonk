@@ -10,6 +10,7 @@ import { BuddyGlassesArt } from "@zoonk/ui/components/buddy-glasses-art";
 import { ChallengeMedal } from "@zoonk/ui/components/challenge-medal";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
@@ -74,7 +75,11 @@ function useWornGlasses({
   const put = (glasses: BuddyGlasses) => {
     startTransition(async () => {
       setWorn(glasses);
-      const { data: saved } = await safeAsync(() => wear(glasses));
+      const { data: saved } = await safeAsync(() => untilNavigation(wear(glasses)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (!saved) {
         showErrorToast(failedMessage);

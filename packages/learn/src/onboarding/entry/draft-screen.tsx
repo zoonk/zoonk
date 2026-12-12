@@ -4,6 +4,7 @@ import {
   type GoalUnderstandingView,
   type OnboardingDraftView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { useState, useTransition } from "react";
 import { useAppLocale } from "../../_utils/locale";
 import { type GoalError } from "../goal-errors";
@@ -72,11 +73,13 @@ function InstrumentDraft({
       isStarting={creation.isCreating}
       onJoinWaitlist={() =>
         startJoining(async () => {
-          setWaitlist(
-            await actions
-              .joinWaitlist({ instrument, language: locale })
-              .catch((): WaitlistOutcome => "failed"),
-          );
+          const result = await untilNavigation(
+            actions.joinWaitlist({ instrument, language: locale }),
+          ).catch((): WaitlistOutcome => "failed");
+
+          if (result !== LEFT) {
+            setWaitlist(result);
+          }
         })
       }
       onStartMusicianship={() => creation.run(() => createMusicianship({ draft, instrument }))}

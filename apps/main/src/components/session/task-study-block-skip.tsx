@@ -5,6 +5,7 @@ import { type ShownStop } from "@/lib/session/read-stop-skip";
 import { useSkipStop } from "@/lib/session/use-stop-taps";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { StudyBlockSkipContext, getSkipNoun } from "@zoonk/learn/session/study-block-skip-menu";
+import { untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { type ReactNode, useCallback } from "react";
 
@@ -27,9 +28,11 @@ export function TaskStudyBlockSkip({
         offer && {
           noun: getSkipNoun(offer.stop),
           skip: async (beforeSkip) => {
-            const { data: ready } = beforeSkip ? await safeAsync(beforeSkip) : { data: true };
+            const { data: ready } = beforeSkip
+              ? await safeAsync(() => untilNavigation(beforeSkip()))
+              : { data: true };
 
-            if (!ready) {
+            if (ready !== true) {
               return;
             }
 

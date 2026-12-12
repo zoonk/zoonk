@@ -1,6 +1,7 @@
 "use client";
 
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
@@ -33,8 +34,12 @@ export function useUndoChange({
       request.start();
 
       const { data: reply } = await safeAsync(() =>
-        actions.decide({ changeId: change.id, status: "undone" }),
+        untilNavigation(actions.decide({ changeId: change.id, status: "undone" })),
       );
+
+      if (reply === LEFT) {
+        return;
+      }
 
       startTransition(() => {
         if (reply === "refused") {

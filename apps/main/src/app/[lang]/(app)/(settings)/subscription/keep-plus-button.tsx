@@ -5,6 +5,7 @@ import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
@@ -18,7 +19,13 @@ export function KeepPlusButton({ place = "bar" }: { place?: "bar" | "row" }) {
 
   const keep = () => {
     startTransition(async () => {
-      const outcome = await noteAppWrite(keepPlusAction()).catch((): KeepPlusResult => "failed");
+      const outcome = await untilNavigation(noteAppWrite(keepPlusAction())).catch(
+        (): KeepPlusResult => "failed",
+      );
+
+      if (outcome === LEFT) {
+        return;
+      }
 
       if (outcome === "failed") {
         showErrorToast(t("We couldn't keep Plus. Try again or email hello@zoonk.com."));

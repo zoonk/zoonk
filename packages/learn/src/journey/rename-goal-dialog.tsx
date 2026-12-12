@@ -1,6 +1,7 @@
 "use client";
 
 import { MAX_GOAL_TITLE_LENGTH } from "@zoonk/core/goals/goal-input-limits";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { useExtracted } from "next-intl";
 import { EditTextDialog } from "../_components/edit-text-dialog";
 import { useChangeSaveFailed } from "../_components/save-error";
@@ -27,7 +28,11 @@ export function RenameGoalDialog({
       maxLength={MAX_GOAL_TITLE_LENGTH}
       onClose={onClose}
       onSave={async (name) => {
-        const saved = await onRename(name);
+        const saved = await untilNavigation(onRename(name));
+
+        if (saved === LEFT) {
+          return false;
+        }
 
         if (!saved) {
           saveFailed();

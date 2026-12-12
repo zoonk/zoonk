@@ -1,4 +1,5 @@
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import {
   type PlacementAttemptView,
   type PlacementOutcome,
@@ -63,9 +64,20 @@ export async function answerOrRead({
   answer: () => Promise<PlacementOutcome>;
   question: PlacementQuestion;
   read: () => Promise<PlacementOutcome>;
-}): Promise<PlacementOutcome | null> {
-  const answered = await answer().catch(() => FAILED);
-  const now = answered.status === "failed" ? await read().catch(() => FAILED) : answered;
+}): Promise<PlacementOutcome | typeof LEFT | null> {
+  const answered = await untilNavigation(answer().catch(() => FAILED));
+
+  if (answered === LEFT) {
+    return LEFT;
+  }
+
+  const now =
+    answered.status === "failed" ? await untilNavigation(read().catch(() => FAILED)) : answered;
+
+  if (now === LEFT) {
+    return LEFT;
+  }
+
   const stillAsked = now.status === "ready" && now.next?.itemId === question.itemId;
 
   return now.status === "failed" || stillAsked ? null : now;

@@ -3,6 +3,7 @@
 import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { useMemo, useState, useTransition } from "react";
 import { type TaskSegment } from "../../_components/task-header";
 
@@ -41,7 +42,14 @@ export function usePatternDrill({
 
   const save = (finished: string[]) =>
     startSaving(async () => {
-      const result = await practice({ answers: finished, requestId }).catch(() => null);
+      const result = await untilNavigation(practice({ answers: finished, requestId })).catch(
+        () => null,
+      );
+
+      if (result === LEFT) {
+        return;
+      }
+
       setFailures((count) => (result ? 0 : count + 1));
 
       if (result) {

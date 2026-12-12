@@ -5,6 +5,7 @@ import { type FinishedChapter } from "@zoonk/core/sessions/completion-contract";
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
@@ -147,7 +148,12 @@ function TestOutResult({
     }
 
     startTransition(async () => {
-      const done = await onUndo(changeId).catch(() => false);
+      const done = await untilNavigation(onUndo(changeId)).catch(() => false);
+
+      if (done === LEFT) {
+        return;
+      }
+
       setUndo(done ? "done" : "failed");
     });
   };
@@ -274,7 +280,12 @@ export function TestOutRun({
 
   const finish = () =>
     startTransition(async () => {
-      const graded = await onFinish().catch(() => null);
+      const graded = await untilNavigation(onFinish()).catch(() => null);
+
+      if (graded === LEFT) {
+        return;
+      }
+
       setFailures((count) => (graded ? 0 : count + 1));
       setOutcome(graded);
     });

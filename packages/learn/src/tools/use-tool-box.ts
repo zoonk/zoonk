@@ -1,6 +1,7 @@
 "use client";
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { startTransition, useState, useTransition } from "react";
 import { useGoalFieldAction } from "../onboarding/entry/goal-field";
@@ -65,14 +66,19 @@ export function useToolBox({
     startTransition(() => setHeldWords(words));
 
     startSending(async () => {
-      const ready = await material.prepare().catch(() => null);
+      const ready = await untilNavigation(material.prepare()).catch(() => null);
+
+      if (ready === LEFT) {
+        return;
+      }
+
       const sourceIds = ready?.filter((item) => isSendable(item)).map((item) => item.id);
 
       if (!sourceIds || (sourceIds.length === 0 && !words)) {
         return;
       }
 
-      const { error } = await safeAsync(() => onSend({ sourceIds, words }));
+      const { error } = await safeAsync(() => untilNavigation(onSend({ sourceIds, words })));
 
       if (error) {
         onFailed();

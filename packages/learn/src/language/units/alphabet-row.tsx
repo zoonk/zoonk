@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { LanguagesIcon, SkipForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -32,7 +33,12 @@ export function AlphabetRow({
 
   const skip = () =>
     startTransition(async () => {
-      const { data: skipped } = await safeAsync(onSkip);
+      const { data: skipped } = await safeAsync(() => untilNavigation(onSkip()));
+
+      if (skipped === LEFT) {
+        return;
+      }
+
       setFailed(!skipped);
     });
 

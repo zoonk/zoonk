@@ -3,6 +3,7 @@
 import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { type ReactNode, useEffect, useState, useTransition } from "react";
@@ -149,7 +150,11 @@ function useStartOver({
     dropAnswers();
 
     startTransition(async () => {
-      const { error } = await safeAsync(() => actions.startOver(goalIds));
+      const { data, error } = await safeAsync(() => untilNavigation(actions.startOver(goalIds)));
+
+      if (data === LEFT) {
+        return;
+      }
 
       if (error) {
         setFailed(true);

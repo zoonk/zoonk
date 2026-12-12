@@ -2,6 +2,7 @@
 
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -52,7 +53,11 @@ export function LevelCheckOfferCard({
 
   const dismiss = () =>
     startTransition(async () => {
-      const saved = await onDismiss().catch(() => false);
+      const saved = await untilNavigation(onDismiss()).catch(() => false);
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (saved) {
         setDismissed(true);

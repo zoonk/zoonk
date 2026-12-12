@@ -1,4 +1,5 @@
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState } from "react";
 
@@ -17,26 +18,36 @@ export type AdminActionState = { error: string | null; submissionId: number };
 export function useAdminActionState<State extends AdminActionState>({
   action,
   initialState,
+  onSuccess,
   onRejected = (previous) => previous,
   report = "toast",
 }: {
   action: (state: Awaited<State>, formData: FormData) => Promise<Awaited<State>>;
   initialState: Awaited<State>;
+  onSuccess?: (result: Awaited<State>) => void;
   onRejected?: (state: Awaited<State>, formData: FormData) => Awaited<State>;
   report?: "inline" | "toast";
 }) {
   return useActionState(async (previous: Awaited<State>, formData: FormData) => {
-    const next = await action(previous, formData).catch((error: unknown): Awaited<State> => {
-      unstable_rethrow(error);
+    const next = await untilNavigation(action(previous, formData)).catch(
+      (error: unknown): Awaited<State> => {
+        unstable_rethrow(error);
 
-      return {
-        ...onRejected(previous, formData),
-        error: "Something went wrong. Try again or reload the page.",
-        submissionId: previous.submissionId + 1,
-      };
-    });
+        return {
+          ...onRejected(previous, formData),
+          error: "Something went wrong. Try again or reload the page.",
+          submissionId: previous.submissionId + 1,
+        };
+      },
+    );
 
-    if (next.error && report === "toast") {
+    if (next === LEFT) {
+      return initialState;
+    }
+
+    if (!next.error) {
+      onSuccess?.(next);
+    } else if (report === "toast") {
       showErrorToast(next.error);
     }
 

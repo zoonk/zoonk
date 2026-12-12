@@ -1,5 +1,6 @@
 "use client";
 
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
@@ -10,20 +11,28 @@ import { useChangeSaveFailed } from "../_components/save-error";
  */
 export function useOptimisticSave() {
   const saveFailed = useChangeSaveFailed();
-  const [, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition();
 
-  const run = (update: () => void, save: () => Promise<boolean>, onSaved?: () => void) => {
+  const run = <T extends boolean | object>(
+    update: () => void,
+    save: () => Promise<T | null>,
+    onSaved?: (saved: T) => void,
+  ) => {
     startTransition(async () => {
       update();
-      const { data: saved } = await safeAsync(save);
+      const { data: saved } = await safeAsync(() => untilNavigation(save()));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (saved) {
-        onSaved?.();
+        onSaved?.(saved);
       } else {
         saveFailed();
       }
     });
   };
 
-  return { run };
+  return { isPending, run };
 }

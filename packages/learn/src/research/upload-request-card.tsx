@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { ChangeSaveError } from "../_components/save-error";
@@ -159,7 +160,11 @@ export function UploadRequestCard({
   const dismiss = () =>
     startTransition(async () => {
       setFailure(null);
-      const dismissed = await actions.dismiss().catch(() => false);
+      const dismissed = await untilNavigation(actions.dismiss()).catch(() => false);
+
+      if (dismissed === LEFT) {
+        return;
+      }
 
       if (dismissed) {
         setState("dismissed");
@@ -184,7 +189,13 @@ export function UploadRequestCard({
         return;
       }
 
-      const outcome = await actions.answer(source).catch((): UploadAnswer => "failed");
+      const outcome = await untilNavigation(actions.answer(source)).catch(
+        (): UploadAnswer => "failed",
+      );
+
+      if (outcome === LEFT) {
+        return;
+      }
 
       if (outcome === "unreadable") {
         backToAsking(source);

@@ -10,6 +10,7 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -52,7 +53,11 @@ function useNameSave({
     }
 
     startTransition(async () => {
-      const { data: saved } = await safeAsync(() => save(check.trimmed));
+      const { data: saved } = await safeAsync(() => untilNavigation(save(check.trimmed)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (saved) {
         onSaved?.(check.trimmed);

@@ -1,11 +1,6 @@
+import { noteNavigationStart } from "@zoonk/ui/lib/page-visit";
 import { describe, expect, it } from "vitest";
-import {
-  answerHere,
-  noteNavigationStart,
-  openingAsGuest,
-  openingHere,
-  stayingHere,
-} from "./tap-answer";
+import { answerHere, openingAsGuest, openingHere, stayingHere } from "./tap-answer";
 
 const NEVER = new Promise<never>(() => {});
 

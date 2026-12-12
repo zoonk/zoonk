@@ -2,6 +2,7 @@
 
 import { LANGUAGE_AIMS } from "@zoonk/core/language/aims/language-aims";
 import { type NextLevelOffer } from "@zoonk/core/sets/set-contract";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -58,8 +59,12 @@ function KeepGoingAction({
       request.start();
 
       const { data: started } = await safeAsync(() =>
-        offer.kind === "aim" ? raiseAim(offer.to) : startNextLevel(),
+        untilNavigation(offer.kind === "aim" ? raiseAim(offer.to) : startNextLevel()),
       );
+
+      if (started === LEFT) {
+        return;
+      }
 
       setFailed(!started);
     });

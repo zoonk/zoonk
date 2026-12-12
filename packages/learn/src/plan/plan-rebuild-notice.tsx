@@ -2,6 +2,7 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -78,7 +79,11 @@ function FailedNotice({ onRetry }: { onRetry: () => Promise<boolean> }) {
 
   const retry = () => {
     startRetry(async () => {
-      const { data: started } = await safeAsync(onRetry);
+      const { data: started } = await safeAsync(() => untilNavigation(onRetry()));
+
+      if (started === LEFT) {
+        return;
+      }
 
       if (!started) {
         saveFailed();

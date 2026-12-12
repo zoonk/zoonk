@@ -6,6 +6,7 @@ import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions"
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CircleCheckIcon, CircleXIcon, ShieldAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -201,9 +202,11 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
       const submittedCode = formData.get("userCode");
       const typedCode = typeof submittedCode === "string" ? submittedCode.trim() : "";
 
-      return decideCliLogin({ decision, userCode: typedCode }).catch((): CliLoginState => ({
-        failure: "failed",
-      }));
+      const result = await untilNavigation(decideCliLogin({ decision, userCode: typedCode })).catch(
+        (): CliLoginState => ({ failure: "failed" }),
+      );
+
+      return result === LEFT ? null : result;
     },
     null,
   );

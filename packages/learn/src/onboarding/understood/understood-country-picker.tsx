@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -55,7 +56,11 @@ export function CountryRowPicker({
           setFailed(false);
 
           startSaving(async () => {
-            const { data: saved } = await safeAsync(() => onSave(country.code));
+            const { data: saved } = await safeAsync(() => untilNavigation(onSave(country.code)));
+
+            if (saved === LEFT) {
+              return;
+            }
 
             startSaving(() => {
               setFailed(!saved);

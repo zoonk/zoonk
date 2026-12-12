@@ -1,6 +1,7 @@
 "use client";
 
 import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
@@ -35,7 +36,13 @@ export function usePlanChange() {
 
     startTransition(async () => {
       request.start();
-      const { data: reply } = await safeAsync(() => actions.change(operations));
+      const { data: reply } = await safeAsync(() => untilNavigation(actions.change(operations)));
+
+      if (reply === LEFT) {
+        done.resolve(null);
+        return;
+      }
+
       const outcome = !reply || reply.status === "refused" ? null : reply;
 
       // Updates after an `await` join the transition only when started in one again.

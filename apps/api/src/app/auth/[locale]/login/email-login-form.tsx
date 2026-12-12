@@ -3,6 +3,7 @@
 import { AuthField, AuthForm, AuthStatus, AuthSubmit } from "@/components/auth-form";
 import { LoginEmailInput, LoginEmailLabel } from "@/components/login";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { parseFormField } from "@zoonk/utils/form";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
@@ -18,15 +19,17 @@ export function EmailLoginForm({ locale }: { locale: SupportedLocale }) {
   const t = useExtracted();
 
   const [state, formAction] = useActionState(
-    (previous: VerificationOTPState, formData: FormData) => {
+    async (previous: VerificationOTPState, formData: FormData) => {
       formData.set("redirectTo", readPageRedirectTo() ?? "");
 
-      return sendVerificationOTPAction(previous, formData).catch(
+      const result = await untilNavigation(sendVerificationOTPAction(previous, formData)).catch(
         (error: unknown): VerificationOTPState => {
           unstable_rethrow(error);
           return { email: parseFormField(formData, "email") ?? "", status: "error" };
         },
       );
+
+      return result === LEFT ? initialEmailLoginState : result;
     },
     initialEmailLoginState,
   );

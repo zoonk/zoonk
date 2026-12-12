@@ -1,6 +1,7 @@
 "use client";
 
 import { type SkillOutline } from "@zoonk/core/lookahead/skill-outline-contract";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { useEffect, useState, useTransition } from "react";
 import { type OutlineLimit } from "../_components/help-limit-notice";
 import { usePoll } from "../_utils/use-poll";
@@ -76,9 +77,13 @@ export function useTopicOutline({
 
   const request = () =>
     startTransition(async () => {
-      const outcome = await actions
-        .request(skillId)
-        .catch((): TopicOutlineRequestOutcome => ({ status: "failed" }));
+      const outcome = await untilNavigation(actions.request(skillId)).catch(
+        (): TopicOutlineRequestOutcome => ({ status: "failed" }),
+      );
+
+      if (outcome === LEFT) {
+        return;
+      }
 
       if (outcome.status === "refused") {
         setFailure({ limit: outcome.limit, shown: "refused" });
@@ -97,7 +102,12 @@ export function useTopicOutline({
         return;
       }
 
-      const read = await actions.read(skillId).catch(() => null);
+      const read = await untilNavigation(actions.read(skillId)).catch(() => null);
+
+      if (read === LEFT) {
+        return;
+      }
+
       setOutline(read);
       setFailure(read ? null : { shown: "unreachable" });
       onLanded();

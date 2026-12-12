@@ -1,5 +1,6 @@
 "use client";
 
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { type RefObject, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useShortcut } from "./use-keyboard";
 
@@ -94,7 +95,11 @@ export function useCommandPaletteSearch<TResults>(options: {
     const timeoutId = globalThis.setTimeout(() => {
       startTransition(async () => {
         try {
-          const data = await onSearch(trimmedQuery);
+          const data = await untilNavigation(onSearch(trimmedQuery));
+
+          if (data === LEFT) {
+            return;
+          }
 
           if (currentRequestId === requestIdRef.current) {
             setResults(data);

@@ -4,6 +4,7 @@ import { type ExplanationView } from "@zoonk/core/view-models/explain/explanatio
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { CircleHelpIcon, GraduationCapIcon, RotateCwIcon, XIcon } from "lucide-react";
@@ -121,7 +122,12 @@ function SlowWait({ onRetry }: { onRetry: () => Promise<boolean> }) {
 
   const retry = () => {
     startRetry(async () => {
-      const { data } = await safeAsync(onRetry);
+      const { data } = await safeAsync(() => untilNavigation(onRetry()));
+
+      if (data === LEFT) {
+        return;
+      }
+
       setJoined(data === true);
     });
   };

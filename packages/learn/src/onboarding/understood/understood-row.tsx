@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { PencilIcon, TriangleAlertIcon } from "lucide-react";
@@ -29,6 +30,32 @@ function isWithin({ bounds, date }: { bounds: { max: string; min: string }; date
   return date >= bounds.min && date <= bounds.max;
 }
 
+function useRowSave(
+  onSave: (value: string) => Promise<boolean>,
+  startSaving: React.TransitionStartFunction,
+  onSaved?: () => void,
+) {
+  const [failed, setFailed] = useState(false);
+
+  const save = (value: string) =>
+    startSaving(async () => {
+      setFailed(false);
+      const { data: saved } = await safeAsync(() => untilNavigation(onSave(value)));
+
+      if (saved === LEFT) {
+        return;
+      }
+
+      setFailed(!saved);
+
+      if (saved) {
+        onSaved?.();
+      }
+    });
+
+  return { failed, save };
+}
+
 function RowEditor({
   country,
   defaultValue,
@@ -55,7 +82,7 @@ function RowEditor({
   type: EditorType;
 }) {
   const [value, setValue] = useState(defaultValue);
-  const [failed, setFailed] = useState(false);
+  const { failed, save } = useRowSave(onSave, startSaving, onCancel);
 
   return (
     <form
@@ -73,11 +100,7 @@ function RowEditor({
           return;
         }
 
-        startSaving(async () => {
-          setFailed(false);
-          const { data: saved } = await safeAsync(() => onSave(value.trim()));
-          setFailed(!saved);
-        });
+        save(value.trim());
       }}
     >
       <RowEditorField
@@ -105,8 +128,8 @@ function SuggestedDate({
   onSave: (value: string) => Promise<boolean>;
   timeZone: string;
 }) {
-  const [failed, setFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
+  const { failed, save } = useRowSave(onSave, startSaving);
   const bounds = useDateBounds(timeZone);
 
   if (!isWithin({ bounds, date })) {
@@ -115,16 +138,7 @@ function SuggestedDate({
 
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-      <UseDateButton
-        busy={isSaving}
-        onUse={() =>
-          startSaving(async () => {
-            setFailed(false);
-            const { data: saved } = await safeAsync(() => onSave(date));
-            setFailed(!saved);
-          })
-        }
-      />
+      <UseDateButton busy={isSaving} onUse={() => save(date)} />
       {failed && <ChangeSaveError />}
     </div>
   );
@@ -140,8 +154,8 @@ function ChoiceDates({
   timeZone: string;
 }) {
   const formatDate = useFormatIsoDate();
-  const [failed, setFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
+  const { failed, save } = useRowSave(onSave, startSaving);
   const bounds = useDateBounds(timeZone);
   const offered = dates.filter((date) => isWithin({ bounds, date }));
 
@@ -155,13 +169,7 @@ function ChoiceDates({
         <Button
           disabled={isSaving}
           focusableWhenDisabled
-          onClick={() =>
-            startSaving(async () => {
-              setFailed(false);
-              const { data: saved } = await safeAsync(() => onSave(date));
-              setFailed(!saved);
-            })
-          }
+          onClick={() => save(date)}
           key={date}
           size="sm"
           variant="outline"
@@ -278,15 +286,7 @@ export function UnderstoodRowItem({
               maxLength={readEditLimit(row.editable)}
               script={row.script}
               onCancel={() => onEdit(false)}
-              onSave={async (value) => {
-                const saved = await onSave(value);
-
-                if (saved) {
-                  onEdit(false);
-                }
-
-                return saved;
-              }}
+              onSave={onSave}
               startSaving={startSaving}
               timeZone={timeZone}
               type={row.editable.kind}

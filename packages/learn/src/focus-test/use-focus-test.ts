@@ -1,5 +1,6 @@
 "use client";
 
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
 import { type PlacementAnswer, type PlacementOutcome } from "../onboarding/onboarding-actions";
@@ -84,7 +85,11 @@ export function useFocusTest({
 
   /** Closing applies the answers; a test that still has none is only skipped, and the host moves on. */
   const close = async (): Promise<boolean> => {
-    const finished = await actions.finish().catch(() => null);
+    const finished = await untilNavigation(actions.finish().catch(() => null));
+
+    if (finished === LEFT) {
+      return true;
+    }
 
     if (!finished) {
       return false;
@@ -118,7 +123,12 @@ export function useFocusTest({
 
   const start = async (): Promise<boolean> => {
     analytics.markStarted();
-    const outcome = await actions.start().catch(() => FAILED);
+    const outcome = await untilNavigation(actions.start().catch(() => FAILED));
+
+    if (outcome === LEFT) {
+      return true;
+    }
+
     return outcome.status !== "failed" && show(outcome);
   };
 
@@ -152,6 +162,10 @@ export function useFocusTest({
         question: from.question,
         read: actions.get,
       });
+
+      if (outcome === LEFT) {
+        return;
+      }
 
       if (!outcome) {
         setPhase((current) => countFailure({ current, from }));

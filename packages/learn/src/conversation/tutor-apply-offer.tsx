@@ -1,6 +1,7 @@
 "use client";
 
 import { Flag, isFlagCode } from "@zoonk/ui/components/language-flag";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { useRef, useState, useTransition } from "react";
 import { ChangeSaveError } from "../_components/save-error";
@@ -45,7 +46,12 @@ export function ApplyOfferCard({
     setFailed(false);
 
     startTransition(async () => {
-      const { data: applied } = await safeAsync(onApply);
+      const { data: applied } = await safeAsync(() => untilNavigation(onApply()));
+
+      if (applied === LEFT) {
+        return;
+      }
+
       setFailed(!applied);
 
       if (applied) {

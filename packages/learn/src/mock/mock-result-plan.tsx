@@ -3,6 +3,7 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockAdaptView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
+import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { CircleCheckIcon, MinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
@@ -35,7 +36,12 @@ export function usePlanChange(adapt: MockAdaptView | null) {
   return {
     accept: () =>
       startTransition(async () => {
-        const outcome = await actions.adapt().catch(() => null);
+        const outcome = await untilNavigation(actions.adapt()).catch(() => null);
+
+        if (outcome === LEFT) {
+          return;
+        }
+
         setAnswer(outcome ? { outcome } : { failed: true });
       }),
     adapt,
