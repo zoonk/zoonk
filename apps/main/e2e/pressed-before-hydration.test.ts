@@ -208,7 +208,7 @@ test.describe("Presses made before the page hydrates", () => {
     expect(saves).toHaveLength(1);
   });
 
-  test("a buddy picked, changed and picked again before the page hydrates saves the last pick", async ({
+  test("a buddy picked, changed and picked again before the page hydrates, then sent as it hydrates, saves the last pick", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -228,13 +228,26 @@ test.describe("Presses made before the page hydrates", () => {
     await expect(noodle).toHaveAttribute("data-held", "checked");
     await expect(otto).not.toHaveAttribute("data-held");
 
-    await release();
+    // Continue lands in the first frame React owns the step, before the held pick reaches it.
+    await page.evaluate(() => {
+      const send = () => {
+        const button = document.querySelector<HTMLButtonElement>("button[type=submit]");
+        const form = button?.form;
 
-    await expect(noodle).toBeChecked();
+        if (button && form && Object.keys(form).some((key) => key.startsWith("__reactProps$"))) {
+          button.click();
+          return;
+        }
+
+        requestAnimationFrame(send);
+      };
+
+      requestAnimationFrame(send);
+    });
 
     const [saved] = await Promise.all([
       page.waitForResponse((response) => isAnswer(response.request())),
-      page.getByRole("button", { exact: true, name: "Continue" }).click(),
+      release(),
     ]);
 
     expect(saved.ok()).toBe(true);
