@@ -2360,9 +2360,24 @@ msgid "Add to LinkedIn"
 msgstr "LinkedIn에 추가하기"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "0X-xfW"
-msgid "Continue learning"
-msgstr "계속 학습하기"
+msgctxt "9_IUfj"
+msgid "Finish a level or plan"
+msgstr "레벨 또는 계획 완료"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "ZPvbVx"
+msgid "Lessons you test out of don’t count as studied."
+msgstr "레벨 테스트에서 건너뛴 레슨은 학습한 것으로 인정되지 않아요."
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "dg8665"
+msgid "Study at least half the lessons"
+msgstr "레슨의 절반 이상 학습하기"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "zFODFW"
+msgid "Win the required challenges"
+msgstr "필수 챌린지에서 이기기"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "GyTxyv"
@@ -2370,9 +2385,9 @@ msgid "No certificates yet"
 msgstr "아직 인증서가 없어요"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "tO3eyd"
-msgid "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied."
-msgstr "레벨이나 계획을 완료하고 필수 챌린지를 통과하면 인증서를 받을 수 있어요. 레슨의 절반 이상은 학습해야 해요. 테스트로 건너뛴 레슨은 학습한 것으로 인정되지 않아요."
+msgctxt "0X-xfW"
+msgid "Continue learning"
+msgstr "계속 학습하기"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx

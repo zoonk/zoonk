@@ -3,19 +3,22 @@
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@zoonk/ui/components/empty";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { type CertificateLinks, getCertificatePath } from "@zoonk/utils/certificate-links";
-import { AwardIcon } from "lucide-react";
+import { ContrastIcon, FlagIcon, TrophyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+} from "../_components/list-group";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { LearnLink } from "../learn-link";
 import { LearnPageBar } from "../shell/learn-bar";
 import { DrawnCertificate } from "./certificate-drawing";
@@ -92,6 +95,45 @@ function CertificateList({ certificates }: { certificates: ListedCertificate[] }
   );
 }
 
+function CertificateRequirements() {
+  const t = useExtracted();
+
+  const requirements = [
+    { icon: <FlagIcon />, title: t("Finish a level or plan") },
+    {
+      detail: t("Lessons you test out of don’t count as studied."),
+      icon: <ContrastIcon />,
+      title: t("Study at least half the lessons"),
+    },
+    { icon: <TrophyIcon />, title: t("Win the required challenges") },
+  ];
+
+  return (
+    <PageSection aria-labelledby="certificate-requirements">
+      <PageSectionHeader>
+        <PageSectionTitle id="certificate-requirements">
+          {t("No certificates yet")}
+        </PageSectionTitle>
+      </PageSectionHeader>
+      <ListGroup as="ul">
+        {requirements.map(({ icon, title, detail }) => (
+          <li key={title}>
+            <ListRow>
+              <ListRowLeading>
+                <ListRowIcon>{icon}</ListRowIcon>
+              </ListRowLeading>
+              <ListRowContent>
+                <ListRowTitle>{title}</ListRowTitle>
+                {detail && <ListRowDescription>{detail}</ListRowDescription>}
+              </ListRowContent>
+            </ListRow>
+          </li>
+        ))}
+      </ListGroup>
+    </PageSection>
+  );
+}
+
 export function CertificatesHeader() {
   const t = useExtracted();
 
@@ -139,23 +181,7 @@ export function CertificatesScreen({
       <CertificatesHeader />
 
       <DetailContent className="flex-1">
-        {empty ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <AwardIcon aria-hidden="true" />
-              </EmptyMedia>
-              <EmptyTitle>{t("No certificates yet")}</EmptyTitle>
-              <EmptyDescription>
-                {t(
-                  "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied.",
-                )}
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ) : (
-          <CertificateList certificates={certificates} />
-        )}
+        {empty ? <CertificateRequirements /> : <CertificateList certificates={certificates} />}
       </DetailContent>
     </DetailLayout>
   );

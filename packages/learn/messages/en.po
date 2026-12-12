@@ -2360,9 +2360,24 @@ msgid "Add to LinkedIn"
 msgstr "Add to LinkedIn"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "0X-xfW"
-msgid "Continue learning"
-msgstr "Continue learning"
+msgctxt "9_IUfj"
+msgid "Finish a level or plan"
+msgstr "Finish a level or plan"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "ZPvbVx"
+msgid "Lessons you test out of don’t count as studied."
+msgstr "Lessons you test out of don’t count as studied."
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "dg8665"
+msgid "Study at least half the lessons"
+msgstr "Study at least half the lessons"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "zFODFW"
+msgid "Win the required challenges"
+msgstr "Win the required challenges"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "GyTxyv"
@@ -2370,9 +2385,9 @@ msgid "No certificates yet"
 msgstr "No certificates yet"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "tO3eyd"
-msgid "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied."
-msgstr "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied."
+msgctxt "0X-xfW"
+msgid "Continue learning"
+msgstr "Continue learning"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx

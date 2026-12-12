@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.certificates
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,13 +16,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -169,23 +166,29 @@ private fun CertificateRow(
 
 @Composable
 private fun Empty() {
-    Column(
-        Modifier.fillMaxWidth().padding(top = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        MarkIcon(R.drawable.ic_workspace_premium, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.fillMaxWidth().padding(top = 32.dp)) {
         Text(
             stringResource(R.string.certificates_empty_title),
-            Modifier.semantics { heading() },
+            Modifier.semantics { heading() }.padding(bottom = 8.dp),
             style = MaterialTheme.typography.titleMedium,
         )
-        Text(
-            stringResource(R.string.certificates_empty_description),
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            ListRow(
+                headline = { Text(stringResource(R.string.certificates_finish)) },
+                leading = { MarkIcon(R.drawable.ic_flag) },
+            )
+            ListDivider()
+            ListRow(
+                headline = { Text(stringResource(R.string.certificates_study)) },
+                leading = { MarkIcon(R.drawable.ic_contrast) },
+                supporting = { Text(stringResource(R.string.certificates_tested_out)) },
+            )
+            ListDivider()
+            ListRow(
+                headline = { Text(stringResource(R.string.certificates_challenges)) },
+                leading = { MarkIcon(R.drawable.ic_crown) },
+            )
+        }
     }
 }
 

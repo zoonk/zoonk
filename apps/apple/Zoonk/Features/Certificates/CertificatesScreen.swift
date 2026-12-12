@@ -94,19 +94,34 @@ private struct EmptyCertificates: View {
       CertificatesHeader()
 
       Section {
-        ContentUnavailableView {
-          Label {
-            Text("No certificates yet", tableName: "Certificates")
-          } icon: {
-            Image(systemName: "rosette")
-          }
-        } description: {
+        SectionTitle(
           Text(
-            "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied.",
-            tableName: "Certificates",
-            comment: "How to earn a certificate when the learner has none")
+            "No certificates yet", tableName: "Certificates",
+            comment: "Heading above the requirements for a first certificate"))
+        ListRow(
+          Text(
+            "Finish a level or plan", tableName: "Certificates",
+            comment: "A certificate covers a course level or a plan")
+        ) {
+          RowSymbol("flag")
         }
-        .listRowBackground(Color.clear)
+        ListRow(
+          Text(
+            "Study at least half the lessons", tableName: "Certificates",
+            comment: "The minimum share actually studied to earn a certificate"),
+          description: Text(
+            "Lessons you test out of don’t count as studied.", tableName: "Certificates",
+            comment: "Note under the minimum study requirement")
+        ) {
+          RowSymbol("circle.lefthalf.filled")
+        }
+        ListRow(
+          Text(
+            "Win the required challenges", tableName: "Certificates",
+            comment: "Challenge requirement to earn a certificate")
+        ) {
+          RowSymbol("trophy")
+        }
       }
     }
     .bottomBar {

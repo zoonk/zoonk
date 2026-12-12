@@ -14,6 +14,7 @@
   "certificates_caption_course_tested_out": "4d93316036202b11a4dbb8b7b444645c1b126dcc4baa2a6f7ccb5bcdba5961d6",
   "certificates_caption_level": "a83c370c0100fe326d4057c2dd33e6defb3fea9f1ee0008c247b29dd17de3689",
   "certificates_certificate": "e3af2d7b468a84822394f664c66fbd66e9a092149dcc3291d4d9556c16f6e078",
+  "certificates_challenges": "84f234dfe7fcbb734a3238abed4bffcb745ac5ea6bb4ed96ae6509b5e73a60a0",
   "certificates_change": "b931a8fef4fce8717149064007fc3ce078ff50134ec0699e3fad5059fa01f710",
   "certificates_check_the_link": "4bbcdaadad0ef1a947c3439011e0e7b6cc0043f462fa1c71330a83aa8cc358d5",
   "certificates_continue_learning": "c9145094cad1cda24f3ef4f934665dda192c9ffa605416fbf273c8f8258ca903",
@@ -33,8 +34,8 @@
   "certificates_details": "15a5c1c44c8d09f62a4c87c83e9b0060a642f7edbb838e3417fccf0384a0a786",
   "certificates_download": "4a8cb1d0e0febc08787effb793df9e83dbd6d5e86de1736c11e600f88b576f71",
   "certificates_downloaded": "973bba8d52b22bd9abbd44579071eee5d91d0afeba5ceb575a74d9b604965466",
-  "certificates_empty_description": "8744560d2ef036a8f51106c2de7a7cf254a2cf2f7b2882a4603dad283d30e63b",
   "certificates_empty_title": "95e2dbbdd4e9eb95dd5d20208d1f3a342f11830c43c597152f9b1c63a32f692d",
+  "certificates_finish": "fb393b37aa4a619e65f42b07958641cb63c417d458288c74c52a95c2fa25eedc",
   "certificates_gate_title": "42836f29cf130a83a59cb2890bf14b5934186b9ae518797c271527b883807c31",
   "certificates_get": "0c3deb156c492ad36b6fe0a3d82cb8887e4ed16bd89c1de0a9bf0f1ae00dc58e",
   "certificates_issued_on": "661a75c0cb2d99a1bc099cb9561be46bed0ca1eb5e211b95b4b59c6954c9c9fd",
@@ -73,6 +74,8 @@
   "certificates_save": "3613a60f977e7daaf8f1d1c7181836f2b20edde317a222163dab7069f37eb201",
   "certificates_see_full": "640bda5d43d541494217d5d866fabe006247c30bc8983ff7545c4c1ca81ea120",
   "certificates_share": "729d731cda2858dded768005f1ce34735cde99aaff95b8ab88c44cf92c3ee810",
+  "certificates_study": "0be926fc0f405fb75d814b2d533f28b42c55b09dafc51bcd2e815f05f3b69106",
+  "certificates_tested_out": "3cf79aaa764a33a7aad4692fc42319a9f2dbd891d476ec51410d169e8f67a993",
   "certificates_title": "ac813ce4e18294aa493d99a32d68b1d6d7fd07f1337edc8a445f69abc7bba662",
   "certificates_topics_covered": "b1a6f13a7435cd30843c8cb44c4f7da714ed3b271a6feb2d4246d6d3a7612d7a",
   "certificates_verified": "7be2a9dbc2061d65d1ed3626702cf5ccf99c41fd0e779fd79468f69c9c383e9c",
@@ -89,7 +92,10 @@
     <string name="certificates_course_level">%1$s · %2$s</string>
     <string name="certificates_empty_title">Ainda sem certificados</string>
     <string name="certificates_continue_learning">Continuar aprendendo</string>
-    <string name="certificates_empty_description">Conclua um nível ou plano e vença os desafios obrigatórios. Você precisa estudar pelo menos metade das aulas. Aulas que você pulou no teste de nível não contam como estudadas.</string>
+    <string name="certificates_finish">Concluir um nível ou plano de estudos</string>
+    <string name="certificates_study">Estudar pelo menos metade das aulas</string>
+    <string name="certificates_tested_out">As aulas que você pulou no teste não contam como estudadas.</string>
+    <string name="certificates_challenges">Vencer os desafios necessários</string>
     <!-- The kind of document, above the learner's name on a certificate. -->
     <string name="certificates_of_completion">Certificado de conclusão</string>
     <string name="certificates_gate_title">Para ter certificados, é preciso assinar</string>

@@ -8,7 +8,10 @@
     <string name="certificates_course_level">%1$s · %2$s</string>
     <string name="certificates_empty_title">No certificates yet</string>
     <string name="certificates_continue_learning">Continue learning</string>
-    <string name="certificates_empty_description">Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied.</string>
+    <string name="certificates_finish">Finish a level or plan</string>
+    <string name="certificates_study">Study at least half the lessons</string>
+    <string name="certificates_tested_out">Lessons you test out of don’t count as studied.</string>
+    <string name="certificates_challenges">Win the required challenges</string>
     <!-- The kind of document, above the learner's name on a certificate. -->
     <string name="certificates_of_completion">Certificate of completion</string>
     <string name="certificates_gate_title">Certificates need a subscription</string>

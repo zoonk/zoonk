@@ -1068,7 +1068,7 @@ class PlanScreenshots {
                                 }
 
                                 else -> {
-                                    Standing.Progress(progress(), done = 13, known = 0, total = 46)
+                                    page.plan.numbers.let { Standing.Progress(progress(), it.studied, it.known, it.total) }
                                 }
                             },
                         structure = structure ?: examSyllabus().takeIf { page.isExam },

@@ -2360,9 +2360,24 @@ msgid "Add to LinkedIn"
 msgstr "LinkedIn’e ekle"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "0X-xfW"
-msgid "Continue learning"
-msgstr "Öğrenmeye devam et"
+msgctxt "9_IUfj"
+msgid "Finish a level or plan"
+msgstr "Bir seviyeyi veya planı tamamla"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "ZPvbVx"
+msgid "Lessons you test out of don’t count as studied."
+msgstr "Seviye tespit testinde atlanan dersler çalışılmış sayılmaz."
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "dg8665"
+msgid "Study at least half the lessons"
+msgstr "Derslerin en az yarısını çalış"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "zFODFW"
+msgid "Win the required challenges"
+msgstr "Gerekli meydan okumaları kazan"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "GyTxyv"
@@ -2370,9 +2385,9 @@ msgid "No certificates yet"
 msgstr "Henüz sertifikan yok"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "tO3eyd"
-msgid "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied."
-msgstr "Bir seviyeyi veya planı tamamla ve gerekli meydan okumaları kazan. Derslerin en az yarısına çalışmış olman gerekir. Seviye tespit testinde bildiğin için atlanan dersler çalışılmış sayılmaz."
+msgctxt "0X-xfW"
+msgid "Continue learning"
+msgstr "Öğrenmeye devam et"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx

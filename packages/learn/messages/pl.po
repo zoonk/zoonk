@@ -2360,9 +2360,24 @@ msgid "Add to LinkedIn"
 msgstr "Dodaj do profilu LinkedIn"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "0X-xfW"
-msgid "Continue learning"
-msgstr "Ucz się dalej"
+msgctxt "9_IUfj"
+msgid "Finish a level or plan"
+msgstr "Ukończ poziom lub plan"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "ZPvbVx"
+msgid "Lessons you test out of don’t count as studied."
+msgstr "Lekcje pominięte w teście nie liczą się jako przerobione."
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "dg8665"
+msgid "Study at least half the lessons"
+msgstr "Przerób co najmniej połowę lekcji"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "zFODFW"
+msgid "Win the required challenges"
+msgstr "Wygraj wymagane wyzwania"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "GyTxyv"
@@ -2370,9 +2385,9 @@ msgid "No certificates yet"
 msgstr "Nie masz jeszcze certyfikatów"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "tO3eyd"
-msgid "Finish a level or plan and win its required challenges. You need to study at least half the lessons. Lessons you test out of don’t count as studied."
-msgstr "Ukończ poziom lub plan i wygraj wymagane wyzwania. Musisz przerobić co najmniej połowę lekcji. Lekcje pominięte podczas testu nie liczą się jako przerobione."
+msgctxt "0X-xfW"
+msgid "Continue learning"
+msgstr "Ucz się dalej"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx
