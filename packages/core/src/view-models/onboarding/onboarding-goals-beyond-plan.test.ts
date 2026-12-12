@@ -235,10 +235,11 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     ).resolves.toMatchObject({ goals: [{ examDate: null, title: STATISTICS.title }] });
   });
 
-  it("drops a waiting goal once the learner starts over", async () => {
+  it("hides the waiting goal until the learner confirms the same card again", async () => {
     const user = await useLearner();
     await follow(user.id, 2);
-    const created = await confirm(await readCard(user.id));
+    const draft = await readCard(user.id);
+    const created = await confirm(draft);
     const goalId = created.status === "created" ? (created.goals[0]?.id ?? "") : "";
 
     await expect(readWaitingGoals()).resolves.toHaveLength(1);
@@ -246,6 +247,12 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     await updatePathGoal({ goalId, input: { status: "archived" } });
 
     await expect(readWaitingGoals()).resolves.toStrictEqual([]);
+
+    await confirm(draft);
+
+    await expect(readWaitingGoals()).resolves.toMatchObject([
+      { input: { goals: [{ title: STATISTICS.title }] }, locked: true },
+    ]);
   });
 
   it("starts every goal for a Plus learner, sharing the day", async () => {

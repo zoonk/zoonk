@@ -352,6 +352,60 @@ describe("the keeper of presses made before React owns a control", () => {
     expect(submitted[0]?.submitter).toBe(continueButton);
   });
 
+  it("sends a form React owns only after a pick held inside it lands", () => {
+    const { commit, find, frame, press, reached, submits, submitted } = openPage(
+      '<form id="buddy"><div role="radiogroup"><span role="radio" aria-checked="true" id="zu">Zu</span><span role="radio" aria-checked="false" id="noodle">Noodle</span></div></form><button form="buddy">Continue</button>',
+    );
+
+    const continueButton = find("button");
+
+    press(find("#noodle"));
+    commit();
+    own(find("form"), find("#zu"), find("#noodle"), continueButton);
+    press(continueButton);
+
+    expect(submits).toHaveLength(1);
+    expect(submitted).toHaveLength(0);
+    expect(continueButton.getAttribute("aria-busy")).toBe("true");
+
+    frame(2);
+
+    expect(reached.map((event) => (event.target as Element).id)).toStrictEqual(["", "noodle"]);
+    expect(submitted).toHaveLength(0);
+
+    frame();
+
+    expect(submitted).toHaveLength(1);
+    expect(submitted[0]?.submitter).toBe(continueButton);
+
+    press(continueButton);
+
+    expect(submitted).toHaveLength(2);
+  });
+
+  it("sends a form pressed before a later pick in it once, after that pick lands", () => {
+    const { commit, find, frame, press, reached, submitted } = openPage(
+      '<form id="buddy"><div role="radiogroup"><span role="radio" aria-checked="true" id="zu">Zu</span><span role="radio" aria-checked="false" id="noodle">Noodle</span><span role="radio" aria-checked="false" id="otto">Otto</span></div></form><button form="buddy">Continue</button>',
+    );
+
+    const continueButton = find("button");
+
+    press(find("#noodle"));
+    press(continueButton);
+    press(find("#otto"));
+    commit();
+    own(find("form"), find("#zu"), find("#noodle"), find("#otto"), continueButton);
+    frame(6);
+
+    expect(reached.map((event) => (event.target as Element).id)).toStrictEqual(["", "", "otto"]);
+    expect(submitted).toHaveLength(1);
+    expect(submitted[0]?.submitter).toBe(continueButton);
+
+    press(continueButton);
+
+    expect(submitted).toHaveLength(2);
+  });
+
   it("lets the browser send a form that opens a page, once, its button held until a restore shows the page again", () => {
     const { find, leave, page, press } = openPage(
       '<form action="/learn/lesson" data-opens-page method="get"><button name="answer" value="cloud">A cloud</button><button name="answer" value="planet">A planet</button></form>',
@@ -556,7 +610,7 @@ describe("the keeper of presses made before React owns a control", () => {
   });
 
   it("keeps only the latest pick in a radio group, by its group or its name", () => {
-    const { commit, find, frame, page, press, reached } = openPage(
+    const { commit, find, frame, leave, page, press, reached } = openPage(
       '<div role="radiogroup"><span role="radio" aria-checked="false" id="a">A</span><span role="radio" aria-checked="false" id="b">B</span><span role="radio" aria-checked="true" id="c">C</span></div>' +
         '<span role="radio" aria-checked="false" id="daily"></span><input aria-hidden="true" name="often" type="radio">' +
         '<span role="radio" aria-checked="false" id="weekly"></span><input aria-hidden="true" name="often" type="radio">',
@@ -564,17 +618,37 @@ describe("the keeper of presses made before React owns a control", () => {
 
     const radios = ["#a", "#b", "#c", "#daily", "#weekly"].map((id) => find(id));
 
+    const checked = () =>
+      radios.filter((radio) => radio.ariaChecked === "true").map((radio) => radio.id);
+
+    press(find("#a"));
+
+    expect(checked()).toStrictEqual(["a"]);
+    expect(find("#c").dataset.held).toBe("unchecked");
+
+    leave();
+
+    expect(checked()).toStrictEqual(["c"]);
+    expect(page.document.querySelector("[data-held]")).toBeNull();
+
     for (const id of ["#a", "#b", "#a", "#weekly", "#daily"]) {
       press(find(id));
     }
 
-    expect(
-      [...page.document.querySelectorAll("[data-held]")].map((radio) => radio.id),
-    ).toStrictEqual(["a", "daily"]);
+    expect(checked()).toStrictEqual(["a", "daily"]);
+    expect(find("#b").dataset.held).toBeUndefined();
 
     commit();
     own(...radios);
-    frame(8);
+    frame(3);
+
+    expect(checked()).toStrictEqual(["a", "daily"]);
+
+    Object.assign(find("#a"), { __reactProps$test: { "aria-checked": true } });
+    Object.assign(find("#c"), { __reactProps$test: { "aria-checked": false } });
+    frame(5);
+
+    expect(checked()).toStrictEqual(["a"]);
 
     expect(reached.map((event) => (event.target as Element).id)).toStrictEqual(["a", "daily"]);
   });

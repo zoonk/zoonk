@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { prisma } from "@zoonk/db";
+import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -188,11 +189,17 @@ test.describe("An exam's Focus test in onboarding", () => {
     await expect(question(page, 2)).toBeVisible();
     await expect(page.getByRole("alert").filter({ hasText: "didn't go through" })).toBeHidden();
 
-    await page.reload();
+    const release = await holdScripts(page);
+    await page.reload({ waitUntil: "domcontentloaded" });
 
     await expect(question(page, 2)).toBeVisible();
 
-    await page.getByRole("radio", { name: "Right answer" }).click();
+    const answer = page.getByRole("radio", { name: "Right answer" });
+    await answer.click();
+    await release();
+
+    await expect(answer).toBeChecked();
+
     await page.getByRole("button", { exact: true, name: "Confirm" }).click();
 
     await expect(question(page, 3)).toBeVisible();

@@ -205,6 +205,22 @@ describe(updatePathGoal, () => {
     expect(profile.activeGoalId).toBe(other.id);
   });
 
+  it("keeps the last finished plan in the tabs until there is a paused goal to resume", async () => {
+    const { goal, user } = await signedInGoal();
+    await goalFixture({ status: "completed", userId: user.id });
+    await updatePathGoal({ goalId: goal.id, input: { status: "completed" } });
+
+    const profile = () =>
+      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } });
+
+    await expect(profile()).resolves.toMatchObject({ activeGoalId: goal.id });
+
+    const paused = await goalFixture({ status: "paused", userId: user.id });
+    await updatePathGoal({ goalId: goal.id, input: { status: "archived" } });
+
+    await expect(profile()).resolves.toMatchObject({ activeGoalId: paused.id });
+  });
+
   it('sends "Goal Reached" once when the learner completes a goal', async () => {
     const { goal, user } = await signedInGoal();
 

@@ -53,7 +53,6 @@ import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.TASK_COLUMN_WIDTH
-import com.zoonk.android.ui.components.TASK_MARGIN
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WithStatusAction
 import com.zoonk.android.ui.components.isWideLayout
@@ -100,14 +99,15 @@ private fun TaskTopBar(
         val fold = screenSplit(maxWidth, span)
 
         CenterAlignedTopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(actionIconContentColor = MaterialTheme.colorScheme.onSurface),
             title = { if (fold == null) Box(Modifier.titleTarget(focus)) { ProvideTextStyle(TASK_TITLE) { title() } } },
             navigationIcon = {
                 if (fold == null) {
-                    CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = CLOSE_PULL))
+                    CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = closePull()))
                 } else {
                     // Material's bar starts its navigation slot [BAR_INSET] in, so the spacer is that much wider to center the title on the page.
                     Row(Modifier.width(fold.start - BAR_INSET), verticalAlignment = Alignment.CenterVertically) {
-                        CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = CLOSE_PULL))
+                        CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = closePull()))
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                             Box(Modifier.titleTarget(focus)) { ProvideTextStyle(TASK_TITLE) { title() } }
                         }
@@ -117,7 +117,7 @@ private fun TaskTopBar(
             },
             actions = {
                 Row(
-                    Modifier.offset(x = 4.dp + com.zoonk.android.ui.components.ICON_BUTTON_BLANK - TASK_MARGIN),
+                    Modifier.offset(x = 4.dp + com.zoonk.android.ui.components.ICON_BUTTON_BLANK - pageMargin()),
                     content = actions,
                 )
             },
@@ -139,7 +139,8 @@ private val CLOSE_WIDTH = 48.dp
  * The ✕ lines up by its ink with the task column's edge (main's `edge="start"`): Material's bar insets its
  * navigation icon 4dp, the button centers the 24dp glyph in its width, and `ic_close` leaves 5dp blank before its ink.
  */
-private val CLOSE_PULL = TASK_MARGIN - (BAR_INSET + (CLOSE_WIDTH - 24.dp) / 2 + 5.dp)
+@Composable
+private fun closePull() = pageMargin() - (BAR_INSET + (CLOSE_WIDTH - 24.dp) / 2 + 5.dp)
 
 /** In a [TaskScaffold]'s slots, whether its aside shows beside the task; where it doesn't, the screen shows that content its own way. */
 @Composable
@@ -240,6 +241,7 @@ fun TaskScaffold(
 
 @Composable
 private fun TaskAsideRail(aside: TaskAside) {
+    val margin = pageMargin()
     // A footer's bar keeps clear of the bottom inset itself.
     val sides =
         if (aside.footer ==
@@ -265,7 +267,7 @@ private fun TaskAsideRail(aside: TaskAside) {
                             .fillMaxWidth()
                             .heightIn(
                                 min = TopAppBarDefaults.TopAppBarExpandedHeight,
-                            ).padding(horizontal = ASIDE_MARGIN),
+                            ).padding(horizontal = margin),
                         contentAlignment = Alignment.CenterStart,
                     ) { SectionLabel(title) }
                 }
@@ -274,8 +276,8 @@ private fun TaskAsideRail(aside: TaskAside) {
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(horizontal = ASIDE_MARGIN)
-                            .padding(top = if (aside.title == null) ASIDE_MARGIN else 0.dp, bottom = ASIDE_MARGIN),
+                            .padding(horizontal = margin)
+                            .padding(top = if (aside.title == null) margin else 0.dp, bottom = margin),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         content = aside.content,
                     )
@@ -286,8 +288,6 @@ private fun TaskAsideRail(aside: TaskAside) {
         }
     }
 }
-
-private val ASIDE_MARGIN = 24.dp
 
 private val NO_BUTTONS: @Composable () -> Unit = {}
 
@@ -305,7 +305,6 @@ private fun TaskBottomBar(
         note = note,
         columnWidth = if (isWideLayout()) Dp.Unspecified else TASK_COLUMN_WIDTH,
         columnAtStart = spreadShows(),
-        columnMargin = TASK_MARGIN,
         noteRoom = noteRoom,
         band = band,
         tone = tone,

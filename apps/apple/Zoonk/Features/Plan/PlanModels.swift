@@ -1137,6 +1137,11 @@ enum PlanDate {
     return label ? name.labelCased(locale) : name
   }
 
+  static func hour(_ hour: Double, locale: Locale = .appLanguage) -> String {
+    Date(timeIntervalSince1970: hour * 3600).formatted(
+      Date.FormatStyle(locale: locale, timeZone: .gmt).hour())
+  }
+
   /// A span of whole hours in the locale's clock: "06–12", or on a 12-hour clock each end as the
   /// language writes an hour ("6 AM–12 PM", "오전 6시–오후 12시"), kept whole so a narrow column
   /// wraps the span after its dash.

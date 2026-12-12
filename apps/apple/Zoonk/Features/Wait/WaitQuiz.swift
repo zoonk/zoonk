@@ -59,7 +59,7 @@ struct WaitQuiz: View {
       }
       .listRowBackground(Color.clear)
 
-      VStack(spacing: 10) {
+      VStack(spacing: 8) {
         ForEach(Array(card.options.enumerated()), id: \.element.id) { index, option in
           AnswerOption(
             marker: index + 1, isPicked: option.id == dealt.picked, result: result(option),

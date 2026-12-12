@@ -73,6 +73,10 @@ const chartReaderFields = z
       { min: 1 },
     ).describe(aimForItems(SPANS_TARGET)),
     statistic: z.enum(["change", "percentChange", "ratePerUnit"]),
+    xIsHour: z
+      .boolean()
+      .optional()
+      .describe("True when x is a clock hour of the day (0 through 23), not elapsed time."),
     xLabel: labelSchema,
     yLabel: labelSchema,
     yUnit: unitSchema.optional(),
@@ -101,10 +105,19 @@ function measureSpan(fields: ChartReaderFields, spanId: string | null): number |
   return start === 0 ? null : ((end - start) / start) * PERCENT;
 }
 
+const HOURS_PER_DAY = 24;
+
 function chartIssues(fields: ChartReaderFields) {
   const xs = fields.points.map((point) => point.x);
 
   return [
+    fields.xIsHour === true &&
+      xs.some((x) => !Number.isInteger(x) || x < 0 || x >= HOURS_PER_DAY) &&
+      issue(
+        "inconsistentFields",
+        "fields.points",
+        "Clock hours must be whole numbers from 0 to 23",
+      ),
     xs.some((x, index) => index > 0 && x <= (xs[index - 1] ?? x)) &&
       issue("inconsistentFields", "fields.points", "Points must be sorted by x without repeats"),
     ...fields.spans.map(

@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
@@ -84,14 +85,14 @@ internal fun WordChip(
     Column(
         modifier =
             modifier
-                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                .sizeIn(minWidth = 44.dp, minHeight = 44.dp)
                 .then(slot)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Column(if (hidden) Modifier.reservesRoom() else Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(targetText(word, language), style = MaterialTheme.typography.bodyLarge)
+            Text(targetText(word, language), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Romanization(romanization)
         }
     }
@@ -141,8 +142,8 @@ internal fun WordBank(
     TargetDirection(language) {
         FlowRow(
             Modifier.semantics { contentDescription = label },
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             words.forEachIndexed { index, option ->
                 WordChip(

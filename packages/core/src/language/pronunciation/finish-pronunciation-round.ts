@@ -1,6 +1,7 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient } from "@zoonk/db";
+import { type Attempt, type LearningEvent, type TransactionClient } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { getString } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
@@ -28,7 +29,7 @@ export type FinishPronunciationRoundResult =
   | { result: PronunciationRoundResult; status: "ready" }
   | { status: "invalid" | "notFound" | "unauthorized" };
 
-type RoundAnswer = { answeredAt: Date; durationMs: number; isCorrect: boolean };
+type RoundAnswer = Pick<Attempt, "answer" | "answeredAt" | "durationMs" | "isCorrect">;
 type AnswerEvents = Parameters<typeof publishLearnerAnswer>[0]["events"];
 
 type RoundSettlement = {
@@ -59,6 +60,22 @@ async function settleRoundTakes({
       }),
     Promise.resolve(null),
   );
+}
+
+function finalTakes(takes: readonly RoundAnswer[]) {
+  const words = new Map<string, RoundAnswer>();
+
+  for (const take of takes) {
+    const reviewId = getString(take.answer, "pronunciationReviewId");
+
+    if (reviewId) {
+      // A retake moves the word to its final position in the scoring streak.
+      words.delete(reviewId);
+      words.set(reviewId, take);
+    }
+  }
+
+  return [...words.values()];
 }
 
 function getRoundSeconds(answers: readonly RoundAnswer[]): number {
@@ -127,11 +144,13 @@ export async function finishPronunciationRound({
 
       const events = await settleRoundTakes({ roundId, tx, userId });
 
-      const answers = await tx.attempt.findMany({
-        orderBy: { answeredAt: "asc" },
-        select: { answeredAt: true, durationMs: true, isCorrect: true },
+      const takes = await tx.attempt.findMany({
+        orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+        select: { answer: true, answeredAt: true, durationMs: true, isCorrect: true },
         where: { answer: { equals: roundId, path: ["roundId"] }, userId },
       });
+
+      const answers = finalTakes(takes);
 
       if (answers.length === 0) {
         const invalid = { event: null, events, progress: null };
@@ -140,7 +159,7 @@ export async function finishPronunciationRound({
 
       const correct = answers.filter((answer) => answer.isCorrect).length;
       const incorrect = answers.length - correct;
-      const seconds = getRoundSeconds(answers);
+      const seconds = getRoundSeconds(takes);
 
       const { brainPower } = scoreAnswers({
         answers: answers.map((answer) => ({
@@ -171,7 +190,7 @@ export async function finishPronunciationRound({
             kind: "review",
             lessonKind: "pronunciationReview",
             seconds,
-            startedAt: answers[0]?.answeredAt ?? lock.completedAt,
+            startedAt: takes[0]?.answeredAt ?? lock.completedAt,
             titleSnapshot: null,
           },
         ],

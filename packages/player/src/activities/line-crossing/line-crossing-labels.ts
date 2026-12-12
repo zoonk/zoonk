@@ -19,15 +19,6 @@ type LabelCircle = { cx: number; cy: number; radius: number };
 export type LabelSize = { height: number; width: number };
 type LineLabel = { isOptional?: boolean; isUpper: boolean; segment: LabelSegment; size: LabelSize };
 
-export const ARROW_STROKE = 2;
-export const ARROW_HEAD = 7;
-
-const ARROW_HEAD_REACH = (ARROW_HEAD * ARROW_STROKE) / 2;
-const ARROW_AXIS_GAP = 8;
-const ARROW_OFFSET = ARROW_HEAD_REACH + ARROW_AXIS_GAP;
-const ARROW_INSET = 3;
-const ARROW_SHAFT = 4;
-
 const LABEL_GAP = 8;
 const STEPS_PER_LABEL_HEIGHT = 6;
 const SEARCH_STEPS = 30;
@@ -106,51 +97,7 @@ function besideEnd({ isUpper, segment, size }: LineLabel, area: LabelBox): Label
   return { bottom: top + size.height, left, right: left + size.width, top };
 }
 
-type ArrowEnds = { after: Point; before: Point; bottom: number; left: number };
-
-/**
- * The arrows that show how far the crossing moved along each axis, in pixels: between the two
- * guides, without touching them, and clear of the axis. One too short to show more than its head
- * is left out; the summary under the chart still says it.
- */
-export function changeArrows({ after, before, bottom, left }: ArrowEnds): LabelSegment[] {
-  const arrows = [
-    { from: { x: left + ARROW_OFFSET, y: before.y }, to: { x: left + ARROW_OFFSET, y: after.y } },
-    {
-      from: { x: before.x, y: bottom - ARROW_OFFSET },
-      to: { x: after.x, y: bottom - ARROW_OFFSET },
-    },
-  ];
-
-  return arrows.flatMap(({ from, to }) => {
-    const length = Math.hypot(to.x - from.x, to.y - from.y);
-
-    if (length - ARROW_INSET * 2 < ARROW_HEAD_REACH * 2 + ARROW_SHAFT) {
-      return [];
-    }
-
-    const [ux, uy] = [(to.x - from.x) / length, (to.y - from.y) / length];
-
-    return [
-      {
-        from: { x: from.x + ux * ARROW_INSET, y: from.y + uy * ARROW_INSET },
-        to: { x: to.x - ux * ARROW_INSET, y: to.y - uy * ARROW_INSET },
-      },
-    ];
-  });
-}
-
-export function changeArrowBoxes(ends: ArrowEnds): LabelBox[] {
-  return changeArrows(ends).map(({ from, to }) => ({
-    bottom: Math.max(from.y, to.y) + ARROW_HEAD_REACH,
-    left: Math.min(from.x, to.x) - ARROW_HEAD_REACH,
-    right: Math.max(from.x, to.x) + ARROW_HEAD_REACH,
-    top: Math.min(from.y, to.y) - ARROW_HEAD_REACH,
-  }));
-}
-
 type LabelMarks = {
-  boxes: readonly LabelBox[];
   circles: readonly LabelCircle[];
   guides?: readonly LabelSegment[];
   lines: readonly LabelSegment[];
@@ -174,10 +121,7 @@ function placeLineLabel({
   const start = origin ?? besideEnd(label, area);
   const step = label.size.height / STEPS_PER_LABEL_HEIGHT;
 
-  const avoidsBoxes = (box: LabelBox) => marks.boxes.every((other) => !touchesBox(box, other));
-
   const avoidsMarks = (box: LabelBox) =>
-    avoidsBoxes(box) &&
     marks.circles.every((circle) => !touchesCircle(box, circle)) &&
     placed.every((other) => !touchesBox(box, other));
 
@@ -249,7 +193,7 @@ function placeLineLabel({
     return (
       preferred ??
       guided.find((box) => avoidsMarks(box)) ??
-      guided.find((box) => avoidsBoxes(box) && !touchesSegment(box, label.segment)) ??
+      guided.find((box) => !touchesSegment(box, label.segment)) ??
       guided[0] ??
       edges().find((box) => fits(box)) ??
       named.find((box) => nearerThanGuides(box)) ??
