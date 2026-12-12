@@ -315,13 +315,13 @@ internal fun lessonTutor(
     suggestions: List<TutorSuggestion>,
     canAsk: Boolean,
     asksWhy: Boolean,
-) = LessonTutor(identity, suggestions, canAsk) { context, offer, taken, dismiss ->
+) = LessonTutor(identity, suggestions, canAsk) { context, offeredSuggestions, offer, taken, dismiss ->
     TutorConversation(
         context.scope,
         app,
         navigator,
         identity,
-        suggestions,
+        offeredSuggestions,
         offer,
         taken,
         quote = context.quote,

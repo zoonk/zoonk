@@ -221,8 +221,8 @@ class LessonMarksScreenshots {
             )
         var index by mutableIntStateOf(-1)
         val identity = TutorIdentity("Sam", BuddyLook())
-        val tutor = LessonTutor(identity, listOf(TutorSuggestion("Explique de um jeito mais simples", "simpler"))) { _, _, _, _ -> }
-        val englishTutor = LessonTutor(identity, listOf(TutorSuggestion("Explain it more simply", "simpler"))) { _, _, _, _ -> }
+        val tutor = LessonTutor(identity, listOf(TutorSuggestion("Explique de um jeito mais simples", "simpler"))) { _, _, _, _, _ -> }
+        val englishTutor = LessonTutor(identity, listOf(TutorSuggestion("Explain it more simply", "simpler"))) { _, _, _, _, _ -> }
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit

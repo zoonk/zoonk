@@ -230,7 +230,7 @@ class MatchStepScreenshots {
                 """{"beltColor":"white","energy":null,"glasses":"round","kind":"zu","name":null,"studiedToday":false}""",
             )
         val identity = TutorIdentity("Zu", buddy.look())
-        LessonTutor(identity) { _, _, _, _ -> }
+        LessonTutor(identity) { _, _, _, _, _ -> }
     }
 
     private fun left(id: String) = exchanges.first { it.first == id }.second.first

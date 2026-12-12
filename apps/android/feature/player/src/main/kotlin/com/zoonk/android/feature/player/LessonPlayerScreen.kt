@@ -357,10 +357,10 @@ fun LessonPlayer(
     var pending by remember(stepId) { mutableStateOf<TutorOffer?>(null) }
     var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val closeOffer = { if (stepId != null) closedOffers = closedOffers + stepId }
-    val simpler = tutor?.takeIf { it.canAsk }?.suggestions?.firstOrNull { it.id == SIMPLER_SUGGESTION }
+    val simpler = tutor?.suggestions?.firstOrNull { it.id == SIMPLER_SUGGESTION }
     val nudge = simpler?.takeIf { screen?.struggleOffer != null && stepId !in closedOffers }
     val ask = { suggestion: TutorOffer? ->
-        pending = suggestion
+        pending = suggestion.takeIf { tutor?.canAsk == true }
         asking = true
         closeOffer()
     }
@@ -435,7 +435,9 @@ fun LessonPlayer(
             if (docked && context != null) {
                 {
                     key(context.scope.thread) {
-                        tutor.conversation(context, pending, { pending = null }, null)
+                        val asksSimpler = shownStep.content is StepContent.Explanation && !language.languages.isLanguageLesson
+                        val suggestions = tutor.suggestions.filterNot { asksSimpler && it == simpler }
+                        tutor.conversation(context, suggestions, pending, { pending = null }, null)
                     }
                 }
             } else {
@@ -444,7 +446,7 @@ fun LessonPlayer(
         if (docked && asking) {
             SideEffect { asking = false }
         } else if (asking && context != null && tutor != null) {
-            tutor.conversation(context, pending, { pending = null }) { asking = false }
+            tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
         }
         TaskScaffold(
             onClose = exits::close,
@@ -557,7 +559,8 @@ fun LessonPlayer(
                     CompositionLocalProvider(
                         LocalAnswerArrives provides !state.reviewing,
                         LocalPrimaryFocus provides primaryFocus,
-                        LocalAskSimpler provides simpler?.let { AskSimpler(tutor.identity.look) { ask(TutorOffer(it, asked = true)) } },
+                        LocalAskSimpler provides
+                            simpler?.takeIf { tutor.canAsk }?.let { AskSimpler(tutor.identity.look) { ask(TutorOffer(it, asked = true)) } },
                         LocalOptionKeys provides true,
                     ) {
                         Content(
