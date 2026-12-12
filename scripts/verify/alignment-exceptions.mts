@@ -37,17 +37,37 @@ function androidExceptions(): AlignmentException[] {
   });
 }
 
+/** Every size a public page is checked at. */
+const PUBLIC_SIZES = [
+  "phone touch",
+  "tablet touch",
+  "laptop keys",
+  "tablet-landscape touch",
+  "desktop keys",
+  "wide keys",
+];
+
+/** A tool's own page opens on the tool's box, whose button is filled, and closes on the goal box. */
+const TOOL_PAGES = [
+  { scenario: "/features/mind-maps", words: "Make my map" },
+  { scenario: "/features/short-lessons", words: "Explain it" },
+];
+
 export const EXCEPTIONS: AlignmentException[] = [
-  ...[
-    "phone touch",
-    "tablet touch",
-    "laptop keys",
-    "tablet-landscape touch",
-    "desktop keys",
-    "wide keys",
-    "laptop keys pt",
-    "phone touch pt",
-  ].map((configuration) => {
+  ...TOOL_PAGES.flatMap(({ scenario, words }) =>
+    PUBLIC_SIZES.map((configuration) => ({
+      configuration,
+      grantedBy: "user" as const,
+      maxMeasured: 2,
+      piece: "action",
+      reason:
+        'A tool page fills the tool\'s own button in its box and "Build my plan" in the closing band, a screen apart',
+      relation: "one-filled" as const,
+      scenario,
+      words,
+    })),
+  ),
+  ...[...PUBLIC_SIZES, "laptop keys pt", "phone touch pt"].map((configuration) => {
     const pt = configuration.endsWith(" pt");
 
     return {
