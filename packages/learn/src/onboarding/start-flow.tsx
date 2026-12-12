@@ -9,6 +9,7 @@ import { GuestGoalGate } from "./entry/guest-goal-gate";
 import { useStartMaterial, useSubmitGoal } from "./entry/material-goal";
 import { forgetHandedOffGoal, getHandedOffGoal } from "./entry/understanding-start";
 import { SendingGoal } from "./entry/understanding-wait";
+import { type MaterialStorage } from "./entry/unsent-material";
 import { useDraftActions } from "./entry/use-draft-actions";
 import { useFollowSavedDraft } from "./entry/use-follow-saved-draft";
 import { useGoalCreation } from "./entry/use-goal-creation";
@@ -57,13 +58,23 @@ export function StartFlow({
  * A goal sent from another page goes on here; a replayed mount, or the page shown again after the
  * learner went elsewhere, follows the same send again until its outcome is taken.
  */
-function useFollowHandedOffGoal({
-  follow,
+function useFollowSubmission({
+  draft,
+  submission: { follow, settle },
   takes,
 }: {
-  follow: ReturnType<typeof useSubmitUnderstanding>["follow"];
+  draft: OnboardingDraftView | null;
+  submission: ReturnType<typeof useSubmitUnderstanding>;
   takes: boolean;
 }) {
+  const settleShown = useEffectEvent((shown: OnboardingDraftView) => settle(shown));
+
+  useEffect(() => {
+    if (draft) {
+      settleShown(draft);
+    }
+  }, [draft]);
+
   const followHandedOff = useEffectEvent(async (signal: AbortSignal) => {
     const handedOff = takes ? getHandedOffGoal() : null;
 
@@ -98,7 +109,39 @@ type GoalStartFlowProps = {
   routes: OnboardingRoutes;
   /** `/start` itself, which shows the goal another page sent; never a flow embedded in another page. */
   takesHandedOffGoal?: boolean;
+  unsent?: MaterialStorage;
 };
+
+function useStartDraft({
+  creation,
+  initialDraft,
+  navigation,
+  setState,
+  state,
+}: {
+  creation: ReturnType<typeof useGoalCreation>;
+  initialDraft: OnboardingDraftView | null;
+  navigation: OnboardingNavigation;
+  setState: React.Dispatch<React.SetStateAction<StartState>>;
+  state: StartState;
+}) {
+  const takeDraft = (draft: OnboardingDraftView) => {
+    creation.clearActiveGoalsError(draft);
+    setState((current) => toDraftState({ current, draft }));
+  };
+
+  const savedDraft = useFollowSavedDraft({
+    follow: takeDraft,
+    initialDraft,
+    shown: state.kind === "draft" ? state.draft : null,
+  });
+
+  return (draft: OnboardingDraftView) => {
+    navigation.showDraft(draft.id);
+    savedDraft.markOwn();
+    takeDraft(draft);
+  };
+}
 
 function GoalStartFlow({
   actions,
@@ -111,32 +154,22 @@ function GoalStartFlow({
   navigation,
   routes,
   takesHandedOffGoal = false,
+  unsent,
 }: GoalStartFlowProps) {
   const creation = useGoalCreation();
-  const material = useStartMaterial();
 
   const [state, setState] = useState<StartState>(() =>
     getInitialState({ defaultGoal, initialDraft, takesHandedOffGoal }),
   );
 
-  useFocusTitleOnNewScreen(getScreenKey(state));
-
-  const takeDraft = (draft: OnboardingDraftView) => {
-    creation.clearActiveGoalsError(draft);
-    setState((current) => toDraftState({ current, draft }));
-  };
-
-  const savedDraft = useFollowSavedDraft({
-    follow: takeDraft,
-    initialDraft,
-    shown: state.kind === "draft" ? state.draft : null,
+  const material = useStartMaterial({
+    restore: state.kind === "entry",
+    unsent: state.kind === "sending" ? undefined : unsent,
   });
 
-  const showDraft = (draft: OnboardingDraftView) => {
-    navigation.showDraft(draft.id);
-    savedDraft.markOwn();
-    takeDraft(draft);
-  };
+  useFocusTitleOnNewScreen(getScreenKey(state));
+
+  const showDraft = useStartDraft({ creation, initialDraft, navigation, setState, state });
 
   const draftActions = useDraftActions({
     draft: state.kind === "draft" ? state.draft : null,
@@ -162,7 +195,10 @@ function GoalStartFlow({
 
   const submission = useSubmitUnderstanding({
     draftId: state.kind === "draft" ? state.draft.id : null,
-    onDraft: showDraft,
+    onDraft: (draft) => {
+      material.clear();
+      showDraft(draft);
+    },
     onError: showEntry,
     onExplanation: answerOrExplain,
     onMaterialUnavailable: ({ sourceIds, words }) => {
@@ -176,23 +212,18 @@ function GoalStartFlow({
     understanding: actions.understanding,
   });
 
-  const shownDraft = state.kind === "draft" ? state.draft : null;
-  const settleShown = useEffectEvent((draft: OnboardingDraftView) => submission.settle(draft));
-
-  useFollowHandedOffGoal({
-    follow: submission.follow,
+  useFollowSubmission({
+    draft: state.kind === "draft" ? state.draft : null,
+    submission,
     takes: takesHandedOffGoal && initialDraft === null,
   });
 
-  useEffect(() => {
-    if (shownDraft) {
-      settleShown(shownDraft);
-    }
-  }, [shownDraft]);
-
   const goalSend = useSubmitGoal({
     material,
-    onAsk: () => setState({ kind: "questions" }),
+    onAsk: (firstQuestion) => {
+      material.clear();
+      setState({ firstQuestion, kind: "questions" });
+    },
     onChoose: () => setState({ kind: "choose" }),
     understand: (sent) => void submission.send(sent),
   });
@@ -204,12 +235,12 @@ function GoalStartFlow({
   };
 
   const atGoalLimit = goalLimit?.reason === "activeGoals";
-  const onBack = getBack({ editDraft, showEntry, state });
+  const onBack = getBack({ editDraft, question: material.question, showEntry, state });
   const bar = { backDisabled: creation.isCreating, onBack };
 
   const examples = useExamplesThroughBox(goalSend.submit);
 
-  const rail = showsRail({ atGoalLimit, state }) ? (
+  const rail = showsRail({ atGoalLimit, hasMaterial: material.attached.length > 0, state }) ? (
     <StartRail examples={state.kind === "entry" ? examples : undefined} hasAccount={canAttach} />
   ) : null;
 
@@ -235,6 +266,7 @@ function GoalStartFlow({
           ask={actions.askMaterial}
           buddy={buddy}
           items={material.attached}
+          question={material.question}
           onChoose={(intent) => goalSend.submit({ attached: material.attached, intent, typed: "" })}
           state={state}
         />
@@ -262,6 +294,7 @@ function GoalStartFlow({
             goalLimit={goalLimit}
             hasAccount={canAttach}
             onBack={() => editDraft(state.draft)}
+            onReplace={(sources) => goalSend.replace(state.draft, sources)}
             onRewrite={(goal) => goalSend.rewrite({ draft: state.draft, goal })}
             routes={routes}
             sentAt={state.sentAt}

@@ -152,16 +152,24 @@ export function MaterialQuestions({
   ask,
   buddy,
   firstQuestion,
+  input,
   sources,
 }: {
   ask: OnboardingActions["askMaterial"];
   buddy: LearnBuddy | null | undefined;
   firstQuestion?: string;
+  input: React.Ref<HTMLTextAreaElement>;
   sources: AttachedSource[];
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const inputId = useId();
+
+  const label = t({
+    description: "Label of the field where the learner types a question.",
+    message: "Your question",
+  });
+
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const trimmed = question.trim();
@@ -231,9 +239,7 @@ export function MaterialQuestions({
     <OnboardingColumn>
       <OnboardingHeading>
         <OnboardingTitle>{t("Ask about your material")}</OnboardingTitle>
-        <OnboardingDescription>
-          {t("Answers come from your pages and show where they came from.")}
-        </OnboardingDescription>
+        <OnboardingDescription>{t("Answers show where they came from")}</OnboardingDescription>
       </OnboardingHeading>
 
       <div aria-live="polite" className="flex flex-col gap-4">
@@ -266,10 +272,7 @@ export function MaterialQuestions({
         ref={formRef}
       >
         <label className="sr-only" htmlFor={inputId}>
-          {t({
-            description: "Label of the field where the learner types a question.",
-            message: "Your question",
-          })}
+          {label}
         </label>
         <Textarea
           autoFocus
@@ -283,7 +286,8 @@ export function MaterialQuestions({
               submit();
             }
           }}
-          placeholder={t("E.g., why does glycolysis net only 2 ATP?")}
+          placeholder={label}
+          ref={input}
           rows={1}
           value={question}
         />

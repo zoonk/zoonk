@@ -9,6 +9,7 @@ import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Replacement
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
@@ -43,6 +44,8 @@ import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
+import com.zoonk.api.models.StartMaterial
+import com.zoonk.api.models.StartMaterialInput
 import com.zoonk.api.models.TapAnswer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -177,6 +180,20 @@ class OnboardingStore(
         cache.keyed<String, PathOnboardingDraft>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.UserSubscription)) { session, id ->
             session?.let { api.draft(it, id) }
         }
+
+    fun startMaterial(sessionKey: String) =
+        cache.resource(Audience.SignedIn) { session ->
+            session?.takeIf { it.localId == sessionKey }?.let { api.startMaterial(it) }
+        }
+
+    suspend fun saveStartMaterial(
+        sessionKey: String,
+        startMaterial: Resource<StartMaterial>,
+        input: StartMaterialInput,
+    ): MutationResult<StartMaterial> {
+        if (sessions.current?.localId != sessionKey) return MutationResult.Obsolete
+        return cache.mutate(replacing = { listOf(startMaterial.replacing(it)) }) { api.saveStartMaterial(it, input) }
+    }
 
     val resume =
         cache.resource(Audience.SignedIn, setOf(DataDomain.Goals)) { session ->

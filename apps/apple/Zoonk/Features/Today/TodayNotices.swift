@@ -137,6 +137,8 @@ struct AnsweredUpload: Equatable {
 struct TodayUploadRequestSection: View {
   @Environment(TodayStore.self) private var store
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SettingsStore.self) private var settings
   @Environment(\.scenePhase) private var scenePhase
 
   let request: TodayView.UploadRequest
@@ -157,6 +159,10 @@ struct TodayUploadRequestSection: View {
     answer.map { !$0.isUnreadable } ?? false
   }
 
+  private var atUploadsLimit: Bool {
+    learner.atUploadsLimit(for: composer, allowance: settings.allowance.value)
+  }
+
   /// The upload that last answered it with nothing to read on it, by name.
   private var unreadableTitle: String? {
     if let answer, answer.isUnreadable {
@@ -174,7 +180,9 @@ struct TodayUploadRequestSection: View {
         TodaySuggestionCard {
           VStack(alignment: .leading, spacing: 4) {
             SuggestionHeader(Text(title))
-            SuggestionDescription(Text(description))
+            if !atUploadsLimit {
+              SuggestionDescription(Text(description))
+            }
 
             // A newer upload's failure takes its place.
             if !answered, composer.failure == nil, let unreadableTitle {
@@ -214,11 +222,6 @@ struct TodayUploadRequestSection: View {
 
     MaterialBox(
       words: words, composer: composer, language: request.language,
-      prompt: Text(
-        "Paste the text, or attach a file", tableName: "Today",
-        comment:
-          "Placeholder of the box that answers an ask for a goal's material: an exam notice, a study guide or class material"
-      ),
       // Its words are the material itself, so they take as much as a pasted text does.
       label: Text(action), limit: PastedMaterial.maxTextLength, style: .body, returnKey: .send,
       onSubmit: send
@@ -389,6 +392,10 @@ struct TodayUploadRequestSection: View {
   }
 
   private var action: String {
+    if atUploadsLimit {
+      return String(localized: "Send", table: "Tutor")
+    }
+
     if request.reason == .classMaterial {
       return String(
         localized: "Upload your material", table: "Today",

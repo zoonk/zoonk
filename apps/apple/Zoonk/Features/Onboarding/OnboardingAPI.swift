@@ -1,6 +1,7 @@
 import Foundation
 import OpenAPIRuntime
 
+typealias StartMaterial = Components.Schemas.StartMaterial
 typealias OnboardingDraft = Components.Schemas.PathOnboardingDraft
 typealias OnboardingDraftSource = Components.Schemas.OnboardingDraftSource
 typealias GoalOnboarding = Components.Schemas.PathOnboarding
@@ -296,6 +297,33 @@ enum WaitlistOutcome: Equatable {
 
 struct OnboardingAPI: Sendable {
   let clients: APIClientFactory
+
+  func startMaterial(token: String) async throws -> StartMaterial {
+    let response = try await clients.perform(token: token) { client in
+      try await client.getStartMaterial()
+    }
+
+    switch response {
+    case .ok(let saved): return try saved.body.json
+    case .unauthorized: throw APIError.unauthorized
+    default: throw APIError.unavailable
+    }
+  }
+
+  func saveStartMaterial(sourceIDs: [String], revision: String?, token: String) async throws
+    -> StartMaterial
+  {
+    let response = try await clients.perform(token: token, sendingNull: ["revision"]) { client in
+      try await client.saveStartMaterial(
+        body: .json(.init(revision: revision, sourceIds: sourceIDs)))
+    }
+
+    switch response {
+    case .ok(let saved): return try saved.body.json
+    case .unauthorized: throw APIError.unauthorized
+    default: throw APIError.unavailable
+    }
+  }
 
   func understand(goal: String, material: SentMaterial, token: String) async throws
     -> OnboardingDraft

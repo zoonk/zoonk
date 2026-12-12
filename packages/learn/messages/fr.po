@@ -287,6 +287,7 @@ msgstr "{days, plural, one {Encore environ # jour} other {Encore environ # jours
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
+#: src/onboarding/entry/goal-entry-submit.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -362,6 +363,7 @@ msgstr "Annuler"
 #: src/certificates/certificate-name.tsx
 #: src/conversation/tutor-country-offer.tsx
 #: src/mind-maps/mind-map-save-button.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/plan/exam-choice-picks.tsx
 #: src/plan/plan-bases-sheet.tsx
@@ -873,6 +875,7 @@ msgstr "{done, plural, =0 {# étape terminée sur {total, number}} one {# étape
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -2911,6 +2914,7 @@ msgstr "Victoires contre le Farceur"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
+#: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
 msgid "Subjects"
@@ -5353,6 +5357,7 @@ msgid "What to practice most"
 msgstr "Que pratiquer en priorité"
 
 #: src/language-aim/language-focus.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -5915,6 +5920,7 @@ msgid "Or type your reply"
 msgstr "Ou écris ta réponse"
 
 #: src/language/conversation/conversation-live.tsx
+#: src/research/request-material-box.tsx
 msgctxt "9WRlF4"
 msgid "Send"
 msgstr "Envoyer"
@@ -9049,6 +9055,7 @@ msgstr "Ajouté à tes documents : {title}"
 #: src/onboarding/entry/attached-chips.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/understood-material-row.ts
+#: src/research/request-material-box.tsx
 #: src/writing/writing-text.tsx
 msgctxt "Uby0eW"
 msgid "Your text"
@@ -9120,6 +9127,7 @@ msgid "We couldn't read “{title}”. Try a sharper photo or paste the text."
 msgstr "Impossible de lire « {title} ». Essaie avec une photo plus nette ou colle le texte."
 
 #: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
 msgctxt "2d2ZJ4"
@@ -9141,6 +9149,12 @@ msgstr "formation musicale"
 msgctxt "G3iV_U"
 msgid "Musicianship for {instrument}"
 msgstr "Formation musicale pour {instrument}"
+
+#: src/onboarding/entry/goal-attachments.tsx
+#: src/onboarding/entry/material-goal.ts
+msgctxt "h2ZqDs"
+msgid "We couldn't save your material."
+msgstr "On n’a pas pu enregistrer tes documents."
 
 #. Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.
 #: src/onboarding/entry/goal-box.tsx
@@ -9316,9 +9330,10 @@ msgid "Understand this material"
 msgstr "Comprendre ce contenu"
 
 #: src/onboarding/entry/material-intent.tsx
-msgctxt "wiVam4"
-msgid "Answers show the page they came from"
-msgstr "Les réponses indiquent la page d’où elles viennent"
+#: src/onboarding/entry/material-questions.tsx
+msgctxt "EQnBzT"
+msgid "Answers show where they came from"
+msgstr "Les réponses indiquent d’où elles viennent"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "FyE_0i"
@@ -9355,21 +9370,6 @@ msgctxt "ftvxKI"
 msgid "Where this comes from"
 msgstr "Sources de cette réponse"
 
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "QvC3iA"
-msgid "Ask about your material"
-msgstr "Pose des questions sur tes documents"
-
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "TyYGf-"
-msgid "Answers come from your pages and show where they came from."
-msgstr "Les réponses viennent de tes pages et indiquent leurs sources."
-
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "Se8ZuD"
-msgid "Reading your material…"
-msgstr "Lecture de tes documents…"
-
 #. Label of the field where the learner types a question.
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "LIVM_k"
@@ -9377,9 +9377,14 @@ msgid "Your question"
 msgstr "Ta question"
 
 #: src/onboarding/entry/material-questions.tsx
-msgctxt "uLIbj1"
-msgid "E.g., why does glycolysis net only 2 ATP?"
-msgstr "Ex. : pourquoi la glycolyse ne produit-elle que 2 ATP nets ?"
+msgctxt "QvC3iA"
+msgid "Ask about your material"
+msgstr "Pose des questions sur tes documents"
+
+#: src/onboarding/entry/material-questions.tsx
+msgctxt "Se8ZuD"
+msgid "Reading your material…"
+msgstr "Lecture de tes documents…"
 
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "ZT0z9z"
@@ -9387,7 +9392,6 @@ msgid "Ask"
 msgstr "Poser une question"
 
 #: src/onboarding/entry/paperclip.tsx
-#: src/research/request-material-box.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "Ajouter un fichier ou une photo"

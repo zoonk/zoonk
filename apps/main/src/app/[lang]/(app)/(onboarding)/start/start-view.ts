@@ -10,6 +10,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { getOnboardingResume } from "@zoonk/core/view-models/onboarding/get-onboarding-resume";
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { getStartMaterial } from "@zoonk/core/view-models/onboarding/start-material";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 
@@ -23,7 +24,7 @@ async function loadDraft(draftId: string | null): Promise<OnboardingDraftView | 
 }
 
 /** Kept for the learner's browser so the page opens from its prefetch; creating a goal checks the limit again. */
-export async function loadStartView(draftId: string | null) {
+export async function loadStartView(draftId: string | null, restore = false) {
   "use cache: private";
 
   const session = await getSession();
@@ -36,10 +37,11 @@ export async function loadStartView(draftId: string | null) {
     );
   }
 
-  const [draft, goalLimit, allowance] = await Promise.all([
+  const [draft, goalLimit, allowance, material] = await Promise.all([
     loadDraft(draftId),
     findGoalStartLimit(),
     session ? getAllowance() : null,
+    restore && session && !session.user.isAnonymous ? getStartMaterial() : null,
   ]);
 
   const isGuestLimit = goalLimit?.tier === "guest";
@@ -51,6 +53,7 @@ export async function loadStartView(draftId: string | null) {
     goalLimit: goalLimit && !isGuestLimit ? getGoalLimit(goalLimit) : null,
     hasSession: Boolean(session),
     needsAccount: isGuestLimit,
+    unsent: material && session ? { ...material, owner: session.user.id } : null,
   };
 }
 

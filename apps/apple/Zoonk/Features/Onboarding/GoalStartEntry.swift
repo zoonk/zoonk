@@ -28,15 +28,15 @@ struct GoalStartEntry: View {
 
   var body: some View {
     if part == .examples {
-      // Sent as the box sends: held text is added and goes with it.
-      GoalExamplesSection { words in
-        goal.words = words
-        router.sendGoal(
-          words, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
-          send: send)
+      if composer?.items.isEmpty != false {
+        GoalExamplesSection { words in
+          goal.words = words
+          router.sendGoal(
+            words, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
+            send: send)
+        }
+        .disabled(composer?.isSending ?? false)
       }
-      // A goal waiting on its material goes as the box shows it.
-      .disabled(composer?.isSending ?? false)
     } else {
       GoalEntrySections(
         words: $goal.words, isSection: part != .box, showsExamples: part == .whole,
@@ -182,10 +182,25 @@ struct SentGoal {
   }
 }
 
+enum DraftRevision {
+  case words(String)
+  case material([BoxMaterial])
+}
+
 extension SentGoal {
-  /// The draft keeps the material it was sent with, so editing it brings that back, even on a
-  /// draft opened again later. What it was for isn't brought back: new words say it again.
-  init(draft: OnboardingDraft, keeping shown: [BoxMaterial] = []) {
+  /// Replacing files keeps the original words and intent. Rewriting the words instead
+  /// keeps the original files and lets the new words say what they're for.
+  init(draft: OnboardingDraft, keeping shown: [BoxMaterial] = [], revision: DraftRevision? = nil) {
+    if case .material(let items) = revision {
+      self.init(words: draft.prompt, material: items)
+      switch draft.materialIntent {
+      case .exam: intent = .exam
+      case .understand: intent = .understand
+      default: break
+      }
+      return
+    }
+
     self.init(
       words: draft.prompt,
       material: draft.sources.map { sent in
@@ -193,10 +208,18 @@ extension SentGoal {
           ?? BoxMaterial(
             sent: AttachedSource(id: sent.id, title: sent.title, readStatus: sent.readStatus))
       })
+
+    if case .words(let replacement) = revision {
+      words = replacement
+    }
   }
 }
 
 extension OnboardingDraft {
+  var materialToKeep: [BoxMaterial] {
+    SentGoal(draft: self).material.filter { $0.source?.readStatus != .unreadable }
+  }
+
   /// Main's: words sent with material that turn out to be a question are asked about that
   /// material, answered from its pages, instead of opening an explanation by themselves.
   var materialQuestion: String? {
@@ -254,9 +277,15 @@ struct GoalEntrySubmit: View {
         focusesBoxWords?()
       }
     } label: {
-      Text(
-        "Build my plan", tableName: "Onboarding",
-        comment: "Sends the typed goal to start building a plan")
+      if composer?.items.isEmpty == false {
+        Text(
+          "Continue", tableName: "Onboarding",
+          comment: "Sends material to study or ask about")
+      } else {
+        Text(
+          "Build my plan", tableName: "Onboarding",
+          comment: "Sends the typed goal to start building a plan")
+      }
     }
     .buttonStyle(.mainAction)
   }
@@ -282,15 +311,13 @@ struct GoalEntrySections: View {
 
   var body: some View {
     Section {
+      let label = Text(
+        "I want to", tableName: "Onboarding",
+        comment: "The goal box's label, before the learner's words")
       MaterialBox(
         words: $words, composer: composer,
-        lead: Text(
-          "I want to", tableName: "Onboarding",
-          comment: "The goal box's label, before the learner's words"),
-        prompt: Text(example ?? placeholder),
-        label: Text(
-          "I want to", tableName: "Onboarding",
-          comment: "The goal box's label, before the learner's words"),
+        lead: composer?.items.isEmpty == false ? nil : label,
+        prompt: Text(example ?? placeholder), label: label,
         isReadOnly: composer?.isSending ?? false,
         carries: composer == nil
           ? { router.carriesPaste($0, words: words, onboarding: onboarding) } : nil,
@@ -335,7 +362,7 @@ struct GoalEntrySections: View {
       GoalErrorSection(error: error)
     }
 
-    if showsExamples {
+    if showsExamples, composer?.items.isEmpty != false {
       GoalExamplesSection { example in
         words = example
         submit(example)

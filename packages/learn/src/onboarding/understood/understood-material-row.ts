@@ -79,6 +79,7 @@ export function useMaterialRow() {
       label: t("Your material"),
       note: materialNote(material),
       value: shown.map((source) => source.title || t("Your text")).join(", "),
+      warning: material.materialMissing || followed.length < material.sources.length,
     };
   };
 }

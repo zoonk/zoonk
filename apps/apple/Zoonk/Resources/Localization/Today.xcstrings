@@ -2786,7 +2786,7 @@
       }
     },
     "Paste the text, or attach a file" : {
-      "comment" : "Placeholder of the box that answers an ask for a goal's material: an exam notice, a study guide or class material",
+      "comment" : "Placeholder for adding or replacing a goal's material",
       "localizations" : {
         "de" : {
           "stringUnit" : {

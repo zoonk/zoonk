@@ -17,6 +17,7 @@ import { getWorkflowAuthHeaders, readBrowserSession } from "../workflow/auth-hea
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_UNPROCESSABLE = 422;
+const HTTP_SERVER_ERROR = 500;
 
 const UPLOAD_ACCESS = "private";
 const UPLOAD_TOKENS_PATH = "/v1/uploads/tokens";
@@ -129,27 +130,71 @@ export function attachGoalLink({
   return registerUpload({ body: { goalId, kind: "link", language, url }, title: url });
 }
 
-/**
- * Blob's client hides why the API refused a file's token, so a refused upload asks once more and
- * reads the answer: an account ask, the uploads limit or a pause. Signing is claimed per file, so
- * asking again never counts the file twice.
- */
-async function readUploadRefusal({
+/** The same private, single PUT as the native clients. The SDK's uploadPresigned discards non-2xx bodies. */
+async function putFile({
+  file,
   pathname,
-  title,
+  response,
 }: {
+  file: File;
   pathname: string;
-  title: string;
-}): Promise<AttachOutcome> {
-  const response = await postFromBrowser({
-    body: {
-      payload: { clientPayload: null, multipart: false, pathname },
-      type: "blob.generate-presigned-url",
-    },
-    path: UPLOAD_TOKENS_PATH,
+  response: Response;
+}) {
+  const body: unknown = await response.json();
+  const payload = isJsonObject(body) ? body.presignedUrlPayload : null;
+  const delegation = getString(payload, "delegationToken");
+  const signature = getString(payload, "signature");
+  const params = isJsonObject(payload) ? payload.params : null;
+
+  if (!delegation || !signature || !isJsonObject(params)) {
+    return false;
+  }
+
+  const { parseStoreIdFromDelegationToken } = await import("@vercel/blob");
+  const store = parseStoreIdFromDelegationToken(delegation);
+  const url = new URL("https://vercel.com/api/blob/");
+  url.searchParams.set("pathname", pathname);
+
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value !== "string" || !key.startsWith("vercel-blob-")) {
+      return false;
+    }
+
+    url.searchParams.set(key, value);
+  }
+
+  url.searchParams.set("vercel-blob-delegation", delegation);
+  url.searchParams.set("vercel-blob-signature", signature);
+
+  const { data: uploaded } = await safeAsync(() =>
+    fetch(url, {
+      body: file,
+      headers: {
+        "x-api-blob-request-attempt": "0",
+        "x-api-blob-request-id": `${store}:${Date.now()}:${crypto.randomUUID()}`,
+        "x-api-version": "13",
+        "x-vercel-blob-access": UPLOAD_ACCESS,
+        "x-vercel-blob-store-id": store,
+      },
+      method: "PUT",
+    }),
+  );
+
+  if (uploaded && uploaded.status < HTTP_SERVER_ERROR) {
+    return uploaded.ok;
+  }
+
+  // A lost connection or Blob outage still gets the SDK's retries. Reusing the signed
+  // pathname keeps the same allowance claim, even on the learner's last upload.
+  const { uploadPresigned } = await import("@vercel/blob/client");
+
+  const blob = await uploadPresigned(pathname, file, {
+    access: UPLOAD_ACCESS,
+    handleUploadUrl: `${getBrowserApiUrl()}${UPLOAD_TOKENS_PATH}`,
+    headers: await getWorkflowAuthHeaders(),
   });
 
-  return response && !response.ok ? toOutcome({ response, title }) : { status: "failed" };
+  return blob.pathname === pathname;
 }
 
 export async function attachGoalFile({
@@ -158,17 +203,13 @@ export async function attachGoalFile({
   guest = false,
   language,
 }: AttachGoal & { file: File; language: string }): Promise<AttachOutcome> {
-  // The auth and Blob clients load with the first file, so the screens with a paperclip don't
-  // ship them (Blob's brings a JWT library along).
-  const { data: loaded, error: loadError } = await safeAsync(() =>
-    Promise.all([readBrowserSession(), import("@vercel/blob/client")]),
-  );
+  const { data: result, error } = await safeAsync(() => readBrowserSession());
 
-  if (loadError) {
+  if (error || result.error) {
     return { status: "failed" };
   }
 
-  const [{ data: session }, { uploadPresigned }] = loaded;
+  const session = result.data;
 
   if (!session || (session.user.isAnonymous && !guest)) {
     return { status: "signInRequired" };
@@ -181,20 +222,26 @@ export async function attachGoalFile({
 
   const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });
 
-  const { data: blob, error } = await safeAsync(async () =>
-    uploadPresigned(pathname, file, {
-      access: UPLOAD_ACCESS,
-      handleUploadUrl: `${getBrowserApiUrl()}${UPLOAD_TOKENS_PATH}`,
-      headers: await getWorkflowAuthHeaders(),
-    }),
-  );
+  const response = await postFromBrowser({
+    body: {
+      payload: { clientPayload: null, multipart: false, pathname },
+      type: "blob.generate-presigned-url",
+    },
+    path: UPLOAD_TOKENS_PATH,
+  });
 
-  if (error) {
-    return readUploadRefusal({ pathname, title: file.name });
+  if (!response?.ok) {
+    return response ? toOutcome({ response, title: file.name }) : { status: "failed" };
+  }
+
+  const { data: uploaded } = await safeAsync(() => putFile({ file, pathname, response }));
+
+  if (!uploaded) {
+    return { status: "failed" };
   }
 
   return registerUpload({
-    body: { fileName: file.name, goalId, kind: "file", language, pathname: blob.pathname },
+    body: { fileName: file.name, goalId, kind: "file", language, pathname },
     title: file.name,
   });
 }

@@ -92,6 +92,23 @@ export const ONBOARDING_DRAFT_STATUSES = ["understanding", "understood", "failed
 
 export type DraftSource = { id: string; readStatus: SourceReadStatus; title: string };
 
+export const startMaterialInputSchema = z
+  .strictObject({
+    revision: uuidSchema()
+      .nullable()
+      .meta({
+        description: "Revision returned by the last read or save, null before the first save",
+      }),
+    sourceIds: z
+      .array(uuidSchema())
+      .max(MAX_GOAL_SOURCES)
+      .meta({ description: "The learner's uploads in order. An empty list clears the material" }),
+  })
+  .meta({ id: "StartMaterialInput" });
+
+export type StartMaterialInput = z.infer<typeof startMaterialInputSchema>;
+export type StartMaterial = { revision: string | null; sources: DraftSource[] };
+
 /** understanding retains learner edits; goalId identifies the main confirmed goal and generationId follows live progress. */
 export type OnboardingDraftView = {
   /**

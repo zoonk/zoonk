@@ -67,6 +67,7 @@ import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.IconNote
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
@@ -100,6 +101,7 @@ internal fun ColumnScope.UnderstoodScreen(
     timeZone: String,
     material: List<OnboardingDraftSource>,
     materialMissing: Boolean,
+    onEditMaterial: (() -> Unit)? = null,
     hasAccount: Boolean,
     isCreating: Boolean,
     error: GoalError?,
@@ -193,6 +195,7 @@ internal fun ColumnScope.UnderstoodScreen(
                     saving = edits.saving != null,
                     failed = edits.failed == key,
                     onEdit = { edits.onEdit(if (it) key else null) },
+                    editMaterial = onEditMaterial?.takeIf { row.materialWarning && !isCreating && edits.saving == null },
                     onSave = reviseTo,
                     editField = editField,
                     onSubmitEdit = { saveEdit?.invoke() },
@@ -357,6 +360,7 @@ private fun FactRow(
     onSave: (String) -> Unit,
     editField: TextFieldState = rememberTextFieldState(),
     onSubmitEdit: () -> Unit = {},
+    editMaterial: (() -> Unit)? = null,
 ) {
     val save: (String) -> Unit = { value -> if (!saving) onSave(value) }
     val label = if (editing) row.editLabel ?: row.label else row.label
@@ -429,8 +433,8 @@ private fun FactRow(
             }
         }
 
-        if (row.editable != null && !(editing && (editor == EditorKind.Text || editor == EditorKind.Script))) {
-            IconButton(onClick = { onEdit(true) }, modifier = Modifier.iconButtonEdge(ButtonEdge.End)) {
+        if (editMaterial != null || (row.editable != null && !(editing && (editor == EditorKind.Text || editor == EditorKind.Script)))) {
+            IconButton(onClick = editMaterial ?: { onEdit(true) }, modifier = Modifier.iconButtonEdge(ButtonEdge.End)) {
                 Icon(
                     // A row whose edit is a list of choices opens them, as main's own pickers do.
                     painterResource(
@@ -523,7 +527,11 @@ private fun RowNote(row: UnderstoodRow) {
                 ) { append("$sourceText ↗") }
             }
         }
-    Text(text, color = muted, style = MaterialTheme.typography.bodySmall)
+    if (row.materialWarning) {
+        IconNote(R.drawable.ic_warning, text, color = MaterialTheme.colorScheme.error)
+    } else {
+        Text(text, color = muted, style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 /** The row's words in a field; Done on the keyboard saves them, as the bar's Save does. */

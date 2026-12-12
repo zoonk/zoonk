@@ -123,6 +123,19 @@ class UploadRequestFlowTest {
     }
 
     @Test
+    fun aDocumentCanStillBeSentAsTextAtTheFileLimit() {
+        allowance = uploadAllowance(0)
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("Exam notice 2027")
+        rule.onNodeWithText(appString(R.string.conversation_send)).performClick()
+        rule.waitForIdle()
+
+        val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value.text
+        assertEquals("Exam notice 2027", text)
+        assertEquals(listOf(listOf(UUID.fromString(UPLOAD_ID))), api.researchAnswers)
+    }
+
+    @Test
     fun aLongPasteAfterTypedNotesSendsTheNotesWithIt() {
         val pasted = "Edital 2027, conteúdo programático. ".repeat(30)
         show()

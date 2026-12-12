@@ -39,6 +39,8 @@ model UserLearningProfile {
   /// Off stops Zoonk from learning new facts and from using the ones it has, which stay listed.
   memoryEnabled  Boolean        @default(true) @map("memory_enabled")
   suggestedTools String[]       @default([]) @map("suggested_tools")
+  startSourceIds String[]       @default([]) @map("start_source_ids") @db.Uuid
+  startRevision  String?        @map("start_revision") @db.Uuid
   /// The device's own mute still wins.
   soundsEnabled  Boolean        @default(true) @map("sounds_enabled")
   /// Null until the learner chooses; where the law needs a yes, analytics wait for one.

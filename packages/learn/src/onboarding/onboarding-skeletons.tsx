@@ -76,7 +76,7 @@ export function StartEntrySkeleton() {
 
           <div className="flex flex-col gap-1">
             <Skeleton className="h-3 w-20" />
-            <RowsSkeleton rows={EXAMPLE_ROWS} twoLines />
+            <RowsSkeleton rows={EXAMPLE_ROWS} />
           </div>
         </OnboardingColumn>
       </OnboardingFrame>

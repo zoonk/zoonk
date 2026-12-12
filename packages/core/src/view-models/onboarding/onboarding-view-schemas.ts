@@ -16,6 +16,7 @@ import {
   type OnboardingDraftView,
   type OnboardingExamDate,
   type OnboardingResumeView,
+  type StartMaterial,
   type UnderstoodGoalView,
 } from "./onboarding-contract";
 
@@ -144,6 +145,28 @@ export const goalUnderstandingViewSchema = z
   ])
   .meta({ id: "GoalUnderstanding" }) satisfies z.ZodType<GoalUnderstandingView>;
 
+const draftSourceSchema = z
+  .object({
+    id: uuidSchema(),
+    readStatus: sourceReadStatusSchema,
+    title: z
+      .string()
+      .meta({ description: "The file's name or the link's title; empty for pasted text" }),
+  })
+  .meta({ id: "OnboardingDraftSource" });
+
+export const startMaterialSchema = z
+  .object({
+    revision: uuidSchema()
+      .nullable()
+      .meta({
+        description:
+          "Changes with each save, including removal of the last upload. Null before the first save",
+      }),
+    sources: z.array(draftSourceSchema),
+  })
+  .meta({ id: "StartMaterial" }) satisfies z.ZodType<StartMaterial>;
+
 export const onboardingDraftViewSchema = z
   .object({
     activeGoalsLeft: z
@@ -179,17 +202,7 @@ export const onboardingDraftViewSchema = z
       }),
     prompt: z.string().meta({ description: "What the learner typed" }),
     sources: z
-      .array(
-        z
-          .object({
-            id: uuidSchema(),
-            readStatus: sourceReadStatusSchema,
-            title: z
-              .string()
-              .meta({ description: "The file's name or the link's title; empty for pasted text" }),
-          })
-          .meta({ id: "OnboardingDraftSource" }),
-      )
+      .array(draftSourceSchema)
       .meta({
         description:
           "The learner's uploads in the order they attached them, including uploads with no readable text. A merged upload is its shared copy. The draft's main goal is created with every upload `sourceIds` still names",

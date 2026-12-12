@@ -38,6 +38,7 @@ import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathOnboardingDraftEdit
+import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -76,6 +77,9 @@ sealed interface StartScreen {
 data class StartFlowState(
     val screen: StartScreen = StartScreen.Entry,
     val material: List<KeptChip> = emptyList(),
+    val owner: String? = null,
+    val editingMaterial: Boolean = false,
+    val firstQuestion: String? = null,
     /** When the wait for the draft's read began on this device: its send, a Try again that starts it over or the screen opening on it. */
     val waitStartedAt: Long? = null,
     val attemptId: String? = null,
@@ -160,6 +164,10 @@ class StartGoalViewModel(
     var signUpAsked by mutableStateOf(attach)
         private set
 
+    private val freshStart = draftId == null && planId == null && goal.isNullOrBlank() && !attach
+    internal var unsent by mutableStateOf<UnsentMaterial?>(null)
+        private set
+
     /** The material in the box, kept across a reclaimed process. */
     val composer =
         MaterialComposer(
@@ -167,11 +175,16 @@ class StartGoalViewModel(
             viewModelScope,
             visit,
             restored = saved.material,
-            onSaved = { material -> update { it.copy(material = material) } },
+            onSaved = { material ->
+                update { it.copy(material = material) }
+                if (flow.screen == StartScreen.Entry) unsent?.change(material)
+            },
         )
 
     /** A visit to "What do you want to do?": a pick waiting for held material to register goes on only while it lasts. */
     val intentVisit = visit.opening()
+    val materialEditVisit = visit.opening()
+    val materialWords = handle.saveable(key = "materialWords", saver = TextFieldState.Saver) { TextFieldState() }
 
     /** Text held on the device being registered before the goal goes with it. */
     var isRegistering by mutableStateOf(false)
@@ -212,8 +225,8 @@ class StartGoalViewModel(
     private var isSending = false
 
     /** The session this flow's words, material and answers belong to. */
-    private var sessionKey: String? = null
-    private var sessionHasAccount = false
+    private var sessionKey: String? = saved.owner
+    private var sessionHasAccount = saved.owner != null
 
     /** The run the screen's draft is read by, so the same run isn't followed from the start again. */
     private var followed: String? = null
@@ -308,6 +321,13 @@ class StartGoalViewModel(
     /** Back from what the material is for: the box as the learner left it. */
     fun backToBox() = update { it.copy(screen = StartScreen.Entry) }
 
+    fun leaveQuestions() {
+        val original = flow.firstQuestion
+        showEntry(original ?: question.text.toString())
+        turns = emptyList()
+        if (original == null || question.text.toString() == original) question.clearText()
+    }
+
     fun removeAttached(key: String) {
         gone -= key
         composer.remove(key)
@@ -400,7 +420,8 @@ class StartGoalViewModel(
         language: String,
     ) = registerThen(language, intentVisit) {
         if (intent == MaterialIntent.Questions) {
-            update { it.copy(screen = StartScreen.Questions) }
+            unsent?.complete()
+            update { it.copy(screen = StartScreen.Questions, firstQuestion = null) }
         } else {
             send(materialGoal, language, words = "", intent = intent)
         }
@@ -459,15 +480,27 @@ class StartGoalViewModel(
                 MaterialIntent.Questions, null -> null
             }
         isSending = true
+        val sentBy = sessionKey
+        val editor = flow.takeIf { it.editingMaterial }
+        val fromEntry = flow.screen == StartScreen.Entry || flow.screen == StartScreen.Intent
         val attempt = AnalyticsEvent.GoalTyped(hasAttachment = sourceIds != null)
         draftId?.let(store::forgetSent)
         entryError = null
-        update { it.copy(screen = StartScreen.Sending(goal), waitStartedAt = attempt.submittedAt, attemptId = attempt.attemptId) }
+        update {
+            it.copy(
+                screen = StartScreen.Sending(goal),
+                editingMaterial = false,
+                waitStartedAt = attempt.submittedAt,
+                attemptId = attempt.attemptId,
+            )
+        }
         viewModelScope.launch {
             val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent)
             isSending = false
+            if (sentBy != null && sessionKey != sentBy) return@launch
             when (outcome) {
                 is WriteOutcome.Done -> {
+                    if (fromEntry && sourceIds != null) unsent?.complete()
                     showDraft(outcome.value)
                 }
 
@@ -477,7 +510,13 @@ class StartGoalViewModel(
 
                 else -> {
                     val missing = ((outcome as? WriteOutcome.Refused)?.refusal as? Refusal.MaterialUnavailable)?.sourceIds
-                    showEntry(words, outcome.startError().takeIf { missing == null })
+                    val error = outcome.startError().takeIf { missing == null }
+                    if (editor == null) {
+                        showEntry(words, error)
+                    } else {
+                        update { editor }
+                        entryError = error
+                    }
                     gone = missing.orEmpty().toSet()
                 }
             }
@@ -503,18 +542,63 @@ class StartGoalViewModel(
         val upgradesGuest = previous != null && !sessionHasAccount && key != null && hasAccount
         sessionKey = key
         sessionHasAccount = hasAccount
-        if (previous == null || previous == key) return
+        val owner = key.takeIf { hasAccount }
+        update { it.copy(owner = owner) }
+        if (previous != key) unsent = null
+        if (previous != null && previous != key && !upgradesGuest) {
+            turns = emptyList()
+            signUpAsked = false
+            composer.clear()
+            showEntry("")
+            question.clearText()
+            materialWords.clearText()
+        }
+        if (freshStart && owner != null && unsent == null) {
+            unsent = UnsentMaterial(owner, store, viewModelScope)
+        }
         if (upgradesGuest) {
             entryError = null
             creationFailure.clear()
             draftLimit = null
             waitlist = null
-            return
         }
-        turns = emptyList()
-        signUpAsked = false
-        composer.clear()
-        showEntry("")
+    }
+
+    fun editMaterial(draft: PathOnboardingDraft) {
+        edit(null)
+        composer.clearFailure()
+        composer.restore(draft.sources.filterNot { it.readStatus == SourceReadStatus.UNREADABLE })
+        update { it.copy(editingMaterial = true) }
+    }
+
+    fun dismissMaterial(draft: PathOnboardingDraft) {
+        materialWords.clearText()
+        entryError = null
+        gone = emptySet()
+        restoreDraftMaterial(draft)
+        update { it.copy(editingMaterial = false) }
+    }
+
+    fun saveMaterial(
+        draft: PathOnboardingDraft,
+        language: String,
+    ) {
+        if (composer.isAdding || isRegistering || !flow.editingMaterial) return
+        val typed = materialWords.text.trim().toString()
+        if (typed.isNotEmpty()) {
+            if (composer.isFull) return
+            composer.paste(PastedMaterial.Text(typed), hasAccount = true, canUpload = false, language = language)
+            materialWords.clearText()
+        }
+        val intent =
+            when (draft.materialIntent) {
+                PathOnboardingDraft.MaterialIntent.EXAM -> MaterialIntent.Exam
+                PathOnboardingDraft.MaterialIntent.UNDERSTAND -> MaterialIntent.Understand
+                PathOnboardingDraft.MaterialIntent.UNKNOWN_DEFAULT_OPEN_API, null -> null
+            }
+        registerThen(language, materialEditVisit) {
+            if (flow.editingMaterial && composer.sourceIds.isNotEmpty()) send(draft.prompt, language, intent = intent)
+        }
     }
 
     fun edit(field: String?) {
@@ -657,7 +741,7 @@ class StartGoalViewModel(
 
             // A question about the learner's own material is answered from it, with its pages: their words, asked once.
             draft.sources.isNotEmpty() && composer.sourceIds.isNotEmpty() -> {
-                update { it.copy(screen = StartScreen.Questions) }
+                update { it.copy(screen = StartScreen.Questions, firstQuestion = draft.prompt) }
                 ask(draft.prompt, language)
             }
 
@@ -765,7 +849,8 @@ class StartGoalViewModel(
         stopWaiting()
         gone = emptySet()
         this.words.setTextAndPlaceCursorAtEnd(words)
-        update { it.copy(screen = StartScreen.Entry) }
+        if (flow.screen == StartScreen.Questions || flow.screen is StartScreen.Draft) unsent?.change(flow.material)
+        update { it.copy(screen = StartScreen.Entry, editingMaterial = false, firstQuestion = null) }
     }
 
     /** Leaving the questions or the screen stops what still waits: nothing is answered or sent for no one, and a question goes back to the box. */
