@@ -80,7 +80,6 @@
   "verdict_count_of": "9a45aa6637536f6d7c5345773c893f7ae9f2849351e82b2ec9f4946a1a5c8c83",
   "verdict_explain": "faa4c02b4925b6fcdfa13e6584bfe2028d0e5561bf0c8ab06473be1f3b013bce",
   "verdict_fixed": "324f84601a82108526bf930af7ead9451358735c517d973d4fe87b147508fa11",
-  "verdict_fixed_said": "aa943de7b32f8322447e7ccf5fb87be3ec73741db69ff86337e87b9bf5cf8d8d",
   "verdict_missing": "8127c4458115723d7db7f7dbb7f8c22a75f521d3c748ae2e9bfdd35124cdbb26",
   "verdict_right_answer": "b3b429a257add439a3fb5e07ea4140eca6d0130251a760dde0ca40229536ba77",
   "verdict_saved": "c70e60cced3a0e0913ef4792da948d68990725ea08d90839e5eca70577018d68",
@@ -194,9 +193,8 @@
     <string name="verdict_saved">Kaydedildi</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">Yanlış defterine kaydedildi</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Düzeltildi</string>
-    <string name="verdict_fixed_said">Yanlış düzeltildi. Yanlış defterinden çıkarıldı.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Açıklama</string>

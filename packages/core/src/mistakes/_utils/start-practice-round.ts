@@ -7,12 +7,14 @@ import { getMistakePractice } from "../get-mistake-practice";
 import { practiceScopeKey, roundSteps } from "./practice-round";
 
 export async function startPracticeRound({
+  attemptId,
   ideas = false,
   mistakeId,
   run,
   timeZone,
   userId,
 }: {
+  attemptId?: string;
   ideas?: boolean;
   mistakeId: string;
   run?: MistakePracticeInput & { roundId?: string };
@@ -36,7 +38,8 @@ export async function startPracticeRound({
     }
 
     if (!ideas) {
-      return true;
+      const step = roundSteps(existing).find((candidate) => candidate.mistakeId === mistakeId);
+      return !step || step.answerId === attemptId;
     }
   }
 

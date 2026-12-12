@@ -60,6 +60,7 @@ import com.zoonk.android.feature.story.shownBeats
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
+import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
@@ -103,6 +104,7 @@ fun MistakePracticeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
 
+    ActOn(viewModel.alreadyAnswered) { app.snackbars.show(R.string.practice_already_answered) }
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
 
     val skip = key.blockId?.let { id -> studyBlockSkip(app, navigator) { it.blockId == id } }

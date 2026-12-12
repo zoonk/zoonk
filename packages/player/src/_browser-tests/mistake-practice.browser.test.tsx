@@ -398,7 +398,14 @@ describe("the end of a mistake practice run", () => {
     const finish = vi
       .fn<Actions["finish"]>()
       .mockResolvedValueOnce(null)
-      .mockResolvedValue(SUMMARY);
+      .mockResolvedValue({
+        ...SUMMARY,
+        story: {
+          ...SUMMARY.story,
+          beats: SUMMARY.story.beats.map((beat) => ({ ...beat, total: 2 })),
+        },
+        total: 2,
+      });
 
     const progress = [
       { answerId: "earlier", disputed: false, fixed: 1, verdict: "right" as const },
@@ -411,6 +418,7 @@ describe("the end of a mistake practice run", () => {
     await answerAndContinue();
     await page.getByRole("button", { name: "Try again" }).click();
 
+    await expect.element(page.getByText("1 of 2 right")).toBeVisible();
     await expect.element(page.getByText("1 mistake fixed")).toBeVisible();
 
     expect(finish).toHaveBeenLastCalledWith({

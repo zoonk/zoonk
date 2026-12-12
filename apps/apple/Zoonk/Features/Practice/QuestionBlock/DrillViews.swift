@@ -97,7 +97,7 @@ struct DrillIdeaActions: View {
 
       PracticeMainButton(
         title: LocalizedStringResource(
-          "Start the questions", table: "Practice"),
+          "Start", table: "Practice", comment: "[start-button] Starts the practice questions."),
         action: start)
 
       if let askButton = hooks.askButton {
@@ -149,11 +149,7 @@ private struct FixedMistakesNote: View {
 
     Group {
       if count > 1 {
-        Text(
-          "\(count) mistakes fixed. They leave your notebook.", tableName: "Practice",
-          comment:
-            "\"Your notebook\" is the learner's Mistakes notebook. Shown only for 2 or more; one mistake shows \"Mistake fixed. It leaves your notebook.\" instead."
-        )
+        Text("\(count) mistakes fixed", tableName: "Session")
       } else if grade.requiresLaterDay {
         Text(
           "This question comes back another day to make sure.", tableName: "Practice",

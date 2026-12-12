@@ -150,7 +150,6 @@ type Graded = Extract<Run["state"]["phase"], { kind: "feedback" }>;
 
 const EXPLAIN_MAIN_ACTION_ID = "practice-explain-main-action";
 
-/** A fixed entry leaves the notebook, which the verdict's line says with its mark. */
 function getVerdictEnd({ feedback }: Graded): React.ReactNode {
   return feedback.fixedMistakeIds.length > 0 ? <VerdictBarSave save="fixed" /> : null;
 }
@@ -167,12 +166,7 @@ function NotebookNote({ feedback }: { feedback: NonNullable<MistakePracticeFeedb
   if (count > 1) {
     return (
       <p className="text-muted-foreground text-sm">
-        {t({
-          description: '"Your notebook" is the learner\'s Mistakes notebook.',
-          message:
-            "{count, plural, =0 {No mistakes fixed} one {Mistake fixed. It leaves your notebook.} other {# mistakes fixed. They leave your notebook.}}",
-          values: { count },
-        })}
+        {t("{count, plural, one {# mistake fixed} other {# mistakes fixed}}", { count })}
       </p>
     );
   }

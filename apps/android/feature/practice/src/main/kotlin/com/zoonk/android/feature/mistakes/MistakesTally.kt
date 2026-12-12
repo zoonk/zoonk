@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -42,7 +43,7 @@ internal fun MistakesTally(
     val locale = currentLocale()
     val number = formatNumber(open.toDouble(), locale)
     val fixedNumber = formatNumber(fixed.toDouble(), locale)
-    val fixedCount = stringResource(R.string.mistakes_fixed_count, fixedNumber)
+    val fixedCount = pluralStringResource(R.plurals.story_mistakes_fixed, fixed.toInt(), fixed)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(

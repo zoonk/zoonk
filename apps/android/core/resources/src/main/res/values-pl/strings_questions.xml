@@ -9,7 +9,7 @@
   "questions_drill_open_lesson": "1eea84cb5ed3ade660f5b74230d6b1d6df65116dc63a3dd09abf29a882a17000",
   "questions_drill_redo": "7342e90212fe4a4ff3c903c315a5d004c3a54c5da2bddd5a2bdb522b6454da42",
   "questions_drill_spot_the_trap": "e34427757027d3932fd5a0544a8aafdfbd651f18c6ccbf3231c5d541653e8c62",
-  "questions_drill_start": "7e74b3708e03e6dce6851840fdab68a99b4940da491ffc4fff5d86bf81dbc59c",
+  "questions_drill_start": "81c0e77a28e1aa879337ba77b0428237c8aa740a30cf6271b567a60e683a9a6e",
   "questions_drill_trap": "9e52f9227d82ad2125e09607da04342153fbe906d0edca86a3de47b6cbd474e2",
   "questions_entry_decimals": "ac03cdeb2deacd5a033d68b3d21d4d3a8db2a8e7f290737d8faa936c4c580676",
   "questions_entry_fraction": "f9660dabbaae1a52888acff9c6fc5795968fa20ea5c3920c744355034a9753fe",
@@ -28,7 +28,6 @@
   "questions_match_paired": "31bbd033c96d46addadc751ee8b3c03eaefa9b2b5cd21e3f6cb350d0e0fbd786",
   "questions_match_unpaired": "5192767fa51aef7a403aa0beb5075f77f39b7d9463d5670a177f8df20fddb69b",
   "questions_matched_with": "1a36453a7828c4b49f327cf728b6a4b1698c59386c036feae5e7f2f4bdd2899d",
-  "questions_mistakes_fixed": "9868fe5d1e79a375cee5feb18dc78d2531e5c17eac01c00fde2f57c895d6d68c",
   "questions_not_quite": "6ec6bdca058ecb2bc717fe935c2e5a38ad8293736a9e5dc51c9e879c41d9263c",
   "questions_pick_all": "ab750dd69cb2ba2c955f1986b5c65c616f79da2866516b670480089be587de3d",
   "questions_pick_count": "26be8bdbea664237fcf050d1f4ebfcbb58666147bc5e2e97d0e5a2787e883c08",
@@ -99,13 +98,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_dont_know_yet">Jeszcze nie wiem</string>
     <string name="questions_right_answer">Poprawna odpowiedź: %1$s</string>
     <string name="questions_result">Wynik</string>
-    <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
-    <plurals name="questions_mistakes_fixed">
-        <item quantity="one">Poprawiono %d błędów. Znikają z twojego zeszytu.</item>
-        <item quantity="few">Poprawiono %d błędy. Znikają z twojego zeszytu.</item>
-        <item quantity="many">Poprawiono %d błędów. Znikają z twojego zeszytu.</item>
-        <item quantity="other">Poprawiono %d błędów. Znikają z twojego zeszytu.</item>
-    </plurals>
     <string name="questions_show_less">Pokaż mniej</string>
     <string name="questions_read_again">Przeczytaj całość jeszcze raz</string>
     <string name="questions_set_place_audio">Pytanie %1$d z %2$d do tego nagrania</string>
@@ -116,7 +108,8 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Pytanie z wcześniejszego egzaminu · %1$s</string>
     <string name="questions_drill_spot_the_trap">Jest tu pułapka. Znajdź ją, zanim odpowiesz.</string>
     <string name="questions_drill_no_guessing">Odpowiadaj tylko wtedy, gdy masz pewność. Możesz też powiedzieć, że nie masz pewności.</string>
-    <string name="questions_drill_start">Przejdź do pytań</string>
+    <!-- [start-button] Starts the practice questions. -->
+    <string name="questions_drill_start">Zacznij</string>
     <string name="questions_drill_not_sure_praise">Dobra decyzja. Lepiej powiedzieć, że nie masz pewności, niż zgadywać.</string>
     <string name="questions_drill_trap">Pułapka:</string>
     <string name="questions_drill_not_sure">Nie mam pewności</string>

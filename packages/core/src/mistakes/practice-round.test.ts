@@ -114,7 +114,20 @@ describe("mistake practice round", () => {
     };
 
     await expect(finishMistakePractice(finish)).resolves.toMatchObject({
-      result: { correct: 1, total: 5 },
+      result: {
+        correct: 1,
+        story: {
+          beats: expect.arrayContaining([
+            expect.objectContaining({
+              correct: 1,
+              marks: ["right", "wrong", "wrong", "wrong", "wrong"],
+              mistakesFixed: 1,
+              total: 5,
+            }),
+          ]),
+        },
+        total: 5,
+      },
     });
 
     await expect(

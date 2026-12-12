@@ -275,7 +275,7 @@ export function MistakesNotebook({
               />
             </section>
           ) : (
-            <EmptyNotebook status={status} />
+            (status !== "open" || !pattern) && <EmptyNotebook status={status} />
           )}
 
           {filters.nextOffset !== null && (

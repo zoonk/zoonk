@@ -218,6 +218,7 @@ export function getPracticeStoryOpening({
       taskKind: "practice",
       total: practiced.length,
     }),
+    marks: practiced.map(({ isCorrect }) => (isCorrect ? ("right" as const) : ("wrong" as const))),
     mistakesFixed: new Set(practiced.flatMap(({ answer }) => readFixedMistakeIds(answer))).size,
   };
 }

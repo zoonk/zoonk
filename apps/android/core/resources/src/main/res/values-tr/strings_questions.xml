@@ -9,7 +9,7 @@
   "questions_drill_open_lesson": "819a3e71e6a6f34d36c06b775c283eab7a5fbf7b2d1806842f3c5d4bd8fa1bea",
   "questions_drill_redo": "3c054e573091d81e8de2001503d328dd4bab545ca08444d6fe9b11538ef07424",
   "questions_drill_spot_the_trap": "fb83bb3dc739516254165106a632c1cf45bfd21bfd6a8f1924f3e3a41c1d34bb",
-  "questions_drill_start": "bbe316ef29a81cefa29a5168a576ef8b91f4d122916b6dac9339b3a5569c549a",
+  "questions_drill_start": "1dac8b5fc615ccec7214c279f3fb0618569d430e7618d22fc9c098f2f7fd94fc",
   "questions_drill_trap": "171c3390581acc2327b4296ae9f505c37275c388f9076d41603a25be3e953a40",
   "questions_entry_decimals": "00723458ae8e2f5d05e598cedff6a2b87c1c038234574e4601f01273b476e07c",
   "questions_entry_fraction": "73fa47cb2488a472a5981ff519b505fd4d1a94d4297700f42a3e8853ba06a183",
@@ -28,7 +28,6 @@
   "questions_match_paired": "07a51c3fe1e27a708f2c05e0f18eadffa9170a355955024ac413ece70b97b7e4",
   "questions_match_unpaired": "6beaa1d36ce9eddfa3feace76439964c130648fe2a7fcca82529ed9370f0903a",
   "questions_matched_with": "8250423926cbc872aeea77e2f38b93c7db59886fe04686360d266ac6622a53de",
-  "questions_mistakes_fixed": "a215ad447ac56c5a3b44536b82c747c9c747a58907a14c86057d3776d57fb70f",
   "questions_not_quite": "73554ed2b99b75ac002c57ec525c0ce71ae0361f3975c0f8126257d46d05a004",
   "questions_pick_all": "b00b8afaacce418cbbe2ccbb3253b9918c984e4471f38b5106327ba082b803a5",
   "questions_pick_count": "19c7e25d95bc10f24bda080bac04176be841890abbbe27f253c72db96f743c88",
@@ -95,11 +94,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_dont_know_yet">Henüz bilmiyorum</string>
     <string name="questions_right_answer">Doğru cevap: %1$s</string>
     <string name="questions_result">Sonuç</string>
-    <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
-    <plurals name="questions_mistakes_fixed">
-        <item quantity="one">%d yanlış düzeltildi. Artık defterinde değiller.</item>
-        <item quantity="other">%d yanlış düzeltildi. Artık defterinde değiller.</item>
-    </plurals>
     <string name="questions_show_less">Daha az göster</string>
     <string name="questions_read_again">Tamamını tekrar oku</string>
     <string name="questions_set_place_audio">Bu kayıtla ilgili soru %1$d / %2$d</string>
@@ -110,7 +104,8 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Çıkmış sınav sorusu · %1$s</string>
     <string name="questions_drill_spot_the_trap">Burada bir tuzak var. Cevaplamadan önce onu bul.</string>
     <string name="questions_drill_no_guessing">Sadece eminsen cevapla. Emin olmadığını söylemen de sorun değil.</string>
-    <string name="questions_drill_start">Sorulara başla</string>
+    <!-- [start-button] Starts the practice questions. -->
+    <string name="questions_drill_start">Başla</string>
     <string name="questions_drill_not_sure_praise">İyi yaptın. Emin olmadığını söylemek tahmin etmekten daha iyi.</string>
     <string name="questions_drill_trap">Tuzak:</string>
     <string name="questions_drill_not_sure">Emin değilim</string>

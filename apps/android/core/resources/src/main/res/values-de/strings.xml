@@ -80,7 +80,6 @@
   "verdict_count_of": "2fd9be1b7ace2e19f8a9224ce48ea97315d6d9168a7f8cae1393dc7ad0a86420",
   "verdict_explain": "0618f402b356a80d3c876fa06444480b352399016109ec2d3d2674848d965b35",
   "verdict_fixed": "bb468e7336697049d9dd281b6461affd8a6f8a2cf26c95870ad3cd11e138d6d9",
-  "verdict_fixed_said": "05eddd94546f6cb5b48fd9258b80b07d23b0dcbafb8dcdbb8b445e1ea14068cd",
   "verdict_missing": "f25b3df037dfbd6a9245c54775187b933a2763e7b55f7826e3c0ffd0a1a48d08",
   "verdict_right_answer": "df788c5eaf78f26c0d5ebfd4059a7287dd26d008f7285b3b6619a06ce16df0eb",
   "verdict_saved": "77d8c4cdac4b5208271861ac34dab793f33bf342aa2a6a2d1adb9de2c92f7873",
@@ -194,9 +193,8 @@
     <string name="verdict_saved">Gespeichert</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">In deinem Fehlerheft gespeichert</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Korrigiert</string>
-    <string name="verdict_fixed_said">Fehler korrigiert. Er wird aus deinem Fehlerheft entfernt.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Erklärung</string>

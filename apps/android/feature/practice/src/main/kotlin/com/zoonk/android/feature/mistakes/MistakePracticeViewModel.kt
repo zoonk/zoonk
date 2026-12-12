@@ -8,6 +8,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.Visit
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.PendingTakeDisputes
@@ -185,7 +186,10 @@ class MistakePracticeViewModel(
     private var shownAt = now()
     private var sent: Submission? = null
 
-    private val attempts = mutableMapOf<Int, UUID>()
+    private var attemptId = UUID.randomUUID()
+    private var refreshing: Pair<UUID, Int>? = null
+    private val visit = Visit()
+    val alreadyAnswered = visit.outcome<Unit>()
     private var lessonSent: Triple<LessonStepAnswer?, Long, UUID>? = null
     private var spokenSent: Triple<ByteArray, Long, UUID>? = null
     private val disputes = PendingTakeDisputes()
@@ -235,7 +239,10 @@ class MistakePracticeViewModel(
     }
 
     private fun start(read: PracticeQuestions) {
-        attempts.clear()
+        refreshing?.let { (round, index) ->
+            if (read.roundId == round && read.progress.size > index) alreadyAnswered.send(visit.number, Unit)
+        }
+        refreshing = null
         sent = null
         lessonSent = null
         spokenSent = null
@@ -279,8 +286,9 @@ class MistakePracticeViewModel(
         val showing = submission.question.showing ?: return
         if (!current.run.canAnswer) return
         mutableState.value = current.copy(run = current.run.checking(submission.sender))
+        if (sent?.answer != submission.answer) attemptId = UUID.randomUUID()
         sent = submission
-        val attemptId = attempts.getOrPut(current.run.index) { UUID.randomUUID() }
+        val id = attemptId
 
         viewModelScope.launch {
             if (!settleDisputesForSession()) return@launch
@@ -295,7 +303,7 @@ class MistakePracticeViewModel(
                         showing,
                         answer,
                         duration,
-                        attemptId,
+                        id,
                         current.answerIds,
                     )
             ) {
@@ -366,6 +374,7 @@ class MistakePracticeViewModel(
 
     private fun refreshRound() {
         val current = mutableState.value ?: return
+        refreshing = current.read.roundId to current.place
         current.lesson?.currentStep?.let { clearLesson(it.id) }
         practice.invalidate()
         mutableState.value = null

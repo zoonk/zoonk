@@ -1,5 +1,7 @@
 "use client";
 
+import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { useExtracted } from "next-intl";
 import { type Dispatch, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { type SpokenTakeRequests, useSpokenDisputes } from "../speech/spoken-dispute";
 import { type AnswerSender, getSentDurationMs } from "./drill/drill-types";
@@ -139,6 +141,36 @@ function practiceAttempt({
     : { answer: value, id: crypto.randomUUID(), index };
 }
 
+function usePracticeRefresh({
+  actions,
+  dispatch,
+  replaceBatch,
+  staleRef,
+  state,
+}: LoadBatch & {
+  dispatch: Dispatch<PracticeAction>;
+  staleRef: { current: boolean };
+  state: ReturnType<typeof createPracticeState>;
+}) {
+  const t = useExtracted();
+
+  return async function refresh() {
+    staleRef.current = true;
+    const next = await actions.again().catch(() => null);
+
+    if (!next) {
+      dispatch({ type: "answerFailed" });
+      return;
+    }
+
+    if (next.roundId === state.roundId && next.progress.length > state.index) {
+      showSuccessToast(t("You already answered this question."));
+    }
+
+    replaceBatch(next);
+  };
+}
+
 /** A day's block (`dayBlock`) is over only once its finish is acknowledged: it completes Today's row. */
 export function useMistakePractice({
   actions,
@@ -154,7 +186,7 @@ export function useMistakePractice({
   const step = steps[state.index];
   const shownAt = useRef(0);
   const disputes = useSpokenDisputes();
-  const stale = useRef(false);
+  const staleRef = useRef(false);
 
   // Each answer counts the run's earlier takes, so a dispute still on its way lands first.
   const recording = usePracticeRecording({
@@ -176,23 +208,13 @@ export function useMistakePractice({
 
   function replaceBatch(next: PracticeBatch) {
     attempt.current = null;
-    stale.current = false;
+    staleRef.current = false;
     recording.reset();
     shownAt.current = Date.now();
     dispatch({ ...next, type: "loaded" });
   }
 
-  async function refresh() {
-    stale.current = true;
-    const next = await actions.again().catch(() => null);
-
-    if (!next) {
-      dispatch({ type: "answerFailed" });
-      return;
-    }
-
-    replaceBatch(next);
-  }
+  const refresh = usePracticeRefresh({ actions, dispatch, replaceBatch, staleRef, state });
 
   usePracticeFinish({ actions, dayBlock, dispatch, disputes, replaceBatch, state });
 
@@ -201,7 +223,7 @@ export function useMistakePractice({
       return;
     }
 
-    if (stale.current) {
+    if (staleRef.current) {
       await refresh();
       return;
     }
@@ -288,7 +310,7 @@ export function useMistakePractice({
       if (state.phase.kind === "answerFailed") {
         dispatch({ type: "retry" });
 
-        if (stale.current || !recording.retry()) {
+        if (staleRef.current || !recording.retry()) {
           void send(state.phase);
         }
       }

@@ -18,7 +18,9 @@ struct MistakePracticeScreen: View {
   @State private var draft: PracticeAnswer?
   @State private var labels = PracticeTrueFalseLabels.trueFalse
   @State private var shownAt = Date.now
-  @State private var attempt: (id: String, index: Int)?
+  @State private var attempt: (id: String, index: Int, answer: PracticeAnswer)?
+  @State private var refreshing: (roundId: String, index: Int)?
+  @State private var alreadyAnswered: String?
   @State private var showsSaveReport = false
   @State private var isExplaining = false
   @State private var finishFailures = 0
@@ -76,6 +78,15 @@ struct MistakePracticeScreen: View {
         case .loaded:
           run
         }
+      }
+      .safeAreaInset(edge: .top) {
+        if let alreadyAnswered {
+          Text(alreadyAnswered).typeStyle(.meta).foregroundStyle(.mutedForeground)
+        }
+      }
+      .announcesStatus(alreadyAnswered)
+      .onChange(of: state.phase) { _, phase in
+        if case .checking = phase { alreadyAnswered = nil }
       }
       .navigationTitle(
         Text(
@@ -506,6 +517,12 @@ struct MistakePracticeScreen: View {
   private func start(_ set: MistakePracticeSet, for owner: Visit) {
     guard visit == owner, !Task.isCancelled else { return }
     let set = set.leavingOut(activityRenderers.isUnplayable)
+    if let refreshing, refreshing.roundId == set.roundId, set.progress.count > refreshing.index {
+      alreadyAnswered = String(localized: "You already answered this question.", table: "Practice")
+    } else {
+      alreadyAnswered = nil
+    }
+    refreshing = nil
     draft = nil
     attempt = nil
     disputes = []
@@ -523,7 +540,10 @@ struct MistakePracticeScreen: View {
   }
 
   private func refresh() {
-    if case .loaded = load { practice.changed(.notebookChanged) }
+    if case .loaded(let set) = load {
+      refreshing = (set.roundId, state.index)
+      practice.changed(.notebookChanged)
+    }
     revision += 1
   }
 
@@ -568,8 +588,8 @@ struct MistakePracticeScreen: View {
 
     state.check(sent)
 
-    if attempt?.index != state.index {
-      attempt = (UUID().uuidString.lowercased(), state.index)
+    if attempt?.index != state.index || attempt?.answer != sent.answer {
+      attempt = (UUID().uuidString.lowercased(), state.index, sent.answer)
     }
 
     let attemptId = attempt?.id ?? UUID().uuidString.lowercased()

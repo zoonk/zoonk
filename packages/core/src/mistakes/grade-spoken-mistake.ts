@@ -118,9 +118,7 @@ export async function gradeSpokenMistake({
     return { status: "invalidAudio" };
   }
 
-  const { run } = input;
-  const { timeZone } = scope;
-  const started = await startPracticeRound({ mistakeId: mistake.id, run, timeZone, userId });
+  const started = await startPracticeRound({ ...input, attemptId, mistakeId: mistake.id, userId });
 
   if (!started) {
     return { status: "notFound" };

@@ -352,7 +352,7 @@ describe("other original bank formats", () => {
     vi.mocked(gradeTypedAnswer).mockImplementationOnce(async () => {
       entered.resolve(null);
       await released.promise;
-      return typedGrade({ feedback: "The saved original feedback", isCorrect: true, score: 1 });
+      return typedGrade({ feedback: "The saved original feedback", isCorrect: false, score: 0 });
     });
 
     const input = {
@@ -360,6 +360,7 @@ describe("other original bank formats", () => {
       attemptId: crypto.randomUUID(),
       durationMs: 2000,
       itemId: item.id,
+      run: { answerIds: [], roundId: crypto.randomUUID() },
       showing: await mistakeShowing(recorded.mistake.id),
     };
 
@@ -383,6 +384,25 @@ describe("other original bank formats", () => {
         mistakeId: recorded.mistake.id,
       }),
     ).resolves.toStrictEqual(result);
+
+    await expect(
+      answerMistakePractice({
+        input: {
+          ...input,
+          answer: { text: "An edit after losing the reply" },
+          attemptId: crypto.randomUUID(),
+        },
+        mistakeId: recorded.mistake.id,
+      }),
+    ).resolves.toStrictEqual({ status: "invalidItem" });
+
+    const reopened = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
+
+    expect(reopened).toMatchObject({
+      practice: [],
+      progress: [{ verdict: "wrong" }],
+      roundId: input.run.roundId,
+    });
 
     expect(gradeTypedAnswer).toHaveBeenCalledOnce();
 

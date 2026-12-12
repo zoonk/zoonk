@@ -39,7 +39,7 @@ describe("exact standalone bank mistake practice", () => {
       { practice: [first!, { ...first!, ideasFirst: false, mistakeId: "second" }] },
     );
 
-    await page.getByRole("button", { name: /Start the questions/u }).click();
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
 
     await expect.element(page.getByRole("textbox")).toBeVisible();
 

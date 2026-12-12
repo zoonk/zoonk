@@ -251,6 +251,22 @@ class MistakePracticeScreenshots {
         )
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneResumedExplain() =
+        show(
+            "practice-resumed-explain",
+            sheet = true,
+            entry = practiceEntry(FIRST_MISTAKE, planet(), drill = drill("reteach", lesson)),
+            progress = answered,
+            play = {
+                check()
+                rule.onNodeWithText(appString(R.string.verdict_explain)).tapForRender()
+                rule.waitForIdle()
+                rule.onNodeWithText("What makes a planet").assertIsDisplayed()
+            },
+        )
+
+    @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun bookResumedLesson() =
         show(

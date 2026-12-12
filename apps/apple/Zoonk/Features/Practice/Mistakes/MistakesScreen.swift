@@ -50,7 +50,9 @@ struct MistakesScreen: View {
           patternSection(pattern)
         }
 
-        MistakeListSections(resource: shown, goalId: goalId, status: selection)
+        MistakeListSections(
+          resource: shown, goalId: goalId, status: selection,
+          showsEmpty: selection != .open || pattern?.value == nil)
       }
       .loads(selection == .open ? [open] : [open, shown])
     }
@@ -191,11 +193,7 @@ private struct MistakesTally: View {
   let open: Int
 
   private var fixedCount: String {
-    String(
-      localized: "\(fixed) fixed", table: "Practice",
-      comment:
-        "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”."
-    )
+    String(localized: "\(fixed) mistakes fixed", table: "Session")
   }
 
   var body: some View {
@@ -282,6 +280,7 @@ private struct MistakeListSections: View {
   let resource: Resource<Components.Schemas.MistakeList>
   let goalId: String?
   let status: MistakeListStatus
+  var showsEmpty = true
 
   var body: some View {
     if let list = resource.value {
@@ -298,7 +297,7 @@ private struct MistakeListSections: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
         }
-      } else if list.data.isEmpty {
+      } else if list.data.isEmpty, showsEmpty {
         Section {
           Text(emptyText).foregroundStyle(.mutedForeground)
         }

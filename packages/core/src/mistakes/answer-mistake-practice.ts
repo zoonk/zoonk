@@ -114,7 +114,7 @@ export async function answerMistakePractice({
   const kind = getDrillKind(mistake.cause);
 
   if (!saved) {
-    if (!(await startPracticeRound({ mistakeId, run: input.run, timeZone, userId }))) {
+    if (!(await startPracticeRound({ attemptId, mistakeId, run: input.run, timeZone, userId }))) {
       return { status: "invalidItem" };
     }
 

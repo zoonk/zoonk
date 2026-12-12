@@ -9,7 +9,7 @@
   "mistakes_continue_practice": "7424fac848a90719d3273c72873e44fe3e2efca33c9e7ca8b72e4fba1ba4c1bd",
   "mistakes_empty_fixed": "74343964ffc040ef2ee5b1c959ecd450e601469d7717b38f928c06e22c788bb1",
   "mistakes_empty_open": "e625c6979d6ed80a872413a2e9ac57ae0a868dacc473036d0107531d7c3c3757",
-  "mistakes_fixed_count": "b45d9b39be5b2a55af07710354d2e38d19b9b076889d6841d6c5f782df7fef40",
+  "mistakes_empty_unavailable": "aafb42bac916e20dffae942c2d5835fd9328b8af4513da0f183273e20651cca5",
   "mistakes_more_failed": "a58db17df65abdf5bed312a0a24c0402fce355750c5d9e9a2f886f3f50ab17fc",
   "mistakes_notebook_title": "dd28a2802df57f96800bc47ef85cc0e466240497c84c059eb590382f1b24dcb2",
   "mistakes_nothing_title": "509badb5c47e37e2ee98a8d8928589cc23e3ba6ccc59b417d171afd9786d8883",
@@ -52,11 +52,10 @@
     </plurals>
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
     <string name="mistakes_to_fix_count">%1$s à corriger</string>
-    <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
-    <string name="mistakes_fixed_count">%1$s corrigées</string>
     <string name="mistakes_tab_open">À corriger</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corrigées</string>
+    <string name="mistakes_empty_unavailable">Aucune question indisponible.</string>
     <string name="mistakes_tab_unavailable">Indisponibles</string>
     <string name="mistakes_unavailable_reason">Ces questions ont changé ou ont été supprimées, tu n’as donc plus besoin de t’entraîner à y répondre.</string>
     <string name="mistakes_continue_practice">Continuer à corriger tes erreurs</string>

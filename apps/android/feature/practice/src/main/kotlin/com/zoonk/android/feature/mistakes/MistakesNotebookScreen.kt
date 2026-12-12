@@ -538,7 +538,7 @@ private fun LazyListScope.notebookBody(
                 }
 
                 page.groups.isEmpty() -> {
-                    if (page.tab != NotebookTab.Unavailable) EmptyNotebook(page.tab == NotebookTab.Fixed)
+                    if (page.pattern == null) EmptyNotebook(page.tab)
                 }
 
                 else -> {
@@ -565,7 +565,7 @@ private fun LazyListScope.notebookHead(
         }
     }
     item { NotebookTabs(page, lead, actions.onTab) }
-    if (page.tab == NotebookTab.Unavailable) {
+    if (page.tab == NotebookTab.Unavailable && page.groups.isNotEmpty()) {
         item {
             Text(
                 stringResource(R.string.mistakes_unavailable_reason),
@@ -641,9 +641,15 @@ private fun NotebookTabs(
 }
 
 @Composable
-private fun EmptyNotebook(fixed: Boolean) {
+private fun EmptyNotebook(tab: NotebookTab) {
+    val message =
+        when (tab) {
+            NotebookTab.Open -> R.string.mistakes_empty_open
+            NotebookTab.Fixed -> R.string.mistakes_empty_fixed
+            NotebookTab.Unavailable -> R.string.mistakes_empty_unavailable
+        }
     Text(
-        stringResource(if (fixed) R.string.mistakes_empty_fixed else R.string.mistakes_empty_open),
+        stringResource(message),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )
