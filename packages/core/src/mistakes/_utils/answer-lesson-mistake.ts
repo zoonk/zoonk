@@ -188,7 +188,14 @@ async function answerStoredLessonMistake({
   const grade = async (useModel: boolean) =>
     "dontKnow" in answer
       ? skippedAnswer(lesson.step, mistake.snapshot)
-      : gradeLessonAnswer({ answer, lesson, step: lesson.step, useModel, userId });
+      : gradeLessonAnswer({
+          answer,
+          lesson,
+          savedIsCorrect: saved?.isCorrect,
+          step: lesson.step,
+          useModel,
+          userId,
+        });
 
   const unknown = "dontKnow" in answer;
   const model = usesModel({ answer, step: lesson.step });

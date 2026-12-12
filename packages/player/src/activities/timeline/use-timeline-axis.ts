@@ -1,19 +1,19 @@
 "use client";
 
 import { useRef } from "react";
-import { snapYear } from "./timeline-scale";
+import { snapYear, yearsBetween } from "./timeline-scale";
 
 /** `inset` is half a card's room, so a card at either end of the axis sits level with its dot. */
 export type TimelineAxis = { end: number; height: number; inset: number; start: number };
 
 export function yearToY(year: number, axis: TimelineAxis): number {
-  const span = axis.end - axis.start || 1;
-  return axis.inset + ((year - axis.start) / span) * (axis.height - axis.inset * 2);
+  const span = yearsBetween(axis.start, axis.end) || 1;
+  return axis.inset + (yearsBetween(axis.start, year) / span) * (axis.height - axis.inset * 2);
 }
 
 function yToYear(y: number, axis: TimelineAxis): number {
   const share = (y - axis.inset) / (axis.height - axis.inset * 2);
-  return snapYear(axis.start + share * (axis.end - axis.start), axis);
+  return snapYear({ axis, share });
 }
 
 export function useTimelineAxis(axis: TimelineAxis) {

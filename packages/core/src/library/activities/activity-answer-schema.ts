@@ -81,6 +81,14 @@ export const activityAnswerSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
   z.object({ ids: answerIdsSchema, kind: z.literal("selection") }).strict(),
+  z
+    .object({
+      kind: z.literal("timeline"),
+      placements: z
+        .array(z.object({ id: answerTextSchema, year: z.number().int() }).strict())
+        .max(MAX_ANSWER_ITEMS),
+    })
+    .strict(),
 ]);
 
 export type ActivityAnswer = z.infer<typeof activityAnswerSchema>;

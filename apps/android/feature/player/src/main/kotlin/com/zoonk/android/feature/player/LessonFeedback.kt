@@ -12,6 +12,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.links
+import com.zoonk.android.feature.activities.timelineHits
 import com.zoonk.android.feature.audio.DisputedVerdict
 import com.zoonk.android.feature.audio.SaidItRight
 import com.zoonk.android.feature.audio.TakeDispute
@@ -180,6 +181,11 @@ private fun countArrangement(
             val pairs = expected.value.pairs
             val firstTries = answer.assignmentPairs ?: answer.links?.asReversed()?.toMap()
             firstTries?.let { tried -> pairs.count { (item, place) -> tried[item] == place } to pairs.size }
+        }
+
+        expected is ActivityExpectedAnswer.ActivityExpectedTimelineValue -> {
+            val targets = expected.value.targets
+            timelineHits(answer, targets)?.let { it.size to targets.size }
         }
 
         answer is LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOrderValue &&

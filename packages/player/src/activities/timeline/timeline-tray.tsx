@@ -11,12 +11,16 @@ type PointerPoint = { clientX: number; clientY: number };
 const DRAG_DISTANCE = 6;
 
 export function TimelineTray({
+  count,
+  total,
   label,
   onDragEnd,
   onDragMove,
   onDragStart,
   onPlace,
 }: {
+  count: number;
+  total: number;
   label: string;
   onDragEnd: () => void;
   onDragMove: (point: PointerPoint) => void;
@@ -29,6 +33,9 @@ export function TimelineTray({
 
   return (
     <div className="flex flex-col gap-2" data-slot="timeline-tray">
+      <span className="sr-only">
+        {t("{count} of {total} events placed", { count: String(count), total: String(total) })}
+      </span>
       <p aria-hidden="true" className="text-muted-foreground text-sm">
         {t("Drag onto the timeline.")}
       </p>
@@ -71,6 +78,9 @@ export function TimelineTray({
       >
         <GripVertical aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
         <span className="flex-1 text-sm font-medium">{label}</span>
+        <span aria-hidden="true" className="text-muted-foreground text-xs tabular-nums">
+          {`${count} / ${total}`}
+        </span>
       </button>
     </div>
   );

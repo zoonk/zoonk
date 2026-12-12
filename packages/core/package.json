@@ -335,6 +335,7 @@
     "./library/activities/templates/_utils/music": "./src/library/activities/templates/_utils/music.ts",
     "./library/activities/templates/_utils/pattern-checks": "./src/library/activities/templates/_utils/pattern-checks.ts",
     "./library/activities/templates/_utils/text-normalizers": "./src/library/activities/templates/_utils/text-normalizers.ts",
+    "./library/activities/templates/_utils/timeline": "./src/library/activities/templates/_utils/timeline.ts",
     "./library/activities/templates/combination-grid": "./src/library/activities/templates/combination-grid.ts",
     "./library/activities/templates/computing": "./src/library/activities/templates/computing.ts",
     "./library/activities/templates/labeled-diagram": "./src/library/activities/templates/labeled-diagram.ts",

@@ -14,6 +14,7 @@ import { describeBaseMaps, getActivityBaseMap, isOnBaseMap } from "../base-maps"
 import { type ActivityIssue, defineActivityTemplate } from "../define-activity-template";
 import { hasOverlappingPassages } from "../excerpt-passages";
 import { answerCapacityIssues, duplicateIssues, issue } from "./_utils/template-helpers";
+import { timelineTargets } from "./_utils/timeline";
 
 const ANCHORS_TARGET = 4;
 const EVENTS_TARGET = 6;
@@ -47,6 +48,8 @@ function timelineIssues(fields: TimelineFields) {
   const years = [...fields.anchors, ...fields.events].map((item) => item.year);
 
   return [
+    [fields.start, fields.end, ...years].includes(0) &&
+      issue("inconsistentFields", "fields", "There is no year zero between 1 BCE and 1 CE"),
     fields.end <= fields.start &&
       issue("missingInteraction", "fields", "The timeline has no range"),
     years.some((year) => year < fields.start || year > fields.end) &&
@@ -63,11 +66,8 @@ function timelineIssues(fields: TimelineFields) {
 export const timelineTemplate = defineActivityTemplate({
   checks: ["interaction", "choice"],
   description:
-    "Place events on a true-to-scale axis to see how far apart they really are. Years are whole numbers, negative for BCE; code orders the events by year. Fills: the axis range, anchor events with dates, the events to place and the check question.",
-  expected: (fields) => ({
-    ids: fields.events.toSorted((a, b) => a.year - b.year).map((event) => event.id),
-    kind: "order",
-  }),
+    "Place events on a true-to-scale axis to see how far apart they really are. Ask when each event happened. Whole years are negative for BCE and skip zero. Guesses must be near the date and respect the anchors. Fills: the axis range, anchor events with dates, the events to place and the check question.",
+  expected: (fields) => ({ kind: "timeline", targets: timelineTargets(fields) }),
   fields: timelineFields,
   id: "timeline",
   needsData: false,

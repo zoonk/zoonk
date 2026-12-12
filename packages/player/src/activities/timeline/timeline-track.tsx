@@ -146,6 +146,8 @@ function AnchorCard({
 }
 
 export function TimelineTrack({
+  activeId,
+  onPick,
   anchors,
   axis,
   cardGap,
@@ -158,6 +160,8 @@ export function TimelineTrack({
   trackRef,
   yearAt,
 }: {
+  activeId?: string;
+  onPick?: (id: string) => void;
   anchors: readonly TrackAnchor[];
   axis: TimelineAxis;
   cardGap: number;
@@ -170,6 +174,8 @@ export function TimelineTrack({
   trackRef: Ref<HTMLDivElement>;
   yearAt: (event: { clientX: number; clientY: number }) => { year: number } | null;
 }) {
+  const active = events.find((event) => event.id === activeId) ?? events.at(-1);
+
   const items: Placed[] = [
     ...anchors.map((anchor) => ({
       event: null,
@@ -202,11 +208,28 @@ export function TimelineTrack({
       style={{ height: axis.height }}
     >
       <TickLabels axis={axis} formatYear={formatYear} />
+      {!disabled && active && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={active.label}
+          className="absolute inset-y-0 left-0 cursor-pointer"
+          style={{ width: CARD_LEFT }}
+          onClick={(event) => {
+            const target = yearAt(event);
+
+            if (target && event.detail > 0) {
+              onMove(active.id, target.year);
+            }
+          }}
+        />
+      )}
       <TrackDrawing axis={axis} cardYs={cardYs} items={items} />
 
       {items.map((item, index) =>
         item.event ? (
           <EventCard
+            active={active?.id === item.id}
             axis={axis}
             cardRef={cardRefs(item.event.id)}
             disabled={disabled}
@@ -214,9 +237,9 @@ export function TimelineTrack({
             formatYear={formatYear}
             key={item.id}
             onMove={(year) => onMove(item.id, year)}
+            onPick={() => onPick?.(item.id)}
             step={step}
             top={cardYs[index] ?? 0}
-            yearAt={yearAt}
           />
         ) : (
           <AnchorCard formatYear={formatYear} item={item} key={item.id} top={cardYs[index] ?? 0} />

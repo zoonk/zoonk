@@ -30,6 +30,7 @@ export type LessonAnswerVerdict = Pick<GradedStepAnswer, "expected"> & {
 type LessonLanguage = { language: string; targetLanguage: string | null };
 
 type OpenAnswerGrade = {
+  savedIsCorrect?: boolean;
   answer: LessonStepAnswer;
   lesson: LessonLanguage;
   step: PlayableLibraryStep;
@@ -188,6 +189,7 @@ export async function gradeLessonAnswer(
   const graded = gradeStepAnswer({
     answer: input.answer,
     language: input.lesson.language,
+    savedIsCorrect: input.savedIsCorrect,
     step: input.step,
   });
 

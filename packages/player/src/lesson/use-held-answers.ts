@@ -38,7 +38,10 @@ export function toRunAnswer({
 }): LessonRunAnswers[number] {
   const { answer, answeredAt, isCorrect, stepId } = check;
   const step = lesson.steps.find((item) => item.id === stepId);
-  const graded = step ? gradeStepAnswer({ answer, language: lesson.language, step }) : null;
+
+  const graded = step
+    ? gradeStepAnswer({ answer, language: lesson.language, savedIsCorrect: isCorrect, step })
+    : null;
 
   return {
     answer: graded ? answer : null,
