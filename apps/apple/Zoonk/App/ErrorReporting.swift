@@ -1,6 +1,6 @@
 import Foundation
 import Network
-import Sentry
+import SentrySwift
 import os
 
 enum ErrorReporting {
@@ -19,9 +19,11 @@ enum ErrorReporting {
       // still screen (https://github.com/getsentry/sentry-cocoa/pull/9541).
       options.experimental.enableUIUpdateLinkFramesTracking = true
       // When iOS kills the app (a watchdog, the memory limit), Sentry's watchdog termination event
-      // has no stack trace; MetricKit's diagnostic of that run adds one and Apple's reason.
-      // MetricKit alone reports CPU and disk overuse and slow launches. Hangs stay with Sentry's
-      // hang tracking, so they aren't reported twice.
+      // has no stack trace; MetricKit's diagnostic of that run, when it comes within 30 seconds of
+      // the next launch, adds one and Apple's reason. Memory diagnostics need Sentry built with
+      // Xcode 27, so the app links the source-built `SentrySPM`, not the prebuilt `Sentry`.
+      // MetricKit alone reports CPU and disk overuse and slow launches. Sentry's hang tracking
+      // already reports hangs, so MetricKit's are left off.
       options.experimental.metrickit.enabledDiagnosticReports = [
         .crash, .memoryException, .cpuException, .diskWriteException, .appLaunch,
       ]
