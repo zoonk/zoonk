@@ -29990,8 +29990,7 @@
                 "kind": {
                   "type": "string",
                   "enum": [
-                    "tip",
-                    "planChange"
+                    "tip"
                   ]
                 },
                 "message": {
@@ -32620,7 +32619,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped"
@@ -34908,7 +34906,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped"
@@ -46639,7 +46636,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped"

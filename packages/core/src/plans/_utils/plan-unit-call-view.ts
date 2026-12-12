@@ -65,9 +65,7 @@ export async function readPlanUnitCalls({
     const scenario = scenariosByChapter.get(chapterId);
 
     const block =
-      saved && (saved.status === "active" || saved.status === "pending")
-        ? { blockId: saved.id, sessionId: saved.sessionId }
-        : undefined;
+      saved?.status === "active" ? { blockId: saved.id, sessionId: saved.sessionId } : undefined;
 
     views.set(`${item.phase}:${chapterId}`, {
       ...(block && { block }),

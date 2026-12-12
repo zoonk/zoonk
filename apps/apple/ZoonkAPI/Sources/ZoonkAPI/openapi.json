@@ -29896,7 +29896,6 @@
                   "type": "string",
                   "enum": [
                     "tip",
-                    "planChange",
                     "__unknown_api_value__"
                   ]
                 },
@@ -32501,7 +32500,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped",
@@ -34758,7 +34756,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped",
@@ -46295,7 +46292,6 @@
           "status": {
             "type": "string",
             "enum": [
-              "pending",
               "active",
               "completed",
               "skipped",
