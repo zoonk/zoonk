@@ -46,7 +46,8 @@ function isRepeat({ kept, next }: { kept: QuestionFormat; next: QuestionFormat }
     fills({ scoped: scoped.options, unscoped: unscoped.options }) &&
     fills({ scoped: scoped.select, unscoped: unscoped.select }) &&
     fills({ scoped: scoped.entry, unscoped: unscoped.entry }) &&
-    fills({ scoped: scoped.count, unscoped: unscoped.count })
+    fills({ scoped: scoped.count, unscoped: unscoped.count }) &&
+    fills({ scoped: scoped.partialCredit, unscoped: unscoped.partialCredit })
   );
 }
 

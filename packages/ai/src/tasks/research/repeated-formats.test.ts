@@ -114,6 +114,14 @@ describe(mergeRepeatedFormats, () => {
     expect(mergeRepeatedFormats(formats)).toStrictEqual(formats);
   });
 
+  it("keeps a format for every part that a scoped one marks differently", () => {
+    const all = format({ kind: "multipleChoice", passage: PICKS, select: "all" });
+    const strict = { ...all, partialCredit: "allOrNothing" as const };
+    const formats = [strict, { ...all, partialCredit: "plusMinus" as const, sections: [PAPER] }];
+
+    expect(mergeRepeatedFormats(formats)).toStrictEqual(formats);
+  });
+
   it("keeps a format for every part that asks something else than a scoped one", () => {
     const passage =
       "All sections include table completion; Section B also includes diagram labelling.";
