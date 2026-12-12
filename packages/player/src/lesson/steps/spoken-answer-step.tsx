@@ -187,7 +187,7 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
 
   return (
     <InteractiveStepLayout>
-      {!isLocked && wayOut}
+      {wayOut}
       <TargetText step={step} />
 
       {answerMode.mode === "type" && (

@@ -154,7 +154,17 @@ describe("answering a say-it", () => {
         questions: itemIds.map((itemId) => ({ itemId })),
         sayIt: {
           answered: null,
-          lesson: { step: { id: screen.stepId } },
+          lesson: {
+            step: {
+              id: screen.stepId,
+              listening: {
+                wordBankOptions: expect.arrayContaining([
+                  expect.objectContaining({ tileWord: "quanto", word: "Quanto" }),
+                  expect.objectContaining({ tileWord: "aluguel", word: "aluguel?" }),
+                ]),
+              },
+            },
+          },
           replacesItemIds: itemIds.slice(2),
         },
       },

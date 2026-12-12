@@ -1,3 +1,4 @@
+import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { segmentWords } from "@zoonk/utils/string";
 import { segmentArrangeWords } from "../arrange-words-answers";
 import { type SerializedStep, type WordBankOption } from "../prepare-lesson-data";
@@ -41,7 +42,9 @@ function openingSpelling({
     [
       ...words.slice(1),
       ...orders.flatMap((order) => order.slice(1)),
-      ...exercise.vocabularyOptions.map((option) => (reading ? option.word : option.translation)),
+      ...exercise.vocabularyOptions.flatMap((option) =>
+        segmentWords(reading ? option.word : option.translation),
+      ),
     ].map((word) => tileSpelling(word)),
   );
 
@@ -49,13 +52,16 @@ function openingSpelling({
     return lower;
   }
 
-  // Keep German nouns and names shared by the two sentences when there's no lowercase example.
+  // A translated name may be unrecognizable in another script. Prefer its original spelling
+  // unless we saw the lowercase form elsewhere in the lesson.
   const prompt = reading ? sentence.translation : sentence.sentence;
 
-  const shared =
-    !sentence.readsItself && segmentWords(prompt).some((word) => tileSpelling(word) === first);
+  const possibleName =
+    !sentence.readsItself &&
+    (isWrittenInLatin(first) !== isWrittenInLatin(prompt) ||
+      segmentWords(prompt).some((word) => tileSpelling(word) === first));
 
-  return locale === "de" || shared || spellings.has(first) ? first : lower;
+  return locale === "de" || possibleName || spellings.has(first) ? first : lower;
 }
 
 function labelTile({

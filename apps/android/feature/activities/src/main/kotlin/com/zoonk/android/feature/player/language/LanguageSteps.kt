@@ -201,14 +201,13 @@ fun LanguageStepView(
         StepKind.Listening -> {
             exercise.sentence?.let { sentence ->
                 val url = listeningAudioUrl(sentence, actions.cantListen)
-                val offersCantListen = !locked && sentence.audioUrl != null
                 // Its sentence plays from the top of the question, with a slower take beside it, and again from the bar's sound
                 // button, before and after the check. A sentence that is its own answer is never shown in place of its sound: a
                 // lesson leaves it out while the learner can't listen, and mistake practice offers "I don't know yet".
                 val listen = @Composable {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         canTalkNow?.invoke()
-                        if (offersCantListen) CantListenWayOut(actions)
+                        if (sentence.audioUrl != null) CantListenWayOut(actions, locked)
                         if ((url != null && prompt != null) || sentence.readsItself) {
                             QuestionText(stringResource(R.string.player_language_what_do_you_hear))
                             if (url != null && prompt != null) PromptAudioControls(url, prompt)
@@ -282,11 +281,15 @@ fun LanguageStepView(
 }
 
 @Composable
-private fun CantListenWayOut(actions: StepActions) {
+private fun CantListenWayOut(
+    actions: StepActions,
+    locked: Boolean,
+) {
     val cantListen = actions.cantListen
     StepWayOut(
         if (cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
         stringResource(if (cantListen) R.string.player_can_listen_now else R.string.player_cant_listen_now),
+        hidden = locked,
     ) { actions.setCantListen(!cantListen) }
 }
 

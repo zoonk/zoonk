@@ -121,6 +121,7 @@ import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -132,6 +133,7 @@ import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.typesetMath
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -683,20 +685,21 @@ internal fun SpokenAnswerView(
     val listening = state.shownStep(step, actions.cantTalk, actions.cantListen).content as? StepContent.Language
 
     if (listening != null) {
-        val canTalkNow: (@Composable () -> Unit)? =
-            if (locked) null else ({ StepWayOut(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) } })
-        LanguageStepView(listening, answer, state.results[step.id] ?: state.missedTry, locked, language, actions, part, canTalkNow)
+        LanguageStepView(listening, answer, state.results[step.id] ?: state.missedTry, locked, language, actions, part) {
+            StepWayOut(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now), hidden = locked) { switchTo(false) }
+        }
         return
     }
 
     QuestionScene {
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (!locked && mode == SpokenMode.Speak) {
+                if (mode == SpokenMode.Speak) {
                     StepWayOut(
                         R.drawable.ic_mic_off,
                         stringResource(R.string.player_cant_talk_now),
                         leadsTo = stringResource(R.string.player_listen).takeIf { content.listening != null && !actions.cantListen },
+                        hidden = locked,
                     ) { switchTo(true) }
                 }
                 TargetText(spoken)
@@ -901,8 +904,11 @@ internal fun StepWayOut(
     label: String,
     leadsTo: String? = null,
     enabled: Boolean = true,
+    hidden: Boolean = false,
     onClick: () -> Unit,
 ) {
+    if (hidden && isLargeText()) return
+
     val click = onClick
     // TalkBack reads where the tap leads ("double-tap to listen"), as main's label does.
     val says =
@@ -914,7 +920,13 @@ internal fun StepWayOut(
                 }
             }
         } ?: Modifier
-    OutlinedButton(onClick = onClick, modifier = says, enabled = enabled, size = ButtonSize.Large, leadingIcon = { ButtonIcon(icon) }) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = if (hidden) Modifier.reservesRoom() else says,
+        enabled = enabled && !hidden,
+        size = ButtonSize.Large,
+        leadingIcon = { ButtonIcon(icon) },
+    ) {
         Text(label)
     }
 }

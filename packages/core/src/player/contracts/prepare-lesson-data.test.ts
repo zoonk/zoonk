@@ -334,10 +334,33 @@ describe(withTileWords, () => {
       tiles: ["Anna", "likes", "apples"],
       translation: "Anna gosta de maçãs.",
     },
+    {
+      language: "en",
+      learnerLanguage: "ja",
+      sentence: "Tokyo is big.",
+      tiles: ["Tokyo", "is", "big"],
+      translation: "東京は大きい。",
+    },
+    {
+      language: "en",
+      sentence: "John is tall.",
+      tiles: ["John", "is", "tall"],
+      translation: "João é alto.",
+      vocabulary: "my friend John",
+    },
+    {
+      language: "en",
+      learnerLanguage: "ko",
+      sentence: "Read the book.",
+      tiles: ["read", "the", "book"],
+      translation: "책을 읽어요.",
+      vocabulary: "read",
+    },
   ])(
     "removes sentence cues without changing the answer to $sentence",
-    ({ language, sentence, translation, tiles }) => {
+    ({ language, learnerLanguage = "pt", sentence, translation, tiles, vocabulary }) => {
       const [exercise] = serialize({
+        lessonWords: vocabulary ? [makeWord({ word: vocabulary })] : [],
         steps: [
           makeStep({
             content: {},
@@ -353,7 +376,7 @@ describe(withTileWords, () => {
 
       const shown = withTileWords({
         exercise,
-        lesson: { language: "pt", targetLanguage: language },
+        lesson: { language: learnerLanguage, targetLanguage: language },
       });
 
       expect(
