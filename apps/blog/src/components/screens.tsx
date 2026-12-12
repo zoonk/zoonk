@@ -59,7 +59,7 @@ export function Screen({
       </div>
 
       {children && (
-        <figcaption className="text-muted-foreground mt-3 text-center text-sm text-balance">
+        <figcaption className="text-muted-foreground mt-3 text-sm text-balance sm:text-center">
           {children}
         </figcaption>
       )}

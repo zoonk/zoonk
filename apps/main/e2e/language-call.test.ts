@@ -359,7 +359,10 @@ test.describe("Language calls", () => {
     await stubBuddy({ answers: [{ answer }], page });
     await page.goto(`/conversation/${call.id}`);
 
-    const ask = page.getByRole("button", { name: "Ask Zu about this call" });
+    const ask = page.getByRole("button", { exact: true, name: "Ask Zu" });
+
+    await expect(ask).toHaveAccessibleDescription("About this call");
+
     await ask.click();
 
     const drawer = page.getByRole("dialog", { name: "Zu" });

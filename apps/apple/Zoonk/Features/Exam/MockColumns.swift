@@ -181,14 +181,16 @@ private struct TakenColumn: View {
   var body: some View {
     let share = share
     let percent = share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
-    let date = PlanDate.moment(mock.finishedAt)
-    let axis = AxisDate(mock.finishedAt)
+    let axis = labeled && dated ? AxisDate(mock.finishedAt) : nil
+    let date =
+      axis.map { [$0.day, $0.year].compactMap(\.self).joined(separator: " ") }
+      ?? PlanDate.moment(mock.finishedAt)
     let subject = mock.shape?.kind == .area ? mock.shape?.area : nil
 
     let column = ColumnBody(
       top: ColumnLabel(text: labeled ? percent : nil, isStrong: true, height: metrics.label),
       bottom: ColumnLabel(
-        text: labeled && dated ? axis.day : nil, year: labeled && dated ? axis.year : nil,
+        text: axis?.day, year: axis?.year,
         height: metrics.label),
       crowded: crowded,
       metrics: metrics
@@ -200,11 +202,10 @@ private struct TakenColumn: View {
           .frame(height: metrics.bar * max(share, 0.04))
       }
     }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      Text(
-        verbatim: [MockLabels.title(number: mock.number), subject, percent, date]
-          .compactMap(\.self).joined(separator: ", ")))
+
+    let label = Text(
+      verbatim: [MockLabels.title(number: mock.number), subject, percent, date]
+        .compactMap(\.self).joined(separator: ", "))
 
     if let blockId = mock.blockId {
       Button {
@@ -213,8 +214,11 @@ private struct TakenColumn: View {
         column
       }
       .buttonStyle(.plain)
+      .accessibilityLabel(label)
     } else {
       column
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
     }
   }
 
@@ -233,13 +237,19 @@ private struct RunningColumn: View {
   let open: (AppRoute) -> Void
 
   var body: some View {
+    let resume = String(localized: "Continue", table: "Exam", comment: "A running mock")
+    let progress = String(
+      localized: "\(running.answered) of \(running.questions) answered", table: "Practice",
+      locale: .appLanguage)
+    let label = [resume, MockLabels.title(number: running.number), progress].joined(separator: ", ")
+
     Button {
       open(.mock(blockId: running.id))
     } label: {
       ColumnBody(
         top: ColumnLabel(height: metrics.label),
         bottom: ColumnLabel(
-          text: String(localized: "Continue", table: "Exam", comment: "A running mock"),
+          text: resume,
           isStrong: true, isSans: true, height: metrics.label),
         crowded: crowded,
         metrics: metrics
@@ -253,14 +263,9 @@ private struct RunningColumn: View {
             RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.foreground), lineWidth: 2)
           }
       }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        Text(
-          "Continue \(MockLabels.title(number: running.number)): \(running.answered) of \(running.questions) answered",
-          tableName: "Exam", comment: "A running mock's column on the exam page")
-      )
-      .accessibilityAddTraits(.isSelected)
     }
+    .accessibilityLabel(Text(verbatim: label))
+    .accessibilityAddTraits(.isSelected)
     .buttonStyle(.plain)
   }
 }

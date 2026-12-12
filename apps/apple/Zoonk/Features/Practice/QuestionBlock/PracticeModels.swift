@@ -370,7 +370,7 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
   let title: String?
   let topics: [String]
 
-  enum Status: String, Decodable, Sendable { case active, completed, pending, skipped }
+  enum Status: String, Decodable, Sendable { case active, completed, skipped }
 }
 
 extension PracticeBlock {

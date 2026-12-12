@@ -39,18 +39,32 @@ export const mockScoreNotesSchema = z
           .number()
           .nullable()
           .meta({ description: "The score on it that passes, when the notice gives one" }),
+        range: z
+          .object({ high: z.number(), low: z.number() })
+          .optional()
+          .meta({
+            description:
+              "The official table's reported scores at the two ends of the estimated raw total, when different",
+          }),
         score: z
           .number()
           .nullable()
           .meta({
             description:
-              "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
+              "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's table or linear formula, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
           }),
       })
       .nullable()
       .meta({
         description:
           "The exam's own score scale, shown beside the mock's result; null for an exam without one or scored with item response theory",
+      }),
+    total: z
+      .object({ high: z.number(), low: z.number(), max: z.number() })
+      .optional()
+      .meta({
+        description:
+          "Estimated raw points for the whole exam when the objective and written tests add up directly",
       }),
   })
   .meta({ id: "MockScoreNotes" });

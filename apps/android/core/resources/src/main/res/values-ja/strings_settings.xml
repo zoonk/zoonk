@@ -20,7 +20,6 @@
   "settings_download": "b8ebdc2f5eb51a2d1ac2ee9b4cf79420c1ae7fcc27c86c1fd38c00aa81e66ab9",
   "settings_download_data": "04b322164c02912d4d5b2756fad56b4e81c0e648f4060c21996995e9ecb71984",
   "settings_download_failed": "e3f02a5fb24c24ccee19fb4d4c32fc2d5283422ac5041289884af8bea00fd6ed",
-  "settings_download_your_data": "aeb31dc9a3c823ed3bd8575380401103137db25d05d4fc703de5db3250fb7b3c",
   "settings_home_country": "e00f9ba1039fefcb171c5ab4024ce7a430cee5fc2b7067bbafd080d2be1ddad6",
   "settings_home_country_none": "bf1b6c1e0771b1772b563978503bfe6743ec232868b09a42740292340f8f867e",
   "settings_licenses": "e67176f270e3c7a2202b7fd0f4e3abd2f0e5d68716bd9685452b89f1a1f56331",
@@ -64,7 +63,6 @@
     <string name="settings_saved">保存しました。</string>
     <string name="settings_your_data">データ</string>
     <string name="settings_download_data">データのコピー</string>
-    <string name="settings_download_your_data">データをダウンロード</string>
     <string name="settings_download">ダウンロード</string>
     <string name="settings_download_failed">ダウンロードの準備ができませんでした。もう一度お試しください。</string>
     <string name="settings_your_account">アカウント</string>

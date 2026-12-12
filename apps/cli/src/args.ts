@@ -71,18 +71,6 @@ const COMMANDS = new Map<string, CommandSpec>([
     },
   ],
   [
-    "staff repair-picture-backgrounds",
-    {
-      arguments: 0,
-      build: (_args, { apply }) => ({
-        apply: apply === true,
-        name: "repair",
-        path: "/staff/picture-background-repair",
-      }),
-      options: ["apply"],
-    },
-  ],
-  [
     "staff lesson-activities",
     { arguments: "any", build: lessonActivitiesCommand, options: ["ids-file", "out", "resume"] },
   ],
