@@ -110,8 +110,10 @@ extension View {
 }
 
 extension View {
-  func chartsXAxis(domain: ClosedRange<Double>, label: @escaping (Double) -> String) -> some View {
-    modifier(FittedChartsXAxis(domain: domain, label: label))
+  func chartsXAxis(
+    domain: ClosedRange<Double>, choices: [[Double]]? = nil, label: @escaping (Double) -> String
+  ) -> some View {
+    modifier(FittedChartsXAxis(domain: domain, choices: choices, label: label))
   }
   func chartsAxisTitles(x: String, y: String, values: [String]) -> some View {
     modifier(ChartsAxisTitles(x: x, y: y, values: values))
@@ -138,6 +140,7 @@ private struct ChartsAxisTitles: ViewModifier {
 
 private struct FittedChartsXAxis: ViewModifier {
   let domain: ClosedRange<Double>
+  let choices: [[Double]]?
   let label: (Double) -> String
   @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.legibilityWeight) private var legibility
@@ -153,7 +156,9 @@ private struct FittedChartsXAxis: ViewModifier {
             let anchor = ChartsAxis.anchor(at: at, plotWidth: plot.width, labelWidth: width)
             let left = at - width * anchor.x
             return (left: Double(left), right: Double(left + width))
-          })
+          },
+          values: choices.map { options in { count in options[min(4 - count, options.count - 1)] } }
+        )
         return ChartsAxis.bottom(ticks: ticks, label: label)
       }))
   }

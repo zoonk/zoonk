@@ -14,18 +14,17 @@ import {
   LABEL_GAP,
   LABEL_LINE_HEIGHT,
   PADDING,
-  fitsLabel,
   getLayout,
+  pointLabelLift,
 } from "./_utils/chart-layout";
 import { getSeriesMark } from "./_utils/series-marks";
 import { useChartSize } from "./_utils/use-chart-size";
 import { useFormatVisualValue } from "./_utils/use-format-visual-value";
 import { useTextWidth } from "./_utils/use-text-width";
 import { BarRows } from "./chart-bar-rows";
-import { ChartDrawing, ChartFigure, ScreenReaderData, ValueGrid } from "./chart-frame";
+import { ChartDrawing, ChartFigure, PlotKey, ScreenReaderData, ValueGrid } from "./chart-frame";
 import { SeriesBar, SeriesLegend, SeriesLine, SeriesPoint } from "./series-marks";
 
-const MIN_POINT_LABEL_BAND = 45;
 const POINT_RADIUS = 3.5;
 
 function CategoryLabels({ layout, visual }: { layout: ColumnLayout; visual: ChartVisual }) {
@@ -87,7 +86,8 @@ function Bars({
             y={Math.min(zero, top)}
           />
           <text
-            className="fill-foreground font-medium"
+            className="fill-foreground stroke-card font-medium [paint-order:stroke]"
+            strokeWidth={3}
             textAnchor="middle"
             x={x + barWidth / 2}
             y={Math.min(zero, top) - LABEL_GAP}
@@ -113,17 +113,6 @@ function Lines({
 }) {
   const format = useFormatVisualValue();
 
-  const showValues =
-    visual.series.length === 1 &&
-    layout.band >= MIN_POINT_LABEL_BAND &&
-    visual.series[0]?.values.every((value) =>
-      fitsLabel({
-        label: format(value, { unit: unit ?? undefined }),
-        room: layout.band,
-        textWidth,
-      }),
-    );
-
   return visual.series.map((series, seriesIndex) => {
     const mark = getSeriesMark(seriesIndex);
 
@@ -138,17 +127,28 @@ function Lines({
         {points.map((point, index) => {
           const key = `${series.name}-${visual.categories[index] ?? index}`;
 
+          const label = format(series.values[index] ?? 0, { unit: unit ?? undefined });
+
+          const lift = pointLabelLift({
+            band: layout.band,
+            next: points[index + 1]?.y,
+            previous: points[index - 1]?.y,
+            width: textWidth(label, "medium"),
+            y: point.y,
+          });
+
           return (
             <g key={key}>
               <SeriesPoint mark={mark} x={point.x} y={point.y} />
-              {showValues && (
+              {layout.showValues && (
                 <text
-                  className="fill-foreground font-medium"
+                  className="fill-foreground stroke-card font-medium [paint-order:stroke]"
+                  strokeWidth={3}
                   textAnchor="middle"
                   x={point.x}
-                  y={point.y - LABEL_GAP - POINT_RADIUS}
+                  y={point.y - LABEL_GAP - POINT_RADIUS - lift}
                 >
-                  {format(series.values[index] ?? 0, { unit: unit ?? undefined })}
+                  {label}
                 </text>
               )}
             </g>
@@ -224,8 +224,8 @@ export function ChartVisualView({
     <ChartFigure className={className} slot="chart-visual" title={visual.title}>
       <SeriesLegend series={visual.series.map(({ name }) => ({ draw: chartDraw, name }))} />
 
-      <div className="flex flex-col gap-1">
-        <p aria-hidden="true" className="text-muted-foreground text-xs">
+      <div className="flex flex-col gap-2">
+        <p aria-hidden="true" className="text-xs font-semibold">
           {sideways ? visual.categoryLabel : valueLabel}
         </p>
 
@@ -256,11 +256,12 @@ export function ChartVisualView({
           )}
         </ChartDrawing>
 
-        <p aria-hidden="true" className="text-muted-foreground text-xs">
+        <p aria-hidden="true" className="text-xs font-semibold">
           {sideways ? valueLabel : visual.categoryLabel}
         </p>
       </div>
 
+      {!sideways && <PlotKey entries={layout.labels.key} />}
       <ChartData visual={visual} />
 
       <DataNote source={visual.source} url={visual.sourceUrl} />

@@ -14,6 +14,7 @@ struct LessonChartView: View {
       Text(chart.title)
         .typeStyle(.body.weight(.semibold))
         .balancedLines()
+        .fixedSize(horizontal: false, vertical: true)
 
       if chart.series.count > 1 {
         legend
@@ -40,7 +41,7 @@ struct LessonChartView: View {
 
     if chart.chart == .line {
       UprightChart(
-        chart: chart, format: format, scale: scale, nameRoom: nil,
+        chart: chart, format: format, scale: scale, nameRoom: nameRoom,
         showsValues: nameRoom.map(format.valuesFit) == true)
     } else if let width, let nameRoom, !format.barsFitUpright(nameRoom) {
       SidewaysBars(chart: chart, format: format, scale: scale, width: width)
@@ -167,7 +168,7 @@ struct LessonChartFormat {
   /// What Swift Charts adds beside the value axis's widest label: its tick and the gap after it.
   static let valueAxisRoom = 10.0
   /// Kept between neighboring names under upright bars, so they don't read as one.
-  static let nameGap = 4.0
+  static let nameGap = 6.0
   /// Main's bars' corners.
   static let barRadius = 3.0
   /// Between a bar's end and the value printed past it.
@@ -224,9 +225,12 @@ struct LessonChartFormat {
       : LessonChartPoints.valuesFit(values, band: band, series: chart.series.count, width: measure)
   }
 
+  func namesFit(_ room: Double) -> Bool {
+    chart.categories.allSatisfy { width(Self.label, $0) <= room }
+  }
+
   func barsFitUpright(_ nameRoom: Double) -> Bool {
-    LessonChartNames.fitUnderBars(chart.categories, band: nameRoom) { self.width(Self.label, $0) }
-      && valuesFit(nameRoom)
+    namesFit(nameRoom) && valuesFit(nameRoom)
   }
 
   /// What VoiceOver reads for a category: each series' value, named when there are several.
@@ -245,7 +249,6 @@ private struct UprightChart: View {
   let chart: LessonChart
   let format: LessonChartFormat
   let scale: LessonChartScale
-  /// Swift Charts lets a name run past its bar's band, so upright bars wrap each name to it.
   let nameRoom: Double?
   let showsValues: Bool
 
@@ -258,6 +261,10 @@ private struct UprightChart: View {
     let category: String
     let value: Double
     var id: String { "\(series)-\(category)" }
+  }
+
+  private var usesKey: Bool {
+    chart.chart == .line && nameRoom.map(format.namesFit) == false
   }
 
   private var points: [Point] {
@@ -287,7 +294,7 @@ private struct UprightChart: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: 8) {
       LessonChartCaption(text: format.valueCaption)
         .padding(.bottom, roomAbove)
 
@@ -295,27 +302,62 @@ private struct UprightChart: View {
         .chartForegroundStyleScale(domain: chart.series.map(\.name), range: tones)
         .chartLegend(.hidden)
         .chartXAxis {
-          AxisMarks { value in
-            AxisValueLabel {
-              if let name = value.as(String.self) {
-                Text(name)
-                  .typeStyle(LessonChartFormat.label)
-                  .foregroundStyle(.mutedForeground)
-                  .multilineTextAlignment(.center)
-                  .lineLimit(LessonChartNames.maxLines)
-                  .frame(width: nameRoom.map { CGFloat($0) })
-              }
-            }
-          }
+          AxisMarks { value in categoryMark(value) }
         }
         .chartYAxis {
           AxisMarks(position: .leading, values: scale.ticks) { valueMark($0) }
         }
         .chartYScale(domain: scale.domain)
-        .frame(minHeight: 200)
+        .chartPlotStyle { $0.frame(height: plotHeight) }
 
       LessonChartCaption(text: chart.categoryLabel)
+      if usesKey {
+        LessonPlotView.key(
+          chart.categories.enumerated().map { index, category in
+            let label =
+              if !showsValues, chart.series.count == 1, let series = chart.series.first,
+                series.values.indices.contains(index)
+              {
+                category + "  " + format.value(series.values[index])
+              } else {
+                category
+              }
+            return .init(marker: String(index + 1), label: label)
+          })
+      }
     }
+  }
+
+  @AxisMarkBuilder private func categoryMark(_ value: AxisValue) -> some AxisMark {
+    AxisValueLabel(
+      collisionResolution: .greedy,
+      verticalSpacing: LessonChartFormat.label.uiFont(textSize, legibility: legibility).lineHeight
+        / 2
+    ) {
+      if let name = value.as(String.self) {
+        Text(verbatim: usesKey ? String(value.index + 1) : name)
+          .typeStyle(LessonChartFormat.label)
+          .foregroundStyle(.mutedForeground)
+          .multilineTextAlignment(.center)
+          .lineLimit(chart.chart == .line ? 2 : 1)
+          .frame(width: chart.chart == .bar ? nameRoom.map { CGFloat($0) } : nil)
+      }
+    }
+  }
+
+  private var plotHeight: Double {
+    max(160, LessonChartFormat.label.uiFont(textSize, legibility: legibility).lineHeight * 10)
+  }
+
+  private func lift(_ point: Point) -> Double {
+    guard let nameRoom, let values = chart.series.first?.values,
+      let index = chart.categories.firstIndex(of: point.category)
+    else { return 0 }
+    let high = values[max(0, index - 1)...min(index + 1, values.count - 1)].max() ?? point.value
+    let rise =
+      (high - point.value) / (scale.domain.upperBound - scale.domain.lowerBound) * plotHeight
+    let half = format.width(LessonChartFormat.value, format.value(point.value)) / 2
+    return rise * (half + 2) / (nameRoom + LessonChartFormat.nameGap)
   }
 
   @ViewBuilder private var plot: some View {
@@ -330,6 +372,7 @@ private struct UprightChart: View {
             if showsValues {
               Text(verbatim: format.value(point.value))
                 .typeStyle(LessonChartFormat.value)
+                .chartsLabelHalo()
                 .fixedSize()
                 .accessibilityHidden(true)
             }
@@ -366,11 +409,13 @@ private struct UprightChart: View {
           )
           .symbolSize(0)
           .annotation(
-            position: .top, spacing: LessonChartFormat.valueGap + LessonSeriesMark.pointSize / 2,
+            position: .top,
+            spacing: LessonChartFormat.valueGap + LessonSeriesMark.pointSize / 2 + lift(point),
             overflowResolution: .init(x: .disabled, y: .disabled)
           ) {
             Text(verbatim: format.value(point.value))
               .typeStyle(LessonChartFormat.value)
+              .chartsLabelHalo()
               .fixedSize()
               .accessibilityHidden(true)
           }
@@ -440,7 +485,7 @@ private struct SidewaysBars: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: 8) {
       LessonChartCaption(text: chart.categoryLabel)
 
       VStack(alignment: .leading, spacing: 12) {
@@ -448,7 +493,6 @@ private struct SidewaysBars: View {
           row(index: index, name: name)
         }
       }
-      .background(alignment: .leading) { gridlines }
       .accessibilityElement(children: .contain)
       .accessibilityChartDescriptor(SidewaysBarsDescriptor(chart: chart, scale: scale))
 
@@ -472,6 +516,7 @@ private struct SidewaysBars: View {
           }
         }
       }
+      .background(alignment: .leading) { gridlines }
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(name)
@@ -491,6 +536,7 @@ private struct SidewaysBars: View {
       if valueRoom != nil {
         Text(verbatim: label)
           .typeStyle(LessonChartFormat.value)
+          .chartsLabelHalo()
           .fixedSize()
           .offset(x: value < scale.origin ? end - valueGap - labelWidth : end + valueGap)
       }
@@ -541,8 +587,7 @@ struct LessonChartCaption: View {
 
   var body: some View {
     Text(text)
-      .typeStyle(LessonChartFormat.label)
-      .foregroundStyle(.mutedForeground)
+      .typeStyle(LessonChartFormat.label.weight(.semibold))
       .accessibilityHidden(true)
   }
 }

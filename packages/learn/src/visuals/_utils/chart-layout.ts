@@ -51,6 +51,7 @@ export type ColumnLayout = {
   labelCenters: number[];
   left: number;
   orientation: "vertical";
+  showValues: boolean;
   y: LinearScale;
   yTicks: Tick[];
 };
@@ -58,8 +59,6 @@ export type ColumnLayout = {
 type BarRow = { barTops: number[]; bottom: number; lines: string[]; name: string; nameTop: number };
 
 export type RowLayout = {
-  gridBottom: number;
-  gridTop: number;
   height: number;
   orientation: "horizontal";
   origin: number;
@@ -71,7 +70,7 @@ export type RowLayout = {
 };
 
 /** Values beside marks are drawn in medium weight. */
-export function fitsLabel({
+function fitsLabel({
   label,
   room,
   textWidth = estimateTextWidth,
@@ -80,7 +79,7 @@ export function fitsLabel({
   room: number;
   textWidth?: TextWidth;
 }): boolean {
-  return textWidth(label, "medium") <= room;
+  return textWidth(label, "medium") + LABEL_GAP <= room;
 }
 
 function getWidestLabel(labels: string[], labelWidth: LabelWidth): number {
@@ -223,8 +222,6 @@ function getRowLayout({
   const tickY = gridBottom + LABEL_GAP + LABEL_LINE_HEIGHT / 2;
 
   return {
-    gridBottom,
-    gridTop: ROWS_TOP,
     height: tickY + LABEL_LINE_HEIGHT / 2,
     orientation: "horizontal",
     origin,
@@ -281,6 +278,20 @@ export function getLayout({
     return getRowLayout({ axis, formatValue, textWidth, visual, width });
   }
 
+  const showValues =
+    visual.series.length === 1 &&
+    values.every((value) => fitsLabel({ label: formatValue(value), room: band, textWidth }));
+
+  if (!showValues && visual.series.length === 1) {
+    labels.key = labels.key.map((entry, index) => {
+      const value = values[index];
+
+      return value === undefined
+        ? entry
+        : { ...entry, label: `${entry.label}\u2002${formatValue(value)}` };
+    });
+  }
+
   const lines = Math.max(...labels.lines.map((label) => label.length));
   const center = (index: number) => left + band * index + band / 2;
 
@@ -300,7 +311,26 @@ export function getLayout({
     labels,
     left,
     orientation: "vertical",
+    showValues,
     y: createLinearScale({ domain: axis.domain, range: [HEIGHT - PADDING.bottom, PADDING.top] }),
     yTicks: axis.ticks,
   };
+}
+
+// A segment rises linearly across the half of the label on its side of the point.
+export function pointLabelLift({
+  band,
+  width,
+  y,
+  previous,
+  next,
+}: {
+  band: number;
+  width: number;
+  y: number;
+  previous?: number;
+  next?: number;
+}): number {
+  const rise = y - Math.min(y, previous ?? y, next ?? y);
+  return (rise * (width / 2 + BAR_GAP)) / band;
 }

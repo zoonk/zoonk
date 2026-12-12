@@ -3,7 +3,13 @@ import { formatLocalizedNumber } from "@zoonk/utils/localized-number";
 import { assert, integer, property, stringMatching, uniqueArray } from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getLabelWidth } from "./category-labels";
-import { type ColumnLayout, PADDING, type RowLayout, getLayout } from "./chart-layout";
+import {
+  type ColumnLayout,
+  PADDING,
+  type RowLayout,
+  getLayout,
+  pointLabelLift,
+} from "./chart-layout";
 
 const visual: ChartVisual = {
   axisStart: null,
@@ -83,6 +89,21 @@ describe(getLayout, () => {
     expect(layout.yTicks.every((tick) => getLabelWidth(tick.label) <= layout.left)).toBe(true);
   });
 
+  it("keeps the middle points identifiable when region names do not fit", () => {
+    const chart: ChartVisual = {
+      ...visual,
+      categories: REGIONS,
+      chart: "line",
+      series: [{ name: "Share", values: [18, 42, 64, 30, 22] }],
+    };
+
+    const { labels } = columns(layoutFor(chart, NARROW));
+
+    expect(
+      labels.lines.map(([marker]) => labels.key.find((entry) => entry.marker === marker)?.label),
+    ).toStrictEqual(REGIONS);
+  });
+
   it("prints a cropped axis's ticks with the decimals that tell them apart", () => {
     const layout = columns(
       getLayout({
@@ -150,16 +171,16 @@ describe(getLayout, () => {
   it("starts sideways bars where a cropped axis starts", () => {
     const cropped = {
       ...visual,
-      axisStart: 30,
+      axisStart: 31,
       categories: REGIONS,
       series: [{ name: "A", values: [35, 36, 40, 38, 33] }],
     };
 
     const layout = rows(layoutFor(cropped, NARROW));
 
-    expect(layout.origin).toBe(30);
-    expect(layout.x.domain[0]).toBe(30);
-    expect(layout.xTicks.map((tick) => tick.value)).toContain(30);
+    expect(layout.origin).toBe(31);
+    expect(layout.x.domain[0]).toBe(31);
+    expect(layout.xTicks.map((tick) => tick.value)).toContain(31);
   });
 
   it("keeps a name longer than the chart inside it, broken between letters", () => {
@@ -215,7 +236,8 @@ describe(getLayout, () => {
 
           if (layout.orientation === "vertical") {
             return (
-              layout.labels.step === 1 && layout.labels.lines.every((lines) => lines.length <= 2)
+              layout.labels.key.length === 0 &&
+              layout.labels.lines.every((lines) => lines.length === 1)
             );
           }
 
@@ -235,5 +257,14 @@ describe(getLayout, () => {
         },
       ),
     );
+  });
+});
+
+describe(pointLabelLift, () => {
+  it("clears the incoming fall and both sides of a valley", () => {
+    const point = { band: 50, previous: 20, width: 30, y: 100 };
+
+    expect(pointLabelLift({ ...point, next: 120 })).toBeGreaterThan(24);
+    expect(pointLabelLift({ ...point, next: 0 })).toBeGreaterThan(30);
   });
 });

@@ -1,8 +1,7 @@
 "use client";
 
-import { type NumericDomain, niceTicks } from "@zoonk/utils/plot-scale";
+import { type NumericDomain } from "@zoonk/utils/plot-scale";
 import { estimatedLabelWidth, touchesSegment } from "../_utils/drawing-label";
-import { tickLabels } from "../_utils/plot-ticks";
 import { type PlotPoint } from "../_utils/sample-formula";
 import {
   ActivityPlot,
@@ -11,7 +10,6 @@ import {
   ActivityPlotGridY,
   ActivityPlotGuide,
   ActivityPlotLine,
-  PLOT_LINE_WIDTH,
   usePlotScales,
 } from "./activity-plot";
 import { ActivityPlotAxisX } from "./activity-plot-axis";
@@ -107,8 +105,8 @@ function ExpectedMark({
 
   const candidates = Array.from({ length: Math.ceil(bottom / halfHeight) }, (_, index) => {
     const offset = nearest + index * halfHeight;
-    return [mark.y - offset, mark.y + offset];
-  }).flat();
+    return mark.y - offset;
+  });
 
   const labelY =
     candidates.find((at) => {
@@ -150,7 +148,7 @@ export function ActivityFormulaChart({
   current,
   deltaLabel,
   expected,
-  formatTick,
+  axisLabels,
   formatX,
   x,
   xDomain,
@@ -163,8 +161,7 @@ export function ActivityFormulaChart({
   current: Curve;
   deltaLabel: string | null;
   expected: { label: string; x: number; y: number } | null;
-  /** `isShort` when the axis has no room for the number in full. */
-  formatTick: (value: number, isShort: boolean) => string;
+  axisLabels: { format: (value: number) => string; ticks: number[]; left: number; right: number };
   formatX: (value: number) => string;
   x: number;
   xDomain: NumericDomain;
@@ -172,19 +169,18 @@ export function ActivityFormulaChart({
   yDomain: NumericDomain;
   yLabel?: string;
 }) {
-  const ticks = niceTicks(yDomain, 3);
-  const labels = tickLabels({ format: formatTick, ticks });
+  const { left, right, ticks, format } = axisLabels;
 
   return (
     <ActivityPlot
       height={PLOT_HEIGHT}
-      padding={{ left: labels.room, right: PLOT_LINE_WIDTH / 2, top: TOP_ROOM }}
+      padding={{ left, right, top: TOP_ROOM }}
       xDomain={xDomain}
       xLabel={xLabel}
       yDomain={yDomain}
       yLabel={yLabel}
     >
-      <ActivityPlotGridY format={labels.format} ticks={ticks} />
+      <ActivityPlotGridY format={format} ticks={ticks} />
       <ActivityPlotAxisX format={formatX} ticks={[xDomain[0], xDomain[1]]} />
 
       {baseline && (

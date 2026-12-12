@@ -1,9 +1,10 @@
+import { type KeyEntry } from "./point-labels";
+
 /** About how wide one character of a 12px Latin label is, where the chart's font can't be measured. */
 const LABEL_CHAR_WIDTH = 6.6;
 const LABEL_GAP = 6;
-const MAX_LINES_UNDER_BAR = 2;
 
-export type CategoryLabelLayout = { lines: string[][]; step: number };
+export type CategoryLabelLayout = { key: KeyEntry[]; lines: string[][]; step: number };
 
 /** A label's drawn width, without the gap after it; point names are drawn in medium weight. */
 export type TextWidth = (text: string, weight?: "medium") => number;
@@ -84,11 +85,6 @@ export function wrapLabel({
   return lines.map((line) => line.trim()).filter(Boolean);
 }
 
-/**
- * Each name wraps at a space or hyphen to fit under its bar. A word wider than a bar can't, so only
- * every few names show, each with the room of the ones it skips: fine for a line chart's ordered
- * axis, while a bar chart whose names don't fit lies on its side instead (`fitsUnderBars`).
- */
 export function getCategoryLabels({
   band,
   categories,
@@ -98,17 +94,23 @@ export function getCategoryLabels({
   categories: readonly string[];
   labelWidth?: LabelWidth;
 }): CategoryLabelLayout {
-  const widestWord = getWidestWord(categories, labelWidth);
-  const step = Math.min(Math.max(Math.ceil(widestWord / band), 1), categories.length);
+  const key =
+    getWidestWord(categories, labelWidth) > band
+      ? categories.map((label, index) => ({ label, marker: String(index + 1) }))
+      : [];
 
   return {
-    lines: categories.map((label) => wrapLabel({ label, labelWidth, room: band * step })),
-    step,
+    key,
+    lines:
+      key.length > 0
+        ? key.map(({ marker }) => [marker])
+        : categories.map((label) => wrapLabel({ label, labelWidth, room: band })),
+    step: key.length > 0 ? Math.max(1, Math.ceil(labelWidth(String(key.length)) / band)) : 1,
   };
 }
 
-export function fitsUnderBars({ lines, step }: CategoryLabelLayout): boolean {
-  return step === 1 && lines.every((name) => name.length <= MAX_LINES_UNDER_BAR);
+export function fitsUnderBars({ lines, key }: CategoryLabelLayout): boolean {
+  return key.length === 0 && lines.every((name) => name.length === 1);
 }
 
 export function clampLabelCenter({

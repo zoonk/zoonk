@@ -2,17 +2,11 @@
 
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useEffectEvent, useId, useLayoutEffect, useRef } from "react";
+import { useEffectEvent, useLayoutEffect, useRef } from "react";
 import { ActivityPlotGridY, usePlotScales } from "../_components/activity-plot";
 import { ActivityPlotAxisX } from "../_components/activity-plot-axis";
 import { DRAWING_LABEL_HALO, measureDrawingLabel } from "../_utils/drawing-label";
-import {
-  ARROW_HEAD,
-  ARROW_STROKE,
-  type LabelBox,
-  type LabelSize,
-  changeArrows,
-} from "./line-crossing-labels";
+import { type LabelBox, type LabelSize } from "./line-crossing-labels";
 import { type ChartDomain, type Line, type Point, visibleSegment } from "./line-crossing-model";
 
 const DOT_RADIUS = 6;
@@ -109,7 +103,7 @@ export function LineLabel({
   return (
     <text
       aria-hidden="true"
-      className={cn("fill-current text-xs font-semibold", DRAWING_LABEL_HALO, className)}
+      className={cn("fill-current font-semibold", DRAWING_LABEL_HALO, className)}
       dominantBaseline="central"
       ref={ref}
       visibility={box ? undefined : "hidden"}
@@ -128,7 +122,7 @@ export function crossingGuides(point: Point, left: number, bottom: number) {
   ] as const;
 }
 
-export function CrossingGuide({ isBefore, point }: { isBefore: boolean; point: Point }) {
+export function CrossingGuide({ point }: { point: Point }) {
   const { x, y } = usePlotScales();
 
   const [horizontal, vertical] = crossingGuides(
@@ -140,7 +134,7 @@ export function CrossingGuide({ isBefore, point }: { isBefore: boolean; point: P
   return (
     <path
       aria-hidden="true"
-      className={cn("fill-none", isBefore ? "stroke-muted-foreground/50" : "stroke-foreground/60")}
+      className="stroke-foreground/60 fill-none"
       d={`M${horizontal.from.x} ${horizontal.from.y} H${horizontal.to.x} V${vertical.to.y}`}
       strokeDasharray="3 3"
       strokeWidth={1.5}
@@ -168,53 +162,29 @@ export function CrossingDot({ isBefore, point }: { isBefore: boolean; point: Poi
 
 export const CROSSING_RADIUS = DOT_RADIUS + 1;
 
-export function ChangeArrows({ after, before }: { after: Point; before: Point }) {
-  const { x, y } = usePlotScales();
-  const markerId = useId();
+const GUIDE_GAP = 0.12;
 
-  return (
-    <g aria-hidden="true" className="text-foreground">
-      <defs>
-        <marker
-          id={markerId}
-          markerHeight={ARROW_HEAD}
-          markerWidth={ARROW_HEAD}
-          orient="auto-start-reverse"
-          refX={7}
-          refY={5}
-          viewBox="0 0 10 10"
-        >
-          <path
-            className="fill-none stroke-current"
-            d="M1 1 L9 5 L1 9"
-            strokeLinecap="round"
-            strokeWidth={2}
-          />
-        </marker>
-      </defs>
-      {changeArrows({
-        after: { x: x.toPixel(after.x), y: y.toPixel(after.y) },
-        before: { x: x.toPixel(before.x), y: y.toPixel(before.y) },
-        bottom: y.range[0],
-        left: x.range[0],
-      }).map(({ from, to }) => (
-        <path
-          className="fill-none stroke-current"
-          d={`M${from.x} ${from.y} L${to.x} ${to.y}`}
-          key={from.x === to.x ? "y" : "x"}
-          markerEnd={`url(#${markerId})`}
-          strokeWidth={ARROW_STROKE}
-        />
-      ))}
-    </g>
+function guideTicks({
+  ticks,
+  value,
+  span,
+}: {
+  ticks: readonly number[];
+  value: number;
+  span: number;
+}) {
+  return [...ticks.filter((tick) => Math.abs(tick - value) >= span * GUIDE_GAP), value].toSorted(
+    (a, b) => a - b,
   );
 }
 
 export function Axes({
+  crossing,
   units,
   xTicks,
   yTicks,
 }: {
+  crossing: Point;
   units: { x?: string; y?: string };
   xTicks: readonly number[];
   yTicks: readonly number[];
@@ -223,11 +193,17 @@ export function Axes({
   const { x, y } = usePlotScales();
   const [left, right] = x.range;
   const [bottom, top] = y.range;
+  const xs = guideTicks({ span: x.domain[1] - x.domain[0], ticks: xTicks, value: crossing.x });
+  const ys = guideTicks({ span: y.domain[1] - y.domain[0], ticks: yTicks, value: crossing.y });
 
   return (
     <g aria-hidden="true">
-      <ActivityPlotGridY format={(value) => format(value, { unit: units.y })} ticks={yTicks} />
-      <ActivityPlotAxisX format={(value) => format(value, { unit: units.x })} ticks={xTicks} />
+      <ActivityPlotGridY format={(value) => format(value, { unit: units.y })} ticks={ys} />
+      <ActivityPlotAxisX
+        format={(value) => format(value, { unit: units.x })}
+        ticks={xs}
+        fallbackTicks={[[crossing.x]]}
+      />
       <path
         className="stroke-foreground/40 fill-none"
         d={`M${left} ${top} V${bottom} H${right}`}

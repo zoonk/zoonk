@@ -6,7 +6,6 @@ import {
   type ExploreActivityContent,
 } from "@zoonk/core/library/activities/activity-templates";
 import { type ActivityBadgeKind, isExploreBadge } from "./_components/activity-badge";
-import { ActivityDataNote } from "./_components/activity-data-note";
 import { activityRenderers } from "./activity-registry";
 import { BrowserCanvas } from "./browser-canvas";
 
@@ -44,8 +43,6 @@ export function ActivityExplore({
           phase="explore"
         />
       </div>
-
-      <ActivityDataNote content={content} />
     </div>
   );
 }
