@@ -31,7 +31,7 @@ struct FarTopicSheet: View {
             .typeStyle(.sheetTitle)
             .accessibilityAddTraits(.isHeader)
           if outline.value?.isReady == true {
-            Text(Self.readyLine).typeStyle(.rowTitle)
+            Text(AppTab.lessons.title).typeStyle(.body).foregroundStyle(.mutedForeground)
           } else if request != .unavailable, let line {
             line.typeStyle(.body).foregroundStyle(.mutedForeground)
           }
@@ -40,7 +40,6 @@ struct FarTopicSheet: View {
         content(outline)
       }
       .announcesStatus(announcement(outline))
-      .navigationTitle(Text(AppTab.lessons.title))
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
       .loads(outline, refreshable: false)
@@ -52,6 +51,9 @@ struct FarTopicSheet: View {
   private func content(_ outline: Resource<SkillOutline>) -> some View {
     switch outline.state {
     case .loaded(let value) where value.isReady:
+      Text(Self.readyLine)
+        .typeStyle(.rowTitle)
+        .listRowSeparator(.hidden)
       ForEach(value.chapters) { chapter in
         Button {
           sheetOpen?.open(chapterRoute(chapter.chapterId))

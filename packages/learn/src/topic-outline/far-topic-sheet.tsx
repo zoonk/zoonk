@@ -162,7 +162,7 @@ function FarTopicPanel({
 
   return (
     <>
-      <SheetHeader className="max-h-1/2 shrink-0">
+      <SheetHeader className="max-h-1/2 shrink-0 items-stretch">
         <div className="flex min-h-0 min-w-0 flex-col gap-1 overflow-y-auto wrap-anywhere">
           <DrawerTitle>{title}</DrawerTitle>
           {description && outline.shown !== "unavailable" && (
