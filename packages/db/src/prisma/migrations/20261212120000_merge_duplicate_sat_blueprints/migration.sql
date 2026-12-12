@@ -72,6 +72,12 @@ WHERE "row"."exam_blueprint_id" = "m"."duplicate"
     WHERE "other"."exam_blueprint_id" = "m"."kept" AND "other"."language" = "row"."language"
   );
 
+-- An onboarding draft that matched the deleted one starts its goal on the kept one.
+UPDATE "onboarding_drafts"
+SET "understanding" = replace("onboarding_drafts"."understanding"::text, "m"."duplicate"::text, "m"."kept"::text)::jsonb
+FROM "merged_exam_blueprints" AS "m"
+WHERE "onboarding_drafts"."understanding"::text LIKE '%' || "m"."duplicate"::text || '%';
+
 -- A learner's owed mock supply follows their goal; work owed on the deleted blueprint's own content
 -- goes with it.
 UPDATE "follow_ups"
