@@ -19,9 +19,10 @@ const GOAL_CREATED_AT = new Date("2026-08-01T12:00:00Z");
 
 type GoalAttrs = Omit<Parameters<typeof goalFixture>[0], "userId">;
 
-type ChapterSpec = { lessons: number; phase?: number; title: string };
+/** `area` is the subject the plan files the chapter's skills under. */
+type ChapterSpec = { area?: string; lessons: number; phase?: number; title: string };
 
-async function chapterFixture({ lessons, phase = 0, title }: ChapterSpec) {
+async function chapterFixture({ area, lessons, phase = 0, title }: ChapterSpec) {
   const chapter = await libraryChapterFixture({ title });
 
   const rows = await Promise.all(
@@ -51,7 +52,7 @@ async function chapterFixture({ lessons, phase = 0, title }: ChapterSpec) {
     }),
   );
 
-  return { chapter, phase, rows };
+  return { area, chapter, phase, rows };
 }
 
 /**
@@ -90,9 +91,9 @@ export async function setGoalFixture({
     goalId: goal.id,
     graph: {
       phases: phases.map((phase) => ({ milestone: null, name: `Phase ${phase + 1}` })),
-      skills: built.flatMap(({ phase, rows }) =>
+      skills: built.flatMap(({ area, phase, rows }) =>
         rows.map(({ skill }) => ({
-          area: null,
+          area: area ?? null,
           lessons: 1,
           name: skill.name,
           phase,
