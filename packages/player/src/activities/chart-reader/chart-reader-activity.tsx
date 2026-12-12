@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppLocale, useSentenceSpace } from "@zoonk/learn/_utils/locale";
-import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { displayDigits, useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { getHourFormatter } from "@zoonk/utils/date-format";
 import { niceDomain, niceTicks } from "@zoonk/utils/plot-scale";
@@ -19,6 +19,7 @@ import {
 import { ActivityPlotAxisX } from "../_components/activity-plot-axis";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { computeActivityValue } from "../_utils/compute-activity-value";
+import { hidesAskedTotal } from "../_utils/hides-asked-total";
 import { type ActivityRendererProps } from "../activity-renderer";
 
 type ChartReaderProps = ActivityRendererProps<"chartReader">;
@@ -50,13 +51,27 @@ function useFormatMeasure({ check, fields }: ChartReaderProps["content"]) {
   };
 }
 
-/** The span a numeric question measures (the first when it names none), or the one a choice names. */
+/** Core's target: the span the check names, or the first when a number is asked of none. */
 function askedSpan({ check, fields }: ChartReaderProps["content"]): string | null {
-  if (check.kind === "numeric") {
-    return check.output ?? fields.spans[0]?.id ?? null;
+  if (check.kind === "interaction") {
+    return null;
   }
 
-  return check.kind === "choice" ? (check.output ?? null) : null;
+  const asksNumber =
+    check.kind === "numeric" || check.options.some((option) => option.value !== undefined);
+
+  return check.output ?? (asksNumber ? (fields.spans[0]?.id ?? null) : null);
+}
+
+const MAX_READING_DIGITS = 6;
+
+/** The decimals a reading was written with, so 10.01 → 10.04 doesn't read 10 → 10. */
+function readingDigits(value: number, unit?: string): number {
+  const own = Array.from({ length: MAX_READING_DIGITS + 1 }, (_, digits) => digits).find(
+    (digits) => Number(value.toFixed(digits)) === value,
+  );
+
+  return Math.max(own ?? MAX_READING_DIGITS, displayDigits(value, unit));
 }
 
 function pointAt(fields: Fields, x: number): number {
@@ -65,7 +80,8 @@ function pointAt(fields: Fields, x: number): number {
 
 /**
  * Measuring a span marks it and its two readings; the learner works out the change, so the
- * measure itself waits for the check, whether the question is typed or chosen.
+ * measure itself waits for the check, whether the question is typed or chosen. Checked, only the
+ * asked span is measured; exploring, every span the learner picks is.
  */
 export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProps) {
   const t = useExtracted();
@@ -106,7 +122,20 @@ export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProp
     (span) => selected.includes(span.id) || (isChecked && span.id === targetId),
   );
 
-  const measuredSpans = isChecked ? shownSpans : [];
+  const measuredSpans = hidesAskedTotal({ check: content.check, phase })
+    ? []
+    : shownSpans.filter((span) => !isChecked || targetId === null || span.id === targetId);
+
+  const measuredIds = new Set(measuredSpans.map((span) => span.id));
+
+  const reading = (x: number) => {
+    const value = pointAt(fields, x);
+
+    return format(value, {
+      maximumFractionDigits: readingDigits(value, fields.yUnit),
+      unit: fields.yUnit,
+    });
+  };
 
   return (
     <ActivityCanvas labelId={labelId}>
@@ -136,7 +165,7 @@ export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProp
         <ActivityPlotLine className="stroke-foreground stroke-2" points={fields.points} />
 
         {shownSpans.map((span) => {
-          const value = isChecked ? measure(span.id) : null;
+          const value = measuredIds.has(span.id) ? measure(span.id) : null;
 
           return (
             <g key={span.id}>
@@ -179,9 +208,9 @@ export function ChartReaderActivity({ content, labelId, phase }: ChartReaderProp
           >
             {span.label}
             <span className="text-muted-foreground mt-1 block text-xs">
-              {format(pointAt(fields, span.from), { unit: fields.yUnit })}
+              {reading(span.from)}
               {" → "}
-              {format(pointAt(fields, span.to), { unit: fields.yUnit })}
+              {reading(span.to)}
             </span>
           </ActivitySelectGridItem>
         ))}

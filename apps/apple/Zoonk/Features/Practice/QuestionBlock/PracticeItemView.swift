@@ -559,7 +559,8 @@ struct NumericItemView: View {
           Text(answerPlaceholder)
         }
         .typeStyle(.lessonText.monospacedDigit())
-        .keyboardType(entry?.kind == .fraction ? .numbersAndPunctuation : .decimalPad)
+        // The decimal pad has no minus or slash.
+        .keyboardType(.numbersAndPunctuation)
         .submitLabel(.done)
         .focused($isFocused)
         .disabled(isLocked)

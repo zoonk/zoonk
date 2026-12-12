@@ -54,6 +54,7 @@ struct ChartReaderFields: Decodable, Hashable, Sendable {
 
 /// A trend is read from the data instead of stated. Measuring a span marks it and its two readings;
 /// the learner works out the change, so the measure itself waits for the check, typed or chosen.
+/// Checked, only the asked span is measured; exploring, every span the learner picks is.
 struct ChartReaderCanvas: View {
   let context: ActivityCanvasContext
   let fields: ChartReaderFields
@@ -66,10 +67,12 @@ struct ChartReaderCanvas: View {
     return false
   }
 
+  /// Core's target: the span the check names, or the first when a number is asked of none.
   private var targetId: String? {
     switch context.check {
     case .numeric(_, _, _, _, _, _, let output): output ?? fields.spans.first?.id
-    case .choice(_, _, _, let output): output
+    case .choice(_, let options, _, let output):
+      output ?? (options.contains { $0.value != nil } ? fields.spans.first?.id : nil)
     default: nil
     }
   }
@@ -79,7 +82,11 @@ struct ChartReaderCanvas: View {
   }
 
   private var measuredSpans: [ChartReaderFields.Span] {
-    isChecked ? shownSpans : []
+    switch context.phase {
+    case .answering: []
+    case .checked: shownSpans.filter { targetId == nil || $0.id == targetId }
+    case .explore: shownSpans
+    }
   }
 
   var body: some View {
@@ -135,8 +142,12 @@ struct ChartReaderCanvas: View {
     }
   }
 
+  /// With the decimals the reading was written with, so 10.01 → 10.04 doesn't read 10 → 10.
   private func amount(at x: Double) -> String {
-    ActivityNumberFormat.format(fields.y(at: x) ?? 0, unit: fields.yUnit)
+    let value = fields.y(at: x) ?? 0
+    let own = (0...6).first { Double(String(format: "%.\($0)f", value)) == value }
+    let digits = max(own ?? 6, ActivityNumberFormat.displayDigits(value, unit: fields.yUnit))
+    return ActivityNumberFormat.format(value, unit: fields.yUnit, digits: digits)
   }
 
   private func formatX(_ value: Double) -> String {
