@@ -39,8 +39,7 @@ const ROW_GRID_CLASS = cn(
 );
 
 const NOTE_GRID_CLASS = cn(
-  "grid min-h-11 min-w-0 flex-1 grid-cols-1 items-center gap-x-3.5 gap-y-0.5 py-2",
-  "@lg/subjects:grid-cols-[minmax(0,1fr)_fit-content(60%)]",
+  "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_fit-content(50%)] items-center gap-x-3.5 py-2",
   "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_fit-content(50%)]",
 );
 
@@ -86,7 +85,10 @@ function SubjectRow({
           <CoverageBar {...progress.bar} />
         ) : (
           <ListRowDescription
-            className={cn("text-pretty wrap-anywhere", share === null && "@2xl/subjects:min-w-69")}
+            className={cn(
+              "text-end text-pretty wrap-anywhere @2xl/subjects:text-start",
+              share === null && "@2xl/subjects:min-w-69",
+            )}
           >
             {progress.label}
           </ListRowDescription>

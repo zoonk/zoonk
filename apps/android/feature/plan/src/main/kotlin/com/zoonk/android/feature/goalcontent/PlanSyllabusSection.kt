@@ -52,7 +52,7 @@ fun PlanSyllabusSection(
     val extraLabel = optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val stackNote = maxWidth < 512.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val stackNote = LocalDensity.current.fontScale > 1.3f && maxWidth < 512.dp
         val questions = maxWidth >= QUESTIONS_FROM && !stackNote
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
 
@@ -128,6 +128,7 @@ private fun SubjectRow(
     }
     val note =
         when {
+            subject.notPlannedReason == PathSyllabusSubject.NotPlannedReason.SKIPPED -> stringResource(R.string.plan_outside_skipped_base)
             notPlanned -> planOutsideReason(subject.notPlannedReason?.value, module)
             subject.isExtra -> lessonsDoneText(subject)
             else -> null
@@ -153,7 +154,14 @@ private fun SubjectRow(
                     val space = if (progressText == null) SHARE_WIDTH + 12.dp else 0.dp
                     Text(
                         note,
-                        Modifier.widthIn(min = barWidth + space, max = barWidth + space + 48.dp),
+                        if (questions) {
+                            Modifier.widthIn(min = barWidth + space, max = barWidth + space + 48.dp)
+                        } else {
+                            Modifier.widthIn(
+                                max =
+                                    barWidth + 24.dp,
+                            )
+                        },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
