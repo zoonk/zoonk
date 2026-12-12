@@ -81,7 +81,7 @@ struct FormulaModelCanvas: View {
           "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
           tableName: "ActivitiesCharts"
         )
-        .typeStyle(.data)
+        .typeStyle(.meta.monospacedDigit())
         .foregroundStyle(.vizHighlight)
         // At the compared input it would repeat the readout, so it keeps its room and says nothing.
         .opacity(compared.x == view.x ? 0 : 1)
@@ -112,7 +112,8 @@ struct FormulaModelCanvas: View {
           Text(verbatim: item.label).typeStyle(.note).foregroundStyle(.mutedForeground)
           ChartsReadout(text: item.value, style: item.isPrimary ? .vizAccent : .primary)
           if let note = item.note {
-            Text(verbatim: note).typeStyle(.data).foregroundStyle(.mutedForeground)
+            Text(verbatim: note).typeStyle(.meta.monospacedDigit()).foregroundStyle(
+              .mutedForeground)
           }
         }
       }
@@ -172,7 +173,7 @@ struct FormulaModelCanvas: View {
         ) {
           if let label = change.label {
             Text(verbatim: label)
-              .typeStyle(.meta.weight(.semibold).monospaced())
+              .typeStyle(.meta.weight(.semibold).monospacedDigit())
               .foregroundStyle(.vizHighlight)
           }
         }
@@ -201,7 +202,7 @@ struct FormulaModelCanvas: View {
           .foregroundStyle(.success)
           .annotation(position: .top, spacing: 4) {
             Text(verbatim: expected.label)
-              .typeStyle(.meta.weight(.semibold).monospaced())
+              .typeStyle(.meta.weight(.semibold).monospacedDigit())
               .foregroundStyle(.successText)
               .chartsLabelHalo()
           }

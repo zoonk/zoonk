@@ -80,13 +80,7 @@ struct ChartReaderCanvas: View {
 
   var body: some View {
     ChartsCanvas {
-      Text(verbatim: fields.yLabel)
-        .typeStyle(.body.weight(.medium))
-
       chart
-        .accessibilityRepresentation { Text(verbatim: summary) }
-
-      ChartsCaption(fields.xLabel)
 
       LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
         ForEach(fields.spans) { span in
@@ -147,7 +141,7 @@ struct ChartReaderCanvas: View {
         RectangleMark(
           xStart: .value(verbatim: "From", span.from), xEnd: .value(verbatim: "To", span.to)
         )
-        .foregroundStyle(Color.vizSecondary.opacity(0.12))
+        .foregroundStyle(Color.vizSecondarySoft)
       }
 
       ForEach(fields.points, id: \.x) { point in
@@ -171,7 +165,7 @@ struct ChartReaderCanvas: View {
           .opacity(0)
           .annotation(position: .top, spacing: 4) {
             Text(verbatim: text)
-              .typeStyle(.meta.weight(.semibold).monospaced())
+              .typeStyle(.meta.weight(.semibold).monospacedDigit())
               .foregroundStyle(.vizSecondary)
           }
         }
@@ -181,12 +175,20 @@ struct ChartReaderCanvas: View {
     .chartYScale(domain: yDomain)
     .chartsXAxis(domain: xDomain, choices: fields.xIsHour == true ? hourTicks : nil, label: formatX)
     .chartYAxis {
-      ChartsAxis.values(ticks: ChartsAxis.ticks(yDomain, count: 3)) {
-        ActivityNumberFormat.format($0, compact: true)
-      }
+      ChartsAxis.values(ticks: yTicks, label: formatY)
     }
-    .chartsPlotText()
     .frame(minHeight: 184)
+    .accessibilityRepresentation { Text(verbatim: summary) }
+    .chartsAxisTitles(x: fields.xLabel, y: fields.yLabel, values: yTicks.map(formatY))
+    .chartsPlotText()
+  }
+
+  private var yTicks: [Double] {
+    ChartsAxis.ticks(yDomain, count: 3)
+  }
+
+  private func formatY(_ value: Double) -> String {
+    ActivityNumberFormat.format(value, compact: true)
   }
 
   private var hourTicks: [[Double]] {

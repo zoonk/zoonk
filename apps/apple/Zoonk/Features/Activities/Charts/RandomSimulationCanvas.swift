@@ -476,7 +476,7 @@ private struct SamplingSimulationView: View {
           Text(verbatim: sizeLabel).typeStyle(.body)
           Spacer()
           Text(verbatim: ActivityNumberFormat.format(Double(size))).typeStyle(
-            .body.weight(.medium).monospaced())
+            .body.weight(.medium).monospacedDigit())
         }
         .accessibilityHidden(true)
 
@@ -567,7 +567,7 @@ private struct SamplingSimulationView: View {
       RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 10, height: 10)
       Text(verbatim: text)
     }
-    .typeStyle(.meta.weight(isCurrent ? .medium : .regular).monospaced())
+    .typeStyle(.meta.weight(isCurrent ? .medium : .regular).monospacedDigit())
     .foregroundStyle(isCurrent ? Color(.foreground) : .mutedForeground)
   }
 
@@ -590,7 +590,7 @@ private struct SamplingSimulationView: View {
         .accessibilityHidden(true)
       }
     }
-    .typeStyle(.data)
+    .typeStyle(.meta.monospacedDigit())
     .foregroundStyle(.mutedForeground)
   }
 

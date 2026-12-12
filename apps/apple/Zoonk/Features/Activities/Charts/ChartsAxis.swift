@@ -66,7 +66,7 @@ extension ChartsAxis {
         let text = label(tick)
 
         bottomLabel(value: tick, spacing: labelSpacing) {
-          Text(verbatim: text).typeStyle(.data)
+          Text(verbatim: text).typeStyle(.meta.monospacedDigit())
         }
       }
     }
@@ -94,7 +94,7 @@ extension ChartsAxis {
 
       if let tick = value.as(Double.self) {
         AxisValueLabel(anchor: .trailing, horizontalSpacing: 8) {
-          Text(verbatim: label(tick)).typeStyle(.data)
+          Text(verbatim: label(tick)).typeStyle(.meta.monospacedDigit())
         }
       }
     }
@@ -127,7 +127,8 @@ private struct ChartsAxisTitles: ViewModifier {
   @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.legibilityWeight) private var legibility
   func body(content: Content) -> some View {
-    let font = TypeStyle.data.uiFont(min(textSize, ChartsPlot.maxTextSize), legibility: legibility)
+    let font = TypeStyle.meta.monospacedDigit().uiFont(
+      min(textSize, ChartsPlot.maxTextSize), legibility: legibility)
     let left =
       (values.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0) + 8
     VStack(alignment: .leading, spacing: 4) {
@@ -145,7 +146,7 @@ private struct FittedChartsXAxis: ViewModifier {
   @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.legibilityWeight) private var legibility
   func body(content: Content) -> some View {
-    let font = TypeStyle.data.uiFont(textSize, legibility: legibility)
+    let font = TypeStyle.meta.monospacedDigit().uiFont(textSize, legibility: legibility)
     content.modifier(
       ChartsBottomAxis(axis: { plot in
         let ticks = ChartsAxis.fittingTicks(
