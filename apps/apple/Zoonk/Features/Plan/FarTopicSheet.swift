@@ -31,7 +31,7 @@ struct FarTopicSheet: View {
       }
       .announcesStatus(announcement(outline))
       .navigationTitle(Text(title))
-      .modifier(Subtitle(text: request == .unavailable ? nil : line))
+      .modifier(PlanSheetSubtitle(text: request == .unavailable ? nil : line))
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
       .loads(outline, refreshable: false)
@@ -185,7 +185,7 @@ struct FarTopicSheet: View {
   }
 }
 
-private struct Subtitle: ViewModifier {
+struct PlanSheetSubtitle: ViewModifier {
   let text: Text?
 
   func body(content: Content) -> some View {

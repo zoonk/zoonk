@@ -14,6 +14,7 @@ import { UploadRequestClient } from "@/components/learn/upload-request-client";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
+import { getPlanFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { useFollowTimeZone } from "@/lib/goals/use-follow-time-zone";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
@@ -104,7 +105,7 @@ function useFocusTestSuggestionActions(goalId: string) {
         return false;
       }
 
-      router.push("/focus-test");
+      router.push(getPlanFocusTestHref(goalId));
       return true;
     },
   };

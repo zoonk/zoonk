@@ -77,8 +77,7 @@ internal fun ColumnScope.ChooseFocusBody(
     onDone: () -> Unit,
 ) {
     val title = stringResource(R.string.plan_where_to_focus)
-    val hint = stringResource(R.string.plan_where_to_focus_description)
-    val description = page.inactiveGoalName?.let { "$it\n$hint" } ?: hint
+    val description = page.inactiveGoalName ?: stringResource(R.string.plan_where_to_focus_description)
     var saved by rememberSaveable { mutableStateOf<UUID?>(null) }
     val save = saved
     val applied = save?.let(edits::sheetApplied)

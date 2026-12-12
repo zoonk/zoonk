@@ -250,14 +250,14 @@ export function FocusSheet({
       <DrawerPopup>
         <SheetHeader>
           <div className="flex flex-col gap-1">
-            {goalName && <span className="text-muted-foreground text-sm">{goalName}</span>}
             <DrawerTitle>{t("Where to focus")}</DrawerTitle>
             <DrawerDescription>
-              {t({
-                description:
-                  "Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.",
-                message: "The subjects you pick come first.",
-              })}
+              {goalName ??
+                t({
+                  description:
+                    "Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.",
+                  message: "The subjects you pick come first.",
+                })}
             </DrawerDescription>
           </div>
         </SheetHeader>

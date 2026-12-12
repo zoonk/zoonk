@@ -106,6 +106,8 @@ struct PlanFocusSheet: View {
   }
 
   var body: some View {
+    let subtitle =
+      learner.summary.value?.activeGoalID == goal.id ? nil : Text(verbatim: goal.displayName)
     let choices = plan.focusChoices
     let focused = Set(choices.filter(\.focused).map(\.name))
     let selection = picked ?? focused
@@ -127,14 +129,16 @@ struct PlanFocusSheet: View {
               pick(area, selection: selection)
             }
           } header: {
-            Text(
-              "The subjects you pick come first.", tableName: "Plan",
-              comment:
-                "Under 'Where to focus', over the exam's subjects to pick from: the plan studies the picked ones before the others"
-            )
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .textCase(nil)
+            if subtitle == nil {
+              Text(
+                "The subjects you pick come first.", tableName: "Plan",
+                comment:
+                  "Under 'Where to focus', over the exam's subjects to pick from: the plan studies the picked ones before the others"
+              )
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+              .textCase(nil)
+            }
           }
 
           PlanEditorLatestSection(editor: editor)
@@ -145,9 +149,7 @@ struct PlanFocusSheet: View {
       .navigationTitle(
         Text("Where to focus", tableName: "Plan", comment: "Setting: the subjects to focus on")
       )
-      .navigationSubtitle(
-        Text(verbatim: learner.summary.value?.activeGoalID == goal.id ? "" : goal.displayName)
-      )
+      .modifier(PlanSheetSubtitle(text: subtitle))
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
       .bottomBar {
