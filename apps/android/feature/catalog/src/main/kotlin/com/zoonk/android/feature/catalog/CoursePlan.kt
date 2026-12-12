@@ -28,18 +28,14 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseChapter
 
-/**
- * Main's `CoursePlanWindow`: how many lessons the course has and its first ones, an example before anyone's level is
- * known. An exam course has no block: its date and the first screen already say how it runs.
- */
 @Composable
 internal fun CoursePlanSection(
-    chapters: List<CourseChapter>,
+    detail: CourseDetail,
     beside: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val lessons = chapters.sumOf { it.lessonCount }.toInt()
-    val first = chapters.firstOrNull { it.lessons.isNotEmpty() }
+    val lessons = detail.course.lessonCount.toInt()
+    val first = detail.chapters.firstOrNull { it.lessons.isNotEmpty() }
     if (lessons == 0 || first == null) return
 
     val headline = @Composable { LessonsHeadline(lessons) }

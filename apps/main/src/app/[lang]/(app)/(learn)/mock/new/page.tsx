@@ -11,7 +11,7 @@ import { LearnNoGoal } from "../../_components/learn-no-goal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("An extra mock exam") };
+  return { robots: { follow: false, index: false }, title: t("Mock exams") };
 }
 
 /**
@@ -26,7 +26,7 @@ async function ChooserBar({ label, listed = false }: { label?: string; listed?: 
     <LearnPageBar
       back={{ href: "/exam", label }}
       listed={listed ? "learner" : undefined}
-      title={t("An extra mock exam")}
+      title={t("Mock exams")}
     />
   );
 }
@@ -75,7 +75,7 @@ async function MockChooserContent() {
 
 async function MockChooserSkeleton() {
   const t = await getExtracted();
-  return <DetailSkeleton bar={<ChooserBar listed />} bottomBar title={t("An extra mock exam")} />;
+  return <DetailSkeleton bar={<ChooserBar listed />} bottomBar title={t("Mock exams")} />;
 }
 
 export default function MockChooserPage() {

@@ -1,11 +1,12 @@
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getObjectiveSections } from "./mock-day-sections";
-import { type MockPlan, type MockSectionPlan } from "./mock-plan";
+import { getQuestionSeconds } from "./mock-pace";
+import { type MockPlan, type MockSectionPlan, outlineMock } from "./mock-plan";
 import {
   type MockEssayCandidate,
   getDayWrittenParts,
   listMockWrittenRequests,
-  withWrittenParts,
 } from "./written-parts";
 
 export function planWrittenTest({
@@ -17,13 +18,31 @@ export function planWrittenTest({
   essays: readonly MockEssayCandidate[];
   structure: ExamStructure | null;
 }): MockPlan {
-  const { sections, written } = withWrittenParts({
-    day,
-    essays,
-    fullLength: true,
-    sections: [],
-    structure,
-  });
+  const { sections: paper, written } = outlineMock({ day, essays, fullLength: true, structure });
+  const parts = getDayWrittenParts({ day, structure });
+
+  const sections = paper
+    .filter((section) => section.essays.length > 0)
+    .map((section) => {
+      if (!section.questions) {
+        return section;
+      }
+
+      const count = section.essays.length;
+      const { essaySeconds } = getQuestionSeconds({ ...section, essays: count });
+      const first = essays.find((entry) => entry.itemId === section.essays[0]);
+      const part = parts.find(({ tasks }) => tasks.some(({ key }) => key === first?.taskKey));
+
+      return {
+        essays: section.essays,
+        itemIds: [],
+        minutes: Math.max(1, Math.round((count * essaySeconds * MS_PER_SECOND) / MS_PER_MINUTE)),
+        name: part?.name ?? section.name,
+        questions: 0,
+        routing: null,
+        tools: section.tools,
+      };
+    });
 
   return {
     day,

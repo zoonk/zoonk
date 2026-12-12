@@ -139,13 +139,28 @@ export const planResponseSchema = z
 export const planLinkResponseSchema = z
   .object({
     outline: z.object({
+      estimatedMinutes: z
+        .int()
+        .nonnegative()
+        .nullable()
+        .describe("Total lesson minutes of the published course, or null without a course outline"),
       goalKind: z.enum(GoalKind),
       language: z.string(),
-      lessons: z.int().nonnegative(),
+      lessons: z
+        .int()
+        .nonnegative()
+        .describe(
+          "Lessons in the published course, or the plan's public skill estimates when there is no course outline",
+        ),
       phases: z.array(
         z
           .object({
-            lessons: z.int().nonnegative(),
+            lessons: z
+              .int()
+              .nonnegative()
+              .describe(
+                "Phase weight in the skill graph. A lesson can teach several skills, so these weights need not add up to the course total",
+              ),
             milestone: z.string().nullable(),
             name: z.string(),
           })

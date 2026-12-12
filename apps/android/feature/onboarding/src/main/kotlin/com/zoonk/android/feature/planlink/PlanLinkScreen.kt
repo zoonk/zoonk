@@ -244,7 +244,7 @@ private fun Phases(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.planlink_whats_in_it))
-        SharedPlanPath(outline.phases, Modifier.bleed(LIST_ITEM_INSET))
+        SharedPlanPath(outline, Modifier.bleed(LIST_ITEM_INSET))
     }
 }
 

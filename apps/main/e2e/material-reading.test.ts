@@ -383,11 +383,14 @@ test.describe("Material that's read after it's added", () => {
 
     const draft = await addUnderstoodDraft({ sourceIds: [source.id, kept.id], userId: user.id });
     await stopRuns({ page });
-    await page.goto(`/start?draft=${draft.id}`);
+    const release = await holdScripts(page);
+    await page.goto(`/start?draft=${draft.id}`, { waitUntil: "domcontentloaded" });
 
     await expect(page.getByText(/국어.*수학/u)).toBeVisible();
 
     await page.getByRole("button", { name: "Edit Your material" }).click();
+    await release();
+
     const editor = page.getByRole("dialog", { name: "Your material" });
 
     await expect(editor.getByRole("button", { name: "Save" })).toBeDisabled();
