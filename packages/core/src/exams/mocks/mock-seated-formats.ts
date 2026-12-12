@@ -31,25 +31,21 @@ export function seatEveryFormat({
   structure: ExamStructure | null;
   subjects: readonly SubjectSkills[];
 }): Map<string, Map<string, number>> {
+  const slots = subjects.flatMap(({ name, skillIds }) =>
+    mix.filter((format) => canSeat(name, format)).map((format) => ({ format, name, skillIds })),
+  );
+
   // Interleaved, so subjects the notice doesn't count share what's left, as a real bank would.
   const bank = Array.from({ length: size }, (_, index) =>
-    subjects.flatMap(({ name, skillIds }) =>
-      mix.flatMap((format): MockCandidate[] =>
-        canSeat(name, format)
-          ? [
-              {
-                answered: false,
-                area: name,
-                difficulty: null,
-                format: format.key,
-                itemFormat: isNumeric(format) ? "numeric" : "multipleChoice",
-                itemId: `${name}#${format.key}#${index}`,
-                skillId: skillIds[index % skillIds.length] ?? name,
-              },
-            ]
-          : [],
-      ),
-    ),
+    slots.map(({ format, name, skillIds }): MockCandidate => ({
+      answered: false,
+      area: name,
+      difficulty: null,
+      format: format.key,
+      itemFormat: isNumeric(format) ? "numeric" : "multipleChoice",
+      itemId: `${name}#${format.key}#${index}`,
+      skillId: skillIds[index % skillIds.length] ?? name,
+    })),
   ).flat();
 
   const seated = planMock({
