@@ -307,9 +307,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "sharedClock" },
         { kind: "writtenTask", points: 2 },
         { kind: "writtenTask", points: 3 },
-        // Every EGE form is filled in black ink, so the long answers are handwritten.
-        { count: 1, handwritten: true, kind: "writtenTask", points: 4 },
-        { count: 6, kind: "writtenTasks" },
+        { count: 1, kind: "writtenTask", points: 4 },
+        // Every EGE form is filled in black ink, so each long answer is handwritten.
+        { count: 6, handwritten: true, kind: "writtenTasks" },
         { kind: "scale", max: 100, min: 0, scores: null },
         /** Tasks 5, 6, 9, 10, 14, 15, 17 and 18 earn 2 points. */
         { kind: "markingRow", part: [], points: 2 },
