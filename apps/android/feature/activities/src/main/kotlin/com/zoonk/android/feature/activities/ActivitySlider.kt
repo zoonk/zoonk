@@ -51,6 +51,7 @@ fun ActivitySlider(
     onValueChange: (Double) -> Unit,
     modifier: Modifier = Modifier,
     disabled: Boolean = false,
+    trackModifier: Modifier = Modifier,
     scale: @Composable () -> Unit = {},
 ) {
     Column(modifier) {
@@ -75,7 +76,7 @@ fun ActivitySlider(
             enabled = !disabled,
             fill = MaterialTheme.zoonk.vizAccent,
             modifier =
-                Modifier
+                trackModifier
                     .alpha(if (disabled) DISABLED_ALPHA else 1f)
                     .semantics {
                         contentDescription = label

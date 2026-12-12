@@ -1,7 +1,4 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
-import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getExampleExam } from "@/lib/public/examples/exams";
 import {
   type WritingPrompt,
   type WritingResult,
@@ -22,20 +19,13 @@ export type DemoCriterionCard = {
 /** An essay on an exam that has one, graded by level on each criterion, as a rewrite comes back. */
 export type DemoWritingStory = {
   cards: readonly DemoCriterionCard[];
-  exam: string;
   grade: WritingResult;
   prompt: WritingPrompt;
   text: string;
 };
 
 export async function getWritingStory(): Promise<DemoWritingStory> {
-  const [t, locale, goals] = await Promise.all([
-    getExtracted("marketing"),
-    getAppLocale(),
-    getExampleGoals(),
-  ]);
-
-  const exam = getExampleExam({ firstGoal: goals["exam-prep"], locale, part: "essay" });
+  const t = await getExtracted("marketing");
 
   const criterion = {
     answer: t({
@@ -180,5 +170,5 @@ export async function getWritingStory(): Promise<DemoWritingStory> {
     unit: "answer",
   });
 
-  return { cards, exam: exam.label, grade, prompt, text };
+  return { cards, grade, prompt, text };
 }

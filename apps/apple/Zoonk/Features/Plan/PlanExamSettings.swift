@@ -19,7 +19,6 @@ struct PlanExamSettings: View {
 
       ForEach(plan.examChoices.filter { $0.take <= 1 }) { choice in
         choiceRow(choice)
-          .id(AdjustPlanSheet.Section.choice(choice.group))
       }
 
       if let written = plan.writtenPractice {

@@ -15,6 +15,7 @@ import { parsePlanPhases } from "../../plans/path/plan-state";
 import { type GoalCountryFields } from "../country-contract";
 import { type GoalView } from "../goal-contract";
 import { type loadRecentCountries } from "./country-suggestions";
+import { fallbackGoalId, isListedGoal } from "./current-goal";
 import { loadGoalCountryViews } from "./goal-country-views";
 import { getGoalLanguageFlag } from "./goal-language-flag";
 import { getGoalRegionChoices } from "./goal-region";
@@ -203,23 +204,20 @@ export async function findActiveGoalId(
   knownProfile?: Pick<UserLearningProfile, "activeGoalId"> | null,
   db: TransactionClient = prisma,
 ): Promise<string | null> {
-  const profile =
-    knownProfile === undefined
-      ? await db.userLearningProfile.findUnique({
-          select: { activeGoalId: true },
-          where: { userId },
-        })
-      : knownProfile;
-
-  if (profile?.activeGoalId) {
-    return profile.activeGoalId;
+  if (knownProfile !== undefined && !knownProfile?.activeGoalId) {
+    return fallbackGoalId(db, userId);
   }
 
-  const first = await db.goal.findFirst({
-    orderBy: { createdAt: "asc" },
-    select: { id: true },
-    where: { status: "active", userId },
+  const selected = await db.goal.findFirst({
+    select: { id: true, kind: true, status: true, userId: true },
+    where: knownProfile?.activeGoalId
+      ? { id: knownProfile.activeGoalId, userId }
+      : { activeProfile: { userId } },
   });
 
-  return first?.id ?? null;
+  if ((knownProfile && !selected) || (selected && selected.userId !== userId)) {
+    return null;
+  }
+
+  return selected && isListedGoal(selected) ? selected.id : fallbackGoalId(db, userId);
 }

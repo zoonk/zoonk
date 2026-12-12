@@ -1,6 +1,4 @@
-import { normalizeString } from "@zoonk/utils/string";
-
-const ITEM_NUMBER = /^\s*\d+(?:\.\d+)*[.)]?\s+/u;
+import { ITEM_NUMBER, normalizeString } from "@zoonk/utils/string";
 
 export function toTopicKey(topic: string): string {
   return normalizeString(topic.replace(ITEM_NUMBER, ""));

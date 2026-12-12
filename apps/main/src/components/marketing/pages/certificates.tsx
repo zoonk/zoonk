@@ -37,9 +37,7 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
           solo
         >
           <Plate
-            alt={t(
-              "A certificate of completion for Sam Rivera in Data analysis with SQL, beginner level.",
-            )}
+            alt={t("A beginner SQL certificate with the learner's name and completion date.")}
             name="certificateCourse"
           />
         </Stage>
@@ -57,9 +55,7 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
         ),
         scene: (
           <IdeaPlate
-            alt={t(
-              "A verified certificate for Spanish B1, with what the learner can do at that level.",
-            )}
+            alt={t("A B1 language certificate with examples of what the learner can do.")}
             name="certificateLanguage"
           />
         ),

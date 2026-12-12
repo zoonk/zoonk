@@ -31,7 +31,7 @@ export async function getOwnMindMap(id: string): Promise<OwnMindMapResult> {
     return { status: "notFound" };
   }
 
-  return { mindMap: await toOwnMindMapView({ now: new Date(), row }), status: "ready" };
+  return { mindMap: await toOwnMindMapView({ row }), status: "ready" };
 }
 
 export type OwnMindMapsResult =
@@ -67,7 +67,7 @@ export async function listOwnMindMaps(): Promise<OwnMindMapsResult> {
     return true;
   });
 
-  return { mindMaps: await toOwnMindMapViews({ now: new Date(), rows: listed }), status: "ready" };
+  return { mindMaps: await toOwnMindMapViews({ rows: listed }), status: "ready" };
 }
 
 export type SavedMindMapResult =

@@ -287,6 +287,7 @@ msgstr "{days, plural, one {Noch etwa # Tag} other {Noch etwa # Tage}}"
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
+#: src/onboarding/entry/goal-entry-submit.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -362,6 +363,7 @@ msgstr "Abbrechen"
 #: src/certificates/certificate-name.tsx
 #: src/conversation/tutor-country-offer.tsx
 #: src/mind-maps/mind-map-save-button.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/plan/exam-choice-picks.tsx
 #: src/plan/plan-bases-sheet.tsx
@@ -873,6 +875,7 @@ msgstr "{done, plural, =0 {# von {total, number} erledigt} other {# von {total, 
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -1073,6 +1076,11 @@ msgstr ", übersprungen"
 msgctxt "3ojf5v"
 msgid ", locked until more free lessons come back"
 msgstr ", gesperrt, bis wieder mehr kostenlose Lektionen verfügbar sind"
+
+#: src/_components/stop-row.tsx
+msgctxt "PFPoFb"
+msgid ", counts toward a mission"
+msgstr ", zählt für eine Mission"
 
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
@@ -1496,8 +1504,6 @@ msgstr "Dein Buddy"
 #. Opens the list of times to pick when the study reminder goes out.
 #: src/appearance/buddy-settings.tsx
 #: src/certificates/certificate-details.tsx
-#: src/plan/plan-bases.tsx
-#: src/plan/plan-tools.tsx
 #: src/reminders/reminder-schedule.tsx
 msgctxt "BY343C"
 msgid "Change"
@@ -2911,6 +2917,7 @@ msgstr "Gewonnene Herausforderungen"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
+#: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
 msgid "Subjects"
@@ -2938,6 +2945,14 @@ msgstr "Alle"
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Hier findest du deine abgeschlossenen Lektionen und kannst sie jederzeit noch einmal machen."
+
+#. [feedback-topic] A question the learner can send.
+#. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
+#: src/conversation/tutor-composer.tsx
+#: src/feedback/feedback-topics.tsx
+msgctxt "feedback.kgOBET"
+msgid "Question"
+msgstr "Frage"
 
 #: src/conversation/tutor-composer.tsx
 #: src/conversation/tutor-conversation-content.tsx
@@ -3112,6 +3127,7 @@ msgstr "{count, plural, one {Aufsatztraining gibt es in deinem Plan nach jeweils
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mind-maps/mind-map-row.tsx
+#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "Öffnen"
@@ -3300,7 +3316,6 @@ msgstr "Für Probeprüfungen brauchst du ein Abo"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/plan/plan-exam-choices.tsx
-#: src/plan/plan-tools.tsx
 #: src/today/today-exam-choice.tsx
 msgctxt "TuQ18m"
 msgid "Choose"
@@ -4020,12 +4035,6 @@ msgstr "Idee"
 msgctxt "feedback.nFXP1b"
 msgid "Problem"
 msgstr "Problem"
-
-#. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
-#: src/feedback/feedback-topics.tsx
-msgctxt "feedback.kgOBET"
-msgid "Question"
-msgstr "Frage"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.ouxsV1"
@@ -5356,6 +5365,7 @@ msgid "What to practice most"
 msgstr "Was du am meisten üben möchtest"
 
 #: src/language-aim/language-focus.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -5623,6 +5633,7 @@ msgid "Check that a microphone is connected and no other app is using it, or do 
 msgstr "Prüf, ob ein Mikrofon angeschlossen ist und keine andere App es nutzt, oder führ dieses Gespräch schriftlich."
 
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "LonDf3"
 msgid "We can't use your microphone"
 msgstr "Wir können dein Mikrofon nicht nutzen"
@@ -5918,6 +5929,7 @@ msgid "Or type your reply"
 msgstr "Oder tippe deine Antwort ein"
 
 #: src/language/conversation/conversation-live.tsx
+#: src/research/request-material-box.tsx
 msgctxt "9WRlF4"
 msgid "Send"
 msgstr "Senden"
@@ -6819,11 +6831,6 @@ msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "Wir konnten den ganzen Satz nicht hören. Versuch es noch einmal."
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "5wuUzr"
-msgid "We can't use your microphone, so skip this sentence."
-msgstr "Wir können dein Mikrofon nicht verwenden. Überspring diesen Satz."
-
 #. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "JpnnKo"
@@ -6860,11 +6867,6 @@ msgstr "Anhören"
 msgctxt "BvZ66J"
 msgid "Slowly"
 msgstr "Langsam"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "ZuxJ26"
-msgid "Hear the sentence again"
-msgstr "Satz noch einmal anhören"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"
@@ -9055,6 +9057,7 @@ msgstr "Deinem Material hinzugefügt: {title}"
 #: src/onboarding/entry/attached-chips.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/understood-material-row.ts
+#: src/research/request-material-box.tsx
 #: src/writing/writing-text.tsx
 msgctxt "Uby0eW"
 msgid "Your text"
@@ -9126,6 +9129,7 @@ msgid "We couldn't read “{title}”. Try a sharper photo or paste the text."
 msgstr "Wir konnten „{title}“ nicht lesen. Versuch es mit einem schärferen Foto oder füge den Text ein."
 
 #: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
 msgctxt "2d2ZJ4"
@@ -9147,6 +9151,12 @@ msgstr "musikalische Grundlagen"
 msgctxt "G3iV_U"
 msgid "Musicianship for {instrument}"
 msgstr "Musikalische Grundlagen für {instrument}"
+
+#: src/onboarding/entry/goal-attachments.tsx
+#: src/onboarding/entry/material-goal.ts
+msgctxt "h2ZqDs"
+msgid "We couldn't save your material."
+msgstr "Dein Material konnte nicht gespeichert werden."
 
 #. Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.
 #: src/onboarding/entry/goal-box.tsx
@@ -9322,9 +9332,10 @@ msgid "Understand this material"
 msgstr "Dieses Material verstehen"
 
 #: src/onboarding/entry/material-intent.tsx
-msgctxt "wiVam4"
-msgid "Answers show the page they came from"
-msgstr "Antworten zeigen, von welcher Seite sie stammen"
+#: src/onboarding/entry/material-questions.tsx
+msgctxt "EQnBzT"
+msgid "Answers show where they came from"
+msgstr "Bei den Antworten siehst du, woher sie stammen"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "FyE_0i"
@@ -9361,21 +9372,6 @@ msgctxt "ftvxKI"
 msgid "Where this comes from"
 msgstr "Woher diese Antwort stammt"
 
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "QvC3iA"
-msgid "Ask about your material"
-msgstr "Frag etwas zu deinem Material"
-
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "TyYGf-"
-msgid "Answers come from your pages and show where they came from."
-msgstr "Die Antworten stammen aus deinen Seiten und zeigen, woher sie kommen."
-
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "Se8ZuD"
-msgid "Reading your material…"
-msgstr "Wir lesen dein Material…"
-
 #. Label of the field where the learner types a question.
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "LIVM_k"
@@ -9383,9 +9379,14 @@ msgid "Your question"
 msgstr "Deine Frage"
 
 #: src/onboarding/entry/material-questions.tsx
-msgctxt "uLIbj1"
-msgid "E.g., why does glycolysis net only 2 ATP?"
-msgstr "Z. B.: Warum liefert die Glykolyse netto nur 2 ATP?"
+msgctxt "QvC3iA"
+msgid "Ask about your material"
+msgstr "Frag etwas zu deinem Material"
+
+#: src/onboarding/entry/material-questions.tsx
+msgctxt "Se8ZuD"
+msgid "Reading your material…"
+msgstr "Wir lesen dein Material…"
 
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "ZT0z9z"
@@ -9393,7 +9394,6 @@ msgid "Ask"
 msgstr "Frage stellen"
 
 #: src/onboarding/entry/paperclip.tsx
-#: src/research/request-material-box.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "Datei oder Foto hinzufügen"
@@ -10576,12 +10576,6 @@ msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Nur {part}"
 
-#. Use a gender-neutral invitation to pick exam subjects manually.
-#: src/plan/plan-focus.tsx
-msgctxt "chooseFocusSubjectsManually"
-msgid "Or choose them yourself"
-msgstr "Oder wähl sie selbst aus"
-
 #: src/plan/plan-focus.tsx
 msgctxt "JLgN5q"
 msgid "Subjects to focus on"
@@ -10736,21 +10730,6 @@ msgctxt "InWqys"
 msgid "Optional"
 msgstr "Optional"
 
-#: src/plan/plan-tools.tsx
-msgctxt "-fGv0z"
-msgid "Change how you'll use {tool}"
-msgstr "Ändern, wie du {tool} nutzen möchtest"
-
-#: src/plan/plan-tools.tsx
-msgctxt "EQmYkj"
-msgid "Choose how you'll use {tool}"
-msgstr "Wähle, wie du {tool} nutzen möchtest"
-
-#: src/plan/plan-tools.tsx
-msgctxt "u4q1Pf"
-msgid "You won't practice on your own device. Lessons use examples and simulations instead."
-msgstr "Du übst nicht an deinem eigenen Gerät. Stattdessen lernst du in den Lektionen mit Beispielen und Simulationen."
-
 #. A link that switches the plan to learning from examples, without installing tools.
 #: src/plan/plan-tools.tsx
 msgctxt "xMezs8"
@@ -10763,9 +10742,10 @@ msgid "{count, plural, one {# more tool later: {tools}} other {# more tools late
 msgstr "{count, plural, one {Später noch # Tool: {tools}} other {Später noch # Tools: {tools}}}"
 
 #: src/plan/plan-tools.tsx
-msgctxt "z1Z_Hg"
-msgid "You'll use"
-msgstr "Das wirst du nutzen"
+#: src/profile-questions/about-you-names.tsx
+msgctxt "yz1Dho"
+msgid "Apps and tools"
+msgstr "Apps und Tools"
 
 #: src/plan/tested-out-change-card.tsx
 msgctxt "cTvbeT"
@@ -10782,31 +10762,6 @@ msgstr "Dein Plan hat sich inzwischen geändert. Deshalb lässt sich die Änderu
 msgctxt "sNh2SZ"
 msgid "{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}"
 msgstr "{count, plural, =0 {# Lektionen} one {# Lektion} other {# Lektionen}}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "J8A9uf"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · your choices · {lessons}"
-msgstr "{count, plural, one {# Voraussetzung} other {# Voraussetzungen}} · deine Auswahl · {lessons}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "yMx2Wc"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · every lesson · {lessons}"
-msgstr "{count, plural, one {# Voraussetzung} other {# Voraussetzungen}} · alle Lektionen · {lessons}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "eqFQv9"
-msgid "{count, plural, one {# prerequisite · one short lesson} other {# prerequisites · one short lesson each}}"
-msgstr "{count, plural, one {# Voraussetzung · eine kurze Lektion} other {# Voraussetzungen · jeweils eine kurze Lektion}}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "TAEj0x"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · skipped"
-msgstr "{count, plural, one {# Voraussetzung} other {# Voraussetzungen}} · übersprungen"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "MMw5wA"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · first lessons only · {lessons}"
-msgstr "{count, plural, one {# Voraussetzung} other {# Voraussetzungen}} · nur die ersten Lektionen · {lessons}"
 
 #: src/plan/use-change-sentence.ts
 msgctxt "vTRlTp"
@@ -11278,11 +11233,6 @@ msgstr "Freizeit"
 msgctxt "MtgfzO"
 msgid "How you learn"
 msgstr "Wie du lernst"
-
-#: src/profile-questions/about-you-names.tsx
-msgctxt "yz1Dho"
-msgid "Apps and tools"
-msgstr "Apps und Tools"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OjkF5k"

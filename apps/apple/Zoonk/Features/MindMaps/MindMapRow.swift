@@ -401,7 +401,7 @@ struct MindMapSlot<Mark: View>: View {
     Group {
       switch look {
       case .picture(let picture):
-        MindMapPicture(url: picture, maxPixelSize: 160)
+        MindMapPicture(url: picture, maxPixelSize: MindMapPicture.rowSize)
           .clipShape(shape)
           .overlay(shape.strokeBorder(.border))
       case .dashed:
@@ -424,31 +424,72 @@ struct MindMapSlot<Mark: View>: View {
 /// A map's picture filling its place, muted until it loads. A learner's private map is read from
 /// the API's files with their session, which `ImageLoader` adds only for those.
 struct MindMapPicture: View {
-  @Environment(\.imageLoader) private var images
-  @Environment(SessionStore.self) private var session
-  @State private var loaded: UIImage?
+  var picture = MindMapPictureLoad()
+  static let rowSize = 160
+  static let tileSize = 512
 
   let url: URL
-  /// Decoded only as large as it's shown; nil for the whole picture.
+  var thumbnail: URL?
   var maxPixelSize: Int?
 
   var body: some View {
-    let token = session.authenticatedSession?.bearerToken
+    MindMapBitmap(
+      image: picture.original(url, maxPixelSize: maxPixelSize) ?? picture.preview(thumbnail)
+    )
+    .task(id: picture.key(url, maxPixelSize: maxPixelSize)) {
+      await picture.load(url, maxPixelSize: maxPixelSize)
+    }
+  }
+}
 
-    Group {
-      if let image = images?.cachedImage(for: url, token: token, maxPixelSize: maxPixelSize)
-        ?? loaded
-      {
-        Image(uiImage: image)
-          .resizable()
-          .scaledToFill()
-      } else {
-        Color.muted
-      }
+struct MindMapBitmap: View {
+  let image: UIImage?
+
+  var body: some View {
+    if let image {
+      Image(uiImage: image).resizable().scaledToFill()
+    } else {
+      Color.muted
     }
-    .task(id: url) {
-      loaded = await images?.image(for: url, token: token, maxPixelSize: maxPixelSize)
+  }
+}
+
+@MainActor
+struct MindMapPictureLoad: DynamicProperty {
+  @Environment(\.imageLoader) private var images
+  @Environment(SessionStore.self) private var session
+  @State private var result: (key: String, image: UIImage?)?
+
+  private var token: String? { session.authenticatedSession?.bearerToken }
+
+  func key(_ url: URL?, maxPixelSize: Int? = nil) -> String? {
+    url.flatMap { images?.key($0, token: token, maxPixelSize: maxPixelSize) }
+  }
+
+  func original(_ url: URL?, maxPixelSize: Int? = nil) -> UIImage? {
+    guard let url else { return nil }
+    if result?.key == key(url, maxPixelSize: maxPixelSize), let image = result?.image {
+      return image
     }
+    return images?.cachedImage(for: url, token: token, maxPixelSize: maxPixelSize)
+  }
+
+  func preview(_ url: URL?) -> UIImage? {
+    guard let url else { return nil }
+    return images?.cachedImage(for: url, token: token, maxPixelSize: MindMapPicture.tileSize)
+      ?? images?.cachedImage(for: url, token: token, maxPixelSize: MindMapPicture.rowSize)
+  }
+
+  func failed(_ url: URL) -> Bool {
+    guard let key = key(url) else { return true }
+    return result?.key == key && result?.image == nil
+  }
+
+  func load(_ url: URL?, maxPixelSize: Int? = nil) async {
+    guard let url, let key = key(url, maxPixelSize: maxPixelSize) else { return }
+    let image = await images?.image(for: url, token: token, maxPixelSize: maxPixelSize)
+    guard !Task.isCancelled else { return }
+    result = (key, image)
   }
 }
 

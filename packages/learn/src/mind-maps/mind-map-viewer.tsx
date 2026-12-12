@@ -22,19 +22,16 @@ import { fitSide } from "./_utils/pan-zoom";
 import { MindMapDescription, useMindMapAlt } from "./mind-map-description";
 import { MindMapOutline } from "./mind-map-outline";
 import { type MindMapSave, MindMapSaveButton } from "./mind-map-save-button";
+import { MindMapBitmap } from "./mind-map-thumbnail";
 import { usePanZoom } from "./use-pan-zoom";
 
-/**
- * The map's picture on its page, which opens it full size to zoom: on a phone its small print is
- * too small to read in place, so a mark in its corner says it opens.
- */
 export function MindMapPictureButton({
   image,
   onOpen,
   priority = false,
   title,
 }: {
-  image: Pick<MindMapImage, "height" | "url" | "width">;
+  image: MindMapImage;
   onOpen: () => void;
   /** The page's first picture, fetched before the rest. */
   priority?: boolean;
@@ -45,25 +42,23 @@ export function MindMapPictureButton({
   return (
     <button
       aria-label={t("Open {title}", { title })}
-      className="group/picture focus-visible:ring-ring/50 bg-card outline-border relative block aspect-square w-full overflow-hidden rounded-xl outline -outline-offset-1 focus-visible:ring-[3px]"
+      aria-haspopup="dialog"
+      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -my-3 flex w-full cursor-zoom-in flex-col items-center gap-1 rounded-xl outline-none focus-visible:ring-[3px] lg:-mt-6 lg:mb-0 lg:flex-col-reverse"
       onClick={onOpen}
       type="button"
     >
-      {/* oxlint-disable-next-line next/no-img-element -- @zoonk/learn doesn't depend on next/image; maps are stored, optimized webp files. */}
-      <img
+      <MindMapBitmap
         alt=""
-        className="size-full object-cover"
-        decoding="async"
+        className="outline-border aspect-square h-auto w-full rounded-xl object-contain outline -outline-offset-1"
         fetchPriority={priority ? "high" : undefined}
-        height={image.height}
-        src={toMindMapSrc(image.url)}
-        width={image.width}
+        image={image}
       />
       <span
         aria-hidden="true"
-        className="bg-background/90 text-foreground ring-border group-hover/picture:bg-background absolute inset-e-2 bottom-2 flex size-7 items-center justify-center rounded-md ring-1 [&_svg]:size-4"
+        className="flex items-center gap-1.5 text-sm font-medium lg:self-end"
       >
-        <Maximize2Icon />
+        <Maximize2Icon className="size-4" />
+        {t("Open")}
       </span>
     </button>
   );
@@ -138,22 +133,18 @@ function ZoomFrame({
         {...frameProps}
       >
         {side > 0 && (
-          // oxlint-disable-next-line next/no-img-element -- @zoonk/learn doesn't depend on next/image; maps are stored, optimized webp files.
-          <img
+          <MindMapBitmap
             alt={alt}
             aria-describedby={descriptionId}
             className="absolute top-1/2 left-1/2 max-w-none rounded-sm"
-            decoding="async"
             draggable={false}
-            height={image.height}
-            src={toMindMapSrc(image.url)}
+            image={image}
             // Sized rather than scaled, so the browser draws small print sharp at every zoom.
             style={{
               height: side * view.scale,
               transform: `translate(-50%, -50%) translate(${view.x}px, ${view.y}px)`,
               width: side * view.scale,
             }}
-            width={image.width}
           />
         )}
       </div>
@@ -223,7 +214,7 @@ export function MindMapViewer({
   const alt = useMindMapAlt({ outline, title });
   const barButton = buttonVariants({ edge: "end", size: "icon-bar", variant: "ghost" });
   const [asText, setAsText] = useState(false);
-  const zoom = usePanZoom({ active: open && image !== null && !asText });
+  const zoom = usePanZoom();
 
   return (
     <ZoomDialog
@@ -237,7 +228,10 @@ export function MindMapViewer({
       }}
       open={open}
     >
-      <ZoomDialogPopup data-slot="mind-map-viewer">
+      <ZoomDialogPopup
+        data-slot="mind-map-viewer"
+        onKeyDown={image && !asText ? zoom.onKeyDown : undefined}
+      >
         <ZoomDialogHeader>
           <ZoomDialogTitle>{title}</ZoomDialogTitle>
 

@@ -1,5 +1,5 @@
-import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { type FoundSourceDocument } from "@zoonk/ai/tasks/research/find-official-sources";
+import { writeSourceSearchTerms } from "@zoonk/core/library/identity/write-search-terms";
 import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
 import { type SourceTopic } from "@zoonk/core/library/sources/source-contract";
 import { isOfficialSite } from "@zoonk/core/library/sources/source-lookup-identity";
@@ -33,10 +33,9 @@ async function sourceSearchSubjectStep(input: StoreSourceInput) {
   return getWebSourceSearchSubject({ ...input.document, language: input.language });
 }
 
-async function sourceSearchTermsStep(input: Parameters<typeof generateSearchTerms>[0]) {
+async function sourceSearchTermsStep(input: Parameters<typeof writeSourceSearchTerms>[0]) {
   "use step";
-  const { data } = await generateSearchTerms(input);
-  return data.subjects[0]?.terms ?? [];
+  return writeSourceSearchTerms(input);
 }
 
 async function findSourceCopyStep({

@@ -1,39 +1,11 @@
-import { findCourseWeights } from "@zoonk/ai/tasks/research/find-course-weights";
-import {
-  copyStoredCourseWeights,
-  findCourseWeightsLookup,
-  recordCourseWeights,
-} from "@zoonk/core/goals/course-weights-research";
+import { recordCourseWeights } from "@zoonk/core/goals/course-weights-research";
+import { researchCourseWeights } from "@zoonk/core/goals/find-course-weights";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { publishWithExamWords } from "../publish-exam-words";
 
-async function findCourseWeightsStep({
-  analytics,
-  goalId,
-}: {
-  analytics: ResearchAnalytics;
-  goalId: string;
-}) {
+async function findCourseWeightsStep(input: Parameters<typeof researchCourseWeights>[0]) {
   "use step";
-
-  const now = new Date();
-  const lookup = await findCourseWeightsLookup({ goalId, year: now.getUTCFullYear() });
-
-  if (!lookup || (await copyStoredCourseWeights({ goalId, lookup }))) {
-    return;
-  }
-
-  const { data, provenance } = await findCourseWeights({
-    analytics,
-    course: lookup.course,
-    exam: lookup.exam,
-    institution: lookup.institution,
-    subjects: lookup.subjects,
-    today: now.toISOString().slice(0, "YYYY-MM-DD".length),
-  });
-
-  return { finding: data, goalId, lookup, provenance };
+  return researchCourseWeights(input);
 }
 
 async function saveCourseWeightsStep(input: Parameters<typeof recordCourseWeights>[0]) {

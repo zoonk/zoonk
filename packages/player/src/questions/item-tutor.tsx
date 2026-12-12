@@ -10,6 +10,7 @@ import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { type LessonQuestionNavigation } from "./lesson-question-navigation";
 import { LessonQuestionHostProvider } from "./lesson-question-provider";
+import { TUTOR_QUOTE_CLASS } from "./lesson-question-thread-viewport";
 import { TutorBuddyProvider } from "./tutor-buddy";
 import { TutorAskButton, TutorConversationLink, TutorDock } from "./tutor-dock";
 
@@ -18,10 +19,7 @@ function ItemQuote({ item }: { item: TutorItem }) {
   const question = () => <LessonRichLine text={item.text} />;
 
   return (
-    <p
-      className="text-muted-foreground border-input mx-4 mt-3.5 line-clamp-2 border-l-2 pl-2.5 text-xs leading-relaxed"
-      data-slot="tutor-quote"
-    >
+    <p className={TUTOR_QUOTE_CLASS} data-slot="tutor-quote">
       {item.answered
         ? t.rich("About your answer to “<question></question>”", { question })
         : t.rich({

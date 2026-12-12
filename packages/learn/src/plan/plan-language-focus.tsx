@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { PageSectionTitle } from "../_components/page";
 import { LanguageFocusChoices } from "../language-aim/language-focus";
 import { useLanguageFocusWords } from "../language-aim/language-focus-words";
 import { usePlanScreen } from "./plan-context";
@@ -21,9 +22,7 @@ export function PlanLanguageFocus() {
 
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium" id={labelId}>
-        {words.title}
-      </h3>
+      <PageSectionTitle id={labelId}>{words.title}</PageSectionTitle>
 
       <LanguageFocusChoices
         callsRequirePlus={plan.access.callsRequirePlus ?? false}

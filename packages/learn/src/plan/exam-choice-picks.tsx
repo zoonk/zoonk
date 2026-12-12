@@ -11,11 +11,18 @@ type ExamChoicePicksProps = {
   choice: ExamChoiceView;
   onSave: (subjects: string[]) => void;
   pending: boolean;
+  saveSize?: "sm" | "lg";
   /** Outline where the page beside it keeps its own filled action. */
   saveVariant?: "default" | "outline";
 };
 
-function Picks({ choice, onSave, pending, saveVariant = "default" }: ExamChoicePicksProps) {
+function Picks({
+  choice,
+  onSave,
+  pending,
+  saveSize = "sm",
+  saveVariant = "default",
+}: ExamChoicePicksProps) {
   const t = useExtracted();
   const [draft, setDraft] = useState<string[]>(choice.subjects);
 
@@ -43,7 +50,7 @@ function Picks({ choice, onSave, pending, saveVariant = "default" }: ExamChoiceP
             choice.options.flatMap((option) => (draft.includes(option.name) ? [option.name] : [])),
           )
         }
-        size="sm"
+        size={saveSize}
         variant={saveVariant}
       >
         {t("Save")}

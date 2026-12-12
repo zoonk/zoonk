@@ -40,7 +40,7 @@ fun StatusMark(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
 ) {
-    val box = markSize()
+    val box = if (LocalMarkEdge.current == null) markSize() else rowMarkSize()
     val tertiary = MaterialTheme.colorScheme.tertiary
     val todo = MaterialTheme.colorScheme.onSurface.copy(alpha = TODO_ALPHA)
     val skipped = MaterialTheme.colorScheme.onSurfaceVariant
@@ -107,7 +107,7 @@ fun ProgressMark(
     contentDescription: String? = null,
 ) {
     Box(
-        modifier = modifier.size(markSize()).markSemantics(contentDescription),
+        modifier = modifier.size(if (LocalMarkEdge.current == null) markSize() else rowMarkSize()).markSemantics(contentDescription),
         contentAlignment = Alignment.Center,
     ) {
         CircularProgressIndicator(
@@ -126,7 +126,7 @@ fun DoneMark(modifier: Modifier = Modifier) {
     Icon(
         painter = painterResource(R.drawable.ic_check),
         contentDescription = null,
-        modifier = modifier.size(markSize() * ICON_SHARE),
+        modifier = modifier.size(if (LocalMarkEdge.current == null) markSize() * ICON_SHARE else rowMarkSize()),
         tint = MaterialTheme.colorScheme.tertiary,
     )
 }
@@ -154,21 +154,12 @@ fun MarkIcon(
     size: Dp = MARK_ICON_SIZE,
     tint: Color = LocalContentColor.current,
 ) {
-    val shownSize = if (LocalMarkEdge.current != null) MARK_ICON_SIZE else size
+    val inRow = LocalMarkEdge.current != null
+    val glyph = if (inRow) modifier.centerGlyphInk(id) else modifier.glyphInk(id)
     Icon(
         painterResource(id),
         contentDescription = null,
-        modifier =
-            modifier
-                .then(
-                    if (LocalMarkEdge.current ==
-                        null
-                    ) {
-                        Modifier.glyphInk(id)
-                    } else {
-                        Modifier
-                    },
-                ).size(shownSize * glyphScale()),
+        modifier = glyph.size(if (inRow) rowMarkSize() else size * glyphScale()),
         tint = tint,
     )
 }
