@@ -29,35 +29,45 @@ export type ScreenQueue = { last: Promise<unknown>; sending: Promise<boolean> | 
 
 export type HeldLesson = Pick<LessonPlayerLesson, "id" | "language" | "steps">;
 
-export function toRunAnswer({
+export function toRunAnswers({
   check,
   lesson,
 }: {
   check: HeldCheck;
   lesson: HeldLesson;
-}): LessonRunAnswers[number] {
+}): LessonRunAnswers {
   const { answer, answeredAt, isCorrect, stepId } = check;
   const step = lesson.steps.find((item) => item.id === stepId);
 
-  const graded = step
-    ? gradeStepAnswer({ answer, language: lesson.language, savedIsCorrect: isCorrect, step })
-    : null;
+  // Replay an earlier order for a lost reply, but only the server can count it as saved.
+  if (
+    step?.kind === "activity" &&
+    step.content.template === "timeline" &&
+    answer.kind === "activity" &&
+    answer.answer.kind === "order"
+  ) {
+    return [];
+  }
 
-  return {
-    answer: graded ? answer : null,
-    answeredAt,
-    isCorrect,
-    result: fromLocalGrade(
-      graded ?? {
-        answerText: null,
-        correctAnswer: null,
-        expected: null,
-        feedback: null,
-        isCorrect,
-      },
-    ),
-    stepId,
-  };
+  const graded = step ? gradeStepAnswer({ answer, language: lesson.language, step }) : null;
+
+  return [
+    {
+      answer: graded ? answer : null,
+      answeredAt,
+      isCorrect,
+      result: fromLocalGrade(
+        graded ?? {
+          answerText: null,
+          correctAnswer: null,
+          expected: null,
+          feedback: null,
+          isCorrect,
+        },
+      ),
+      stepId,
+    },
+  ];
 }
 
 function byAnsweredAt(first: HeldAnswer, second: HeldAnswer): number {
@@ -233,7 +243,7 @@ export function useHeldAnswers({
         beforeStartRef.current = () => resendUnsaved(true);
       }
 
-      return kept.map((check) => toRunAnswer({ check, lesson }));
+      return kept.flatMap((check) => toRunAnswers({ check, lesson }));
     },
     [beforeStartRef, holdKept, lesson, resendUnsaved],
   );

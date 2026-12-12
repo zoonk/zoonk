@@ -27,7 +27,7 @@ import {
   type LessonRunAnswers,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
-import { toRunAnswer } from "./use-held-answers";
+import { toRunAnswers } from "./use-held-answers";
 
 const STARTED_AT = "2026-10-05T10:00:00.000Z";
 const ANSWERED_AT = "2026-10-05T10:01:00.000Z";
@@ -1885,7 +1885,7 @@ describe(lessonPlayerReducer, () => {
   it("shows an answer this device still holds with the verdict the device gave it", () => {
     const steps = [checkStep("q1"), explanationStep("e1"), checkStep("q2")];
 
-    const held = toRunAnswer({
+    const held = toRunAnswers({
       check: {
         answer: { kind: "check", optionId: "wrong" },
         answeredAt: ANSWERED_AT,
@@ -1898,7 +1898,7 @@ describe(lessonPlayerReducer, () => {
       lesson: { id: "lesson", language: "en", steps },
     });
 
-    const placed = play(steps, [{ answers: [held], type: "unsentPlaced" }]);
+    const placed = play(steps, [{ answers: held, type: "unsentPlaced" }]);
     const back = lessonPlayerReducer(placed, { direction: "prev", type: "navigate" });
 
     expect([getCurrentStep(back)?.id, back.phase, back.answers.q1]).toStrictEqual([
