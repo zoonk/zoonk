@@ -28,14 +28,15 @@ import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
+import com.zoonk.android.ui.components.SuggestionContentScope
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
-import com.zoonk.android.ui.components.suggestionMainActionOutlined
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.SourceReadStatus
@@ -86,11 +87,10 @@ fun UploadRequestNotice(
         answered = answered,
         lineAction = if (answered) null else ({ SuggestionOpen(stringResource(R.string.research_upload_open)) }),
     ) {
-        // The header stays once answered: an answer moves a keyboard's or screen reader's focus to it.
-        SuggestionHeader(copy.title)
         if (answered) {
             SuggestionResult(thanks)
         } else {
+            SuggestionHeader(copy.title)
             if (canUpload) SuggestionDescription(copy.body)
             hint?.let {
                 SuggestionDescription(
@@ -115,11 +115,10 @@ fun UploadRequestNotice(
 }
 
 /**
- * The ask's box: the words are the material, or one chip takes their place. Its send names what the ask is for, and
- * waits while what's in the box is still being added.
+ * The ask takes one answer: words or one chip in their place.
  */
 @Composable
-private fun UploadBox(
+private fun SuggestionContentScope.UploadBox(
     vm: UploadRequestViewModel,
     store: OnboardingStore,
     visit: Int,
@@ -145,16 +144,23 @@ private fun UploadBox(
         placeholder = stringResource(if (canUpload) R.string.research_upload_placeholder else R.string.onboarding_your_text),
         hiddenLabel = stringResource(R.string.onboarding_your_text),
         buttonBeside = false,
-        submitLabel = if (canUpload) action else stringResource(R.string.conversation_send),
-        submitOutlined = suggestionMainActionOutlined(),
-        wordsStyle = MaterialTheme.typography.bodyLarge,
+        wordsStyle = descriptionTextStyle,
         showsWords = composer.chips.isEmpty(),
-        leading =
-            if (composer.chips.isEmpty() && canUpload) {
-                { AttachButton(onFile = { file, preview -> vm.addFile(visit, request, file, preview) }) }
+        action = { submit ->
+            if (canUpload && chips.isEmpty() && vm.words.text.isBlank()) {
+                AttachButton(onFile = { file, preview -> vm.addFile(visit, request, file, preview) }) { open ->
+                    SuggestionMainAction(action, open, enabled = idle)
+                }
             } else {
-                null
-            },
+                SuggestionMainAction(
+                    stringResource(R.string.conversation_send),
+                    submit,
+                    enabled =
+                        chips.isNotEmpty() || vm.words.text.isNotBlank(),
+                    busy = !idle || composer.isAdding,
+                )
+            }
+        },
         attachments =
             if (chips.isEmpty()) {
                 null

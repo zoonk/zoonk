@@ -11794,19 +11794,14 @@ msgid "{document, select, notice {Upload the official notice so your plan follow
 msgstr "{document, select, notice {실제 시험에 맞춰 계획을 세울 수 있도록 공식 공고를 올려 주세요.} other {실제 시험에 맞춰 계획을 세울 수 있도록 공식 안내서를 올려 주세요.}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "A41MLb"
-msgid "We couldn't confirm the exam's details"
-msgstr "시험 세부 정보를 확인하지 못했어요"
+msgctxt "mz3WaO"
+msgid "We couldn't confirm your exam's details"
+msgstr "시험 정보를 확인할 수 없었어요"
 
 #: src/research/upload-request-card.tsx
 msgctxt "zCVbez"
 msgid "{document, select, notice {We couldn't find the official notice} other {We couldn't find the official guide}}"
 msgstr "{document, select, notice {공식 공고를 찾지 못했어요} other {공식 안내서를 찾지 못했어요}}"
-
-#: src/research/upload-request-card.tsx
-msgctxt "osDDWB"
-msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
-msgstr "고마워요. 지금 문서를 읽고 있어요. 몇 분 후에 계획이 업데이트돼요."
 
 #: src/research/upload-request-card.tsx
 msgctxt "Ib7UhK"

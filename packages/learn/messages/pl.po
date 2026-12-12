@@ -11794,19 +11794,14 @@ msgid "{document, select, notice {Upload the official notice so your plan follow
 msgstr "{document, select, notice {Prześlij oficjalne ogłoszenie, żeby dopasować plan do wymagań egzaminu.} other {Prześlij oficjalny informator, żeby dopasować plan do wymagań egzaminu.}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "A41MLb"
-msgid "We couldn't confirm the exam's details"
-msgstr "Nie udało nam się potwierdzić szczegółów egzaminu"
+msgctxt "mz3WaO"
+msgid "We couldn't confirm your exam's details"
+msgstr "Nie udało się potwierdzić szczegółów twojego egzaminu"
 
 #: src/research/upload-request-card.tsx
 msgctxt "zCVbez"
 msgid "{document, select, notice {We couldn't find the official notice} other {We couldn't find the official guide}}"
 msgstr "{document, select, notice {Nie udało nam się znaleźć oficjalnego ogłoszenia} other {Nie udało nam się znaleźć oficjalnego informatora}}"
-
-#: src/research/upload-request-card.tsx
-msgctxt "osDDWB"
-msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
-msgstr "Dziękujemy. Właśnie go czytamy, a twój plan zaktualizuje się za kilka minut."
 
 #: src/research/upload-request-card.tsx
 msgctxt "Ib7UhK"

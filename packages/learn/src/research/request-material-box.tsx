@@ -5,8 +5,11 @@ import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limit
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { use, useId, useState } from "react";
+import { useMainActionVariant } from "../_components/suggestion";
+import { PresentationContext } from "../_components/suggestion-presentation";
 import { AttachFailureNotice, UploadAllowance } from "../onboarding/entry/attach-notices";
 import { AttachedChips } from "../onboarding/entry/attached-chips";
 import { GoalField } from "../onboarding/entry/goal-field";
@@ -24,26 +27,15 @@ type RequestMaterialBoxProps = {
   language: string;
   onReady: (sources: [AttachedSource, ...AttachedSource[]]) => void;
   retained?: AttachedSource[];
-  variant?: "default" | "outline";
 };
 
-/** One answer for a document request, or the goal's material when replacing unreadable sources. */
-export function RequestMaterialBox({
-  action,
+export function useMaterialDraft({
   attach,
-  busy,
-  instructions,
   language,
-  onReady,
   retained,
-  variant = "default",
-}: RequestMaterialBoxProps) {
-  const t = useExtracted();
-  const inputId = useId();
-  const formId = useId();
+}: Pick<RequestMaterialBoxProps, "attach" | "language" | "retained">) {
   const [items, setItems] = useState<StartAttachment[]>(retained ?? []);
   const [words, setWords] = useState("");
-  const kept = useKeptTyping({ value: words });
   const [sending, setSending] = useState(false);
   const typed = words.trim();
 
@@ -60,6 +52,34 @@ export function RequestMaterialBox({
   const canType = material.left > 0 || Boolean(retained && typed);
   const hasNew = items.some((item) => !retained?.some((source) => source.id === item.id));
   const canSend = canType && typed ? material.left > 0 : hasNew;
+
+  return { canSend, canType, items, material, sending, setSending, setWords, typed, words };
+}
+
+export function RequestMaterialBox(props: RequestMaterialBoxProps) {
+  const draft = useMaterialDraft(props);
+  return <MaterialField {...props} draft={draft} />;
+}
+
+export function MaterialField({
+  action,
+  busy,
+  draft,
+  instructions,
+  onReady,
+  retained,
+}: Omit<RequestMaterialBoxProps, "attach" | "language"> & {
+  draft: ReturnType<typeof useMaterialDraft>;
+}) {
+  const t = useExtracted();
+  const inputId = useId();
+  const formId = useId();
+  const { canSend, canType, items, material, sending, setSending, setWords, typed, words } = draft;
+  const kept = useKeptTyping({ value: words });
+  const mainVariant = useMainActionVariant();
+  const panel = !retained && use(PresentationContext) === "panel";
+  const variant = retained ? "default" : mainVariant;
+  const size = panel ? "sm" : "lg";
 
   const send = async () => {
     if (!canSend || sending || busy) {
@@ -80,14 +100,14 @@ export function RequestMaterialBox({
   const submit = (
     <Button
       variant={variant}
-      size={retained ? "lg" : "default"}
+      size={size}
       form={formId}
       busy={busy || sending}
       disabled={!canSend}
       focusableWhenDisabled
       type="submit"
     >
-      {material.capped && !retained ? t("Send") : action}
+      {retained ? action : t("Send")}
     </Button>
   );
 
@@ -119,7 +139,10 @@ export function RequestMaterialBox({
               {t("Your material")}
             </label>
             <textarea
-              className="placeholder:text-muted-foreground field-sizing-content max-h-48 min-h-12 w-full resize-none bg-transparent text-base outline-none"
+              className={cn(
+                "placeholder:text-muted-foreground field-sizing-content max-h-48 min-h-12 w-full resize-none bg-transparent text-base outline-none",
+                panel && "placeholder:text-xs",
+              )}
               id={inputId}
               maxLength={MAX_PASTED_TEXT_LENGTH}
               onChange={(event) => setWords(event.target.value)}
@@ -154,20 +177,31 @@ export function RequestMaterialBox({
           </>
         )}
 
-        <div className="flex items-center justify-between gap-2">
-          {material.capped || material.left === 0 ? (
-            <span />
-          ) : (
+        <div className={cn("flex items-center gap-2", !retained && "justify-end")}>
+          {retained && !material.capped && material.left > 0 && (
             <Paperclip
               canAttach
               full={false}
-              multiple={Boolean(retained)}
               onAsk={material.askAccount}
               onFiles={material.addFiles}
             />
           )}
-
-          {!retained && submit}
+          {!retained &&
+            (canSend || material.capped ? (
+              submit
+            ) : (
+              <Paperclip
+                canAttach
+                full={busy || sending}
+                multiple={false}
+                onAsk={material.askAccount}
+                onFiles={material.addFiles}
+                size={size}
+                variant={variant}
+              >
+                {action}
+              </Paperclip>
+            ))}
         </div>
       </GoalField>
 

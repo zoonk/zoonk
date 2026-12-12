@@ -102,6 +102,7 @@ struct SuggestionResult: View {
 /// A Today notice's bordered card. Its border is its edge, so its row adds no space around it and
 /// the list's section gap alone sets it apart, as main's column gap does.
 struct TodaySuggestionCard<Content: View>: View {
+  @Environment(\.listRowMargin) private var rowMargin
   var mark: SuggestionMark.Kind? = nil
   @ViewBuilder let content: Content
 
@@ -122,6 +123,7 @@ struct TodaySuggestionCard<Content: View>: View {
     .layoutBlock(.card)
     .listRowSeparator(.hidden)
     .listRowInsets(.vertical, 0)
+    .listRowInsets(.horizontal, rowMargin)
   }
 }
 
@@ -493,6 +495,9 @@ struct SuggestionSheet<Content: View>: View {
 /// phone with the main one on top, as every sheet's footer is. A failed answer is the bar's line.
 struct SuggestionSheetBody<Content: View, Actions: View>: View {
   var note: BarNote?
+  /// A keyboard changes the scroll insets as a sheet resizes. An editor uses the system detents
+  /// so that change doesn't resize the sheet again.
+  var fitsContent = true
   @ViewBuilder let content: Content
   @ViewBuilder let actions: Actions
 
@@ -513,7 +518,7 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
     .onScrollGeometryChange(for: CGFloat.self) { geometry in
       geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
     } action: { _, height in
-      size?.height = height
+      if fitsContent { size?.height = height }
     }
     .bottomBar(note: note) {
       actions

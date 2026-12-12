@@ -39,6 +39,7 @@ struct MaterialBox<Send: View>: View {
   /// The goal box's words are its lead; a card's box takes the card's body.
   var style = TypeStyle.lead
   var returnKey = UIReturnKeyType.go
+  var uploadLabel: Text?
   /// While a goal waits on its material, the words it went with can't change under it.
   var isReadOnly = false
   /// Without a composer: takes a paste elsewhere, as a box that carries it to Start.
@@ -85,16 +86,24 @@ struct MaterialBox<Send: View>: View {
       }
 
       HStack(alignment: .bottom, spacing: 4) {
-        if let composer, showsPaperclip(composer) {
+        if uploadLabel == nil, let composer, showsPaperclip(composer) {
           MaterialPaperclip(composer: composer, language: language)
+            .buttonStyle(.borderless)
             .accessibilityFocused($paperclipFocused)
         }
 
         Spacer(minLength: 0)
 
-        // A send pressed with nothing to send puts the caret in the words, as main's does.
-        send
-          .environment(\.focusesBoxWords, FocusesBoxWords { isFocused = true })
+        if let uploadLabel, let composer, showsPaperclip(composer),
+          words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        {
+          MaterialPaperclip(composer: composer, language: language, label: uploadLabel)
+            .mainActionUnlessBarHoldsOne()
+            .accessibilityFocused($paperclipFocused)
+        } else {
+          send
+            .environment(\.focusesBoxWords, FocusesBoxWords { isFocused = true })
+        }
       }
     }
     .padding(12)
@@ -465,6 +474,7 @@ private struct MaterialChip: View {
 private struct MaterialPaperclip: View {
   let composer: MaterialComposer
   let language: String?
+  var label: Text?
 
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
@@ -522,19 +532,18 @@ private struct MaterialPaperclip: View {
             }
           }
         } label: {
-          Paperclip()
+          if let label { label } else { Paperclip() }
         }
       } else {
         Button {
           composer.showsSignUp.toggle()
         } label: {
-          Paperclip()
+          if let label { label } else { Paperclip() }
         }
       }
     }
     // Only the paperclip, not the box's row it's in, opens it.
     .menuStyle(.button)
-    .buttonStyle(.borderless)
     .disabled(!composer.hasRoom)
     .fileImporter(
       isPresented: isChoosing(.files), allowedContentTypes: MaterialDrop.readableTypes,

@@ -23681,7 +23681,7 @@
       }
     },
     "Your material" : {
-      "comment" : "Header over the material attached to a goal\nSheet to replace material the plan couldn't read",
+      "comment" : "Header over the material attached to a goal\nSheet to replace material the plan couldn't read\nThe learner's material",
       "localizations" : {
         "de" : {
           "stringUnit" : {

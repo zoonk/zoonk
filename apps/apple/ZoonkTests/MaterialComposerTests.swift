@@ -545,6 +545,50 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(field.text, "Pass biology")
   }
 
+  func testTodaysUploadKeepsTheDraftAndRetryWhenTheSheetResizes() async throws {
+    let operation = "dismissGoalUploadRequest"
+    let composer = MaterialComposer(capacity: 1)
+    let dismissal = VisitRequest<Bool>()
+    let request = TodayView.UploadRequest(
+      examDocument: .notice, goalId: PageServer.goalID, goalKind: .exam, language: "en",
+      reason: .unverified, unreadableUpload: nil)
+    let visit = try await PageVisit(in: self, goal: .exam, holding: operation) {
+      PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
+        Text("Aside")
+      } content: { _ in
+        ZoonkList {
+          TodayUploadRequestSection(
+            request: request, answer: nil, composer: composer,
+            dismissal: dismissal, onAnswered: { _ in }, onRead: { _ in })
+        }
+      }
+    }
+
+    try await visit.activate(String(localized: "Upload", table: "Today"))
+    try await waitForTestCondition {
+      !self.requestViews(PastingTextView.self, in: visit.window).isEmpty
+    }
+    let field = try XCTUnwrap(requestViews(PastingTextView.self, in: visit.window).first)
+    field.becomeFirstResponder()
+    field.insertText("Statistics")
+    let dismiss = String(localized: "Not now", table: "Today")
+    try await visit.activate(dismiss)
+    try await visit.server.waitForHeldRequest()
+    visit.window.frame.size.width = 1200
+    try await waitForLayout(in: visit.window)
+    try await visit.server.release()
+    let failure = String(localized: SuggestionSaveError.message)
+    try await waitForTestCondition { self.spoken(in: visit.window).contains(failure) }
+
+    visit.window.frame.size.width = 420
+    try await waitForLayout(in: visit.window)
+    XCTAssertEqual(requestViews(PastingTextView.self, in: visit.window).first?.text, "Statistics")
+    try await visit.activate(dismiss)
+    try await waitForTestCondition {
+      await visit.server.writes.filter { $0 == operation }.count == 2
+    }
+  }
+
   /// Today's ask takes the material itself in its words, so typing goes on past the goal's limit
   /// and the send adds all of it as text.
   func testTodaysAskTakesTypedNotesPastTheGoalsLimit() async throws {
@@ -557,9 +601,10 @@ final class MaterialComposerTests: XCTestCase {
       reason: .classMaterial, unreadableUpload: nil)
     let window = try show(
       TodayUploadRequestSection(
-        request: request, answer: nil, composer: composer, besideMainAction: false,
+        request: request, answer: nil, composer: composer,
         dismissal: VisitRequest<Bool>(), onAnswered: { _ in }, onRead: { _ in }
       )
+      .paneSplit(true)
       .environment(
         TodayStore(
           api: StudyAPIStub(), cache: AppCache(session: dependencies.sessionStore))

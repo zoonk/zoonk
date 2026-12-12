@@ -218,7 +218,10 @@ class SuggestionContentScope internal constructor(
     column: ColumnScope,
     val close: () -> Unit,
     val focus: () -> Unit,
-) : ColumnScope by column
+) : ColumnScope by column {
+    val descriptionTextStyle: TextStyle
+        @Composable get() = descriptionStyle()
+}
 
 @Composable
 fun SuggestionOpen(text: String = stringResource(R.string.suggestion_view)) {
@@ -259,7 +262,7 @@ fun SuggestionDescription(text: AnnotatedString) {
 /** On a [SuggestionCard], what focus moves to once the answer replaces the controls. */
 @Composable
 fun SuggestionResult(text: String) {
-    val card = LocalPresentation.current == Presentation.Card
+    val card = LocalPresentation.current != Presentation.Sheet
     Text(
         text = text,
         modifier =
@@ -406,7 +409,7 @@ private fun SuggestionLine(
                 summary = {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = failure ?: summary,
+                            text = if (answered) summary else failure ?: summary,
                             modifier =
                                 Modifier
                                     .focusRequester(LocalFrame.current.focus)
@@ -421,8 +424,9 @@ private fun SuggestionLine(
                                     ),
                             style = summaryStyle.balanced(),
                             fontWeight = FontWeight.Medium,
-                            color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            color = if (failed && !answered) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         )
+                        if (answered && failure != null) SuggestionSaveError(failure)
                         description?.let { SuggestionDescription(it) }
                     }
                 },

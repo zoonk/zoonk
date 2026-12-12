@@ -127,6 +127,7 @@ async function refuseFile(
   page: Page,
   period: "day" | "rolling30Days",
   release?: () => Promise<void>,
+  picker?: string,
 ) {
   const signs: string[] = [];
   const availableAt = new Date(Date.now() + 86_400_000).toISOString();
@@ -141,13 +142,16 @@ async function refuseFile(
     });
   });
 
-  await page
-    .getByLabel("Add a file or a photo")
-    .setInputFiles({
-      buffer: Buffer.from("%PDF-1.4"),
-      mimeType: "application/pdf",
-      name: "notes.pdf",
-    });
+  const file = { buffer: Buffer.from("%PDF-1.4"), mimeType: "application/pdf", name: "notes.pdf" };
+
+  if (picker) {
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByText(picker, { exact: true }).filter({ visible: true }).click();
+    const selection = await chooser;
+    await selection.setFiles(file);
+  } else {
+    await page.getByLabel("Add a file or a photo").setInputFiles(file);
+  }
 
   await release?.();
 
@@ -157,7 +161,11 @@ async function refuseFile(
 
   await expect(page.getByText("We couldn't add that", { exact: false })).toBeHidden();
   await expect(page.locator('[data-slot="uploads-left"]')).toHaveCount(0);
-  await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
+
+  await expect(
+    page.getByLabel(picker ?? "Add a file or a photo").filter({ visible: true }),
+  ).toHaveCount(0);
+
   expect(signs).toHaveLength(1);
 }
 
@@ -495,20 +503,16 @@ test.describe("Material that's read after it's added", () => {
 
 async function openUploads(page: Page) {
   await page.goto("/today");
-  await pasteNotes(page);
-}
-
-async function pasteNotes(page: Page) {
-  const upload = page.getByRole("button", { name: "Upload a document" });
+  const field = page.getByRole("textbox", { name: "Your material" });
   const open = page.getByRole("button", { exact: true, name: "Upload" });
 
-  await expect(upload.or(open).first()).toBeVisible();
+  await expect(field.or(open).first()).toBeVisible();
 
-  if (!(await upload.isVisible())) {
+  if (!(await field.isVisible())) {
     await open.click();
   }
 
-  await page.getByRole("textbox", { name: "Your material" }).fill("My notes");
+  return field;
 }
 
 /** The upload and the answer are faked, so the card follows a seeded source; its reads are real. */
@@ -536,7 +540,10 @@ test.describe("Today's upload request with material that's read after it's added
       });
 
       await openUploads(page);
-      await refuseFile(page, "rolling30Days");
+
+      await expect(page.getByLabel("Upload a document").filter({ visible: true })).toBeEnabled();
+
+      await refuseFile(page, "rolling30Days", undefined, "Upload a document");
 
       const field = page.getByRole("textbox", { name: "Your material" });
 
@@ -564,7 +571,7 @@ test.describe("Today's upload request with material that's read after it's added
       await page.goto("/today", { waitUntil: "domcontentloaded" });
       await page.getByRole("textbox", { name: "Your material" }).fill("My notes");
       await release();
-      await page.getByRole("button", { name: "Upload a document" }).click();
+      await page.getByRole("button", { exact: true, name: "Send" }).click();
 
       await expect.poll(() => answers.length).toBe(1);
     });
@@ -580,11 +587,12 @@ test.describe("Today's upload request with material that's read after it's added
       const photo = await addUpload({ readState: "read", userId: user.id });
       const answers = await attachAs(page, { id: photo.id, readStatus: "unreadable" });
 
-      await openUploads(page);
-      await page.getByRole("button", { name: "Upload a document" }).click();
+      const field = await openUploads(page);
+      await field.fill("My notes");
+      await page.getByRole("button", { exact: true, name: "Send" }).click();
 
       await expect(page.getByText(UNREADABLE_LINE).filter({ visible: true }).first()).toBeVisible();
-      await expect(page.getByRole("button", { name: "Upload a document" })).toBeVisible();
+      await expect(page.getByLabel("Upload a document").filter({ visible: true })).toBeEnabled();
       expect(answers).toHaveLength(0);
     });
   });

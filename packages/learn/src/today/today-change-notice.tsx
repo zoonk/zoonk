@@ -1,6 +1,6 @@
 "use client";
 
-import { FileClockIcon } from "lucide-react";
+import { HistoryIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   Suggestion,
@@ -15,7 +15,7 @@ export function TodayChangeNotice({ message }: { message: string }) {
   const t = useExtracted();
 
   return (
-    <Suggestion data-slot="change-notice" label={t("What changed")} mark={<FileClockIcon />}>
+    <Suggestion data-slot="change-notice" label={t("What changed")} mark={<HistoryIcon />}>
       <SuggestionLine>
         <SuggestionSummary className="text-foreground line-clamp-none">{message}</SuggestionSummary>
       </SuggestionLine>

@@ -2,7 +2,7 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
-import { mergeRefs } from "@zoonk/ui/lib/utils";
+import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ACCEPTED_FILES } from "./use-attach-material";
@@ -15,6 +15,9 @@ const PAPERCLIP_CLASS = "text-muted-foreground me-auto shrink-0 @xl:me-0";
  */
 export function Paperclip({
   canAttach,
+  children,
+  variant,
+  size,
   full,
   label: ownLabel,
   multiple = true,
@@ -23,6 +26,9 @@ export function Paperclip({
   ref,
 }: {
   canAttach: boolean;
+  children?: React.ReactNode;
+  variant?: "outline" | "default";
+  size?: "lg" | "sm";
   full: boolean;
   label?: string;
   multiple?: boolean;
@@ -61,16 +67,23 @@ export function Paperclip({
   return (
     <FileButton
       accept={ACCEPTED_FILES}
-      aria-label={label}
-      className={PAPERCLIP_CLASS}
+      aria-label={children ? undefined : label}
+      className={
+        children
+          ? cn(
+              "h-auto max-w-full py-1 whitespace-normal",
+              size === "sm" ? "min-h-7.5" : "min-h-control",
+            )
+          : PAPERCLIP_CLASS
+      }
       disabled={full}
       multiple={multiple}
       onChange={(event) => take(event.target)}
       ref={mergeRefs(ref, take)}
-      size="icon-lg"
-      variant="ghost"
+      size={size ?? "icon-lg"}
+      variant={variant ?? "ghost"}
     >
-      <PaperclipIcon aria-hidden="true" />
+      {children ?? <PaperclipIcon aria-hidden="true" />}
     </FileButton>
   );
 }

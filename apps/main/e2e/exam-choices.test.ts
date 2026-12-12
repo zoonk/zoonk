@@ -3,6 +3,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
+import { asPersona } from "./learn-personas";
 
 const LANGUAGES = "Linguagens";
 const FOREIGN = "Língua Estrangeira";
@@ -93,4 +94,48 @@ test("a new exam goal asks which option the learner takes, saves it for the plan
   await expect(
     page.getByRole("heading", { name: "Which subjects do you already know well?" }),
   ).toBeVisible();
+});
+
+test("a choice on Today leaves one Undo, which can be retried after a failed save", async ({
+  browser,
+}) => {
+  await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
+    const where = { goalId: user.goalId };
+    const { settings } = await prisma.plan.findUniqueOrThrow({ where });
+
+    await prisma.plan.update({
+      data: { settings: { ...(isJsonObject(settings) ? settings : {}), examChoices: [] } },
+      where,
+    });
+
+    await page.setViewportSize({ height: 844, width: 390 });
+    await page.goto("/today");
+
+    const spanish = page.getByRole("button", { exact: true, name: "Espanhol" });
+    await page.getByRole("button", { exact: true, name: "Choose" }).click();
+    await spanish.click();
+    const undo = page.getByRole("button", { exact: true, name: "Undo" });
+
+    const notice = page.getByRole("region", { name: "Exam choice" });
+
+    await expect(undo).toHaveCount(1);
+    await expect(notice).toBeFocused();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await page.route("**/today", (route) => route.abort(), { times: 1 });
+    await undo.click();
+
+    await expect(page.getByText("That didn't save. Try again.")).toBeVisible();
+
+    await expect(
+      page.getByText(`${SPANISH} is in your plan.`).filter({ visible: true }),
+    ).toBeVisible();
+
+    await page.setViewportSize({ height: 900, width: 1440 });
+    await undo.click();
+
+    await expect(spanish).toBeVisible();
+    await expect(notice).toBeFocused();
+    await expect.poll(() => loadPicks(user.goalId)).toStrictEqual([]);
+  });
 });

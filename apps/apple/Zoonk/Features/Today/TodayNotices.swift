@@ -15,7 +15,7 @@ struct TodaySourceChangeSection: View {
         }
       } else {
         SuggestionLine {
-          SuggestionMark(kind: .symbol("doc.badge.clock"))
+          SuggestionMark(kind: .symbol("clock.arrow.circlepath"))
         } summary: {
           Text(message)
             .typeWeight(.medium)
@@ -43,13 +43,14 @@ struct TodayExamChoiceSection: View {
   var body: some View {
     if let editor, case .applied(let change, let sentence) = editor.latest {
       Section {
-        SuggestionResult(text: sentence)
-
-        if change.canUndo {
-          BusyButton(isBusy: editor.isSaving, icon: .undo) {
-            editor.run { await editor.undo() }
-          } label: {
-            Text("Undo", tableName: "Today", comment: "Undoes a plan change the learner applied")
+        TodayAnswer(text: sentence, mark: "signpost.right") {
+          if change.canUndo {
+            BusyButton(isBusy: editor.isSaving, icon: .undo) {
+              editor.run { await editor.undo() }
+            } label: {
+              Text("Undo", tableName: "Today", comment: "Undoes a plan change the learner applied")
+            }
+            .buttonStyle(.outline)
           }
         }
 
@@ -111,8 +112,11 @@ struct TodayExamChoiceSection: View {
     let editor = editor ?? PlanEditor(goalId: goalID, store: plans)
     self.editor = editor
 
+    let result = String(
+      localized: "\(subjects.formatted(.list(type: .and))) is in your plan.", table: "Today",
+      comment: "After an exam choice, the subject or list of subjects the learner picked")
     editor.run {
-      if await editor.chooseExamOptions(subjects, in: group),
+      if await editor.chooseExamOptions(subjects, in: group, sentence: result),
         case .applied(_, let sentence) = editor.latest
       {
         announcePolitely(sentence)
@@ -120,6 +124,81 @@ struct TodayExamChoiceSection: View {
     }
   }
 
+}
+
+private struct TodayPrompt<Summary: View, Details: View, Actions: View>: View {
+  @Environment(\.isPaneSplit) private var isBeside
+  @Binding var isOpen: Bool
+  let mark: String
+  var label: Text?
+  var failed = false
+  var fitsContent = true
+  @ViewBuilder let summary: Summary
+  @ViewBuilder let details: (_ inSheet: Bool) -> Details
+  @ViewBuilder let actions: Actions
+
+  var body: some View {
+    Section {
+      if isBeside {
+        TodaySuggestionCard {
+          details(false)
+          ButtonRow(wraps: true) { actions }
+          if failed { SuggestionSaveError() }
+        }
+        .controlSize(.small)
+      } else {
+        SuggestionLine {
+          SuggestionMark(kind: .symbol(mark))
+        } summary: {
+          summary
+        } action: {
+          SuggestionViewButton(label: label) { isOpen = true }
+        }
+        .listRowSeparator(.hidden)
+      }
+    }
+    .sheet(isPresented: $isOpen) {
+      SuggestionSheet {
+        SuggestionSheetBody(
+          note: failed ? BarNote(SuggestionSaveError.message) : nil, fitsContent: fitsContent
+        ) {
+          details(true)
+        } actions: {
+          actions
+        }
+      }
+      .zoonkSheet()
+    }
+  }
+}
+
+private struct TodayAnswer<Action: View>: View {
+  @Environment(\.isPaneSplit) private var isBeside
+  let text: String
+  let mark: String
+  @ViewBuilder let action: Action
+
+  var body: some View {
+    Group {
+      if isBeside {
+        TodaySuggestionCard {
+          SuggestionResult(text: text)
+          action
+        }
+      } else {
+        SuggestionLine {
+          SuggestionMark(kind: .symbol(mark))
+        } summary: {
+          SuggestionResult(text: text)
+            .lineLimit(nil)
+        } action: {
+          action
+        }
+        .listRowSeparator(.hidden)
+      }
+    }
+    .controlSize(.small)
+  }
 }
 
 /// What the learner answered the upload request with, kept by Today while they stay, with what
@@ -141,14 +220,14 @@ struct TodayUploadRequestSection: View {
   @Environment(SettingsStore.self) private var settings
   @Environment(\.scenePhase) private var scenePhase
 
+  @State private var isOpen = false
+
   let request: TodayView.UploadRequest
   /// Answered here, it thanks the learner while they stay and it's being read, whatever Today
   /// reads since.
   let answer: AnsweredUpload?
   /// Today's, with room for one piece: typed words, or one file, photo, link or long paste.
   let composer: MaterialComposer
-  /// Beside Today's own filled action in its bar, the card's send gives way to it.
-  let besideMainAction: Bool
   /// Today's, ended as its visit ends; true once Not now saved.
   let dismissal: VisitRequest<Bool>
   let onAnswered: (AttachedSource) -> Void
@@ -174,33 +253,34 @@ struct TodayUploadRequestSection: View {
 
   var body: some View {
     if dismissal.outcome != true {
-      Section {
-        // Main's suggestion panel: its words, what went wrong with the last upload, then the ways
-        // to answer it, all on one edge.
-        TodaySuggestionCard {
-          VStack(alignment: .leading, spacing: 4) {
-            SuggestionHeader(Text(title))
-            if !atUploadsLimit {
-              SuggestionDescription(Text(description))
-            }
-
-            // A newer upload's failure takes its place.
-            if !answered, composer.failure == nil, let unreadableTitle {
-              let line = LocalizedStringResource.unreadableMaterial(title: unreadableTitle)
-
-              SuggestionDescription(Text(line), color: .destructiveText)
-                .announcesAlert(String(localized: line))
-            }
+      Group {
+        if answered {
+          Section {
+            TodayAnswer(text: thanks, mark: "doc.text.magnifyingglass") { EmptyView() }
           }
-          .announcesStatus(answered ? thanks : nil)
-
-          if answered {
-            SuggestionResult(text: thanks)
-          } else {
-            actions
+        } else {
+          TodayPrompt(
+            isOpen: $isOpen, mark: "doc.text.magnifyingglass",
+            label: Text("Upload", tableName: "Today", comment: "Opens the document request"),
+            failed: dismissal.outcome == false, fitsContent: false
+          ) {
+            if let unreadableTitle {
+              Text(LocalizedStringResource.unreadableMaterial(title: unreadableTitle))
+                .lineLimit(nil)
+            } else {
+              Text(title)
+            }
+          } details: { inSheet in
+            form(inSheet: inSheet)
+          } actions: {
+            notNow
           }
         }
       }
+      .onChange(of: answered) {
+        if answered { isOpen = false }
+      }
+      .announcesStatus(answered ? thanks : nil)
       // Read only: an answered upload is followed while it's read, to ask again if it can't be,
       // and checked again as soon as the learner comes back to it.
       .task(id: scenePhase == .active ? answer : nil) {
@@ -211,9 +291,18 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  /// The composer whose words or one piece are the answer, sent by the card's own action at its
-  /// end, then what adding it said and Not now.
-  @ViewBuilder private var actions: some View {
+  @ViewBuilder private func form(inSheet: Bool) -> some View {
+    SuggestionHeader(Text(title))
+    if !atUploadsLimit {
+      SuggestionDescription(Text(description))
+    }
+
+    if composer.failure == nil, let unreadableTitle {
+      let line = LocalizedStringResource.unreadableMaterial(title: unreadableTitle)
+      SuggestionDescription(Text(line), color: .destructiveText)
+        .announcesAlert(String(localized: line))
+    }
+
     let words = Binding {
       composer.words
     } set: {
@@ -222,45 +311,37 @@ struct TodayUploadRequestSection: View {
 
     MaterialBox(
       words: words, composer: composer, language: request.language,
-      // Its words are the material itself, so they take as much as a pasted text does.
-      label: Text(action), limit: PastedMaterial.maxTextLength, style: .body, returnKey: .send,
-      onSubmit: send
+      label: Text("Your material", tableName: "Onboarding", comment: "The learner's material"),
+      limit: PastedMaterial.maxTextLength, style: inSheet ? .sheetText : .meta,
+      returnKey: .send, uploadLabel: Text(action), isReadOnly: composer.isSending, onSubmit: send
     ) {
       BusyButton(isBusy: composer.isSending, action: send) {
-        Text(action)
+        Text("Send", tableName: "Tutor")
       }
-      .buttonStyle(besideMainAction ? .outline : .mainAction)
-      .controlSize(.small)
+      .mainActionUnlessBarHoldsOne()
       .disabled(!canSend)
     }
+    .disabled(dismissal.isRunning)
 
     MaterialBoxNotes(composer: composer)
+  }
 
-    ButtonRow(wraps: true) {
-      BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
-        Text("Not now", tableName: "Today", comment: "Dismisses the ask for a document")
-      }
-      .buttonStyle(.outline)
+  private var notNow: some View {
+    BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
+      Text("Not now", tableName: "Today", comment: "Dismisses the ask for a document")
     }
-    .controlSize(.small)
-
-    if dismissal.outcome == false {
-      FailureLine(
-        message: LocalizedStringResource(
-          "That didn't save. Try again.", table: "Today",
-          comment: "A change couldn't be saved")
-      )
-      .typeStyle(.note)
-    }
+    .buttonStyle(.outline)
+    .disabled(composer.isSending)
   }
 
   private var canSend: Bool {
-    !composer.items.isEmpty || !composer.words.trimmingCharacters(in: .whitespaces).isEmpty
+    !composer.items.isEmpty
+      || !composer.words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
 
   /// The words or the one piece answer the ask once added.
   private func send() {
-    guard canSend else {
+    guard !dismissal.isRunning, canSend else {
       return
     }
 
@@ -356,7 +437,7 @@ struct TodayUploadRequestSection: View {
         comment: "Research found no official source for the goal")
     case (.unverified, _):
       String(
-        localized: "We couldn't confirm the exam's details", table: "Today",
+        localized: "We couldn't confirm your exam's details", table: "Today",
         comment: "What research found didn't match the exam")
     case (.noOfficialSource, _):
       isNotice
@@ -392,10 +473,6 @@ struct TodayUploadRequestSection: View {
   }
 
   private var action: String {
-    if atUploadsLimit {
-      return String(localized: "Send", table: "Tutor")
-    }
-
     if request.reason == .classMaterial {
       return String(
         localized: "Upload your material", table: "Today",
@@ -440,59 +517,40 @@ struct TodayFocusTestSection: View {
     let shown = offer ?? (dismissal.isRunning ? kept : nil)
 
     if dismissed || shown != nil {
-      Section {
+      Group {
         if dismissed {
-          SuggestionLine {
-            StatusMark(status: .done)
-          } summary: {
-            SuggestionResult(text: String(localized: Self.noted))
-          } action: {
-            EmptyView()
+          Section {
+            TodayAnswer(text: String(localized: Self.noted), mark: "scope") { EmptyView() }
           }
-          .listRowSeparator(.hidden)
         } else if let shown {
-          SuggestionLine {
-            SuggestionMark(kind: .symbol("scope"))
-          } summary: {
+          TodayPrompt(isOpen: $isOpen, mark: "scope", failed: dismissal.outcome == false) {
             Text(
               "The Focus test shows what to study most.", tableName: "Today",
               comment: "Today's suggestion of the Focus test, in one line")
-          } action: {
-            SuggestionOpen(
-              isOpen: $isOpen,
-              note: dismissal.outcome == false ? BarNote(SuggestionSaveError.message) : nil
-            ) {
-              details(shown)
-            } actions: {
-              BusyButton(isBusy: dismissal.isRunning) {
-                dismiss()
-              } label: {
-                Text(FocusTestCopy.notNow)
-              }
-              .buttonStyle(.outline)
-              .disabled(dismissal.isRunning)
-
+          } details: { _ in
+            details(shown)
+          } actions: {
+            SuggestionActions {
               Button {
                 isOpen = false
                 router.open(.focusTest(goalId: goalID, startsTest: true))
               } label: {
                 Text(FocusTestCopy.start)
               }
-              .buttonStyle(.mainAction)
+              .mainActionUnlessBarHoldsOne()
               .disabled(dismissal.isRunning)
+            } other: {
+              BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
+                Text(FocusTestCopy.notNow)
+              }
+              .buttonStyle(.outline)
             }
           }
-          .listRowSeparator(.hidden)
         }
       }
       .announcesStatus(dismissed ? String(localized: Self.noted) : nil)
       .onAppear { kept = offer ?? kept }
       .onChange(of: offer) { kept = offer ?? kept }
-      .onChange(of: isOpen) {
-        if !isOpen && dismissal.outcome == false {
-          dismissal.outcome = nil
-        }
-      }
     }
   }
 
@@ -531,8 +589,6 @@ struct TodayFocusTestSection: View {
     } then: { dismissed in
       if dismissed == true {
         isOpen = false
-      } else if !isOpen {
-        dismissal.outcome = nil
       }
     }
   }
@@ -550,26 +606,18 @@ struct TodayExamMomentSection: View {
 
   var body: some View {
     if let words = moment.words {
-      Section {
-        SuggestionLine {
-          SuggestionMark(kind: .symbol(moment.icon))
-        } summary: {
-          Text(words.title)
-        } action: {
-          // Its opener says what the card leads to, the words of the sheet's main action.
-          SuggestionOpen(isOpen: $isOpen, label: openLabel) {
-            details(words)
-          } actions: {
-            Button {
-              isOpen = false
-              router.open(.exam())
-            } label: {
-              openLabel
-            }
-            .buttonStyle(.mainAction)
-          }
+      TodayPrompt(isOpen: $isOpen, mark: moment.icon, label: openLabel) {
+        Text(words.title)
+      } details: { _ in
+        details(words)
+      } actions: {
+        Button {
+          isOpen = false
+          router.open(.exam())
+        } label: {
+          openLabel
         }
-        .listRowSeparator(.hidden)
+        .mainActionUnlessBarHoldsOne()
       }
     }
   }

@@ -127,6 +127,7 @@ fun AttachButton(
     enabled: Boolean = true,
     onSignUp: (() -> Unit)? = null,
     openAtStart: Boolean = false,
+    trigger: (@Composable (open: () -> Unit) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val resolver = context.contentResolver
@@ -157,7 +158,8 @@ fun AttachButton(
     val hasCamera = remember(context) { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
 
     Box(modifier) {
-        PaperclipButton(onClick = { onSignUp?.invoke() ?: run { open = true } }, enabled = enabled)
+        val show = { onSignUp?.invoke() ?: run { open = true } }
+        if (trigger == null) PaperclipButton(onClick = show, enabled = enabled) else trigger(show)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (hasCamera) {
                 AttachItem(R.string.onboarding_attach_take_photo, R.drawable.ic_photo_camera) {

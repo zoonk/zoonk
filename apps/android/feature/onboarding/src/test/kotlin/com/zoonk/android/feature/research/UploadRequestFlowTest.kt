@@ -86,7 +86,7 @@ class UploadRequestFlowTest {
     /** The words in the ask's box are the material: typed, then sent with the ask's own action. */
     private fun sendWords(text: String) {
         rule.onNode(hasSetTextAction()).performTextInput(text)
-        rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()
+        rule.onNodeWithText(appString(R.string.conversation_send)).performClick()
         rule.waitForIdle()
     }
 
@@ -147,7 +147,7 @@ class UploadRequestFlowTest {
         rule.onNode(hasSetTextAction()).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
         rule.onNode(hasSetTextAction()).performTextInput("Notes before the paste: ")
         rule.onNode(hasSetTextAction()).performTextInput(pasted)
-        rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()
+        rule.onNodeWithText(appString(R.string.conversation_send)).performClick()
         rule.waitForIdle()
 
         val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value.text
@@ -164,7 +164,7 @@ class UploadRequestFlowTest {
 
         assert(notes.length > 2000)
         rule.onNode(hasSetTextAction()).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(notes)))
-        rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()
+        rule.onNodeWithText(appString(R.string.conversation_send)).performClick()
         rule.waitForIdle()
 
         val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value.text

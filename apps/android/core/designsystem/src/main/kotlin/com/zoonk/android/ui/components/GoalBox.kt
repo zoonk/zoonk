@@ -121,7 +121,7 @@ private class PasteAsMaterial(
  * example, as the catalog's is. [hiddenLabel] makes it main's buddy box: no visible "I want to" (TalkBack reads
  * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
  * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it. [wordsStyle] sets a
- * box inside a card at the card's text size, and [submitOutlined] gives its send way to a page's own main action.
+ * box inside a card at the card's text size, and [action] replaces its send with the card’s own control.
  * [maxLength] caps the words: a goal's by default, more where the words are the material themselves. [label] and
  * [submitLabel] make it another tool's box, as the mind map maker's "A mind map of" and Make my map.
  */
@@ -146,7 +146,7 @@ fun GoalBox(
     showsWords: Boolean = true,
     buttonBeside: Boolean = hiddenLabel != null,
     wordsStyle: TextStyle? = null,
-    submitOutlined: Boolean = false,
+    action: (@Composable (submit: () -> Unit) -> Unit)? = null,
     maxLength: Int = MAX_GOAL_LENGTH,
     label: String? = null,
     maxLines: Int = 8,
@@ -224,13 +224,15 @@ fun GoalBox(
                 val submitButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                     // As main's, it's pressable at rest: with nothing typed, pressing it puts the cursor in the words.
                     val text: @Composable RowScope.() -> Unit = { Text(submitLabel ?: stringResource(R.string.goal_box_submit)) }
-                    if (submitOutlined) {
-                        OutlinedButton(submit, buttonModifier, busy = isSubmitting, size = ButtonSize.Large, content = text)
-                    } else {
-                        Button(submit, buttonModifier, busy = isSubmitting, size = ButtonSize.Large, content = text)
+                    Button(submit, buttonModifier, busy = isSubmitting, size = ButtonSize.Large, content = text)
+                }
+                val inPanel: @Composable () -> Unit = {
+                    if (action != null) {
+                        action(submit)
+                    } else if (pinSubmit == null) {
+                        submitButton(Modifier)
                     }
                 }
-                val inPanel: @Composable () -> Unit = { if (pinSubmit == null) submitButton(Modifier) }
                 pinSubmit?.invoke { submitButton(Modifier.fillMaxWidth()) }
 
                 if (!buttonBeside) {

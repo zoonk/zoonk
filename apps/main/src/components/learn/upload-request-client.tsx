@@ -78,47 +78,47 @@ export function UploadRequestClient({
         )}
       </SuggestionLine>
 
-      <SuggestionContent>
-        {answered ? (
+      {answered ? (
+        <SuggestionContent statement>
           <SuggestionResult>
             {t("Thanks. We're reading it now, and your plan will update in a few minutes.")}
           </SuggestionResult>
-        ) : (
-          <UploadRequestCard
-            actions={{
-              answer: async (source) => {
-                const outcome = await answerUploadRequest({ goalId, sourceIds: [source.id] });
+        </SuggestionContent>
+      ) : (
+        <UploadRequestCard
+          actions={{
+            answer: async (source) => {
+              const outcome = await answerUploadRequest({ goalId, sourceIds: [source.id] });
 
-                // The API leaves the page alone, so the page reads itself again to keep the ask answered.
-                if (outcome === "answered") {
-                  onAnswered(source);
-                  router.refresh();
-                }
+              // The API leaves the page alone, so the page reads itself again to keep the ask answered.
+              if (outcome === "answered") {
+                onAnswered(source);
+                router.refresh();
+              }
 
-                return outcome;
-              },
-              // Not linked to the goal until it answers the ask: a removed chip leaves nothing.
-              attach: {
-                file: attachGoalFile,
-                link: attachGoalLink,
-                readStatus: readUploadStatus,
-                text: attachGoalText,
-              },
-              dismiss: async () => {
-                const dismissed = await dismissUploadRequestAction(goalId);
+              return outcome;
+            },
+            // Not linked to the goal until it answers the ask: a removed chip leaves nothing.
+            attach: {
+              file: attachGoalFile,
+              link: attachGoalLink,
+              readStatus: readUploadStatus,
+              text: attachGoalText,
+            },
+            dismiss: async () => {
+              const dismissed = await dismissUploadRequestAction(goalId);
 
-                if (dismissed) {
-                  onDismissed();
-                }
+              if (dismissed) {
+                onDismissed();
+              }
 
-                return dismissed;
-              },
-            }}
-            language={request.language}
-            request={request}
-          />
-        )}
-      </SuggestionContent>
+              return dismissed;
+            },
+          }}
+          language={request.language}
+          request={request}
+        />
+      )}
     </Suggestion>
   );
 }

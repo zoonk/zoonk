@@ -15,7 +15,7 @@
   "research_source_action": "faf282a1c5cd7871a26fa66af0192cefb7ff764ee114707e09b17c5fb8066404",
   "research_source_body": "6f0cf201d04aacae6338e5e52e6a4050658c3954384fef03b31e9e668144c0d7",
   "research_source_title": "c90c409535638ed555f632b03e912952794e4baf454d4b4bf5bfcb7de494ef9b",
-  "research_unverified_title": "ffaeb2eeab20a26ef919f532a8507e9b3adda56b3d3f05e06bbc85266f9cf3f9",
+  "research_unverified_title": "b1db1e12e29b131c89be0438cca5b590970473a89db53023f23f637bd6b24e0e",
   "research_upload_label": "b35df3052490ce78d1ace6f63c8b735afee5a65726e597f8cf27ee74cee6065e",
   "research_upload_open": "a0d785463f8e0ac2ab58ca337e30cfaac11c26f30cec7be2112f8305af2b9527",
   "research_upload_placeholder": "730ebc71d23cec510b0b5b1cf828a6dabc8370674548201304c8a9f9ee648641",
@@ -44,7 +44,7 @@
     <string name="research_guide_title">Resmî kılavuzu bulamadık</string>
     <string name="research_guide_body">Planının gerçek sınava uygun olması için resmî kılavuzu yükle.</string>
     <string name="research_guide_action">Resmî kılavuzu yükle</string>
-    <string name="research_unverified_title">Sınavın ayrıntılarını doğrulayamadık</string>
+    <string name="research_unverified_title">Sınavının ayrıntılarını doğrulayamadık</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Neler değişti</string>
 </resources>
