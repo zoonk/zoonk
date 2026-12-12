@@ -113,8 +113,11 @@ struct PlanLinkScreen: View {
             comment: "Chip over a study plan someone shared with the learner")),
         supporting: describes ? outline.subject?.description.map { Text($0) } : nil)
 
-      PlanLinkReadout(
-        lessons: outline.lessons, phases: outline.phases.map(\.lessons))
+      if outline.estimatedMinutes != 0 {
+        PlanLinkReadout(
+          estimatedMinutes: outline.estimatedMinutes, lessons: outline.lessons,
+          phases: outline.phases.map(\.lessons))
+      }
     }
   }
 
@@ -233,7 +236,7 @@ struct PlanLinkScreen: View {
     Section {
       ForEach(Array(outline.phases.enumerated()), id: \.offset) { index, phase in
         IconLabeledContent {
-          if phase.lessons > 0 {
+          if outline.estimatedMinutes == nil, phase.lessons > 0 {
             Text(verbatim: planLessonCount(phase.lessons))
               .monospacedDigit()
           }
@@ -293,9 +296,8 @@ struct PlanLinkScreen: View {
 
 private struct MakeRoomFailure: Error {}
 
-/// Main's `PlanReadout`: how many lessons the plan holds and its phases, drawn as figures over a
-/// meter with a part per phase, as wide as its lessons.
 private struct PlanLinkReadout: View {
+  let estimatedMinutes: Int?
   let lessons: Int
   let phases: [Int]
 
@@ -330,12 +332,17 @@ private struct PlanLinkReadout: View {
       ))
   }
 
-  private var count: FigureLine {
-    FigureLine(
-      AttributedString(
-        localized: "**\(phases.count)** phases", table: "PlanLink",
-        comment: "How many phases a shared plan has, its number drawn large"),
-      figure: .readout)
+  @ViewBuilder
+  private var count: some View {
+    if let estimatedMinutes {
+      BigQuantity(catalogDurationText(minutes: estimatedMinutes))
+    } else {
+      FigureLine(
+        AttributedString(
+          localized: "**\(phases.count)** phases", table: "PlanLink",
+          comment: "How many phases a shared plan has, its number drawn large"),
+        figure: .readout)
+    }
   }
 }
 

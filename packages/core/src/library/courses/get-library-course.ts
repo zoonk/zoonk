@@ -106,6 +106,9 @@ async function toLibraryOutline(course: CachedCourse, visibleRows: VisibleRows) 
     visibleRows,
   );
 
+  const chapters = levels.flatMap((band) => band.chapters);
+  const lessons = chapters.flatMap((chapter) => chapter.lessons);
+
   return {
     ...details,
     contentCountry: toContentCountryView({
@@ -116,6 +119,11 @@ async function toLibraryOutline(course: CachedCourse, visibleRows: VisibleRows) 
       source: "default",
     }),
     levels,
+    stats: {
+      chapterCount: chapters.length,
+      estimatedMinutes: lessons.reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0),
+      lessonCount: lessons.length,
+    },
   };
 }
 
@@ -130,7 +138,12 @@ export async function getLibraryCourse({ courseId }: { courseId: string }) {
     return null;
   }
 
-  return toLibraryOutline(course, filterVisibleLibraryRows);
+  return toLibraryOutline(
+    course,
+    course.isPublished && course.visibility === "public"
+      ? filterPublicLibraryRows
+      : filterVisibleLibraryRows,
+  );
 }
 
 /**

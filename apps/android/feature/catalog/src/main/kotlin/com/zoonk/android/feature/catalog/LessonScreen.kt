@@ -49,6 +49,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -269,7 +270,7 @@ private fun LessonMore(
                 title = stringResource(R.string.catalog_chapter_heading, formatNumber(place.number.toDouble(), locale), chapter.title),
                 aside =
                     pluralStringResource(R.plurals.catalog_plan_lessons, chapter.lessons.size, chapter.lessons.size) + FACT_SEPARATOR +
-                        formatTotalDuration(minutes.toDouble(), locale),
+                        formatTotalDuration(minutes, locale),
                 closedSummary = null,
                 openByDefault = false,
                 disclosures = disclosures,

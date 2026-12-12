@@ -1,16 +1,13 @@
 import SwiftUI
 
-/// Main's `CoursePlanWindow`: how many lessons the course has and its first ones, an example before
-/// anyone's level is known.
 struct CoursePlanSections: View {
   private static let firstLessons = 3
 
-  let chapters: [CourseChapter]
+  let detail: CourseDetail
 
   var body: some View {
-    let sorted = chapters.sorted { $0.position < $1.position }
-    let lessonCount = sorted.reduce(0) { $0 + ($1.lessonCount ?? $1.lessons.count) }
-    let first = sorted.first { !$0.lessons.isEmpty }
+    let lessonCount = detail.course.lessonCount
+    let first = detail.chapters.sorted { $0.position < $1.position }.first { !$0.lessons.isEmpty }
 
     if lessonCount > 0 {
       Section {

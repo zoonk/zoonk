@@ -84,6 +84,7 @@ import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
@@ -534,7 +535,7 @@ private fun CourseMeta(
                     R.plurals.catalog_course_meta,
                     course.lessonCount.toInt(),
                     course.lessonCount.toInt(),
-                    formatTotalDuration(course.estimatedMinutes.toDouble(), locale),
+                    formatTotalDuration(course.estimatedMinutes, locale),
                 ),
                 color = muted,
                 style = MaterialTheme.zoonkType.data,

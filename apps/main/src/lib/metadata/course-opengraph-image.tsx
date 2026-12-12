@@ -1,7 +1,6 @@
 import "server-only";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
 import { getCategoryNames } from "@/lib/categories/category";
-import { getLibraryOutlineStats } from "@/lib/public/library-outline";
 import { getCourse } from "@zoonk/core/courses/get-course-by-slug";
 import { getPublicLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
@@ -46,7 +45,7 @@ async function getFacts({ course, locale }: { course: Course; locale: string }) 
     getPublicLibraryCourse({ courseId: course.id }),
   ]);
 
-  const stats = outline ? getLibraryOutlineStats(outline) : null;
+  const stats = outline?.stats;
 
   if (!stats || stats.chapterCount === 0) {
     return null;

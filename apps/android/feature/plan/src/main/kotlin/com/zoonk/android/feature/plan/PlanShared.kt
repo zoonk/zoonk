@@ -27,17 +27,20 @@ import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.listRowWordsStart
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.api.models.PathPhase
 import com.zoonk.api.models.PlanLinkOutline
 import com.zoonk.api.models.PlanLinkOutlinePhasesInner
 
-/** How many lessons a shared plan holds and its phases, drawn: the figures over a meter with a part per phase, sized by its lessons. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SharedPlanReadout(
     outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
+    if (outline.estimatedMinutes == 0L) return
+
     val lessons = outline.lessons.toInt()
     val count = outline.phases.size
 
@@ -49,7 +52,11 @@ fun SharedPlanReadout(
             itemVerticalAlignment = Alignment.Bottom,
         ) {
             Readout(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons), style = MaterialTheme.typography.displayMedium)
-            Readout(pluralStringResource(R.plurals.planlink_phases, count, count), style = MaterialTheme.typography.headlineMedium)
+            val duration = outline.estimatedMinutes?.let { formatTotalDuration(it, currentLocale()) }
+            Readout(
+                duration ?: pluralStringResource(R.plurals.planlink_phases, count, count),
+                style = MaterialTheme.typography.headlineMedium,
+            )
         }
         MeterParts(
             outline.phases.map { MeterPart(MeterPart.Fill.Track, weight = it.lessons.coerceAtLeast(1).toFloat()) },
@@ -61,9 +68,10 @@ fun SharedPlanReadout(
 /** Main's `SharedPlanPath`: a shared plan's phases on the rail, each one's milestone behind its chevron. Nobody has walked it yet. */
 @Composable
 fun SharedPlanPath(
-    phases: List<PlanLinkOutlinePhasesInner>,
+    outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
+    val phases = outline.phases
     val alignChevron = phases.any { it.milestone != null }
 
     Column(modifier) {
@@ -74,7 +82,7 @@ fun SharedPlanPath(
                     phases.lastIndex -> RailEdge.End
                     else -> null
                 }
-            SharedPhaseRow(index, phase, edge, alignChevron)
+            SharedPhaseRow(index, phase, edge, alignChevron, showLessonCounts = outline.estimatedMinutes == null)
         }
     }
 }
@@ -85,6 +93,7 @@ private fun SharedPhaseRow(
     phase: PlanLinkOutlinePhasesInner,
     edge: RailEdge?,
     alignChevron: Boolean,
+    showLessonCounts: Boolean,
 ) {
     val lessons = phase.lessons.toInt()
     val name = phase.name.ifEmpty { phaseKindName(PathPhase.Kind.LEARN, index + 1) }
@@ -98,7 +107,7 @@ private fun SharedPhaseRow(
         onClick = milestone?.let { { open = !open } },
         expanded = if (milestone != null) open else null,
         leading = { PhaseNode(PhaseProgress.NotStarted) },
-        meta = { Text(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons)) },
+        meta = if (showLessonCounts) ({ Text(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons)) }) else null,
         // Main's PathRowBody gives its titles 9rem. Scale the base size before multiplying because Android scales text nonlinearly.
         headlineBasis = with(LocalDensity.current) { 16.sp.toDp() * 9 },
     )

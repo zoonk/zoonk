@@ -27,11 +27,13 @@ function SharedPhaseRow({
   edge,
   index,
   phase,
+  showLessonCounts,
 }: {
   alignChevron: boolean;
   edge?: "end" | "start";
   index: number;
   phase: SharedPhase;
+  showLessonCounts: boolean;
 }) {
   const phaseName = usePhaseName();
   const lessonCount = useLessonCount();
@@ -44,9 +46,11 @@ function SharedPhaseRow({
       </span>
       <PathRowBody
         value={
-          <span className="text-muted-foreground font-mono tabular-nums">
-            {lessonCount(phase.lessons)}
-          </span>
+          showLessonCounts && (
+            <span className="text-muted-foreground font-mono tabular-nums">
+              {lessonCount(phase.lessons)}
+            </span>
+          )
         }
       >
         <span className="font-semibold tracking-[-0.01em]">
@@ -99,7 +103,13 @@ function getEdge(index: number, lastIndex: number): "end" | "start" | undefined 
 }
 
 /** A shared plan's phases on the rail, each one's milestone behind its chevron. Nobody has walked it yet. */
-export function SharedPlanPath({ phases }: { phases: readonly SharedPhase[] }) {
+export function SharedPlanPath({
+  phases,
+  showLessonCounts,
+}: {
+  phases: readonly SharedPhase[];
+  showLessonCounts: boolean;
+}) {
   const t = useExtracted();
   const alignChevron = phases.some((phase) => phase.milestone);
   const lastIndex = phases.length - 1;
@@ -114,6 +124,7 @@ export function SharedPlanPath({ phases }: { phases: readonly SharedPhase[] }) {
           // oxlint-disable-next-line react/no-array-index-key -- A shared plan's phases are fixed; their order is their identity.
           key={index}
           phase={phase}
+          showLessonCounts={showLessonCounts}
         />
       ))}
     </ol>

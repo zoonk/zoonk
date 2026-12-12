@@ -38,13 +38,12 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CourseChapterArea
-import com.zoonk.api.models.CoursePlanExample
-import com.zoonk.api.models.CourseResourceLevelsInner
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 
@@ -55,21 +54,20 @@ internal fun CourseChapter.Level.label(audience: String? = null): String? = cour
 @Composable
 internal fun CourseOutline(
     navigator: AppNavigator,
-    courseId: String,
-    chapters: List<CourseChapter>,
-    plan: CoursePlanExample?,
+    detail: CourseDetail,
     lead: String?,
     openLevel: CourseChapter.Level?,
-    levels: List<CourseResourceLevelsInner>,
     goal: LearnerSummaryGoal?,
     disclosures: Disclosures,
     modifier: Modifier = Modifier,
-    audience: String? = null,
 ) {
-    val lessonCount = chapters.sumOf { it.lessons.size }
+    val course = detail.course
+    val courseId = course.id.toString()
+    val chapters = detail.chapters
+    val lessonCount = course.lessonCount.toInt()
     val hereChapter = goal?.courseChapterId?.toString()
     val hereLevel = goal?.takeIf { it.courseChapterId == null }?.courseLevel?.value
-    val areas = plan?.chapterAreas
+    val areas = course.examplePlan?.chapterAreas
 
     val facts =
         if (chapters.isEmpty()) {
@@ -78,6 +76,7 @@ internal fun CourseOutline(
             listOfNotNull(
                 pluralStringResource(R.plurals.catalog_chapters, chapters.size, chapters.size),
                 pluralStringResource(R.plurals.catalog_plan_lessons, lessonCount, lessonCount).takeIf { lessonCount > 0 },
+                formatTotalDuration(course.estimatedMinutes, currentLocale()).takeIf { lessonCount > 0 },
             ).factsLine()
         }
 
@@ -108,10 +107,10 @@ internal fun CourseOutline(
 
             else -> {
                 val written = chapters.groupBy { it.level }
-                val covered = levels.map { it.level.value }.toSet()
+                val covered = course.levels.map { it.level.value }.toSet()
 
                 CourseChapter.Level.entries.filter { it in written || it.value in covered }.forEach { level ->
-                    val label = level.label(audience) ?: return@forEach
+                    val label = level.label(course.audience?.value) ?: return@forEach
                     val levelChapters = written[level].orEmpty()
                     val here: (@Composable () -> Unit)? = if (level.value == hereLevel) ({ HereMark() }) else null
 

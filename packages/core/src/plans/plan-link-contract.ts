@@ -15,6 +15,7 @@ export const pathLinkStartInputSchema = goalCreateInputSchema
 export type PathLinkStartInput = z.infer<typeof pathLinkStartInputSchema>;
 
 export type PathLinkOutline = {
+  estimatedMinutes: number | null;
   subject: { description: string | null; title: string } | null;
   goalKind: GoalKind;
   language: string;

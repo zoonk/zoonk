@@ -73,8 +73,25 @@ export const courseAudienceSchema = z
   .nullable()
   .meta({ description: "The course's intended audience. Null means a general audience." });
 
+export const courseSizeFields = {
+  estimatedMinutes: z
+    .int()
+    .nonnegative()
+    .meta({
+      description:
+        "The estimated minutes of every lesson in the course's outline added up, as its page states its length",
+    }),
+  lessonCount: z
+    .int()
+    .nonnegative()
+    .meta({
+      description: "Lessons in the course's outline; 0 while its lessons aren't written yet",
+    }),
+};
+
 export const courseResourceSchema = z
   .object({
+    ...courseSizeFields,
     audience: courseAudienceSchema,
     categories: z
       .array(z.enum(COURSE_CATEGORIES))

@@ -128,6 +128,8 @@ final class CatalogPageShots: XCTestCase {
 
     return Course(
       categories: fixture.categories, description: fixture.description, editions: [],
+      estimatedMinutes: ShotsCatalog.lessons.reduce(0) { $0 + $1.estimatedMinutes },
+      lessonCount: ShotsCatalog.lessons.count,
       examplePlan: CoursePlanExample(chapterAreas: nil),
       generationStatus: .completed, id: fixture.id, imageURL: nil,
       landingPage: fixture.landingPage, language: "en", languageFlag: nil,
@@ -149,7 +151,12 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
     CourseCatalogPage(courses: Self.healthCourses, hasMore: false, nextCursor: nil)
   }
 
-  func getCourse(id: String) async throws -> Course { course }
+  func getCourse(id: String) async throws -> Course {
+    var result = course
+    result.lessonCount = chapters.flatMap(\.lessons).count
+    result.estimatedMinutes += (result.lessonCount - course.lessonCount) * 4
+    return result
+  }
 
   func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter { Self.chapter }
 

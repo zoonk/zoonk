@@ -74,6 +74,8 @@ struct Course: Codable, Equatable, Identifiable, Sendable {
   var supportsEditions: Bool? = nil
   /// The course's published editions in every language, itself included.
   let editions: [CourseEdition]
+  var estimatedMinutes: Int
+  var lessonCount: Int
   /// The page's example plan; nil for a learner's private course.
   let examplePlan: CoursePlanExample?
   /// An exam's course: its page gets the learner ready for that exam.

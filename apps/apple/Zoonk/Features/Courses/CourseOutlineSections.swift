@@ -154,19 +154,19 @@ struct CourseOutlineSections: View {
       return nil
     }
 
-    let lessons = chapters.flatMap(\.lessons)
+    let lessonCount = detail.course.lessonCount
     let chapterText = String(
       localized: "\(chapters.count) chapters", table: "Courses",
       locale: .appLanguage, comment: "How many chapters a course or an exam area has")
 
-    guard !lessons.isEmpty else {
+    guard lessonCount > 0 else {
       return [chapterText]
     }
 
     let lessonText = String(
-      localized: "\(lessons.count) lessons", table: "Courses",
+      localized: "\(lessonCount) lessons", table: "Courses",
       locale: .appLanguage, comment: "How many lessons a course has, before how long it takes")
-    return [chapterText, lessonText]
+    return [chapterText, lessonText, catalogDurationText(minutes: detail.course.estimatedMinutes)]
   }
 }
 
