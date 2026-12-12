@@ -206,7 +206,18 @@ export function nameOptionAreas({
     return (matching.length === 1 ? matching[0] : undefined) ?? subject?.shortName ?? name;
   };
 
-  return options.map((option) => ({ ...option, areas: option.areas.map((name) => nameOf(name)) }));
+  return options.map((option) => {
+    const areas = option.areas.map((name) => nameOf(name));
+
+    const sharedTitle = option.sections?.some(
+      ({ kind, name }) =>
+        kind === "objective" &&
+        option.written.includes(name) &&
+        areas.every((area) => name.includes(area)),
+    );
+
+    return { ...option, areas: sharedTitle ? [] : areas };
+  });
 }
 
 export function findMockOption({

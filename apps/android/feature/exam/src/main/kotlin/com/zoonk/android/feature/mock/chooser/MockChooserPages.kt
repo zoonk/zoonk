@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -59,12 +58,13 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.PageHeader
+import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
@@ -94,12 +94,7 @@ internal fun PracticeChooser(
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     // Every mock exam is the real paper, so half of one isn't offered.
     val options = view.options.filterNot { it.kind == MockOption.Kind.UNKNOWN_DEFAULT_OPEN_API || it.kind == MockOption.Kind.HALF }
-    // The exam's real paper, whole, is picked as the page opens, so Start is never a dead end.
-    var picked by rememberSaveable {
-        mutableStateOf(
-            (options.firstOrNull { it.kind == MockOption.Kind.FULL } ?: options.firstOrNull())?.key,
-        )
-    }
+    var picked by rememberSaveable(view.goalId) { mutableStateOf<String?>(null) }
     val option = options.firstOrNull { it.key == picked }
     val severalDays = options.count { it.kind == MockOption.Kind.FULL } > 1
     val open = view.access == MockOptions.Access.OPEN
@@ -234,19 +229,19 @@ internal fun PracticeChooser(
             },
     ) { asideBeside ->
         item(key = "hero", contentType = "hero") {
-            PageHeader(stringResource(R.string.mock_chooser_title), supporting = stringResource(R.string.mock_chooser_line))
+            PageTitleRow(stringResource(R.string.mock_chooser_bar_title))
         }
         // One pick across both lists, as on main: the subjects are a titled group of the same choice.
         item(key = "choices", contentType = "choices") {
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (subjectChoices.isNotEmpty() || tests > 1) SectionHeader(examTitle)
-                    ChoiceRows(examChoices, picked, longest, onEnter = mainAction) { picked = it }
+                    ChoiceRows(examChoices, picked, longest, onEnter = mainAction) { if (!busy) picked = it }
                 }
                 if (subjectChoices.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         SectionHeader(restTitle)
-                        ChoiceRows(subjectChoices, picked, longest, onEnter = mainAction) { picked = it }
+                        ChoiceRows(subjectChoices, picked, longest, onEnter = mainAction) { if (!busy) picked = it }
                     }
                 }
             }
@@ -341,11 +336,36 @@ internal data class RowChoice(
     val key: String,
     val label: String,
     val description: String?,
-    val questions: String,
+    val questions: String?,
     val minutes: Long,
     /** Why the choice can't be taken now, under its description. */
     val note: String? = null,
 )
+
+@Composable
+private fun mockOptionDetail(
+    option: MockOption,
+    severalDays: Boolean,
+): String? {
+    if (option.kind == MockOption.Kind.AREA) return null
+    val sections = option.sections.orEmpty()
+    val facts = mutableListOf<String>()
+    if (severalDays && (option.kind == MockOption.Kind.OBJECTIVE || option.kind == MockOption.Kind.WRITTEN)) {
+        facts += stringResource(R.string.mock_chooser_day, (option.day ?: 1).toInt())
+    }
+    facts += sections.mapNotNull { it.session }.distinct()
+    if (option.areas.isNotEmpty()) facts += formatList(option.areas, currentLocale())
+    if (option.kind != MockOption.Kind.WRITTEN) {
+        for (name in option.written) {
+            facts += name
+            val count = sections.firstOrNull { it.kind == MockOptionSectionsInner.Kind.WRITTEN && it.name == name }?.questions?.toInt()
+            if (option.questions > 0 && count != null && count > 0) {
+                facts += pluralStringResource(R.plurals.exam_questions, count, count)
+            }
+        }
+    }
+    return facts.factsLine().ifEmpty { null }
+}
 
 @Composable
 private fun practiceChoices(
@@ -355,27 +375,15 @@ private fun practiceChoices(
     refusal: MockStartOutcome?,
 ): List<RowChoice> =
     options.map { option ->
-        // An exam taken as one test reads its options as it always did; its sections say nothing new.
-        val shown = if (tests > 1) option else option.copy(sections = null)
         RowChoice(
             key = option.key,
-            label = mockOptionName(shown, severalDays, tests),
-            description = listOfNotNull(mockOptionDetail(shown, severalDays), optionSubjects(option)).joinToString(" · ").ifEmpty { null },
+            label = mockOptionName(option, severalDays, tests),
+            description = mockOptionDetail(option, severalDays),
             questions = mockOptionQuestions(option),
             minutes = option.minutes,
             note = rowLimit(option, refusal),
         )
     }
-
-/** Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name. */
-@Composable
-private fun optionSubjects(option: MockOption): String? {
-    val areas = if (option.kind == MockOption.Kind.AREA) emptyList() else option.areas
-    // The written part's own name repeats the areas, and a written option's label already says it's the essay.
-    val written = option.written.isNotEmpty() || option.kind == MockOption.Kind.WRITTEN
-    val essay = stringResource(R.string.mock_chooser_an_essay).takeIf { written && option.kind != MockOption.Kind.WRITTEN }
-    return formatList(areas + listOfNotNull(essay), currentLocale()).ifEmpty { null }
-}
 
 /** Main's `ChoiceRows`: one pick of a few, each with its name over its length, its size at the end. */
 @Composable
@@ -386,11 +394,10 @@ private fun ChoiceRows(
     onEnter: () -> Unit,
     onPick: (String) -> Unit,
 ) {
-    // A pick is a radio, which main lets Enter pass to the screen's Start; the arrows move it.
-    Column(Modifier.bleed(LIST_ITEM_INSET).selectableGroup().onPreviewKeyEvent { event -> enterTakes(event, onEnter) }) {
+    Column(Modifier.bleed(LIST_ITEM_INSET).selectableGroup()) {
         choices.forEachIndexed { index, choice ->
             if (index > 0) ListDivider(besideHighlight = choice.key == picked || choices[index - 1].key == picked)
-            ChoiceRow(choice, selected = choice.key == picked, longest = longest) { onPick(choice.key) }
+            ChoiceRow(choice, selected = choice.key == picked, longest = longest, onEnter = onEnter) { onPick(choice.key) }
         }
     }
 }
@@ -401,6 +408,7 @@ private fun ChoiceRow(
     choice: RowChoice,
     selected: Boolean,
     longest: Long,
+    onEnter: () -> Unit,
     onClick: () -> Unit,
 ) {
     // At large text the counts move under the bar, so the name keeps its whole words.
@@ -408,7 +416,7 @@ private fun ChoiceRow(
     val dataStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize)
     val interaction = remember { MutableInteractionSource() }
     val size: @Composable () -> Unit = {
-        Text(choice.questions, style = dataStyle)
+        choice.questions?.let { Text(it, style = dataStyle) }
         Text(minutesText(choice.minutes), style = dataStyle)
     }
 
@@ -418,7 +426,7 @@ private fun ChoiceRow(
         },
         modifier =
             Modifier
-                .onFocusChanged { if (it.isFocused && !selected) onClick() }
+                .onPreviewKeyEvent { event -> enterTakes(event, if (selected) onEnter else onClick) }
                 .selectable(
                     selected = selected,
                     interactionSource = interaction,
@@ -429,12 +437,14 @@ private fun ChoiceRow(
         interactionSource = interaction,
         highlighted = selected,
         highlightColor = MaterialTheme.zoonk.selectedTint,
-        supporting = {
-            DurationBar(choice.minutes, longest, Modifier.padding(top = 8.dp, bottom = 2.dp))
-            if (stacked) size()
-            choice.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            choice.note?.let {
-                Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+        footer = {
+            Column {
+                DurationBar(choice.minutes, longest, Modifier.padding(top = 8.dp, bottom = 2.dp))
+                if (stacked) size()
+                choice.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                choice.note?.let {
+                    Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         },
         meta =

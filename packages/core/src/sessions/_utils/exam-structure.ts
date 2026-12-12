@@ -15,10 +15,12 @@ export async function loadExamStructure(
   goal: Pick<Goal, "examBlueprintId" | "id" | "language">,
   {
     blueprint: knownBlueprint,
+    includePendingWriting,
     picks: knownPicks,
     tx = prisma,
   }: {
     blueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>;
+    includePendingWriting?: boolean;
     picks?: ExamPicks;
     tx?: TransactionClient;
   } = {},
@@ -38,5 +40,5 @@ export async function loadExamStructure(
     () => knownPicks ?? loadExamPicks(goal.id, tx),
   );
 
-  return blueprint ? readMockStructure({ blueprint, picks }) : null;
+  return blueprint ? readMockStructure({ blueprint, includePendingWriting, picks }) : null;
 }

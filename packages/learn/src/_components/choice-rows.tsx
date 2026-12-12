@@ -11,6 +11,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "./list-group";
+import { TITLE_ROW_CLASS } from "./title-row";
 
 export type RowChoice<Value extends string> = {
   description?: string;
@@ -98,18 +99,26 @@ export function ChoiceRows<Value extends string>({
           <ListRowBody
             className={cn(
               stackOnPhone && "max-sm:gap-y-px max-sm:*:first:max-w-none max-sm:*:first:basis-full",
-              // A figure measures against the row, so it takes the room its title leaves.
-              choice.figure && "*:first:max-w-none",
+              choice.figure && "*:first:max-w-none *:first:basis-full",
             )}
           >
             <ListRowContent>
-              <ChoiceTitle choice={choice} markRoom={markRoom} />
+              {choice.figure ? (
+                <span className={TITLE_ROW_CLASS}>
+                  <ChoiceTitle choice={choice} markRoom={markRoom} />
+                  {choice.trailing && <ListRowTrailing>{choice.trailing}</ListRowTrailing>}
+                </span>
+              ) : (
+                <ChoiceTitle choice={choice} markRoom={markRoom} />
+              )}
               {choice.figure}
               {choice.description && <ListRowDescription>{choice.description}</ListRowDescription>}
               {choice.note && <ListRowDescription>{choice.note}</ListRowDescription>}
             </ListRowContent>
 
-            {choice.trailing && <ListRowTrailing>{choice.trailing}</ListRowTrailing>}
+            {!choice.figure && choice.trailing && (
+              <ListRowTrailing>{choice.trailing}</ListRowTrailing>
+            )}
           </ListRowBody>
 
           <RadioGroupItem className="self-center" value={choice.value} />

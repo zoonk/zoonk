@@ -51,6 +51,7 @@ private struct MockChooserContent: View {
       MockChooser(goalId: goalId, view: view, readAgain: options.refresh) { id in
         router.open(.mock(blockId: id))
       }
+      .id(goalId)
     }
   }
 }
@@ -85,10 +86,8 @@ private struct MockChooser: View {
   private var isOpen: Bool { view.access == .open }
   private var isWaitingForChoice: Bool { pickedOption.flatMap(pendingChoice) != nil }
   private var severalDays: Bool { view.options.filter { $0.kind == .full }.count > 1 }
-  /// The exam's real paper, whole, is picked as the page opens, so Start is never a dead end.
   private var pickedOption: MockOption? {
-    let id = picked ?? (view.options.first { $0.kind == .full } ?? view.options.first)?.id
-    return view.options.first { $0.id == id }
+    view.options.first { $0.id == picked }
   }
 
   private var isPreparing: Bool {
@@ -97,8 +96,6 @@ private struct MockChooser: View {
     else { return false }
     return requested.status == .preparing && requested.shape == pickedOption.shape
   }
-
-  /// Main's choice rows put the size under the words on a phone.
 
   var body: some View {
     Group {
@@ -334,72 +331,70 @@ private struct MockChooser: View {
       : nil
   }
 
-  /// An exam taken as one test reads its options as it always did; its sections say nothing new.
-  /// Main's `useMockChoices`: the name, its size at the end, its length to scale under the name and
-  /// what it covers and when it's held under that.
   private func optionRow(_ option: MockOption) -> some View {
-    var shown = option
-    if tests < 2 { shown.sections = nil }
-
     let longest = view.options.map(\.minutes).max() ?? option.minutes
-    let detail = [optionDetail(shown), OptionSubjects.words(option)].compactMap { $0 }
-      .filter { !$0.isEmpty }.joinedFacts()
-    let size = [
-      MockLabels.size(option),
-      MockLabels.duration(minutes: option.minutes),
-    ]
+    let detail = optionDetail(option)
+    let title = Text(MockLabels.optionName(option, severalDays: severalDays, tests: tests))
 
     return ChoiceRow(isPicked: option.id == pickedOption?.id) {
       picked = option.id
     } words: {
-      AccessibilityStack(alignment: .top, spacing: 12, stackedSpacing: 4) {
-        VStack(alignment: .leading, spacing: 2) {
-          let title = Text(MockLabels.optionName(shown, severalDays: severalDays, tests: tests))
-
+      VStack(alignment: .leading, spacing: 2) {
+        AccessibilityStack(alignment: .top, spacing: 12, stackedSpacing: 4) {
           title
             .layoutPart(.label, text: title)
             .typeStyle(ChoiceWords.titleStyle)
             .foregroundStyle(Color(.foreground))
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-          DurationBar(minutes: option.minutes, longest: longest)
-            .padding(.top, 8)
-            .padding(.bottom, 2)
-
-          ForEach(
-            [detail, rowLimit(option)].compactMap { $0?.isEmpty == false ? $0 : nil }, id: \.self
-          ) {
-            line in
-            Text(line)
-              .layoutPart(.note, text: Text(line))
-              .typeStyle(.meta)
-              .foregroundStyle(.mutedForeground)
+          VStack(alignment: isStacked ? .leading : .trailing, spacing: 4) {
+            if let size = MockLabels.size(option) { Text(size) }
+            Text(MockLabels.duration(minutes: option.minutes))
           }
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
 
-        VStack(alignment: isStacked ? .leading : .trailing, spacing: 4) {
-          ForEach(size, id: \.self) { Text($0) }
+        DurationBar(minutes: option.minutes, longest: longest)
+          .padding(.top, 8)
+          .padding(.bottom, 2)
+
+        ForEach([detail, rowLimit(option)].compactMap { $0 }, id: \.self) { line in
+          Text(line)
+            .layoutPart(.note, text: Text(line))
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
         }
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
       }
     }
     .disabled(busy)
   }
 
-  /// Main's `useMockOptionDetail`: a test of an exam of several says when it happens, if the
-  /// notice says, and a written test on an exam of several days says its day; the name says the
-  /// rest.
   private func optionDetail(_ option: MockOption) -> String? {
-    let sessions = (option.sections ?? []).compactMap(\.session)
-
-    if !(option.sections ?? []).isEmpty, option.kind != .half, !sessions.isEmpty {
-      return sessions.joinedFacts()
+    guard option.kind != .area else { return nil }
+    let sections = option.sections ?? []
+    var facts: [String] = []
+    if severalDays, option.kind == .objective || option.kind == .written {
+      facts.append(MockLabels.daySize(fullLength: true, day: option.day ?? 1))
     }
-
-    guard severalDays, option.kind == .written else { return nil }
-
-    return MockLabels.daySize(fullLength: true, day: option.day ?? 1)
+    for session in sections.compactMap(\.session) where !facts.contains(session) {
+      facts.append(session)
+    }
+    if !option.areas.isEmpty {
+      facts.append(option.areas.formatted(.list(type: .and).locale(.appLanguage)))
+    }
+    if option.kind != .written {
+      for name in option.written {
+        facts.append(name)
+        if option.questions > 0,
+          let count = sections.first(where: { $0.kind == .written && $0.name == name })?.questions,
+          count > 0
+        {
+          facts.append(MockLabels.questionCount(count))
+        }
+      }
+    }
+    return facts.isEmpty ? nil : facts.joinedFacts()
   }
 
   private func start() {
@@ -442,31 +437,6 @@ private struct MockChooser: View {
       case .obsolete: return nil
       }
     }
-  }
-}
-
-/// Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name.
-private enum OptionSubjects {
-  private static func hasWritten(_ option: MockOption) -> Bool {
-    !option.written.isEmpty || option.kind == .written
-  }
-
-  /// The written part's own name repeats the subjects, and a written option's name already says
-  /// it's the essay, so the essay is one word after them.
-  static func words(_ option: MockOption) -> String? {
-    let areas = option.kind == .area ? [] : option.areas
-    let essay =
-      hasWritten(option) && option.kind != .written
-      ? [
-        String(
-          localized: "an essay", table: "Mock",
-          comment:
-            "After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”."
-        )
-      ] : []
-    let parts = areas + essay
-
-    return parts.isEmpty ? nil : parts.formatted(.list(type: .and).locale(.appLanguage))
   }
 }
 
