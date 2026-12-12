@@ -40,8 +40,14 @@ function isProvisionalRow({
     return provisional;
   }
 
+  const inTable = row.includes("|");
+
   for (let index = start - 1; index >= 0; index -= 1) {
     const line = normalizeText(lines[index] ?? "");
+
+    if (!inTable && line.includes("|")) {
+      return false;
+    }
 
     if (line && !DAY_NUMBER.test(line.replaceAll(YEAR_RANGE, ""))) {
       if (isProvisional(line)) {
