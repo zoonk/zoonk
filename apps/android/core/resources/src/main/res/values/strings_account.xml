@@ -42,7 +42,6 @@
     <!-- %1$s is a username. -->
     <string name="account_username_line">Your username: @%1$s</string>
     <string name="account_change">Change</string>
-    <string name="account_change_username">Change username</string>
     <string name="account_username_checking">Checking…</string>
     <!-- %1$s is a username. -->
     <string name="account_username_available">%1$s is available</string>

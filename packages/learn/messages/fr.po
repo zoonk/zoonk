@@ -332,17 +332,17 @@ msgid "Start"
 msgstr "Commencer"
 
 #: src/_components/download-row.tsx
-msgctxt "owirfw"
-msgid "We couldn't prepare the download. Try again."
-msgstr "Impossible de préparer le téléchargement. Réessaie."
-
-#: src/_components/download-row.tsx
 #: src/certificates/certificate-page.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "Télécharger"
+
+#: src/_components/download-row.tsx
+msgctxt "owirfw"
+msgid "We couldn't prepare the download. Try again."
+msgstr "Impossible de préparer le téléchargement. Réessaie."
 
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
@@ -3821,9 +3821,10 @@ msgid "Mock exam {number}"
 msgstr "Examen blanc {number}"
 
 #: src/exam/mock-columns.tsx
-msgctxt "FY0BTG"
-msgid "Continue {mock}: {answered, number} of {questions, number} answered"
-msgstr "Continuer {mock} : {answered, number} réponses sur {questions, number}"
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr "{answered, number} sur {total, number} répondues"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -11720,11 +11721,6 @@ msgid "Not yet, and that's fine"
 msgstr "Pas encore, et ce n’est pas grave"
 
 #: src/questions/test-out-run.tsx
-msgctxt "xQamGP"
-msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} sur {total, number} répondues"
-
-#: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
 msgstr "{correct, number} bonnes réponses"
@@ -11756,17 +11752,17 @@ msgctxt "REceTa"
 msgid "Daily push reminder"
 msgstr "Rappel quotidien par notification"
 
-#. Under the time a study reminder goes out: how often it does.
-#: src/reminders/reminder-schedule.tsx
-msgctxt "1ooK0d"
-msgid "Every day"
-msgstr "Tous les jours"
-
 #. The time of day a study reminder goes out, not an amount of time
 #: src/reminders/reminder-schedule.tsx
 msgctxt "studyReminderTime"
 msgid "Time"
 msgstr "Heure"
+
+#. Under the time a study reminder goes out: how often it does.
+#: src/reminders/reminder-schedule.tsx
+msgctxt "1ooK0d"
+msgid "Every day"
+msgstr "Tous les jours"
 
 #: src/reminders/reminders-screen.tsx
 msgctxt "ZZS4vO"

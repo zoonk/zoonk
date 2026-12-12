@@ -13,19 +13,21 @@ const TASK_ASK_CLASS = cn(
 
 export function AskTutorButton({
   identity,
-  label,
+  about,
   onClick,
   onIntent,
   size,
 }: {
   identity: TutorIdentity;
-  label: string;
+  about: string;
   onClick: () => void;
   onIntent?: () => void;
   size: AskTutorSize;
 }) {
   const t = useExtracted();
   const name = t("Ask {name}", { name: identity.name });
+
+  const label = [name, about].join(" ");
 
   if (size === "task") {
     return (

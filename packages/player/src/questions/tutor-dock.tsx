@@ -229,12 +229,16 @@ function ConversationLink({ buddy, fallback }: { buddy: TutorBuddy; fallback: Re
     return fallback;
   }
 
+  const questions = t({
+    description: "[tutor-count] Number of questions the learner has asked the tutor.",
+    id: "tutorQuestionCount",
+    message: "{count, plural, one {# question} other {# questions}}",
+    values: { count },
+  });
+
   return (
     <button
-      aria-label={t("{count, plural, one {# question to {name}} other {# questions to {name}}}", {
-        count,
-        name: buddy.identity.name,
-      })}
+      aria-label={[questions, buddy.identity.name].join(", ")}
       className="text-muted-foreground hover:text-foreground focus-visible:outline-ring/50 hit-area edge relative -me-(--edge-pull) inline-flex items-center gap-0.5 rounded-md px-1 font-sans text-xs font-medium transition-colors outline-none select-none [--edge-text-end:--spacing(1)] [--icon-size:--spacing(3.5)] focus-visible:outline-3 focus-visible:outline-solid"
       onClick={() => buddy.open()}
       type="button"
@@ -245,12 +249,7 @@ function ConversationLink({ buddy, fallback }: { buddy: TutorBuddy; fallback: Re
       >
         {buddy.identity.avatar}
       </span>
-      {t({
-        description: "[tutor-count] Number of questions the learner has asked the tutor.",
-        id: "tutorQuestionCount",
-        message: "{count, plural, one {# question} other {# questions}}",
-        values: { count },
-      })}
+      {questions}
       <BusyIcon>
         <ChevronRightIcon aria-hidden="true" className="size-3.5" />
       </BusyIcon>
@@ -280,6 +279,8 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
   const { name } = buddy.identity;
   const offers = offer !== undefined && !buddy.opened;
 
+  const ask = t("Ask {name}", { name });
+
   const label = offers
     ? t({
         description:
@@ -287,12 +288,12 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
         message: "Ask {name}. {name} can explain this another way.",
         values: { name },
       })
-    : t("Ask {name}", { name });
+    : ask;
 
   return (
     <Tooltip>
       <TooltipTrigger
-        aria-label={label}
+        aria-description={offers ? label : undefined}
         onClick={() => buddy.open(offer)}
         render={
           <Button
@@ -305,7 +306,11 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
         }
       >
         <AskTutorFace identity={buddy.identity} offers={offers} />
-        <span className="max-lg:hidden">{t("Ask")}</span>
+        <span className="max-lg:hidden">
+          {t("Ask")}
+          <span className="sr-only"> {name}</span>
+        </span>
+        <span className="sr-only lg:hidden">{ask}</span>
         {offers && (
           <span
             aria-hidden="true"

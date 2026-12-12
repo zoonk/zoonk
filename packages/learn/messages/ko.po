@@ -332,17 +332,17 @@ msgid "Start"
 msgstr "시작"
 
 #: src/_components/download-row.tsx
-msgctxt "owirfw"
-msgid "We couldn't prepare the download. Try again."
-msgstr "다운로드할 파일을 준비하지 못했어요. 다시 시도해 보세요."
-
-#: src/_components/download-row.tsx
 #: src/certificates/certificate-page.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "다운로드"
+
+#: src/_components/download-row.tsx
+msgctxt "owirfw"
+msgid "We couldn't prepare the download. Try again."
+msgstr "다운로드할 파일을 준비하지 못했어요. 다시 시도해 보세요."
 
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
@@ -3821,9 +3821,10 @@ msgid "Mock exam {number}"
 msgstr "{number}회 모의고사"
 
 #: src/exam/mock-columns.tsx
-msgctxt "FY0BTG"
-msgid "Continue {mock}: {answered, number} of {questions, number} answered"
-msgstr "{mock} 계속하기: {questions, number}개 중 {answered, number}개 답변함"
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr "{answered, number} / {total, number}개 응답"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -11720,11 +11721,6 @@ msgid "Not yet, and that's fine"
 msgstr "아직은 아니지만 괜찮아요"
 
 #: src/questions/test-out-run.tsx
-msgctxt "xQamGP"
-msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} / {total, number}개 응답"
-
-#: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
 msgstr "정답 {correct, number}개"
@@ -11756,17 +11752,17 @@ msgctxt "REceTa"
 msgid "Daily push reminder"
 msgstr "매일 푸시 알림"
 
-#. Under the time a study reminder goes out: how often it does.
-#: src/reminders/reminder-schedule.tsx
-msgctxt "1ooK0d"
-msgid "Every day"
-msgstr "매일"
-
 #. The time of day a study reminder goes out, not an amount of time
 #: src/reminders/reminder-schedule.tsx
 msgctxt "studyReminderTime"
 msgid "Time"
 msgstr "시간"
+
+#. Under the time a study reminder goes out: how often it does.
+#: src/reminders/reminder-schedule.tsx
+msgctxt "1ooK0d"
+msgid "Every day"
+msgstr "매일"
 
 #: src/reminders/reminders-screen.tsx
 msgctxt "ZZS4vO"
