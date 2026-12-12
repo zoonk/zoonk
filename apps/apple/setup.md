@@ -109,7 +109,7 @@ To change a simulator's language, boot it, run `xcrun simctl spawn <udid> defaul
 
 ## Crash reports
 
-Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sentry. Debug builds and tests don't report.
+Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sentry. Debug builds and tests don't report. When iOS kills the app, for a watchdog or its memory limit, the report gets its stack trace and Apple's reason from MetricKit, which iOS delivers at the next launch; MetricKit also reports CPU and disk overuse and slow launches. Simulators get no MetricKit reports: on an iPhone, Xcode's Debug > Simulate MetricKit Payloads sends a sample.
 
 Archiving uploads the app's debug symbols, so crash reports show our code instead of memory addresses. Before your first archive, run `brew install getsentry/tools/sentry-cli`, then `sentry-cli login`. Archiving stops with an error until both are done.
 

@@ -18,6 +18,13 @@ enum ErrorReporting {
       // Sentry's default frame tracking wakes the app for every frame of the display, even on a
       // still screen (https://github.com/getsentry/sentry-cocoa/pull/9541).
       options.experimental.enableUIUpdateLinkFramesTracking = true
+      // When iOS kills the app (a watchdog, the memory limit), Sentry's watchdog termination event
+      // has no stack trace; MetricKit's diagnostic of that run adds one and Apple's reason.
+      // MetricKit alone reports CPU and disk overuse and slow launches. Hangs stay with Sentry's
+      // hang tracking, so they aren't reported twice.
+      options.experimental.metrickit.enabledDiagnosticReports = [
+        .crash, .memoryException, .cpuException, .diskWriteException, .appLaunch,
+      ]
       // The API reports its own failures, and the app reports a refusal it shows (`ShownFailures`).
       // File paths can name a learner's attachment.
       options.enableCaptureFailedRequests = false
