@@ -30498,6 +30498,18 @@
       "CourseResult": {
         "type": "object",
         "properties": {
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
+          },
+          "lessonCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
+          },
           "audience": {
             "nullable": true,
             "description": "The course's intended audience. Null means a general audience.",
@@ -30515,12 +30527,6 @@
             "nullable": true,
             "description": "Course description",
             "type": "string"
-          },
-          "estimatedMinutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
           },
           "id": {
             "type": "string",
@@ -30541,12 +30547,6 @@
             "nullable": true,
             "description": "A language course's flag: a country's two-letter code, or a region's (`es-ct`, `gb-wls`, `arab`), as flag-icons names them; null for other courses",
             "type": "string"
-          },
-          "lessonCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
           },
           "organization": {
             "$ref": "#/components/schemas/OrganizationSummary"
@@ -30595,15 +30595,15 @@
           }
         },
         "required": [
+          "estimatedMinutes",
+          "lessonCount",
           "audience",
           "audienceTwin",
           "description",
-          "estimatedMinutes",
           "id",
           "imageUrl",
           "language",
           "languageFlag",
-          "lessonCount",
           "organization",
           "promise",
           "slug",
@@ -31191,6 +31191,18 @@
       "CourseResource": {
         "type": "object",
         "properties": {
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
+          },
+          "lessonCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
+          },
           "audience": {
             "nullable": true,
             "description": "The course's intended audience. Null means a general audience.",
@@ -31395,6 +31407,8 @@
           }
         },
         "required": [
+          "estimatedMinutes",
+          "lessonCount",
           "audience",
           "categories",
           "contentCountry",
@@ -35771,6 +35785,13 @@
                 "name": {
                   "type": "string"
                 },
+                "qualifyingParts": {
+                  "description": "For a subject tested only for qualification, the parts it must pass. Each minimum and maximum applies to the whole named part. A null minimum means no common threshold is stated.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QualifyingPart"
+                  }
+                },
                 "questions": {
                   "nullable": true,
                   "type": "integer",
@@ -35779,6 +35800,7 @@
                 },
                 "share": {
                   "nullable": true,
+                  "description": "The subject's share of the final score, zero when it only qualifies and null when unknown",
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1
@@ -35855,6 +35877,55 @@
           "__unknown_api_value__"
         ],
         "description": "The goal's shared exam-area color key. Use the matching client design token."
+      },
+      "QualifyingPart": {
+        "type": "object",
+        "properties": {
+          "max": {
+            "nullable": true,
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "minimum": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PointsMinimum"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "max",
+          "minimum",
+          "name"
+        ]
+      },
+      "PointsMinimum": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "points",
+              "percent",
+              "__unknown_api_value__"
+            ],
+            "description": "`points`, or `percent` of the test's points"
+          },
+          "value": {
+            "type": "number",
+            "description": "The least points, or percent, to reach"
+          }
+        },
+        "required": [
+          "unit",
+          "value"
+        ]
       },
       "ExamMockSummary": {
         "type": "object",
@@ -49768,6 +49839,13 @@
             "minimum": 0,
             "maximum": 1
           },
+          "qualifyingParts": {
+            "description": "For a subject tested only for qualification, the parts it must pass. Each minimum and maximum applies to the whole named part. A null minimum means no common threshold is stated.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualifyingPart"
+            }
+          },
           "questions": {
             "nullable": true,
             "description": "Questions on it in the exam, when the notice says",
@@ -49777,7 +49855,7 @@
           },
           "share": {
             "nullable": true,
-            "description": "Its share of the exam; for a qualifying test, what passing it takes",
+            "description": "The subject's share of the final score, zero when it only qualifies and null when unknown",
             "type": "number",
             "minimum": 0,
             "maximum": 1
@@ -52057,6 +52135,13 @@
           "outline": {
             "type": "object",
             "properties": {
+              "estimatedMinutes": {
+                "nullable": true,
+                "description": "Total lesson minutes of the published course, or null without a course outline",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "goalKind": {
                 "type": "string",
                 "enum": [
@@ -52073,7 +52158,8 @@
               "lessons": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "Lessons in the published course, or the plan's public skill estimates when there is no course outline"
               },
               "phases": {
                 "type": "array",
@@ -52110,6 +52196,7 @@
               }
             },
             "required": [
+              "estimatedMinutes",
               "goalKind",
               "language",
               "lessons",
@@ -52146,7 +52233,8 @@
           "lessons": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "Phase weight in the skill graph. A lesson can teach several skills, so these weights need not add up to the course total"
           },
           "milestone": {
             "nullable": true,
@@ -57177,28 +57265,6 @@
           "unjudged"
         ],
         "description": "For an exam the notice scores in points: the points of the tests that count toward the result, added together, with their minimums, then each test's"
-      },
-      "PointsMinimum": {
-        "type": "object",
-        "properties": {
-          "unit": {
-            "type": "string",
-            "enum": [
-              "points",
-              "percent",
-              "__unknown_api_value__"
-            ],
-            "description": "`points`, or `percent` of the test's points"
-          },
-          "value": {
-            "type": "number",
-            "description": "The least points, or percent, to reach"
-          }
-        },
-        "required": [
-          "unit",
-          "value"
-        ]
       },
       "MockScoreNotes": {
         "type": "object",

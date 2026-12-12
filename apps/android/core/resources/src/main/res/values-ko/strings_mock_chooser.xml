@@ -2,29 +2,22 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "b27a9145f8317da70d8410e84361ac49258bc51b8cd374ddb9e3b58546be91b1",
-  "mock_chooser_an_essay": "6ca49ad32a2ecc3621b733643883aa9737ed7eb84eba4883cbf5058f46a39125",
   "mock_chooser_bar_title": "9a81745dedb6d187decf1511db95a47cea1d2c37a7127f2ea5f25123be2c7823",
   "mock_chooser_both_tests": "09b4476d38688dd5c483ac510d8e87983d5bb45e8f1326a691a4ecd23321d7f2",
   "mock_chooser_day": "18a3c177f626fae2d3b5eb111edfce00d08e8b79ab6279b9dfb459dbabb5c05b",
   "mock_chooser_day_without": "869e50c36e08ebc89f4841dc57cdcf933b907ebfe291d2c9dffa849c140a7b4f",
-  "mock_chooser_essay": "78288cf707eb1dd56006cb81e8fb6662a335245eb9cc9f9629bae961ddaf9281",
-  "mock_chooser_essays": "c0614f0de631bd9f492d54b1b9d265a98769ba6c5ac413e6a1075c36d131b055",
   "mock_chooser_exam_tests": "ebfacc7dfc01c7febdc8aac39ee96f36b8a06cd8139a726b1919b0caeb86dcec",
   "mock_chooser_failed": "6af053baea0bb024cd0723150c42782f282d654b8a6d0f836c06387cda4c05d6",
   "mock_chooser_full_exam": "adb662d5fde83bf957cdad327434ff89ca16f5b14082c16dbcd2fa649c322c5a",
   "mock_chooser_full_exam_without": "0567cf1132f48a4ae584e370026c8d97d957fcd55e32d4791007041c1d85b9d3",
   "mock_chooser_last_mock": "74f27e532d53e74b5b9f72338c7a90c7fbe70c2051ec230352dc3e8a6b7353b0",
-  "mock_chooser_line": "266dedaa78f0e90bf83611c1f09015e49f8ab3d1822f063b868a98091063263a",
   "mock_chooser_one_subject": "ecf1a837b56fa65fa1d930cd28ffe2b8d6f20e48c6171086022feb6dbf105782",
   "mock_chooser_start": "d1d8ea587da4e1c228a588190a7f538302b3621fc2194384daec81eef8c7be29",
-  "mock_chooser_the_exam": "131cc03d39e89aa83d86d24b8c0837482a9fb08ba850d1cd8e12ddb0bdc04340",
-  "mock_chooser_title": "374b1e8a7cdbc974af1754f911897365247525d8808a4cb7602876ca86e1cb75"
+  "mock_chooser_the_exam": "131cc03d39e89aa83d86d24b8c0837482a9fb08ba850d1cd8e12ddb0bdc04340"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mock_chooser_bar_title">모의고사</string>
-    <string name="mock_chooser_title">모의고사 보기</string>
-    <string name="mock_chooser_line">실제 시험처럼 제한 시간이 있어요. 결과는 마지막에 확인할 수 있어요.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">시작</string>
     <string name="mock_chooser_one_subject">한 과목</string>
@@ -49,12 +42,4 @@
     <string name="mock_chooser_full_exam_without">시험 전체(%1$s 제외)</string>
     <string name="mock_chooser_failed">모의고사를 시작하지 못했어요. 다시 시도해 보세요.</string>
     <string name="mock_chooser_last_mock">최근에 본 모의고사</string>
-    <!-- A mock exam option that is only the exam's written part, an essay. -->
-    <string name="mock_chooser_essay">에세이</string>
-    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
-    <plurals name="mock_chooser_essays">
-        <item quantity="other">서술형 %1$d개</item>
-    </plurals>
-    <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
-    <string name="mock_chooser_an_essay">서술형</string>
 </resources>

@@ -107,6 +107,14 @@ export function isWrittenTestInPart({ part, structure, subject }: SubjectPart): 
       (entry) => entry.kind === "written" && entry.name === part,
     );
 
+    if (
+      subject.questions !== null &&
+      !WRITTEN_SUBJECT_NAME.test(subject.name.trim()) &&
+      (namesObjectiveSitting({ part, structure }) || (questions !== null && !section))
+    ) {
+      return false;
+    }
+
     return (
       ownTest || (subject.questions === null && (questions === null || section?.questions === null))
     );

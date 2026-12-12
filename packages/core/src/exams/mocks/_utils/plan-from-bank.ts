@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { loadListeningExam, toListeningExam } from "../../listening/listening-exam";
 import { getMockFormatMix } from "../mock-format-mix";
 import { planOptionMock } from "../mock-option-plan";
 import { type MockOption } from "../mock-options";
@@ -20,30 +21,25 @@ type BankPlan = {
 type MockBank = {
   client: TransactionClient;
   exclude: ReadonlySet<string>;
-  goalId: string;
+  goal: Goal;
   setup: AnytimeMockSetup;
   userId: string;
   reuse?: boolean;
   now?: Date;
 };
 
-async function loadAvailableSetup({
-  client,
-  exclude,
-  goalId,
-  reuse,
-  now,
-  setup,
-  userId,
-}: MockBank) {
+async function loadAvailableSetup({ client, exclude, goal, reuse, now, setup, userId }: MockBank) {
   if (setup.missingParts.length === 0 && setup.listening.size === 0) {
     return setup;
   }
 
   const audio = await loadListeningCandidates({
     client,
+    exam:
+      client === prisma
+        ? toListeningExam({ ...goal, examBlueprint: setup.blueprint })
+        : await loadListeningExam(goal.id, client),
     exclude: [...exclude],
-    goalId,
     mix: getMockFormatMix(setup.structure),
     now,
     reuse,
@@ -105,15 +101,7 @@ export async function loadMockBank({
 
   const available =
     reuse || protectedIds.size > 0 || client !== prisma
-      ? await loadAvailableSetup({
-          client,
-          exclude: protectedIds,
-          goalId: goal.id,
-          now,
-          reuse,
-          setup,
-          userId,
-        })
+      ? await loadAvailableSetup({ client, exclude: protectedIds, goal, now, reuse, setup, userId })
       : setup;
 
   return { available, reuse, text: loaded.filter((item) => !protectedIds.has(item.itemId)) };

@@ -1,17 +1,16 @@
 "use client";
 
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { PageSection } from "../_components/page";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
+import { useMinimumLine } from "../exam/use-subject-score";
 import { getMinimumShare } from "../writing/minimum-points";
 import { MinimumLegend, PointsMeter, PointsReadout } from "../writing/points-readout";
 import { useWritingTaskName } from "../writing/writing-header";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
 import { type WrittenSubject } from "./subject-written-score";
-
-const PERCENT = 100;
 
 /**
  * Whether the part can be estimated in points. A server from before `scale` says so by having
@@ -23,37 +22,6 @@ export function getWrittenScale(written: WrittenSubject): "levels" | "points" {
   }
 
   return written.points.range || written.answers.some(({ range }) => range) ? "points" : "levels";
-}
-
-function useMinimumLine() {
-  const t = useExtracted();
-  const formatScore = useFormatScore();
-  const format = useFormatter();
-
-  return function minimumLine({
-    max,
-    minimum,
-  }: Pick<WrittenSubject["points"], "max" | "minimum">): string | null {
-    if (!minimum) {
-      return null;
-    }
-
-    if (minimum.unit === "percent") {
-      return t("Minimum to pass: {share} of the points", {
-        share: format.number(minimum.value / PERCENT, {
-          maximumFractionDigits: 0,
-          style: "percent",
-        }),
-      });
-    }
-
-    return max === null
-      ? t("Minimum to pass: {minimum}", { minimum: formatScore(minimum.value) })
-      : t("Minimum to pass: {minimum} of {max}", {
-          max: formatScore(max),
-          minimum: formatScore(minimum.value),
-        });
-  };
 }
 
 /** No points estimate for this test yet: say how answers are graded instead of "not measured". */

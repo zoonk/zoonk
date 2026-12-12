@@ -30,7 +30,7 @@ export const mockMarkingSchema = z.object({
 
 export type MockMarking = z.infer<typeof mockMarkingSchema>;
 
-const resultMinimumSchema = z
+export const resultMinimumSchema = z
   .object({
     unit: pointsMinimumSchema.shape.unit.meta({
       description: "`points`, or `percent` of the test's points",
