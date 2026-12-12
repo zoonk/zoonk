@@ -83,7 +83,7 @@ struct ActivityStepView: View {
         if !context.isLocked {
           context.complete(.activity(value))
         }
-      }, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
+      }, data: content.data, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
       codeLanguage: content.codeLanguage)
 
     // As on main, nothing on the canvas answers (taps, menus, number keys) until a required
@@ -92,8 +92,6 @@ struct ActivityStepView: View {
       if let renderer = activityRenderers.renderer(for: content.template) {
         renderer.canvas(canvasContext)
       }
-
-      ActivityDataNote(data: content.data)
     }
     .disabled(context.waitsForPicture)
   }
@@ -125,7 +123,8 @@ struct ActivityStepView: View {
       LessonRichText(question)
         .typeStyle(.body.weight(.semibold))
       NumericAnswerField(
-        value: answer?.number, expected: expected, tolerance: tolerance, unit: unit,
+        question: question, value: answer?.number, expected: expected, tolerance: tolerance,
+        unit: unit,
         checkedText: checkedText, isRight: context.result?.isCorrect, isLocked: context.isLocked
       ) { number in
         context.select(number.map { .activity(.numeric($0)) })
@@ -170,6 +169,7 @@ private struct NumericAnswerField: View {
   @ActivityState("typedNumber") private var typed: String? = nil
   @FocusState private var isFocused: Bool
 
+  let question: String
   let value: Double?
   let expected: Double
   let tolerance: ActivityCheck.Tolerance
@@ -194,6 +194,7 @@ private struct NumericAnswerField: View {
         text: Binding(get: { checkedText ?? typed ?? shown }, set: type),
         prompt: example.fieldPrompt()
       ) { example }
+      .accessibilityLabel(Text(verbatim: LessonRichText.spoken(question)))
       .keyboardType(.decimalPad)
       .focused($isFocused)
       .disabled(isLocked)

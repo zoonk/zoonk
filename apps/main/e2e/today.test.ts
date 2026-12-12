@@ -37,7 +37,7 @@ test.describe("Today", () => {
 
     await expect(first).toHaveURL(/\/today$/u);
 
-    const nextLesson = first.getByRole("link", { exact: true, name: "Finding the new price" });
+    const nextLesson = first.getByRole("link", { name: "Finding the new price" });
     const nextHref = await nextLesson.getAttribute("href");
 
     // The server has no test clock. Put the activity on an earlier day before opening Today again.
@@ -77,9 +77,10 @@ test.describe("Today", () => {
 
     await expect(page.getByRole("img", { name: "1 of 3 done" })).toBeVisible();
 
-    await expect(
-      page.getByRole("link", { exact: true, name: "Finding the new price" }),
-    ).toHaveAttribute("href", nextHref ?? "");
+    await expect(page.getByRole("link", { name: "Finding the new price" })).toHaveAttribute(
+      "href",
+      nextHref ?? "",
+    );
 
     await expect(page.getByRole("main")).not.toContainText(RETIRED_PLAN_WORDS, {
       useInnerText: true,
@@ -134,6 +135,10 @@ test.describe("Today", () => {
         .getByRole("region", { name: "Percentages" })
         .getByRole("button", { name: /^Review\b/u }),
     ).toBeVisible();
+
+    await expect(
+      today.getByRole("link", { name: /^Discounts in your head\s*, done$/u }),
+    ).toHaveAttribute("href", /\/learn\/[^?]+\?from=%2Ftoday$/u);
 
     await today.close();
 
@@ -196,7 +201,7 @@ test.describe("Today", () => {
     const set = main.getByRole("region", { name: "Percentages" });
 
     await expect(set.getByRole("img", { name: "0 of 3 done" })).toBeVisible();
-    await expect(set.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
+    await expect(set.getByRole("link", { name: lesson.title })).toBeVisible();
     await expect(main.getByText(withdrawn, { exact: true })).toBeHidden();
     await expect(main).not.toContainText(RETIRED_PLAN_WORDS, { useInnerText: true });
     await expect(readPlan()).resolves.toStrictEqual(before);
@@ -250,14 +255,17 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
   const page = await openAs(browser, user);
   await page.goto("/today");
 
-  await expect(page.getByRole("button", { name: /^Mock exam\b/u })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^Mock exam\b.*, counts toward a mission$/u }),
+  ).toBeVisible();
+
   await expect(page.getByText("Then: Percentages", { exact: true })).toBeVisible();
   await expect(findTodayStart(page)).toHaveAccessibleName("Start");
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
   await expect(page.getByRole("region", { name: "Percentages" })).toBeVisible();
-  await expect(page.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
+  await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
   await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeHidden();
 
   await expect(

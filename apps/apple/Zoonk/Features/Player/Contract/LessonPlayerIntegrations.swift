@@ -179,6 +179,7 @@ struct LessonTutorScope: Hashable, Sendable {
   var stepNumber: Int?
   /// The learner's answer to the screen in view, once its result shows.
   var answer: LessonAnswer?
+  var quote: LessonTutorQuote?
   /// The lesson's screens, for a question about the whole lesson.
   var stepIds: [String] = []
   /// The ones the panel offers, which the starting offer needn't be among.

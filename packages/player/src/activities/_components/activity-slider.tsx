@@ -18,6 +18,7 @@ export function ActivitySlider({
   min,
   onValueChange,
   scale,
+  plot,
   step,
   value,
   valueLabel,
@@ -30,6 +31,7 @@ export function ActivitySlider({
   min: number;
   onValueChange: (value: number) => void;
   scale: React.ReactNode;
+  plot?: { left: number; right: number };
   step: number;
   value: number;
   valueLabel: string;
@@ -42,6 +44,7 @@ export function ActivitySlider({
       max={max}
       min={min}
       onValueChange={(next) => onValueChange(typeof next === "number" ? next : (next[0] ?? min))}
+      thumbAlignment={plot ? "center" : "edge"}
       step={step}
       value={value}
     >
@@ -52,7 +55,10 @@ export function ActivitySlider({
         </span>
       </div>
 
-      <SliderControl className="data-disabled:opacity-100">
+      <SliderControl
+        className="data-disabled:opacity-100"
+        style={plot ? { paddingLeft: plot.left, paddingRight: plot.right } : undefined}
+      >
         <SliderTrack className="bg-neutral-500">
           <SliderIndicator />
           <SliderThumb aria-valuetext={valueText} />

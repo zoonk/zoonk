@@ -684,11 +684,6 @@ msgid "{value} per {unit}"
 msgstr "{value}（{unit}あたり）"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ISwdKr"
-msgid "Pick a part of the chart to measure it"
-msgstr "グラフの測りたい部分を選んでください"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
 msgid "Parts of the chart to measure"
 msgstr "グラフで測る部分"
@@ -1518,6 +1513,14 @@ msgstr "つまみをドラッグして、線を上下に動かしてください
 msgctxt "Ku-lfL"
 msgid "Drag a line up or down by its handle, or use the arrow keys."
 msgstr "つまみをドラッグするか、矢印キーで線を上下に動かしてください。"
+
+#: src/activities/line-crossing/line-crossing-parts.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "答え"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -2486,6 +2489,7 @@ msgstr "ビートを鳴らす"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "続ける"
@@ -2884,13 +2888,6 @@ msgstr "{item}。{result}。"
 msgctxt "vPyO9S"
 msgid "Position {position}: {item}. Tap to remove."
 msgstr "{position}番目：{item}。タップで取り除けます。"
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "答え"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -3778,19 +3775,22 @@ msgid "This map isn't available anymore."
 msgstr "このマップは利用できなくなりました。"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "CAiqzz"
-msgid "Ask {name} about this call"
-msgstr "{name}にこの会話について質問する"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "XuQ262"
+msgid "About this call"
+msgstr "この会話について"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "WGQBhH"
-msgid "Ask {name} about this speaking mock"
-msgstr "{name}にこのスピーキング模試について質問する"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "x4cOvx"
+msgid "About this speaking mock"
+msgstr "このスピーキング模試について"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "l-k0h1"
-msgid "Ask {name} about this task"
-msgstr "{name}にこのタスクについて質問する"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "K1pQ_6"
+msgid "About this task"
+msgstr "このタスクについて"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
@@ -3811,6 +3811,30 @@ msgstr "{name}にこのモジュールについて質問する"
 msgctxt "dHV3p3"
 msgid "Ask {name} about this subject"
 msgstr "この科目について{name}に質問する"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "xY7fiy"
+msgid "About this chapter"
+msgstr "この章について"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "zRzcwu"
+msgid "About this mock exam"
+msgstr "この模試について"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "W40WkX"
+msgid "About this module"
+msgstr "このモジュールについて"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "XHGiOR"
+msgid "About this subject"
+msgstr "この科目について"
 
 #: src/questions/call-tutor-drawer.tsx
 msgctxt "_gj3u_"
@@ -3862,11 +3886,6 @@ msgid "Questions about this call"
 msgstr "この会話についての質問"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "XuQ262"
-msgid "About this call"
-msgstr "この会話について"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "lvM925"
 msgid "Ask questions about this speaking mock"
 msgstr "このスピーキング模試について質問する"
@@ -3877,11 +3896,6 @@ msgid "Questions about this speaking mock"
 msgstr "このスピーキング模試についての質問"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "x4cOvx"
-msgid "About this speaking mock"
-msgstr "このスピーキング模試について"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "0AnU41"
 msgid "Ask questions about this task"
 msgstr "このタスクについて質問する"
@@ -3890,11 +3904,6 @@ msgstr "このタスクについて質問する"
 msgctxt "gbwlzK"
 msgid "Questions about this task"
 msgstr "このタスクについての質問"
-
-#: src/questions/call-tutor-drawer.tsx
-msgctxt "K1pQ_6"
-msgid "About this task"
-msgstr "このタスクについて"
 
 #: src/questions/item-tutor.tsx
 msgctxt "_DwRra"
@@ -4093,19 +4102,9 @@ msgid "About your answer"
 msgstr "回答について"
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "xY7fiy"
-msgid "About this chapter"
-msgstr "この章について"
-
-#: src/questions/lesson-question-turn.tsx
 msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "このレッスンについて"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "zRzcwu"
-msgid "About this mock exam"
-msgstr "この模試について"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "l3FRj0"
@@ -4116,16 +4115,6 @@ msgstr "学習計画について"
 msgctxt "e0zkbG"
 msgid "About this part"
 msgstr "この部分について"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "W40WkX"
-msgid "About this module"
-msgstr "このモジュールについて"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "XHGiOR"
-msgid "About this subject"
-msgstr "この科目について"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "aEX9_r"
@@ -4203,11 +4192,6 @@ msgctxt "LxqaIF"
 msgid "Questions to {name}"
 msgstr "{name}への質問"
 
-#: src/questions/tutor-dock.tsx
-msgctxt "IcW6Yo"
-msgid "{count, plural, one {# question to {name}} other {# questions to {name}}}"
-msgstr "{count, plural, other {{name}への質問#件}}"
-
 #. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
 msgctxt "tutorQuestionCount"
@@ -4224,6 +4208,11 @@ msgstr "{name}に聞く。{name}が別の方法で説明してくれます。"
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "質問する"
+
+#: src/questions/tutor-dock.tsx
+msgctxt "3bqnOB"
+msgid "{name} can explain this another way."
+msgstr "{name}が別の方法で説明してくれます。"
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"

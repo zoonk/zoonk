@@ -20,10 +20,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.SetMeter
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.canStart
+import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.story.NextLevelOffer
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.LearnKind
@@ -98,6 +100,7 @@ private fun TodayStops(
     ) { stop, isNext, divider ->
         val replay = stop.lessonId?.takeIf { stop.kind == StopKind.Lesson && stop.status == StopStatus.Done }
         val tap = TodayTap.Stop(stop.key)
+        val target = MissionOpens.Stop(next.ref(model.goalId, stop))
         StopRow(
             stop,
             isNext,
@@ -110,6 +113,7 @@ private fun TodayStops(
             busy = viewModel.pending == tap,
             openFailed = viewModel.failed == tap,
             locked = model.isLocked(stop),
+            mission = !stop.isOver && model.read.missions.any { !it.done && it.opens == target },
             divider = divider,
         )
     }

@@ -7,14 +7,21 @@ import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { ALPHABET_IDENTITY_PREFIX } from "../language/alphabet/alphabet-identity";
 
 export type SetAsideRedraftApproval =
   | { status: "approved" }
   | StaffWriteHold
   | { status: "forbidden" | "notFound" | "unauthorized" };
 
+/** An alphabet lesson has its own writer, which an ordinary writing run doesn't start. */
 function setAsideShared(lessonId: string) {
-  return { id: lessonId, ownerId: null, setAsideAt: { not: null } };
+  return {
+    NOT: { identityKey: { startsWith: ALPHABET_IDENTITY_PREFIX } },
+    id: lessonId,
+    ownerId: null,
+    setAsideAt: { not: null },
+  };
 }
 
 /**

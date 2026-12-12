@@ -19,12 +19,7 @@ import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { toIsoDate } from "../plans/path/plan-date";
 import { assertTargetDates, withPlannableDate } from "../plans/target-date-range";
 import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
-import {
-  type CardPlace,
-  type CourseGoalOrigin,
-  createGoal,
-  selectCreatedGoal,
-} from "./_utils/create-goal-records";
+import { type CardPlace, type CourseGoalOrigin, createGoal } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { type GoalReading } from "./goal-breadth";
 import {
@@ -85,45 +80,6 @@ async function loadTestedLanguages(goals: GoalDraft[]): Promise<Map<string, stri
       return language ? [[blueprint.id, language] as const] : [];
     }),
   );
-}
-
-async function chooseActiveGoalId({
-  input,
-  mainId,
-  userId,
-}: {
-  input: SharedCreateInput;
-  mainId: string;
-  userId: string;
-}): Promise<string> {
-  if (input.goals.some((goal) => goal.kind !== "explain")) {
-    return mainId;
-  }
-
-  return (await findActiveGoalId(userId)) ?? mainId;
-}
-
-async function selectNewGoals({
-  input,
-  mainId,
-  userId,
-}: {
-  input: SharedCreateInput;
-  mainId: string;
-  userId: string;
-}): Promise<string> {
-  const activeGoalId = await chooseActiveGoalId({ input, mainId, userId });
-
-  await selectCreatedGoal({ activeGoalId, userId });
-
-  revalidateCacheTags([
-    getAllowanceCacheTag(userId),
-    getGoalsCacheTag(userId),
-    getLearningProfileCacheTag(userId),
-    ...(input.pauseGoalId ? [getLearnerModelCacheTag(userId)] : []),
-  ]);
-
-  return activeGoalId;
 }
 
 function isCardGoal(goal: GoalDraft): boolean {
@@ -187,6 +143,7 @@ type CourseGoalCreateResult = GoalCreateResult | { goalId: string; status: "exis
 
 type CreatedGoals = {
   created: string[];
+  createdStudy: boolean;
   exams: string[];
   existingId?: string;
   ids: string[];
@@ -256,6 +213,7 @@ async function saveGoals({
         id,
         input,
         keptReading,
+        select: draft.kind === "explain" ? state.ids.length === 0 : !state.createdStudy,
         sentSourceIds: index === 0 ? input.sourceIds : undefined,
         testedLanguage:
           (draft.kind === "exam" && testedLanguages.get(draft.examBlueprintId ?? "")) || null,
@@ -277,6 +235,7 @@ async function saveGoals({
         return {
           ...state,
           created: [...state.created, id],
+          createdStudy: state.createdStudy || draft.kind !== "explain",
           exams: draft.kind === "exam" ? [...state.exams, id] : state.exams,
           ids: [...state.ids, id],
         };
@@ -286,7 +245,7 @@ async function saveGoals({
         ? { ...state, refused: [...state.refused, { decision, index }] }
         : state;
     },
-    Promise.resolve({ created: [], exams: [], ids: [], refused: [] }),
+    Promise.resolve({ created: [], createdStudy: false, exams: [], ids: [], refused: [] }),
   );
 
   if (results.existingId) {
@@ -299,11 +258,16 @@ async function saveGoals({
     return { refused: results.refused, status: "refused" };
   }
 
-  // A confirm that only found goals made before leaves the goal the learner studies as it is.
-  const activeGoalId =
-    results.created.length > 0
-      ? await selectNewGoals({ input, mainId, userId })
-      : ((await findActiveGoalId(userId)) ?? mainId);
+  if (results.created.length > 0) {
+    revalidateCacheTags([
+      getAllowanceCacheTag(userId),
+      getGoalsCacheTag(userId),
+      getLearningProfileCacheTag(userId),
+      ...(input.pauseGoalId ? [getLearnerModelCacheTag(userId)] : []),
+    ]);
+  }
+
+  const activeGoalId = await findActiveGoalId(userId);
 
   await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
   await Promise.all(results.exams.map((id) => settleExamBackgroundPlacement(id)));

@@ -20,7 +20,6 @@
   "settings_download": "05ea479a7e445a07f1bd1ad1c61e98fb8ffc1b07af3386acad744c3c6f37598f",
   "settings_download_data": "32ba8c38044a807beebbe312d7c711b9b0d4bc52606d609a65ff95371e6f3c8a",
   "settings_download_failed": "f7ac5d92935444b33d9df9d4180b1a75477829a6dc2da3c1aeb0c7c9b98a35fb",
-  "settings_download_your_data": "b9d6a8bc5349417554b75347b9259f2e3e273e86d66a254c1b4425c52584954f",
   "settings_home_country": "886c1b0c65863dbb7d33a77e8cd1b661ebf076f73635cb4b8091e12e840d89c0",
   "settings_home_country_none": "8933e54b3f2f758150bacdfc0dfc792c9380a89484e3463585f1bd4d2eb19ddb",
   "settings_licenses": "fbe7585e243de3d879cab9bc628e1a0ae9a39efac5b33ae30a1aa3f1ee15f5db",
@@ -64,7 +63,6 @@
     <string name="settings_saved">Kaydedildi.</string>
     <string name="settings_your_data">Verilerin</string>
     <string name="settings_download_data">Verilerinin bir kopyası</string>
-    <string name="settings_download_your_data">Verilerini indir</string>
     <string name="settings_download">İndir</string>
     <string name="settings_download_failed">İndirilecek dosyayı hazırlayamadık. Tekrar dene.</string>
     <string name="settings_your_account">Hesabın</string>

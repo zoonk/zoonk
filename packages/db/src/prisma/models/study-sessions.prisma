@@ -7,8 +7,6 @@ enum StudyBlockKind {
 }
 
 enum StudyBlockStatus {
-  /// Unused: the plan no longer lays out blocks ahead of their start.
-  pending
   active
   completed
   skipped
@@ -22,8 +20,6 @@ model StudySession {
   goalId          String?             @map("goal_id") @db.Uuid
   goal            Goal?               @relation(fields: [goalId], references: [id], onDelete: SetNull)
   localDate       DateTime            @map("local_date") @db.Date
-  /// Unused.
-  startSnapshot   Json?               @map("start_snapshot") @ignore
   /// Empty until the day's missions are picked.
   missions        Json                @default("{}")
   startedAt       DateTime?           @map("started_at")
@@ -40,18 +36,6 @@ model StudySession {
   @@map("study_sessions")
 }
 
-/// Unused.
-model StudySummaryVisit {
-  userId    String   @map("user_id") @db.Uuid
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  localDate DateTime @map("local_date") @db.Date
-  visitId   String   @map("visit_id") @db.Uuid
-
-  @@id([userId, localDate], name: "userDate")
-  @@map("study_summary_visits")
-  @@ignore
-}
-
 /// `payload` holds what the block needs (items, capsule skills) as plain ids.
 model StudySessionBlock {
   id               String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
@@ -59,7 +43,7 @@ model StudySessionBlock {
   session          StudySession          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   position         Int                   @db.SmallInt
   kind             StudyBlockKind
-  status           StudyBlockStatus      @default(pending)
+  status           StudyBlockStatus      @default(active)
   lessonId         String?               @map("lesson_id") @db.Uuid
   lesson           Lesson?               @relation(fields: [lessonId], references: [id], onDelete: SetNull)
   payload          Json                  @default("{}")

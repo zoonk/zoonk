@@ -100,7 +100,8 @@ fun ProfileFields(
         if (showsUsernameField) {
             UsernameField(form, submit)
         } else {
-            val change = stringResource(R.string.account_change_username)
+            val change = stringResource(R.string.account_change)
+            val username = stringResource(R.string.account_username)
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -111,8 +112,8 @@ fun ProfileFields(
                 )
                 TextButton(
                     onClick = { isEditingUsername = true },
-                    modifier = Modifier.semantics { contentDescription = change },
-                ) { Text(stringResource(R.string.account_change)) }
+                    modifier = Modifier.semantics { contentDescription = "$change, $username" },
+                ) { Text(change) }
             }
         }
     }

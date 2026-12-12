@@ -41,7 +41,6 @@
   "exam_how_did_it_go": "57c90acd84b0ce91aed9611a1cd54fd3311b2f12e396ffd58633ae9660033471",
   "exam_map_from_past_exams": "678bdde63d1c5d7c243569ec3a952777610e865ef59dab033435a753abfb5b0b",
   "exam_map_title": "dcd182bc4331a1b7563e668c70bd93de2c40fbc4af786328c22f1ef0284bce6f",
-  "exam_mock_continue_label": "140c80702fb54166872c30e2551dbac7ab9236f2f0fa96e877d94e643221a797",
   "exam_mocks": "00a6ba6ae4016f01272eada573403154f7fe210e0943377518c3d2fdcd592682",
   "exam_mocks_right_answers": "bde7f1300230ce106f7ea696314bb97b4e192f10e8e2cba3decf1d1e02c9ad28",
   "exam_mocks_score": "893a16cb60f81fed0045402e364c2c6ecb7d90ada5f71a01fe6c241b60701ae4",
@@ -250,13 +249,6 @@
     <string name="exam_mocks_right_answers">Poprawne odpowiedzi</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Wynik</string>
-    <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
-    <plurals name="exam_mock_continue_label">
-        <item quantity="one">Kontynuuj %1$s: udzielono odpowiedzi na %2$d z %3$d pytań</item>
-        <item quantity="few">Kontynuuj %1$s: udzielono odpowiedzi na %2$d z %3$d pytań</item>
-        <item quantity="many">Kontynuuj %1$s: udzielono odpowiedzi na %2$d z %3$d pytań</item>
-        <item quantity="other">Kontynuuj %1$s: udzielono odpowiedzi na %2$d z %3$d pytań</item>
-    </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">Kontynuuj</string>
     <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->

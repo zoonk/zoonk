@@ -52,7 +52,7 @@ describe("learning profile request facts", () => {
   });
 
   it.each(["paused", "archived"] as const)(
-    "keeps the owned stored %s selection rather than falling back to another active goal",
+    "honors the stored %s selection only while the goal is still listed",
     async (status) => {
       const user = await userFixture();
 
@@ -64,14 +64,16 @@ describe("learning profile request facts", () => {
       await learningProfileFixture({ activeGoalId: selected.id, userId: user.id });
       mockSession(user.id);
 
-      await expect(getActiveGoalId()).resolves.toBe(selected.id);
-      await expect(readActiveGoal(user.id)).resolves.toStrictEqual(selected);
-      expect(selected.id).not.toBe(fallback.id);
+      const shown = status === "archived" ? fallback : selected;
+
+      await expect(getActiveGoalId()).resolves.toBe(shown.id);
+      await expect(findActiveGoalId(user.id)).resolves.toBe(shown.id);
+      await expect(readActiveGoal(user.id)).resolves.toStrictEqual(shown);
 
       const list = await countDatabaseStatements(listCurrentUserGoalPaths);
 
       expect(list.writes).toBe(0);
-      expect(list.result?.activeGoalId).toBe(selected.id);
+      expect(list.result?.activeGoalId).toBe(shown.id);
 
       expect(list.result?.goals.some((goal) => goal.id === selected.id)).toBe(
         status !== "archived",

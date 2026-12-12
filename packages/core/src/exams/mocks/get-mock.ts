@@ -19,7 +19,7 @@ import { colorExamAreas, getExamAreaColor } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
 import { formatExamName } from "../exam-name";
 import { getPointsScope } from "../scoring/mock-points";
-import { getScaleShare, getScoreNotes } from "../scoring/mock-scoring";
+import { getExamTotal, getScoreNotes } from "../scoring/mock-scoring";
 import { loadMockPlanOffers } from "./_utils/mock-adapt";
 import { loadExamPlanAreas } from "./_utils/mock-candidates";
 import { loadCurrentSection } from "./_utils/mock-current-section";
@@ -76,12 +76,10 @@ async function loadMockAreas(owned: OwnedMock) {
     ? await loadExamPlanAreas(owned.goal.id)
     : { areas: new Map<string, string>(), graph: parsePlanGraph(null) };
 
-  const colorFor = getExamAreaColor({
-    graph,
-    structure: owned.blueprint ? readLearnerExamContent(owned.blueprint).structure : null,
-  });
+  const exam = owned.blueprint && readLearnerExamContent(owned.blueprint);
+  const colorFor = getExamAreaColor({ graph, structure: exam?.structure ?? null });
 
-  return { areas, colorFor };
+  return { areas, colorFor, year: exam?.edition.year ?? null };
 }
 
 function getStatus(mock: MockSitting | null): MockView["status"] {
@@ -163,11 +161,13 @@ function describeOwner({
   owned,
   result,
   typed,
+  year,
 }: {
   conditions: MockConditions;
   owned: OwnedMock;
   result: MockResult | null;
   typed: readonly MockTypedPart[];
+  year: number | null;
 }) {
   const leftOut = listSatMockLeftOut({ conditions, structure: owned.structure, typed });
 
@@ -187,8 +187,9 @@ function describeOwner({
       goal: owned.goal,
       marked: Boolean(conditions.marking),
       scoring: conditions.scoring,
-      share: getScaleShare({ leftOut, result, structure: owned.structure, wholeExam }),
       structure: owned.structure,
+      total: getExamTotal({ leftOut, result, structure: owned.structure, wholeExam }),
+      year,
     }),
     scoringNote: owned.structure?.mock?.scoring.description ?? null,
     sessionId: owned.block?.sessionId ?? null,
@@ -214,7 +215,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
 
   const { conditions } = mock;
 
-  const { areas, colorFor } = await loadMockAreas(owned);
+  const { areas, colorFor, year } = await loadMockAreas(owned);
   const running = mock?.status === "active" ? mock : null;
 
   const breakUntil =
@@ -236,7 +237,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
 
   return {
     mock: {
-      ...describeOwner({ conditions, owned, result: finished.result, typed }),
+      ...describeOwner({ conditions, owned, result: finished.result, typed, year }),
       adapt: finished.adapt,
       blockId,
       brainPower: BRAIN_POWER_BONUS.weeklyChallenge,

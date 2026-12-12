@@ -29,7 +29,7 @@
   "refresh": false,
   "reinforcement": false,
   "screen": "session",
-  "status": "pending",
+  "status": "active",
   "subject": null,
   "title": null,
   "weakest": false,

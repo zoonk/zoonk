@@ -1128,11 +1128,6 @@ msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it the
 msgstr "계정을 삭제해도 Google Play에서 구독한 Plus는 해지되지 않아요. Google Play에서 해지해 주세요."
 
 #: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
-msgctxt "tTFZyH"
-msgid "Download your data"
-msgstr "내 데이터 다운로드"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
 msgctxt "y8jK2R"
 msgid "A copy of your data"
 msgstr "내 데이터 사본"
@@ -2862,18 +2857,6 @@ msgid "Why is there no list of lessons yet?"
 msgstr "아직 레슨 목록이 없는 이유가 뭔가요?"
 
 #: src/components/catalog-site/course-questions.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.izUP5r"
-msgid "No. It's our estimate from your answers on a practice exam, shown as a range. It tells you where you stand and what to study next, and it isn't an official score."
-msgstr "아니요. 모의고사 답변을 바탕으로 계산한 예상 점수이며, 범위로 표시돼요. 현재 실력과 다음에 공부할 내용을 알려 주지만 공식 점수는 아니에요."
-
-#: src/components/catalog-site/course-questions.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.W6NeCO"
-msgid "Is the estimated score my real score?"
-msgstr "예상 점수가 실제 점수인가요?"
-
-#: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
 msgid "At your level. A short test finds what you already know, and your plan skips the lessons below it."
 msgstr "현재 수준에 맞춰 시작해요. 짧은 테스트로 이미 아는 내용을 확인하고, 계획에서는 그보다 쉬운 레슨을 건너뛰어요."
@@ -3014,9 +2997,10 @@ msgid "See where you stand before it counts."
 msgstr "점수에 반영되기 전에 실력을 확인해 보세요."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.coA_xJ"
-msgid "A mock exam timed like the real one gives you an estimated range, overall and for each part."
-msgstr "실제 시험과 같은 시간으로 치르는 모의고사에서 전체와 각 파트의 예상 점수 범위를 확인할 수 있어요."
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.iqDWW-"
+msgid "Take a timed mock exam. See how you did in each subject and which questions to review."
+msgstr "시간을 재며 모의고사를 풀고, 과목별 결과와 복습할 문제를 확인해 보세요."
 
 #. An idea's label on the Exam prep page.
 #: src/components/catalog-site/course-scenes.tsx
@@ -3889,12 +3873,6 @@ msgctxt "marketing.jv5SuO"
 msgid "How atoms bond"
 msgstr "원자는 어떻게 결합할까"
 
-#. The title of an example practice exam's result.
-#: src/components/demo/demo-mock.ts
-msgctxt "marketing.33AQNC"
-msgid "Mock exam 2"
-msgstr "모의고사 2"
-
 #. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language, named as the exam names the subject of its own language (in Brazil, “Português”).
 #: src/components/demo/demo-mock.ts
 msgctxt "marketing.exampleMockPartLanguage"
@@ -3906,6 +3884,12 @@ msgstr "언어"
 msgctxt "marketing.dPgwrL"
 msgid "Math"
 msgstr "수학"
+
+#. The title of an example practice exam's result.
+#: src/components/demo/demo-mock.ts
+msgctxt "marketing.33AQNC"
+msgid "Mock exam 2"
+msgstr "모의고사 2"
 
 #. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
 #: src/components/demo/demo-percent-story.ts
@@ -4939,9 +4923,9 @@ msgid "Know what to study today."
 msgstr "오늘 무엇을 공부할지 알아보세요."
 
 #: src/components/marketing/features-index.tsx
-msgctxt "marketing.RO1X7y"
-msgid "Today's lessons in a plan for the SAT."
-msgstr "수능 준비 계획의 오늘 레슨."
+msgctxt "marketing.TWBLPR"
+msgid "Today's lessons in an exam prep plan."
+msgstr "시험 준비 계획의 오늘 레슨."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
@@ -5009,20 +4993,23 @@ msgid "See if you're ready before it counts."
 msgstr "점수에 반영되기 전에 실력을 확인해 보세요."
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/pages/mock-exams.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.y83SIe"
-msgid "A mock exam's estimated score, overall and by subject."
-msgstr "모의고사의 전체 및 과목별 예상 점수."
+msgctxt "marketing.nIRIdD"
+msgid "A mock exam result with the overall score and a breakdown by subject."
+msgstr "모의고사 결과와 총점, 과목별 점수."
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.3u75Ll"
 msgid "A practice call about to start, with what to get across."
 msgstr "곧 시작되는 말하기 연습 대화와 전달할 내용."
 
 #: src/components/marketing/features-index.tsx
-msgctxt "marketing.wkNWDd"
-msgid "An essay's next step to improve, with its criteria."
-msgstr "에세이를 개선하기 위한 다음 단계와 평가 기준."
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.3DMKvs"
+msgid "A passage from an essay and a suggestion for how to back up the argument."
+msgstr "에세이의 한 구절과 주장을 뒷받침하는 방법에 대한 제안."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/any-subject.tsx
@@ -5041,7 +5028,7 @@ msgctxt "marketing.16zY-B"
 msgid "A certificate of completion with the learner's name."
 msgstr "학습자의 이름이 적힌 수료 인증서."
 
-#. The Features page's headline. <em> marks the one highlighted word or phrase, drawn in the accent color.
+#. The Features page's short headline, also used in the menu. Keep it under 45 characters where possible and put the emphasis on finishing. <em> marks the highlighted phrase.
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0lj9a7"
@@ -5697,9 +5684,9 @@ msgid "The course you finished, and its level"
 msgstr "완료한 코스와 레벨"
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ay2HAp"
-msgid "A certificate of completion for Sam Rivera in Data analysis with SQL, beginner level."
-msgstr "샘 리베라의 SQL 데이터 분석 초급 수료 인증서."
+msgctxt "marketing.A0b2cL"
+msgid "A beginner SQL certificate with the learner's name and completion date."
+msgstr "학습자 이름과 완료 날짜가 적힌 초급 SQL 인증서."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.VX68z4"
@@ -5720,9 +5707,9 @@ msgid "Finish a level of a language and get its certificate, with what you can d
 msgstr "언어 레벨을 마치면 그 레벨에서 할 수 있는 일이 담긴 인증서를 받아요."
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ovRRDG"
-msgid "A verified certificate for Spanish B1, with what the learner can do at that level."
-msgstr "스페인어 B1 레벨에서 할 수 있는 일이 담긴 인증서예요."
+msgctxt "marketing.D2hT8e"
+msgid "A B1 language certificate with examples of what the learner can do."
+msgstr "학습자가 할 수 있는 일을 예로 보여 주는 B1 언어 인증서."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.zeNCJH"
@@ -5907,9 +5894,9 @@ msgid "Exams"
 msgstr "시험"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.pIIIkf"
-msgid "Preparing for a language exam? Practice its speaking tasks and see an estimate for each of its criteria."
-msgstr "언어 시험을 준비하고 있나요? 말하기 과제를 연습하고 평가 기준별 예상 점수도 확인해 보세요."
+msgctxt "marketing.Abnz4s"
+msgid "Practice speaking tasks like those on the IELTS and see your estimated band for each criterion."
+msgstr "IELTS와 같은 말하기 과제를 연습하고, 평가 기준별 예상 밴드를 확인해 보세요."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.Sm3cGs"
@@ -5927,9 +5914,9 @@ msgid "After a few lessons on a situation, a call puts them to use."
 msgstr "상황별 레슨을 몇 개 마치면 대화 연습에서 배운 내용을 써먹을 수 있어요."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.WpqROQ"
-msgid "Today's lessons in a Spanish plan, with a practice call after them."
-msgstr "스페인어 계획의 오늘 레슨과 그 뒤에 이어지는 대화 연습"
+msgctxt "marketing._zdi0F"
+msgid "Today's language lessons, with a practice call after them."
+msgstr "오늘의 언어 레슨과 그 뒤에 이어지는 말하기 연습."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.XgvP-C"
@@ -5942,9 +5929,9 @@ msgid "Can I type instead of speaking?"
 msgstr "말하는 대신 입력해도 되나요?"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.vMiJCp"
-msgid "The language you're learning, in the situations you'll be in. Tell us the country, and calls follow how people speak there."
-msgstr "배우는 언어로 실제 겪을 상황을 연습해요. 국가를 알려 주면 그곳 사람들이 말하는 방식에 맞춰 대화를 연습할 수 있어요."
+msgctxt "marketing.UXYdBN"
+msgid "English, Spanish, French, Japanese and more. Tell us where you'll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
+msgstr "영어, 스페인어, 프랑스어, 일본어 등 다양한 언어를 연습할 수 있어요. 그 언어를 어디에서 쓸지 알려 주세요. 런던에서 집세를 묻거나 멕시코시티에서 택시 기사에게 길을 알려 주는 상황도 연습할 수 있어요."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.E-fkP4"
@@ -6130,9 +6117,9 @@ msgid "A question on percent change, answered wrong before and right on a later 
 msgstr "변화율 문제: 전에 틀렸지만 다른 날 다시 풀어 맞힌 문제."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.2RhE0Q"
-msgid "The mistakes notebook: three fixed, each with a link to its lesson."
-msgstr "오답 노트: 해결한 문제 세 개와 각 문제의 레슨 링크."
+msgctxt "marketing.b4wXKy"
+msgid "The mistakes notebook with three mistakes fixed in the same lesson."
+msgstr "같은 레슨에서 실수 세 가지를 고친 오답 노트."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.UnGsyI"
@@ -6164,15 +6151,15 @@ msgstr "모의고사에서 틀린 문제."
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.P9ttQw"
-msgid "Every question you got wrong waits in one list, to practice whenever you like."
-msgstr "틀린 문제를 한 목록에 모아 두어 원할 때마다 연습할 수 있어요."
+msgctxt "marketing.KlBwpB"
+msgid "Review questions you missed and answers you marked as guesses."
+msgstr "틀린 문제와 예상으로 표시한 답을 복습해 보세요."
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.PeNHWr"
-msgid "A mock exam's questions to review, each one a question you got wrong."
-msgstr "복습할 모의고사 문제: 모두 틀렸던 문제예요."
+msgctxt "marketing.6molyl"
+msgid "Questions to review after a mock exam, including a correct guess."
+msgstr "맞혔지만 예상으로 고른 문제도 포함된 모의고사 복습 문제."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.Ub3GSs"
@@ -6206,20 +6193,25 @@ msgid "Mistake review: wrong answers come back until fixed | Zoonk"
 msgstr "오답 복습: 틀린 답을 해결할 때까지 다시 만나 보세요 | Zoonk"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.HPZiQq"
-msgid "Take mock exams timed like the real one and see an estimated score range, a range for each part and the questions to review. Start free."
-msgstr "실제 시험과 같은 시간으로 모의고사를 보고, 예상 점수 범위와 각 파트의 점수 범위, 다시 볼 문제를 확인해 보세요. 무료로 시작해 보세요."
+msgctxt "marketing.C8IvP7"
+msgid "Take a timed mock exam and see how you did in each subject, which questions you missed and what to review. Start free."
+msgstr "시간을 재며 모의고사를 풀고 과목별 결과와 틀린 문제, 복습할 내용을 확인해 보세요. 무료로 시작하세요."
 
-#. The Mock exams page's headline: a practice exam like the real one, taken before the real one. <em> marks the highlighted phrase.
+#. The Mock exams page's headline: a timed practice exam. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.TVpTvt"
-msgid "The real exam, <em>before the real exam.</em>"
-msgstr "실제 시험을, <em>실제 시험 전에.</em>"
+msgctxt "marketing.6d8UjK"
+msgid "Practice at <em>exam pace.</em>"
+msgstr "<em>실전처럼</em> 모의고사 풀기"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.5MZ30r"
-msgid "Your estimated score, as a range"
-msgstr "예상 점수 범위"
+msgctxt "marketing.QyzlAG"
+msgid "Here, each wrong answer cancels out a right one"
+msgstr "여기서는 오답 하나가 정답 하나를 상쇄해요"
+
+#: src/components/marketing/pages/mock-exams.tsx
+msgctxt "marketing.Qk106e"
+msgid "Your overall result"
+msgstr "전체 결과"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.oepwms"
@@ -6227,19 +6219,9 @@ msgid "Your strongest part, and what to work on"
 msgstr "가장 잘한 파트와 더 연습할 파트"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.G2uPA5"
-msgid "Every answer counted"
-msgstr "모든 답이 점수에 반영돼요"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.L0HxlW"
-msgid "A range for each part"
-msgstr "파트별 점수 범위"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.tFWXWP"
-msgid "A mock exam's result: an estimated score range, the strongest part and the one to work on, the answers, and a range for each part."
-msgstr "모의고사 결과: 예상 점수 범위, 가장 잘한 파트와 더 연습할 파트, 답안, 파트별 점수 범위."
+msgctxt "marketing.xlnfyE"
+msgid "How you did in each subject"
+msgstr "과목별 결과"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.IwR6xI"
@@ -6266,16 +6248,6 @@ msgstr "레슨 사이사이에 모의고사가 있어서, 진행하면서 현재
 msgctxt "marketing.6HmhgV"
 msgid "Today's lessons in an exam plan, with a mock exam after them."
 msgstr "모의고사가 뒤에 이어지는 시험 계획의 오늘 레슨."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.gMaMlL"
-msgid "No. It's our estimate from your answers, shown as a range. It isn't an official score."
-msgstr "아니요. 답변을 바탕으로 점수를 예상해 범위로 보여 드려요. 공식 점수는 아니에요."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.otvkNL"
-msgid "Is the estimated score official?"
-msgstr "예상 점수는 공식 점수인가요?"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.7K6Y3S"
@@ -6441,9 +6413,9 @@ msgid "What the tutor remembers about a learner: their goals, how they learn bes
 msgstr "메모리를 켜면 튜터가 학습자의 목표와 가장 잘 맞는 학습 방법, 좋아하는 것을 기억해요."
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.xaZmqf"
-msgid "No. It's AI, answering from your lesson, your answer and your plan. AI can make mistakes. See one? Tell us and we'll look into it."
-msgstr "아니요. AI가 레슨과 답변, 계획을 바탕으로 답해요. AI는 실수할 수 있어요. 실수를 발견하면 알려 주세요. 확인해 볼게요."
+msgctxt "marketing.LtMX9f"
+msgid "No. Your personal tutor is the AI study buddy you choose in the app. It uses your lesson, your answer and your plan to help you. AI can make mistakes."
+msgstr "아니요. 개인 튜터는 앱에서 선택하는 AI 공부 짝꿍이에요. 레슨과 답변, 계획을 바탕으로 학습자를 도와줘요. AI도 실수할 수 있어요."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.yjcm6g"
@@ -6470,6 +6442,16 @@ msgstr "<b>막히는 순간, 대부분은 공부를 멈춰요.</b> 교과서는 
 msgctxt "marketing.7-2iSm"
 msgid "Personal tutor: ask about the exercise you're on | Zoonk"
 msgstr "개인 튜터: 지금 풀고 있는 문제를 물어보세요 | Zoonk"
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.Jiho5c"
+msgid "No. It shows how you did on the mock exam. Depending on the exam, you'll see how many you got right, the points you earned or an estimated range."
+msgstr "아니요. 모의고사 결과를 보여 줘요. 시험에 따라 맞힌 문제 수, 받은 점수 또는 예상 범위를 확인할 수 있어요."
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.vxezeO"
+msgid "Is my mock exam score official?"
+msgstr "내 모의고사 점수는 공식 점수인가요?"
 
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.EIuoJH"
@@ -6733,9 +6715,9 @@ msgid "Answer it from memory"
 msgstr "기억을 떠올려 답해 보세요"
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.guP7I1"
-msgid "Today's lessons in a plan on percentages, with a review among them."
-msgstr "백분율을 배우는 계획의 오늘 레슨과 그중 하나인 복습."
+msgctxt "marketing.YrOGMb"
+msgid "Today's lessons in an exam prep plan, with a review among them."
+msgstr "시험 준비 계획의 오늘 레슨과 그중 하나인 복습 레슨."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.lrKA2O"
@@ -6774,9 +6756,10 @@ msgid "Learning a language? The words and grammar you learned come back the same
 msgstr "언어를 배우고 있나요? 배운 어휘와 문법도 같은 방식으로 다시 나와요."
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.t00zUa"
-msgid "A Spanish lesson set in a taxi, asking what you'd answer the driver."
-msgstr "택시 안에서 운전기사에게 할 말을 묻는 스페인어 레슨."
+#: src/components/marketing/solutions/language-learning.tsx
+msgctxt "marketing.WtTAWx"
+msgid "A taxi driver asks where to go, with three replies to choose from."
+msgstr "택시 기사가 어디로 갈지 묻고, 세 가지 답변 중에서 고를 수 있어요."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FaDC9F"
@@ -7015,11 +6998,6 @@ msgid "How to fix it, with an example"
 msgstr "예시와 함께 고치는 방법"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.n71ggE"
-msgid "An essay's result: the next step, quoted from the essay, and a level for each criterion."
-msgstr "에세이 결과: 에세이에서 인용한 다음 단계와 기준별 레벨."
-
-#: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.nscl5l"
 msgid "One criterion's comment: say where the essay is going, with the learner's sentence and an example."
 msgstr "기준 하나에 대한 코멘트: 학습자의 문장과 예시를 바탕으로 에세이의 흐름을 알려 줘요."
@@ -7036,9 +7014,9 @@ msgid "Criteria"
 msgstr "채점 기준"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.NeRG3M"
-msgid "Your essay is read the way your exam reads it, criterion by criterion, from your own sentences."
-msgstr "학습자가 직접 쓴 문장을 바탕으로, 시험에서 채점하는 방식 그대로 기준별로 에세이를 읽어요."
+msgctxt "marketing.lGXZAj"
+msgid "The criteria depend on the exam. In this example, see how to back up an argument with evidence."
+msgstr "평가 기준은 시험에 따라 달라요. 이 예시에서 근거를 들어 주장을 뒷받침하는 방법을 확인해 보세요."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.aQ5oQp"
@@ -7079,6 +7057,11 @@ msgstr "아니요. 무엇을 더 연습해야 할지 알려 드리기 위해 시
 msgctxt "marketing.aAzhBR"
 msgid "Is the score official?"
 msgstr "공식 점수인가요?"
+
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.MwT92v"
+msgid "You don't need a subscription for feedback on essays in your study plan."
+msgstr "학습 계획의 에세이 피드백을 받는 데는 구독이 필요하지 않아요."
 
 #. The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -7251,11 +7234,6 @@ msgstr "사업의 첫 고객이 어디서 왔는지 보여 주는 차트가 있�
 msgctxt "marketing.e8-hVg"
 msgid "One step at a time, with examples from businesses like yours and answers about your own."
 msgstr "비슷한 사업 사례와 내 사업에 대한 답을 보며 한 단계씩."
-
-#: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.fSzPGg"
-msgid "A practice call in Spanish about to start, with what to get across."
-msgstr "전하고 싶은 내용을 확인하며 곧 시작할 스페인어 대화 연습."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.xRBSzr"
@@ -7558,9 +7536,9 @@ msgid "A speaking task's estimated band for each criterion."
 msgstr "말하기 과제의 평가 기준별 예상 밴드 점수."
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.YB0o86"
-msgid "Your exam's speaking tasks, out loud"
-msgstr "시험의 말하기 과제를 소리 내어 연습하기"
+msgctxt "marketing.8NLGqu"
+msgid "Speaking tasks for language exams"
+msgstr "언어 시험 말하기 과제"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.bfEXz9"
@@ -7610,11 +7588,6 @@ msgstr "세 단계로 백분율 변화를 구하는 풀이 예제."
 msgctxt "marketing.MlLVai"
 msgid "A practice question on percent change, with three answers to choose from."
 msgstr "변화율을 묻는 연습 문제와 선택지 세 개"
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MR-WWw"
-msgid "A full mock exam with the real sections and clock gives you an estimated score, overall and for each part."
-msgstr "실제 파트와 제한 시간을 반영한 전체 모의고사를 보면 전체 점수와 파트별 예상 점수를 확인할 수 있어요."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.6cLwaP"
@@ -7821,11 +7794,6 @@ msgstr "상황"
 msgctxt "marketing.VulgFb"
 msgid "Tell us why you're learning. Lessons put you in those situations and show what people there would say."
 msgstr "왜 배우는지 알려 주세요. 레슨에서 그런 상황을 직접 겪어 보고, 그곳에서 사람들이 어떤 말을 하는지도 알아봐요."
-
-#: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.WtTAWx"
-msgid "A taxi driver asks where to go, with three replies to choose from."
-msgstr "택시 기사가 어디로 갈지 묻고, 세 가지 답변 중에서 고를 수 있어요."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.6AFmGv"

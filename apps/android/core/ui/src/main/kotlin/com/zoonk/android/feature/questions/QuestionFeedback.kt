@@ -3,7 +3,6 @@ package com.zoonk.android.feature.questions
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import com.zoonk.android.ui.components.DiffLines
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictCount
 import com.zoonk.android.ui.components.VerdictExplainRow
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
@@ -87,8 +87,8 @@ fun questionExplains(
 }
 
 /**
- * A checked question's verdict for the bottom bar's band (main's `QuestionVerdict`): the small label with [end] closing its
- * line (a streak, the notebook's mark), the right answer on a miss as its heaviest line, one reason, and the row that opens
+ * A checked question's verdict for the bottom bar's band (main's `QuestionVerdict`): the small label with the count, streak
+ * or notebook's mark, the right answer on a miss as its heaviest line, one reason, and the row that opens
  * everything else ([onExplain]), which takes focus back when Explain closes ([explainFocus]).
  */
 @Composable
@@ -96,7 +96,6 @@ fun QuestionVerdict(
     checked: CheckedQuestion,
     onExplain: (() -> Unit)?,
     explainFocus: FocusRequester? = null,
-    end: @Composable RowScope.() -> Unit = { QuestionVerdictEnd(checked.feedback) },
 ) {
     val verdict = checked.verdict()
     val right = checked.rightAnswer()
@@ -104,21 +103,27 @@ fun QuestionVerdict(
     val reason = verdictReason(checked.feedback.explanation, currentLocale().toLanguageTag()).reason
 
     VerdictBar(verdict.tone) {
-        VerdictHeader(word = verdict.label, end = end)
+        VerdictHeader(word = verdict.label) { QuestionVerdictEnd(checked) }
         line?.let { VerdictAnswer(it) }
         reason?.let { VerdictReason(it, inExplain = onExplain != null) }
         onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
     }
 }
 
-/** What ends a question's verdict line: what the answer did to the notebook, or a streak worth showing. */
 @Composable
-fun QuestionVerdictEnd(feedback: AnswerFeedback) {
+private fun QuestionVerdictEnd(checked: CheckedQuestion) {
+    val feedback = checked.feedback
+    val answer = checked.answer as? Answer.Matches
+    val corrected =
+        checked.question.key
+            ?.size
+            ?.takeIf { it > 1 && feedback.isCorrect && answer?.misses?.size == 1 }
+    corrected?.let { VerdictCount(it - 1, it) }
     val streak = feedback.hyperdrive?.streak ?: 0
     when {
         feedback.fixedCount > 0 -> VerdictSaveMark(VerdictSave.Fixed)
         feedback.savedToNotebook -> VerdictSaveMark(VerdictSave.Saved)
-        feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
+        corrected == null && feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
     }
 }
 

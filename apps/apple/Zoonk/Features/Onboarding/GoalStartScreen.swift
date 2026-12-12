@@ -121,8 +121,8 @@ private struct GoalStartFlow: View {
   /// Each sending of the goal's words, which joins its events before the goal exists.
   @State private var attemptID: String?
   @State private var composer: MaterialComposer
-  /// Picked on "What do you want to do?" for the send it starts, and only that one.
-  @State private var intent: MaterialIntent?
+  @State private var restoresMaterial: Bool
+  @State private var saved: StartMaterialDraft?
 
   init(
     sentGoal: SentGoal?, prefill: String?, draftID: String?, needsAccount: Bool?,
@@ -132,6 +132,7 @@ private struct GoalStartFlow: View {
     accountGate = needsAccount
     _needsAccount = State(initialValue: needsAccount)
     _words = State(initialValue: sentGoal?.words ?? prefill ?? "")
+    _restoresMaterial = State(initialValue: sentGoal == nil && prefill == nil && draftID == nil)
     _composer = State(initialValue: MaterialComposer(items: sentGoal?.material ?? []))
 
     switch sentGoal?.isHeld == true ? nil : sentGoal?.start {
@@ -151,11 +152,43 @@ private struct GoalStartFlow: View {
   }
 
   var body: some View {
-    content.onChange(of: accountGate) { _, accountGate in
-      if needsAccount == nil {
-        needsAccount = accountGate
-      }
+    if saved?.isCurrent != false {
+      content
+        .onChange(of: accountGate) { _, accountGate in
+          if needsAccount == nil {
+            needsAccount = accountGate
+          }
+        }
+        .onChange(of: opensSavedMaterial, initial: true) { _, opens in
+          if opens, saved == nil {
+            saved = onboarding.startMaterial()
+          }
+        }
+        .loads(saved.map { opensSavedMaterial ? [$0.read] : [] } ?? [], refreshable: false)
+        .onChange(of: saved?.read.value) { _, material in
+          guard let saved, material != nil, opensSavedMaterial else { return }
+          restoresMaterial = false
+          composer.restore(saved)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+          if saved?.failed == true {
+            FailureLine(
+              message: LocalizedStringResource(
+                "We couldn't save your material.", table: "Onboarding",
+                comment: "The material is still in this box but couldn't be saved for another visit"
+              )
+            )
+            .padding()
+          }
+        }
     }
+  }
+
+  /// Resolve an empty Start before it takes input. A guest returning from sign-in may
+  /// already have words and material in the box.
+  private var opensSavedMaterial: Bool {
+    restoresMaterial && needsAccount == false && learner.canAttachMaterial && limitGate == nil
+      && path.isEmpty && words.isEmpty && composer.items.isEmpty
   }
 
   @ViewBuilder private var content: some View {
@@ -165,16 +198,26 @@ private struct GoalStartFlow: View {
           self.goalID = nil
           needsAccount = false
           words = ""
+          composer.clear()
+          composer.returnedToStart()
           draft = nil
           path = []
         }
       }
     } else if needsAccount == true {
       guestStart
-    } else if needsAccount == nil {
+    } else if needsAccount == nil || opensSavedMaterial {
       NavigationStack {
         Group {
-          if case .failed = learner.summary.state {
+          if opensSavedMaterial, let saved, case .failed = saved.read.state {
+            PageLoadFailure {
+              Text(
+                "We couldn't load your material.", tableName: "Onboarding",
+                comment: "The material saved on Start couldn't be loaded")
+            } retry: {
+              await saved.read.refresh()
+            }
+          } else if case .failed = learner.summary.state {
             GoalLoadFailure { await learner.summary.refresh() }
           } else {
             StepLoading()
@@ -216,18 +259,17 @@ private struct GoalStartFlow: View {
               MaterialIntentView(composer: composer, onPick: pick)
             case .questions(let ask):
               MaterialQuestionsView(
-                sources: composer.items.compactMap(\.source), firstQuestion: ask)
+                sources: composer.items.compactMap(\.source), firstQuestion: ask, words: $words)
             }
           }
           .onboardingColumn()
-          // Its steps are a plan's, so an explanation offer goes without them.
-          .environment(\.onboardingAside, page == .draft && offersExplanation ? nil : .howItWorks)
+          .environment(\.onboardingAside, page == .draft && !offersExplanation ? .howItWorks : nil)
           // Main's choice of what to do with the material has one way back: Back.
           .closesTask(page != .intent)
           .barName(title)
         }
       }
-      .environment(\.onboardingAside, .howItWorks)
+      .environment(\.onboardingAside, composer.items.isEmpty ? .howItWorks : nil)
       // Today's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {
@@ -243,7 +285,7 @@ private struct GoalStartFlow: View {
 
         // Back from the draft: its words and material wait in the box, and nothing still being sent
         // shows up.
-        if path.isEmpty {
+        if path.isEmpty, goalID == nil {
           sending?.cancel()
 
           if let shown = shownDraft {
@@ -251,6 +293,7 @@ private struct GoalStartFlow: View {
           }
 
           draft = nil
+          composer.returnedToStart()
         }
       }
       // Words sent with material that turn out to be a question are asked about the material,
@@ -357,14 +400,12 @@ private struct GoalStartFlow: View {
 
   /// One tap on "What do you want to do?" goes on with the material.
   private func pick(_ picked: MaterialIntent) {
-    intent = picked
-
     switch SentGoal(words: "", material: composer.items, intent: picked).start {
     case .questions:
-      intent = nil
+      composer.handedOff()
       path.append(.questions(ask: nil))
     case .goal(let goal):
-      send(goal)
+      send(goal, intent: picked)
     case .choose:
       break
     }
@@ -373,22 +414,17 @@ private struct GoalStartFlow: View {
   private func edit(_ goal: SentGoal) {
     words = goal.words
     composer.items = goal.material
-    intent = nil
   }
 
-  /// New words on a draft go with the material it was sent with, and say what it's for.
-  private func rewrite(_ words: String) {
-    if let shown = shownDraft {
-      edit(SentGoal(draft: shown, keeping: composer.items))
-    }
-
-    self.words = words
-    send(words)
+  private func rewrite(_ revision: DraftRevision) {
+    guard let shown = shownDraft else { return }
+    let goal = SentGoal(draft: shown, keeping: composer.items, revision: revision)
+    edit(goal)
+    send(goal.words, intent: goal.intent)
   }
 
-  private func send(_ goal: String) {
+  private func send(_ goal: String, intent: MaterialIntent? = nil) {
     let sent = SentGoal(words: goal, material: composer.items, intent: intent).sentMaterial
-    intent = nil
     let attempt = UUID().uuidString.lowercased()
     attemptID = attempt
     UsageAnalytics.track(
@@ -413,6 +449,7 @@ private struct GoalStartFlow: View {
           return
         }
 
+        composer.handedOff()
         draft = .draft(id: id, sentHere: true)
       } catch is CancellationError {
         // The session changed meanwhile.
@@ -442,7 +479,7 @@ private struct GoalStartFlow: View {
 struct DraftView: View {
   let card: Resource<OnboardingDraft>
   let sentHere: Bool
-  let onRewrite: (String) -> Void
+  let onRewrite: (DraftRevision) -> Void
   let onBack: () -> Void
   let onGoal: (String) -> Void
 

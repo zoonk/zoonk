@@ -106,6 +106,24 @@ describe(keepStoredFacts, () => {
     ).toStrictEqual(corrected.structure.mock);
   });
 
+  it("counts a conversion chart as one fact when comparing two readings of the same notice", () => {
+    const scale = { fromPercent: null, max: 5, min: 2, name: null, passScore: 3, step: 1 };
+    const conditions = mock([LISTENING]);
+    const table = { citations: [CITATION], scores: [2, 2, 3, 4, 5], year: 2027 };
+
+    const stored = content({
+      conditions: { ...conditions, scoring: { ...conditions.scoring, scale: { ...scale, table } } },
+    });
+
+    const read = content({
+      conditions: { ...conditions, scoring: { ...conditions.scoring, relative: true, scale } },
+    });
+
+    expect(keepStoredFacts({ isCited: () => false, read, stored }).structure.mock).toBe(
+      read.structure.mock,
+    );
+  });
+
   it("keeps both essays when a re-read of the same notice found only one", () => {
     const formats = [format("essay", "Letter"), format("essay", "Report")];
     const stored = content({ formats });

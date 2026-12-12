@@ -483,6 +483,8 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertTrue(conversation.hasUnsentQuestion, "no other suggestion is offered meanwhile")
     XCTAssertEqual(conversation.draft, "Explain it more simply")
 
+    conversation.draft = ""
+    XCTAssertTrue(conversation.canSendDraft, "Retry still resolves the same request")
     await conversation.send()
 
     XCTAssertFalse(conversation.hasUnsentQuestion)

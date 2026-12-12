@@ -196,8 +196,12 @@ enum MockLabels {
   }
 
   static func points(_ value: Double, of total: Double) -> String {
+    points(number(value), of: total)
+  }
+
+  static func points(_ value: String, of total: Double) -> String {
     String(
-      localized: "\(number(value)) of \(number(total))", table: "Mock",
+      localized: "\(value) of \(number(total))", table: "Mock",
       comment: "Points of a total, like '182 of 260'")
   }
 
@@ -211,9 +215,13 @@ enum MockLabels {
   }
 
   static func range(low: Double, high: Double) -> String {
-    String(
-      localized: "\(number(low.rounded()))–\(number(high.rounded()))", table: "Mock",
-      comment: "An estimated score range, low to high")
+    let first = number(low)
+    let last = number(high)
+    return first == last
+      ? first
+      : String(
+        localized: "\(first)–\(last)", table: "Mock",
+        comment: "An estimated score range, low to high")
   }
 }
 

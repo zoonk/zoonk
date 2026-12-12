@@ -136,7 +136,9 @@ struct TodayGoalView: View {
   private var next: some View {
     switch view.next {
     case .set(let next):
-      TodaySetSection(next: next, busy: busy, failed: failed) { stop in
+      TodaySetSection(
+        next: next, goalID: view.goal.id, missions: view.missions, busy: busy, failed: failed
+      ) { stop in
         start(stop, as: .stop(stop.key))
       }
     case .preparing:

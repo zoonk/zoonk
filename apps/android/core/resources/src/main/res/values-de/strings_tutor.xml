@@ -105,6 +105,7 @@
   "tutor_offer_plus_subscribed": "be2162b4f8ae329273972023f63d14cbc52a78b579a744fd4098c72df3ca5066",
   "tutor_offer_practice": "33b3c3568bfe55edb97385a0fcd1de810c3b348b1f20b9b6974b743c9de6574c",
   "tutor_offer_pronunciation": "0f04f27a48093090ef919ed9b4a177dfd7e3e5db51dfc98e5668bcb4ca3754d3",
+  "tutor_offer_simpler": "b441b2bbe789df42261818d823a5a12f7fb27dcb20ad489ebda5d35469cf86e5",
   "tutor_offer_start_goal": "d0be35d14d73c5d27a30ea72bbb4286a0d1b26dfda501c76a173ca346726f308",
   "tutor_offer_stats": "ec16ce6ad4a259d60d8863e4433c3ab52f7f1c644b9e4120dc08b639d9c7e02e",
   "tutor_offer_stats_description": "127ce9af263b548512b402704377b1296b732dabea46d4c4f0957625cd25ecfc",
@@ -120,6 +121,8 @@
   "tutor_plan_change_undo": "db575387cbe8bd8fd240c66c351107ee7244071e1c4bfe2d96125c42813857f5",
   "tutor_quote": "7bc10eac6026c20704cb809d1e1d26658706879b17df6297976ffe21060b884d",
   "tutor_quote_answer": "cf3e3838da8096074bfe9edbba08fae56cbca3032da8d39d9f5993eb56fb56ec",
+  "tutor_quote_picked": "f4b18aa15b553e725c81efd0751cf12025a12d60d41a9f64245fbf9a7168eecb",
+  "tutor_quote_wrote": "3e242200b4dea6b8355a42c283caadc54f63384ef5be6d9f4e79da924a4b8b4c",
   "tutor_retry_last_question": "72a1e303fbdd313460348020f776003a82cdb9ab52b16b830fb8a8a70ea04a31",
   "tutor_send": "f40d1fb489a94165a971c60263d6f13baa41aa3f7ed48865da163f90370db9a8",
   "tutor_sign_in": "58fb123434143d70aaf50ea79bf7c9d9a3b40410ad11cf6cf11e907f1fcd7e78",
@@ -156,6 +159,8 @@
     <string name="tutor_ask">Frag %1$s</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">Um Hilfe bitten</string>
+    <!-- What the dot on the lesson Ask button offers after two misses. -->
+    <string name="tutor_offer_simpler">%1$s kann es dir auch anders erklären.</string>
     <string name="tutor_ask_chapter">Frag %1$s zu diesem Kapitel</string>
     <string name="tutor_ask_mock">Frag %1$s zu dieser Probeprüfung</string>
     <string name="tutor_ask_plan">Frag %1$s zu deinem Plan</string>
@@ -183,6 +188,10 @@
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">Zu „%1$s“</string>
     <string name="tutor_quote_answer">Zu deiner Antwort auf „%1$s“</string>
+    <!-- %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_picked">Du hast %1$s bei „%2$s“ ausgewählt</string>
+    <!-- %1$s is the displayed answer the learner typed or spoke. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_wrote">Du hast %1$s zu „%2$s“ geschrieben</string>
     <string name="tutor_about_answer">Zu deiner Antwort</string>
     <string name="tutor_about_chapter">Zu diesem Kapitel</string>
     <string name="tutor_about_lesson">Zu dieser Lektion</string>

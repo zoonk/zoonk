@@ -18,7 +18,7 @@ test("after the exam, Keep studying opens the existing next lesson", async ({ br
   await keepStudying.click();
 
   await expect(keepStudying).toBeHidden();
-  await expect(page.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
+  await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
 
   await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
     targetDate,

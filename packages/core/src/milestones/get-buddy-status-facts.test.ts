@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
@@ -56,16 +57,20 @@ describe("Buddy request facts", () => {
   });
 
   it.each(["paused", "archived"] as const)(
-    "keeps the stored owned %s goal for missions and the saved buddy choice",
+    "keeps past missions on the %s goal while Buddy shows the current goal’s day",
     async (status) => {
       const user = await userFixture();
 
-      const [selected] = await Promise.all([
+      const [selected, active] = await Promise.all([
         goalFixture({ status, timezone: "UTC", userId: user.id }),
-        goalFixture({ createdAt: new Date("2025-01-01"), userId: user.id }),
+        goalFixture({
+          createdAt: new Date("2025-01-01"),
+          timezone: "America/Sao_Paulo",
+          userId: user.id,
+        }),
       ]);
 
-      await Promise.all([
+      const [, saved] = await Promise.all([
         learningProfileFixture({
           activeGoalId: selected.id,
           buddyGlasses: "round",
@@ -86,10 +91,18 @@ describe("Buddy request facts", () => {
       await expect(getBuddyStatus({})).resolves.toMatchObject({
         buddy: {
           buddy: { glasses: "round", kind: "zu", name: "Mochi", picked: true },
-          today: { goalId: selected.id, localDate: "2026-10-15", missions: [] },
+          today: {
+            goalId: status === "archived" ? active.id : selected.id,
+            localDate: status === "archived" ? "2026-10-14" : "2026-10-15",
+            missions: [],
+          },
         },
         status: "ready",
       });
+
+      await expect(
+        prisma.studySession.findUniqueOrThrow({ where: { id: saved.id } }),
+      ).resolves.toMatchObject({ goalId: selected.id, localDate: TODAY, missions: NO_MISSIONS });
     },
   );
 

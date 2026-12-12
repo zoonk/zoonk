@@ -2,7 +2,7 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
-import { LessonWaiting } from "./lesson-waiting";
+import { LazyLessonWaiting } from "./lazy-lesson-states";
 
 type LessonOutline = { description: string; id: string; title: string };
 
@@ -30,7 +30,7 @@ export function LessonWaitingView({
 
   return (
     <MainLearnProvider>
-      <LessonWaiting
+      <LazyLessonWaiting
         goalId={goalId}
         alternative={state?.alternative ?? null}
         exitHref={inSession ? "/today" : (origin ?? "/")}

@@ -37,8 +37,6 @@ model Course {
   landingPage           Json?                @map("landing_page")
   targetLanguage        String?              @map("target_language") @db.VarChar(10)
   imageUrl              String?              @map("image_url")
-  /// Unused.
-  userCount             Int                  @default(0) @map("user_count") @ignore
   visibility            LibraryVisibility    @default(public)
   outlineStatus         GenerationStatus?    @map("outline_status")
   outlineRunId          String?              @map("outline_run_id")

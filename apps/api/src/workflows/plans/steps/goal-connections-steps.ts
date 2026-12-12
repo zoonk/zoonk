@@ -1,3 +1,4 @@
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import {
   type ConnectionRequest,
   listGoalsOwingConnections,
@@ -5,7 +6,6 @@ import {
   savePlanConnections,
   writePlanConnections,
 } from "@zoonk/core/plans/plan-goal-connections";
-import { toContentAnalytics } from "../../_shared/content-analytics";
 import { type GoalRunContext } from "../../goals/goal-run-context";
 
 export async function listGoalsOwingConnectionsStep(): Promise<string[]> {

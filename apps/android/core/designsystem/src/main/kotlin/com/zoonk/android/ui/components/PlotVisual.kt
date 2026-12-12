@@ -164,7 +164,7 @@ private fun PlotLegend(
 }
 
 @Composable
-private fun PointKey(
+internal fun PointKey(
     key: List<KeyEntry>,
     modifier: Modifier,
 ) {

@@ -684,11 +684,6 @@ msgid "{value} per {unit}"
 msgstr "{value} pro {unit}"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ISwdKr"
-msgid "Pick a part of the chart to measure it"
-msgstr "Wähl einen Teil des Diagramms aus, um ihn zu messen"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
 msgid "Parts of the chart to measure"
 msgstr "Teile des Diagramms zum Messen"
@@ -1518,6 +1513,14 @@ msgstr "Zieh eine Linie am Griff nach oben oder unten."
 msgctxt "Ku-lfL"
 msgid "Drag a line up or down by its handle, or use the arrow keys."
 msgstr "Zieh eine Linie am Griff nach oben oder unten oder nutz die Pfeiltasten."
+
+#: src/activities/line-crossing/line-crossing-parts.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Deine Antwort"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -2486,6 +2489,7 @@ msgstr "Rhythmus starten"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Weiter"
@@ -2884,13 +2888,6 @@ msgstr "{item}. {result}."
 msgctxt "vPyO9S"
 msgid "Position {position}: {item}. Tap to remove."
 msgstr "Position {position}: {item}. Zum Entfernen tippen."
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Deine Antwort"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -3778,19 +3775,22 @@ msgid "This map isn't available anymore."
 msgstr "Diese Mindmap ist nicht mehr verfügbar."
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "CAiqzz"
-msgid "Ask {name} about this call"
-msgstr "Frag {name} etwas zu diesem Gespräch"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "XuQ262"
+msgid "About this call"
+msgstr "Zu diesem Gespräch"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "WGQBhH"
-msgid "Ask {name} about this speaking mock"
-msgstr "Frag {name} etwas zu dieser mündlichen Probeprüfung"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "x4cOvx"
+msgid "About this speaking mock"
+msgstr "Zu dieser mündlichen Probeprüfung"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "l-k0h1"
-msgid "Ask {name} about this task"
-msgstr "Frag {name} etwas zu dieser Aufgabe"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "K1pQ_6"
+msgid "About this task"
+msgstr "Zu dieser Aufgabe"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
@@ -3811,6 +3811,30 @@ msgstr "Frag {name} etwas zu diesem Modul"
 msgctxt "dHV3p3"
 msgid "Ask {name} about this subject"
 msgstr "Frag {name} etwas zu diesem Fach"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "xY7fiy"
+msgid "About this chapter"
+msgstr "Zu diesem Kapitel"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "zRzcwu"
+msgid "About this mock exam"
+msgstr "Über diese Probeprüfung"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "W40WkX"
+msgid "About this module"
+msgstr "Über dieses Modul"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "XHGiOR"
+msgid "About this subject"
+msgstr "Zu diesem Fach"
 
 #: src/questions/call-tutor-drawer.tsx
 msgctxt "_gj3u_"
@@ -3862,11 +3886,6 @@ msgid "Questions about this call"
 msgstr "Fragen zu diesem Gespräch"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "XuQ262"
-msgid "About this call"
-msgstr "Zu diesem Gespräch"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "lvM925"
 msgid "Ask questions about this speaking mock"
 msgstr "Fragen zu dieser mündlichen Probeprüfung stellen"
@@ -3877,11 +3896,6 @@ msgid "Questions about this speaking mock"
 msgstr "Fragen zu dieser mündlichen Probeprüfung"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "x4cOvx"
-msgid "About this speaking mock"
-msgstr "Zu dieser mündlichen Probeprüfung"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "0AnU41"
 msgid "Ask questions about this task"
 msgstr "Fragen zu dieser Aufgabe stellen"
@@ -3890,11 +3904,6 @@ msgstr "Fragen zu dieser Aufgabe stellen"
 msgctxt "gbwlzK"
 msgid "Questions about this task"
 msgstr "Fragen zu dieser Aufgabe"
-
-#: src/questions/call-tutor-drawer.tsx
-msgctxt "K1pQ_6"
-msgid "About this task"
-msgstr "Zu dieser Aufgabe"
 
 #: src/questions/item-tutor.tsx
 msgctxt "_DwRra"
@@ -4093,19 +4102,9 @@ msgid "About your answer"
 msgstr "Zu deiner Antwort"
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "xY7fiy"
-msgid "About this chapter"
-msgstr "Zu diesem Kapitel"
-
-#: src/questions/lesson-question-turn.tsx
 msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "Zu dieser Lektion"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "zRzcwu"
-msgid "About this mock exam"
-msgstr "Über diese Probeprüfung"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "l3FRj0"
@@ -4116,16 +4115,6 @@ msgstr "Zu deinem Plan"
 msgctxt "e0zkbG"
 msgid "About this part"
 msgstr "Zu diesem Abschnitt"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "W40WkX"
-msgid "About this module"
-msgstr "Über dieses Modul"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "XHGiOR"
-msgid "About this subject"
-msgstr "Zu diesem Fach"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "aEX9_r"
@@ -4203,11 +4192,6 @@ msgctxt "LxqaIF"
 msgid "Questions to {name}"
 msgstr "Fragen an {name}"
 
-#: src/questions/tutor-dock.tsx
-msgctxt "IcW6Yo"
-msgid "{count, plural, one {# question to {name}} other {# questions to {name}}}"
-msgstr "{count, plural, one {# Frage an {name}} other {# Fragen an {name}}}"
-
 #. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
 msgctxt "tutorQuestionCount"
@@ -4224,6 +4208,11 @@ msgstr "{name} fragen. {name} kann es dir auch anders erklären."
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Frage stellen"
+
+#: src/questions/tutor-dock.tsx
+msgctxt "3bqnOB"
+msgid "{name} can explain this another way."
+msgstr "{name} kann es dir auch anders erklären."
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"

@@ -261,23 +261,38 @@ struct WorkedStepsView: View {
   @Environment(\.legibilityWeight) private var legibilityWeight
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-        Text(LessonRichText.typeset(step), legibility: legibilityWeight)
-          .typeStyle(.reading.monospaced().weight(index == steps.count - 1 ? .semibold : .regular))
-          .foregroundStyle(index == steps.count - 1 ? Color(.foreground) : .mutedForeground)
+        let result = index == steps.count - 1
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+          if result { Text(verbatim: "+").accessibilityHidden(true) }
+          Text(LessonRichText.typeset(step), legibility: legibilityWeight)
+        }
+        .typeStyle(.meta.monospacedDigit())
+        .foregroundStyle(result ? Color.successText : .mutedForeground)
+        .padding(.horizontal, 12)
+        .padding(.top, index == 0 ? 5 : 2)
+        .padding(.bottom, result ? 5 : 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(result ? Color.success.opacity(0.12) : .clear)
       }
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(
-      Text(
-        "How to solve it", tableName: "Practice"))
+    .clipShape(.rect(cornerRadius: Radius.lg))
+    .overlay {
+      RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(Color.border)
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(Text("How to solve it", tableName: "Practice"))
   }
 }
 
 /// Choice and true-or-false questions mark the right option instead, and a learning match lays its
 /// answer out on the board, so they need no line.
 enum PracticeAnswerText {
+  static func pair(_ left: String, _ right: String) -> RichInline {
+    joined([LessonRichText.typeset(left), LessonRichText.typeset(right)], separator: " → ")
+  }
+
   static func rightAnswerLine(_ answer: RichInline) -> RichInline {
     RichInline(
       text: AttributedString(
@@ -328,8 +343,7 @@ enum PracticeAnswerText {
         let match =
           matches.indices.contains(index) && question.right.indices.contains(matches[index])
           ? question.right[matches[index]] : ""
-        return joined(
-          [LessonRichText.typeset(entry), LessonRichText.typeset(match)], separator: " → ")
+        return pair(entry, match)
       }
       return joined(pairs, separator: "; ")
     case .number(let number):

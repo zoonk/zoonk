@@ -20,31 +20,28 @@ export type WaitingGoal = {
   locked: boolean;
 };
 
-type StartedCard = { firstGoals: number; live: boolean; places: Set<number> };
+type StartedCard = { legacyCount: number; live: boolean; places: Set<number> };
 
-function readPlace(goal: Goal): number | null {
+function legacyPlace(goal: Goal): number | null {
   const place = isJsonObject(goal.details) ? goal.details.onboardingPlace : null;
   return typeof place === "number" ? place : null;
 }
 
-/**
- * "Looks right" starts the first goals of a card, and a goal started later from its waiting row
- * keeps its place. A goal that moved to its exam goal took its place, so it counts once.
- */
+/** Only goals from before card positions were stored need the original prefix count. */
 function findStartedCards(goals: readonly Goal[]): Map<string, StartedCard> {
   return goals.reduce((cards, goal) => {
-    const onboardingId = readDetail(goal.details, "onboardingId");
+    const onboardingId = goal.onboardingDraftId ?? readDetail(goal.details, "onboardingId");
 
     if (!onboardingId) {
       return cards;
     }
 
-    const card = cards.get(onboardingId) ?? { firstGoals: 0, live: false, places: new Set() };
-    const place = readPlace(goal);
+    const card = cards.get(onboardingId) ?? { legacyCount: 0, live: false, places: new Set() };
+    const place = goal.onboardingPlace ?? legacyPlace(goal);
     const moved = goal.replacesGoalId !== null;
 
     return cards.set(onboardingId, {
-      firstGoals: card.firstGoals + (place === null && !moved ? 1 : 0),
+      legacyCount: card.legacyCount + (place === null && !moved ? 1 : 0),
       live: card.live || goal.status !== "archived",
       places: place === null ? card.places : card.places.add(place),
     });
@@ -106,7 +103,7 @@ export async function findWaitingGoals({
     }
 
     return understanding.goals.flatMap((goal, place) =>
-      place < card.firstGoals || card.places.has(place)
+      place < card.legacyCount || card.places.has(place)
         ? []
         : [
             {

@@ -4,6 +4,7 @@ import SwiftUI
 /// or not the mock reached it.
 struct MockPointsSection: View {
   let points: MockPoints
+  let total: MockScoreNotes.Total?
 
   var body: some View {
     Section {
@@ -11,12 +12,17 @@ struct MockPointsSection: View {
         LabeledContent {
           Text(test.score)
             .monospacedDigit()
+            .foregroundStyle(.primary)
         } label: {
-          Text(
-            test.name
-              ?? String(
-                localized: "Objective tests together", table: "Mock",
-                comment: "A mock result's row for the exam's objective tests counted together"))
+          if let name = test.name {
+            Text(name)
+          } else if points.parts.isEmpty {
+            Text("Objective test", tableName: "Plan")
+          } else {
+            Text(
+              "Objective tests together", tableName: "Mock",
+              comment: "A mock result's row for the exam's objective tests counted together")
+          }
 
           if let requirement = test.requirement {
             // A Label here splits into two lines of the label, so the mark sits beside the words.
@@ -37,12 +43,24 @@ struct MockPointsSection: View {
       ForEach(points.writtenRows, id: \.name) { part in
         MockWrittenRow(part: part)
       }
+      if let total {
+        LabeledContent {
+          Text(MockLabels.points(MockLabels.range(low: total.low, high: total.high), of: total.max))
+            .monospacedDigit()
+            .foregroundStyle(.primary)
+        } label: {
+          Text("The full exam", tableName: "Mock")
+        }
+        .fontWeight(.semibold)
+        .accessibilityElement(children: .combine)
+      }
     } header: {
       SectionTitle(
         Text("By test", tableName: "Mock", comment: "Each test's points in a mock's result"))
     } footer: {
       SectionFooter {
-        let lines = [points.projection].compactMap { $0 } + points.unjudged.map(\.line)
+        let lines =
+          [points.projection].compactMap { $0 } + points.unjudged.map(\.line)
 
         if !lines.isEmpty {
           VStack(alignment: .leading, spacing: 4) {
@@ -62,6 +80,9 @@ private struct MockWrittenRow: View {
       if let range = part.range, let max = part.max {
         Text(verbatim: WritingLabels.range(range, of: max, decimals: part.decimals))
           .monospacedDigit()
+          .foregroundStyle(.primary)
+      } else {
+        Text(verbatim: "—").accessibilityHidden(true)
       }
     } label: {
       Text(part.name)
@@ -96,18 +117,18 @@ extension PointsMinimum {
 
 extension MockPoints {
   var projection: String? {
-    guard let projected, let max else { return nil }
-
+    guard let projected, let max, written?.isEmpty != false else { return nil }
+    let estimate = MockLabels.number(projected.rounded())
     return String(
       localized:
-        "About \(MockLabels.number(projected.rounded())) of \(MockLabels.number(max)) points on the whole exam.",
+        "About \(estimate) of \(MockLabels.number(max)) points on the whole exam.",
       table: "Mock", comment: "A half mock's points projected onto the whole exam")
   }
 }
 
 extension MockPoints.Test {
   var score: String {
-    MockLabels.points(projected ?? earned, of: max ?? asked)
+    MockLabels.points(projected?.rounded() ?? earned, of: max ?? asked)
   }
 
   var scorePercent: Double {

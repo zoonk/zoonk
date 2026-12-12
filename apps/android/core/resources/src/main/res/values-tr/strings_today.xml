@@ -45,6 +45,7 @@
   "today_start_goal": "6090197b603da2c8c69349ee5b0f87143c4a0760a8286253597caecd683801c6",
   "today_start_session": "2a3b88334d7df2356a1327399aeb984c8a8a40e2de853a16ad2fea57da5378b3",
   "today_step_being_written": "afd6dc53b6998cf96a740c087161b8f68f481507184d9eae7be33a393a4e93cf",
+  "today_step_counts_toward_mission": "3beb7fb4a12891722b345290ebe86bb83b2d0280869b7fbd44e2b9ef85ac7742",
   "today_step_done": "4ed8a68cbf5bf611ad4dbf7bbd4891cbdfe6d42b35336971e27c7db2e66a6bfd",
   "today_step_locked": "3a064deb32672aa6e3ee0917a5446c6659d93730188ca33bdbdf4ac9b9e88014",
   "today_step_more_options": "b45a31b73fa32f947de117b5dc8150cc8738006f472568eef8d68ad85fcf0acf",
@@ -83,6 +84,7 @@
     <string name="today_step_skipped">Atlandı</string>
     <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
     <string name="today_step_locked">Daha fazla ücretsiz ders yeniden açılana kadar kilitli</string>
+    <string name="today_step_counts_toward_mission">Bir görevde ilerleme sağlar</string>
     <string name="today_step_being_written">Hazırlıyoruz…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">Başla</string>

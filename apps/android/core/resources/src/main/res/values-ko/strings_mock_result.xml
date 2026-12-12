@@ -52,7 +52,6 @@
   "mock_result_pass_floor": "792c7fe351da47397f6b7ef6f9dba3cee8d10ab4e578c269874f31d35e85801f",
   "mock_result_pass_group": "53999bfe4313a7c105d92bf256981c456af0b9dd98f45826d4f2529e6c49df37",
   "mock_result_pass_paper": "ed6805fe1dc67b7e41c3765b20c18efeb5461413d9379a2a4522cca62372f867",
-  "mock_result_pass_score": "ab6f17bba8667cd9017c2db3586a9bbdc0f0484af4f0b158232d87dc6b099cb5",
   "mock_result_plan_moved": "cb5e2a21726ab392ff18123785d01a7820f5de8a823b83d21269847b2c1c7039",
   "mock_result_plan_not_saved": "9b63e5a3b29d2534a9eabe73eb78292f15667ba795e01ad5b46f1d0fb3a98a6a",
   "mock_result_plan_unchanged": "0d7104e0fa22e903279dabf1c97fe3fdbe85aeb35acf5eec89fff7a4edccac22",
@@ -157,7 +156,6 @@
     <!-- %1$s is the mock's score on the exam's scale; %2$s is the scale's name; %3$s and %4$s are its lowest and highest scores. -->
     <string name="mock_result_scale_score_named">약 %1$s에 해당해요(%2$s 척도 기준, 범위: %3$s~%4$s).</string>
     <string name="mock_result_scale_score">실제 시험 점수로는 약 %1$s에 해당해요(범위: %2$s~%3$s).</string>
-    <string name="mock_result_pass_score">합격하려면 %1$s 이상이어야 해요.</string>
     <!-- %1$s is the rule in the notice's own words. -->
     <string name="mock_result_notice_scoring">실제 시험의 채점 방식: %1$s</string>
     <string name="mock_result_relative">실제 시험에서는 다른 응시자와 비교해 순위가 매겨져요.</string>

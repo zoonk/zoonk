@@ -164,18 +164,19 @@ private fun YourData(
         }
 
     SettingsSection(stringResource(R.string.settings_your_data)) {
+        val copy = stringResource(R.string.settings_download_data)
         ListRow(
-            headline = { Text(stringResource(R.string.settings_download_data)) },
+            headline = { Text(copy) },
             trailing = {
-                val spoken = stringResource(R.string.settings_download_your_data)
+                val download = stringResource(R.string.settings_download)
                 OutlinedButton(
                     onClick = { export.launch(EXPORT_FILE_NAME) },
-                    modifier = Modifier.semantics { contentDescription = spoken },
+                    modifier = Modifier.semantics { contentDescription = "$download, $copy" },
                     busy = data.isExporting,
                     leadingIcon = { ButtonIcon(R.drawable.ic_download) },
                     size = ButtonSize.Small,
                 ) {
-                    Text(stringResource(R.string.settings_download))
+                    Text(download)
                 }
             },
         )
