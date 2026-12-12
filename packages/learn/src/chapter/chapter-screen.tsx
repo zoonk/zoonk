@@ -108,7 +108,13 @@ function ChapterPractice() {
       </PageSectionHeader>
 
       <ListGroup>
-        {canTestOut && <TestOutStartRow onStart={actions.startTestOut} />}
+        {canTestOut && (
+          <TestOutStartRow
+            scope="chapter"
+            title={chapter.chapter.title}
+            onStart={actions.startTestOut}
+          />
+        )}
         {showsMistakes && <ChapterMistakes />}
       </ListGroup>
     </PageSection>

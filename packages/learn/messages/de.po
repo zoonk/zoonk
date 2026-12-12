@@ -345,6 +345,7 @@ msgid "We couldn't prepare the download. Try again."
 msgstr "Wir konnten den Download nicht vorbereiten. Versuch es noch einmal."
 
 #: src/_components/edit-text-dialog.tsx
+#: src/_components/test-out-start-link.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
 #: src/mind-maps/own-map-controls.tsx
@@ -1137,10 +1138,14 @@ msgid "The test didn't open. Try again."
 msgstr "Der Test ließ sich nicht öffnen. Versuch es noch einmal."
 
 #: src/_components/test-out-start-link.tsx
-#: src/questions/test-out-preparing.tsx
-msgctxt "27gMHa"
-msgid "Already know this?"
-msgstr "Kennst du das schon?"
+msgctxt "_6rWZf"
+msgid "Skip this unit with a test"
+msgstr "Diese Einheit mit einem Test überspringen"
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "j2twmH"
+msgid "Skip this chapter with a test"
+msgstr "Dieses Kapitel mit einem Test überspringen"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "osZ9ZA"
@@ -1148,11 +1153,21 @@ msgid "Opening the test…"
 msgstr "Wir öffnen den Test…"
 
 #: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "Test machen"
+msgctxt "yg7Niz"
+msgid "Pass the test to skip the rest of this unit."
+msgstr "Besteh den Test, um den Rest dieser Einheit zu überspringen."
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "fxkViN"
+msgid "Pass the test to skip the rest of this chapter."
+msgstr "Besteh den Test, um den Rest dieses Kapitels zu überspringen."
+
+#: src/_components/test-out-start-link.tsx
+#: src/questions/test-out-preparing.tsx
+#: src/today/today-focus-test.tsx
+msgctxt "SKxNcp"
+msgid "Start the test"
+msgstr "Test starten"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
@@ -3266,6 +3281,12 @@ msgstr "{lessons, plural, one {Besteh den Test, um # Lektion zu überspringen, d
 msgctxt "JQ5vQE"
 msgid "Test: {chapter}"
 msgstr "Test: {chapter}"
+
+#: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "Test machen"
 
 #: src/conversation/tutor-tool-offer.tsx
 msgctxt "1Qd90j"
@@ -11694,15 +11715,14 @@ msgid "What a pass skips"
 msgstr "Was du beim Bestehen überspringst"
 
 #: src/questions/test-out-preparing.tsx
+msgctxt "27gMHa"
+msgid "Already know this?"
+msgstr "Kennst du das schon?"
+
+#: src/questions/test-out-preparing.tsx
 msgctxt "njfY_F"
 msgid "Questions on {topic}. Your plan skips what you already know."
 msgstr "Fragen zu {topic}. Dein Plan überspringt, was du schon kennst."
-
-#: src/questions/test-out-preparing.tsx
-#: src/today/today-focus-test.tsx
-msgctxt "SKxNcp"
-msgid "Start the test"
-msgstr "Test starten"
 
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"

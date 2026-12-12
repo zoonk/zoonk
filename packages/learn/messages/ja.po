@@ -345,6 +345,7 @@ msgid "We couldn't prepare the download. Try again."
 msgstr "ダウンロードの準備ができませんでした。もう一度お試しください。"
 
 #: src/_components/edit-text-dialog.tsx
+#: src/_components/test-out-start-link.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
 #: src/mind-maps/own-map-controls.tsx
@@ -1137,10 +1138,14 @@ msgid "The test didn't open. Try again."
 msgstr "テストを開けませんでした。もう一度お試しください。"
 
 #: src/_components/test-out-start-link.tsx
-#: src/questions/test-out-preparing.tsx
-msgctxt "27gMHa"
-msgid "Already know this?"
-msgstr "もう知っていますか？"
+msgctxt "_6rWZf"
+msgid "Skip this unit with a test"
+msgstr "テストでこのユニットをスキップ"
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "j2twmH"
+msgid "Skip this chapter with a test"
+msgstr "テストでこのチャプターをスキップ"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "osZ9ZA"
@@ -1148,11 +1153,21 @@ msgid "Opening the test…"
 msgstr "テストを開いています…"
 
 #: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "テストを受ける"
+msgctxt "yg7Niz"
+msgid "Pass the test to skip the rest of this unit."
+msgstr "テストに合格すると、このユニットの残りをスキップできます。"
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "fxkViN"
+msgid "Pass the test to skip the rest of this chapter."
+msgstr "テストに合格すると、このチャプターの残りをスキップできます。"
+
+#: src/_components/test-out-start-link.tsx
+#: src/questions/test-out-preparing.tsx
+#: src/today/today-focus-test.tsx
+msgctxt "SKxNcp"
+msgid "Start the test"
+msgstr "テストを始める"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
@@ -3266,6 +3281,12 @@ msgstr "{lessons, plural, =1 {合格すると、すでに知っている内容�
 msgctxt "JQ5vQE"
 msgid "Test: {chapter}"
 msgstr "テスト：{chapter}"
+
+#: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "テストを受ける"
 
 #: src/conversation/tutor-tool-offer.tsx
 msgctxt "1Qd90j"
@@ -11694,15 +11715,14 @@ msgid "What a pass skips"
 msgstr "合格するとスキップできる内容"
 
 #: src/questions/test-out-preparing.tsx
+msgctxt "27gMHa"
+msgid "Already know this?"
+msgstr "もう知っていますか？"
+
+#: src/questions/test-out-preparing.tsx
 msgctxt "njfY_F"
 msgid "Questions on {topic}. Your plan skips what you already know."
 msgstr "{topic}についての問題です。学習計画では、すでに知っている内容をスキップします。"
-
-#: src/questions/test-out-preparing.tsx
-#: src/today/today-focus-test.tsx
-msgctxt "SKxNcp"
-msgid "Start the test"
-msgstr "テストを始める"
 
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"

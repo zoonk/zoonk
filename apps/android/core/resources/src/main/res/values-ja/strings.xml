@@ -75,8 +75,10 @@
   "suggestion_save_failed": "8dd207612bb75af9bfd2bb062a4f24e8dd6206bb806ea1b7fb1bac9e5ac42e67",
   "suggestion_view": "3f7028098dd17111109fd0e1edbf9177e13d02d8d65ebd9138f484d9726af686",
   "task_leave": "86d332b8b850e31ef494d50c10cb5342fb3d3d85c1bc141f9d43476de9e86e23",
-  "test_out_take": "a20f3d066c59ecd98eab885b6b40a87a3f0bd8196cf7f43455abd703c9a3bda7",
-  "test_out_title": "9ad98e36918bdee469516d95629ed87357136d4165a7cfc74c353ca0d961c254",
+  "test_out_chapter": "28ae902c576848727503ae714ec5f88e97ecff41a0ddec3d4f7ed5e28e1c8af7",
+  "test_out_skip_chapter": "b1b427320246ffe6d80f53b5c35521eb298984e1b54f3eedf3512052d989631f",
+  "test_out_skip_unit": "eb2eed658dbc4e066555c40dec77cd8f8bab3bceda4814b3450664d2df2335f4",
+  "test_out_unit": "67b337dcbb4670c5f7a934be95d21f70cb72de7a90e65c920a66cdcfc0f9a9ff",
   "verdict_count_of": "6fa014a9762e4fd02e462f074e2665231d9b6d823b7af23974b74ec519bfec60",
   "verdict_explain": "76d4c4576fd9e83606c2e9f31bf953175f9279108fc39b8dbf39654688ae53b3",
   "verdict_fixed": "5694b6682d603a289a1de80b385cc8d92641b06b5260c5455d93d3c7202fa5a3",
@@ -164,8 +166,10 @@
     <string name="lessons_up_next">次の学習</string>
     <string name="lessons_coming_up">これから</string>
     <string name="lesson_summaries_title">まとめ</string>
-    <string name="test_out_title">もう知っていますか？</string>
-    <string name="test_out_take">テストを受ける</string>
+    <string name="test_out_chapter">テストでこのチャプターをスキップ</string>
+    <string name="test_out_unit">テストでこのユニットをスキップ</string>
+    <string name="test_out_skip_chapter">テストに合格すると、このチャプターの残りをスキップできます。</string>
+    <string name="test_out_skip_unit">テストに合格すると、このユニットの残りをスキップできます。</string>
     <string name="not_found_title">ページが見つかりませんでした</string>
     <string name="not_found_description">リンクが古いか、正しく入力されていない可能性があります。</string>
     <string name="not_found_go_home">今日</string>

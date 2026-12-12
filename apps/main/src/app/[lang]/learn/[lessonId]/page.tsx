@@ -28,6 +28,7 @@ import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-conne
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
+import { LessonSkeleton } from "@zoonk/learn/_components/lesson-skeleton";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
@@ -55,12 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function LessonPlayerSkeleton() {
   return (
     <TaskSkeleton aside menu progress title={<Skeleton className="h-4 w-40" />}>
-      <Skeleton className="h-7 w-3/4" />
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-5 w-full" />
-        <Skeleton className="h-5 w-5/6" />
-        <Skeleton className="h-5 w-2/3" />
-      </div>
+      <LessonSkeleton />
     </TaskSkeleton>
   );
 }

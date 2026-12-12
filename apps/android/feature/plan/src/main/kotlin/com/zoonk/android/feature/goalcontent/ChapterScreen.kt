@@ -354,7 +354,7 @@ private fun ChapterPractice(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.goalcontent_practice), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
-            if (canTestOut) TestOutRow(onOpen = actions.testOut)
+            if (canTestOut) TestOutRow(title = chapter.chapter.title, onOpen = actions.testOut)
             if (mistakes) {
                 if (canTestOut) ListDivider()
                 PracticeChapterRow(practice, onPractice = actions.practice)

@@ -226,7 +226,7 @@ export async function getLanguageUnitView({
     unit: {
       canTestOut:
         Boolean(goal) &&
-        chapter.lessons.some(({ lesson }) => !done.has(lesson.id)) &&
+        rows.some((row) => row.plan === "planned" && !row.done) &&
         !blockedTestOutChapters.has(chapter.id),
       conversation: await loadPracticeCall({
         chapterId: chapter.id,

@@ -289,14 +289,35 @@ test.describe("A chapter's test", () => {
 
   test("passes with every kind of question answered right, tells it on its own page, then what it earned, and Enter goes back to the chapter", async ({
     browser,
-    request,
   }) => {
     const { chapterId, goal, user } = await createTestOutLearner();
     const page = await openAs(browser, user);
+    const starts: unknown[] = [];
 
-    const { id } = await startChapterTest({ api: request, chapterId, goalId: goal.id, page });
-    await page.goto(`/test-out/${id}`);
+    page.on("request", (request) => {
+      if (request.method() === "POST" && request.url().endsWith("/test-outs")) {
+        starts.push(request.postDataJSON());
+      }
+    });
+
+    await page.goto(`/content/chapters/${chapterId}`);
+    const offer = page.getByRole("button", { name: "Skip this chapter with a test" });
+    await expectHydrated(offer);
+    await offer.click();
+    const dialog = page.getByRole("alertdialog", { name: "Percent basics" });
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+
+    await expect(offer).toBeFocused();
+
+    await offer.click();
+
+    await expect(dialog).toBeVisible();
+    expect(starts).toHaveLength(0);
+
+    await dialog.getByRole("button", { name: "Start the test" }).click();
     await expectHydrated(page.getByRole("button", { exact: true, name: "I don't know yet" }));
+
+    expect(starts).toEqual([{ chapterId }]);
 
     for (let asked = 1; asked <= QUESTIONS; asked += 1) {
       // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
