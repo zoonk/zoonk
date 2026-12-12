@@ -1,52 +1,14 @@
 import "server-only";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { APICallError } from "ai";
-import { getLiveCallModel, liveCallFetch } from "./_utils/live-call-provider";
 import { type LiveCallTurn, getLiveCallStartupInput } from "./_utils/live-call-startup-input";
-import { LIVE_CALL_CREATE_TIMEOUT_MS, LiveCallCreationRefusedError } from "./live-call-creation";
+import { LIVE_CALL_CREATE_TIMEOUT_MS } from "./live-call-creation";
 
 /** OpenAI answers a hangup within a second; one for a session that already ended took 6 s. */
 const HANGUP_TIMEOUT_MS = 15_000;
 
-const BAD_REQUEST = 400;
-const UNAUTHORIZED = 401;
-const FORBIDDEN = 403;
 const NOT_FOUND = 404;
-const CONTENT_TOO_LARGE = 413;
-const UNSUPPORTED_MEDIA_TYPE = 415;
-const UNPROCESSABLE_CONTENT = 422;
-const TOO_MANY_REQUESTS = 429;
 
-/**
- * Refusals of the request itself. Timeouts, conflicts, server errors and dropped connections stay
- * ambiguous, since a session may exist that we can't name.
- */
-const NO_SESSION_STATUSES = new Set<number>([
-  BAD_REQUEST,
-  UNAUTHORIZED,
-  FORBIDDEN,
-  NOT_FOUND,
-  CONTENT_TOO_LARGE,
-  UNSUPPORTED_MEDIA_TYPE,
-  UNPROCESSABLE_CONTENT,
-  TOO_MANY_REQUESTS,
-]);
-
-/** Only OpenAI's own error body counts: a proxy's page or an empty body proves nothing. */
-function toCreationError(error: unknown): unknown {
-  if (
-    APICallError.isInstance(error) &&
-    error.data !== undefined &&
-    error.statusCode !== undefined &&
-    NO_SESSION_STATUSES.has(error.statusCode)
-  ) {
-    return new LiveCallCreationRefusedError(error.statusCode, { cause: error });
-  }
-
-  return error;
-}
-
-export { isLiveCallAvailable } from "./_utils/live-call-provider";
+export { isLiveCallAvailable } from "./live-call-creation";
 
 export type LiveCallSession = { sdp: string; sessionId: string };
 
@@ -70,6 +32,8 @@ export async function createLiveCallSession({
   turns: readonly LiveCallTurn[];
   voice: string;
 }): Promise<LiveCallSession> {
+  const { getLiveCallModel, toCreationError } = await import("./_utils/live-call-provider");
+
   const created = getLiveCallModel().doCreateWebRTCSession({
     abortSignal: AbortSignal.timeout(LIVE_CALL_CREATE_TIMEOUT_MS),
     sdp,
@@ -137,6 +101,8 @@ export type LiveCallHangup = "alreadyEnded" | "hungUp";
  * status and body when its answer doesn't say.
  */
 export async function hangUpLiveCallSession(providerSessionId: string): Promise<LiveCallHangup> {
+  const { getLiveCallModel, liveCallFetch } = await import("./_utils/live-call-provider");
+
   // The SDK has no hangup helper: the session's REST path sits beside its WebSocket one.
   const { headers, url } = await getLiveCallModel().getServerWebSocketConfig();
   const endpoint = new URL(`${url}/${encodeURIComponent(providerSessionId)}/hangup`);

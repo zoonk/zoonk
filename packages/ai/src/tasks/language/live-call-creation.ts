@@ -1,3 +1,12 @@
+import { isTestEnvironment } from "../../_utils/is-test-environment";
+import { isAiSpendDisabled } from "../../_utils/no-ai-spend";
+
+export function isLiveCallAvailable(): boolean {
+  return (
+    (isTestEnvironment() || !isAiSpendDisabled()) && Boolean(process.env.OPENAI_API_KEY?.trim())
+  );
+}
+
 export const LIVE_CALL_CREATE_TIMEOUT_MS = 30_000;
 
 /**

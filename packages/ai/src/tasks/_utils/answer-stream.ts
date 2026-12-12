@@ -1,5 +1,6 @@
 import { logWarning } from "@zoonk/utils/logger";
 import { StreamProviderError } from "ai";
+import { ANSWER_DEADLINE_MS } from "./answer-deadline";
 
 /**
  * OpenAI sends a 503 "overloaded" event after a response stream has started, which neither the
@@ -8,13 +9,6 @@ import { StreamProviderError } from "ai";
  * answer replaces them when it ends.
  */
 const STREAM_RETRIES = 2;
-
-/**
- * An answer ends, saved or failed, long before the platform stops the function, so a stalled
- * provider or tool never leaves the learner on "Thinking…". The SDK stops waiting for a tool that
- * ignores the abort.
- */
-export const ANSWER_DEADLINE_MS = 90_000;
 
 /** A model that sends nothing this long, before its first word or between two, has stalled. */
 const MODEL_SILENCE_MS = 30_000;

@@ -1,5 +1,4 @@
 import "server-only";
-import { getVercelOidcToken } from "@vercel/oidc";
 
 /** Custom staging environments also have VERCEL_ENV=preview. Production stays public. */
 export async function getApiDeploymentHeaders(): Promise<Record<string, string>> {
@@ -7,6 +6,7 @@ export async function getApiDeploymentHeaders(): Promise<Record<string, string>>
     return {};
   }
 
+  const { getVercelOidcToken } = await import("@vercel/oidc");
   const token = await getVercelOidcToken();
 
   if (!token) {
