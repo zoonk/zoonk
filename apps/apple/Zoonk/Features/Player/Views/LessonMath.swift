@@ -470,11 +470,15 @@ enum LessonMath {
     private func run(_ text: String, style: Style, italic: Bool) -> Piece {
       var run = AttributedString(text)
 
-      if style == .normal {
-        run.inlinePresentationIntent = italic ? .emphasized : nil
-      } else {
+      if italic {
+        run.inlinePresentationIntent = .emphasized
+        if source[index...].first(where: { !Self.spaces.contains($0) }) == "^" {
+          run.tracking = UIFontMetrics(forTextStyle: .body).scaledValue(
+            for: TypeStyle.body.size * style.size * 0.08)
+        }
+      }
+      if style != .normal {
         run[Style.self] = style
-        run.inlinePresentationIntent = italic ? .emphasized : nil
         var font = TypeStyle.body
         font.size *= style.size
         run[AttributeScopes.SwiftUIAttributes.FontAttribute.self] = font.attributeFont
