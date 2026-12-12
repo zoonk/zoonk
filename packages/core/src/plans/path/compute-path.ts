@@ -119,7 +119,7 @@ export async function computePath({
     effect: getPathEffect({ built, context }),
     examSubjects: loaded.examSubjects,
     inputsKey,
-    openSetKeys: [...(loaded.input.openSet?.keys ?? [])],
+    openSetKeys: [...(loaded.input.openSetKeys ?? [])],
     reopenedItemIds: loaded.reopenedItemIds,
     state: saved,
   };

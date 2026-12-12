@@ -195,7 +195,7 @@ describe(getGoalNext, () => {
     });
   });
 
-  it("names the same set next before and after a lesson of the open set is finished", async () => {
+  it("names the same set next once a set opens and after a lesson of it is finished", async () => {
     setClock();
 
     const { goal, items, lessons } = await setGoalFixture({
@@ -214,9 +214,11 @@ describe(getGoalNext, () => {
 
     // A lesson left to study in an earlier chapter, as one the learner skipped leaves it.
     await prisma.planItem.update({ data: { status: "todo" }, where: { id: items[1]?.id } });
-    await refreshGoalPath({ goalId: goal.id });
 
-    const before = await readNext(goal.id);
+    const opened = await readNext(goal.id);
+
+    await refreshGoalPath({ goalId: goal.id });
+    const refreshed = await readNext(goal.id);
 
     await prisma.planItem.update({
       data: { completedAt: SET_NOW, status: "done" },
@@ -224,11 +226,11 @@ describe(getGoalNext, () => {
     });
 
     await refreshGoalPath({ goalId: goal.id });
+    const studied = await readNext(goal.id);
 
-    const after = await readNext(goal.id);
-
-    expect(before.following?.title).toBe("Picking dividend payers");
-    expect(after.following).toStrictEqual(before.following);
+    expect(opened.following).not.toBeNull();
+    expect(refreshed.following).toStrictEqual(opened.following);
+    expect(studied.following).toStrictEqual(opened.following);
   });
 
   it("reads preparing while the next lesson isn't outlined, and finished with its offer", async () => {

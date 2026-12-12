@@ -1,4 +1,4 @@
-import { type OpenSetStart, findChapterInProgress } from "./chapter-in-progress";
+import { findChapterInProgress } from "./chapter-in-progress";
 import { type PlanBase, getBaseChoices } from "./plan-bases";
 import {
   type BaseChoice,
@@ -75,22 +75,22 @@ function applyBaseChoices({
   graph,
   items = [],
   lessons,
-  openSet,
   quickLessons = new Map(),
+  setLessonKeys,
 }: {
   bases: readonly ChoiceBase[];
   choices: readonly StoredBaseChoice[];
   graph: PlanGraph;
   items?: Parameters<typeof findChapterInProgress>[0];
   lessons: readonly PlannerLesson[];
-  openSet?: OpenSetStart | null;
+  setLessonKeys?: ReadonlySet<string>;
   quickLessons?: ReadonlyMap<string, PlannerLesson>;
 }): { graph: PlanGraph; lessons: PlannerLesson[] } {
   const chosen = getBaseChoices({ bases, choices });
 
   const sized = sizeBases({
     chosen,
-    inProgress: findChapterInProgress(items, openSet),
+    inProgress: findChapterInProgress(items, setLessonKeys),
     lessons,
     skills: graph.skills,
   });
@@ -144,7 +144,7 @@ type BaseInput = Pick<TeachingInput, "graph" | "lessons"> & {
   bases?: readonly ChoiceBase[];
   quickLessons?: ReadonlyMap<string, PlannerLesson>;
   items: Parameters<typeof findChapterInProgress>[0];
-  openSet?: OpenSetStart | null;
+  setLessonKeys?: ReadonlySet<string>;
 };
 
 export function withBaseChoices<TInput extends BaseInput>({
@@ -162,8 +162,8 @@ export function withBaseChoices<TInput extends BaseInput>({
       graph: input.graph,
       items: input.items,
       lessons: input.lessons,
-      openSet: input.openSet,
       quickLessons: input.quickLessons,
+      setLessonKeys: input.setLessonKeys,
     }),
   };
 }

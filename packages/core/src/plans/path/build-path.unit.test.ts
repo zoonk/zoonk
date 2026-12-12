@@ -133,7 +133,7 @@ describe(buildPath, () => {
         skillIds: [id],
         title: id,
       })),
-      openSet: { keys: new Set(["lesson:a"]), openedAt: new Date() },
+      openSetKeys: new Set(["lesson:a"]),
       prerequisites: new Map(),
     });
 

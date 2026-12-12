@@ -6,59 +6,33 @@ type ProgressItem = Pick<
   "chapterId" | "completedAt" | "kind" | "lessonId" | "skillId" | "status"
 >;
 
-/** The goal's open set: its stops' keys and when it opened. */
-export type OpenSetStart = { keys: ReadonlySet<string>; openedAt: Date };
-
-function isInOpenSet(item: ProgressItem, openSet: OpenSetStart | null): boolean {
-  return item.lessonId !== null && (openSet?.keys.has(getLessonKey(item.lessonId)) ?? false);
-}
-
-/** A chapter's lessons left to study, its open set's counted whether finished or not. */
-function listLeft({
-  chapterId,
-  items,
-  openSet,
-}: {
-  chapterId: string;
-  items: readonly ProgressItem[];
-  openSet: OpenSetStart | null;
-}): ProgressItem[] {
-  return items.filter(
-    (item) =>
-      item.kind === "lesson" &&
-      item.chapterId === chapterId &&
-      (item.status === "todo" || isInOpenSet(item, openSet)),
-  );
-}
-
 /**
- * The chapter the learner began last, while it has lessons left. Opening a set begins its chapter,
- * so finishing one of the set's lessons never moves what comes after it; a lesson finished outside
- * the set after it opened begins that lesson's chapter.
+ * The chapter of the last lesson the learner finished outside their sets, while it has lessons
+ * left. A set's lessons come in the path's order, so finishing one never moves the path: the
+ * path would otherwise change what comes after a set while the learner is still in it.
  */
 export function findChapterInProgress(
   items: readonly ProgressItem[],
-  openSet: OpenSetStart | null = null,
+  setLessonKeys: ReadonlySet<string> = new Set(),
 ): string | null {
-  const hasLeft = (chapterId: string | null): chapterId is string =>
-    chapterId !== null && listLeft({ chapterId, items, openSet }).length > 0;
+  const inSet = ({ lessonId }: ProgressItem) =>
+    lessonId !== null && setLessonKeys.has(getLessonKey(lessonId));
 
-  const lessons = items.filter((item) => item.kind === "lesson");
-
-  const last = lessons
-    .filter((item) => item.status === "done" && item.completedAt && !isInOpenSet(item, openSet))
+  const last = items
+    .filter(
+      (item) =>
+        item.kind === "lesson" && item.status === "done" && item.completedAt && !inSet(item),
+    )
     .toSorted((a, b) => (b.completedAt?.getTime() ?? 0) - (a.completedAt?.getTime() ?? 0))
     .at(0);
 
-  const opened = lessons.find((item) => isInOpenSet(item, openSet))?.chapterId ?? null;
-  const finished = last?.chapterId ?? null;
-  const finishedLater = (last?.completedAt?.getTime() ?? 0) > (openSet?.openedAt.getTime() ?? 0);
+  const chapterId = last?.chapterId ?? null;
 
-  if (hasLeft(finished) && (finishedLater || !hasLeft(opened))) {
-    return finished;
-  }
+  const hasLeft = items.some(
+    (item) => item.kind === "lesson" && item.status === "todo" && item.chapterId === chapterId,
+  );
 
-  return hasLeft(opened) ? opened : null;
+  return chapterId && hasLeft ? chapterId : null;
 }
 
 function findSeen({
@@ -153,20 +127,22 @@ function listWaiting({
 /** Marks the chapter in progress's lessons, in place. */
 export function markChapterInProgress({
   items,
-  openSet = null,
+  setLessonKeys,
   units,
 }: {
   items: readonly ProgressItem[];
-  openSet?: OpenSetStart | null;
+  setLessonKeys?: ReadonlySet<string>;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
-  const chapterId = findChapterInProgress(items, openSet);
+  const chapterId = findChapterInProgress(items, setLessonKeys);
 
   if (!chapterId) {
     return [...units];
   }
 
-  const todo = listLeft({ chapterId, items, openSet });
+  const todo = items.filter(
+    (item) => item.kind === "lesson" && item.status === "todo" && item.chapterId === chapterId,
+  );
 
   return markSeen({ chapterId, todo, units });
 }
@@ -174,23 +150,23 @@ export function markChapterInProgress({
 export function putChapterInProgressFirst({
   items,
   lessons = [],
-  openSet = null,
   prerequisites = new Map(),
+  setLessonKeys,
   units,
 }: {
   items: readonly ProgressItem[];
   lessons?: readonly Pick<PlannerLesson, "lessonId" | "skillIds">[];
-  openSet?: OpenSetStart | null;
   prerequisites?: ReadonlyMap<string, readonly string[]>;
+  setLessonKeys?: ReadonlySet<string>;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
-  const chapterId = findChapterInProgress(items, openSet);
+  const chapterId = findChapterInProgress(items, setLessonKeys);
 
   if (!chapterId) {
     return [...units];
   }
 
-  const marked = markChapterInProgress({ items, openSet, units });
+  const marked = markChapterInProgress({ items, setLessonKeys, units });
 
   const chapter = marked.filter((unit) => unit.chapterId === chapterId);
   const studied = listStudiedSkills({ items, lessons });
