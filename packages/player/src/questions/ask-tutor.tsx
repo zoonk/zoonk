@@ -96,12 +96,19 @@ function ScreenAskTutorButton({
   size: AskTutorSize;
 }) {
   const openDrawer = useOpenDrawer(kind);
-  const label = useAskLabel({ kind, name: identity.name });
+  const t = useExtracted();
+  const isModule = useModuleSubject();
+
+  const about = {
+    chapter: t("About this chapter"),
+    mock: t("About this mock exam"),
+    subject: isModule ? t("About this module") : t("About this subject"),
+  }[kind];
 
   return (
     <AskTutorButton
       identity={identity}
-      label={label}
+      about={about}
       onClick={openDrawer}
       onIntent={preloadDrawer}
       size={size}

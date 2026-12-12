@@ -25,7 +25,6 @@ import { PronunciationRoundEnd } from "./pronunciation-round-end";
 import { PronunciationVerdict } from "./pronunciation-verdict";
 import {
   PronunciationSentence,
-  SentenceReplayButton,
   useSentenceListen,
   useWordRecorder,
 } from "./pronunciation-word-card";
@@ -91,7 +90,7 @@ function useWordTake({
     noSpeech: t("We couldn't hear the whole sentence. Try again."),
     problem: ready?.notice,
     recording: on,
-    unavailable: mic.available ? null : t("We can't use your microphone, so skip this sentence."),
+    unavailable: mic.available ? null : t("We can't use your microphone"),
   });
 
   const prompt = ready?.notice
@@ -180,7 +179,6 @@ export function PronunciationReviewScreen({
               isLast={isLast}
               leaveHref={leaveHref}
               mic={mic.recorder}
-              replay={<SentenceReplayButton listen={listen} />}
               round={round}
             />
           </>
@@ -228,7 +226,6 @@ function WordActions({
   isLast,
   leaveHref,
   mic,
-  replay,
   round,
 }: {
   available: boolean;
@@ -237,7 +234,6 @@ function WordActions({
   /** Where the last action leaves to when the round has nothing counted. */
   leaveHref: string | null;
   mic: ReturnType<typeof useWordRecorder>["recorder"];
-  replay: React.ReactNode;
   round: ReturnType<typeof usePronunciationRound>;
 }) {
   const t = useExtracted();
@@ -263,7 +259,6 @@ function WordActions({
           )
         }
       >
-        {replay}
         {leaveHref ? (
           <TaskMainLink href={leaveHref} toApp>
             {t("Done")}
@@ -295,7 +290,6 @@ function WordActions({
 
   return (
     <TaskActions>
-      {replay}
       <RecordButton
         busy={mic.status === "acquiring" || round.isPending}
         disabled={round.isPending}

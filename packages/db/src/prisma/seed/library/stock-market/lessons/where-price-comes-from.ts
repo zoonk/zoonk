@@ -190,6 +190,7 @@ export const wherePriceComesFromLesson: SeedLesson = {
             },
           ],
           statistic: "percentChange",
+          xIsHour: true,
           xLabel: t("Hour of the day", "Hora do dia"),
           yLabel: t("Share price", "Preço da ação"),
           yUnit: t("$", "R$"),

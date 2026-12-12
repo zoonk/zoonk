@@ -151,7 +151,7 @@ internal fun QuestionScene(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QUESTION_SPACING), content = content)
 }
 
-private val QUESTION_SPACING = 24.dp
+private val QUESTION_SPACING = 16.dp
 private val BUDDY_FACE = 24.dp
 private val QUESTION_PART_SPACING = 12.dp
 private val MIN_YIELDED_PICTURE = 140.dp
@@ -219,7 +219,7 @@ internal fun WordBankScene(
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         QuestionScene(question)
-        Box(Modifier.padding(top = QUESTION_SPACING)) { bank() }
+        Box(Modifier.padding(top = QUESTION_SPACING, bottom = 8.dp)) { bank() }
     }
 }
 
@@ -636,7 +636,16 @@ internal fun TypedAnswerView(
             }
         }
 
-        if (part.showsTurn) AnswerField(text, { actions.select(it?.let(LessonAnswer::Typed)) }, state, actions, isNumber)
+        if (part.showsTurn) {
+            AnswerField(
+                plainText(typed.question),
+                text,
+                { actions.select(it?.let(LessonAnswer::Typed)) },
+                state,
+                actions,
+                isNumber,
+            )
+        }
 
         if (part.showsTurn && !locked && writingOptions) ExplainFirstButton(screen, actions)
     }
@@ -689,7 +698,7 @@ internal fun SpokenAnswerView(
         if (part.showsTurn) {
             when (mode) {
                 SpokenMode.Typed -> {
-                    AnswerField((answer as? LessonAnswer.Spoken)?.text.orEmpty(), {}, state, actions, readOnly = true)
+                    AnswerField(spoken.targetText, (answer as? LessonAnswer.Spoken)?.text.orEmpty(), {}, state, actions, readOnly = true)
                 }
 
                 SpokenMode.Speak -> {
@@ -800,6 +809,7 @@ private fun TargetText(spoken: SpokenAnswerStepContent) {
  */
 @Composable
 private fun AnswerField(
+    question: String,
     text: String,
     onChange: (String?) -> Unit,
     state: LessonPlayerState,
@@ -819,10 +829,10 @@ private fun AnswerField(
             state = field,
             maxLength = MAX_TYPED_ANSWER_LENGTH,
             modifier =
-                if (isNumber) Modifier.widthIn(min = 192.dp) else Modifier.fillMaxWidth().submitOnEnter(field, submit),
+                (if (isNumber) Modifier.widthIn(min = 192.dp) else Modifier.fillMaxWidth().submitOnEnter(field, submit))
+                    .semantics { contentDescription = question },
             readOnly = readOnly,
-            label = stringResource(R.string.player_your_answer),
-            placeholder = { if (!isNumber) Text(stringResource(R.string.player_write_your_answer)) },
+            placeholder = { Text(stringResource(if (isNumber) R.string.player_your_answer else R.string.player_write_your_answer)) },
             lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
             keyboardOptions =
                 KeyboardOptions(
@@ -957,9 +967,9 @@ fun ChoiceOptions(
             ShownOption(index + 1, option, picked, result)
         }
 
-    AnswerOptionGroup(Modifier.semantics { contentDescription = label }) {
+    AnswerOptionGroup(Modifier.semantics { contentDescription = label }, stacked = stacked) {
         shown.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { item ->
                     AnswerOption(
                         marker = item.marker,

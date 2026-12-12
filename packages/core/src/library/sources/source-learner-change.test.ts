@@ -13,6 +13,7 @@ import {
 import { mockSession } from "../../_test-utils/mock-session";
 import { claimUsage } from "../../entitlements/claim-usage";
 import { createPathOnboardingGoals } from "../../view-models/onboarding/create-onboarding-goals";
+import { loadGoalMaterial } from "./goal-material";
 import {
   answerGoalUploadRequest,
   dismissGoalUploadRequest,
@@ -76,7 +77,7 @@ describe("source writes", () => {
         data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
       });
 
-      const source = await sourceFixture();
+      const source = await sourceFixture({ extractedText: "Physics notes on motion" });
 
       const link = await learnerSourceFixture({
         goalId: attached ? goal.id : null,
@@ -89,22 +90,23 @@ describe("source writes", () => {
         sourceIds: [source.id],
       });
 
-      const physics = created.status === "created" ? created.goals[0]?.id : undefined;
+      if (created.status !== "created" || !created.goals[0]) {
+        throw new Error("Expected the new Physics goal");
+      }
+
+      const physics = created.goals[0].id;
 
       await expect(
         prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      ).resolves.toMatchObject({ inputVersion: plan.inputVersion + 2 });
-
-      const linked = await prisma.goalSource.findMany({
-        select: { goalId: true },
-        where: { sourceId: link.sourceId },
+      ).resolves.toMatchObject({
+        inputVersion: plan.inputVersion,
+        sourceVersion: plan.sourceVersion,
       });
 
-      expect(linked).toHaveLength(attached ? 2 : 1);
+      const material = [{ id: link.sourceId, text: "Physics notes on motion" }];
 
-      expect(linked).toStrictEqual(
-        expect.arrayContaining([{ goalId: physics }, ...(attached ? [{ goalId: goal.id }] : [])]),
-      );
+      await expect(loadGoalMaterial(physics)).resolves.toMatchObject(material);
+      await expect(loadGoalMaterial(goal.id)).resolves.toMatchObject(attached ? material : []);
     },
   );
 

@@ -81,7 +81,7 @@ struct ChoiceItemView: View {
     let correct = result?.correctAnswer?.picks ?? []
     let shownPicks = result?.answer.picks ?? picks
 
-    VStack(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 8) {
       if select.isMulti && !isReview {
         PickRule(select: select)
       }
@@ -171,7 +171,7 @@ struct TrueFalseItemView: View {
           statement: statement, result: result, isLocked: isLocked, draft: $draft)
       }
 
-      VStack(spacing: 10) {
+      VStack(spacing: 8) {
         ForEach(Array(answers.enumerated()), id: \.offset) { index, answer in
           let mark = optionResult(answer)
 

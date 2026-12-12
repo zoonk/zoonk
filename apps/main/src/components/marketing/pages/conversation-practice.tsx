@@ -64,7 +64,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
           message: "Exams",
         }),
         lead: t(
-          "Preparing for a language exam? Practice its speaking tasks and see an estimate for each of its criteria.",
+          "Practice speaking tasks like those on the IELTS and see your estimated band for each criterion.",
         ),
         scene: (
           <IdeaPlate
@@ -84,7 +84,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
         lead: t("After a few lessons on a situation, a call puts them to use."),
         scene: (
           <IdeaPlate
-            alt={t("Today's lessons in a Spanish plan, with a practice call after them.")}
+            alt={t("Today's language lessons, with a practice call after them.")}
             name="callPlan"
           />
         ),
@@ -99,7 +99,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
       },
       {
         answer: t(
-          "The language you're learning, in the situations you'll be in. Tell us the country, and calls follow how people speak there.",
+          "English, Spanish, French, Japanese and more. Tell us where you'll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City.",
         ),
         id: "languages",
         question: t("Which languages can I practice?"),

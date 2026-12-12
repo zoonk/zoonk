@@ -11,7 +11,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   alternates: { canonical: "./" },
   description:
-    "Product news and release notes from Zoonk, the app that builds you a study plan for each day, from any goal.",
+    "Product news and release notes from Zoonk, the app that turns your goal into a plan of short lessons.",
   metadataBase: new URL(BLOG_URL),
   title: { default: "Zoonk Blog", template: "%s | Zoonk Blog" },
 };

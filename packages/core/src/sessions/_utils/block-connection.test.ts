@@ -11,7 +11,7 @@ function block(kind: "learn" | "practice", skillIds: string[]) {
     payload: { skillIds },
     position: 0,
     startedAt: null,
-    status: "pending" as const,
+    status: "active" as const,
   };
 }
 

@@ -41,7 +41,6 @@
   "exam_how_did_it_go": "b2475ef6b699e82c72db1d3ceb799fde38e072f8fe3970695e344db1c7f028e7",
   "exam_map_from_past_exams": "25361cae63ab3837c436334eaed4f1452e57a2536cfb98473457e45791204eb4",
   "exam_map_title": "b7fb7bc1a1ee3ae73f471cda57575d8de26de775755bc957111c8354932ab255",
-  "exam_mock_continue_label": "dd807622513cd5321be739976cb689851adb532572063b7df2d93638de59f46f",
   "exam_mocks": "466984c4cb5b5b1fa31f03e4203bdb2b4bb9f999b6ffcd1ab8a134e01e0d175c",
   "exam_mocks_right_answers": "ca21dadc28d8a98d13632dd9b7a240124bdc201295178d56504628935f0e8e81",
   "exam_mocks_score": "3dd43e4301909faea838ae8aa92a195c322685775805e06181fed8bfea3be14f",
@@ -242,12 +241,6 @@
     <string name="exam_mocks_right_answers">Respostas certas</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Pontuação</string>
-    <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
-    <plurals name="exam_mock_continue_label">
-        <item quantity="one">Continuar %1$s: %2$d de %3$d respondida</item>
-        <item quantity="many">Continuar %1$s: %2$d de %3$d respondidas</item>
-        <item quantity="other">Continuar %1$s: %2$d de %3$d respondidas</item>
-    </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">Continuar</string>
     <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->

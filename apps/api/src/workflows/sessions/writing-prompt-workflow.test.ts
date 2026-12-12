@@ -225,7 +225,7 @@ describe(writingPromptWorkflow, () => {
     expect(writeWritingPrompt).not.toHaveBeenCalled();
   });
 
-  it("returns a conflict without generating for a pending block whose task was removed", async () => {
+  it("returns a conflict without generating for an open block whose task was removed", async () => {
     const {
       input: { goalId, userId },
     } = await setup();

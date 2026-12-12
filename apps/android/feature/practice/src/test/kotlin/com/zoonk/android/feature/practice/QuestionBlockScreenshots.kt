@@ -37,7 +37,6 @@ import com.zoonk.api.models.StudyBlock.Kind.LEARN
 import com.zoonk.api.models.StudyBlock.Kind.PRACTICE
 import com.zoonk.api.models.StudyBlock.Kind.REVIEW
 import com.zoonk.api.models.StudyBlock.Status.COMPLETED
-import com.zoonk.api.models.StudyBlock.Status.PENDING
 import com.zoonk.api.models.StudyBlockCompletion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -296,7 +295,7 @@ class QuestionBlockScreenshots {
                                 ),
                         ),
                     ),
-                "blocks" to studyBlocks(PRACTICE to COMPLETED, LEARN to PENDING, REVIEW to PENDING),
+                "blocks" to studyBlocks(PRACTICE to COMPLETED),
                 "blockId" to blockId(0).toString(),
                 "brainPower" to if (mapReview) 0 else 50,
                 "correct" to if (mapReview) 0 else 2,
@@ -352,7 +351,7 @@ class QuestionBlockScreenshots {
             mapReview = true,
             day =
                 arrayOf(
-                    "blocks" to studyBlocks(REVIEW to COMPLETED, LEARN to PENDING, LEARN to PENDING, LEARN to PENDING),
+                    "blocks" to studyBlocks(REVIEW to COMPLETED),
                     "missions" to JsonArray(emptyList()),
                     "completedMissions" to JsonArray(emptyList()),
                     "fullMeal" to JsonObject(mapOf("bonus" to JsonPrimitive(0), "paid" to JsonPrimitive(false))),
@@ -378,7 +377,7 @@ class QuestionBlockScreenshots {
             day =
                 arrayOf(
                     "sessionBar" to JsonObject(mapOf("completed" to JsonPrimitive(5), "total" to JsonPrimitive(8))),
-                    "blocks" to studyBlocks(*Array(8) { (if (it % 3 == 2) REVIEW else LEARN) to if (it < 5) COMPLETED else PENDING }),
+                    "blocks" to studyBlocks(*Array(5) { (if (it % 3 == 2) REVIEW else LEARN) to COMPLETED }),
                     "blockId" to blockId(4).toString(),
                     "nextBlockId" to blockId(5).toString(),
                     "dayProgress" to

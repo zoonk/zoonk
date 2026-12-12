@@ -117,23 +117,6 @@ model SourceLookup {
   @@map("source_lookups")
 }
 
-/// Unused.
-model LawLookup {
-  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  country   String   @db.VarChar(2)
-  language  String   @db.VarChar(10)
-  name      String
-  sourceId  String?  @map("source_id") @db.Uuid
-  checkedAt DateTime @map("checked_at")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
-
-  @@unique([country, language, name], name: "lawKey")
-  @@index([sourceId])
-  @@map("law_lookups")
-  @@ignore
-}
-
 /// The current edition is metadata, so lessons and items carry over between editions. A blueprint
 /// read from a learner's private uploads is private to that learner and deleted with them.
 model ExamBlueprint {

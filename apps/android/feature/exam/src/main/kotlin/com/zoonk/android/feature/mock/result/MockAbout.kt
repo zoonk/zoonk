@@ -72,11 +72,12 @@ private fun scoreLines(notes: MockScoreNotes): List<String> {
     val unconverted = scale != null && scale.score == null
 
     return listOfNotNull(
-        scale?.let {
+        scale?.takeIf { unconverted || it.name != null || it.min != 0.0 }?.let {
             val min = formatNumber(it.min, locale)
             val max = formatNumber(it.max, locale)
             val name = it.name
-            val shown = it.score?.let { score -> formatNumber(score, locale) }
+            val shown =
+                it.range?.let { range -> scoreRange(range.low, range.high) } ?: it.score?.let { score -> formatNumber(score, locale) }
             when {
                 shown == null && name != null -> stringResource(R.string.mock_result_scale_named, name, min, max)
                 shown == null -> stringResource(R.string.mock_result_scale, min, max)
@@ -84,10 +85,9 @@ private fun scoreLines(notes: MockScoreNotes): List<String> {
                 else -> stringResource(R.string.mock_result_scale_score, shown, min, max)
             }
         },
-        scale?.passScore?.let { stringResource(R.string.mock_result_pass_score, formatNumber(it, locale)) },
         notes.noticeScoring?.let { stringResource(R.string.mock_result_notice_scoring, it) },
         stringResource(R.string.mock_result_relative).takeIf { notes.relative },
-        countsLine(notes.counts).takeIf { notes.noticeScoring != null || notes.relative || unconverted },
+        countsLine(notes.counts).takeIf { notes.noticeScoring != null || notes.relative || (unconverted && notes.total == null) },
     )
 }
 

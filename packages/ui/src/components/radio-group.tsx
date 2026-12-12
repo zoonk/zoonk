@@ -39,8 +39,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
     <RadioPrimitive.Root
       aria-labelledby={labelId}
       className={cn(
-        "group/radio-group-item peer border-input text-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-checked:border-selected data-checked:bg-selected dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 hit-area relative flex aspect-square size-4 shrink-0 rounded-full border transition-none outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-[3px]",
-        "data-held:border-selected data-held:bg-selected",
+        "group/radio-group-item peer border-input text-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-checked:border-selected aria-checked:bg-selected dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 hit-area relative flex aspect-square size-4 shrink-0 rounded-full border transition-none outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-[3px]",
         className,
       )}
       data-slot="radio-group-item"
@@ -55,7 +54,10 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
       >
         <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" />
       </RadioPrimitive.Indicator>
-      <BusySpinner iconClassName="text-selected-foreground size-3" />
+      <BusySpinner
+        className="group-data-[held=unchecked]/radio-group-item:hidden"
+        iconClassName="text-selected-foreground size-3"
+      />
     </RadioPrimitive.Root>
   );
 }

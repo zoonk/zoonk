@@ -25,7 +25,6 @@ internal data class LineLabel(
 )
 
 internal data class LabelMarks(
-    val arrows: List<Rect>,
     val circles: List<LabelCircle>,
     val lines: List<LabelSegment>,
     val guides: List<LabelSegment> = emptyList(),
@@ -94,9 +93,7 @@ private fun placeLineLabel(
         return marks.guides.all { own < gapTo(it) }
     }
 
-    fun Rect.avoidsBoxes() = marks.arrows.none { touches(it, clearance) }
-
-    fun Rect.avoidsMarks() = avoidsBoxes() && marks.circles.none { touches(it, clearance) } && placed.none { touches(it, clearance) }
+    fun Rect.avoidsMarks() = marks.circles.none { touches(it, clearance) } && placed.none { touches(it, clearance) }
 
     val strokes = listOf(label.segment) + marks.lines + marks.guides
 
@@ -140,7 +137,7 @@ private fun placeLineLabel(
 
     val owned =
         preferred
-            ?: associatedWithGuides.firstOrNull { it.avoidsBoxes() && !it.touches(label.segment, clearance) }
+            ?: associatedWithGuides.firstOrNull { !it.touches(label.segment, clearance) }
             ?: associatedWithGuides.firstOrNull()
             ?: edgeSpots(area, label.size).firstOrNull { it.fits() }
             ?: named.firstOrNull { it.nearerThanGuides() }

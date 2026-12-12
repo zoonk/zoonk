@@ -1128,11 +1128,6 @@ msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it the
 msgstr "Supprimer ton compte n’annule pas ton abonnement Plus dans Google Play. Résilie-le là-bas."
 
 #: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
-msgctxt "tTFZyH"
-msgid "Download your data"
-msgstr "Télécharger tes données"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
 msgctxt "y8jK2R"
 msgid "A copy of your data"
 msgstr "Une copie de tes données"
@@ -2862,18 +2857,6 @@ msgid "Why is there no list of lessons yet?"
 msgstr "Pourquoi est-ce que je ne vois pas encore la liste des leçons ?"
 
 #: src/components/catalog-site/course-questions.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.izUP5r"
-msgid "No. It's our estimate from your answers on a practice exam, shown as a range. It tells you where you stand and what to study next, and it isn't an official score."
-msgstr "Non. C’est notre estimation, calculée à partir de tes réponses à un examen blanc et présentée sous forme de fourchette. Elle t’indique où tu en es et quoi étudier ensuite, mais ce n’est pas un Score officiel."
-
-#: src/components/catalog-site/course-questions.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.W6NeCO"
-msgid "Is the estimated score my real score?"
-msgstr "Le Score estimé correspond-il à mon vrai Score ?"
-
-#: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
 msgid "At your level. A short test finds what you already know, and your plan skips the lessons below it."
 msgstr "À ton niveau. Un test rapide permet de savoir ce que tu connais déjà, et ton plan saute les leçons d’un niveau inférieur."
@@ -3014,9 +2997,10 @@ msgid "See where you stand before it counts."
 msgstr "Fais le point avant le jour J."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.coA_xJ"
-msgid "A mock exam timed like the real one gives you an estimated range, overall and for each part."
-msgstr "Un examen blanc chronométré comme le vrai te donne une fourchette estimée, pour le résultat global et pour chaque partie."
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.iqDWW-"
+msgid "Take a timed mock exam. See how you did in each subject and which questions to review."
+msgstr "Passe un examen blanc chronométré. Vois tes résultats dans chaque matière et les questions à revoir."
 
 #. An idea's label on the Exam prep page.
 #: src/components/catalog-site/course-scenes.tsx
@@ -3889,12 +3873,6 @@ msgctxt "marketing.jv5SuO"
 msgid "How atoms bond"
 msgstr "Comment les atomes se lient"
 
-#. The title of an example practice exam's result.
-#: src/components/demo/demo-mock.ts
-msgctxt "marketing.33AQNC"
-msgid "Mock exam 2"
-msgstr "Examen blanc 2"
-
 #. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language, named as the exam names the subject of its own language (in Brazil, “Português”).
 #: src/components/demo/demo-mock.ts
 msgctxt "marketing.exampleMockPartLanguage"
@@ -3906,6 +3884,12 @@ msgstr "Langue"
 msgctxt "marketing.dPgwrL"
 msgid "Math"
 msgstr "Maths"
+
+#. The title of an example practice exam's result.
+#: src/components/demo/demo-mock.ts
+msgctxt "marketing.33AQNC"
+msgid "Mock exam 2"
+msgstr "Examen blanc 2"
 
 #. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
 #: src/components/demo/demo-percent-story.ts
@@ -4939,9 +4923,9 @@ msgid "Know what to study today."
 msgstr "Sache quoi étudier aujourd’hui."
 
 #: src/components/marketing/features-index.tsx
-msgctxt "marketing.RO1X7y"
-msgid "Today's lessons in a plan for the SAT."
-msgstr "Les leçons du jour dans un plan de préparation au SAT."
+msgctxt "marketing.TWBLPR"
+msgid "Today's lessons in an exam prep plan."
+msgstr "Les leçons du jour dans un plan de préparation à un examen."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
@@ -5009,20 +4993,23 @@ msgid "See if you're ready before it counts."
 msgstr "Vois si tu es au point avant que ça compte."
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/pages/mock-exams.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.y83SIe"
-msgid "A mock exam's estimated score, overall and by subject."
-msgstr "Score estimé d’un examen blanc, au total et par matière"
+msgctxt "marketing.nIRIdD"
+msgid "A mock exam result with the overall score and a breakdown by subject."
+msgstr "Un résultat d’examen blanc avec le score global et le détail par matière."
 
 #: src/components/marketing/features-index.tsx
+#: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.3u75Ll"
 msgid "A practice call about to start, with what to get across."
 msgstr "Une conversation d’entraînement sur le point de commencer, avec les idées à faire passer"
 
 #: src/components/marketing/features-index.tsx
-msgctxt "marketing.wkNWDd"
-msgid "An essay's next step to improve, with its criteria."
-msgstr "La prochaine étape pour améliorer une rédaction, avec ses critères"
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.3DMKvs"
+msgid "A passage from an essay and a suggestion for how to back up the argument."
+msgstr "Un extrait de rédaction et une suggestion pour étayer l’argument."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions/any-subject.tsx
@@ -5041,7 +5028,7 @@ msgctxt "marketing.16zY-B"
 msgid "A certificate of completion with the learner's name."
 msgstr "Un certificat de réussite avec le nom de la personne qui apprend."
 
-#. The Features page's headline. <em> marks the one highlighted word or phrase, drawn in the accent color.
+#. The Features page's short headline, also used in the menu. Keep it under 45 characters where possible and put the emphasis on finishing. <em> marks the highlighted phrase.
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0lj9a7"
@@ -5697,9 +5684,9 @@ msgid "The course you finished, and its level"
 msgstr "Le cours terminé et son niveau"
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ay2HAp"
-msgid "A certificate of completion for Sam Rivera in Data analysis with SQL, beginner level."
-msgstr "Certificat de réussite de Sam Rivera en analyse de données avec SQL, niveau débutant."
+msgctxt "marketing.A0b2cL"
+msgid "A beginner SQL certificate with the learner's name and completion date."
+msgstr "Un certificat SQL pour débutant avec le nom de l’élève et la date d’obtention."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.VX68z4"
@@ -5720,9 +5707,9 @@ msgid "Finish a level of a language and get its certificate, with what you can d
 msgstr "Termine un niveau de langue et obtiens son certificat, avec ce que tu sais faire à ce niveau."
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ovRRDG"
-msgid "A verified certificate for Spanish B1, with what the learner can do at that level."
-msgstr "Certificat vérifié d’espagnol niveau B1, avec ce que l’élève sait faire à ce niveau."
+msgctxt "marketing.D2hT8e"
+msgid "A B1 language certificate with examples of what the learner can do."
+msgstr "Un certificat de langue de niveau B1 avec des exemples de ce que l’élève sait faire."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.zeNCJH"
@@ -5907,9 +5894,9 @@ msgid "Exams"
 msgstr "Examens"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.pIIIkf"
-msgid "Preparing for a language exam? Practice its speaking tasks and see an estimate for each of its criteria."
-msgstr "Tu prépares un examen de langue ? Entraîne-toi aux tâches d’expression orale et découvre un Score estimé pour chaque critère."
+msgctxt "marketing.Abnz4s"
+msgid "Practice speaking tasks like those on the IELTS and see your estimated band for each criterion."
+msgstr "Entraîne-toi aux tâches d’expression orale comme celles de l’IELTS et découvre ton score estimé pour chaque critère."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.Sm3cGs"
@@ -5927,9 +5914,9 @@ msgid "After a few lessons on a situation, a call puts them to use."
 msgstr "Après quelques leçons sur une situation, un appel te permet de mettre en pratique ce que tu as appris."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.WpqROQ"
-msgid "Today's lessons in a Spanish plan, with a practice call after them."
-msgstr "Les leçons du jour dans un plan d’espagnol, suivies d’un appel d’entraînement."
+msgctxt "marketing._zdi0F"
+msgid "Today's language lessons, with a practice call after them."
+msgstr "Les leçons de langue du jour, suivies d’un appel d’entraînement."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.XgvP-C"
@@ -5942,9 +5929,9 @@ msgid "Can I type instead of speaking?"
 msgstr "Puis-je écrire au lieu de parler ?"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.vMiJCp"
-msgid "The language you're learning, in the situations you'll be in. Tell us the country, and calls follow how people speak there."
-msgstr "La langue que tu apprends, dans les situations que tu vas vivre. Indique-nous le pays : les appels suivent la façon dont les gens y parlent."
+msgctxt "marketing.UXYdBN"
+msgid "English, Spanish, French, Japanese and more. Tell us where you'll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
+msgstr "Anglais, espagnol, français, japonais et plus encore. Dis-nous où tu utiliseras la langue. Tu pourrais demander le prix d’un loyer à Londres ou indiquer son chemin à un chauffeur de taxi à Mexico."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.E-fkP4"
@@ -6130,9 +6117,9 @@ msgid "A question on percent change, answered wrong before and right on a later 
 msgstr "Une question sur le pourcentage d’évolution, avec une mauvaise réponse puis une bonne réponse un autre jour."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.2RhE0Q"
-msgid "The mistakes notebook: three fixed, each with a link to its lesson."
-msgstr "Le Carnet d’erreurs : trois erreurs corrigées, chacune avec un lien vers sa leçon."
+msgctxt "marketing.b4wXKy"
+msgid "The mistakes notebook with three mistakes fixed in the same lesson."
+msgstr "Le carnet d’erreurs avec trois erreurs corrigées pendant la même leçon."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.UnGsyI"
@@ -6164,15 +6151,15 @@ msgstr "Tes erreurs à l’examen blanc."
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.P9ttQw"
-msgid "Every question you got wrong waits in one list, to practice whenever you like."
-msgstr "Toutes les questions auxquelles tu as mal répondu sont réunies dans une liste, pour t’entraîner quand tu veux."
+msgctxt "marketing.KlBwpB"
+msgid "Review questions you missed and answers you marked as guesses."
+msgstr "Revois les questions auxquelles tu as mal répondu et les réponses que tu as marquées comme des suppositions."
 
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.PeNHWr"
-msgid "A mock exam's questions to review, each one a question you got wrong."
-msgstr "Les questions à revoir d’un examen blanc : chacune est une question à laquelle tu as mal répondu."
+msgctxt "marketing.6molyl"
+msgid "Questions to review after a mock exam, including a correct guess."
+msgstr "Questions à revoir après un examen blanc, dont une réponse juste donnée au hasard."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.Ub3GSs"
@@ -6206,20 +6193,25 @@ msgid "Mistake review: wrong answers come back until fixed | Zoonk"
 msgstr "Réviser ses erreurs : les mauvaises réponses reviennent jusqu’à être corrigées | Zoonk"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.HPZiQq"
-msgid "Take mock exams timed like the real one and see an estimated score range, a range for each part and the questions to review. Start free."
-msgstr "Passe des examens blancs chronométrés comme le vrai et découvre la fourchette de Score estimée, une fourchette pour chaque partie et les questions à revoir. Commence gratuitement."
+msgctxt "marketing.C8IvP7"
+msgid "Take a timed mock exam and see how you did in each subject, which questions you missed and what to review. Start free."
+msgstr "Passe un examen blanc chronométré et vois tes résultats dans chaque matière, les questions auxquelles tu as mal répondu et les points à revoir. Commence gratuitement."
 
-#. The Mock exams page's headline: a practice exam like the real one, taken before the real one. <em> marks the highlighted phrase.
+#. The Mock exams page's headline: a timed practice exam. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.TVpTvt"
-msgid "The real exam, <em>before the real exam.</em>"
-msgstr "L’examen blanc, <em>avant le vrai examen.</em>"
+msgctxt "marketing.6d8UjK"
+msgid "Practice at <em>exam pace.</em>"
+msgstr "Entraîne-toi au <em>rythme de l’examen.</em>"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.5MZ30r"
-msgid "Your estimated score, as a range"
-msgstr "Ton Score estimé, sous forme de fourchette"
+msgctxt "marketing.QyzlAG"
+msgid "Here, each wrong answer cancels out a right one"
+msgstr "Ici, chaque mauvaise réponse annule une bonne réponse"
+
+#: src/components/marketing/pages/mock-exams.tsx
+msgctxt "marketing.Qk106e"
+msgid "Your overall result"
+msgstr "Ton résultat global"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.oepwms"
@@ -6227,19 +6219,9 @@ msgid "Your strongest part, and what to work on"
 msgstr "Ta partie la mieux réussie et celle à travailler"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.G2uPA5"
-msgid "Every answer counted"
-msgstr "Toutes les réponses ont été comptabilisées"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.L0HxlW"
-msgid "A range for each part"
-msgstr "Une fourchette pour chaque partie"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.tFWXWP"
-msgid "A mock exam's result: an estimated score range, the strongest part and the one to work on, the answers, and a range for each part."
-msgstr "Le résultat d’un examen blanc : une fourchette de Score estimé, ta partie la mieux réussie et celle à travailler, tes réponses et une fourchette pour chaque partie."
+msgctxt "marketing.xlnfyE"
+msgid "How you did in each subject"
+msgstr "Tes résultats dans chaque matière"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.IwR6xI"
@@ -6266,16 +6248,6 @@ msgstr "Des examens blancs sont prévus entre tes leçons, pour que tu voies où
 msgctxt "marketing.6HmhgV"
 msgid "Today's lessons in an exam plan, with a mock exam after them."
 msgstr "Les leçons du jour dans un plan de préparation à l’examen, suivies d’un examen blanc."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.gMaMlL"
-msgid "No. It's our estimate from your answers, shown as a range. It isn't an official score."
-msgstr "Non. C’est notre estimation à partir de tes réponses, présentée sous forme de fourchette. Ce n’est pas un Score officiel."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.otvkNL"
-msgid "Is the estimated score official?"
-msgstr "Le Score estimé est-il officiel ?"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.7K6Y3S"
@@ -6441,9 +6413,9 @@ msgid "What the tutor remembers about a learner: their goals, how they learn bes
 msgstr "Ce que le tuteur retient d’une personne : ses objectifs, sa façon d’apprendre et ce qu’elle aime, avec la mémoire activée."
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.xaZmqf"
-msgid "No. It's AI, answering from your lesson, your answer and your plan. AI can make mistakes. See one? Tell us and we'll look into it."
-msgstr "Non. C’est une IA qui répond à partir de ta leçon, de ta réponse et de ton plan. L’IA peut se tromper. Tu repères une erreur ? Dis-le-nous et nous vérifierons."
+msgctxt "marketing.LtMX9f"
+msgid "No. Your personal tutor is the AI study buddy you choose in the app. It uses your lesson, your answer and your plan to help you. AI can make mistakes."
+msgstr "Non. Ton tuteur personnel est le binôme d’étude IA que tu choisis dans l’application. Il s’appuie sur ta leçon, ta réponse et ton plan pour t’aider. L’IA peut se tromper."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.yjcm6g"
@@ -6470,6 +6442,16 @@ msgstr "<b>Quand on bloque, on finit souvent par abandonner.</b> Un manuel ne pe
 msgctxt "marketing.7-2iSm"
 msgid "Personal tutor: ask about the exercise you're on | Zoonk"
 msgstr "Tuteur personnel : pose tes questions sur l’exercice que tu fais | Zoonk"
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.Jiho5c"
+msgid "No. It shows how you did on the mock exam. Depending on the exam, you'll see how many you got right, the points you earned or an estimated range."
+msgstr "Non. Il montre ton résultat à l’examen blanc. Selon l’examen, tu verras combien de réponses tu as trouvées, les points que tu as gagnés ou une fourchette estimée."
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.vxezeO"
+msgid "Is my mock exam score official?"
+msgstr "Mon score à l’examen blanc est-il officiel ?"
 
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.EIuoJH"
@@ -6733,9 +6715,9 @@ msgid "Answer it from memory"
 msgstr "Réponds de mémoire"
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.guP7I1"
-msgid "Today's lessons in a plan on percentages, with a review among them."
-msgstr "Les leçons du jour dans un plan sur les pourcentages, avec une révision parmi elles."
+msgctxt "marketing.YrOGMb"
+msgid "Today's lessons in an exam prep plan, with a review among them."
+msgstr "Les leçons du jour dans un plan de préparation à un examen, avec une séance de révision."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.lrKA2O"
@@ -6774,9 +6756,10 @@ msgid "Learning a language? The words and grammar you learned come back the same
 msgstr "Tu apprends une langue ? Le vocabulaire et la grammaire que tu as appris reviennent de la même façon."
 
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.t00zUa"
-msgid "A Spanish lesson set in a taxi, asking what you'd answer the driver."
-msgstr "Une leçon d’espagnol dans un taxi, où l’on te demande ce que tu répondrais au chauffeur."
+#: src/components/marketing/solutions/language-learning.tsx
+msgctxt "marketing.WtTAWx"
+msgid "A taxi driver asks where to go, with three replies to choose from."
+msgstr "Un chauffeur de taxi demande où aller, avec trois réponses au choix."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FaDC9F"
@@ -7015,11 +6998,6 @@ msgid "How to fix it, with an example"
 msgstr "Comment corriger, avec un exemple"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.n71ggE"
-msgid "An essay's result: the next step, quoted from the essay, and a level for each criterion."
-msgstr "Résultat de la rédaction : la prochaine étape, citée dans la rédaction, et un niveau pour chaque critère."
-
-#: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.nscl5l"
 msgid "One criterion's comment: say where the essay is going, with the learner's sentence and an example."
 msgstr "Commentaire sur un critère : indiquer où en est la rédaction, avec la phrase de l’élève et un exemple."
@@ -7036,9 +7014,9 @@ msgid "Criteria"
 msgstr "Critères"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.NeRG3M"
-msgid "Your essay is read the way your exam reads it, criterion by criterion, from your own sentences."
-msgstr "Ta rédaction est évaluée selon les critères de ton examen, un par un, à partir de tes propres phrases."
+msgctxt "marketing.lGXZAj"
+msgid "The criteria depend on the exam. In this example, see how to back up an argument with evidence."
+msgstr "Les critères dépendent de l’examen. Dans cet exemple, découvre comment étayer un argument avec des preuves."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.aQ5oQp"
@@ -7079,6 +7057,11 @@ msgstr "Non. C’est notre estimation selon les critères de l’examen, pour t�
 msgctxt "marketing.aAzhBR"
 msgid "Is the score official?"
 msgstr "Mon Score est-il officiel ?"
+
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.MwT92v"
+msgid "You don't need a subscription for feedback on essays in your study plan."
+msgstr "Tu n’as pas besoin d’un abonnement pour obtenir des retours sur les rédactions de ton plan d’étude."
 
 #. The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -7251,11 +7234,6 @@ msgstr "Une étape de leçon avec un graphique montrant d’où viennent les pre
 msgctxt "marketing.e8-hVg"
 msgid "One step at a time, with examples from businesses like yours and answers about your own."
 msgstr "Un pas après l’autre, avec des exemples d’entreprises comme la tienne et des réponses sur la tienne."
-
-#: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.fSzPGg"
-msgid "A practice call in Spanish about to start, with what to get across."
-msgstr "Un appel d’entraînement en espagnol sur le point de commencer, avec les idées à faire passer."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.xRBSzr"
@@ -7558,9 +7536,9 @@ msgid "A speaking task's estimated band for each criterion."
 msgstr "Le Score estimé pour chaque critère d’une tâche d’expression orale."
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.YB0o86"
-msgid "Your exam's speaking tasks, out loud"
-msgstr "Les tâches d’expression orale de ton examen, à voix haute"
+msgctxt "marketing.8NLGqu"
+msgid "Speaking tasks for language exams"
+msgstr "Tâches d’expression orale pour les examens de langue"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.bfEXz9"
@@ -7610,11 +7588,6 @@ msgstr "Un exemple détaillé pour calculer une variation en pourcentage en troi
 msgctxt "marketing.MlLVai"
 msgid "A practice question on percent change, with three answers to choose from."
 msgstr "Une question d’entraînement sur le taux d’évolution, avec trois réponses au choix."
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MR-WWw"
-msgid "A full mock exam with the real sections and clock gives you an estimated score, overall and for each part."
-msgstr "Un examen blanc complet, avec les vraies parties et le chronomètre, te donne un Score estimé, au total et pour chaque partie."
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.6cLwaP"
@@ -7821,11 +7794,6 @@ msgstr "Les situations"
 msgctxt "marketing.VulgFb"
 msgid "Tell us why you're learning. Lessons put you in those situations and show what people there would say."
 msgstr "Dis-nous pourquoi tu apprends. Les leçons te plongent dans ces situations et te montrent ce que les gens diraient dans ces moments-là."
-
-#: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.WtTAWx"
-msgid "A taxi driver asks where to go, with three replies to choose from."
-msgstr "Un chauffeur de taxi demande où aller, avec trois réponses au choix."
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.6AFmGv"

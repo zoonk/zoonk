@@ -33,6 +33,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.components.reservesRoom
@@ -124,7 +125,7 @@ fun DrillStartButton(
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Button(onClick = onStart, modifier = modifier) { Text(stringResource(R.string.questions_drill_start)) }
+    Button(onClick = onStart, modifier = modifier, trailingIcon = enterHint()) { Text(stringResource(R.string.questions_drill_start)) }
 }
 
 /** A drill's line over its question (main's `DrillNote`): what it asks until it's answered, or the lesson behind a content gap. */
@@ -168,19 +169,19 @@ fun DrillAnswerNotes(
     trap: String?,
 ) {
     if (notSure && drill?.kind == Drill.Kind.NoGuessing) {
-        NoteRow(R.drawable.ic_back_hand) {
-            Text(stringResource(R.string.questions_drill_not_sure_praise), style = MaterialTheme.typography.bodyMedium)
-        }
+        Text(
+            stringResource(R.string.questions_drill_not_sure_praise),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 
     if (trap != null) {
         val label = stringResource(R.string.questions_drill_trap)
-        NoteRow(R.drawable.ic_warning) {
-            RichInlineText(
-                text = "**$label** $trap",
-                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-            )
-        }
+        RichInlineText(
+            text = "**$label** $trap",
+            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+        )
     }
 }
 
@@ -224,18 +225,6 @@ private fun LessonLink(
 ) {
     OutlinedButton(onClick = { onOpenLesson(lesson.id) }, modifier = modifier) {
         Text(stringResource(R.string.questions_drill_open_lesson))
-    }
-}
-
-/** A quiet line with its symbol beside it, as main's `Callout`. */
-@Composable
-fun NoteRow(
-    @DrawableRes icon: Int,
-    text: @Composable () -> Unit,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        NoteIcon(icon)
-        text()
     }
 }
 
