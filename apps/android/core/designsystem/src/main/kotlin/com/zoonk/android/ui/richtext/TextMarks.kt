@@ -93,7 +93,7 @@ internal data class LineSpan(
 )
 
 /** A mark's part on each line it covers, so it follows the text across line breaks. */
-private fun TextLayoutResult.lineSpans(
+internal fun TextLayoutResult.lineSpans(
     start: Int,
     end: Int,
 ): List<LineSpan> {
@@ -258,7 +258,7 @@ fun DrawScope.drawWordLine(
     }
 }
 
-private fun TextLayoutResult.em(): Float {
+internal fun TextLayoutResult.em(): Float {
     val fontSize = layoutInput.style.fontSize
     return with(layoutInput.density) { (if (fontSize.isSpecified) fontSize else 16.sp).toPx() }
 }

@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.withWords
+import com.zoonk.android.ui.richtext.RichTextLine
+import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 
@@ -88,12 +90,11 @@ fun DiffLines(
                             DiffKind.Context -> Unit
                         }
                     }
-                    Text(
-                        line.text,
-                        style = style,
-                        color = content,
-                        textDecoration =
-                            if (line.tone == DiffTone.Neutral && line.kind == DiffKind.Removed) TextDecoration.LineThrough else null,
+                    val strike = line.tone == DiffTone.Neutral && line.kind == DiffKind.Removed
+                    RichTextLine(
+                        SpokenText(line.text, line.spoken),
+                        Modifier,
+                        style.copy(color = content, textDecoration = if (strike) TextDecoration.LineThrough else null),
                     )
                 }
                 trailing?.invoke(line)

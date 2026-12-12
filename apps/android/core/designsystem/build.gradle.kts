@@ -56,11 +56,13 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
 }
 
+val mathRendering = rootProject.file("../../packages/learn/src/rich-text/native-math-fixtures.json")
 val nativeMathFixtures = rootProject.file("../../packages/utils/src/math-spans-native-fixtures.json")
 val nativeTutorMathFixtures = rootProject.file("../../packages/player/src/questions/tutor-math-native-fixtures.json")
 val syntaxGolden = rootProject.file("../../packages/learn/src/code/fixtures/syntax-golden.json")
 
 tasks.withType<Test>().configureEach {
+    fixturePath("zoonk.mathRendering", mathRendering)
     fixturePath("zoonk.mathFixtures", nativeMathFixtures)
     fixturePath("zoonk.tutorMathFixtures", nativeTutorMathFixtures)
     fixturePath("zoonk.syntaxGolden", syntaxGolden)

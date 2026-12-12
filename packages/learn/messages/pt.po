@@ -11859,6 +11859,120 @@ msgctxt "Ib7UhK"
 msgid "We already read this document. Upload a different one."
 msgstr "A gente já leu esse documento. Envie outro."
 
+#. Screen reader words for a label above a symbol in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "31e6Pu"
+msgid "{value} above {base}"
+msgstr "{value} acima de {base}"
+
+#. Screen reader words for an actuarial angle in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "gJ2nvh"
+msgid "{value} with a top and right rule"
+msgstr "{value} com traço em cima e à direita"
+
+#. Screen reader words for a right-pointing arrow in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "_U9nHj"
+msgid "right arrow"
+msgstr "seta para a direita"
+
+#. Screen reader words for a reason in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "arXcMm"
+msgid "because"
+msgstr "porque"
+
+#. Screen reader words for a label below a symbol in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "nGYaUP"
+msgid "{value} below {base}"
+msgstr "{value} abaixo de {base}"
+
+#. Screen reader words for logical conjunction in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "3mvL2Q"
+msgid "and"
+msgstr "e"
+
+#. Screen reader words for a boxed result in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "rI5f3u"
+msgid "{value} in a box"
+msgstr "{value} em uma caixa"
+
+#. Screen reader words for a canceled factor or crossed out expression in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "i37-Ln"
+msgid "{value} crossed out"
+msgstr "{value} riscado"
+
+#. Screen reader words for the opening ceiling bracket, rounding up in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "QLIK2y"
+msgid "ceiling of"
+msgstr "teto de"
+
+#. Screen reader words for a binomial coefficient in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "lv_2Yj"
+msgid "{value} choose {base}"
+msgstr "{value} escolhe {base}"
+
+#. Screen reader words for logical disjunction in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "Ntjkqd"
+msgid "or"
+msgstr "ou"
+
+#. Screen reader words for the opening floor bracket, rounding down in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "taDaN1"
+msgid "floor of"
+msgstr "piso de"
+
+#. Screen reader words for a remainder operation in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "ePZxNT"
+msgid "modulo"
+msgstr "módulo"
+
+#. Screen reader words for a brace above a group in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "R1Sx67"
+msgid "brace above {value}"
+msgstr "chave acima de {value}"
+
+#. Screen reader words for a conclusion in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "m1b_ba"
+msgid "therefore"
+msgstr "portanto"
+
+#. Screen reader words for a brace below a group in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "pmkVBz"
+msgid "brace below {value}"
+msgstr "chave abaixo de {value}"
+
+#. Screen reader words for an underlined digit or expression in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "7-Thgq"
+msgid "{value} underlined"
+msgstr "{value} sublinhado"
+
+#. Screen reader words for an unsupported math command in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "8YYiY6"
+msgid "unknown symbol"
+msgstr "símbolo desconhecido"
+
+#. Screen reader words for exclusive disjunction in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "FV3ZDK"
+msgid "exclusive or"
+msgstr "ou exclusivo"
+
 #. Screen reader words for a letter with a bar over it, such as a mean: "x bar".
 #: src/rich-text/use-spoken-text.ts
 msgctxt "PlBsGt"

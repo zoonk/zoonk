@@ -6,6 +6,7 @@ import SwiftUI
 /// rest scrolls under it, such as a program's line numbers.
 struct HorizontalScroll<Content: View>: View {
   var leadingInset: CGFloat = 0
+  var alignment: Alignment = .leading
   @ViewBuilder let content: Content
 
   @State private var visibleWidth: CGFloat = 0
@@ -21,7 +22,7 @@ struct HorizontalScroll<Content: View>: View {
   var body: some View {
     ScrollView(.horizontal) {
       content
-        .frame(minWidth: visibleWidth, alignment: .leading)
+        .frame(minWidth: visibleWidth, alignment: alignment)
     }
     .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     .onScrollGeometryChange(for: CGFloat.self) {

@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.drawWordBox
+import com.zoonk.android.ui.richtext.plainText
+import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.withWordBoxRoom
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -278,7 +280,7 @@ fun VerdictAnswer(
     val prefix = stringResource(if (missing) R.string.verdict_missing else R.string.verdict_right_answer)
     RichInlineText(
         text = text,
-        modifier = modifier.padding(top = 12.dp).answerPrefix(prefix, text),
+        modifier = modifier.padding(top = 12.dp).answerPrefix(prefix, plainText(text, rememberMathWords())),
         style = verdictAnswerStyle(),
         maxLines = ANSWER_LINES,
     )

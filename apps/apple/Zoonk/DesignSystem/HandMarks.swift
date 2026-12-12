@@ -15,11 +15,12 @@ struct InlineMarks: Equatable {
   var underlines: [[Range<Int>]] = []
   var terms: [Range<Int>] = []
   var code: [Range<Int>] = []
+  var formulas: [FormulaMark.Span] = []
   /// Right-to-left text ends its phrases where the stroke starts, so its strokes leave out the
   /// closing hook.
   var hooks = true
 
-  var isEmpty: Bool { underlines.isEmpty && terms.isEmpty && code.isEmpty }
+  var isEmpty: Bool { underlines.isEmpty && terms.isEmpty && code.isEmpty && formulas.isEmpty }
 
   init(underlines: [[Range<Int>]] = [], terms: [Range<Int>] = []) {
     self.underlines = underlines
@@ -34,6 +35,7 @@ struct InlineMarks: Equatable {
           [Self.words(in: Self.offsets(of: $0, in: text), of: String(text.characters))]
         }
       } ?? []
+    formulas = FormulaMark.spans(in: text)
     code = text.runs.compactMap { run in
       InlineCode.isCode(run.inlinePresentationIntent) ? Self.offsets(of: run.range, in: text) : nil
     }
@@ -163,7 +165,11 @@ struct HandMarksRenderer: TextRenderer {
         }
       }
 
-      context.draw(line)
+      if marks.formulas.isEmpty {
+        context.draw(line)
+      } else {
+        FormulaMark.draw(marks.formulas, glyphs: glyphs, start: start, in: &context)
+      }
     }
   }
 

@@ -8,9 +8,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import com.zoonk.android.R
+import java.text.Normalizer
 
 /**
  * The words a screen reader says for a formula's structure, in the learner's language: main's
@@ -31,6 +34,25 @@ data class MathWords(
     val hat: (base: String) -> String,
     val tilde: (base: String) -> String,
     val vector: (base: String) -> String,
+    val boxed: (String) -> String,
+    val cancelled: (String) -> String,
+    val underlined: (String) -> String,
+    val actuarial: (String) -> String,
+    val choose: (String, String) -> String,
+    val above: (String, String) -> String,
+    val below: (String, String) -> String,
+    val overbrace: (String) -> String,
+    val underbrace: (String) -> String,
+    val unknown: String,
+    val floor: String,
+    val ceiling: String,
+    val either: String,
+    val both: String,
+    val xor: String,
+    val therefore: String,
+    val because: String,
+    val arrow: String,
+    val modulo: String,
 ) {
     companion object {
         fun from(resources: Resources): MathWords =
@@ -48,6 +70,25 @@ data class MathWords(
                 hat = { resources.getString(R.string.richtext_math_hat, it) },
                 tilde = { resources.getString(R.string.richtext_math_tilde, it) },
                 vector = { resources.getString(R.string.richtext_math_vector, it) },
+                boxed = { resources.getString(R.string.richtext_math_boxed, it) },
+                cancelled = { resources.getString(R.string.richtext_math_cancelled, it) },
+                underlined = { resources.getString(R.string.richtext_math_underlined, it) },
+                actuarial = { resources.getString(R.string.richtext_math_actuarial, it) },
+                choose = { value, base -> resources.getString(R.string.richtext_math_choose, value, base) },
+                above = { value, base -> resources.getString(R.string.richtext_math_above, value, base) },
+                below = { value, base -> resources.getString(R.string.richtext_math_below, value, base) },
+                overbrace = { resources.getString(R.string.richtext_math_overbrace, it) },
+                underbrace = { resources.getString(R.string.richtext_math_underbrace, it) },
+                unknown = resources.getString(R.string.richtext_math_unknown),
+                floor = resources.getString(R.string.richtext_math_floor),
+                ceiling = resources.getString(R.string.richtext_math_ceiling),
+                either = resources.getString(R.string.richtext_math_either),
+                both = resources.getString(R.string.richtext_math_both),
+                xor = resources.getString(R.string.richtext_math_xor),
+                therefore = resources.getString(R.string.richtext_math_therefore),
+                because = resources.getString(R.string.richtext_math_because),
+                arrow = resources.getString(R.string.richtext_math_arrow),
+                modulo = resources.getString(R.string.richtext_math_modulo),
             )
     }
 }
@@ -77,7 +118,29 @@ fun typesetMath(
     return TypesetMath(piece.text, piece.spoken.trim().replace(SPACES, " "))
 }
 
-private enum class Script { Normal, Superscript, Subscript }
+private data class Script(
+    val offset: Float = 0f,
+    val size: Float = 1f,
+) {
+    val shift get() = if (size == 1f) null else BaselineShift(offset)
+
+    fun child(
+        raise: Boolean,
+        label: Boolean = false,
+    ): Script {
+        val distance =
+            when {
+                label -> if (raise) 0.82f else -0.62f
+                raise -> 0.37f
+                else -> -0.19f
+            }
+        return Script(offset + size * distance, (size * 0.75f).coerceAtLeast(0.62f))
+    }
+
+    companion object {
+        val Normal = Script()
+    }
+}
 
 private data class Piece(
     val text: AnnotatedString,
@@ -92,7 +155,8 @@ private data class Piece(
     }
 }
 
-/** A thin gap around relations and operators, as KaTeX spaces `=` and `+`. */
+internal const val MATH_MARK = "zoonk.math"
+
 private const val OPERATOR_GAP = "\u2005"
 
 private const val FUNCTION_GAP = "\u2006"
@@ -143,7 +207,7 @@ private class MathParser(
 
                     '^', '_' -> {
                         index++
-                        script(if (character == '^') Script.Superscript else Script.Subscript, style)
+                        script(character == '^', style)
                     }
 
                     ' ', '&', '\n', '\t' -> {
@@ -188,26 +252,22 @@ private class MathParser(
         return gap + piece + gap
     }
 
-    /** A [kind] of script on the [line] it's written on; one already raised or lowered can't move a second level, so it's written out: x^2. */
     private fun script(
-        kind: Script,
+        raise: Boolean,
         line: Script,
     ): Piece {
-        val nested = line != Script.Normal
-        val piece = argument(if (nested) line else kind)
+        val piece = argument(line.child(raise))
         val said = piece.spoken.trim()
 
         val spoken =
             when {
                 said.isEmpty() || said in ATTACHED_MARKS -> said
-                kind == Script.Subscript -> " ${words.subscript(said)} "
+                !raise -> " ${words.subscript(said)} "
                 said == "2" -> " ${words.squared} "
                 said == "3" -> " ${words.cubed} "
                 else -> " ${words.power(said)} "
             }
-        val mark = if (kind == Script.Superscript) "^" else "_"
-
-        return Piece(if (nested) (run(mark, line, italic = false) + piece.grouped(line)).text else piece.text, spoken)
+        return Piece(piece.text, spoken)
     }
 
     private fun scriptArgument(style: Script): Piece {
@@ -231,12 +291,12 @@ private class MathParser(
     }
 
     /** A root's optional index (`\sqrt[3]{8}`), set raised before the radical: ³√8. */
-    private fun rootIndex(): Piece {
+    private fun optional(style: Script): Piece {
         skipWhitespace()
         if (index >= source.length || source[index] != '[') return Piece.Empty
 
         index++
-        return parse(until = ']', style = Script.Superscript)
+        return parse(until = ']', style = style)
     }
 
     private fun spokenRoot(
@@ -254,28 +314,37 @@ private class MathParser(
         return scriptArgument(style)
     }
 
-    private fun textArgument(): String {
+    private fun textArgument(
+        style: Script,
+        doubleStruck: Boolean = false,
+    ): Piece {
         skipWhitespace()
-        if (index >= source.length || source[index] != '{') return ""
+        if (source.getOrNull(index) != '{') return Piece.Empty
 
         index++
-        var depth = 1
-        val text = StringBuilder()
+        var result = Piece.Empty
+        while (index < source.length && source[index] != '}') {
+            result +=
+                when (source[index]) {
+                    '\\' -> {
+                        command(style)
+                    }
 
-        while (index < source.length) {
-            val character = source[index++]
+                    '{' -> {
+                        textArgument(style, doubleStruck)
+                    }
 
-            if (character == '{') {
-                depth++
-            } else if (character == '}') {
-                depth--
-                if (depth == 0) break
-            }
-
-            text.append(character)
+                    else -> {
+                        val start = index
+                        while (index < source.length && source[index] !in "\\{}") index++
+                        val text = source.substring(start, index)
+                        val letters = if (doubleStruck) text.map { DOUBLE_STRUCK[it] ?: it }.joinToString("") else text
+                        run(letters, style, italic = false)
+                    }
+                }
         }
-
-        return text.toString().replace("\\", "")
+        if (index < source.length) index++
+        return result
     }
 
     private fun command(style: Script): Piece {
@@ -297,7 +366,7 @@ private class MathParser(
 
         return when (name) {
             "text", "mathrm", "textrm", "operatorname", "mbox", "textnormal" -> {
-                val words = run(textArgument(), style, italic = false)
+                val words = textArgument(style)
                 if (words.plain.any(Char::isWhitespace)) {
                     words
                 } else {
@@ -320,15 +389,83 @@ private class MathParser(
             }
 
             "mathbb" -> {
-                val letters = textArgument()
-                run(letters.map { DOUBLE_STRUCK[it] ?: it }.joinToString(""), style, italic = false)
+                textArgument(style, doubleStruck = true)
             }
 
             "mathcal", "mathsf", "mathtt", "mathscr" -> {
                 argument(style)
             }
 
-            "frac", "dfrac", "tfrac" -> {
+            "underline", "boxed", "fbox", "cancel", "bcancel", "xcancel", "sout", "angl", "overbrace", "underbrace" -> {
+                val body = if (name == "fbox") textArgument(style) else argument(style)
+                val value = body.spoken.trim()
+                val spoken =
+                    when (name) {
+                        "underline" -> words.underlined(value)
+                        "boxed", "fbox" -> words.boxed(value)
+                        "angl" -> words.actuarial(value)
+                        "overbrace" -> words.overbrace(value)
+                        "underbrace" -> words.underbrace(value)
+                        else -> words.cancelled(value)
+                    }
+                val marked =
+                    when (name) {
+                        "underline" -> {
+                            styled(body, SpanStyle(textDecoration = TextDecoration.Underline))
+                        }
+
+                        "sout" -> {
+                            styled(body, SpanStyle(textDecoration = TextDecoration.LineThrough))
+                        }
+
+                        "boxed", "fbox", "angl" -> {
+                            val pad = run("\u202f", style, italic = false)
+                            (pad + body + pad).marked(name)
+                        }
+
+                        else -> {
+                            body.marked(name)
+                        }
+                    }
+                marked.copy(spoken = " $spoken ")
+            }
+
+            "overset", "underset", "stackrel" -> {
+                val above = name != "underset"
+                val label = argument(style.child(above, label = true))
+                val base = argument(style)
+                val say = if (above) words.above else words.below
+                base.stack(label).copy(spoken = " ${say(label.spoken.trim(), base.spoken.trim())} ")
+            }
+
+            "xrightarrow" -> {
+                val below = optional(style.child(false, label = true))
+                val above = argument(style.child(true, label = true))
+                val arrow = run("⟶", style, italic = false)
+                val top = if (above.plain.isEmpty()) words.arrow else words.above(above.spoken.trim(), words.arrow)
+                val speech = if (below.plain.isEmpty()) top else words.below(below.spoken.trim(), top)
+                val gap = run(OPERATOR_GAP, style, italic = false)
+                (gap + arrow.stack(above).stack(below) + gap).copy(spoken = " $speech ")
+            }
+
+            "binom", "dbinom", "tbinom" -> {
+                val top = argument(style.child(true))
+                val bottom = argument(style.child(false))
+                top.stack(bottom).bracketed(style).copy(spoken = " ${words.choose(top.spoken.trim(), bottom.spoken.trim())} ")
+            }
+
+            "pmod" -> {
+                val gap = run(OPERATOR_GAP, style, italic = false).copy(spoken = " ")
+                gap + (run("mod", style, italic = false).copy(spoken = words.modulo) + gap + argument(style)).bracketed(style)
+            }
+
+            "not" -> {
+                val relation = argument(style)
+                val negated = Normalizer.normalize(relation.plain + "\u0338", Normalizer.Form.NFC)
+                if (negated.length == 1) run(negated, style, italic = false) else run("¬", style, italic = false) + relation
+            }
+
+            "frac", "dfrac", "tfrac", "cfrac" -> {
                 val start = index
                 val numerator = argument(style)
                 val denominator = argument(style)
@@ -337,8 +474,8 @@ private class MathParser(
                     if (numerator.isShortTerm() && denominator.isShortTerm()) {
                         // A short fraction (1⁄4, GM⁄r) sets its parts small around a fraction slash; nothing in them needs to rise further.
                         index = start
-                        val raised = argument(Script.Superscript)
-                        val lowered = argument(Script.Subscript)
+                        val raised = argument(style.child(true))
+                        val lowered = argument(style.child(false))
                         Piece((raised + run("\u2044", style, italic = false) + lowered).text, spoken)
                     } else {
                         // A longer one stays at full size, its parts grouped, so its own exponents and roots read: (−b ± √b²−4ac)/(2a).
@@ -351,7 +488,7 @@ private class MathParser(
             }
 
             "sqrt" -> {
-                val rootIndex = rootIndex()
+                val rootIndex = optional(style.child(true))
                 val radicand = argument(style)
                 val open = rootIndex + run("√", style, italic = false)
                 val text =
@@ -377,8 +514,8 @@ private class MathParser(
                 Piece(accented(base, ACCENTS.getValue(name)).text, " $spoken ")
             }
 
-            "begin", "end" -> {
-                textArgument()
+            "color", "textcolor", "begin", "end" -> {
+                textArgument(style)
                 Piece.Empty
             }
 
@@ -398,9 +535,22 @@ private class MathParser(
             }
 
             else -> {
-                run(SYMBOLS[name] ?: name, style, italic = false)
+                val symbol = SYMBOLS[name]
+                if (symbol == null) {
+                    val unknown = run("?", style, italic = false).copy(spoken = " ${words.unknown} ")
+                    skipWhitespace()
+                    if (source.getOrNull(index) == '{') unknown + argument(style).bracketed(style) else unknown
+                } else {
+                    run(symbol, style, italic = false)
+                }
             }
         }
+    }
+
+    private fun followedByPower(): Boolean {
+        var next = index
+        while (next < source.length && source[next].isWhitespace()) next++
+        return source.getOrNull(next) == '^'
     }
 
     private fun run(
@@ -409,13 +559,36 @@ private class MathParser(
         italic: Boolean,
     ): Piece {
         val span =
-            when (style) {
-                Script.Normal -> SpanStyle(fontStyle = if (italic) FontStyle.Italic else null)
-                Script.Superscript -> scriptStyle(BaselineShift.Superscript, italic)
-                Script.Subscript -> scriptStyle(BaselineShift.Subscript, italic)
-            }
+            SpanStyle(
+                fontSize = if (style == Script.Normal) TextUnit.Unspecified else style.size.em,
+                baselineShift = style.shift,
+                fontStyle = if (italic) FontStyle.Italic else null,
+                // Geist's synthetic italic leans past its advance at the height of a power.
+                letterSpacing =
+                    when {
+                        !italic -> TextUnit.Unspecified
+                        followedByPower() -> 0.26.em
+                        source.getOrNull(index)?.isLetterOrDigit() == true -> TextUnit.Unspecified
+                        else -> 0.1.em
+                    },
+            )
 
-        return Piece(buildAnnotatedString { withStyle(span) { append(text) } }, SPOKEN_SYMBOLS[text] ?: text)
+        return Piece(
+            buildAnnotatedString { withStyle(span) { append(text) } },
+            when (text) {
+                "⟶" -> " ${words.arrow} "
+                "⌊" -> " ${words.floor} "
+                "⌈" -> " ${words.ceiling} "
+                "⌋", "⌉" -> " "
+                "⊻" -> " ${words.xor} "
+                "∨" -> " ${words.either} "
+                "∧" -> " ${words.both} "
+                "∴" -> " ${words.therefore} "
+                "∵" -> " ${words.because} "
+                "mod" -> " ${words.modulo} "
+                else -> SPOKEN_SYMBOLS[text] ?: text
+            },
+        )
     }
 
     /** A single number or name, such as 30, 1,89 or GM: no operator, no root, no script inside. */
@@ -432,7 +605,7 @@ private class MathParser(
     private fun Piece.scriptBase(style: Script): Piece = Piece(bracketed(style).text, "${spoken.trimEnd()}, ")
 
     private fun Piece.endsInScript(style: Script): Boolean =
-        text.spanStyles.any { it.end == plain.length && it.item.baselineShift.let { shift -> shift != null && shift != SHIFTS[style] } }
+        text.spanStyles.any { it.end == plain.length && it.item.baselineShift.let { shift -> shift != null && shift != style.shift } }
 
     /**
      * Read from the marks the parser set, not the letters: "distance" is one `\text` word, while side-by-side symbols ("RT",
@@ -440,7 +613,7 @@ private class MathParser(
      * exponent's own line is the base, so its "x+1" is still a sum.
      */
     private fun Piece.isSingleTerm(style: Script): Boolean {
-        val line = SHIFTS[style]
+        val line = style.shift
         val scripted = text.spanStyles.filter { it.item.baselineShift.let { shift -> shift != null && shift != line } }
         val base = plain.indices.filterNot { at -> scripted.any { at >= it.start && at < it.end } || plain[at].isWhitespace() }
         val baseText = base.map { plain[it] }.joinToString("")
@@ -452,14 +625,17 @@ private class MathParser(
         }
     }
 
-    private fun scriptStyle(
-        shift: BaselineShift,
-        italic: Boolean,
-    ) = SpanStyle(
-        fontSize = SCRIPT_SIZE.em,
-        baselineShift = shift,
-        fontStyle = if (italic) FontStyle.Italic else null,
-    )
+    private fun Piece.marked(kind: String): Piece =
+        copy(
+            text =
+                buildAnnotatedString {
+                    append(this@marked.text)
+                    if (length > 0) addStringAnnotation(MATH_MARK, kind, 0, length)
+                },
+        )
+
+    private fun Piece.stack(other: Piece): Piece =
+        if (plain.isEmpty() || other.plain.isEmpty()) this + other else (this + other).marked("stack:${plain.length}")
 
     private fun styled(
         piece: Piece,
@@ -483,14 +659,33 @@ private class MathParser(
     }
 
     companion object {
-        const val SCRIPT_SIZE = 0.7f
-
         const val SCRIPT_MARKS = "^_"
-
-        val SHIFTS = mapOf(Script.Superscript to BaselineShift.Superscript, Script.Subscript to BaselineShift.Subscript)
 
         val RELATIONS =
             setOf(
+                "⟶",
+                "⟵",
+                "⟷",
+                "⟹",
+                "⟸",
+                "⟺",
+                "⇌",
+                "⇋",
+                "⊃",
+                "⊇",
+                "⊄",
+                "⊅",
+                "⊈",
+                "⊉",
+                "≰",
+                "≱",
+                "≢",
+                "∋",
+                "∌",
+                "∤",
+                "∦",
+                "∴",
+                "∵",
                 "=",
                 "<",
                 ">",
@@ -520,10 +715,10 @@ private class MathParser(
                 "⩾",
             )
 
-        val BINARY_OPERATORS = setOf("+", "\u2212", "×", "÷", "·", "±", "∓", "∪", "∩", "∗", "⋆")
+        val BINARY_OPERATORS = setOf("∖", "⊕", "⊗", "∨", "∧", "⊻", "mod", "+", "\u2212", "×", "÷", "·", "±", "∓", "∪", "∩", "∗", "⋆")
 
         /** Marks an exponent attaches to its base, said as themselves ("90°", "f′"). */
-        val ATTACHED_MARKS = setOf("°", "′", "″", "∗", "*")
+        val ATTACHED_MARKS = setOf("°", "′", "″", "∗", "*", "+", "−")
 
         val SPOKEN_SYMBOLS = mapOf("·" to "×")
 
@@ -572,6 +767,40 @@ private class MathParser(
 
         val SYMBOLS =
             mapOf(
+                "longrightarrow" to "⟶",
+                "longleftarrow" to "⟵",
+                "longleftrightarrow" to "⟷",
+                "Longrightarrow" to "⟹",
+                "Longleftarrow" to "⟸",
+                "Longleftrightarrow" to "⟺",
+                "rightleftharpoons" to "⇌",
+                "leftrightharpoons" to "⇋",
+                "gets" to "←",
+                "lvert" to "|",
+                "rvert" to "|",
+                "vert" to "|",
+                "Vert" to "‖",
+                "lVert" to "‖",
+                "rVert" to "‖",
+                "langle" to "⟨",
+                "rangle" to "⟩",
+                "lbrace" to "{",
+                "rbrace" to "}",
+                "setminus" to "∖",
+                "oplus" to "⊕",
+                "otimes" to "⊗",
+                "supset" to "⊃",
+                "supseteq" to "⊇",
+                "nsubseteq" to "⊈",
+                "nsupseteq" to "⊉",
+                "nleq" to "≰",
+                "ngeq" to "≱",
+                "nexists" to "∄",
+                "notni" to "∌",
+                "ni" to "∋",
+                "nmid" to "∤",
+                "nparallel" to "∦",
+                "impliedby" to "⇐",
                 "times" to "×",
                 "cdot" to "·",
                 "cdotp" to "·",
@@ -636,6 +865,17 @@ private class MathParser(
                 "forall" to "∀",
                 "exists" to "∃",
                 "neg" to "¬",
+                "lfloor" to "⌊",
+                "rfloor" to "⌋",
+                "lceil" to "⌈",
+                "rceil" to "⌉",
+                "vee" to "∨",
+                "wedge" to "∧",
+                "veebar" to "⊻",
+                "therefore" to "∴",
+                "because" to "∵",
+                "bmod" to "mod",
+                "mod" to "mod",
                 "land" to "∧",
                 "lor" to "∨",
                 "ldots" to "…",

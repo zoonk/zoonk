@@ -602,7 +602,6 @@ private struct CheckpointReviewRow: View {
   let given: PracticeAnswer?
   let labels: PracticeTrueFalseLabels
 
-  @Environment(\.legibilityWeight) private var legibility
   @State private var reportsQuestion = false
 
   var body: some View {
@@ -650,7 +649,7 @@ private struct CheckpointReviewRow: View {
           } else if let words = PracticeAnswerText.text(
             for: correct, question: question, labels: labels)
           {
-            Text(PracticeAnswerText.rightAnswerLine(words), legibility: legibility)
+            RichInlineText(PracticeAnswerText.rightAnswerLine(words))
               .typeStyle(.body)
           }
         }

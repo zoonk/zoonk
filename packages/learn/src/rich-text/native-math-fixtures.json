@@ -1,0 +1,88 @@
+[
+  {
+    "latex": "0.0000000000\\underline{5}3",
+    "symbols": "0.000000000053",
+    "spoken": "0.0000000000 5 underlined 3"
+  },
+  {
+    "latex": "0{,}0000000000\\underline{5}3",
+    "symbols": "0,000000000053",
+    "spoken": "0,0000000000 5 underlined 3"
+  },
+  { "latex": "\\boxed{x = 5}", "symbols": "x=5", "spoken": "x = 5 in a box" },
+  { "latex": "\\fbox{the result}", "symbols": "theresult", "spoken": "the result in a box" },
+  {
+    "latex": "\\frac{\\cancel{2} \\cdot 3}{\\cancel{2} \\cdot 5}",
+    "symbols": "(2·3)/(2·5)",
+    "spoken": "2 crossed out × 3 over 2 crossed out × 5"
+  },
+  {
+    "latex": "\\bcancel{2} + \\xcancel{4}",
+    "symbols": "2+4",
+    "spoken": "2 crossed out + 4 crossed out"
+  },
+  { "latex": "\\sout{abc}", "symbols": "abc", "spoken": "abc crossed out" },
+  { "latex": "\\angl{n}", "symbols": "n", "spoken": "n with a top and right rule" },
+  {
+    "latex": "\\lfloor (5 - 0)/2 \\rfloor",
+    "symbols": "⌊(5−0)/2⌋",
+    "spoken": "floor of (5 − 0)/2"
+  },
+  { "latex": "\\lceil 2.5 \\rceil", "symbols": "⌈2.5⌉", "spoken": "ceiling of 2.5" },
+  { "latex": "p \\veebar q", "symbols": "p⊻q", "spoken": "p exclusive or q" },
+  { "latex": "p \\vee q \\wedge r", "symbols": "p∨q∧r", "spoken": "p or q and r" },
+  { "latex": "64 \\bmod 10 = 4", "symbols": "64mod10=4", "spoken": "64 modulo 10 = 4" },
+  { "latex": "7 \\equiv 1 \\pmod{3}", "symbols": "7≡1(mod3)", "spoken": "7 ≡ 1 (modulo 3)" },
+  { "latex": "x \\xrightarrow{hb} y", "symbols": "x⟶hby", "spoken": "x hb above right arrow y" },
+  { "latex": "\\binom{n}{k}", "symbols": "(nk)", "spoken": "n choose k" },
+  { "latex": "\\overset{a}{b}", "symbols": "ba", "spoken": "a above b" },
+  { "latex": "\\underset{a}{b}", "symbols": "ba", "spoken": "a below b" },
+  { "latex": "\\overbrace{x+y}", "symbols": "x+y", "spoken": "brace above x + y" },
+  { "latex": "\\underbrace{x+y}", "symbols": "x+y", "spoken": "brace below x + y" },
+  { "latex": "\\therefore x \\because y", "symbols": "∴x∵y", "spoken": "therefore x because y" },
+  {
+    "latex": "\\boxed{\\frac{mv^2}{r}}",
+    "symbols": "(mv2)/r",
+    "spoken": "mv squared over r in a box"
+  },
+  {
+    "latex": "K_a = \\frac{[H^+][A^-]}{[HA]}",
+    "symbols": "Ka=([H+][A−])/([HA])",
+    "spoken": "K sub a = [H+][A−] over [HA]"
+  },
+  { "latex": "a^{\\frac{m}{n}}", "symbols": "am/n", "spoken": "a to the power of m over n" },
+  {
+    "latex": "f(x) = e^{-x^2/2}",
+    "symbols": "f(x)=e−x2/2",
+    "spoken": "f(x) = e to the power of −x squared /2"
+  },
+  {
+    "latex": "\\unknown{\\frac{1}{2}}",
+    "symbols": "?(1⁄2)",
+    "spoken": "unknown symbol ( 1 over 2 )"
+  },
+  { "latex": "p \\unknown q", "symbols": "p?q", "spoken": "p unknown symbol q" },
+  {
+    "latex": "\\fbox{use \\underline{5}}",
+    "symbols": "use5",
+    "spoken": "use 5 underlined in a box"
+  },
+  { "latex": "\\mathrm{\\unfamiliar{x}}", "symbols": "?(x)", "spoken": "unknown symbol (x)" },
+  { "latex": "\\overset{\\cancel{2}}{b}", "symbols": "b2", "spoken": "2 crossed out above b" },
+  {
+    "latex": "\\wedge \\;\\longrightarrow\\; \\vee",
+    "symbols": "∧⟶∨",
+    "spoken": "and right arrow or"
+  },
+  {
+    "latex": "2H_2 + O_2 \\longrightarrow 2H_2O",
+    "symbols": "2H2+O2⟶2H2O",
+    "spoken": "2H sub 2 + O sub 2 right arrow 2H sub 2 O"
+  },
+  { "latex": "x \\not= 3", "symbols": "x≠3", "spoken": "x ≠ 3" },
+  { "latex": "x \\not\\in A", "symbols": "x∉A", "spoken": "x ∉ A" },
+  { "latex": "\\lvert x \\rvert", "symbols": "|x|", "spoken": "|x|" },
+  { "latex": "{\\frac{x+1}{2}}^2", "symbols": "((x+1)/2)2", "spoken": "x + 1 over 2, squared" },
+  { "latex": "{2^3}^2", "symbols": "(23)2", "spoken": "2 cubed, squared" },
+  { "latex": "\\cfrac{1}{2}^2", "symbols": "(1⁄2)2", "spoken": "1 over 2, squared" }
+]

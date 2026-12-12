@@ -258,12 +258,10 @@ enum PracticeVerdict: Equatable {
 struct WorkedStepsView: View {
   let steps: [String]
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-        Text(LessonRichText.typeset(step), legibility: legibilityWeight)
+        LessonRichText(step)
           .typeStyle(.reading.monospaced().weight(index == steps.count - 1 ? .semibold : .regular))
           .foregroundStyle(index == steps.count - 1 ? Color(.foreground) : .mutedForeground)
       }
@@ -280,14 +278,10 @@ struct WorkedStepsView: View {
 enum PracticeAnswerText {
   static func rightAnswerLine(_ answer: RichInline) -> RichInline {
     RichInline(
-      text: AttributedString(
-        localized: "Right answer: \(answer.text)", table: "Practice",
+      localized: LocalizedStringResource(
+        "Right answer: \(placeholder: .object)", table: "Practice", locale: .appLanguage,
         comment: "The right answer in words, under a wrong answer's verdict."),
-      spoken: answer.spoken.map {
-        String(
-          localized: "Right answer: \($0)", table: "Practice",
-          comment: "The right answer in words, under a wrong answer's verdict.")
-      })
+      inserting: [answer])
   }
 
   /// The pairs the learner first mixed up on a match checked pair by pair, so the reason that

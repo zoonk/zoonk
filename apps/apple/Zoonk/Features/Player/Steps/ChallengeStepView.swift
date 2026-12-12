@@ -414,7 +414,7 @@ struct ChallengeStepView: View {
     let pick = LessonRichText.typeset(named(text))
 
     return ShareRow(share: 0.85, edge: .trailing) {
-      Text(pick, legibility: legibilityWeight)
+      RichInlineText(pick)
         .typeStyle(.reading)
         .foregroundStyle(Color(.primaryForeground))
         .padding(.horizontal, 16)

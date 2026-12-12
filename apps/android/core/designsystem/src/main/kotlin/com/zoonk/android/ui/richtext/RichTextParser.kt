@@ -209,8 +209,20 @@ private fun parseMarkup(text: String): List<RichSegment> =
 /** A question, an option or a label is one line: its line breaks read as spaces. */
 fun toOneLine(text: String): String = text.replace(LINE_BREAK, " ")
 
-/** Lesson text without its markup, for TalkBack to read out. */
-fun plainText(text: String): String = parseRichLine(text, ::parseRichInline).joinToString("") { it.text }
+/** Keep the source for matching a quoted phrase. Announcements supply the learner's math words. */
+fun plainText(
+    text: String,
+    words: MathWords? = null,
+): String =
+    parseRichLine(text, ::parseRichInline).joinToString("") {
+        if (words != null &&
+            (it.kind == SegmentKind.Math || it.kind == SegmentKind.DisplayMath)
+        ) {
+            typesetMath(it.text, words).spoken
+        } else {
+            it.text
+        }
+    }
 
 /** Math first, so emphasis markers never touch LaTeX; `findMath` leaves inline code whole. */
 fun parseRichInline(text: String): List<RichSegment> =

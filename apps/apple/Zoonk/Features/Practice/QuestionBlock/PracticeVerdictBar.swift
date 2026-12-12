@@ -135,8 +135,6 @@ struct PracticeExplainView<Notes: View>: View {
   let checked: CheckedQuestion
   @ViewBuilder var notes: Notes
 
-  @Environment(\.legibilityWeight) private var legibility
-
   init(checked: CheckedQuestion, @ViewBuilder notes: () -> Notes = { EmptyView() }) {
     self.checked = checked
     self.notes = notes()
@@ -149,7 +147,7 @@ struct PracticeExplainView<Notes: View>: View {
           Text("Right answer:", tableName: "Practice")
             .typeStyle(.meta.weight(.medium))
             .foregroundStyle(.mutedForeground)
-          Text(listed, legibility: legibility)
+          RichInlineText(listed)
             .typeStyle(.reading)
         }
         .accessibilityElement(children: .combine)

@@ -362,14 +362,12 @@ struct VerdictBarAnswer: View {
   let spoken: String
   var missing = false
 
-  @Environment(\.legibilityWeight) private var legibility
-
   private var isDiff: Bool {
     text.runs.contains { $0.strikethroughStyle != nil || $0.backgroundColor != nil }
   }
 
   var body: some View {
-    Text(text)
+    RichInlineText(RichInline(text: text, spoken: spoken))
       .typeStyle(.verdictAnswer)
       .foregroundStyle(Color(.foreground))
       .lineLimit(isDiff ? nil : 3)

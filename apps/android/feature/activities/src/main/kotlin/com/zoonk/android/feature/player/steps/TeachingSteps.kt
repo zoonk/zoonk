@@ -477,7 +477,7 @@ internal fun WorkedExampleView(
                 // Main's polite list reads out each line as it's revealed; a live region on the list would reread every line.
                 ActivityAnnouncement(
                     arrived
-                        ?.let { line -> listOfNotNull(plainText(line.text), line.math?.let { typesetMath(it, words).spoken }) }
+                        ?.let { line -> listOfNotNull(plainText(line.text, words), line.math?.let { typesetMath(it, words).spoken }) }
                         .orEmpty()
                         .joinToString(" "),
                 )
