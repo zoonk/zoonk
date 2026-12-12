@@ -2,7 +2,10 @@
 
 import { MAX_LESSON_QUESTION_LENGTH } from "@zoonk/core/lesson-questions/question-length";
 import { type HelpLimit, WaitOverStatus } from "@zoonk/learn/_components/help-limit-notice";
-import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-composer";
+import {
+  TUTOR_COMPOSER_FRAME_CLASS,
+  TutorCompactPrompt,
+} from "@zoonk/learn/conversation/tutor-composer";
 import {
   InputGroup,
   InputGroupAddon,
@@ -54,9 +57,14 @@ function SubmitIcon({ isResolvingPreviousQuestion }: { isResolvingPreviousQuesti
 const FOCUS_CLASS =
   "has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-1 has-[[data-slot=input-group-control]:focus-visible]:ring-foreground/35 contrast-more:has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] contrast-more:has-[[data-slot=input-group-control]:focus-visible]:ring-foreground";
 
-const FRAME_CLASS = cn(TUTOR_COMPOSER_FRAME_CLASS, "items-end rounded-xl! border-0", FOCUS_CLASS);
+const FRAME_CLASS = cn(
+  TUTOR_COMPOSER_FRAME_CLASS,
+  "@container/composer items-end rounded-xl! border-0",
+  FOCUS_CLASS,
+);
 
-const ONE_LINE_PLACEHOLDER_CLASS = "placeholder-shown:truncate placeholder:truncate";
+const ONE_LINE_PLACEHOLDER_CLASS =
+  "peer placeholder-shown:truncate placeholder:truncate @max-[14rem]/composer:placeholder:opacity-0";
 
 /** 44px at every width: 16px text on touch, so it doesn't zoom, takes 2px less padding. */
 const TEXTAREA_CLASS = cn(
@@ -162,6 +170,7 @@ export function QuestionComposer({
           ref={inputRef}
           value={state.draft}
         />
+        <TutorCompactPrompt className="pointer-events-none absolute left-3 hidden self-center @max-[14rem]/composer:peer-placeholder-shown:block" />
         <InputGroupAddon align="inline-end" className="py-1.75">
           <InputGroupButton
             aria-label={submitLabel}

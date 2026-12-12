@@ -172,7 +172,10 @@ export function LessonQuestionDrawer({
           ) : (
             <div className={FOOT_CLASS}>
               <DocumentLink
-                className={cn(buttonVariants({ size: "lg" }), "w-full")}
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  "h-auto min-h-11 w-full py-2 wrap-anywhere whitespace-normal",
+                )}
                 href={navigation.loginHref}
               >
                 {t("Create a free account")}

@@ -2939,6 +2939,14 @@ msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Les leçons que tu termines s’affichent ici pour que tu puisses les refaire quand tu veux."
 
+#. [feedback-topic] A question the learner can send.
+#. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
+#: src/conversation/tutor-composer.tsx
+#: src/feedback/feedback-topics.tsx
+msgctxt "feedback.kgOBET"
+msgid "Question"
+msgstr "Question"
+
 #: src/conversation/tutor-composer.tsx
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "zf_3aa"
@@ -4020,12 +4028,6 @@ msgstr "Idée"
 msgctxt "feedback.nFXP1b"
 msgid "Problem"
 msgstr "Problème"
-
-#. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
-#: src/feedback/feedback-topics.tsx
-msgctxt "feedback.kgOBET"
-msgid "Question"
-msgstr "Question"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.ouxsV1"

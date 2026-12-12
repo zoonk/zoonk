@@ -35,7 +35,7 @@ type TutorConversationProps = ConversationLogProps & {
 };
 
 const COMPOSER_POSITION =
-  "sticky mt-auto bottom-(--tab-bar-height) lg:bottom-0 z-10 -mx-(--page-gutter) bg-background px-(--page-gutter) pt-2 pb-3 lg:pb-6";
+  "mt-auto z-10 -mx-(--page-gutter) bg-background px-(--page-gutter) pt-2 pb-3 lg:pb-6";
 
 function SignUpPrompt() {
   const t = useExtracted();
@@ -48,7 +48,7 @@ function SignUpPrompt() {
         "flex min-h-11 flex-wrap items-center gap-3 py-1.75 pr-1.75 pl-3",
       )}
     >
-      <p className="text-muted-foreground flex-1 text-sm">
+      <p className="text-muted-foreground flex-auto basis-48 text-sm">
         {t("Create a free account to start the conversation.")}
       </p>
       <a
@@ -132,7 +132,12 @@ function ConversationBody({
         />
       )}
 
-      <div className={COMPOSER_POSITION}>
+      <div
+        className={cn(
+          COMPOSER_POSITION,
+          canAskQuestions && "sticky bottom-(--tab-bar-height) lg:bottom-0",
+        )}
+      >
         {canAskQuestions ? (
           <QuestionComposer
             controller={controller}
