@@ -11859,6 +11859,120 @@ msgctxt "Ib7UhK"
 msgid "We already read this document. Upload a different one."
 msgstr "이 문서는 이미 읽었어요. 다른 문서를 올려 주세요."
 
+#. Screen reader words for a label above a symbol in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "31e6Pu"
+msgid "{value} above {base}"
+msgstr "{base} 위에 {value}"
+
+#. Screen reader words for an actuarial angle in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "gJ2nvh"
+msgid "{value} with a top and right rule"
+msgstr "{value} 위와 오른쪽에 선"
+
+#. Screen reader words for a right-pointing arrow in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "_U9nHj"
+msgid "right arrow"
+msgstr "오른쪽 화살표"
+
+#. Screen reader words for a reason in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "arXcMm"
+msgid "because"
+msgstr "왜냐하면"
+
+#. Screen reader words for a label below a symbol in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "nGYaUP"
+msgid "{value} below {base}"
+msgstr "{base} 아래에 {value}"
+
+#. Screen reader words for logical conjunction in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "3mvL2Q"
+msgid "and"
+msgstr "그리고"
+
+#. Screen reader words for a boxed result in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "rI5f3u"
+msgid "{value} in a box"
+msgstr "상자 안의 {value}"
+
+#. Screen reader words for a canceled factor or crossed out expression in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "i37-Ln"
+msgid "{value} crossed out"
+msgstr "취소선이 그어진 {value}"
+
+#. Screen reader words for the opening ceiling bracket, rounding up in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "QLIK2y"
+msgid "ceiling of"
+msgstr "올림 괄호"
+
+#. Screen reader words for a binomial coefficient in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "lv_2Yj"
+msgid "{value} choose {base}"
+msgstr "{value}개 중에서 {base}개 선택"
+
+#. Screen reader words for logical disjunction in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "Ntjkqd"
+msgid "or"
+msgstr "또는"
+
+#. Screen reader words for the opening floor bracket, rounding down in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "taDaN1"
+msgid "floor of"
+msgstr "내림 괄호"
+
+#. Screen reader words for a remainder operation in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "ePZxNT"
+msgid "modulo"
+msgstr "나머지 연산"
+
+#. Screen reader words for a brace above a group in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "R1Sx67"
+msgid "brace above {value}"
+msgstr "{value} 위의 중괄호"
+
+#. Screen reader words for a conclusion in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "m1b_ba"
+msgid "therefore"
+msgstr "그러므로"
+
+#. Screen reader words for a brace below a group in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "pmkVBz"
+msgid "brace below {value}"
+msgstr "{value} 아래의 중괄호"
+
+#. Screen reader words for an underlined digit or expression in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "7-Thgq"
+msgid "{value} underlined"
+msgstr "밑줄 친 {value}"
+
+#. Screen reader words for an unsupported math command in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "8YYiY6"
+msgid "unknown symbol"
+msgstr "알 수 없는 기호"
+
+#. Screen reader words for exclusive disjunction in a formula.
+#: src/rich-text/use-spoken-text.ts
+msgctxt "FV3ZDK"
+msgid "exclusive or"
+msgstr "배타적 논리합"
+
 #. Screen reader words for a letter with a bar over it, such as a mean: "x bar".
 #: src/rich-text/use-spoken-text.ts
 msgctxt "PlBsGt"

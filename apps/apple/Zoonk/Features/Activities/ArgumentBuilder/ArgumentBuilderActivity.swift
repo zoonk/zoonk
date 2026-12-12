@@ -319,11 +319,9 @@ private struct QuoteText: View {
   let text: String
   let citation: String
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(LessonRichText.typeset("“\(text)”"), legibility: legibilityWeight)
+      LessonRichText("“\(text)”")
       Text(citation)
         .typeStyle(.meta)
         .foregroundStyle(.mutedForeground)

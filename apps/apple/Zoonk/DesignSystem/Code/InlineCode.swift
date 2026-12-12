@@ -18,24 +18,52 @@ struct RichInlineText: View {
   }
 
   var body: some View {
-    let inline = InlineCode.opened(self.inline)
-    let hasCode = inline.text.runs.contains { InlineCode.isCode($0.inlinePresentationIntent) }
+    if let parts = FormulaText.split(inline.text) {
+      VStack(alignment: .leading, spacing: 12) {
+        ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+          if part.display {
+            DisplayFormula(inline: part.inline)
+          } else {
+            line(part.inline)
+          }
+        }
+      }
+    } else {
+      line(inline)
+    }
+  }
 
+  @ViewBuilder private func line(_ value: RichInline) -> some View {
+    let inline = sized(InlineCode.opened(value))
+    let hasCode = inline.text.runs.contains { InlineCode.isCode($0.inlinePresentationIntent) }
     let text = Text(
       InlineCode.drawn(inline, in: style, legibility: legibilityWeight),
       legibility: legibilityWeight
     )
     .handMarks(InlineMarks(inline.text, underline: underline, highlightsTerms: highlightsTerms))
 
-    // Spacing added to each line's own height leaves a row of code shorter than a row of words, as
-    // Geist Mono's smaller size is; main's rows keep the role's height, whatever runs they hold.
     if hasCode, style.lineHeight != nil {
-      text
-        .lineSpacing(0)
-        .lineHeight(.exact(points: style.rowHeight(dynamicTypeSize)))
+      text.lineSpacing(0).lineHeight(.exact(points: style.rowHeight(dynamicTypeSize)))
     } else {
       text
     }
+  }
+
+  private func sized(_ value: RichInline) -> RichInline {
+    var inline = value
+    if style != .body {
+      for run in inline.text.runs {
+        if let script = run[LessonMath.Style.self] {
+          var font = style
+          font.size *= script.size
+          inline.text[run.range][AttributeScopes.SwiftUIAttributes.FontAttribute.self] =
+            font.runFont(legibility: legibilityWeight)
+          inline.text[run.range][AttributeScopes.SwiftUIAttributes.BaselineOffsetAttribute.self] =
+            style.pointSize(dynamicTypeSize) * script.offset
+        }
+      }
+    }
+    return inline
   }
 }
 

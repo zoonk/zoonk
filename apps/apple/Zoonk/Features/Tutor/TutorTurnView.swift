@@ -219,7 +219,6 @@ struct TutorTurnView: View {
 /// links.
 struct TutorAnswerText: View {
   @Environment(AppRouter.self) private var router
-  @Environment(\.legibilityWeight) private var legibilityWeight
   @ScaledMetric private var listIndent = 20.0
   @State private var blockOpen: Task<Void, Never>?
   @State private var blockOpenFailed = false
@@ -272,9 +271,7 @@ struct TutorAnswerText: View {
       RichInlineText(block.text)
         .padding(.leading, continuationIndent(block))
     case .formula:
-      Text(block.text, legibility: legibilityWeight)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
+      DisplayFormula(inline: block.text)
         .padding(.leading, continuationIndent(block))
     case .heading:
       RichInlineText(block.text)

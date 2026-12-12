@@ -1,106 +1,79 @@
 import { normalizeLatexCommands } from "./latex-source";
 import {
+  EMPTY,
+  type Piece,
+  type Read,
+  commandSymbol,
+  join,
+  namedSymbol,
+  readEscaped,
+  spaced,
+  stackReading,
+  symbol,
+} from "./math-piece";
+import {
   ACCENTS,
   type Accent,
-  BINARY_OPERATORS,
-  FUNCTIONS,
   MINUS,
-  RELATIONS,
-  SPOKEN_SYMBOLS,
   STYLE_COMMANDS,
-  SYMBOLS,
   TEXT_COMMANDS,
-  UNSPOKEN_COMMANDS,
   toDoubleStruck,
 } from "./math-symbols";
 import { type MathWords, type Script, spokenRoot, spokenScript } from "./math-words";
 
-/** `plain` is the formula as drawn, which decides where operators get their spaces. */
-type Piece = { plain: string; spoken: string };
-
-type Read = { end: number; piece: Piece };
-
 type Reader = { source: string; words: MathWords };
+type Cursor = { at: number; reader: Reader; style: Script };
 
-const EMPTY: Piece = { plain: "", spoken: "" };
-const OPERATOR_GAP = "\u2005";
 const SPACES = /\s+/gu;
 const COMMAND_NAME = /^\p{L}*/u;
 const LEADING_SPACES = /^[ \t\r\n]*/u;
-const APPLIED_ARGUMENT = /[\p{L}\p{N}\\{]/u;
-
-function symbol(text: string): Piece {
-  return { plain: text, spoken: SPOKEN_SYMBOLS.get(text) ?? text };
-}
-
-function join(...pieces: Piece[]): Piece {
-  return pieces.reduce(
-    (all, piece) => ({ plain: all.plain + piece.plain, spoken: all.spoken + piece.spoken }),
-    EMPTY,
-  );
-}
 
 function skipSpaces({ at, source }: { at: number; source: string }): number {
   return at + (LEADING_SPACES.exec(source.slice(at))?.[0].length ?? 0);
 }
 
-/**
- * A relation or operator gets a space on each side (not in an exponent or index). A sign that
- * starts an expression or follows an operator, a bracket or a comma stays with its number: "−3".
- */
-function spaced({ piece, result, style }: { piece: Piece; result: Piece; style: Script }): Piece {
-  const isBinary = BINARY_OPERATORS.has(piece.plain);
-
-  if (style !== "normal" || !(isBinary || RELATIONS.has(piece.plain))) {
-    return piece;
-  }
-
-  const last = result.plain.at(-1);
-
-  if (isBinary && (last === undefined || `${OPERATOR_GAP}([{,`.includes(last))) {
-    return piece;
-  }
-
-  const gap = { plain: OPERATOR_GAP, spoken: " " };
-  return join(gap, piece, gap);
-}
-
-function braceDepthChange(character: string): number {
-  if (character === "{") {
-    return 1;
-  }
-
-  return character === "}" ? -1 : 0;
-}
-
-function closingBrace({ from, source }: { from: number; source: string }): number {
-  const position = { at: from, depth: 1 };
-
-  while (position.at < source.length) {
-    position.depth += braceDepthChange(source[position.at] ?? "");
-
-    if (position.depth === 0) {
-      return position.at;
-    }
-
-    position.at += 1;
-  }
-
-  return source.length;
-}
-
-function readTextArgument({ at, source }: { at: number; source: string }) {
+function readTextArgument({
+  at,
+  reader,
+  style,
+  doubleStruck = false,
+}: Cursor & { doubleStruck?: boolean }): Read {
+  const { source } = reader;
   const start = skipSpaces({ at, source });
 
   if (source[start] !== "{") {
-    return { end: start, text: "" };
+    return { end: start, piece: EMPTY };
   }
 
-  const close = closingBrace({ from: start + 1, source });
-  return { end: close + 1, text: source.slice(start + 1, close).replaceAll("\\", "") };
+  const position = { at: start + 1, piece: EMPTY };
+
+  while (position.at < source.length && source[position.at] !== "}") {
+    const current = source[position.at];
+
+    if (current === "\\" || current === "{") {
+      const nested =
+        current === "\\"
+          ? readCommand({ at: position.at, reader, style })
+          : readTextArgument({ at: position.at, doubleStruck, reader, style });
+
+      position.at = nested.end;
+      position.piece = join(position.piece, nested.piece);
+    } else {
+      const from = position.at;
+
+      while (position.at < source.length && !String.raw`\{}`.includes(source[position.at] ?? "")) {
+        position.at += 1;
+      }
+
+      const text = source.slice(from, position.at);
+      position.piece = join(position.piece, symbol(doubleStruck ? toDoubleStruck(text) : text));
+    }
+  }
+
+  return { end: position.at + 1, piece: position.piece };
 }
 
-function readArgument({ at, reader, style }: { at: number; reader: Reader; style: Script }): Read {
+function readArgument({ at, reader, style }: Cursor): Read {
   const start = skipSpaces({ at, source: reader.source });
   const character = reader.source[start];
 
@@ -119,7 +92,7 @@ function readArgument({ at, reader, style }: { at: number; reader: Reader; style
   return { end: start + 1, piece: symbol(character === "-" ? MINUS : character) };
 }
 
-function readScript({ at, reader, style }: { at: number; reader: Reader; style: Script }): Read {
+function readScript({ at, reader, style }: Cursor): Read {
   const { end, piece } = readArgument({ at, reader, style });
   const said = piece.spoken.trim();
 
@@ -130,8 +103,8 @@ function readScript({ at, reader, style }: { at: number; reader: Reader; style: 
 }
 
 function readFraction({ at, reader }: { at: number; reader: Reader }): Read {
-  const numerator = readArgument({ at, reader, style: "superscript" });
-  const denominator = readArgument({ at: numerator.end, reader, style: "subscript" });
+  const numerator = readArgument({ at, reader, style: "normal" });
+  const denominator = readArgument({ at: numerator.end, reader, style: "normal" });
 
   const spoken = reader.words.fraction({
     denominator: denominator.piece.spoken.trim(),
@@ -144,7 +117,7 @@ function readFraction({ at, reader }: { at: number; reader: Reader }): Read {
   };
 }
 
-function readRootIndex({ at, reader }: { at: number; reader: Reader }): Read | null {
+function readOptional({ at, reader }: { at: number; reader: Reader }): Read | null {
   const start = skipSpaces({ at, source: reader.source });
 
   return reader.source[start] === "["
@@ -152,8 +125,8 @@ function readRootIndex({ at, reader }: { at: number; reader: Reader }): Read | n
     : null;
 }
 
-function readRoot({ at, reader, style }: { at: number; reader: Reader; style: Script }): Read {
-  const index = readRootIndex({ at, reader });
+function readRoot({ at, reader, style }: Cursor): Read {
+  const index = readOptional({ at, reader });
   const { end, piece } = readArgument({ at: index?.end ?? at, reader, style });
 
   const spoken = spokenRoot({
@@ -168,28 +141,45 @@ function readRoot({ at, reader, style }: { at: number; reader: Reader; style: Sc
   };
 }
 
-function readAccented({
-  accent,
-  at,
-  reader,
-  style,
-}: {
-  accent: Accent;
-  at: number;
-  reader: Reader;
-  style: Script;
-}): Read {
+function readAccented({ accent, at, reader, style }: Cursor & { accent: Accent }): Read {
   const { end, piece } = readArgument({ at, reader, style });
   const spoken = reader.words[accent](piece.spoken.trim());
 
   return { end, piece: { plain: piece.plain, spoken: ` ${spoken} ` } };
 }
 
-function functionName({ end, name, source }: { end: number; name: string; source: string }) {
-  const next = source.slice(end).trimStart()[0];
-  const isApplied = next !== undefined && APPLIED_ARGUMENT.test(next);
+function readStack({ at, reader, style, name }: Cursor & { name: string }): Read {
+  const first = readArgument({ at, reader, style });
+  const second = readArgument({ at: first.end, reader, style });
+  const say = stackReading(name, reader.words);
+  const spoken = say({ base: second.piece.spoken.trim(), value: first.piece.spoken.trim() });
+  return { end: second.end, piece: { plain: second.piece.plain, spoken: ` ${spoken} ` } };
+}
 
-  return isApplied ? { plain: `${name}\u2006`, spoken: `${name} ` } : symbol(name);
+function readArrow({ at, reader }: { at: number; reader: Reader }): Read {
+  const below = readOptional({ at, reader });
+  const above = readArgument({ at: below?.end ?? at, reader, style: "superscript" });
+  const label = above.piece.spoken.trim();
+  const lower = below?.piece.spoken.trim();
+
+  const base = label
+    ? reader.words.above({ base: reader.words.arrow, value: label })
+    : reader.words.arrow;
+
+  const spoken = lower ? reader.words.below({ base, value: lower }) : base;
+  return { end: above.end, piece: { plain: "→", spoken: ` ${spoken} ` } };
+}
+
+function readUnknown({ at, reader, style }: Cursor): Read {
+  const start = skipSpaces({ at, source: reader.source });
+  const unknown = { plain: "?", spoken: ` ${reader.words.unknown} ` };
+
+  if (reader.source[start] !== "{") {
+    return { end: start, piece: unknown };
+  }
+
+  const body = readArgument({ at: start, reader, style });
+  return { end: body.end, piece: join(unknown, symbol("("), body.piece, symbol(")")) };
 }
 
 function readNamedCommand({
@@ -204,8 +194,7 @@ function readNamedCommand({
   style: Script;
 }): Read {
   if (TEXT_COMMANDS.has(name)) {
-    const text = readTextArgument({ at: end, source: reader.source });
-    return { end: text.end, piece: symbol(text.text) };
+    return readTextArgument({ at: end, reader, style });
   }
 
   if (STYLE_COMMANDS.has(name)) {
@@ -219,10 +208,30 @@ function readNamedCommand({
   }
 
   switch (name) {
-    case "mathbb": {
-      const text = readTextArgument({ at: end, source: reader.source });
-      return { end: text.end, piece: symbol(toDoubleStruck(text.text)) };
+    case "fbox": {
+      const text = readTextArgument({ at: end, reader, style });
+
+      return {
+        end: text.end,
+        piece: {
+          plain: text.piece.plain,
+          spoken: ` ${reader.words.boxed(text.piece.spoken.trim())} `,
+        },
+      };
     }
+    case "pmod": {
+      const body = readArgument({ at: end, reader, style });
+
+      return {
+        end: body.end,
+        piece: join(symbol(" ("), symbol(`${reader.words.modulo} `), body.piece, symbol(")")),
+      };
+    }
+    case "xrightarrow":
+      return readArrow({ at: end, reader });
+    case "mathbb":
+      return readTextArgument({ at: end, doubleStruck: true, reader, style });
+
     case "frac":
     case "dfrac":
     case "tfrac":
@@ -231,7 +240,7 @@ function readNamedCommand({
       return readRoot({ at: end, reader, style });
     case "begin":
     case "end":
-      return { end: readTextArgument({ at: end, source: reader.source }).end, piece: EMPTY };
+      return { end: readTextArgument({ at: end, reader, style }).end, piece: EMPTY };
     case "quad":
     case "qquad":
       return { end, piece: symbol("  ") };
@@ -239,28 +248,15 @@ function readNamedCommand({
       break;
   }
 
-  if (UNSPOKEN_COMMANDS.has(name)) {
-    return { end, piece: EMPTY };
+  if (["overset", "underset", "stackrel", "dbinom", "tbinom", "binom"].includes(name)) {
+    return readStack({ at: end, name, reader, style });
   }
 
-  if (FUNCTIONS.has(name)) {
-    return { end, piece: functionName({ end, name, source: reader.source }) };
-  }
-
-  return { end, piece: symbol(SYMBOLS.get(name) ?? name) };
+  const piece = commandSymbol({ end, name, source: reader.source, words: reader.words });
+  return piece ? { end, piece } : readUnknown({ at: end, reader, style });
 }
 
-function readEscaped({ at, source }: { at: number; source: string }): Read {
-  const character = source[at];
-
-  if (character === undefined || character === "!") {
-    return { end: Math.min(at + 1, source.length), piece: EMPTY };
-  }
-
-  return { end: at + 1, piece: symbol(",;: \\".includes(character) ? " " : character) };
-}
-
-function readCommand({ at, reader, style }: { at: number; reader: Reader; style: Script }): Read {
+function readCommand({ at, reader, style }: Cursor): Read {
   const name = COMMAND_NAME.exec(reader.source.slice(at + 1))?.[0] ?? "";
   const end = at + 1 + name.length;
 
@@ -269,17 +265,7 @@ function readCommand({ at, reader, style }: { at: number; reader: Reader; style:
     : readEscaped({ at: end, source: reader.source });
 }
 
-function readToken({
-  at,
-  reader,
-  result,
-  style,
-}: {
-  at: number;
-  reader: Reader;
-  result: Piece;
-  style: Script;
-}): Read {
+function readToken({ at, reader, result, style }: Cursor & { result: Piece }): Read {
   const character = reader.source[at] ?? "";
 
   switch (character) {
@@ -301,7 +287,11 @@ function readToken({
     case "~":
       return { end: at + 1, piece: symbol(" ") };
     default: {
-      const piece = symbol(character === "-" ? MINUS : character);
+      const piece = namedSymbol({
+        plain: character === "-" ? MINUS : character,
+        words: reader.words,
+      });
+
       return { end: at + 1, piece: spaced({ piece, result, style }) };
     }
   }

@@ -30,8 +30,12 @@ struct LessonRichText: View {
   nonisolated private static func prose(_ text: String, literalNumbers: Bool) -> RichInline {
     LessonMathSegment.split(text).reduce(RichInline(text: AttributedString())) { result, segment in
       switch segment.kind {
-      case .text: result + markdown(segment.text, literalNumbers: literalNumbers)
-      case .math, .displayMath: result + LessonMath.typeset(segment.text)
+      case .text: return result + markdown(segment.text, literalNumbers: literalNumbers)
+      case .math, .displayMath:
+        var math = LessonMath.typeset(segment.text)
+        math.text[FormulaText.self] = FormulaText(
+          spoken: math.said, display: segment.kind == .displayMath)
+        return result + math
       }
     }
   }

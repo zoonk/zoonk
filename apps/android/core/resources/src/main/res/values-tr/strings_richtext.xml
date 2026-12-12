@@ -8,19 +8,38 @@
   "richtext_code_line_indented": "78a12b927a84cc43d76114511c93194c8177ca7174ed97eef1e58112e714e44c",
   "richtext_code_spaces": "b6a115f4bae8257b2b3ee1cd4ad7b1bcd06191ed2cfc0a943b1251c97442f3cd",
   "richtext_code_tabs": "04c796914a9e1c6414b6b9b490216fe9d1be8deb217ba6de06e973377cec4620",
+  "richtext_math_above": "45118bdadba471f39ae6232f17cced9bed191189340c970a02d1aa2334dcc3b8",
+  "richtext_math_actuarial": "207c353aa2ef3ded91681c4a49d5b714099e00a4bb15f92ba94f6554c69b46ee",
+  "richtext_math_arrow": "f5bd7a221e9479c8f0a83a169149c1fafd8f5779ecd2c456aa78bb5a815a1861",
   "richtext_math_bar": "d9a8584051d97e70946fe9311700600efe618b22fec456a6b7aa9ad763fac7e5",
+  "richtext_math_because": "e37d53196e074d00871b33505ab55af05c28507c44b304a1fbf6ce225fc473d1",
+  "richtext_math_below": "9d036f8dd33860b19abb49f714b1ec5128210042263ee039eb19c21635777241",
+  "richtext_math_both": "995b49ae98a2972690bcbd09e00ecf241467c7ea3d74c562264a68fa652961f1",
+  "richtext_math_boxed": "29ad38b988eac1fab4b5f2efcb7582469ba2f24ad6898253b1b6cbb0ca0a9cf2",
+  "richtext_math_cancelled": "bc49275d979dfc870e5f87065a5fcb14be1faa5a62eeb04e86c86452e43260d7",
+  "richtext_math_ceiling": "a2dd1f761032a36ea618ff8b318804865562370b838ca5c340744878492001cd",
+  "richtext_math_choose": "68a7bc568ad58ed74e1a64e83e372b4a72e9638c7bca5402909402aa758fb057",
   "richtext_math_cube_root": "d46dc551542a6885067d365a7baf2a567db0c9aa475aae2b5f44e701ed4b9578",
   "richtext_math_cubed": "6bfa548cade12f11df451231a8bd8ddd20dbd7b05ded71c0f60340c6bbc91d42",
   "richtext_math_dot": "fff01cb51fda1ef60cdd92a2d64ef223c5951d0041311b624704523fd6612f23",
+  "richtext_math_either": "708432b73eee52aa287eb741a107c2356d217ff452e8800032a3149bba8cf4be",
+  "richtext_math_floor": "798d11d1fe4d957dde9e64064fe6054e0fb95714e094f2837d9b499000069663",
   "richtext_math_fraction": "caa495d110c851f800f462b1ebd43caa600d7548311eee73446c584fcd6db7f0",
   "richtext_math_hat": "f12d8380d0ce4a50dcfc0b0c79cb76b8059178ca1b6ab6a8243e6dbd9f8782b1",
+  "richtext_math_modulo": "f52f10e574d44b6b2e1bd90b63db8b440a0af4af16d0d54cdf9dcc250d0ed058",
   "richtext_math_nth_root": "f2a10a99167140082a44830de28eeabd4559d9bcc933aab0eccfe797f31e9d89",
+  "richtext_math_overbrace": "521490b116167ce58bd091ddef45bbca9f6510a17cd1014ec6efbb9ba6d5e871",
   "richtext_math_power": "0a3a75ee0264397d30ce3529fa410fe336d3bda2af7b89cf91ca6b6b8df1b7c8",
   "richtext_math_root": "40c04f09313c659d6df8f12803fe8043f73f29a66e06f4993f30cded7a8ad54f",
   "richtext_math_squared": "212335d3cbdeb008f510d9c5b715fcb8d5daab50260d8b91f4249fa84ceeaceb",
   "richtext_math_subscript": "26d047125a64437c0c0e063e80686edd87571e8ec5f0cbbb232cd8f87f3d5711",
+  "richtext_math_therefore": "2894d6af0b8e6d146a60839debd24ba6e0e18576efe65cb5ce705a7d456f51d6",
   "richtext_math_tilde": "72ec1c61e59b2f7ed0b54c59012fc3e3d8ac4574101ae8a4451d058e93a36f49",
-  "richtext_math_vector": "9274b625ecc2a804a62b4be4f2d43de6ec23f1fea234c3ad7db086c87455f2dc"
+  "richtext_math_underbrace": "5322ed5f0c3d53545ee4fa6476ad3cb8615a4f232966798500713f1655f08f24",
+  "richtext_math_underlined": "54a49c38e7da07c511d6d0593d3737369c531b92747135784e764af0e47abe9e",
+  "richtext_math_unknown": "6d29f071b40f304a055ba2c67d99bff8c7049f1863539a59b3239196d0276b29",
+  "richtext_math_vector": "9274b625ecc2a804a62b4be4f2d43de6ec23f1fea234c3ad7db086c87455f2dc",
+  "richtext_math_xor": "7274fe37987390612467545c6a4797e8f81c4b9ea41db2a954bf7972407b89f1"
 }
 -->
 <resources>
@@ -70,4 +89,42 @@
     <string name="richtext_math_tilde">tildeli %1$s</string>
     <!-- Screen reader words for a letter with an arrow over it, a vector: "vector v". -->
     <string name="richtext_math_vector">%1$s vektörü</string>
+    <!-- Screen reader words for a boxed result in a formula. -->
+    <string name="richtext_math_boxed">%1$s kutu içinde</string>
+    <!-- Screen reader words for a canceled factor or crossed out expression in a formula. -->
+    <string name="richtext_math_cancelled">%1$s üstü çizili</string>
+    <!-- Screen reader words for an underlined digit or expression in a formula. -->
+    <string name="richtext_math_underlined">%1$s altı çizili</string>
+    <!-- Screen reader words for an actuarial angle in a formula. -->
+    <string name="richtext_math_actuarial">%1$s üst ve sağ çizgili</string>
+    <!-- Screen reader words for a binomial coefficient in a formula. -->
+    <string name="richtext_math_choose">%1$s elemandan %2$s seçme</string>
+    <!-- Screen reader words for a label above a symbol in a formula. -->
+    <string name="richtext_math_above">%1$s, %2$s üzerinde</string>
+    <!-- Screen reader words for a label below a symbol in a formula. -->
+    <string name="richtext_math_below">%1$s, %2$s altında</string>
+    <!-- Screen reader words for a brace above a group in a formula. -->
+    <string name="richtext_math_overbrace">%1$s üstünde ayraç</string>
+    <!-- Screen reader words for a brace below a group in a formula. -->
+    <string name="richtext_math_underbrace">%1$s altında ayraç</string>
+    <!-- Screen reader words for an unsupported math command in a formula. -->
+    <string name="richtext_math_unknown">bilinmeyen sembol</string>
+    <!-- Screen reader words for the opening floor bracket, rounding down in a formula. -->
+    <string name="richtext_math_floor">aşağı yuvarlama</string>
+    <!-- Screen reader words for the opening ceiling bracket, rounding up in a formula. -->
+    <string name="richtext_math_ceiling">yukarı yuvarlama</string>
+    <!-- Screen reader words for logical disjunction in a formula. -->
+    <string name="richtext_math_either">veya</string>
+    <!-- Screen reader words for logical conjunction in a formula. -->
+    <string name="richtext_math_both">ve</string>
+    <!-- Screen reader words for exclusive disjunction in a formula. -->
+    <string name="richtext_math_xor">özel veya</string>
+    <!-- Screen reader words for a conclusion in a formula. -->
+    <string name="richtext_math_therefore">öyleyse</string>
+    <!-- Screen reader words for a reason in a formula. -->
+    <string name="richtext_math_because">çünkü</string>
+    <!-- Screen reader words for a right-pointing arrow in a formula. -->
+    <string name="richtext_math_arrow">sağ ok</string>
+    <!-- Screen reader words for a remainder operation in a formula. -->
+    <string name="richtext_math_modulo">modulo</string>
 </resources>

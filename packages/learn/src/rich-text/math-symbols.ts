@@ -33,7 +33,7 @@ export const RELATIONS = new Set([
 export const BINARY_OPERATORS = new Set(["+", MINUS, "×", "÷", "·", "±", "∓", "∪", "∩", "∗", "⋆"]);
 
 /** Marks an exponent attaches to its base, said as themselves ("90°", "f′"). */
-export const ATTACHED_MARKS = new Set(["°", "′", "″", "∗", "*"]);
+export const ATTACHED_MARKS = new Set(["°", "′", "″", "∗", "*", "+", "−"]);
 
 /** A middle dot between numbers multiplies them: "times". */
 export const SPOKEN_SYMBOLS = new Map([["·", "×"]]);
@@ -103,10 +103,30 @@ export const STYLE_COMMANDS = new Set([
   "mathscr",
 ]);
 
-export type Accent = "bar" | "dot" | "hat" | "tilde" | "vector";
+export type Accent =
+  | "actuarial"
+  | "boxed"
+  | "cancelled"
+  | "overbrace"
+  | "underbrace"
+  | "underlined"
+  | "bar"
+  | "dot"
+  | "hat"
+  | "tilde"
+  | "vector";
 
 /** Marks that change what a letter means: a mean (x̄), a vector (v⃗), a rate of change (ẋ). */
 export const ACCENTS = new Map<string, Accent>([
+  ["angl", "actuarial"],
+  ["bcancel", "cancelled"],
+  ["boxed", "boxed"],
+  ["cancel", "cancelled"],
+  ["overbrace", "overbrace"],
+  ["sout", "cancelled"],
+  ["underbrace", "underbrace"],
+  ["underline", "underlined"],
+  ["xcancel", "cancelled"],
   ["bar", "bar"],
   ["dot", "dot"],
   ["hat", "hat"],
@@ -149,7 +169,9 @@ export const SYMBOLS = new Map(
     angle: "∠",
     approx: "≈",
     ast: "∗",
+    because: "∵",
     beta: "β",
+    bmod: "mod",
     cap: "∩",
     cdot: "·",
     cdotp: "·",
@@ -188,17 +210,20 @@ export const SYMBOLS = new Map(
     kappa: "κ",
     lambda: "λ",
     land: "∧",
+    lceil: "⌈",
     ldots: "…",
     le: "≤",
     leftarrow: "←",
     leftrightarrow: "↔",
     leq: "≤",
     leqslant: "⩽",
+    lfloor: "⌊",
     ll: "≪",
     lor: "∨",
     lt: "<",
     mapsto: "↦",
     mid: "∣",
+    mod: "mod",
     mp: "∓",
     mu: "μ",
     nabla: "∇",
@@ -220,6 +245,8 @@ export const SYMBOLS = new Map(
     prod: "∏",
     propto: "∝",
     psi: "ψ",
+    rceil: "⌉",
+    rfloor: "⌋",
     rho: "ρ",
     rightarrow: "→",
     sigma: "σ",
@@ -231,6 +258,7 @@ export const SYMBOLS = new Map(
     subseteq: "⊆",
     sum: "∑",
     tau: "τ",
+    therefore: "∴",
     theta: "θ",
     times: "×",
     to: "→",
@@ -242,6 +270,9 @@ export const SYMBOLS = new Map(
     varphi: "φ",
     varrho: "ϱ",
     vartheta: "ϑ",
+    vee: "∨",
+    veebar: "⊻",
+    wedge: "∧",
     xi: "ξ",
     zeta: "ζ",
   }),
