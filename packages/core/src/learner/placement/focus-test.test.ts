@@ -318,6 +318,13 @@ describe("an exam goal's Focus test", () => {
 
     await expect(stop()).resolves.toMatchObject({ status: "ready" });
 
+    await expect(
+      answerPlacementQuestion({
+        goalId: goal.id,
+        input: { answer: DONT_KNOW, durationMs: 5000, itemId: first.next!.itemId },
+      }),
+    ).resolves.toStrictEqual({ status: "invalidItem" });
+
     const second = await startSitting(goal.id);
 
     expect(second.next?.itemId).toBe(first.next!.itemId);

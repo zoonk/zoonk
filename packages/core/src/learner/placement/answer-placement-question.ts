@@ -135,10 +135,10 @@ function answerTarget({
   const finished = result !== null && result.attemptId === attemptId;
 
   if (goal.kind === "exam") {
-    // Released clients omit the sitting. A new one can open while the request waits for the lock.
+    // A request without an ID can only answer the sitting open before and after taking the lock.
     const observedId = attemptId ?? readFocusTestRecord(observed)?.sitting?.id;
 
-    if (observedId !== sitting?.id) {
+    if (!sitting || observedId !== sitting.id) {
       return null;
     }
   } else if (
