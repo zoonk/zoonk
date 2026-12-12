@@ -54,7 +54,7 @@ struct LessonOptionList: View {
       .onGeometryChange(for: CGFloat.self, of: \.size.width) { gridWidth = $0 }
       .background { nameWords }
     } else {
-      VStack(spacing: 10) {
+      VStack(spacing: 8) {
         ForEach(shown, id: \.option.id) { marker, option in
           AnswerOption(
             marker: marker, isPicked: option.id == selectedId, result: result(option),

@@ -81,14 +81,15 @@ function FindErrorStep({
         ACTIVITY_CARD_CLASS,
         ACTIVITY_PRESS_CLASS,
         "focus-visible:border-ring flex w-full items-start gap-3 text-sm leading-snug sm:text-base",
-        !isChecked && !isPicked && "hover:bg-accent",
-        !isChecked && isPicked && "bg-selected-tint contrast-more:border-input border-transparent",
+        !isChecked &&
+          "not-aria-checked:hover:bg-accent aria-checked:bg-selected-tint contrast-more:aria-checked:border-input aria-checked:border-transparent",
         verdict === "error" && cn(ACTIVITY_COLOR.right.box, ACTIVITY_COLOR.right.soft),
         verdict === "picked" && cn(ACTIVITY_COLOR.wrong.box, ACTIVITY_COLOR.wrong.soft),
       )}
       disabled={isChecked}
       onClick={onToggle}
       role="radio"
+      suppressHydrationWarning
       type="button"
     >
       <LineMarker>

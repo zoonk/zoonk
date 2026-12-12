@@ -556,7 +556,7 @@ describe("the keeper of presses made before React owns a control", () => {
   });
 
   it("keeps only the latest pick in a radio group, by its group or its name", () => {
-    const { commit, find, frame, page, press, reached } = openPage(
+    const { commit, find, frame, leave, page, press, reached } = openPage(
       '<div role="radiogroup"><span role="radio" aria-checked="false" id="a">A</span><span role="radio" aria-checked="false" id="b">B</span><span role="radio" aria-checked="true" id="c">C</span></div>' +
         '<span role="radio" aria-checked="false" id="daily"></span><input aria-hidden="true" name="often" type="radio">' +
         '<span role="radio" aria-checked="false" id="weekly"></span><input aria-hidden="true" name="often" type="radio">',
@@ -564,13 +564,25 @@ describe("the keeper of presses made before React owns a control", () => {
 
     const radios = ["#a", "#b", "#c", "#daily", "#weekly"].map((id) => find(id));
 
+    const checked = () =>
+      radios.filter((radio) => radio.ariaChecked === "true").map((radio) => radio.id);
+
+    press(find("#a"));
+
+    expect(checked()).toStrictEqual(["a"]);
+    expect(find("#c").dataset.held).toBe("unchecked");
+
+    leave();
+
+    expect(checked()).toStrictEqual(["c"]);
+    expect(page.document.querySelector("[data-held]")).toBeNull();
+
     for (const id of ["#a", "#b", "#a", "#weekly", "#daily"]) {
       press(find(id));
     }
 
-    expect(
-      [...page.document.querySelectorAll("[data-held]")].map((radio) => radio.id),
-    ).toStrictEqual(["a", "daily"]);
+    expect(checked()).toStrictEqual(["a", "daily"]);
+    expect(find("#b").dataset.held).toBeUndefined();
 
     commit();
     own(...radios);

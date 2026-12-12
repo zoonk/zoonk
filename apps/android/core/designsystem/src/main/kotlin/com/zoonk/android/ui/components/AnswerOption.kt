@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -81,20 +82,25 @@ import kotlin.math.max
 @Composable
 fun AnswerOptionGroup(
     modifier: Modifier = Modifier,
+    stacked: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    Column(
+        modifier.fillMaxWidth().selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(if (stacked) 12.dp else 8.dp),
+        content = content,
+    )
 }
 
 /**
  * One option of a question (main's `AnswerOption`): its number key (for keyboards, where the key picks it
  * ([LocalOptionKeys]), so TalkBack skips it), its words (in `labelLarge`, main's 15/500, unless the content sets its own),
- * once checked the word its result shows, and the mark of a pick at its end. An option among several picks is a
+ * and the mark of a pick at its end. An option among several picks is a
  * [Role.Checkbox] and ends with a checkbox, one of a pick-one question a [Role.RadioButton] with a radio, so their shape
  * says which before a tap; one that acts at once is a [Role.Button], and one shown after the fact has no role and
  * nothing to press, and neither has a mark. With a keyboard, Space picks a checkbox or radio option and Enter goes on
  * to the screen's main action, as in main's forms, unless the option [keepsEnter] (a warm-up's guess, final at once),
- * where Enter picks it too. [tag] replaces the result's word (an order step's place). A [glyph] marks the option in
+ * where Enter picks it too. [tag] gives an order step's place. A [glyph] marks the option in
  * place of a number key, on every device, as main's review does (✓, ✗). The key and the mark sit on the words' first
  * line; a [stacked] card, a picture's, takes them over its picture's top corners. [readingContent] supplies a picture's
  * caption for intrinsic sizing without placing a second copy.
@@ -148,11 +154,14 @@ fun AnswerOption(
     val interactions = remember { MutableInteractionSource() }
     val indication = LocalIndication.current
     val inputModes = LocalInputModeManager.current
-    val label = MaterialTheme.typography.labelLarge
+    val label = MaterialTheme.typography.labelLarge.copy(lineHeight = 24.sp)
     val optionStyle = label.copy(lineBreak = label.lineBreak.copy(strategy = LineBreak.Strategy.Simple))
-    val shownTag: (@Composable () -> Unit)? = tag ?: result?.let { checked -> { AnswerTag(picked, checked, guessed = guessed) } }
-    // A missed right answer is told apart by its color alone, so TalkBack hears it said.
-    val spokenResult = if (result == AnswerResult.Right && !picked) stringResource(R.string.answer_tag_correct) else null
+    val spokenResult =
+        when {
+            result == AnswerResult.Guess || (result != null && picked && guessed) -> stringResource(R.string.answer_tag_your_guess)
+            result == AnswerResult.Right && !picked -> stringResource(R.string.answer_tag_correct)
+            else -> null
+        }
 
     TagBesideOrUnder(
         modifier =
@@ -192,7 +201,7 @@ fun AnswerOption(
                 ).then(if (spokenResult == null) Modifier else Modifier.semantics { stateDescription = spokenResult })
                 .padding(if (stacked) PaddingValues(STACKED_PADDING) else PaddingValues(horizontal = 16.dp, vertical = 13.dp)),
         content = { ProvideTextStyle(optionStyle, content) },
-        tag = shownTag ?: {},
+        tag = tag ?: {},
         leading =
             if (key == AnswerKey.None) {
                 null
