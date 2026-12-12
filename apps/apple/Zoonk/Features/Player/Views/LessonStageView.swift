@@ -376,9 +376,6 @@ struct LessonPage<Content: View>: View {
       VStack(alignment: .leading, spacing: 24) {
         content
       }
-      // Main's `pb-6`: room under the last part, so a part scrolled up over a verdict keeps a
-      // margin.
-      .padding(.bottom, 24)
       .taskColumn(alignment: .leading)
     }
     .onScrollPhaseChange { _, phase in
