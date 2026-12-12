@@ -45,6 +45,7 @@
   "activities_code_query_that_works": "343b6e3a4809e859d67514da597c10cfc6cac8cc521f617e927f7a9157b6cf81",
   "activities_code_query_timeout": "b065755aee8b9ff7a0e793b3f1c1f7685a3bb042ed344b84c72564a903824ef5",
   "activities_code_query_too_many_rows": "c2aed66d88fdbc2f3385c3ca34a660186785f45451469897e2176f6077a7eacc",
+  "activities_code_query_too_wide": "8f5fd4c2438532fd7c6a8f13e7424e55df2f42565608fb2de37a6f3057730d4c",
   "activities_code_regex_alternative": "3e357ceed30b10fd21a3eface33f3d434021b0be8dd8668fec3e24e6346f6139",
   "activities_code_repeating_group": "a2fb2375eceee6c823ac9cf587cd32b920240f5f2461923bb1b6d6bdb1db0390",
   "activities_code_reset_input": "9ba4ca383ac7482cb65347b79b764437e260fe855afe9adbbdfa1f929553fc97",
@@ -238,6 +239,7 @@
         <item quantity="many">Zapytanie trwało ponad %d sekund i zostało przerwane.</item>
         <item quantity="other">Zapytanie trwało ponad %d sekundy i zostało przerwane.</item>
     </plurals>
+    <string name="activities_code_query_too_wide">Wybierz mniej kolumn lub nadaj im krótsze nazwy.</string>
     <string name="activities_code_query_too_many_rows">Zapytanie zwróciło zbyt wiele wierszy. Czy brakuje warunku łączenia tabel?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d wiersz</item>

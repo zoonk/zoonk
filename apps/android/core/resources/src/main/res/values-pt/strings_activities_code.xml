@@ -45,6 +45,7 @@
   "activities_code_query_that_works": "08fc64de2f1a6e6b0574a502b5c2137e406d3e6e9ad2feccf84c49eed2b492ee",
   "activities_code_query_timeout": "6a4f10b9c8c1d1d2beb84c5ba3efcdc625299a4e6d653932c6fd81f0da8b29cb",
   "activities_code_query_too_many_rows": "703da12843a0cd1bf5158feae5259b4cc8ea6d87e90fd227398537d0ad7379d9",
+  "activities_code_query_too_wide": "bfcf5b008cce864d44e058c164d6668589a62e4f8f4f2363520efbddf19492a6",
   "activities_code_regex_alternative": "e777ef8d59244ecd3e63ddca75600fd3aed059676693a14f2707ef8fd789a498",
   "activities_code_repeating_group": "c842d461f462967d21958c9831c312404f4944aaa4a735deded4b37ff3ca3c6c",
   "activities_code_reset_input": "8a03c970ad34396b7311b2b6e58c7325ad8c528192c91c13c8cfcbea0ce8136d",
@@ -233,6 +234,7 @@
         <item quantity="many">A consulta levou mais de %d segundos e foi interrompida.</item>
         <item quantity="other">A consulta levou mais de %d segundos e foi interrompida.</item>
     </plurals>
+    <string name="activities_code_query_too_wide">Selecione menos colunas ou dê nomes mais curtos a elas.</string>
     <string name="activities_code_query_too_many_rows">A consulta retornou linhas demais. Está faltando a condição de alguma junção?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d linha</item>

@@ -45,6 +45,7 @@
   "activities_code_query_that_works": "3ad0747f7bfa1bcde676374f4c0018cc2b5f0b010d7fcec9ad16ad15926de21f",
   "activities_code_query_timeout": "6650d3f832830ad92fe9dedf8da90f08c879ec275d2b2e9aa11faf5421a01617",
   "activities_code_query_too_many_rows": "681a301d0028902a340b0d7a73957ac73ecb45b30c65807cca3950838c31bf3e",
+  "activities_code_query_too_wide": "a5b55ec1c4dcd10a8f66a3a85c198024d767715ba507d5bb760386e251f8eee1",
   "activities_code_regex_alternative": "66198e133f8d6564acd1b78cb1f296f6930321d9735e6377f93730fc9bf18625",
   "activities_code_repeating_group": "3b7c4ed9539ded003e58c3a50b05c069513cfff288f046371e8dca6d958c105d",
   "activities_code_reset_input": "e32471564edb004bdb23206a0c17099050f54878cf97e485b6c5659a0082cb26",
@@ -233,6 +234,7 @@
         <item quantity="many">La requête a pris plus de %d secondes et a été arrêtée.</item>
         <item quantity="other">La requête a pris plus de %d secondes et a été arrêtée.</item>
     </plurals>
+    <string name="activities_code_query_too_wide">Sélectionne moins de colonnes ou donne-leur des noms plus courts.</string>
     <string name="activities_code_query_too_many_rows">La requête a renvoyé trop de lignes. Manque-t-il une condition de jointure ?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d ligne</item>

@@ -199,6 +199,7 @@
           .id(run)
         }
       }
+      .scrollDismissesKeyboard(.interactively)
       .pageColumn()
       .environment(work)
       // The page's own title, on the column's edge as every page's is, not the bar's large title.

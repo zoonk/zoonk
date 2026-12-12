@@ -264,6 +264,7 @@ struct ExplanationStepView: View {
             codeLanguage: explore.codeLanguage))
 
         ActivityDataNote(data: explore.data)
+          .background(Color(.background))
       }
     }
   }

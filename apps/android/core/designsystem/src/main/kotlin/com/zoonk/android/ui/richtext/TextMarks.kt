@@ -51,7 +51,7 @@ internal fun textMarks(text: AnnotatedString): List<TextMark> =
 internal const val CODE_SIZE = 0.85f
 
 /** Main's chip: its padding beside the run, kept clear in the text, and above and below Geist Mono's own height. */
-private val CODE_PADDING = 4.sp
+private val CODE_PADDING = 2.sp
 private val CODE_PADDING_Y = 2.sp
 
 /** Geist Mono's ascent and descent, the height main's chip fills around a run. */

@@ -45,6 +45,7 @@
   "activities_code_query_that_works": "d00453a9dcda2273741cf0bfa7ec1f6959c4d73b6580d150bfa68770e695cebb",
   "activities_code_query_timeout": "fd43dd6f6f6d9ef3767e13b258554e4b54e1b8b9065cc3f78449476b37ada3f2",
   "activities_code_query_too_many_rows": "513a826112fa7300a5c0d2ae0667d0db25ecd2b1b18e7fa4a76c71a3244713f5",
+  "activities_code_query_too_wide": "7b910d8e91d3f21e81e7f8d20401eb2137a9407e0d85d861f8bdd99bbaeb2172",
   "activities_code_regex_alternative": "ed25738b65925fd28b0b07305f4b2c1417233fb1c941e406a0287ee66e0a975f",
   "activities_code_repeating_group": "8d86213fbb42b2c09f864c1134119f2a9191f243e0247f65710b73939ae2b72e",
   "activities_code_reset_input": "89e7c772f19616bd5fc55e69c573c38f4d02e31f6b9c598e87a72c0e350ce4f1",
@@ -233,6 +234,7 @@
         <item quantity="many">La query ha impiegato più di %d secondi ed è stata interrotta.</item>
         <item quantity="other">La query ha impiegato più di %d secondi ed è stata interrotta.</item>
     </plurals>
+    <string name="activities_code_query_too_wide">Seleziona meno colonne o assegna loro nomi più brevi.</string>
     <string name="activities_code_query_too_many_rows">La query ha restituito troppe righe. Manca la condizione di un join?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d riga</item>

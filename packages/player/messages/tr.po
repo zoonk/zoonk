@@ -2614,6 +2614,11 @@ msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik mi?"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "mKmkGy"
+msgid "Select fewer columns or give them shorter names."
+msgstr "Daha az sütun seç ya da sütunlara daha kısa adlar ver."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "Sorgu {seconds} saniyeden uzun sürdüğü için durduruldu."

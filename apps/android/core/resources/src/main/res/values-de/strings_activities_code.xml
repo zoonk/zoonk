@@ -45,6 +45,7 @@
   "activities_code_query_that_works": "9bf666782a2d1b70da420ff144dfb6bd460e743f2149c15e472759e2966e859b",
   "activities_code_query_timeout": "a05ddd49350b07f8492ff2e275d8043a3865ceb98fd30a9bcb1d0fd266527855",
   "activities_code_query_too_many_rows": "6cfb4b7afe8c7fabfee4d7ffb4f0068ef0a83bf2581b93478b2c1f53de543ca1",
+  "activities_code_query_too_wide": "7ef21989cbd724ba8ff4b4d096a8de7cfbe44f340b699c8d69fa41d4e9c58e8a",
   "activities_code_regex_alternative": "c38893fb050c2714099cea3c7da91a9cd5d16040aac5aac222081be43ad4e8d6",
   "activities_code_repeating_group": "9eb93f606ceccd2006123d51f8c9e71770b1fc0d7b5e66d5d0383feb8379f0fc",
   "activities_code_reset_input": "234abf33d4071f19253db20c4931e8fd7e3ef24d7423becf978544e562483687",
@@ -228,6 +229,7 @@
         <item quantity="one">Die Abfrage hat länger als %d Sekunde gedauert und wurde gestoppt.</item>
         <item quantity="other">Die Abfrage hat länger als %d Sekunden gedauert und wurde gestoppt.</item>
     </plurals>
+    <string name="activities_code_query_too_wide">Wähle weniger Spalten aus oder gib ihnen kürzere Namen.</string>
     <string name="activities_code_query_too_many_rows">Die Abfrage hat zu viele Zeilen zurückgegeben. Fehlt bei einer Tabellenverknüpfung die Bedingung?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d Zeile</item>

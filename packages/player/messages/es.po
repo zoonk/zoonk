@@ -2614,6 +2614,11 @@ msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "La consulta devolvió demasiadas filas. ¿Falta una condición para unir las tablas?"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "mKmkGy"
+msgid "Select fewer columns or give them shorter names."
+msgstr "Selecciona menos columnas o ponles nombres más cortos."
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "La consulta tardó más de {seconds} segundos y se detuvo."

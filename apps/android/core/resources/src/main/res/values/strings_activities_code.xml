@@ -111,6 +111,7 @@
         <item quantity="one">The query took more than %d second and was stopped.</item>
         <item quantity="other">The query took more than %d seconds and was stopped.</item>
     </plurals>
+    <string name="activities_code_query_too_wide">Select fewer columns or give them shorter names.</string>
     <string name="activities_code_query_too_many_rows">The query returned too many rows. Is a join missing its condition?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d row</item>

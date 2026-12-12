@@ -64,6 +64,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -90,7 +91,7 @@ enum class CodeFrameVariant { Inset, Panel }
 private const val TAB_SIZE = 4
 
 /** With no line numbers to mark a wrapped line's extra rows, they start a little further in. */
-private const val SNIPPET_HANG = 2
+private const val CONTINUATION_INDENT = 2
 
 /** A phone's column wraps a program's lines; a wider one keeps their shape and scrolls (main's `@lg` container width). */
 private val WRAPS_BELOW = 512.dp
@@ -99,7 +100,7 @@ private val WRAPS_BELOW = 512.dp
 private val NUMBER_GAP = 6.dp
 private val CURRENT_MARK = 3.dp
 private val PANEL_PADDING = 12.dp
-private val PANEL_PADDING_Y = 10.dp
+private val PANEL_PADDING_Y = 6.dp
 private const val TONE_ALPHA = 0.12f
 private const val EDGE_ALPHA = 0.4f
 
@@ -171,6 +172,10 @@ private val WORDS = Regex("\\s+|\\S+")
 /** [text] with break points only in a word too long to fit on a line, for inline code in a sentence. */
 fun withBreakPoints(text: String): AnnotatedString =
     buildAnnotatedString {
+        if (text.length <= 24) {
+            append(text.replace(' ', '\u00a0'))
+            return@buildAnnotatedString
+        }
         WORDS.findAll(text).forEach { match ->
             val word = match.value
             word.forEachIndexed { index, char ->
@@ -293,14 +298,13 @@ class WrapHang internal constructor() {
         deepest: Int,
         column: TextUnit,
         fontSize: Float,
-        hang: Int = 0,
     ): DrawnIndent {
         val columnPx = column.value * fontSize
         val step = indentStep(width.toFloat(), maxOf(deepest, indent), columnPx)
         return DrawnIndent(
             spaces = indent,
             spaceSpacing = ((step - columnPx) / fontSize).em,
-            rows = ((indent * step + hang * columnPx) / fontSize).em,
+            rows = ((indent * step + CONTINUATION_INDENT * columnPx) / fontSize).em,
         )
     }
 }
@@ -340,7 +344,8 @@ fun Modifier.wrapMarks(
     arrow: Painter,
     ink: Color,
     rows: () -> TextLayoutResult?,
-    left: Density.(em: Float) -> Float = { em -> -(NUMBER_GAP * 2).toPx() - em * ARROW_SIZE },
+    gap: Dp = NUMBER_GAP * 2,
+    left: Density.(em: Float) -> Float = { em -> -gap.toPx() - em * ARROW_SIZE },
 ): Modifier =
     drawBehind {
         val layout = rows() ?: return@drawBehind
@@ -350,6 +355,8 @@ fun Modifier.wrapMarks(
         val size = em * ARROW_SIZE
         val x = left(em)
         for (row in 1 until layout.lineCount) {
+            val start = layout.getLineStart(row)
+            if (start == 0 || layout.layoutInput.text[start - 1] == '\n') continue
             val top = layout.getLineTop(row) + (layout.getLineBottom(row) - layout.getLineTop(row) - size) / 2
             translate(left = x, top = top) {
                 with(arrow) { draw(Size(size, size), colorFilter = ColorFilter.tint(ink)) }
@@ -358,9 +365,9 @@ fun Modifier.wrapMarks(
     }
 
 /**
- * A code line's text. Wrapped, each extra row starts at the line's own indentation plus [hang]
+ * A code line's text. Wrapped, each extra row starts at the line's own indentation plus two
  * columns (an editor's "same indent"), held to a third of the line's width ([WrapHang]), and an
- * arrow marks each one: under the line's number (main's `CodeLine`), or with a [hang], where the
+ * arrow marks each one: under the line's number (main's `CodeLine`), or for a [snippet], where the
  * row hangs in, at the line's own indentation (main's `CodeSnippet`). A listing measures [column]
  * once for all its lines.
  */
@@ -370,7 +377,7 @@ fun CodeLineText(
     wraps: Boolean,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.zoonkType.code,
-    hang: Int = 0,
+    snippet: Boolean = false,
     column: TextUnit = codeColumnWidth(style),
     deepest: Int = 0,
 ) {
@@ -379,7 +386,7 @@ fun CodeLineText(
     val styled = remember(tokens, colors) { styledCodeLine(tokens, colors) }
     val wrapHang = rememberWrapHang()
     val fontSize = with(LocalDensity.current) { style.fontSize.toPx() }
-    val drawn = if (wraps) wrapHang.indent(indent, deepest, column, fontSize, hang) else DrawnIndent.None
+    val drawn = if (wraps) wrapHang.indent(indent, deepest, column, fontSize) else DrawnIndent.None
     val text = remember(styled, drawn) { drawn.on(styled) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val arrow = painterResource(R.drawable.ic_corner_down_right)
@@ -391,8 +398,13 @@ fun CodeLineText(
             modifier.then(
                 if (wraps) {
                     val marks =
-                        if (hang > 0) {
-                            Modifier.wrapMarks(arrow, ink, { layout }) { em -> maxOf(0f, (drawn.rows.value - hang * column.value) * em) }
+                        if (snippet) {
+                            Modifier.wrapMarks(arrow, ink, { layout }) { em ->
+                                maxOf(
+                                    0f,
+                                    (drawn.rows.value - CONTINUATION_INDENT * column.value) * em,
+                                )
+                            }
                         } else {
                             Modifier.wrapMarks(arrow, ink, { layout })
                         }
@@ -673,7 +685,7 @@ fun CodeSnippet(
         Layout(
             content = {
                 lines.forEach { tokens ->
-                    CodeLineText(tokens, wraps = true, hang = SNIPPET_HANG, column = column, deepest = deepest)
+                    CodeLineText(tokens, wraps = true, snippet = true, column = column, deepest = deepest)
                 }
             },
             modifier = modifier.fillMaxWidth().then(CodeWords).clearAndSetSemantics { text = AnnotatedString(spoken.snippet(code)) },

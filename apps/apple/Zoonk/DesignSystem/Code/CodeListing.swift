@@ -40,7 +40,7 @@ struct CodeFrame<Content: View>: View {
           .padding(.trailing, end)
       } else {
         // The start padding stays outside what scrolls, so the numbers stay put at its edge.
-        HorizontalScroll(leadingInset: gutter) {
+        HorizontalScroll(keyboardScroll: true, leadingInset: gutter) {
           lines
             .padding(.trailing, end)
             .fixedSize(horizontal: true, vertical: false)
@@ -70,7 +70,7 @@ struct CodeFrame<Content: View>: View {
     VStack(alignment: .leading, spacing: 0) {
       content
     }
-    .padding(.vertical, variant == .panel ? 10 : 0)
+    .padding(.vertical, variant == .panel ? 6 : 0)
   }
 }
 
@@ -181,7 +181,7 @@ private struct CodeGutterKey: PreferenceKey {
 
 /// One arrow for each row of a wrapped line after its first, as an editor marks them: at the end of
 /// its frame under a line's number, or at its start where a snippet's rows hang in.
-private struct ContinuationMarks: View {
+struct ContinuationMarks: View {
   let rowHeight: CGFloat
   var anchor = UnitPoint.trailing
 
@@ -216,7 +216,7 @@ private struct ContinuationMarks: View {
 struct CodeText: View {
   let tokens: [CodeHighlight.Token]
   /// For a line with no number to carry the arrows that mark its extra rows.
-  var hang = 0
+  var snippet = false
   var deepest = 0
 
   @Environment(\.codeWraps) private var wraps
@@ -233,15 +233,14 @@ struct CodeText: View {
       : column
     let inset = CGFloat(line.indent) * step
     let hang =
-      CodeIndent.rows(indent: line.indent, hang: wraps ? hang : 0, step: step, column: column)
-      - inset
+      wraps ? CodeIndent.continuation * column : 0
 
     Text(line.drawn(breaks: wraps))
       .textRenderer(HangingIndent(width: hang))
       .padding(.leading, inset + hang)
       .fixedSize(horizontal: !wraps, vertical: true)
       .overlay(alignment: .topLeading) {
-        if hang > 0 {
+        if snippet, hang > 0 {
           // Half a row's gap above and below, as a numbered line's own padding gives its arrows.
           ContinuationMarks(
             rowHeight: TypeStyle.code.rowHeight(dynamicTypeSize), anchor: .leading
@@ -268,6 +267,7 @@ struct CodeText: View {
 /// level keeps its own depth and a short word never splits. Below that, the indentation still gets
 /// a third of the width.
 enum CodeIndent {
+  static let continuation: CGFloat = 2
   static let codeRoom: CGFloat = 10
 
   static func step(deepest: Int, column: CGFloat, across width: CGFloat?) -> CGFloat {
@@ -279,8 +279,8 @@ enum CodeIndent {
     return min(column, room / CGFloat(deepest))
   }
 
-  static func rows(indent: Int, hang: Int = 0, step: CGFloat, column: CGFloat) -> CGFloat {
-    CGFloat(indent) * step + CGFloat(hang) * column
+  static func rows(indent: Int, step: CGFloat, column: CGFloat) -> CGFloat {
+    CGFloat(indent) * step + continuation * column
   }
 }
 
@@ -519,7 +519,7 @@ struct CodeSnippet: View {
 
     VStack(alignment: .leading, spacing: TypeStyle.code.rowGap(dynamicTypeSize)) {
       ForEach(Array(lines.enumerated()), id: \.offset) { _, tokens in
-        CodeText(tokens: tokens, hang: 2, deepest: deepest)
+        CodeText(tokens: tokens, snippet: true, deepest: deepest)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

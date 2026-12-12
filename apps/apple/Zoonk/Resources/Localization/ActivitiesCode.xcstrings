@@ -2799,6 +2799,64 @@
         }
       }
     },
+    "Select fewer columns or give them shorter names." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle weniger Spalten aus oder gib ihnen kürzere Namen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona menos columnas o ponles nombres más cortos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionne moins de colonnes ou donne-leur des noms plus courts."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona meno colonne o assegna loro nomi più brevi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列を減らすか、列名を短くしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열을 더 적게 선택하거나 이름을 더 짧게 지정해 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz mniej kolumn lub nadaj im krótsze nazwy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecione menos colunas ou dê nomes mais curtos a elas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha az sütun seç ya da sütunlara daha kısa adlar ver."
+          }
+        }
+      }
+    },
     "Show working code" : {
       "localizations" : {
         "de" : {

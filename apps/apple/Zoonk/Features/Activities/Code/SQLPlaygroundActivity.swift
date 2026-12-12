@@ -209,7 +209,7 @@ private struct SQLPlaygroundCanvas: View {
         selection: $selection, prompt: Text(verbatim: "SELECT"), label: editorLabel
       )
       .codeColors(query, language: "sql")
-      .lineLimit(3...)
+      .lineLimit(1...)
       .typeStyle(.code)
       .textFieldStyle(.plain)
       .focused($isEditorFocused)
@@ -302,6 +302,9 @@ private struct SQLPlaygroundCanvas: View {
         localized:
           "The query took more than \(CodeSQLRunner.timeLimitSeconds) seconds and was stopped.",
         table: "ActivitiesCode", locale: .appLanguage, comment: "A SQL query ran out of time")
+    case .tooWide:
+      return AttributedString(
+        localized: "Select fewer columns or give them shorter names.", table: "ActivitiesCode")
     case .tooManyRows:
       return AttributedString(
         localized: "The query returned too many rows. Is a join missing its condition?",
@@ -445,7 +448,7 @@ private struct SQLRowsTable: View {
   var isEmbedded = false
 
   var body: some View {
-    let table = HorizontalScroll {
+    let table = HorizontalScroll(keyboardScroll: true) {
       grid
     }
     .accessibilityElement(children: .contain)
@@ -461,16 +464,16 @@ private struct SQLRowsTable: View {
   }
 
   private var grid: some View {
-    Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
+    let digits = columns.indices.map(columnDigits)
+    return Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
         ForEach(Array(columns.enumerated()), id: \.offset) { index, column in
-          Text(verbatim: column)
-            .fixedSize()
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .gridColumnAlignment(isNumberColumn(index) ? .trailing : .leading)
+          SQLCellLayout {
+            Text(verbatim: column).typeStyle(.data).foregroundStyle(.mutedForeground)
+          }
+          .padding(.horizontal, 12)
+          .padding(.vertical, 6)
+          .gridColumnAlignment(digits[index] != nil ? .trailing : .leading)
         }
       }
       .anchorPreference(key: SQLRowBounds.self, value: .bounds) { [-1: [$0]] }
@@ -482,12 +485,12 @@ private struct SQLRowsTable: View {
         Divider()
 
         GridRow {
-          ForEach(Array(row.enumerated()), id: \.offset) { _, value in
-            SQLCell(value: value)
-              .fixedSize()
-              .padding(.horizontal, 12)
-              .padding(.vertical, 8)
-              .gridCellAnchor(value.isNumber ? .trailing : .leading)
+          ForEach(Array(row.enumerated()), id: \.offset) { column, value in
+            SQLCellLayout {
+              SQLCell(value: value, digits: digits.indices.contains(column) ? digits[column] : nil)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
           }
         }
         .anchorPreference(key: SQLRowBounds.self, value: .bounds) { [index: [$0]] }
@@ -514,9 +517,17 @@ private struct SQLRowsTable: View {
     marks.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? .plain
   }
 
-  private func isNumberColumn(_ index: Int) -> Bool {
-    let values = rows.map { $0.indices.contains(index) ? $0[index] : .null }.filter { $0 != .null }
-    return !values.isEmpty && values.allSatisfy(\.isNumber)
+  private func columnDigits(_ index: Int) -> Int? {
+    var digits: Int?
+    for row in rows where row.indices.contains(index) && row[index] != .null {
+      guard case .number(let value) = row[index] else { return nil }
+      let plain = value.formatted(
+        .number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(
+          .fractionLength(0...SQLCell.precision(value))))
+      let fraction = plain.split(separator: ".").dropFirst().first
+      digits = max(digits ?? 0, fraction?.count ?? 0)
+    }
+    return digits
   }
 
   private func markColor(_ mark: Mark) -> Color {
@@ -545,6 +556,20 @@ private struct SQLRowsTable: View {
   }
 }
 
+private struct SQLCellLayout: Layout {
+  private let limit = ProposedViewSize(width: 480, height: nil)
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    subviews.first?.sizeThatFits(limit) ?? .zero
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: limit)
+  }
+}
+
 private struct SQLRowBounds: PreferenceKey {
   static var defaultValue: [Int: [Anchor<CGRect>]] { [:] }
 
@@ -559,9 +584,20 @@ private struct SQLRowBounds: PreferenceKey {
 private struct SQLCell: View {
   let value: JSONValue
 
-  static func text(_ value: JSONValue) -> String {
+  let digits: Int?
+
+  static func precision(_ value: Double) -> Int {
+    max(3, ActivityNumberFormat.fractionDigits(value))
+  }
+
+  static func text(_ value: JSONValue, digits: Int? = nil) -> String {
     switch value {
-    case .number(let number): ActivityNumberFormat.format(number, grouping: false)
+    case .number(let number):
+      number.formatted(
+        .number.locale(.appLanguage).precision(
+          .fractionLength((digits ?? 0)...(digits ?? precision(number)))
+        )
+        .grouping(.never))
     case .string(let text): text
     default: "NULL"
     }
@@ -573,15 +609,9 @@ private struct SQLCell: View {
         .italic()
         .foregroundStyle(.mutedForeground)
     } else {
-      Text(verbatim: Self.text(value))
+      Text(verbatim: Self.text(value, digits: digits))
         .monospacedDigit()
     }
-  }
-}
-
-extension JSONValue {
-  fileprivate var isNumber: Bool {
-    if case .number = self { true } else { false }
   }
 }
 

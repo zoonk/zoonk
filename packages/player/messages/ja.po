@@ -2614,6 +2614,11 @@ msgid "The query returned too many rows. Is a join missing its condition?"
 msgstr "クエリの結果の行数が多すぎます。結合条件が抜けていませんか？"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
+msgctxt "mKmkGy"
+msgid "Select fewer columns or give them shorter names."
+msgstr "列を減らすか、列名を短くしてください。"
+
+#: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "3f2LxP"
 msgid "The query took more than {seconds} seconds and was stopped."
 msgstr "クエリの実行時間が{seconds}秒を超えたため停止しました。"
