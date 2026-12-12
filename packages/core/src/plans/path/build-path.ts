@@ -14,7 +14,6 @@ export type BuildPathInput = Omit<TeachingInput, "items"> & {
   bases?: readonly Pick<PlanBase, "choices" | "known" | "skillId">[];
   heldLessonIds?: ReadonlySet<string>;
   items: readonly ExistingPlanItem[];
-  openSetKeys?: ReadonlySet<string>;
   quickLessons?: Parameters<typeof withBaseChoices>[0]["input"]["quickLessons"];
   unitCallMinutes?: number;
 };
@@ -235,7 +234,7 @@ export function buildPath(input: BuildPathInput): BuiltPath {
 
   return {
     graph: input.graph,
-    items: keepOpenItems({ built: events, open: input.openSetKeys ?? new Set(), saved }),
+    items: keepOpenItems({ built: events, open: input.openSet?.keys ?? new Set(), saved }),
     phases: input.graph.phases.map((phase) => ({ ...phase, kind: "learn" })),
     settings: input.settings,
   };

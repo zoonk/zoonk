@@ -11,7 +11,7 @@ import { buildSeededSets } from "./build-seeded-sets";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
 import { createSeededUnwrittenLesson } from "./create-seeded-unwritten-lesson";
 import { openSeededMockStop } from "./open-seeded-mock-stop";
-import { pathSeededGoal } from "./plan-seeded-goal";
+import { pathSeededGoal, saveSeededPath } from "./plan-seeded-goal";
 import { type ScenarioState, findSeededCallResult, writeScenarioState } from "./scenario-states";
 import { writeForeignExamPlan } from "./write-foreign-exam-plan";
 
@@ -91,6 +91,8 @@ async function pathSeededLearner({
     past,
     today: state === "lesson-writing" ? null : today,
   });
+
+  await saveSeededPath({ goalId, now });
 
   if (isMockState(state)) {
     return openSeededMockStop({ copy: { goalId, userId }, now, state });

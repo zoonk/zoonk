@@ -1,7 +1,11 @@
 import { type CourseLevel, type GoalKind } from "@zoonk/db";
 import { markAnnouncedUnits } from "../path/announced-lessons";
 import { findBeyondNoticeSkillIds } from "../path/beyond-notice-skills";
-import { markChapterInProgress, putChapterInProgressFirst } from "../path/chapter-in-progress";
+import {
+  type OpenSetStart,
+  markChapterInProgress,
+  putChapterInProgressFirst,
+} from "../path/chapter-in-progress";
 import { buildDeepeningLessonUnits } from "../path/deepen-units";
 import { getHarderStartSkillIds, getSkillArea, keepWrittenTestsIn } from "../path/graph-areas";
 import { type ExistingPlanItem } from "../path/plan-items";
@@ -32,6 +36,7 @@ export type TeachingInput = {
   lessons: readonly PlannerLesson[];
   missedSkillIds?: ReadonlySet<string>;
   mockMisses?: ReadonlyMap<string, MockMiss>;
+  openSet?: OpenSetStart | null;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   readiness: ReadonlyMap<string, SkillReadiness>;
   settings: PlanSettings;
@@ -261,10 +266,11 @@ export function buildTeachingQueue({
   // A language plan's topics take turns, so a started chapter waits for its topic's next turn.
   const inProgressFirst =
     input.goal.kind === "language"
-      ? markChapterInProgress({ items: input.items, units: announced })
+      ? markChapterInProgress({ items: input.items, openSet: input.openSet, units: announced })
       : putChapterInProgressFirst({
           items: input.items,
           lessons: input.lessons,
+          openSet: input.openSet,
           prerequisites: input.prerequisites,
           units: announced,
         });

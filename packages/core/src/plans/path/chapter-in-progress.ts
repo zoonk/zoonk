@@ -1,24 +1,64 @@
 import { type ExistingPlanItem } from "./plan-items";
-import { type PlannerLesson, type QueueUnit } from "./plan-units";
+import { type PlannerLesson, type QueueUnit, getLessonKey } from "./plan-units";
 
 type ProgressItem = Pick<
   ExistingPlanItem,
   "chapterId" | "completedAt" | "kind" | "lessonId" | "skillId" | "status"
 >;
 
-export function findChapterInProgress(items: readonly ProgressItem[]): string | null {
-  const last = items
-    .filter((item) => item.kind === "lesson" && item.status === "done" && item.completedAt)
+/** The goal's open set: its stops' keys and when it opened. */
+export type OpenSetStart = { keys: ReadonlySet<string>; openedAt: Date };
+
+function isInOpenSet(item: ProgressItem, openSet: OpenSetStart | null): boolean {
+  return item.lessonId !== null && (openSet?.keys.has(getLessonKey(item.lessonId)) ?? false);
+}
+
+/** A chapter's lessons left to study, its open set's counted whether finished or not. */
+function listLeft({
+  chapterId,
+  items,
+  openSet,
+}: {
+  chapterId: string;
+  items: readonly ProgressItem[];
+  openSet: OpenSetStart | null;
+}): ProgressItem[] {
+  return items.filter(
+    (item) =>
+      item.kind === "lesson" &&
+      item.chapterId === chapterId &&
+      (item.status === "todo" || isInOpenSet(item, openSet)),
+  );
+}
+
+/**
+ * The chapter the learner began last, while it has lessons left. Opening a set begins its chapter,
+ * so finishing one of the set's lessons never moves what comes after it; a lesson finished outside
+ * the set after it opened begins that lesson's chapter.
+ */
+export function findChapterInProgress(
+  items: readonly ProgressItem[],
+  openSet: OpenSetStart | null = null,
+): string | null {
+  const hasLeft = (chapterId: string | null): chapterId is string =>
+    chapterId !== null && listLeft({ chapterId, items, openSet }).length > 0;
+
+  const lessons = items.filter((item) => item.kind === "lesson");
+
+  const last = lessons
+    .filter((item) => item.status === "done" && item.completedAt && !isInOpenSet(item, openSet))
     .toSorted((a, b) => (b.completedAt?.getTime() ?? 0) - (a.completedAt?.getTime() ?? 0))
     .at(0);
 
-  const chapterId = last?.chapterId ?? null;
+  const opened = lessons.find((item) => isInOpenSet(item, openSet))?.chapterId ?? null;
+  const finished = last?.chapterId ?? null;
+  const finishedLater = (last?.completedAt?.getTime() ?? 0) > (openSet?.openedAt.getTime() ?? 0);
 
-  const hasLeft = items.some(
-    (item) => item.kind === "lesson" && item.status === "todo" && item.chapterId === chapterId,
-  );
+  if (hasLeft(finished) && (finishedLater || !hasLeft(opened))) {
+    return finished;
+  }
 
-  return chapterId && hasLeft ? chapterId : null;
+  return hasLeft(opened) ? opened : null;
 }
 
 function findSeen({
@@ -113,20 +153,20 @@ function listWaiting({
 /** Marks the chapter in progress's lessons, in place. */
 export function markChapterInProgress({
   items,
+  openSet = null,
   units,
 }: {
   items: readonly ProgressItem[];
+  openSet?: OpenSetStart | null;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
-  const chapterId = findChapterInProgress(items);
+  const chapterId = findChapterInProgress(items, openSet);
 
   if (!chapterId) {
     return [...units];
   }
 
-  const todo = items.filter(
-    (item) => item.kind === "lesson" && item.status === "todo" && item.chapterId === chapterId,
-  );
+  const todo = listLeft({ chapterId, items, openSet });
 
   return markSeen({ chapterId, todo, units });
 }
@@ -134,21 +174,23 @@ export function markChapterInProgress({
 export function putChapterInProgressFirst({
   items,
   lessons = [],
+  openSet = null,
   prerequisites = new Map(),
   units,
 }: {
   items: readonly ProgressItem[];
   lessons?: readonly Pick<PlannerLesson, "lessonId" | "skillIds">[];
+  openSet?: OpenSetStart | null;
   prerequisites?: ReadonlyMap<string, readonly string[]>;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
-  const chapterId = findChapterInProgress(items);
+  const chapterId = findChapterInProgress(items, openSet);
 
   if (!chapterId) {
     return [...units];
   }
 
-  const marked = markChapterInProgress({ items, units });
+  const marked = markChapterInProgress({ items, openSet, units });
 
   const chapter = marked.filter((unit) => unit.chapterId === chapterId);
   const studied = listStudiedSkills({ items, lessons });

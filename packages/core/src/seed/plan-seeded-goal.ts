@@ -139,9 +139,16 @@ async function prepareHistory(goal: Goal): Promise<void> {
 
 export async function pathSeededGoal({ goalId, now }: { goalId: string; now: Date }) {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-
   await prepareHistory(goal);
+  await saveSeededPath({ goalId, now });
+}
 
+/**
+ * Lays the seeded goal's path out from what it holds now. Once its sets are written, this saves
+ * the path as the learner's next start would, around the set they're in.
+ */
+export async function saveSeededPath({ goalId, now }: { goalId: string; now: Date }) {
+  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
   const context = await loadPlanContext({ goal, now });
 
   if (!context) {

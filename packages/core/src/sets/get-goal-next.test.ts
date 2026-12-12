@@ -6,6 +6,8 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { parsePlanGraph } from "../plans/path/plan-state";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
+import { startedStop } from "./_test-utils/play-stop";
 import { SET_NOW, finishedSets, pick, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { type GoalNext, goalNextSchema } from "./set-contract";
@@ -191,6 +193,42 @@ describe(getGoalNext, () => {
       following: { lessons: 2, title: "When ownership is diluted" },
       set: { title: "When ownership is diluted" },
     });
+  });
+
+  it("names the same set next before and after a lesson of the open set is finished", async () => {
+    setClock();
+
+    const { goal, items, lessons } = await setGoalFixture({
+      chapters: [
+        { lessons: 2, title: "How shares work" },
+        { lessons: 6, title: "Picking dividend payers" },
+      ],
+    });
+
+    await prisma.planItem.updateMany({
+      data: { status: "done" },
+      where: { id: { in: items.slice(0, 2).map((item) => item.id) } },
+    });
+
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${lessons[2]?.id}` });
+
+    // A lesson left to study in an earlier chapter, as one the learner skipped leaves it.
+    await prisma.planItem.update({ data: { status: "todo" }, where: { id: items[1]?.id } });
+    await refreshGoalPath({ goalId: goal.id });
+
+    const before = await readNext(goal.id);
+
+    await prisma.planItem.update({
+      data: { completedAt: SET_NOW, status: "done" },
+      where: { id: items[2]?.id },
+    });
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    const after = await readNext(goal.id);
+
+    expect(before.following?.title).toBe("Picking dividend payers");
+    expect(after.following).toStrictEqual(before.following);
   });
 
   it("reads preparing while the next lesson isn't outlined, and finished with its offer", async () => {

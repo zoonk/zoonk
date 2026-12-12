@@ -17,17 +17,26 @@ import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
 import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
+import { type OpenSetStart } from "./chapter-in-progress";
+
+async function loadOpenSet(
+  client: Pick<TransactionClient, "goalSet">,
+  goalId: string,
+): Promise<OpenSetStart | null> {
+  const set = await client.goalSet.findFirst({
+    select: { openedAt: true, stops: { orderBy: { position: "asc" }, select: { key: true } } },
+    where: { finishedAt: null, goalId },
+  });
+
+  return set && { keys: new Set(set.stops.map((stop) => stop.key)), openedAt: set.openedAt };
+}
 
 export async function loadOpenSetKeys(
   client: Pick<TransactionClient, "goalSet">,
   goalId: string,
 ): Promise<string[]> {
-  const set = await client.goalSet.findFirst({
-    select: { stops: { orderBy: { position: "asc" }, select: { key: true } } },
-    where: { finishedAt: null, goalId },
-  });
-
-  return set?.stops.map((stop) => stop.key) ?? [];
+  const set = await loadOpenSet(client, goalId);
+  return [...(set?.keys ?? [])];
 }
 
 async function loadHeldLessons({
@@ -109,9 +118,9 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved: source }, openSetKeys, quickLessons] = await Promise.all([
+  const [{ resolved: source }, openSet, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
-    loadOpenSetKeys(client, goal.id),
+    loadOpenSet(client, goal.id),
     loadQuickBaseLessons(state.settings, { standIns: quickLessonStandIns }),
   ]);
 
@@ -204,7 +213,7 @@ export async function loadPathInputs({
     graph: weighted,
     heldLessonIds,
     items,
-    openSetKeys: new Set(openSetKeys),
+    openSet,
     quickLessons,
     settings,
     unitCallMinutes,
