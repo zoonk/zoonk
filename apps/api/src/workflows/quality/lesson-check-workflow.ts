@@ -130,8 +130,9 @@ async function settlePublishedLesson({
     await publishFixedVersionStep({ lessonId, version: settled.version });
   }
 
-  if (settled.status === "heldBack" && outcome.status === "heldBack") {
-    await setAsidePublishedLessonStep({ lessonId: context.lessonId, version });
+  if (settled.status === "heldBack" && redrafted) {
+    const heldBackDrafts = redrafted.drafts.map(({ repairBase: _base, ...draft }) => draft);
+    await setAsidePublishedLessonStep({ heldBackDrafts, lessonId: context.lessonId, version });
     return "setAside";
   }
 
