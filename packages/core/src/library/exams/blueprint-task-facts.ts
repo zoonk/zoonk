@@ -10,7 +10,6 @@ import {
   uniquePassages,
 } from "./blueprint-passages";
 import { writtenRuleFacts } from "./blueprint-written-facts";
-import { findNamesInDocument } from "./passage-check";
 import { findTaskSubjects } from "./written-task-subjects";
 
 type Section = NonNullable<BlueprintExtraction["mock"]>["sections"][number];
@@ -21,20 +20,27 @@ function namePart({ task, taskIndex }: { task: Task; taskIndex: number }): strin
   return own ? `the recording part quoted as "${own.passage}"` : `recording part ${taskIndex + 1}`;
 }
 
+const LEADING_CELL_MARKS = /^[\s|]+/u;
+const WORD_START = /^[\p{L}\p{N}]/u;
+
 /**
  * Tasks a plan describes alike (24 and 25) each claim "1 answer like this", which the check read as
  * the exam's only such task until the claim named the task: on 11 readings of one plan it kept 175
- * of 192 task claims, and 188 named. Only a label the task's own line quotes is named, since
- * readings invent labels ("Questão 1") that would drop the task with them.
+ * of 192 task claims, and 186 named. Only a label that starts the task's own line or row is named,
+ * since readings invent labels ("Questão 1") and a row's other cells hold numbers too (its points),
+ * either of which would drop the task with it.
  */
 function nameQuotedTask(task: Task): string {
   const label = task.officialIdentifier?.trim();
-  const own = task.passages[0]?.passage;
-  const parts = label?.split(",").map((part) => part.trim()) ?? [];
 
-  return own &&
-    parts.length > 0 &&
-    findNamesInDocument({ names: parts, text: own }).size === parts.length
+  const rows = (task.passages[0]?.passage ?? "")
+    .split("…")
+    .map((row) => row.replace(LEADING_CELL_MARKS, ""));
+
+  const startsRow = (part: string) =>
+    rows.some((row) => row.startsWith(part) && !WORD_START.test(row.slice(part.length)));
+
+  return label && label.split(",").every((part) => part.trim() && startsRow(part.trim()))
     ? ` (task "${label}")`
     : "";
 }

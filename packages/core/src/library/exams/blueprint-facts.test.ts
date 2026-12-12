@@ -361,7 +361,7 @@ describe("written task facts", () => {
     );
   });
 
-  it("names a task by the label its own line quotes, never by one the line doesn't", () => {
+  it("names a task by the label its own line starts with, never by an invented one or another cell", () => {
     const quoted = findTaskFact(
       writtenFacts({ description: "questões discursivas", officialIdentifier: "b" }),
       "",
@@ -372,8 +372,14 @@ describe("written task facts", () => {
       "",
     );
 
+    const cell = findTaskFact(
+      writtenFacts({ description: "questões discursivas", officialIdentifier: "20" }),
+      "",
+    );
+
     expect(quoted?.statement).toContain('like this (task "b"): questões discursivas');
     expect(invented?.statement).toContain("like this: questões discursivas");
+    expect(cell?.statement).toContain("like this: questões discursivas");
   });
 
   it("cites the format's whole line when the task's own line stops before its points", () => {
