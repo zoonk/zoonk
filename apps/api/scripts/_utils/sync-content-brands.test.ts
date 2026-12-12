@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -51,7 +51,7 @@ describe(upsertOrganizations, () => {
   });
 
   async function sync(brands: ReturnType<typeof sourceBrand>[]) {
-    const ai = await prisma.organization.findUniqueOrThrow({ where: { slug: "ai" } });
+    const ai = await aiOrganizationFixture();
 
     const products = {
       columns: ["organization_id"],
