@@ -1,3 +1,4 @@
+import { AuthMain } from "@/components/auth-frame";
 import { getAuthPageLocale } from "@/i18n/page-locale";
 import { HeldPressScript, KeepTypingScript } from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
@@ -34,9 +35,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/auth/[local
       </head>
       <body className="bg-background font-sans antialiased">
         <NextIntlClientProvider>
-          <main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-28 pb-0 [--page-dock:0px] [--page-gutter:--spacing(4)]">
-            {children}
-          </main>
+          <AuthMain>{children}</AuthMain>
           <Toaster />
           <HeldPressCommit />
           <AuthAnalytics />
