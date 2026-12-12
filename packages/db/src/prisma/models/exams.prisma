@@ -90,17 +90,6 @@ model ExamResult {
   @@map("exam_results")
 }
 
-/// Unused.
-model EssayGradeClaim {
-  id        String   @id @db.Uuid
-  userId    String   @map("user_id") @db.Uuid
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@map("essay_grade_claims")
-  @@ignore
-}
-
 model WritingAdmission {
   id        String   @id @db.Uuid
   userId    String   @map("user_id") @db.Uuid

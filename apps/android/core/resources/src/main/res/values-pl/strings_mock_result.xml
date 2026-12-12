@@ -52,7 +52,6 @@
   "mock_result_pass_floor": "0ed5db036cee79aec388bfe4155fabd52cb81006eeb58a662449c3c5b32e6963",
   "mock_result_pass_group": "ed0124efaf39424d227cc738dc3ff7a29307b9712d2650f33a1980af2b3a12a8",
   "mock_result_pass_paper": "73e68a18a37c0322ffa87550dd587c0042bd21a21cf1c2a115c86368eca12e45",
-  "mock_result_pass_score": "d94f4e676e8d74285d61249c535812d7c6ee6f4b4832f750402d410a1793d7b5",
   "mock_result_plan_moved": "99efa37e74c10a390109af15b376782d54e2242f2c05406f16fd2444266b6e93",
   "mock_result_plan_not_saved": "a27824d0d0d1ea9ebd497f2a314526985ba85b6c8c313f1878712dec83b0313a",
   "mock_result_plan_unchanged": "60b4d7e7a736db68be1211c6b02d68116bd6965608bb63c3c64a7576210604e7",
@@ -157,7 +156,6 @@
     <!-- %1$s is the mock's score on the exam's scale; %2$s is the scale's name; %3$s and %4$s are its lowest and highest scores. -->
     <string name="mock_result_scale_score_named">Około %1$s (skala: %2$s, od %3$s do %4$s).</string>
     <string name="mock_result_scale_score">Około %1$s w skali egzaminu, od %2$s do %3$s.</string>
-    <string name="mock_result_pass_score">Aby zdać: co najmniej %1$s.</string>
     <!-- %1$s is the rule in the notice's own words. -->
     <string name="mock_result_notice_scoring">Punktacja na właściwym egzaminie: %1$s</string>
     <string name="mock_result_relative">Prawdziwy egzamin ustala twoje miejsce w rankingu zdających.</string>

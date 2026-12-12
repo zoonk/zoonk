@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -25,7 +26,7 @@ describe("the lesson adapter's study-start policy", () => {
   beforeEach(() => {
     vi.resetModules();
     mocks.here = true;
-    vi.stubGlobal("navigator", { userActivation: { hasBeenActive: true } });
+    vi.stubGlobal("navigator", { onLine: true, userActivation: { hasBeenActive: true } });
     vi.stubGlobal("fetch", mocks.send);
 
     mocks.send.mockImplementation(async () =>
@@ -41,7 +42,12 @@ describe("the lesson adapter's study-start policy", () => {
     "holds the whole request until activation (UserActivation supported: %s)",
     async (supported) => {
       const activation = { hasBeenActive: false };
-      vi.stubGlobal("navigator", supported ? { userActivation: activation } : {});
+
+      vi.stubGlobal("navigator", {
+        onLine: true,
+        userActivation: supported ? activation : undefined,
+      });
+
       const events = new EventTarget();
       vi.stubGlobal("addEventListener", events.addEventListener.bind(events));
       vi.stubGlobal("removeEventListener", events.removeEventListener.bind(events));
@@ -91,6 +97,35 @@ describe("the lesson adapter's study-start policy", () => {
 
       expect(body).toMatchObject({ stop: OPENING });
       expect(onOpened).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each([true, false])(
+    "waits to open a prefetched lesson offline and checks the visit on reconnect (still here: %s)",
+    async (stillHere) => {
+      const events = new EventTarget();
+      const browser = { onLine: false, userActivation: { hasBeenActive: true } };
+      vi.stubGlobal("navigator", browser);
+      vi.stubGlobal("addEventListener", events.addEventListener.bind(events));
+      const { startLibraryLesson } = await startModule();
+
+      const pending = startLibraryLesson({
+        lessonId: LESSON,
+        opening: OPENING,
+        studySessionId: null,
+      });
+
+      await setImmediate();
+
+      expect(mocks.guest).not.toHaveBeenCalled();
+      expect(mocks.send).not.toHaveBeenCalled();
+
+      mocks.here = stillHere;
+      browser.onLine = true;
+      events.dispatchEvent(new Event("online"));
+
+      await expect(pending).resolves.toStrictEqual({ reason: stillHere ? "opened" : "failed" });
+      expect(mocks.send).toHaveBeenCalledTimes(stillHere ? 1 : 0);
     },
   );
 

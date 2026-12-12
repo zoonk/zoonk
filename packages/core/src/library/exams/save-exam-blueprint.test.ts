@@ -22,11 +22,15 @@ import { type ExamRequest, findSameExam } from "./find-same-exam";
 import { findNoticeReading } from "./notice-reading";
 import { previewExamBlueprintChanges, saveExamBlueprint } from "./save-exam-blueprint";
 
-async function searchedCandidates(request: Partial<ExamRequest> & Pick<ExamRequest, "name">) {
+async function searchedCandidates(
+  request: Partial<ExamRequest> & Pick<ExamRequest, "name">,
+  contentCountry: string | null = null,
+) {
   vi.mocked(decideExamIdentity).mockClear();
   vi.mocked(decideExamIdentity).mockResolvedValue(null);
 
   await findSameExam({
+    contentCountry,
     request: { board: null, country: "BR", language: "pt", ownerId: null, role: null, ...request },
     searchTerms: [],
   });
@@ -855,7 +859,7 @@ describe(findNoticeReading, () => {
 });
 
 describe(findSameExam, () => {
-  it("finds a shared blueprint under another name for the same exam, in any country when none is known", async () => {
+  it("finds a shared blueprint under another name for the same exam, whatever country the request gives", async () => {
     const marker = randomUUID().slice(0, 8);
 
     const blueprint = await examBlueprintFixture({
@@ -872,7 +876,9 @@ describe(findSameExam, () => {
       expect.objectContaining({ id: blueprint.id }),
     );
 
-    await expect(searchedCandidates({ country: "US", name })).resolves.toStrictEqual([]);
+    await expect(searchedCandidates({ country: "US", name })).resolves.toContainEqual(
+      expect.objectContaining({ id: blueprint.id }),
+    );
 
     await expect(searchedCandidates({ country: null, name })).resolves.toContainEqual(
       expect.objectContaining({ id: blueprint.id }),
@@ -881,6 +887,7 @@ describe(findSameExam, () => {
     vi.mocked(decideExamIdentity).mockResolvedValue({ id: blueprint.id, probability: 0.9 });
 
     const found = await findSameExam({
+      contentCountry: null,
       request: { board: null, country: null, language: "pt", name, ownerId: null, role: null },
       searchTerms: [],
     });
@@ -890,6 +897,63 @@ describe(findSameExam, () => {
     expect(decideExamIdentity).toHaveBeenLastCalledWith(
       expect.objectContaining({ request: expect.objectContaining({ country: null }) }),
     );
+  });
+
+  it("offers an exam stored under its organizer's country to a request for one run the same everywhere", async () => {
+    const name = `SAT ${randomUUID().slice(0, 8)}`;
+
+    const blueprint = await examBlueprintFixture({
+      board: "College Board",
+      country: "US",
+      identityKey: buildExamIdentityKey({ country: "US", name, ownerId: null, role: null }),
+      language: "en",
+      name,
+    });
+
+    await expect(
+      searchedCandidates({ board: "College Board", country: "ZZ", language: "en", name }),
+    ).resolves.toContainEqual(expect.objectContaining({ id: blueprint.id }));
+  });
+
+  it("offers an exam stored as run the same everywhere to a request with its organizer's country", async () => {
+    const name = `SAT ${randomUUID().slice(0, 8)}`;
+
+    const blueprint = await examBlueprintFixture({
+      board: "College Board",
+      country: "ZZ",
+      identityKey: buildExamIdentityKey({ country: "ZZ", name, ownerId: null, role: null }),
+      language: "en",
+      name,
+    });
+
+    await expect(
+      searchedCandidates({ board: "College Board", country: "US", language: "en", name }),
+    ).resolves.toContainEqual(expect.objectContaining({ id: blueprint.id }));
+  });
+
+  it("offers the learner's own country's exam however many other countries' exams share its name", async () => {
+    const name = `Matura ${randomUUID().slice(0, 8)}`;
+
+    await prisma.examBlueprint.createMany({
+      data: ["CZ", "SK", "AT", "SI", "HR", "BA"].map((country) => ({
+        ...PROVENANCE,
+        country,
+        identityKey: `test-exam-${randomUUID()}`,
+        language: "en",
+        name,
+        structure: { formats: [], subjects: [] },
+      })),
+    });
+
+    const theirs = await examBlueprintFixture({
+      country: "PL",
+      language: "en",
+      name: `Egzamin maturalny (${name})`,
+    });
+
+    const candidates = await searchedCandidates({ country: "PL", language: "en", name }, "PL");
+
+    expect(candidates.map((candidate) => candidate.id)).toStrictEqual([theirs.id]);
   });
 
   it("takes an exact key match without asking the evaluation model", async () => {
@@ -904,6 +968,7 @@ describe(findSameExam, () => {
     vi.mocked(decideExamIdentity).mockClear();
 
     const found = await findSameExam({
+      contentCountry: null,
       request: { board: null, country: "BR", language: "pt", name, ownerId: null, role: null },
       searchTerms: [],
     });
@@ -935,6 +1000,7 @@ describe(findSameExam, () => {
     vi.mocked(decideExamIdentity).mockResolvedValue(null);
 
     await findSameExam({
+      contentCountry: null,
       request: {
         board: null,
         country: "BR",

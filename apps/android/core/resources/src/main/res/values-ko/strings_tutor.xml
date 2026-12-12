@@ -105,6 +105,7 @@
   "tutor_offer_plus_subscribed": "8cabd5df20947a97273b5f7d075f21740e04c2cbb79fd9812637c3f549d7beb6",
   "tutor_offer_practice": "05e22cbebfd0f511bf740eedbd68f5e79f1a729edfec19a6a72b10ba47456b89",
   "tutor_offer_pronunciation": "653bc1dd09b79a42de1611dd2bc41229a942807def4cf063a98d25f32555047c",
+  "tutor_offer_simpler": "4d3bea8edf3a18147781d4e8286b338bfd7cd957eb53a3e87fa376d387089af5",
   "tutor_offer_start_goal": "7c6e35cc49bb01c6e6b836592557a2ba13d6819370f45e20c1601cb265ff0edb",
   "tutor_offer_stats": "e0a43a90f647e818c0ea76e7b37f8295f9d584fbf9ce74183a65b5f82bcd2d01",
   "tutor_offer_stats_description": "4af28e617f1dde66f647548185ab3edb7515ea78e23d003337a40cb2cd8e1dd0",
@@ -156,6 +157,8 @@
     <string name="tutor_ask">%1$s에게 물어보기</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">도움 요청하기</string>
+    <!-- What the dot on the lesson Ask button offers after two misses. -->
+    <string name="tutor_offer_simpler">%1$s에게 다른 방식의 설명을 들을 수 있어요.</string>
     <string name="tutor_ask_chapter">%1$s에게 이 챕터에 대해 질문하기</string>
     <string name="tutor_ask_mock">%1$s에게 이 모의고사에 대해 질문하기</string>
     <string name="tutor_ask_plan">%1$s에게 내 계획에 대해 물어보기</string>

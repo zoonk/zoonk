@@ -258,7 +258,7 @@ export async function upsertCourses({
   return upsertRows({
     conflict: ["organization_id", "slug"],
     data: {
-      columns: catalog.courses.columns.filter((column) => column !== "user_count"),
+      ...catalog.courses,
       rows: catalog.courses.rows.map((row) => ({ ...row, user_id: null })),
     },
     destination,

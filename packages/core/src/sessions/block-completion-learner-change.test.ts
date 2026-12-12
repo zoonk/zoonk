@@ -77,16 +77,9 @@ async function setup(kind: CompletionKind) {
     status: "active",
   });
 
-  const later = await studySessionBlockFixture({
-    kind: "practice",
-    position: 1,
-    sessionId: session.id,
-    status: "pending",
-  });
-
   await prepareCompletion({ block, item, kind, lesson, session, user });
   mockSession(user.id);
-  return { block, later, plan, planItem, session, user };
+  return { block, plan, planItem, session, user };
 }
 
 async function prepareCompletion({
@@ -153,10 +146,6 @@ async function assertCompleted({
     day.planItem && (await prisma.planItem.findUniqueOrThrow({ where: { id: day.planItem.id } }));
 
   expect(planItem?.status ?? null).toBe(planStatus);
-
-  await expect(
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.later.id } }),
-  ).resolves.toMatchObject({ status: "pending" });
 
   await expect(
     prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),

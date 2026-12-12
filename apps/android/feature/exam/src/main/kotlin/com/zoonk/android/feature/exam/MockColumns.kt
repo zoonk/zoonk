@@ -34,7 +34,6 @@ import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -58,6 +57,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamMockSummary
@@ -202,7 +202,6 @@ private fun TakenColumn(
     val interactions = remember { MutableInteractionSource() }
     val locale = currentLocale()
     val percent = formatPercent(mock.share.toDouble(), locale)
-    val date = mockDate(mock.finishedAt)
     val axis =
         axisDate(
             mock.finishedAt
@@ -211,6 +210,7 @@ private fun TakenColumn(
                 .toLocalDate(),
             locale,
         )
+    val date = if (labeled && dated) listOfNotNull(axis.day, axis.year).joinToString(" ") else mockDate(mock.finishedAt)
     val label = listOf(mockTitle(mock.number), mockSubject(mock.shape), percent, date).filter { it.isNotEmpty() }.joinToString()
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
     val fill = MaterialTheme.colorScheme.tertiary
@@ -251,9 +251,15 @@ private fun RunningColumn(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val ink = MaterialTheme.colorScheme.onSurface
-    val questions = mock.questions.toInt()
-    val label =
-        pluralStringResource(R.plurals.exam_mock_continue_label, questions, mockTitle(mock.number), mock.answered.toInt(), questions)
+    val locale = currentLocale()
+    val resume = stringResource(R.string.exam_continue)
+    val progress =
+        stringResource(
+            R.string.testout_answered,
+            formatNumber(mock.answered.toDouble(), locale),
+            formatNumber(mock.questions.toDouble(), locale),
+        )
+    val label = listOf(resume, mockTitle(mock.number), progress).joinToString()
 
     Column(
         Modifier.mockColumn(label, onOpen, interactions),
@@ -278,7 +284,7 @@ private fun RunningColumn(
                 tint = ink,
             )
         }
-        ColumnLabel(stringResource(R.string.exam_continue), strong = true, sans = true, crowded = crowded)
+        ColumnLabel(resume, strong = true, sans = true, crowded = crowded)
     }
 }
 

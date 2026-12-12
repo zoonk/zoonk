@@ -42,19 +42,6 @@ const READING_TIMEOUT = { chunkMs: 60_000, firstChunkMs: 150_000 };
  */
 const CONTENT_FILTER = "content-filter";
 
-/**
- * `fromPercent` only where the notice publishes a linear conversion from the share of right
- * answers; null when it states no scale.
- */
-const scaleSchema = z.object({
-  fromPercent: z.object({ base: z.number(), perPercent: z.number() }).nullable(),
-  max: z.number(),
-  min: z.number(),
-  name: z.string().nullable(),
-  passScore: z.number().nullable(),
-  step: z.number().nullable(),
-});
-
 const navigationSchema = z.object({
   answerChanges: z.number().int().nullable(),
   forwardOnly: z.boolean(),
@@ -92,7 +79,6 @@ const extractionSchema = z.object({
         method: z.enum(["raw", "wrongCancelsRight", "itemResponseTheory", "scaled", "other"]),
         /** The result depends on the other candidates (a percentile, a standardized score). */
         relative: z.boolean(),
-        scale: scaleSchema.nullable(),
         /** For `wrongCancelsRight` (0.25 for +4 and -1); null when the notice gives no numbers. */
         wrongPenalty: z.number().nullable(),
       }),
@@ -176,13 +162,17 @@ type Extraction = Omit<Reading, "subjects"> & {
 };
 
 type Mock = NonNullable<Extraction["mock"]>;
+type Scale = NonNullable<Mock["scoring"]["scale"]>;
 type Section = Mock["sections"][number];
 type Task = Section["tasks"][number];
 type WrittenFields = "handwritten" | "lines" | "officialIdentifier" | "points";
 
 export type BlueprintExtraction = Omit<Extraction, "mock"> & {
   mock:
-    | (Omit<Mock, "sections"> & {
+    | (Omit<Mock, "scoring" | "sections"> & {
+        scoring: Omit<Mock["scoring"], "scale"> & {
+          scale: (Omit<Scale, "table"> & { table?: Scale["table"] }) | null;
+        };
         sections: (Omit<Section, "session" | "tasks"> & {
           session?: Section["session"];
           tasks: (Omit<Task, WrittenFields> &
