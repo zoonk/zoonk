@@ -10,6 +10,7 @@ import { loadPlacementPlan } from "../../../learner/_utils/goal-skill-graph";
 import { readCoursePlacementOffer } from "../../../learner/placement/_utils/course-placement-offer";
 import {
   type PlacementState,
+  loadPlacementState,
   loadPlacementWithSummary,
 } from "../../../learner/placement/_utils/load-placement-state";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
@@ -25,7 +26,7 @@ type OfferMode = "direct" | "offer";
 
 type PlacementRead = {
   placement: PlacementStep;
-  focus?: PlacementState;
+  state?: PlacementState;
   language?: LanguageLevelTestView;
 };
 
@@ -75,11 +76,11 @@ async function readFocus({ goal, mode }: { goal: Goal; mode: OfferMode }): Promi
   const test = { kind: "focus" as const, offer };
 
   if (record?.sitting || state.focusTest?.checkpoint) {
-    return { focus: state, placement: { mode: "resume", test } };
+    return { placement: { mode: "resume", test }, state };
   }
 
   if (mode === "direct" || (firstQuestionReady && offer)) {
-    return { focus: state, placement: { mode, test } };
+    return { placement: { mode, test }, state };
   }
 
   return offer ? { cold: { parts: 1, questions: offer.questions, test: "focus" } } : null;
@@ -127,10 +128,12 @@ export function readOnboardingPlacementOffer(goal: Goal, mode: OfferMode): Promi
 
 export async function readOnboardingPlacement({
   goal,
+  includeCurrentTest,
   requested,
   steps,
 }: {
   goal: Goal;
+  includeCurrentTest: boolean;
   requested: boolean;
   steps: OnboardingStep[];
 }): Promise<PlacementRead | null> {
@@ -141,7 +144,24 @@ export async function readOnboardingPlacement({
   }
 
   const outcome = await readOnboardingPlacementOffer(goal, requested ? "direct" : "offer");
-  return outcome && "placement" in outcome ? outcome : null;
+
+  if (!outcome || !("placement" in outcome)) {
+    return null;
+  }
+
+  const { placement } = outcome;
+
+  if (
+    includeCurrentTest &&
+    index === 0 &&
+    placement.test.kind === "course" &&
+    placement.mode === "resume"
+  ) {
+    const state = await loadPlacementState({ goalId: goal.id, userId: goal.userId });
+    return { placement, state };
+  }
+
+  return outcome;
 }
 
 export function readQuickTestMinutes({

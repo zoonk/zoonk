@@ -10,7 +10,7 @@ export function LearnShell({ children, className, ...props }: React.ComponentPro
     <div
       className={cn(
         "bg-background text-foreground flex min-h-dvh flex-col lg:has-[>[data-slot=sidebar]]:flex-row",
-        "has-data-task-layer:[&>:not([data-slot=learn-shell-content])]:invisible",
+        "has-data-task-layer:[&>:not([data-slot=learn-shell-content])]:invisible has-data-task-layer:[&>[data-slot=sidebar]>*]:hidden",
         className,
       )}
       data-slot="learn-shell"

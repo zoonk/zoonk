@@ -160,9 +160,11 @@ function chooseOnboardingSteps({
 /** Requires ownership; uncached so every answer immediately changes the remaining screens. */
 export async function getPathOnboarding({
   goalId,
+  includeCurrentTest = false,
   locale = "en",
 }: {
   goalId: string;
+  includeCurrentTest?: boolean;
   locale?: SupportedLocale;
 }): Promise<OnboardingResult> {
   const owned = await findOwnedGoal(goalId);
@@ -230,6 +232,7 @@ export async function getPathOnboarding({
   const [test, libraryCourse] = await Promise.all([
     readOnboardingPlacement({
       goal,
+      includeCurrentTest,
       requested: details.placementRequested === true,
       steps: plannedSteps,
     }),
@@ -247,7 +250,7 @@ export async function getPathOnboarding({
   const steps = plannedSteps.filter((step) => step !== "placement" || placement !== null);
 
   return {
-    initialTest: steps[0] === "placement" ? test : null,
+    initialTest: includeCurrentTest && steps[0] === "placement" ? test : null,
     onboarding: {
       bookedExam,
       contentCountry: {
