@@ -4,9 +4,12 @@ import {
   type GraphCourseScope,
   getGraphCourseScope,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import { type GoalProduct } from "@zoonk/core/library/products/goal-product";
 import { type GoalKind } from "@zoonk/db";
-import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
 import {
   findGoalCourseStep,
   findGoalProductCourseStep,

@@ -23,7 +23,10 @@ import {
   writeSkillGraphSection,
   writeWholeSkillGraph,
 } from "@zoonk/core/library/curriculum/write-skill-graph";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import { type GoalStreamStep, goalProgressStep } from "./goal-progress-step";
 
 type GraphCallParams = Omit<SkillGraphParams, "findLibrarySkills" | "onSkillNamed">;

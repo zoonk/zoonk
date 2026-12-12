@@ -1,7 +1,7 @@
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type WarmUpClaim } from "@zoonk/core/library/warm-ups/claim-warm-up";
 import { sleep } from "workflow";
-import { toContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { type GoalRunContext } from "./goal-run-context";

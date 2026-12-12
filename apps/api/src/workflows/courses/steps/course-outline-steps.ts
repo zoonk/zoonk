@@ -1,9 +1,13 @@
-import { generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { findTeachingChapters } from "@zoonk/ai/tasks/curriculum/teaching-chapters";
 import {
   type CourseContentWrite,
   collectCourseContentTags,
 } from "@zoonk/core/cache/revalidate-course-content";
+import {
+  type BandInput,
+  type BandPlan,
+  type BandWait,
+  type OutlineProvenance,
+} from "@zoonk/core/library/curriculum/band-outline";
 import {
   claimCourseOutline,
   findUntaughtSkills,
@@ -13,6 +17,10 @@ import {
   needsLegacyCourseDetails,
   releaseStaleCourseOutline,
 } from "@zoonk/core/library/curriculum/course-outline-state";
+import {
+  type BandCoverage,
+  coverBandSkills,
+} from "@zoonk/core/library/curriculum/cover-band-skills";
 import {
   type CourseBandNeed,
   type CurriculumScope,
@@ -29,31 +37,19 @@ import {
   saveOutlineChapter,
 } from "@zoonk/core/library/curriculum/save-outline-chapter";
 import { planSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
+import { writeOutlineBand } from "@zoonk/core/library/curriculum/write-course-outline";
 import {
-  keepToOneSubject,
-  loadBandChapters,
-  tagTeachingChapters,
-} from "@zoonk/core/library/curriculum/teaching-chapters";
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import { type CourseOutlineStepName } from "@zoonk/core/library/generation/generation-steps";
 import { type WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { logWarning } from "@zoonk/utils/logger";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 import { isRunActive } from "../../_shared/run-activity";
 import { progressStep } from "../../_shared/stream-status";
-import {
-  type BandAnchors,
-  type BandInput,
-  type BandPlan,
-  type BandWait,
-  type OutlineProvenance,
-  getBandTier,
-  pickChapters,
-  toBandAnchors,
-  toOutlineParams,
-} from "./band-outline";
-import { type BandOutline, writeWaitedBand } from "./waited-band-outline";
 
 export type CourseOutlineStreamStep = CourseOutlineStepName | typeof WORKFLOW_ERROR_STEP;
 
@@ -156,8 +152,6 @@ export async function finishCourseOutlineStep(input: {
   return collectCourseContentTags(() => finishCourseOutline(input));
 }
 
-type BandCoverage = { anchors: BandAnchors; plan: BandPlan; taughtSkillIds: string[] };
-
 /**
  * A shared band's chapters already teach most of what a new goal's skills ask in other words, so
  * they're tagged with those skills, and only the rest get chapters of their own. A skill's next
@@ -172,105 +166,9 @@ export async function coverBandSkillsStep(
   return collectCourseContentTags(() => coverBandSkills(input));
 }
 
-async function coverBandSkills({
-  background,
-  waitedSkillId,
-  ...input
-}: BandInput & BandWait): Promise<BandCoverage> {
-  const { analytics, courseId, plan, scope, skillAreas, workflowRunId } = input;
-
-  const asked = [...plan.skills, ...plan.extensions.map((extension) => extension.skill)];
-
-  const chapters =
-    plan.isNewBand || scope.ownerId || asked.length === 0
-      ? []
-      : await loadBandChapters({
-          courseId,
-          level: plan.level,
-          ownerId: null,
-          withToolChapters: !plan.withoutTools,
-        });
-
-  if (chapters.length === 0) {
-    return { anchors: {}, plan, taughtSkillIds: [] };
-  }
-
-  const numbers = new Map(chapters.map((chapter, index) => [chapter.chapterId, index + 1]));
-
-  const { data } = await findTeachingChapters({
-    analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
-    chapters: chapters.map(({ lessons, title }) => ({ lessons, title })),
-    courseTitle: plan.courseTitle,
-    exam: Boolean(scope.exams?.length),
-    language: scope.language,
-    level: plan.level,
-    serviceTier: getBandTier({ background, plan, waitedSkillId }),
-    skills: [
-      ...plan.skills.map(({ description, key, name }) => ({ description, key, name })),
-      ...plan.extensions.map(({ chapters: taught, skill }) => ({
-        description: skill.description,
-        key: skill.key,
-        name: skill.name,
-        taughtIn: taught.flatMap((chapter) => numbers.get(chapter.chapterId) ?? []),
-      })),
-    ],
-  });
-
-  const chapterAt = (number: number | null) =>
-    number === null ? null : (chapters[number - 1]?.chapterId ?? null);
-
-  const answers = new Map(data.map((answer) => [answer.key, answer]));
-
-  const found = asked.flatMap((skill) => {
-    const chapterId = chapterAt(answers.get(skill.key)?.chapter ?? null);
-    return chapterId ? [{ chapterId, skill }] : [];
-  });
-
-  const teaching = keepToOneSubject({ chapters, scope, skillAreas, teaching: found });
-
-  await tagTeachingChapters({
-    courseId,
-    tags: [...Map.groupBy(teaching, (entry) => entry.chapterId)].map(([chapterId, entries]) => ({
-      chapterId,
-      skillIds: entries.map((entry) => entry.skill.id),
-    })),
-  });
-
-  const taught = new Set(teaching.map((entry) => entry.skill.id));
-  const untaught = plan.skills.filter((skill) => !taught.has(skill.id));
-
-  return {
-    anchors: toBandAnchors({ answers, chapters, keys: untaught.map((skill) => skill.key) }),
-    plan: {
-      ...plan,
-      extensions: plan.extensions.filter((extension) => !taught.has(extension.skill.id)),
-      skills: untaught,
-      taughtElsewhere: [...plan.taughtElsewhere, ...teaching.map((entry) => entry.skill.name)],
-    },
-    taughtSkillIds: [...taught],
-  };
-}
-
-export async function writeOutlineBandStep({
-  background,
-  waitedSkillId,
-  ...input
-}: BandInput & BandWait): Promise<BandOutline> {
+export async function writeOutlineBandStep(input: BandInput & BandWait) {
   "use step";
-
-  const waitedKey = input.plan.skills.find((skill) => skill.id === waitedSkillId)?.key;
-  const serviceTier = getBandTier({ background, plan: input.plan, waitedSkillId });
-
-  if (waitedKey && input.plan.extensions.length === 0) {
-    return writeWaitedBand({ input, serviceTier, waitedKey });
-  }
-
-  const { data, provenance } = await generateCourseOutline({
-    ...toOutlineParams(input),
-    serviceTier,
-  });
-
-  return { chapters: pickChapters({ outline: data, plan: input.plan }), early: null, provenance };
+  return writeOutlineBand({ deliverCourseContent, input });
 }
 
 /** One chapter per step, so a chapter that fails retries alone. */

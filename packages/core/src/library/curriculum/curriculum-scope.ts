@@ -3,6 +3,7 @@ import { type SearchTermsParams } from "@zoonk/ai/tasks/identity/library-search-
 import { type ContentAudience, type CourseLevel } from "@zoonk/db";
 import { getContentCountryScope } from "../content-country";
 import { type CandidateExam } from "../exams/candidate-exams";
+import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
 
 export type CurriculumScope = {
   audience?: ContentAudience | null;
@@ -160,4 +161,15 @@ export function joinLevelBands(bands: readonly CourseBandNeed[]): CourseBandNeed
   return [...Map.groupBy(bands, (band) => band.level).values()].flatMap(([first, ...rest]) =>
     first ? [joinBands([first, ...rest])] : [],
   );
+}
+
+export function toPrivateScope(goal: GoalCurriculumInputs["goal"]): CurriculumScope {
+  return {
+    audience: goal.audience ?? null,
+    country: goal.contentCountry,
+    generalGoal: null,
+    language: goal.language,
+    ownerId: goal.userId,
+    targetLanguage: goal.targetLanguage,
+  };
 }

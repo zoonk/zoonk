@@ -1,4 +1,3 @@
-import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
 import { formatExamName } from "@zoonk/core/exams/exam-name";
 import {
   type ReadingCheck,
@@ -8,49 +7,17 @@ import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import {
   type BlueprintNotice,
-  isPastEdition,
-  previewExamBlueprintChanges,
   saveExamBlueprint,
 } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { recordReusePolicy } from "@zoonk/core/library/sources/record-reuse-policy";
+import { writeBlueprintNotice } from "@zoonk/core/library/sources/write-source-notice";
 import { logInfo, reportFailure } from "@zoonk/utils/logger";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { type BlueprintReading } from "./extract-blueprint-step";
 
-function formatChanges(changes: { after: unknown; before: unknown; field: string }[]): string {
-  return JSON.stringify(changes, null, 2);
-}
-
-export async function writeNoticeStep({
-  analytics,
-  identity,
-  reading,
-}: {
-  analytics: ResearchAnalytics;
-  identity: ExamIdentity;
-  reading: BlueprintReading;
-}): Promise<BlueprintNotice | null> {
+export async function writeNoticeStep(input: Parameters<typeof writeBlueprintNotice>[0]) {
   "use step";
-
-  if (isPastEdition({ content: reading.content })) {
-    return null;
-  }
-
-  const changes = await previewExamBlueprintChanges({ content: reading.content, identity });
-
-  if (!changes || changes.length === 0) {
-    return null;
-  }
-
-  const { data, provenance } = await generateSourceChangeNotice({
-    analytics,
-    changes: formatChanges(changes),
-    language: identity.language,
-    source: formatExamName(identity),
-  });
-
-  return { message: data.message, provenance };
+  return writeBlueprintNotice(input);
 }
 
 type ReadingCheckInput = Omit<ReadingCheck, "checkedAt">;

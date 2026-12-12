@@ -211,7 +211,6 @@ async function writeDrill({ days, goalId }: { days: string; goalId: string }) {
     write: () =>
       writeStatuteDrills({
         drills: [drill(days)],
-        optionCount: 4,
         provenance: { ...PROVENANCE, generatedAt: new Date().toISOString(), runId: randomUUID() },
         target,
       }),
@@ -318,7 +317,6 @@ describe("content written while its source changes", () => {
       replaceFlaggedDrills({
         drills: [drill("quinze")],
         group,
-        optionCount: 4,
         provenance: { ...PROVENANCE, generatedAt: new Date().toISOString() },
       }),
     ).resolves.toBe(1);

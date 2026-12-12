@@ -2,7 +2,11 @@ import { combineTaskProvenance } from "@zoonk/ai/provenance/combine-task-provena
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type PlacementSkillItems } from "@zoonk/ai/tasks/items/placement-items";
-import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
+import { type PlacementBatch } from "@zoonk/core/library/items/write-skill-items";
 import { settle } from "../_shared/workflow-report";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { writeRequestedDrawings } from "./item-drawings";
@@ -10,7 +14,6 @@ import { readItemGuideline } from "./read-item-guideline";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 import {
   type CheckedSkillItems,
-  type PlacementBatch,
   type PlacementItemsRequest,
   getQuickOptionCount,
   isGoalFocusTestAskingStep,

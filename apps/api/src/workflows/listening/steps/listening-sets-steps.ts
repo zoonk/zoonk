@@ -5,8 +5,11 @@ import {
   listListeningPartsToPrepare,
   writePartSet,
 } from "@zoonk/core/exams/listening/prepare-listening-part";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import { safeAsync } from "@zoonk/utils/error";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";
 import { screenMockSet } from "../../goals/steps/mock-set-overlap";
 

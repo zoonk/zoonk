@@ -1,39 +1,14 @@
-import { type LessonSources, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import {
   type FoundLessonSource,
   type LessonLawsPrompt,
   linkLessonSources,
-  loadLessonLawsInput,
   replanUnsourcedLesson,
 } from "@zoonk/core/library/lessons/lesson-laws";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+import { nameLessonLaws } from "@zoonk/core/library/lessons/name-lesson-laws";
 
-export type NamedLessonLaws = LessonSources & { prompt: LessonLawsPrompt };
-
-/** Null for a lesson that never reads laws or guidelines, or already has them. */
-export async function nameLessonLawsStep({
-  analytics,
-  lessonId,
-  workflowRunId,
-}: {
-  analytics?: ContentAnalytics;
-  lessonId: string;
-  workflowRunId: string;
-}): Promise<NamedLessonLaws | null> {
+export async function nameLessonLawsStep(input: Parameters<typeof nameLessonLaws>[0]) {
   "use step";
-
-  const input = await loadLessonLawsInput(lessonId);
-
-  if (!input) {
-    return null;
-  }
-
-  const { data } = await generateLessonLaws({
-    ...input.prompt,
-    analytics: toContentAnalytics({ analytics, scope: input, workflowRunId }),
-  });
-
-  return { guidelines: data.guidelines, laws: data.laws, prompt: input.prompt };
+  return nameLessonLaws(input);
 }
 
 export async function replanUnsourcedLessonStep(lessonId: string): Promise<void> {

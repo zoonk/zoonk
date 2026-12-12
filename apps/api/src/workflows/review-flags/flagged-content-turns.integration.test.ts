@@ -3,7 +3,11 @@ import { generateStatuteDrills } from "@zoonk/ai/tasks/items/statute-drills";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
 import { prisma } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { sourceFixture, unnoticedSourceChangeFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  examBlueprintFixture,
+  sourceFixture,
+  unnoticedSourceChangeFixture,
+} from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -43,7 +47,7 @@ function drillsResult() {
 }
 
 async function flaggedDrill() {
-  const [law, skill] = await Promise.all([
+  const [law, skill, blueprint] = await Promise.all([
     sourceFixture({
       extractedText:
         "Art. 13. A posse ocorrerá no prazo de quinze dias contados da publicação do ato de provimento.",
@@ -51,9 +55,11 @@ async function flaggedDrill() {
       title: "Lei nº 8.112, de 11 de dezembro de 1990",
     }),
     skillFixture(),
+    examBlueprintFixture({ country: "PT", language: "pt" }),
   ]);
 
-  await itemFixture({
+  const item = await itemFixture({
+    examBlueprintId: blueprint.id,
     format: "trueFalse",
     generatedAt: new Date(Date.now() - MS_PER_DAY),
     language: "pt",
@@ -76,12 +82,12 @@ async function flaggedDrill() {
 
   assert(notice, "The owed change should get its notice.");
   const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
-  return flags.map((flag) => flag.id);
+  return { flagIds: flags.map((flag) => flag.id), item, law };
 }
 
 describe("flagged content turns", () => {
   it("makes Rewrite now wait while an earlier run rewrites the same drills, so they're written once", async () => {
-    const flagIds = await flaggedDrill();
+    const { flagIds, item, law } = await flaggedDrill();
     const writing = Promise.withResolvers<null>();
     const written = Promise.withResolvers<null>();
     const rewroteToo = Promise.withResolvers<null>();
@@ -120,6 +126,24 @@ describe("flagged content turns", () => {
       drillsRewritten: 0,
       itemsRewritten: 0,
       lessonsPulled: [],
+    });
+
+    expect(vi.mocked(generateStatuteDrills).mock.calls[0]?.[0]).toMatchObject({
+      articles: [{ reference: "Art. 13", text: expect.stringContaining("quinze dias") }],
+      count: 1,
+      country: "PT",
+      language: "pt",
+      style: "cebraspe",
+    });
+
+    const updated = await prisma.item.findUniqueOrThrow({ where: { id: item.id } });
+
+    expect(updated).toMatchObject({
+      content: expect.objectContaining({ statement: DRILLS.drills[0]?.statement }),
+      examBlueprintId: item.examBlueprintId,
+      sourceCitation: item.sourceCitation,
+      sourceHash: law.contentHash,
+      sourceId: law.id,
     });
 
     expect(generateStatuteDrills).toHaveBeenCalledOnce();

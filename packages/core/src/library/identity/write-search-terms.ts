@@ -23,3 +23,11 @@ export async function writeSearchTerms({
 
   return written.flatMap(({ data }) => data.subjects.map((subject) => subject.terms));
 }
+
+export async function writeSourceSearchTerms({
+  analytics,
+  subjects,
+}: Pick<SearchTermsParams, "analytics"> & { subjects: [LibraryIdentitySubject] }) {
+  const [terms] = await writeSearchTerms({ analytics, subjects });
+  return terms ?? [];
+}

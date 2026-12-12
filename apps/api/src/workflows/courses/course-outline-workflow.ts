@@ -1,3 +1,4 @@
+import { type BandPlan, toChapterMoves } from "@zoonk/core/library/curriculum/band-outline";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
@@ -21,7 +22,6 @@ import {
   getCourseDetailsToken,
 } from "./course-details-workflow";
 import { replanWaitingGoals } from "./replan-waiting-goals";
-import { type BandPlan, toChapterMoves } from "./steps/band-outline";
 import {
   type CourseOutlineStreamStep,
   courseOutlineProgressStep,

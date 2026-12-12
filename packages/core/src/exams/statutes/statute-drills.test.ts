@@ -174,7 +174,6 @@ describe("statute drills", () => {
           visual: null,
         }),
       ],
-      optionCount: 4,
       provenance: PROVENANCE,
       target,
     });

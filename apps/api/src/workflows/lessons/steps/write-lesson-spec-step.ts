@@ -1,7 +1,4 @@
 import { createStepStream } from "@/workflows/_shared/stream-status";
-import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import {
   type CourseContentWrite,
   collectCourseContentTags,
@@ -10,52 +7,29 @@ import {
   claimLibraryGeneration,
   finishLibraryGeneration,
 } from "@zoonk/core/library/claims/generation-claim";
-import { getLessonSpecModels } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { lessonNeedsPlan } from "@zoonk/core/library/curriculum/lesson-needs-plan";
 import {
   type JudgedPicture,
   type PlannedPicture,
   dropDecorativePictures,
   judgePlannedPicture,
-  listPlannedPictures,
 } from "@zoonk/core/library/curriculum/lesson-pictures";
 import {
-  type LessonSpecInputs,
-  loadLessonSpecInputs,
-} from "@zoonk/core/library/curriculum/lesson-spec-inputs";
+  type LessonSpecOutcome,
+  type PlanResult,
+  type PlannedLessonSpecs,
+  type SpecAnalytics,
+  type SpecInput,
+  planLesson,
+} from "@zoonk/core/library/curriculum/plan-lesson";
 import { saveLessonSpecs } from "@zoonk/core/library/curriculum/save-lesson-specs";
 import {
   isLessonSpecSavedByRun,
   readLessonSpecRunId,
   releaseStaleLessonClaims,
 } from "@zoonk/core/library/generation/lesson-generation-state";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { isRunActive } from "../../_shared/run-activity";
 import { type LessonStreamStep } from "./lesson-progress-step";
-
-export type LessonSpecOutcome = "missing" | "ready" | "waiting";
-
-type SpecInput = {
-  analytics?: ContentAnalytics;
-  lessonId: string;
-  wait?: CallWait;
-  workflowRunId: string;
-};
-
-type SpecAnalytics = ReturnType<typeof toContentAnalytics>;
-
-type PlannedLessonSpecs = {
-  analytics: SpecAnalytics;
-  homeChapterId: LessonSpecInputs["homeChapterId"];
-  lessonId: string;
-  pictures: PlannedPicture[];
-  provenance: Parameters<typeof saveLessonSpecs>[0]["provenance"];
-  scope: LessonSpecInputs["scope"];
-  specs: LessonSpec[];
-  workflowRunId: string;
-};
-
-type PlanResult = { status: LessonSpecOutcome } | ({ status: "planned" } & PlannedLessonSpecs);
 
 async function claimSpec({ lessonId, workflowRunId }: SpecInput) {
   const claim = await claimLibraryGeneration({ id: lessonId, target: "lessonSpec", workflowRunId });
@@ -73,40 +47,6 @@ async function claimSpec({ lessonId, workflowRunId }: SpecInput) {
   await releaseStaleLessonClaims({ lessonId, staleRunId: ownerId });
 
   return claimLibraryGeneration({ id: lessonId, target: "lessonSpec", workflowRunId });
-}
-
-async function planLesson({
-  analytics,
-  lessonId,
-  wait = "soon",
-  workflowRunId,
-}: SpecInput): Promise<PlanResult> {
-  const inputs = await loadLessonSpecInputs(lessonId);
-
-  if (!inputs) {
-    return { status: "missing" };
-  }
-
-  const context = toContentAnalytics({ analytics, scope: inputs.scope, workflowRunId });
-
-  const { data, provenance } = await generateLessonSpec({
-    ...inputs.prompt,
-    analytics: context,
-    ...getLessonSpecModels(inputs.scope),
-    serviceTier: chooseServiceTier({ wait }),
-  });
-
-  return {
-    analytics: context,
-    homeChapterId: inputs.homeChapterId,
-    lessonId,
-    pictures: listPlannedPictures({ specs: data.lessons }),
-    provenance,
-    scope: inputs.scope,
-    specs: data.lessons,
-    status: "planned",
-    workflowRunId,
-  };
 }
 
 async function writeLessonPlan(input: SpecInput): Promise<PlanResult> {

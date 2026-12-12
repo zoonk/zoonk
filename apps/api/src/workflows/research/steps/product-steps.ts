@@ -1,6 +1,4 @@
-import { type ServiceTier, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { findProductPages } from "@zoonk/ai/tasks/research/find-product-pages";
-import { type ProductHints } from "@zoonk/ai/tasks/research/source-research-plan";
+import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { scheduleFreshnessChecks } from "@zoonk/core/library/exams/freshness-checks";
 import {
   type ProductHints as LookupHints,
@@ -28,11 +26,11 @@ import {
   type ProductResearch,
   saveProductResearch,
 } from "@zoonk/core/library/products/save-product-research";
+import { searchProductPages } from "@zoonk/core/library/products/search-product-pages";
 import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
 import { refreshWebSource, storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
 
 /** The goal's courses wait on research, so its calls run at the learner's tier by default. */
 const learnerTier = chooseServiceTier({ wait: "learner" });
@@ -162,30 +160,9 @@ export async function findProductByIdStep(productId: string): Promise<KnownProdu
   return toKnownProduct({ found: await findProductById({ now, productId }), now });
 }
 
-export async function findProductPagesStep({
-  analytics,
-  hints,
-  knownWebsite,
-  officialDomains,
-  serviceTier = learnerTier,
-}: {
-  analytics: ResearchAnalytics;
-  hints: ProductHints;
-  knownWebsite?: string;
-  officialDomains: string[];
-  serviceTier?: ServiceTier;
-}) {
+export async function findProductPagesStep(input: Parameters<typeof searchProductPages>[0]) {
   "use step";
-
-  const { data } = await findProductPages({
-    analytics,
-    hints,
-    knownWebsite,
-    officialDomains,
-    serviceTier,
-  });
-
-  return data;
+  return searchProductPages(input);
 }
 
 export async function inspectProductSitesStep(pages: {
