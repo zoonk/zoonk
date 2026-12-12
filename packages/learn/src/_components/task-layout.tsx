@@ -16,7 +16,10 @@ export const TASK_COLUMN_CLASS =
 export const TASK_GUTTER_CLASS = "[--page-gutter:16px] lg:[--page-gutter:var(--spacing-frame)]";
 
 /** The bar's row on the task's column: the gutter at its sides and over and under its buttons. */
-const TASK_BAR_ROW_CLASS = cn("max-w-column mx-auto w-full lg:max-w-none", TASK_GUTTER_CLASS);
+const TASK_BAR_ROW_CLASS = cn(
+  "max-w-column mx-auto w-full lg:max-w-none lg:@max-[18rem]/bottom-bar:p-[16px] lg:@max-[18rem]/bottom-bar:pb-[max(16px,var(--page-safe-bottom))]",
+  TASK_GUTTER_CLASS,
+);
 
 export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
   return (

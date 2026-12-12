@@ -1,8 +1,8 @@
 "use client";
 
 import { type AppRoute, Link, usePathname } from "@/i18n/navigation";
-import { PageTabs } from "@zoonk/learn/_components/page-tabs";
-import { TAB_CLASS } from "@zoonk/ui/components/tab-class";
+import { TAB_CLASS, TAB_LIST_CLASS } from "@zoonk/ui/components/tab-class";
+import { cn } from "@zoonk/ui/lib/utils";
 
 export type SectionNavItem<Href extends string> = {
   label: string;
@@ -23,26 +23,24 @@ export function SectionNav<Href extends string>({
   const current = hubCurrent && pathname === hubCurrent.hub ? hubCurrent.url : pathname;
 
   return (
-    <PageTabs
-      className="sm:*:data-[slot=horizontal-scroll]:[--scroll-inset:--spacing(2.5)]"
-      label={label}
-      data-slot="section-nav"
-    >
-      {items.map((item) => (
-        <li key={item.url}>
-          <Link
-            aria-current={
-              current === item.url || current.startsWith(`${item.url}/`) ? "page" : undefined
-            }
-            className={TAB_CLASS}
-            href={item.url}
-          >
-            {item.label}
-            {item.trail}
-          </Link>
-        </li>
-      ))}
-    </PageTabs>
+    <nav aria-label={label} data-slot="section-nav">
+      <ul className={cn(TAB_LIST_CLASS, "-mx-2.5 flex-wrap")} data-tabs>
+        {items.map((item) => (
+          <li key={item.url}>
+            <Link
+              aria-current={
+                current === item.url || current.startsWith(`${item.url}/`) ? "page" : undefined
+              }
+              className={cn(TAB_CLASS, "h-auto min-h-7.5 wrap-anywhere whitespace-normal")}
+              href={item.url}
+            >
+              {item.label}
+              {item.trail}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

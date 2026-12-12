@@ -960,6 +960,10 @@
       min-width: 0;
       min-height: 44px;
       padding: 8px 2px;
+
+      @variant lg {
+        padding-inline: 16px;
+      }
     }
   }
 }

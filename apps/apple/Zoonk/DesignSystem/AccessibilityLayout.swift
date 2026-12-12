@@ -225,30 +225,37 @@ struct StackingLabelStyle: LabelStyle {
 /// The system's label stays one view at every size, so its title grows with Dynamic Type instead of
 /// being replaced when content stacks: only the icon moves, out of the label to beside or above it.
 private struct StackingLabel: View {
+  @Environment(\.controlSize) private var controlSize
   @Environment(\.stacksContent) private var stacksContent
   @Environment(\.labelIconStacks) private var iconStacks
 
   let configuration: LabelStyleConfiguration
 
-  private var isStacked: Bool { stacksContent && iconStacks }
-
   var body: some View {
-    StackingLabelLayout {
-      if isStacked {
-        // The system's label leaves its icon out of VoiceOver.
-        configuration.icon
-          .accessibilityHidden(true)
-      }
-
-      Label {
-        configuration.title
-      } icon: {
-        if !isStacked {
+    if iconStacks {
+      StackingLabelLayout {
+        if stacksContent {
           configuration.icon
+            .accessibilityHidden(true)
         }
+
+        Label {
+          configuration.title
+        } icon: {
+          if !stacksContent {
+            configuration.icon
+          }
+        }
+        .labelStyle(.automatic)
       }
-      // The system's style: this one would draw the label again.
-      .labelStyle(.automatic)
+    } else {
+      HStack(spacing: ZoonkButtonStyle.iconGap(controlSize)) {
+        configuration.icon
+          .fixedSize()
+          .accessibilityHidden(true)
+        configuration.title
+          .fixedSize(horizontal: false, vertical: true)
+      }
     }
   }
 }
