@@ -144,7 +144,7 @@ function sectionFacts({
   found,
   mock,
 }: FactSource & { mock: Mock }): FactEntry[] {
-  const examDates = listExamDates({ documents, extraction, found });
+  const examDates = listExamDates({ extraction, found });
   const dateOf = toDateOf({ extraction, found });
 
   // A one-day exam's day is its own claim, so a notice that never numbers its day keeps the times.
