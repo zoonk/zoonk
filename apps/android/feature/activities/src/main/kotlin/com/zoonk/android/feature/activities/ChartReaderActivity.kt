@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -113,7 +114,7 @@ private fun ChartReaderActivity(props: ActivityProps) {
                     if (numeric != null) props.onAnswerChange(selected.lastOrNull()?.let { measureSpan(fields, it) }?.let(::numericAnswer))
                 },
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(span.label)
                     Text(
                         formatAmount(pointAt(fields, span.from), locale, fields.yUnit) + " → " +

@@ -46,6 +46,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.parseLocalizedNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import java.util.Locale
 
 /** A typed or numeric answer once checked; the field shows only whether it was right. */
@@ -146,7 +147,7 @@ private fun NumericBox(
                 }
             },
         readOnly = locked,
-        textStyle = MaterialTheme.typography.titleLarge.withTabularFigures(),
+        textStyle = MaterialTheme.zoonkType.lessonText.withTabularFigures(),
         // Material shows a prefix or suffix only once the label floats; a unit stays in view, as on main.
         leadingIcon =
             unit
@@ -206,7 +207,7 @@ fun TypedAnswerField(
         maxLength = MAX_TYPED_ANSWER,
         modifier = modifier.fillMaxWidth().semantics { contentDescription = yourAnswer },
         readOnly = locked,
-        textStyle = MaterialTheme.typography.titleLarge,
+        textStyle = MaterialTheme.zoonkType.lessonText,
         trailingIcon = mark?.let { { MarkIcon(it) } },
         keyboardOptions =
             KeyboardOptions(
