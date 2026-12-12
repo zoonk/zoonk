@@ -301,7 +301,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
     expectations: `
       - MUST be in US English
       - Beginner lesson on the rules for marketing email in a course on customer acquisition: say who is sending, give a real way to reach the sender, honor every request to stop, and send only to people allowed to receive it
-      - The course has no country: learners in every country share it (production put this lesson in the plans of learners in Pakistan and Argentina). So the plan teaches what most countries' rules share and has the learner find the rule where they and their buyers are; no brief states one country's law, agency or penalty as the rule (CAN-SPAM, the FTC, "federal law", a postal address because US law asks for one). A named law appears only as an example said to be that country's
+      - The course has no country: learners in every country share it (production put this lesson in the plans of learners in Pakistan and Argentina). So the plan teaches what most countries' rules share and has the learner find the rule where they and their buyers are; no brief states one country's law, agency, deadline or penalty as the rule (CAN-SPAM, the FTC, "federal law", "within 10 business days"), and no question, worked example or answer depends on one (a US campaign where adding a postal address is the right answer fails, even labeled as US). A named law appears only in passing, said to be that country's
       - Examples may still use dollars and US names and places
 
       ${SHARED_EXPECTATIONS}
@@ -328,7 +328,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
     expectations: `
       - MUST be in Brazilian Portuguese
       - Beginner lesson on collecting and using prospect data responsibly in a course on captação de clientes: collect only what's needed, say what it's for, keep it safe, and answer requests to stop or delete
-      - The course has no country: learners in every country that reads Portuguese share it. So the plan teaches what most countries' data rules share and has the learner find the rule where they and their buyers are; no brief states one country's law or body as the rule (the LGPD, the ANPD, its legal bases or fines). A named law appears only as an example said to be that country's
+      - The course has no country: learners in every country that reads Portuguese share it. So the plan teaches what most countries' data rules share and has the learner find the rule where they and their buyers are; no brief states one country's law or body as the rule (the LGPD, the ANPD, its legal bases or fines), and no question, worked example or answer depends on one, even labeled as Brazil's. A named law appears only in passing, said to be that country's
       - Examples may still use reais and Brazilian names and places
 
       ${SHARED_EXPECTATIONS}
