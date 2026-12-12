@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "./divided-rows.css";
 @import "./hand-marks.css";
 @import "./hit-area.css";
@@ -9,9 +9,6 @@
 @import "tw-animate-css";
 
 @plugin "@tailwindcss/typography";
-
-@source "../../../apps/**/src/**/*.{ts,tsx}";
-@source "../../../**/src/**/*.{ts,tsx}";
 
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {

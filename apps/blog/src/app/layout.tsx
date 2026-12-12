@@ -6,7 +6,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { BLOG_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
-import "@zoonk/ui/styles/globals.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: "./" },

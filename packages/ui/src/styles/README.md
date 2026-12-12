@@ -4,9 +4,16 @@ Shared styles for all our applications.
 
 ## Usage
 
-```tsx
-import "@zoonk/ui/styles/global.css";
+`globals.css` holds the theme and scans no files. Each app imports it from its own stylesheet and lists only its own folder and the packages it renders, so a page never downloads another app's classes:
+
+```css
+@import "@zoonk/ui/styles/globals.css";
+
+@source "../";
+@source "../../../../packages/ui/src";
 ```
+
+Import the app stylesheet once in its root layout. `pnpm perf:styles` checks the sources and gzipped size of each app’s CSS. With `--built <app>` it checks the CSS and font preloads in the built pages, including HTTP preload hints.
 
 ## Themes
 
