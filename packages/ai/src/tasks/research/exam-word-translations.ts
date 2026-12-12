@@ -25,10 +25,11 @@ function listNumbers(text: string): string[] {
 }
 
 /**
- * A number up to ten is one a line may spell as a word ("двумя экспертами") and a translation write
- * as a digit, as Japanese and Korean count ("2人の採点者"), so only a larger one counts as added.
+ * A whole number up to ten that a line may spell as a word ("двумя экспертами") and a translation
+ * write as a digit, as Japanese and Korean count ("2人の採点者"). Never part of a decimal or a
+ * larger number, so "27.5" for a line's "27" still adds a number.
  */
-const MAX_COUNTED_WORD = 10;
+const COUNTED_WORD = /(?<![\d.,])(?:10|[1-9])(?![\d]|[.,]\d)/gu;
 
 /** What a translation lost of a line's numbers, and what it added: each must be empty. */
 function compareNumbers({ line, translation }: { line: string; translation: string }) {
@@ -45,7 +46,15 @@ function compareNumbers({ line, translation }: { line: string; translation: stri
     return false;
   });
 
-  return { added: added.filter((number) => Number(number) > MAX_COUNTED_WORD), lost };
+  for (const counted of translation.match(COUNTED_WORD) ?? []) {
+    const index = added.indexOf(counted);
+
+    if (index !== -1) {
+      added.splice(index, 1);
+    }
+  }
+
+  return { added, lost };
 }
 
 /** Writing systems as `Intl.Locale` names them, spelled as the Unicode scripts in them. */
@@ -67,10 +76,10 @@ function listScripts(language: string | null): string[] {
 }
 
 /**
- * Letters of another alphabet that stand alone name a quantity, as formulas do in every language
- * («А/В», Fл, Ф), and so does a pair of Greek letters (ΔΦ/Δt, 4πε₀): only a longer run is a word.
+ * Formulas name quantities with Greek and Cyrillic letters in every language: a lone one («А/В», Fл,
+ * Ф, ν) or a pair of Greek letters (ΔΦ/Δt, 4πε₀) is a symbol, and a longer run is a word.
  */
-const SYMBOL = /^(?:\p{L}|\p{Script=Greek}{2})$/u;
+const SYMBOL = /^(?:[\p{Script=Greek}\p{Script=Cyrillic}]|\p{Script=Greek}{2})$/u;
 
 function readsInScripts({ scripts, text }: { scripts: readonly string[]; text: string }): boolean {
   const scriptClass = ["Latn", "Zyyy", "Zinh", ...scripts]
@@ -155,10 +164,10 @@ const ITEM_NUMBER = /^\d+(?:\.\d+)*[.)]?\s+/u;
 
 /** A topic's syllabus number ("3.2.3 ") is how a learner finds it in the codifier, so it stays. */
 function keepItemNumber({ line, translation }: { line: ExamWordLine; translation: string }) {
-  const [itemNumber] = line.kind === "topic" ? (ITEM_NUMBER.exec(line.text) ?? []) : [];
+  const itemNumber = line.kind === "topic" ? ITEM_NUMBER.exec(line.text)?.[0].trim() : undefined;
 
-  return itemNumber && translation && !ITEM_NUMBER.test(translation)
-    ? `${itemNumber.trim()} ${translation}`
+  return itemNumber && translation && !translation.includes(itemNumber)
+    ? `${itemNumber} ${translation}`
     : translation;
 }
 

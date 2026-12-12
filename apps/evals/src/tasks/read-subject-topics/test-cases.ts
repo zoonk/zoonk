@@ -176,11 +176,12 @@ export const TEST_CASES: TopicsCase[] = [
   },
   {
     expected: {
-      // The codifier's formulas come out of the PDF as scattered letters and numbers.
-      absent: ["q q q q", "отн отн", "абс c n", " ... , ..."],
+      // The codifier's formulas come out of the PDF as scattered letters, numbers and a symbol
+      // font's private glyphs. The scorer reads й as и.
+      absent: ["q q q q", "отн отн", "абс c n", " ... , ...", "\uF075", "= li"],
       minTopics: 40,
       present: [
-        "взаимодействие зарядов",
+        "взаимодеиствие зарядов",
         "закон ома для участка цепи",
         "правило ленца",
         "дисперсия света",

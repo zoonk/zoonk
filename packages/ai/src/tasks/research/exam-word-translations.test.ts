@@ -53,6 +53,24 @@ describe(readExamWordTranslations, () => {
     });
   });
 
+  it("leaves a topic's number alone when its wording already has it", () => {
+    const { words } = readExamWordTranslations({
+      language: "en",
+      lines: [
+        { kind: "topic", text: "3.2.3 Закон Ома" },
+        { kind: "topic", text: "1917 год в России" },
+      ],
+      output: {
+        translations: [
+          { id: 1, text: "3.2.3Ohm's law" },
+          { id: 2, text: "Russia in 1917" },
+        ],
+      },
+    });
+
+    expect(Object.values(words)).toStrictEqual(["3.2.3Ohm's law", "Russia in 1917"]);
+  });
+
   it("names a line left out, written twice or left empty, and an entry for no line", () => {
     const { problems } = read([
       { id: 1, text: "Algebra" },
@@ -180,11 +198,13 @@ describe(findExamWordingProblems, () => {
       },
       { kind: "subject", text: "Φυσική", translation: "Φυσική" },
       { kind: "cutoffCaption", text: "МР ЕГЭ ПК ФИ", translation: "МР EGE ПК ФИ" },
+      { kind: "topic", text: "1.1 Сила", translation: "1.1 力" },
     ];
 
     expect(findExamWordingProblems({ language: "en", lines: physics })).toStrictEqual([
       "Line 3 isn't in the learner's language",
       "Line 4 isn't in the learner's language",
+      "Line 5 isn't in the learner's language",
     ]);
   });
 
@@ -200,10 +220,16 @@ describe(findExamWordingProblems, () => {
         text: "Минимальный балл устанавливается Рособрнадзором.",
         translation: "最低点は36点で、ロソブルナドゾルが定める。",
       },
+      {
+        kind: "rule",
+        text: "Минимальный балл: 27 из 100.",
+        translation: "最低点は100点中27.5点。",
+      },
     ];
 
     expect(findExamWordingProblems({ language: "ja", lines: rules })).toStrictEqual([
       "Line 2 adds a number",
+      "Line 3 adds a number",
     ]);
   });
 

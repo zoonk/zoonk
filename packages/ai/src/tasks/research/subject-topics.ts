@@ -15,6 +15,54 @@ type ReadSubject = BlueprintExtraction["subjects"][number];
 export type TopicSubject = Pick<ReadSubject, "choiceGroup" | "group" | "name"> &
   Partial<Pick<ReadSubject, "onlyFor" | "passages">>;
 
+const ITEM_NUMBER = /^\d+(?:\.\d+)*[.)]?\s+/u;
+
+const CLAUSE_END = /[:.]\s/gu;
+
+/**
+ * Where a formula starts: an "=" (or a symbol font's, which a PDF's text puts in the private use
+ * area), or single digits its scattered fractions leave in a row ("1 2 1 2").
+ */
+const FORMULA_START = /[=\uF03D]|(?<![\p{L}\p{N}.])\d(?:[\s,]+\d(?![\p{L}\p{N}.])){2}/u;
+
+const PRIVATE_GLYPH = /[\uE000-\uF8FF]/gu;
+
+/**
+ * A topic never holds a formula, which a PDF's text scatters into letters and a symbol font's
+ * private glyphs no learner can read ("E мех = E кин + E потенц"), so a topic that still gives one
+ * ends at the clause the formula starts, and loses the glyphs. The documents' words stay in order,
+ * so the topic is still found in them word for word.
+ */
+function toReadableTopic(topic: string): string {
+  const sign = topic.search(FORMULA_START);
+  const start = ITEM_NUMBER.exec(topic)?.[0].length ?? 0;
+
+  const cut =
+    sign === -1
+      ? undefined
+      : [...topic.slice(0, sign).matchAll(CLAUSE_END)]
+          .map((end) => end.index)
+          .findLast((index) => index > start);
+
+  return topic
+    .slice(0, cut)
+    .replaceAll(PRIVATE_GLYPH, "")
+    .replaceAll(/\s+/gu, " ")
+    .replace(/[\s,;:]+$/u, "")
+    .trim();
+}
+
+export function toReadableTopics(read: SubjectTopics): SubjectTopics {
+  return {
+    ...read,
+    topicHeadings: read.topicHeadings.map((heading) => ({
+      ...heading,
+      firstTopic: toReadableTopic(heading.firstTopic),
+    })),
+    topics: read.topics.map((topic) => toReadableTopic(topic)),
+  };
+}
+
 /** A subject's topics are read on their own, so only their read is told about them. */
 export function isTopicsCorrection(
   correction: ReadingCorrection,
