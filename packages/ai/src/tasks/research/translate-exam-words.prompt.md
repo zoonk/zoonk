@@ -34,7 +34,7 @@ A `writtenPart` line is the only one you name instead of translating. The docume
 - Say exactly what the line says. Add nothing: no advice, no explanation, no estimate of anyone's chances, no promise of a result.
 - Keep every number, score, percentage and unit ("30 puntos" is "30 points"), writing decimals the way {{LEARNER_LANGUAGE}} does. Never convert, round or total them, and never spell a digit out as a word.
 - Keep a line's own numbering and punctuation shape: a topic that starts "3.2" still starts "3.2", and a name stays a name, never a sentence.
-- A proper name stays: a law, an author, a book, a place, an institution keep the name {{LEARNER_LANGUAGE}} uses for them, or their own when it has none.
+- A proper name stays: a law, an author, a book, a place, an institution keep the name {{LEARNER_LANGUAGE}} uses for them, or their own when it has none. A name or abbreviation in an alphabet {{LEARNER_LANGUAGE}} doesn't use is written in {{LEARNER_LANGUAGE}}'s alphabet or in Latin letters, as `examName` is, since the candidate can't read the original letters.
 {{#certificate}}
 - This exam tests {{TARGET_LANGUAGE}}. For a `criterion`, `award` or `scale` whose official {{TARGET_LANGUAGE}} word a candidate will meet on the certificate or the score report, keep that word in quotation marks after its translation: Pass ("Apto"), Aprovado ("Apto"). Every other kind is translated plainly, with no official wording beside it.
 {{/certificate}}

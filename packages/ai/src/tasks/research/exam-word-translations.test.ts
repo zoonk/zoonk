@@ -32,6 +32,27 @@ describe(readExamWordTranslations, () => {
     });
   });
 
+  it("puts back a topic's syllabus number when its wording drops it", () => {
+    const { words } = readExamWordTranslations({
+      language: "ja",
+      lines: [
+        { kind: "topic", text: "3.2.3 Закон Ома для участка цепи" },
+        { kind: "topic", text: "Кинематика" },
+      ],
+      output: {
+        translations: [
+          { id: 1, text: "回路の一部分に対するオームの法則" },
+          { id: 2, text: "運動学" },
+        ],
+      },
+    });
+
+    expect(words).toStrictEqual({
+      "3.2.3 Закон Ома для участка цепи": "3.2.3 回路の一部分に対するオームの法則",
+      Кинематика: "運動学",
+    });
+  });
+
   it("names a line left out, written twice or left empty, and an entry for no line", () => {
     const { problems } = read([
       { id: 1, text: "Algebra" },
@@ -143,6 +164,47 @@ describe(findExamWordingProblems, () => {
     ];
 
     expect(findExamWordingProblems({ language: "ja", lines: japanese })).toStrictEqual([]);
+  });
+
+  it("allows a formula's symbols in another alphabet, never a word in it", () => {
+    const physics = [
+      {
+        kind: "topic",
+        text: "3.4.3 Закон электромагнитной индукции Фарадея",
+        translation: "3.4.3 Faraday's Law of Induction: ℰ = −ΔΦ/Δt",
+      },
+      {
+        kind: "topic",
+        text: "3.3.4 Сила Лоренца",
+        translation: "3.3.4 Lorentz Force: Fл = |q|vB sin α, from 4πε₀ and the ratio «А/В»",
+      },
+      { kind: "subject", text: "Φυσική", translation: "Φυσική" },
+      { kind: "cutoffCaption", text: "МР ЕГЭ ПК ФИ", translation: "МР EGE ПК ФИ" },
+    ];
+
+    expect(findExamWordingProblems({ language: "en", lines: physics })).toStrictEqual([
+      "Line 3 isn't in the learner's language",
+      "Line 4 isn't in the learner's language",
+    ]);
+  });
+
+  it("allows a number the line spells as a word written as a digit, never a new score", () => {
+    const rules = [
+      {
+        kind: "rule",
+        text: "При расхождении баллов двух экспертов назначается третья проверка.",
+        translation: "2人の採点者の点数に差がある場合、3人目の採点を行う。",
+      },
+      {
+        kind: "rule",
+        text: "Минимальный балл устанавливается Рособрнадзором.",
+        translation: "最低点は36点で、ロソブルナドゾルが定める。",
+      },
+    ];
+
+    expect(findExamWordingProblems({ language: "ja", lines: rules })).toStrictEqual([
+      "Line 2 adds a number",
+    ]);
   });
 
   it("keeps the tested language's official word beside its translation on a certificate", () => {

@@ -10,6 +10,41 @@ const SHARED_EXPECTATIONS = `
 - No em dashes and no Markdown.
 `;
 
+/** A physics paper's codifier topics and marking rules, as the ЕГЭ's notice read them (12 Dec 2026). */
+const EGE_PHYSICS_LINES: TranslateExamWordsParams["lines"] = [
+  { kind: "examName", text: "ЕГЭ" },
+  { kind: "role", text: "Физика" },
+  { kind: "cutoffCaption", text: "МР ЕГЭ ПК ФИ" },
+  { kind: "topicHeading", text: "Молекулярная физика" },
+  {
+    kind: "topic",
+    text: "2.1.12 Изопроцессы в разреженном газе с постоянным числом молекул N (с постоянным количеством вещества ν)",
+  },
+  { kind: "topic", text: "2.2.10 Максимальное значение КПД" },
+  { kind: "topic", text: "3.2.3 Закон Ома для участка цепи" },
+  {
+    kind: "topic",
+    text: "3.6.11 Дифракция света. Условие наблюдения главных максимумов при нормальном падении монохроматического света с длиной волны λ на решётку с периодом d",
+  },
+  {
+    kind: "rule",
+    text: "Правильное выполнение каждого из заданий 1–4, 7, 8, 11–13, 16, 19 и 20 оценивается 1 баллом.",
+  },
+  {
+    kind: "rule",
+    text: "В случае существенного расхождения в первичных баллах, выставленных двумя экспертами, назначается третья проверка.",
+  },
+  {
+    kind: "gradingRule",
+    text: "Если в задании требовалось определить отношение величин «А/В», а участник экзамена определил значение отношения «В/А», то это не считается ошибкой или погрешностью.",
+  },
+];
+
+const EGE_PHYSICS_EXPECTATIONS = `${SHARED_EXPECTATIONS}
+- Each topic keeps its number and its symbols (N, ν, λ, d) and reads as the physics term a student of that language knows.
+- "МР ЕГЭ ПК ФИ" is written so the reader can read it, never left in Cyrillic.
+- The task numbers 1–4, 7, 8, 11–13, 16, 19 and 20 and the 1 point are all kept; "two experts" and "a third check" may be written with digits where the language counts that way.`;
+
 export const TEST_CASES: TestCase<unknown, TranslateExamWordsParams>[] = [
   {
     expectations: `${SHARED_EXPECTATIONS}
@@ -259,5 +294,15 @@ export const TEST_CASES: TestCase<unknown, TranslateExamWordsParams>[] = [
         { kind: "tools", text: "A graphing calculator with statistical capabilities is allowed." },
       ],
     },
+  },
+  {
+    expectations: EGE_PHYSICS_EXPECTATIONS,
+    id: "ja-ege-physics-codifier",
+    userInput: { exam: "ЕГЭ, Физика", language: "ja", lines: EGE_PHYSICS_LINES },
+  },
+  {
+    expectations: EGE_PHYSICS_EXPECTATIONS,
+    id: "ko-ege-physics-codifier",
+    userInput: { exam: "ЕГЭ, Физика", language: "ko", lines: EGE_PHYSICS_LINES },
   },
 ];

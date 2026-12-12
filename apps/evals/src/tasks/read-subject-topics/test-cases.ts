@@ -63,6 +63,28 @@ function enemMatrixInput(name: string): SubjectTopicsEvalInput {
   };
 }
 
+/** As the blueprint reading listed them (12 Dec 2026), from the paper's codifier. */
+const EGE_PHYSICS_SUBJECTS = [
+  "Механика",
+  "Молекулярная физика",
+  "Электродинамика",
+  "Квантовая физика",
+].map((name) => ({ choiceGroup: null, group: null, name }));
+
+function egePhysicsInput(name: string): SubjectTopicsEvalInput {
+  return {
+    documents: [
+      {
+        title: "Демонстрационный вариант, спецификация и кодификатор КИМ ЕГЭ 2027 года по физике",
+        url: "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
+      },
+    ],
+    exam: "ЕГЭ, Физика",
+    subject: EGE_PHYSICS_SUBJECTS.findIndex((subject) => subject.name === name),
+    subjects: EGE_PHYSICS_SUBJECTS,
+  };
+}
+
 function materialInput({
   exam,
   subject,
@@ -151,6 +173,23 @@ export const TEST_CASES: TopicsCase[] = [
     language: "pt",
     origin: "production",
     userInput: enemMatrixInput("Ciências Humanas e suas Tecnologias"),
+  },
+  {
+    expected: {
+      // The codifier's formulas come out of the PDF as scattered letters and numbers.
+      absent: ["q q q q", "отн отн", "абс c n", " ... , ..."],
+      minTopics: 40,
+      present: [
+        "взаимодействие зарядов",
+        "закон ома для участка цепи",
+        "правило ленца",
+        "дисперсия света",
+      ],
+    },
+    id: "ru-ege-physics-codifier-formulas",
+    language: "ru",
+    origin: "production",
+    userInput: egePhysicsInput("Электродинамика"),
   },
   {
     expected: {
