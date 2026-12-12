@@ -77,8 +77,11 @@ import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
-import com.zoonk.android.feature.tutor.TutorAskButton
+import com.zoonk.android.feature.tutor.TutorAccess
+import com.zoonk.android.feature.tutor.TutorConversation
+import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorSuggestion
+import com.zoonk.android.feature.tutor.rememberTutorAccess
 import com.zoonk.android.feature.tutor.tutorIdentity
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -214,7 +217,7 @@ internal fun PlayingLesson(
                 analytics = app.analytics,
                 saved = createSavedStateHandle(),
                 hosted = endSlot != null,
-                runStarting = { id -> runCatching { UUID.fromString(id) }.getOrNull()?.let(app.savedLessons::runStarting) ?: { it } },
+                runStarting = { id -> id.toUuidOrNull()?.let(app.savedLessons::runStarting) ?: { it } },
                 profile = app.learningProfile,
                 readingScripts = app.readingScripts,
                 takes = app.spokenTakes,
@@ -231,25 +234,11 @@ internal fun PlayingLesson(
 
     val suggestions = remember(load.lesson) { load.lesson.tutorSuggestions.map { TutorSuggestion(it.label, it.id.value) } }
     val identity = tutorIdentity(summary.value)
-    val guest = (session as? SessionState.SignedIn)?.isGuest == true
+    val canAsk = rememberTutorAccess(app) == TutorAccess.Ask
     val asksWhy = load.lesson.goalConnection != null
     val tutor =
-        remember(identity, suggestions, guest, asksWhy) {
-            LessonTutor(identity, suggestions, canAsk = !guest) { context, open, offer, nudged, onOfferTaken, onOpenChange ->
-                TutorAskButton(
-                    context.scope,
-                    app,
-                    navigator,
-                    open,
-                    onOpenChange,
-                    suggestions,
-                    offer,
-                    onOfferTaken,
-                    quote = context.quote,
-                    nudged = nudged,
-                    asksWhy = asksWhy,
-                )
-            }
+        remember(app, navigator, identity, suggestions, canAsk, asksWhy) {
+            lessonTutor(app, navigator, identity, suggestions, canAsk, asksWhy)
         }
 
     LaunchedEffect(load.lesson, signedIn) {
@@ -317,6 +306,28 @@ internal fun PlayingLesson(
             soundsEnabled = profile.value?.soundsEnabled,
         )
     }
+}
+
+internal fun lessonTutor(
+    app: AppContainer,
+    navigator: AppNavigator,
+    identity: TutorIdentity,
+    suggestions: List<TutorSuggestion>,
+    canAsk: Boolean,
+    asksWhy: Boolean,
+) = LessonTutor(identity, suggestions, canAsk) { context, offer, taken, dismiss ->
+    TutorConversation(
+        context.scope,
+        app,
+        navigator,
+        identity,
+        suggestions,
+        offer,
+        taken,
+        quote = context.quote,
+        asksWhy = asksWhy,
+        onDismiss = dismiss,
+    )
 }
 
 /**

@@ -17,7 +17,6 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -34,13 +33,11 @@ import com.zoonk.android.feature.player.language.step
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepKind
-import com.zoonk.android.feature.tutor.TutorAvatar
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.LocalPrivatePictures
-import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
@@ -233,7 +230,7 @@ class MatchStepScreenshots {
                 """{"beltColor":"white","energy":null,"glasses":"round","kind":"zu","name":null,"studiedToday":false}""",
             )
         val identity = TutorIdentity("Zu", buddy.look())
-        LessonTutor(identity) { _, _, _, _, _, _ -> OutlinedIconButton(onClick = {}) { TutorAvatar(identity, 24.dp) } }
+        LessonTutor(identity) { _, _, _, _ -> }
     }
 
     private fun left(id: String) = exchanges.first { it.first == id }.second.first

@@ -56,7 +56,6 @@ import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.IdeasAskButton
-import com.zoonk.android.feature.practice.IdeasPage
 import com.zoonk.android.feature.practice.PAGE_PADDING
 import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.RunFrame
@@ -64,9 +63,11 @@ import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
+import com.zoonk.android.feature.practice.ideasHelp
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
+import com.zoonk.android.feature.questions.DrillIdeas
 import com.zoonk.android.feature.questions.DrillLessonLink
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
@@ -208,6 +209,7 @@ internal fun MistakeLessonQuestion(
             ask = ask,
         )
     RunFrame(
+        help = ideasHelp(state.run, task.drill, app, navigator),
         title = stringResource(R.string.mistakes_practice_title),
         question = null,
         place = state.run.index,
@@ -275,7 +277,7 @@ internal fun MistakeLessonQuestion(
             LocalOptionKeys provides true,
         ) {
             if (ideas) {
-                IdeasPage(task.drill, state.read.tasks.count { it.mistakeId == task.mistakeId }, asks = true, part, app, navigator)
+                if (part.showsScreen) DrillIdeas(task.drill, state.read.tasks.count { it.mistakeId == task.mistakeId })
                 return@CompositionLocalProvider
             }
             FillingColumn(
