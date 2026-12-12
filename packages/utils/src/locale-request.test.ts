@@ -60,4 +60,8 @@ describe(getLocaleFromRequest, () => {
       }),
     ).toBe("fr");
   });
+
+  it("reads a browser's language when its header also accepts any other", () => {
+    expect(getLocaleFromRequest({ acceptLanguage: "pt-BR, *;q=0.1" })).toBe("pt");
+  });
 });
