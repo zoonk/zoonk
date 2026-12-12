@@ -9,6 +9,7 @@ For each fact in `FACTS`, answer `supported: true` only when its passage, read o
 - A count says what it counts: a passage that counts sets, texts or parts ("four matching sets") supports a number of questions only when it also says how many questions each one has ("four parts, with 10 questions in each part" supports 40 questions).
 - A choice's count ("Each candidate takes 2 of the options of …") is how many of the options' places each candidate's exam holds, whoever picks them: the candidate, or the course or school they apply to. An option the passage says takes up several of those places by itself doesn't contradict the count.
 - A fact that contradicts the passage is not supported.
+- A number the passage gives as approximate, as a base or as one that may vary supports a fact that states that number: the fact records the figure the exam gives, not a promise it never changes ("Section 2: about 40 questions in roughly 45 minutes; the number of questions can vary" supports "Section 2 has 40 questions" and "Section 2 lasts 45 minutes").
 - Wording, language and format may differ: "22/11/2026" supports "2026-11-22", and a translated label is fine.
 - An empty passage supports nothing.
 

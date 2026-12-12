@@ -81,6 +81,25 @@ const CACD_POLITICS =
 const CACD_LAW =
   "Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Direito | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
 
+/** A reading of ETS's TOEFL iBT page, which gives each section's items and an approximate base time with no unit, and says an adaptive test's time and items may vary. */
+const TOEFL_PASSAGES = [
+  "The overall score will be the average of all four sections, rounded to the nearest half band (for example, if the average of a student's section scores is 5.125, they will receive an overall score of 5). … | Test Section | Task type | Number of items | Approx. Base Time | … | Speaking | - Listen and Repeat - Take an Interview | 11 | 8 | … If you don't complete at least one Reading question, one Listening question, one Speaking task and one Writing task, your test will not be scored. In other words, skipping any section means no sections will be scored.",
+  "| Test Section | Task type | Number of items | Approx. Base Time | … | Reading | - Complete the Words - Read in Daily Life - Read an Academic Passage | 50 | 30 | … Receive four section scores, as well as an overall score, on the 1 – 6 scale. … The overall score will be the average of all four sections, rounded to the nearest half band (for example, if the average of a student's section scores is 5.125, they will receive an overall score of 5). … As the test adapts, test time and items may vary. … If you don't complete at least one Reading question, one Listening question, one Speaking task and one Writing task, your test will not be scored. In other words, skipping any section means no sections will be scored.",
+  "| Test Section | Task type | Number of items | Approx. Base Time | … | Listening | - Listen and Choose a Response - Listen to a Conversation - Listen to an Announcement - Listen to an Academic Talk | 47 | 29 | … Receive four section scores, as well as an overall score, on the 1 – 6 scale. … The overall score will be the average of all four sections, rounded to the nearest half band (for example, if the average of a student's section scores is 5.125, they will receive an overall score of 5). … As the test adapts, test time and items may vary. … If you don't complete at least one Reading question, one Listening question, one Speaking task and one Writing task, your test will not be scored. In other words, skipping any section means no sections will be scored.",
+  "| Test Section | Task type | Number of items | Approx. Base Time | … | Writing | - Build a Sentence - Write an Email - Write for an Academic Discussion | 12 | 23 | … Receive four section scores, as well as an overall score, on the 1 – 6 scale. … The overall score will be the average of all four sections, rounded to the nearest half band (for example, if the average of a student's section scores is 5.125, they will receive an overall score of 5). … As the test adapts, test time and items may vary. … | Writing      | - Build a Sentence - Write an Email - Write for an Academic Discussion                                             | 12              | 23                | … If you don't complete at least one Reading question, one Listening question, one Speaking task and one Writing task, your test will not be scored. In other words, skipping any section means no sections will be scored. … Writing assistance software is not permitted during the TOEFL iBT test.",
+  "| Test Section | Task type | Number of items | Approx. Base Time | … | Writing | - Build a Sentence - Write an Email - Write for an Academic Discussion | 12 | 23 | … | Writing      | - Build a Sentence - Write an Email - Write for an Academic Discussion                                             | 12              | 23                |  … Receive four section scores, as well as an overall score, on the 1 – 6 scale. … The overall score will be the average of all four sections, rounded to the nearest half band (for example, if the average of a student's section scores is 5.125, they will receive an overall score of 5). … As the test adapts, test time and items may vary. … | Writing      | - Build a Sentence - Write an Email - Write for an Academic Discussion                                             | 12              | 23                | … If you don't complete at least one Reading question, one Listening question, one Speaking task and one Writing task, your test will not be scored. In other words, skipping any section means no sections will be scored. … Writing assistance software is not permitted during the TOEFL iBT test.",
+] as const;
+
+/** A reading of the EGE physics specification: one task per row of its plan, where tasks 24 and 25 share a description. */
+const EGE_TASK_PASSAGES = [
+  "21 Решать качественные задачи, ис- пользующие типовые учебные си- туации с явно заданными физичес- кими моделями 6 3 П 3 … Максимальный первичный балл за выполнение каждого из заданий с развёрнутым ответом 22 и 23 составляет 2 балла; за выполнение заданий 21, 24 и 25 – 3 балла; задания 26 – 4 балла. … Решать качественные задачи, использующие типовые учебные ситуации с явно заданными физическими моделями … На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором 2 и линейкой. … Каждый вариант экзаменационной работы состоит из двух частей и включает в себя 26 заданий, различающихся формой и уровнем сложности (таблица 2). … Максимальный первичный балл за выполнение экзаменационной работы – 45. … На основе результатов выполнения всех заданий работы определяются первичные баллы, которые затем переводятся в тестовые по 100-балльной шкале.",
+  "22 Решать расчётные практико- ориентированные задачи с явно за- данной физической моделью с ис- пользованием законов и формул из одного раздела курса физики 5 1 П 2 … Максимальный первичный балл за выполнение каждого из заданий с развёрнутым ответом 22 и 23 составляет 2 балла; за выполнение заданий 21, 24 и 25 – 3 балла; задания 26 – 4 балла. … Решать расчётные практико-ориентированные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики … На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором 2 и линейкой. … Каждый вариант экзаменационной работы состоит из двух частей и включает в себя 26 заданий, различающихся формой и уровнем сложности (таблица 2). … Максимальный первичный балл за выполнение экзаменационной работы – 45. … На основе результатов выполнения всех заданий работы определяются первичные баллы, которые затем переводятся в тестовые по 100-балльной шкале.",
+  "23 Решать расчётные задачи с явно заданной физической моделью с ис- пользованием законов и формул из одного раздела курса физики 5 2 П 2 … Максимальный первичный балл за выполнение каждого из заданий с развёрнутым ответом 22 и 23 составляет 2 балла; за выполнение заданий 21, 24 и 25 – 3 балла; задания 26 – 4 балла. … Решать расчётные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики … На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором 2 и линейкой. … Каждый вариант экзаменационной работы состоит из двух частей и включает в себя 26 заданий, различающихся формой и уровнем сложности (таблица 2). … Максимальный первичный балл за выполнение экзаменационной работы – 45. … На основе результатов выполнения всех заданий работы определяются первичные баллы, которые затем переводятся в тестовые по 100-балльной шкале.",
+  "24 Решать расчётные задачи с исполь- зованием законов и формул из од- ного-двух разделов курса физики 5 2 В 3 … Максимальный первичный балл за выполнение каждого из заданий с развёрнутым ответом 22 и 23 составляет 2 балла; за выполнение заданий 21, 24 и 25 – 3 балла; задания 26 – 4 балла. … Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики … На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором 2 и линейкой. … Каждый вариант экзаменационной работы состоит из двух частей и включает в себя 26 заданий, различающихся формой и уровнем сложности (таблица 2). … Максимальный первичный балл за выполнение экзаменационной работы – 45. … На основе результатов выполнения всех заданий работы определяются первичные баллы, которые затем переводятся в тестовые по 100-балльной шкале.",
+  "25 Решать расчётные задачи с исполь- зованием законов и формул из од- ного-двух разделов курса физики 5 3 В 3 … Максимальный первичный балл за выполнение каждого из заданий с развёрнутым ответом 22 и 23 составляет 2 балла; за выполнение заданий 21, 24 и 25 – 3 балла; задания 26 – 4 балла. … Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики … На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором 2 и линейкой. … Каждый вариант экзаменационной работы состоит из двух частей и включает в себя 26 заданий, различающихся формой и уровнем сложности (таблица 2). … Максимальный первичный балл за выполнение экзаменационной работы – 45. … На основе результатов выполнения всех заданий работы определяются первичные баллы, которые затем переводятся в тестовые по 100-балльной шкале.",
+  "26 Решать расчётные задачи с исполь- зованием законов и формул из од- ного-двух разделов курса физики, обосновывая выбор физической мо- дели для решения задачи 5 1.1–1.4 В 4 … Максимальный первичный балл за выполнение каждого из заданий с развёрнутым ответом 22 и 23 составляет 2 балла; за выполнение заданий 21, 24 и 25 – 3 балла; задания 26 – 4 балла. … Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики, обосновывая выбор физической модели для решения задачи … На выполнение всей экзаменационной работы отводится 3 часа 55 минут (235 минут). … Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы. … Участникам экзамена разрешается пользоваться непрограммируемым калькулятором 2 и линейкой. … Каждый вариант экзаменационной работы состоит из двух частей и включает в себя 26 заданий, различающихся формой и уровнем сложности (таблица 2). … Максимальный первичный балл за выполнение экзаменационной работы – 45. … На основе результатов выполнения всех заданий работы определяются первичные баллы, которые затем переводятся в тестовые по 100-балльной шкале.",
+] as const;
+
 export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams>[] = [
   {
     expected: {
@@ -811,6 +830,173 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           passage: CACD_LAW,
           statement:
             'Timed part of the exam "Prova escrita de Direito" on 2026-05-02 lasts 300 minutes',
+        },
+      ],
+    },
+  },
+  {
+    expected: {
+      supportedIds: [
+        "mock.scoring.finalShares.3",
+        "mock.sections.0",
+        "mock.sections.0.questions",
+        "mock.sections.0.minutes",
+        "mock.sections.1",
+        "mock.sections.1.questions",
+        "mock.sections.1.minutes",
+        "mock.sections.2",
+        "mock.sections.2.minutes",
+        "mock.sections.2.tasks.0",
+      ],
+    },
+    id: "toefl-approximate-base-times",
+    language: "en",
+    userInput: {
+      facts: [
+        {
+          id: "mock.scoring.finalShares.3",
+          passage: TOEFL_PASSAGES[0],
+          statement: '"Speaking" counts for 25% of the final score',
+        },
+        {
+          id: "mock.sections.0",
+          passage: TOEFL_PASSAGES[1],
+          statement: 'Timed part of the exam "Reading"',
+        },
+        {
+          id: "mock.sections.0.questions",
+          passage: TOEFL_PASSAGES[1],
+          statement: 'Timed part of the exam "Reading" has 50 questions',
+        },
+        {
+          id: "mock.sections.0.minutes",
+          passage: TOEFL_PASSAGES[1],
+          statement: 'Timed part of the exam "Reading" lasts 30 minutes',
+        },
+        {
+          id: "mock.sections.0.day",
+          passage: TOEFL_PASSAGES[1],
+          statement: 'Timed part of the exam "Reading" is on exam day 1',
+        },
+        {
+          id: "mock.sections.1",
+          passage: TOEFL_PASSAGES[2],
+          statement: 'Timed part of the exam "Listening"',
+        },
+        {
+          id: "mock.sections.1.questions",
+          passage: TOEFL_PASSAGES[2],
+          statement: 'Timed part of the exam "Listening" has 47 questions',
+        },
+        {
+          id: "mock.sections.1.minutes",
+          passage: TOEFL_PASSAGES[2],
+          statement: 'Timed part of the exam "Listening" lasts 29 minutes',
+        },
+        {
+          id: "mock.sections.1.day",
+          passage: TOEFL_PASSAGES[2],
+          statement: 'Timed part of the exam "Listening" is on exam day 1',
+        },
+        {
+          id: "mock.sections.2",
+          passage: TOEFL_PASSAGES[3],
+          statement: 'Timed part of the exam "Writing"',
+        },
+        {
+          id: "mock.sections.2.minutes",
+          passage: TOEFL_PASSAGES[3],
+          statement: 'Timed part of the exam "Writing" lasts 23 minutes',
+        },
+        {
+          id: "mock.sections.2.day",
+          passage: TOEFL_PASSAGES[3],
+          statement: 'Timed part of the exam "Writing" is on exam day 1',
+        },
+        {
+          id: "mock.sections.2.tasks.0",
+          passage: TOEFL_PASSAGES[4],
+          statement:
+            'Timed part of the exam "Writing" asks for 12 answers like this: - Build a Sentence - Write an Email - Write for an Academic Discussion',
+        },
+      ],
+    },
+  },
+  {
+    expected: { supportedIds: [] },
+    id: "toefl-approximate-base-times-wrong-numbers",
+    language: "en",
+    userInput: {
+      facts: [
+        {
+          id: "control.listening.minutes",
+          passage: TOEFL_PASSAGES[2],
+          statement: 'Timed part of the exam "Listening" lasts 30 minutes',
+        },
+        {
+          id: "control.reading.questions",
+          passage: TOEFL_PASSAGES[1],
+          statement: 'Timed part of the exam "Reading" has 55 questions',
+        },
+      ],
+    },
+  },
+  {
+    expected: {
+      supportedIds: [
+        "mock.sections.1.tasks.0",
+        "mock.sections.1.tasks.1",
+        "mock.sections.1.tasks.2",
+        "mock.sections.1.tasks.3",
+        "mock.sections.1.tasks.4",
+        "mock.sections.1.tasks.5",
+      ],
+    },
+    id: "ege-tasks-described-alike",
+    language: "ru",
+    userInput: {
+      facts: [
+        {
+          id: "mock.sections.1.tasks.0",
+          passage: EGE_TASK_PASSAGES[0],
+          statement:
+            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "21"): Решать качественные задачи, использующие типовые учебные ситуации с явно заданными физическими моделями',
+        },
+        {
+          id: "mock.sections.1.tasks.1",
+          passage: EGE_TASK_PASSAGES[1],
+          statement:
+            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "22"): Решать расчётные практико-ориентированные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики',
+        },
+        {
+          id: "mock.sections.1.tasks.2",
+          passage: EGE_TASK_PASSAGES[2],
+          statement:
+            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "23"): Решать расчётные задачи с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики',
+        },
+        {
+          id: "mock.sections.1.tasks.3",
+          passage: EGE_TASK_PASSAGES[3],
+          statement:
+            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "24"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики',
+        },
+        {
+          id: "mock.sections.1.tasks.4",
+          passage: EGE_TASK_PASSAGES[4],
+          statement:
+            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "25"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики',
+        },
+        {
+          id: "mock.sections.1.tasks.5",
+          passage: EGE_TASK_PASSAGES[5],
+          statement:
+            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "26"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики, обосновывая выбор физической модели для решения задачи',
+        },
+        {
+          id: "control.wrongTask",
+          passage: EGE_TASK_PASSAGES[3],
+          statement:
+            'Timed part of the exam "Экзаменационная работа" asks for 1 answer like this (task "22"): Решать расчётные задачи с использованием законов и формул из одного-двух разделов курса физики',
         },
       ],
     },

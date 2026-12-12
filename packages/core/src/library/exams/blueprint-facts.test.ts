@@ -295,7 +295,11 @@ describe("written task facts", () => {
 
   const documents = [{ sourceId: "notice", text: `${NOTICE}\n${TASK_LINE}\n${FORMAT_LINE}` }];
 
-  function writtenFacts(task: { description: string; subjects?: string[] }) {
+  function writtenFacts(task: {
+    description: string;
+    officialIdentifier?: string;
+    subjects?: string[];
+  }) {
     const extraction = blueprintExtraction();
     const objective = extraction.mock!.sections[0]!;
 
@@ -325,7 +329,7 @@ describe("written task facts", () => {
                   description: task.description,
                   handwritten: null,
                   lines: 20,
-                  officialIdentifier: null,
+                  officialIdentifier: task.officialIdentifier ?? null,
                   passages: [{ document: 1, passage: TASK_LINE }],
                   plays: null,
                   points: 15,
@@ -355,6 +359,27 @@ describe("written task facts", () => {
     expect(task?.statement).toBe(
       'Timed part of the exam "Prova discursiva" asks for 2 answers like this: Duas questões discursivas',
     );
+  });
+
+  it("names a task by the label its own line starts with, never by an invented one or another cell", () => {
+    const quoted = findTaskFact(
+      writtenFacts({ description: "questões discursivas", officialIdentifier: "b" }),
+      "",
+    );
+
+    const invented = findTaskFact(
+      writtenFacts({ description: "questões discursivas", officialIdentifier: "Questão 1" }),
+      "",
+    );
+
+    const cell = findTaskFact(
+      writtenFacts({ description: "questões discursivas", officialIdentifier: "20" }),
+      "",
+    );
+
+    expect(quoted?.statement).toContain('like this (task "b"): questões discursivas');
+    expect(invented?.statement).toContain("like this: questões discursivas");
+    expect(cell?.statement).toContain("like this: questões discursivas");
   });
 
   it("cites the format's whole line when the task's own line stops before its points", () => {
