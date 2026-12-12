@@ -34,10 +34,6 @@ function screenOf(phase: FocusTestPhase): string {
     : phase.kind;
 }
 
-/**
- * Only an invitation the learner didn't ask past, or a question, shows before the visit's read: a
- * test the learner asked for starts as it opens.
- */
 function getFirstPhase({
   asked,
   initial,
@@ -47,7 +43,7 @@ function getFirstPhase({
 }): FocusTestPhase {
   const first = initial ? toFocusTestPhase({ opening: true, outcome: initial }) : null;
 
-  if (first?.kind === "question" || (first?.kind === "invitation" && !asked)) {
+  if (first && !(first.kind === "invitation" && asked)) {
     return first;
   }
 
@@ -66,7 +62,6 @@ export function useFocusTest({
   analytics: Pick<TestAnalytics, "markOpened" | "markStarted">;
   /** The learner asked for the test on the screen that led here, so it starts as it opens. */
   asked: boolean;
-  /** Where the test stood when the page was rendered, shown until this visit's read lands. */
   initial?: PlacementOutcome | null;
   onDone: () => Promise<boolean>;
   run: GenerationRun | null;
@@ -143,11 +138,11 @@ export function useFocusTest({
 
   const { failed, isPending, pressed, reopen, run, save, setFailed } = useTestVisit({
     keeps: (outcome) => screenOf(toFocusTestPhase({ opening: true, outcome })) === screenOf(phase),
+    markOpened: analytics.markOpened,
+    onFirstOpen: initial ? () => open(initial) : undefined,
     onRead: (outcome) => open(outcome ?? FAILED),
-    read: () => {
-      analytics.markOpened();
-      return actions.get();
-    },
+    read: actions.get,
+    ready: phase.kind !== "loading",
   });
 
   const answer = (from: QuestionPhase) => (choice: PlacementAnswer, durationMs: number) =>

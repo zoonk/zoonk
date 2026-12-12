@@ -1,19 +1,16 @@
-import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
-import { combineTaskProvenance } from "@zoonk/ai/provenance/combine-task-provenance";
-import { type TaskProvenance } from "@zoonk/ai/provenance/task-provenance";
-import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
-import { type DrawingRequest } from "@zoonk/ai/tasks/items/item-schemas";
-import { type ItemSetDrawing, writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
+import { type CallWait } from "@zoonk/ai/provider-options";
 import { pickMockSetTargets } from "@zoonk/core/exams/mocks/prepare-mock-questions";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import {
   type ItemSetToStore,
   type WrittenSetItem,
 } from "@zoonk/core/library/items/create-item-set";
+import { type SetWrite, draftItemSet } from "@zoonk/core/library/items/draft-item-set";
 import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
-import { prepareWrittenItemSet } from "@zoonk/core/library/items/prepare-item-set";
 import { type ItemSetTarget, pickItemSetTargets } from "@zoonk/core/lookahead/item-set-targets";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";
 import { readItemGuideline } from "../read-item-guideline";
 import { readItemSetData } from "../read-item-set-data";
@@ -35,86 +32,9 @@ export async function pickMockSetTargetsStep(input: Parameters<typeof pickMockSe
   return pickMockSetTargets(input);
 }
 
-type SetWrite = {
-  analytics: AiGenerationContext;
-  count: number;
-  wait: CallWait;
-  first: ItemSetTarget["skills"][number];
-  goalId?: string;
-  guideline: ItemGuideline | null;
-  tables: ConfirmedDataTable[];
-  target: ItemSetTarget;
-};
-
-/** A drawn set's second call, which keeps the cost of the first call that asked for it. */
-type SetDrawing = ItemSetDrawing & { asked: TaskProvenance };
-
-/**
- * A first call returns a text or case set, or the drawing it asked for; with `drawing`, the set
- * written around that drawing.
- */
-async function writeItemSetStep({
-  analytics,
-  drawing,
-  first,
-  goalId,
-  guideline,
-  tables,
-  target,
-  count,
-  wait,
-}: SetWrite & { drawing?: SetDrawing }): Promise<{
-  prepared: ItemSetToStore<WrittenSetItem> | null;
-  provenance: TaskProvenance;
-  request: DrawingRequest | null;
-}> {
+async function writeItemSetStep(input: Parameters<typeof draftItemSet>[0]) {
   "use step";
-
-  const { format, skills, usedTitles } = target;
-
-  const { data, provenance } = await writeItemSet({
-    analytics,
-    country: first.country,
-    data: tables,
-    drawing: drawing && { family: drawing.family, reading: drawing.reading },
-    examFormat: first.exam,
-    format,
-    language: first.language,
-    mockOnly: Boolean(goalId),
-    practitioner: first.audience === "practitioner",
-    questionCount: count,
-    serviceTier: chooseServiceTier({ wait }),
-    skills: skills.map((skill) => ({
-      description: skill.description,
-      level: skill.level ?? "intermediate",
-      name: skill.name,
-      usedSituations: skill.usedSituations,
-    })),
-    sources: guideline?.sources,
-    targetLanguage: first.targetLanguage,
-    usedTitles,
-  });
-
-  const written = data.set;
-  // The set's run is the call that wrote it; the call that asked for its drawing adds its cost.
-  const stored = drawing ? combineTaskProvenance([provenance, drawing.asked]) : provenance;
-
-  const prepared =
-    written &&
-    prepareWrittenItemSet({
-      examBlueprintId: first.exam?.blueprintId ?? null,
-      format,
-      language: first.language,
-      optionCount: format === "multipleChoice" ? (first.exam?.optionCount ?? null) : null,
-      optionLanguage: first.targetLanguage,
-      provenance: stored,
-      skillIds: skills.map((skill) => skill.id),
-      tables,
-      written,
-      writtenFrom: guideline?.source,
-    });
-
-  return { prepared, provenance, request: data.request };
+  return draftItemSet(input);
 }
 
 /** A set whose first call asked for a drawing is written again around it. */

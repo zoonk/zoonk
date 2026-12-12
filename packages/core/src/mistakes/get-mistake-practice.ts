@@ -78,7 +78,7 @@ export async function getMistakePractice(
 
   const entries = selected.map(({ replay, ...mistake }) => {
     const kind = getDrillKind(mistake.cause);
-    const showing = getMistakeShowing(mistake);
+    const showing = getMistakeShowing(mistake, replay);
 
     return {
       cause: mistake.cause,

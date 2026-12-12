@@ -17,12 +17,12 @@ import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
 import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
-import { withTileWords } from "../player/contracts/prepare-lesson-data";
 import { getSession } from "../users/get-session";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
+import { practiceSetView } from "./_utils/practice-sets";
 import { parseSessionItem, toSessionQuestion } from "./_utils/session-items";
-import { type StudyBlockView, toStudyBlockView } from "./_utils/session-view";
+import { type StudyBlockView, toSayItLessonView, toStudyBlockView } from "./_utils/session-view";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
 import { withoutReviewedSkills } from "./_utils/without-reviewed-skills";
 import { getBlueprintWritingTasks } from "./_utils/writing-block-tasks";
@@ -30,6 +30,7 @@ import {
   type BlockPayload,
   type SayItLesson,
   getBlockItemIds,
+  getBlockOrder,
   readBlockPayload,
   readSayItLesson,
 } from "./block-payload";
@@ -148,14 +149,7 @@ function toSayItView({
     return null;
   }
 
-  const lesson = readSayItLesson(sayIt);
-  const { step } = lesson;
-
-  const shown = step.listening
-    ? { ...step, listening: withTileWords({ exercise: step.listening, lesson }) }
-    : step;
-
-  return { answered, lesson: { ...lesson, step: shown }, replacesItemIds };
+  return { answered, lesson: toSayItLessonView(readSayItLesson(sayIt)), replacesItemIds };
 }
 
 function getAnswerTargets(payload: ReturnType<typeof readBlockPayload>, itemIds: string[]) {
@@ -301,7 +295,7 @@ export async function loadStudyBlock(
             ...toSessionQuestion({
               blockId,
               item,
-              keepsStoredOrder: !payload.shufflesOptions,
+              ...getBlockOrder(payload),
               revealMatchKey: owned.block.kind === "review" && Boolean(capsule),
             }),
             answered: answered.get(itemId) ?? null,
@@ -310,7 +304,12 @@ export async function loadStudyBlock(
             drill: drill ? toDrillView({ drill, lessons: drillLessons }) : null,
             mistakeId: drill?.mistakeId ?? null,
             quoted: row ? isQuotedItem(row.content) : false,
-            set: row ? toItemSetView({ item: row, reveal: isSetAnswered(row.setId) }) : null,
+            set: practiceSetView({
+              itemId,
+              members: rows,
+              practiceIds: block.kind === "practice" ? payload.itemIds : [],
+              set: row ? toItemSetView({ item: row, reveal: isSetAnswered(row.setId) }) : null,
+            }),
           },
         ]
       : [];

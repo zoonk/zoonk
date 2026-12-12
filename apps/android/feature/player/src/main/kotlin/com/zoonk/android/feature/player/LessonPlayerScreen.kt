@@ -179,6 +179,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.VerdictExplainSheet
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.revealPage
@@ -428,7 +429,7 @@ fun LessonPlayer(
                 ?.takeUnless { screen.step?.isUnsupported == true }
                 ?.askButton
                 ?.invoke(
-                    state.tutorScope(screen),
+                    remember(state, screen) { state.tutorContext(screen) },
                     asking && (spread || !askedOnSpread),
                     tutor.suggestions.firstOrNull { it.id == offerId }?.let { TutorOffer(it, offerAsked) },
                     nudged,
@@ -628,7 +629,7 @@ fun LessonPlayer(
                     state,
                     screen,
                     actions,
-                    remember { TaskBarKeys() },
+                    barKeys = null,
                     dontKnow = false,
                     prompt = language.prompt,
                     primaryFocus = remember { FocusRequester() },
@@ -1039,7 +1040,7 @@ private fun ActionBar(
     state: LessonPlayerState,
     screen: LessonScreen,
     actions: StepActions,
-    barKeys: TaskBarKeys,
+    barKeys: TaskBarKeys?,
     dontKnow: Boolean,
     prompt: PromptAudio?,
     primaryFocus: FocusRequester,
@@ -1077,6 +1078,7 @@ private fun ActionBar(
                     onClick = onPrimary,
                     modifier = width.focusRequester(primaryFocus),
                     enabled = primary.enabled,
+                    trailingIcon = if (barKeys != null) enterHint() else null,
                 ) { Text(stringResource(primary.label.text())) }
             }
         }

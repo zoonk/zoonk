@@ -283,11 +283,14 @@ enum LessonGrading {
         correctAnswer: isLessonOrder ? nil : isListening ? sentence.translation : sentence.sentence,
         feedback: sentence.explanation)
     case (.matchColumns, .matchColumns(let pairs, let mistakes)):
-      let expected = (exercise.content.pairs ?? []).map { pairKey($0.left, $0.right) }.sorted()
-      let given = pairs.map { pairKey($0.left, $0.right) }.sorted()
+      let expected = (exercise.content.pairs ?? []).map {
+        LessonAnswer.Pair(left: $0.left, right: $0.right)
+      }
 
+      let complete = pairCounts(expected) == pairCounts(pairs)
       return LocalGrade(
-        isCorrect: mistakes == 0 && expected == given,
+        isCorrect: complete
+          && (mistakes == 0 || correctedMatch(total: expected.count, mistakes: mistakes)),
         answerText: pairs.map { "\($0.left) → \($0.right)" }.joined(separator: "; "),
         correctAnswer: nil,
         feedback: nil)
@@ -302,8 +305,12 @@ enum LessonGrading {
     }.joined()
   }
 
-  private static func pairKey(_ left: String, _ right: String) -> String {
-    "\(left)\u{0}\(right)"
+  static func correctedMatch(total: Int, mistakes: Int) -> Bool {
+    total >= 5 && mistakes == 1
+  }
+
+  private static func pairCounts(_ pairs: [LessonAnswer.Pair]) -> [LessonAnswer.Pair: Int] {
+    Dictionary(pairs.map { ($0, 1) }, uniquingKeysWith: +)
   }
 
   /// The words core checks an arranged answer against. A reading builds the sentence it translates,

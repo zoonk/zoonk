@@ -221,6 +221,7 @@ function LessonPlayerFrame() {
     <div
       className={cn(
         "ph-no-rageclick bg-background flex h-dvh flex-col overflow-clip",
+        "with-aside:data-keyboard:fixed with-aside:data-keyboard:inset-x-0 with-aside:data-keyboard:top-(--task-top) with-aside:data-keyboard:bottom-(--task-bottom) with-aside:data-keyboard:h-auto",
         asideRoot?.className,
       )}
       data-aside={asideRoot?.["data-aside"]}

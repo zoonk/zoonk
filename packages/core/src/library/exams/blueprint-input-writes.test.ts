@@ -94,6 +94,7 @@ describe("blueprint inputs while its writer waits", () => {
             },
             id: arrivingId,
             input: { goals: [] },
+            select: true,
             testedLanguage: null,
             userId: arrivingUser.id,
             viewer: { isGuest: false, tier: "free", userId: arrivingUser.id },

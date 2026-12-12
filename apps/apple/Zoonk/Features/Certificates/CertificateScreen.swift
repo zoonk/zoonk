@@ -93,11 +93,19 @@ private struct CertificateDetail: View {
         Button {
           isZoomed = true
         } label: {
-          CertificatePicture(url: certificate.pictures.screen, facts: certificate.facts)
+          VStack(alignment: .leading, spacing: 12) {
+            CertificatePicture(url: certificate.pictures.screen, facts: certificate.facts)
+            Label {
+              Text("See full certificate", tableName: "Certificates")
+            } icon: {
+              Image(systemName: "arrow.up.left.and.arrow.down.right")
+            }
+            .typeStyle(.note.weight(.medium))
+          }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(certificate.facts.spokenTitle)
-        .accessibilityAddTraits(.isImage)
+        .accessibilityLabel(Text("See full certificate", tableName: "Certificates"))
+        .accessibilityValue(certificate.facts.spokenTitle)
         .listRowSeparator(.hidden)
       }
 
@@ -150,16 +158,30 @@ private struct CertificateDetail: View {
         Image(systemName: "square.and.arrow.up")
       }
     }
+    .buttonStyle(.mainAction)
     .disabled(!picturesAreCurrent)
   }
 
   private var actions: some View {
     Section {
-      CertificateActions {
-        shareLink
-      } others: {
-        otherActions
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          shareLink
+          fileActions
+          linkedInButton
+        }
+        .buttonSizing(.fitted)
+
+        VStack(spacing: 8) {
+          shareLink
+          EqualButtonRow { fileActions }
+          linkedInButton
+        }
+        .buttonSizing(.flexible)
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .buttonStyle(.outline)
+      .controlSize(.large)
       .listRowSeparator(.hidden)
     } footer: {
       if printing.outcome == false {
@@ -170,7 +192,7 @@ private struct CertificateDetail: View {
     }
   }
 
-  @ViewBuilder private var otherActions: some View {
+  @ViewBuilder private var fileActions: some View {
     BusyButton(isBusy: printing.isRunning, icon: .print, action: printCertificate) {
       Text("Print", tableName: "Certificates", comment: "Prints a certificate")
         .background { PrintAnchorView(anchor: printAnchor) }
@@ -183,14 +205,16 @@ private struct CertificateDetail: View {
     ) {
       Label {
         Text(
-          "Save certificate", tableName: "Certificates",
+          "Download", tableName: "Certificates",
           comment: "Saves the certificate's picture to Photos or Files")
       } icon: {
         Image(systemName: "square.and.arrow.down")
       }
     }
     .disabled(!picturesAreCurrent)
+  }
 
+  private var linkedInButton: some View {
     Button {
       isLinkedInShown = true
     } label: {
@@ -198,7 +222,10 @@ private struct CertificateDetail: View {
         Text(
           "Add to LinkedIn", tableName: "Certificates")
       } icon: {
-        Image(systemName: "arrow.up.right")
+        Image("Brands/linkedin")
+          .resizable()
+          .scaledToFit()
+          .frame(width: 18, height: 18)
       }
     }
   }
@@ -291,38 +318,6 @@ private struct CertificateDetail: View {
 
       return true
     }
-  }
-}
-
-/// What the certificate says, without the picture, code or link that make it a credential.
-/// Main's: each at its own width in one row where every label fits whole, Share first; otherwise
-/// Share over the others.
-struct CertificateActions<Share: View, Others: View>: View {
-  @ViewBuilder let share: Share
-  @ViewBuilder let others: Others
-
-  var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 8) {
-        share
-          .buttonStyle(.mainAction)
-        others
-      }
-      .buttonSizing(.fitted)
-
-      VStack(spacing: 8) {
-        share
-          .buttonStyle(.mainAction)
-
-        EqualButtonRow {
-          others
-        }
-      }
-      .buttonSizing(.flexible)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .buttonStyle(.outline)
-    .controlSize(.large)
   }
 }
 

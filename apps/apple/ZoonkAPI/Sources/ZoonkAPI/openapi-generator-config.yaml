@@ -176,6 +176,7 @@ filter:
     - getSkillOutline
     - getSource
     - getSpeakingPaper
+    - getStartMaterial
     - getStripeSubscriptionCancellation
     - getStudyBlock
     - getStudyBlockStory
@@ -229,6 +230,7 @@ filter:
     - saveLesson
     - saveMindMap
     - saveMockAnswer
+    - saveStartMaterial
     - saveWritingDraft
     - searchCatalog
     - selectCurrentUserStudyReminderPhone

@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,19 +89,21 @@ internal fun BuddyHeader(
     }
 
     Column(modifier.fillMaxWidth()) {
-        Row(
+        FlowRow(
             Modifier.fillMaxWidth().padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(FACE_SIZE)) {
-                if (face != null) {
-                    BuddyActor(look, Modifier.size(FACE_SIZE), crop = BuddyCrop.Face, state = face)
-                } else {
-                    Buddy(look, Modifier.size(FACE_SIZE), crop = BuddyCrop.Face)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(FACE_SIZE)) {
+                    if (face != null) {
+                        BuddyActor(look, Modifier.size(FACE_SIZE), crop = BuddyCrop.Face, state = face)
+                    } else {
+                        Buddy(look, Modifier.size(FACE_SIZE), crop = BuddyCrop.Face)
+                    }
                 }
+                nameMenu()
             }
-            Box(Modifier.weight(1f)) { nameMenu() }
             energy?.invoke()
         }
         HorizontalDivider()

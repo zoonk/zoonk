@@ -213,7 +213,7 @@ fun LanguageStepView(
                             if (url != null && prompt != null) PromptAudioControls(url, prompt)
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Eyebrow(stringResource(R.string.player_language_translate), icon = R.drawable.ic_translate)
+                                Eyebrow(stringResource(R.string.player_language_translate))
                                 QuestionText(stripWrappingQuotes(sentence.sentence))
                             }
                         }
@@ -546,7 +546,6 @@ private fun TranslationView(
                     stringResource(
                         if (languages.definesWords) R.string.player_language_which_means_this else R.string.player_language_translate,
                     ),
-                    icon = R.drawable.ic_translate,
                 )
                 QuestionText(word.translation)
             }

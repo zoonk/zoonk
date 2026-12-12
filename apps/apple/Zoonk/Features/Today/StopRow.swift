@@ -83,6 +83,11 @@ private struct StopMark: View {
   @ScaledMetric(relativeTo: .body) private var faceSize = 16.0
 
   var body: some View {
+    mark.accessibilityRepresentation { EmptyView() }
+  }
+
+  @ViewBuilder
+  private var mark: some View {
     switch stop.status {
     case .done:
       StatusMark(status: .done)
@@ -90,18 +95,15 @@ private struct StopMark: View {
       Image(systemName: "checkmark")
         .fontWeight(.bold)
         .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
     case .skipped:
       StatusMark(status: .skippedBlock)
     case .active, .later, .todo:
       if stop.wait == .writing {
         ProgressView()
           .controlSize(.mini)
-          .accessibilityHidden(true)
       } else if stop.kind == .trickster {
         TricksterCharacter(faceOnly: true)
           .frame(width: faceSize, height: faceSize)
-          .accessibilityHidden(true)
       } else {
         KindMark(kind: stop.learnKind)
       }
@@ -112,17 +114,24 @@ private struct StopMark: View {
 private struct StopValue: View {
   let stop: GoalStop
   let isLocked: Bool
+  let mission: Bool
   let isBusy: Bool
 
   var body: some View {
-    Group {
+    HStack(spacing: 6) {
+      if mission {
+        Image(systemName: "checklist")
+          .typeStyle(.note)
+          .foregroundStyle(.brain)
+          .accessibilityRepresentation { EmptyView() }
+      }
       if isLocked {
         Image(systemName: "lock")
           .typeStyle(.note)
       } else if let minutes = stop.minutes {
         Text(studyDuration(minutes: minutes))
           .typeStyle(.data)
-      } else {
+      } else if !mission {
         Color.clear.frame(width: 16, height: 1)
       }
     }
@@ -159,7 +168,7 @@ private struct StopFailure: View {
 }
 
 extension GoalStop {
-  fileprivate func spoken(isLocked: Bool) -> String {
+  fileprivate func spoken(isLocked: Bool, mission: Bool) -> String {
     let state: String? =
       switch status {
       case .done:
@@ -190,7 +199,13 @@ extension GoalStop {
 
     let duration = isOver || isLocked ? nil : minutes.map { studyDuration(minutes: $0) }
 
-    return [displayTitle + (state ?? ""), duration].compactMap(\.self).joinedFacts()
+    let note =
+      mission
+      ? String(
+        localized: "Counts toward a mission", table: "Today",
+        comment: "A block that moves today's missions") : nil
+
+    return [displayTitle + (state ?? ""), note, duration].compactMap(\.self).joinedFacts()
   }
 }
 
@@ -201,6 +216,7 @@ struct StopRow: View {
   let stop: GoalStop
   /// The learner can't start it until more free lessons come back.
   var isLocked = false
+  var mission = false
   var isBusy = false
   var failed = false
 
@@ -224,11 +240,11 @@ struct StopRow: View {
       }
     } value: {
       if !stop.isOver {
-        StopValue(stop: stop, isLocked: isLocked, isBusy: isBusy)
+        StopValue(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy)
       }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: stop.spoken(isLocked: isLocked)))
+    .accessibilityLabel(Text(verbatim: stop.spoken(isLocked: isLocked, mission: mission)))
   }
 }
 
@@ -237,6 +253,7 @@ struct StopRow: View {
 struct StopTile: View {
   let stop: GoalStop
   var isLocked = false
+  var mission = false
   var isBusy = false
   var failed = false
   /// Off on the plan's reveal, as main's: the set's lessons are the screen, not what one says.
@@ -251,7 +268,7 @@ struct StopTile: View {
 
   var body: some View {
     let capHeight = style.uiFont(dynamicTypeSize, legibility: legibility).capHeight
-    let value = StopValue(stop: stop, isLocked: isLocked, isBusy: isBusy)
+    let value = StopValue(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy)
 
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
@@ -293,7 +310,7 @@ struct StopTile: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(
-        verbatim: ([stop.spoken(isLocked: isLocked)] + stop.facts).joinedFacts())
+        verbatim: ([stop.spoken(isLocked: isLocked, mission: mission)] + stop.facts).joinedFacts())
     )
     .accessibilityHint(Text(verbatim: showsSummary ? stop.tileLine ?? "" : ""))
     .accessibilityValue(

@@ -529,7 +529,7 @@ struct LessonActionBar: View {
         store.tryAgain()
       }
     } label: {
-      Text(primary.title)
+      TaskActionLabel(title: primary.title)
     }
     .disabled(primary.isDisabled)
     .keyboardShortcut(.defaultAction)

@@ -1,7 +1,7 @@
 import { TaskAside, getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
 import { type TutorItem } from "@zoonk/learn/questions/question-tutor";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { press } from "../_test-utils/activity-player";
 import { render } from "../_test-utils/render";
@@ -134,6 +134,35 @@ function IdeaScreens() {
 }
 
 describe("the buddy beside a run of questions", () => {
+  it("keeps the passage in place while asking about it with a tablet keyboard", async () => {
+    stubTutorApi({});
+    render(<QuestionRun questions={[{ ...EVEN, text: "Read this passage. ".repeat(1600) }]} />);
+    window.scrollTo(0, 600);
+    await composer().click();
+    const viewport = window.visualViewport;
+
+    if (!viewport) {
+      throw new Error("Missing visual viewport");
+    }
+
+    const height = vi.spyOn(viewport, "height", "get").mockReturnValue(420);
+    onTestFinished(() => height.mockRestore());
+    viewport.dispatchEvent(new Event("resize"));
+
+    expect(window.scrollY).toBe(600);
+
+    window.scrollBy(0, 200);
+    const field = composer().element().getBoundingClientRect();
+
+    expect(field.bottom).toBeLessThanOrEqual(viewport.height);
+    expect(field.top).toBeGreaterThan(0);
+
+    height.mockRestore();
+    viewport.dispatchEvent(new Event("resize"));
+
+    expect(window.scrollY).toBe(800);
+  });
+
   it("talks about the lesson on the screen of ideas before a drill's questions", async () => {
     const api = stubTutorApi({});
     render(<IdeaScreens />);
