@@ -65,6 +65,7 @@ struct PlanBasesView: View {
             comment: "Picks one choice for every prerequisite")
         }
         .pickerStyle(.inline)
+        .disabled(editor.isSaving)
       } header: {
         Text("What your topics build on. Choose how much to study.", tableName: "Plan")
           .typeStyle(.note)
@@ -101,6 +102,7 @@ struct PlanBasesView: View {
             } label: {
               Text(item.name)
             }
+            .disabled(editor.isSaving)
           }
         }
       }
@@ -133,7 +135,7 @@ struct PlanBasesView: View {
           }
 
           BusyButton(isBusy: editor.isSaving) {
-            saving = Task { await save(changed, open: open) }
+            saving = Task { await save(changed) }
           } label: {
             Text("Save", tableName: "Plan", comment: "Saves the prerequisites' choices")
           }
@@ -213,10 +215,10 @@ struct PlanBasesView: View {
     }
   }
 
-  private func save(_ changed: [GoalPlan.Bases.Item], open: [GoalPlan.Bases.Item]) async {
+  private func save(_ changed: [GoalPlan.Bases.Item]) async {
     let saved = await editor.change(
       [edit(changed)],
-      sentence: planBaseChoicesStatement(open.map { choices[$0.skillId] ?? $0.choice }))
+      sentence: planBaseChoicesStatement(changed.map { choices[$0.skillId] ?? $0.choice }))
 
     if saved {
       dismiss()

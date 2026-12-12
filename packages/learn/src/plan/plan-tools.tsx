@@ -73,7 +73,7 @@ function ToolRow({ onChoose, tool }: { onChoose: () => void; tool: PlanToolView 
         <ListRowContent>
           <ListRowTitle>{name}</ListRowTitle>
         </ListRowContent>
-        <ListRowTrailing>
+        <ListRowTrailing className="font-sans">
           <ToolStatus tool={tool} />
         </ListRowTrailing>
       </ListRowBody>

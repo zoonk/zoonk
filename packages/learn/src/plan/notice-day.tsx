@@ -71,10 +71,12 @@ export function UseDateButton({
   busy = false,
   disabled = false,
   onUse,
+  size = "sm",
 }: {
   busy?: boolean;
   disabled?: boolean;
   onUse: () => void;
+  size?: "sm" | "lg";
 }) {
   const t = useExtracted();
 
@@ -84,7 +86,7 @@ export function UseDateButton({
       disabled={disabled}
       focusableWhenDisabled
       icon={<CalendarCheckIcon aria-hidden="true" />}
-      size="lg"
+      size={size}
       onClick={onUse}
       variant="outline"
     >

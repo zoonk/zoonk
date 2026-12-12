@@ -72,7 +72,7 @@ struct AdjustPlanSheet: View {
       }
       .disabled(editor.isSaving)
       .announcesStatus(PlanEditorLatestSection.announcement(of: editor.latest))
-      .sheetListHeight($listHeight)
+      .sheetListHeight(settingsHeight)
       .navigationTitle(
         Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
       )
@@ -115,6 +115,17 @@ struct AdjustPlanSheet: View {
       editor.cancel()
       audience.leave()
       scriptSave.leave()
+    }
+  }
+
+  /// Let the learner unfold more tools without a save or its note moving the settings.
+  private var settingsHeight: Binding<CGFloat?> {
+    Binding {
+      listHeight
+    } set: { next in
+      if editor.latest == nil, let next {
+        listHeight = max(listHeight ?? 0, next)
+      }
     }
   }
 

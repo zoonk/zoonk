@@ -1,10 +1,14 @@
 package com.zoonk.android.feature.plan
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -17,6 +21,7 @@ import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PathChangeResult
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +34,7 @@ class PlanEditorTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private var latest by mutableStateOf<EditorChange?>(null)
     private var asked by mutableStateOf(emptyMap<PlanPart, List<PlanOp>>())
     private var sheetAnswers by mutableStateOf(emptyMap<UUID, PathChangeResult?>())
     private val toolAskers = mutableListOf<PlanAsker?>()
@@ -40,14 +46,29 @@ class PlanEditorTest {
             val edits =
                 PlanEdits(
                     asked = asked,
+                    latest = latest,
                     chooseTools = { answer, asker ->
                         toolAskers += asker
                         asked = asked + (PlanPart.Tools to listOf(answer.operation))
                     },
                     sheetAnswers = sheetAnswers,
                 )
-            ZoonkTheme { Column { PlanEditorBody(page.editorState(), edits) } }
+            ZoonkTheme {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    Column { PlanEditorBody(page.editorState(), edits) }
+                }
+            }
         }
+    }
+
+    @Test
+    fun aSaveKeepsTheToolInPlaceAndUndoInReach() {
+        show(TOOLS)
+        val row = compose.onNodeWithText("Python")
+        val before = row.fetchSemanticsNode().boundsInRoot
+        compose.runOnIdle { latest = EditorChange(planChange()) }
+        assertEquals(before, row.fetchSemanticsNode().boundsInRoot)
+        compose.onNodeWithText(appString(R.string.plan_undo)).performScrollTo().assertIsDisplayed()
     }
 
     @Test

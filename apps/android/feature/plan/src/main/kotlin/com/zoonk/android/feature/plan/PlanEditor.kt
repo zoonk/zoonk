@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -46,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -316,14 +319,7 @@ internal fun ColumnScope.PlanEditorBody(
             )
         }
     }
-    Column(
-        modifier =
-            Modifier
-                .weight(1f, fill = panel)
-                .verticalScroll(rememberScrollState())
-                .padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 16.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp),
-    ) {
+    EditorSettings(panel, page, edits) {
         PlanAimChoices(page, edits)
         PlanLanguageFocus(page, edits)
         PlanExamSettings(page, edits, drafts) { Modifier.section(it) }
@@ -363,10 +359,34 @@ internal fun ColumnScope.PlanEditorBody(
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
         PlanTools(page, edits, drafts)
     }
-    edits.latest?.let {
-        HorizontalDivider()
-        LatestChange(page, it, edits.undo)
+}
+
+@Composable
+private fun ColumnScope.EditorSettings(
+    panel: Boolean,
+    page: PlanEditorState,
+    edits: PlanEdits,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    // Let the learner unfold more tools without a save or its note moving the settings.
+    val density = LocalDensity.current
+    var held by remember(density, LocalWindowInfo.current.containerSize) { mutableStateOf(0.dp) }
+    val height =
+        when {
+            panel -> Modifier
+            edits.latest != null && held > 0.dp -> Modifier.height(held)
+            else -> Modifier.heightIn(min = held).onSizeChanged { held = with(density) { it.height.toDp() } }
+        }
+
+    Column(Modifier.weight(1f, fill = panel).then(height).verticalScroll(rememberScrollState())) {
+        Column(
+            modifier = Modifier.padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+            content = content,
+        )
+        if (!panel) edits.latest?.let { LatestChange(page, it, edits.undo) }
     }
+    if (panel) edits.latest?.let { LatestChange(page, it, edits.undo) }
 }
 
 /**
@@ -431,6 +451,7 @@ private fun LatestChange(
     latest: EditorChange,
     onUndo: (PlanChange) -> Unit,
 ) {
+    HorizontalDivider()
     Column(
         modifier = Modifier.padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),

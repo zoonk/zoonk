@@ -104,6 +104,22 @@ function EditorPanel({ audience, initialFocus, onOpenChange, open }: EditorFrame
   );
 }
 
+// Let the learner unfold more tools without a save or its note moving the settings.
+function holdSettingsHeight(settings: HTMLDivElement) {
+  const scroll = settings.parentElement;
+
+  if (!scroll) {
+    return;
+  }
+
+  const observer = new ResizeObserver(() => {
+    scroll.style.height = `${Math.max(scroll.clientHeight, settings.scrollHeight)}px`;
+  });
+
+  observer.observe(settings);
+  return () => observer.disconnect();
+}
+
 function EditorSheet({ audience, initialFocus, onOpenChange, open }: EditorFrameProps) {
   const t = useExtracted();
 
@@ -114,13 +130,14 @@ function EditorSheet({ audience, initialFocus, onOpenChange, open }: EditorFrame
           <DrawerTitle>{t("Adjust plan")}</DrawerTitle>
         </DrawerHeader>
 
-        <DrawerContent className="flex min-h-0 flex-col gap-7 pt-2 *:shrink-0 has-[+div[data-slot=drawer-footer]]:border-b-0">
-          <EditorSections audience={audience} />
+        <DrawerContent className="box-content min-h-0 p-0">
+          <div className="flex flex-col gap-7 px-6 pt-2 pb-6" ref={holdSettingsHeight}>
+            <EditorSections audience={audience} />
+          </div>
+          <RequestScope name="change">
+            <PlanEditorChange placement="foot" />
+          </RequestScope>
         </DrawerContent>
-
-        <RequestScope name="change">
-          <PlanEditorChange placement="foot" />
-        </RequestScope>
       </DrawerPopup>
     </Drawer>
   );

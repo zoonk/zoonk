@@ -40,6 +40,7 @@ import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
@@ -295,7 +296,9 @@ internal fun ExamChoiceSuggestion(
         }
         ExamChoiceDescription(choice)
         if (choice.take > 1) {
-            ExamChoicePicks(choice, saving, onChoose, enabled = !pending || saving)
+            ExamChoicePicks(choice, saving, onChoose, enabled = !pending || saving) { save, enabled ->
+                SuggestionMainAction(stringResource(R.string.plan_save), save, enabled, busy = saving)
+            }
         } else {
             ExamChoiceButtons(choice, enabled = !pending, onChoose = onChoose)
         }

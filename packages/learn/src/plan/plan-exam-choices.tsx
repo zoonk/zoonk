@@ -119,6 +119,7 @@ function ManyOptionsChoice({ choice }: { choice: ExamChoiceView }) {
           choice={choice}
           onSave={(subjects) => choose({ group: choice.group, subjects })}
           pending={isPending}
+          saveSize="lg"
         />
       </div>
     </section>

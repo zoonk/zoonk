@@ -15,6 +15,7 @@ func planNoticeDayText(date: String, estimated: Bool) -> Text {
 /// Main's `UseDateButton`: takes the notice's day as the exam's date.
 struct UseDateButton: View {
   var isBusy = false
+  var size: ControlSize = .small
   let action: () -> Void
 
   var body: some View {
@@ -22,7 +23,7 @@ struct UseDateButton: View {
       Text("Use this date", tableName: "Plan", comment: "Takes the notice's day as the date")
     }
     .buttonStyle(.outline)
-    .controlSize(.large)
+    .controlSize(size)
   }
 }
 
