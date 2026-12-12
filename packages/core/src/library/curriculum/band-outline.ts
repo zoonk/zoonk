@@ -3,17 +3,17 @@ import {
   type CourseOutlineParams,
   type generateCourseOutline,
 } from "@zoonk/ai/tasks/curriculum/course-outline";
+import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
   type CurriculumScope,
   type GoalSkillRef,
   getScopeModel,
-} from "@zoonk/core/library/curriculum/curriculum-scope";
-import { type CourseOutline } from "@zoonk/core/library/curriculum/save-outline-chapter";
-import { selectOutlineChapters } from "@zoonk/core/library/curriculum/select-outline-chapters";
-import { type ExtensionPlan } from "@zoonk/core/library/curriculum/skill-extensions";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+} from "./curriculum-scope";
+import { type CourseOutline } from "./save-outline-chapter";
+import { selectOutlineChapters } from "./select-outline-chapters";
+import { type ExtensionPlan } from "./skill-extensions";
 
 export type OutlineProvenance = Awaited<ReturnType<typeof generateCourseOutline>>["provenance"];
 

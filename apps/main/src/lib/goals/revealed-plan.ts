@@ -19,8 +19,9 @@ function toRevealedSubjects({
     .filter(({ notPlannedReason }) => notPlannedReason === null || notPlannedReason === "missing")
     .map(({ chapters, key, name, shortName, topics }) => ({
       key,
+      kind: topics.length > 0 ? "topics" : "chapters",
       name: shortName ?? name,
-      topics:
+      names:
         topics.length > 0
           ? topics.map((topic) => topic.name)
           : chapters.map((chapter) => chapter.title),

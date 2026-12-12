@@ -1580,6 +1580,7 @@ async function drillsCase(): Promise<WriterCase> {
             text: "Art. 13. A posse ocorrerá no prazo de trinta dias contados da publicação do ato de provimento.",
           },
           citation: "Lei nº 8.112, Art. 13",
+          country: null,
           format: "trueFalse",
           itemIds: [drill.id],
           language: "pt",
@@ -1590,7 +1591,6 @@ async function drillsCase(): Promise<WriterCase> {
           sourceId: law.id,
           style: "cebraspe",
         },
-        optionCount: 4,
         provenance,
       }),
   };

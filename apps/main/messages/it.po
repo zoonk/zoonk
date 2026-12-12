@@ -133,6 +133,7 @@ msgid "Mock exam {number}"
 msgstr "Simulazione {number}"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "Simulazioni d’esame"
@@ -622,11 +623,6 @@ msgstr "I concetti di ogni capitolo in una mappa, per ripassare come si collegan
 msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
 msgstr "Le domande che hai sbagliato, il perché e gli esercizi per imparare a rispondere bene."
-
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "SYekLx"
-msgid "An extra mock exam"
-msgstr "Una simulazione d’esame in più"
 
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "OsH_hN"

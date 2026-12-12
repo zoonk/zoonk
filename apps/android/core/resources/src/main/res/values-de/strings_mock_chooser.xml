@@ -2,29 +2,22 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "1edad158e0cd674e31a7485cdaaca2e72e5ea44a2f9aa2e262c2cafda7a956d4",
-  "mock_chooser_an_essay": "59a61d01210c8da150d34d22dc380f89ba8068d5dd5fee98ecf8e30b86e80bad",
   "mock_chooser_bar_title": "6b6ef4127e1e686349c9e5ed0bd1afd91e4cdbe05b7bf1f0e10999f005fb50f2",
   "mock_chooser_both_tests": "92def86ee968aea3aa583c298763fc1b06df402fc3ac49c9bd92be20701b56ff",
   "mock_chooser_day": "f76b625c1790396203e4e7d936438e278fb604b791bf9ce357fbe916cec755ff",
   "mock_chooser_day_without": "deaa1b1264b4cbff5789c9de92dadef40f209a3ef65406bde63edf03661c5d2a",
-  "mock_chooser_essay": "f6e8fa99401f3dcf5a82f6c0d51cfdb4287cab0dcf42c2a41e5a19deb7153c21",
-  "mock_chooser_essays": "f59f9ad97449171ec355db9d0f8a18b82bd32d6c7fcd55f8f43343a1dd3ff1b5",
   "mock_chooser_exam_tests": "f892518597f18970d1d932b09973f9d76e40d4008d54077a0331a269ec5339b4",
   "mock_chooser_failed": "be90a629471826adbcb31c2ab495700a5401cbaac4a97a2bf1b5455c8bfc759e",
   "mock_chooser_full_exam": "66c85a2e43b8d2f7c1f2e122f9ce361645ee875e823524fa374dc2e2a450656b",
   "mock_chooser_full_exam_without": "cd406a1b1c1eb79f00a91541e74e888f4f0c212c4b42b2497068772ac995cdad",
   "mock_chooser_last_mock": "3f26ce94a6c4ffeb49f73d7d347217959bbee5e47914c1e508337f2e79b276bc",
-  "mock_chooser_line": "f7959c506886d28c425c25dcd72d853694f20c6785fab11cd324afe53dd9133b",
   "mock_chooser_one_subject": "063908ea394847a8be0d174e05a1019e45d5720d7eec41ee1c02a551302d8a90",
   "mock_chooser_start": "80a37114fade7fff5078ca7bb3916a332d94d0f2ab5b2b1604b36101f8f51273",
-  "mock_chooser_the_exam": "20359cfff94b5e9c396166be434915b16dad272d3dc416c803b290cba2bf70a6",
-  "mock_chooser_title": "f15e80cbd0b099315380d2d9dae80afd2dfdf34d5ea8476de78ddaf777450c8f"
+  "mock_chooser_the_exam": "20359cfff94b5e9c396166be434915b16dad272d3dc416c803b290cba2bf70a6"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mock_chooser_bar_title">Probeprüfungen</string>
-    <string name="mock_chooser_title">Probeprüfung machen</string>
-    <string name="mock_chooser_line">Mit Zeitlimit wie in der echten Prüfung. Dein Ergebnis siehst du am Ende.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Starten</string>
     <string name="mock_chooser_one_subject">Ein Fach</string>
@@ -51,13 +44,4 @@
     <string name="mock_chooser_full_exam_without">Die ganze Prüfung ohne %1$s</string>
     <string name="mock_chooser_failed">Wir konnten die Probeprüfung nicht starten. Versuch es noch einmal.</string>
     <string name="mock_chooser_last_mock">Deine letzte Probeprüfung</string>
-    <!-- A mock exam option that is only the exam's written part, an essay. -->
-    <string name="mock_chooser_essay">Aufsatz</string>
-    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
-    <plurals name="mock_chooser_essays">
-        <item quantity="one">%1$d Aufsatz</item>
-        <item quantity="other">%1$d Aufsätze</item>
-    </plurals>
-    <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
-    <string name="mock_chooser_an_essay">ein Aufsatz</string>
 </resources>

@@ -170,6 +170,17 @@ fun formatDuration(
     return if (minutes == 0L) hours else "$hours$separator${unit(minutes, MeasureUnit.MINUTE)}"
 }
 
+/** Main's `getTotalDuration`: minutes under an hour, rounded hours ("~3 hr") after. */
+fun formatTotalDuration(
+    minutes: Long,
+    locale: Locale,
+): String {
+    if (minutes < MINUTES_PER_HOUR) return formatMinutes(minutes.toInt(), locale)
+
+    val hours = (minutes.toDouble() / MINUTES_PER_HOUR).roundToLong()
+    return "~" + formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale)
+}
+
 fun formatMinutes(
     minutes: Int,
     locale: Locale,
