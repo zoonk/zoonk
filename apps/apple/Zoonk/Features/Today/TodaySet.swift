@@ -53,7 +53,6 @@ struct TodaySetSection: View {
           .contentShape(.rect)
       }
       .tint(.primary)
-      .disabled(busy != nil)
     } else {
       content(stop, isNext: isNext, isLocked: isLocked)
     }

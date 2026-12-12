@@ -124,16 +124,19 @@ describe.each(modes)("%s list and sheet surfaces", (mode) => {
     expect(grounds.sheet.alpha).toBe(1);
   });
 
-  it.each(["muted", "secondary", "selected-tint", "border"])("keeps %s visible", (name) => {
-    const fill = seeThroughColor({ ...lookup, name });
-    const strong = name === "border" && mode.endsWith("MoreContrast");
+  it.each(["muted", "secondary", "selected-tint", "surface-3", "border", "input"])(
+    "keeps %s visible",
+    (name) => {
+      const fill = seeThroughColor({ ...lookup, name });
+      const strong = (name === "border" || name === "input") && mode.endsWith("MoreContrast");
 
-    for (const background of Object.values(grounds)) {
-      const ratio = contrastRatio({ background, foreground: over(fill, background) });
+      for (const background of Object.values(grounds)) {
+        const ratio = contrastRatio({ background, foreground: over(fill, background) });
 
-      expect(ratio).toBeGreaterThanOrEqual(strong ? MINIMUM_STRONG_LINE : MINIMUM_QUIET_FILL);
-    }
-  });
+        expect(ratio).toBeGreaterThanOrEqual(strong ? MINIMUM_STRONG_LINE : MINIMUM_QUIET_FILL);
+      }
+    },
+  );
 
   it("keeps the disabled main action readable", () => {
     const ratio = contrastRatio({
