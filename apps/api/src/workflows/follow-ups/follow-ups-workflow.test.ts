@@ -34,9 +34,11 @@ import {
   examNoticePlansWorkflow,
   getExamGraphFixPlansToken,
 } from "../research/exam-notice-plans-workflow";
+import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { backgroundTaskWorkflow } from "./background-task-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
+vi.mock("../research/steps/exam-words-steps", () => ({ ensureGoalExamWordsStep: vi.fn() }));
 vi.mock("@zoonk/core/exams/mocks/grade-mock-essays", () => ({ gradeOwedMockEssay: vi.fn() }));
 
 // Force a competing plan write after core's quick retry without timing real database writers.
@@ -352,7 +354,7 @@ describe(followUpsWorkflow, () => {
     const { id: userId } = await userFixture();
     const mockId = randomUUID();
     const itemIds = [randomUUID(), randomUUID()];
-    const input = { itemIds, mockId, timeZone: "UTC" };
+    const input = { goalId: randomUUID(), itemIds, mockId, timeZone: "UTC" };
     const task = { input, key: mockId, kind: "gradeMockEssays" as const, userId };
     const { id, revision } = await prisma.followUp.create({ data: task });
 
@@ -372,6 +374,8 @@ describe(followUpsWorkflow, () => {
       "Grading failed",
     );
 
+    expect(ensureGoalExamWordsStep).toHaveBeenCalledWith(input.goalId, userId);
+    expect(ensureGoalExamWordsStep).toHaveBeenCalledBefore(vi.mocked(gradeOwedMockEssay));
     expect(gradeOwedMockEssay).toHaveBeenCalledTimes(2);
     await expect(prisma.followUp.findUnique({ where: { id } })).resolves.toBeNull();
   });

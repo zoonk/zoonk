@@ -179,6 +179,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     input: z.object({
+      goalId: uuidSchema().nullable(),
       itemIds: z.array(uuidSchema()).min(1),
       mockId: uuidSchema(),
       timeZone: z.string(),

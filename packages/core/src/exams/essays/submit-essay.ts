@@ -9,6 +9,7 @@ import { claimEssayGrades, releaseEssayGradeClaims } from "./_utils/essay-grade-
 import {
   type EssayGradeConditions,
   gradeWriting,
+  loadPromptTask,
   recordEssayGrade,
 } from "./_utils/grade-essay-answer";
 import { findOwnedEssay } from "./_utils/owned-essay";
@@ -132,6 +133,7 @@ async function gradeAdmittedEssay({
   );
 
   const text = input.text;
+  const task = await loadPromptTask(item, content.writing.taskKey);
 
   const grade = await gradeWriting({
     analytics: { contentScope: "personal", distinctId: userId, goalId: owned.goal?.id },
@@ -148,6 +150,7 @@ async function gradeAdmittedEssay({
     grade,
     item,
     studySessionId: sessionId,
+    task,
     text,
     timeZone,
     userId,

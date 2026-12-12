@@ -284,7 +284,10 @@ export async function completeMock({
       );
 
       if (itemIds.length > 0) {
-        followUps.push({ input: { itemIds, mockId: mock.id, timeZone }, kind: "gradeMockEssays" });
+        followUps.push({
+          input: { goalId: mock.goalId, itemIds, mockId: mock.id, timeZone },
+          kind: "gradeMockEssays",
+        });
       }
     }
 

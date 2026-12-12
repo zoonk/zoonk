@@ -3,7 +3,11 @@ import "server-only";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { claimEssayGrades, releaseEssayGradeClaims } from "../essays/_utils/essay-grade-claims";
-import { gradeWriting, recordEssayGrade } from "../essays/_utils/grade-essay-answer";
+import {
+  gradeWriting,
+  loadPromptTask,
+  recordEssayGrade,
+} from "../essays/_utils/grade-essay-answer";
 import { getWritingAttemptId } from "../essays/_utils/writing-attempt-id";
 import { readMockEssayText } from "./_utils/mock-answers";
 import { loadSkillAreas } from "./_utils/mock-candidates";
@@ -75,6 +79,7 @@ async function gradeEssays({
           question: essay.content.question,
         },
         studySessionId,
+        task: await loadPromptTask(essay.item, essay.content.writing.taskKey),
         text: essay.text,
         timeZone,
         userId: mock.userId,

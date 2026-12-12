@@ -788,7 +788,7 @@ describe("written mock sittings", () => {
   });
 
   it("starts a full mock with both assigned essays, and retries a failed answer without regrading the saved answer", async () => {
-    const { goal, long, short, user } = await setup({ objectiveCount: 170 });
+    const { blueprint, goal, long, short, user } = await setup({ objectiveCount: 170 });
     const id = await start(goal.id, FULL);
     const started = await view(id);
 
@@ -854,13 +854,11 @@ describe("written mock sittings", () => {
 
     expect(gradeWritingEvidence).not.toHaveBeenCalled();
 
-    vi.mocked(gradeWritingEvidence).mockRejectedValueOnce(new Error("Provider unavailable"));
-
     const followUps = await listFollowUps(user.id);
     const tasks = followUps.filter((task) => task.kind === "gradeMockEssays");
 
     expect(tasks).toMatchObject([
-      { input: { itemIds: [short.id, long?.id], mockId: id }, revision: 0 },
+      { input: { goalId: goal.id, itemIds: [short.id, long?.id], mockId: id }, revision: 0 },
     ]);
 
     const [task] = tasks;
@@ -876,6 +874,18 @@ describe("written mock sittings", () => {
         timeZone: task.input.timeZone,
         userId: task.userId,
       });
+
+    await prisma.examBlueprint.update({ data: { language: "pt" }, where: { id: blueprint.id } });
+
+    await expect(grade(short.id)).rejects.toThrow("no en wording yet");
+    expect(gradeWritingEvidence).not.toHaveBeenCalled();
+
+    await prisma.examBlueprint.update({
+      data: { language: blueprint.language },
+      where: { id: blueprint.id },
+    });
+
+    vi.mocked(gradeWritingEvidence).mockRejectedValueOnce(new Error("Provider unavailable"));
 
     await expect(grade(short.id)).rejects.toThrow("Provider unavailable");
 
