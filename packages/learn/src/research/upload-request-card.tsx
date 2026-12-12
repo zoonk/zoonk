@@ -11,6 +11,7 @@ import {
   SuggestionHeader,
   SuggestionResult,
   SuggestionSaveError,
+  useMainActionVariant,
 } from "../_components/suggestion";
 import { useNoWordsHint } from "../onboarding/entry/attached-chips";
 import { useFollowReading } from "../onboarding/entry/use-follow-reading";
@@ -145,6 +146,7 @@ export function UploadRequestCard({
 }) {
   const t = useExtracted();
   const copy = useRequestCopy(request);
+  const variant = useMainActionVariant();
   const noWordsHint = useNoWordsHint();
   const [state, setState] = useState<CardState>("asking");
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -200,7 +202,6 @@ export function UploadRequestCard({
   return (
     <>
       <SuggestionHeader>{copy.title}</SuggestionHeader>
-      <SuggestionDescription>{copy.body}</SuggestionDescription>
 
       {hint && (
         <SuggestionDescription className="text-destructive-text" role="alert">
@@ -220,9 +221,11 @@ export function UploadRequestCard({
             action={copy.action}
             attach={actions.attach}
             busy={isPending}
+            instructions={<SuggestionDescription>{copy.body}</SuggestionDescription>}
             key={attempt}
             language={language}
-            onSource={attached}
+            variant={variant}
+            onReady={([source]) => attached(source)}
           />
 
           <SuggestionActions>

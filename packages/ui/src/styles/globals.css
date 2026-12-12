@@ -884,6 +884,41 @@
  */
 @utility bar-actions {
   @variant max-lg {
+    @container bottom-bar (width < 18rem) {
+      &[data-slot="question-actions"] {
+        gap: 8px;
+
+        & > [data-slot="bottom-bar-back"] > *,
+        & > [data-slot="bottom-bar-ask"] > * {
+          width: max(44px, 1.75rem);
+          height: auto;
+          min-height: max(44px, 1.75rem);
+          align-self: stretch;
+        }
+
+        & > [data-slot="question-main-action"],
+        & > [data-slot="bottom-bar-secondary"] > [data-slot="question-dont-know"] {
+          padding: 8px;
+          height: auto;
+          min-height: 44px;
+        }
+
+        & > [data-slot="question-main-action"]:has(> [data-slot="key-hint"]) {
+          & > [data-slot="key-hint"] {
+            display: none;
+          }
+
+          & > [data-slot="busy-spinner"] {
+            display: flex;
+          }
+
+          &:is([aria-busy="true"], [data-held], :has([data-busy])) > [data-slot="busy-content"] {
+            opacity: 0;
+          }
+        }
+      }
+    }
+
     & > :not([data-size^="icon"], .contents),
     & > .contents:not([data-slot="bottom-bar-ask"]) > :not([data-size^="icon"]) {
       flex-grow: 1;

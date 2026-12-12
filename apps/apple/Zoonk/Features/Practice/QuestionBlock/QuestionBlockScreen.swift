@@ -237,7 +237,7 @@ struct QuestionBlockView: View {
 
     return BarBand(checked, explain: checked.explains(notes: notes) ? { isExplaining = true } : nil)
     {
-      PracticeVerdictEnd(feedback: feedback)
+      PracticeVerdictEnd(feedback: feedback, showsCount: checked.count != nil)
     }
   }
 
@@ -485,6 +485,7 @@ private struct NetScoreLine: View {
 
 private struct PracticeVerdictEnd: View {
   let feedback: PracticeFeedback
+  let showsCount: Bool
 
   private static let shownStreak = 3
 
@@ -493,7 +494,7 @@ private struct PracticeVerdictEnd: View {
       VerdictBarSave(save: .fixed)
     } else if feedback.savedToNotebook {
       VerdictBarSave(save: .saved)
-    } else if feedback.isCorrect, feedback.hyperdrive.streak >= Self.shownStreak {
+    } else if !showsCount, feedback.isCorrect, feedback.hyperdrive.streak >= Self.shownStreak {
       VerdictBarStreak(count: feedback.hyperdrive.streak)
     }
   }

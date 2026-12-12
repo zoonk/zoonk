@@ -1,88 +1,127 @@
 "use client";
 
+import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { Button } from "@zoonk/ui/components/button";
-import { FileButton } from "@zoonk/ui/components/file-button";
+import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
-import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
-import { useMainActionVariant } from "../_components/suggestion";
+import { useId, useRef, useState } from "react";
+import { useFocusOnRemovedControl } from "../_components/suggestion-focus";
 import {
+  AddedAnnouncement,
   AttachFailureNotice,
-  UploadsLeft,
-  UploadsLimit,
-  useShownUploads,
+  UploadAllowance,
 } from "../onboarding/entry/attach-notices";
 import { AttachedChips } from "../onboarding/entry/attached-chips";
 import { GoalField } from "../onboarding/entry/goal-field";
 import { type StartAttachment } from "../onboarding/entry/material-goal";
+import { Paperclip } from "../onboarding/entry/paperclip";
 import { toPastedMaterial } from "../onboarding/entry/pasted-material";
-import { ACCEPTED_FILES, useAttachMaterial } from "../onboarding/entry/use-attach-material";
+import { useAttachMaterial } from "../onboarding/entry/use-attach-material";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding/onboarding-actions";
 
-/**
- * One piece of material for a request: words typed or pasted in the box, or one file, photo, link
- * or long paste in its place. The send button carries the request's own action.
- */
+type RequestMaterialBoxProps = {
+  action: string;
+  attach: GoalAttachActions;
+  busy: boolean;
+  instructions?: React.ReactNode;
+  language: string;
+  onReady: (sources: [AttachedSource, ...AttachedSource[]]) => void;
+  retained?: AttachedSource[];
+  variant?: "default" | "outline";
+};
+
+function useMaterialFocus() {
+  const field = useRef<HTMLFormElement>(null);
+  const submitButton = useRef<HTMLButtonElement>(null);
+
+  useFocusOnRemovedControl(
+    field,
+    () => field.current?.querySelector("textarea") ?? submitButton.current,
+  );
+
+  return { field, submitButton };
+}
+
+/** One answer for a document request, or the goal's material when replacing unreadable sources. */
 export function RequestMaterialBox({
   action,
   attach,
   busy,
+  instructions,
   language,
-  onSource,
-}: {
-  action: string;
-  attach: GoalAttachActions;
-  busy: boolean;
-  language: string;
-  onSource: (source: AttachedSource) => void;
-}) {
+  onReady,
+  retained,
+  variant = "default",
+}: RequestMaterialBoxProps) {
   const t = useExtracted();
+  const { field, submitButton } = useMaterialFocus();
   const inputId = useId();
-  const uploads = useShownUploads();
-  const capped = Boolean(uploads?.limit);
-  const [items, setItems] = useState<StartAttachment[]>([]);
+  const formId = useId();
+  const [items, setItems] = useState<StartAttachment[]>(retained ?? []);
+  const [added, setAdded] = useState<AttachedSource | null>(null);
   const [words, setWords] = useState("");
   const kept = useKeptTyping({ value: words });
   const [sending, setSending] = useState(false);
   const typed = words.trim();
-  // Beside a page's own main action, as on Today, the card's answer gives way to it.
-  const variant = useMainActionVariant();
 
   const material = useAttachMaterial({
     attach,
     canAttach: true,
     items,
     language,
-    linksCapped: capped,
-    maxSources: 1,
-    onAdded: () => null,
+    maxSources: retained ? MAX_GOAL_SOURCES : 1,
+    onAdded: setAdded,
     setItems,
   });
 
+  const canType = material.left > 0 || Boolean(retained && typed);
+  const hasNew = items.some((item) => !retained?.some((source) => source.id === item.id));
+  const canSend = canType && typed ? material.left > 0 : hasNew;
+
   const send = async () => {
+    if (!canSend || sending || busy) {
+      return;
+    }
+
     setSending(true);
-    const ready = await material.prepare(items.length === 0 ? typed : undefined);
+    const ready = await material.prepare(canType ? typed : undefined);
     setSending(false);
-    const [source] = ready ?? [];
+    const [source, ...rest] = ready ?? [];
 
     // The words stay until the answer lands: the card replaces the box once it's answered.
     if (source) {
-      onSource(source);
+      onReady([source, ...rest]);
     }
   };
 
-  return (
+  const submit = (
+    <Button
+      variant={variant}
+      size={retained ? "lg" : "default"}
+      form={formId}
+      ref={submitButton}
+      busy={busy || sending}
+      disabled={!canSend}
+      focusableWhenDisabled
+      type="submit"
+    >
+      {material.capped && !retained ? t("Send") : action}
+    </Button>
+  );
+
+  const box = (
     <div className="flex flex-col gap-3">
       <GoalField
+        id={formId}
+        ref={field}
         className="flex-col items-stretch"
         onDragOver={(event) => {
           if (event.dataTransfer.types.includes("Files")) {
             event.preventDefault();
           }
         }}
-        requestedMaterial={items[0] ?? null}
         onDrop={(event) => {
           if (event.dataTransfer.types.includes("Files")) {
             event.preventDefault();
@@ -94,9 +133,8 @@ export function RequestMaterialBox({
           void send();
         }}
       >
-        {items.length > 0 ? (
-          <AttachedChips items={items} onRemove={material.remove} />
-        ) : (
+        {items.length > 0 && <AttachedChips items={items} onRemove={material.remove} />}
+        {canType && (
           <>
             <label className="sr-only" htmlFor={inputId}>
               {t("Your material")}
@@ -130,7 +168,7 @@ export function RequestMaterialBox({
                   event.preventDefault();
                 }
               }}
-              placeholder={t("Paste the text, or attach a file")}
+              placeholder={material.capped ? t("Your text") : t("Paste the text, or attach a file")}
               value={words}
               {...kept}
             />
@@ -138,40 +176,37 @@ export function RequestMaterialBox({
         )}
 
         <div className="flex items-center justify-between gap-2">
-          {capped || items.length > 0 ? (
+          {material.capped || material.left === 0 ? (
             <span />
           ) : (
-            <FileButton
-              accept={ACCEPTED_FILES}
-              aria-label={t("Add a file or a photo")}
-              className="text-muted-foreground"
-              onChange={(event) => {
-                const files = [...(event.target.files ?? [])];
-                event.target.value = "";
-                material.addFiles(files);
-              }}
-              size="icon-lg"
-              variant="ghost"
-            >
-              <PaperclipIcon aria-hidden="true" />
-            </FileButton>
+            <Paperclip
+              canAttach
+              full={false}
+              multiple={Boolean(retained)}
+              onAsk={material.askAccount}
+              onFiles={material.addFiles}
+            />
           )}
 
-          <Button
-            variant={variant}
-            busy={busy || sending}
-            disabled={items.length === 0 && !typed}
-            focusableWhenDisabled
-            type="submit"
-          >
-            {action}
-          </Button>
+          {!retained && submit}
         </div>
       </GoalField>
 
+      <AddedAnnouncement added={added} attached={items} />
       <AttachFailureNotice failure={material.failure} />
-      {capped && <UploadsLimit />}
-      {!capped && uploads && <UploadsLeft allowance={uploads.allowance} />}
+      <UploadAllowance capped={material.capped} failure={material.failure} />
     </div>
+  );
+
+  return retained ? (
+    <>
+      <DrawerContent className="pt-1">{box}</DrawerContent>
+      <DrawerFooter>{submit}</DrawerFooter>
+    </>
+  ) : (
+    <>
+      {!material.capped && instructions}
+      {box}
+    </>
   );
 }

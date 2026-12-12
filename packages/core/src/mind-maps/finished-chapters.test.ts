@@ -11,11 +11,12 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { getChapterMindMap } from "./get-chapter-mind-map";
+import { requestChapterMindMapFor } from "./request-chapter-mind-map";
 
 const TIME_ZONE = "UTC";
 
@@ -129,6 +130,46 @@ describe("a finished chapter", () => {
       finishRun({ lessonId, runId: await startRun({ lessonId }) }),
     ).resolves.toMatchObject({ finishedChapter: null, isFirstCompletion: false });
   });
+
+  it.each(["quiet", "ended"])(
+    "checks a %s drawing when a finish asks for the chapter map",
+    async (state) => {
+      const chapter = await chapterOfTwoLessons();
+      const { goal, user } = await learnerOf(chapter);
+      const chapterId = chapter.chapter.id;
+      const lessonId = chapter.last.id;
+      const live = state === "quiet";
+      vi.stubGlobal("zoonkMapRunReader", async () => (live ? state : null));
+
+      await prisma.chapterMindMap.create({
+        data: {
+          chapterId,
+          language: "en",
+          runId: state,
+          status: "running",
+          updatedAt: live ? new Date(Date.now() - 11 * 60_000) : new Date(),
+        },
+      });
+
+      await finishRun({ lessonId, runId: await startRun({ lessonId }) });
+
+      await expect(owedMaps(user.id)).resolves.toStrictEqual([
+        { input: { chapterId, goalId: goal.id }, key: chapterId },
+      ]);
+
+      await expect(
+        requestChapterMindMapFor({ chapterId, goalId: goal.id, userId: user.id }),
+      ).resolves.toStrictEqual({ generationId: live ? state : null, status: "drawing" });
+
+      await expect(
+        prisma.usageRecord.count({ where: { kind: "mindMap", userId: user.id } }),
+      ).resolves.toBe(live ? 0 : 1);
+
+      await expect(prisma.followUp.count({ where: { key: `${chapterId}:launch` } })).resolves.toBe(
+        live ? 0 : 1,
+      );
+    },
+  );
 
   it("reports a chapter the plan files its lessons under by their home, as the list shows it", async () => {
     const chapter = await chapterOfTwoLessons();

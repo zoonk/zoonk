@@ -12,7 +12,6 @@ import { type Allowance, AllowanceCells } from "../../_components/limit-row";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
 import { type AttachedSource } from "../onboarding-actions";
-import { AddedAnnouncement } from "./added-announcement";
 import { UnreadableNote, useMaterialFullLine } from "./attached-chips";
 import { type StartAttachment } from "./material-goal";
 import { type AttachFailure } from "./material-items";
@@ -137,7 +136,7 @@ export function SignUpPrompt({
 }
 
 /** The uploads left, from three, as cells with the count beside them. */
-export function UploadsLeft({ allowance }: { allowance: Allowance }) {
+function UploadsLeft({ allowance }: { allowance: Allowance }) {
   const t = useExtracted();
 
   return (
@@ -161,7 +160,7 @@ export function useShownUploads() {
 }
 
 /** At the upload limit the paperclip leaves the box, and this takes its place under it, untapped. */
-export function UploadsLimit() {
+function UploadsLimit() {
   const routes = useLearnRoutes();
   const uploads = useShownUploads();
 
@@ -178,6 +177,54 @@ export function UploadsLimit() {
       mark={UPLOADS_MARK}
       routes={routes}
     />
+  );
+}
+
+export function UploadAllowance({
+  capped,
+  failure,
+  showRemaining = true,
+}: {
+  capped: boolean;
+  failure: AttachFailure | null;
+  showRemaining?: boolean;
+}) {
+  const uploads = useShownUploads();
+
+  if (failure?.status === "limitReached") {
+    return null;
+  }
+
+  if (capped) {
+    return <UploadsLimit />;
+  }
+
+  return showRemaining && uploads && <UploadsLeft allowance={uploads.allowance} />;
+}
+
+/** Read by screen readers once material is in; keyed, so a second "Your text" is heard too. */
+export function AddedAnnouncement({
+  added,
+  attached,
+}: {
+  added: AttachedSource | null;
+  attached: readonly StartAttachment[];
+}) {
+  const t = useExtracted();
+
+  return (
+    <p className="sr-only" role="status">
+      {added && attached.some((item) => item.id === added.id) && (
+        <span key={added.id}>
+          {t({
+            description:
+              "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.",
+            message: "Added to your material: {title}",
+            values: { title: added.title || t("Your text") },
+          })}
+        </span>
+      )}
+    </p>
   );
 }
 
@@ -199,12 +246,11 @@ export function MaterialNotices({
   children?: React.ReactNode;
   failure: AttachFailure | null;
 }) {
-  const uploads = useShownUploads();
   const fullLine = useMaterialFullLine();
 
   return (
     <>
-      <AddedAnnouncement added={attached.some((item) => item.id === added?.id) ? added : null} />
+      <AddedAnnouncement added={added} attached={attached} />
       <UnreadableNote items={attached} />
       <AttachFailureNotice failure={failure} />
 
@@ -216,11 +262,11 @@ export function MaterialNotices({
 
       {children}
 
-      {capped && <UploadsLimit />}
-
-      {!capped && uploads && attached.some((item) => item.kind !== "text") && (
-        <UploadsLeft allowance={uploads.allowance} />
-      )}
+      <UploadAllowance
+        capped={capped}
+        failure={failure}
+        showRemaining={attached.some((item) => item.kind !== "text")}
+      />
     </>
   );
 }

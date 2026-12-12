@@ -88,7 +88,7 @@
   "onboarding_intent_exam_description": "29d08d91a1b897f2bdcbf459ec719456acd668900a98ba5406da9fc171d0d5a8",
   "onboarding_intent_label": "bec446507b2e8db7e605e6d08ca10aaeb4eb16d483437b33c6b4963e66d057f1",
   "onboarding_intent_questions": "66a691676f5f411ad6c4e903782f205d4dea37616dc2a39217b35963e8c411e5",
-  "onboarding_intent_questions_description": "ea136e68268b3d5558411943792d2d69cf28f6ae2a235a9b7a970011ab9face9",
+  "onboarding_intent_questions_description": "481243caa933589ff09dca67f31fbd464d505fd73fbb3e61dc52a61fbd3fc5f9",
   "onboarding_intent_title": "8ef64a92432b6e67c485c5c26069877b6d413676699c39ae90dfe568c028a32e",
   "onboarding_intent_understand": "81f7ce32a160c610289a1d0ab18fad62471da3489ac8f728760422757fb26f0f",
   "onboarding_intent_understand_description": "133f84eed02a38ae2f93de63aef4ac5b23ecc95c55d0037d63924d96061df46a",
@@ -129,7 +129,9 @@
   "onboarding_material_goal_understand": "1c9e8243f9968f88680d25e80ec4f2d5e3336eeae1d28d87abb2e23fa69c9d41",
   "onboarding_material_gone_state": "2b3cfcfef9976100ca375f6c994a839a38d60f86dc253d8a4418570743b58542",
   "onboarding_material_limit": "5b0fa07aa6f6d04105b8f4baf1bd273bd5459162ac118e812cab3d02e72f82ae",
+  "onboarding_material_load_failed": "112361f4235a8c6c3176d38d5a0175a5e7127206b2ee5f484f6fb29a6211550e",
   "onboarding_material_reading_state": "3f53373415ce7f2c7835b96193cacb7083018f62f1b3a91ee88baec1e0fb58da",
+  "onboarding_material_save_failed": "b72c08ac79c427b88f3d5e76574640ca32472c38a62578c4aaed0cc02d139f69",
   "onboarding_material_sign_up": "a2e6fcdeb0b37b7dc4b019243dd927564fb3750b8d1134febdbe60b2cdd360f3",
   "onboarding_material_sign_up_holding": "b7ba68d3122a6637d102e305996c7d00d7b4aed83f249f52c4acf78cd5ce2958",
   "onboarding_material_unread_one": "20246f9c4baf9da562ea90461954981666aa751e644e8742d834a42dbc50378f",
@@ -175,10 +177,8 @@
   "onboarding_purpose_work": "c0e3ea0d6e7c8c609af683b646f1aaa3305e1906cecda006b8c379aa72024405",
   "onboarding_put_back_text": "2b91945388e14a4121b3283d1b7e3052fb6cf23d888ac5586e13b61fac057e70",
   "onboarding_question_failed": "a143e6921ace338451770a4fdf17092825bba940903fa56e9b272803c23ef5d2",
-  "onboarding_question_placeholder": "e0b66da452700d8e257b42cad31424993cba7e854d84e7554ae66c5e8627d481",
   "onboarding_question_sign_in": "dc2ff0a1ad5327f6b6faea6c23afa1cc14e9df71dda7dbfb73fcb14c686a2a40",
   "onboarding_question_slow_down": "8dc90621d854089fe39867bf6ece896c3ba4718e59a08aed80715e724a34c195",
-  "onboarding_questions_description": "a285c8848f7ed75872e161c0a0ddd7e58a682bff62ee0d384a07018dd32ddb7a",
   "onboarding_questions_reading": "74c3dcbb7f456c68001b6fb2c1951223fcdcb710a7c4879f0047a82db364a973",
   "onboarding_questions_title": "e2d20adbbfebd1de024cdbfc0e02c59387a32b19438e0a094c975d9a9061319a",
   "onboarding_read_again": "6be0ebb2454dbc70e795b1e2eecb63e177524fba7ee47f1f1266d702a3fd51b1",
@@ -262,6 +262,7 @@
   "onboarding_row_reason": "500123554b4914f5a4840d88f77d748d89b0ace404eaa475ca05be7c89c37431",
   "onboarding_row_role_you_want": "54f18a73c3191e1d6dd2ff89c008488200bcc2fa0b638827de79ef41c0435b98",
   "onboarding_row_several_sittings": "cce5cbe83e07dee00638326d407e61c1e0241a9ddb90ecaefa39a8491a314e36",
+  "onboarding_row_subjects": "f2e41befb80ac22755f5e68f632358d42bc1e7443d592425e85c430e91545991",
   "onboarding_row_target_score": "d71ebe0a0c0abc37ac38df33dc759e1c1ec4539f80c9bf742fa951d41cc70671",
   "onboarding_row_to_be_confirmed": "367568e8e56a862e51672d764b51cd5f4ef3a12cac5e712c28610388df99f25b",
   "onboarding_row_what_you_do": "3626da1dc8116a836e20232e419de7620a1f674dd46ab53f32bc090e94854f68",
@@ -384,6 +385,9 @@
     <!-- A link to where a fact came from. %1$s is a site or document name. -->
     <string name="onboarding_source">Źródło: %1$s</string>
     <string name="onboarding_row_goal">Cel</string>
+    <string name="onboarding_row_subjects">Przedmioty</string>
+    <string name="onboarding_material_load_failed">Nie udało się wczytać twoich materiałów.</string>
+    <string name="onboarding_material_save_failed">Nie udało się zapisać materiałów.</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">Co już wiesz</string>
     <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
@@ -530,12 +534,10 @@
     <string name="onboarding_intent_understand">Zrozumieć te materiały</string>
     <string name="onboarding_intent_understand_description">Krótkie lekcje we właściwej kolejności</string>
     <string name="onboarding_intent_questions">Zadawać pytania</string>
-    <string name="onboarding_intent_questions_description">Odpowiedzi wskazują stronę, z której pochodzą</string>
+    <string name="onboarding_intent_questions_description">Odpowiedzi pokazują, skąd pochodzą</string>
     <string name="onboarding_questions_title">Zapytaj o swoje materiały</string>
-    <string name="onboarding_questions_description">Odpowiedzi opierają się na twoich materiałach i wskazują strony, z których pochodzą.</string>
     <string name="onboarding_questions_reading">Czytamy twoje materiały…</string>
     <string name="onboarding_your_question">Twoje pytanie</string>
-    <string name="onboarding_question_placeholder">Np. dlaczego glikoliza daje tylko 2 ATP netto?</string>
     <string name="onboarding_ask">Zapytaj</string>
     <string name="onboarding_question_failed">Nie udało nam się odpowiedzieć. Spróbuj ponownie za chwilę.</string>
     <string name="onboarding_question_sign_in">Utwórz konto, aby zadawać pytania o swoje materiały.</string>
