@@ -1932,6 +1932,17 @@ export function readAlignment({
       return true;
     }
 
+    // A picture that fills its frame past every edge is cropped to it, as `object-fit: cover` crops.
+    if (
+      child.matches("img") &&
+      box.left <= outer.left &&
+      box.right >= outer.right &&
+      box.top <= outer.top &&
+      box.bottom >= outer.bottom
+    ) {
+      return true;
+    }
+
     // FactSegments hangs only the separator before a fact, never the fact's words.
     if (style.position === "absolute" && child.textContent?.trim() === "·") {
       return box.right <= outer.left && box.top >= outer.top && box.bottom <= outer.bottom;

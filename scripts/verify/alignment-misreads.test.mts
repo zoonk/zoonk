@@ -82,6 +82,15 @@ test("a page frame filled unlike the body isn't a card, while a narrower card st
   assert.equal(faults("column").length, 1);
 });
 
+test("a picture that fills its frame past every edge is cropped, while one cut on a side still fails", () => {
+  document.body.innerHTML = `<span style="display:block; position:relative; overflow:hidden" data-box="16,16,48,48">
+    <img id="mark" alt="" style="position:absolute" data-box="10,10,60,60" /></span>`;
+
+  assert.deepEqual(faults("cut"), []);
+  resize("#mark", "24,16,60,48");
+  assert.equal(faults("cut").length, 1);
+});
+
 test("code ids may wrap at hyphens, while a title leaving one word still fails", () => {
   document.body.innerHTML = `<h2 data-box="16,0,120,40">describe-a-function-output</h2>`;
 
