@@ -99,7 +99,7 @@ export async function getMockOptions({
       requested:
         option && shape && requestedPlan
           ? {
-              shape,
+              shape: { ...shape, kind: option.kind },
               status: isCompleteMock({
                 option,
                 plan: requestedPlan.plan,

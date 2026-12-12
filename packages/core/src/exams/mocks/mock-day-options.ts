@@ -173,6 +173,15 @@ export function getFullDayOption({
   };
 }
 
+export function isWrittenDay(option: MockOption): boolean {
+  return (
+    option.kind === "full" &&
+    option.questions === 0 &&
+    option.written.length > 0 &&
+    !option.sections?.some(({ kind }) => kind === "speaking")
+  );
+}
+
 export function listDayOptions({
   listening,
   pace,
@@ -190,10 +199,7 @@ export function listDayOptions({
     const both = getFullDayOption({ ...shared, day });
     const parts = getDayWrittenParts({ day, structure });
 
-    if (
-      parts.length === 0 ||
-      (both.questions === 0 && !both.sections?.some(({ kind }) => kind === "speaking"))
-    ) {
+    if (parts.length === 0 || isWrittenDay(both)) {
       return [both];
     }
 

@@ -133,6 +133,7 @@ msgid "Mock exam {number}"
 msgstr "模試{number}"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "模試"
@@ -622,11 +623,6 @@ msgstr "章ごとにポイントを1枚のマップで見渡し、つながり�
 msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
 msgstr "間違えた問題とその理由を振り返り、正解できるまで練習できます。"
-
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "SYekLx"
-msgid "An extra mock exam"
-msgstr "追加の模試"
 
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "OsH_hN"

@@ -3,7 +3,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPartQuestions } from "../../library/exams/part-questions";
 import { namesMatch } from "../_utils/name-match";
 import { type MockOptionView, type MockShape } from "./mock-contract";
-import { listDayOptions } from "./mock-day-options";
+import { isWrittenDay, listDayOptions } from "./mock-day-options";
 import { estimateMockMinutes } from "./mock-estimate";
 import { type MockTypedPart, listMockLeftOut } from "./mock-left-out";
 import { type SubjectShare } from "./mock-subject-shares";
@@ -230,7 +230,7 @@ export function findMockOption({
   return (
     options.find(
       (option) =>
-        option.kind === shape.kind &&
+        (option.kind === shape.kind || (shape.kind === "written" && isWrittenDay(option))) &&
         option.day === shape.day &&
         (option.area ?? null) === (shape.area ?? null),
     ) ?? null
