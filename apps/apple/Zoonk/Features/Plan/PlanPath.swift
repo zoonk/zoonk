@@ -763,7 +763,7 @@ struct SyllabusSubjectRow: View {
 
     RowLayout {
     } words: {
-      if isStacked || dynamicTypeSize.isAccessibilitySize || (!measured && width < Self.wideFrom) {
+      if isStacked || dynamicTypeSize.isAccessibilitySize {
         VStack(alignment: .leading, spacing: measured ? 6 : 2) {
           name
           if measured { bar } else { note }
@@ -783,7 +783,8 @@ struct SyllabusSubjectRow: View {
           } else {
             note
               .frame(
-                minWidth: Self.barWidth(width) + (shownShare == nil ? shareWidth + 12 : 0),
+                minWidth: width >= Self.questionsFrom
+                  ? Self.barWidth(width) + (shownShare == nil ? shareWidth + 12 : 0) : nil,
                 alignment: .leading)
           }
         }
@@ -810,7 +811,9 @@ struct SyllabusSubjectRow: View {
 
   private var note: some View {
     Group {
-      if let reason = subject.notPlannedReason {
+      if subject.notPlannedReason == "skipped" {
+        Text("Skipped\u{00A0}· your choice", tableName: "Plan")
+      } else if let reason = subject.notPlannedReason {
         planOutsideReason(reason, module: !isExam)
       } else {
         Text("\(subject.lessonsDone) of \(subject.lessonsTotal) lessons", tableName: "Plan")
