@@ -152,7 +152,12 @@ struct TodayActions: View {
   var body: some View {
     switch next {
     case .set(let next):
-      if let stop = next.next {
+      if let limit = next.next?.hold?.helpLimit {
+        LimitWayOn(limit: limit)
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
+          .disabled(busy != nil)
+      } else if let stop = next.next {
         if stop.isLongTask, stop.canSkip {
           button(.skip) {
             Text(
@@ -198,7 +203,7 @@ struct TodayActions: View {
   /// Whether the bar holds a filled action, which an answer on the page gives way to.
   static func hasMainAction(next: GoalNext, isWriting: Bool) -> Bool {
     switch next {
-    case .set(let next): next.next != nil
+    case .set(let next): next.next?.hold?.helpLimit.hasWayOn ?? (next.next != nil)
     case .preparing: !isWriting
     case .finished(let offer, _): offer?.isOneStep == true
     }
