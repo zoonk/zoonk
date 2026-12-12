@@ -128,7 +128,7 @@ final class CatalogPageShots: XCTestCase {
 
     return Course(
       categories: fixture.categories, description: fixture.description, editions: [],
-      examplePlan: CoursePlanExample(chapterAreas: nil, exam: nil),
+      examplePlan: CoursePlanExample(chapterAreas: nil),
       generationStatus: .completed, id: fixture.id, imageURL: nil,
       landingPage: fixture.landingPage, language: "en", languageFlag: nil,
       levels: fixture.levels, organization: fixture.organization,

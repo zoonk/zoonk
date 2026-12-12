@@ -1,5 +1,7 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "IELTS'te iyi puan almak";
+
 export const tr: ExampleSet = {
   career: {
     goal: "veri analisti olmak",
@@ -14,24 +16,15 @@ export const tr: ExampleSet = {
     ],
   },
   exam: {
-    goal: () => "Haziran'daki YKS'ye hazırlanmak",
+    goal: "YKS'ye hazırlanmak",
     headline: "YKS'ye hazırlanmak",
+    label: "YKS",
     lessons: {
       next: "Olasılık",
       title: "Türev",
       titles: ["Türev neyi ölçer", "Çarpımın türevi", "Zincir kuralı"],
     },
-    mock: {
-      firm: ["Paragraf", "Basınç"],
-      minutes: 165,
-      mistakes: 3,
-      name: "TYT",
-      questions: "120 soru",
-      review: ["Problemler", "Üslü sayılar"],
-      scores: [{ label: "TYT", range: "395–420" }],
-    },
-    sittings: ["2026-06-20"],
-    timeZone: "Europe/Istanbul",
+    more: ["KPSS'ye hazırlanmak", WRITING_GOAL],
     topics: [
       "Problemler",
       "Paragraf",
@@ -68,5 +61,13 @@ export const tr: ExampleSet = {
     laterChapters: 7,
     name: "Sıfırdan kuantum fiziği",
     subjects: "Kuantum fiziği, sanat tarihi, borsanın nasıl işlediği",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "Speaking",
+      title: "Writing Task 2",
+      titles: ["Soruyu doğru okumak", "Fikirleri düzenlemek", "Puan getiren bağlaçlar"],
+    },
   },
 };

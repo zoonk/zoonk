@@ -12,7 +12,7 @@ export function MindMapSlot({
   filled = false,
   thumbnailUrl,
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   filled?: boolean;
   thumbnailUrl: string | null;
 }) {

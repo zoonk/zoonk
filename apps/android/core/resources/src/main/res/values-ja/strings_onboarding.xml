@@ -143,6 +143,9 @@
   "onboarding_musicianship_title": "0adde0dca5691a8b2103605f760cb3eb62e40d65751d823d6dc4045951874988",
   "onboarding_my_notes": "39cf9540acc66a031e0ae878b5d9360691a3330cbc61b5f9e4c93ef91f491976",
   "onboarding_open_text": "a76f6e1fc04d84ac7017a2889f0eb72a1a2aee063f0eae38f25575bf9a791dd8",
+  "onboarding_over_bound_characters": "0ee7f6c6acf7218811f9e4f925110d9767ed44a4ea86d26d6de2cd0dcffb686e",
+  "onboarding_over_bound_pages": "d480b5262fa107d6586b8738cdc15bfbad4e3075331013f44facc8fb98ef560d",
+  "onboarding_over_bound_size": "9d935d88737d98d8eb2fad9b6515b48c02fd123a4fccb0516f59fb3a7ca41605",
   "onboarding_paste_too_long": "54a5950f6955e6aad3a037bd5d5ce74efeec3d6a56149d9b172370ec183d9e8c",
   "onboarding_placement_answer_failed": "2610c70abc59c425f63405d074992e497a80f2f23988f8186bcd00230cd6087c",
   "onboarding_placement_confirm": "4358b2bb592ae544460bef70bbcf0cad3e58143691093a7b0316bb87a4c01e48",
@@ -289,6 +292,7 @@
   "onboarding_subjects_title": "dd42819d4864da6240f581531452f5c43f2c4a3415199c85a4369170727b570b",
   "onboarding_target_label": "a28034d110ee81ad2e3c15f0d1990be31afd6033f657333a23ca9cf2c908110e",
   "onboarding_test_question_progress": "b961cb7d52f7b5929b56130bbf5dc34de683d60bdb035b47261d58b0861dc326",
+  "onboarding_to_add_material": "73d9c4e4de8205be1f1468e442e9d6aed150ed940eb6ae0a50b45eda653a97a3",
   "onboarding_try_another_goal": "960517586a088fff0c63a8584b2687035c2e15a95da4dd8af1053e9a122e48eb",
   "onboarding_unclear_description": "3867e9a61456c30c70558f30b05ef789fa62374be9603b6c4002a30b2289e649",
   "onboarding_unclear_title": "c163db6e0a48e5ec45e91ffad5ac077cb3756658361fb1fbf08c2382ec39f8e6",
@@ -484,6 +488,16 @@
     <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
     <string name="onboarding_attach_unreadable_link">そのページを読み取れませんでした。別のリンクを試すか、テキストを貼り付けてください。</string>
     <string name="onboarding_attach_sign_in">アカウントを作成すると、自分の資料を追加できます。</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
+    <string name="onboarding_over_bound_pages">1ページ超</string>
+    <!-- On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add. -->
+    <string name="onboarding_over_bound_characters">文字数超過</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
+    <string name="onboarding_over_bound_size">5MB超</string>
+    <!-- After the link “Create a free account”, under material a visitor without one added to the box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. -->
+    <plurals name="onboarding_to_add_material" tools:ignore="ImpliedQuantity">
+        <item quantity="other">追加するには。</item>
+    </plurals>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">この資料はすでに読み込み済みです。別の資料をアップロードしてください。</string>
     <string name="onboarding_attach_failed">追加できませんでした。少し待ってからもう一度お試しください。</string>

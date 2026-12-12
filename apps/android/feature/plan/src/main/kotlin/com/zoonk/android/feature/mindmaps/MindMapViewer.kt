@@ -74,12 +74,13 @@ import com.zoonk.api.models.MindMapOutline
 import com.zoonk.api.models.SavedMindMapKind
 import java.util.UUID
 
-/** A ready map: its picture, unless that failed its check twice, and its words. */
+/** A ready map: its picture, unless that failed its check twice or is still being drawn ([drawing]), and its words. */
 internal data class ViewedMap(
     val title: String,
     val image: MindMapImage?,
     val outline: MindMapOutline,
     val saved: Boolean = false,
+    val drawing: Boolean = false,
 )
 
 /**
@@ -131,7 +132,7 @@ fun MindMapScreen(
                 MindMapViewer(
                     viewed.map.copy(saved = saved),
                     onClose = close,
-                    onSave = viewed.map.image?.let { rememberSavePicture(maps, it, viewed.map.title) },
+                    onSave = viewed.map.image?.let { rememberSavePicture(maps::savePicture, it, viewed.map.title) },
                     onBookmark = { maps.save(target, !saved) },
                 )
             }
@@ -213,7 +214,7 @@ internal fun MindMapViewer(
         ) { padding ->
             KeyFocus()
             if (image == null || textOnly) {
-                OutlineOnly(map, noted = image == null, Modifier.fillMaxSize().padding(padding))
+                OutlineOnly(map, noted = image == null && !map.drawing, Modifier.fillMaxSize().padding(padding))
             } else {
                 Row(Modifier.fillMaxSize().padding(padding)) {
                     Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -340,7 +341,7 @@ private fun ZoomFrame(
                         translationY = current.y
                     },
                 contentScale = ContentScale.Fit,
-                original = true,
+                thumbnailUrl = image.thumbnailUrl,
             )
         }
     }

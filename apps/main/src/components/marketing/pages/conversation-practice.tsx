@@ -1,77 +1,119 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { CallScene, LanguageDayScene, SlipAndRule } from "../scenes/language-scenes";
-import { LevelResult } from "../scenes/plan-scenes";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getConversationPracticePage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+export async function getConversationPracticePage(): Promise<FeaturePageContent> {
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <CallScene />,
-    beats: [
-      {
-        art: <SlipAndRule />,
-        body: t(
-          "After the call you see what you said well and the words to practice saying, with your slips marked.",
-        ),
-        fix: t("Hear what to work on."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("I don't know how I sound."),
-      },
-      {
-        art: <LanguageDayScene />,
-        body: t(
-          "The situations come from why you're learning, so you practice the conversations you'll have.",
-        ),
-        fix: t("Calls that follow your plan."),
-        link: { label: t("How language learning works"), slug: "language-learning" },
-        pain: t("I practice phrases I'll never need."),
-      },
-      {
-        art: <LevelResult />,
-        body: t(
-          "Speaking tasks follow the Cambridge, DELE, DELF and Goethe formats, and IELTS and TOEFL practice gives you an estimated band. Speaking practice for exams comes with a subscription.",
-        ),
-        fix: t("Practice your exam's speaking tasks."),
-        pain: t("I have a speaking exam coming up."),
-      },
-    ],
+    closing: goals["language-learning"],
     description: t(
-      "Talk out loud with a character in the situation you'll face, with goals for the call, phrases to use and help mid-sentence. Part of every Zoonk language plan. Start free.",
+      "Talk out loud with a character in the situations you'll be in, and get feedback on what you said. Start free.",
     ),
     example: goals["language-learning"],
-    lead: t(
-      "Talk out loud with a character in the situation you'll face. You see what the call is for and phrases to use, and you can ask for help mid-sentence.",
+    headline: t.rich({
+      description:
+        "The Conversation practice page's headline: practice speaking a language out loud before the real conversation. <em> marks the highlighted word.",
+      message: "Say it out loud <em>first.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.32, side: "left", text: t("A situation you'll be in") },
+            { at: 0.8, side: "left", text: t("What to get across") },
+            { at: 0.32, side: "right", text: t("What went well") },
+            { at: 0.68, side: "right", text: t("Phrases you said well") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t(
+                  "A practice call about renting a flat, with the landlord's name and what to get across.",
+                )}
+                key="call"
+                name="callHeroCall"
+              />,
+              <Plate
+                alt={t("After the call: what went well, and the phrases you said well.")}
+                key="feedback"
+                name="callHeroFeedback"
+              />,
+            ]}
+          </Pair>
+        </Stage>
+      </>
     ),
-    questions: [
+    ideas: [
       {
-        answer: t("Any language your plan teaches."),
-        id: "languages",
-        question: t("Which languages can I practice?"),
-      },
-      {
-        answer: t(
-          "A free account includes a couple of minutes of conversation a day. Longer conversations come with a subscription.",
+        headline: t("Your exam's speaking tasks too."),
+        label: t({
+          description: "The word beside an idea's number: language exams with a speaking part.",
+          message: "Exams",
+        }),
+        lead: t(
+          "Practice speaking tasks like those on the IELTS and see your estimated band for each criterion.",
         ),
-        id: "free",
-        pricing: true,
-        question: t("Is conversation practice free?"),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "A speaking task's result by criterion: fluency, vocabulary, grammar and pronunciation, each with an estimated band.",
+            )}
+            name="callSpeakingTask"
+          />
+        ),
       },
+      {
+        headline: t("Calls come with your lessons."),
+        label: t({
+          description: "The word beside an idea's number: practice calls placed in the study plan.",
+          message: "Your plan",
+        }),
+        lead: t("After a few lessons on a situation, a call puts them to use."),
+        scene: (
+          <IdeaPlate
+            alt={t("Today's language lessons, with a practice call after them.")}
+            name="callPlan"
+          />
+        ),
+      },
+    ],
+    mood: "cheer",
+    questions: [
       {
         answer: t("Yes. You can type in any conversation."),
         id: "type",
         question: t("Can I type instead of speaking?"),
       },
+      {
+        answer: t(
+          "English, Spanish, French, Japanese and more. Tell us where you'll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City.",
+        ),
+        id: "languages",
+        question: t("Which languages can I practice?"),
+      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: ["language-learning", "mistake-review", "spaced-review", "certificates", "study-plan"],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What conversation practice works with",
-      }),
-    },
+    related: ["writing-feedback", "spaced-review", "certificates"],
+    statement: t.rich({
+      description:
+        "The Conversation practice page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>Speaking is the part most people never practice.</b> In a real conversation, you have a moment to answer, out loud. <b>Practice that moment here first.</b>",
+      values: { b },
+    }),
     title: t("Conversation practice out loud, before the real one | Zoonk"),
   };
 }

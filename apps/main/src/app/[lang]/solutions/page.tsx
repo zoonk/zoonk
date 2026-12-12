@@ -1,7 +1,7 @@
 import {
   SolutionsIndexPage,
   getSolutionsIndexMetadata,
-} from "@/components/marketing/marketing-index";
+} from "@/components/marketing/solutions-index";
 
 export const ensureStatic = "navigation";
 

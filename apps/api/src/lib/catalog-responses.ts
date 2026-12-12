@@ -77,12 +77,10 @@ export function toCourseResource(course: CourseResource) {
     contentCountry: course.contentCountry,
     description: course.description,
     editions: course.editions.map(({ id, language, title }) => ({ id, language, title })),
-    exam: course.exam,
     examplePlan: course.examplePlan && {
       chapterAreas:
         course.examplePlan.chapterAreas &&
         [...course.examplePlan.chapterAreas].map(([chapterId, area]) => ({ area, chapterId })),
-      exam: course.examplePlan.exam,
     },
     format: course.format,
     generationId: course.outlineRunId,

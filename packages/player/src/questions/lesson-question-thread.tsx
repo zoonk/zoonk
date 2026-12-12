@@ -140,12 +140,14 @@ function EmptyThread({
   identity,
   lessonSuggestions,
   onSelect,
+  suggestionsOnly,
 }: {
   asksWhy: boolean;
   context: LessonQuestionController["state"]["context"];
   identity: TutorIdentity;
   lessonSuggestions: readonly LessonTutorSuggestion[] | null;
   onSelect: (suggestion: OfferedSuggestion) => void;
+  suggestionsOnly: boolean;
 }) {
   const { call } = useLessonQuestionNavigation();
 
@@ -153,6 +155,7 @@ function EmptyThread({
     asksWhy,
     context,
     lessonSuggestions: lessonSuggestions ?? [],
+    suggestionsOnly,
   });
 
   const suggestions = lessonSuggestions ? (call?.suggestions ?? offered) : [];
@@ -295,6 +298,7 @@ export function QuestionThread({ identity }: { identity: TutorIdentity }) {
           identity={identity}
           lessonSuggestions={offersSuggestions ? controller.suggestions : null}
           onSelect={(suggestion) => void controller.sendSuggestion(suggestion)}
+          suggestionsOnly={controller.suggestionsOnly}
         />
       </ThreadPanel>
     );

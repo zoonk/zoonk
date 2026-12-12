@@ -16,7 +16,6 @@
   "activities_chart_rate": "b303008a51e375ee2fd04dbba839f914bbf8628c9ff877c425b3034021a4c508",
   "activities_chart_span": "e95f5115ecbb98e632cfea5a10f7d038044a11d41faf55befa64db466cd46d5f",
   "activities_chart_spans": "f37695631e0203edb3f0e4ce0bf4b3d1637fac5c6f7fec02937a5b8862221be1",
-  "activities_chart_tap_span": "b418763af0c54e40ffcda471e51abe29e91dedf22acd4d3cccf52f71f43cee2d",
   "activities_correct_answer": "0a936b8371d46fa3ded540d0dc2c3f601e2bbe7c6a8cc4c248d6c04e1a35aff0",
   "activities_dialogue_best_reply": "82c9342a0636cba8bbd896f3b5e08700b88ae9ac8152aa7ba197797b13be012f",
   "activities_dialogue_conversation": "11c2e509db94237feb4696075aa7deedf644a88e9affd3d2871d27596f13fc09",
@@ -90,7 +89,6 @@
     <string name="activities_chart_description">Wykres liniowy: %1$s na osi pionowej i %2$s na osi poziomej, od %3$s przy %4$s do %5$s przy %6$s.</string>
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
-    <string name="activities_chart_tap_span">Wybierz część wykresu, aby ją zmierzyć</string>
     <string name="activities_chart_spans">Części wykresu do zmierzenia</string>
     <string name="activities_chart_rate">%1$s na jednostkę osi: %2$s</string>
     <string name="activities_find_error_ai_asked">Ktoś zapytał asystenta AI</string>

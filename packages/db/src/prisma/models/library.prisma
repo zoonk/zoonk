@@ -175,7 +175,6 @@ model Lesson {
   questionThreads        LessonQuestionThread[]
   reviewFlags            ContentReviewFlag[]
   qualityDecisions       LessonQualityDecision[]
-  anonymousPaces         AnonymousLessonPace[]   @ignore
   sources                LessonSource[]
   dataTables             LessonDataTable[]
 
@@ -481,6 +480,8 @@ model ChapterMindMap {
   imageWidth     Int?             @map("image_width")
   imageHeight    Int?             @map("image_height")
   thumbnailUrl   String?          @map("thumbnail_url")
+  /// The current picture passed its word-by-word check; cleared when a new picture is stored.
+  imageCheckedAt DateTime?        @map("image_checked_at")
   model          String?
   imageModel     String?          @map("image_model")
   promptVersion  String?          @map("prompt_version")

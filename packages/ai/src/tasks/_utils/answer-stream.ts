@@ -2,14 +2,6 @@ import { logWarning } from "@zoonk/utils/logger";
 import { StreamProviderError } from "ai";
 import { ANSWER_DEADLINE_MS } from "./answer-deadline";
 
-/**
- * OpenAI sends a 503 "overloaded" event after a response stream has started, which neither the
- * SDK's `maxRetries` nor the gateway's fallback models cover, so the learner's answer ended empty.
- * A stream retry reruns only the step that failed. Words already streamed can repeat, and the saved
- * answer replaces them when it ends.
- */
-const STREAM_RETRIES = 2;
-
 /** A model that sends nothing this long, before its first word or between two, has stalled. */
 const MODEL_SILENCE_MS = 30_000;
 
@@ -22,9 +14,11 @@ function describeReason(reason: unknown): string {
 
 /**
  * For an answer a learner waits for. A provider error's message and data can hold the prompt, so
- * only what failed is logged; a recovered 503 is logged too, so a burst of them shows. A stopped
- * answer logs how far it got and the tools still running, so the next stall names its step. These
- * are warnings: the caller that saves the answer reports one that ended without it.
+ * only what failed is logged. OpenAI's 503 "overloaded" event before the first word is retried by
+ * the SDK under `maxRetries`, so a stream retry on top of it would only multiply the attempts a
+ * learner waits through. A stopped answer logs how far it got and the tools still running, so the
+ * next stall names its step. These are warnings: the caller that saves the answer reports one that
+ * ended without it.
  * `wroteWords` says whether any of the answer's words streamed to the learner.
  */
 export function createAnswerStream({ task, tools }: { task: string; tools?: ToolDeadlines }) {
@@ -60,7 +54,6 @@ export function createAnswerStream({ task, tools }: { task: string; tools?: Tool
     onToolExecutionStart: ({ toolCall }: ToolCallEvent) => {
       runningTools.set(toolCall.toolCallId, toolCall.toolName);
     },
-    streamRetries: STREAM_RETRIES,
     timeout: {
       chunkMs: MODEL_SILENCE_MS,
       firstChunkMs: MODEL_SILENCE_MS,

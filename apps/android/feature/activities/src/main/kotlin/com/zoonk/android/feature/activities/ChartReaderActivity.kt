@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.activities
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,8 @@ import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields.Statistic
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
@@ -51,7 +54,17 @@ private fun ChartReaderActivity(props: ActivityProps) {
     val xDomain = xs.min()..xs.max()
     val yDomain = niceDomain(fields.points.map { it.y }, includeZero = false)
     val plainX = xs.all { it == floor(it) && abs(it) < PLAIN_NUMBER_LIMIT }
-    val formatX = { value: Double -> formatNumber(value, locale, fractionDigitsFor(value), grouping = !plainX) }
+    val clock = if (fields.xIsHour == true) DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "j"), locale) else null
+    val hours = clock?.let { niceTicks(xDomain).filter { it == floor(it) } }
+    val formatX = { value: Double ->
+        if (clock !=
+            null
+        ) {
+            LocalTime.of(value.toInt().mod(24), 0).format(clock).lowercase(locale)
+        } else {
+            formatNumber(value, locale, fractionDigitsFor(value), grouping = !plainX)
+        }
+    }
     val shown = fields.spans.filter { it.id in selected || (props.isChecked && it.id == targetId) }
     val measures = shown.mapNotNull { span -> measureSpan(fields, span.id)?.let { span to formatMeasure(fields, it, locale) } }
     val accent = MaterialTheme.zoonk.vizSecondary
@@ -78,6 +91,8 @@ private fun ChartReaderActivity(props: ActivityProps) {
             yTicks = niceTicks(yDomain, AXIS_TICKS),
             formatY = { formatAmount(it, locale, compact = true) },
             formatX = formatX,
+            xTicks = hours,
+            xFallbackTicks = hours?.let { ticks -> listOf(ticks.filterIndexed { index, _ -> index % 2 == 0 }, ticks.take(1)) },
         ) {
             shown.forEach { band(it.from, it.to, accent.copy(alpha = SOFT)) }
             line(fields.points.map { it.x to it.y }, ink, width = LINE_WIDTH)
@@ -88,11 +103,6 @@ private fun ChartReaderActivity(props: ActivityProps) {
             }
         }
         ActivityCanvasLabel(fields.xLabel)
-        Text(
-            stringResource(R.string.activities_chart_tap_span),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
         ActivitySelectGrid(fields.spans, label = stringResource(R.string.activities_chart_spans)) { span ->
             ActivityTile(
                 picked = span.id in selected || (props.isChecked && span.id == targetId),

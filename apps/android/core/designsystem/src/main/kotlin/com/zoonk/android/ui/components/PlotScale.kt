@@ -1,7 +1,6 @@
 package com.zoonk.android.ui.components
 
 import com.zoonk.android.ui.format.formatAmount
-import com.zoonk.android.ui.format.fractionDigitsFor
 import java.math.BigDecimal
 import java.math.MathContext
 import java.util.Locale
@@ -123,7 +122,7 @@ private fun ticksWithin(
 fun isLarge(values: List<Double>) = values.any { abs(it) >= COMPACT_FROM }
 
 /**
- * Main's `formatTicks`: as many decimals as the step between ticks needs, and large numbers shortened ("12.5K") only
+ * Main's `formatTicks`: enough decimals for every tick, including a cropped start, and large numbers shortened ("12.5K") only
  * where every shortened tick stays exact, so no two ticks print the same. The x axis groups digits only in large
  * numbers, so years don't read as "2,024". A chart's [unit] stays on each number.
  */
@@ -133,9 +132,8 @@ fun formatTicks(
     xAxis: Boolean = false,
     unit: String? = null,
 ): List<String> {
-    val first = ticks.firstOrNull() ?: 0.0
     val large = isLarge(ticks)
-    val digits = ticks.getOrNull(1)?.let { decimalsOf(it - first) } ?: fractionDigitsFor(first)
+    val digits = ticks.maxOfOrNull(::decimalsOf) ?: 0
 
     if (large) {
         val compact = ticks.map { formatAmount(it, locale, unit, compact = true, maximumFractionDigits = COMPACT_FRACTION_DIGITS) }

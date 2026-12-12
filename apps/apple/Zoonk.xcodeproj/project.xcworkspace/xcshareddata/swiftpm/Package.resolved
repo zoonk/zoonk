@@ -1,5 +1,5 @@
 {
-  "originHash" : "1ff35e5c250c983e3cb4370e341b5094213f13c6050620c8948064f06de75a88",
+  "originHash" : "3037c647a2457e60e55d08c0f1bef69f872f23810446c4eacae81a20be79c9f8",
   "pins" : [
     {
       "identity" : "app-check",
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/google/GTMAppAuth.git",
       "state" : {
-        "revision" : "57094cd46bc8700d3a887e2a429f42b6e8ea3f0b",
-        "version" : "6.0.0"
+        "revision" : "8e73d208591247772b86415553d59b16486775a6",
+        "version" : "6.1.0"
       }
     },
     {
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/PostHog/posthog-ios",
       "state" : {
-        "revision" : "d129c025b52c1d7eb0b25a1785aa96c17fa28956",
-        "version" : "4.2.9"
+        "revision" : "0636edc3b7caccb3a1fb66b0f87fff90ffa3feac",
+        "version" : "4.5.5"
       }
     },
     {
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/getsentry/sentry-cocoa",
       "state" : {
-        "revision" : "344d969872e431ccb9c5b4fc1d02fe6933436e9f",
-        "version" : "9.36.1"
+        "revision" : "4053467f0f37ed29ca8ba8c8e7e00775d10a2966",
+        "version" : "9.37.0"
       }
     },
     {
@@ -168,8 +168,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/stasel/WebRTC",
       "state" : {
-        "revision" : "3b7fca3bf68209386d7c9818235bd178281f90af",
-        "version" : "158.0.0"
+        "revision" : "bd2581ba9b7303ce058fc29bf8b387736991a930",
+        "version" : "159.0.0"
       }
     },
     {

@@ -2,6 +2,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type LinearScale } from "@zoonk/utils/plot-scale";
 import { SURFACE_CLASS } from "../_components/surface";
 import { LABEL_GAP } from "./_utils/chart-layout";
+import { type KeyEntry } from "./_utils/point-labels";
 import { type ChartSize, LABEL_FONT_SIZE } from "./_utils/use-chart-size";
 
 export function ChartFigure({
@@ -100,5 +101,24 @@ export function ScreenReaderData({ children }: { children: React.ReactNode }) {
     <div aria-live="off" className="sr-only">
       {children}
     </div>
+  );
+}
+
+export function PlotKey({ entries }: { entries: KeyEntry[] }) {
+  if (entries.length === 0) {
+    return null;
+  }
+
+  return (
+    <ol aria-hidden="true" className="flex flex-col gap-1 text-xs">
+      {entries.map((entry) => (
+        <li className="flex gap-2" key={entry.marker}>
+          <span className="text-foreground w-4 shrink-0 text-right font-medium tabular-nums">
+            {entry.marker}
+          </span>
+          <span className="text-muted-foreground">{entry.label}</span>
+        </li>
+      ))}
+    </ol>
   );
 }

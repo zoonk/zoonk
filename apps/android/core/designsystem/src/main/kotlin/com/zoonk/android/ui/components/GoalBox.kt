@@ -47,10 +47,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -68,7 +66,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -118,13 +115,14 @@ private class PasteAsMaterial(
  * material in the box) sit under the words; a paste [onPasteMaterial] takes, and pictures dropped or sent by the
  * keyboard ([onReceiveFiles]), become material instead of words. [submitLabel] names a send that isn't Build my plan,
  * and [showsWords] false gives the words' room to the material, for a box that holds one piece.
- * [onSubmit] gets the trimmed words; Build my plan waits for them unless [canSubmitEmpty] (material and
- * an intent are already chosen), and Enter in an empty box asks for them. [leading] holds the attach button; [placeholder] is a page's own
+ * [onSubmit] gets the trimmed words; Build my plan is always pressable, and pressed (or Enter) with nothing typed it
+ * puts the cursor in the words unless [canSubmitEmpty] (material and an intent are already chosen), as main's does. [leading] holds the attach button; [placeholder] is a page's own
  * example, as the catalog's is. [hiddenLabel] makes it main's buddy box: no visible "I want to" (TalkBack reads
  * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
  * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it. [wordsStyle] sets a
  * box inside a card at the card's text size, and [submitOutlined] gives its send way to a page's own main action.
- * [maxLength] caps the words: a goal's by default, more where the words are the material themselves.
+ * [maxLength] caps the words: a goal's by default, more where the words are the material themselves. [label] and
+ * [submitLabel] make it another tool's box, as the mind map maker's "A mind map of" and Make my map.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -149,11 +147,9 @@ fun GoalBox(
     wordsStyle: TextStyle? = null,
     submitOutlined: Boolean = false,
     maxLength: Int = MAX_GOAL_LENGTH,
+    label: String? = null,
 ) {
-    var askedForWords by rememberSaveable { mutableStateOf(false) }
-
     val value = state.text.toString()
-    val isAskingForWords = askedForWords && value.isBlank()
     val submit: () -> Unit = {
         val goal = state.text.trim().toString()
 
@@ -165,15 +161,12 @@ fun GoalBox(
             }
 
             else -> {
-                askedForWords = true
                 focusRequester.requestFocus()
             }
         }
     }
 
-    state.ObserveEdits { askedForWords = false }
-    val line = if (isAskingForWords) stringResource(R.string.goal_box_write_first) else note
-    val label = hiddenLabel ?: stringResource(R.string.goal_box_label)
+    val label = hiddenLabel ?: label ?: stringResource(R.string.goal_box_label)
     val colors = MaterialTheme.colorScheme
     val words = (wordsStyle ?: MaterialTheme.zoonkType.lead.copy(lineHeight = GOAL_LINE_HEIGHT)).copy(color = colors.onSurface)
     val interaction = remember { MutableInteractionSource() }
@@ -199,7 +192,6 @@ fun GoalBox(
                                 .submitOnEnter(state, submit)
                                 .semantics {
                                     contentDescription = label
-                                    if (isAskingForWords) line?.let { error(it) }
                                 }.charactersLeftSemantics(left),
                         readOnly = isSubmitting,
                         textStyle = words,
@@ -226,13 +218,12 @@ fun GoalBox(
                 }
 
                 val submitButton: @Composable (Modifier) -> Unit = { buttonModifier ->
-                    // As main's, it waits for words: a button that would send nothing doesn't look ready.
-                    val enabled = isSubmitting || canSubmitEmpty || value.isNotBlank()
+                    // As main's, it's pressable at rest: with nothing typed, pressing it puts the cursor in the words.
                     val text: @Composable RowScope.() -> Unit = { Text(submitLabel ?: stringResource(R.string.goal_box_submit)) }
                     if (submitOutlined) {
-                        OutlinedButton(submit, buttonModifier, enabled, busy = isSubmitting, size = ButtonSize.Large, content = text)
+                        OutlinedButton(submit, buttonModifier, busy = isSubmitting, size = ButtonSize.Large, content = text)
                     } else {
-                        Button(submit, buttonModifier, enabled, busy = isSubmitting, size = ButtonSize.Large, content = text)
+                        Button(submit, buttonModifier, busy = isSubmitting, size = ButtonSize.Large, content = text)
                     }
                 }
                 val inPanel: @Composable () -> Unit = { if (pinSubmit == null) submitButton(Modifier) }
@@ -274,7 +265,7 @@ fun GoalBox(
                     ControlsAtEndWhenWide(
                         words = wordsLine,
                         buttonUnder = pinSubmit == null,
-                        attachments = attachments?.let { { Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) { it() } } },
+                        attachments = attachments,
                         controls = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) { leading?.invoke() }
@@ -298,10 +289,10 @@ fun GoalBox(
             }
         }
 
-        line?.let {
+        note?.let {
             Text(
                 it,
-                color = if (isAskingForWords) colors.error else colors.onSurfaceVariant,
+                color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -497,8 +488,11 @@ private fun ControlsAtEndWhenWide(
     // The same composition either way, so crossing the width only moves the controls.
     val wide = words != null && maxWidth >= WIDE_BOX
     val lift = if (buttonUnder && !wide) WORDS_PADDING else 0.dp
+    // The gap under the material is for the controls' row under it; beside the words, the panel's own room ends it.
+    val spaced: (@Composable () -> Unit)? =
+        attachments?.let { { Box(Modifier.padding(top = 4.dp, bottom = if (wide) 0.dp else 8.dp)) { it() } } }
     CompositionLocalProvider(LocalControlsBesideWords provides wide) {
-        ControlsLayout(wide, lift, words, attachments, controls)
+        ControlsLayout(wide, lift, words, spaced, controls)
     }
 }
 

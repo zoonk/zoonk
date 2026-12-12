@@ -36,7 +36,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Zoonk takes photos of your notes or pages to add to your goal.</string>
+	<string>Zoonk takes photos of your notes or pages to read them.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Zoonk hears what you say in speaking exercises and calls. Nothing is recorded outside them.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

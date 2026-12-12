@@ -4,7 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SpokenMath } from "../rich-text/spoken-math";
-import { OptionMarker, SpokenRightAnswer, TagBesideOrUnder } from "./answer-option";
+import { OptionMarker, SpokenAnswerResult, TagBesideOrUnder } from "./answer-option";
 import { ANSWER_OPTION_CLASS, ANSWER_TONE } from "./answer-tone";
 
 /** An answer shown after the fact: drawn as an option with its result, but nothing to pick. */
@@ -35,7 +35,7 @@ function ShownAnswer({
       <TagBesideOrUnder tag={null}>
         {label && <span className="sr-only">{label}</span>}
         <SpokenMath>{children}</SpokenMath>
-        <SpokenRightAnswer picked={false} result={result} />
+        <SpokenAnswerResult picked={false} result={result} />
       </TagBesideOrUnder>
     </div>
   );

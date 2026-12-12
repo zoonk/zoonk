@@ -401,13 +401,9 @@ struct MindMapSlot<Mark: View>: View {
     Group {
       switch look {
       case .picture(let picture):
-        AsyncImage(url: picture) { image in
-          image.resizable().scaledToFill()
-        } placeholder: {
-          Color.muted
-        }
-        .clipShape(shape)
-        .overlay(shape.strokeBorder(.border))
+        MindMapPicture(url: picture, maxPixelSize: MindMapPicture.rowSize)
+          .clipShape(shape)
+          .overlay(shape.strokeBorder(.border))
       case .dashed:
         shape
           .strokeBorder(.input, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
@@ -422,6 +418,78 @@ struct MindMapSlot<Mark: View>: View {
     // The square keeps its size, so what's drawn in it does too.
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     .accessibilityHidden(true)
+  }
+}
+
+/// A map's picture filling its place, muted until it loads. A learner's private map is read from
+/// the API's files with their session, which `ImageLoader` adds only for those.
+struct MindMapPicture: View {
+  var picture = MindMapPictureLoad()
+  static let rowSize = 160
+  static let tileSize = 512
+
+  let url: URL
+  var thumbnail: URL?
+  var maxPixelSize: Int?
+
+  var body: some View {
+    MindMapBitmap(
+      image: picture.original(url, maxPixelSize: maxPixelSize) ?? picture.preview(thumbnail)
+    )
+    .task(id: picture.key(url, maxPixelSize: maxPixelSize)) {
+      await picture.load(url, maxPixelSize: maxPixelSize)
+    }
+  }
+}
+
+struct MindMapBitmap: View {
+  let image: UIImage?
+
+  var body: some View {
+    if let image {
+      Image(uiImage: image).resizable().scaledToFill()
+    } else {
+      Color.muted
+    }
+  }
+}
+
+@MainActor
+struct MindMapPictureLoad: DynamicProperty {
+  @Environment(\.imageLoader) private var images
+  @Environment(SessionStore.self) private var session
+  @State private var result: (key: String, image: UIImage?)?
+
+  private var token: String? { session.authenticatedSession?.bearerToken }
+
+  func key(_ url: URL?, maxPixelSize: Int? = nil) -> String? {
+    url.flatMap { images?.key($0, token: token, maxPixelSize: maxPixelSize) }
+  }
+
+  func original(_ url: URL?, maxPixelSize: Int? = nil) -> UIImage? {
+    guard let url else { return nil }
+    if result?.key == key(url, maxPixelSize: maxPixelSize), let image = result?.image {
+      return image
+    }
+    return images?.cachedImage(for: url, token: token, maxPixelSize: maxPixelSize)
+  }
+
+  func preview(_ url: URL?) -> UIImage? {
+    guard let url else { return nil }
+    return images?.cachedImage(for: url, token: token, maxPixelSize: MindMapPicture.tileSize)
+      ?? images?.cachedImage(for: url, token: token, maxPixelSize: MindMapPicture.rowSize)
+  }
+
+  func failed(_ url: URL) -> Bool {
+    guard let key = key(url) else { return true }
+    return result?.key == key && result?.image == nil
+  }
+
+  func load(_ url: URL?, maxPixelSize: Int? = nil) async {
+    guard let url, let key = key(url, maxPixelSize: maxPixelSize) else { return }
+    let image = await images?.image(for: url, token: token, maxPixelSize: maxPixelSize)
+    guard !Task.isCancelled else { return }
+    result = (key, image)
   }
 }
 

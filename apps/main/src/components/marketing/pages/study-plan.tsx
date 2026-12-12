@@ -1,50 +1,121 @@
+import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
+import { type PlateName } from "@/lib/public/plate-stills";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { LessonsDoneScene, ReviewToday, WeekScene } from "../scenes/day-scenes";
-import { ExamLessons } from "../scenes/exam-scenes";
+import { ExampleTabs } from "../example-tabs";
+import { FEATURE_FORM_ID, type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Stage, stagePicture } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { getFeatureNames, getSolutionNames } from "../marketing-names";
+import { Plate, Said } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getStudyPlanPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
-  const limits = getFreePlanLimits();
+const EXAMPLES = [
+  { plate: "planExam", slug: "exam-prep" },
+  { plate: "planLanguage", slug: "language-learning" },
+  { plate: "planCareer", slug: "career-change" },
+] as const satisfies readonly { plate: PlateName; slug: string }[];
+
+export async function getStudyPlanPage(): Promise<FeaturePageContent> {
+  const [t, goals, solutions, names, freeQuestion, locale] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getSolutionNames(),
+    getFeatureNames(),
+    getFreeQuestion(),
+    getAppLocale(),
+  ]);
+
+  function notesFor(name: PlateName) {
+    const { height, inset, planRows: rows } = stagePicture({ locale, name });
+
+    if (!rows) {
+      throw new Error(`Missing study plan row positions for ${locale}/${name}`);
+    }
+
+    const at = (y: number) => (inset + y) / height;
+
+    return [
+      { at: at(rows.lesson), side: "left", text: t("The next lesson, ready to start") },
+      { at: at(rows.review), side: "right", text: t("A review mixed in") },
+      { at: at(rows.practice), side: "left", text: t("Practice on what you learned") },
+      { at: at(rows.following), side: "right", text: t("What comes after") },
+    ] as const;
+  }
 
   return {
-    art: <ExamLessons />,
-    beats: [
-      {
-        art: <WeekScene plan="exam" />,
-        body: t(
-          "Study three days this week or all seven. Your next lesson stays where you left it, and nothing piles up in between.",
-        ),
-        fix: t("Your next lesson waits for you."),
-        pain: t("One bad day and the whole plan falls apart."),
-      },
-      {
-        art: <LessonsDoneScene />,
-        body: t(
-          "You get about three short lessons on one topic, then a short practice on them. Do one lesson or keep going: the next few open as soon as you finish.",
-        ),
-        fix: t("A few minutes of study counts."),
-        pain: t("Every plan I find assumes I have all day."),
-      },
-      {
-        art: <ReviewToday />,
-        body: t(
-          "On a day you study, a short review brings back your mistakes and what you're about to forget.",
-        ),
-        fix: t("Reviews are part of the plan."),
-        link: { label: t("How spaced review works"), slug: "spaced-review" },
-        pain: t("I forget what I studied last month."),
-      },
-    ],
+    closing: goals["career-change"],
     description: t(
       "Tell Zoonk your goal. It builds a study plan that puts everything in order and gives you a few short lessons at a time, with reviews built in. Start free.",
     ),
     example: goals["exam-prep"],
-    lead: t(
-      "Tell us your goal. We put everything it takes in order and give you a few short lessons at a time. Study as much or as little as you like.",
+    headline: t.rich({
+      description:
+        "The Study plan page's headline. <em> marks the highlighted word, drawn in the accent color.",
+      message: "Know what to study <em>today.</em>",
+      values: { em },
+    }),
+    hero: (
+      <ExampleTabs
+        formId={FEATURE_FORM_ID}
+        label={t("Example goals")}
+        tabs={EXAMPLES.map(({ slug }) => ({
+          fill: goals[slug],
+          id: slug,
+          name: solutions[slug].name,
+        }))}
+      >
+        {EXAMPLES.map(({ plate, slug }) => (
+          <div key={slug}>
+            <div className="st-asked">
+              <Said lead={t("I want to")} words={goals[slug]} />
+            </div>
+            <Stage notes={notesFor(plate)} solo>
+              <Plate
+                alt={t({
+                  description:
+                    "Describes a picture of the app for screen readers: today's lessons in a study plan.",
+                  message:
+                    "Today's lessons in a plan to {goal}: one done, the next ready, a review and a practice among them, and what comes after.",
+                  values: { goal: goals[slug] },
+                })}
+                name={plate}
+              />
+            </Stage>
+          </div>
+        ))}
+      </ExampleTabs>
     ),
+    ideas: [
+      {
+        headline: t("Skip what you already know."),
+        label: names["skip-what-you-know"].name,
+        lead: t("A short test finds what you know, and your plan skips those lessons."),
+        link: { name: names["skip-what-you-know"].name, slug: "skip-what-you-know" },
+        scene: (
+          <IdeaPlate
+            alt={t("A test passed, and the lessons it lets the plan skip.")}
+            name="planTestOut"
+          />
+        ),
+      },
+      {
+        headline: t("Or build it from your own material."),
+        label: names["your-own-material"].name,
+        lead: t("Attach your notes, a syllabus or a PDF, and your plan follows it."),
+        link: { name: names["your-own-material"].name, slug: "your-own-material" },
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "What we understood from a learner's math class notes, before their plan is made.",
+            )}
+            name="planNotes"
+          />
+        ),
+      },
+    ],
+    mood: "happy",
     questions: [
       {
         answer: t(
@@ -60,32 +131,16 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
         id: "time",
         question: t("How much do I have to study?"),
       },
-      {
-        answer: t(
-          "Yes. A free account can have {goals} goals at once and {lessons} lessons a month.",
-          { goals: String(limits.activeGoals), lessons: String(limits.lessonsPer30Days ?? 0) },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Can I have more than one plan for free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "exam-prep",
-        "language-learning",
-        "short-lessons",
-        "skip-what-you-know",
-        "study-reminders",
-        "spaced-review",
-        "mistake-review",
-      ],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What your study plan works with",
-      }),
-    },
-    title: t("Study plan: a few lessons at a time, at your pace | Zoonk"),
+    related: ["short-lessons", "spaced-review", "study-reminders"],
+    statement: t.rich({
+      description:
+        "The Study plan page's statement: the pain, then what the plan does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>A big goal doesn't tell you where to start.</b> Each day you'd have to work out what comes next and what to go over again. <b>Your plan does.</b>",
+      values: { b },
+    }),
+    title: t("Study plan: a few lessons at a time, as often as you like | Zoonk"),
   };
 }

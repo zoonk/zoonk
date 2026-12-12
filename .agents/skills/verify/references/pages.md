@@ -100,7 +100,7 @@ Each relationship, with its tolerance:
 
 ### Page rules
 
-These hold on every capture, declared pieces or not, and fail like a relationship: `line-end` (a wrapped line ends with a separator), `lone-word` (a wrapped title, label or button leaves one word alone on its last line), `one-height` (controls side by side in one row differ in height, craft [Z1](../../zoonk-design/references/craft.md#z1-heights-from-the-set-one-height-per-row)) and `cut` (a box clips text or a control outside `HorizontalScroll` and a declared clamp). A capture without a rule's measurements fails it as not measured: retake it. A platform recorder may declare a rule it can't read in `notMeasurable`, with its reason; only Apple's `line-end`, `lone-word` and `cut` are allowed, and they show as limits without failing.
+These hold on every capture, declared pieces or not, and fail like a relationship: `centered-lines` (centered text that wraps under 1024px, [E9](../../zoonk-design/references/craft.md#e9-start-aligned-or-centered-never-both)), `line-end` (a wrapped line ends with a separator), `lone-word` (a wrapped title, label or button leaves one word alone on its last line), `one-height` (controls side by side in one row differ in height, craft [Z1](../../zoonk-design/references/craft.md#z1-heights-from-the-set-one-height-per-row)) and `cut` (a box clips text or a control outside `HorizontalScroll` and a declared clamp). A capture without a rule's measurements fails it as not measured: retake it. A platform recorder may declare a rule it can't read in `notMeasurable`, with its reason; only Apple's `centered-lines`, `line-end`, `lone-word` and `cut` are allowed, and they show as limits without failing.
 
 ### Scenarios
 

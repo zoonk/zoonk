@@ -1,5 +1,7 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "practice argument essays for AP English Language";
+
 export const en: ExampleSet = {
   career: {
     goal: "become a data analyst",
@@ -14,42 +16,22 @@ export const en: ExampleSet = {
     ],
   },
   exam: {
-    goal: (month) => `get ready for the SAT in ${month}`,
+    goal: "get ready for the SAT",
     headline: "Prep for the SAT",
+    label: "SAT",
     lessons: {
       next: "Quadratics",
       title: "Percentages",
       titles: ["Percent of a number", "Percent change", "Changes in a row multiply"],
     },
     mock: {
-      firm: ["Linear equations", "Words in context", "Percentages"],
-      minutes: 134,
-      mistakes: 9,
-      name: "SAT",
-      questions: "98 questions",
-      review: ["Quadratics", "Transitions"],
-      scores: [
-        { label: "Reading and Writing", range: "580–630" },
-        { label: "Math", range: "600–650" },
+      sections: [
+        { correct: 46, name: "Reading and Writing", questions: 54 },
+        { correct: 24, name: "Math", questions: 44 },
       ],
-      total: "1180–1280",
+      wrongPenalty: 0,
     },
-    sittings: [
-      "2026-11-07",
-      "2026-12-05",
-      "2027-03-06",
-      "2027-05-01",
-      "2027-06-05",
-      "2027-08-28",
-      "2027-09-18",
-      "2027-10-09",
-      "2027-11-06",
-      "2027-12-04",
-      "2028-03-04",
-      "2028-05-06",
-      "2028-06-03",
-    ],
-    timeZone: "America/New_York",
+    more: [WRITING_GOAL, "pass the bar exam"],
     topics: [
       "Linear equations",
       "Words in context",
@@ -89,5 +71,13 @@ export const en: ExampleSet = {
     laterChapters: 7,
     name: "Quantum physics from scratch",
     subjects: "Quantum physics, art history, how the stock market works",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "Revising your draft",
+      title: "The argument essay",
+      titles: ["Taking a position", "Supporting a claim with evidence", "Answering objections"],
+    },
   },
 };

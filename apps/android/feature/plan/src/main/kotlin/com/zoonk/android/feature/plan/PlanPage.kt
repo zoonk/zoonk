@@ -107,12 +107,6 @@ class PlanLinks(
 
     fun exam() = open(AppRoute.Exam())
 
-    fun mocks() = open(AppRoute.MockChooser)
-
-    fun mindMaps() = open(AppRoute.MindMaps())
-
-    fun lessons() = open(AppRoute.Lessons())
-
     fun logbook() = open(AppRoute.Logbook)
 
     fun course(courseId: String) = open(AppRoute.CatalogCourse(courseId))
@@ -465,10 +459,10 @@ internal fun PlanContent(
                         }
                         item(key = "more", contentType = "more") {
                             MoreSection(
-                                links,
+                                links::open,
                                 lessons = lessonsRow,
                                 mindMaps = mindMapsRow,
-                                exam = !asideBeside,
+                                exam = !asideBeside && links.hasExam,
                                 tests = focusTest,
                             )
                         }

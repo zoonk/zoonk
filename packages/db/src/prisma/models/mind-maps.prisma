@@ -1,0 +1,99 @@
+/// A mind map made from what someone asked for, not from a chapter. A public one is shared content
+/// written from its `title` and `scope` alone and owned by nobody; a private one, made from someone's
+/// own material or personal words, belongs to `ownerId` and is never searched or reused for anyone
+/// else. Generation columns match `ChapterMindMap`, so both draw through one pipeline.
+model MindMap {
+  id              String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  language        String            @db.VarChar(10)
+  /// The normalized title for a public map; scoped to its owner for a private one.
+  identityKey     String            @map("identity_key")
+  title           String
+  normalizedTitle String            @map("normalized_title")
+  /// One line saying what the map covers and for whom, which the reuse classifier reads.
+  scope           String
+  visibility      LibraryVisibility
+  ownerId         String?           @map("owner_id") @db.Uuid
+  owner           User?             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Public maps only: the address of their page.
+  slug            String?           @unique
+  /// The request reader judged the topic fit for a public page anyone may find.
+  listable        Boolean           @default(false)
+  /// When the map joined the sitemap: listable, its picture checked, and asked for by a second account.
+  listedAt        DateTime?         @map("listed_at")
+  /// Private maps only: the unguessable code of their share link; cleared to stop sharing.
+  shareCode       String?           @unique @map("share_code")
+  /// The public chapter whose finished map this one copied, with no model call.
+  chapterId       String?           @unique @map("chapter_id") @db.Uuid
+  status          GenerationStatus  @default(pending)
+  runId           String?           @map("run_id")
+  structure       Json?
+  imageUrl        String?           @map("image_url")
+  imageWidth      Int?              @map("image_width")
+  imageHeight     Int?              @map("image_height")
+  thumbnailUrl    String?           @map("thumbnail_url")
+  /// The current picture passed its word-by-word check; cleared when a new picture is stored.
+  imageCheckedAt  DateTime?         @map("image_checked_at")
+  model           String?
+  imageModel      String?           @map("image_model")
+  promptVersion   String?           @map("prompt_version")
+  generatedAt     DateTime?         @map("generated_at")
+  /// A staff fix changed a public map's outline, so its picture is drawn again; cleared when that run ends.
+  redrawOwedAt    DateTime?         @map("redraw_owed_at")
+  redrawAttempts  Int               @default(0) @map("redraw_attempts") @db.SmallInt
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @default(now()) @updatedAt @map("updated_at")
+  learnerMaps     LearnerMindMap[]
+
+  @@unique([identityKey, language], name: "languageIdentity")
+  @@index([ownerId])
+  @@map("mind_maps")
+}
+
+enum LearnerMindMapStatus {
+  /// The request is being read, matched or admitted.
+  reading
+  /// `mindMapId` names the map; its own status says whether it's drawn.
+  linked
+  /// The request can't become a map (harmful or not a topic).
+  refused
+  /// No allowance was left to draw a new map; `nearMapIds` holds maps close to it.
+  notDrawn
+  failed
+}
+
+enum LearnerMindMapOrigin {
+  made
+  reused
+  saved
+}
+
+/// A learner's request for a map, or a public map they saved: their row in their list of maps.
+/// Learner data: the map is `SetNull`, so the row keeps what they asked and its title snapshot.
+model LearnerMindMap {
+  id         String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String               @map("user_id") @db.Uuid
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Sent by the client so a repeated submit answers with the same row.
+  clientKey  String               @map("client_key")
+  /// Hash of what the client sent with `clientKey`, so the same key with other input is a conflict.
+  inputHash  String               @map("input_hash")
+  language   String               @db.VarChar(10)
+  /// What the learner typed; private, never written to shared content.
+  words      String?
+  /// The learner's own uploads the map is made from.
+  sourceIds  String[]             @default([]) @map("source_ids") @db.Uuid
+  status     LearnerMindMapStatus @default(reading)
+  origin     LearnerMindMapOrigin @default(made)
+  runId      String?              @map("run_id")
+  title      String?
+  nearMapIds String[]             @default([]) @map("near_map_ids") @db.Uuid
+  mindMapId  String?              @map("mind_map_id") @db.Uuid
+  mindMap    MindMap?             @relation(fields: [mindMapId], references: [id], onDelete: SetNull)
+  createdAt  DateTime             @default(now()) @map("created_at")
+  updatedAt  DateTime             @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([userId, clientKey], name: "userClientKey")
+  @@index([userId, createdAt])
+  @@index([mindMapId])
+  @@map("learner_mind_maps")
+}

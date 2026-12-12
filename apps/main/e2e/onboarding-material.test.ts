@@ -144,7 +144,7 @@ test("a syllabus pasted in the Plan's box before its code arrives stays put, the
 
   await page.goto("/plan", { waitUntil: "domcontentloaded" });
   const field = page.getByRole("textbox", { name: "I want to" });
-  await field.fill(LONG_NOTES);
+  await pasteInto(field, LONG_NOTES);
   await release();
   await expectHydrated(field);
 
@@ -164,7 +164,7 @@ test("a syllabus pasted in the Plan's box and sent before its code arrives opens
   const release = await holdScripts(page);
 
   await page.goto("/plan", { waitUntil: "domcontentloaded" });
-  await page.getByRole("textbox", { name: "I want to" }).fill(LONG_NOTES);
+  await pasteInto(page.getByRole("textbox", { name: "I want to" }), LONG_NOTES);
   await page.getByRole("button", { name: "Build my plan" }).click();
   await release();
 

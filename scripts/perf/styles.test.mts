@@ -27,6 +27,18 @@ describe(headAssets, () => {
 });
 
 describe(budgetProblems, () => {
+  it("allows the public frame's CSS only on Main documents that render it", () => {
+    const page = { app: "main", css: 80_000, fonts: [], where: "en.html" };
+    const html = '<div data-slot="public-page"></div>';
+
+    assert.deepEqual(budgetProblems({ ...page, html }), []);
+    assert.deepEqual(budgetProblems({ ...page, where: "_not-found.html" }), []);
+    assert.deepEqual(budgetProblems({ ...page, where: "en/plan-link/[planId].html" }), []);
+    assert.equal(budgetProblems({ ...page, css: 85_001, html }).length, 1);
+    assert.equal(budgetProblems({ ...page, html: "<main/>", where: "en/today.html" }).length, 1);
+    assert.equal(budgetProblems({ ...page, where: "apps/main/src/app/globals.css" }).length, 1);
+  });
+
   it("rejects extra font preloads even if both files are small", () => {
     assert.equal(
       budgetProblems({ app: "example", css: 25_000, fonts: [9000, 9000], where: "home" }).length,

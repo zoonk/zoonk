@@ -105,6 +105,7 @@
   "tutor_offer_plus_subscribed": "0ea02ccda2ba54335f1a52866703b47fd3fcc59b62608d7e5cf04904d3aa7f38",
   "tutor_offer_practice": "98216f925636adb535e4642d14e452ae79dda38051bbf6fd624c2b792dac6eae",
   "tutor_offer_pronunciation": "4ba39a9d6e2206c3eb75c6a75e37093491f002e572ebb744ec7f071be7aee8d5",
+  "tutor_offer_simpler": "3111c4c33e1d326b399ef87d1b6856a6b8ef7418e7969f443dbe80b2b99df81b",
   "tutor_offer_start_goal": "cc6e3a53402974c811b688b0aa386be4ec259879c9a864817d6fa71caaa987d6",
   "tutor_offer_stats": "196ec76c89a7c9ac42588d661af0b12edeaa58992c8503899196158936de9a2b",
   "tutor_offer_stats_description": "98278ee7fcc5085d8e703d1792ef57c46608640125beb708c485138998878b2e",
@@ -156,6 +157,8 @@
     <string name="tutor_ask">Chiedi a %1$s</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">Chiedi aiuto</string>
+    <!-- What the dot on the lesson Ask button offers after two misses. -->
+    <string name="tutor_offer_simpler">%1$s può spiegartelo in un altro modo.</string>
     <string name="tutor_ask_chapter">Fai una domanda a %1$s su questo capitolo</string>
     <string name="tutor_ask_mock">Fai una domanda a %1$s su questa simulazione</string>
     <string name="tutor_ask_plan">Fai una domanda a %1$s sul tuo piano</string>

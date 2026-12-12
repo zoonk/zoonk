@@ -14,23 +14,15 @@ export const pl: ExampleSet = {
     ],
   },
   exam: {
-    goal: () => "przygotować się do matury w maju",
+    goal: "przygotować się do matury",
     headline: "Zdać maturę",
+    label: "Matura",
     lessons: {
       next: "Ciągi",
       title: "Funkcja kwadratowa",
       titles: ["Wierzchołek paraboli", "Miejsca zerowe", "Nierówności kwadratowe"],
     },
-    mock: {
-      firm: ["Planimetria", "Prawdopodobieństwo"],
-      minutes: 180,
-      mistakes: 3,
-      name: "Matematyka",
-      review: ["Funkcja kwadratowa", "Ciągi"],
-      scores: [{ label: "Matematyka", range: "62–70%" }],
-    },
-    sittings: ["2027-05-04"],
-    timeZone: "Europe/Warsaw",
+    more: ["zdać egzamin ósmoklasisty", "zdać IELTS"],
     topics: [
       "Funkcja kwadratowa",
       "Ciągi",
@@ -68,5 +60,13 @@ export const pl: ExampleSet = {
     laterChapters: 7,
     name: "Fizyka kwantowa od zera",
     subjects: "Fizyka kwantowa, historia sztuki, jak działa giełda",
+  },
+  writing: {
+    goal: "napisać rozprawkę na maturze",
+    lessons: {
+      next: "Zakończenie",
+      title: "Rozprawka",
+      titles: ["Jak postawić tezę", "Argumenty i przykłady", "Jak odpowiedzieć na kontrargument"],
+    },
   },
 };

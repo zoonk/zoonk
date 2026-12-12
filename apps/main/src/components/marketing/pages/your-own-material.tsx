@@ -1,57 +1,110 @@
+import { getUnderstoodStory } from "@/components/demo/demo-study-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { MistakeNotebook } from "../scenes/exam-scenes";
-import { MaterialScene, SchoolPlan } from "../scenes/material-scenes";
-import { MatrixMindMap } from "../scenes/mind-map-scenes";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
-  const limits = getFreePlanLimits();
+export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
+  const [t, goals, biology, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getUnderstoodStory("biology"),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <MaterialScene />,
-    beats: [
+    closing: goals["school-and-college"],
+    description: t(
+      "Attach your notes, a syllabus or a PDF, and Zoonk builds a study plan from it: short lessons that follow your material. Start free.",
+    ),
+    example: biology.goal,
+    headline: t.rich({
+      description:
+        "The Your own material page's headline: a study plan made from the visitor's own notes. <em> marks the highlighted word.",
+      message: "A plan from <em>your</em> notes.",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.48, side: "left", text: t("Your goal, read back") },
+            { at: 0.64, side: "left", text: t("Your file, by name") },
+            { at: 0.84, side: "left", text: t("Fix anything we got wrong") },
+            { at: 0.49, side: "right", text: t("Lessons from your file") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t({
+                  description:
+                    "Describes a picture of the app for screen readers: what Zoonk read from an attached file.",
+                  message:
+                    "What we understood from {file}: the goal, the file it came from, and buttons to fix something or confirm.",
+                  values: { file: biology.file },
+                })}
+                key="understood"
+                name="materialUnderstood"
+              />,
+              <Plate
+                alt={t("Today's lessons in the plan made from that biology chapter.")}
+                key="plan"
+                name="materialPlan"
+              />,
+            ]}
+          </Pair>
+        </Stage>
+      </>
+    ),
+    ideas: [
       {
-        art: <SchoolPlan />,
-        body: t(
-          "A short test finds what you need most. Then your plan follows your material, a few short lessons at a time.",
+        headline: t("Notes, slides or a photo of the board."),
+        label: t({
+          description: "The word beside an idea's number: the kinds of files a learner can attach.",
+          message: "Any file",
+        }),
+        lead: t(
+          "Attach a PDF, Word or PowerPoint file, a photo or a scanned page, or paste your own text.",
         ),
-        fix: t("Start on it today."),
-        link: { label: t("How school and college plans work"), slug: "school-and-college" },
-        pain: t("The exam is in two weeks."),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "What we understood from a learner's math class notes, before their plan is made.",
+            )}
+            name="materialNotes"
+          />
+        ),
       },
       {
-        art: <MatrixMindMap />,
-        body: t("Each lesson and chapter from your material gets a mind map, on one page."),
-        fix: t("Each chapter on one page."),
-        link: { label: t("How mind maps work"), slug: "mind-maps" },
-        pain: t("My slides are a wall of text."),
-      },
-      {
-        art: <MistakeNotebook rows={[t("Determinants"), t("Matrix multiplication")]} />,
-        body: t(
-          "Your material becomes lessons with questions, and every miss comes back until you get it right.",
+        headline: t("Or a course's syllabus."),
+        label: t({
+          description: "The word beside an idea's number: a course's or an exam's syllabus.",
+          message: "Syllabus",
+        }),
+        lead: t("Upload the syllabus, and your plan follows the course."),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "What we understood from a marketing course's syllabus, before the plan is made.",
+            )}
+            name="materialSyllabus"
+          />
         ),
-        fix: t("Lessons that ask, and misses that come back."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("I reread my notes and nothing sticks."),
       },
     ],
-    description: t(
-      "Upload your PDF, slides, photos of your notes or a link, and Zoonk builds a study plan from them with short lessons, mind maps and reviews. Start free.",
-    ),
-    example: goals["school-and-college"],
-    lead: t(
-      "Upload your PDF, slides, photos of your notes or a link. We build a plan from them and teach what they cover.",
-    ),
+    mood: "happy",
     questions: [
       {
         answer: t(
-          "PDF, Word and PowerPoint files, text files, photos, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal.",
+          "PDF, Word and PowerPoint files, text files, photos, scanned pages, pasted text or a link to a page.",
         ),
-        id: "upload",
+        id: "what",
         question: t("What can I upload?"),
       },
       {
@@ -61,23 +114,16 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
         id: "syllabus",
         question: t("Can I use an exam's syllabus?"),
       },
-      {
-        answer: t("A free account can upload {count} files a day.", {
-          count: String(limits.uploadsPerDay ?? 0),
-        }),
-        id: "free",
-        pricing: true,
-        question: t("Is uploading free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: ["school-and-college", "exam-prep", "career-change", "mind-maps", "study-plan"],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What your own material works with",
-      }),
-    },
+    related: ["study-plan", "mind-maps", "personal-tutor"],
+    statement: t.rich({
+      description:
+        "The Your own material page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>Your class has its own order and its own words.</b> A course made for everyone won't follow them. <b>Your plan will.</b>",
+      values: { b },
+    }),
     title: t("Your own material: a study plan from your PDFs and notes | Zoonk"),
   };
 }

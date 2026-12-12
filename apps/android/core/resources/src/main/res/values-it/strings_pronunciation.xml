@@ -4,11 +4,10 @@
   "pronunciation_continue": "7f9e1de3fadaa84f12cc4b179d674bbb3d775d98ffedb000c57c424edf36cddd",
   "pronunciation_continue_studying": "2c02b2528d206ef0835f5fc16adf62e884c718c79907f33029658a8c6558fddc",
   "pronunciation_done": "7256ab6836a46e890d0854aed6ddc1b7bdbd55fba2c255514e1e669c6b992d76",
-  "pronunciation_hear_again": "1d84bfac24886d50fa9713fcda4bf46ad731976d330e901e54208141a0255efd",
   "pronunciation_heard": "d1444a4242a22c8303ac19e17c016431578561a755e78277df4249d22a98e1bd",
   "pronunciation_listen": "382494dc2cc91a0db597df799d3e927b1b245a60465925f7f55d99cffc5cdc84",
-  "pronunciation_microphone_off": "d33a616f7045a8333cb58dce86d572437c4efabb255130faf52684f71951c39e",
-  "pronunciation_microphone_unavailable": "1a4313fbe6f6e339d960190f54d7bf2aab0d297dbb3d902a9a02b489d5c86313",
+  "pronunciation_microphone_off": "d46a3e18bfd60017095cf8f581f8673353baa4ca7137505bbd4a2e81a80d6311",
+  "pronunciation_microphone_unavailable": "7fa96ef2bb5c2c798c42bd2153342b87ef0eff4b80bcc39284fb8d0cac67de60",
   "pronunciation_next_words": "b1409a09376c2d74779168017b317842428adff815d36acddc2126d78de47008",
   "pronunciation_no_speech": "5b57f8907695c2576ee00bb3981e4a93e6363a0dc331849a6cdbfc7ff4527c2d",
   "pronunciation_no_words": "f0360612887d79bf35a1af564d387881ed343deb57dec634a10692b19db679b1",
@@ -30,11 +29,10 @@
     <string name="pronunciation_title">Dillo di nuovo</string>
     <string name="pronunciation_position">Frase %1$s di %2$s</string>
     <string name="pronunciation_listen">Ascolta</string>
-    <string name="pronunciation_hear_again">Ascolta di nuovo la frase</string>
     <string name="pronunciation_options">Opzioni della schermata</string>
     <string name="pronunciation_skip">Salta</string>
-    <string name="pronunciation_microphone_off">Attiva il microfono per Zoonk nelle Impostazioni per dire la frase. Per ora puoi saltarla.</string>
-    <string name="pronunciation_microphone_unavailable">Non possiamo usare il microfono, quindi salta questa frase.</string>
+    <string name="pronunciation_microphone_off">Consenti l’uso del microfono nelle Impostazioni.</string>
+    <string name="pronunciation_microphone_unavailable">Non riusciamo a usare il tuo microfono</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Di’ la frase dopo «Parla ora»</string>
     <string name="pronunciation_heard">Abbiamo sentito «%1$s»</string>

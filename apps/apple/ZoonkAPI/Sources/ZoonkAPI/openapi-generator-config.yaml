@@ -67,6 +67,7 @@ filter:
     - createLibraryLessonStart
     - createMemoryChangeReversal
     - createMilestoneView
+    - createMindMap
     - createMistakePracticeAnswer
     - createMistakePracticeCompletion
     - createMockQuestion
@@ -92,6 +93,7 @@ filter:
     - deleteCurrentSession
     - deleteCurrentUser
     - deleteMemoryFact
+    - deleteOwnMindMap
     - dismissGoalUploadRequest
     - dismissMistakePattern
     - disputeSpokenTake
@@ -159,14 +161,18 @@ filter:
     - getLibraryLesson
     - getLibraryLessonFit
     - getLibraryLessonReadiness
+    - getLibraryMindMap
     - getMistakePattern
     - getMock
     - getMockQuestionThread
     - getMockWriting
     - getOnboarding
     - getOnboardingResume
+    - getOwnMindMap
     - getPlanChangedSince
     - getPlanLink
+    - getSavedLibraryMindMap
+    - getSharedMindMap
     - getSkillOutline
     - getSource
     - getSpeakingPaper
@@ -199,11 +205,14 @@ filter:
     - listGoals
     - listInstrumentWaitlist
     - listMocks
+    - listOwnMindMaps
     - listPronunciationReviews
     - listSavedLessons
     - markCertificateShown
     - markPlanRevealed
     - openMistakeLesson
+    - saveLibraryMindMap
+    - shareMindMap
     - shareSpokenTakeRecording
     - practiceMistakePattern
     - prepareGoalNext
@@ -214,6 +223,7 @@ filter:
     - requestCurrentUserStepExampleLine
     - requestSpeechClip
     - resumeStripeSubscription
+    - retryMindMap
     - reviseGoalUnderstanding
     - runCode
     - saveLesson
@@ -233,6 +243,7 @@ filter:
     - startMockSpeaking
     - startTestOut
     - startWriting
+    - stopSharingMindMap
     - streamGenerationEvents
     - submitEssay
     - submitMockSection

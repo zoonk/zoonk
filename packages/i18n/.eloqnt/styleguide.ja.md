@@ -66,6 +66,7 @@
 ## Feature names and states
 
 - “Buddy”: “相棒”; “study buddy”: “学習の相棒”
+- “personal tutor” (what marketing pages call the buddy): “専属チューター”
 - Buddy stages “Baby” / “Young” / “Adult”: “赤ちゃん” / “こども” / “おとな”, never “アダルト”
 - “Brain Power”: “脳力” (a play on “能力”), never “能力” or “ブレインパワー”
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “脳力” (the name is already short, so it stays whole)

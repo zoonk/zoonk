@@ -1,8 +1,10 @@
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
 import { type PathGoalCreateInput } from "@zoonk/core/goals/goal-path-contract";
+import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/level-test-contract";
 import { type FocusTestView } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlacementAnswerInput } from "@zoonk/core/learner/placement/placement-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
+import { type GuestMaterialBound } from "@zoonk/core/library/sources/guest-material-bounds";
 import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/material-question-contract";
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
@@ -101,9 +103,13 @@ export type UsageCap = {
   tier: EntitlementTier;
 };
 
+/** What a guest's file is past: their pages or text, or `size` before it's sent. */
+export type AttachBound = GuestMaterialBound | "size";
+
 export type AttachOutcome =
   | { source: AttachedSource; status: "attached" }
   | ({ status: "limitReached" } & UsageCap)
+  | { bound: AttachBound; status: "overBound"; title: string }
   | { status: "failed" | "signInRequired" | "slowDown" | "unsupported" };
 
 export type GoalAttachActions = {
@@ -164,6 +170,10 @@ export type PlacementOutcome =
     }
   /** With an `attempt`, its questions couldn't be written: starting it again retries. */
   | { attempt?: PlacementAttemptView | null; status: "generationFailed" };
+
+export type InitialTest =
+  | { kind: "language"; view: LanguageLevelTestView }
+  | { kind: "placement"; view: PlacementOutcome };
 
 export type RevealedPlan = {
   /** What Start opens: the first set. Null when it can't be read. */

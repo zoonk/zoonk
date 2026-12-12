@@ -15,9 +15,10 @@ function getLimitStatus({ resource, tier }: { resource: string; tier: string }):
     : httpStatus.tooManyRequests;
 }
 
-export function signUpRequiredError() {
+export function signUpRequiredError(details?: Record<string, unknown>) {
   return createErrorResponse({
     code: LESSON_PLAYER_ERROR_CODES.signUpRequired,
+    details,
     message: "Create your free account to continue",
     status: httpStatus.forbidden,
   });

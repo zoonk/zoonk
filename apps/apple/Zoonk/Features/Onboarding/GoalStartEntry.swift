@@ -229,7 +229,8 @@ enum GoalEntrySubmission {
   }
 }
 
-/// Main's `GoalEntrySubmit`: in the box on a section, in the bottom bar on Start.
+/// Main's `GoalEntrySubmit`: in the box on a section, in the bottom bar on Start. It's pressable at
+/// rest: pressed with nothing to send, it puts the caret in the box's words.
 struct GoalEntrySubmit: View {
   let words: String
   var composer: MaterialComposer?
@@ -238,20 +239,26 @@ struct GoalEntrySubmit: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(\.focusesBoxWords) private var focusesBoxWords
 
   var body: some View {
     BusyButton(isBusy: composer?.isSending ?? false) {
-      router.submitGoal(
-        words, composer: composer, learner: learner, onboarding: onboarding, send: onSubmit)
+      if GoalEntrySubmission.isEnabled(
+        words: words, canSubmitEmpty: !(composer?.items.isEmpty ?? true))
+      {
+        router.submitGoal(
+          words, composer: composer, learner: learner, onboarding: onboarding, send: onSubmit)
+      } else if let composer {
+        composer.focus = .words
+      } else {
+        focusesBoxWords?()
+      }
     } label: {
       Text(
         "Build my plan", tableName: "Onboarding",
         comment: "Sends the typed goal to start building a plan")
     }
     .buttonStyle(.mainAction)
-    .disabled(
-      !GoalEntrySubmission.isEnabled(
-        words: words, canSubmitEmpty: !(composer?.items.isEmpty ?? true)))
   }
 }
 

@@ -63,6 +63,7 @@
 ## Feature names and states
 
 - “Buddy”: “Arkadaş”; “study buddy”, and the buddy in compounds (“ders arkadaşı mesajı”): “ders arkadaşı”; “Ask {buddy}”: “{buddy} ile konuş”
+- “personal tutor” (what marketing pages call the buddy): “kişisel öğretmen”
 - Buddy stages “Baby” / “Young” / “Adult”: “Bebek” / “Genç” / “Yetişkin”
 - “Brain Power”: “Beyin Gücü”
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “BG”

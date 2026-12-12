@@ -1,85 +1,116 @@
-import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getAppLocale } from "@/i18n/locale";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { ChallengeLost, ChallengeScene } from "../scenes/challenge-scenes";
-import { ReviewTimeline } from "../scenes/day-scenes";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage, stagePicture } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getChallengesPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+const RIVAL_TOP = 57;
+
+export async function getChallengesPage(): Promise<FeaturePageContent> {
+  const [t, freeQuestion, locale] = await Promise.all([
+    getExtracted("marketing"),
+    getFreeQuestion(),
+    getAppLocale(),
+  ]);
+
+  const question = stagePicture({ locale, name: "duelHeroQuestion" });
+  const won = stagePicture({ locale, name: "duelHeroWon" });
+  const height = Math.max(question.height, won.height);
+  const rival = (height - question.height) / 2 + question.inset + RIVAL_TOP;
+
+  const example = t({
+    description:
+      "The goal box's example on the Challenges page, after “I want to”: the plan its pictures come from, about light.",
+    message: "understand how light works",
+  });
 
   return {
-    art: <ChallengeScene fight="short" />,
-    beats: [
-      {
-        art: <ChallengeScene fight="part" />,
-        body: t(
-          "When you finish a part of your plan, the challenge is ten questions on all of it. Get seven right to win.",
-        ),
-        fix: t("A bigger one at the end of each part."),
-        pain: t("One quiz doesn't tell me I know the whole chapter."),
-      },
-      {
-        art: <ChallengeLost />,
-        body: t("A win pays a prize. A loss keeps every point you earned, and you can try again."),
-        fix: t("Lose, and keep what you earned."),
-        pain: t("If I lose, it was all for nothing."),
-      },
-      {
-        art: (
-          <ReviewTimeline
-            items={[
-              { meaning: t("Light acts like both"), word: t("Wave or particle") },
-              { meaning: t("Position and speed, never both exactly"), word: t("Uncertainty") },
+    closing: example,
+    description: t(
+      "Every Zoonk plan has challenges along the way: a few questions against the Trickster on what you just learned. Start free.",
+    ),
+    example,
+    headline: t.rich({
+      description:
+        "The Challenges page's headline: a rival, the Trickster, to beat along the way. <em> marks the highlighted phrase.",
+      message: "A rival <em>to beat.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: rival / height, side: "left", text: t("You and your rival") },
+            { at: 0.4, side: "left", text: t("Questions on what you just learned") },
+            { at: 0.5, side: "right", text: t("Beat the Trickster") },
+            { at: 0.82, side: "right", text: t("Brain Power for the win") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t(
+                  "A challenge against the Trickster: what the double-slit experiment shows about light, with three answers.",
+                )}
+                key="question"
+                name="duelHeroQuestion"
+              />,
+              <Plate
+                alt={t(
+                  "The challenge won: you beat the Trickster, with the Brain Power and the answers it took.",
+                )}
+                key="won"
+                name="duelHeroWon"
+              />,
             ]}
+          </Pair>
+        </Stage>
+      </>
+    ),
+    ideas: [
+      {
+        headline: t("Every few lessons, and after each part."),
+        label: t({
+          description: "The word beside an idea's number: where challenges come in a study plan.",
+          message: "Along the way",
+        }),
+        lead: t("The Trickster waits in your plan, after the lessons it asks about."),
+        scene: (
+          <IdeaPlate
+            alt={t("Today's lessons in a plan about light, with the Trickster after them.")}
+            name="challengesPlan"
           />
         ),
-        body: t("What you learned comes back a little before you'd forget it."),
-        fix: t("And it keeps coming back after you win."),
-        link: { label: t("How spaced review works"), slug: "spaced-review" },
-        pain: t("I win, then forget it a month later."),
       },
     ],
-    description: t(
-      "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and ten at the end of each part of your plan. Lose, and try again. Start free.",
-    ),
-    example: goals["learn-anything"],
-    lead: t(
-      "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win.",
-    ),
+    mood: "cheer",
     questions: [
       {
-        answer: t("About every nine lessons, and a bigger one when a part of your plan ends."),
-        id: "how-often",
-        question: t("How often is there a challenge?"),
+        answer: t(
+          "Along your plan, after a few lessons, and a bigger one at the end of each part.",
+        ),
+        id: "when",
+        question: t("When is there a challenge?"),
       },
       {
         answer: t("Someone who'd like you to lose. You'll meet them in your first challenge."),
         id: "rival",
         question: t("Who is the rival?"),
       },
-      {
-        answer: t("You keep the points you earned, and you can try again."),
-        id: "lose",
-        question: t("What if I lose?"),
-      },
-      {
-        answer: t(
-          "Yes, the same challenges, on what you studied. Once your speaking reaches A2, a subscription adds a conversation when you finish a topic.",
-        ),
-        id: "language",
-        pricing: true,
-        question: t("Do language plans have challenges?"),
-      },
-      {
-        answer: t("Yes. They're part of every plan."),
-        id: "free",
-        question: t("Are challenges free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: ["learn-anything", "language-learning", "spaced-review", "certificates", "study-plan"],
-      title: t("What challenges work with"),
-    },
+    related: ["certificates", "spaced-review", "short-lessons"],
+    statement: t.rich({
+      description:
+        "The Challenges page's statement: the pain, then what a challenge does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>Reading it once feels like knowing it.</b> The day it counts is the worst time to find out it isn't. <b>A rival finds out first.</b>",
+      values: { b },
+    }),
     title: t("Challenges: find out if you learned it | Zoonk"),
   };
 }

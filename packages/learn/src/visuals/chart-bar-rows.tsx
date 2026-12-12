@@ -10,13 +10,16 @@ function ValueTicks({ layout }: { layout: RowLayout }) {
 
     return (
       <g key={tick.value}>
-        <line
-          className="stroke-viz-grid"
-          x1={x}
-          x2={x}
-          y1={layout.gridTop}
-          y2={layout.gridBottom}
-        />
+        {layout.rows.map((row) => (
+          <line
+            key={row.name}
+            className="stroke-viz-grid"
+            x1={x}
+            x2={x}
+            y1={row.barTops[0]}
+            y2={row.bottom}
+          />
+        ))}
         <text
           className="fill-muted-foreground"
           dominantBaseline="middle"
@@ -60,7 +63,8 @@ function RowBar({
       />
       {layout.showValues && (
         <text
-          className="fill-foreground font-medium"
+          className="fill-foreground stroke-card font-medium [paint-order:stroke]"
+          strokeWidth={3}
           dominantBaseline="middle"
           textAnchor={negative ? "end" : "start"}
           x={negative ? end - VALUE_GAP : end + VALUE_GAP}

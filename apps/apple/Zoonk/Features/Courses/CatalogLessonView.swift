@@ -115,7 +115,7 @@ private struct CatalogLessonList: View {
                 "Quick question", tableName: "Courses", comment: "Over a lesson's first question")
             }
           } icon: {
-            Image(systemName: "sparkles")
+            Image(systemName: guess ? "dice" : "sparkles")
               .accessibilityHidden(true)
           }
           .sectionTitleStyle()
@@ -230,8 +230,6 @@ private struct LessonPlanDay: View {
       }
     }
 
-    // Main's `StartPlanLink`, secondary beside the lesson's own start: past the first chapter
-    // the plan starts from this one.
     CatalogClosing(title: closingTitle) {
       if goal == nil {
         PlanLine(start: startsAtChapter ? .chapter : .course)
@@ -239,7 +237,7 @@ private struct LessonPlanDay: View {
     } start: {
       CatalogStartActions(
         courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-        goal: goal, tryLessonID: nil, isSecondary: true)
+        goal: goal, tryLessonID: nil)
     }
   }
 

@@ -435,6 +435,7 @@ private fun UnitCircleWaves(
             yDomain = -1.0..1.0,
             yTicks = listOf(-1.0, 0.0, 1.0),
             xTicks = WAVE_TICKS,
+            allowTickLabelOverhang = true,
             xFallbackTicks = SPARSE_WAVE_TICKS,
             formatY = { formatNumber(it, locale) },
             formatX = formatAngle,

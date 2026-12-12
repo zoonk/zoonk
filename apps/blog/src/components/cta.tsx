@@ -6,7 +6,7 @@ export const START = { href: "https://www.zoonk.com/start", label: "Build my pla
 
 const START_CTA = {
   note: "Start free, no account needed.",
-  text: "Tell us in your own words and answer a few quick questions. Then just follow each day's plan.",
+  text: "Get a study plan of short lessons.",
   title: "What's your goal?",
 };
 

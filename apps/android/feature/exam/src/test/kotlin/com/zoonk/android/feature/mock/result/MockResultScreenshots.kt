@@ -551,12 +551,24 @@ class MockResultScreenshots {
                 "passMarks":{"language":"en","texts":["A score below 10 points eliminates the candidate."]}""",
         )
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneConvertedPoints() {
+        show(finishedMock(result = result(extra = COMBINED_POINTS), extra = CONVERTED_NOTES))
+        capture("result-converted")
+        captureDetails("result-details-converted")
+    }
+
     private fun writtenDetails(
         standing: String,
         range: String,
         name: String,
     ) {
         show(finishedMock(result = result(extra = writtenPoints(standing, range)), extra = POINTS_NOTES))
+        captureDetails(name)
+    }
+
+    private fun captureDetails(name: String) {
         compose.onNodeWithText(appString(R.string.mock_result_details)).tapForRender()
         compose.waitForIdle()
         write(

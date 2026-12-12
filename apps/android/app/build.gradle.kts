@@ -71,6 +71,7 @@ sentry {
         // Keep only app-start timing. The API client installs its own interceptor without failed-request events.
         features = emptySet()
         logcat.enabled = false
+        webView.enabled = false
     }
 }
 

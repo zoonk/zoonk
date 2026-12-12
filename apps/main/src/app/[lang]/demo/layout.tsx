@@ -1,0 +1,6 @@
+import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
+
+/** The product's own screens, so they read the learn catalog as the app does. */
+export default function DemoLayout({ children }: LayoutProps<"/[lang]/demo">) {
+  return <ClientMessagesProvider scope="learn">{children}</ClientMessagesProvider>;
+}

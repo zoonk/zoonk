@@ -129,7 +129,7 @@
   "conversation_paused": "ebdd5b3a889219eae8ac7e04ee367d0461cf78fd7cb986f1f9f7c3c26bcff950",
   "conversation_paused_title": "6125b319140e9a2349c1658db434b0654328a1b2f4a233d0ea68df7931b0775c",
   "conversation_phrase": "10b35b06a265c39fc94b34106daaabe1830984bbbb8cb3ce054b149ff8466d97",
-  "conversation_phrases": "ddbf9b6f097d6ee3c3bda3b66f7c1ab17e3935434257a94fc4133f7be8b1d74f",
+  "conversation_phrases": "8310f1edd0e07d554bfd6592b6598ec5fbf2a2d0b94e0a83092895284d861c42",
   "conversation_practice": "8a40f9cefaceadde1d65eb6a1cec8895c92bf0b405973b38ca96a4357bd84e41",
   "conversation_practice_call": "afb565b20943cb97eb0ed5a5add256e7f2a10c04547715a5416e89415cc1bbd0",
   "conversation_practice_with": "d57d8c5ba9c980d1d224e3a761b4941723bce64a53344fcadda750346efd04a6",
@@ -232,7 +232,7 @@
     <string name="conversation_send">보내기</string>
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
     <string name="conversation_phrase">쓸 수 있는 표현 한 가지</string>
-    <string name="conversation_phrases">쓸 수 있는 표현</string>
+    <string name="conversation_phrases">쓸 수 있는 표현들</string>
     <string name="conversation_tip">힌트: %1$s</string>
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">대화 시간</string>

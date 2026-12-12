@@ -34,17 +34,21 @@ struct MaterialWords: View {
     .alignmentGuide(.lastTextBaseline) { $0[.bottom] + descender }
   }
 
+  /// The prompt takes its own lines while the words are empty, so a long example wraps as main's
+  /// does instead of being cut off at the field's one line.
   private func field(text: Binding<String>, selection: Binding<TextSelection?>) -> some View {
-    MaterialWordsField(
-      text: text, selection: selection, isFocused: $isFocused, style: style, returnKey: returnKey,
-      maxLines: maxLines, isReadOnly: isReadOnly, paste: paste, pasteImages: pasteImages,
-      onSubmit: onSubmit
-    )
-    .overlay(alignment: .topLeading) {
+    ZStack(alignment: .topLeading) {
+      MaterialWordsField(
+        text: text, selection: selection, isFocused: $isFocused, style: style,
+        returnKey: returnKey, maxLines: maxLines, isReadOnly: isReadOnly, paste: paste,
+        pasteImages: pasteImages, onSubmit: onSubmit
+      )
+
       if text.wrappedValue.isEmpty {
         prompt
           .typeStyle(style)
           .foregroundStyle(.mutedForeground)
+          .fixedSize(horizontal: false, vertical: true)
           .allowsHitTesting(false)
           .accessibilityHidden(true)
       }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -71,6 +70,7 @@ import com.zoonk.android.ui.components.PickKeyOptions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
+import com.zoonk.android.ui.components.layoutTarget
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatMinutes
@@ -285,7 +285,6 @@ internal fun StartActions(
     modifier: Modifier = Modifier,
     chapterId: String? = null,
     note: String? = null,
-    secondary: Boolean = false,
     onTryLesson: (() -> Unit)? = null,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
@@ -318,14 +317,14 @@ internal fun StartActions(
                     }
                 }
             }
-            val label: @Composable RowScope.() -> Unit = {
-                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_build_plan))
-            }
 
-            if (secondary) {
-                OutlinedButton(onClick = start, busy = saving, trailingIcon = ForwardIcon, content = label)
-            } else {
-                Button(busy = saving, onClick = start, content = label)
+            Button(
+                onClick = start,
+                modifier = Modifier.layoutTarget(if (goal == null) "course-start:$courseId:${chapterId.orEmpty()}" else "goal:${goal.id}"),
+                busy = saving,
+                trailingIcon = ForwardIcon,
+            ) {
+                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_build_plan))
             }
 
             if (onTryLesson != null) {
@@ -411,7 +410,7 @@ internal fun FirstQuestion(
         // Inside "Try a lesson" the card's own title says what this is.
         if (!secondary) {
             LineWithIcon(
-                icon = R.drawable.ic_auto_awesome,
+                icon = if (screen.guess) R.drawable.ic_casino else R.drawable.ic_auto_awesome,
                 text = stringResource(if (screen.guess) R.string.catalog_guess_chip else R.string.catalog_quick_question),
                 style = MaterialTheme.typography.labelLarge,
             )

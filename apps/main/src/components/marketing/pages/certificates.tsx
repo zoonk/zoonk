@@ -1,52 +1,68 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { ChallengeScene } from "../scenes/challenge-scenes";
-import { CareerPlan, LevelResult } from "../scenes/plan-scenes";
-import { CertificateScene } from "../scenes/proof-scenes";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getCertificatesPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+export async function getCertificatesPage(): Promise<FeaturePageContent> {
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <CertificateScene />,
-    beats: [
+    closing: goals["language-learning"],
+    description: t(
+      "Finish a course or a language level on Zoonk and earn a certificate with your name, to share with a link or add to LinkedIn. Start free.",
+    ),
+    example: goals["career-change"],
+    headline: t.rich({
+      description:
+        "The Certificates page's headline: a certificate for every course the learner finishes. <em> marks the highlighted phrase.",
+      message: "Proof for <em>each course you finish.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.48, side: "left", text: t("Your name") },
+            { at: 0.6, side: "right", text: t("The course you finished, and its level") },
+          ]}
+          solo
+        >
+          <Plate
+            alt={t("A beginner SQL certificate with the learner's name and completion date.")}
+            name="certificateCourse"
+          />
+        </Stage>
+      </>
+    ),
+    ideas: [
       {
-        art: <LevelResult />,
-        body: t("Language certificates follow the CEFR scale, from A1 to C2."),
-        fix: t("Language levels employers know."),
-        link: { label: t("How language learning works"), slug: "language-learning" },
-        pain: t("I want my level in words people understand."),
-      },
-      {
-        art: <CareerPlan />,
-        body: t("The certificate comes when you finish, so it says you did the whole thing."),
-        fix: t("Earned at the end of the course."),
-        link: { label: t("How a career plan works"), slug: "career-change" },
-        pain: t("Starting a course proves nothing."),
-      },
-      {
-        art: <ChallengeScene fight="part" />,
-        body: t("Each part of a course ends with a bigger challenge, and you have to win it."),
-        fix: t("Each part ends with a challenge."),
-        link: { label: t("How challenges work"), slug: "challenges" },
-        pain: t("Anyone can click through a course."),
+        headline: t("For each language level, too."),
+        label: t({
+          description: "The word beside an idea's number: certificates for a language level.",
+          message: "Languages",
+        }),
+        lead: t(
+          "Finish a level of a language and get its certificate, with what you can do at that level.",
+        ),
+        scene: (
+          <IdeaPlate
+            alt={t("A B1 language certificate with examples of what the learner can do.")}
+            name="certificateLanguage"
+          />
+        ),
       },
     ],
-    description: t(
-      "Finish a course or a language level on Zoonk and earn a certificate with its own link, to share or add to LinkedIn. It isn't an official exam result.",
-    ),
-    example: goals["language-learning"],
-    lead: t(
-      "Finish a course or a language level and earn a certificate with its own link, to share or add to LinkedIn. It isn't an official exam result.",
-    ),
+    mood: "proud",
     questions: [
-      {
-        answer: t("You earn them on every plan. Opening them to share comes with a subscription."),
-        id: "free",
-        pricing: true,
-        question: t("Are certificates free?"),
-      },
       {
         answer: t(
           "No. It shows what you finished on Zoonk. It isn't an official exam result or a degree.",
@@ -59,11 +75,16 @@ export async function getCertificatesPage(): Promise<MarketingPageContent> {
         id: "linkedin",
         question: t("Can I add it to LinkedIn?"),
       },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: ["career-change", "language-learning", "challenges", "learn-anything", "study-plan"],
-      title: t("What certificates work with"),
-    },
+    related: ["challenges", "study-plan", "skip-what-you-know"],
+    statement: t.rich({
+      description:
+        "The Certificates page's statement: the pain, then what a certificate does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>Finishing a course should count for something.</b> Weeks of work, and nothing to show anyone. <b>Now there's a page with your name on it.</b>",
+      values: { b },
+    }),
     title: t("Certificates for each course and level you finish | Zoonk"),
   };
 }

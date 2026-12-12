@@ -25,16 +25,16 @@ Staff (production data)
       --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
       --sum <field>                        Also add up a number field, in all or per group: "sum"
 
+Example mind maps
+  staff seed-example-maps [--apply]        Preview adding the marketing pages' example mind maps
+                                           as public map pages, one per language. --apply adds
+                                           those not there yet. Run after each deploy that
+                                           changes them.
+
 Disputed recordings
   staff disputed-takes                     Every labeled disputed recording still kept, its audio as
                                            base64, for eval:spoken-grading to hold in memory.
                                            A learner's voice: never save the output.
-
-Release repairs
-  staff repair-picture-backgrounds [--apply]
-                                           List the stored lesson pictures with a transparent
-                                           background; with --apply, store each on white as a new
-                                           file. Running it again finds nothing left.
 
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>

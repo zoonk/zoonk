@@ -1,82 +1,114 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { getLanguageExample } from "../language-lessons";
-import { type MarketingPageContent } from "../marketing-page";
-import { ReviewTimeline, ReviewToday } from "../scenes/day-scenes";
-import { MistakeNotebook } from "../scenes/exam-scenes";
-import { LanguageLessonStep } from "../scenes/lesson-step-scenes";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
-  const [t, goals, { lessons }] = await Promise.all([
+export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
+  const [t, goals, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
-    getLanguageExample(),
+    getFreeQuestion(),
   ]);
 
-  const topics = lessons.titles;
-
   return {
-    art: <ReviewTimeline />,
-    beats: [
+    closing: goals["learn-anything"],
+    description: t(
+      "Zoonk brings back what you learned right before you'd forget it, with short reviews between your lessons. Start free.",
+    ),
+    example: goals["exam-prep"],
+    headline: t.rich({
+      description:
+        "The Spaced review page's headline: what you learned comes back just before you'd forget it. <em> marks the highlighted phrase.",
+      message: "Reviewed right before <em>you'd forget.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.58, side: "left", text: t("A review among your lessons") },
+            { at: 0.3, side: "right", text: t("On something you learned before") },
+            { at: 0.6, side: "right", text: t("Answer it from memory") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t("Today's lessons in an exam prep plan, with a review among them.")}
+                key="plan"
+                name="reviewHeroPlan"
+              />,
+              <Plate
+                alt={t(
+                  "A review question from an earlier lesson: a shirt's price after a 10% rise.",
+                )}
+                key="question"
+                name="reviewHeroQuestion"
+              />,
+            ]}
+          </Pair>
+        </Stage>
+      </>
+    ),
+    ideas: [
       {
-        art: <ReviewToday rows={topics} />,
-        body: t(
-          "After your first lesson of the day, a short review brings back what's due: ten questions at most.",
+        headline: t("Sooner when you miss it."),
+        label: t({
+          description: "The word beside an idea's number: how often something comes back.",
+          message: "Timing",
+        }),
+        lead: t(
+          "Get it right and it comes back later each time. Miss it and it comes back sooner.",
         ),
-        fix: t("One short review a day."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("Reviewing takes all my time."),
+        scene: (
+          <IdeaPlate
+            alt={t("Today's lessons in a study plan, with a short review in among them.")}
+            name="reviewPlan"
+          />
+        ),
       },
       {
-        art: <MistakeNotebook rows={topics.slice(0, 2)} />,
-        body: t(
-          "A wrong answer also goes to your notebook, and leaves it only when you get it right on a later day.",
+        headline: t("Words and grammar too."),
+        label: t({
+          description: "The word beside an idea's number: spaced review in a language plan.",
+          message: "Languages",
+        }),
+        lead: t("Learning a language? The words and grammar you learned come back the same way."),
+        scene: (
+          <IdeaPlate
+            alt={t("A taxi driver asks where to go, with three replies to choose from.")}
+            name="reviewDialogue"
+          />
         ),
-        fix: t("What you miss gets its own practice."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("The ones I miss are the ones I never review."),
-      },
-      {
-        art: <LanguageLessonStep />,
-        body: t("A review asks you a question, like a lesson does, so you remember by using it."),
-        fix: t("Reviews ask, they don't just show."),
-        pain: t("Flashcards feel like a chore."),
       },
     ],
-    description: t(
-      "Zoonk brings back what you learned in days, then weeks, then months, and sooner when you miss it. Reviews are already in your study plan. Start free.",
-    ),
-    example: goals["language-learning"],
-    lead: t(
-      "What you learn comes back in days, then weeks, then months, and sooner when you miss it. It's already in your plan.",
-    ),
+    mood: "happy",
     questions: [
       {
-        answer: t(
-          "It depends on how well you know it: days at first, then weeks, then months, up to a year apart.",
-        ),
+        answer: t("Later each time you get it right, and sooner when you miss it."),
         id: "often",
         question: t("How often does something come back?"),
       },
       {
-        answer: t("Yes. Words and grammar come back the same way."),
-        id: "language",
-        question: t("Does it work for languages?"),
+        answer: t("No. Reviews are already in your plan, among your lessons."),
+        id: "schedule",
+        question: t("Do I have to plan my reviews?"),
       },
-      {
-        answer: t("Yes. It's part of every plan."),
-        id: "free",
-        question: t("Is spaced review free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: ["mistake-review", "language-learning", "exam-prep", "study-plan", "short-lessons"],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What spaced review works with",
-      }),
-    },
+    related: ["mistake-review", "study-plan", "mind-maps"],
+    statement: t.rich({
+      description:
+        "The Spaced review page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>Most of what you learn this week is gone by next month.</b> Not because you didn't learn it, but because nothing brought it back. <b>We bring it back.</b>",
+      values: { b },
+    }),
     title: t("Spaced review: remember what you learn | Zoonk"),
   };
 }

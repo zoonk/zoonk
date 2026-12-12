@@ -1,6 +1,10 @@
 "use client";
 
 import { getBrowserApiUrl } from "@/lib/browser-api-url";
+import {
+  GUEST_MAX_UPLOAD_BYTES,
+  type GuestMaterialBound,
+} from "@zoonk/core/library/sources/guest-material-bounds";
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
 import { received } from "@zoonk/learn/_components/help-limit-notice";
@@ -15,13 +19,35 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_UNPROCESSABLE = 422;
 
 const UPLOAD_ACCESS = "private";
+const UPLOAD_TOKENS_PATH = "/v1/uploads/tokens";
 
 function toReadStatus(source: unknown): SourceReadStatus | null {
   const readStatus = isJsonObject(source) ? source.readStatus : null;
   return isSourceReadStatus(readStatus) ? readStatus : null;
 }
 
-async function toOutcome(response: Response): Promise<AttachOutcome> {
+const GUEST_BOUNDS = new Set<unknown>(["characters", "pages"] satisfies GuestMaterialBound[]);
+
+function isGuestBound(value: unknown): value is GuestMaterialBound {
+  return GUEST_BOUNDS.has(value);
+}
+
+/** A guest's file past their bounds is refused whole, with the bound it's past. */
+function readGuestBound(body: unknown): GuestMaterialBound | null {
+  const error = isJsonObject(body) ? body.error : null;
+  const details = isJsonObject(error) ? error.details : null;
+  const bound = isJsonObject(details) ? details.bound : null;
+  return isGuestBound(bound) ? bound : null;
+}
+
+/** `title` names what was sent, so a refusal can say it on the item's chip. */
+async function toOutcome({
+  response,
+  title,
+}: {
+  response: Response;
+  title: string;
+}): Promise<AttachOutcome> {
   const body: unknown = await response.json().catch(() => null);
   const source = isJsonObject(body) ? body.source : null;
   const id = getString(source, "id");
@@ -32,6 +58,12 @@ async function toOutcome(response: Response): Promise<AttachOutcome> {
       source: { id, readStatus, title: getString(source, "title") ?? "" },
       status: "attached",
     };
+  }
+
+  const bound = readGuestBound(body);
+
+  if (bound) {
+    return { bound, status: "overBound", title };
   }
 
   // Only a refused upload reads its limit, so that reader loads with the refusal.
@@ -60,12 +92,21 @@ async function toOutcome(response: Response): Promise<AttachOutcome> {
   }
 }
 
-/** Onboarding's paperclip attaches before the goal exists. */
-type AttachGoal = { goalId?: string };
+/**
+ * Onboarding's paperclip attaches before the goal exists. A free tool's box takes a guest's photo
+ * or page too (`guest`); the goal box still asks a guest for an account first.
+ */
+type AttachGoal = { goalId?: string; guest?: boolean };
 
-async function registerUpload(body: Record<string, string | undefined>): Promise<AttachOutcome> {
+async function registerUpload({
+  body,
+  title,
+}: {
+  body: Record<string, string | undefined>;
+  title: string;
+}): Promise<AttachOutcome> {
   const response = await postFromBrowser({ body, path: "/v1/uploads" });
-  return response ? toOutcome(response) : { status: "failed" };
+  return response ? toOutcome({ response, title }) : { status: "failed" };
 }
 
 export function attachGoalText({
@@ -74,7 +115,10 @@ export function attachGoalText({
   text,
   title,
 }: AttachGoal & { language: string; text: string; title?: string }): Promise<AttachOutcome> {
-  return registerUpload({ goalId, kind: "text", language, text, title });
+  return registerUpload({
+    body: { goalId, kind: "text", language, text, title },
+    title: title ?? "",
+  });
 }
 
 export function attachGoalLink({
@@ -82,12 +126,36 @@ export function attachGoalLink({
   language,
   url,
 }: AttachGoal & { language: string; url: string }): Promise<AttachOutcome> {
-  return registerUpload({ goalId, kind: "link", language, url });
+  return registerUpload({ body: { goalId, kind: "link", language, url }, title: url });
+}
+
+/**
+ * Blob's client hides why the API refused a file's token, so a refused upload asks once more and
+ * reads the answer: an account ask, the uploads limit or a pause. Signing is claimed per file, so
+ * asking again never counts the file twice.
+ */
+async function readUploadRefusal({
+  pathname,
+  title,
+}: {
+  pathname: string;
+  title: string;
+}): Promise<AttachOutcome> {
+  const response = await postFromBrowser({
+    body: {
+      payload: { clientPayload: null, multipart: false, pathname },
+      type: "blob.generate-presigned-url",
+    },
+    path: UPLOAD_TOKENS_PATH,
+  });
+
+  return response && !response.ok ? toOutcome({ response, title }) : { status: "failed" };
 }
 
 export async function attachGoalFile({
   file,
   goalId,
+  guest = false,
   language,
 }: AttachGoal & { file: File; language: string }): Promise<AttachOutcome> {
   // The auth and Blob clients load with the first file, so the screens with a paperclip don't
@@ -102,31 +170,32 @@ export async function attachGoalFile({
 
   const [{ data: session }, { uploadPresigned }] = loaded;
 
-  if (!session || session.user.isAnonymous) {
+  if (!session || (session.user.isAnonymous && !guest)) {
     return { status: "signInRequired" };
   }
 
-  const headers = await getWorkflowAuthHeaders();
+  // Blob refuses a guest's bigger file anyway; saying so first spares the upload and its count.
+  if (session.user.isAnonymous && file.size > GUEST_MAX_UPLOAD_BYTES) {
+    return { bound: "size", status: "overBound", title: file.name };
+  }
+
   const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });
 
-  const { data: blob, error } = await safeAsync(() =>
+  const { data: blob, error } = await safeAsync(async () =>
     uploadPresigned(pathname, file, {
       access: UPLOAD_ACCESS,
-      handleUploadUrl: `${getBrowserApiUrl()}/v1/uploads/tokens`,
-      headers,
+      handleUploadUrl: `${getBrowserApiUrl()}${UPLOAD_TOKENS_PATH}`,
+      headers: await getWorkflowAuthHeaders(),
     }),
   );
 
   if (error) {
-    return { status: "failed" };
+    return readUploadRefusal({ pathname, title: file.name });
   }
 
   return registerUpload({
-    fileName: file.name,
-    goalId,
-    kind: "file",
-    language,
-    pathname: blob.pathname,
+    body: { fileName: file.name, goalId, kind: "file", language, pathname: blob.pathname },
+    title: file.name,
   });
 }
 

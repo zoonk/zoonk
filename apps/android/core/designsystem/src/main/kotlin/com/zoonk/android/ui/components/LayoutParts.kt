@@ -59,6 +59,10 @@ data class LayoutPart(
 
 val LayoutPartKey = SemanticsPropertyKey<LayoutPart>("ZoonkLayoutPart") { parent, _ -> parent }
 
+val LayoutTargetKey = SemanticsPropertyKey<String>("ZoonkLayoutTarget")
+
+fun Modifier.layoutTarget(target: String): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutTargetKey] = target } else this
+
 fun Modifier.layoutPart(
     piece: String,
     part: LayoutPart.Part,

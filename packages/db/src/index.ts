@@ -54,6 +54,9 @@ export type {
   LanguageSkillGraph,
   LanguageSkillLevel,
   LearnerCondition,
+  LearnerMindMap,
+  LearnerMindMapOrigin,
+  LearnerMindMapStatus,
   ProfileAnswer,
   LearnerSkill,
   LearnerSource,
@@ -69,6 +72,7 @@ export type {
   MediaAsset,
   MemoryFact,
   MemoryInsight,
+  MindMap,
   Milestone,
   Mistake,
   MockExam,
@@ -154,6 +158,7 @@ export {
 
 export type { AiCallCreateManyInput } from "./generated/prisma/models/AiCall";
 export type { AttemptWhereInput } from "./generated/prisma/models/Attempt";
+export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";
 export type { ContentFixWhereInput } from "./generated/prisma/models/ContentFix";
 export type { CourseGetPayload } from "./generated/prisma/models/Course";
 export type {
@@ -165,7 +170,6 @@ export type {
   LessonQuestionWhereInput,
 } from "./generated/prisma/models/LessonQuestion";
 export type { LessonQuestionThreadGetPayload } from "./generated/prisma/models/LessonQuestionThread";
-export type { MediaAssetUpdateManyMutationInput } from "./generated/prisma/models/MediaAsset";
 export type { ProductWhereInput } from "./generated/prisma/models/Product";
 export type { SourceGetPayload } from "./generated/prisma/models/Source";
 export type { SpokenTakeWhereInput } from "./generated/prisma/models/SpokenTake";

@@ -821,7 +821,7 @@ class MindMapViewModelTest {
     private fun TestScope.setUp(files: (Uri) -> OutputStream? = { null }): Triple<MindMapViewModel, MindMapStore, AppCache> {
         val cache = AppCache(FakeSession(ana), CoroutineScope(SupervisorJob() + dispatcher))
         val store = MindMapStore(api, cache)
-        return Triple(MindMapViewModel(store, ana, goalId, { current }, files, dispatcher), store, cache)
+        return Triple(MindMapViewModel(store, ana, goalId, { current }, files, dispatcher, encode = { it }), store, cache)
     }
 
     private fun MindMapStore.listed(id: UUID) =

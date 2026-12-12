@@ -172,7 +172,7 @@ export const researchSourcePaths = {
   "/uploads": {
     post: {
       description:
-        "A file or a link counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, or a link already stored, counts nothing more. Pasted text never counts for an account; a guest's is refused like a guest's file, asking for an account. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use.",
+        "A file or a link counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, or a link already stored, counts nothing more. Pasted text never counts for an account; a guest's counts as one of their uploads, as a file does. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use. A guest's material is one photo or one page of at most 12,000 characters: past that the whole upload is refused with 403 `SIGN_UP_REQUIRED` and `details.bound` (`pages` or `characters`), and nothing is stored or cut.",
       operationId: "createUpload",
       requestBody: {
         content: { "application/json": { schema: createUploadRequestSchema } },
@@ -199,7 +199,7 @@ export const researchSourcePaths = {
   "/uploads/tokens": {
     post: {
       description:
-        "Counts as one of the plan's uploads, whether or not the file is then sent: signing the same path again, and registering its file with POST /uploads, count nothing more. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
+        "Counts as one of the plan's uploads, whether or not the file is then sent: signing the same path again, and registering its file with POST /uploads, count nothing more. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. A guest's file may be at most 5 MiB; an account's 20 MiB. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
       operationId: "createUploadToken",
       requestBody: {
         content: { "application/json": { schema: uploadTokenRequestSchema } },

@@ -23,7 +23,7 @@
   "subscription_answer_unlimited": "82c6994666ad2d41711c78f4252644a694d09623235296d861d535ade0092d90",
   "subscription_benefit_buddy": "de49ac157e537c1a1079558a35a24922077698d46b39d868be686119cd786e03",
   "subscription_benefit_calls": "7c9f95ccadf3d4c52b7c98bb88fe3178cffb5770eee7c0408a722085422c6688",
-  "subscription_benefit_certificates": "40e6ca5ed419d28f383f162328903993b64e07195db5dc71356241756311e45e",
+  "subscription_benefit_certificates": "0fd54a89ad09e0e5b568c0d90e4bff683927b60c46bb1b970e1d016d4e4710aa",
   "subscription_benefit_mocks": "6dcbb151102b48c27d112fbbdb321172ec7f7173b697a31ed4db04694787d517",
   "subscription_benefit_plan": "8929beb8fe75c7607f1cf96e1a055f906825b7045b88613641d33541e945da54",
   "subscription_benefits_summary": "f3716f932134c8f696e302fdb6ee7e6c05df7fb53dad232471154fefa62c5156",
@@ -134,7 +134,7 @@
     <string name="subscription_benefit_mocks">Egzaminy próbne z limitem czasu jak na prawdziwym egzaminie</string>
     <string name="subscription_benefit_buddy">Kumpel do nauki z AI zawsze, gdy potrzebujesz pomocy</string>
     <string name="subscription_benefit_calls">Więcej rozmów, by ćwiczyć mówienie</string>
-    <string name="subscription_benefit_certificates">Certyfikat za każdy ukończony poziom</string>
+    <string name="subscription_benefit_certificates">Certyfikat za każdy ukończony kurs i poziom</string>
     <string name="subscription_start_free">Zacznij za darmo</string>
     <string name="subscription_no_card_needed">Nie potrzebujesz karty.</string>
     <!-- In the Free plan card, where the button would be, for a learner already on Free. -->

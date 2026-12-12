@@ -13,7 +13,7 @@ import { getSeriesMark } from "./_utils/series-marks";
 import { useChartSize } from "./_utils/use-chart-size";
 import { useFormatVisualValue } from "./_utils/use-format-visual-value";
 import { useTextWidth } from "./_utils/use-text-width";
-import { ChartDrawing, ChartFigure, ScreenReaderData, ValueGrid } from "./chart-frame";
+import { ChartDrawing, ChartFigure, PlotKey, ScreenReaderData, ValueGrid } from "./chart-frame";
 import { SeriesLegend, SeriesLine, SeriesPoint } from "./series-marks";
 
 const REFERENCE_DASH = "4 4";
@@ -102,25 +102,6 @@ function PointLabels({ layout }: { layout: PlotLayout }) {
       {label.text}
     </text>
   ));
-}
-
-function PlotKey({ layout }: { layout: PlotLayout }) {
-  if (layout.key.length === 0) {
-    return null;
-  }
-
-  return (
-    <ol aria-hidden="true" className="flex flex-col gap-1 text-xs">
-      {layout.key.map((entry) => (
-        <li className="flex gap-2" key={entry.marker}>
-          <span className="text-foreground w-4 shrink-0 text-right font-medium tabular-nums">
-            {entry.marker}
-          </span>
-          <span className="text-muted-foreground">{entry.label}</span>
-        </li>
-      ))}
-    </ol>
-  );
 }
 
 function PlotData({
@@ -240,7 +221,7 @@ export function PlotVisualView({ className, visual }: { className?: string; visu
         </p>
       </div>
 
-      <PlotKey layout={layout} />
+      <PlotKey entries={layout.key} />
 
       {visual.source && <DataNote source={visual.source} url={visual.sourceUrl} />}
     </ChartFigure>

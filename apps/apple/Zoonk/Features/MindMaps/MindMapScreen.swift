@@ -43,11 +43,11 @@ struct MindMapScreen: View {
   private func content(_ map: Resource<ChapterMindMap>) -> some View {
     switch map.state {
     case .loaded(let value):
-      let url = value.image.flatMap { URL(string: $0.url) }
+      let picture = value.image?.picture
 
       Group {
-        if let url, !showsOutline {
-          ZoomableRemoteImage(url: url, title: value.title)
+        if let picture, !showsOutline {
+          ZoomableRemoteImage(picture: picture, title: value.title)
         } else if let outline = value.outline {
           ScrollView {
             MindMapOutlineView(outline: outline)
@@ -76,7 +76,7 @@ struct MindMapScreen: View {
           }
         }
 
-        if url != nil, value.outline != nil {
+        if picture != nil, value.outline != nil {
           ToolbarItem(placement: .primaryAction) {
             Toggle(isOn: $showsOutline) {
               Label {
@@ -147,9 +147,9 @@ struct MindMapOutlineView: View {
 
       ForEach(Array(outline.branches.enumerated()), id: \.offset) { index, branch in
         VStack(alignment: .leading, spacing: 8) {
-          HStack(alignment: .firstTextBaseline, spacing: 10) {
+          HStack(alignment: .firstTextBaseline, spacing: outlineLeadGap) {
             Text(verbatim: (index + 1).formatted(.number.locale(.appLanguage)))
-              .typeStyle(.data.weight(.medium))
+              .typeStyle(outlineNumber)
               .foregroundStyle(.mutedForeground)
               .accessibilityHidden(true)
             Text(branch.title)
@@ -220,14 +220,28 @@ private struct ComparisonTable: View {
   }
 }
 
-/// A branch's or a column's bullets, muted under its words.
+private let outlineNumber = TypeStyle.data.weight(.medium)
+private let outlineLeadGap: CGFloat = 10
+
+/// A branch's bullets, muted under its words, which start on its title's edge: each bullet takes
+/// the width of the branch's number.
 private struct OutlinePoints: View {
+  @State private var digit: CGFloat = 0
+
   let points: [String]
 
   var body: some View {
     ForEach(points, id: \.self) { point in
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
+      HStack(alignment: .firstTextBaseline, spacing: outlineLeadGap) {
         Text(verbatim: "•")
+          .frame(minWidth: digit, alignment: .leading)
+          .background(alignment: .leading) {
+            Text(verbatim: "0")
+              .typeStyle(outlineNumber)
+              .fixedSize()
+              .hidden()
+              .onGeometryChange(for: CGFloat.self, of: \.size.width) { digit = $0 }
+          }
           .accessibilityHidden(true)
         Text(point)
       }
@@ -237,28 +251,31 @@ private struct OutlinePoints: View {
 }
 
 struct ZoomableRemoteImage: View {
-  @State private var image: UIImage?
-  @State private var failed = false
+  var load = MindMapPictureLoad()
 
-  let url: URL
+  let picture: MindMapContent.Picture
   let title: String
 
   var body: some View {
+    let original = load.original(picture.url)
     Group {
-      if let image {
+      if let image = original ?? load.preview(picture.thumbnail) {
         ZoomableImage(
           image: image, showsControls: true,
           imageLabel: Text(
             "Mind map of \(title)", tableName: "MindMaps")
         )
+        .id(picture.url)
         .toolbar {
-          ToolbarItem(placement: .primaryAction) {
-            ShareLink(
-              item: Image(uiImage: image),
-              preview: SharePreview(title, image: Image(uiImage: image)))
+          if let original {
+            ToolbarItem(placement: .primaryAction) {
+              ShareLink(
+                item: Image(uiImage: original),
+                preview: SharePreview(title, image: Image(uiImage: original)))
+            }
           }
         }
-      } else if failed {
+      } else if load.failed(picture.url) {
         StateMessage {
           Label {
             Text(
@@ -273,14 +290,8 @@ struct ZoomableRemoteImage: View {
         ProgressView()
       }
     }
-    .task(id: url) {
-      do {
-        let (data, _) = try await URLSession.shared.data(from: url)
-        image = UIImage(data: data)
-        failed = image == nil
-      } catch {
-        failed = !(error is CancellationError)
-      }
+    .task(id: load.key(picture.url)) {
+      await load.load(picture.url)
     }
   }
 }

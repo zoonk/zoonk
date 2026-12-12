@@ -8,11 +8,10 @@ import { ActivityPlot, usePlotScales } from "../_components/activity-plot";
 import { estimatedLabelWidth } from "../_utils/drawing-label";
 import { PLOT_TICK_ROOM, TICK_GAP } from "../_utils/plot-ticks";
 import { LineHandle } from "./line-crossing-handle";
-import { changeArrowBoxes, placeChartLabels } from "./line-crossing-labels";
+import { placeChartLabels } from "./line-crossing-labels";
 import {
   Axes,
   CROSSING_RADIUS,
-  ChangeArrows,
   ClipArea,
   CrossingDot,
   CrossingGuide,
@@ -40,7 +39,7 @@ import {
 type ChartLine = Line & { id: string; label: string };
 
 const PLOT_HEIGHT = 280;
-const PADDING = { bottom: 36, left: PLOT_TICK_ROOM, right: 12, top: 26 };
+const PADDING = { bottom: 28, left: PLOT_TICK_ROOM, right: 12, top: 20 };
 const LINE_CLASSES = ["stroke-viz-highlight", "stroke-viz-secondary"] as const;
 const LINE_TEXT_CLASSES = ["text-viz-highlight", "text-viz-secondary"] as const;
 
@@ -97,29 +96,14 @@ function LineLabels({
       : [],
   );
 
-  const guideLines = [crossings.after, crossings.before].flatMap((point) =>
-    point ? crossingGuides(pixel(point), area.left, area.bottom) : [],
-  );
+  const guideLines = crossingGuides(pixel(crossings.after), area.left, area.bottom);
 
   const segment = (line: Line) => {
     const { from, to } = visibleSegment(line, domain);
     return { from: pixel(from), to: pixel(to) };
   };
 
-  const marks = {
-    boxes: [
-      ...(crossings.before
-        ? changeArrowBoxes({
-            after: pixel(crossings.after),
-            before: pixel(crossings.before),
-            bottom: scales.y.range[0],
-            left: scales.x.range[0],
-          })
-        : []),
-    ],
-    circles: [...handles, ...dots],
-    lines: guideLines,
-  };
+  const marks = { circles: [...handles, ...dots], lines: guideLines };
 
   const shown: ChartLabel[] = [
     ...lines.map((line, index) => ({
@@ -241,7 +225,7 @@ function LineCrossingPlot({
   return (
     <>
       <ClipArea id={clipId} />
-      <Axes units={units} xTicks={xTicks} yTicks={yTicks} />
+      <Axes crossing={after} units={units} xTicks={xTicks} yTicks={yTicks} />
 
       <g clipPath={`url(#${clipId})`}>
         {moved.map((line) => (
@@ -278,14 +262,7 @@ function LineCrossingPlot({
         slides={slides}
       />
 
-      {moved.length > 0 && (
-        <>
-          <CrossingGuide isBefore point={before} />
-          <ChangeArrows after={after} before={before} />
-        </>
-      )}
-
-      <CrossingGuide isBefore={false} point={after} />
+      <CrossingGuide point={after} />
 
       {slides.map(({ line, slide }, index) => (
         <LineHandle
@@ -314,6 +291,7 @@ export function LineCrossingChart(props: Parameters<typeof LineCrossingPlot>[0])
 
   return (
     <ActivityPlot
+      className="**:data-[slot^=plot-axis-title]:text-[min(0.75rem,18px)] [&_svg]:text-[min(0.75rem,18px)]"
       xLabel={props.xLabel}
       yLabel={props.yLabel}
       height={PLOT_HEIGHT}

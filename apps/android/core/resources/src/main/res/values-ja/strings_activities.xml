@@ -16,7 +16,6 @@
   "activities_chart_rate": "b9880e20e631fc3bddcafdb5d81b95742982c15bfaa96220e4211908198f70e6",
   "activities_chart_span": "99fc48870b487093a6e79e44b34be85b260cab873fb335b4620f37c2c23af7f2",
   "activities_chart_spans": "f889cb20551d3e72b1501da884aee8da45064d33cbc2b9f89e871d3374ae839d",
-  "activities_chart_tap_span": "32691af2f862c0673cf338b037dc054f147ee459a17b46d3c96370eda0cad944",
   "activities_correct_answer": "bceb32b2f5fcc287b91aa4784ce5df5e99ad3e15107cd53429920a1b3a40d4e3",
   "activities_dialogue_best_reply": "d320686ec87ff1240b781bd9f6d402abc69ede31836d6632c91e791ef429f853",
   "activities_dialogue_conversation": "e4121bf6e6b680937108c713048ce723de35398fba7fb1b194415f9e5bc1dc03",
@@ -90,7 +89,6 @@
     <string name="activities_chart_description">%1$sと%2$sの関係を示す折れ線グラフです。%3$s（%4$sのとき）から%5$s（%6$sのとき）まで変化しています。</string>
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s：%2$s。</string>
-    <string name="activities_chart_tap_span">グラフの測りたい部分を選んでください</string>
     <string name="activities_chart_spans">グラフで測る部分</string>
     <string name="activities_chart_rate">%1$s（%2$sあたり）</string>
     <string name="activities_find_error_ai_asked">ある人がAIアシスタントに質問しました</string>

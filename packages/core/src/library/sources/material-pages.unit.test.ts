@@ -72,6 +72,17 @@ describe(toMaterialPages, () => {
 describe(selectMaterialPages, () => {
   const pages = toMaterialPages([slides, notes]);
 
+  it("finds the requested passage near the end of pasted notes without blank lines", () => {
+    const text = `${"Each acetyl-CoA gives 3 NADH.\n".repeat(550)}Glycolysis produces pyruvate.`;
+
+    const picked = selectMaterialPages({
+      pages: toMaterialPages([{ ...notes, text }]),
+      query: "Glycolysis",
+    });
+
+    expect(picked.map((page) => page.text).join("\n")).toContain("Glycolysis produces pyruvate.");
+  });
+
   it("picks the pages that share the lesson's words, in their order, within the size", () => {
     const picked = selectMaterialPages({
       maxCharacters: 60,

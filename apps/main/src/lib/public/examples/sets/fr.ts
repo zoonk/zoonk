@@ -14,23 +14,15 @@ export const fr: ExampleSet = {
     ],
   },
   exam: {
-    goal: (month) => `me préparer au bac en ${month}`,
+    goal: "me préparer au bac",
     headline: "Réussir le bac",
+    label: "Bac",
     lessons: {
       next: "Suites",
       title: "Dérivation",
       titles: ["Le nombre dérivé", "Dériver un produit", "Signe de la dérivée et variations"],
     },
-    mock: {
-      firm: ["Probabilités", "Fonction exponentielle"],
-      minutes: 240,
-      mistakes: 3,
-      name: "Mathématiques",
-      review: ["Dérivation", "Suites"],
-      scores: [{ label: "Mathématiques", range: "13–15/20" }],
-    },
-    sittings: ["2027-06-14"],
-    timeZone: "Europe/Paris",
+    more: ["réussir le concours d'attaché territorial", "réussir le TOEIC"],
     topics: [
       "Dérivation",
       "Probabilités",
@@ -67,5 +59,13 @@ export const fr: ExampleSet = {
     laterChapters: 7,
     name: "La physique quantique en partant de zéro",
     subjects: "La physique quantique, l'histoire de l'art, le fonctionnement de la Bourse",
+  },
+  writing: {
+    goal: "préparer la dissertation du bac de français",
+    lessons: {
+      next: "La conclusion",
+      title: "La dissertation",
+      titles: ["Analyser le sujet", "Construire un plan", "Appuyer un argument sur un exemple"],
+    },
   },
 };

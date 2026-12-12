@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="certificates" path="certificates/" />
-    <!-- Photos the camera takes for a goal's material. -->
+    <!-- Photos the camera takes for material, in the goal box and the free tools' boxes. -->
     <cache-path name="camera" path="camera/" />
+    <!-- Mind map pictures to share. -->
+    <cache-path name="mind-maps" path="mind-maps/" />
 </paths>

@@ -30,6 +30,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +70,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.hasContent
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.DisputedVerdict
 import com.zoonk.android.feature.audio.HeardStatus
@@ -82,7 +84,6 @@ import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.SpeechFailedNote
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechState
-import com.zoonk.android.feature.audio.SpeechStatusIcon
 import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.SpokenText
@@ -98,7 +99,6 @@ import com.zoonk.android.feature.audio.rememberAnswerSounds
 import com.zoonk.android.feature.audio.rememberDisputeFocus
 import com.zoonk.android.feature.audio.rememberRecordTap
 import com.zoonk.android.feature.audio.rememberSpokenAudio
-import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.audio.withoutFailure
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.practice.SaveErrorText
@@ -123,7 +123,6 @@ import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
@@ -146,10 +145,11 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationGradedPiece
+import com.zoonk.api.models.PronunciationReviewsNextDay
 import com.zoonk.api.models.PronunciationRoundResult
+import kotlinx.coroutines.launch
 
 @Composable
 fun PronunciationScreen(
@@ -158,14 +158,26 @@ fun PronunciationScreen(
     navigator: AppNavigator,
 ) {
     val saveReport = rememberSaveFailureReport(app, "pronunciation")
-    val summary by app.learnerSummary.summary.collectShown()
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val owner = (session as? SessionState.SignedIn)?.session?.localId
-    val goalId = route.goalId ?: (summary as? LoadState.Loaded)?.value?.activeGoalId?.toString()
+    val summary =
+        if (route.goalId == null) {
+            app.learnerSummary.summary
+                .collectShown()
+                .value
+        } else {
+            LoadState.Idle
+        }
+    val goalId = route.goalId ?: summary.value?.activeGoalId?.toString()
 
     if (owner == null || goalId == null) {
-        TaskScaffold(onClose = navigator::closeTask, title = { Text(stringResource(R.string.pronunciation_title)) }) { padding ->
-            PageLoading(Modifier.padding(padding))
+        if (owner != null && summary.hasContent) {
+            RoundStory(nextDay = null, result = null, navigator = navigator)
+        } else {
+            val scope = rememberCoroutineScope()
+            PronunciationLoading(navigator, failed = summary is LoadState.Failed) {
+                scope.launch { app.learnerSummary.summary.refresh() }
+            }
         }
         return
     }
@@ -177,7 +189,6 @@ fun PronunciationScreen(
             app.pronunciation,
             app.speech,
             navigator,
-            buddy = summary.value?.buddy,
             onReportSaveFailure = saveReport::open,
             takes = app.spokenTakes,
         )
@@ -195,7 +206,6 @@ internal fun PronunciationTask(
     store: PronunciationStore,
     speech: SpeechPlayer,
     navigator: AppNavigator,
-    buddy: LearnerSummaryBuddy?,
     onReportSaveFailure: () -> Unit = {},
     takes: SpokenTakes? = null,
 ) {
@@ -204,7 +214,7 @@ internal fun PronunciationTask(
     val round = model.round
 
     if (round != null) {
-        PronunciationRoundScreen(round, model, speech, navigator, buddy, onReportSaveFailure)
+        PronunciationRoundScreen(round, model, speech, navigator, onReportSaveFailure)
         return
     }
 
@@ -229,9 +239,18 @@ internal fun PronunciationTask(
         }
     }
 
+    PronunciationLoading(navigator, failed = fresh == false) { attempt++ }
+}
+
+@Composable
+private fun PronunciationLoading(
+    navigator: AppNavigator,
+    failed: Boolean,
+    retry: () -> Unit,
+) {
     TaskScaffold(onClose = navigator::closeTask, title = { Text(stringResource(R.string.pronunciation_title)) }) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-            if (fresh == false) LoadFailedMessage(onRetry = { attempt++ }) else PageLoading()
+            if (failed) LoadFailedMessage(onRetry = retry) else PageLoading()
         }
     }
 }
@@ -242,14 +261,13 @@ internal fun PronunciationRoundScreen(
     model: PronunciationViewModel,
     speech: SpeechPlayer,
     navigator: AppNavigator,
-    buddy: LearnerSummaryBuddy?,
     onReportSaveFailure: () -> Unit = {},
 ) {
     VisitOf(round.visit)
     ActOn(round.ended) { navigator.closeTask() }
     when (val step = round.step) {
         is RoundStep.Result -> {
-            RoundStory(round, step.result, navigator)
+            RoundStory(round.nextDay, step.result, navigator)
         }
 
         is RoundStep.Sentence -> {
@@ -334,9 +352,7 @@ private fun SentenceStep(
                             onReport = onReportSaveFailure,
                         )
                     }
-                    SentenceActions(round, step, model, status, tapRecord) {
-                        if (listens) SentenceReplayButton(normal, segments, slow)
-                    }
+                    SentenceActions(round, step, model, status, tapRecord)
                 }
             },
             note = note,
@@ -686,28 +702,6 @@ private fun GradeVerdict(
     }
 }
 
-/** Main's `SentenceReplayButton`: the sentence again from the bar's start, where the thumb is, while the take's verdict shows or before it. */
-@Composable
-private fun SentenceReplayButton(
-    normal: SpokenAudio,
-    segments: List<SpokenText>,
-    slow: SpokenAudio,
-) {
-    val state = normal.state.withoutFailure()
-    val label = speechActionLabel(state, stringResource(R.string.pronunciation_hear_again))
-    OutlinedIconButton(
-        onClick = {
-            slow.cancel()
-            if (normal.isBusy) normal.cancel() else normal.speak(segments)
-        },
-        modifier = Modifier.semantics { contentDescription = label },
-    ) {
-        SpeechStatusIcon(state) {
-            Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
-        }
-    }
-}
-
 private fun ReviewSentence.spoken() = listOf(SpokenText(pieces.joinToString("") { it.text }, recording = audioUrl, personal = false))
 
 @Composable
@@ -739,13 +733,11 @@ private fun SentenceActions(
     model: PronunciationViewModel,
     status: VoiceRecorder.Status,
     tapRecord: () -> Unit,
-    replay: @Composable () -> Unit,
 ) {
     val grade = step.grade
     when {
         grade != null -> {
             TaskActions { width ->
-                replay()
                 if (!grade.isCorrect) {
                     OutlinedButton(
                         onClick = round::tryAgain,
@@ -797,7 +789,6 @@ private fun SentenceActions(
 
         else -> {
             TaskActions { width ->
-                replay()
                 RecordButton(
                     status = status,
                     onStart = tapRecord,
@@ -812,7 +803,7 @@ private fun SentenceActions(
 
 @Composable
 private fun RoundStory(
-    round: PronunciationRound,
+    nextDay: PronunciationReviewsNextDay?,
     result: PronunciationRoundResult?,
     navigator: AppNavigator,
 ) {
@@ -842,20 +833,20 @@ private fun RoundStory(
             Button(onClick = navigator::closeTask, modifier = main) { Text(stringResource(R.string.pronunciation_done)) }
         },
         openingSound = SoundCue.Done.takeIf { result != null },
-        opening = { page -> RoundEnd(round, result, page, navigator::closeTask) },
+        opening = { page -> RoundEnd(nextDay, result, page, navigator::closeTask) },
     )
 }
 
 @Composable
 private fun RoundEnd(
-    round: PronunciationRound,
+    nextDay: PronunciationReviewsNextDay?,
     result: PronunciationRoundResult?,
     page: StoryOpening,
     onDone: () -> Unit,
 ) {
     val main = { page.next?.invoke(1) ?: onDone() }
     ResultScreen {
-        val noWords = round.sentences.isEmpty()
+        val noWords = result == null
 
         TaskScaffold(
             onClose = onDone,
@@ -883,8 +874,8 @@ private fun RoundEnd(
                 columnModifier = Modifier.taskColumn(),
                 done = {
                     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                        if (noWords) {
-                            NoWordsToSay(round.nextDay)
+                        if (result == null) {
+                            NoWordsToSay(nextDay)
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
@@ -893,9 +884,10 @@ private fun RoundEnd(
                                     style = MaterialTheme.typography.headlineSmall,
                                 )
                             }
-                            result?.let {
-                                MomentReadouts(it.brainPower, score = MomentScore(it.total.toInt(), it.correct.toInt(), spoken = true))
-                            }
+                            MomentReadouts(
+                                result.brainPower,
+                                score = MomentScore(result.total.toInt(), result.correct.toInt(), spoken = true),
+                            )
                         }
                     }
                 },

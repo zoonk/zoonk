@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
+import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
-import { POST as repairPictureBackgrounds } from "./picture-background-repair/route";
 import { POST as countRecords } from "./records/count/route";
 import { POST as getRecord } from "./records/get/route";
 import { POST as groupRecords } from "./records/groups/route";
@@ -14,18 +14,27 @@ import { POST as listRecords } from "./records/list/route";
 import { POST as findUser } from "./users/find/route";
 import { POST as searchUsers } from "./users/search/route";
 
+const exampleMap = {
+  key: "atom",
+  language: "en",
+  picture: { height: 1024, path: "/marketing/mind-maps/en-atom.webp", width: 1024 },
+  structure: {
+    branches: [{ drawing: "a ruler", explanation: "Small.", points: [], title: "Size" }],
+    centralIdea: "Atoms are small.",
+    comparison: null,
+    summary: "Atoms are small.",
+    title: `Example ${randomUUID()}`,
+  },
+};
+
 const routes = [
   { call: () => getModels(), path: "/staff/models" },
   {
-    // After the last possible id, so the page reads no stored picture.
     call: () =>
-      repairPictureBackgrounds(
-        staffRequest({
-          body: { after: "ffffffff-ffff-7fff-bfff-ffffffffffff" },
-          path: "/staff/picture-background-repair",
-        }),
+      seedMindMapExamples(
+        staffRequest({ body: { maps: [exampleMap] }, path: "/staff/mind-map-examples" }),
       ),
-    path: "/staff/picture-background-repair",
+    path: "/staff/mind-map-examples",
   },
   {
     call: () =>

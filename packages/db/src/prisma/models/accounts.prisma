@@ -44,7 +44,6 @@ model User {
   attempts              Attempt[]
   mistakes              Mistake[]
   studySessions         StudySession[]
-  studySummaryVisits    StudySummaryVisit[]       @ignore
   profileAnswers        ProfileAnswer[]
   learnerConditions     LearnerCondition[]
   memoryFacts           MemoryFact[]
@@ -66,14 +65,12 @@ model User {
   mockExams             MockExam[]
   examResults           ExamResult[]
   writingAdmissions     WritingAdmission[]
-  essayGradeClaims      EssayGradeClaim[]         @ignore
   workClaims            WorkClaim[]
   testOuts              TestOut[]
   languageSkillLevels   LanguageSkillLevel[]
   learnerWords          LearnerWord[]
   languageConversations LanguageConversation[]
   mistakePatterns       MistakePattern[]
-  suggestedGoals        SuggestedGoal[]           @ignore
   onboardingDrafts      OnboardingDraft[]
   goalUnderstandings    GoalUnderstanding[]
   followUps             FollowUp[]
@@ -84,6 +81,8 @@ model User {
   studyReminder         StudyReminder?
   savedLessons          SavedLesson[]
   savedMindMaps         SavedMindMap[]
+  mindMaps              MindMap[]
+  learnerMindMaps       LearnerMindMap[]
   passkeys              Passkey[]
   proposedContentFixes  ContentFix[]              @relation("ContentFixProposer")
   decidedContentFixes   ContentFix[]              @relation("ContentFixDecider")

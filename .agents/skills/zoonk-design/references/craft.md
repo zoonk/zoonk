@@ -75,17 +75,19 @@ Only three things pass the column: a highlighted or hovered row (10px each side,
 
 ### E8. One page top
 
-A page's top is `PageTop` (in the app's frame the layout draws `PageTopBar` and the page its title in `PAGE_HEADER_CLASS`): the bar with the way back and the page's actions, then the title. The first thing on every page sits on the frame's first row, the 44px row 12px from the top, which on a computer is the sidebar's first row: a bar with a way back or actions holds that row and the title starts 69px from the top, under it; a bar that holds nothing at that size (a tab's own page, or a page the sidebar lists, on a computer) gives its row to the title, which centers on it, 17px from the top. An empty bar never holds room over a title, the frame has no top padding, no page pads or pushes its own title, and nothing sits over it. A right column's first card starts on the same row, 12px from the top. The way back is `BackLink` (I4): it shows only when it leads somewhere the page's own tabs and the sidebar don't, names the page it leads to, and never repeats the page's title. A task keeps its own header with ✕. A [marketing page](marketing-pages.md), the blog and the design site are outside this rule: each keeps its site's header, with its titles at one height from one layout piece and a first screen's room set once per kind of page.
+A page's top is `PageTop` (in the app's frame the layout draws `PageTopBar` and the page its title in `PAGE_HEADER_CLASS`): the bar with the way back and the page's actions, then the title. The first thing on every page sits on the frame's first row, the 44px row 12px from the top, which on a computer is the sidebar's first row: a bar with a way back or actions holds that row and the title starts 69px from the top, under it; a bar that holds nothing at that size (a tab's own page, or a page the sidebar lists, on a computer) gives its row to the title, which centers on it, 17px from the top. An empty bar never holds room over a title, the frame has no top padding, no page pads or pushes its own title, and nothing sits over it. A right column's first card starts on the same row, 12px from the top. The way back is `BackLink` (I4): it shows only when it leads somewhere the page's own tabs and the sidebar don't, names the page it leads to, and never repeats the page's title. A task keeps its own header with ✕. A [marketing page](marketing-pages.md), the blog and the design site keep their own site's header.
 
 - **Check.** The `h1`'s top per page and screen size: where its bar puts it, 69px under a bar with a row and 17px under a bar that holds nothing, equal within 1px among pages whose bars match (`E8 page top`, `E8 page tops across pages`, `E8 named back link`, `zoonk/no-page-top-spacing`). At 1440 the bar's row, a bare title's middle and a right column's first card sit on the sidebar's first row (look at).
 - **Usual break.** `pt-5` on a header, top padding on the frame, or an empty bar kept on a computer, so the title starts 50px below the sidebar's first row. A second header component that decides the title's place again.
 
 ### E9. Start-aligned or centered, never both
 
-A column is start-aligned. Centering is for a screen built that way (login, a story's stage, a wait), a title over a task's centered column, and a caption directly under a full-width button.
+A column is start-aligned. Centering is for a screen built that way (login, a story's stage, a wait) and a title over a task's centered column.
 
-- **Check.** In a start-aligned column, a block narrower than the column with equal space on both sides is a finding.
-- **Usual break.** A quiet action centered under left-aligned answer options.
+In one column (a phone, a tablet), text that wraps starts on the edge: centered lines are ragged on both sides, so the eye hunts for each line's start. Only a laptop's hero centers; a single line, a button's label, a dialog's text, a narrow form and a tile beside another may.
+
+- **Check.** In a start-aligned column, a block narrower than the column with equal space on both sides is a finding. `centered-lines` fails the rest under 1024px.
+- **Usual break.** A quiet action centered under left-aligned answer options. A phone's hero centered because the laptop's is.
 
 ## Spacing and rhythm
 
@@ -500,7 +502,6 @@ Zoonk's own, never findings on a screen. If one looks wrong, report it once as `
 - Colored marks and words are soft until the device asks for more contrast. The main action is the text color.
 - Facts lines are mono, uppercase where the role says so.
 - A switch is a pill; meters are 6px with 3px corners.
-- A caption directly under a full-width button is centered.
 - Characters and flags are pictures with their own shapes and blank margins.
 
 ### Exceptions the user granted

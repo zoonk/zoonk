@@ -894,8 +894,9 @@ private struct OutcomeHeader: View {
           .typeStyle(.section.weight(.regular))
           .foregroundStyle(.mutedForeground)
           .accessibilityHidden(true)
+        // Main's `OnboardingTitle`: the page's title.
         title
-          .typeStyle(.section)
+          .typeStyle(.pageTitle)
           .accessibilityAddTraits(.isHeader)
         description
           .foregroundStyle(.mutedForeground)
@@ -1051,7 +1052,9 @@ private struct InstrumentOutcome: View {
   }
 }
 
-private struct DeclinedOutcome: View {
+/// Main's `DeclinedGoal`: on Start for a goal, and on a question's explanation for one it won't
+/// answer.
+struct DeclinedOutcome: View {
   let goal: String
   let onRetry: () -> Void
 

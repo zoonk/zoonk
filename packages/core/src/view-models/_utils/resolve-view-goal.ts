@@ -8,7 +8,7 @@ import {
   getUserProgressCacheTag,
   getUserSubscriptionCacheTag,
 } from "../../cache/tags";
-import { readActiveGoal, readLearningProfile } from "../../learner/facts/learning-profile";
+import { readCurrentGoal } from "../../learner/facts/learning-profile";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { getSession } from "../../users/get-session";
 
@@ -38,14 +38,7 @@ export async function resolveViewGoal(goalId?: string): Promise<ViewGoalResult> 
   tagViewGoalReads(userId);
 
   if (goalId === undefined) {
-    const goal = await readActiveGoal(userId);
-
-    if (goal) {
-      return { goal, status: "ready" };
-    }
-
-    const profile = await readLearningProfile(userId);
-    return { status: profile?.activeGoalId ? "notFound" : "noGoal" };
+    return readCurrentGoal(userId);
   }
 
   if (!goalId) {

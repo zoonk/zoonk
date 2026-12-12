@@ -1,44 +1,96 @@
-import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { MockStart } from "../scenes/mock-scenes";
-import { EssayErrors, EssayFeedback, VersionChange } from "../scenes/proof-scenes";
+import { type FeaturePageContent } from "../feature-page";
+import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { b } from "../feature-words";
+import { em } from "../index-hero";
+import { Plate } from "../site-pieces";
+import { getFreeQuestion } from "./shared-questions";
 
-export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
+  const [t, { writing }, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleSet(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <EssayFeedback />,
-    beats: [
+    closing: writing.goal,
+    description: t(
+      "Write your exam's essay and get feedback by its criteria: what improved, what to work on next, quoted from your own text. Start free.",
+    ),
+    example: writing.goal,
+    headline: t.rich({
+      description:
+        "The Writing feedback page's headline: after each essay, the one thing to improve next. <em> marks the highlighted word.",
+      message: "Know what to fix <em>next.</em>",
+      values: { em },
+    }),
+    hero: (
+      <>
+        <i aria-hidden="true" className="st-drop" />
+        <Stage
+          notes={[
+            { at: 0.16, side: "left", text: t("What you fixed since last time") },
+            { at: 0.47, side: "left", text: t("The one thing to do next") },
+            { at: 0.66, side: "left", text: t("Your own sentence, quoted") },
+            { at: 0.5, side: "right", text: t("How to fix it, with an example") },
+          ]}
+        >
+          <Pair>
+            {[
+              <Plate
+                alt={t("A passage from an essay and a suggestion for how to back up the argument.")}
+                key="result"
+                name="writingHeroResult"
+              />,
+              <Plate
+                alt={t(
+                  "One criterion's comment: say where the essay is going, with the learner's sentence and an example.",
+                )}
+                key="structure"
+                name="writingHeroStructure"
+              />,
+            ]}
+          </Pair>
+        </Stage>
+      </>
+    ),
+    ideas: [
       {
-        art: <EssayErrors />,
-        body: t("We quote each language error from your text and show the fix."),
-        fix: t("Language errors, quoted and fixed."),
-        pain: t("My grammar loses me points."),
-      },
-      {
-        art: <VersionChange />,
-        body: t("Hand in a new version and see which criteria went up."),
-        fix: t("See what changed since your last version."),
-        pain: t("I rewrite it and can't tell if it's better."),
-      },
-      {
-        art: <MockStart />,
-        body: t(
-          "In a practice exam, the written part runs on the same clock and is scored the same way. Mock exams come with a subscription.",
+        headline: t("Scored by your exam's own criteria."),
+        label: t({
+          description: "The word beside an idea's number: the exam's criteria for essays.",
+          message: "Criteria",
+        }),
+        lead: t(
+          "The criteria depend on the exam. In this example, see how to back up an argument with evidence.",
         ),
-        fix: t("Write under the exam's clock."),
-        link: { label: t("How mock exams work"), slug: "mock-exams" },
-        pain: t("Under the clock, my essays fall apart."),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "The comment on arguments and evidence: back up the answer to the objection, with the learner's sentence.",
+            )}
+            name="writingArguments"
+          />
+        ),
+      },
+      {
+        headline: t("Essays come with your lessons."),
+        label: t({
+          description: "The word beside an idea's number: essays placed in the study plan.",
+          message: "Your plan",
+        }),
+        lead: t("After a few lessons, write one and get your next step."),
+        scene: (
+          <IdeaPlate
+            alt={t("Today's lessons in an exam plan, with an essay to write after them.")}
+            name="writingPlan"
+          />
+        ),
       },
     ],
-    description: t(
-      "Write your essay and Zoonk scores it by your exam's own criteria, with a comment on each and the language errors marked. Rewrite it and see what changed. Start free.",
-    ),
-    example: goals["exam-prep"],
-    lead: t(
-      "Write your essay and we score it by the exam's criteria, with a comment on each and the language errors marked. Rewrite it and see what changed.",
-    ),
+    mood: "think",
     questions: [
       {
         answer: t(
@@ -55,28 +107,18 @@ export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
         question: t("Is the score official?"),
       },
       {
-        answer: t(
-          "Writing feedback is part of every plan. Mock exams, where you write under the clock, come with a subscription.",
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is writing feedback free?"),
+        ...freeQuestion,
+        answer: t("You don't need a subscription for feedback on essays in your study plan."),
       },
     ],
-    siblings: {
-      slugs: [
-        "exam-prep",
-        "mock-exams",
-        "language-learning",
-        "mistake-review",
-        "school-and-college",
-      ],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What writing feedback works with",
-      }),
-    },
+    related: ["mock-exams", "conversation-practice", "personal-tutor"],
+    statement: t.rich({
+      description:
+        "The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+      message:
+        "<b>A grade doesn't tell you what to change.</b> Without someone reading every essay, you write the next one the same way. <b>We read it and tell you.</b>",
+      values: { b },
+    }),
     title: t("Writing feedback by your exam's own criteria | Zoonk"),
   };
 }

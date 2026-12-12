@@ -8,6 +8,7 @@ import {
   type LessonQuestionApiResult,
   type LessonQuestionConnection,
   getApiError,
+  getConnectionFetch,
   questionUrl,
 } from "./lesson-question-api";
 
@@ -34,15 +35,17 @@ class LessonQuestionAnswerRequestError extends Error {
   }
 }
 
-const fetchLessonQuestionAnswer: typeof fetch = async (input, init) => {
-  const response = await fetch(input, init);
+function fetchLessonQuestionAnswer(connection: LessonQuestionConnection): typeof fetch {
+  return async (input, init) => {
+    const response = await getConnectionFetch(connection)(input, init);
 
-  if (!response.ok) {
-    throw new LessonQuestionAnswerRequestError(await getApiError(response));
-  }
+    if (!response.ok) {
+      throw new LessonQuestionAnswerRequestError(await getApiError(response));
+    }
 
-  return response;
-};
+    return response;
+  };
+}
 
 function loadAnswerChecks() {
   return import("./lesson-question-checks");
@@ -187,7 +190,7 @@ export async function streamLessonQuestionAnswerRequest({
 
   const transport = new DefaultChatTransport({
     api: questionAnswerUrl({ connection, questionId }),
-    fetch: fetchLessonQuestionAnswer,
+    fetch: fetchLessonQuestionAnswer(connection),
     headers: connection.getHeaders,
   });
 

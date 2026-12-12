@@ -265,7 +265,7 @@ export const lessonPlanSet = defineFixHandler<typeof MODEL, Proposed, Stored>({
     example,
     fields: ["spec"],
     rules:
-      "Send the whole plan pnpm zoonk staff lesson prints, ordinary or challenge, with only the wrong parts changed. Keep the plan kind. A new or renamed skill must match a skill linked to the lesson. The server keeps its planning fields and recalculates the estimate when screen kinds change. Live screens don't change: when a screen states the same wrong fact, fix it in the same fix.",
+      "Send the whole plan pnpm zoonk staff lesson prints, ordinary or challenge, with only the wrong parts changed. Keep the plan kind. A new or renamed skill must match a skill linked to the lesson. The server keeps its planning fields and recalculates the estimate when screen kinds change. Live screens don't change: when a screen states the same wrong fact, fix it in the same fix. A set-aside lesson's plan can be fixed too, before staff write it again from Admin.",
     schema: proposedSchema,
   },
   resolve,

@@ -34,6 +34,17 @@ export function ReminderTimeReadout({
   const zone = namesZone ? otherZone : null;
   const labelId = useId();
 
+  const change = t({
+    description: "Opens the list of times to pick when the study reminder goes out.",
+    message: "Change",
+  });
+
+  const timeLabel = t({
+    description: "The time of day a study reminder goes out, not an amount of time",
+    id: "studyReminderTime",
+    message: "Time",
+  });
+
   const everyDay = t({
     description: "Under the time a study reminder goes out: how often it does.",
     message: "Every day",
@@ -41,7 +52,7 @@ export function ReminderTimeReadout({
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <BigQuantity className="text-6xl">{formatTime(time)}</BigQuantity>
         <span className="has-focus-visible:ring-ring/50 relative mb-1 shrink-0 rounded-lg has-focus-visible:ring-[3px]">
           <span
@@ -49,19 +60,12 @@ export function ReminderTimeReadout({
             className={buttonVariants({ size: "default", variant: "outline" })}
           >
             <ClockIcon aria-hidden="true" data-icon="inline-start" />
-            {t({
-              description: "Opens the list of times to pick when the study reminder goes out.",
-              message: "Change",
-            })}
+            {change}
           </span>
           <ReminderTimeSelect
             aria-describedby={labelId}
-            aria-label={t({
-              description: "The time of day a study reminder goes out, not an amount of time",
-              id: "studyReminderTime",
-              message: "Time",
-            })}
-            className="absolute! inset-0 w-full opacity-0! *:h-full"
+            aria-label={[change, timeLabel].join(FACT_SEPARATOR)}
+            className="absolute! inset-x-0 top-1/2 w-full -translate-y-1/2 opacity-0!"
             disabled={disabled}
             onChange={onChange}
             time={time}

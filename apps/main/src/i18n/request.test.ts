@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import createPoCodec from "@eloqnt/format-po";
-import compile from "icu-minify/compile";
+import compile from "@eloqnt/icu-minify/compile";
 import { createFormatter, createTranslator } from "next-intl";
 import { type GetRequestConfigParams, type RequestConfig } from "next-intl/server";
 import { lang } from "next/root-params";
