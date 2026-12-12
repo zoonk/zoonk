@@ -3970,14 +3970,14 @@ msgid "Send feedback"
 msgstr "Feedback senden"
 
 #: src/feedback/feedback-form-dialog.tsx
-msgctxt "feedback.e60J1V"
-msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail."
-
-#: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
 msgstr "Danke! Deine Nachricht ist bei uns angekommen."
+
+#: src/feedback/feedback-form-dialog.tsx
+msgctxt "feedback.e60J1V"
+msgid "Ask a question, report a problem or share an idea. We answer by email."
+msgstr "Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"

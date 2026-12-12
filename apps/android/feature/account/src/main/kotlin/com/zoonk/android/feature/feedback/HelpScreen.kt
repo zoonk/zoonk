@@ -49,7 +49,6 @@ fun HelpScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val context = LocalContext.current
     val portuguese = currentLocale().language == "pt"
 
     val form =
@@ -83,7 +82,7 @@ fun HelpScreen(
             ) {
                 PageHeader(stringResource(R.string.account_menu_help), stringResource(R.string.feedback_help_by_email))
 
-                FeedbackForm(app, form, withSend = false)
+                FeedbackForm(form, accountEmail)
 
                 FollowZoonkRow(portuguese)
             }

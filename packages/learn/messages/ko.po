@@ -3970,14 +3970,14 @@ msgid "Send feedback"
 msgstr "의견 보내기"
 
 #: src/feedback/feedback-form-dialog.tsx
-msgctxt "feedback.e60J1V"
-msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "궁금한 점이나 문제, 아이디어를 알려 주세요. 이메일로 답변해 드려요."
-
-#: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
 msgstr "고마워요! 메시지를 잘 받았어요."
+
+#: src/feedback/feedback-form-dialog.tsx
+msgctxt "feedback.e60J1V"
+msgid "Ask a question, report a problem or share an idea. We answer by email."
+msgstr "궁금한 점이나 문제, 아이디어를 알려 주세요. 이메일로 답변해 드려요."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"

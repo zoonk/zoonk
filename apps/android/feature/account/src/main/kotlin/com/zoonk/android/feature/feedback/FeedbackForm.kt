@@ -4,16 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,16 +20,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -55,12 +49,11 @@ import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LocalButtonSize
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.flow.first
 import java.util.UUID
@@ -76,15 +69,11 @@ fun accountEmail(app: AppContainer): String? {
         ?.email
 }
 
-/** Main's message to the team: the message, an email for the reply when there's no account, and Send unless a bottom bar holds it. */
 @Composable
-fun FeedbackForm(
-    app: AppContainer,
+internal fun FeedbackForm(
     form: FeedbackViewModel,
-    modifier: Modifier = Modifier,
-    withSend: Boolean = true,
+    accountEmail: String?,
 ) {
-    val accountEmail = accountEmail(app)
     val isSending = form.status == FeedbackStatus.Sending
     form.messageField.ObserveEdits { form.edited() }
     form.emailField.ObserveEdits { form.edited() }
@@ -92,8 +81,8 @@ fun FeedbackForm(
     val topic = form.topic
     val messageLabel = stringResource(R.string.feedback_message)
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        topic?.let { picked -> FeedbackTopics(picked, onPick = { form.topic = it }) }
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        topic?.let { picked -> FeedbackTopics(picked, onPick = form::pickTopic) }
 
         OutlinedTextField(
             state = form.messageField,
@@ -101,14 +90,25 @@ fun FeedbackForm(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 128.dp)
                     .then(if (topic != null) Modifier.semantics { contentDescription = messageLabel } else Modifier),
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 4, maxHeightInLines = 4),
+            minHeight = 128.dp,
             label = messageLabel.takeIf { topic == null },
             placeholder = { Text(stringResource(topic.placeholder)) },
             supportingText = form.target.contentId?.let { { Text(stringResource(R.string.feedback_screen_attached)) } },
             readOnly = isSending,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         )
+
+        if (form.status == FeedbackStatus.Failed) {
+            Line(stringResource(R.string.feedback_failed), MaterialTheme.colorScheme.error)
+        } else if (topic != null) {
+            Line(
+                stringResource(R.string.feedback_sent),
+                MaterialTheme.colorScheme.onTertiaryContainer,
+                visible = form.status == FeedbackStatus.Sent,
+            )
+        }
 
         if (accountEmail == null) {
             val send = { form.send(accountEmail) }
@@ -137,20 +137,6 @@ fun FeedbackForm(
                 onKeyboardAction = { send() },
             )
         }
-
-        when (form.status) {
-            FeedbackStatus.Sent -> {
-                Line(stringResource(R.string.feedback_sent), MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
-            FeedbackStatus.Failed -> {
-                Line(stringResource(R.string.feedback_failed), MaterialTheme.colorScheme.error)
-            }
-
-            FeedbackStatus.Idle, FeedbackStatus.Sending -> {}
-        }
-
-        if (withSend) SendButton(form, accountEmail, Modifier.align(Alignment.End), ButtonSize.Small)
     }
 }
 
@@ -209,10 +195,10 @@ private val FeedbackSubmissionContext.Topic?.placeholder
         }
 
 @Composable
-fun SendButton(
+internal fun SendButton(
     form: FeedbackViewModel,
     accountEmail: String?,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
     size: ButtonSize = LocalButtonSize.current,
 ) {
     Button(
@@ -228,10 +214,11 @@ fun SendButton(
 private fun Line(
     text: String,
     color: Color,
+    visible: Boolean = true,
 ) {
     Text(
         text = text,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = if (visible) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier.clearAndSetSemantics {}.alpha(0f),
         color = color,
         style = MaterialTheme.typography.bodyMedium,
     )
@@ -265,7 +252,6 @@ fun rememberSendFeedback(
     sender: FeedbackSender = app.feedback,
 ): FeedbackSheet = rememberFeedbackSheet(app, FeedbackTarget(screen), sender, isReport = false)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun rememberFeedbackSheet(
     app: AppContainer,
@@ -294,35 +280,20 @@ private fun rememberFeedbackSheet(
         }
 
         if (form.status != FeedbackStatus.Sent) {
-            ModalBottomSheet(
-                onDismissRequest = { opening = null },
-                sheetState = rememberExpandedBottomSheetState(),
+            val email = accountEmail(app)
+            TitledSheet(
+                title = stringResource(if (isReport) R.string.feedback_report_problem else R.string.feedback_send_feedback),
+                onDismiss = { opening = null },
+                footer = { SendButton(form, email, Modifier.fillMaxWidth(), ButtonSize.Large) },
             ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 24.dp)
-                            .padding(bottom = 24.dp)
-                            .navigationBarsPadding(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(if (isReport) R.string.feedback_report_problem else R.string.feedback_send_feedback),
-                            modifier = Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        if (!isReport) {
-                            Text(
-                                text = stringResource(R.string.feedback_help_description),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                    }
-                    FeedbackForm(app, form)
+                if (!isReport) {
+                    Text(
+                        text = stringResource(R.string.feedback_help_description),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
+                FeedbackForm(form, email)
             }
         }
     }

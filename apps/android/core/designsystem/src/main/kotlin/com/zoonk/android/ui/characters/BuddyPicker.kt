@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.ringInView
 
 /**
  * Main's `BuddyPicker`: the four buddies, each with its art, name and tagline, then an optional
@@ -68,7 +69,7 @@ fun BuddyPicker(
         OutlinedTextField(
             state = name,
             maxLength = MAX_NAME_LENGTH,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().ringInView(whole = true),
             label = stringResource(R.string.buddy_picker_name),
             placeholder = { Text(buddyName(kind, null)) },
             lineLimits = TextFieldLineLimits.SingleLine,
