@@ -11,7 +11,7 @@ import { usePlanScreen } from "../../plan/plan-context";
 import { getLevelShare, listRises } from "../_utils/level-scale";
 import { useSkillName } from "../_utils/use-skill-name";
 import { LevelBar } from "../level-bar";
-import { useLevelRangeFacts } from "../level-test/level-test-parts";
+import { LevelRanges } from "../level-test/level-test-parts";
 import { useLevelTestName } from "../level-test/use-level-test-name";
 import { NoLessonLevel } from "./level-value";
 
@@ -149,10 +149,9 @@ function RiseLine({ levels }: { levels: LanguageSkillLevel[] }) {
 export function SkillLevelsCard({ progress }: { progress: LanguageProgressView }) {
   const t = useExtracted();
   const { placementTest } = usePlanScreen().plan;
-  const formatRanges = useLevelRangeFacts();
   const testName = useLevelTestName();
   const result = placementTest?.kind === "language" ? placementTest.result : null;
-  const ranges = result ? formatRanges(result.ranges) : [];
+  const ranges = result?.ranges;
   const { level, levels, target } = progress;
   const targetShare = target ? getLevelShare(target.score) : null;
 
@@ -161,7 +160,9 @@ export function SkillLevelsCard({ progress }: { progress: LanguageProgressView }
       <section className="flex flex-col gap-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <PageSectionTitle>{t("Lesson level")}</PageSectionTitle>
-          <span className="font-mono text-sm font-medium">{level?.label ?? <NoLessonLevel />}</span>
+          <span className="text-muted-foreground font-mono text-sm font-medium">
+            {level?.label ?? <NoLessonLevel />}
+          </span>
         </div>
       </section>
       <section className="@container flex flex-col gap-3">
@@ -208,14 +209,10 @@ export function SkillLevelsCard({ progress }: { progress: LanguageProgressView }
           </>
         )}
       </section>
-      {ranges.length > 0 && (
+      {(ranges?.reading || ranges?.listening) && (
         <section className="flex flex-col gap-1">
           <PageSectionTitle>{testName(progress.goal.targetLanguage)}</PageSectionTitle>
-          {ranges.map((fact) => (
-            <p className="text-sm" key={fact}>
-              {fact}
-            </p>
-          ))}
+          <LevelRanges ranges={ranges} />
         </section>
       )}
     </>

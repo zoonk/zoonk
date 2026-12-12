@@ -101,13 +101,15 @@ internal fun PlanSummary(
             when (standing) {
                 is Standing.Language -> {
                     val test = page.plan.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue
-                    val ranges =
+                    LanguageDetails(
+                        standing,
+                        links,
                         test
                             ?.value
                             ?.result
-                            ?.let { levelRangeFacts(it.ranges) }
-                            .orEmpty()
-                    LanguageDetails(standing, links, ranges)
+                            ?.ranges
+                            .orEmpty(),
+                    )
                 }
 
                 else -> {

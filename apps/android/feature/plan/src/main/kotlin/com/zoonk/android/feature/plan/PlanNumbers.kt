@@ -44,6 +44,7 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.EstimatedScore
 import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgressStillNeeded
+import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.PreparationComponentsMocks
 import kotlin.math.min
 
@@ -92,7 +93,7 @@ internal fun DetailsSheetBody(
 internal fun LanguageDetails(
     standing: Standing.Language,
     links: PlanLinks,
-    ranges: List<String> = emptyList(),
+    ranges: Map<String, LanguageLevelTestResultResultRangesValue> = emptyMap(),
 ) {
     val language = standing.progress
     SectionHeader(
@@ -101,10 +102,10 @@ internal fun LanguageDetails(
             language.level?.label ?: stringResource(R.string.stats_not_yet),
     )
     SkillLevelsCard(language)
-    if (ranges.isNotEmpty()) {
+    if ("reading" in ranges || "listening" in ranges) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionHeader(levelTestName(language.goal.targetLanguage))
-            ranges.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            LevelRanges(ranges)
         }
     }
     CanDoList(language.canDo)

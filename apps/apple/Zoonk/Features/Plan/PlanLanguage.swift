@@ -154,7 +154,7 @@ struct LanguageLevelSheet: View {
               HStack(spacing: 6) {
                 Capsule().fill(Color(.foreground)).frame(width: 2, height: 12)
                   .accessibilityHidden(true)
-                Text(verbatim: target.goalText)
+                Text(verbatim: target.goalText).typeStyle(.small)
               }
             }
           }
@@ -194,10 +194,7 @@ struct LanguageLevelSheet: View {
         Section {
           VStack(alignment: .leading, spacing: 4) {
             SectionTitle(Text(PlacementTestCopy.levelTestName(standing.goal.targetLanguage)))
-            ForEach(assessment.skillRanges, id: \.skill) { item in
-              Text(verbatim: PlacementTestCopy.skillRange(item.skill, item.range))
-                .typeStyle(.body)
-            }
+            LanguageLevelRanges(ranges: assessment.ranges)
           }
         }
       }
@@ -227,11 +224,13 @@ struct LanguageLevelSheet: View {
     let done = standing.canDo.filter(\.done)
     if !done.isEmpty {
       Section {
-        ForEach(Array(done.enumerated()), id: \.offset) { _, item in
-          ability(item)
-        }
-        if let next = standing.canDo.first(where: { !$0.done }) {
-          ability(next)
+        VStack(alignment: .leading, spacing: 10) {
+          ForEach(Array(done.enumerated()), id: \.offset) { _, item in
+            ability(item)
+          }
+          if let next = standing.canDo.first(where: { !$0.done }) {
+            ability(next)
+          }
         }
       } header: {
         SectionTitle(

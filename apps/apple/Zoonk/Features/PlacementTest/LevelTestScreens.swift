@@ -30,21 +30,7 @@ struct LanguageTestResultView: View {
 
       Section {
         SkippedCaption(lessons: skipped) {
-          Grid(horizontalSpacing: 16, verticalSpacing: 0) {
-            ForEach(Array(skills.enumerated()), id: \.element) { index, skill in
-              if index > 0 {
-                Divider()
-              }
-
-              row(skill)
-            }
-
-            // The caption under the rows is about every row: right under the last one, it would
-            // read as that row's own line.
-            if skipped > 0 {
-              Divider()
-            }
-          }
+          LanguageLevelRanges(ranges: result?.ranges, captioned: skipped > 0)
         }
       }
 
@@ -80,44 +66,6 @@ struct LanguageTestResultView: View {
     .onboardingColumn()
     .announcesStatus(undo?.announcement)
     .environment(\.isSavingAnswer, pressed != nil || undo?.request.isRunning == true).testTop(.open)
-  }
-
-  private let skills: [LevelTest.Skill] = [.reading, .listening]
-
-  @ViewBuilder
-  private func row(_ skill: LevelTest.Skill) -> some View {
-    let range = result?.ranges?[skill.rawValue]
-
-    GridRow {
-      Text(verbatim: languageSkillName(skill.rawValue))
-        .typeStyle(.meta.weight(.medium))
-        .gridColumnAlignment(.leading)
-        .frame(minHeight: 44)
-        .accessibilityLabel(
-          range.map { Text(PlacementTestCopy.skillRange(skill, $0)) }
-            ?? Text(
-              verbatim: [languageSkillName(skill.rawValue), String(localized: TestCopy.notTested)]
-                .joinedFacts()))
-
-      LanguageLevelBar(value: .range(range))
-        .frame(minWidth: 32, maxWidth: .infinity)
-
-      if let range {
-        Text(verbatim: range.shown)
-          .typeStyle(.note.weight(.medium))
-          .monospacedDigit()
-          .fixedSize()
-          .gridColumnAlignment(.trailing)
-          .accessibilityHidden(true)
-      } else {
-        Text(TestCopy.notTested)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-          .fixedSize()
-          .gridColumnAlignment(.trailing)
-          .accessibilityHidden(true)
-      }
-    }
   }
 
   /// None when the test skipped lessons: the caption under the levels says so.
