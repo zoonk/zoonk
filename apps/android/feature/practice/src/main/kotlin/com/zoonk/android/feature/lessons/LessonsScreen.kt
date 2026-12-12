@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,7 +29,6 @@ import com.zoonk.android.feature.savedlessons.SavedLessons
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -76,10 +74,6 @@ fun LessonsScreen(
 
                 summary is LoadState.Failed -> {
                     LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } })
-                }
-
-                read != null -> {
-                    LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
                 }
 
                 else -> {

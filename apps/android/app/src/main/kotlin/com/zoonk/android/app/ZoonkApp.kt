@@ -110,6 +110,7 @@ import com.zoonk.android.navigation.AppSection
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.PlaceIcon
+import com.zoonk.android.navigation.Requirement
 import com.zoonk.android.navigation.StatsPage
 import com.zoonk.android.navigation.StudyPlace
 import com.zoonk.android.navigation.appEntries
@@ -170,7 +171,7 @@ fun ZoonkApp(
         }
     }
 
-    val signedIn = access.value == LearnerAccess.SignedIn || access.value == LearnerAccess.NoGoal || access.value == LearnerAccess.Learner
+    val signedIn = access.value.allows(Requirement.Account)
     // As main's sidebar: the Study and Statistics places are a learner's own pages, so a visitor's drawer has none.
     val listsLearnerPlaces = access.value != LearnerAccess.Visitor && access.value != LearnerAccess.SessionEnded
 

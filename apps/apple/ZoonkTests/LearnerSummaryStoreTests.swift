@@ -97,6 +97,27 @@ final class LearnerSummaryStoreTests: XCTestCase {
     XCTAssertEqual(row?.rebuild, .preparing)
   }
 
+  func testHistoryUsesTheSelectedGoalEvenWithoutAFollowedPlan() async throws {
+    let explanation = try await OneGoalSummary(kind: .explain).getSummary(token: "token")
+    let plan = try await OneGoalSummary(kind: .exam).getSummary(token: "token")
+    let noSelection = try await LearnerSummaryAPIStub(nextChanges: [.distantFuture], region: "AR")
+      .getSummary(token: "token")
+    let session = SessionStore.preview(account: .summaryTestAccount)
+
+    func access(_ route: AppRoute, _ summary: LearnerSummary?) -> LearnerAccess {
+      LearnerAccess(session: session, summary: summary, requirement: route.requirement)
+    }
+
+    for route in [AppRoute.lessons(), .lessons(saved: true), .mistakes] {
+      XCTAssertEqual(access(route, nil), .loadingGoal)
+      XCTAssertEqual(access(route, explanation), .allowed)
+      XCTAssertEqual(access(route, plan), .allowed)
+      XCTAssertEqual(access(route, noSelection), .noGoal)
+    }
+    XCTAssertEqual(access(.exam(), explanation), .noGoal)
+    XCTAssertEqual(access(.exam(), plan), .allowed)
+  }
+
   func testSignedOutLearnerHasNoSummaryRequest() async {
     let api = LearnerSummaryAPIStub(nextChanges: [.distantFuture])
     let store = LearnerSummaryStore(api: api, cache: AppCache(session: .preview()))

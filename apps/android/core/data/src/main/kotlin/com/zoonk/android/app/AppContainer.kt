@@ -427,7 +427,7 @@ class AppContainer private constructor(
          */
         fun preview(
             context: Context,
-            access: LearnerAccess? = LearnerAccess.Learner,
+            access: LearnerAccess? = LearnerAccess.SignedIn,
             timeSource: TimeSource = TimeSource.Monotonic,
             account: MeResponse? = null,
             sessionApi: SessionApi? = null,
@@ -461,11 +461,13 @@ internal fun learnerAccess(
         }
 
         is SessionState.SignedIn -> {
-            val goals = (summary as? LoadState.Loaded)?.value?.goals
-            when {
-                goals == null -> LearnerAccess.SignedIn
-                goals.none(LearnerSummaryGoal::isFollowed) -> LearnerAccess.NoGoal
-                else -> LearnerAccess.Learner
+            if (summary is LoadState.Loaded) {
+                LearnerAccess.Learner(
+                    hasActiveGoal = summary.value.activeGoalId != null,
+                    hasFollowedGoal = summary.value.goals.any(LearnerSummaryGoal::isFollowed),
+                )
+            } else {
+                LearnerAccess.SignedIn
             }
         }
     }
