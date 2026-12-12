@@ -7,7 +7,6 @@ import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { useMainActionVariant } from "../_components/suggestion";
 import { AttachFailureNotice, UploadAllowance } from "../onboarding/entry/attach-notices";
 import { AttachedChips } from "../onboarding/entry/attached-chips";
 import { GoalField } from "../onboarding/entry/goal-field";
@@ -25,6 +24,7 @@ type RequestMaterialBoxProps = {
   language: string;
   onReady: (sources: [AttachedSource, ...AttachedSource[]]) => void;
   retained?: AttachedSource[];
+  variant?: "default" | "outline";
 };
 
 /** One answer for a document request, or the goal's material when replacing unreadable sources. */
@@ -36,6 +36,7 @@ export function RequestMaterialBox({
   language,
   onReady,
   retained,
+  variant = "default",
 }: RequestMaterialBoxProps) {
   const t = useExtracted();
   const inputId = useId();
@@ -45,8 +46,6 @@ export function RequestMaterialBox({
   const kept = useKeptTyping({ value: words });
   const [sending, setSending] = useState(false);
   const typed = words.trim();
-  // Beside a page's own main action, as on Today, the card's answer gives way to it.
-  const variant = useMainActionVariant();
 
   const material = useAttachMaterial({
     attach,
@@ -80,7 +79,7 @@ export function RequestMaterialBox({
 
   const submit = (
     <Button
-      variant={retained ? "default" : variant}
+      variant={variant}
       size={retained ? "lg" : "default"}
       form={formId}
       busy={busy || sending}

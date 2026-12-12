@@ -4,7 +4,9 @@ import {
   type GoalUnderstandingView,
   type OnboardingDraftView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { useState, useTransition } from "react";
+import { ButtonSkeleton } from "@zoonk/ui/components/button";
+import { PencilIcon } from "lucide-react";
+import { Suspense, lazy, useState, useTransition } from "react";
 import { useAppLocale } from "../../_utils/locale";
 import { type GoalError } from "../goal-errors";
 import {
@@ -14,7 +16,6 @@ import {
   type OnboardingRoutes,
   type WaitlistOutcome,
 } from "../onboarding-actions";
-import { EditMaterial } from "../understood/edit-material";
 import { toGoalCreateInput, toUnderstandingDraft } from "../understood/understanding-draft";
 import { UnderstoodScreen } from "../understood/understood-screen";
 import { useDraftGoals } from "./draft-goals";
@@ -22,6 +23,10 @@ import { DeclinedGoal, ExplainGoal, InstrumentGoal, UnclearGoal } from "./goal-o
 import { getSentGoal } from "./understanding-start";
 import { UnderstandingWait } from "./understanding-wait";
 import { type useDraftActions } from "./use-draft-actions";
+
+const LazyEditMaterial = lazy(() =>
+  import("../understood/edit-material").then(({ EditMaterial }) => ({ default: EditMaterial })),
+);
 
 type DraftActions = ReturnType<typeof useDraftActions>;
 
@@ -118,12 +123,20 @@ function ReadDraft({
           material={draft}
           materialEditor={
             hasAccount && (
-              <EditMaterial
-                attach={actions.attach}
-                disabled={creation.isCreating}
-                onSave={onReplace}
-                sources={draft.sources}
-              />
+              <Suspense
+                fallback={
+                  <ButtonSkeleton className="-my-2 shrink-0" edge="end" size="icon" variant="ghost">
+                    <PencilIcon aria-hidden="true" />
+                  </ButtonSkeleton>
+                }
+              >
+                <LazyEditMaterial
+                  attach={actions.attach}
+                  disabled={creation.isCreating}
+                  onSave={onReplace}
+                  sources={draft.sources}
+                />
+              </Suspense>
             )
           }
           onConfirm={() => creation.run(() => actions.createGoals(toGoalCreateInput(card)))}
