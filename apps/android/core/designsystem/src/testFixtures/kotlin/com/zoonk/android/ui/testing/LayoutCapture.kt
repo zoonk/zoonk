@@ -31,6 +31,7 @@ import com.zoonk.android.ui.components.LayoutPageMarginKey
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LayoutPartKey
 import com.zoonk.android.ui.components.LayoutScrollSignKey
+import com.zoonk.android.ui.components.LayoutTargetKey
 import com.zoonk.android.ui.components.ReservedRoomKey
 import com.zoonk.android.ui.theme.Geist
 import com.zoonk.android.ui.theme.GeistMono
@@ -514,6 +515,7 @@ internal object LayoutCapture {
                         fields["variant"] = part.variant?.id
                         fields["surface"] = surface
                         node?.let { fields["text"] = text(it) }
+                        node?.config?.getOrNull(LayoutTargetKey)?.let { fields["target"] = it }
                         // So the filled-action count can say a disabled one is disabled.
                         if (node?.config?.contains(SemanticsProperties.Disabled) == true) fields["disabled"] = true
                     }
