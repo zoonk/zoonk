@@ -1384,6 +1384,7 @@
 
     &[data-stacked] a {
       flex-direction: column;
+      flex-wrap: nowrap;
       align-items: flex-start;
       justify-content: center;
       min-height: 72px;
