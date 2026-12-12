@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 
 const BUILDING_ROLES = new Set(["implementation", "test"]);
-const TOP_MODEL = /fable|astra/iu;
+const PLANNING_MODEL = /fable/iu;
 
 const UNNAMED =
   "Name the model in `target.model` (.agents/guides/models.md): a child without one runs on yours, so a Fable lead's lanes would build on Fable.";
 
-const TOP_MODEL_BUILDS =
-  "Lanes that write, land, fix or port code run on the latest Opus or Sol at high, however big the task and whichever model leads it; Fable and Astra plan, debate and review (.agents/guides/models.md). If the user asked for this model, dispatch with role `general` and say so in the brief.";
+const PLANNING_MODEL_BUILDS =
+  "Lanes that write, land, fix or port code run on the latest Opus or Astra at high, however big the task and whichever model leads it; Fable plans, debates and reviews (.agents/guides/models.md). If the user asked for this model, dispatch with role `general` and say so in the brief.";
 
 type Delegation = { role?: unknown; target?: { model?: unknown } };
 
@@ -18,8 +18,8 @@ export function blockedReason({ role, target }: Delegation): string | null {
     return UNNAMED;
   }
 
-  return typeof role === "string" && BUILDING_ROLES.has(role) && TOP_MODEL.test(model)
-    ? TOP_MODEL_BUILDS
+  return typeof role === "string" && BUILDING_ROLES.has(role) && PLANNING_MODEL.test(model)
+    ? PLANNING_MODEL_BUILDS
     : null;
 }
 
