@@ -6,7 +6,11 @@ import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getSession } from "@zoonk/core/users/get-session";
-import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import {
+  type OnboardingResult,
+  getPathOnboarding,
+} from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type InitialTest } from "@zoonk/learn/onboarding/onboarding-actions";
 import {
   OnboardingColumn,
   OnboardingDescription,
@@ -24,6 +28,8 @@ import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { OnboardingNotFound } from "../../_components/onboarding-not-found";
+import { readInitialPlacement } from "../initial-placement";
+import { toPlacementOutcome } from "../placement-outcome";
 import { StepsClient } from "./steps-client";
 
 type Props = PageProps<"/[lang]/start/[goalId]">;
@@ -74,6 +80,26 @@ async function loadWarmUp(warmUpId: string) {
   return getWarmUp(warmUpId);
 }
 
+async function readInitialTest({
+  initialTest,
+  onboarding,
+}: Extract<OnboardingResult, { status: "ready" }>): Promise<InitialTest | null> {
+  if (initialTest?.language) {
+    return { kind: "language", view: initialTest.language };
+  }
+
+  if (initialTest?.focus) {
+    return { kind: "placement", view: toPlacementOutcome(initialTest.focus) };
+  }
+
+  if (initialTest?.placement.mode === "resume") {
+    const view = await readInitialPlacement(onboarding.goal.id);
+    return view && { kind: "placement", view };
+  }
+
+  return null;
+}
+
 async function StepsContent({ params }: Props) {
   const { goalId, lang } = await params;
 
@@ -107,8 +133,9 @@ async function StepsContent({ params }: Props) {
 
   // A planner failure must not block the earlier answers, and a deck that can't be read leaves the
   // wait without its card until the run names it.
-  const [initialPlan, deck] = await Promise.all([
+  const [initialPlan, initialTest, deck] = await Promise.all([
     (result.onboarding.steps[0] ?? "plan") === "plan" ? readRevealedPlan(goalId) : null,
+    readInitialTest(result),
     warmUp?.status === "ready" ? safeAsync(() => loadWarmUp(warmUp.id)) : null,
   ]);
 
@@ -116,6 +143,7 @@ async function StepsContent({ params }: Props) {
     <OnboardingPage backHref="/today">
       <StepsClient
         initialPlan={initialPlan}
+        initialTest={initialTest}
         deck={deck?.data?.status === "ready" ? deck.data.deck : null}
         onboarding={result.onboarding}
         userId={session?.user.id ?? ""}

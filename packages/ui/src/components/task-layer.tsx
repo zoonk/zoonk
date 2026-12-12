@@ -1,26 +1,28 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { useLayoutEffect } from "react";
-import { createPortal } from "react-dom";
+import { useLayoutEffect, useRef } from "react";
 
-/**
- * Set on the document while a task covers the app's frame. A frame leaves the screen with
- * `in-data-task-layer:hidden`.
- */
-const TASK_LAYER_ATTRIBUTE = "data-task-layer";
-
-/**
- * A full-screen task opened from a page of the app's frame without a route of its own: the frame
- * leaves the screen and the page under the task stays mounted with its state.
- */
+/** A hidden route stays in the document. Only the visible task takes over the frame. */
 export function TaskLayer({ children }: { children: React.ReactNode }) {
-  const mounted = useIsMounted();
+  const layer = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    document.documentElement.setAttribute(TASK_LAYER_ATTRIBUTE, "");
-    return () => document.documentElement.removeAttribute(TASK_LAYER_ATTRIBUTE);
+    const node = layer.current;
+
+    if (!node) {
+      return;
+    }
+
+    node.dataset.taskLayer = "";
+
+    return () => {
+      delete node.dataset.taskLayer;
+    };
   }, []);
 
-  return mounted ? createPortal(children, document.body) : null;
+  return (
+    <div data-task-layer="" ref={layer}>
+      {children}
+    </div>
+  );
 }

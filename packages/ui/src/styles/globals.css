@@ -726,7 +726,7 @@
    * A lesson or task fills the window and scrolls inside itself, so it keeps the whole width, also
    * when it opens over a page (`data-task-layer`).
    */
-  :root:has([data-slot="learn-shell"]):not([data-task-layer]) {
+  :root:has([data-slot="learn-shell"]):not(:has([data-task-layer])) {
     scrollbar-gutter: stable;
   }
 
