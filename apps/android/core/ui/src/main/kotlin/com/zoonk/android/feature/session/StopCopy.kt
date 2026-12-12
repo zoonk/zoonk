@@ -14,7 +14,7 @@ import com.zoonk.android.ui.components.LineStop
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.isBlankWords
-import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.components.rowMarkSize
 
 val StopKind.learnKind: LearnKind
     get() =
@@ -90,7 +90,7 @@ fun StopMark(stop: SetStop) {
     when {
         stop.status == StopStatus.Done || stop.status == StopStatus.Known -> DoneMark()
         stop.status == StopStatus.Skipped -> StatusMark(MarkStatus.SkippedBlock)
-        stop.kind == StopKind.Trickster -> Trickster(Modifier.size(markSize()))
+        stop.kind == StopKind.Trickster -> Trickster(Modifier.size(rowMarkSize()))
         else -> KindMark(stop.kind.learnKind)
     }
 }

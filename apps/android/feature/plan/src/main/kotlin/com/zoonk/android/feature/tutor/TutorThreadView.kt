@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +45,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
@@ -62,10 +61,11 @@ import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
-import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LearnerBubble
+import com.zoonk.android.ui.components.LimitNotice
+import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.OutlinedButton
@@ -94,86 +94,23 @@ class TutorRoutes(
 @Composable
 internal fun TutorThreadView(
     vm: TutorViewModel,
-    thread: LoadState<TutorThread>,
+    read: LoadState<TutorThread>,
     state: TutorConversationState,
     identity: TutorIdentity,
     suggestions: List<TutorSuggestion>,
     routes: TutorRoutes,
     modifier: Modifier = Modifier,
     page: TutorPage? = null,
-    suggestionsInScroll: Boolean = false,
+    quote: TutorQuote? = null,
+    guest: Boolean = false,
 ) {
-    val coroutines = rememberCoroutineScope()
     ActOn(vm.answerRoute, routes.open)
     OnVisitEnd(vm, onEnd = vm::leave)
-
-    Box(modifier.fillMaxSize()) {
-        when {
-            page != null -> {
-                val loaded = (thread as? LoadState.Loaded)?.value
-                Turns(vm, loaded ?: TutorThread.Empty, state, identity, routes, page) {
-                    if (thread is LoadState.Failed) {
-                        item(key = "failed", contentType = "failed") { LoadFailure(thread, vm, routes) }
-                    } else if (loaded == null) {
-                        item(key = "loading", contentType = "loading") { ConversationLoading(Modifier.height(LOADING_HEIGHT)) }
-                    } else if (suggestionsInScroll && state.isEmpty(loaded) && state.offersSuggestions) {
-                        item(key = "suggestions", contentType = "suggestions") {
-                            Suggestions(suggestions, enabled = state.canAsk(loaded.turns), onSend = vm::send)
-                        }
-                    }
-                }
-            }
-
-            thread is LoadState.Loaded -> {
-                val turns = thread.value.turns
-                if (state.isEmpty(thread.value)) {
-                    EmptyThread(identity, suggestions.takeIf { state.offersSuggestions }.orEmpty(), state.canAsk(turns), vm::send)
-                } else {
-                    Turns(vm, thread.value, state, identity, routes)
-                }
-            }
-
-            thread is LoadState.Failed -> {
-                LoadFailure(thread, vm, routes, Modifier.align(Alignment.Center).padding(24.dp))
-            }
-
-            else -> {
-                ConversationLoading(Modifier.fillMaxSize())
-            }
-        }
-    }
-}
-
-@Composable
-private fun LoadFailure(
-    thread: LoadState.Failed,
-    vm: TutorViewModel,
-    routes: TutorRoutes,
-    modifier: Modifier = Modifier,
-) {
-    val coroutines = rememberCoroutineScope()
-    val failure = if (thread.error == ApiError.NotFound) TutorFailure.Gone else TutorFailure.Failed
-
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(failureMessage(failure), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        if (failure == TutorFailure.Failed) {
-            LoadFailureRetry(onRetry = { coroutines.launch { vm.thread.refresh() } }, inBar = false)
-        } else {
-            FailureAction(failure, routes, onRetry = { coroutines.launch { vm.thread.refresh() } })
-        }
-    }
-}
-
-@Composable
-private fun Turns(
-    vm: TutorViewModel,
-    thread: TutorThread,
-    state: TutorConversationState,
-    identity: TutorIdentity,
-    routes: TutorRoutes,
-    page: TutorPage? = null,
-    pending: LazyListScope.() -> Unit = {},
-) {
+    val loaded = (read as? LoadState.Loaded)?.value
+    val thread = loaded ?: TutorThread.Empty
+    val empty = loaded != null && state.isEmpty(thread)
+    val limit = state.limit(thread.turns)
+    val failure = state.askFailure?.takeUnless { it is TutorFailure.Refused }
     val list = rememberLazyListState()
     val sending = state.sending
     val latest = if (sending != null) SENDING else thread.turns.lastOrNull()?.id
@@ -183,11 +120,15 @@ private fun Turns(
     val days = thread.turns.map { it.day(clock.zone) }
     // A page opens with its hello, dated by the conversation's first day when that wasn't today.
     val firstDay = days.firstOrNull()?.takeIf { page != null && it != today }
-    val leading = (if (firstDay != null) 1 else 0) + (if (page != null) 1 else 0) + (if (thread.hasMore) 1 else 0)
+    val leading = listOf(page?.header != null, firstDay != null, page != null, thread.hasMore, quote != null).count { it }
     val newDay = { day: LocalDate, before: LocalDate? -> day.takeIf { page != null && before != null && it != before } }
 
     // The latest question comes into view as it's asked, from its top, as main scrolls it.
-    LaunchedEffect(latest) {
+    LaunchedEffect(latest, failure, limit) {
+        if (failure != null || limit != null) {
+            list.scrollToItem(leading + thread.turns.size + if (empty && page == null) 1 else 0)
+            return@LaunchedEffect
+        }
         if (latest == null || latest == shown) return@LaunchedEffect
         val index = leading + if (sending != null) thread.turns.size else thread.turns.lastIndex
         if (shown == null) list.scrollToItem(index) else list.animateScrollToItem(index)
@@ -196,13 +137,42 @@ private fun Turns(
 
     LazyColumn(
         state = list,
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = threadArrangement(page == null, notice = failure != null || limit != null),
     ) {
+        page?.header?.let { header -> item(key = "header", contentType = "header") { header() } }
         firstDay?.let { day -> item(key = "first-day", contentType = "day") { DayLabel(day, today) } }
-        page?.let { item(key = "greeting", contentType = "greeting") { TutorGreeting(it.greeting, it.greetingAction) } }
-        pending()
+        page?.let {
+            item(key = "greeting", contentType = "greeting") {
+                TutorGreeting(it.greeting, it.greetingAction)
+            }
+        }
+        quote?.let { item(key = "quote", contentType = "quote") { TutorQuoteLine(vm.scope, it) } }
+        when {
+            read is LoadState.Failed -> {
+                item(
+                    key = "failed",
+                    contentType = "failed",
+                ) { LoadFailure(read, vm, routes, Modifier.fillMaxWidth()) }
+            }
+
+            loaded == null -> {
+                item(key = "loading", contentType = "loading") { ConversationLoading(Modifier.height(LOADING_HEIGHT)) }
+            }
+
+            empty && page == null -> {
+                item(key = "intro", contentType = "intro") { EmptyThread(identity) }
+            }
+        }
+        if (guest) {
+            item(key = "signup", contentType = "signup") { PageAccountPrompt(routes) }
+        }
+        if (empty && state.offersSuggestions && suggestions.isNotEmpty() && limit == null && failure == null) {
+            item(key = "suggestions", contentType = "suggestions") {
+                TutorSuggestions(suggestions, enabled = state.canAsk(thread.turns), onSend = vm::send)
+            }
+        }
         if (thread.hasMore) {
             item(key = "earlier", contentType = "earlier") { EarlierQuestions(state, vm::loadEarlier) }
         }
@@ -232,6 +202,74 @@ private fun Turns(
                     day?.let { { DayLabel(it, today) } },
                 ) { Thinking(answerWords(inPanel = page == null)) }
             }
+        }
+        if (limit != null) {
+            item(key = "limit", contentType = "limit") {
+                LimitNotice(
+                    limit = limit,
+                    subject = LimitSubject.Messages,
+                    onCreateAccount = routes.createAccount,
+                    onSubscribe = routes.subscribe,
+                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        } else if (failure != null) {
+            item(key = "failure", contentType = "failure") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text =
+                            if (failure == TutorFailure.Failed && state.unresolvedQuestion != null) {
+                                stringResource(R.string.tutor_error_last_question)
+                            } else {
+                                failureMessage(failure)
+                            },
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (failure.blocksComposer) FailureAction(failure, routes, onRetry = vm::send, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+private fun threadArrangement(
+    sheet: Boolean,
+    notice: Boolean,
+): Arrangement.Vertical {
+    val rows = Arrangement.spacedBy(if (sheet) 16.dp else 24.dp)
+    if (!notice) return rows
+
+    // Spare space goes above the last notice, leaving it by the field without moving the conversation.
+    return object : Arrangement.Vertical by rows {
+        override fun Density.arrange(
+            totalSize: Int,
+            sizes: IntArray,
+            outPositions: IntArray,
+        ) {
+            with(rows) { arrange(totalSize, sizes, outPositions) }
+            outPositions[outPositions.lastIndex] = totalSize - sizes.last()
+        }
+    }
+}
+
+@Composable
+private fun LoadFailure(
+    thread: LoadState.Failed,
+    vm: TutorViewModel,
+    routes: TutorRoutes,
+    modifier: Modifier = Modifier,
+) {
+    val coroutines = rememberCoroutineScope()
+    val failure = if (thread.error == ApiError.NotFound) TutorFailure.Gone else TutorFailure.Failed
+
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(failureMessage(failure), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        if (failure == TutorFailure.Failed) {
+            LoadFailureRetry(onRetry = { coroutines.launch { vm.thread.refresh() } }, inBar = false)
+        } else {
+            FailureAction(failure, routes, onRetry = { coroutines.launch { vm.thread.refresh() } })
         }
     }
 }
@@ -599,35 +637,12 @@ internal fun FailureAction(
 }
 
 @Composable
-internal fun EmptyThread(
-    identity: TutorIdentity,
-    suggestions: List<TutorSuggestion>,
-    canAsk: Boolean,
-    onSelect: (TutorSuggestion) -> Unit,
-) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            identity.look?.let { StandingBuddy(it, EMPTY_BUDDY_HEIGHT) }
-            Text(
-                stringResource(R.string.tutor_empty_ai, identity.name),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        if (suggestions.isNotEmpty()) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                suggestions.forEach { suggestion ->
-                    OutlinedButton(onClick = { onSelect(suggestion) }, enabled = canAsk) { Text(suggestion.label) }
-                }
-            }
-        }
-    }
+internal fun EmptyThread(identity: TutorIdentity) {
+    Text(
+        stringResource(R.string.tutor_empty_ai, identity.name),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /** Who can't ask yet: a guest creates an account, a learner whose session ended signs in again. */
@@ -636,34 +651,23 @@ internal fun AccountPrompt(
     access: TutorAccess,
     routes: TutorRoutes,
     modifier: Modifier = Modifier,
+    intro: @Composable () -> Unit,
 ) {
     val signedOut = access == TutorAccess.SignedOut
 
-    CenteredState(modifier) {
-        Icon(painterResource(R.drawable.ic_forum), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        intro()
         Text(
             stringResource(if (signedOut) R.string.tutor_error_session else R.string.tutor_guest_title),
-            textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleMedium,
         )
         Button(onClick = if (signedOut) routes.signIn else routes.createAccount) {
             Text(stringResource(if (signedOut) R.string.tutor_sign_in else R.string.limit_create_account))
         }
     }
-}
-
-/** Scrolls when it doesn't fit, as at twice the font size or with the keyboard open. */
-@Composable
-private fun CenteredState(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-        content = content,
-    )
 }
 
 @Composable
@@ -678,7 +682,6 @@ private fun ConversationLoading(modifier: Modifier = Modifier) {
 private const val SENDING = "sending"
 private val AVATAR_SIZE = 32.dp
 
-private val EMPTY_BUDDY_HEIGHT = 96.dp
 private val LOADING_HEIGHT = 96.dp
 
 /** A card's one-tap write (a setting it saves, or the new goal it starts reading): what its write shows, and its tap; other cards write nothing. */

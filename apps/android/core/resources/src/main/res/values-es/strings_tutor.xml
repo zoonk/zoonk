@@ -120,6 +120,8 @@
   "tutor_plan_change_undo": "6ad410121d29f5943b2fec938751b3984ab5f47b5793e1882340cee81a19497e",
   "tutor_quote": "142644ad3e9a2d4521423d0af97b9d601f7685aa5237d4ea9afc88575e5958d6",
   "tutor_quote_answer": "0da48401c411cd0c7f3efe6bef0e00775dfe9842de17e7805c0ee3e6ab16aa61",
+  "tutor_quote_picked": "8afa9aab5724606e027a471e0f1ae8d288f043018e2803b97befd4642337e1cf",
+  "tutor_quote_wrote": "d4bdbf8a9bfa860e87eaff94690a70b5a257a1f2754a9a78c690ff06c4c266f4",
   "tutor_retry_last_question": "8a489340bf3b0a6749bef1915b4c05a1c35595185c6d9366cd12bda1a57280f3",
   "tutor_send": "fa2db300b29960dcbda52dc712cef32ae4b96372c16714577ac0bc3fe8da934e",
   "tutor_sign_in": "46f49052a82172b1d802b39c05f7fc487249bcefe65d95934968779635025a42",
@@ -183,6 +185,10 @@
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">Sobre “%1$s”</string>
     <string name="tutor_quote_answer">Sobre tu respuesta a “%1$s”</string>
+    <!-- %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_picked">Elegiste %1$s en “%2$s”</string>
+    <!-- %1$s is the displayed answer the learner typed or spoke. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_wrote">Escribiste %1$s en “%2$s”</string>
     <string name="tutor_about_answer">Sobre tu respuesta</string>
     <string name="tutor_about_chapter">Sobre este capítulo</string>
     <string name="tutor_about_lesson">Sobre esta lección</string>

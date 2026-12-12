@@ -165,7 +165,7 @@ internal fun ColumnScope.LevelScreen(beat: StoryBeat.Level) {
 @Composable
 private fun BrainPowerLabel(points: Long) {
     StageLabel {
-        Icon(painterResource(R.drawable.ic_psychology), null, Modifier.size(20.dp), tint = MaterialTheme.zoonk.brainText)
+        Icon(painterResource(R.drawable.ic_neurology), null, Modifier.size(20.dp), tint = MaterialTheme.zoonk.brainText)
         Text(
             stringResource(R.string.story_level_brain_power, formatNumber(points.toDouble(), currentLocale())),
             color = MaterialTheme.zoonk.brainText,

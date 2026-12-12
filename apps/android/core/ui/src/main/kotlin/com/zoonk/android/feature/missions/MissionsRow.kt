@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.missions
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SheetRow
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -38,7 +40,12 @@ fun MissionsRow(
                 headline = { Text(title) },
                 modifier = modifier,
                 onClick = open,
-                leading = { MissionsRing(done, total, Modifier.size(20.dp)) { Buddy(buddy, Modifier.size(16.dp), crop = BuddyCrop.Face) } },
+                leading = {
+                    val size = rowMarkSize()
+                    MissionsRing(done, total, Modifier.size(size).requiredSize(size + 4.dp)) {
+                        Buddy(buddy, Modifier.size(size), crop = BuddyCrop.Face)
+                    }
+                },
                 meta = {
                     Text(
                         stringResource(

@@ -80,7 +80,7 @@ fun ScreenHelp(
             lessonSuggestions = suggestions,
             offer = suggestions.firstOrNull { it.label == offered }?.let { TutorOffer(it) },
             onOfferTaken = { offered = null },
-            quote = quote,
+            quote = quote?.let { TutorQuote(it) },
         )
     }
 }

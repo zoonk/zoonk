@@ -262,55 +262,31 @@ private val BuddyKind.faceBox: Rect
 /** `Ink` frames the body by its drawn outline ([bodyInk]), where it stands alone and nothing may move when it changes. */
 enum class BuddyCrop { Whole, Face, Ink }
 
-/**
- * Main's `BODY_INK`: each kind's and stage's drawn outline over every face, pair of glasses and
- * Energy, with 2 units clear, in the drawing's units. Measured from the drawings, so a new buddy, a
- * stage or anything worn means measuring again, on every platform.
- */
+/** The body defines the side edges. Glasses and the soft halo can extend beyond them without moving it. */
 internal val BuddyLook.bodyInk: Rect
     get() {
-        val (x, y, width, height) =
+        val halfWidth =
             when (kind) {
-                BuddyKind.Beep -> {
-                    stage.pick(
-                        floatArrayOf(22f, 23f, 77.5f, 97.5f),
-                        floatArrayOf(15f, 3f, 92.5f, 118f),
-                        floatArrayOf(7f, -16f, 108f, 137.5f),
-                    )
-                }
-
-                BuddyKind.Noodle -> {
-                    stage.pick(
-                        floatArrayOf(22.5f, 38f, 77f, 81f),
-                        floatArrayOf(15f, 22f, 92.5f, 97.5f),
-                        floatArrayOf(7f, 6f, 108f, 114f),
-                    )
-                }
-
-                BuddyKind.Otto -> {
-                    stage.pick(
-                        floatArrayOf(24f, 38f, 75.5f, 83f),
-                        floatArrayOf(16.5f, 22f, 91f, 99f),
-                        floatArrayOf(9f, 6f, 106f, 116f),
-                    )
-                }
-
-                BuddyKind.Zu -> {
-                    stage.pick(
-                        floatArrayOf(22.5f, 22f, 77f, 98f),
-                        floatArrayOf(15f, 2f, 92.5f, 119f),
-                        floatArrayOf(7f, -18f, 108f, 139f),
-                    )
-                }
+                BuddyKind.Beep -> 50.5f
+                BuddyKind.Noodle -> 50.4f
+                BuddyKind.Otto -> 48.6f
+                BuddyKind.Zu -> 42f
+            } * stage.scale
+        val (top, height) =
+            when (kind) {
+                BuddyKind.Beep -> stage.pick(23f to 97.5f, 3f to 118f, -16f to 137.5f)
+                BuddyKind.Noodle -> stage.pick(38f to 81f, 22f to 97.5f, 6f to 114f)
+                BuddyKind.Otto -> stage.pick(38f to 83f, 22f to 99f, 6f to 116f)
+                BuddyKind.Zu -> stage.pick(22f to 98f, 2f to 119f, -18f to 139f)
             }
-        return Rect(Offset(x, y), Size(width, height))
+        return Rect(Ground.x - halfWidth, top, Ground.x + halfWidth, top + height)
     }
 
 private fun BuddyStage.pick(
-    baby: FloatArray,
-    young: FloatArray,
-    adult: FloatArray,
-): FloatArray =
+    baby: Pair<Float, Float>,
+    young: Pair<Float, Float>,
+    adult: Pair<Float, Float>,
+): Pair<Float, Float> =
     when (this) {
         BuddyStage.Baby -> baby
         BuddyStage.Young -> young

@@ -36,9 +36,11 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.toApi
+import com.zoonk.android.feature.player.steps.splitQuestionData
 import com.zoonk.android.feature.tutor.TutorAvatar
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorOffer
+import com.zoonk.android.feature.tutor.TutorQuote
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.askText
@@ -59,7 +61,7 @@ class LessonTutor(
     val suggestions: List<TutorSuggestion> = emptyList(),
     val canAsk: Boolean = true,
     val askButton: @Composable (
-        scope: TutorScope,
+        context: LessonTutorContext,
         open: Boolean,
         offer: TutorOffer?,
         nudged: Boolean,
@@ -128,6 +130,52 @@ internal fun LessonPlayerState.tutorScope(screen: LessonScreen): TutorScope {
     val number = position + 1
     val checked = answers[step.id]?.takeIf { phase == LessonPhase.Feedback && step.id in results }?.toApi()
     return if (checked != null) TutorScope.Answer(lessonId, step.id, number, checked) else TutorScope.Step(lessonId, step.id, number)
+}
+
+data class LessonTutorContext(
+    val scope: TutorScope,
+    val quote: TutorQuote?,
+)
+
+internal fun LessonPlayerState.tutorContext(screen: LessonScreen): LessonTutorContext {
+    val scope = tutorScope(screen)
+    val step = screen.step ?: return LessonTutorContext(scope, null)
+    val question = step.content.quoteText()?.shortQuote() ?: return LessonTutorContext(scope, null)
+    val answer = results[step.id]?.answerText?.takeIf { phase == LessonPhase.Feedback && step.kind != StepKind.Hook && it.isNotBlank() }
+    val written = step.content is StepContent.TypedAnswer || step.content is StepContent.SpokenAnswer
+    return LessonTutorContext(scope, TutorQuote(question, answer, written = written && answer != null))
+}
+
+private fun StepContent.quoteText(): String? =
+    when (this) {
+        is StepContent.Check -> splitQuestionData(content.question).second
+
+        is StepContent.TypedAnswer -> splitQuestionData(content.question).second
+
+        is StepContent.Guess -> splitQuestionData(content.question).second
+
+        is StepContent.Activity -> frame.prompt
+
+        is StepContent.SpokenAnswer -> content.prompt
+
+        is StepContent.Explanation -> content.title
+
+        is StepContent.WorkedExample -> content.title
+
+        is StepContent.Fact, is StepContent.Language, is StepContent.Challenge, is StepContent.Summary,
+        is StepContent.Map, is StepContent.Unsupported,
+        -> null
+    }
+
+private const val QUOTE_LENGTH = 80
+private val SPACE = Regex("[\\s\\p{Z}]+")
+
+private fun String.shortQuote(): String? {
+    val line = trim().replace(SPACE, " ").ifEmpty { return null }
+    if (line.length <= QUOTE_LENGTH) return line
+    val cut = line.take(QUOTE_LENGTH)
+    val space = cut.lastIndexOf(' ')
+    return (if (space > QUOTE_LENGTH / 2) cut.take(space) else cut.dropLastWhile { it.isHighSurrogate() }) + "…"
 }
 
 /** Main's miss: a checked answer shown wrong, never a hook's guess. */

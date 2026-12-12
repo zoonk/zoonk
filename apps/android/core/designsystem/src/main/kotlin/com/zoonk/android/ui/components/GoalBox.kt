@@ -72,6 +72,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -148,6 +149,7 @@ fun GoalBox(
     submitOutlined: Boolean = false,
     maxLength: Int = MAX_GOAL_LENGTH,
     label: String? = null,
+    maxLines: Int = 8,
 ) {
     val value = state.text.toString()
     val submit: () -> Unit = {
@@ -198,7 +200,7 @@ fun GoalBox(
                         cursorBrush = SolidColor(colors.primary),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Go),
                         onKeyboardAction = { submit() },
-                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 8),
+                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = maxLines),
                         interactionSource = interaction,
                         decorator = { field ->
                             Box(Modifier.heightIn(min = 44.dp).padding(vertical = WORDS_PADDING)) {
@@ -207,6 +209,8 @@ fun GoalBox(
                                         placeholder ?: stringResource(R.string.goal_box_placeholder, spokenLanguage(currentLocale())),
                                         color = colors.onSurfaceVariant,
                                         style = words,
+                                        maxLines = if (buttonBeside) 1 else Int.MAX_VALUE,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                                 // Build my plan, at the end of the words, ends with the field: the number centers on it.

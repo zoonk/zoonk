@@ -32,6 +32,10 @@
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">About “%1$s”</string>
     <string name="tutor_quote_answer">About your answer to “%1$s”</string>
+    <!-- %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_picked">You picked %1$s on “%2$s”</string>
+    <!-- %1$s is the displayed answer the learner typed or spoke. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_wrote">You wrote %1$s on “%2$s”</string>
 
 
     <string name="tutor_about_answer">About your answer</string>
