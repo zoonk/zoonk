@@ -380,6 +380,7 @@ enum PracticeFocus: Hashable {
   case answer
   case check
   case finish
+  case idea
   case next
   case notSure
   case retry
@@ -410,7 +411,6 @@ private struct PracticeFocusFlow: ViewModifier {
       .onChange(of: Target(control: destination, itemID: itemID), initial: true) {
         old, new in
         guard let destination = new.control, !isCovered else { return }
-        if old == new && destination == .start { return }
         let previous = old.control
 
         // A slow save can finish while the learner is elsewhere, such as the question menu.
@@ -420,8 +420,10 @@ private struct PracticeFocusFlow: ViewModifier {
           guard keyboard == previous || voiceOver == previous else { return }
         }
 
-        keyboard = destination
-        voiceOver = destination
+        if old != new || destination != .start {
+          keyboard = destination
+        }
+        voiceOver = destination == .start ? .idea : destination
         if destination == .answer, let prompt, !prompt.isEmpty {
           announcePolitely(LessonRichText.spoken(prompt))
         }
