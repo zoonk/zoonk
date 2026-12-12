@@ -120,5 +120,5 @@ export function marketingPagesProblem({
     return null;
   }
 
-  return 'it adds, changes or removes a feature but changes no marketing page and its body has no "## Marketing pages" section: read the Features and Solutions pages (apps/main/src/components/marketing/pages), the home page and pricing for what this feature changes, update every line and scene it makes untrue or leaves out in this PR, or add the section naming the pages you checked and why none needed a change (zoonk-design, references/marketing-pages.md)';
+  return 'it adds, changes or removes a feature but changes no marketing page and its body has no "## Marketing pages" section: read the Features and Solutions pages (apps/main/src/components/marketing/pages), the home page, pricing, the tools (apps/main/src/components/tools) and the course catalog (apps/main/src/components/catalog-site) for what this feature changes, update every line and scene it makes untrue or leaves out in this PR, or add the section naming the pages you checked and why none needed a change (zoonk-design, references/marketing-pages.md)';
 }
