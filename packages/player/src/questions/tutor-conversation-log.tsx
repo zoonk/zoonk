@@ -175,7 +175,7 @@ export function ConversationLog({
   const answering = state.questions.some((question) => isLessonQuestionAnswerInProgress(question));
 
   return (
-    <div aria-busy={answering} className="flex flex-1 flex-col gap-5 pb-2" role="log">
+    <div aria-busy={answering} className="flex flex-col gap-5 pb-3" role="log">
       <FirstDay />
 
       <TutorMessage identity={identity} page>

@@ -7,6 +7,9 @@ import { useExtracted } from "next-intl";
 /** The one frame of the field a learner asks in, wherever it shows: 44px, the container radius. */
 export const TUTOR_COMPOSER_FRAME_CLASS = "bg-card ring-input rounded-xl ring-1 ring-inset";
 
+export const TUTOR_SUGGESTION_CLASS =
+  "bg-background h-auto min-h-11 max-w-full py-1.5 text-left wrap-anywhere whitespace-normal";
+
 export function TutorComposerSkeleton() {
   const t = useExtracted();
 

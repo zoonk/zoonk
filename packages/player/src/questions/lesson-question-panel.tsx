@@ -73,13 +73,15 @@ function LessonQuestionPanelHeader({
 
   return (
     <DrawerHeader
-      className={cn(THREAD_SIDE_CLASS, "border-border items-center border-b")}
+      className={cn(THREAD_SIDE_CLASS, "border-border items-center border-b pt-2")}
       closeLabel={t("Close questions")}
     >
       {controller.canAskQuestions ? (
         <BuddyIdentityRow
           description={
-            <DrawerDescription className="text-xs">
+            <DrawerDescription
+              className={controller.state.context.kind === "call" ? "text-xs" : "sr-only"}
+            >
               <LessonQuestionPanelDescription context={controller.state.context} />
             </DrawerDescription>
           }
@@ -120,7 +122,10 @@ function keepThreadInView(body: HTMLDivElement | null) {
 }
 
 /** Where the composer goes, and a guest's way to an account in its place. */
-const FOOT_CLASS = cn(THREAD_SIDE_CLASS, "pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]");
+const FOOT_CLASS = cn(
+  THREAD_SIDE_CLASS,
+  "shrink-0 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+);
 
 export function LessonQuestionDrawer({
   identity,
@@ -146,17 +151,15 @@ export function LessonQuestionDrawer({
           finalFocus={getFinalFocus}
           opensOnField={false}
         >
-          {/* When the sheet is short (landscape, large text, a keyboard), the header and quote scroll away instead of leaving the thread no room. */}
+          {/* When the sheet is short (landscape, large text, a keyboard), the header scrolls away instead of leaving the thread no room. */}
           <div
             className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain *:shrink-0"
             ref={keepThreadInView}
           >
             <LessonQuestionPanelHeader controller={controller} identity={identity} />
 
-            {quote}
-
             <DrawerContent className="min-h-[min(100%,8rem)] flex-1 overflow-hidden px-0 pb-0">
-              <QuestionThread identity={identity} />
+              <QuestionThread identity={identity} quote={quote} />
             </DrawerContent>
           </div>
 

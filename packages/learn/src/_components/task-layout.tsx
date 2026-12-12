@@ -94,6 +94,7 @@ export function getTaskAsideRootProps({ width = "default" }: { width?: TaskAside
   return {
     className: cn(
       "group/task with-aside:pr-(--task-aside)",
+      "with-aside:data-keyboard:fixed with-aside:data-keyboard:inset-x-0 with-aside:data-keyboard:top-(--task-top) with-aside:data-keyboard:h-(--task-height) with-aside:data-keyboard:min-h-0 with-aside:data-keyboard:overflow-y-auto with-aside:data-keyboard:contain-layout",
       "lg:[--task-aside-bottom:max(calc(2*var(--spacing-frame)+2.75rem+1px),var(--task-dock,0px))] lg:[--task-bar:3.25rem] xl:[--task-bar:3.75rem]",
       ASIDE_WIDTH_CLASS[width],
     ),
@@ -132,7 +133,7 @@ function TaskAsideHeader({
         </h2>
       )}
       {meta && (
-        <p className="text-muted-foreground ml-auto shrink-0 font-mono text-xs tabular-nums empty:hidden">
+        <p className="text-muted-foreground ml-auto flex shrink-0 items-center font-mono text-xs tabular-nums empty:hidden">
           {meta}
         </p>
       )}

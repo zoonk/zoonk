@@ -49,12 +49,12 @@ export function BuddyNameMenu({
         <DropdownMenuTrigger
           render={
             <Button
-              className="h-auto gap-1 px-2 py-0.5 text-xl font-semibold tracking-tight"
+              className="min-h-control h-auto min-w-0 gap-1 px-2 py-0.5 text-xl font-semibold tracking-tight"
               variant="ghost"
             />
           }
         >
-          {name}
+          <span className="truncate">{name}</span>
           <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-4" />
         </DropdownMenuTrigger>
       </h1>

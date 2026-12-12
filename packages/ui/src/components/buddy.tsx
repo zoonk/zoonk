@@ -43,22 +43,25 @@ const FACE_BOX: Record<BuddyKind, string> = {
   zu: "13.5 -1.75 93 93",
 };
 
-/**
- * Each kind's and stage's drawn outline over every face, pair of glasses and Energy, with 2 units
- * clear, for `fit="ink"`. Measured from the drawings, so a new buddy, a stage or anything worn
- * means measuring again.
- */
-const BODY_INK: Record<BuddyKind, Record<BuddyStage, readonly [number, number, number, number]>> = {
-  beep: { adult: [7, -16, 108, 137.5], baby: [22, 23, 77.5, 97.5], young: [15, 3, 92.5, 118] },
-  noodle: { adult: [7, 6, 108, 114], baby: [22.5, 38, 77, 81], young: [15, 22, 92.5, 97.5] },
-  otto: { adult: [9, 6, 106, 116], baby: [24, 38, 75.5, 83], young: [16.5, 22, 91, 99] },
-  zu: { adult: [7, -18, 108, 139], baby: [22.5, 22, 77, 98], young: [15, 2, 92.5, 119] },
+/** The solid body's widest span, before stage scaling. Glasses, snores and glow can draw past it. */
+const BODY_WIDTH: Record<BuddyKind, number> = { beep: 101, noodle: 100.8, otto: 97.2, zu: 84 };
+
+/** Height still makes room for every expression and Energy level, with 2 units clear. */
+const BODY_VERTICAL: Record<BuddyKind, Record<BuddyStage, readonly [y: number, height: number]>> = {
+  beep: { adult: [-16, 137.5], baby: [23, 97.5], young: [3, 118] },
+  noodle: { adult: [6, 114], baby: [38, 81], young: [22, 97.5] },
+  otto: { adult: [6, 116], baby: [38, 83], young: [22, 99] },
+  zu: { adult: [-18, 139], baby: [22, 98], young: [2, 119] },
 };
 
 const BODY_BOX_HEIGHT = 140;
 
 /** The outline at the scale the body's own picture has at `--buddy-height`, so only its box changes. */
-function inkPicture([x, y, width, height]: readonly [number, number, number, number]) {
+function inkPicture({ kind, stage }: { kind: BuddyKind; stage: BuddyStage }) {
+  const [y, height] = BODY_VERTICAL[kind][stage];
+  const width = BODY_WIDTH[kind] * STAGE_SCALE[stage];
+  const x = GROUND_X - width / 2;
+
   return {
     style: {
       height: `calc(var(--buddy-height, 7rem) * ${height / BODY_BOX_HEIGHT})`,
@@ -106,9 +109,8 @@ export type BuddyProps = Omit<React.ComponentProps<"svg">, "children" | "viewBox
   expression?: BuddyExpression;
   /**
    * The body's picture. `frame`: one box for every buddy and stage, so switching between them
-   * moves nothing (a picker). `ink`: the buddy's own drawn outline, where it stands alone and has
-   * to sit in the middle of its place; its size comes from `--buddy-height`, the height `frame`
-   * would have.
+   * moves nothing (a picker). `ink`: align a standalone buddy by its body, at the scale a
+   * `frame` of height `--buddy-height` would have.
    */
   fit?: "frame" | "ink";
   glasses?: BuddyGlasses;
@@ -142,7 +144,7 @@ export function BuddyFigure({
   const whole = view === "body";
   const scale = whole ? STAGE_SCALE[stage] : 1;
   const beltStyle: CSSPropertiesWithVariables = { "--buddy-belt": `var(--belt-${beltColor})` };
-  const ink = whole && fit === "ink" ? inkPicture(BODY_INK[kind][stage]) : null;
+  const ink = whole && fit === "ink" ? inkPicture({ kind, stage }) : null;
 
   return (
     <svg

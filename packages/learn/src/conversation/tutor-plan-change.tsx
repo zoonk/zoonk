@@ -198,6 +198,7 @@ export function TutorPlanChange({
       className={cn(
         SURFACE_CLASS,
         TUTOR_CARD_WIDTH_CLASS,
+        change.status === "replaced" && "text-muted-foreground",
         "focus-visible:ring-ring/50 flex flex-col gap-3 p-3 outline-none focus-visible:ring-[3px]",
       )}
       data-status={change.status}

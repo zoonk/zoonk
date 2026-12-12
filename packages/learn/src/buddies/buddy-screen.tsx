@@ -3,6 +3,7 @@
 import { type ResolvedBuddy } from "@zoonk/core/profile/default-buddy";
 import { type ActorHandle, type BuddyActName } from "@zoonk/ui/components/buddy-actor";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getBuddyEnergyState } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -112,7 +113,13 @@ function PickBuddyButton({ onPick }: { onPick: () => void }) {
   const t = useExtracted();
 
   return (
-    <Button aria-haspopup="dialog" onClick={onPick} size="lg" variant="outline">
+    <Button
+      aria-haspopup="dialog"
+      className="min-h-control h-auto max-w-full py-2 wrap-anywhere whitespace-normal"
+      onClick={onPick}
+      size="lg"
+      variant="outline"
+    >
       {t("Choose your buddy")}
     </Button>
   );
@@ -196,7 +203,14 @@ export function BuddyScreen({
       asideLabel={t("Conversations")}
       className="flex-1"
     >
-      <div className={BUDDY_COLUMN_CLASS} data-slot="buddy-screen" ref={columnRef}>
+      <div
+        className={cn(
+          BUDDY_COLUMN_CLASS,
+          "gap-0 **:scroll-mb-[calc(var(--tab-bar-height)+min(8rem,25dvh)+2rem)] [&>header]:mb-3",
+        )}
+        data-slot="buddy-screen"
+        ref={columnRef}
+      >
         <BuddyHeader
           buddy={buddy}
           collection={{ counts: status.collection, href: hrefs.collection }}

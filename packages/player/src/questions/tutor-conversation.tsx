@@ -35,7 +35,7 @@ type TutorConversationProps = ConversationLogProps & {
 };
 
 const COMPOSER_POSITION =
-  "sticky bottom-(--tab-bar-height) lg:bottom-0 z-10 -mx-4 bg-linear-to-t from-background from-75% to-transparent px-4 pt-6 pb-3 lg:pb-6";
+  "sticky mt-auto bottom-(--tab-bar-height) lg:bottom-0 z-10 -mx-(--page-gutter) bg-background px-(--page-gutter) pt-2 pb-3 lg:pb-6";
 
 function SignUpPrompt() {
   const t = useExtracted();
@@ -45,13 +45,19 @@ function SignUpPrompt() {
     <div
       className={cn(
         TUTOR_COMPOSER_FRAME_CLASS,
-        "flex min-h-11 items-center gap-3 py-1.75 pr-1.75 pl-3",
+        "flex min-h-11 flex-wrap items-center gap-3 py-1.75 pr-1.75 pl-3",
       )}
     >
       <p className="text-muted-foreground flex-1 text-sm">
         {t("Create a free account to start the conversation.")}
       </p>
-      <a className={buttonVariants({ size: "sm" })} href={loginHref}>
+      <a
+        className={buttonVariants({
+          className: "h-auto min-h-control max-w-full whitespace-normal",
+          size: "sm",
+        })}
+        href={loginHref}
+      >
         {t("Create a free account")}
       </a>
     </div>
@@ -107,7 +113,7 @@ function ConversationBody({
   return (
     <section
       aria-label={t("Conversation with {name}", { name: identity.name })}
-      className="flex flex-1 flex-col"
+      className="contents"
     >
       <ConversationLog
         greeting={greeting}
@@ -119,20 +125,19 @@ function ConversationBody({
         renderToolOffer={renderToolOffer}
       />
 
-      <div className={cn(COMPOSER_POSITION, "flex flex-col gap-3")}>
-        {empty && canAskQuestions && offersSuggestions && (
-          <TutorSuggestions
-            onSelect={(suggestion) => void controller.sendSuggestion(suggestion)}
-            suggestions={suggestions.map(({ label }) => ({ question: label }))}
-          />
-        )}
+      {empty && canAskQuestions && offersSuggestions && (
+        <TutorSuggestions
+          onSelect={(suggestion) => void controller.sendSuggestion(suggestion)}
+          suggestions={suggestions.map(({ label }) => ({ question: label }))}
+        />
+      )}
 
+      <div className={COMPOSER_POSITION}>
         {canAskQuestions ? (
           <QuestionComposer
             controller={controller}
             label={composerLabel}
             placeholder={placeholder}
-            variant="page"
           />
         ) : (
           <SignUpPrompt />

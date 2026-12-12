@@ -14,10 +14,12 @@ import { useExtracted } from "next-intl";
 /** The side edge of the ask sheet's header, thread and field, its ✕ included. */
 export const THREAD_SIDE_CLASS = "px-4 sm:px-5";
 
-const THREAD_INSET_CLASS = cn(THREAD_SIDE_CLASS, "py-6");
+export const TUTOR_QUOTE_CLASS =
+  "text-muted-foreground border-input mb-3 border-l-2 pl-2.5 text-xs leading-relaxed wrap-anywhere";
 
-const SHORT_PANEL_CLASS =
-  "[@container(max-height:10rem)]:py-3 [@container(max-height:10rem)]:**:data-[slot=empty-icon]:hidden";
+const THREAD_INSET_CLASS = cn(THREAD_SIDE_CLASS, "py-3");
+
+const SHORT_PANEL_CLASS = "[@container(max-height:10rem)]:**:data-[slot=empty-icon]:hidden";
 
 /** Reads from the top, unlike the conversation, which opens at its latest message. */
 export function ThreadPanel({ children }: { children: React.ReactNode }) {
@@ -45,7 +47,10 @@ export function ThreadViewport({ children, className, ...props }: React.Componen
         >
           {children}
         </MessageScrollerViewport>
-        <MessageScrollerButton aria-label={t("Scroll to latest")}>
+        <MessageScrollerButton
+          aria-label={t("Scroll to latest")}
+          className="inset-s-8 sm:inset-s-9"
+        >
           <ArrowDownIcon aria-hidden="true" />
         </MessageScrollerButton>
       </MessageScroller>
