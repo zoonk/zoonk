@@ -8,6 +8,7 @@ import {
 } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { QuestionsSourceText } from "../_components/questions-source-text";
+import { useFormatRange } from "../_utils/range";
 import { useFormatDuration } from "../_utils/time-format";
 
 type AboutView = Pick<
@@ -66,6 +67,7 @@ function useLeftOutLine() {
 function useScaleLine() {
   const t = useExtracted();
   const format = useFormatter();
+  const formatRange = useFormatRange();
 
   return (scale: NonNullable<MockScoreNotes["scale"]>): string => {
     const range = { max: format.number(scale.max), min: format.number(scale.min) };
@@ -79,7 +81,9 @@ function useScaleLine() {
         : t("The real exam scores from {min} to {max}.", range);
     }
 
-    const score = format.number(scale.score);
+    const score = scale.range
+      ? formatRange(format.number(scale.range.low), format.number(scale.range.high))
+      : format.number(scale.score);
 
     return scale.name
       ? t("About {score} on the {name} scale, from {min} to {max}.", {

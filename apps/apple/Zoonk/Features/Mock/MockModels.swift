@@ -309,8 +309,9 @@ struct MockPoints: Hashable, Decodable, Sendable {
 
   /// The exam's tests in its order; the total joins them when it has a minimum of its own.
   var tests: [Test] {
-    parts
-      + (minimum == nil
+    let showObjective = parts.isEmpty && asked > 0 && !writtenRows.isEmpty
+    return parts
+      + (minimum == nil && !showObjective
         ? []
         : [
           Test(
@@ -417,11 +418,18 @@ struct MockScoreNotes: Hashable, Decodable, Sendable {
     case rightAnswers
   }
 
+  struct Total: Hashable, Decodable, Sendable {
+    var high: Double
+    var low: Double
+    var max: Double
+  }
+
   struct Scale: Hashable, Decodable, Sendable {
     var max: Double
     var min: Double
     var name: String?
     var passScore: Double?
+    var range: WritingRange?
     var score: Double?
   }
 
@@ -429,6 +437,7 @@ struct MockScoreNotes: Hashable, Decodable, Sendable {
   var noticeScoring: String?
   var relative: Bool
   var scale: Scale?
+  var total: Total?
 }
 
 struct MockLeftOut: Hashable, Decodable, Sendable {

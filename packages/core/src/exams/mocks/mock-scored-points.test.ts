@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
@@ -39,12 +40,20 @@ function scaledStructure() {
         ],
         method: "scaled",
         scale: {
-          fromPercent: { base: 0, perPercent: 1 },
+          fromPercent: null,
           max: 100,
           min: 0,
           name: "Test score",
           passScore: null,
           step: null,
+          table: {
+            citations: [citation],
+            scores: [
+              0, 5, 10, 15, 20, 25, 30, 35, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80, 84, 88, 91,
+              94, 97, 100,
+            ],
+            year: 2027,
+          },
         },
       },
       sections: [{ day: null, kind: "objective", minutes: 24, name: "Paper", questions: 16 }],
@@ -105,7 +114,10 @@ function structure({ p2Points }: { p2Points: number }) {
 async function setup(examStructure: object = structure({ p2Points: 2 })) {
   const [user, blueprint, skills] = await Promise.all([
     userFixture(),
-    examBlueprintFixture({ structure: examStructure }),
+    examBlueprintFixture({
+      edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, year: 2027 },
+      structure: examStructure,
+    }),
     Promise.all(AREAS.map((area) => skillFixture({ name: `${area.name} ${crypto.randomUUID()}` }))),
   ]);
 
@@ -284,6 +296,6 @@ describe("a mock of a scaled exam whose notice states each question's points", (
       total: 16,
     });
 
-    expect(finished.scoreNotes).toMatchObject({ counts: "rawPoints", scale: { score: 67 } });
+    expect(finished.scoreNotes).toMatchObject({ counts: "rawPoints", scale: { score: 72 } });
   });
 });

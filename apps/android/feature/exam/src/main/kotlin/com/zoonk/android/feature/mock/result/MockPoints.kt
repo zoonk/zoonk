@@ -29,6 +29,7 @@ import com.zoonk.android.ui.format.pluralQuantity
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.MockPoints
 import com.zoonk.api.models.MockPointsUnjudgedInner
+import com.zoonk.api.models.MockScoreNotes
 import com.zoonk.api.models.PointsMinimum
 import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
@@ -53,6 +54,7 @@ internal fun testRows(points: MockPoints): List<TestRow> {
         points.parts.map {
             TestRow(it.name, it.asked, it.earned, it.max, it.met, it.minimum, it.projected, it.short, it.qualifying)
         }
+    val showObjective = parts.isEmpty() && points.asked > 0 && writtenRows(points).isNotEmpty()
     val together =
         TestRow(
             null,
@@ -64,7 +66,7 @@ internal fun testRows(points: MockPoints): List<TestRow> {
             points.projected,
             points.short,
             qualifying = false,
-        ).takeIf { points.minimum != null }
+        ).takeIf { points.minimum != null || showObjective }
     return parts + listOfNotNull(together)
 }
 
@@ -88,7 +90,10 @@ internal fun reachedEveryMinimum(points: MockPoints?): Boolean {
 
 /** Main's `MockResultPoints`: each test against its minimum, the whole exam's projection and the minimums it couldn't check. */
 @Composable
-internal fun PointsByTest(points: MockPoints) {
+internal fun PointsByTest(
+    points: MockPoints,
+    notes: MockScoreNotes,
+) {
     val rows = testRows(points)
     val written = writtenRows(points)
     if (rows.isEmpty() && written.isEmpty() && points.unjudged.isEmpty()) return
@@ -106,7 +111,7 @@ internal fun PointsByTest(points: MockPoints) {
                 }
             }
         }
-        NoteLines(listOfNotNull(projectedLine(points)) + points.unjudged.map { unjudgedLine(it) })
+        NoteLines(listOfNotNull(projectedLine(points, notes)) + points.unjudged.map { unjudgedLine(it) })
     }
 }
 
@@ -200,7 +205,15 @@ private fun WrittenPartPointsMinimum.toPointsMinimum(): PointsMinimum =
 internal fun minimumLine(minimum: PointsMinimum): String = stringResource(R.string.mock_result_minimum, minimumText(minimum))
 
 @Composable
-private fun projectedLine(points: MockPoints): String? {
+private fun projectedLine(
+    points: MockPoints,
+    notes: MockScoreNotes,
+): String? {
+    notes.total?.let {
+        val range = if (it.low == it.high) points(it.low) else scoreRange(it.low, it.high)
+        return stringResource(R.string.mock_result_projected_total, range, points(it.max))
+    }
+    if (!points.written.isNullOrEmpty()) return null
     val projected = points.projected ?: return null
     val max = points.max ?: return null
     return stringResource(R.string.mock_result_projected_total, points(projected.roundToLong().toDouble()), points(max))

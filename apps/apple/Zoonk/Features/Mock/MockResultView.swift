@@ -597,7 +597,7 @@ private struct MockScoreSections: View {
   @ViewBuilder
   private var detailSections: some View {
     if let points = result.points, points.hasTests {
-      MockPointsSection(points: points)
+      MockPointsSection(points: points, total: view.scoreNotes.total)
     }
 
     if let passMarks = view.passMarks {
@@ -714,16 +714,19 @@ private struct MockScoreSections: View {
       let max = MockLabels.number(scale.max)
 
       if let score = scale.score {
+        let shown =
+          scale.range.map { MockLabels.range(low: $0.low, high: $0.high) }
+          ?? MockLabels.number(score)
         lines.append(
           scale.name.map {
             String(
               localized:
-                "About \(MockLabels.number(score)) on the \($0) scale, from \(min) to \(max).",
+                "About \(shown) on the \($0) scale, from \(min) to \(max).",
               table: "Mock", comment: "The mock's score on the exam's named scale")
           }
             ?? String(
               localized:
-                "About \(MockLabels.number(score)) on the exam's scale, from \(min) to \(max).",
+                "About \(shown) on the exam's scale, from \(min) to \(max).",
               table: "Mock", comment: "The mock's score on the exam's scale"))
       } else {
         lines.append(

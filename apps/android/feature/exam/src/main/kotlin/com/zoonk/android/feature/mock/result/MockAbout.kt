@@ -76,7 +76,8 @@ private fun scoreLines(notes: MockScoreNotes): List<String> {
             val min = formatNumber(it.min, locale)
             val max = formatNumber(it.max, locale)
             val name = it.name
-            val shown = it.score?.let { score -> formatNumber(score, locale) }
+            val shown =
+                it.range?.let { range -> scoreRange(range.low, range.high) } ?: it.score?.let { score -> formatNumber(score, locale) }
             when {
                 shown == null && name != null -> stringResource(R.string.mock_result_scale_named, name, min, max)
                 shown == null -> stringResource(R.string.mock_result_scale, min, max)

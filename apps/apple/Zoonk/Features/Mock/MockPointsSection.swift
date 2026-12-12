@@ -4,6 +4,7 @@ import SwiftUI
 /// or not the mock reached it.
 struct MockPointsSection: View {
   let points: MockPoints
+  let total: MockScoreNotes.Total?
 
   var body: some View {
     Section {
@@ -42,7 +43,8 @@ struct MockPointsSection: View {
         Text("By test", tableName: "Mock", comment: "Each test's points in a mock's result"))
     } footer: {
       SectionFooter {
-        let lines = [points.projection].compactMap { $0 } + points.unjudged.map(\.line)
+        let lines =
+          [points.projection(total: total)].compactMap { $0 } + points.unjudged.map(\.line)
 
         if !lines.isEmpty {
           VStack(alignment: .leading, spacing: 4) {
@@ -95,12 +97,22 @@ extension PointsMinimum {
 }
 
 extension MockPoints {
-  var projection: String? {
-    guard let projected, let max else { return nil }
+  func projection(total: MockScoreNotes.Total?) -> String? {
+    let estimate: String
+    let maximum: Double
+    if let total {
+      estimate = MockLabels.range(low: total.low, high: total.high)
+      maximum = total.max
+    } else if let projected, let max, written?.isEmpty != false {
+      estimate = MockLabels.number(projected.rounded())
+      maximum = max
+    } else {
+      return nil
+    }
 
     return String(
       localized:
-        "About \(MockLabels.number(projected.rounded())) of \(MockLabels.number(max)) points on the whole exam.",
+        "About \(estimate) of \(MockLabels.number(maximum)) points on the whole exam.",
       table: "Mock", comment: "A half mock's points projected onto the whole exam")
   }
 }

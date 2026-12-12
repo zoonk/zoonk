@@ -7,7 +7,9 @@ import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
+import { useMockScreen } from "./mock-context";
 import { useMockNumber, useMockPercent } from "./mock-labels";
+import { useMockRange } from "./mock-result-breakdown";
 import { ResultSection } from "./mock-result-section";
 import {
   type MockPoints,
@@ -104,17 +106,25 @@ function TestRowItem({ row }: { row: TestRow }) {
 function ProjectedLine({ points }: { points: MockPoints }) {
   const t = useExtracted();
   const number = useMockNumber();
+  const range = useMockRange();
+  const { runner } = useMockScreen();
+  const { total } = runner.view.scoreNotes;
+  const max = total?.max ?? points.max;
 
-  if (points.projected === null || points.max === null) {
+  const objective =
+    points.projected !== null && !points.written?.length
+      ? number(Math.round(points.projected))
+      : null;
+
+  const projected = total ? range(total) : objective;
+
+  if (projected === null || max === null) {
     return null;
   }
 
   return (
     <p className="text-muted-foreground text-xs">
-      {t("About {projected} of {max} points on the whole exam.", {
-        max: number(points.max),
-        projected: number(Math.round(points.projected)),
-      })}
+      {t("About {projected} of {max} points on the whole exam.", { max: number(max), projected })}
     </p>
   );
 }

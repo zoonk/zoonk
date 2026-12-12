@@ -56229,9 +56229,26 @@
                 "description": "The score on it that passes, when the notice gives one",
                 "type": "number"
               },
+              "range": {
+                "description": "The official table's reported scores at the two ends of the estimated raw total, when different",
+                "type": "object",
+                "properties": {
+                  "high": {
+                    "type": "number"
+                  },
+                  "low": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "high",
+                  "low"
+                ],
+                "additionalProperties": false
+              },
               "score": {
                 "nullable": true,
-                "description": "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
+                "description": "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's table or linear formula, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
                 "type": "number"
               }
             },
@@ -56241,6 +56258,27 @@
               "name",
               "passScore",
               "score"
+            ],
+            "additionalProperties": false
+          },
+          "total": {
+            "description": "Estimated raw points for the whole exam when the objective and written tests add up directly",
+            "type": "object",
+            "properties": {
+              "high": {
+                "type": "number"
+              },
+              "low": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "high",
+              "low",
+              "max"
             ],
             "additionalProperties": false
           }

@@ -13,6 +13,7 @@ export type SourceDocument = {
   file: { data: Uint8Array; mediaType: string } | null;
   id: string;
   images: DocumentImage[];
+  official: boolean;
   publisher: string | null;
   text: string | null;
   title: string;
@@ -130,6 +131,7 @@ async function toSourceDocument({
     file,
     id: source.id,
     images,
+    official: source.kind === "official",
     publisher: source.publisher,
     text: source.extractedText,
     title: source.title,

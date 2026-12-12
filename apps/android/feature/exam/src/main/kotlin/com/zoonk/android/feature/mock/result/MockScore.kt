@@ -75,7 +75,7 @@ internal fun ScoreDetails(
     about: List<String>,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-        result.points?.takeIf { hasTestRows(it) }?.let { PointsByTest(it) }
+        result.points?.takeIf { hasTestRows(it) }?.let { PointsByTest(it, view.scoreNotes) }
         PassMarks(view)
         if (hasInsights(result)) Insights(result)
         if (about.isNotEmpty() || view.sizeSource.pastEdition != null) {

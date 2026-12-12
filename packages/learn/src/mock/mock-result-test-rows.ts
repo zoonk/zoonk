@@ -11,9 +11,12 @@ export function getWrittenRows(points: MockPoints): WrittenPart[] {
 
 /** The exam's tests in its order; the total joins them when it has a minimum of its own. */
 export function toTestRows(points: MockPoints): TestRow[] {
+  const showObjective =
+    points.parts.length === 0 && points.asked > 0 && getWrittenRows(points).length > 0;
+
   return [
     ...points.parts,
-    ...(points.minimum ? [{ ...points, name: null, qualifying: false }] : []),
+    ...(points.minimum || showObjective ? [{ ...points, name: null, qualifying: false }] : []),
   ];
 }
 

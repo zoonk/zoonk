@@ -211,9 +211,13 @@ enum MockLabels {
   }
 
   static func range(low: Double, high: Double) -> String {
-    String(
-      localized: "\(number(low.rounded()))–\(number(high.rounded()))", table: "Mock",
-      comment: "An estimated score range, low to high")
+    let first = number(low)
+    let last = number(high)
+    return first == last
+      ? first
+      : String(
+        localized: "\(first)–\(last)", table: "Mock",
+        comment: "An estimated score range, low to high")
   }
 }
 

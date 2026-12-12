@@ -64,8 +64,11 @@ final class WrittenStandingRenderTests: XCTestCase {
         "parts":[{\(objective),"minimum":{"unit":"points","value":130},"name":"Objective test",\
         "qualifying":false}],"written":[\(part.replacingOccurrences(of: "Written test", with: "Discursive test"))]}
         """)
+      let combined = points.written?.first?.range.map {
+        MockScoreNotes.Total(high: 182 + $0.high, low: 182 + $0.low, max: 360)
+      }
       try await write(
-        ZoonkList { MockPointsSection(points: points) },
+        ZoonkList { MockPointsSection(points: points, total: combined) },
         height: 360, to: folder.appending(path: "ios-mock-\(state.name).png"))
 
       let subject = try decode(

@@ -230,7 +230,19 @@ function toScale({
     return null;
   }
 
-  const { fromPercent } = scale;
+  const { fromPercent, table } = scale;
+  const citations = kept.get("mock.scoring.scale.table");
+
+  const verified =
+    table &&
+    citations &&
+    kept.has("edition.year") &&
+    table.scores.length >= 2 &&
+    table.scores.every(
+      (score, index, scores) =>
+        score >= scale.min && score <= scale.max && score >= (scores[index - 1] ?? scale.min),
+    );
+
   const PERCENT = 100;
 
   const landsOnScale =
@@ -241,7 +253,8 @@ function toScale({
 
   return {
     scale: {
-      fromPercent: landsOnScale ? fromPercent : null,
+      fromPercent: landsOnScale && !verified ? fromPercent : null,
+      ...(verified && { table: { citations, scores: table.scores, year: table.year } }),
       max: scale.max,
       min: scale.min,
       name: scale.name,

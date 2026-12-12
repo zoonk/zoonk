@@ -2,7 +2,7 @@ import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit"
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { namesMatch } from "../_utils/name-match";
 import { type MockResult, type MockScoring } from "../mocks/mock-contract";
-import { type MockLeftOut, type MockScoreNotes } from "../mocks/mock-view-contract";
+import { type MockLeftOut, type MockScoreNotes, type MockTotal } from "../mocks/mock-view-contract";
 import {
   type ScoreScale,
   getExamScale,
@@ -76,13 +76,9 @@ function isQualifying({ name, structure }: { name: string; structure: ExamStruct
   );
 }
 
-/**
- * The share of the whole exam's points this mock reached, written parts' estimates included, which
- * the exam's scale converts. Null when it left a part out, since a scale converts the whole exam's
- * total, not one part's, and when the notice weighs its parts in a final formula that adding
- * points up doesn't follow.
- */
-export function getScaleShare({
+type ExamTotal = MockTotal & { combined: boolean };
+
+export function getExamTotal({
   leftOut,
   result,
   structure,
@@ -92,7 +88,7 @@ export function getScaleShare({
   result: MockResult | null;
   structure: ExamStructure | null;
   wholeExam: boolean;
-}): number | null {
+}): ExamTotal | null {
   const weighted = (structure?.mock?.scoring.finalShares?.length ?? 0) > 1;
 
   if (
@@ -107,7 +103,9 @@ export function getScaleShare({
   const { points } = result;
 
   if (!points) {
-    return result.total > 0 ? result.correct / result.total : null;
+    return result.total > 0
+      ? { combined: false, high: result.correct, low: result.correct, max: result.total }
+      : null;
   }
 
   const objective = getObjectivePoints(points);
@@ -117,7 +115,7 @@ export function getScaleShare({
   );
 
   const writtenPoints = written.flatMap(({ max, range }) =>
-    max !== null && range ? [{ max, points: (range.low + range.high) / 2 }] : [],
+    max !== null && range ? [{ max, ...range }] : [],
   );
 
   if (objective === null || points.max === null || writtenPoints.length < written.length) {
@@ -125,9 +123,16 @@ export function getScaleShare({
   }
 
   const max = points.max + sumOf(writtenPoints.map((part) => part.max));
-  const total = objective + sumOf(writtenPoints.map((part) => part.points));
 
-  return max > 0 ? Math.max(0, total) / max : null;
+  return max > 0
+    ? {
+        combined:
+          written.length > 0 && !structure?.mock?.scoring.parts?.some((part) => part.qualifying),
+        high: objective + sumOf(writtenPoints.map((part) => part.high)),
+        low: objective + sumOf(writtenPoints.map((part) => part.low)),
+        max,
+      }
+    : null;
 }
 
 function getCounts({
@@ -149,12 +154,14 @@ export function getScoreNotes({
   goal,
   marked,
   scoring,
-  share,
+  total,
+  year,
   structure,
 }: ExamNames & {
   marked: boolean;
   scoring: MockScoring;
-  share: number | null;
+  total: ExamTotal | null;
+  year: number | null;
   structure: ExamStructure | null;
 }): MockScoreNotes {
   const notice = structure?.mock?.scoring;
@@ -162,6 +169,7 @@ export function getScoreNotes({
   const scale = scoring === "irt" ? null : getScoreScale({ blueprint, goal, structure });
 
   return {
+    ...(total?.combined && { total: { high: total.high, low: total.low, max: total.max } }),
     counts: getCounts({ marked, scale }),
     noticeScoring: ownWay && notice?.description && !scale ? notice.description : null,
     relative: notice?.relative === true,
@@ -170,7 +178,7 @@ export function getScoreNotes({
       min: scale.min,
       name: scale.name,
       passScore: scale.passScore,
-      score: share === null ? null : toScaleScore({ scale, share }),
+      ...toScaleScore({ scale, total, year }),
     },
   };
 }
