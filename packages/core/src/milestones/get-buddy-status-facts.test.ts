@@ -155,7 +155,7 @@ describe("Buddy request facts", () => {
   });
 
   it.each([undefined, "UTC", "invalid/zone"])(
-    "keeps learner-day override %s separate from the goal's mission day",
+    "uses the same study day for energy and missions with device zone %s",
     async (timeZone) => {
       const user = await userFixture();
       const goal = await goalFixture({ timezone: "America/Sao_Paulo", userId: user.id });
@@ -175,8 +175,8 @@ describe("Buddy request facts", () => {
 
       await expect(getBuddyStatus({ timeZone })).resolves.toMatchObject({
         buddy: {
-          energy: { studiedToday: timeZone !== undefined },
-          today: { goalId: goal.id, localDate: "2026-10-14" },
+          energy: { studiedToday: timeZone === "UTC" },
+          today: { goalId: goal.id, localDate: timeZone === "UTC" ? "2026-10-15" : "2026-10-14" },
         },
         status: "ready",
       });

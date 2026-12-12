@@ -86,7 +86,12 @@ describe("a finish that ends its set and its goal", () => {
       throw new Error("Expected the block's story");
     }
 
-    const { beats } = await withLiveAwards({ completedAt, story: kept.story, userId: user.id });
+    const { beats } = await withLiveAwards({
+      completedAt,
+      story: kept.story,
+      timeZone: "UTC",
+      userId: user.id,
+    });
 
     expect(beats).toMatchObject([
       { kind: "done" },

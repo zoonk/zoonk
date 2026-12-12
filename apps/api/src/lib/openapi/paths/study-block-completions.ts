@@ -23,7 +23,7 @@ export function studyBlockCompletionOperations(tags: string[]) {
   return {
     get: {
       operationId: "getStudyBlockStory",
-      requestParams: { path: studyBlockPathParamsSchema },
+      requestParams: { path: studyBlockPathParamsSchema, query: studySessionTimeZoneInputSchema },
       responses: {
         "200": jsonResponse(completionStorySchema, "The settled block's story"),
         ...readErrors,

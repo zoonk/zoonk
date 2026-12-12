@@ -3,6 +3,7 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
+import { getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { withLiveAwards } from "./_utils/completion-story";
@@ -67,7 +68,11 @@ async function readLegacyStory({
   });
 }
 
-export async function getStudyBlockStory(input: { blockId: string; sessionId: string }) {
+export async function getStudyBlockStory(input: {
+  blockId: string;
+  sessionId: string;
+  timeZone?: string;
+}) {
   const owned = await findOwnedStudyBlock(input);
 
   if (owned.status !== "ready") {
@@ -86,7 +91,12 @@ export async function getStudyBlockStory(input: { blockId: string; sessionId: st
   return {
     status: "ready" as const,
     story: await inLearnerScript(
-      await withLiveAwards({ completedAt: block.completedAt, story: settled, userId }),
+      await withLiveAwards({
+        completedAt: block.completedAt,
+        story: settled,
+        timeZone: await getStudyTimeZone({ goal: owned.session.goal, timeZone: input.timeZone }),
+        userId,
+      }),
       { language: getGoalContentLanguage(owned.session.goal), userId },
     ),
   };

@@ -133,7 +133,7 @@ export async function recordSpokenPracticeAnswer({
       timeZone: answer.timeZone,
       userId,
     },
-    claim: heldTakeId
+    claimHeld: heldTakeId
       ? async (transaction) =>
           (await claimHeldTake(transaction, heldTakeId, { keepForSettlement, userId }))
             ? null
@@ -141,7 +141,7 @@ export async function recordSpokenPracticeAnswer({
       : undefined,
     mistakeId: mistake.id,
     platform,
-    run: answer.practiceBlockId ? { blockId: answer.practiceBlockId } : undefined,
+    run: { blockId: answer.practiceBlockId ?? undefined, goalId: answer.run?.goalId },
     withAnswer: async (transaction, attempt) => {
       if (attempt.evidence !== "replay") {
         return;

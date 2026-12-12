@@ -9,6 +9,7 @@ import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
+import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { type SpokenAudio } from "../../library/language/_utils/hear-spoken-sentence";
 import { type SpokenWordResult } from "../../library/language/spoken-answer-match";
 
@@ -66,6 +67,7 @@ export type HeldTake = {
    * the takes held before it arrived.
    */
   saidAt: Date;
+  startsPractice?: { goalId?: string; timeZone: string };
   surface: SpokenTakeSurface;
   targetText: string;
   transcript: string;
@@ -98,7 +100,13 @@ export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held"
       return "unavailable" as const;
     }
 
-    return insertHeldTake(tx, take);
+    const inserted = await insertHeldTake(tx, take);
+
+    if (inserted && take.startsPractice) {
+      await adoptStudyZone(tx, { ...take.startsPractice, now: take.saidAt, userId: take.userId });
+    }
+
+    return inserted;
   });
 
   if (typeof count === "string") {
@@ -106,7 +114,7 @@ export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held"
   }
 
   if (count > 0) {
-    if (take.surface === "lesson") {
+    if (take.surface === "lesson" || take.startsPractice) {
       revalidateCacheTags([getUserProgressCacheTag(take.userId)]);
     }
 

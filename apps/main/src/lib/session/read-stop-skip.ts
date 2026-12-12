@@ -1,4 +1,5 @@
 import "server-only";
+import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
@@ -9,7 +10,7 @@ export type ShownStop = { goalId: string; setId: string; stop: GoalStop };
 
 async function readStop(matches: (stop: GoalStop) => boolean): Promise<ShownStop | null> {
   const goalId = await getActiveGoalId();
-  const result = goalId ? await getGoalNext({ goalId }) : null;
+  const result = goalId ? await getGoalNext({ goalId, timeZone: await getStudyTimeZone() }) : null;
 
   if (!goalId || result?.status !== "ready" || result.next.status !== "set") {
     return null;

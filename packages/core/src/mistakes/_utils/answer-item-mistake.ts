@@ -16,6 +16,7 @@ import { recordPracticeAnswerFeedback } from "./practice-feedback";
 const typedVerdictSchema = z.object({ feedback: z.string().nullable(), isCorrect: z.boolean() });
 
 export async function answerItemMistake({
+  goalId,
   input,
   mistake,
   replay,
@@ -25,6 +26,7 @@ export async function answerItemMistake({
   kind,
   timeZone,
 }: {
+  goalId?: string;
   input: Extract<MistakePracticeAnswerInput, { itemId: string }>;
   mistake: Mistake;
   replay: Extract<MistakeReplay, { kind: "item" }>;
@@ -125,7 +127,7 @@ export async function answerItemMistake({
     feedback,
     input,
     mistakeId: mistake.id,
-    run: input.run,
+    run: input.run && { ...input.run, goalId },
     saved,
   });
 }

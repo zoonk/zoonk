@@ -7,9 +7,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
-import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
+import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor } from "../_test-utils/staff-approval";
-import { moveGoalTimeZoneInTransaction } from "../learner/_utils/move-goal-time-zone";
 import { buildExamIdentityKey } from "./exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "./exams/save-exam-blueprint";
 import { setSkillsPrerequisites } from "./skills/create-skill";
@@ -19,7 +18,6 @@ const WRITERS = [
   { inputVersion: 0, sourceVersion: 1, writer: "prerequisites" },
   { inputVersion: 0, sourceVersion: 1, writer: "blueprint" },
   { inputVersion: 1, sourceVersion: 1, writer: "merge" },
-  { inputVersion: 1, sourceVersion: 0, writer: "zone" },
 ] as const;
 
 type Writer = (typeof WRITERS)[number]["writer"];
@@ -35,34 +33,6 @@ async function dependentPlan({
 }
 
 async function fixture(writer: Writer) {
-  if (writer === "zone") {
-    const first = await dependentPlan({});
-    const second = await dependentPlan({ userId: first.user.id });
-
-    await prisma.goal.update({
-      data: { timezone: "America/Sao_Paulo" },
-      where: { id: first.goal.id },
-    });
-
-    mockSession(first.user.id);
-
-    return {
-      lock: (tx: TransactionClient) =>
-        tx.$queryRaw`SELECT id FROM goals WHERE id = ${first.goal.id}::uuid FOR UPDATE`,
-      plans: [first.plan, second.plan],
-      read: () => prisma.goal.findUniqueOrThrow({ where: { id: first.goal.id } }),
-      write: () =>
-        prisma.$transaction((tx) =>
-          moveGoalTimeZoneInTransaction(tx, {
-            fromZone: "America/Sao_Paulo",
-            goalId: first.goal.id,
-            toZone: "America/Argentina/Buenos_Aires",
-            userId: first.user.id,
-          }),
-        ),
-    };
-  }
-
   if (writer === "blueprint") {
     const source = await sourceFixture();
 

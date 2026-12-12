@@ -1,9 +1,9 @@
 "use server";
 
+import { readLearnerSummary } from "@/lib/learner/read-learner-summary";
 import { logRefusedInput } from "@/lib/refused-input";
 import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
-import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { changeOwnLevel } from "@zoonk/core/plans/change-own-level";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
@@ -54,7 +54,7 @@ export async function applyGoalCountryAction(
   goalId: string,
   targetRegion: unknown,
 ): Promise<LearnerSummary | null> {
-  return (await saveGoalUpdate(goalId, { targetRegion })) ? getLearnerSummary() : null;
+  return (await saveGoalUpdate(goalId, { targetRegion })) ? readLearnerSummary() : null;
 }
 
 /** Null goes back to the goal language's own country. */
@@ -69,7 +69,7 @@ export async function applyGoalContentCountryAction(
   goalId: string,
   contentCountry: unknown,
 ): Promise<LearnerSummary | null> {
-  return (await saveGoalUpdate(goalId, { contentCountry })) ? getLearnerSummary() : null;
+  return (await saveGoalUpdate(goalId, { contentCountry })) ? readLearnerSummary() : null;
 }
 
 export async function setGoalAudienceAction(goalId: string, audience: unknown): Promise<boolean> {

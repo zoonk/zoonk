@@ -1,5 +1,5 @@
 import "server-only";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { endMock } from "./_utils/end-mock";
 import { findOwnedMock } from "./_utils/owned-mock";
 import { type MockTimeZoneInput } from "./mock-contract";
@@ -35,7 +35,7 @@ export async function finishMock({
   const status = await endMock({
     mock,
     owned,
-    timeZone: getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone }),
+    timeZone: await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone }),
   });
 
   return { status };

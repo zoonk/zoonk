@@ -88,6 +88,7 @@ export async function settleMissions({
   blockId,
   revalidation = "now",
   sessionId,
+  timeZone,
   trackAnalytics = true,
   userId,
   source,
@@ -100,6 +101,7 @@ export async function settleMissions({
   revalidation?: "now" | "skip";
   /** The goal's record of the day the activity was finished on. */
   sessionId: string;
+  timeZone?: string;
   trackAnalytics?: boolean;
   userId: string;
   source?: MissionCompletionSource;
@@ -113,7 +115,10 @@ export async function settleMissions({
         where: { id: sessionId, userId },
       });
 
-      const missions = await getDayMissions({ client: tx, session });
+      const goal =
+        timeZone && session.goal ? { ...session.goal, timezone: timeZone } : session.goal;
+
+      const missions = await getDayMissions({ client: tx, session: { ...session, goal } });
 
       const kept = await readBlockMissionResult(tx, { blockId, userId });
 

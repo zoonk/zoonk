@@ -2,7 +2,7 @@ import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getAllowanceCacheTag } from "../../cache/tags";
+import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import {
   type EntitlementViewer,
   getEntitlementViewer,
@@ -10,6 +10,7 @@ import {
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type UsageDecision } from "../../entitlements/contract";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
+import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { startLearningEvent } from "../../stats/record-learning-event";
 import { startLessonClock } from "./lesson-clock";
@@ -29,7 +30,7 @@ type RunSource = {
   lesson: { homeChapterId: string | null; id: string; planItems: unknown[]; title: string };
   now: Date;
   studySessionId: string | null;
-  timeZone: string;
+  timeZone?: string;
   userId: string;
 };
 
@@ -182,7 +183,7 @@ async function openRun({
       kind: "lesson",
       lessonKind: LIBRARY_LESSON_KIND,
       startedAt: now,
-      timeZone,
+      timeZone: await adoptStudyZone(tx, { goalId, now, timeZone, userId }),
       titleSnapshot: lesson.title,
       userId,
     });
@@ -209,8 +210,8 @@ export async function openLessonRun(source: RunSource): Promise<OpenedRun | Refu
     claim: viewer && { lessonId: source.lesson.id, viewer },
   });
 
-  if (viewer && !("refused" in opened)) {
-    revalidateCacheTags([getAllowanceCacheTag(source.userId)]);
+  if (!("refused" in opened)) {
+    revalidateCacheTags([getAllowanceCacheTag(source.userId), getGoalsCacheTag(source.userId)]);
   }
 
   return opened;

@@ -20,6 +20,7 @@ import { fixMistakesAnsweredRight } from "../mistakes/fix-mistakes";
 import { type RecordedMistakeSnapshot as MistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { recordMistake } from "../mistakes/record-mistake";
 import { createLearnerAttempt, writeAttemptAttribution } from "./_utils/create-learner-attempt";
+import { adoptStudyZone } from "./_utils/goal-time-zone";
 import { type LessonAnswerRun, getAttemptEvidence } from "./_utils/lesson-answer-evidence";
 import { markLearnerChanged } from "./_utils/mark-learner-changed";
 import { loadSkillHistory } from "./_utils/skill-answer-history";
@@ -53,6 +54,8 @@ export type LearnerAnswer = {
   purpose: LearnerAnswerPurpose;
   skillId?: string | null;
   stepId?: string | null;
+  /** When the answer itself starts practice, its goal or the active one for unscoped practice. */
+  startsPractice?: { goalId?: string };
   studySessionId?: string | null;
   targetLanguage?: string | null;
   timeZone: string;
@@ -216,13 +219,25 @@ async function updateAnswerMemory(context: AnswerContext) {
 
 /** Internal: callers must authorize the learner and grade the answer before supplying input.userId. */
 export async function persistLearnerAnswer({
-  input,
+  input: answer,
   transaction,
 }: {
   input: LearnerAnswer;
   transaction: TransactionClient;
 }) {
-  const answeredAt = input.answeredAt ?? new Date();
+  const answeredAt = answer.answeredAt ?? new Date();
+
+  const input = answer.startsPractice
+    ? {
+        ...answer,
+        timeZone: await adoptStudyZone(transaction, {
+          goalId: answer.startsPractice.goalId,
+          now: answeredAt,
+          timeZone: answer.timeZone,
+          userId: answer.userId,
+        }),
+      }
+    : answer;
 
   const practiceCredit = input.practicedMistakeId
     ? await hasPracticeCredit({

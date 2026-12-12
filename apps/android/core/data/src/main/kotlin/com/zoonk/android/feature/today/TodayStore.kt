@@ -40,6 +40,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** What `GET /today` says, its "no" answers included. */
@@ -202,13 +203,17 @@ class TodayStore(
         // A new day brings its missions and its Review without a write.
         scope.launch {
             today.state
-                .map { (it.value as? TodayRead.Day)?.week?.today }
-                .distinctUntilChanged()
-                .collectLatest { date ->
-                    date ?: return@collectLatest
-                    val left = date.plus(1, DateTimeUnit.DAY).atStartOfDayIn(TimeZone.of(timeZone())).toEpochMilliseconds() - now()
-                    if (left <= 0) return@collectLatest
-                    delay(left.milliseconds)
+                .map { state ->
+                    val day = state.value as? TodayRead.Day ?: return@map null
+                    day.today.dayEndsAt
+                        ?: day.week.today
+                            .plus(1, DateTimeUnit.DAY)
+                            .atStartOfDayIn(TimeZone.of(timeZone()))
+                            .toEpochMilliseconds()
+                }.distinctUntilChanged()
+                .collectLatest { midnight ->
+                    midnight ?: return@collectLatest
+                    delay((midnight - now()).milliseconds + 1.seconds)
                     today.invalidate()
                 }
         }
