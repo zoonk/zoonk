@@ -98,7 +98,9 @@ struct DrillIdeaActions: View {
       PracticeMainButton(
         title: LocalizedStringResource(
           "Start the questions", table: "Practice"),
-        action: start)
+        action: start
+      )
+      .practiceFocus(.start)
 
       if let askButton = hooks.askButton {
         askButton(.lesson(lesson))

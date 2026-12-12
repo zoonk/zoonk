@@ -441,6 +441,7 @@ struct LessonAnswerField: View {
     field
       .submitLabel(.done)
       .focused(isFocused)
+      .modifier(PracticeFieldFocus())
       .disabled(isLocked)
       .typeStyle(isNumber ? .reading.monospacedDigit() : .reading)
       .fieldBorder(isFocused: isFocused.wrappedValue, minHeight: isNumber ? 48 : 40)

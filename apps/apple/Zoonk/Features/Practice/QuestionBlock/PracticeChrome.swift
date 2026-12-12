@@ -339,6 +339,7 @@ extension View {
 /// A task's main action, which Return presses: its label alone, as main's `TaskMainButton`. While
 /// busy it ignores `isDisabled`: the button that sent the request keeps its look and its focus.
 struct PracticeMainButton: View {
+  @Environment(\.practiceFocus) private var focus
   let title: LocalizedStringResource
   var isBusy = false
   var isDisabled = false
@@ -350,7 +351,7 @@ struct PracticeMainButton: View {
     }
     .buttonStyle(.mainAction)
     .disabled(isDisabled && !isBusy)
-    .keyboardShortcut(.defaultAction)
+    .keyboardShortcut(focus?.keyboard.wrappedValue == .retry ? nil : .defaultAction)
     .practiceMainAction()
   }
 }
@@ -378,23 +379,53 @@ extension EnvironmentValues {
 enum PracticeFocus: Hashable {
   case answer
   case check
+  case finish
   case next
   case notSure
+  case retry
+  case start
 }
 
-/// `move(to:)` sets both kinds of focus: a button takes keyboard focus only under Full Keyboard
-/// Access, and VoiceOver focus only while VoiceOver runs, so it never moves a touch learner's.
 struct PracticeFocusState {
   let keyboard: FocusState<PracticeFocus?>.Binding
   let voiceOver: AccessibilityFocusState<PracticeFocus?>.Binding
+}
 
-  func has(_ control: PracticeFocus) -> Bool {
-    keyboard.wrappedValue == control || voiceOver.wrappedValue == control
+private struct PracticeFocusFlow: ViewModifier {
+  let destination: PracticeFocus?
+  let itemID: String?
+  let prompt: String?
+  @Environment(\.isCoveredByTask) private var isCovered
+  @FocusState private var keyboard: PracticeFocus?
+  @AccessibilityFocusState private var voiceOver: PracticeFocus?
+
+  private struct Target: Equatable {
+    let control: PracticeFocus?
+    let itemID: String?
   }
 
-  func move(to control: PracticeFocus) {
-    keyboard.wrappedValue = control
-    voiceOver.wrappedValue = control
+  func body(content: Content) -> some View {
+    content
+      .environment(\.practiceFocus, PracticeFocusState(keyboard: $keyboard, voiceOver: $voiceOver))
+      .onChange(of: Target(control: destination, itemID: itemID), initial: true) {
+        old, new in
+        guard let destination = new.control, !isCovered else { return }
+        if old == new && destination == .start { return }
+        let previous = old.control
+
+        // A slow save can finish while the learner is elsewhere, such as the question menu.
+        if (previous == .check || previous == .notSure)
+          && (destination == .retry || destination == .next)
+        {
+          guard keyboard == previous || voiceOver == previous else { return }
+        }
+
+        keyboard = destination
+        voiceOver = destination
+        if destination == .answer, let prompt, !prompt.isEmpty {
+          announcePolitely(LessonRichText.spoken(prompt))
+        }
+      }
   }
 }
 
@@ -403,6 +434,15 @@ extension EnvironmentValues {
 }
 
 extension View {
+  func practiceFlow(
+    _ destination: PracticeFocus?, question: PracticeQuestion? = nil, lessonPrompt: String? = nil
+  ) -> some View {
+    modifier(
+      PracticeFocusFlow(
+        destination: destination, itemID: question?.itemId,
+        prompt: question?.question ?? lessonPrompt))
+  }
+
   func practiceFocus(_ control: PracticeFocus?) -> some View {
     modifier(PracticeFocusTag(control: control))
   }
@@ -473,6 +513,8 @@ struct PracticeSaveError: View {
   let onReport: () -> Void
   let retry: () -> Void
 
+  @Environment(\.practiceFocus) private var focus
+
   var body: some View {
     SaveFailureNotice(
       failures: failures, firstMessage: SaveFailureNotice<Text>.answersKept, onReport: onReport
@@ -481,9 +523,12 @@ struct PracticeSaveError: View {
         AttributedString(localized: message),
         action: String(
           localized: "Try again", table: "Practice",
-          comment: "Sends an answer that didn't save again."), perform: retry
+          comment: "Sends an answer that didn't save again."),
+        asButton: true, perform: retry
       )
       .foregroundStyle(.destructiveText)
+      .practiceFocus(.retry)
+      .keyboardShortcut(focus?.keyboard.wrappedValue == .retry ? .defaultAction : nil)
       .announcesAlert(String(AttributedString(localized: message).characters))
     }
     .typeStyle(.body)

@@ -315,7 +315,10 @@ final class TestOutVisit {
 
   var failures: Int { max(saveFailures, finishFailures) }
 
-  var isPending: Bool { isFinishing || (finishesWhenSaved && isSaving) }
+  var isPending: Bool {
+    if failures > 0 { return isSaving || isFinishing }
+    return finishesWhenSaved || isFinishing
+  }
 
   /// A sitting still waiting for its questions, kept for its title and its Start.
   private var shown: TestOutSitting?

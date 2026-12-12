@@ -157,7 +157,8 @@ struct TodayGoalView: View {
   /// as main's `TodayStatusRows` does.
   private func status(leadsNotice: Bool) -> some View {
     TodayStatusSection(
-      view: view, disclosures: $disclosures, busy: busy, failed: failed, openMission: openMission
+      view: view, disclosures: $disclosures, busy: busy, failed: failed,
+      uploadDismissed: uploadDismissal.outcome == true, openMission: openMission
     ) {
       if leadsNotice, noticeIsRow, let rebuild = view.rebuild {
         TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)

@@ -183,23 +183,28 @@ struct CheckpointScreen: View {
           retry: { Task { await retry() } })
       }
 
-      // Once an answer is checked the main action is Continue: the fight's beat never holds the
-      // learner.
-      if question == nil || feedback != nil {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Continue", table: "Practice"),
-          isBusy: state.isPending
-        ) { Task { await next() } }
-      } else {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Check", table: "Practice"),
-          isBusy: state.isPending, isDisabled: question?.answerToSubmit(draft) == nil
-        ) { Task { await confirm() } }
+      let advances = question == nil || feedback != nil
+      PracticeMainButton(
+        title: advances
+          ? LocalizedStringResource("Continue", table: "Practice")
+          : LocalizedStringResource("Check", table: "Practice"),
+        isBusy: state.isPending,
+        isDisabled: !advances && question?.answerToSubmit(draft) == nil
+      ) {
+        Task {
+          if advances { await next() } else { await confirm() }
+        }
       }
+      .practiceFocus(advances ? .next : .check)
     }
+    .practiceFlow(destination(state), question: question)
     .announcesStatus(verdict(state))
+  }
+
+  private func destination(_ state: CheckpointDuelState) -> PracticeFocus {
+    if state.failure != nil { return .retry }
+    if state.feedback != nil || state.currentQuestion == nil { return .next }
+    return state.isPending ? .check : .answer
   }
 
   private func band(_ feedback: CheckpointDuelState.Feedback, state: CheckpointDuelState)
