@@ -195,7 +195,8 @@ private struct NumericAnswerField: View {
         prompt: example.fieldPrompt()
       ) { example }
       .accessibilityLabel(Text(verbatim: LessonRichText.spoken(question)))
-      .keyboardType(.decimalPad)
+      // The decimal pad has no minus, and a change or a rate can be negative.
+      .keyboardType(.numbersAndPunctuation)
       .focused($isFocused)
       .disabled(isLocked)
       .accessibilityHint(Text(verbatim: unit ?? ""))

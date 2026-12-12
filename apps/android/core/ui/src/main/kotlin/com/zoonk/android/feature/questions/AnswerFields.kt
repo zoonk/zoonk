@@ -172,7 +172,7 @@ private fun NumericBox(
         keyboardOptions =
             KeyboardOptions(
                 // A phone's number pad has no slash, so a fraction box opens the full keyboard.
-                keyboardType = if (entry?.kind == NumericEntry.Kind.Fraction) KeyboardType.Text else KeyboardType.Decimal,
+                keyboardType = if (entry?.kind == NumericEntry.Kind.Fraction) KeyboardType.Text else KeyboardType.DecimalSigned,
                 imeAction = ImeAction.Done,
                 autoCorrectEnabled = false,
             ),

@@ -252,6 +252,7 @@
     "./questions/item-text": "./src/questions/item-text.tsx",
     "./questions/numeric-answer-field": "./src/questions/numeric-answer-field.tsx",
     "./questions/question-tutor": "./src/questions/question-tutor.ts",
+    "./questions/sign-key": "./src/questions/sign-key.tsx",
     "./questions/test-out-preparing": "./src/questions/test-out-preparing.tsx",
     "./questions/test-out-run": "./src/questions/test-out-run.tsx",
     "./reminders/reminder-offer": "./src/reminders/reminder-offer.tsx",

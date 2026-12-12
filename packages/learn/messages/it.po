@@ -11669,6 +11669,11 @@ msgctxt "vT9wr2"
 msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, one {Scegli # opzione.} other {Scegli # opzioni.}}"
 
+#: src/questions/sign-key.tsx
+msgctxt "Sac50Q"
+msgid "Negative number"
+msgstr "Numero negativo"
+
 #. Over a test's first question: getting every answer right takes this many lessons off the learner's plan.
 #: src/questions/test-out-aside.tsx
 msgctxt "LscJpM"
