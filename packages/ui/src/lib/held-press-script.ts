@@ -339,8 +339,10 @@ function holdPressesBeforeReady({
   const step = () => {
     page.frame = false;
     const frame = { delivered: false };
-    const left = presses.filter((press) => !advance(press, frame));
-    presses.splice(0, presses.length, ...left);
+    // A press replayed this frame can hold a send of its own, which waits for the next one.
+    const count = presses.length;
+    const left = presses.slice(0, count).filter((press) => !advance(press, frame));
+    presses.splice(0, count, ...left);
     tick();
   };
 

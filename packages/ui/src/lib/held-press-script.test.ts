@@ -383,6 +383,29 @@ describe("the keeper of presses made before React owns a control", () => {
     expect(submitted).toHaveLength(2);
   });
 
+  it("sends a form pressed before a later pick in it once, after that pick lands", () => {
+    const { commit, find, frame, press, reached, submitted } = openPage(
+      '<form id="buddy"><div role="radiogroup"><span role="radio" aria-checked="true" id="zu">Zu</span><span role="radio" aria-checked="false" id="noodle">Noodle</span><span role="radio" aria-checked="false" id="otto">Otto</span></div></form><button form="buddy">Continue</button>',
+    );
+
+    const continueButton = find("button");
+
+    press(find("#noodle"));
+    press(continueButton);
+    press(find("#otto"));
+    commit();
+    own(find("form"), find("#zu"), find("#noodle"), find("#otto"), continueButton);
+    frame(6);
+
+    expect(reached.map((event) => (event.target as Element).id)).toStrictEqual(["", "", "otto"]);
+    expect(submitted).toHaveLength(1);
+    expect(submitted[0]?.submitter).toBe(continueButton);
+
+    press(continueButton);
+
+    expect(submitted).toHaveLength(2);
+  });
+
   it("lets the browser send a form that opens a page, once, its button held until a restore shows the page again", () => {
     const { find, leave, page, press } = openPage(
       '<form action="/learn/lesson" data-opens-page method="get"><button name="answer" value="cloud">A cloud</button><button name="answer" value="planet">A planet</button></form>',
