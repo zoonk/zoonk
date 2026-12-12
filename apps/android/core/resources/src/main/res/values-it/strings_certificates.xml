@@ -42,7 +42,7 @@
   "certificates_level_complete": "80f7daf06072cdc2193ca9ae6e0916233e5f98d626bf86b75dad413070b3f6bc",
   "certificates_level_on_zoonk": "ffeba60c7005d9ab8b5f11f7dea2514e8ad7a1b569a2a1ac749674069ef81d43",
   "certificates_link_copied": "ddffe08ed1387569ff1f1801bdf9538d04030a2a28bc59a9088999758cf2e3df",
-  "certificates_link_note": "fda451b561be2d6b3cc2300b916a82fa292bcf8031ea8ccaa76a49957abb4117",
+  "certificates_link_note": "6875409cb42f65fcee212254ead94c770894ccc50377a8d1bf0202f155254836",
   "certificates_linkedin_credential_id": "b5bd72e9a8c28aeb5c6716f6045c0bcd41fa5ba256813bb4e1923a7eaccc72d4",
   "certificates_linkedin_credential_url": "9cbc91a5c6d1f35dc75ef85add991af484b74b577df147b0c7d7f27b719f58ea",
   "certificates_linkedin_description": "e1bc3341803c15fad21092dacd1e222a69c433aab57cd8f1ced9352d9cef5eb8",
@@ -71,6 +71,7 @@
   "certificates_print": "7dae28efb0dd0e26536b48c964ed4812296ebe318e87d324bee253391ecc1453",
   "certificates_recipient_name": "d8933dd791e3e96483706acda8702e550dc8c55f4053e2ecb1955a9d62a70d57",
   "certificates_save": "3b27efe3192bdff629bb4ea475f76fd36ab2f1bb44ee9d79d8d0dea2c74c4d12",
+  "certificates_see_full": "bfe0c9342c2532f760f743a90743e68750018ef117fe00506d706ccea596039b",
   "certificates_share": "8d03eed67fdfd4efea6aca1007b7db4c13621f640b397192a7917f82e1c0e3a9",
   "certificates_title": "6c935afdf420ecbd03812af2d8a3a543d7b8b817771ad62566f5134f9682fb82",
   "certificates_topics_covered": "784637aff5a3ff40b366e8c5b1747245c30815dc22f0d26dade7d6f0e3447eff",
@@ -97,6 +98,7 @@
     <string name="certificates_gate_title">Per i certificati serve un abbonamento</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Visualizza il certificato</string>
+    <string name="certificates_see_full">Vedi il certificato intero</string>
     <string name="certificates_view_several">Visualizza i certificati</string>
     <!-- On a finished plan's card: issues the course's certificate, which wasn't issued yet. -->
     <string name="certificates_get">Ottieni il tuo certificato</string>
@@ -125,7 +127,7 @@
     <!-- Saves the certificate's picture to the phone's Pictures. -->
     <string name="certificates_download">Scarica</string>
     <string name="certificates_link_copied">Link copiato</string>
-    <string name="certificates_link_note">Chiunque abbia il link può vedere questo certificato. La sua pagina non compare nei risultati di ricerca.</string>
+    <string name="certificates_link_note">Chiunque abbia il link può vedere questo certificato.</string>
     <!-- A short message after the certificate's picture was saved to the phone's Pictures. -->
     <string name="certificates_downloaded">Salvato in Immagini</string>
     <string name="certificates_picture_failed">Il certificato non è stato caricato. Riprova.</string>

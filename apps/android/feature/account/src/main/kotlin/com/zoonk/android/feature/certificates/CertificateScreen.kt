@@ -2,6 +2,7 @@ package com.zoonk.android.feature.certificates
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -41,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
@@ -51,6 +54,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DetailRow
@@ -183,12 +187,20 @@ private fun Certificate(
         DetailColumn(pageScroll) {
             CertificateIntro(certificate)
             OwnerActions(certificate, actions, name, Modifier.padding(top = 24.dp)) { linkedIn = true }
-            CertificatePicture(
-                certificate.pictureUrl,
-                app.images,
-                certificate.pictureLabel(),
-                Modifier.padding(top = 32.dp).fillMaxWidth(),
-            )
+            certificate.imageUrls?.let { pictures ->
+                val context = LocalContext.current
+                val open = { openWebPage(context, pictures.print.toString()) }
+                val label = stringResource(R.string.certificates_see_full)
+                CertificatePicture(
+                    certificate.pictureUrl,
+                    app.images,
+                    certificate.pictureLabel(),
+                    Modifier.padding(top = 32.dp).fillMaxWidth().clickable(onClickLabel = label, onClick = open),
+                )
+                TextButton(onClick = open, trailingIcon = { ButtonIcon(R.drawable.ic_north_east) }, edge = ButtonEdge.Start) {
+                    Text(label)
+                }
+            }
             if (!detailsBeside) details(Modifier.padding(top = 28.dp))
         }
     }

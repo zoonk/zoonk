@@ -111,9 +111,7 @@ function SheetFacts({ px, view }: { px: Scale; view: CertificateView }) {
   const { footer } = SHEET;
 
   return (
-    <div
-      style={{ display: "flex", flexBasis: 0, flexDirection: "column", flexGrow: 1, minWidth: 0 }}
-    >
+    <div style={{ display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", gap: px(footer.factGap) }}>
         {view.facts.map((fact) => (
           <div
@@ -146,7 +144,6 @@ function SheetFacts({ px, view }: { px: Scale; view: CertificateView }) {
           fontSize: px(footer.finePrintSize),
           lineHeight: footer.finePrintLineHeight,
           marginTop: px(footer.finePrintGap),
-          maxWidth: px(footer.finePrintWidth),
         }}
       >
         {view.finePrint}
@@ -169,34 +166,37 @@ function SheetFooter({ px, view }: { px: Scale; view: CertificateView }) {
         paddingTop: px(footer.ruleGap),
       }}
     >
-      <SheetFacts px={px} view={view} />
-
       <div
-        style={{
-          alignItems: "flex-end",
-          display: "flex",
-          flexDirection: "column",
-          gap: px(footer.verifyGap),
-          paddingBottom: px(footer.verifyBottom),
-        }}
+        style={{ display: "flex", flexBasis: 0, flexDirection: "column", flexGrow: 1, minWidth: 0 }}
       >
-        <span
-          style={{ color: PAPER_COLORS.muted, fontSize: px(footer.labelSize), fontWeight: 500 }}
-        >
-          {view.verifyLabel}
-        </span>
-        <span
+        <SheetFacts px={px} view={view} />
+
+        <div
           style={{
-            fontFamily: "Geist Mono",
-            fontSize: px(footer.verifySize),
-            letterSpacing: 0,
-            whiteSpace: "nowrap",
+            alignItems: "center",
+            display: "flex",
+            gap: px(footer.verifyGap),
+            justifyContent: "flex-end",
+            marginTop: px(footer.verifyAbove),
           }}
         >
-          {view.displayUrl}
-        </span>
+          <span
+            style={{ color: PAPER_COLORS.muted, fontSize: px(footer.labelSize), fontWeight: 500 }}
+          >
+            {view.verifyLabel}
+          </span>
+          <span
+            style={{
+              fontFamily: "Geist Mono",
+              fontSize: px(footer.verifySize),
+              letterSpacing: 0,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {view.displayUrl}
+          </span>
+        </div>
       </div>
-
       <QrCode size={px(footer.qr)} url={view.qrUrl} />
     </div>
   );
