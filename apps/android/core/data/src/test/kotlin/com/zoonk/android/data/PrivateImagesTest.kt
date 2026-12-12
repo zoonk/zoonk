@@ -99,6 +99,11 @@ class PrivateImagesTest {
             assertEquals(2, cached(forBia.memoryCacheKey)?.width)
             assertEquals(setOf("Bearer token-a", "Bearer token-b"), coverTokens.toSet())
 
+            val full = api.url("/v1/files/full.png").toString()
+            assertEquals(1, cached(images.request(context, full, ana, url).placeholderMemoryCacheKey)?.width)
+            assertEquals(2, cached(images.request(context, full, bia, url).placeholderMemoryCacheKey)?.width)
+            assertNull(images.request(context, full, null, url).placeholderMemoryCacheKey)
+
             images.forget(ana)
             assertNull(cached(lateForAna.memoryCacheKey))
             assertEquals(2, cached(forBia.memoryCacheKey)?.width)

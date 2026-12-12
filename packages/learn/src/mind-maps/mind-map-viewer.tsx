@@ -22,6 +22,7 @@ import { fitSide } from "./_utils/pan-zoom";
 import { MindMapDescription, useMindMapAlt } from "./mind-map-description";
 import { MindMapOutline } from "./mind-map-outline";
 import { type MindMapSave, MindMapSaveButton } from "./mind-map-save-button";
+import { MindMapBitmap } from "./mind-map-thumbnail";
 import { usePanZoom } from "./use-pan-zoom";
 
 /**
@@ -34,7 +35,7 @@ export function MindMapPictureButton({
   priority = false,
   title,
 }: {
-  image: Pick<MindMapImage, "height" | "url" | "width">;
+  image: MindMapImage;
   onOpen: () => void;
   /** The page's first picture, fetched before the rest. */
   priority?: boolean;
@@ -45,19 +46,15 @@ export function MindMapPictureButton({
   return (
     <button
       aria-label={t("Open {title}", { title })}
-      className="group/picture focus-visible:ring-ring/50 bg-card outline-border relative block aspect-square w-full overflow-hidden rounded-xl outline -outline-offset-1 focus-visible:ring-[3px]"
+      className="group/picture focus-visible:ring-ring/50 bg-muted outline-border relative block aspect-square w-full overflow-hidden rounded-xl outline -outline-offset-1 focus-visible:ring-[3px]"
       onClick={onOpen}
       type="button"
     >
-      {/* oxlint-disable-next-line next/no-img-element -- @zoonk/learn doesn't depend on next/image; maps are stored, optimized webp files. */}
-      <img
+      <MindMapBitmap
         alt=""
         className="size-full object-cover"
-        decoding="async"
         fetchPriority={priority ? "high" : undefined}
-        height={image.height}
-        src={toMindMapSrc(image.url)}
-        width={image.width}
+        image={image}
       />
       <span
         aria-hidden="true"
@@ -138,22 +135,18 @@ function ZoomFrame({
         {...frameProps}
       >
         {side > 0 && (
-          // oxlint-disable-next-line next/no-img-element -- @zoonk/learn doesn't depend on next/image; maps are stored, optimized webp files.
-          <img
+          <MindMapBitmap
             alt={alt}
             aria-describedby={descriptionId}
             className="absolute top-1/2 left-1/2 max-w-none rounded-sm"
-            decoding="async"
             draggable={false}
-            height={image.height}
-            src={toMindMapSrc(image.url)}
+            image={image}
             // Sized rather than scaled, so the browser draws small print sharp at every zoom.
             style={{
               height: side * view.scale,
               transform: `translate(-50%, -50%) translate(${view.x}px, ${view.y}px)`,
               width: side * view.scale,
             }}
-            width={image.width}
           />
         )}
       </div>
@@ -223,7 +216,7 @@ export function MindMapViewer({
   const alt = useMindMapAlt({ outline, title });
   const barButton = buttonVariants({ edge: "end", size: "icon-bar", variant: "ghost" });
   const [asText, setAsText] = useState(false);
-  const zoom = usePanZoom({ active: open && image !== null && !asText });
+  const zoom = usePanZoom();
 
   return (
     <ZoomDialog
@@ -237,7 +230,10 @@ export function MindMapViewer({
       }}
       open={open}
     >
-      <ZoomDialogPopup data-slot="mind-map-viewer">
+      <ZoomDialogPopup
+        data-slot="mind-map-viewer"
+        onKeyDown={image && !asText ? zoom.onKeyDown : undefined}
+      >
         <ZoomDialogHeader>
           <ZoomDialogTitle>{title}</ZoomDialogTitle>
 

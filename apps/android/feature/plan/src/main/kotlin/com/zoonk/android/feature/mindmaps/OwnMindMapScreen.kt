@@ -628,7 +628,13 @@ internal fun PictureSlot(
             .then(if (onZoom != null) Modifier.clickable(onClickLabel = zoomLabel, onClick = onZoom) else Modifier),
     ) {
         if (image != null) {
-            MapPicture(image.url, contentDescription = alt, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            MapPicture(
+                url = image.url,
+                contentDescription = alt,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit,
+                thumbnailUrl = image.thumbnailUrl,
+            )
             if (onZoom != null) OpensFullSize(Modifier.align(Alignment.BottomEnd).padding(12.dp))
         }
     }
