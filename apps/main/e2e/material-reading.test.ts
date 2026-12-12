@@ -270,16 +270,17 @@ test.describe("Material that's read after it's added", () => {
     expect(draft.sourceIds).toEqual([upload.sourceId]);
   });
 
-  test("a registered attachment survives reload without another upload, then stays removed", async ({
+  test("a file recovers from a storage outage on the same claim, survives reload and stays removed", async ({
     noProgressUser: user,
     userWithoutProgress: page,
   }) => {
     const source = await addUpload({ extractedText: NOTES, readState: "read", userId: user.id });
     const uploads: string[] = [];
-    const signs: string[] = [];
+    const claims: string[] = [];
+    const puts: string[] = [];
 
     await page.route("**/v1/uploads/tokens", (route) => {
-      signs.push(route.request().url());
+      claims.push(route.request().postDataJSON().payload.pathname);
 
       return route.fulfill({
         json: {
@@ -293,11 +294,14 @@ test.describe("Material that's read after it's added", () => {
       });
     });
 
-    await page.route("https://vercel.com/api/blob/**", (route) =>
-      route.fulfill({
-        json: { pathname: new URL(route.request().url()).searchParams.get("pathname") },
-      }),
-    );
+    await page.route("https://vercel.com/api/blob/**", (route) => {
+      const pathname = new URL(route.request().url()).searchParams.get("pathname") ?? "";
+      puts.push(pathname);
+
+      return puts.length === 1
+        ? route.fulfill({ status: 503 })
+        : route.fulfill({ json: { pathname } });
+    });
 
     await page.route("**/v1/uploads", (route) => {
       uploads.push(route.request().url());
@@ -332,7 +336,8 @@ test.describe("Material that's read after it's added", () => {
 
     await expect(remove).toBeVisible();
     expect(uploads).toHaveLength(1);
-    expect(signs).toHaveLength(1);
+    expect(puts).toStrictEqual([claims[0], claims[0]]);
+    expect(claims).toStrictEqual(puts);
 
     const elsewhere = await page.context().newPage();
     await elsewhere.goto("/start");

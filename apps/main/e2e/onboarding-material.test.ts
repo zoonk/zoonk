@@ -217,7 +217,23 @@ test.describe("Material sent with the learner's words, or without any", () => {
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("radio", { name: /^Ask questions/u }).click();
     await page.getByRole("textbox", { name: "Your question" }).fill("Why do cells divide?");
+
+    const restored = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/v1/onboarding/material") &&
+        response.request().method() === "PUT" &&
+        response.request().postDataJSON().sourceIds.length > 0,
+    );
+
     await page.getByRole("button", { exact: true, name: "Back" }).click();
+
+    await expect(field).toHaveValue("Why do cells divide?");
+
+    const saved = await restored;
+
+    expect(saved.ok()).toBe(true);
+
+    await page.reload();
 
     await expect(field).toHaveValue("Why do cells divide?");
     await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);

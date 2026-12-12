@@ -1,5 +1,6 @@
 "use client";
 
+import { getBrowserApiUrl } from "@/lib/browser-api-url";
 import {
   GUEST_MAX_UPLOAD_BYTES,
   type GuestMaterialBound,
@@ -12,10 +13,11 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { getFromBrowser, postFromBrowser } from "../api/browser-api";
-import { readBrowserSession } from "../workflow/auth-headers";
+import { getWorkflowAuthHeaders, readBrowserSession } from "../workflow/auth-headers";
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_UNPROCESSABLE = 422;
+const HTTP_SERVER_ERROR = 500;
 
 const UPLOAD_ACCESS = "private";
 const UPLOAD_TOKENS_PATH = "/v1/uploads/tokens";
@@ -164,19 +166,35 @@ async function putFile({
   url.searchParams.set("vercel-blob-delegation", delegation);
   url.searchParams.set("vercel-blob-signature", signature);
 
-  const uploaded = await fetch(url, {
-    body: file,
-    headers: {
-      "x-api-blob-request-attempt": "0",
-      "x-api-blob-request-id": `${store}:${Date.now()}:${crypto.randomUUID()}`,
-      "x-api-version": "13",
-      "x-vercel-blob-access": UPLOAD_ACCESS,
-      "x-vercel-blob-store-id": store,
-    },
-    method: "PUT",
+  const { data: uploaded } = await safeAsync(() =>
+    fetch(url, {
+      body: file,
+      headers: {
+        "x-api-blob-request-attempt": "0",
+        "x-api-blob-request-id": `${store}:${Date.now()}:${crypto.randomUUID()}`,
+        "x-api-version": "13",
+        "x-vercel-blob-access": UPLOAD_ACCESS,
+        "x-vercel-blob-store-id": store,
+      },
+      method: "PUT",
+    }),
+  );
+
+  if (uploaded && uploaded.status < HTTP_SERVER_ERROR) {
+    return uploaded.ok;
+  }
+
+  // A lost connection or Blob outage still gets the SDK's retries. Reusing the signed
+  // pathname keeps the same allowance claim, even on the learner's last upload.
+  const { uploadPresigned } = await import("@vercel/blob/client");
+
+  const blob = await uploadPresigned(pathname, file, {
+    access: UPLOAD_ACCESS,
+    handleUploadUrl: `${getBrowserApiUrl()}${UPLOAD_TOKENS_PATH}`,
+    headers: await getWorkflowAuthHeaders(),
   });
 
-  return uploaded.ok;
+  return blob.pathname === pathname;
 }
 
 export async function attachGoalFile({

@@ -84,11 +84,11 @@ describe("a file attached to a goal", () => {
     });
   });
 
-  it("does not sign again or register after a storage failure", async () => {
+  it("does not sign again or register after a permanent storage refusal", async () => {
     const request = vi
       .fn()
       .mockResolvedValueOnce(signed())
-      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+      .mockResolvedValueOnce(new Response(null, { status: 403 }));
 
     vi.stubGlobal("fetch", request);
 
