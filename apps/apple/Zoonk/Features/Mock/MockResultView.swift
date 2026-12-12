@@ -690,7 +690,11 @@ struct MockScoreSections: View {
   private var verdict: String? {
     if let points = result.points {
       if let missed = points.tests.first(where: { $0.met == false }) {
-        let name = missed.name ?? String(localized: "Objective test", table: "Plan")
+        let name =
+          missed.name
+          ?? (points.parts.isEmpty
+            ? String(localized: "Objective test", table: "Plan")
+            : String(localized: "Objective tests together", table: "Mock"))
         return String(localized: "You need more points in \(name).", table: "Mock")
       }
       if let below = points.written?.first(where: { $0.standing == .below }) {

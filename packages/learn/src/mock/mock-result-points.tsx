@@ -5,6 +5,8 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
+import { getMinimumShare } from "../writing/minimum-points";
+import { PointsMeter } from "../writing/points-readout";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
 import { useMockScreen } from "./mock-context";
@@ -158,30 +160,38 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
   const { max, range } = part;
 
   return (
-    <StepRow className="justify-between">
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium">{part.name}</span>
+    <StepRow className="flex-col items-stretch gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 font-medium">{part.name}</span>
         {range && max !== null ? (
-          <WrittenStandingLine part={part} />
-        ) : (
-          <span className="text-muted-foreground text-xs">
-            {[
-              part.minimum && minimumLine(part.minimum),
-              part.pending ? t("Awaiting grade") : t("No points estimate yet"),
-            ]
-              .filter(Boolean)
-              .join(FACT_SEPARATOR)}
-          </span>
-        )}
-      </span>
-      <span aria-hidden={!range || max === null} className="shrink-0 text-sm tabular-nums">
-        {range && max !== null
-          ? t("{range} of {max}", {
+          <span className="shrink-0 tabular-nums">
+            {t("{range} of {max}", {
               max: formatScore(max),
               range: formatRange(range, { decimals: part.decimals }),
-            })
-          : "—"}
-      </span>
+            })}
+          </span>
+        ) : (
+          <span className="text-muted-foreground text-right text-xs">
+            {part.pending ? t("Awaiting grade") : t("No points estimate yet")}
+          </span>
+        )}
+      </div>
+      {range && max !== null ? (
+        <>
+          {part.minimum && (
+            <PointsMeter
+              max={max}
+              minimumShare={getMinimumShare({ max, minimum: part.minimum })}
+              range={range}
+            />
+          )}
+          <WrittenStandingLine part={part} />
+        </>
+      ) : (
+        part.minimum && (
+          <span className="text-muted-foreground text-xs">{minimumLine(part.minimum)}</span>
+        )
+      )}
     </StepRow>
   );
 }

@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,7 @@ import com.zoonk.android.feature.writing.readableMinimum
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.api.models.EstimatedScore
 import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WrittenPartPoints
@@ -38,6 +40,7 @@ import com.zoonk.api.models.WrittenProjection
 @Composable
 internal fun WrittenProjectionScore(
     projection: WrittenProjection,
+    mocks: Int?,
     source: String?,
     writeNow: WriteNow?,
 ) {
@@ -68,6 +71,7 @@ internal fun WrittenProjectionScore(
                 stringResource(R.string.plan_written_objective),
                 objective,
                 projection.objectiveMax,
+                primary = combined == null,
                 score =
                     if (objective != null &&
                         projection.objectiveMax == null
@@ -80,16 +84,25 @@ internal fun WrittenProjectionScore(
                 if (objective != null) {
                     when (projection.objectiveSource) {
                         WrittenProjection.ObjectiveSource.SHORT -> {
+                            val evidence =
+                                if (mocks ==
+                                    null
+                                ) {
+                                    stringResource(R.string.plan_short_mocks)
+                                } else {
+                                    pluralStringResource(R.plurals.plan_short_mocks_count, mocks, mocks)
+                                }
                             MetaLine(
-                                stringResource(
-                                    if (max ==
+                                listOfNotNull(
+                                    evidence,
+                                    if (max !=
                                         null
                                     ) {
-                                        R.string.plan_short_mocks
+                                        stringResource(R.string.plan_short_mocks_combined)
                                     } else {
-                                        R.string.plan_short_mocks_combined
+                                        null
                                     },
-                                ),
+                                ).factsLine(),
                             )
                         }
 
@@ -120,6 +133,7 @@ internal fun WrittenProjectionScore(
                     decimals = part.decimals?.toInt() ?: 0,
                     levels = !part.inPoints(),
                     written = true,
+                    primary = combined == null && objective == null && projection.parts.size == 1,
                 ) {
                     TaskRows(part)
                     WrittenStandingLine(part)
@@ -154,16 +168,26 @@ private fun ScoreRow(
     /** Graded by level: no points to wait for. */
     levels: Boolean = false,
     written: Boolean = false,
+    primary: Boolean = false,
     score: String? = null,
     below: @Composable () -> Unit = {},
 ) {
     Column(Modifier.padding(vertical = 12.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            if (score != null) {
-                Text(score, style = MaterialTheme.typography.headlineSmall)
-            } else {
-                PointsValue(range?.low, range?.high, max, decimals = decimals, levels = levels, headline = written)
+        if (primary && range != null && max != null) {
+            Text(name, style = MaterialTheme.typography.bodyMedium)
+            PointsReadout(range.low, range.high, max, decimals)
+        } else {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                if (score != null) {
+                    Text(score, style = MaterialTheme.typography.headlineMedium)
+                } else {
+                    PointsValue(range?.low, range?.high, max, decimals = decimals, levels = levels, headline = written)
+                }
             }
         }
         max?.let { RangeMeter(range?.low, range?.high, it, minimumShare = minimumShare) }

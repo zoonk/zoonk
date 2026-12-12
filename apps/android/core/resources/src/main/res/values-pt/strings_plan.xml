@@ -148,7 +148,7 @@
   "plan_estimate_based_on": "a4f963d229baad20d97ab4268b4af60667089c888ad29224148b6dfce9107592",
   "plan_estimate_based_on_last": "a557f26b5a248fc9ef974607ff9946f1415292fcbbdf7d8367e44d924e65f915",
   "plan_estimate_based_on_reviews": "a7cb6111a180f953a7c64109bdc306846526aafb7e846332427a50a286160591",
-  "plan_estimate_waits": "a5e23c3e15007aa215a7b74cc5b1fd8c54ea03975928949fcc970881a186a084",
+  "plan_estimate_waits": "151d8b42e6cce15ac61c9e0ca0b082dd2cf83a4b7b05d1469e9d0b46897d77b5",
   "plan_estimated_score": "23c9cae7314afe000eec6765c33f1a1cc2a489f2677da396718968d618abe6e4",
   "plan_exam_choice_not_set": "2402e1ab5f8e4078e23c50cfe06e9250fd4ccfd923500166aa5c21825087afe0",
   "plan_exam_choice_question": "f7b7a436ef03aed63db9341e399bc8fc084f0f085b33e47e615a0d409225aa54",
@@ -228,9 +228,7 @@
   "plan_phase_practice": "26631c26a0b295b37566b542014e4d0304ffb6a074d45ba581265e635e3ca520",
   "plan_prerequisites": "98874176f004c84c9a4e581c2b6321c74a172b32e3bc84c50abc6446935727fd",
   "plan_prerequisites_description": "129962fc1c146cd81461090a6e574b3d5a49e8245be0655f6fc4d34eaa2a39b8",
-  "plan_progress_basis": "fba7eff9e9b5fee27ade51d2be95d3d50d1bac633cc17152e6534fe0b0f26611",
   "plan_readout_done": "13e51905597b4d51572361e17b279f41f70479b284c129fc7d86b44e156d54f7",
-  "plan_readout_prepared": "63b13edbd14dc06e3c84973b1f61825f054c696a791eea940aaccdd18254eba7",
   "plan_readout_study": "d39695e104a1f00a4c401a24aef40a934e1b38d0f4c637c2ef5d127ccd5e2988",
   "plan_recommended": "822705cf81762a7d372d5581315b69867a3549b4394dc11694bf867cdeccfbe8",
   "plan_remembered": "54c4928111bcccad98e9071f366b76b9f67733bbd8b611626b2bdfd0bb19d6dc",
@@ -256,7 +254,8 @@
   "plan_share": "309d9fd74bdae664f9584ed086455a1c0ce894920187d2666bf8150e42bac5a4",
   "plan_sheet_done": "cacaf87c5d2fae39ea777101efd9476dc4ca9d109a8e05836568c2b323619bef",
   "plan_short_mocks": "80d54a7be937999fc4c365927334bd08135da5ee8130199f86b06729cbfc3466",
-  "plan_short_mocks_combined": "b33f683964cf2d9fbe1f622c9c14d35ff2b06e9e8aeca71bef8efa29b40ca4e9",
+  "plan_short_mocks_combined": "c5dd8975f49060538d5a17ed5b6915b5d3e24aa01ec93d4ed2aeb20f20e2d1d1",
+  "plan_short_mocks_count": "91b682207f48a611c25aa2343e94b329f406a96010f450be3455ebb175a6292e",
   "plan_show_fewer_chapters": "3b4d1e015ff17b5686bef2825286cb720084b1845df66640415d62b9c5d836d2",
   "plan_show_fewer_units": "37e76dd231f7bd9ee90dfb2fb2be92e90cdad8b510e073197d06df203f34638a",
   "plan_skills_you_know": "32e377dbbaf4e147769dd2480494f8b7c352603fb6413849ce54f18883d06e58",
@@ -384,14 +383,17 @@
     <string name="plan_goal_limit_reached">Você chegou ao limite de objetivos que pode estudar ao mesmo tempo. Pause outro objetivo para retomar este.</string>
     <string name="plan_save_failed">Não deu para salvar. Tente de novo.</string>
     <string name="plan_today">Hoje</string>
-    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">%1$s de progresso nos estudos</string>
     <string name="plan_study_progress">Progresso nos estudos</string>
-    <string name="plan_progress_basis">Com base no que você já estudou e no quanto acerta.</string>
     <string name="plan_short_mocks">Com base em simulados mais curtos</string>
-    <string name="plan_short_mocks_combined">Com base em simulados mais curtos. Para calcular uma pontuação combinada, é preciso fazer um simulado completo.</string>
+    <plurals name="plan_short_mocks_count">
+        <item quantity="one">De %d dos seus últimos simulados mais curtos</item>
+        <item quantity="many">De %d dos seus últimos simulados mais curtos</item>
+        <item quantity="other">De %d dos seus últimos simulados mais curtos</item>
+    </plurals>
+    <string name="plan_short_mocks_combined">É preciso fazer um simulado completo para obter uma pontuação combinada</string>
     <string name="plan_full_mocks">Com base em simulados completos</string>
-    <string name="plan_readout_prepared">%1$s de preparo</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s concluído</string>
     <string name="plan_you_are_here_suffix">, você está aqui</string>
@@ -481,7 +483,7 @@
     <string name="plan_your_preparation">Seu preparo</string>
     <string name="plan_your_progress">Seu progresso</string>
     <string name="plan_your_level">Seu nível de %1$s</string>
-    <string name="plan_estimate_waits">Faça um simulado completo para ver sua pontuação estimada.</string>
+    <string name="plan_estimate_waits">Responda a mais questões de simulados de diferentes matérias para obter uma estimativa da pontuação.</string>
     <string name="plan_estimated_score">Pontuação estimada</string>
     <string name="plan_estimate_based_on_last">Com base no seu último simulado</string>
     <plurals name="plan_estimate_based_on">

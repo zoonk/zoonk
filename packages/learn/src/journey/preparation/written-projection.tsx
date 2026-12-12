@@ -2,6 +2,7 @@
 
 import { type WrittenProjection } from "@zoonk/core/exams/scoring/written-points-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { EnterButton } from "../../_components/enter-button";
@@ -31,6 +32,7 @@ function ScoreRow({
   max,
   minimumShare = null,
   name,
+  primary = false,
   range,
   scale,
   written = false,
@@ -42,6 +44,7 @@ function ScoreRow({
   max: number | null;
   minimumShare?: number | null;
   name: string;
+  primary?: boolean;
   range: Range | null;
   scale?: WrittenProjection["objectiveScale"];
   written?: boolean;
@@ -69,18 +72,25 @@ function ScoreRow({
 
   return (
     <div className="flex flex-col gap-2 py-3" data-slot="score-row">
-      <p className="flex items-baseline justify-between gap-4 text-sm">
-        <span className="font-medium">{name}</span>
-        <span
-          className={cn(
-            "font-mono text-xs tabular-nums",
-            range && max === null && !written && "text-readout font-sans text-2xl",
-            !range && "text-muted-foreground font-sans",
-          )}
-        >
-          {value()}
-        </span>
-      </p>
+      {primary && range && max !== null ? (
+        <>
+          <span className="text-sm font-medium">{name}</span>
+          <PointsReadout decimals={decimals} max={max} range={range} />
+        </>
+      ) : (
+        <p className="flex items-baseline justify-between gap-4 text-sm">
+          <span className="font-medium">{name}</span>
+          <span
+            className={cn(
+              "font-mono text-xs tabular-nums",
+              range && max === null && !written && "text-readout font-sans text-3xl",
+              !range && "text-muted-foreground font-sans",
+            )}
+          >
+            {value()}
+          </span>
+        </p>
+      )}
       {max !== null && <PointsMeter max={max} minimumShare={minimumShare} range={range} />}
       {children}
     </div>
@@ -125,9 +135,11 @@ function TaskRows({ part }: { part: Part }) {
 }
 
 function ObjectiveSource({
+  mocks,
   projection,
   source,
 }: {
+  mocks?: number;
   projection: WrittenProjection;
   source: string | null;
 }) {
@@ -135,9 +147,16 @@ function ObjectiveSource({
 
   const label = () => {
     if (projection.objectiveSource === "short") {
+      const evidence = mocks
+        ? t(
+            "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}",
+            { count: mocks },
+          )
+        : t("From shorter mock exams");
+
       return projection.max === null
-        ? t("From shorter mock exams")
-        : t("From shorter mock exams. A combined score needs a full mock exam.");
+        ? evidence
+        : [evidence, t("Full mock exam needed for a combined score")].join(FACT_SEPARATOR);
     }
 
     return projection.objectiveSource === "full" ? t("From full mock exams") : source;
@@ -181,10 +200,12 @@ function WriteAction({ goalId, taskKey }: { goalId: string; taskKey?: string }) 
  */
 export function WrittenProjectionScore({
   goalId,
+  mocks,
   projection,
   source,
 }: {
   goalId: string;
+  mocks?: number;
   projection: WrittenProjection;
   source: string | null;
 }) {
@@ -204,10 +225,13 @@ export function WrittenProjectionScore({
         <ScoreRow
           max={projection.objectiveMax}
           name={t("Objective test")}
+          primary={!projection.combined}
           range={projection.objective}
           scale={projection.objectiveScale}
         >
-          {projection.objective && <ObjectiveSource projection={projection} source={source} />}
+          {projection.objective && (
+            <ObjectiveSource mocks={mocks} projection={projection} source={source} />
+          )}
         </ScoreRow>
         {projection.parts.map((part) => (
           <ScoreRow
@@ -217,6 +241,7 @@ export function WrittenProjectionScore({
             max={part.max}
             minimumShare={part.minimum && getMinimumShare({ max: part.max, minimum: part.minimum })}
             name={part.name}
+            primary={!projection.combined && !projection.objective && projection.parts.length === 1}
             range={part.range}
             written
           >

@@ -33,7 +33,7 @@ function EstimateWaits({ preparation }: { preparation: Preparation }) {
       data-slot="estimate-waits"
     >
       <KindDot className="-translate-y-px" kind="mock" />
-      {t("Take a full mock exam to see your estimated score.")}
+      {t("Answer more mock exam questions across subjects to get an estimated score.")}
     </p>
   );
 }
@@ -66,6 +66,7 @@ function EstimatedScore({ preparation }: { preparation: Preparation }) {
     return (
       <WrittenProjectionScore
         goalId={preparation.goalId}
+        mocks={score?.mocks}
         projection={preparation.writtenProjection}
         source={score && preparation.writtenProjection.objectiveSource === "recent" ? source : null}
       />
@@ -80,7 +81,7 @@ function EstimatedScore({ preparation }: { preparation: Preparation }) {
     <div className="flex flex-col" data-slot="estimated-score">
       <p className="flex min-w-0 flex-col gap-1">
         <span className="text-label">{t("Estimated score")}</span>
-        <span className="text-readout text-2xl leading-tight">{scoreRange(score)}</span>
+        <span className="text-readout text-3xl leading-tight">{scoreRange(score)}</span>
         <span className="text-muted-foreground text-xs">{source}</span>
       </p>
     </div>
@@ -108,10 +109,12 @@ function useMeasureNote({ forExam, preparation }: { forExam: boolean; preparatio
 
 function Readout({
   forExam,
+  scoreFirst,
   share,
   value,
 }: {
   forExam: boolean;
+  scoreFirst: boolean;
   share: number;
   value: React.ReactNode;
 }) {
@@ -122,8 +125,8 @@ function Readout({
       {forExam && <span className="text-label">{t("Study progress")}</span>}
       <span
         className={
-          forExam
-            ? "text-readout text-2xl leading-tight"
+          scoreFirst
+            ? "text-readout text-xl leading-tight"
             : "text-readout text-[2.5rem] leading-none"
         }
       >
@@ -132,11 +135,6 @@ function Readout({
       <Meter>
         <MeterFill className="bg-success" share={share} />
       </Meter>
-      {forExam && (
-        <p className="text-muted-foreground text-sm">
-          {t("From what you've studied and how well you answer.")}
-        </p>
-      )}
     </div>
   );
 }
@@ -278,7 +276,7 @@ export function PreparationDetails({
   return (
     <div className="flex flex-col gap-6">
       {leadWithScore && estimate}
-      <Readout forExam={forExam} share={share} value={value} />
+      <Readout forExam={forExam} scoreFirst={Boolean(leadWithScore)} share={share} value={value} />
       {!leadWithScore && estimate}
       <PreparationParts
         forExam={forExam}

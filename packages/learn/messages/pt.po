@@ -5056,6 +5056,7 @@ msgstr "Mapas mentais"
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
 #: src/mock/mock-result-preparation.tsx
+#: src/syllabus/subject-readouts.tsx
 msgctxt "e6gkxX"
 msgid "{percent} study progress"
 msgstr "{percent} de progresso nos estudos"
@@ -5087,9 +5088,9 @@ msgid "Add exam date"
 msgstr "Adicionar data da prova"
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "Ao2tD0"
-msgid "Take a full mock exam to see your estimated score."
-msgstr "Faça um simulado completo para ver sua pontuação estimada."
+msgctxt "3sXmpb"
+msgid "Answer more mock exam questions across subjects to get an estimated score."
+msgstr "Responda a mais questões de simulados de diferentes matérias para obter uma estimativa da pontuação."
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "eMlJUc"
@@ -5130,11 +5131,6 @@ msgstr "A proporção das aulas do seu plano que você estudou ou já conhecia. 
 msgctxt "YOHl99"
 msgid "Study progress"
 msgstr "Progresso nos estudos"
-
-#: src/journey/preparation/preparation-details.tsx
-msgctxt "NFAfTP"
-msgid "From what you've studied and how well you answer."
-msgstr "Com base no que você já estudou e no quanto acerta."
 
 #. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
@@ -5243,14 +5239,19 @@ msgid "Not measured yet"
 msgstr "Ainda não medido"
 
 #: src/journey/preparation/written-projection.tsx
+msgctxt "oqPO96"
+msgid "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}"
+msgstr "{count, plural, =1 {Do seu último simulado mais curto} one {De # dos seus últimos simulados mais curtos} other {De # dos seus últimos simulados mais curtos}}"
+
+#: src/journey/preparation/written-projection.tsx
 msgctxt "Xxtutz"
 msgid "From shorter mock exams"
 msgstr "Com base em simulados mais curtos"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "MynnU8"
-msgid "From shorter mock exams. A combined score needs a full mock exam."
-msgstr "Com base em simulados mais curtos. Para calcular uma pontuação combinada, é preciso fazer um simulado completo."
+msgctxt "-2rMAh"
+msgid "Full mock exam needed for a combined score"
+msgstr "É preciso fazer um simulado completo para obter uma pontuação combinada"
 
 #: src/journey/preparation/written-projection.tsx
 msgctxt "GLXLkB"
@@ -8697,6 +8698,7 @@ msgstr "Não conta para o total"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "Total das provas objetivas"
@@ -12803,12 +12805,6 @@ msgstr "Este módulo ainda não está no seu plano."
 msgctxt "aqUWND"
 msgid "This subject isn't in your plan yet."
 msgstr "Essa matéria ainda não está no seu plano."
-
-#. The exam preparation readout. {percent} is like "14%".
-#: src/syllabus/subject-readouts.tsx
-msgctxt "QlCPhj"
-msgid "{percent} prepared"
-msgstr "{percent} de preparo"
 
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx

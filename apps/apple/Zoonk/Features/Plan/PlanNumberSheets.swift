@@ -22,10 +22,7 @@ struct PlanStandingSheet: View {
           share: preparation.value,
           text: preparation.value.formatted(
             .percent.precision(.fractionLength(0)).locale(.appLanguage)),
-          line: Text(
-            "From what you've studied and how well you answer.", tableName: "Plan",
-            comment: "What the exam preparation number is made of"),
-          forExam: true)
+          scoreFirst: scoreFirst)
 
         if !scoreFirst { estimates(preparation) }
 
@@ -98,6 +95,7 @@ struct PlanStandingSheet: View {
     if let projection = preparation.writtenProjection {
       WrittenProjectionSections(
         projection: projection, goalId: context.goal.id,
+        mocks: preparation.estimatedScore?.mocks,
         recentSource: preparation.estimatedScore.map { estimateSource($0, preparation) })
     } else if let score = preparation.estimatedScore {
       Section {
@@ -112,8 +110,11 @@ struct PlanStandingSheet: View {
       (preparation.components.mocks.taken ?? 0) > 0
     {
       Section {
-        Text("Take a full mock exam to see your estimated score.", tableName: "Plan")
-          .foregroundStyle(.mutedForeground)
+        Text(
+          "Answer more mock exam questions across subjects to get an estimated score.",
+          tableName: "Plan"
+        )
+        .foregroundStyle(.mutedForeground)
       }
     }
   }
@@ -130,20 +131,21 @@ struct PlanStandingSheet: View {
     return Text("Based on your last \(score.mocks) mock exams", tableName: "Plan")
   }
 
-  private func readout(share: Double, text: String, line: Text, forExam: Bool = false) -> some View
+  private func readout(share: Double, text: String, line: Text? = nil, scoreFirst: Bool = false)
+    -> some View
   {
     Section {
       VStack(alignment: .leading, spacing: 8) {
-        if forExam {
+        if line == nil {
           Text("Study progress", tableName: "Plan", comment: "The study measure on an exam plan")
             .typeStyle(.note)
         }
-        BigQuantity(text)
+        BigQuantity(text, style: scoreFirst ? .section : .readout)
 
         Meter(value: share, fill: .success)
           .accessibilityHidden(true)
 
-        line
+        line?
           .foregroundStyle(.mutedForeground)
       }
       .padding(.vertical, 4)

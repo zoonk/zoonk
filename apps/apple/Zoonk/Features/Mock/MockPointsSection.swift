@@ -86,29 +86,28 @@ private struct MockWrittenRow: View {
   let part: WrittenPartPoints
 
   var body: some View {
-    LabeledContent {
-      if let range = part.range, let max = part.max {
-        Text(verbatim: WritingLabels.range(range, of: max, decimals: part.decimals))
-          .monospacedDigit()
-          .foregroundStyle(.primary)
-      } else {
-        Text(verbatim: "—").accessibilityHidden(true)
+    VStack(alignment: .leading, spacing: 8) {
+      LabeledContent {
+        if let range = part.range, let max = part.max {
+          Text(verbatim: WritingLabels.range(range, of: max, decimals: part.decimals))
+            .monospacedDigit()
+            .foregroundStyle(.primary)
+        } else if part.pending == true {
+          Text("Awaiting grade", tableName: "Mock").typeStyle(.note)
+        } else {
+          Text("No points estimate yet", tableName: "Mock").typeStyle(.note)
+        }
+      } label: {
+        Text(part.name)
       }
-    } label: {
-      Text(part.name)
 
-      if part.range != nil, part.max != nil {
-        WrittenStandingLine(part: part)
-      } else {
-        FactSegments(
-          [
-            part.minimum?.line,
-            part.pending == true
-              ? String(localized: "Awaiting grade", table: "Mock")
-              : String(localized: "No points estimate yet", table: "Mock"),
-          ].compactMap { $0 }
-        )
-        .foregroundStyle(.mutedForeground)
+      if let range = part.range, let max = part.max {
+        if let minimum = part.minimumPoints {
+          RangeBar(range: range, max: max, minimum: minimum)
+        }
+        WrittenStandingLine(part: part).typeStyle(.note)
+      } else if let minimum = part.minimum {
+        Text(minimum.line).typeStyle(.note).foregroundStyle(.mutedForeground)
       }
     }
     .accessibilityElement(children: .combine)

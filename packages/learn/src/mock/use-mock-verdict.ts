@@ -17,7 +17,8 @@ export function useMockVerdict({
   const missed = result.points && toTestRows(result.points).find((row) => row.met === false);
 
   if (missed) {
-    return t("You need more points in {test}.", { test: missed.name ?? t("Objective test") });
+    const name = result.points?.parts.length ? t("Objective tests together") : t("Objective test");
+    return t("You need more points in {test}.", { test: missed.name ?? name });
   }
 
   const below = result.points?.written?.find((part) => part.standing === "below");

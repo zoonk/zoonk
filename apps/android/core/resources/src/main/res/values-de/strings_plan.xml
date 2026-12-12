@@ -148,7 +148,7 @@
   "plan_estimate_based_on": "1f3168fa02f322c306d4e24bcaa6777e42d5ee66c6b166ba6b08967f32aba687",
   "plan_estimate_based_on_last": "86b6d05ddd46d6851c6f9d874b70a745e29d7df281b273f229963fe2454faa1e",
   "plan_estimate_based_on_reviews": "a0283b1ac6bdb9f9df6bbff1cbff676f188f26c9ad2a288145050d1ba8143a03",
-  "plan_estimate_waits": "a344c0209a78e264d4e51448bf0002375ddd740d7ea73d1e720829823b6cb0af",
+  "plan_estimate_waits": "59e44629d19c66a749ed6726cf96002c2bb1f53309dfdf518d13ef90c30500e0",
   "plan_estimated_score": "7945c81279e5e3cceee7d6444fac1882bf0b5d514ce94fee80924050bd9c73c2",
   "plan_exam_choice_not_set": "bc3ca1e3a286a957bc3cd03befa5a5b504f19c8094d434218ba9ddbb49e361fa",
   "plan_exam_choice_question": "e6f6a84003dc02c9643fab75454bf8c0fd9db98059451fbd9066d9910c34c2f6",
@@ -228,9 +228,7 @@
   "plan_phase_practice": "ef2b3cc7dff0de85843f0e41c1b43311fd05cd5a37aef458c6403471a7d7c007",
   "plan_prerequisites": "57792c042355caf1359814a80b3f924c7b4da1fa00eacb3aaf98073a2cb20723",
   "plan_prerequisites_description": "89fd7b9f1ee1207a7e1b55b7ec2dffb0bb7ddba8deefd9812f9d1857be1a79e5",
-  "plan_progress_basis": "ae65b323847cf13211c353959a63954f81bd9f931fc5aba1f53eff98b644b32f",
   "plan_readout_done": "f544d27c4b8be5c55dcf5dbcd9e330f1016660fec4d71ddcedb063507adc1116",
-  "plan_readout_prepared": "a865cbaecdb1c8cb581b6c30370fd23e4ac3f189c2e50fa14b675d7dddea5301",
   "plan_readout_study": "550ba89a85e8ddd98294cdfa5ad25025c111696371c786de6e3c26ed8b866ec8",
   "plan_recommended": "d5ce82564f3a495b934eac20e0723a4cb0c360e35c7729089b79cd61e0e1985f",
   "plan_remembered": "d2dadddecf2b2cb35cda123fb8346fd7e412a965d1cd76ec9704f38be55a1223",
@@ -256,7 +254,8 @@
   "plan_share": "76813c60f5b1c4c3a1f516c9750004fa2c1d7f930aba9d45c04c8e9a3a06355f",
   "plan_sheet_done": "e5c746e878b67718d7aa0a8e4a06134ed9cacfcf5dded7d87a98993ccff460f4",
   "plan_short_mocks": "beb73ddaec114f5b0519f792941ccec701d20bc3e1a166cf3e03aba97f4e6c24",
-  "plan_short_mocks_combined": "12760cf376f0820d93bf5222967f677b3d7ccfafe4cf088f5325de3bdd75513f",
+  "plan_short_mocks_combined": "067301331e8777c56bc28a9010f0b122d78dd79f8f8bd53a2c4fbda9bf66df07",
+  "plan_short_mocks_count": "9cbb79484f178d4b6794502b66704d6ece9c480400eaaba761193346b58f4b51",
   "plan_show_fewer_chapters": "3fcb7bd3a6816305f3d9a468dd398fbde89717a09d3999a21239e3a7ba8b5a50",
   "plan_show_fewer_units": "2bd883ca96314306d3226a9050c725b4edce57806bac5811f429bb87c7b695d3",
   "plan_skills_you_know": "4d354c24677d88bf1e7b0b2937c8d45993638e4b0805478959ff7cb755833ab5",
@@ -381,14 +380,16 @@
     <string name="plan_goal_limit_reached">Mehr Ziele kannst du nicht gleichzeitig verfolgen. Pausier ein anderes Ziel, um dieses fortzusetzen.</string>
     <string name="plan_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="plan_today">Heute</string>
-    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">Lernfortschritt: %1$s</string>
     <string name="plan_study_progress">Lernfortschritt</string>
-    <string name="plan_progress_basis">Der Wert ergibt sich daraus, was du gelernt hast und wie gut du antwortest.</string>
     <string name="plan_short_mocks">Aus kürzeren Probeprüfungen</string>
-    <string name="plan_short_mocks_combined">Aus kürzeren Probeprüfungen. Für einen Gesamtscore brauchst du eine vollständige Probeprüfung.</string>
+    <plurals name="plan_short_mocks_count">
+        <item quantity="one">Aus deiner letzten kürzeren Probeprüfung</item>
+        <item quantity="other">Aus deinen letzten %d kürzeren Probeprüfungen</item>
+    </plurals>
+    <string name="plan_short_mocks_combined">Für einen kombinierten Score ist eine vollständige Probeprüfung nötig</string>
     <string name="plan_full_mocks">Aus vollständigen Probeprüfungen</string>
-    <string name="plan_readout_prepared">%1$s vorbereitet</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s erledigt</string>
     <string name="plan_you_are_here_suffix">, du bist hier</string>
@@ -472,7 +473,7 @@
     <string name="plan_your_preparation">Deine Vorbereitung</string>
     <string name="plan_your_progress">Dein Fortschritt</string>
     <string name="plan_your_level">Dein Level in %1$s</string>
-    <string name="plan_estimate_waits">Mach eine vollständige Probeprüfung, um deinen geschätzten Score zu sehen.</string>
+    <string name="plan_estimate_waits">Beantworte weitere Fragen aus verschiedenen Fächern in Probeprüfungen, um einen geschätzten Score zu erhalten.</string>
     <string name="plan_estimated_score">Geschätzter Score</string>
     <string name="plan_estimate_based_on_last">Basierend auf deiner letzten Probeprüfung</string>
     <plurals name="plan_estimate_based_on">

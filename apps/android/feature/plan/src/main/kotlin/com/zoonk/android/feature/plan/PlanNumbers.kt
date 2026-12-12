@@ -142,10 +142,9 @@ internal fun PreparationDetails(
         if (forExam) Text(stringResource(R.string.plan_study_progress), style = MaterialTheme.typography.labelLarge)
         Readout(
             if (lessons == null) formatPercent(share, locale) else formatProgressShare(share, locale),
-            style = if (scoreFirst) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall,
+            style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall,
         )
         Meter(share.toFloat())
-        if (forExam) MetaLine(stringResource(R.string.plan_progress_basis))
     }
     if (forExam && !scoreFirst) EstimatedScoreBlock(preparation, links.writeNow)
     PreparationParts(preparation, if (forExam) null else lessons)
@@ -163,7 +162,7 @@ private fun EstimatedScoreBlock(
     val score = preparation.estimatedScore
     val mocks = preparation.components.mocks
     preparation.writtenProjection?.let { projection ->
-        WrittenProjectionScore(projection, score?.let { estimateSource(it, mocks) }, writeNow)
+        WrittenProjectionScore(projection, score?.mocks?.toInt(), score?.let { estimateSource(it, mocks) }, writeNow)
         return
     }
     if (score == null) {

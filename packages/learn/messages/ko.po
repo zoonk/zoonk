@@ -5056,6 +5056,7 @@ msgstr "마인드맵"
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
 #: src/mock/mock-result-preparation.tsx
+#: src/syllabus/subject-readouts.tsx
 msgctxt "e6gkxX"
 msgid "{percent} study progress"
 msgstr "{percent} 학습 진도"
@@ -5087,9 +5088,9 @@ msgid "Add exam date"
 msgstr "시험 날짜 추가"
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "Ao2tD0"
-msgid "Take a full mock exam to see your estimated score."
-msgstr "전체 모의고사를 치르면 예상 점수를 확인할 수 있어요."
+msgctxt "3sXmpb"
+msgid "Answer more mock exam questions across subjects to get an estimated score."
+msgstr "예상 점수를 확인하려면 여러 과목의 모의고사 문제를 더 풀어 보세요."
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "eMlJUc"
@@ -5130,11 +5131,6 @@ msgstr "계획에 있는 레슨 중 공부했거나 이미 알고 있던 레슨�
 msgctxt "YOHl99"
 msgid "Study progress"
 msgstr "학습 진도"
-
-#: src/journey/preparation/preparation-details.tsx
-msgctxt "NFAfTP"
-msgid "From what you've studied and how well you answer."
-msgstr "학습한 분량과 정답률을 바탕으로 계산해요."
 
 #. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
@@ -5243,14 +5239,19 @@ msgid "Not measured yet"
 msgstr "아직 측정되지 않았어요"
 
 #: src/journey/preparation/written-projection.tsx
+msgctxt "oqPO96"
+msgid "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}"
+msgstr "{count, plural, =1 {최근에 본 짧은 모의고사에서} other {최근 짧은 모의고사 #회에서}}"
+
+#: src/journey/preparation/written-projection.tsx
 msgctxt "Xxtutz"
 msgid "From shorter mock exams"
 msgstr "짧은 모의고사 기준"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "MynnU8"
-msgid "From shorter mock exams. A combined score needs a full mock exam."
-msgstr "짧은 모의고사 기준. 종합 점수를 확인하려면 전체 모의고사가 필요해요."
+msgctxt "-2rMAh"
+msgid "Full mock exam needed for a combined score"
+msgstr "종합 점수를 확인하려면 전체 모의고사가 필요해요"
 
 #: src/journey/preparation/written-projection.tsx
 msgctxt "GLXLkB"
@@ -8697,6 +8698,7 @@ msgstr "총점에 합산되지 않음"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "객관식 시험 합계"
@@ -12803,12 +12805,6 @@ msgstr "이 모듈은 아직 계획에 없어요."
 msgctxt "aqUWND"
 msgid "This subject isn't in your plan yet."
 msgstr "이 과목은 아직 계획에 없어요."
-
-#. The exam preparation readout. {percent} is like "14%".
-#: src/syllabus/subject-readouts.tsx
-msgctxt "QlCPhj"
-msgid "{percent} prepared"
-msgstr "{percent} 준비도"
 
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx

@@ -55,14 +55,16 @@
     <string name="plan_save_failed">That didn\'t save. Try again.</string>
 
     <string name="plan_today">Today</string>
-    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">%1$s study progress</string>
     <string name="plan_study_progress">Study progress</string>
-    <string name="plan_progress_basis">From what you\'ve studied and how well you answer.</string>
     <string name="plan_short_mocks">From shorter mock exams</string>
-    <string name="plan_short_mocks_combined">From shorter mock exams. A combined score needs a full mock exam.</string>
+    <plurals name="plan_short_mocks_count">
+        <item quantity="one">From your last shorter mock exam</item>
+        <item quantity="other">From your last %d shorter mock exams</item>
+    </plurals>
+    <string name="plan_short_mocks_combined">Full mock exam needed for a combined score</string>
     <string name="plan_full_mocks">From full mock exams</string>
-    <string name="plan_readout_prepared">%1$s prepared</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s done</string>
     <string name="plan_you_are_here_suffix">, you are here</string>
@@ -152,7 +154,7 @@
     <string name="plan_your_preparation">Your preparation</string>
     <string name="plan_your_progress">Your progress</string>
     <string name="plan_your_level">Your %1$s level</string>
-    <string name="plan_estimate_waits">Take a full mock exam to see your estimated score.</string>
+    <string name="plan_estimate_waits">Answer more mock exam questions across subjects to get an estimated score.</string>
     <string name="plan_estimated_score">Estimated score</string>
     <string name="plan_estimate_based_on_last">Based on your last mock exam</string>
     <plurals name="plan_estimate_based_on">

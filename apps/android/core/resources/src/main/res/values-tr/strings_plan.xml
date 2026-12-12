@@ -148,7 +148,7 @@
   "plan_estimate_based_on": "535ac646f07b081200dd43aeb38f9105688534f80d2a29d5109e19c4ef242f79",
   "plan_estimate_based_on_last": "3691f6601bb15a1f8352d18193fcb926a64b72c684460090c9ce4362e5234229",
   "plan_estimate_based_on_reviews": "e73415e05169f98ca1c3f5db24c35cf068c77dc5cf53f889362eab3ab504fb1d",
-  "plan_estimate_waits": "0579a9ca3405fa7ba43669849cc4eb9557c2ec8b958b2316c444a4e688bc1fb8",
+  "plan_estimate_waits": "71c038bc55392bd9fdd4772c31c1c609bf28dc4f10518a3c178dc4a42f7f1c48",
   "plan_estimated_score": "277d72459e85d2a1150feb3c32e851e46fc94cdb4e2834d801d11ae08feae49d",
   "plan_exam_choice_not_set": "83174b7ce9e553a974f04511cb68e211f3fb06bb8e08323f0e7acac3e772a4a5",
   "plan_exam_choice_question": "0f11aa84c9d0b989e40c99ffc8b920e22e761097db815e88e9c29aa7d30e82a9",
@@ -228,9 +228,7 @@
   "plan_phase_practice": "5c705ea416b0acefb6692391a8bb4b4c6bc3f6003b0dd8555597a2dc42ad7ad1",
   "plan_prerequisites": "45d24ae9ef8c86f56c610c3bac2c8b6518f6086baad5b60d966dd74cd5b5192e",
   "plan_prerequisites_description": "8721e427cde64dedadf65f93beddbc9f528393c3e81038417a8a87cc284d767a",
-  "plan_progress_basis": "a3805cbc8c65d308296db6eb389dd4736f53c314b97fc2c8aa55796c452b661a",
   "plan_readout_done": "3c896159d86dd565486b09fe91947a01eede9d9d46f306a059f04f0b34de1c2b",
-  "plan_readout_prepared": "f38851fafc7b42ace78ad2526db8570c0314a55365a7f0c24c561d56cbbb116f",
   "plan_readout_study": "9148e8ed44b80e1fa82259bc570523baf2b40d070b7984920bbd137b06616199",
   "plan_recommended": "ce985759e2fec347864c1ac85f34c88f657434c6ff54749d68c4b33198bcf7f1",
   "plan_remembered": "237cd49a5a95ecedda4e865c4b2f5e23db914726f4c25c9dfe58950cae3b17a8",
@@ -256,7 +254,8 @@
   "plan_share": "db08e59f3750b51385a69fc47579e37ee7b606027b5f5b7d69cacb87f275e924",
   "plan_sheet_done": "37dc0e6ad35fa0147c1493d2a500d97cadd345c7424d977adf9370298cdfb286",
   "plan_short_mocks": "683391dab16d1b50665b2175ebb20c7d8305406ea5d1981c62dc545605c40e84",
-  "plan_short_mocks_combined": "b7f47aec14807aceebd9c2afe793af96faa9bc535e18adab67e66811ea578beb",
+  "plan_short_mocks_combined": "279608e20b3406eeccd2c22c99d1ebdb267a134589d5f58d5f0f16d08839a655",
+  "plan_short_mocks_count": "d0e4ce6046540ca82262098dea030ae54e97751637acaae131855aa3c87047e2",
   "plan_show_fewer_chapters": "cde0cce702cb6088073a5e2b027c7996f5e3f81467c459247781f66e28d2e129",
   "plan_show_fewer_units": "7c6f6848eecddb306c5beb6e7ac2decedab92842a2ac2aeffcb76eef9e77be2c",
   "plan_skills_you_know": "b959418e292a9c918336c259cf1d705cdc32bb6f7cafb627883ddc6d380c87fd",
@@ -381,14 +380,16 @@
     <string name="plan_goal_limit_reached">Aynı anda çalışabileceğin hedef sınırına ulaştın. Bu hedefe devam etmek için başka bir hedefi duraklat.</string>
     <string name="plan_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <string name="plan_today">Bugün</string>
-    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">%1$s çalışma ilerlemesi</string>
     <string name="plan_study_progress">Çalışma ilerlemesi</string>
-    <string name="plan_progress_basis">Çalıştığın konulara ve doğru cevap oranına göre.</string>
     <string name="plan_short_mocks">Daha kısa deneme sınavlarından</string>
-    <string name="plan_short_mocks_combined">Daha kısa deneme sınavlarından. Birleşik puanı görmek için tam bir deneme sınavına girmen gerekir.</string>
+    <plurals name="plan_short_mocks_count">
+        <item quantity="one">Son kısa deneme sınavından</item>
+        <item quantity="other">Son %d kısa deneme sınavından</item>
+    </plurals>
+    <string name="plan_short_mocks_combined">Birleşik puan için tam deneme sınavı gerekli</string>
     <string name="plan_full_mocks">Tam deneme sınavlarından</string>
-    <string name="plan_readout_prepared">%1$s hazır</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s tamamlandı</string>
     <string name="plan_you_are_here_suffix">, buradasın</string>
@@ -472,7 +473,7 @@
     <string name="plan_your_preparation">Hazırlığın</string>
     <string name="plan_your_progress">İlerlemen</string>
     <string name="plan_your_level">%1$s seviyen</string>
-    <string name="plan_estimate_waits">Tahmini puanını görmek için tam bir deneme sınavına gir.</string>
+    <string name="plan_estimate_waits">Tahmini puanını görmek için farklı branşlardan daha fazla deneme sınavı sorusu cevapla.</string>
     <string name="plan_estimated_score">Tahmini puan</string>
     <string name="plan_estimate_based_on_last">Son deneme sınavına göre</string>
     <plurals name="plan_estimate_based_on">

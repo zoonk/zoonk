@@ -87,7 +87,7 @@ final class WrittenStandingRenderTests: XCTestCase {
           high: objective.high + writing.high, low: objective.low + writing.low)
       }
       try await write(
-        ZoonkList { WrittenProjectionSections(projection: projection, goalId: "goal") }
+        ZoonkList { WrittenProjectionSections(projection: projection, goalId: "goal", mocks: 2) }
           .environment(store).environment(AppRouter()),
         height: 600, to: folder.appending(path: "ios-overview-\(state.name).png"))
 

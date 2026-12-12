@@ -60,65 +60,6 @@
         }
       }
     },
-    "**%@** prepared" : {
-      "comment" : "The exam preparation readout on the Plan, its share drawn large, like \"14% prepared\"",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%@** vorbereitet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%@** de preparación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%@** de préparation"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparazione: **%@**"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "準備状況：**%@**"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "준비도 **%@**"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%@** przygotowania"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%@** de preparo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**%@** hazır"
-          }
-        }
-      }
-    },
     "**%@** study progress" : {
       "comment" : "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\"",
       "localizations" : {
@@ -10043,6 +9984,64 @@
         }
       }
     },
+    "Answer more mock exam questions across subjects to get an estimated score." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beantworte weitere Fragen aus verschiedenen Fächern in Probeprüfungen, um einen geschätzten Score zu erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responde más preguntas de simulacros de examen de distintas materias para obtener un puntaje estimado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponds à plus de questions d’examen blanc dans différentes matières pour obtenir une estimation de ton Score."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rispondi ad altre domande della simulazione d’esame, in diverse materie, per ottenere un punteggio stimato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推定スコアを出すには、複数の科目で模試の問題にもっと答える必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상 점수를 확인하려면 여러 과목의 모의고사 문제를 더 풀어 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozwiąż więcej pytań z egzaminu próbnego z różnych przedmiotów, aby poznać szacowany wynik."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responda a mais questões de simulados de diferentes matérias para obter uma estimativa da pontuação."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini puanını görmek için farklı branşlardan daha fazla deneme sınavı sorusu cevapla."
+          }
+        }
+      }
+    },
     "Answer them and we'll plan your lessons until you reach your goal." : {
       "comment" : "Why the Plan waits for the goal's setup questions",
       "localizations" : {
@@ -15899,119 +15898,118 @@
         }
       }
     },
-    "From shorter mock exams. A combined score needs a full mock exam." : {
+    "From your last %lld shorter mock exams" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus kürzeren Probeprüfungen. Für einen Gesamtscore brauchst du eine vollständige Probeprüfung."
+            "value" : "Aus deinen letzten %lld kürzeren Probeprüfungen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A partir de simulacros más cortos. Para calcular un puntaje combinado, necesitas hacer un simulacro completo."
+            "value" : "A partir de tus últimos %lld simulacros más cortos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À partir d’examens blancs plus courts. Un Score combiné nécessite un examen blanc complet."
+            "value" : "D’après tes %lld derniers examens blancs plus courts"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dalle simulazioni brevi. Per calcolare un punteggio complessivo serve una simulazione completa."
+            "value" : "Dalle tue ultime %lld simulazioni più brevi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "短縮版の模試から。総合スコアを出すには、全範囲の模試が必要です。"
+            "value" : "直近%lld回の短縮版模試から"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "짧은 모의고사 기준. 종합 점수를 확인하려면 전체 모의고사가 필요해요."
+            "value" : "최근에 본 짧은 모의고사 %lld회에서"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na podstawie krótszych egzaminów próbnych. Do obliczenia łącznego wyniku potrzebny jest pełny egzamin próbny."
+            "value" : "Na podstawie twoich ostatnich %lld krótszych egzaminów próbnych"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com base em simulados mais curtos. Para calcular uma pontuação combinada, é preciso fazer um simulado completo."
+            "value" : "Com base nos seus últimos %lld simulados mais curtos"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daha kısa deneme sınavlarından. Birleşik puanı görmek için tam bir deneme sınavına girmen gerekir."
+            "value" : "Son %lld daha kısa deneme sınavından"
           }
         }
       }
     },
-    "From what you've studied and how well you answer." : {
-      "comment" : "What the exam preparation number is made of",
+    "From your last shorter mock exam" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Wert ergibt sich daraus, was du gelernt hast und wie gut du antwortest."
+            "value" : "Aus deiner letzten kürzeren Probeprüfung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Según lo que estudiaste y qué tan bien respondes."
+            "value" : "De tu último simulacro de examen más corto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "D’après ce que tu as étudié et tes résultats."
+            "value" : "À partir de ton dernier examen blanc plus court"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In base a ciò che hai studiato e alla correttezza delle tue risposte."
+            "value" : "Dalla tua ultima simulazione d’esame più breve"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習した内容と答えの正確さをもとにしています。"
+            "value" : "直近の短時間模試から"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "학습한 분량과 정답률을 바탕으로 계산해요."
+            "value" : "최근에 본 짧은 모의고사에서"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na podstawie przerobionego materiału i tego, jak dobrze odpowiadasz."
+            "value" : "Z ostatniego krótszego egzaminu próbnego"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com base no que você já estudou e no quanto acerta."
+            "value" : "Do seu último simulado mais curto"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çalıştığın konulara ve doğru cevap oranına göre."
+            "value" : "Son kısa deneme sınavından"
           }
         }
       }
@@ -16070,6 +16068,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Materyalinden"
+          }
+        }
+      }
+    },
+    "Full mock exam needed for a combined score" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für einen kombinierten Score ist eine vollständige Probeprüfung nötig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesita un simulacro de examen completo para obtener un puntaje combinado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examen blanc complet nécessaire pour obtenir un Score combiné"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per un punteggio complessivo serve una simulazione d’esame completa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "総合スコアを出すには、模試を最後まで受ける必要があります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종합 점수를 확인하려면 전체 모의고사가 필요해요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do łącznego wyniku potrzebny jest pełny egzamin próbny"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso fazer um simulado completo para obter uma pontuação combinada"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birleşik puan için tam deneme sınavı gerekli"
           }
         }
       }
@@ -26260,64 +26316,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planından %@ çıkarılsın mı?"
-          }
-        }
-      }
-    },
-    "Take a full mock exam to see your estimated score." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mach eine vollständige Probeprüfung, um deinen geschätzten Score zu sehen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haz un simulacro completo para ver tu puntaje estimado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fais un examen blanc complet pour voir ton Score estimé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai una simulazione d’esame completa per vedere il punteggio stimato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推定スコアを見るには、全範囲の模試を受けてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전체 모의고사를 치르면 예상 점수를 확인할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozwiąż pełny egzamin próbny, aby poznać szacowany wynik."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faça um simulado completo para ver sua pontuação estimada."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahmini puanını görmek için tam bir deneme sınavına gir."
           }
         }
       }

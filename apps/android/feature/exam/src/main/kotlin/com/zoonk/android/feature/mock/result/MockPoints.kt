@@ -14,13 +14,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.writing.MarkedLine
+import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
+import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -189,45 +190,44 @@ internal fun WrittenRowItem(part: WrittenPartPoints) {
     val max = part.max
     val decimals = part.decimals?.toInt() ?: 0
 
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .padding(vertical = 12.dp)
             .semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(part.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(part.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (range != null && max != null) {
-                WrittenStandingLine(part)
-            } else {
                 Text(
-                    listOfNotNull(
-                        part.minimum?.let { minimumLine(it.toPointsMinimum()) },
-                        stringResource(
-                            if (part.pending ==
-                                true
-                            ) {
-                                R.string.mock_result_awaiting_grade
-                            } else {
-                                R.string.mock_result_written_no_estimate
-                            },
-                        ),
-                    ).factsLine(),
+                    stringResource(R.string.mock_result_points_of, pointsRange(range.low, range.high, decimals), points(max)),
+                    style = MaterialTheme.typography.labelLarge.withTabularFigures(),
+                )
+            } else {
+                val label = if (part.pending == true) R.string.mock_result_awaiting_grade else R.string.mock_result_written_no_estimate
+                Text(stringResource(label), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (range != null && max != null) {
+            part.minimum?.let {
+                RangeMeter(
+                    range.low,
+                    range.high,
+                    max,
+                    minimumShare = minimumShare(it.unit == WrittenPartPointsMinimum.Unit.PERCENT, it.value, max),
+                )
+            }
+            WrittenStandingLine(part)
+        } else {
+            part.minimum?.let {
+                Text(
+                    minimumLine(it.toPointsMinimum()),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-        }
-        if (range != null && max != null) {
-            Text(
-                stringResource(R.string.mock_result_points_of, pointsRange(range.low, range.high, decimals), points(max)),
-                style = MaterialTheme.typography.labelLarge.withTabularFigures(),
-            )
-        } else {
-            Text("—", modifier = Modifier.clearAndSetSemantics {})
         }
     }
 }

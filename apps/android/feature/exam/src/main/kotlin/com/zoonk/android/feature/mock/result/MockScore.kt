@@ -123,7 +123,8 @@ private fun verdict(
 ): String? {
     result.points?.let { points ->
         testRows(points).firstOrNull { it.met == false }?.let {
-            return stringResource(R.string.mock_result_below_minimum, it.name ?: stringResource(R.string.plan_written_objective))
+            val objective = if (points.parts.isEmpty()) R.string.plan_written_objective else R.string.mock_result_tests_together
+            return stringResource(R.string.mock_result_below_minimum, it.name ?: stringResource(objective))
         }
         points.written.orEmpty().firstOrNull { it.standing == WrittenPartPoints.Standing.BELOW }?.let {
             return stringResource(R.string.mock_result_likely_below, it.name)
