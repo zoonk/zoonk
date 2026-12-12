@@ -7,6 +7,23 @@ final class LessonPromptAudioTests: XCTestCase {
   private static let word = URL(string: "https://cdn.zoonk.test/words/casa.mp3")!
   private static let nextWord = URL(string: "https://cdn.zoonk.test/words/apartamento.mp3")!
 
+  func testBrokenPromptCanBeRetriedWithoutKeepingAStaleFailure() async throws {
+    let clips = Clips()
+    let prompt = LessonPromptAudio()
+    clips.result = .failed
+    prompt.enter(prompt: Self.word, audio: clips.audio)
+    try await waitForTestCondition { clips.plays.count == 1 }
+    clips.endPlaying()
+    try await waitForTestCondition { prompt.failed == Self.word }
+
+    clips.result = .ended
+    prompt.toggle(Self.word, audio: clips.audio)
+    try await waitForTestCondition { clips.plays.count == 2 }
+    clips.endPlaying()
+    try await waitForTestCondition { prompt.playing == nil }
+    XCTAssertNil(prompt.failed)
+  }
+
   func testTheLearnersStopHoldsAndTheirNextTapPlaysItAsAsked() async {
     let clips = Clips()
     let prompt = LessonPromptAudio()
@@ -74,6 +91,8 @@ private final class Clips {
   private(set) var stops = 0
   private var playing: [(url: URL, end: TestContinuation<Void>)] = []
 
+  var result = LessonAudio.Playback.ended
+
   var audio: LessonAudio {
     LessonAudio(
       play: { url, _, autoplay, _ in
@@ -81,6 +100,7 @@ private final class Clips {
           self.plays.append((url, autoplay))
           self.playing.append((url, end))
         }
+        return self.result
       },
       speak: nil,
       stop: { _ in self.stops += 1 })

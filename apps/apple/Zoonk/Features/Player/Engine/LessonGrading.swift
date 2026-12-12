@@ -309,21 +309,24 @@ enum LessonGrading {
   /// The words core checks an arranged answer against. A reading builds the sentence it translates,
   /// in the words the server split it into (its tiles), so text without spaces splits as core
   /// splits it; a listening builds the translation of what it plays, in the learner's language.
-  static func arrangedWords(_ exercise: LanguageExercise) -> [String]? {
+  static func arrangedWords(_ exercise: LanguageExercise, correctAnswer: String? = nil) -> [String]?
+  {
     guard let sentence = exercise.sentence else {
       return nil
     }
 
-    return exercise.kind == .listening
-      ? segmentWords(sentence.translation) : exercise.sentenceWordOptions.map(\.word)
+    if exercise.kind == .listening {
+      return segmentWords(correctAnswer ?? sentence.translation)
+    }
+    if let correctAnswer, correctAnswer != sentence.sentence {
+      return segmentWords(correctAnswer)
+    }
+    return exercise.sentenceWordOptions.map(\.word)
   }
 
-  /// Whether each arranged word sits where the sentence has it, as main marks them after a check.
   static func arrangedWordMarks(_ words: [String], expected: [String], isCorrect: Bool) -> [Bool] {
-    words.indices.map { index in
-      isCorrect
-        || (expected.indices.contains(index) && wordKey(words[index]) == wordKey(expected[index]))
-    }
+    if isCorrect { return Array(repeating: true, count: words.count) }
+    return AnswerDiff.marks(words, expected: expected, key: wordKey)
   }
 
   /// Core's `matchesAcceptedArrangeWords`: the same words in the same order, or for text written

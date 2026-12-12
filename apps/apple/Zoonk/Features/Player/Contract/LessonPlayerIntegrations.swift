@@ -6,9 +6,13 @@ import SwiftUI
 /// A lesson screen gives its sounds its own owner (`owned(by:)`), so leaving it stops only them.
 /// `play` and `speak` return once the sound has played or was stopped.
 struct LessonAudio: Sendable {
+  enum Playback: Sendable {
+    case ended, failed
+  }
+
   private var owner = "lesson"
   private let playing:
-    @MainActor @Sendable (URL, _ rate: Float, _ autoplay: Bool, _ owner: String) async -> Void
+    @MainActor @Sendable (URL, _ rate: Float, _ autoplay: Bool, _ owner: String) async -> Playback
   private let speaking:
     (
       @MainActor @Sendable (
@@ -20,7 +24,7 @@ struct LessonAudio: Sendable {
   init(
     play:
       @escaping @MainActor @Sendable (URL, _ rate: Float, _ autoplay: Bool, _ owner: String)
-      async -> Void,
+      async -> Playback,
     speak: (
       @MainActor @Sendable (
         _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ owner: String
@@ -38,7 +42,10 @@ struct LessonAudio: Sendable {
 
   /// Starts a recording and returns at once.
   static let system = LessonAudio(
-    play: { url, rate, _, _ in SystemAudioPlayer.shared.play(url, rate: rate) },
+    play: { url, rate, _, _ in
+      SystemAudioPlayer.shared.play(url, rate: rate)
+      return .ended
+    },
     speak: nil,
     stop: { _ in SystemAudioPlayer.shared.stop() })
 
@@ -61,7 +68,8 @@ struct LessonAudio: Sendable {
   }
 
   @MainActor
-  func play(_ url: URL, rate: Float = 1, autoplay: Bool = false) async {
+  @discardableResult
+  func play(_ url: URL, rate: Float = 1, autoplay: Bool = false) async -> Playback {
     await playing(url, rate, autoplay, owner)
   }
 

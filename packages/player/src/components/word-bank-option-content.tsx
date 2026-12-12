@@ -54,7 +54,7 @@ function getWordBankButtonStateClass({
 }
 
 export const WORD_CHIP_CLASS = cn(
-  "focus-visible:outline-ring/50 text-reading flex min-h-11 min-w-11 flex-col items-center justify-center rounded-lg px-3.5 py-2 text-center leading-6 font-medium transition-colors outline-none select-none focus-visible:outline-3 focus-visible:outline-solid",
+  "focus-visible:outline-ring/50 text-reading flex min-h-11 max-w-full min-w-11 flex-col items-center justify-center rounded-lg px-3.5 py-2 text-center leading-6 font-medium wrap-anywhere transition-colors outline-none select-none focus-visible:outline-3 focus-visible:outline-solid",
   ANSWER_TONE.idle,
 );
 
@@ -72,18 +72,20 @@ export function WordBankOptionButton({
   const descriptionId = useId();
   const hasDescription = hasWordBankOptionDescription(option);
   const isDisabled = disabled || isSelected;
+  const label = option.tileWord ?? option.word;
 
   return (
     <button
       aria-describedby={hasDescription && !isSelected ? descriptionId : undefined}
-      aria-label={option.word}
+      aria-hidden={isSelected || undefined}
+      aria-label={label}
       className={cn(WORD_CHIP_CLASS, getWordBankButtonStateClass({ disabled, isSelected }))}
       disabled={isDisabled}
       onClick={onToggle}
       type="button"
     >
       <WordBankOptionContent isInvisible={isSelected}>
-        <span>{option.word}</span>
+        <span>{label}</span>
 
         {hasDescription && (
           <WordBankOptionDescription id={descriptionId}>

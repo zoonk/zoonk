@@ -27,11 +27,11 @@ function listeningStep(): PlayableLanguageStep {
   return { ...step, exercise: withSentenceAudio(step.exercise) };
 }
 
-function spokenStepWithListening(): PlayableSpokenAnswerStep {
+function spokenStepWithListening() {
   return {
     ...spokenAnswerStep(),
     listening: withSentenceAudio(languageStep("listening").exercise),
-  };
+  } satisfies PlayableSpokenAnswerStep;
 }
 
 function countPlays() {
@@ -108,9 +108,20 @@ describe("a learner who can't listen now", () => {
     await expect.poll(() => plays.mock.calls.length).toBeGreaterThan(playedBefore);
   });
 
-  it("leaves a spoken screen out once it can't be said or heard, until speaking is turned back on", async () => {
-    countPlays();
-    openLesson(spokenStepWithListening());
+  it("keeps the sentence and the placed translation while both speaking and listening are off", async () => {
+    const plays = countPlays();
+    const step = spokenStepWithListening();
+
+    openLesson({
+      ...step,
+      listening: {
+        ...step.listening,
+        wordBankOptions: step.listening.wordBankOptions.map((option) => ({
+          ...option,
+          audioUrl: "https://audio.zoonk.test/word.mp3",
+        })),
+      },
+    });
 
     await page.getByRole("button", { name: "I can't talk now" }).click();
     const bank = page.getByRole("group", { name: "Word bank" });
@@ -118,14 +129,19 @@ describe("a learner who can't listen now", () => {
 
     await page.getByRole("button", { name: "I can't listen now" }).click();
 
-    await expect
-      .element(page.getByRole("status").filter({ hasText: "Speaking is off for today." }))
-      .toBeVisible();
+    await expect.element(page.getByText("How much is the rent?")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /Position 1: quanto/iu })).toBeVisible();
 
-    await expect.element(page.getByText("How much is the rent?")).not.toBeInTheDocument();
-    await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
+    plays.mockClear();
+    await bank.getByRole("button", { name: /^é$/iu }).click();
 
-    await page.getByRole("button", { name: "Turn back on" }).click();
+    expect(plays).not.toHaveBeenCalled();
+
+    await page.getByRole("button", { name: "I can listen now" }).click();
+
+    await expect.element(page.getByText("What do you hear?")).toBeVisible();
+
+    await page.getByRole("button", { name: "I can talk now" }).click();
 
     await expect.element(page.getByRole("button", { name: "Record" })).toBeVisible();
   });
@@ -137,7 +153,7 @@ describe("a learner who can't listen now", () => {
     await page.getByRole("button", { name: "I can't talk now" }).click();
     const bank = page.getByRole("group", { name: "Word bank" });
 
-    for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel\?$/iu]) {
+    for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel$/iu]) {
       // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
       await bank.getByRole("button", { name: word }).click();
     }

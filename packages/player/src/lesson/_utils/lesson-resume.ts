@@ -4,7 +4,7 @@ import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-playe
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { enterPosition } from "./lesson-flow";
 import { fromRunAnswer } from "./lesson-results";
-import { isRetryStep } from "./lesson-steps";
+import { canSelfCorrect, isRetryStep } from "./lesson-steps";
 import { omitKeys, pickKeys } from "./records";
 
 type ShownAnswer = { answer: LessonRunAnswers[number]; step: PlayableLibraryStep };
@@ -57,7 +57,10 @@ function getMissedOnce({
 }
 
 function getRetried(answers: LessonRunAnswers): string[] {
-  const stepIds = answers.map((answer) => answer.stepId);
+  const stepIds = answers
+    .filter((answer) => !answer.result.disputed)
+    .map((answer) => answer.stepId);
+
   return [...new Set(stepIds.filter((stepId, index) => stepIds.indexOf(stepId) !== index))];
 }
 
@@ -238,6 +241,27 @@ export function resumeLesson(
     ...requeueRetries(restoreAnswers(state, known), known),
     firstVerdicts: getRunVerdicts(known),
   };
+
+  const last = known.at(-1);
+  const step = last && resumed.steps[last.stepId];
+  const index = last ? resumed.queue.indexOf(last.stepId) : -1;
+
+  if (
+    last?.answer &&
+    step &&
+    index >= 0 &&
+    !last.isCorrect &&
+    last.result.checked &&
+    !last.result.disputed &&
+    !resumed.retried.includes(last.stepId) &&
+    canSelfCorrect({ answer: last.answer, step })
+  ) {
+    return {
+      ...enterPosition({ ...resumed, results: omitKeys(resumed.results, [step.id]) }, index),
+      missedTry: resumed.results[step.id] ?? null,
+      selfCorrected: [step.id],
+    };
+  }
 
   const position = getResumePosition({
     answered: new Set(known.map((answer) => answer.stepId)),

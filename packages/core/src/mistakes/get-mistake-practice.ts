@@ -92,7 +92,14 @@ export async function getMistakePractice(
       }),
       lesson:
         replay.kind === "lesson"
-          ? { ...replay.lesson, step: showStepOptions({ seed: showing, step: replay.lesson.step }) }
+          ? {
+              ...replay.lesson,
+              step: showStepOptions({
+                lesson: replay.lesson,
+                seed: showing,
+                step: replay.lesson.step,
+              }),
+            }
           : null,
       mistakeId: mistake.id,
       questions: replay.kind === "item" ? [toMistakeQuestion({ replay, showing })] : [],

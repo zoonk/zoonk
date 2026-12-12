@@ -2960,6 +2960,12 @@ msgid "What do you hear?"
 msgstr "何と聞こえますか？"
 
 #: src/components/listening-step.tsx
+#: src/components/prompt-audio-button.tsx
+msgctxt "B4oZhQ"
+msgid "Play again"
+msgstr "もう一度再生"
+
+#: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
 msgctxt "wCy_Tc"
@@ -3006,11 +3012,6 @@ msgstr "再生する"
 msgctxt "RvCWZf"
 msgid "Play slowly"
 msgstr "ゆっくり再生"
-
-#: src/components/prompt-audio-button.tsx
-msgctxt "B4oZhQ"
-msgid "Play again"
-msgstr "もう一度再生"
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
@@ -3341,6 +3342,11 @@ msgstr "この問題はレッスンの最後にもう一度出てきます"
 msgctxt "HvLGEN"
 msgid "Answer feedback"
 msgstr "回答へのフィードバック"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "s0oKCO"
+msgid "Listen again"
+msgstr "もう一度聞く"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"

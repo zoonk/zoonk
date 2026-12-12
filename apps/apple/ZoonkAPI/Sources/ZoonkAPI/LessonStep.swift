@@ -710,6 +710,7 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
   }
 
   public struct WordOption: Codable, Hashable, Sendable {
+    public let tileWord: String?
     public let word: String
     public let audioUrl: String?
     public let romanization: String?

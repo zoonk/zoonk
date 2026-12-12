@@ -1,66 +1,14 @@
 "use client";
 
+import { segmentArrangeWords } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useWebHaptics } from "web-haptics/react";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
-import { useWordAudio } from "../use-word-audio";
-import { ArrangeWordsAnswerArea, type PlacedWord } from "./arrange-words-answer-area";
-import { InteractiveStepLayout } from "./step-layouts";
-import { WordBank } from "./word-bank";
-
-type WordBankTile = { index: number; isUsed: boolean; key: string; option: WordBankOption };
-type PlacedWordWithBankIndex = PlacedWord & { wordBankIndex: number | null };
-
-function isUntrackedOccurrenceUsed({
-  index,
-  option,
-  placedWords,
-  words,
-}: {
-  index: number;
-  option: WordBankOption;
-  placedWords: PlacedWordWithBankIndex[];
-  words: WordBankOption[];
-}): boolean {
-  const usedCount = placedWords.filter(
-    (placed) => placed.wordBankIndex === null && placed.word === option.word,
-  ).length;
-
-  const occurrenceCount = words
-    .slice(0, index + 1)
-    .filter((item) => item.word === option.word).length;
-
-  return usedCount >= occurrenceCount;
-}
-
-function getWordBankTile({
-  index,
-  option,
-  placedWords,
-  words,
-}: {
-  index: number;
-  option: WordBankOption;
-  placedWords: PlacedWordWithBankIndex[];
-  words: WordBankOption[];
-}): WordBankTile {
-  const isUsed =
-    placedWords.some((placed) => placed.wordBankIndex === index) ||
-    isUntrackedOccurrenceUsed({ index, option, placedWords, words });
-
-  return { index, isUsed, key: `bank-${option.word}-${index}`, option };
-}
-
-function getWordBankTiles({
-  placedWords,
-  words,
-}: {
-  placedWords: PlacedWordWithBankIndex[];
-  words: WordBankOption[];
-}): WordBankTile[] {
-  return words.map((option, index) => getWordBankTile({ index, option, placedWords, words }));
-}
+import { useOptionAudio } from "../use-word-audio";
+import { ArrangeWordsAnswerArea } from "./arrange-words-answer-area";
+import { FILL_FOR_WORD_BANK_CLASS, InteractiveStepLayout } from "./step-layouts";
+import { type PlacedWord, WordBank, restoreWords } from "./word-bank";
 
 export function ArrangeWordsInteraction({
   answerKind,
@@ -83,28 +31,24 @@ export function ArrangeWordsInteraction({
 }) {
   const { trigger } = useWebHaptics();
 
-  const [placedWords, setPlacedWords] = useState<PlacedWordWithBankIndex[]>(() => {
+  const [placedWords, setPlacedWords] = useState<PlacedWord[]>(() => {
     const built = result?.answer ?? selectedAnswer;
 
     if (built?.kind === answerKind && "arrangedWords" in built) {
-      return built.arrangedWords.map((word, index) => ({
-        audioUrl: null,
-        id: String(index),
-        romanization: null,
-        translation: null,
-        word,
-        wordBankIndex: null,
-      }));
+      return restoreWords({ options: wordBankOptions, words: built.arrangedWords });
     }
 
     return [];
   });
 
-  const idCounter = useRef(placedWords.length);
+  const expected =
+    result && !result.result.isCorrect && result.result.correctAnswer
+      ? segmentArrangeWords({ kind: answerKind, text: result.result.correctAnswer })
+      : correctWords;
 
-  const { play } = useWordAudio({ preloadUrls: wordBankOptions.map((option) => option.audioUrl) });
+  const play = useOptionAudio(wordBankOptions);
 
-  const syncSelectedAnswer = (next: PlacedWordWithBankIndex[]) => {
+  const syncSelectedAnswer = (next: PlacedWord[]) => {
     const arrangedWords = next.map((placedWord) => placedWord.word);
 
     if (next.length > 0) {
@@ -117,21 +61,14 @@ export function ArrangeWordsInteraction({
     }
   };
 
-  const handlePlace = (tile: WordBankTile) => {
+  const handlePlace = (tile: PlacedWord) => {
     if (isLocked) {
       return;
     }
 
-    void play(tile.option.audioUrl);
+    void play?.(tile.audioUrl);
 
-    const placed: PlacedWordWithBankIndex = {
-      ...tile.option,
-      id: String(idCounter.current),
-      wordBankIndex: tile.index,
-    };
-
-    idCounter.current += 1;
-    const next = [...placedWords, placed];
+    const next = [...placedWords, tile];
     setPlacedWords(next);
     syncSelectedAnswer(next);
   };
@@ -155,11 +92,11 @@ export function ArrangeWordsInteraction({
   };
 
   return (
-    <InteractiveStepLayout>
+    <InteractiveStepLayout className={FILL_FOR_WORD_BANK_CLASS}>
       {children}
 
       <ArrangeWordsAnswerArea
-        correctWords={correctWords}
+        correctWords={expected}
         isLocked={isLocked}
         onDragStart={() => void trigger("selection")}
         onMove={handleMove}
@@ -172,7 +109,8 @@ export function ArrangeWordsInteraction({
         disabled={isLocked}
         fillsAnswer={placedWords.length + 1 === correctWords.length}
         onPlace={handlePlace}
-        tiles={getWordBankTiles({ placedWords, words: wordBankOptions })}
+        options={wordBankOptions}
+        placed={placedWords}
       />
     </InteractiveStepLayout>
   );

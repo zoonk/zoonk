@@ -29,8 +29,8 @@ import {
 } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
+import { usePromptAudio } from "../../player-audio-context";
 import { type AnswerDiffPart, diffAnswer, placeCorrections } from "../_utils/answer-diff";
-import { getAnsweredStep } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -39,6 +39,7 @@ import {
   type LessonStepResult,
   type PlayableLibraryStep,
 } from "../lesson-player-types";
+import { usePresentedStep } from "../lesson-prompt";
 
 /**
  * A check's verdict on the screen in view. `fixing` is a first miss the learner fixes themselves:
@@ -53,25 +54,22 @@ export type ShownVerdict = {
 
 /** A challenge ends on its own debrief, so it has no verdict in the bar. */
 export function useShownVerdict(): ShownVerdict | null {
-  const { screen, state } = useLessonPlayer();
-  const { step } = screen;
+  const { state } = useLessonPlayer();
+  const step = usePresentedStep();
 
   if (!step || step.kind === "challenge") {
     return null;
   }
 
   const answer = state.answers[step.id];
-  const answered = getAnsweredStep({ answer, step });
 
   if (state.missedTry) {
-    return { answer, fixing: true, result: state.missedTry, step: answered };
+    return { answer, fixing: true, result: state.missedTry, step };
   }
 
   const result = state.results[step.id];
 
-  return state.phase === "feedback" && result
-    ? { answer, fixing: false, result, step: answered }
-    : null;
+  return state.phase === "feedback" && result ? { answer, fixing: false, result, step } : null;
 }
 
 export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step">): Verdict {
@@ -321,6 +319,8 @@ export function LessonVerdict({
   const t = useExtracted();
   const { adapters, lesson } = useLessonPlayerConfig();
   const { fixing, result } = shown;
+  const audio = usePromptAudio();
+  const listenAgain = fixing && shown.step.kind === "listening" && audio && !audio.failed;
   const answer = getBarAnswer(shown);
   const unchecked = useUncheckedReason(result);
 
@@ -350,6 +350,7 @@ export function LessonVerdict({
         </VerdictBarEnd>
       </VerdictBarHeader>
 
+      {listenAgain && <VerdictBarReason>{t("Listen again")}</VerdictBarReason>}
       {answer && (
         <VerdictBarAnswer missing={answer.kind === "missing"}>
           <BarAnswerText answer={answer} />

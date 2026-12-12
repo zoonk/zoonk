@@ -25,7 +25,7 @@ const TONE_CLASS: Readonly<Record<BottomBarTone, string>> = {
 const BAND_COLUMN_CLASS = cn(
   "pointer-events-auto w-full",
   "max-w-[calc(var(--page-measure,100%)+2*var(--page-gutter))] px-(--page-gutter) @[70rem]/bottom-bar:pe-[max(var(--page-gutter),calc(var(--bottom-bar-corner)-100cqw+min(100cqw,var(--page-measure,100cqw)+2*var(--page-gutter))))]",
-  "in-data-[column=task]:max-w-column in-data-[column=task]:mx-auto in-data-[column=task]:px-4 in-data-[column=task]:@[70rem]/bottom-bar:pe-[max(1rem,calc(var(--bottom-bar-corner)-(100cqw-var(--container-column))/2))]",
+  "in-data-[column=task]:max-w-column in-data-[column=task]:mx-auto in-data-[column=task]:px-[16px] in-data-[column=task]:@[70rem]/bottom-bar:pe-[max(1rem,calc(var(--bottom-bar-corner)-(100cqw-var(--container-column))/2))]",
 );
 
 /**
@@ -40,7 +40,7 @@ const BAND_COLUMN_CLASS = cn(
  */
 const BAND_SCROLL_CLASS = cn(
   BAND_COLUMN_CLASS,
-  "@[70rem]/bottom-bar:py-frame supports-[animation-timeline:scroll()]:scroll-fade-b max-h-[max(4rem,min(50dvh,var(--bottom-bar-band-room,50dvh)))] overflow-y-auto overscroll-contain pt-4",
+  "@[70rem]/bottom-bar:py-frame supports-[animation-timeline:scroll()]:scroll-fade-b max-h-[max(4rem,min(50dvh,var(--bottom-bar-band-room,50dvh)))] overflow-y-auto overscroll-contain pt-4 in-data-[column=task]:pt-[16px]",
   "in-data-cramped:max-h-none in-data-cramped:overflow-visible in-data-cramped:mask-none",
 );
 
@@ -163,6 +163,39 @@ function getScroller(element: Element): Element | null {
   return overflowY === "auto" || overflowY === "scroll" ? parent : getScroller(parent);
 }
 
+/** A marked answer, such as the sentence above a word bank, can be far from the bar. */
+function findAnswer(bar: HTMLElement) {
+  const anchors = getScroller(bar)?.querySelectorAll<HTMLElement>("[data-bar-anchor]");
+  return anchors && [...anchors].find((anchor) => anchor.getClientRects().length);
+}
+
+function keepAnswerVisible({ bar, growth }: { bar: HTMLElement; growth: number }) {
+  const scroller = getScroller(bar);
+  const answer = findAnswer(bar)?.getBoundingClientRect();
+
+  if (!answer) {
+    scroller?.scrollBy({ top: growth });
+    return;
+  }
+
+  if (!Object.hasOwn(bar.dataset, "tone")) {
+    return;
+  }
+
+  const top = Math.max(
+    0,
+    findPinnedTop(bar)?.getBoundingClientRect().bottom ?? 0,
+    scroller?.getBoundingClientRect().top ?? 0,
+  );
+
+  const bottom = bar.getBoundingClientRect().top;
+  const offset = Math.min(answer.top - top - 8, Math.max(0, answer.bottom - bottom));
+
+  if (offset) {
+    scroller?.scrollBy({ top: offset });
+  }
+}
+
 /** What the bar adds over the screen when it grows must not cover the answer the learner just gave. */
 function useAnswerAboveBar() {
   const band = useRef<HTMLDivElement>(null);
@@ -180,7 +213,7 @@ function useAnswerAboveBar() {
       const height = bar.offsetHeight;
 
       if (height > last.height) {
-        getScroller(bar)?.scrollBy({ top: height - last.height });
+        keepAnswerVisible({ bar, growth: height - last.height });
       }
 
       last.height = height;
@@ -206,7 +239,9 @@ function measureBandRoom({ bar, band }: { bar: HTMLElement; band: HTMLElement })
   const box = bar.getBoundingClientRect();
   const rows = box.height - band.getBoundingClientRect().height;
   const room = box.bottom - rows - Math.max(top, 0) - (note ?? 0);
-  const words = room - (foot?.height ?? 0);
+  const anchor = findAnswer(bar);
+  const reserved = anchor ? anchor.offsetHeight + 8 : 0;
+  const words = room - (foot?.height ?? 0) - reserved;
   // A computed font size is always in px.
   const rem = Number(getComputedStyle(document.documentElement).fontSize.replace("px", ""));
   const cramped = (foot?.height ?? 0) > 0 && words < WORDS_FLOOR_REM * rem;

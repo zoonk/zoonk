@@ -246,7 +246,7 @@ struct VoiceAPI: Sendable {
     }
   }
 
-  /// Nil when no exam's format fits the goal.
+  /// Nil for a non-language goal, which opens its exam instead.
   func speakingPaper(goalId: String, token: String) async throws -> Components.Schemas
     .SpeakingPaper?
   {
@@ -257,9 +257,12 @@ struct VoiceAPI: Sendable {
       case .unauthorized:
         throw APIError.unauthorized
       case .notFound:
-        return nil
+        throw APIError.notFound
       case .unprocessableContent(let response):
-        throw voiceRefusal(status: 422, error: try? response.body.json)
+        guard (try? response.body.json.error.code) == "NOT_LANGUAGE" else {
+          throw APIError.unavailable
+        }
+        return nil
       case .badRequest, .internalServerError, .undocumented:
         throw APIError.unavailable
       }

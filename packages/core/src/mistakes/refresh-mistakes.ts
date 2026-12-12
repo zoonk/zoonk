@@ -160,7 +160,7 @@ async function refreshLessonMistake({
   }
 
   // A model graded this answer, and its feedback stays; the question and its sample answer move on.
-  const oldSample = getStepSampleAnswer(shown);
+  const oldSample = getStepSampleAnswer(shown, snapshot.format);
 
   return {
     fixed: false,
@@ -168,7 +168,7 @@ async function refreshLessonMistake({
       ...snapshot,
       correctAnswer:
         oldSample && snapshot.correctAnswer === oldSample
-          ? getStepSampleAnswer(step)
+          ? getStepSampleAnswer(step, snapshot.format)
           : snapshot.correctAnswer,
       question: getStepQuestion(step) ?? snapshot.question,
       replay,

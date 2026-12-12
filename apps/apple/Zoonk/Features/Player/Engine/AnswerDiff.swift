@@ -113,6 +113,17 @@ enum AnswerDiff {
     }
   }
 
+  /// A missing word has no tile. The words already placed use the verdict's same alignment.
+  static func marks(_ words: [String], expected: [String], key: (String) -> String) -> [Bool] {
+    func tile(_ word: String) -> Token {
+      Token(key: key(word), text: word)
+    }
+
+    return walk(words.map(tile), expected.map(tile)).compactMap { part in
+      part.kind == .right ? nil : part.kind == .same
+    }
+  }
+
   private static func walk(_ said: [Token], _ right: [Token]) -> [Part] {
     var lengths = Array(
       repeating: Array(repeating: 0, count: right.count + 1), count: said.count + 1)

@@ -336,6 +336,7 @@ struct LessonWordTile: View {
   let word: String
   var romanization: String?
   let isUsed: Bool
+  let isLocked: Bool
   let action: () -> Void
 
   var body: some View {
@@ -350,7 +351,9 @@ struct LessonWordTile: View {
       }
     }
     .buttonStyle(.outline)
-    .opacity(isUsed ? 0.3 : 1)
-    .disabled(isUsed)
+    .disabled(isUsed || isLocked)
+    .opacity(isUsed ? 0 : 1)
+    .background(isUsed ? Color.muted : .clear, in: .rect(cornerRadius: Radius.lg))
+    .accessibilityHidden(isUsed)
   }
 }

@@ -568,7 +568,8 @@ class MistakePracticeScreenshots {
         val step = lesson.getValue("step").jsonObject
         val bank =
             listOf("Quanto", "é", "o", "aluguel?", "custa", "renda").joinToString(",") {
-                """{"audioUrl":null,"romanization":null,"translation":null,"word":"$it"}"""
+                val tile = it.lowercase().removeSuffix("?")
+                """{"audioUrl":null,"romanization":null,"translation":null,"word":"$it","tileWord":"$tile"}"""
             }
         val listening =
             Json.parseToJsonElement(
@@ -595,18 +596,59 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun wordBankReplayWithoutAnAnswer() {
+        val entry = listeningReplay()
+        val lesson = entry.getValue("lesson").jsonObject
+        val exercise = lesson.getValue("step").jsonObject.getValue("exercise")
+        val template =
+            fixture("mistake-practice-lesson-entry")
+                .getValue("lesson")
+                .jsonObject
+                .getValue("step")
+                .jsonObject
+        val spoken =
+            JsonObject(
+                template +
+                    mapOf(
+                        "kind" to JsonPrimitive("spokenAnswer"),
+                        "content" to
+                            Json.parseToJsonElement(
+                                """{"language":"en","prompt":"Ask about the rent.","targetText":"How much is the rent?","translation":"Quanto é o aluguel?"}""",
+                            ),
+                        "listening" to exercise,
+                    ),
+            )
+        show(
+            "word-bank-replay-skipped",
+            entry = JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to spoken)))),
+            play = {
+                rule.onNodeWithText(appString(R.string.player_cant_talk_now)).tapForRender()
+                rule.onNodeWithText("quanto").tapForRender()
+                rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()
+            },
+            feedback = { readingFeedback(isCorrect = false, correctAnswer = "How much is the rent?") },
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun wordBankReplayWrong() =
         show(
             "word-bank-replay-wrong",
             entry = readingReplay(),
-            play = ::buildAndCheck,
+            play = { buildAndCheck() },
             feedback = { readingFeedback(isCorrect = false, trap = "Spanish puts the subject first.") },
         )
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun wordBankReplayFixed() =
-        show("word-bank-replay-fixed", entry = readingReplay(), play = ::buildAndCheck, feedback = { readingFeedback(isCorrect = true) })
+        show(
+            "word-bank-replay-fixed",
+            entry = readingReplay(),
+            play = { buildAndCheck(listOf("yo", "veo", "un", "gato")) },
+            feedback = { readingFeedback(isCorrect = true) },
+        )
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -620,7 +662,7 @@ class MistakePracticeScreenshots {
             "word-bank-replay-wrong-dark-font200",
             dark = true,
             entry = readingReplay(),
-            play = ::buildAndCheck,
+            play = { buildAndCheck() },
             feedback = { readingFeedback(isCorrect = false, trap = "Spanish puts the subject first.") },
         )
     }
@@ -631,7 +673,7 @@ class MistakePracticeScreenshots {
         show(
             "word-bank-replay-wrong-fold",
             entry = readingReplay(),
-            play = ::buildAndCheck,
+            play = { buildAndCheck() },
             fold = true,
             feedback = { readingFeedback(isCorrect = false, trap = "Spanish puts the subject first.") },
         )
@@ -642,7 +684,7 @@ class MistakePracticeScreenshots {
         show(
             "word-bank-replay-wrong-expanded",
             entry = readingReplay(),
-            play = ::buildAndCheck,
+            play = { buildAndCheck() },
             feedback = { readingFeedback(isCorrect = false, trap = "Spanish puts the subject first.") },
         )
 
@@ -651,7 +693,15 @@ class MistakePracticeScreenshots {
         val lesson = entry.getValue("lesson").jsonObject
         val step = lesson.getValue("step").jsonObject
         val word = { text: String ->
-            JsonObject(mapOf("audioUrl" to JsonNull, "romanization" to JsonNull, "translation" to JsonNull, "word" to JsonPrimitive(text)))
+            JsonObject(
+                mapOf(
+                    "audioUrl" to JsonNull,
+                    "romanization" to JsonNull,
+                    "translation" to JsonNull,
+                    "word" to JsonPrimitive(text),
+                    "tileWord" to JsonPrimitive(text.lowercase().removeSuffix(".")),
+                ),
+            )
         }
         val prompt = { text: String, translation: String ->
             JsonObject(mapOf("translation" to JsonPrimitive(translation), "word" to JsonPrimitive(text)))
@@ -710,6 +760,7 @@ class MistakePracticeScreenshots {
     private fun readingFeedback(
         isCorrect: Boolean,
         trap: String? = null,
+        correctAnswer: String = "Yo veo un gato.",
     ): MistakePracticeFeedback =
         decodeFixture(
             "mistake-practice-feedback",
@@ -722,7 +773,7 @@ class MistakePracticeScreenshots {
                 JsonObject(
                     mapOf(
                         "checked" to JsonPrimitive(true),
-                        "correctAnswer" to JsonPrimitive("Yo veo un gato."),
+                        "correctAnswer" to JsonPrimitive(correctAnswer),
                         "corrections" to JsonArray(emptyList()),
                         "expected" to JsonNull,
                         "feedback" to JsonPrimitive(if (isCorrect) "That's the order." else "The subject comes first."),
@@ -735,8 +786,8 @@ class MistakePracticeScreenshots {
                 ),
         )
 
-    private fun buildAndCheck() {
-        listOf("veo", "Yo", "un", "gato.").forEach { rule.onAllNodesWithText(it).onLast().tapForRender() }
+    private fun buildAndCheck(words: List<String> = listOf("veo", "yo", "un", "gato")) {
+        words.forEach { rule.onAllNodesWithText(it).onLast().tapForRender() }
         rule.onNodeWithText(appString(R.string.practice_check)).tapForRender()
     }
 

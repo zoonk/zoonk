@@ -2960,6 +2960,12 @@ msgid "What do you hear?"
 msgstr "무슨 말이 들리나요?"
 
 #: src/components/listening-step.tsx
+#: src/components/prompt-audio-button.tsx
+msgctxt "B4oZhQ"
+msgid "Play again"
+msgstr "다시 재생"
+
+#: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
 msgctxt "wCy_Tc"
@@ -3006,11 +3012,6 @@ msgstr "재생"
 msgctxt "RvCWZf"
 msgid "Play slowly"
 msgstr "천천히 재생"
-
-#: src/components/prompt-audio-button.tsx
-msgctxt "B4oZhQ"
-msgid "Play again"
-msgstr "다시 재생"
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
@@ -3341,6 +3342,11 @@ msgstr "이 문제는 레슨 마지막에 다시 나와요"
 msgctxt "HvLGEN"
 msgid "Answer feedback"
 msgstr "답안 피드백"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "s0oKCO"
+msgid "Listen again"
+msgstr "다시 들어 보세요"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"

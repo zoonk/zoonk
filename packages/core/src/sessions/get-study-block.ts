@@ -17,6 +17,7 @@ import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
 import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
+import { withTileWords } from "../player/contracts/prepare-lesson-data";
 import { getSession } from "../users/get-session";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
@@ -147,7 +148,14 @@ function toSayItView({
     return null;
   }
 
-  return { answered, lesson: readSayItLesson(sayIt), replacesItemIds };
+  const lesson = readSayItLesson(sayIt);
+  const { step } = lesson;
+
+  const shown = step.listening
+    ? { ...step, listening: withTileWords({ exercise: step.listening, lesson }) }
+    : step;
+
+  return { answered, lesson: { ...lesson, step: shown }, replacesItemIds };
 }
 
 function getAnswerTargets(payload: ReturnType<typeof readBlockPayload>, itemIds: string[]) {

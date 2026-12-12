@@ -29,6 +29,30 @@ final class StudyAPITests: XCTestCase {
     XCTAssertEqual(beat.certificate.title, "Quantum physics from scratch")
   }
 
+  @MainActor
+  func testSpeechRefusalsSurviveTheRequestBoundary() async throws {
+    let transport = StudyRecordingTransport(responses: [
+      (.forbidden, #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Sign up"}}"#),
+      (
+        .tooManyRequests,
+        #"{"error":{"code":"SLOW_DOWN","message":"Wait","details":{"retryAfterSeconds":30}}}"#
+      ),
+      (.unprocessableContent, #"{"error":{"code":"NOT_LANGUAGE","message":"Not a language"}}"#),
+    ])
+    let voice = VoiceServices(
+      clients: APIClientFactory(baseURL: Self.baseURL, transport: transport),
+      cache: AppCache(session: .preview(account: .planTestAccount)))
+    await voice.player.play(.text("hola", language: "es"), owner: "test")
+    XCTAssertEqual(voice.player.state(for: "test"), .failed(.signUpRequired))
+
+    await voice.player.play(.text("adiós", language: "es"), owner: "test")
+    guard case .failed(.some(.slowDown)) = voice.player.state(for: "test") else {
+      return XCTFail("A rate-limited clip should offer the learner a wait")
+    }
+    let paper = try await voice.api.speakingPaper(goalId: UUID().uuidString, token: "token")
+    XCTAssertNil(paper)
+  }
+
   func testResendingARecordingKeepsItsAttemptID() async throws {
     let transport = StudyRecordingTransport()
     let api = VoiceAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))

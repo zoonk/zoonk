@@ -36,6 +36,7 @@
     <string name="player_action_start">Start</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Try again</string>
+    <string name="player_listen_again">Listen again</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">Again</string>
     <string name="player_previous_screen">Previous screen</string>

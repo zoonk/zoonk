@@ -5,27 +5,29 @@ struct SpeakingScreen: View {
   @Environment(LearnerSummaryStore.self) private var summary
 
   var body: some View {
-    Group {
-      if let goalId = summary.summary.value?.activeGoalID {
-        SpeakingPaperView(goalId: goalId, paper: voice.speakingPaper(goalId: goalId))
+    let title = String(localized: "Speaking practice", table: "Voice")
+    if let goalId = summary.summary.value?.activeGoalID {
+      let paper = voice.speakingPaper(goalId: goalId)
+      if case .empty = paper.state {
+        ExamScreen()
       } else {
-        StateMessage {
-          Label {
-            Text("Speaking practice", tableName: "Voice")
-          } icon: {
-            Image(systemName: "mic")
-          }
-        } description: {
-          Text(
-            "Calls in the language you're learning, at your level.", tableName: "Voice",
-            comment: "What speaking practice is, without a goal")
-        }
-        .lonePage()
+        SpeakingPaperView(goalId: goalId, paper: paper).barTitleAfterHero(title)
       }
+    } else {
+      StateMessage {
+        Label {
+          Text("Speaking practice", tableName: "Voice")
+        } icon: {
+          Image(systemName: "mic")
+        }
+      } description: {
+        Text(
+          "Calls in the language you're learning, at your level.", tableName: "Voice",
+          comment: "What speaking practice is, without a goal")
+      }
+      .lonePage()
+      .barTitleAfterHero(title)
     }
-    .barTitleAfterHero(
-      String(
-        localized: "Speaking practice", table: "Voice"))
   }
 }
 
@@ -47,7 +49,6 @@ private struct SpeakingPaperView: View {
     case .idle, .loading:
       ProgressView()
     case .empty, .failed(.notFound):
-      // Main's: a goal with no speaking format has no such page.
       NotFoundView()
     case .failed:
       PageLoadFailure {

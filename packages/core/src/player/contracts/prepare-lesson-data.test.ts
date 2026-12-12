@@ -4,6 +4,7 @@ import {
   type TranslationOption,
   type WordBankOption,
   serializeExerciseSteps,
+  withTileWords,
 } from "./prepare-lesson-data";
 
 type SerializeInput = Parameters<typeof serializeExerciseSteps>[0];
@@ -299,4 +300,92 @@ describe(serializeExerciseSteps, () => {
       "Boa noite!",
     ]);
   });
+});
+
+describe(withTileWords, () => {
+  it.each([
+    {
+      language: "it",
+      sentence: "Quando pioveva, l'autobus è arrivato.",
+      tiles: ["quando", "pioveva", "l'autobus", "è", "arrivato"],
+      translation: "Chovia quando o ônibus chegou.",
+    },
+    {
+      language: "en",
+      sentence: "Save 10% on $15!",
+      tiles: ["save", "10%", "on", "$15"],
+      translation: "Economize 10% em $15!",
+    },
+    {
+      language: "en",
+      sentence: "I see Anna!",
+      tiles: ["I", "see", "Anna"],
+      translation: "Vejo Anna!",
+    },
+    {
+      language: "de",
+      sentence: "Kinder mögen Äpfel.",
+      tiles: ["Kinder", "mögen", "Äpfel"],
+      translation: "Crianças gostam de maçãs.",
+    },
+    {
+      language: "en",
+      sentence: "Anna likes apples.",
+      tiles: ["Anna", "likes", "apples"],
+      translation: "Anna gosta de maçãs.",
+    },
+    {
+      language: "en",
+      learnerLanguage: "ja",
+      sentence: "Tokyo is big.",
+      tiles: ["Tokyo", "is", "big"],
+      translation: "東京は大きい。",
+    },
+    {
+      language: "en",
+      sentence: "John is tall.",
+      tiles: ["John", "is", "tall"],
+      translation: "João é alto.",
+      vocabulary: "my friend John",
+    },
+    {
+      language: "en",
+      learnerLanguage: "ko",
+      sentence: "Read the book.",
+      tiles: ["read", "the", "book"],
+      translation: "책을 읽어요.",
+      vocabulary: "read",
+    },
+  ])(
+    "removes sentence cues without changing the answer to $sentence",
+    ({ language, learnerLanguage = "pt", sentence, translation, tiles, vocabulary }) => {
+      const [exercise] = serialize({
+        lessonWords: vocabulary ? [makeWord({ word: vocabulary })] : [],
+        steps: [
+          makeStep({
+            content: {},
+            kind: "reading",
+            sentence: makeSentence({ sentence, translation }),
+          }),
+        ],
+      });
+
+      if (!exercise) {
+        throw new Error("Missing reading");
+      }
+
+      const shown = withTileWords({
+        exercise,
+        lesson: { language: learnerLanguage, targetLanguage: language },
+      });
+
+      expect(
+        shown.wordBankOptions.map((tile) => tile.tileWord ?? tile.word).toSorted(),
+      ).toStrictEqual(tiles.toSorted());
+
+      expect(shown.wordBankOptions.map((tile) => tile.word).toSorted()).toStrictEqual(
+        sentence.split(" ").toSorted(),
+      );
+    },
+  );
 });

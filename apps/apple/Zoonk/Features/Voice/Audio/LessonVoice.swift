@@ -6,6 +6,8 @@ extension LessonAudio {
     LessonAudio(
       play: { url, rate, autoplay, owner in
         await voice.player.play(.recording(url), rate: rate, owner: owner, autoplay: autoplay)
+        if case .failed = voice.player.state(for: owner) { return .failed }
+        return .ended
       },
       speak: { text, language, recording, rate, owner in
         await voice.player.play(

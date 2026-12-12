@@ -52,10 +52,14 @@ struct LessonStageView: View {
     }
   }
 
+  private var listenAgain: Bool {
+    state.isSelfCorrecting && store.promptAudio.prompt != nil && store.promptAudio.failed == nil
+  }
+
   private func announce(_ shown: ShownVerdict, step: LessonStep) {
     var announcement = AttributedString(
       LessonBarVerdict.announcement(
-        shown, language: store.lesson?.language,
+        shown, language: store.lesson?.language, listenAgain: listenAgain,
         answersOnCanvas: shown.answersOnCanvas(activityRenderers),
         comesBack: state.queue.lastIndex(of: step.id).map { $0 > state.position } ?? false))
     announcement.accessibilitySpeechAnnouncementPriority = .high
@@ -107,6 +111,7 @@ struct LessonStageView: View {
     return BarBand(tone: shown.verdict.tone, arrives: !state.reviewing, dispute: dispute) {
       LessonBarVerdict(
         shown: shown, language: store.lesson?.language, save: save,
+        listenAgain: listenAgain,
         streak: state.hyperdriveStreak(for: step.id), dispute: dispute,
         explain: explains ? { openExplain(shown, step: step) } : nil)
     }
@@ -127,7 +132,7 @@ struct LessonStageView: View {
       let spokenMode = step.spokenAnswerMode(
         canSpeak: recording.input != nil, cantTalk: store.cantTalkToday,
         cantListen: store.cantListenToday,
-        lockedAnswer: state.phase == .playing ? nil : state.currentAnswer,
+        answer: state.currentAnswer,
         heard: state.currentResult?.heard)
       let prompt = ShownPrompt(
         stepId: step.id,
@@ -155,7 +160,8 @@ struct LessonStageView: View {
         let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true
         let opensWithMap = step.opensLesson && map != nil
         let isUnsupported = step.kind == .unsupported
-        let bankAtBottom = spread == nil && step.keepsBankAtBottom(spokenMode: spokenMode)
+        let bankAtBottom =
+          spread == nil && step.hasWordBank(answer: state.currentAnswer, spokenMode: spokenMode)
 
         HStack(spacing: 0) {
           if let pages = spread {
@@ -430,11 +436,7 @@ extension LessonPlayerState {
   var noticeLine: String? {
     guard quickCheckProgress == nil else { return nil }
 
-    return isSelfCorrecting
-      ? String(
-        localized: "Not quite. Look again and fix it yourself, then check.", table: "Player",
-        comment: "A wrong language answer the learner can fix once")
-      : notice?.line
+    return notice?.line
   }
 }
 
@@ -450,24 +452,25 @@ struct LessonActionBar: View {
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.lessonTutor) private var tutor
   @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.stacksContent) private var isStacked
   @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
 
   var body: some View {
     Group {
-      // Dimmed rather than hidden where it can't go back, so checking an answer or recording moves
-      // nothing in the row.
-      StepBackButton(
-        label: Text(
-          "Previous screen", tableName: "Player")
-      ) {
-        if store.explaining != nil {
-          store.closeExplain()
-        } else {
-          store.goBack()
+      if !isStacked || state.canGoBack || store.explaining != nil || promptAudio == nil {
+        StepBackButton(
+          label: Text(
+            "Previous screen", tableName: "Player")
+        ) {
+          if store.explaining != nil {
+            store.closeExplain()
+          } else {
+            store.goBack()
+          }
         }
+        .disabled(
+          store.explaining == nil && (!state.canGoBack || recordInBar?.isChecking == true))
       }
-      .disabled(
-        store.explaining == nil && (!state.canGoBack || recordInBar?.isChecking == true))
 
       if step?.kind == .unsupported {
         UpdateAppButton { title, isBusy, open in
@@ -724,19 +727,6 @@ extension LessonStep {
     }
   }
 
-  /// One column gives a word bank's turn the page's spare height, so the bank waits at its
-  /// bottom, under the thumb, and holds still while the answer grows.
-  func keepsBankAtBottom(spokenMode: SpokenAnswerMode? = nil) -> Bool {
-    if spokenMode == .listen {
-      return true
-    }
-
-    guard case .language(let exercise, _) = content else {
-      return false
-    }
-
-    return [.reading, .listening, .fillBlank].contains(exercise.kind)
-  }
 }
 
 private struct LessonNotice: View {

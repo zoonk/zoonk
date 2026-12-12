@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player
 
 import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
+import com.zoonk.android.feature.player.language.dictation
 import com.zoonk.android.feature.player.model.ActivityFrame
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.model.ChallengeStepContent
@@ -149,7 +150,7 @@ fun spokenStep(
             targetText = targetText,
             translation = translation,
         ),
-        listening = (fillBlankStep("$id-heard").content as StepContent.Language).exercise.takeIf { heardInstead },
+        listening = if (heardInstead) (dictation("$id-heard").content as StepContent.Language).exercise else null,
     ),
 )
 

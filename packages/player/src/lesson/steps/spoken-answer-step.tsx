@@ -1,6 +1,5 @@
 "use client";
 
-import { toListeningStep } from "@zoonk/core/lesson-player/grade-step-answer";
 import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { RecordButton } from "@zoonk/learn/speech/record-button";
@@ -16,13 +15,11 @@ import { useExtracted } from "next-intl";
 import { useCallback, useState } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { StepWayOut } from "../../components/step-way-out";
-import { PlayerAudioProvider } from "../../player-audio-context";
 import { LessonHelpLimitNotice } from "../_components/help-limit-notice";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { useLessonPlayer } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
-import { getSpokenAnswerMode, useCanSpeak } from "../use-can-speak";
-import { CANT_LISTEN_TODAY, CANT_TALK_TODAY, useTodayChoice } from "../use-today-choice";
+import { useLessonPrompt } from "../lesson-prompt";
 import { ExerciseStepView } from "./exercise-step";
 import { LessonAnswerField } from "./lesson-answer-field";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
@@ -119,47 +116,10 @@ function RecordAnswer({ stepId }: { stepId: string }) {
   );
 }
 
-/** "type" is only how an answer was given before speaking screens stopped offering typing. */
-type AnswerMode = "listen" | "speak" | "type";
-
-/**
- * An answer shows the way it was given, whatever this device would offer now. A take sent for
- * checking has no text until it's heard.
- */
-function getGivenMode({
-  answer,
-  result,
-  step,
-}: Pick<
-  LessonStepViewProps<StepOf<"spokenAnswer">>,
-  "answer" | "result" | "step"
->): AnswerMode | null {
-  if (result?.heard) {
-    return "speak";
-  }
-
-  if (answer?.kind === "spokenAnswer" && answer.text !== "") {
-    return "type";
-  }
-
-  return answer?.kind === "listening" && step.listening ? "listen" : null;
-}
-
-function useAnswerMode({
-  answer,
-  onAnswer,
-  result,
-  step,
-}: Pick<LessonStepViewProps<StepOf<"spokenAnswer">>, "answer" | "onAnswer" | "result" | "step">) {
+function useAnswerMode({ onAnswer, step }: LessonStepViewProps<StepOf<"spokenAnswer">>) {
   const { actions, state } = useLessonPlayer();
-  const canSpeak = useCanSpeak() ?? true;
-  const [cantListen] = useTodayChoice(CANT_LISTEN_TODAY);
-  const canListen = step.listening !== null && !cantListen;
-  const [cantTalk, setCantTalk] = useTodayChoice(CANT_TALK_TODAY);
-
-  const mode =
-    getGivenMode({ answer, result, step }) ??
-    getSpokenAnswerMode({ canListen, canSpeak, cantTalk });
+  const { mode, canSpeak, hearing, presented, setCantTalk } = useLessonPrompt();
+  const canListen = hearing && Boolean(step.listening?.sentence?.audioUrl);
 
   const switchTo = (next: { cantTalk: boolean }) => {
     onAnswer(null);
@@ -171,30 +131,7 @@ function useAnswerMode({
     }
   };
 
-  return { canListen, canSpeak, mode, switchTo };
-}
-
-function ListeningInstead({
-  props,
-  step,
-  wayOut,
-}: {
-  props: LessonStepViewProps<StepOf<"spokenAnswer">>;
-  step: StepOf<"spokenAnswer"> & { listening: NonNullable<StepOf<"spokenAnswer">["listening"]> };
-  wayOut: React.ReactNode;
-}) {
-  const [cantListen] = useTodayChoice(CANT_LISTEN_TODAY);
-
-  return (
-    <PlayerAudioProvider audioUrl={cantListen ? null : (step.listening.sentence?.audioUrl ?? null)}>
-      <ExerciseStepView
-        {...props}
-        onCantListenChange={() => props.onAnswer(null)}
-        step={toListeningStep({ listening: step.listening, step })}
-        wayOut={wayOut}
-      />
-    </PlayerAudioProvider>
-  );
+  return { canListen, canSpeak, mode, presented, switchTo };
 }
 
 function ModeSwitch({
@@ -240,22 +177,17 @@ function ModeSwitch({
 export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAnswer">>) {
   const t = useExtracted();
   const spoken = useSpokenText();
-  const { answer, isLocked, onAnswer, result, step } = props;
-  const answerMode = useAnswerMode({ answer, onAnswer, result, step });
-  const { listening } = step;
+  const { answer, isLocked, onAnswer, step } = props;
+  const answerMode = useAnswerMode(props);
+  const wayOut = <ModeSwitch answerMode={answerMode} isLocked={isLocked} />;
 
-  if (answerMode.mode === "listen" && listening) {
-    return (
-      <ListeningInstead
-        props={props}
-        step={{ ...step, listening }}
-        wayOut={<ModeSwitch answerMode={answerMode} isLocked={isLocked} />}
-      />
-    );
+  if (answerMode.presented.kind === "listening") {
+    return <ExerciseStepView {...props} step={answerMode.presented} wayOut={wayOut} />;
   }
 
   return (
     <InteractiveStepLayout>
+      {wayOut}
       <TargetText step={step} />
 
       {answerMode.mode === "type" && (
@@ -273,8 +205,6 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
       {answerMode.mode === null && !answerMode.canSpeak && (
         <p className="text-muted-foreground text-sm">{t("This device can't record your voice.")}</p>
       )}
-
-      {!isLocked && <ModeSwitch answerMode={answerMode} />}
     </InteractiveStepLayout>
   );
 }

@@ -73,7 +73,7 @@ async function answerTheQuestion() {
 async function arrangeTheSentence() {
   const bank = page.getByRole("group", { name: "Word bank" });
 
-  for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel\?$/iu]) {
+  for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel$/iu]) {
     // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
     await bank.getByRole("button", { name: word }).click();
   }

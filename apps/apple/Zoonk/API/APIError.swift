@@ -21,9 +21,18 @@ extension APIClientFactory {
       return try await operation(
         makeClient(token: token, sendingNull: keys, body: body, headers: headers))
     } catch {
-      throw apiError(from: error)
+      throw requestError(from: error)
     }
   }
+}
+
+/// Only the client, transport and coding failures belong to the request. Feature refusals
+/// stay typed until the feature handles them, before the cache's APIError boundary.
+func requestError(from error: Error) -> Error {
+  if error is ClientError || error is URLError || error is DecodingError || error is EncodingError {
+    return apiError(from: error)
+  }
+  return error
 }
 
 /// A cancelled request stays a `CancellationError`, so it's never shown as a failure.

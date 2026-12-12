@@ -408,18 +408,19 @@ struct LessonPlayerState: Equatable, Sendable {
     }
 
     if isSelfCorrecting, answers[stepId] != answer {
-      isSelfCorrecting = false
+      tryAgain()
     }
 
     answers[stepId] = answer
   }
 
   mutating func tryAgain() {
-    guard phase == .playing, isSelfCorrecting else {
+    guard phase == .playing, isSelfCorrecting, let id = currentStep?.id else {
       return
     }
 
     isSelfCorrecting = false
+    missedTries[id] = nil
   }
 
   var missedTry: LessonStepResult? {
@@ -661,11 +662,8 @@ struct LessonPlayerState: Equatable, Sendable {
       pendingCheck = nil
     }
 
-    if isMiss, step.canSelfCorrect, quickCheck == nil, !selfCorrected.contains(stepId) {
-      if isFirst {
-        recordFirstVerdict(stepId, isCorrect: false, attemptId: result.attemptId)
-      }
-
+    if isFirst, isMiss, step.hasWordBank(answer: answers[stepId]), quickCheck == nil {
+      recordFirstVerdict(stepId, isCorrect: false, attemptId: result.attemptId)
       checkFailed = false
       isSelfCorrecting = true
       phase = .playing
@@ -985,7 +983,7 @@ struct LessonPlayerState: Equatable, Sendable {
       startOver(id)
     }
 
-    isSelfCorrecting = !hasAttempt(at: newPosition) && selfCorrected.contains(id)
+    isSelfCorrecting = !hasAttempt(at: newPosition) && missedTries[id] != nil
 
     if hasAttempt(at: newPosition) {
       notice = nil
@@ -1248,6 +1246,7 @@ struct LessonPlayerState: Equatable, Sendable {
     retried = []
     firstAttempts = [:]
     selfCorrected = []
+    missedTries = [:]
     revealed = [:]
     misses = []
     quickCheck = nil
@@ -1360,6 +1359,18 @@ struct LessonPlayerState: Equatable, Sendable {
       }
     }
 
+    if let last = known.last, last.counts, last.result.checked, !last.isCorrect,
+      let answer = last.answer, steps[last.stepId]?.hasWordBank(answer: answer) == true,
+      counted.count(where: { $0.stepId == last.stepId }) == 1,
+      let index = queue.firstIndex(of: last.stepId)
+    {
+      results[last.stepId] = nil
+      selfCorrected.insert(last.stepId)
+      missedTries[last.stepId] = last.result
+      enter(index, now: .now)
+      return
+    }
+
     let answered = Set(ids)
     let steps = steps
     let isAnswerable = { (id: String) in steps[id]?.isAnswerable == true }
@@ -1429,12 +1440,16 @@ extension LessonStep {
     return exercise.kind == .listening && exercise.sentence?.readsItself == true
   }
 
-  var canSelfCorrect: Bool {
-    guard case .language(let exercise, _) = content else {
+  func hasWordBank(answer: LessonAnswer?, spokenMode: SpokenAnswerMode? = nil) -> Bool {
+    switch content {
+    case .language(let exercise, _):
+      return [.fillBlank, .listening, .reading].contains(exercise.kind)
+    case .spokenAnswer(_, .some):
+      if case .listening = answer { return true }
+      return spokenMode == .listen
+    default:
       return false
     }
-
-    return [.fillBlank, .listening, .reading].contains(exercise.kind)
   }
 
   func isServerGraded(_ answer: LessonAnswer) -> Bool {
