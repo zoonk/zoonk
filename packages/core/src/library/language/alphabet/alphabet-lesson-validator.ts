@@ -5,7 +5,8 @@ import {
   pickWholeLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { hasLatinLetter } from "@zoonk/utils/languages";
-import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
+import { matchingScreenIndexes } from "../../quality/lesson-review-problems";
+import { buildAlphabetLessonSteps, trimAlphabetLetter } from "./alphabet-lesson-steps";
 
 export type AlphabetCheck = { passed: boolean; problem: string };
 
@@ -122,7 +123,11 @@ export function checkAlphabetFix({
   targetLanguage: string;
 }): AlphabetCheck[] {
   const before = listAlphabetScreens(lesson);
-  const after = listAlphabetScreens(fixed);
+
+  const after = listAlphabetScreens({
+    intro: fixed.intro,
+    letters: fixed.letters.map(trimAlphabetLetter),
+  });
 
   return [
     ...problems.map(({ screen }) =>
@@ -133,7 +138,9 @@ export function checkAlphabetFix({
           }
         : {
             passed:
-              after[screen] !== undefined && !isDeepStrictEqual(before[screen], after[screen]),
+              before[screen] !== undefined &&
+              after[screen] !== undefined &&
+              matchingScreenIndexes({ from: before, screen, to: after }).length === 0,
             problem: `Screen ${screen + 1} wasn't changed.`,
           },
     ),

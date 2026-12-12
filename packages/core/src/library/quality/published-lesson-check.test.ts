@@ -228,6 +228,61 @@ describe(checkPublishedLesson, () => {
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps a declined finding final when its explanation moves", async () => {
+    const { lesson, plan } = await publishLesson({ lesson: writtenRight() });
+    mockReview([wrongRise]);
+
+    mockFix({
+      changedScreens: [1, 4],
+      lesson: withScreen(writtenTemperatureLesson(), 1, writtenRight().screens[4]!),
+    });
+
+    mockReview([{ ...wrongRise, screen: 1 }]);
+
+    await expect(
+      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
+    ).resolves.toMatchObject({ status: "republished" });
+  });
+
+  it("holds back a finding on a new copy of a declined explanation", async () => {
+    const { lesson, plan } = await publishLesson({ lesson: writtenRight() });
+    mockReview([wrongRise]);
+
+    mockFix({
+      changedScreens: [1],
+      lesson: withScreen(writtenRight(), 1, writtenRight().screens[4]!),
+    });
+
+    mockReview([{ ...wrongRise, screen: 1 }]);
+
+    await expect(
+      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
+    ).resolves.toMatchObject({
+      draft: { problems: [expect.objectContaining({ screen: 1 })] },
+      status: "heldBack",
+    });
+  });
+
+  it("holds back a moved explanation that lost its picture in the new slot", async () => {
+    const written = writtenTemperatureLesson();
+    const { lesson, plan } = await publishLesson({ lesson: written });
+    mockReview([{ ...wrongRise, screen: 1 }]);
+
+    mockFix({
+      changedScreens: [1, 4],
+      lesson: withScreen(withScreen(written, 1, written.screens[4]!), 4, written.screens[1]!),
+    });
+
+    mockReview([wrongRise]);
+
+    await expect(
+      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
+    ).resolves.toMatchObject({
+      draft: { problems: [expect.objectContaining({ screen: 4 })] },
+      status: "heldBack",
+    });
+  });
+
   it("rechecks a summary-only fix of a lesson-wide finding", async () => {
     const written = writtenRight();
     const { lesson, plan } = await publishLesson({ lesson: written });

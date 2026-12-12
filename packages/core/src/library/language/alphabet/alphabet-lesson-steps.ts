@@ -54,6 +54,15 @@ function toGroups(letters: readonly Letter[]): Letter[][] {
   return chunk(letters, size);
 }
 
+export function trimAlphabetLetter(letter: Letter): Letter {
+  return {
+    ...letter,
+    audioText: letter.audioText.trim(),
+    readingAid: letter.readingAid.trim(),
+    symbol: letter.symbol.trim(),
+  };
+}
+
 export function buildAlphabetLessonSteps({
   audioUrls,
   content,
@@ -62,12 +71,7 @@ export function buildAlphabetLessonSteps({
   content: Pick<PublishedAlphabetLesson, "intro" | "letters" | "summary">;
 }): AlphabetStepToSave[] {
   const letters = content.letters
-    .map((letter) => ({
-      ...letter,
-      audioText: letter.audioText.trim(),
-      readingAid: letter.readingAid.trim(),
-      symbol: letter.symbol.trim(),
-    }))
+    .map(trimAlphabetLetter)
     .filter((letter) => letter.symbol && letter.readingAid);
 
   const steps: AlphabetStepToSave[] = [
