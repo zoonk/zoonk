@@ -34,6 +34,8 @@ export type TeachingInput = {
   mockMisses?: ReadonlyMap<string, MockMiss>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   readiness: ReadonlyMap<string, SkillReadiness>;
+  /** The keys of every lesson the goal's sets have held, finished or not. */
+  setLessonKeys?: ReadonlySet<string>;
   settings: PlanSettings;
   /** A conversation goal's situations learners talk through; absent for any other focus. */
   spokenSkillIds?: ReadonlySet<string>;
@@ -261,11 +263,16 @@ export function buildTeachingQueue({
   // A language plan's topics take turns, so a started chapter waits for its topic's next turn.
   const inProgressFirst =
     input.goal.kind === "language"
-      ? markChapterInProgress({ items: input.items, units: announced })
+      ? markChapterInProgress({
+          items: input.items,
+          setLessonKeys: input.setLessonKeys,
+          units: announced,
+        })
       : putChapterInProgressFirst({
           items: input.items,
           lessons: input.lessons,
           prerequisites: input.prerequisites,
+          setLessonKeys: input.setLessonKeys,
           units: announced,
         });
 

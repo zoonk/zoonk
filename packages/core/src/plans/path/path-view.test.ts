@@ -76,6 +76,7 @@ describe(getGoalPath, () => {
       persona: "stocks",
     });
 
+    await prisma.plan.update({ data: { inputsKey: null }, where: { goalId } });
     sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
 
     const before = await countDatabaseStatements(() => getGoalPath(goalId));

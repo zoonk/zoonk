@@ -30,6 +30,18 @@ export async function loadOpenSetKeys(
   return set?.stops.map((stop) => stop.key) ?? [];
 }
 
+async function loadSetLessonKeys(
+  client: Pick<TransactionClient, "goalSet">,
+  goalId: string,
+): Promise<Set<string>> {
+  const sets = await client.goalSet.findMany({
+    select: { stops: { select: { key: true }, where: { kind: "lesson" } } },
+    where: { goalId },
+  });
+
+  return new Set(sets.flatMap((set) => set.stops.map((stop) => stop.key)));
+}
+
 async function loadHeldLessons({
   client,
   lessonIds,
@@ -109,9 +121,10 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved: source }, openSetKeys, quickLessons] = await Promise.all([
+  const [{ resolved: source }, openSetKeys, setLessonKeys, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
     loadOpenSetKeys(client, goal.id),
+    loadSetLessonKeys(client, goal.id),
     loadQuickBaseLessons(state.settings, { standIns: quickLessonStandIns }),
   ]);
 
@@ -206,6 +219,7 @@ export async function loadPathInputs({
     items,
     openSetKeys: new Set(openSetKeys),
     quickLessons,
+    setLessonKeys,
     settings,
     unitCallMinutes,
   };
