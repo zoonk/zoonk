@@ -641,6 +641,65 @@ describe("an adaptive SAT with an empty bank", () => {
   });
 });
 
+describe("a subject whose skills can't write numbers", () => {
+  it("leaves the numeric questions to the subjects that can, so writing fills the paper", () => {
+    const citation = { passage: "…", sourceId: "notice" };
+
+    const structure: ExamStructure = {
+      formats: [
+        { citation, description: "", kind: "multipleChoice", options: 4 },
+        { citation, description: "", kind: "numeric", options: null },
+      ],
+      mock: {
+        adaptive: false,
+        citations: [],
+        order: null,
+        scoring: { description: "", method: "raw" },
+        sections: [{ day: null, kind: "objective", minutes: 60, name: "Paper", questions: 12 }],
+        timeLimitMinutes: 60,
+        totalQuestions: 12,
+      },
+      rules: [],
+      subjects: ["Physics", "History"].map((name) => ({
+        citation,
+        name,
+        questions: null,
+        topics: [],
+        weight: null,
+      })),
+    };
+
+    const full = listMockOptions({ goalAreas: ["Physics", "History"], structure }).find(
+      (option) => option.kind === "full",
+    );
+
+    if (!full) {
+      throw new Error("Expected the full exam");
+    }
+
+    const writesFor = (bank: MockCandidate[]) =>
+      getMockQuestionsShortfall({
+        candidates: bank,
+        mix: getMockFormatMix(structure),
+        option: full,
+        plan: planOptionMock({ candidates: bank, option: full, structure }),
+        skills: [
+          { area: "Physics", id: "Physics" },
+          { area: "History", id: "History", isQuantitative: false },
+        ],
+        structure,
+      });
+
+    const written = writesFor([]).flatMap((write) =>
+      write.skillIds.flatMap((area) => satBank(area, write.format.key, write.questionsPerSkill)),
+    );
+
+    expect(
+      countPlannedQuestions(planOptionMock({ candidates: written, option: full, structure })),
+    ).toBe(12);
+  });
+});
+
 describe("a qualifying first phase that retests the written phase's subjects", () => {
   it("splits the first phase's items among every area it asks, the written phase's included", () => {
     const shares = getSubjectShares(cacdStructure());

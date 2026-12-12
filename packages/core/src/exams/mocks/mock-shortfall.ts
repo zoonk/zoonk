@@ -3,16 +3,14 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getObjectiveSectionNames, getSittingShares } from "./exam-parts";
 import { getObjectiveSections } from "./mock-day-sections";
 import { type MockFormat, getAreaFormat } from "./mock-format-mix";
-import { toSubjectCandidates } from "./mock-option-plan";
 import { type MockOption, findAreaSubject, getSubjectShares } from "./mock-options";
 import {
   type MockCandidate,
   type MockPlan,
   countPlannedQuestions,
-  getMockDays,
   getPlannedItemIds,
-  planMock,
 } from "./mock-plan";
+import { type SubjectSkills, seatEveryFormat } from "./mock-seated-formats";
 
 /** `isQuantitative` is false for a skill whose numeric questions came back empty. */
 export type MockWritingSkill = { area: string | null; id: string; isQuantitative?: boolean | null };
@@ -117,75 +115,6 @@ function listShortFormats(input: {
     .filter((format) => writable.includes(format));
 }
 
-type SubjectSkills = { name: string; skillIds: readonly string[] };
-
-/**
- * What the paper seats of each format from each subject when every subject has more questions of
- * every format it asks than the paper needs, both routes of an adaptive module included.
- */
-function seatEveryFormat({
-  mix,
-  plan,
-  size,
-  structure,
-  subjects,
-}: {
-  mix: readonly MockFormat[];
-  plan: MockPlan;
-  size: number;
-  structure: ExamStructure | null;
-  subjects: readonly SubjectSkills[];
-}): Map<string, Map<string, number>> {
-  // Interleaved, so subjects the notice doesn't count share what's left, as a real bank would.
-  const bank = Array.from({ length: size }, (_, index) =>
-    subjects.flatMap(({ name, skillIds }) =>
-      mix.flatMap((format): MockCandidate[] =>
-        getAreaFormat({ area: name, format, structure })
-          ? [
-              {
-                answered: false,
-                area: name,
-                difficulty: null,
-                format: format.key,
-                itemFormat: isNumeric(format) ? "numeric" : "multipleChoice",
-                itemId: `${name}#${format.key}#${index}`,
-                skillId: skillIds[index % skillIds.length] ?? name,
-              },
-            ]
-          : [],
-      ),
-    ),
-  ).flat();
-
-  const seated = planMock({
-    adaptive: structure?.mock?.adaptive ?? false,
-    candidates: toSubjectCandidates({ candidates: bank, structure }),
-    fullLength: plan.fullLength,
-    mockNumber: Math.max(0, getMockDays(structure).indexOf(plan.day)),
-    structure,
-    subjectShares: getSubjectShares(structure),
-  });
-
-  const byId = new Map(bank.map((candidate) => [candidate.itemId, candidate]));
-  const counts = new Map<string, Map<string, number>>();
-
-  for (const itemId of getPlannedItemIds(seated)) {
-    const candidate = byId.get(itemId);
-
-    if (candidate?.area && candidate.format) {
-      const bySubject = counts.get(candidate.format) ?? new Map<string, number>();
-      bySubject.set(candidate.area, (bySubject.get(candidate.area) ?? 0) + 1);
-      counts.set(candidate.format, bySubject);
-    }
-  }
-
-  return counts;
-}
-
-function isNumeric(format: MockFormat): boolean {
-  return format.writer.kind === "item" && format.writer.answerFormat.format === "numeric";
-}
-
 /** How many of a format's questions each subject's skills write: each subject's share of the format. */
 function getSubjectQuotas({
   option,
@@ -266,7 +195,24 @@ export function getMockQuestionsShortfall({
   const seated =
     option.kind === "area" || subjects.some(({ name }) => !name)
       ? null
-      : seatEveryFormat({ mix, plan, size: demand, structure, subjects });
+      : seatEveryFormat({
+          // Only what some skill can write, or the paper reserves questions nobody writes.
+          canSeat: (name, format) =>
+            skills.some((skill) => {
+              const own = getAreaFormat({ area: skill.area, format, structure });
+
+              return (
+                subjectOf(skill) === name &&
+                own !== null &&
+                canWrite({ candidates, format: own, skill })
+              );
+            }),
+          mix,
+          plan,
+          size: demand,
+          structure,
+          subjects,
+        });
 
   return countFormats({ candidates, mix, option, plan }).flatMap(({ format, needed, wanted }) => {
     const eligible = skills.flatMap((skill) => {
