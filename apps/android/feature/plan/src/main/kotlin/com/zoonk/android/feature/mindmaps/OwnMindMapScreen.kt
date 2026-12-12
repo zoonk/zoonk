@@ -648,7 +648,7 @@ internal fun PictureSlot(
             ) {
                 val color = MaterialTheme.colorScheme.onSurfaceVariant
                 Icon(painterResource(R.drawable.ic_open_in_full), contentDescription = null, Modifier.size(16.dp), tint = color)
-                Text(stringResource(R.string.mindmaps_zoom_in), color = color, style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.mindmaps_open), color = color, style = MaterialTheme.typography.labelLarge)
             }
         }
     }

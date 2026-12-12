@@ -1343,7 +1343,6 @@ msgid "Fit to screen"
 msgstr "Ekrana sığdır"
 
 #: src/_components/zoom-dialog.tsx
-#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "xbi38c"
 msgid "Zoom in"
 msgstr "Yakınlaştır"
@@ -3113,6 +3112,7 @@ msgstr "{count, plural, one {Planındaki her # derste bir kompozisyon çalışma
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mind-maps/mind-map-row.tsx
+#: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "Aç"

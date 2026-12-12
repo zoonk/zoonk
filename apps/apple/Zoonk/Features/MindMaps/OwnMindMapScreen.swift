@@ -614,7 +614,7 @@ struct MindMapPictureButton: View {
         if !pending {
           HStack(spacing: 6) {
             Image(systemName: "arrow.down.left.and.arrow.up.right")
-            Text("Zoom in", tableName: "ZoomControls")
+            Text("Open", tableName: "MindMaps")
           }
           .typeStyle(.note.weight(.medium))
           .foregroundStyle(.mutedForeground)
