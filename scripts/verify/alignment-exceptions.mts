@@ -142,16 +142,6 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "/plan/matematica-e-suas-tecnologias",
   },
   {
-    configuration: "laptop keys",
-    issue: 2944,
-    maxMeasured: null,
-    piece: "page",
-    reason:
-      "An out-of-plan subject's facts line wraps in the meter's column on the Plan, on main too",
-    relation: "lone-word",
-    scenario: "/plan",
-  },
-  {
     configuration: "laptop keys text ×2",
     issue: 3636,
     maxMeasured: 720,
