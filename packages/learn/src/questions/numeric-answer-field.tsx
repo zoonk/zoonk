@@ -15,6 +15,7 @@ import { useId, useState } from "react";
 import { useAppLocale } from "../_utils/locale";
 import { type NumericEntry, getNumericEntryRule, parseEntryAnswer } from "./_utils/numeric-entry";
 import { ANSWER_GROUP_CLASS, focusOnPointer, putAwayOnScreenKeyboard } from "./answer-field";
+import { SignKey } from "./sign-key";
 
 type NumericUnit = { position: "prefix" | "suffix"; symbol: string };
 
@@ -229,6 +230,12 @@ export function NumericAnswerField({
     unit: unit !== null && unitId,
   });
 
+  function changeText(next: string) {
+    setText(next);
+    setInvalid(false);
+    onChange?.(parseEntryAnswer({ entry, locale, text: next }));
+  }
+
   function submit() {
     if (locked) {
       return;
@@ -268,6 +275,7 @@ export function NumericAnswerField({
         )}
         data-result={result ?? undefined}
       >
+        <SignKey disabled={locked} onChange={changeText} text={text} />
         <UnitAddon id={unitId} position="prefix" unit={unit} />
 
         <InputGroupInput
@@ -283,11 +291,7 @@ export function NumericAnswerField({
           id={inputId}
           // A phone's decimal keypad has no slash, so a fraction box opens the full keyboard.
           inputMode={entry?.kind === "fraction" ? "text" : "decimal"}
-          onChange={(event) => {
-            setText(event.target.value);
-            setInvalid(false);
-            onChange?.(parseEntryAnswer({ entry, locale, text: event.target.value }));
-          }}
+          onChange={(event) => changeText(event.target.value)}
           onKeyDown={ignoreHeldEnter}
           readOnly={locked}
           ref={focusOnPointer}

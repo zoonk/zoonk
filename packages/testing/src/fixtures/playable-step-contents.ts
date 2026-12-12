@@ -181,6 +181,15 @@ export const numberedCheckContent = {
   question: "Which number is the ovary?",
 };
 
+/** A typed answer whose accepted answers are all numbers draws the number field. */
+export const typedNumberAnswerContent = {
+  acceptedAnswers: ["-3"],
+  basis: null,
+  keyPoints: ["Take 9 from both sides, then halve: 2x = −6, so x = −3"],
+  question: "Solve 2x + 9 = 3. What is x?",
+  sampleAnswer: "x = −3",
+};
+
 export const TEACHING_LESSON_STEPS: PlayableStepKind[] = [
   "hook",
   "explanation",

@@ -250,6 +250,7 @@
     "./questions/answer-field": "./src/questions/answer-field.ts",
     "./questions/item-text": "./src/questions/item-text.tsx",
     "./questions/numeric-answer-field": "./src/questions/numeric-answer-field.tsx",
+    "./questions/sign-key": "./src/questions/sign-key.tsx",
     "./questions/question-tutor": "./src/questions/question-tutor.ts",
     "./questions/test-out-preparing": "./src/questions/test-out-preparing.tsx",
     "./questions/test-out-run": "./src/questions/test-out-run.tsx",
