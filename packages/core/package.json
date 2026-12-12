@@ -942,6 +942,7 @@
     "mediabunny": "1.66.5",
     "officeparser": "8.9.0",
     "opencc-js": "1.4.2",
+    "p-limit": "catalog:",
     "parse5": "8.1.1",
     "pdfjs-dist": "6.5.438",
     "pinyin-pro": "3.29.5",
