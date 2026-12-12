@@ -185,8 +185,9 @@ function fillMathVersion({
 }: MathText & { answer: number; values: MathValues }): MathVersion {
   return {
     answer,
-    context: context === null ? null : fillMathText({ language, text: context, values }),
-    question: fillMathText({ language, text: question, values }),
+    context:
+      context === null ? null : fillMathText({ language, text: context, unit: math.unit, values }),
+    question: fillMathText({ language, text: question, unit: math.unit, values }),
     steps: math.steps.map((step) =>
       fillMathStep({ answer, entry, language, step, unit: math.unit, values }),
     ),

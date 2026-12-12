@@ -183,15 +183,17 @@ private struct NumericAnswerField: View {
   var body: some View {
     let unitLeads = unit.map { ActivityNumberFormat.unitLeads($0) } ?? false
 
+    let text = NumericFieldText(checkedText ?? typed ?? shown, prefix: unitLeads ? unit : nil)
+
     HStack {
-      if let unit, unitLeads {
+      if let unit, unitLeads, text.displayed.isEmpty {
         Text(unit).foregroundStyle(.mutedForeground).accessibilityHidden(true)
       }
 
       let example = Text(
         "Your answer", tableName: "Player")
       TextField(
-        text: Binding(get: { checkedText ?? typed ?? shown }, set: type),
+        text: Binding(get: { text.displayed }, set: { type(text.read($0)) }),
         prompt: example.fieldPrompt()
       ) { example }
       .accessibilityLabel(Text(verbatim: LessonRichText.spoken(question)))

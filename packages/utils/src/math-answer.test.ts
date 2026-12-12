@@ -21,7 +21,7 @@ describe(formatMathAnswer, () => {
       `−R$${NBSP}0,00125`,
     );
 
-    expect(formatMathAnswer({ language: "en", unit: null, value: 40 / 3 })).toBe("13.3333333333");
+    expect(formatMathAnswer({ language: "en", unit: null, value: 40 / 3 })).toBe("13.33");
 
     expect(formatMathAnswer({ language: "en", unit: "m", value: 0.0001234 })).toBe(
       `0.0001234${NBSP}m`,

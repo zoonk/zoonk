@@ -46,7 +46,7 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
     question,
   }: {
     answer: Exclude<StudyQuestionAnswer, { text: string }>;
-    question: Pick<StudyQuestion, "options" | "left" | "right" | "unit">;
+    question: CheckedQuestion["question"];
   }): string | null {
     if ("selectedIndex" in answer) {
       const option = question.options?.[answer.selectedIndex];
@@ -75,7 +75,7 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
 
     if ("number" in answer) {
       return formatMathAnswer({
-        language: locale,
+        language: question.entry?.locale ?? locale,
         unit: question.unit?.symbol ?? null,
         value: answer.number,
       });
@@ -91,14 +91,14 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
   }: {
     answer: StudyQuestionAnswer | null;
     formattedAnswer?: string;
-    question: Pick<StudyQuestion, "options" | "left" | "right" | "unit">;
+    question: CheckedQuestion["question"];
   }): React.ReactNode {
     if (!answer) {
       return null;
     }
 
     if ("number" in answer && formattedAnswer) {
-      return formattedAnswer;
+      return <ItemLine locale={question.entry?.locale} text={formattedAnswer} />;
     }
 
     if ("text" in answer) {
@@ -106,11 +106,11 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
     }
 
     const text = itemText({ answer, question });
-    return text === null ? null : <ItemLine text={text} />;
+    return text === null ? null : <ItemLine locale={question.entry?.locale} text={text} />;
   };
 }
 
-export function WorkedSteps({ steps }: { steps: string[] }) {
+export function WorkedSteps({ locale, steps }: { locale?: string; steps: string[] }) {
   const t = useExtracted();
 
   if (steps.length === 0) {
@@ -119,7 +119,7 @@ export function WorkedSteps({ steps }: { steps: string[] }) {
 
   const lines = steps.map((step, index): DiffLine => ({
     kind: index === steps.length - 1 ? "added" : "context",
-    text: <ItemLine text={step} />,
+    text: <ItemLine locale={locale} text={step} />,
   }));
 
   return (
@@ -142,7 +142,7 @@ export type CheckedQuestion = {
     "correctAnswer" | "explanation" | "formattedAnswer" | "isCorrect"
   > & { blank?: boolean; workedSteps: string[] };
   question: Pick<StudyQuestion, "left" | "options" | "right" | "unit"> &
-    Partial<Pick<StudyQuestion, "citation" | "key">>;
+    Partial<Pick<StudyQuestion, "citation" | "entry" | "key">>;
   trueFalseLabels: TrueFalseLabels;
 };
 
@@ -280,7 +280,7 @@ export function QuestionVerdict({
 
       {reason && (
         <VerdictBarReason>
-          <ItemLine text={reason} />
+          <ItemLine locale={checked.question.entry?.locale} text={reason} />
         </VerdictBarReason>
       )}
 
@@ -320,11 +320,11 @@ export function QuestionExplain({
 
       {feedback.explanation && (
         <div className="text-reading leading-relaxed">
-          <ItemText text={feedback.explanation} />
+          <ItemText locale={question.entry?.locale} text={feedback.explanation} />
         </div>
       )}
 
-      <WorkedSteps steps={feedback.workedSteps} />
+      <WorkedSteps locale={question.entry?.locale} steps={feedback.workedSteps} />
 
       {question.citation && (
         <ItemCitationNote citation={question.citation} className="text-muted-foreground text-xs" />

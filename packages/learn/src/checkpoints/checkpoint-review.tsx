@@ -132,7 +132,7 @@ function ReviewItem({
         </LineMarker>
 
         <div className="min-w-0 flex-1 font-medium">
-          <ItemStem text={question.question} />
+          <ItemStem locale={question.entry?.locale} text={question.question} />
         </div>
 
         <LineMarker>
@@ -147,9 +147,15 @@ function ReviewItem({
       <div className="flex flex-col gap-3 pl-7">
         <ReviewAnswer answer={answer} question={question} />
         {answer.explanation && (
-          <ItemText className="text-muted-foreground text-sm" text={answer.explanation} />
+          <ItemText
+            className="text-muted-foreground text-sm"
+            locale={question.entry?.locale}
+            text={answer.explanation}
+          />
         )}
-        {!answer.isCorrect && <WorkedSteps steps={answer.workedSteps} />}
+        {!answer.isCorrect && (
+          <WorkedSteps locale={question.entry?.locale} steps={answer.workedSteps} />
+        )}
       </div>
     </li>
   );

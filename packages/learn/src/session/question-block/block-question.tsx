@@ -7,7 +7,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../../_components/question-actions";
-import { QuestionTitle } from "../../_components/question-title";
+import { QuestionLead } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
@@ -20,7 +20,6 @@ import {
 import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
-import { ItemSupport } from "../../questions/item-text";
 import { useSpokenText } from "../../rich-text/use-spoken-text";
 import {
   type StudyAnswerFeedback,
@@ -142,26 +141,6 @@ function hasTextStimulus(question: StudyQuestion): boolean {
   return Boolean(question.set) && !question.set?.listening;
 }
 
-function QuestionMaterial({
-  continued,
-  question,
-}: {
-  continued: boolean;
-  question: StudyQuestion;
-}) {
-  return (
-    <>
-      {question.set && hasTextStimulus(question) && (
-        <TaskAsideContent className="flex flex-col gap-4" key={question.itemId}>
-          <ItemSetStimulus continued={continued} set={question.set} />
-        </TaskAsideContent>
-      )}
-
-      <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-    </>
-  );
-}
-
 function QuestionText({
   continued,
   graded,
@@ -174,8 +153,16 @@ function QuestionText({
   return (
     <>
       <QuotedSource question={question} />
-      <QuestionMaterial continued={continued} question={question} />
-      {!drawsOwnTitle(question.format) && <QuestionTitle muted={graded} text={question.question} />}
+      {question.set && hasTextStimulus(question) && (
+        <TaskAsideContent className="flex flex-col gap-4" key={question.itemId}>
+          <ItemSetStimulus continued={continued} set={question.set} />
+        </TaskAsideContent>
+      )}
+      <QuestionLead
+        graded={graded}
+        question={question}
+        withTitle={!drawsOwnTitle(question.format)}
+      />
     </>
   );
 }

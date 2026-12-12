@@ -192,3 +192,31 @@ enum ActivityNumberFormat {
     return min(20, leadingZeros + 3)
   }
 }
+
+struct NumericFieldText {
+  let displayed: String
+  let prefix: String
+  private let raw: String
+
+  init(_ text: String, prefix unit: String?, locale: Locale = .appLanguage) {
+    raw = text
+    guard let unit, let gap = ActivityNumberFormat.moneySignGap(unit, locale: locale) else {
+      prefix = ""
+      displayed = text
+      return
+    }
+    prefix = unit + gap
+    if let first = text.first, "-−+".contains(first) {
+      displayed = (first == "+" ? "+" : "−") + prefix + text.dropFirst()
+    } else {
+      displayed = text.isEmpty ? "" : prefix + text
+    }
+  }
+
+  func read(_ input: String) -> String {
+    guard !prefix.isEmpty else { return input }
+    if raw.count == 1, "-−+".contains(raw), input == displayed.dropLast() { return "" }
+    guard let range = input.range(of: prefix) else { return input }
+    return input.replacingCharacters(in: range, with: "")
+  }
+}

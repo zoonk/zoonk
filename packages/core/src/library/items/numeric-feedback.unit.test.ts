@@ -71,6 +71,10 @@ describe("numeric feedback", () => {
 
   it.each([
     { entry: ANY_NUMBER, expected: "1.234", value: 1234 },
+    { entry: ANY_NUMBER, expected: "14,29", value: 100 / 7 },
+    { entry: ANY_NUMBER, expected: "333.333.333,33", value: 1e9 / 3 },
+    { entry: { kind: "fraction", places: null } as const, expected: "0,667", value: 2 / 3 },
+    { entry: ANY_NUMBER, expected: "0,00000000000000000000006", value: 6e-23 },
     { entry: ANY_NUMBER, expected: "0,125", value: 0.125 },
     { entry: ANY_NUMBER, expected: "1,23456", value: 1.23456 },
     { entry: { kind: "integer", places: null } as const, expected: "1", value: 1.0000000001 },
@@ -115,10 +119,39 @@ describe("numeric feedback", () => {
       withRecordedNumbers({
         language: "pt",
         math: money,
-        question: "Custo: {cost}.",
+        question: "Custo: R$ {cost}.",
         values: { cost: 1234.5 },
       }),
-    ).toMatchObject({ question: "Custo: 1.234,5.", steps: ["Saldo: −R$\u00A01.234,50."] });
+    ).toMatchObject({ question: "Custo: R$\u00A01.234,50.", steps: ["Saldo: −R$\u00A01.234,50."] });
+  });
+
+  it("shows a share in cents when the displayed amount passes the grader", () => {
+    const share = {
+      ...math,
+      solution: "cost / people",
+      steps: [{ expression: "cost / people", text: "Cada um paga R$ {result}." }],
+      unit: "R$",
+    };
+
+    const values = { cost: 100, people: 3 };
+    const version = withRecordedNumbers({ language: "pt", math: share, question, values });
+
+    if (!version) {
+      throw new Error("Missing share");
+    }
+
+    const feedback = gradeMathAnswer({
+      answer: null,
+      item: { ...item, content: { ...item.content, math: share } },
+      version,
+    });
+
+    expect(feedback).toMatchObject({
+      formattedAnswer: "R$\u00A033,33",
+      workedSteps: ["Cada um paga R$\u00A033,33."],
+    });
+
+    expect(checkMathAnswer({ answer: 33.33, math: share, values }).isCorrect).toBe(true);
   });
 
   it("keeps both the correct choice and the distractor in their own explanations", () => {

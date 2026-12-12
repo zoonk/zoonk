@@ -587,16 +587,16 @@ struct NumericItemView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 8) {
-        if let unit, unit.position == .prefix {
-          Text(unit.symbol).foregroundStyle(.mutedForeground)
+        let locale = entry?.numberLocale ?? .appLanguage
+        let raw = typedText ?? NumericEntryParser.text(for: draft, locale: locale)
+        let prefix = unit?.position == .prefix ? unit?.symbol : nil
+        let text = NumericFieldText(raw, prefix: prefix, locale: locale)
+        if let prefix, text.displayed.isEmpty || text.prefix.isEmpty {
+          Text(prefix).foregroundStyle(.mutedForeground)
         }
 
         TextField(
-          text: Binding(
-            get: {
-              typedText
-                ?? NumericEntryParser.text(for: draft, locale: entry?.numberLocale ?? .appLanguage)
-            }, set: type),
+          text: Binding(get: { text.displayed }, set: { type(text.read($0)) }),
           prompt: Text(answerPlaceholder).fieldPrompt()
         ) {
           Text(answerPlaceholder)

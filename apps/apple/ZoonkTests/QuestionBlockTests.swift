@@ -258,6 +258,15 @@ final class PracticeModelTests: XCTestCase {
     XCTAssertEqual(checked.barAnswer?.said, "0,00006 N")
   }
 
+  func testCurrencyStaysOutOfTheValueThroughEdits() {
+    let locale = Locale(identifier: "pt_BR")
+    let amount = NumericFieldText("-80", prefix: "R$", locale: locale)
+    XCTAssertEqual(amount.displayed, "−R$\u{00A0}80")
+    XCTAssertEqual(parseLocalizedNumber(amount.read(amount.displayed), locale: locale), -80)
+    let sign = NumericFieldText("-", prefix: "R$", locale: locale)
+    XCTAssertEqual(sign.read(String(sign.displayed.dropLast())), "")
+  }
+
   func testNumericEntryReadsCommasPointsAndFractions() {
     let portuguese = PracticeNumericEntry(kind: .number, places: nil, locale: "pt")
     XCTAssertEqual(NumericEntryParser.parse("1.234", entry: portuguese), 1234)

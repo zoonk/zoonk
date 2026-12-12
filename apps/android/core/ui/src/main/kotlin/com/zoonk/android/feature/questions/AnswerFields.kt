@@ -73,12 +73,13 @@ fun NumericAnswerField(
     onAnswer: (Answer?) -> Unit,
     onSubmit: (Answer) -> Unit,
     modifier: Modifier = Modifier,
-    initialText: String = "",
+    initialValue: Double? = null,
+    initialDigits: Int = 20,
     checkedText: String? = null,
     question: String? = null,
 ) {
     val locale = entry.numberLocale(currentLocale())
-    val field = rememberTextFieldState(initialText)
+    val field = rememberTextFieldState(initialValue?.let { formatNumber(it, locale, initialDigits, grouping = false) }.orEmpty())
     val shown = checkedText?.takeIf { mark != null }?.let { readOnlyFieldState(it) } ?: field
     var invalid by rememberSaveable { mutableStateOf(false) }
     val locked = !enabled || mark != null
@@ -143,6 +144,7 @@ private fun NumericBox(
                 currencyFor(it.symbol)?.let { code -> formatMoney(1.0, code, locale).takeWhile { char -> !char.isDigit() } } ?: it.symbol
             }
         }
+    val empty = field.text.isEmpty()
     val unitColor = MaterialTheme.colorScheme.onSurfaceVariant
     val yourAnswer = stringResource(R.string.questions_your_answer)
     OutlinedTextField(
@@ -151,7 +153,7 @@ private fun NumericBox(
         placeholder = question?.let { { Text(yourAnswer) } },
         outputTransformation =
             when {
-                prefix != null -> {
+                prefix != null && !empty -> {
                     OutputTransformation {
                         val first = asCharSequence().firstOrNull()
                         if (first == '-') replace(0, 1, "−")
@@ -176,6 +178,12 @@ private fun NumericBox(
             },
         readOnly = locked,
         textStyle = MaterialTheme.typography.titleLarge.withTabularFigures(),
+        leadingIcon =
+            if (prefix != null && empty) {
+                { Text(prefix.trimEnd(), style = MaterialTheme.typography.bodyLarge) }
+            } else {
+                null
+            },
         trailingIcon =
             unit?.takeIf { it.position == NumericUnit.Position.Suffix && it != attached }.let { suffix ->
                 if (suffix == null && mark == null) return@let null

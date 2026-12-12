@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEntryAnswer } from "./numeric-entry";
+import { moneyField, parseEntryAnswer } from "./numeric-entry";
 
 const FRACTION = { kind: "fraction", places: null } as const;
 const INTEGER = { kind: "integer", places: null } as const;
@@ -28,5 +28,20 @@ describe(parseEntryAnswer, () => {
     expect(
       parseEntryAnswer({ entry: { kind: "decimals", places: 2 }, locale: "en", text: "3.14" }),
     ).toBe(3.14);
+  });
+});
+
+describe(moneyField, () => {
+  it("keeps the sign when editing reais and lets Backspace clear the field", () => {
+    const unit = { position: "prefix", symbol: "R$" } as const;
+    const field = moneyField("-80", unit, "pt");
+    const text = field.read(`${field.displayed},5`);
+
+    expect(field.displayed).toBe("−R$\u00A080");
+    expect(parseEntryAnswer({ entry: null, locale: "pt", text })).toBe(-80.5);
+
+    const sign = moneyField("-", unit, "en");
+
+    expect(sign.read(sign.displayed.slice(0, -1))).toBe("");
   });
 });

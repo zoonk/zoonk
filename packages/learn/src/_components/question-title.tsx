@@ -1,5 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { ItemStem } from "../questions/item-text";
+import { ItemStem, ItemSupport } from "../questions/item-text";
 
 const QUESTION_TITLE_CLASS =
   "text-foreground in-data-[phase=feedback]:text-muted-foreground text-xl leading-[1.35] font-semibold tracking-[-0.02em] outline-none";
@@ -18,12 +18,14 @@ export function QuestionTitle({
   children,
   className,
   heading = "h2",
+  locale,
   muted = false,
   text,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   children?: React.ReactNode;
   heading?: false | "h1" | "h2";
+  locale?: string;
   muted?: boolean;
   text?: string;
 }) {
@@ -32,7 +34,7 @@ export function QuestionTitle({
   if (text !== undefined) {
     return (
       <div className={titleClass} data-slot="question-title" {...props}>
-        <ItemStem heading={heading} text={text} />
+        <ItemStem heading={heading} locale={locale} text={text} />
       </div>
     );
   }
@@ -43,5 +45,32 @@ export function QuestionTitle({
     <Tag className={titleClass} data-slot="question-title" {...props}>
       {children}
     </Tag>
+  );
+}
+
+export function QuestionLead({
+  graded = false,
+  question,
+  withTitle = true,
+}: {
+  graded?: boolean;
+  question: Pick<React.ComponentProps<typeof ItemSupport>, "context" | "image" | "visual"> & {
+    entry: { locale?: string } | null;
+    question: string;
+  };
+  withTitle?: boolean;
+}) {
+  const locale = question.entry?.locale;
+
+  return (
+    <>
+      <ItemSupport
+        context={question.context}
+        image={question.image}
+        locale={locale}
+        visual={question.visual}
+      />
+      {withTitle && <QuestionTitle locale={locale} muted={graded} text={question.question} />}
+    </>
   );
 }

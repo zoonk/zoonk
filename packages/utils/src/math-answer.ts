@@ -1,8 +1,9 @@
-import { formatLocalizedNumber, getNumberFormatter } from "./localized-number";
+import { MAX_FRACTION_DIGITS, formatLocalizedNumber, getNumberFormatter } from "./localized-number";
+import { countDecimalPlaces, isRoundedAnswer } from "./rounded-answer";
 
-const MATH_PRECISION = 12;
-const KEEP_FOUR_DECIMALS_BELOW = 100_000_000;
-const MAX_DECIMALS = 100;
+const EXACT_DECIMALS = 6;
+const DRAW_PRECISION = 12;
+const ROUND_TRIP_DIGITS = 17;
 
 const MINUS_SIGN = "−";
 const MONEY_FRACTION_DIGITS = 2;
@@ -48,6 +49,10 @@ export function splitMoneyUnit(unit?: string | null): { currency: string; rest: 
 }
 
 function isWhole(value: number, digits: number): boolean {
+  if (Number.isInteger(value)) {
+    return true;
+  }
+
   const scale = 10 ** digits;
   return Math.round(value * scale) % scale === 0;
 }
@@ -194,11 +199,25 @@ function currencyLayout({
   return { gap, position: "prefix" };
 }
 
-/** Keep the precision of drawn values, dropping arithmetic noise such as 0.30000000000000004. */
+/** Preserve short exact amounts. A longer calculation can show a rounded answer the learner can enter. */
 function mathValue(value: number): number {
-  return Number.isInteger(value) || Math.abs(value) >= KEEP_FOUR_DECIMALS_BELOW
-    ? value
-    : Number(value.toPrecision(MATH_PRECISION));
+  if (Number.isInteger(value)) {
+    return value;
+  }
+
+  const leadingZeros = Math.max(0, -Math.floor(Math.log10(Math.abs(value))) - 1);
+
+  if (countDecimalPlaces(value) <= leadingZeros + EXACT_DECIMALS) {
+    return value;
+  }
+
+  const places = Math.min(MAX_FRACTION_DIGITS, leadingZeros + MONEY_FRACTION_DIGITS);
+
+  const rounded = Number(value.toFixed(places));
+
+  return isRoundedAnswer({ expected: value, value: rounded })
+    ? rounded
+    : Number(value.toPrecision(DRAW_PRECISION));
 }
 
 export function formatMathAnswer({
@@ -221,7 +240,7 @@ export function formatMathAnswer({
     const formatted = formatMoney({
       currency: money.currency,
       locale: language,
-      maximumFractionDigits: maximumFractionDigits ?? MAX_DECIMALS,
+      maximumFractionDigits: maximumFractionDigits ?? MAX_FRACTION_DIGITS,
       minimumFractionDigits: maximumFractionDigits === undefined ? cents : undefined,
       value: amount,
     });
@@ -229,9 +248,12 @@ export function formatMathAnswer({
     return money.rest ? `${formatted} ${money.rest}` : formatted;
   }
 
-  const number = getNumberFormatter(language, {
-    maximumFractionDigits: maximumFractionDigits ?? MAX_DECIMALS,
-  }).format(amount);
+  const number = getNumberFormatter(
+    language,
+    maximumFractionDigits === undefined || maximumFractionDigits === MAX_FRACTION_DIGITS
+      ? { maximumSignificantDigits: ROUND_TRIP_DIGITS }
+      : { maximumFractionDigits },
+  ).format(amount);
 
   return withUnit(number, unit);
 }

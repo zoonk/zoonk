@@ -13,10 +13,14 @@ import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useAppLocale } from "../_utils/locale";
-import { type NumericEntry, getNumericEntryRule, parseEntryAnswer } from "./_utils/numeric-entry";
+import {
+  type NumericEntry,
+  type NumericUnit,
+  getNumericEntryRule,
+  moneyField,
+  parseEntryAnswer,
+} from "./_utils/numeric-entry";
 import { ANSWER_GROUP_CLASS, focusOnPointer, putAwayOnScreenKeyboard } from "./answer-field";
-
-type NumericUnit = { position: "prefix" | "suffix"; symbol: string };
 
 const DECIMAL_EXAMPLE = 2.5;
 
@@ -226,6 +230,7 @@ export function NumericAnswerField({
     value,
   });
 
+  const { addon, displayed, read } = moneyField(text, unit, locale);
   const [invalid, setInvalid] = useState(false);
   const hasRule = entry !== null && entry.kind !== "number";
 
@@ -235,8 +240,14 @@ export function NumericAnswerField({
   const describedBy = describeField({
     hint: invalid && hintId,
     rule: showsRule && ruleId,
-    unit: unit !== null && unitId,
+    unit: addon !== null && unitId,
   });
+
+  function changeText(next: string) {
+    setText(next);
+    setInvalid(false);
+    onChange?.(parseEntryAnswer({ entry, locale, text: next }));
+  }
 
   function submit() {
     if (locked) {
@@ -277,7 +288,7 @@ export function NumericAnswerField({
         )}
         data-result={result ?? undefined}
       >
-        <UnitAddon id={unitId} position="prefix" unit={unit} />
+        <UnitAddon id={unitId} position="prefix" unit={addon} />
 
         <InputGroupInput
           aria-describedby={describedBy}
@@ -292,17 +303,13 @@ export function NumericAnswerField({
           id={inputId}
           // A phone's decimal keypad has no slash, so a fraction box opens the full keyboard.
           inputMode={entry?.kind === "fraction" ? "text" : "decimal"}
-          onChange={(event) => {
-            setText(event.target.value);
-            setInvalid(false);
-            onChange?.(parseEntryAnswer({ entry, locale, text: event.target.value }));
-          }}
+          onChange={(event) => changeText(read(event.target.value))}
           onKeyDown={ignoreHeldEnter}
           placeholder={labelledBy ? t("Your answer") : undefined}
           readOnly={locked}
           ref={focusOnPointer}
           spellCheck={false}
-          value={text}
+          value={displayed}
         />
 
         <UnitAddon

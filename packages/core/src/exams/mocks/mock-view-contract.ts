@@ -18,7 +18,7 @@ type MockQuestionFormat = "multipleChoice" | "numeric" | "trueFalse" | "typed";
 export type MockQuestion = {
   area: string | null;
   context: string | null;
-  entry: NumericEntry | null;
+  entry: (NumericEntry & { locale?: string }) | null;
   format: MockQuestionFormat | "essay";
   image: ItemImage | null;
   itemId: string;

@@ -331,7 +331,8 @@ private fun NumericCheckField(
                 (it as? Answer.Numeric)?.let { typed -> onAnswerChange(numericAnswer(typed.value)) }
                 onSubmit()
             },
-            initialText = value?.let { formatNumber(it, locale, check.answerDigits(it, places), grouping = false) }.orEmpty(),
+            initialValue = value,
+            initialDigits = check.answerDigits(value, places),
             checkedText =
                 isCorrect?.let { right ->
                     value?.let { formatNumber(it, locale, check.checkedAnswerDigits(it, right, rounded, minTolerance), grouping = false) }

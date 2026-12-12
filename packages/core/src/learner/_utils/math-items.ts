@@ -1,5 +1,6 @@
 import { type Item } from "@zoonk/db";
 import { getFormattingLocale } from "@zoonk/utils/locale";
+import { MAX_FRACTION_DIGITS } from "@zoonk/utils/localized-number";
 import { formatMathAnswer, getUnitPosition } from "@zoonk/utils/math-answer";
 import { hashSeed, seededRandom } from "@zoonk/utils/seeded-random";
 import { z } from "zod";
@@ -92,7 +93,7 @@ export function gradeMathAnswer({
 
   const formattedAnswer = formatMathAnswer({
     language: item.language,
-    maximumFractionDigits: answerDigits(item.content.entry),
+    maximumFractionDigits: answerDigits(version.answer, item.content.entry),
     unit: item.content.math.unit,
     value: version.answer,
   });
@@ -103,6 +104,7 @@ export function gradeMathAnswer({
         ? null
         : formatMathAnswer({
             language: item.language,
+            maximumFractionDigits: MAX_FRACTION_DIGITS,
             unit: item.content.math.unit,
             value: answer,
           }),
