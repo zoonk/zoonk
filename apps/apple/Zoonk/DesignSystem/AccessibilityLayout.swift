@@ -249,12 +249,10 @@ private struct StackingLabel: View {
         .labelStyle(.automatic)
       }
     } else {
-      HStack(spacing: ZoonkButtonStyle.iconGap(controlSize)) {
+      StackingLabelLayout(buttonSpacing: ZoonkButtonStyle.iconGap(controlSize)) {
         configuration.icon
-          .fixedSize()
           .accessibilityHidden(true)
         configuration.title
-          .fixedSize(horizontal: false, vertical: true)
       }
     }
   }
@@ -269,6 +267,8 @@ extension EnvironmentValues {
 /// gap beside a text title (which a `LabeledContent` title would close), and above it otherwise,
 /// where the label takes the whole width.
 private struct StackingLabelLayout: Layout {
+  var buttonSpacing: CGFloat?
+
   private static let besideSpacing: CGFloat = 8
   /// Less than a point: what layout's rounding takes from a measured size.
   private static let rounding: CGFloat = 1
@@ -312,7 +312,23 @@ private struct StackingLabelLayout: Layout {
     }
 
     let iconSize = icon.sizeThatFits(.unspecified)
-    let besideWidth = iconSize.width + Self.besideSpacing
+    let besideWidth = iconSize.width + (buttonSpacing ?? Self.besideSpacing)
+    if buttonSpacing != nil {
+      let room = proposal.width.map { max($0 - besideWidth, 0) } ?? .infinity
+      let titleProposal = ProposedViewSize(
+        width: unwrapped.width <= room + Self.rounding ? nil : room, height: nil)
+      let size = title.sizeThatFits(titleProposal)
+      let height = max(size.height, iconSize.height)
+      return [
+        Placement(
+          origin: CGPoint(x: 0, y: (height - iconSize.height) / 2), size: iconSize,
+          proposal: .unspecified),
+        Placement(
+          origin: CGPoint(x: besideWidth, y: (height - size.height) / 2), size: size,
+          proposal: titleProposal),
+      ]
+    }
+
     let besideProposal = ProposedViewSize(
       width: proposal.width.map { max($0 - besideWidth, 0) } ?? idealWidth, height: nil)
     let besideSize = title.sizeThatFits(besideProposal)
