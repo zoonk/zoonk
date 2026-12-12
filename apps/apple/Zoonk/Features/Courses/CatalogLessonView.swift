@@ -115,7 +115,7 @@ private struct CatalogLessonList: View {
                 "Quick question", tableName: "Courses", comment: "Over a lesson's first question")
             }
           } icon: {
-            Image(systemName: "sparkles")
+            Image(systemName: guess ? "dice" : "sparkles")
               .accessibilityHidden(true)
           }
           .sectionTitleStyle()

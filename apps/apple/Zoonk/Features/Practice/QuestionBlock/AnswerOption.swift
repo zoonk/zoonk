@@ -9,8 +9,7 @@ enum AnswerOptionResult: Equatable {
 }
 
 /// Main's `AnswerOption`: its words, a mark at its end that shows what's picked, a ring where the
-/// question takes one answer and a square where it takes several, and once checked the word its
-/// result shows. On a hardware keyboard the first ten answer to their number key (the tenth to 0),
+/// question takes one answer and a square where it takes several. On a hardware keyboard the first ten answer to their number key (the tenth to 0),
 /// as on the web, and show it before the words; once checked, that room shows the verdict's mark.
 struct AnswerOption: View {
   var marker: Int?
@@ -21,7 +20,6 @@ struct AnswerOption: View {
   /// The learner's pick was a guess, so once checked it says "Your guess".
   var isGuessed = false
   var isLocked = false
-  var tag: AnyView?
   let text: RichInline
   var detail: RichInline?
   /// Without one, the answer is shown after the fact: the same look, with nothing to press and no
@@ -107,41 +105,18 @@ struct AnswerOption: View {
   }
 
   private var answerContent: some View {
-    TagBesideOrUnder(
-      text: text, detail: detail, tag: hasTag ? AnyView(tagContent) : nil,
-      hasMarker: marker != nil || action != nil)
+    AnswerWords(text: text, detail: detail, hasMarker: marker != nil || action != nil)
   }
 
-  @ViewBuilder
-  private var tagContent: some View {
-    if let tag {
-      tag
-    } else if let result, let label = resultLabel(result) {
-      Text(label)
-        .typeStyle(.tag)
-        .foregroundStyle(tagColor(result))
-    }
-  }
-
-  private var hasTag: Bool {
-    tag != nil || result.flatMap(resultLabel) != nil
-  }
-
-  /// Right and wrong need no word: their color, their mark and the verdict say it. Only a guess,
-  /// which counts as neither, says so once it's checked; before, its mark shows the pick.
-  private func resultLabel(_ result: AnswerOptionResult) -> LocalizedStringResource? {
-    guard result == .guess || (isPicked && isGuessed) else {
-      return nil
-    }
-
-    return LocalizedStringResource(
-      "Your guess", table: "Practice",
-      comment:
-        "[option-tag] Tags the learner's pick when it counts as neither right nor wrong.")
-  }
-
-  /// A missed right answer is told apart by its color alone, so VoiceOver hears it said.
   private var spokenResult: Text? {
+    if result == .guess || (result != nil && isPicked && isGuessed) {
+      return Text(
+        LocalizedStringResource(
+          "Your guess", table: "Practice",
+          comment: "[option-tag] Tags the learner's pick when it counts as neither right nor wrong."
+        ))
+    }
+
     guard result == .right, !isPicked else {
       return nil
     }
@@ -154,33 +129,18 @@ struct AnswerOption: View {
     )
   }
 
-  private func tagColor(_ result: AnswerOptionResult) -> Color {
-    switch result {
-    case .guess: .mutedForeground
-    case .right: .successText
-    case .wrong: .destructiveText
-    }
-  }
 }
 
-/// An answer's words, or its code, and its tag. The tag moves under the words rather than leave them
-/// less than half the row or narrower than their widest line-break unit. Code keeps its shape, so its
-/// tag holds the card's end edge: on its last line while that line leaves room, and otherwise under
-/// it. Code never wraps to make room.
-struct TagBesideOrUnder: View {
-  @Environment(\.stacksContent) private var isStacked
+private struct AnswerWords: View {
   @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(\.locale) private var locale
 
   let text: RichInline
   var detail: RichInline?
-  var tag: AnyView?
   var hasMarker = false
 
   var body: some View {
-    AnswerOptionLayout(
-      isStacked: isStacked, isCode: text.snippet != nil, hasTag: tag != nil, hasMarker: hasMarker
-    ) {
+    AnswerOptionLayout(hasMarker: hasMarker) {
       VStack(alignment: .leading, spacing: 2) {
         if let snippet = text.snippet {
           CodeSnippet(code: snippet.code, language: snippet.language)
@@ -197,14 +157,7 @@ struct TagBesideOrUnder: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .multilineTextAlignment(.leading)
 
-      VStack(alignment: .leading, spacing: 0) {
-        if let tag {
-          tag
-        }
-      }
-      .layoutPriority(1)
-
-      if tag != nil || hasMarker {
+      if hasMarker {
         ForEach(readingUnits(in: text.text), id: \.self) { unit in
           Text(unit, legibility: legibilityWeight)
             .hidden()
@@ -221,16 +174,7 @@ struct TagBesideOrUnder: View {
         }
       }
 
-      if let snippet = text.snippet, tag != nil {
-        CodeSnippet(code: lastLine(of: snippet.code), language: snippet.language)
-          .hidden()
-          .accessibilityHidden(true)
-      }
     }
-  }
-
-  private func lastLine(of code: String) -> String {
-    String(code.split(separator: "\n", omittingEmptySubsequences: false).last ?? "")
   }
 
   private func readingUnits(in text: AttributedString) -> [AttributedString] {
@@ -264,82 +208,26 @@ struct TagBesideOrUnder: View {
 
 /// Text's minimum width can split a word or its punctuation, so probes measure whole line-break units.
 private struct AnswerOptionLayout: Layout {
-  var isStacked: Bool
-  var isCode = false
-  var hasTag: Bool
   var hasMarker: Bool
-  private let spacing: CGFloat = 12
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let content = subviews.prefix(hasTag ? 2 : 1)
     // ViewThatFits can keep the key and the mark beside a multiline answer when its words still
     // fit there.
     let fitting =
       proposal.width == nil && hasMarker
       ? ProposedViewSize(width: widestUnit(in: subviews), height: proposal.height) : proposal
 
-    if let width = fitting.width, tagEndsLastLine(width: width, subviews: subviews) {
-      let words = subviews[0].sizeThatFits(ProposedViewSize(width: width, height: nil))
-      return CGSize(width: width, height: words.height)
-    }
-
-    let layout = layout(for: fitting, subviews: subviews)
-    var layoutCache = layout.makeCache(subviews: content)
-    return layout.sizeThatFits(proposal: fitting, subviews: content, cache: &layoutCache)
+    return subviews[0].sizeThatFits(fitting)
   }
 
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
-    if tagEndsLastLine(width: bounds.width, subviews: subviews) {
-      let wordsProposal = ProposedViewSize(width: bounds.width, height: nil)
-      let lastBaseline = subviews[0].dimensions(in: wordsProposal)[
-        VerticalAlignment.lastTextBaseline]
-      let tag = subviews[1].dimensions(in: .unspecified)
-      subviews[0].place(at: bounds.origin, proposal: wordsProposal)
-      subviews[1].place(
-        at: CGPoint(
-          x: bounds.maxX - tag.width,
-          y: bounds.minY + lastBaseline - tag[VerticalAlignment.firstTextBaseline]),
-        proposal: .unspecified)
-      return
-    }
-
-    let content = subviews.prefix(hasTag ? 2 : 1)
-    let layout = layout(
-      for: ProposedViewSize(width: bounds.width, height: proposal.height), subviews: subviews)
-    var layoutCache = layout.makeCache(subviews: content)
-    layout.placeSubviews(in: bounds, proposal: proposal, subviews: content, cache: &layoutCache)
-  }
-
-  /// Code's last line is the last subview, measured on its own.
-  private func tagEndsLastLine(width: CGFloat, subviews: Subviews) -> Bool {
-    guard isCode, hasTag, !isStacked, width.isFinite, let lastLine = subviews.last else {
-      return false
-    }
-
-    let tagWidth = subviews[1].sizeThatFits(.unspecified).width
-    return lastLine.sizeThatFits(.unspecified).width + spacing + tagWidth <= width
-  }
-
-  private func layout(for proposal: ProposedViewSize, subviews: Subviews) -> AnyLayout {
-    var stacked = isStacked
-
-    if hasTag, let width = proposal.width, width.isFinite {
-      let tagWidth = subviews[1].sizeThatFits(.unspecified).width
-      let readingWidth = isCode ? width : max(width / 2, min(widestUnit(in: subviews), width))
-      stacked = stacked || width - tagWidth - spacing < readingWidth
-    }
-
-    // Under code, the tag keeps the card's end edge it holds on code's last line.
-    return stacked
-      ? AnyLayout(VStackLayout(alignment: isCode ? .trailing : .leading, spacing: spacing))
-      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: spacing))
+    subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
   }
 
   private func widestUnit(in subviews: Subviews) -> CGFloat {
-    subviews.dropFirst(2).dropLast(isCode && hasTag ? 1 : 0)
-      .map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    subviews.dropFirst().map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
   }
 }
 
@@ -456,11 +344,11 @@ struct AnswerOptionStyle: ButtonStyle {
 
 extension View {
   fileprivate func answerOptionFrame(_ tone: AnswerTone, isPressed: Bool = false) -> some View {
-    typeStyle(.button)
+    typeStyle(.answerOption)
       .foregroundStyle(Color(.foreground))
       .padding(.horizontal, 16)
       .padding(.vertical, 13)
-      .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+      .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
       .answerSurface(tone, isPressed: isPressed)
   }
 }

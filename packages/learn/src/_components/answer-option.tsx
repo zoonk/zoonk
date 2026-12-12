@@ -12,8 +12,6 @@ import {
   ANSWER_HELD_TONE,
   ANSWER_MARK_CLASS,
   ANSWER_OPTION_CLASS,
-  ANSWER_TAG_CLASS,
-  ANSWER_TAG_TONE,
   ANSWER_TONE,
   type AnswerOptionResult,
 } from "./answer-tone";
@@ -98,25 +96,20 @@ export function AnswerOptionGroup({
   );
 }
 
-/**
- * The word an option shows. Right and wrong need none: their color, their mark and the verdict say
- * it. Only a guess, which counts as neither, says so once it's checked; before, its mark shows the
- * pick.
- */
-function useAnswerTag({
-  guessed,
+export function SpokenAnswerResult({
+  guessed = false,
   picked,
   result,
 }: {
-  guessed: boolean;
+  guessed?: boolean;
   picked: boolean;
   result: AnswerOptionResult | null;
-}): React.ReactNode {
+}) {
   const t = useExtracted();
 
   if (result === "guess" || (result && picked && guessed)) {
     return (
-      <span className={cn(ANSWER_TAG_CLASS, ANSWER_TAG_TONE[result])} data-slot="answer-option-tag">
+      <span className="sr-only">
         {t({
           description:
             "[option-tag] Tags the learner's pick when it counts as neither right nor wrong.",
@@ -125,19 +118,6 @@ function useAnswerTag({
       </span>
     );
   }
-
-  return null;
-}
-
-/** A missed right answer is told apart by its color alone, so a screen reader hears it said. */
-export function SpokenRightAnswer({
-  picked,
-  result,
-}: {
-  picked: boolean;
-  result: AnswerOptionResult | null;
-}) {
-  const t = useExtracted();
 
   if (result !== "right" || picked) {
     return null;
@@ -175,17 +155,16 @@ export function OptionMarker({
     <LineMarker
       aria-hidden="true"
       className={cn(
-        isKey && "hidden pointer-fine:flex",
+        isKey && "hidden place-items-center *:col-start-1 *:row-start-1 pointer-fine:grid",
         isKey && isLocked && !result && "invisible",
         layout === "stacked" && "absolute top-3 left-3 z-10",
       )}
     >
-      {verdict ? (
-        <span className={ANSWER_MARK_CLASS}>{verdict}</span>
-      ) : (
+      {verdict && <span className={ANSWER_MARK_CLASS}>{verdict}</span>}
+      {isKey && (
         <Kbd
           className={cn(
-            "[&_svg]:size-3",
+            verdict && "invisible",
             showsPick &&
               "in-data-held:bg-selected in-data-held:text-selected-foreground in-data-[held=unchecked]:bg-foreground/4! in-data-[held=unchecked]:text-muted-foreground! in-data-held:ring-0 in-data-[held=unchecked]:ring-1!",
             showsPick && picked && "bg-selected text-selected-foreground ring-0",
@@ -238,14 +217,11 @@ export function AnswerOption({
   marker: React.ReactNode;
   picked: boolean;
   result?: AnswerOptionResult | null;
-  /** Replaces the result's word; `null` shows none. */
   tag?: React.ReactNode;
 }) {
   // A submit option sends its form on the tap, so it's a plain button: nothing stays picked.
   const picks = type !== "submit";
 
-  const answerTag = useAnswerTag({ guessed, picked, result });
-  const shownTag = tag === undefined ? answerTag : tag;
   const mark = getPickMark({ hasAction: Boolean(props.onClick), picks, role: props.role });
 
   return (
@@ -253,7 +229,7 @@ export function AnswerOption({
       aria-checked={picks ? picked : undefined}
       className={cn(
         ANSWER_OPTION_CLASS,
-        "focus-visible:outline-ring/50 enabled:hover:bg-muted/60 press outline-none select-none [--press-scale:0.99] focus-visible:outline-3 focus-visible:outline-solid disabled:cursor-default",
+        "focus-visible:outline-ring/50 enabled:hover:bg-muted/60 press outline-none select-none [--press-scale:0.99] focus-visible:outline-3 focus-visible:outline-solid disabled:cursor-default data-held:transition-none",
         ANSWER_TONE.idle,
         ANSWER_HELD_TONE,
         layout === "row" ? "flex-wrap" : "flex-col items-stretch p-2",
@@ -282,9 +258,9 @@ export function AnswerOption({
         showsPick={!mark}
       />
 
-      <TagBesideOrUnder layout={layout} tag={shownTag}>
+      <TagBesideOrUnder layout={layout} tag={tag}>
         <SpokenMath>{children}</SpokenMath>
-        <SpokenRightAnswer picked={picked} result={result} />
+        <SpokenAnswerResult guessed={guessed} picked={picked} result={result} />
       </TagBesideOrUnder>
 
       {mark && (
