@@ -11,7 +11,7 @@ import { getChallengeEditableTexts } from "../../../library/challenges/challenge
 import { checkDrawnVisual } from "../../../library/quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../../../library/quality/_utils/source-credit";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
-import { toSourceVersions } from "../../../library/sources/content-review-flags";
+import { type SourceRead, toSourceVersions } from "../../../library/sources/content-review-flags";
 import {
   describeContentIssues,
   safeParseStepContent,
@@ -29,23 +29,54 @@ function challengeNodes(content: unknown): unknown[] {
   return Array.isArray(nodes) ? nodes : [];
 }
 
-export function screenTableSources({ content, tables }: { content: Json; tables: DataTables }) {
-  const bindings = [
-    field(content, "data"),
-    field(field(content, "explore"), "data"),
-    field(content, "visual"),
-    ...challengeNodes(content).map((node) => field(node, "visual")),
-  ];
+function drawnTableSources({
+  contents,
+  tables,
+}: {
+  contents: readonly unknown[];
+  tables: DataTables;
+}) {
+  return contents.flatMap((content) =>
+    [
+      field(content, "data"),
+      field(field(content, "explore"), "data"),
+      field(content, "visual"),
+      ...challengeNodes(content).map((node) => field(node, "visual")),
+    ].flatMap((binding) => {
+      const drawnFrom = field(binding, "drawnFrom");
+      const sourceHash = field(drawnFrom, "sourceHash");
+      const table = tables.find(({ id }) => id === field(drawnFrom, "table"));
 
-  const drawn = bindings.map((binding) => field(binding, "drawnFrom"));
-
-  return toSourceVersions(
-    tables.filter(({ id, sourceHash }) =>
-      drawn.some(
-        (binding) => field(binding, "table") === id && field(binding, "sourceHash") === sourceHash,
-      ),
-    ),
+      return table && typeof sourceHash === "string"
+        ? [{ sourceHash, sourceId: table.sourceId }]
+        : [];
+    }),
   );
+}
+
+/**
+ * What a screen reads once its contents (its own and its variants') change from `before` to
+ * `after`: the version of each table `after` draws from replaces every read of a table either one
+ * draws from, and its other reads stay.
+ */
+export function redrawTableReads({
+  after,
+  before,
+  reads,
+  tables,
+}: {
+  after: readonly unknown[];
+  before: readonly unknown[];
+  reads: readonly SourceRead[];
+  tables: DataTables;
+}): SourceRead[] {
+  const drawn = drawnTableSources({ contents: after, tables });
+
+  const redrawn = new Set(
+    [...drawnTableSources({ contents: before, tables }), ...drawn].map(({ sourceId }) => sourceId),
+  );
+
+  return [...reads.filter(({ sourceId }) => !redrawn.has(sourceId)), ...toSourceVersions(drawn)];
 }
 
 function screenSourceCredit({

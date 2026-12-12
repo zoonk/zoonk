@@ -5,7 +5,7 @@ import { findQuestionMatch } from "../../../../library/lessons/_utils/screen-que
 import { toCheckQuestion } from "../../../../library/steps/_utils/check-question";
 import { STEP_CONTRACT_VERSION } from "../../../../library/steps/contract/step-contract";
 import { type ContentFixEffect } from "../../contract";
-import { screenTableSources } from "../screen-content";
+import { redrawTableReads } from "../screen-content";
 import { prepareAdded } from "./added";
 import { checkBasis, remapBasis } from "./basis";
 import { editVariants, setContent } from "./content";
@@ -196,8 +196,6 @@ export function buildScreens({
         screen,
         vocabulary,
       });
-
-      screen.sources = screenTableSources({ content: screen.content, tables: lesson.tables });
     }
 
     setPictureRequest({ entry, path, problems, screen });
@@ -220,6 +218,14 @@ export function buildScreens({
     updateCheckLink({ allocatedItemId: allocatedScreen?.itemId, item, newItems, screen });
 
     screen.variants = editVariants({ allocatedScreen, base, entry, lesson, list, path, problems });
+
+    screen.sources = redrawTableReads({
+      after: [screen.content, ...screen.variants.map(({ content }) => content)],
+      before: [base.content, ...base.variants.map(({ content }) => content)],
+      reads: base.sources,
+      tables: lesson.tables,
+    });
+
     const contentChanged = !isDeepStrictEqual(screen.content, base.content);
 
     screen.provenance = screenWasEdited({
