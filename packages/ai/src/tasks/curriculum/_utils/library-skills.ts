@@ -46,7 +46,7 @@ export function addLibraryCourses<TFrame extends Pick<RawSkillGraph, "courses">>
 
 export type LibraryCourse = { skills: readonly string[]; title: string };
 
-function formatLibraryCourse({ skills, title }: LibraryCourse): string {
+export function formatLibraryCourse({ skills, title }: LibraryCourse): string {
   return skills.length > 0 ? `- ${title}: ${skills.join("; ")}` : `- ${title}`;
 }
 

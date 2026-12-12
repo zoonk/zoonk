@@ -38,6 +38,7 @@ export function buildSkillGraphSystemPrompt({
   libraryCourses = [],
   librarySkills = false,
   ownLevel,
+  planCourses = [],
   practitioner = false,
   product,
   purpose,
@@ -56,6 +57,7 @@ export function buildSkillGraphSystemPrompt({
   | "libraryCourses"
   | "librarySkills"
   | "ownLevel"
+  | "planCourses"
   | "practitioner"
   | "product"
   | "purpose"
@@ -81,6 +83,7 @@ export function buildSkillGraphSystemPrompt({
       libraryCourses: goalKind === "exam" && libraryCourses.length > 0,
       librarySkills: goalKind === "exam" && librarySkills,
       material: hasMaterial,
+      planCourses: goalKind === "learn" && planCourses.length > 0,
       practitioner,
       product: Boolean(product),
       subjectStart: startsWithSubject({ ...shape, ownLevel }),

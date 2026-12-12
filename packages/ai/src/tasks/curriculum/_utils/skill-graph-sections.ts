@@ -1,4 +1,5 @@
 import { type ExamOutline, isTopicId } from "../exam-outline";
+import { type GraphFrame } from "./graph-frame";
 import { type RawSkillGraph } from "./normalize-skill-graph";
 
 const MIN_SECTIONED_SUBJECTS = 4;
@@ -168,4 +169,38 @@ export function joinSections(calls: readonly (readonly RawSkill[])[]): RawSkill[
     ...skill,
     prerequisites: [...(prerequisites.get(skill.key) ?? [])],
   }));
+}
+
+function formatFrameSection(section: GraphFrameSection): string {
+  const subject = section.subject ? `${section.subject} ` : "";
+  return `- ${subject}${section.area}: course ${section.course}, phases ${section.phases.join(", ")}, about ${section.skills} skills and ${section.estimatedLessons} lessons`;
+}
+
+export function formatSkillsPart({
+  frame,
+  library,
+  sections,
+}: {
+  frame: GraphFrame;
+  library: string | null;
+  sections: readonly GraphFrameSection[];
+}): string {
+  const courses = frame.courses.map(
+    (course) => `- ${course.key}: ${course.title} (${course.levels.join(", ")})`,
+  );
+
+  const phases = frame.phases.map(
+    (phase, index) => `- ${index + 1}. ${phase.title}: ${phase.milestone}`,
+  );
+
+  return [
+    "FRAME:",
+    `COURSES:\n${courses.join("\n")}`,
+    `PHASES:\n${phases.join("\n")}`,
+    `SECTIONS:\n${frame.sections.map((section) => formatFrameSection(section)).join("\n")}`,
+    library,
+    `WRITE:\n${sections.map((section) => formatFrameSection(section)).join("\n")}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

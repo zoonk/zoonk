@@ -7,6 +7,7 @@ import { ENEM_SCIENCE_BLUEPRINT } from "./enem-science-blueprint";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 import { NARROW_GOAL_CASES } from "./narrow-goal-cases";
 import { PIRACEMA_BLUEPRINT } from "./piracema-blueprint";
+import { PLAN_COURSE_CASES } from "./plan-course-cases";
 import {
   ALCE_TECNICO_PORTUGUESE,
   CAMARA_ADMINISTRATIVE,
@@ -365,6 +366,7 @@ const COMMUNITY_GARDEN_DOMAINS = [
 export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   ...DISCIPLINE_ALIAS_CASES,
   ...NARROW_GOAL_CASES,
+  ...PLAN_COURSE_CASES,
   {
     expectations: `
       - MUST be in US English

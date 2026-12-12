@@ -76,6 +76,7 @@ export async function prepareSkillGraphStep({
         ? await listExamCourses({ language: scope.language })
         : undefined,
       librarySkills: Boolean(examBlueprintId),
+      planCourses: inputs.planCourses.map(({ skills, title }) => ({ skills, title })),
       serviceTier: chooseServiceTier({ wait: "learner" }),
     } satisfies GraphCallParams,
   };

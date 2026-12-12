@@ -14,8 +14,9 @@ import { courseSchema, graphCourseSchema, toAudienceCourses } from "./_utils/gra
 import { normalizeDraft } from "./_utils/graph-drafts";
 import { type GraphFrame, graphFrameSchema, phaseSchema } from "./_utils/graph-frame";
 import { type ExamLibrary, type LibraryCourse, formatCoursesPart } from "./_utils/library-skills";
+import { formatPlanCourses } from "./_utils/plan-courses";
 import { listsBlueprintTopics, writesExamExtras } from "./_utils/skill-graph-extras";
-import { type GraphFrameSection } from "./_utils/skill-graph-sections";
+import { type GraphFrameSection, formatSkillsPart } from "./_utils/skill-graph-sections";
 import { type OnSkillNamed, finishStreamedPart } from "./_utils/streamed-skill-names";
 import { type ExamOutline, formatExamOutline, hasWrittenOptions } from "./exam-outline";
 import { buildSkillGraphSystemPrompt } from "./skill-graph-system-prompt";
@@ -117,6 +118,7 @@ export type SkillGraphParams = {
   librarySkills?: boolean;
   /** For a shared exam graph: the courses other exams use, so its frame titles disciplines alike. */
   libraryCourses?: readonly LibraryCourse[];
+  planCourses?: readonly LibraryCourse[];
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -146,40 +148,6 @@ type GraphPart =
       sections: readonly GraphFrameSection[];
     }
   | { kind: "whole" };
-
-function formatFrameSection(section: GraphFrameSection): string {
-  const subject = section.subject ? `${section.subject} ` : "";
-  return `- ${subject}${section.area}: course ${section.course}, phases ${section.phases.join(", ")}, about ${section.skills} skills and ${section.estimatedLessons} lessons`;
-}
-
-function formatSkillsPart({
-  frame,
-  library,
-  sections,
-}: {
-  frame: GraphFrame;
-  library: string | null;
-  sections: readonly GraphFrameSection[];
-}): string {
-  const courses = frame.courses.map(
-    (course) => `- ${course.key}: ${course.title} (${course.levels.join(", ")})`,
-  );
-
-  const phases = frame.phases.map(
-    (phase, index) => `- ${index + 1}. ${phase.title}: ${phase.milestone}`,
-  );
-
-  return [
-    "FRAME:",
-    `COURSES:\n${courses.join("\n")}`,
-    `PHASES:\n${phases.join("\n")}`,
-    `SECTIONS:\n${frame.sections.map((section) => formatFrameSection(section)).join("\n")}`,
-    library,
-    `WRITE:\n${sections.map((section) => formatFrameSection(section)).join("\n")}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
 
 /** Goes after everything every call of the graph shares, so the shared beginning is cached. */
 function formatPart({ params, part }: { params: SkillGraphParams; part: GraphPart }): string {
@@ -238,6 +206,7 @@ function buildUserPrompt({ params, part }: { params: SkillGraphParams; part: Gra
 
   const parts = [
     formatGoalInputs(params),
+    formatPlanCourses(params.planCourses),
     learnerInput,
     params.goalKind === "exam" && formatPart({ params, part }),
   ].filter(Boolean);
