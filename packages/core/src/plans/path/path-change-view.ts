@@ -1,11 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
 import { proposesNoticeGraph } from "../_utils/notice-graph-proposal";
 import { parsePlanChangePayload, readChangeEffect } from "../_utils/plan-change-payload";
 import { getPathQuote } from "../_utils/plan-change-quote";
 import { canUndoChange, toPlanChangeView } from "../_utils/plan-change-view";
 import { type PlanContext } from "../_utils/plan-context";
-import { type PlanChangeRow } from "../_utils/read-plan-changes";
+import { type PlanChangeRow, readChangesWithUndo } from "../_utils/read-plan-changes";
 import { type PathChangeView } from "../plan-path-view-contract";
 import { isPathOperation, isPathProposal } from "./path-operations";
 
@@ -66,13 +65,8 @@ export function isVisiblePathChange(change: PlanChangeRow, context: PlanContext)
 }
 
 export async function readPathChangeViews(context: PlanContext): Promise<PathChangeView[]> {
-  const rows = await prisma.planChange.findMany({
-    include: { plan: { select: { version: true } }, snapshot: { select: { changeId: true } } },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    where: { planId: context.plan.id, status: { in: ["applied", "proposed"] } },
-  });
+  const rows = await readChangesWithUndo({ planId: context.plan.id });
 
-  // Undo compares with the version read beside the changes: a write can land after the plan's read.
   return rows
     .filter((change) => isVisiblePathChange(change, context))
     .map((change) =>

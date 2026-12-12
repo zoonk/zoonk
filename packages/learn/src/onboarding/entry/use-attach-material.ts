@@ -1,8 +1,9 @@
 "use client";
 
 import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
-import { useRef, useState } from "react";
+import { useReducer, useRef, useState } from "react";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding-actions";
+import { useShownUploads } from "./attach-notices";
 import { type StartAttachment } from "./material-goal";
 import {
   type AttachFailure,
@@ -20,6 +21,11 @@ type Items = {
   setItems: React.Dispatch<React.SetStateAction<StartAttachment[]>>;
 };
 
+// A signed-in learner can still paste text. Doing so doesn't reopen file uploads.
+function attachmentFailure(current: AttachFailure | null, next: AttachFailure | null) {
+  return !next && current?.status === "limitReached" ? current : next;
+}
+
 /** What the uploads route reads. */
 export const ACCEPTED_FILES =
   ".pdf,.docx,.pptx,.txt,.md,.jpg,.jpeg,.png,.webp,application/pdf,text/plain,text/markdown,image/jpeg,image/png,image/webp";
@@ -35,7 +41,6 @@ export function useAttachMaterial({
   canAttach,
   items,
   language,
-  linksCapped,
   maxSources,
   onAdded,
   setItems,
@@ -43,15 +48,16 @@ export function useAttachMaterial({
   attach: GoalAttachActions;
   canAttach: boolean;
   language: string;
-  /** No uploads left: a lone link stays in the words, where the limit already shows. */
-  linksCapped: boolean;
   maxSources: number;
   onAdded: (source: AttachedSource) => void;
 }) {
-  const [failure, setFailure] = useState<AttachFailure | null>(null);
+  const [failure, setFailure] = useReducer(attachmentFailure, null);
+  const uploads = useShownUploads();
+  const capped = canAttach && (Boolean(uploads?.limit) || failure?.status === "limitReached");
   const [asksAccount, setAsksAccount] = useState(false);
   const left = maxSources - items.length;
   const lastPasted = useRef<StartAttachment | null>(null);
+
   const adding = useMaterialAdding({ attach, items, language, onAdded, setFailure, setItems });
 
   /** Held material is in the box as it lands, so it's announced then. */
@@ -65,6 +71,10 @@ export function useAttachMaterial({
   };
 
   const addFiles = (files: readonly File[]) => {
+    if (capped) {
+      return;
+    }
+
     if (!canAttach) {
       setAsksAccount(true);
       return;
@@ -154,7 +164,6 @@ export function useAttachMaterial({
     }
 
     const found = toPastedMaterial({ pasted: text, selectionLength, wordsLength });
-    const capped = canAttach && linksCapped;
 
     const pasted = capped
       ? withLinksCapped({ pasted: found, selectionLength, wordsLength })
@@ -202,6 +211,7 @@ export function useAttachMaterial({
     addFiles,
     askAccount: () => setAsksAccount(true),
     asksAccount: asksAccount || (!canAttach && items.length > 0),
+    capped,
     failure,
     left,
     paste,

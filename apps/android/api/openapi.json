@@ -23012,6 +23012,144 @@
         }
       }
     },
+    "/onboarding/material": {
+      "get": {
+        "description": "The signed-in learner's uploads attached to an unsent goal, in order. Deleted uploads are omitted. Reading the list uses no upload allowance.",
+        "operationId": "getStartMaterial",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get material for an unsent goal",
+        "tags": [
+          "Onboarding"
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's current material",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartMaterial"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Replaces the signed-in learner's list with existing uploads. Repeated ids count once. A stale revision or an unavailable upload leaves the list unchanged.",
+        "operationId": "saveStartMaterial",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Save material for an unsent goal",
+        "tags": [
+          "Onboarding"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartMaterialInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved material and its new revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartMaterial"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The material changed since this revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "MATERIAL_UNAVAILABLE when an id no longer names one of the learner's uploads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/freshness/commands": {
       "post": {
         "operationId": "sendFreshnessCommand",
@@ -28379,6 +28517,33 @@
         ],
         "additionalProperties": false
       },
+      "StartMaterialInput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "nullable": true,
+            "description": "Revision returned by the last read or save, null before the first save",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "sourceIds": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "The learner's uploads in order. An empty list clears the material"
+          }
+        },
+        "required": [
+          "revision",
+          "sourceIds"
+        ],
+        "additionalProperties": false
+      },
       "FreshnessCommandRequest": {
         "type": "object",
         "properties": {
@@ -30434,6 +30599,18 @@
       "CourseResult": {
         "type": "object",
         "properties": {
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
+          },
+          "lessonCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
+          },
           "audience": {
             "nullable": true,
             "description": "The course's intended audience. Null means a general audience.",
@@ -30450,12 +30627,6 @@
             "nullable": true,
             "description": "Course description",
             "type": "string"
-          },
-          "estimatedMinutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
           },
           "id": {
             "type": "string",
@@ -30476,12 +30647,6 @@
             "nullable": true,
             "description": "A language course's flag: a country's two-letter code, or a region's (`es-ct`, `gb-wls`, `arab`), as flag-icons names them; null for other courses",
             "type": "string"
-          },
-          "lessonCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
           },
           "organization": {
             "$ref": "#/components/schemas/OrganizationSummary"
@@ -30529,15 +30694,15 @@
           }
         },
         "required": [
+          "estimatedMinutes",
+          "lessonCount",
           "audience",
           "audienceTwin",
           "description",
-          "estimatedMinutes",
           "id",
           "imageUrl",
           "language",
           "languageFlag",
-          "lessonCount",
           "organization",
           "promise",
           "slug",
@@ -31142,6 +31307,18 @@
       "CourseResource": {
         "type": "object",
         "properties": {
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
+          },
+          "lessonCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
+          },
           "audience": {
             "nullable": true,
             "description": "The course's intended audience. Null means a general audience.",
@@ -31343,6 +31520,8 @@
           }
         },
         "required": [
+          "estimatedMinutes",
+          "lessonCount",
           "audience",
           "categories",
           "contentCountry",
@@ -35764,6 +35943,13 @@
                 "name": {
                   "type": "string"
                 },
+                "qualifyingParts": {
+                  "description": "For a subject tested only for qualification, the parts it must pass. Each minimum and maximum applies to the whole named part. A null minimum means no common threshold is stated.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QualifyingPart"
+                  }
+                },
                 "questions": {
                   "nullable": true,
                   "type": "integer",
@@ -35772,6 +35958,7 @@
                 },
                 "share": {
                   "nullable": true,
+                  "description": "The subject's share of the final score, zero when it only qualifies and null when unknown",
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1
@@ -35849,6 +36036,56 @@
           "tech"
         ],
         "description": "The goal's shared exam-area color key. Use the matching client design token."
+      },
+      "QualifyingPart": {
+        "type": "object",
+        "properties": {
+          "max": {
+            "nullable": true,
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "minimum": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PointsMinimum"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "max",
+          "minimum",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "PointsMinimum": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "points",
+              "percent"
+            ],
+            "description": "`points`, or `percent` of the test's points"
+          },
+          "value": {
+            "type": "number",
+            "description": "The least points, or percent, to reach"
+          }
+        },
+        "required": [
+          "unit",
+          "value"
+        ],
+        "additionalProperties": false
       },
       "ExamMockSummary": {
         "type": "object",
@@ -49998,6 +50235,13 @@
             "minimum": 0,
             "maximum": 1
           },
+          "qualifyingParts": {
+            "description": "For a subject tested only for qualification, the parts it must pass. Each minimum and maximum applies to the whole named part. A null minimum means no common threshold is stated.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualifyingPart"
+            }
+          },
           "questions": {
             "nullable": true,
             "description": "Questions on it in the exam, when the notice says",
@@ -50007,7 +50251,7 @@
           },
           "share": {
             "nullable": true,
-            "description": "Its share of the exam; for a qualifying test, what passing it takes",
+            "description": "The subject's share of the final score, zero when it only qualifies and null when unknown",
             "type": "number",
             "minimum": 0,
             "maximum": 1
@@ -52323,6 +52567,13 @@
           "outline": {
             "type": "object",
             "properties": {
+              "estimatedMinutes": {
+                "nullable": true,
+                "description": "Total lesson minutes of the published course, or null without a course outline",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "goalKind": {
                 "type": "string",
                 "enum": [
@@ -52338,7 +52589,8 @@
               "lessons": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "Lessons in the published course, or the plan's public skill estimates when there is no course outline"
               },
               "phases": {
                 "type": "array",
@@ -52376,6 +52628,7 @@
               }
             },
             "required": [
+              "estimatedMinutes",
               "goalKind",
               "language",
               "lessons",
@@ -52415,7 +52668,8 @@
           "lessons": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "Phase weight in the skill graph. A lesson can teach several skills, so these weights need not add up to the course total"
           },
           "milestone": {
             "nullable": true,
@@ -57513,28 +57767,6 @@
         "additionalProperties": false,
         "description": "For an exam the notice scores in points: the points of the tests that count toward the result, added together, with their minimums, then each test's"
       },
-      "PointsMinimum": {
-        "type": "object",
-        "properties": {
-          "unit": {
-            "type": "string",
-            "enum": [
-              "points",
-              "percent"
-            ],
-            "description": "`points`, or `percent` of the test's points"
-          },
-          "value": {
-            "type": "number",
-            "description": "The least points, or percent, to reach"
-          }
-        },
-        "required": [
-          "unit",
-          "value"
-        ],
-        "additionalProperties": false
-      },
       "MockScoreNotes": {
         "type": "object",
         "properties": {
@@ -59079,6 +59311,29 @@
         },
         "required": [
           "resume"
+        ],
+        "additionalProperties": false
+      },
+      "StartMaterial": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "nullable": true,
+            "description": "Changes with each save, including removal of the last upload. Null before the first save",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingDraftSource"
+            }
+          }
+        },
+        "required": [
+          "revision",
+          "sources"
         ],
         "additionalProperties": false
       },
@@ -70749,6 +71004,10 @@
                   "ratePerUnit"
                 ]
               },
+              "xIsHour": {
+                "description": "True when x is a clock hour of the day (0 through 23), not elapsed time.",
+                "type": "boolean"
+              },
               "xLabel": {
                 "type": "string",
                 "minLength": 1,
@@ -78174,6 +78433,10 @@
                   "percentChange",
                   "ratePerUnit"
                 ]
+              },
+              "xIsHour": {
+                "description": "True when x is a clock hour of the day (0 through 23), not elapsed time.",
+                "type": "boolean"
               },
               "xLabel": {
                 "type": "string",

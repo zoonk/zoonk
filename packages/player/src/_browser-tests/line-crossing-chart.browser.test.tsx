@@ -44,6 +44,19 @@ function crossingDot(): SVGCircleElement {
 }
 
 describe("line crossing chart", () => {
+  it("labels the break-even guides as the learner moves the cost line", async () => {
+    await atViewport(NARROW, async () => {
+      openActivity({ content: breakEven, template: "lineCrossing" });
+
+      await expect.element(page.getByText("3,000", { exact: true })).toBeVisible();
+
+      await pressOnSlider("Move the line Cost", "ArrowUp", 4);
+
+      await expect.element(page.getByText("3,750", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("250", { exact: true })).toBeVisible();
+    });
+  });
+
   it("draws the new crossing over a handle resting on it, and a drag there still moves the handle", async () => {
     await atViewport(NARROW, async () => {
       openActivity({ content: flatCostDown, template: "lineCrossing" });

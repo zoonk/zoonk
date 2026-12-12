@@ -6,6 +6,8 @@ struct FormulaModelCanvas: View {
   let context: ActivityCanvasContext
   let fields: FormulaModelFields
 
+  @State private var axisStart: CGFloat = 0
+  private let thumbRadius: CGFloat = 14
   @ActivityState private var sliders: [String: Double]
   @ActivityState private var events: [String: Double]
 
@@ -205,7 +207,18 @@ struct FormulaModelCanvas: View {
           }
       }
     }
-    .chartXScale(domain: view.axis.min...view.axis.max)
+    .chartXScale(
+      domain: view.axis.min...view.axis.max,
+      range: .plotDimension(startPadding: 0, endPadding: thumbRadius)
+    )
+    .chartBackground { proxy in
+      let frame = proxy.plotFrame
+      Color.clear.onGeometryChange(for: CGFloat.self) { geometry in
+        frame.map { geometry[$0].minX } ?? 0
+      } action: {
+        axisStart = $0
+      }
+    }
     .chartYScale(domain: domain)
     .chartsXAxis {
       ChartsAxis.bottom(
@@ -302,6 +315,7 @@ struct FormulaModelCanvas: View {
       ) {
         Text(verbatim: variable.label)
       }
+      .padding(.leading, variable.name == view.axis.name ? max(axisStart - thumbRadius, 0) : 0)
       .disabled(isChecked)
       .accessibilityValue(
         Text(
@@ -309,8 +323,7 @@ struct FormulaModelCanvas: View {
           tableName: "ActivitiesCharts",
           comment: "A model slider's spoken value with the output it drives"))
 
-      // A lone slider for the chart's input is scaled by the chart's axis right above it.
-      if fields.variables.count > 1 || variable.name != view.axis.name {
+      if variable.name != view.axis.name {
         ChartsSliderScale(
           min: ActivityNumberFormat.format(variable.min, unit: variable.unit),
           max: ActivityNumberFormat.format(variable.max, unit: variable.unit))

@@ -82,7 +82,7 @@ private struct MarkColumn: ViewModifier {
 }
 
 enum MarkColumnMetrics {
-  static let width = 20.0
+  static let width = 16.0
   static let gap = 12.0
 }
 

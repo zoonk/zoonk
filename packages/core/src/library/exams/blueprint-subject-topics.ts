@@ -1,11 +1,10 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { ITEM_NUMBER } from "@zoonk/utils/string";
 import { type ExamStructure } from "./blueprint-contract";
 import { type ExtractionDocument, findStatedTopics } from "./blueprint-passages";
 import { type TopicGroup, groupTopicsByHeading } from "./topic-groups";
 
 type ExtractionSubject = BlueprintExtraction["subjects"][number];
-
-const ITEM_NUMBER = /^\d+(?:\.\d+)*[.)]?\s+/u;
 
 function toTopic(topic: string): string {
   return topic.trim().replace(/[.;,:]+$/u, "");

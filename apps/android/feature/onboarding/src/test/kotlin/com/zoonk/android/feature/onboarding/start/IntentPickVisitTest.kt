@@ -129,7 +129,7 @@ class IntentPickVisitTest {
         scenario = ActivityScenario.launch(IntentTestActivity::class.java)
 
         rule.onNode(hasSetTextAction()).performTextInput(SYLLABUS)
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.onNodeWithText(appString(R.string.onboarding_intent_title)).assertExists()
         val held = CompletableDeferred<Unit>()
         api.attachGate = held

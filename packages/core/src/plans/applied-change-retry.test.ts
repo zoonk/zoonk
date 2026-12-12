@@ -7,6 +7,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { createPathGoals } from "../goals/create-goals";
 import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
@@ -102,6 +103,33 @@ describe("a plan write when another write lands right after it commits", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it("saves one edit with Undo while other goals are being created", async () => {
+    const { goal, plan } = await setup();
+    const commit = replan.commitPath;
+
+    // Land a real goal start between the edit's read and its write on each attempt.
+    vi.spyOn(replan, "commitPath").mockImplementation(async (input) => {
+      const created = await createPathGoals({
+        goals: [{ kind: "learn", language: "en", prompt: "Astronomy", title: "Astronomy" }],
+      });
+
+      expect(created.status).toBe("created");
+
+      return commit(input);
+    });
+
+    const result = await changeGoalPath({
+      goalId: goal.id,
+      input: { operations: [{ areas: ["Projects"], kind: "skipAreas" }] },
+    });
+
+    expect(result).toMatchObject({ change: { canUndo: true }, status: "applied" });
+
+    await expect(
+      prisma.planChange.count({ where: { kind: "edited", planId: plan.id, status: "applied" } }),
+    ).resolves.toBe(1);
   });
 
   it("applies the learner's change once, and its Undo puts the plan back", async () => {

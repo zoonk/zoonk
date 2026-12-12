@@ -33,7 +33,7 @@
     "@zoonk/player": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
-    "botid": "1.5.13",
+    "botid": "1.5.15",
     "eventsource-parser": "4.1.3",
     "lucide-react": "catalog:",
     "next": "catalog:",
@@ -49,7 +49,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@eloqnt/format-po": "0.1.2",
+    "@eloqnt/format-po": "0.1.3",
+    "@eloqnt/icu-minify": "catalog:",
     "@mdx-js/loader": "catalog:",
     "@mdx-js/react": "catalog:",
     "@next/mdx": "catalog:",
@@ -62,7 +63,6 @@
     "@zoonk/i18n": "workspace:*",
     "@zoonk/testing": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
-    "icu-minify": "catalog:",
     "raw-loader": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",

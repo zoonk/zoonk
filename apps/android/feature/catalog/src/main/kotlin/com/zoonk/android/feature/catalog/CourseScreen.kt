@@ -132,7 +132,7 @@ private fun courseBlocks(
         }
 
         if (plan != null && course.format != CourseResource.Format.EXAM) {
-            add(CatalogBlock("plan") { CoursePlanSection(detail.chapters, beside) })
+            add(CatalogBlock("plan") { CoursePlanSection(detail, beside) })
         }
 
         if (audience.isNotEmpty() || outcomes.isNotEmpty()) {
@@ -146,15 +146,11 @@ private fun courseBlocks(
                 val hasSession = session is SessionState.SignedIn || session == SessionState.Restoring
                 CourseOutline(
                     navigator,
-                    courseId,
-                    detail.chapters,
-                    plan,
+                    detail,
                     lead = course.description.takeIf { it != promise },
                     openLevel = outlineLevel(detail.chapters, courseId, hasSession, summary),
-                    levels = course.levels,
                     goal = summary.value?.goals?.firstOrNull { it.courseId?.toString() == courseId },
                     disclosures = layout.disclosures,
-                    audience = course.audience?.value,
                 )
             },
         )

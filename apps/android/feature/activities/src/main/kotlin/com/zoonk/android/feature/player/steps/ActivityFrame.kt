@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.LocalActivityNote
 import com.zoonk.android.feature.activities.beforeAfterRenderer
 import com.zoonk.android.feature.activities.chartReaderRenderer
 import com.zoonk.android.feature.activities.choiceAnswer
@@ -80,6 +82,7 @@ import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.NumericEntry
 import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.decimalEntryRule
+import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
@@ -222,10 +225,7 @@ internal fun ActivityView(
     val canvasOnScreen = part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
     val canvas: @Composable () -> Unit = {
         renderer?.let {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ScreenCanvas { it.canvas(props) }
-                if (it.showsData(content.content)) ActivityDataNote(frame)
-            }
+            ActivityPanelNote(frame, it.showsData(content.content)) { it.canvas(props) }
         }
     }
 
@@ -317,6 +317,7 @@ private fun NumericCheckField(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (showQuestion) CheckQuestion(check.question)
         NumericAnswerField(
+            question = spokenItemLine(check.question),
             entry = places?.let { NumericEntry(NumericEntry.Kind.Decimals, it) },
             unit =
                 check.unit?.let {
@@ -366,27 +367,34 @@ internal fun ExploredActivityCanvas(
 ) {
     val renderer = explore.frame.renderer ?: return
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ScreenCanvas {
-            renderer.canvas(
-                ActivityProps(
-                    explore.content,
-                    answer = null,
-                    expected = explore.expected,
-                    isCorrect = null,
-                    phase = ActivityPhase.Explore,
-                    isLocked = false,
-                    onAnswerChange = {},
-                    cantListen = cantListen,
-                    baseMap = explore.baseMap,
-                    stepId = stepId,
-                    navigator = navigator,
-                    codeLanguage = explore.codeLanguage,
-                ),
-            )
-        }
-        if (renderer.showsData(explore.content)) ActivityDataNote(explore.frame)
+    ActivityPanelNote(explore.frame, renderer.showsData(explore.content)) {
+        renderer.canvas(
+            ActivityProps(
+                explore.content,
+                answer = null,
+                expected = explore.expected,
+                isCorrect = null,
+                phase = ActivityPhase.Explore,
+                isLocked = false,
+                onAnswerChange = {},
+                cantListen = cantListen,
+                baseMap = explore.baseMap,
+                stepId = stepId,
+                navigator = navigator,
+                codeLanguage = explore.codeLanguage,
+            ),
+        )
     }
+}
+
+@Composable
+private fun ActivityPanelNote(
+    frame: ActivityFrame,
+    showsData: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val note: @Composable () -> Unit = { if (showsData) ActivityDataNote(frame) }
+    ScreenCanvas { CompositionLocalProvider(LocalActivityNote provides note, content = content) }
 }
 
 @Composable

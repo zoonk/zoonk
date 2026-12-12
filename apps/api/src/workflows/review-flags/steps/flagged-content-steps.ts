@@ -1,9 +1,8 @@
+import { type StatuteDrill } from "@zoonk/ai/tasks/items/statute-drills";
 import {
-  STATUTE_DRILL_OPTION_COUNT,
-  type StatuteDrill,
-  generateStatuteDrills,
-} from "@zoonk/ai/tasks/items/statute-drills";
-import { checkStatuteDrillKeys } from "@zoonk/core/exams/statutes/statute-drill-targets";
+  checkStatuteDrillKeys,
+  draftStatuteDrills,
+} from "@zoonk/core/exams/statutes/statute-drill-targets";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
 import {
@@ -31,7 +30,7 @@ export async function prepareFlaggedContentStep(input: {
 
 type FlaggedDrillsRewrite = { group: FlaggedDrillGroup; workflowRunId: string };
 
-type WrittenDrills = Awaited<ReturnType<typeof generateStatuteDrills>>;
+type WrittenDrills = Awaited<ReturnType<typeof draftStatuteDrills>>;
 
 function toDrillAnalytics(workflowRunId: string) {
   return { contentScope: "shared", traceId: workflowRunId } as const;
@@ -45,19 +44,7 @@ async function writeFlaggedDrillsStep({
   provenance: WrittenDrills["provenance"];
 }> {
   "use step";
-
-  const { data, provenance } = await generateStatuteDrills({
-    analytics: toDrillAnalytics(workflowRunId),
-    articles: [group.article],
-    count: group.itemIds.length,
-    fillInTheBlank: group.format === "typed",
-    language: group.language,
-    law: group.law,
-    practitioner: group.practitioner,
-    style: group.style,
-  });
-
-  return { drills: data.drills, provenance };
+  return draftStatuteDrills({ analytics: toDrillAnalytics(workflowRunId), target: group });
 }
 
 async function checkFlaggedDrillsStep({
@@ -69,11 +56,8 @@ async function checkFlaggedDrillsStep({
 
   return checkStatuteDrillKeys({
     analytics: toDrillAnalytics(workflowRunId),
-    articles: [group.article],
     drills,
-    language: group.language,
-    law: group.law,
-    optionCount: STATUTE_DRILL_OPTION_COUNT,
+    target: group,
   });
 }
 
@@ -87,12 +71,7 @@ async function replaceFlaggedDrillsStep({
 }): Promise<number> {
   "use step";
 
-  return replaceFlaggedDrills({
-    drills,
-    group,
-    optionCount: STATUTE_DRILL_OPTION_COUNT,
-    provenance,
-  });
+  return replaceFlaggedDrills({ drills, group, provenance });
 }
 
 export async function rewriteFlaggedDrills(input: FlaggedDrillsRewrite): Promise<number> {

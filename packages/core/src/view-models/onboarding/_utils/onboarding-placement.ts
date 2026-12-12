@@ -3,11 +3,16 @@ import { type Goal } from "@zoonk/db";
 import { getLanguageLevelTest } from "../../../language/level-test/get-language-level-test";
 import {
   LANGUAGE_LEVEL_TEST_OFFER,
+  type LanguageLevelTestView,
   getQuickTestMinutes,
 } from "../../../language/level-test/level-test-contract";
 import { loadPlacementPlan } from "../../../learner/_utils/goal-skill-graph";
 import { readCoursePlacementOffer } from "../../../learner/placement/_utils/course-placement-offer";
-import { loadPlacementWithSummary } from "../../../learner/placement/_utils/load-placement-state";
+import {
+  type PlacementState,
+  loadPlacementState,
+  loadPlacementWithSummary,
+} from "../../../learner/placement/_utils/load-placement-state";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
 import { readFocusTestRecord } from "../../../learner/placement/focus-test-state";
 import {
@@ -19,8 +24,14 @@ import {
 type PlacementStep = NonNullable<OnboardingView["placement"]>;
 type OfferMode = "direct" | "offer";
 
+type PlacementRead = {
+  placement: PlacementStep;
+  state?: PlacementState;
+  language?: LanguageLevelTestView;
+};
+
 type PlacementOffer =
-  | { placement: PlacementStep }
+  | PlacementRead
   | { cold: { parts: number; questions: number; test: PlacementStep["test"]["kind"] } }
   | null;
 
@@ -39,11 +50,11 @@ async function readLanguage({
   }
 
   if ("attemptId" in read.test && read.test.attemptId) {
-    return { placement: { mode: "resume", test } };
+    return { language: read.test, placement: { mode: "resume", test } };
   }
 
   if (mode === "direct" || (read.test.status === "ready" && read.test.next.kind === "question")) {
-    return { placement: { mode, test } };
+    return { language: read.test, placement: { mode, test } };
   }
 
   return read.test.status === "preparing"
@@ -65,11 +76,11 @@ async function readFocus({ goal, mode }: { goal: Goal; mode: OfferMode }): Promi
   const test = { kind: "focus" as const, offer };
 
   if (record?.sitting || state.focusTest?.checkpoint) {
-    return { placement: { mode: "resume", test } };
+    return { placement: { mode: "resume", test }, state };
   }
 
   if (mode === "direct" || (firstQuestionReady && offer)) {
-    return { placement: { mode, test } };
+    return { placement: { mode, test }, state };
   }
 
   return offer ? { cold: { parts: 1, questions: offer.questions, test: "focus" } } : null;
@@ -117,13 +128,15 @@ export function readOnboardingPlacementOffer(goal: Goal, mode: OfferMode): Promi
 
 export async function readOnboardingPlacement({
   goal,
+  includeCurrentTest,
   requested,
   steps,
 }: {
   goal: Goal;
+  includeCurrentTest: boolean;
   requested: boolean;
   steps: OnboardingStep[];
-}): Promise<OnboardingView["placement"]> {
+}): Promise<PlacementRead | null> {
   const index = steps.indexOf("placement");
 
   if (index === -1 || hasSubjectQuestions(steps.slice(0, index))) {
@@ -131,7 +144,24 @@ export async function readOnboardingPlacement({
   }
 
   const outcome = await readOnboardingPlacementOffer(goal, requested ? "direct" : "offer");
-  return outcome && "placement" in outcome ? outcome.placement : null;
+
+  if (!outcome || !("placement" in outcome)) {
+    return null;
+  }
+
+  const { placement } = outcome;
+
+  if (
+    includeCurrentTest &&
+    index === 0 &&
+    placement.test.kind === "course" &&
+    placement.mode === "resume"
+  ) {
+    const state = await loadPlacementState({ goalId: goal.id, userId: goal.userId });
+    return { placement, state };
+  }
+
+  return outcome;
 }
 
 export function readQuickTestMinutes({

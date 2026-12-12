@@ -94,6 +94,7 @@ class FeedbackViewModel(
 ) : ViewModel() {
     /** What the message is about, picked on Help, as main's: null where the form has no topics. */
     var topic by handle.saveable(key = "topic") { mutableStateOf(if (topics) FeedbackSubmissionContext.Topic.QUESTION else null) }
+        private set
     val messageField = handle.saveable(key = "message", saver = TextFieldState.Saver) { TextFieldState(initialMessage) }
     val emailField = handle.saveable(key = "email", saver = TextFieldState.Saver) { TextFieldState() }
     val message get() = messageField.text.toString()
@@ -101,6 +102,13 @@ class FeedbackViewModel(
     var status by mutableStateOf(FeedbackStatus.Idle)
         private set
     private var sentFrom: Pair<String, String>? = null
+
+    fun pickTopic(picked: FeedbackSubmissionContext.Topic) {
+        if (picked == topic || status == FeedbackStatus.Sending) return
+        topic = picked
+        status = FeedbackStatus.Idle
+        sentFrom = null
+    }
 
     /** Main's change handlers: an edit clears Sent or Failed, except the clear of a message that was just sent. */
     fun edited() {

@@ -63,6 +63,13 @@ struct LineCrossingCanvas: View {
 
       if isMoved {
         VStack(alignment: .leading, spacing: 4) {
+          if let selected = fields.lines.first(where: { offsets[$0.id, default: 0] != 0 }) {
+            VStack(alignment: .leading, spacing: 4) {
+              Text("Your answer", tableName: "Player").typeStyle(.note).foregroundStyle(
+                .mutedForeground)
+              Text(verbatim: movedText(selected, offset: offsets[selected.id, default: 0]))
+            }
+          }
           changeRow(fields.yLabel, change: yChange)
           changeRow(fields.xLabel, change: xChange)
         }
@@ -80,6 +87,8 @@ struct LineCrossingCanvas: View {
     let domain = LineCrossingModel.domain(fields)
     let shifted = fields.lines.first { $0.id == fields.shift.line }
 
+    let xs = guideTicks(after.x, upper: domain.x)
+    let ys = guideTicks(after.y, upper: domain.y)
     return Chart {
       if isMoved {
         ForEach(fields.lines.filter { offsets[$0.id, default: 0] != 0 }) { field in
@@ -125,9 +134,9 @@ struct LineCrossingCanvas: View {
     .chartXScale(domain: 0...domain.x)
     .chartYScale(domain: 0...domain.y)
     .chartPlotStyle { plot in plot.frame(minHeight: 248).clipped() }
-    .chartsXAxis(domain: 0...domain.x) { ActivityNumberFormat.format($0) }
+    .chartsXAxis(domain: 0...domain.x, choices: [xs, [after.x]]) { ActivityNumberFormat.format($0) }
     .chartYAxis {
-      ChartsAxis.values(ticks: ChartsAxis.ticks(0...domain.y)) { ActivityNumberFormat.format($0) }
+      ChartsAxis.values(ticks: ys) { ActivityNumberFormat.format($0) }
     }
     .chartsMarksHidden()
     .chartOverlay { proxy in
@@ -165,8 +174,11 @@ struct LineCrossingCanvas: View {
                 segment: segment(line(field, [field.id: realOffset])), color: .successText,
                 isUpper: false)
             }.map { [$0] } ?? []
-          let handles = fields.lines.enumerated().map { index, field in
-            let center = point(handlePosition(field, index: index, plot: plot, domain: domain))
+          let positions = LineCrossingModel.handles(
+            fields, offsets: offsets, plot: .init(x: plot.width, y: plot.height),
+            radius: ChartsHandle.radius + 2)
+          let handles = positions.map { position in
+            let center = point(position)
             let radius = ChartsHandle.radius + 3
             return CGRect(
               x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
@@ -181,18 +193,27 @@ struct LineCrossingCanvas: View {
             ], obstacles: handles + [CGRect(x: cross.x - 7, y: cross.y - 7, width: 14, height: 14)]
           )
           ForEach(Array(fields.lines.enumerated()), id: \.element.id) { index, field in
-            handle(field, index: index, proxy: proxy, plot: plot, domain: domain, changes: changes)
+            if positions.indices.contains(index) {
+              handle(
+                field, index: index, proxy: proxy, plot: plot, domain: domain, changes: changes,
+                position: positions[index])
+            }
           }
         }
       }
       .coordinateSpace(.named(ChartsPlot.space))
     }
-    .chartsPlotText()
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: summary(changes: changes)))
     .chartsAxisTitles(
       x: fields.xLabel, y: fields.yLabel,
-      values: ChartsAxis.ticks(0...domain.y).map { ActivityNumberFormat.format($0) })
+      values: ys.map { ActivityNumberFormat.format($0) }
+    )
+    .chartsPlotText()
+  }
+
+  private func guideTicks(_ value: Double, upper: Double) -> [Double] {
+    (ChartsAxis.ticks(0...upper).filter { abs($0 - value) >= upper * 0.12 } + [value]).sorted()
   }
 
   private func segmentMarks(
@@ -209,20 +230,10 @@ struct LineCrossingCanvas: View {
     }
   }
 
-  private func handlePosition(
-    _ field: LineCrossingFields.Line, index: Int, plot: CGRect, domain: LineCrossingModel.Point
-  ) -> LineCrossingModel.Point {
-    LineCrossingModel.handlePoint(
-      line(field, offsets), domain: domain,
-      share: index == 0 ? 0.8 : 0.2, plot: .init(x: plot.width, y: plot.height),
-      radius: ChartsHandle.radius)
-  }
-
   private func handle(
     _ field: LineCrossingFields.Line, index: Int, proxy: ChartProxy, plot: CGRect,
-    domain: LineCrossingModel.Point, changes: String
+    domain: LineCrossingModel.Point, changes: String, position: LineCrossingModel.Point
   ) -> some View {
-    let position = handlePosition(field, index: index, plot: plot, domain: domain)
     let point = CGPoint(
       x: plot.minX + (proxy.position(forX: position.x) ?? 0),
       y: plot.minY + (proxy.position(forY: position.y) ?? 0))
@@ -230,6 +241,14 @@ struct LineCrossingCanvas: View {
     let offset = offsets[field.id] ?? 0
 
     return ChartsHandle(tint: index == 0 ? .vizHighlight : .vizSecondary, isEnabled: !isChecked)
+      .overlay {
+        Image(systemName: "chevron.up.chevron.down")
+          .font(.system(size: 11, weight: .bold))
+          .foregroundStyle(.background)
+          .rotationEffect(.degrees(axis == .horizontal ? 90 : 0))
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+      }
       .chartsAdjustable(
         label: Text(
           "Move the line \(field.label)", tableName: "ActivitiesCharts"),

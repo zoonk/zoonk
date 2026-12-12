@@ -1044,14 +1044,18 @@
               username: "debug")))))
 
     var body: some View {
-      ZoonkList {
-        Text(verbatim: "Black holes bend light around them.")
-          .typeStyle(.reading)
-      }
-      .safeAreaBar(edge: .bottom) {
-        TutorComposerBar(
-          conversation: conversation, canTalk: true, buddyName: "Zu", suggestions: [],
-          placeholder: Text(verbatim: "Ask about your plan…"))
+      GeometryReader { proxy in
+        ZoonkList {
+          Text(verbatim: "Black holes bend light around them.")
+            .typeStyle(.reading)
+        }
+        .safeAreaBar(edge: .bottom) {
+          TutorComposerBar(
+            conversation: conversation, buddyName: "Zu",
+            scopeHint: conversation.scope.panelDescription,
+            canSend: conversation.canSendDraft, availableHeight: proxy.size.height,
+            placeholder: Text(verbatim: "Ask about your plan…"))
+        }
       }
       .task { await conversation.thread.load() }
       .navigationTitle(Text(verbatim: "Composer"))

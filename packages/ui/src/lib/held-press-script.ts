@@ -15,6 +15,7 @@ type Held = {
   deliver: (() => void) | null;
   form: HTMLFormElement | null;
   owners: Element[];
+  releasePick?: () => void;
   seen: boolean;
   /** Frames since the press reached the page; -1 while it waits. */
   settled: number;
@@ -203,6 +204,7 @@ function holdPressesBeforeReady({
       (node.checkVisibility?.({ visibilityProperty: true }) ?? true));
 
   const drop = (press: Held) => {
+    press.releasePick?.();
     unmark(press.control);
 
     if (press.form) {
@@ -294,6 +296,7 @@ function holdPressesBeforeReady({
   const advance = (press: Held, frame: { delivered: boolean }): boolean => {
     if (press.settled >= 0) {
       if (settles(press)) {
+        press.releasePick?.();
         unmark(press.control);
         return true;
       }
@@ -336,8 +339,10 @@ function holdPressesBeforeReady({
   const step = () => {
     page.frame = false;
     const frame = { delivered: false };
-    const left = presses.filter((press) => !advance(press, frame));
-    presses.splice(0, presses.length, ...left);
+    // A press replayed this frame can hold a send of its own, which waits for the next one.
+    const count = presses.length;
+    const left = presses.slice(0, count).filter((press) => !advance(press, frame));
+    presses.splice(0, count, ...left);
     tick();
   };
 
@@ -350,13 +355,49 @@ function holdPressesBeforeReady({
   const isSameRadioGroup = (radio: Element, other: Element) => {
     const group = radio.closest("[role=radiogroup]");
 
-    if (group) {
-      return group === other.closest("[role=radiogroup]");
+    const otherGroup = other.closest("[role=radiogroup]");
+
+    if (group || otherGroup) {
+      return group === otherGroup;
     }
 
     const name = radioName(radio);
     const sameForm = radio.closest("form") === other.closest("form");
     return name !== "" && name === radioName(other) && sameForm;
+  };
+
+  // Hydration leaves suppressed attributes alone. Hand them back to the current props, or to the
+  // server's pick if the learner leaves before React takes over.
+  const holdPick = (control: Element) => {
+    const group = control.closest("[role=radiogroup]") ?? control.closest("form") ?? document;
+
+    const saved = [...group.querySelectorAll('[role=radio][aria-checked="true"]')].find(
+      (radio) => radio !== control && isSameRadioGroup(control, radio),
+    );
+
+    const checked = control.ariaChecked;
+
+    if (saved) {
+      saved.ariaChecked = "false";
+      saved.setAttribute(held, "unchecked");
+    }
+
+    control.ariaChecked = "true";
+
+    return () => {
+      const current = (radio: Element, original: string | null) => {
+        const props = propsOf(radio);
+        const value: unknown = props && Reflect.get(props, "aria-checked");
+        return typeof value === "boolean" || typeof value === "string" ? String(value) : original;
+      };
+
+      control.ariaChecked = current(control, checked);
+
+      if (saved) {
+        saved.ariaChecked = current(saved, "true");
+        saved.removeAttribute(held);
+      }
+    };
   };
 
   /** A later pick in the same radio group replaces a waiting one, so only the last is drawn and sent. */
@@ -377,18 +418,16 @@ function holdPressesBeforeReady({
     }
   };
 
-  const hold = (press: Omit<Held, "seen" | "settled">) => {
+  const hold = (press: Omit<Held, "checked" | "seen" | "settled">) => {
     const { control } = press;
 
     if (control) {
-      for (const replaced of presses.filter(replacedPick(control))) {
-        discard(replaced);
-      }
-
       mark(control);
     }
 
-    const waiting = { ...press, seen: false, settled: -1 };
+    const releasePick = control?.matches("[role=radio]") ? holdPick(control) : undefined;
+    const checked = control ? stateOf(control) : null;
+    const waiting = { ...press, checked, releasePick, seen: false, settled: -1 };
     presses.push(waiting);
 
     if (waiting.asks) {
@@ -565,6 +604,12 @@ function holdPressesBeforeReady({
         return;
       }
 
+      if (!control.matches(OFF)) {
+        for (const replaced of presses.filter(replacedPick(control))) {
+          discard(replaced);
+        }
+      }
+
       // A form's submit button goes on, so the browser checks the form and sends `submit`.
       if (isReacts(control) || isFormSubmitter(control)) {
         return;
@@ -578,7 +623,6 @@ function holdPressesBeforeReady({
 
       hold({
         asks: askInTap(control),
-        checked: stateOf(control),
         control,
         deliver: () => replayClick(control, event),
         form: null,
@@ -587,6 +631,33 @@ function holdPressesBeforeReady({
     },
     { capture: true },
   );
+
+  /**
+   * A form React owns sends at once, unless a pick made in it before it loaded hasn't landed: then
+   * the send waits its turn, so it carries that pick. Its button's press already reached React, so
+   * only the send goes again.
+   */
+  const sendAfterPicks = (event: SubmitEvent, form: HTMLFormElement) => {
+    const waits = presses.some(
+      (press) => press.settled < 0 && press.control !== null && form.contains(press.control),
+    );
+
+    if (!waits) {
+      return;
+    }
+
+    const { submitter } = event;
+    stop(event);
+    heldForms.add(form);
+
+    hold({
+      asks: false,
+      control: submitter,
+      deliver: () => form.requestSubmit(submitter),
+      form,
+      owners: [form],
+    });
+  };
 
   globalThis.addEventListener(
     "submit",
@@ -628,6 +699,7 @@ function holdPressesBeforeReady({
       }
 
       if (isReacts(form)) {
+        sendAfterPicks(event, form);
         return;
       }
 
@@ -637,7 +709,7 @@ function holdPressesBeforeReady({
       }
 
       heldForms.add(form);
-      const base = { asks: false, checked: null, control: submitter, form };
+      const base = { asks: false, control: submitter, form };
 
       if (runsReactAction(form, submitter)) {
         hold({ ...base, deliver: null, owners: [] });

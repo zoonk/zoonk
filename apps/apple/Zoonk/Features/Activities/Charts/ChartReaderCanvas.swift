@@ -21,6 +21,7 @@ struct ChartReaderFields: Decodable, Hashable, Sendable {
   let points: [Point]
   let spans: [Span]
   let statistic: Statistic
+  let xIsHour: Bool?
   let xLabel: String
   let yLabel: String
   let yUnit: String?
@@ -87,12 +88,6 @@ struct ChartReaderCanvas: View {
 
       ChartsCaption(fields.xLabel)
 
-      Text(
-        "Pick a part of the chart to measure it", tableName: "ActivitiesCharts"
-      )
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-
       LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
         ForEach(fields.spans) { span in
           Button {
@@ -100,14 +95,25 @@ struct ChartReaderCanvas: View {
           } label: {
             VStack(spacing: 2) {
               Text(verbatim: span.label)
-
-              // The plot's labels stop growing, so the measurement also shows here at full size.
-              if dynamicTypeSize.isAccessibilitySize, shownSpans.contains(span),
-                let text = measureText(span)
-              {
-                Text(verbatim: text)
-                  .typeWeight(.semibold)
-                  .foregroundStyle(.vizSecondary)
+              let measured = shownSpans.contains(span)
+              let endpoints = "\(amount(at: span.from)) → \(amount(at: span.to))"
+              if dynamicTypeSize.isAccessibilitySize, let text = measureText(span) {
+                ZStack {
+                  Text(verbatim: endpoints)
+                    .typeStyle(.meta)
+                    .foregroundStyle(.mutedForeground)
+                    .opacity(measured ? 0 : 1)
+                    .accessibilityHidden(measured)
+                  Text(verbatim: text)
+                    .typeWeight(.semibold)
+                    .foregroundStyle(.vizSecondary)
+                    .opacity(measured ? 1 : 0)
+                    .accessibilityHidden(!measured)
+                }
+              } else {
+                Text(verbatim: endpoints)
+                  .typeStyle(.meta)
+                  .foregroundStyle(.mutedForeground)
               }
             }
           }
@@ -122,6 +128,17 @@ struct ChartReaderCanvas: View {
         Text("Parts of the chart to measure", tableName: "ActivitiesCharts")
       )
     }
+  }
+
+  private func amount(at x: Double) -> String {
+    ActivityNumberFormat.format(fields.y(at: x) ?? 0, unit: fields.yUnit)
+  }
+
+  private func formatX(_ value: Double) -> String {
+    guard fields.xIsHour == true else {
+      return ActivityNumberFormat.format(value, grouping: !fields.hasPlainX)
+    }
+    return PlanDate.hour(value).lowercased(with: .appLanguage)
   }
 
   private var chart: some View {
@@ -162,13 +179,7 @@ struct ChartReaderCanvas: View {
     }
     .chartXScale(domain: xDomain)
     .chartYScale(domain: yDomain)
-    .chartsXAxis {
-      ChartsAxis.bottom(
-        ticks: ChartsAxis.ticks(xDomain, count: 3),
-      ) {
-        ActivityNumberFormat.format($0, grouping: !fields.hasPlainX)
-      }
-    }
+    .chartsXAxis(domain: xDomain, choices: fields.xIsHour == true ? hourTicks : nil, label: formatX)
     .chartYAxis {
       ChartsAxis.values(ticks: ChartsAxis.ticks(yDomain, count: 3)) {
         ActivityNumberFormat.format($0, compact: true)
@@ -176,6 +187,14 @@ struct ChartReaderCanvas: View {
     }
     .chartsPlotText()
     .frame(minHeight: 184)
+  }
+
+  private var hourTicks: [[Double]] {
+    let hours = ChartsAxis.ticks(xDomain).filter { $0.rounded() == $0 }
+    return [
+      hours, hours.enumerated().compactMap { $0.offset.isMultiple(of: 2) ? $0.element : nil },
+      Array(hours.prefix(1)),
+    ]
   }
 
   private var xDomain: ClosedRange<Double> {
@@ -230,7 +249,7 @@ struct ChartReaderCanvas: View {
     let last = fields.points.last
     let line = String(
       localized:
-        "A line chart of \(fields.yLabel) by \(fields.xLabel), from \(ActivityNumberFormat.format(first?.y ?? 0, unit: fields.yUnit)) at \(ActivityNumberFormat.format(first?.x ?? 0, grouping: !fields.hasPlainX)) to \(ActivityNumberFormat.format(last?.y ?? 0, unit: fields.yUnit)) at \(ActivityNumberFormat.format(last?.x ?? 0, grouping: !fields.hasPlainX)).",
+        "A line chart of \(fields.yLabel) by \(fields.xLabel), from \(ActivityNumberFormat.format(first?.y ?? 0, unit: fields.yUnit)) at \(formatX(first?.x ?? 0)) to \(ActivityNumberFormat.format(last?.y ?? 0, unit: fields.yUnit)) at \(formatX(last?.x ?? 0)).",
       table: "ActivitiesCharts")
 
     let spans = shownSpans.compactMap { span in

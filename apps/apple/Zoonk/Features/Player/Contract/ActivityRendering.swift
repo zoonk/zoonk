@@ -21,6 +21,7 @@ struct ActivityCanvasContext {
   /// Sets a finished answer and checks it once, for a canvas whose last move ends it (a match
   /// board's last pair), so there's no Check to press.
   let complete: @MainActor (ActivityAnswer) -> Void
+  var data: ActivityData? = nil
   var baseMap: ActivityBaseMap?
   /// A numeric check's answer as the verdict writes it.
   var roundedAnswer: ActivityRoundedAnswer? = nil
@@ -97,9 +98,12 @@ struct ActivityRenderer: Sendable {
     self.canvas = { context in
       guard let fields = try? context.fields(as: Fields.self) else { return AnyView(EmptyView()) }
       return AnyView(
-        canvas(context, fields)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .activityPanel())
+        VStack(alignment: .leading, spacing: 12) {
+          canvas(context, fields)
+          ActivityDataNote(data: context.data)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .activityPanel())
     }
   }
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { type ItemSetView } from "../../library/items/item-set-view";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";
 import { type ListeningSetView } from "../../library/listening/listening-set-view";
 
@@ -9,15 +10,15 @@ export async function loadAnsweredTranscript({
   blockItemIds,
   duelOver,
   itemId,
-  setId,
+  set,
 }: {
   answeredItemIds: string[];
   blockItemIds: readonly string[];
   duelOver: boolean;
   itemId: string;
-  setId: string | null;
+  set?: ItemSetView | null;
 }): Promise<ListeningSetView["transcript"]> {
-  if (!setId) {
+  if (set?.kind !== "audio") {
     return null;
   }
 
@@ -26,7 +27,7 @@ export async function loadAnsweredTranscript({
     duelOver
       ? 0
       : prisma.item.count({
-          where: { id: { in: [...blockItemIds], notIn: answeredItemIds }, setId },
+          where: { id: { in: [...blockItemIds], notIn: answeredItemIds }, setId: set.id },
         }),
   ]);
 

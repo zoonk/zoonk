@@ -13,11 +13,12 @@ const MAX_DRILL_GROUPS = 10;
 
 type DrillFormat = Extract<ItemFormat, "multipleChoice" | "trueFalse" | "typed">;
 
-const STYLE_BY_FORMAT = { multipleChoice: "fgv", trueFalse: "cebraspe", typed: "generic" } as const;
+const STYLE_BY_FORMAT = { multipleChoice: "fgv", trueFalse: "cebraspe", typed: "typed" } as const;
 
 export type FlaggedDrillGroup = {
   article: StatuteArticleText;
   citation: string;
+  country: string | null;
   format: DrillFormat;
   itemIds: string[];
   language: string;
@@ -36,6 +37,7 @@ export type FlaggedContent = {
 };
 
 type FlaggedItem = {
+  examBlueprint: { country: string | null } | null;
   format: ItemFormat;
   id: string;
   language: string;
@@ -84,6 +86,7 @@ function toDrillGroup({
   return {
     article,
     citation: first.sourceCitation,
+    country: first.examBlueprint?.country ?? null,
     format: first.format,
     itemIds: items.map((item) => item.id),
     language: first.language,
@@ -120,7 +123,14 @@ async function toDrillGroups({
   );
 
   const groups = Map.groupBy(drills, (item) =>
-    JSON.stringify([item.source?.id, item.sourceCitation, item.format, item.skill.audience]),
+    JSON.stringify([
+      item.source?.id,
+      item.sourceCitation,
+      item.format,
+      item.skill.audience,
+      item.language,
+      item.examBlueprint?.country,
+    ]),
   );
 
   return [...groups.values()].flatMap(
@@ -166,6 +176,7 @@ export async function prepareFlaggedContent({
   const items = await prisma.item.findMany({
     orderBy: { id: "asc" },
     select: {
+      examBlueprint: { select: { country: true } },
       format: true,
       id: true,
       language: true,
@@ -192,7 +203,7 @@ export async function prepareFlaggedContent({
   });
 
   return {
-    drillGroups,
+    drillGroups: drillGroups.slice(0, MAX_DRILL_GROUPS),
     itemRewrites: await listFlaggedItemRewrites({ flagIds, preparedAt }),
     lessonIds: lessons.map((lesson) => lesson.id),
   };

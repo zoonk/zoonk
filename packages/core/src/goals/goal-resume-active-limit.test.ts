@@ -113,22 +113,55 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
     },
   );
 
-  it("refuses a resume once a goal created first takes the free slot", async () => {
-    const { goals, user } = await pausedGoals({ count: 1, ready: false });
-    const [paused] = goals;
+  it("keeps both a new goal and a resumed plan when there is room for both", async () => {
+    const { goals, user } = await pausedGoals({ count: 1, ready: true });
+    const pausedId = goals[0]?.id ?? "";
+
+    const other = await prisma.goal.findFirstOrThrow({
+      where: { status: "active", userId: user.id },
+    });
+
+    await updatePathGoal({ goalId: other.id, input: { status: "archived" } });
 
     const [created, resumed] = await queueBehindLearnerLock<{ status: string }>(user.id, [
       () =>
         createPathOnboardingGoals({
           goals: [{ kind: "learn", language: "en", prompt: "Learn chemistry", title: "Chemistry" }],
         }),
-      () => updatePathGoal({ goalId: paused?.id ?? "", input: { status: "active" } }),
+      () => updatePathGoal({ goalId: pausedId, input: { status: "active" } }),
     ]);
 
     expect(created).toMatchObject({ status: "created" });
-    expect(resumed).toMatchObject({ status: "limitReached" });
+    expect(resumed).toMatchObject({ goal: { id: pausedId, status: "active" }, status: "updated" });
     await expect(countActive(user.id)).resolves.toBe(3);
+
+    await expect(readGoalAndPlan(pausedId)).resolves.toMatchObject({
+      goal: { status: "active" },
+      plan: { items: expect.arrayContaining([expect.objectContaining({ kind: "lesson" })]) },
+    });
   });
+
+  it.each([false, true])(
+    "refuses a resume once a goal created first takes the free slot (ready plan: %s)",
+    async (ready) => {
+      const { goals, user } = await pausedGoals({ count: 1, ready });
+      const [paused] = goals;
+
+      const [created, resumed] = await queueBehindLearnerLock<{ status: string }>(user.id, [
+        () =>
+          createPathOnboardingGoals({
+            goals: [
+              { kind: "learn", language: "en", prompt: "Learn chemistry", title: "Chemistry" },
+            ],
+          }),
+        () => updatePathGoal({ goalId: paused?.id ?? "", input: { status: "active" } }),
+      ]);
+
+      expect(created).toMatchObject({ status: "created" });
+      expect(resumed).toMatchObject({ status: "limitReached" });
+      await expect(countActive(user.id)).resolves.toBe(3);
+    },
+  );
 
   it.each<{ input: Omit<Parameters<typeof updatePathGoal>[0]["input"], "status">; ready: boolean }>(
     [

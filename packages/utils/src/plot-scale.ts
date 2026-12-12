@@ -1,4 +1,3 @@
-import { fractionDigitsFor } from "./localized-number";
 import { formatWithUnit } from "./math-answer";
 
 export type NumericDomain = readonly [min: number, max: number];
@@ -107,6 +106,9 @@ export function niceDomain(
   return rounded.every((bound) => Number.isFinite(bound)) ? rounded : [low, high];
 }
 
+// A tick needs one line and its gap on a 160px plot. The cut has priority over round ticks.
+const MIN_TICK_SHARE = 0.1;
+
 export function getChartValueAxis(chart: {
   axisStart: number | null;
   chart: "bar" | "line";
@@ -117,7 +119,16 @@ export function getChartValueAxis(chart: {
   const nice = niceDomain(anchors, { includeZero: chart.chart === "bar" });
   const domain: NumericDomain = chart.axisStart === null ? nice : [chart.axisStart, nice[1]];
   const wholeNumbers = values.every((value) => Number.isInteger(value));
-  const ticks = niceTicks(domain).filter((tick) => !wholeNumbers || Number.isInteger(tick));
+  const round = niceTicks(domain).filter((tick) => !wholeNumbers || Number.isInteger(tick));
+  const [start, end] = domain;
+
+  const ticks =
+    chart.axisStart === null
+      ? round
+      : [
+          start,
+          ...round.filter((tick) => tick > start && tick - start >= (end - start) * MIN_TICK_SHARE),
+        ];
 
   return { domain, ticks, values };
 }
@@ -211,7 +222,7 @@ type TickFormat = { compact: boolean; grouping: boolean; maximumFractionDigits: 
 export type TickFormatter = (value: number, options: TickFormat) => string;
 
 /**
- * Tick labels a learner reads on every platform: as many decimals as the step between ticks needs,
+ * Tick labels a learner reads on every platform: enough decimals for every tick, including a cropped start,
  * and large numbers shortened ("12.5K") only where every shortened tick stays exact, so no two ticks
  * print the same. The x axis groups digits only in large numbers, so years don't read as "2,024".
  */
@@ -223,10 +234,9 @@ export function formatTicks({
   | { format: TickFormatter }
   | { locale: string; unit?: string | null }
 )): string[] {
-  const [first = 0, second] = ticks;
   const large = isLarge(ticks);
   const grouping = axis === "y" || large;
-  const digits = second === undefined ? fractionDigitsFor(first) : decimalsOf(second - first);
+  const digits = Math.max(0, ...ticks.map((tick) => decimalsOf(tick)));
 
   const print: TickFormatter =
     "format" in notation

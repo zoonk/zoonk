@@ -172,6 +172,7 @@ class FormattersTest {
         assertEquals("1:30 PM", formatTimeOfDay(time, en, is24Hour = false))
         assertEquals("13:30", formatTimeOfDay(time, en, is24Hour = true))
         assertEquals("13:30", formatTimeOfDay(time, pt, is24Hour = true))
+        assertEquals("0:59", formatTimeOfDay(LocalTime.of(0, 59), pt, is24Hour = true))
     }
 
     @Test

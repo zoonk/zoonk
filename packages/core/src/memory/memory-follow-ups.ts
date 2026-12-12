@@ -7,7 +7,6 @@ import {
   conversationScenarioSchema,
 } from "../language/conversations/conversation-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { type MemoryChange } from "./memory-contract";
 import { saveMemoryCandidate } from "./remember-candidate";
 import { type ProposedMemoryUpdate, proposeMemoryUpdate } from "./update-memory-from-activity";
 
@@ -71,13 +70,13 @@ export async function proposeCallMemory({
   });
 }
 
-/** Internal: saves one gated candidate; candidates run in order, each seeing the previous one. */
+/** Finish each candidate, including any continuation, before starting the next one. */
 export async function rememberMemoryCandidate(
   input: Parameters<typeof saveMemoryCandidate>[0],
-): Promise<MemoryChange | null> {
+): ReturnType<typeof saveMemoryCandidate> {
   const change = await saveMemoryCandidate(input);
 
-  if (change) {
+  if (change && "action" in change) {
     revalidateCacheTags([getMemoryCacheTag(input.context.userId)]);
   }
 
