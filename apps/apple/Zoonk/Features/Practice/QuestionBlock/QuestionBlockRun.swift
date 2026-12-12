@@ -62,10 +62,13 @@ final class QuestionBlockRun {
   private let now: () -> Date
   /// When the question in view was shown, which its answer's time counts from.
   private var shownAt: Date
-  private var pause = QuestionPause()
+  private var pause = QuestionPause<Date>()
 
   func setActive(_ active: Bool) {
-    pause.setActive(active, start: &shownAt, now: now())
+    let instant = now()
+    if let paused = pause.setActive(active, now: instant) {
+      shownAt.excludeQuestionPause(from: paused, to: instant)
+    }
   }
 
   /// The block's say-it, played in place of the questions it replaces, when this run plays it.

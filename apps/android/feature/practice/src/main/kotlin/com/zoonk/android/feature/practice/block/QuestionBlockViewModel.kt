@@ -31,7 +31,6 @@ import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.steps.forThisApp
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.practice.AnswerSender
-import com.zoonk.android.feature.practice.QuestionClock
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunControls
 import com.zoonk.android.feature.practice.RunPhase
@@ -40,6 +39,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.AnsweredMark
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.api.models.CheckpointQuestionsInner
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.SayItListeningInput

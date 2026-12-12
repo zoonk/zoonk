@@ -207,6 +207,7 @@ struct MistakeLessonQuestionView: View {
     }
     .environment(work)
     .environment(recordInBar)
+    .trackQuestionTime($shownAt)
     .environment(prompt)
     .environment(\.lessonAudio, sounds)
     .announcesStatus(announcement)
@@ -214,7 +215,6 @@ struct MistakeLessonQuestionView: View {
       answer: state.currentAnswer,
       verdict: state.countedVerdict(replay.step.id).map(SoundCue.verdict)
     )
-    .trackQuestionTime($shownAt)
     .onChange(of: grade) { _, grade in
       if grade != nil, pressedWithFocus != nil {
         focuses?.move(to: .next)

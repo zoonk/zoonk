@@ -54,6 +54,7 @@ import com.zoonk.android.feature.practice.UndoButton
 import com.zoonk.android.feature.practice.UndoFailed
 import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
@@ -140,6 +141,7 @@ fun TestOutScreen(
                 createSavedStateHandle(),
             )
         }
+    TrackQuestionTime(viewModel.questionClock)
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     if (ui.nothingToSkip) {

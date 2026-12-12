@@ -1,9 +1,9 @@
-package com.zoonk.android.feature.practice
+package com.zoonk.android.feature.questions
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
-internal class QuestionClock(
+class QuestionClock(
     private val now: () -> Long,
 ) {
     private var since: Long? = now()
@@ -27,7 +27,7 @@ internal class QuestionClock(
 }
 
 @Composable
-internal fun TrackQuestionTime(clock: QuestionClock) {
+fun TrackQuestionTime(clock: QuestionClock) {
     LifecycleResumeEffect(clock) {
         clock.resume()
         onPauseOrDispose { clock.pause() }

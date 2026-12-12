@@ -31,7 +31,6 @@ import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.Graded
-import com.zoonk.android.feature.practice.QuestionClock
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunControls
 import com.zoonk.android.feature.practice.RunPhase
@@ -40,6 +39,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.MomentScore

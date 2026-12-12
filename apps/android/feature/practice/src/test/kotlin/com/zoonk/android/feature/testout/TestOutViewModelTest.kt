@@ -190,6 +190,9 @@ class TestOutViewModelTest {
             val viewModel = viewModel()
             opened(viewModel)
 
+            viewModel.questionClock.pause()
+            clock += 20 * 60_000L
+            viewModel.questionClock.resume()
             questions.forEachIndexed { index, question ->
                 clock += 1_000L * (index + 1)
                 viewModel.answer(questions, question, if (index == 1) Answer.DontKnow else Answer.Choice(0))
