@@ -1,6 +1,7 @@
 import "server-only";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import { prisma } from "@zoonk/db";
+import { limitFunction } from "p-limit";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { renderPdfPage } from "./render-pdf-page";
@@ -31,30 +32,39 @@ export async function findOwedUpload(sourceId: string) {
 
 export type UploadReading = NonNullable<Awaited<ReturnType<typeof findOwedUpload>>>;
 
-export async function readUploadPage({
-  index,
-  upload,
-}: {
-  index: number;
-  upload: UploadReading;
-}): Promise<string | null> {
+type PageInput = { index: number; upload: UploadReading };
+
+async function renderUploadPage({ index, upload }: PageInput) {
   const blob = upload.blobUrl ? await readUploadedBlob(upload.blobUrl) : null;
 
-  if (!blob || !upload.ownerId || blob.contentType !== upload.mimeType) {
+  if (!blob || blob.contentType !== upload.mimeType) {
     throw new Error("The uploaded material could not be opened");
   }
 
-  const image =
-    blob.contentType === PDF_CONTENT_TYPE
-      ? await renderPdfPage({ bytes: blob.bytes, index })
-      : await renderPhotoPage(blob);
+  return blob.contentType === PDF_CONTENT_TYPE
+    ? renderPdfPage({ bytes: blob.bytes, index })
+    : renderPhotoPage(blob);
+}
+
+// Workflows can share one process. Bound the whole file, decoded pixels and canvas together,
+// then release the slot while transcription waits on the model.
+const renderPage = limitFunction(renderUploadPage, { concurrency: 4 });
+
+export async function readUploadPage(input: PageInput): Promise<string | null> {
+  const { ownerId } = input.upload;
+
+  if (!ownerId) {
+    throw new Error("The uploaded material could not be opened");
+  }
+
+  const image = await renderPage(input);
 
   if (!image) {
     return null;
   }
 
   const { data } = await transcribeMaterial({
-    analytics: { contentScope: "personal", distinctId: upload.ownerId },
+    analytics: { contentScope: "personal", distinctId: ownerId },
     image,
   });
 

@@ -5,11 +5,13 @@ import {
   readUploadPage,
   saveUploadReading,
 } from "@zoonk/core/library/sources/read-upload-pages";
+import pLimit from "p-limit";
 import { FatalError } from "workflow";
 import { startOnce } from "../_shared/run-token";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 
-const CONCURRENT_PAGES = 4;
+// Each in-flight transcription holds a page image. Leave room for other uploads on the instance.
+const CONCURRENT_PAGES = 10;
 const RENDER_TIMED_OUT = "PDF page rendering exceeded its time limit";
 
 async function findOwedUploadStep(sourceId: string) {
@@ -41,22 +43,13 @@ async function saveUploadReadingStep(
   return saveUploadReading(input);
 }
 
-async function readPages(upload: UploadReading) {
-  const waves = Array.from(
-    { length: Math.ceil(upload.indices.length / CONCURRENT_PAGES) },
-    (_, wave) => upload.indices.slice(wave * CONCURRENT_PAGES, (wave + 1) * CONCURRENT_PAGES),
+function readPages(upload: UploadReading) {
+  const limit = pLimit(CONCURRENT_PAGES);
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A page that can't be read marks the upload failed, which the workflow reports once it saves.
+  return Promise.allSettled(
+    upload.indices.map((index) => limit(readUploadPageStep, { index, upload })),
   );
-
-  return waves.reduce<Promise<PromiseSettledResult<UploadPage>[]>>(async (pending, wave) => {
-    const completed = await pending;
-
-    // oxlint-disable-next-line zoonk/no-silent-catch -- A page that can't be read marks the upload failed, which the workflow reports once it saves.
-    const next = await Promise.allSettled(
-      wave.map((index) => readUploadPageStep({ index, upload })),
-    );
-
-    return [...completed, ...next];
-  }, Promise.resolve([]));
 }
 
 function uploadFailure({
