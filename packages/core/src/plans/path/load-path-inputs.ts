@@ -30,7 +30,6 @@ export async function loadOpenSetKeys(
   return set?.stops.map((stop) => stop.key) ?? [];
 }
 
-/** The keys of every lesson the goal's sets have held, finished or not. */
 async function loadSetLessonKeys(
   client: Pick<TransactionClient, "goalSet">,
   goalId: string,
