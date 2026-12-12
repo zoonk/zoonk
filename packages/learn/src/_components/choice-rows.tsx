@@ -52,6 +52,24 @@ function ChoiceTitle({ choice, markRoom }: { choice: RowChoice<string>; markRoom
   );
 }
 
+function ChoiceHeading({ choice, markRoom }: { choice: RowChoice<string>; markRoom?: string }) {
+  const title = <ChoiceTitle choice={choice} markRoom={markRoom} />;
+
+  if (!choice.figure) {
+    return title;
+  }
+
+  return (
+    <span className="flex items-center gap-3">
+      <span className={cn(TITLE_ROW_CLASS, "min-w-0 flex-1")}>
+        {title}
+        {choice.trailing && <ListRowTrailing>{choice.trailing}</ListRowTrailing>}
+      </span>
+      <RadioGroupItem value={choice.value} />
+    </span>
+  );
+}
+
 export function ChoiceRows<Value extends string>({
   choices,
   label,
@@ -103,14 +121,7 @@ export function ChoiceRows<Value extends string>({
             )}
           >
             <ListRowContent>
-              {choice.figure ? (
-                <span className={TITLE_ROW_CLASS}>
-                  <ChoiceTitle choice={choice} markRoom={markRoom} />
-                  {choice.trailing && <ListRowTrailing>{choice.trailing}</ListRowTrailing>}
-                </span>
-              ) : (
-                <ChoiceTitle choice={choice} markRoom={markRoom} />
-              )}
+              <ChoiceHeading choice={choice} markRoom={markRoom} />
               {choice.figure}
               {choice.description && <ListRowDescription>{choice.description}</ListRowDescription>}
               {choice.note && <ListRowDescription>{choice.note}</ListRowDescription>}
@@ -121,7 +132,7 @@ export function ChoiceRows<Value extends string>({
             )}
           </ListRowBody>
 
-          <RadioGroupItem className="self-center" value={choice.value} />
+          {!choice.figure && <RadioGroupItem className="self-center" value={choice.value} />}
         </RadioGroupOption>
       ))}
     </RadioGroup>

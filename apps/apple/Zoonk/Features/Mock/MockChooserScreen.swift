@@ -336,23 +336,27 @@ private struct MockChooser: View {
     let detail = optionDetail(option)
     let title = Text(MockLabels.optionName(option, severalDays: severalDays, tests: tests))
 
-    return ChoiceRow(isPicked: option.id == pickedOption?.id) {
-      picked = option.id
-    } words: {
-      VStack(alignment: .leading, spacing: 2) {
-        AccessibilityStack(alignment: .top, spacing: 12, stackedSpacing: 4) {
-          title
-            .layoutPart(.label, text: title)
-            .typeStyle(ChoiceWords.titleStyle)
-            .foregroundStyle(Color(.foreground))
-            .frame(maxWidth: .infinity, alignment: .leading)
+    let isPicked = option.id == pickedOption?.id
 
-          VStack(alignment: isStacked ? .leading : .trailing, spacing: 4) {
-            if let size = MockLabels.size(option) { Text(size) }
-            Text(MockLabels.duration(minutes: option.minutes))
+    return Button {
+      picked = option.id
+    } label: {
+      VStack(alignment: .leading, spacing: 2) {
+        ChoiceRowLabel(isPicked: isPicked) {
+          AccessibilityStack(spacing: 12, stackedSpacing: 4) {
+            title
+              .layoutPart(.label, text: title)
+              .typeStyle(ChoiceWords.titleStyle)
+              .foregroundStyle(Color(.foreground))
+              .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(alignment: isStacked ? .leading : .trailing, spacing: 4) {
+              if let size = MockLabels.size(option) { Text(size) }
+              Text(MockLabels.duration(minutes: option.minutes))
+            }
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
           }
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
         }
 
         DurationBar(minutes: option.minutes, longest: longest)
@@ -366,7 +370,11 @@ private struct MockChooser: View {
             .foregroundStyle(.mutedForeground)
         }
       }
+      .multilineTextAlignment(.leading)
+      .contentShape(.rect)
     }
+    .choiceTraits(.one, isPicked: isPicked)
+    .pickedRow(isPicked)
     .disabled(busy)
   }
 
