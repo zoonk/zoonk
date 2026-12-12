@@ -332,17 +332,17 @@ msgid "Start"
 msgstr "Empezar"
 
 #: src/_components/download-row.tsx
-msgctxt "owirfw"
-msgid "We couldn't prepare the download. Try again."
-msgstr "No pudimos preparar la descarga. Inténtalo de nuevo."
-
-#: src/_components/download-row.tsx
 #: src/certificates/certificate-page.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "Descargar"
+
+#: src/_components/download-row.tsx
+msgctxt "owirfw"
+msgid "We couldn't prepare the download. Try again."
+msgstr "No pudimos preparar la descarga. Inténtalo de nuevo."
 
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
@@ -3757,7 +3757,6 @@ msgid "From {min} to {max}."
 msgstr "De {min} a {max}."
 
 #: src/exam/exam-scoring-section.tsx
-#: src/mock/mock-notes.tsx
 msgctxt "jTfOXz"
 msgid "To pass: {score} or more."
 msgstr "Para aprobar: {score} o más."
@@ -3814,9 +3813,10 @@ msgid "Mock exam {number}"
 msgstr "Simulacro de examen {number}"
 
 #: src/exam/mock-columns.tsx
-msgctxt "FY0BTG"
-msgid "Continue {mock}: {answered, number} of {questions, number} answered"
-msgstr "Continuar {mock}: {answered, number} de {questions, number} respondidas"
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr "{answered, number} de {total, number} respondidas"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -5127,6 +5127,7 @@ msgstr "{count, plural, =1 {Según tu último simulacro} one {Basado en # simula
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-score.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -5279,6 +5280,8 @@ msgid "Write"
 msgstr "Escribir"
 
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Prueba objetiva"
@@ -8188,6 +8191,7 @@ msgstr "El examen completo o una materia"
 
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-result-points.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "El examen completo"
@@ -8544,6 +8548,7 @@ msgid "Blank answers count as wrong."
 msgstr "Las respuestas en blanco cuentan como incorrectas."
 
 #: src/mock/mock-result-breakdown.tsx
+#: src/mock/mock-result-details.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "3YnSzO"
@@ -8698,6 +8703,7 @@ msgid "About {correct} of {total}"
 msgstr "Aproximadamente {correct} de {total}"
 
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "Pruebas objetivas en conjunto"
@@ -11739,11 +11745,6 @@ msgid "Not yet, and that's fine"
 msgstr "Aún no, y está bien"
 
 #: src/questions/test-out-run.tsx
-msgctxt "xQamGP"
-msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} de {total, number} respondidas"
-
-#: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
 msgstr "{correct, number} correctas"
@@ -11775,17 +11776,17 @@ msgctxt "REceTa"
 msgid "Daily push reminder"
 msgstr "Recordatorio diario por notificación"
 
-#. Under the time a study reminder goes out: how often it does.
-#: src/reminders/reminder-schedule.tsx
-msgctxt "1ooK0d"
-msgid "Every day"
-msgstr "Todos los días"
-
 #. The time of day a study reminder goes out, not an amount of time
 #: src/reminders/reminder-schedule.tsx
 msgctxt "studyReminderTime"
 msgid "Time"
 msgstr "Hora"
+
+#. Under the time a study reminder goes out: how often it does.
+#: src/reminders/reminder-schedule.tsx
+msgctxt "1ooK0d"
+msgid "Every day"
+msgstr "Todos los días"
 
 #: src/reminders/reminders-screen.tsx
 msgctxt "ZZS4vO"

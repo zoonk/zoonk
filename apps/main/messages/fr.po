@@ -1128,11 +1128,6 @@ msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it the
 msgstr "Supprimer ton compte n’annule pas ton abonnement Plus dans Google Play. Résilie-le là-bas."
 
 #: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
-msgctxt "tTFZyH"
-msgid "Download your data"
-msgstr "Télécharger tes données"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
 msgctxt "y8jK2R"
 msgid "A copy of your data"
 msgstr "Une copie de tes données"

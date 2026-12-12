@@ -31,12 +31,6 @@ enum PlanSetupTask {
   notice
 }
 
-enum SuggestedGoalStatus {
-  pending
-  accepted
-  dismissed
-}
-
 /// A waiting proposal is `replaced` when a newer change changes the same thing, so the learner
 /// never answers two that contradict.
 enum PlanChangeStatus {
@@ -206,8 +200,6 @@ model Plan {
   promptVersion        String?         @map("prompt_version")
   runId                String?         @map("run_id")
   generatedAt          DateTime?       @map("generated_at")
-  /// Unused.
-  membersCheckedAt     DateTime?       @map("members_checked_at") @ignore
   /// When a run claimed writing why a narrow goal needs each skill on this graph (an all-empty
   /// result included). Null while the daily sweep still owes it; a build saving a new graph clears it.
   connectionsCheckedAt DateTime?       @map("connections_checked_at")
@@ -367,22 +359,4 @@ model PlanChangeSnapshot {
   createdAt DateTime   @default(now()) @map("created_at")
 
   @@map("plan_change_snapshots")
-}
-
-/// Unused.
-model SuggestedGoal {
-  id           String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId       String              @map("user_id") @db.Uuid
-  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courseId     String              @map("course_id") @db.Uuid
-  title        String
-  lastActiveAt DateTime            @map("last_active_at")
-  status       SuggestedGoalStatus @default(pending)
-  respondedAt  DateTime?           @map("responded_at")
-  createdAt    DateTime            @default(now()) @map("created_at")
-
-  @@unique([userId, courseId], name: "userCourse")
-  @@index([userId, status])
-  @@map("suggested_goals")
-  @@ignore
 }

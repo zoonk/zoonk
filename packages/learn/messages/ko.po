@@ -332,17 +332,17 @@ msgid "Start"
 msgstr "시작"
 
 #: src/_components/download-row.tsx
-msgctxt "owirfw"
-msgid "We couldn't prepare the download. Try again."
-msgstr "다운로드할 파일을 준비하지 못했어요. 다시 시도해 보세요."
-
-#: src/_components/download-row.tsx
 #: src/certificates/certificate-page.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "다운로드"
+
+#: src/_components/download-row.tsx
+msgctxt "owirfw"
+msgid "We couldn't prepare the download. Try again."
+msgstr "다운로드할 파일을 준비하지 못했어요. 다시 시도해 보세요."
 
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
@@ -3757,7 +3757,6 @@ msgid "From {min} to {max}."
 msgstr "{min}부터 {max}까지예요."
 
 #: src/exam/exam-scoring-section.tsx
-#: src/mock/mock-notes.tsx
 msgctxt "jTfOXz"
 msgid "To pass: {score} or more."
 msgstr "합격하려면 {score} 이상이어야 해요."
@@ -3814,9 +3813,10 @@ msgid "Mock exam {number}"
 msgstr "{number}회 모의고사"
 
 #: src/exam/mock-columns.tsx
-msgctxt "FY0BTG"
-msgid "Continue {mock}: {answered, number} of {questions, number} answered"
-msgstr "{mock} 계속하기: {questions, number}개 중 {answered, number}개 답변함"
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr "{answered, number} / {total, number}개 응답"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -5127,6 +5127,7 @@ msgstr "{count, plural, =1 {최근 모의고사 기준} other {최근 모의고�
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-score.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -5279,6 +5280,8 @@ msgid "Write"
 msgstr "쓰기"
 
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "객관식 시험"
@@ -8188,6 +8191,7 @@ msgstr "모의고사 전체 또는 과목 하나"
 
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-result-points.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "시험 전체"
@@ -8544,6 +8548,7 @@ msgid "Blank answers count as wrong."
 msgstr "답을 비워 두면 오답으로 처리돼요."
 
 #: src/mock/mock-result-breakdown.tsx
+#: src/mock/mock-result-details.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "3YnSzO"
@@ -8698,6 +8703,7 @@ msgid "About {correct} of {total}"
 msgstr "약 {correct} / {total}"
 
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "객관식 시험 합계"
@@ -11739,11 +11745,6 @@ msgid "Not yet, and that's fine"
 msgstr "아직은 아니지만 괜찮아요"
 
 #: src/questions/test-out-run.tsx
-msgctxt "xQamGP"
-msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} / {total, number}개 응답"
-
-#: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
 msgstr "정답 {correct, number}개"
@@ -11775,17 +11776,17 @@ msgctxt "REceTa"
 msgid "Daily push reminder"
 msgstr "매일 푸시 알림"
 
-#. Under the time a study reminder goes out: how often it does.
-#: src/reminders/reminder-schedule.tsx
-msgctxt "1ooK0d"
-msgid "Every day"
-msgstr "매일"
-
 #. The time of day a study reminder goes out, not an amount of time
 #: src/reminders/reminder-schedule.tsx
 msgctxt "studyReminderTime"
 msgid "Time"
 msgstr "시간"
+
+#. Under the time a study reminder goes out: how often it does.
+#: src/reminders/reminder-schedule.tsx
+msgctxt "1ooK0d"
+msgid "Every day"
+msgstr "매일"
 
 #: src/reminders/reminders-screen.tsx
 msgctxt "ZZS4vO"

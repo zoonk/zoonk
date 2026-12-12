@@ -41,7 +41,6 @@
   "exam_how_did_it_go": "f6f3f18cdeb0d892158feefe0e9a0040a1d5ac81f2ff8a1e2b3b1372c4eaac16",
   "exam_map_from_past_exams": "e0fc33a169aca827aa7094244aa60eafd5337a664ace26fbd779059b800633c8",
   "exam_map_title": "4428e17a20d90e94ddb6880f4b8395aa4c3bba6348776e8a6af209d9bc3ff946",
-  "exam_mock_continue_label": "66543e1f695d42f7b32e85ce7c5306dc7126b76ecfa43c2e222b472fba817a3e",
   "exam_mocks": "f6daddd9ec1cdf4a7ead6b204ab24ce6afc56fb93c1a2c1fccfbe2e01986c8c8",
   "exam_mocks_right_answers": "94cd1619cd740ed35e39264f04263647b076cfc8faa9cbc1af5d6ab2a6bbe609",
   "exam_mocks_score": "891f505f1191f951566eab6b47422dfc8cb63591e0e7e2269bb3e21e77ca129c",
@@ -226,10 +225,6 @@
     <string name="exam_mocks_right_answers">정답</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">점수</string>
-    <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
-    <plurals name="exam_mock_continue_label">
-        <item quantity="other">%1$s 계속하기: %2$d/%3$d개 답변 완료</item>
-    </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">계속하기</string>
     <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->

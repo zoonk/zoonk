@@ -332,17 +332,17 @@ msgid "Start"
 msgstr "始める"
 
 #: src/_components/download-row.tsx
-msgctxt "owirfw"
-msgid "We couldn't prepare the download. Try again."
-msgstr "ダウンロードの準備ができませんでした。もう一度お試しください。"
-
-#: src/_components/download-row.tsx
 #: src/certificates/certificate-page.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "ダウンロード"
+
+#: src/_components/download-row.tsx
+msgctxt "owirfw"
+msgid "We couldn't prepare the download. Try again."
+msgstr "ダウンロードの準備ができませんでした。もう一度お試しください。"
 
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
@@ -3757,7 +3757,6 @@ msgid "From {min} to {max}."
 msgstr "{min}から{max}までです。"
 
 #: src/exam/exam-scoring-section.tsx
-#: src/mock/mock-notes.tsx
 msgctxt "jTfOXz"
 msgid "To pass: {score} or more."
 msgstr "合格ラインは{score}以上です。"
@@ -3814,9 +3813,10 @@ msgid "Mock exam {number}"
 msgstr "模試{number}"
 
 #: src/exam/mock-columns.tsx
-msgctxt "FY0BTG"
-msgid "Continue {mock}: {answered, number} of {questions, number} answered"
-msgstr "{mock}を続ける：{questions, number}問中{answered, number}問に回答済み"
+#: src/questions/test-out-run.tsx
+msgctxt "xQamGP"
+msgid "{answered, number} of {total, number} answered"
+msgstr "{answered, number} / {total, number}問に回答済み"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -5127,6 +5127,7 @@ msgstr "{count, plural, =1 {前回の模試をもとに算出} other {直近#回
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-score.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -5279,6 +5280,8 @@ msgid "Write"
 msgstr "書く"
 
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "選択式テスト"
@@ -8188,6 +8191,7 @@ msgstr "模試全体または1科目"
 
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-result-points.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "試験全体"
@@ -8544,6 +8548,7 @@ msgid "Blank answers count as wrong."
 msgstr "未回答の問題は不正解として扱います。"
 
 #: src/mock/mock-result-breakdown.tsx
+#: src/mock/mock-result-details.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "3YnSzO"
@@ -8698,6 +8703,7 @@ msgid "About {correct} of {total}"
 msgstr "約{correct}／{total}"
 
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "選択式試験の合計"
@@ -11739,11 +11745,6 @@ msgid "Not yet, and that's fine"
 msgstr "今はわからなくても大丈夫です"
 
 #: src/questions/test-out-run.tsx
-msgctxt "xQamGP"
-msgid "{answered, number} of {total, number} answered"
-msgstr "{answered, number} / {total, number}問に回答済み"
-
-#: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
 msgstr "{correct, number}問正解"
@@ -11775,17 +11776,17 @@ msgctxt "REceTa"
 msgid "Daily push reminder"
 msgstr "毎日のプッシュ通知リマインダー"
 
-#. Under the time a study reminder goes out: how often it does.
-#: src/reminders/reminder-schedule.tsx
-msgctxt "1ooK0d"
-msgid "Every day"
-msgstr "毎日"
-
 #. The time of day a study reminder goes out, not an amount of time
 #: src/reminders/reminder-schedule.tsx
 msgctxt "studyReminderTime"
 msgid "Time"
 msgstr "時刻"
+
+#. Under the time a study reminder goes out: how often it does.
+#: src/reminders/reminder-schedule.tsx
+msgctxt "1ooK0d"
+msgid "Every day"
+msgstr "毎日"
 
 #: src/reminders/reminders-screen.tsx
 msgctxt "ZZS4vO"

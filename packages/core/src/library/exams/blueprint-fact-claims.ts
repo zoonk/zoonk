@@ -29,6 +29,7 @@ export type FactEntry = Claim & { citations: Citation[]; found: boolean };
 
 export type FactSource = {
   documents: ExtractionDocument[];
+  exam?: string;
   extraction: BlueprintExtraction;
   found: Passage[];
   /** The learner's own material (notes, slides, an old exam) rather than an exam's notice. */
