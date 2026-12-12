@@ -352,6 +352,37 @@ describe("the keeper of presses made before React owns a control", () => {
     expect(submitted[0]?.submitter).toBe(continueButton);
   });
 
+  it("sends a form React owns only after a pick held inside it lands", () => {
+    const { commit, find, frame, press, reached, submits, submitted } = openPage(
+      '<form id="buddy"><div role="radiogroup"><span role="radio" aria-checked="true" id="zu">Zu</span><span role="radio" aria-checked="false" id="noodle">Noodle</span></div></form><button form="buddy">Continue</button>',
+    );
+
+    const continueButton = find("button");
+
+    press(find("#noodle"));
+    commit();
+    own(find("form"), find("#zu"), find("#noodle"), continueButton);
+    press(continueButton);
+
+    expect(submits).toHaveLength(1);
+    expect(submitted).toHaveLength(0);
+    expect(continueButton.getAttribute("aria-busy")).toBe("true");
+
+    frame(2);
+
+    expect(reached.map((event) => (event.target as Element).id)).toStrictEqual(["", "noodle"]);
+    expect(submitted).toHaveLength(0);
+
+    frame();
+
+    expect(submitted).toHaveLength(1);
+    expect(submitted[0]?.submitter).toBe(continueButton);
+
+    press(continueButton);
+
+    expect(submitted).toHaveLength(2);
+  });
+
   it("lets the browser send a form that opens a page, once, its button held until a restore shows the page again", () => {
     const { find, leave, page, press } = openPage(
       '<form action="/learn/lesson" data-opens-page method="get"><button name="answer" value="cloud">A cloud</button><button name="answer" value="planet">A planet</button></form>',
