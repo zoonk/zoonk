@@ -167,7 +167,7 @@ struct MaterialBox<Send: View>: View {
   /// At the uploads limit it leaves the box, and so does a box with room for one once that one is
   /// in it; a goal at the most it holds keeps it, off, with the line that says why.
   private func showsPaperclip(_ composer: MaterialComposer) -> Bool {
-    !(learner.canAttachMaterial && atUploadsLimit) && (composer.capacity > 1 || composer.hasRoom)
+    !atUploadsLimit && (composer.capacity > 1 || composer.hasRoom)
   }
 
   /// An account adds material; a guest only in a box that takes theirs, as a free tool's.
@@ -176,7 +176,9 @@ struct MaterialBox<Send: View>: View {
   }
 
   private var atUploadsLimit: Bool {
-    settings.allowance.value?.shownUploads(spent: composer?.spentUploads ?? 0)?.limit != nil
+    if case .notice = composer?.failure { return true }
+    return learner.canAttachMaterial
+      && settings.allowance.value?.shownUploads(spent: composer?.spentUploads ?? 0)?.limit != nil
   }
 
   private func takes(_ edit: TextEdit) -> Bool {
@@ -985,6 +987,7 @@ struct MaterialBoxNotes: View {
 
   /// From three left once a file or a link is in the box, and their limit at none.
   private var shownUploads: (allowance: Allowance, limit: HelpLimit?)? {
+    if case .notice = composer.failure { return nil }
     guard learner.canAttachMaterial,
       let uploads = settings.allowance.value?.shownUploads(spent: composer.spentUploads)
     else {

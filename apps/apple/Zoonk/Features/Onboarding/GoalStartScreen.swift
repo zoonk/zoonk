@@ -269,7 +269,7 @@ private struct GoalStartFlow: View {
           .barName(title)
         }
       }
-      .environment(\.onboardingAside, .howItWorks)
+      .environment(\.onboardingAside, composer.items.isEmpty ? .howItWorks : nil)
       // Today's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {

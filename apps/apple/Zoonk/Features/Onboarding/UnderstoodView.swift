@@ -711,6 +711,14 @@ private struct UnderstoodRowView: View {
             FactSegments(row.noteFacts)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
+          } else if let note = row.note, row.editsMaterial {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+              Image(systemName: "exclamationmark.triangle")
+                .accessibilityHidden(true)
+              Text(note)
+            }
+            .typeStyle(.note)
+            .foregroundStyle(.warningText)
           } else if let note = row.note {
             Text(note)
               .typeStyle(.note)

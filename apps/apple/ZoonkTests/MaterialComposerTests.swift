@@ -395,11 +395,14 @@ final class MaterialComposerTests: XCTestCase {
         status: .init(code: item.status), tier: item.tier, period: item.period)
       let store = makeStore(server)
       let composer = MaterialComposer()
+      let notes = String(repeating: "Cell cycle. ", count: 110) + "Mitosis."
+      XCTAssertTrue(paste(notes, into: composer, onboarding: store))
       composer.add(BoxMaterial(kind: .file, value: "notes.pdf", isAdding: true)) {
         try await store.attachFile(URL(fileURLWithPath: "/notes.pdf"))
       }
       try await waitForTestCondition { !composer.isAdding }
       XCTAssertEqual(composer.failure, .notice(item.notice))
+      XCTAssertEqual(composer.items.map(\.value), [notes])
       XCTAssertEqual(composer.spentUploads, 0)
     }
   }

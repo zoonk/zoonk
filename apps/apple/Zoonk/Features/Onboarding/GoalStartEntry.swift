@@ -311,15 +311,13 @@ struct GoalEntrySections: View {
 
   var body: some View {
     Section {
+      let label = Text(
+        "I want to", tableName: "Onboarding",
+        comment: "The goal box's label, before the learner's words")
       MaterialBox(
         words: $words, composer: composer,
-        lead: Text(
-          "I want to", tableName: "Onboarding",
-          comment: "The goal box's label, before the learner's words"),
-        prompt: Text(example ?? placeholder),
-        label: Text(
-          "I want to", tableName: "Onboarding",
-          comment: "The goal box's label, before the learner's words"),
+        lead: composer?.items.isEmpty == false ? nil : label,
+        prompt: Text(example ?? placeholder), label: label,
         isReadOnly: composer?.isSending ?? false,
         carries: composer == nil
           ? { router.carriesPaste($0, words: words, onboarding: onboarding) } : nil,
