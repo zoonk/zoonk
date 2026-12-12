@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { ListRowContent, ListRowDescription, ListRowTitle } from "../_components/list-group";
 import { StepDots } from "../_components/step-dots";
 import { TASK_MAIN_ACTION_CLASS } from "../_components/task-layout";
-import { CHOICE_GROUP_CLASS } from "./choice-list";
+import { CHOICE_GROUP_CLASS } from "./choice-styles";
 import { GoalEntrySubmit } from "./entry/goal-entry-submit";
 import { SendingGoal } from "./entry/understanding-wait";
 import { OnboardingHowItWorks } from "./how-it-works";

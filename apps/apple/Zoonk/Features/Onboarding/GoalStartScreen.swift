@@ -32,30 +32,25 @@ struct GoalStartScreen: View {
 extension PlanAllowance {
   /// Said before the learner types, checked in core's order; creating a goal checks it again.
   var goalStartLimit: GoalLimitReason? {
-    if activeGoals.isReached {
-      return tier == .guest ? .guest : .activeGoals
+    let reached: (period: String, resource: String, availableAt: Date?)? =
+      if activeGoals.isReached {
+        ("total", "activeGoals", nil)
+      } else if newGoalsTotal.isReached {
+        ("total", "goal", nil)
+      } else if newGoalsToday.isReached {
+        ("day", "goal", nil)
+      } else if newGoalsMonthly.isReached {
+        ("rolling30Days", "goal", newGoalsMonthly.availableAt)
+      } else {
+        nil
+      }
+
+    return reached.map {
+      GoalLimitReason(
+        OnboardingLimit(
+          period: $0.period, resource: $0.resource, tier: tier.rawValue,
+          availableAt: $0.availableAt?.ISO8601Format()))
     }
-
-    return replacementLimit.map(GoalLimitReason.init)
-  }
-
-  /// Archiving frees an active place. It doesn't refund a goal already started.
-  var replacementLimit: OnboardingLimit? {
-    if newGoalsTotal.isReached {
-      return OnboardingLimit(period: "total", resource: "goal", tier: tier.rawValue)
-    }
-
-    if newGoalsToday.isReached {
-      return OnboardingLimit(period: "day", resource: "goal", tier: tier.rawValue)
-    }
-
-    if newGoalsMonthly.isReached {
-      return OnboardingLimit(
-        period: "rolling30Days", resource: "goal", tier: tier.rawValue,
-        availableAt: newGoalsMonthly.availableAt?.ISO8601Format())
-    }
-
-    return nil
   }
 }
 
@@ -117,7 +112,6 @@ private struct GoalStartFlow: View {
 
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(SettingsStore.self) private var settings
   @State private var path: [StartPage] = []
   @State private var words: String
   @State private var error: GoalError?
@@ -433,7 +427,7 @@ private struct GoalStartFlow: View {
     sending = Task {
       do {
         if let confirmation = visit.confirmation,
-          try await !visit.releaseForEdit(using: onboarding, allowance: settings.allowance)
+          try await !visit.releaseForEdit(using: onboarding)
         {
           draft = .draft(id: confirmation.draft.id, sentHere: false)
           return

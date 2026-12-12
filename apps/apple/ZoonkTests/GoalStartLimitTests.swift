@@ -16,22 +16,6 @@ final class GoalStartLimitTests: XCTestCase {
     XCTAssertEqual(allowance(activeGoals: 3).goalStartLimit, .activeGoals)
   }
 
-  func testEditingAConfirmedGoalFreesOnlyItsActivePlace() throws {
-    var plan = allowance(activeGoals: 3)
-    XCTAssertNil(plan.replacementLimit)
-    plan.newGoalsToday = .init(limit: 2, used: 2)
-    XCTAssertEqual(GoalLimitReason(try XCTUnwrap(plan.replacementLimit)), .dailyGoals)
-    plan.newGoalsToday.used = 1
-    let opens = Date(timeIntervalSince1970: 1_795_339_800)
-    plan.newGoalsMonthly = .init(limit: 8, used: 8, availableAt: opens)
-    XCTAssertEqual(GoalLimitReason(try XCTUnwrap(plan.replacementLimit)).availableAt, opens)
-
-    let guest = PlanAllowance(
-      tier: .guest, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
-      activeGoals: .init(limit: 1, used: 1), newGoalsTotal: .init(limit: 1, used: 1))
-    XCTAssertEqual(GoalLimitReason(try XCTUnwrap(guest.replacementLimit)), .guest)
-  }
-
   /// The monthly goals gate stands in for the start until its day has come, then the start is back
   /// and the gate goes; the goals studied at once never pass on their own.
   func testTheMonthlyGoalsGateGivesTheStartBackOnItsDay() {

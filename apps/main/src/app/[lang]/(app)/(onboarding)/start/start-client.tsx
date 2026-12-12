@@ -88,7 +88,11 @@ export function StartClient({
             },
             toSteps: (goalId, card) => {
               if (card) {
-                reset.done();
+                // A reloaded draft has its own page key. Only the shared entry needs clearing for New goal.
+                if (!initialDraft) {
+                  reset.done();
+                }
+
                 setConfirmed(card);
               } else {
                 leaveForGoal();

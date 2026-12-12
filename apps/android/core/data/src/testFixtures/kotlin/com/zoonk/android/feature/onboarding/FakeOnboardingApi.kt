@@ -34,6 +34,7 @@ import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlacementCompletion
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
+import com.zoonk.api.models.ReleaseConfirmedSetupInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TodayUploadRequest
@@ -220,6 +221,19 @@ class FakeOnboardingApi : OnboardingApi {
         return draft
     }
 
+    var createResult = goalCreated()
+    val releases = mutableListOf<Pair<String, ReleaseConfirmedSetupInput>>()
+
+    override suspend fun releaseConfirmedSetup(
+        session: AuthenticatedSession,
+        draftId: String,
+        input: ReleaseConfirmedSetupInput,
+    ) {
+        releases += draftId to input
+        refusal?.let { throw it }
+        draft = draft.copy(goalId = null)
+    }
+
     override suspend fun createGoals(
         session: AuthenticatedSession,
         input: PathGoalCreateInput,
@@ -227,7 +241,7 @@ class FakeOnboardingApi : OnboardingApi {
         created += input
         createGate?.await()
         refusal?.let { throw it }
-        return goalCreated()
+        return createResult
     }
 
     /** Holds goal creation until it completes. */
@@ -321,7 +335,6 @@ class FakeOnboardingApi : OnboardingApi {
         goalId: String,
     ) {
         archived += goalId
-        if (draft.goalId?.toString() == goalId) draft = draft.copy(goalId = null)
     }
 
     val uploadedPathnames = mutableListOf<String>()

@@ -238,7 +238,8 @@ export function StepsFlow({
   routes,
   summaryAudience,
 }: StepsFlowProps) {
-  const { setState, state, ...queue } = useAnswerQueue({ actions, navigation, onboarding });
+  const queue = useAnswerQueue({ actions, navigation, onBackToCard, onboarding });
+  const { setState, state } = queue;
 
   const restart = useStartOver({
     actions,
@@ -273,7 +274,7 @@ export function StepsFlow({
   };
 
   const backLabel = useBackLabel(state);
-  const onActionCapture = useStepTapGuard(state.current);
+  const tapGuard = useStepTapGuard(state.current);
   const previous = state.history.at(-1);
   const isProfile = isProfileQuestion(state.current);
   const showDots = isStepScreen(state.current) || isProfile;
@@ -298,8 +299,10 @@ export function StepsFlow({
           ),
           leave: close,
           middle: stepBarProgress(shown),
-          onActionCapture,
-          onBack: previous ? () => setState(goBack) : onBackToCard,
+          onBack: previous
+            ? () => setState(goBack)
+            : onBackToCard && queue.leaveControl("card", restart.pending).onPress,
+          tapGuard,
         }}
         failure={
           restart.failed ? <ChangeSaveError /> : getStepFailure({ onRetry: queue.retry, state })

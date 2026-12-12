@@ -387,6 +387,30 @@ struct OnboardingAPI: Sendable {
     }
   }
 
+  func releaseConfirmedSetup(draftID: String, goalIDs: [String], token: String) async throws {
+    let output = try await clients.perform(token: token) { client in
+      try await client.releaseConfirmedSetup(
+        path: .init(understandingId: draftID), body: .json(.init(goalIds: goalIDs)))
+    }
+
+    switch output {
+    case .noContent:
+      return
+    case .conflict:
+      throw OnboardingError.refused
+    case .code402(let response):
+      throw Self.error(try response.body.json)
+    case .forbidden(let response):
+      throw Self.error(try response.body.json)
+    case .tooManyRequests(let response):
+      throw Self.error(try response.body.json)
+    case .unauthorized:
+      throw APIError.unauthorized
+    default:
+      throw APIError.unavailable
+    }
+  }
+
   /// Saves one fix on "Here's what we understood"; the server recomputes what depends on it.
   func revise(
     id: String,

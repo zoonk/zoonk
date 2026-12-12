@@ -38,9 +38,16 @@ export function UnderstoodWords({
   }
 
   const submit = () => {
-    if (trimmed && !disabled) {
-      onRewrite(trimmed);
+    if (!trimmed || disabled) {
+      return;
     }
+
+    if (trimmed === words.trim()) {
+      onCancel();
+      return;
+    }
+
+    onRewrite(trimmed);
   };
 
   return (

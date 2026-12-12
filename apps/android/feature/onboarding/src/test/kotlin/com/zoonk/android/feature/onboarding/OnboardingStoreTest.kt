@@ -216,11 +216,6 @@ class OnboardingStoreTest {
         val noneToday = """"dailyLimit":3,"rollingLimit":10,"totalLimit":null,"usedToday":3,"usedLast30Days":3,"usedTotal":3"""
         assertEquals(GoalLimitReason.ActiveGoals, allowance("free", noneToday, """{"limit":3,"used":3}""").goalStartLimit())
         assertEquals(GoalLimitReason.DailyGoals, allowance("free", noneToday, """{"limit":3,"used":2}""").goalStartLimit())
-        val full = """{"limit":3,"used":3}"""
-        assertNull(allowance("free", room, full).goalStartLimit(replacing = true))
-        assertEquals(GoalLimitReason.DailyGoals, allowance("free", noneToday, full).goalStartLimit(replacing = true))
-        val thisMonth = """"dailyLimit":null,"rollingLimit":3,"totalLimit":null,"usedToday":1,"usedLast30Days":3,"usedTotal":3"""
-        assertTrue(allowance("free", thisMonth, full).goalStartLimit(replacing = true) is GoalLimitReason.MonthlyGoals)
         assertEquals(
             GoalLimitReason.Guest,
             allowance(
@@ -256,7 +251,7 @@ class OnboardingStoreTest {
                         ),
                 )
 
-            assertEquals(WriteOutcome.Done(GOAL_ID), store.createGoals(input, planId = "plan-1"))
+            assertEquals(WriteOutcome.Done(listOf(GOAL_ID)), store.createGoals(input, planId = "plan-1"))
 
             val (planId, start) = api.fromPlans.single()
             assertEquals("plan-1", planId)

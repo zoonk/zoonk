@@ -174,6 +174,18 @@ export function useStartActions({
         return result.status === "allowed" ? actions.understanding.revise(input) : null;
       },
       start: async (input) => {
+        const { draft } = confirmed;
+        const ids = input.sourceIds ?? [];
+
+        if (
+          input.goal.trim() === draft.prompt.trim() &&
+          (!input.materialIntent || input.materialIntent === draft.materialIntent) &&
+          ids.length === draft.sources.length &&
+          draft.sources.every((source, index) => source.id === ids[index])
+        ) {
+          return { draft, status: "started" };
+        }
+
         const result = await release();
         return result.status === "allowed" ? actions.understanding.start(input) : result;
       },

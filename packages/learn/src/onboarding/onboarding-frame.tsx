@@ -261,7 +261,8 @@ export function OnboardingBottomBar({ children, failed = false, note }: ActionsP
 
   return (
     <Bar
-      onClickCapture={bar.onActionCapture ?? ignoreRepeatTap}
+      onPointerDownCapture={bar.tapGuard?.onPointerDownCapture}
+      onClickCapture={bar.tapGuard?.onClickCapture ?? ignoreRepeatTap}
       note={
         said && (
           <div className="flex flex-col gap-2">

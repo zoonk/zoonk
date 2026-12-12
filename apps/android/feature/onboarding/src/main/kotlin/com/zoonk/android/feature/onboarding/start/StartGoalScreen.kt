@@ -116,9 +116,7 @@ fun StartGoalScreen(
 ) {
     val analytics = LocalEventTracker.current
     val vm =
-        viewModel {
-            StartGoalViewModel(store, createSavedStateHandle(), route.goal, route.draftId, route.planId, analytics, route.attach, allowance)
-        }
+        viewModel { StartGoalViewModel(store, createSavedStateHandle(), route.goal, route.draftId, route.planId, analytics, route.attach) }
     val hasSession = sessionKey != null
     LaunchedEffect(sessionKey) { vm.followSession(sessionKey, hasAccount = canAttach) }
     val caps by allowance.collectShown()

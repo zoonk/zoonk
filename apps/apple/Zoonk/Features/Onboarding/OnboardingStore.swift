@@ -340,6 +340,13 @@ final class OnboardingStore {
     }
   }
 
+  func releaseConfirmedSetup(draftID: String, goalIDs: [String]) async throws {
+    try await cache.onboardingWrite(invalidating: [.goals, .learningProfile]) { [api] identity in
+      try await api.releaseConfirmedSetup(
+        draftID: draftID, goalIDs: goalIDs, token: identity.bearerToken)
+    }
+  }
+
   func startOver(goalIDs: [String]) async throws {
     try await cache.onboardingWrite(invalidating: [.goals, .learningProfile]) { [api] identity in
       try await withThrowingTaskGroup { group in

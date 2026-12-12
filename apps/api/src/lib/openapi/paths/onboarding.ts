@@ -4,7 +4,10 @@ import {
   onboardingResumeSchema,
   pathOnboardingDraftViewSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
-import { pathOnboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
+import {
+  pathOnboardingAnswerInputSchema,
+  releaseConfirmedSetupInputSchema,
+} from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { z } from "zod";
 import { explanationResponseSchema, onboardingResponseSchema } from "../schemas/onboarding";
 import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../schemas/paths";
@@ -147,6 +150,30 @@ export const onboardingPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Read a goal understanding",
+      tags: ["Onboarding"],
+    },
+  },
+  "/goal-understandings/{understandingId}/release": {
+    post: {
+      description:
+        "Reopens a confirmed draft for corrections. Archives all its goals together only if the supplied IDs still match the entire active setup, no plan was revealed and the learner can start a replacement. Past usage still counts.",
+      operationId: "releaseConfirmedSetup",
+      requestBody: {
+        content: { "application/json": { schema: releaseConfirmedSetupInputSchema } },
+        required: true,
+      },
+      requestParams: { path: goalUnderstandingPathParamsSchema },
+      responses: {
+        "204": { description: "The draft can be edited again" },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "402": paymentRequiredResponse,
+        "403": guestRefusalResponse,
+        "409": conflictResponse,
+        "429": tooManyRequestsResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Reopen a confirmed goal for editing",
       tags: ["Onboarding"],
     },
   },

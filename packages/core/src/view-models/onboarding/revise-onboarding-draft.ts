@@ -175,7 +175,7 @@ export async function releaseConfirmedSetup({
   const viewer = await getEntitlementViewer();
 
   if (!viewer) {
-    return { status: "conflict" } as const;
+    return { status: "unauthorized" } as const;
   }
 
   const { userId, tier } = viewer;

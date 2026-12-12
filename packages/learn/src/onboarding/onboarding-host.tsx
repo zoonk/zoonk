@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, createContext, use } from "react";
+import { type useStepTapGuard } from "./use-step-tap-guard";
 
 export const FirstLessonReadContext = createContext<ReactNode>(null);
 
@@ -92,7 +93,7 @@ export type OnboardingBar = {
   /** While a request that moves the learner on is out, Back waits with it. */
   backDisabled?: boolean;
   backLabel?: string;
-  onActionCapture?: (event: React.MouseEvent) => void;
+  tapGuard?: ReturnType<typeof useStepTapGuard>;
   end?: ReactNode;
   leave?: { busy: boolean; disabled: boolean; onPress: () => void };
   middle?: ReactNode;

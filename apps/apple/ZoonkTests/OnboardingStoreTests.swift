@@ -49,22 +49,41 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertFalse(confirmation.matches(setup))
   }
 
-  func testARefusedCorrectionKeepsTheGuestGoalAvailableToResume() async throws {
+  func testEditingAConfirmedCardReleasesItsWholeGroupOnce() async throws {
+    let ids = [Self.goalID, "00000000-0000-4000-8000-0000000000a2"]
+    let server = ReleaseTransport(status: .noContent)
+    let store = makeStore(transport: server)
     let visit = DraftVisit()
     visit.confirmation = .init(
-      draft: Self.draft(prompt: "Spanish", goalsLeft: 1),
-      goals: .init(first: Self.goalID, ids: [Self.goalID]))
-    let cache = AppCache(session: SessionStore.preview())
-    let allowance: Resource<PlanAllowance> = cache.resource(audience: .everyone) { _ in
-      PlanAllowance(
-        tier: .guest, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
-        activeGoals: .init(limit: 1, used: 1), newGoalsTotal: .init(limit: 1, used: 1))
+      draft: Self.draft(prompt: "Spanish and French", goalsLeft: 2),
+      goals: .init(first: Self.goalID, ids: ids))
+
+    let released = try await visit.releaseForEdit(using: store)
+    XCTAssertTrue(released)
+    XCTAssertNil(visit.confirmation)
+    _ = try await visit.releaseForEdit(using: store)
+    let requests = await server.requests
+    XCTAssertEqual(requests.map(\.path), ["/v1/goal-understandings/\(Self.draftID)/release"])
+    XCTAssertEqual(requests.map(\.ids), [ids])
+  }
+
+  func testAConflictOrLimitKeepsTheConfirmedGoalAvailableToResume() async throws {
+    for status: HTTPResponse.Status in [.conflict, .forbidden, .init(code: 402), .tooManyRequests] {
+      let visit = DraftVisit()
+      visit.confirmation = .init(
+        draft: Self.draft(prompt: "Spanish", goalsLeft: 1),
+        goals: .init(first: Self.goalID, ids: [Self.goalID]))
+      let store = makeStore(transport: ReleaseTransport(status: status))
+      let released = try await visit.releaseForEdit(using: store)
+      XCTAssertFalse(released)
+      XCTAssertEqual(visit.confirmation?.goals.first, Self.goalID)
+      let error = try XCTUnwrap(visit.editError)
+      switch status {
+      case .conflict: XCTAssertTrue(error.isFailure)
+      case .forbidden: XCTAssertTrue(error.needsAccount)
+      default: XCTAssertEqual(error.limit, .dailyGoals)
+      }
     }
-    let released = try await visit.releaseForEdit(
-      using: makeStore(transport: OfflineTransport()), allowance: allowance)
-    XCTAssertFalse(released)
-    XCTAssertEqual(visit.confirmation?.goals.first, Self.goalID)
-    XCTAssertEqual(visit.editError?.needsAccount, true)
   }
 
   func testBackKeepsOnlyAnExplicitCountryAndPrefersTheAnswerStillSaving() throws {
@@ -378,6 +397,43 @@ final class OnboardingStoreTests: XCTestCase {
         #"""
         {"profile":{"memoryEnabled":true,"questions":[]},"bookedExam":false,"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":null,"followUps":[],"generationId":"follower-run","goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"libraryCourse":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":[],"timeChoices":[],"warmUp":{"id":"shared-deck","status":"\#(status)"}}
         """#.utf8))
+  }
+}
+
+private actor ReleaseTransport: ClientTransport {
+  let status: HTTPResponse.Status
+  private(set) var requests: [(path: String, ids: [String])] = []
+
+  init(status: HTTPResponse.Status) {
+    self.status = status
+  }
+
+  func send(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    guard operationID == "releaseConfirmedSetup", request.method == .post, let body else {
+      throw APIError.unavailable
+    }
+
+    let input = try JSONDecoder().decode(
+      Components.Schemas.ReleaseConfirmedSetupInput.self,
+      from: try await Data(collecting: body, upTo: .max))
+    requests.append((baseURL.path() + (request.path ?? ""), input.goalIds))
+
+    if status == .noContent { return (HTTPResponse(status: status), nil) }
+
+    let response = HTTPResponse(status: status, headerFields: [.contentType: "application/json"])
+    if status == .conflict {
+      return (response, HTTPBody(#"{"error":{"code":"CONFLICT","message":"Setup changed"}}"#))
+    }
+    let tier = status == .forbidden ? "guest" : status.code == 402 ? "free" : "plus"
+    let period = status == .forbidden ? "total" : "day"
+    return (
+      response,
+      HTTPBody(
+        #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"Limit","details":{"limit":{"period":"\#(period)","resource":"goal","tier":"\#(tier)"}}}}"#
+      )
+    )
   }
 }
 

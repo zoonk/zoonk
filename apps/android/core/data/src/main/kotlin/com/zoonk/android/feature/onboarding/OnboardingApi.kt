@@ -39,6 +39,7 @@ import com.zoonk.api.models.PlacementCompletionInput
 import com.zoonk.api.models.PlacementSittingInput
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
+import com.zoonk.api.models.ReleaseConfirmedSetupInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.StartLanguageLevelTestInput
 import com.zoonk.api.models.UploadTokenRequest
@@ -92,6 +93,12 @@ interface OnboardingApi {
         id: String,
         edit: PathOnboardingDraftEdit,
     ): PathOnboardingDraft
+
+    suspend fun releaseConfirmedSetup(
+        session: AuthenticatedSession,
+        draftId: String,
+        input: ReleaseConfirmedSetupInput,
+    )
 
     suspend fun createGoals(
         session: AuthenticatedSession,
@@ -280,6 +287,14 @@ class LiveOnboardingApi(
         id: String,
         edit: PathOnboardingDraftEdit,
     ) = perform { api.clients(session).onboarding.reviseGoalUnderstanding(UUID.fromString(id), edit) }
+
+    override suspend fun releaseConfirmedSetup(
+        session: AuthenticatedSession,
+        draftId: String,
+        input: ReleaseConfirmedSetupInput,
+    ) {
+        perform { api.clients(session).onboarding.releaseConfirmedSetup(UUID.fromString(draftId), input) }
+    }
 
     override suspend fun createGoals(
         session: AuthenticatedSession,

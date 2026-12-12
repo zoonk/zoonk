@@ -84,36 +84,21 @@ final class DraftVisit {
   private(set) var isReleasing = false
   private(set) var editError: GoalError?
 
-  func releaseForEdit(using onboarding: OnboardingStore, allowance: Resource<PlanAllowance>)
-    async throws -> Bool
-  {
+  func releaseForEdit(using onboarding: OnboardingStore) async throws -> Bool {
     guard let confirmation else { return true }
     guard !isReleasing else { throw OnboardingError.failed(.unavailable) }
     isReleasing = true
     defer { isReleasing = false }
 
-    allowance.invalidate(rereadsWhileShown: false)
-    await allowance.load()
-    try Task.checkCancellation()
-    guard let plan = allowance.freshValue else { throw OnboardingError.failed(.unavailable) }
-    if let limit = plan.replacementLimit {
-      editError = GoalError.creating(OnboardingError.goalLimit(limit))
+    do {
+      try await onboarding.releaseConfirmedSetup(
+        draftID: confirmation.draft.id, goalIDs: confirmation.goals.ids)
+      self.confirmation = nil
+      return true
+    } catch let refusal as OnboardingError where refusal.isAnswer {
+      editError = GoalError.creating(refusal)
       return false
     }
-
-    // Another device may have moved on since Back. Check every goal before archiving any.
-    for id in confirmation.goals.ids {
-      let setup = onboarding.onboarding(goalID: id)
-      setup.invalidate(rereadsWhileShown: false)
-      await setup.load()
-      try Task.checkCancellation()
-      guard let view = setup.freshValue, confirmation.matches(view) else {
-        throw OnboardingError.failed(.unavailable)
-      }
-    }
-    try await onboarding.startOver(goalIDs: confirmation.goals.ids)
-    self.confirmation = nil
-    return true
   }
 }
 
@@ -230,7 +215,6 @@ private struct UnderstoodCard: View {
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(SettingsStore.self) private var settings
   @State private var rewriting = false
   @State private var editing: FieldEdit?
   @State private var choosingVariety: VarietyChoice?
@@ -493,7 +477,7 @@ private struct UnderstoodCard: View {
     }
 
     do {
-      guard try await visit.releaseForEdit(using: onboarding, allowance: settings.allowance) else {
+      guard try await visit.releaseForEdit(using: onboarding) else {
         editing = nil
         return true
       }

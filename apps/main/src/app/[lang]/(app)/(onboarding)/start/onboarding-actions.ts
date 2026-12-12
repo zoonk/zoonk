@@ -21,6 +21,7 @@ import {
   placementCompletionInputSchema,
 } from "@zoonk/core/learner/placement/placement-contract";
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
+import { releaseConfirmedSetupInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { releaseConfirmedSetup } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
 import {
   type CreateGoalsOutcome,
@@ -223,9 +224,7 @@ export async function joinWaitlistAction(input: unknown): Promise<WaitlistOutcom
 }
 
 export async function releaseSetupAction(input: unknown) {
-  const parsed = z
-    .object({ draftId: uuidSchema(), goalIds: z.array(uuidSchema()).min(1) })
-    .parse(input);
+  const parsed = releaseConfirmedSetupInputSchema.extend({ draftId: uuidSchema() }).parse(input);
 
   const result = await releaseConfirmedSetup(parsed);
 

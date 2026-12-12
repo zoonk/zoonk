@@ -73,10 +73,12 @@ async function createChoiceGoal(userId: string) {
   return goal;
 }
 
-const touch = (button: Element) =>
-  button.dispatchEvent(
-    new PointerEvent("click", { bubbles: true, cancelable: true, detail: 1, pointerType: "touch" }),
-  );
+function touch(button: Element) {
+  const pointer = { bubbles: true, cancelable: true, pointerType: "touch" };
+  button.dispatchEvent(new PointerEvent("pointerdown", pointer));
+  button.dispatchEvent(new PointerEvent("pointerup", pointer));
+  button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+}
 
 test("a new exam goal asks which option the learner takes, saves it for the plan and goes on", async ({
   noProgressUser,

@@ -41,6 +41,7 @@ import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
+import com.zoonk.api.models.ReleaseConfirmedSetupInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TapAnswer
@@ -262,7 +263,7 @@ class OnboardingStore(
     ) = write(replacing = ::replacingDraft) { api.revise(it, draftId, edit) }
 
     /**
-     * The main goal's id. From a shared plan ([planId]) the goal follows that plan; a learner who
+     * The created goals' ids, main goal first. From a shared plan ([planId]) the goal follows that plan; a learner who
      * owns the plan gets their own goal back.
      *
      * A create from a draft ([draftId]) whose outcome this device doesn't know (cancelled, or failed with no
@@ -272,7 +273,7 @@ class OnboardingStore(
         input: PathGoalCreateInput,
         planId: String? = null,
         draftId: String? = null,
-    ): WriteOutcome<String> {
+    ): WriteOutcome<List<String>> {
         val outcome =
             try {
                 createGoalsWrite(input, planId)
@@ -287,15 +288,12 @@ class OnboardingStore(
     private suspend fun createGoalsWrite(
         input: PathGoalCreateInput,
         planId: String?,
-    ): WriteOutcome<String> =
+    ): WriteOutcome<List<String>> =
         write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             if (planId == null) {
-                api
-                    .createGoals(session, input)
-                    .goals
-                    .first()
-                    .id
-                    .toString()
+                val goals = api.createGoals(session, input).goals
+                check(goals.isNotEmpty())
+                goals.map { it.id.toString() }
             } else {
                 val main = input.goals.first()
                 val start =
@@ -304,7 +302,7 @@ class OnboardingStore(
                         targetDate = main.targetDate,
                         title = main.title,
                     )
-                api.createFromPlanLink(session, planId, start).id.toString()
+                listOf(api.createFromPlanLink(session, planId, start).id.toString())
             }
         }
 
@@ -401,6 +399,13 @@ class OnboardingStore(
         }
 
     suspend fun writeGoal(goalId: String) = write { api.writeGoal(it, goalId) }
+
+    suspend fun releaseConfirmedSetup(
+        draftId: String,
+        goalIds: List<String>,
+    ) = write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Allowance)) { session ->
+        api.releaseConfirmedSetup(session, draftId, ReleaseConfirmedSetupInput(goalIds.map(UUID::fromString)))
+    }
 
     /** Archives what this onboarding made, so the learner starts over from their words. */
     suspend fun startOver(goalIds: List<String>) =

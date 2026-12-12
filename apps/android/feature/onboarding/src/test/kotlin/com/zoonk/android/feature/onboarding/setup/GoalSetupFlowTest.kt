@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.onboarding.setup
 
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -12,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
@@ -62,6 +65,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 
 @RunWith(AndroidJUnit4::class)
@@ -272,6 +277,8 @@ class GoalSetupFlowTest {
 
     @Test
     fun aReasonThatNamesAnExamMovesTheSetupToTheExamGoalAndItsRun() {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
         api.setup = { setupView(listOf("reason", "plan"), kind = "language", decidesWhatFollows = listOf("reason")) }
         api.reply = { _, _ -> setupView(listOf("targetDate", "plan"), goalId = EXAM_GOAL_ID, kind = "exam") }
         api.generationId = { goalId -> "run-of-$goalId".takeIf { goalId == GOAL_ID } }
@@ -281,15 +288,20 @@ class GoalSetupFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_reason_certificate)).performScrollTo().performClick()
         rule.onNode(hasSetTextAction()).performTextInput("DELE B2 in May")
         api.generationReads.clear()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performTouchInput { click() }
+        rule.mainClock.advanceTimeBy(1_000)
+        // Compose stamps the injected touches on its own clock. Bring Android uptime to the same instant.
+        ShadowSystemClock.advanceBy(rule.mainClock.currentTime - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
+        save.complete(Unit)
 
         rule.onNodeWithText(appString(R.string.onboarding_date_title_booked)).assertIsDisplayed()
         assertEquals(listOf(EXAM_GOAL_ID), api.generationReads.distinct())
         api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
-        // A reply comes back in about a second, past the moment a second tap is taken for the first.
-        rule.mainClock.advanceTimeBy(1_000)
         val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_date_dont_know))
-        rule.onNode(unknown).performClick()
+        rule.onNode(unknown).performTouchInput { click() }
+        rule.runOnIdle { assertEquals(listOf(GOAL_ID), api.answers.map { it.first }) }
+        rule.mainClock.advanceTimeBy(500)
+        rule.onNode(unknown).performTouchInput { click() }
         rule.waitForIdle()
 
         assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID), api.answers.map { it.first })
