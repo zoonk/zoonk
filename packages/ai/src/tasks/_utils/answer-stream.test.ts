@@ -62,7 +62,7 @@ function modelCallingStuckTool() {
   });
 }
 
-/** The first call's stream fails with OpenAI's mid-stream 503; the next one answers. */
+/** The first call's stream fails with OpenAI's 503 after its first word; the next one answers. */
 function modelOverloadedOnce() {
   let calls = 0;
 
@@ -74,13 +74,16 @@ function modelOverloadedOnce() {
       return {
         stream: new ReadableStream({
           start(controller) {
+            controller.enqueue({ id: "answer", type: "text-start" });
+
             if (overloaded) {
+              controller.enqueue({ delta: "Hel", id: "answer", type: "text-delta" });
+
               controller.enqueue({
                 error: new StreamProviderError({ message: "Overloaded", statusCode: 503 }),
                 type: "error",
               });
             } else {
-              controller.enqueue({ id: "answer", type: "text-start" });
               controller.enqueue({ delta: "Hello", id: "answer", type: "text-delta" });
               controller.enqueue({ id: "answer", type: "text-end" });
 
