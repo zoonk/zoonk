@@ -120,6 +120,25 @@ describe(addAreaPracticeBlock, () => {
     });
   });
 
+  it("keeps a skill taught again in the selected chapter", async () => {
+    const { chapters, goal, planItems, skills } = await setup({ itemsPerSkill: 1 });
+
+    await prisma.planItem.updateMany({
+      data: { skillId: skills[0]?.id },
+      where: { id: { in: planItems.slice(2).map((item) => item.id) } },
+    });
+
+    await expect(
+      addAreaPracticeBlock({
+        goalId: goal.id,
+        input: { areaId: chapters[1]?.id ?? "", timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({
+      block: { questions: 1, title: "Chapter 2", topics: ["Skill 1"] },
+      status: "ready",
+    });
+  });
+
   it("asks and credits only the chosen chapter's questions from a shared passage", async () => {
     const { chapters, goal, skills, user } = await setup({ itemsPerSkill: 0 });
     const passage = textSetContent();
