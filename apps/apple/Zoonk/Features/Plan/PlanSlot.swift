@@ -207,8 +207,11 @@ struct PlanSuggestionSection: View {
   ) -> some View {
     // An exam choice keeps its question, as main's does.
     if case .choice(let choice) = answer.item {
-      SuggestionHeader(Text.examChoiceQuestion(group: choice.group, take: choice.take))
-        .accessibilityFocused($focus, equals: .item)
+      SuggestionHeader(
+        Text.examChoiceQuestion(
+          group: choice.group, take: choice.take, unavailable: choice.unavailable)
+      )
+      .accessibilityFocused($focus, equals: .item)
     } else {
       SuggestionHeader(
         Text("Plan updated", tableName: "Plan", comment: "Title once a plan suggestion is applied")
@@ -392,11 +395,13 @@ struct PlanSuggestionSection: View {
     switch item {
     case .choice(let choice):
       PlanSlotCard(
-        title: Text.examChoiceQuestion(group: choice.group, take: choice.take),
-        description: Text.examChoiceDescription(take: choice.take)
+        title: Text.examChoiceQuestion(
+          group: choice.group, take: choice.take, unavailable: choice.unavailable),
+        description: nil
       ) {
         ExamChoiceAnswers(
-          options: choice.options, take: choice.take, unavailable: choice.unavailable,
+          group: choice.group, options: choice.options, take: choice.take,
+          unavailable: choice.unavailable,
           draft: Binding(
             get: { draft(choice) },
             set: { names in
@@ -452,7 +457,11 @@ struct PlanSuggestionSection: View {
   private func summary(_ item: PlanSlotItem) -> (text: Text, mark: SuggestionMark.Kind) {
     switch item {
     case .choice(let choice):
-      (Text.examChoiceQuestion(group: choice.group, take: choice.take), .symbol("signpost.right"))
+      (
+        Text.examChoiceQuestion(
+          group: choice.group, take: choice.take, unavailable: choice.unavailable),
+        .symbol("signpost.right")
+      )
     case .courseComplete:
       (completeTitle, claimMark(item))
     case .finished:

@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -147,7 +148,8 @@ fun ExamOptionChecks(
                     }
 
                     else -> {
-                        Choice(option.name, labelOf(option.name), description = fillsAll.takeIf { pick != null })
+                        val label = labelOf(option.name)
+                        Choice(option.name, if (pick == null) label else "$label · $fillsAll")
                     }
                 }
             },
@@ -218,7 +220,11 @@ fun PlanChoiceLines(
 @Composable
 fun examChoiceQuestion(choice: ExamChoice): String =
     stringResource(
-        if (choice.take > 1) R.string.plan_exam_choice_question_several else R.string.plan_exam_choice_question,
+        when {
+            choice.unavailable == listOf(choice.group) -> R.string.plan_exam_replace_subject
+            choice.take > 1 -> R.string.plan_exam_choice_question_several
+            else -> R.string.plan_exam_choice_question
+        },
         choice.group,
     )
 
@@ -234,9 +240,14 @@ fun ExamPickLimit(take: Long) {
 
 @Composable
 fun UnavailableChoice(choice: ExamChoice) {
-    choice.unavailable?.takeIf { it.isNotEmpty() }?.let { names ->
+    choice.unavailable?.takeIf { it.isNotEmpty() && it != listOf(choice.group) }?.let { names ->
         Text(
-            text = "${joinList(names)} · ${stringResource(R.string.savedlessons_no_longer_available)}",
+            text =
+                buildAnnotatedString {
+                    withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(joinList(names)) }
+                    append(" · ")
+                    append(stringResource(R.string.savedlessons_no_longer_available))
+                },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -246,6 +257,7 @@ fun UnavailableChoice(choice: ExamChoice) {
 @Composable
 fun ExamChoiceDescription(choice: ExamChoice) {
     UnavailableChoice(choice)
+    if (choice.take == 1L && !choice.unavailable.isNullOrEmpty()) return
     SuggestionDescription(
         if (choice.take > 1) {
             stringResource(R.string.exam_choice_left_out_several, choice.take)

@@ -9,16 +9,19 @@ import {
 } from "../_components/suggestion";
 import { SuggestionChoices } from "../_components/suggestion-choices";
 import { useChoiceLeftOutLine } from "../_utils/use-choice-left-out";
-import { ExamChoicePicks, UnavailableChoice } from "./exam-choice-picks";
+import { ExamChoicePicks, UnavailableChoice, useReplacementQuestion } from "./exam-choice-picks";
 
 /** The question an exam choice asks, on the Plan and on Today alike. */
 export function useExamChoiceQuestion() {
   const t = useExtracted();
 
+  const replacement = useReplacementQuestion();
+
   return (choice: ExamChoiceView): string =>
-    choice.take > 1
+    replacement(choice) ??
+    (choice.take > 1
       ? t("{group}: which ones will you take?", { group: choice.group })
-      : t("{group}: which one will you take?", { group: choice.group });
+      : t("{group}: which one will you take?", { group: choice.group }));
 }
 
 /** What leaves the plan, then a button per option, or a pick when the exam takes several. */
@@ -37,7 +40,9 @@ export function ExamChoiceAnswers({
   return (
     <>
       <UnavailableChoice choice={choice} />
-      <SuggestionDescription>{leftOutLine}</SuggestionDescription>
+      {(choice.take > 1 || !choice.unavailable?.length) && (
+        <SuggestionDescription>{leftOutLine}</SuggestionDescription>
+      )}
 
       {choice.take > 1 ? (
         <ExamChoicePicks

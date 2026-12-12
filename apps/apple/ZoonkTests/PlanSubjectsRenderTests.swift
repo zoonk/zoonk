@@ -31,10 +31,12 @@ final class PlanSubjectsRenderTests: XCTestCase {
             if exam {
               PlanSlotCard(
                 title: Text.examChoiceQuestion(group: choice.group, take: choice.take),
-                description: Text.examChoiceDescription(take: choice.take)
+                description: nil
               ) {
                 ExamChoiceAnswers(
-                  options: choice.options, take: choice.take, unavailable: nil, draft: .constant([])
+                  group: choice.group, options: choice.options, take: choice.take,
+                  unavailable: ["Geography"],
+                  draft: .constant([])
                 ) { _ in }
               } actions: {
                 Button("Save") {}.disabled(true)

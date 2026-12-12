@@ -577,8 +577,11 @@ struct PlanSyllabusSection: View {
         }
         ForEach(pending.filter { $0.section == group.name }) { choice in
           LabeledContent {
-            Text("Not set", tableName: "Plan", comment: "An exam choice not made yet")
-              .foregroundStyle(.mutedForeground)
+            HStack(spacing: 6) {
+              Image(systemName: "circle.dashed").accessibilityHidden(true)
+              Text("Not set", tableName: "Plan", comment: "An exam choice not made yet")
+            }
+            .foregroundStyle(.mutedForeground)
           } label: {
             Text(choice.group)
           }

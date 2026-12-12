@@ -5,6 +5,7 @@ import { getBaseLanguage } from "@zoonk/utils/languages";
 import { examSubjectRenames, translatedExamRenames } from "../../../exams/choices/exam-renames";
 import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
 import { type ExamText } from "./exam-text";
+import { changedWordingProblems } from "./exam-word-problems";
 import { type ExamWords, localizeExam, toExamWords } from "./exam-words";
 import { renamePlanAreas } from "./rename-exam-names";
 
@@ -25,17 +26,41 @@ export async function renamePublishedSubjects(
   const official = examSubjectRenames({ after: after.structure, before: before.structure });
 
   const translations = await tx.examBlueprintWords.findMany({
-    select: { language: true, words: true },
-    where: { examBlueprintId, wordingDue: false },
+    select: { id: true, language: true, wordingDue: true, words: true },
+    where: { examBlueprintId },
   });
 
-  const locales = new Map<string, ExamWords | null>([
-    ...translations.map((row) => [row.language, toExamWords(row.words)] as const),
-    [getBaseLanguage(language), null],
-  ]);
+  const officialLanguage = getBaseLanguage(language);
+  const locales = translations.filter((row) => row.language !== officialLanguage);
 
   await Promise.all(
-    [...locales].map(async ([locale, words]) => {
+    [...locales, null].map(async (row) => {
+      const locale = row?.language ?? officialLanguage;
+      let words: ExamWords | null = row && toExamWords(row.words);
+
+      // A deferred translation must not leave a saved pick keyed to a label the sweep no longer sees.
+      if (row?.wordingDue && words) {
+        const previous = words;
+
+        const carried = Object.fromEntries(
+          [...official].flatMap(([old, next]) => {
+            const known = previous[old];
+            return known && !Object.hasOwn(previous, next) ? [[next, known]] : [];
+          }),
+        );
+
+        const merged = { ...previous, ...carried };
+
+        if (
+          Object.keys(carried).length > 0 &&
+          changedWordingProblems({ after: merged, before: previous, exam: after, language: locale })
+            .length === 0
+        ) {
+          await tx.examBlueprintWords.update({ data: { words: merged }, where: { id: row.id } });
+          words = merged;
+        }
+      }
+
       const current = localizeExam(after, words);
 
       const areas = translatedExamRenames({

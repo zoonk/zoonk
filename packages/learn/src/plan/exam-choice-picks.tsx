@@ -96,9 +96,8 @@ function useExamOptionChoices(choice: ExamChoiceView): Choice<string>[] {
             values: { take: choice.take },
           });
 
-    return [
-      { ...(pick && { description: fillsAll }), label: labelOf(option.name), value: option.name },
-    ];
+    const label = labelOf(option.name);
+    return [{ label: pick ? `${label} · ${fillsAll}` : label, value: option.name }];
   });
 }
 
@@ -154,13 +153,29 @@ export function ExamChoicePicks(props: ExamChoicePicksProps) {
   );
 }
 
+function replacesSubject(choice: ExamChoiceView) {
+  return (
+    choice.take === 1 && choice.unavailable?.length === 1 && choice.unavailable[0] === choice.group
+  );
+}
+
+export function useReplacementQuestion() {
+  const t = useExtracted();
+
+  return function replacementQuestion(choice: ExamChoiceView): string | null {
+    return replacesSubject(choice)
+      ? t("Which subject should replace {subject}?", { subject: choice.group })
+      : null;
+  };
+}
+
 export function UnavailableChoice({ choice }: { choice: ExamChoiceView }) {
   const t = useExtracted();
   const format = useFormatter();
 
-  return choice.unavailable?.length ? (
+  return choice.unavailable?.length && !replacesSubject(choice) ? (
     <p className="text-muted-foreground text-sm">
-      {format.list(choice.unavailable, { type: "conjunction" })}
+      <s>{format.list(choice.unavailable, { type: "conjunction" })}</s>
       {" · "}
       {t("No longer available")}
     </p>

@@ -10413,6 +10413,11 @@ msgctxt "cIh6nO"
 msgid "Pick up to {take, number}."
 msgstr "Scegline fino a {take, number}."
 
+#: src/plan/exam-choice-picks.tsx
+msgctxt "JnC7Kr"
+msgid "Which subject should replace {subject}?"
+msgstr "Quale materia vuoi scegliere al posto di «{subject}»?"
+
 #: src/plan/exam-choice-question.tsx
 msgctxt "FXC8l3"
 msgid "{group}: which ones will you take?"

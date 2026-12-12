@@ -52345,13 +52345,6 @@
             "description": "The exam heading shared by all the options, when there is one.",
             "type": "string"
           },
-          "unavailable": {
-            "description": "Previously selected options or a stated subject that could not be matched to the current exam. A subject replacement uses the original subject as the group.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "subjects": {
             "type": "array",
             "items": {
@@ -52364,6 +52357,13 @@
             "minimum": 1,
             "maximum": 9007199254740991,
             "description": "How many of the options each candidate takes; a pick has one to this many, or is one option's whole `fixedPick`"
+          },
+          "unavailable": {
+            "description": "Previously selected options or a stated subject that could not be matched to the current exam. A subject replacement uses the original subject as the group.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

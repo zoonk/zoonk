@@ -296,6 +296,7 @@ class PlanScreenshots {
                 section = "Day 1",
                 subjects = emptyList(),
                 take = take,
+                unavailable = if (take == 1L) listOf("French") else null,
             )
         val syllabus = examSyllabus()
         show(

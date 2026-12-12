@@ -57,7 +57,8 @@ struct TodayExamChoiceSection: View {
         failure
       }
     } else if let choice {
-      let title = Text.examChoiceQuestion(group: choice.group, take: choice.take)
+      let title = Text.examChoiceQuestion(
+        group: choice.group, take: choice.take, unavailable: choice.unavailable)
       Section {
         if isBeside {
           TodaySuggestionCard {
@@ -89,9 +90,9 @@ struct TodayExamChoiceSection: View {
   @ViewBuilder
   private func answers(_ choice: TodayView.ExamChoice, title: Text) -> some View {
     SuggestionHeader(title)
-    SuggestionDescription(Text.examChoiceDescription(take: choice.take))
     ExamChoiceAnswers(
-      options: choice.options, take: choice.take, unavailable: choice.unavailable, draft: $draft
+      group: choice.group, options: choice.options, take: choice.take,
+      unavailable: choice.unavailable, draft: $draft
     ) { pick($0, in: choice.group) }
     .disabled(editor?.isSaving == true)
     failure

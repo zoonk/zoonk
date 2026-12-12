@@ -67,8 +67,14 @@ struct ExamOptionPicks: Equatable {
 }
 
 extension Text {
-  static func examChoiceQuestion(group: String, take: Int) -> Text {
-    take > 1
+  static func examChoiceQuestion(group: String, take: Int, unavailable: [String]? = nil) -> Text {
+    if unavailable == [group] {
+      return Text(
+        "Which subject should replace \(group)?", tableName: "Plan",
+        comment: "The learner named a subject that could not be matched to the exam.")
+    }
+
+    return take > 1
       ? Text(
         "\(group): which ones will you take?", tableName: "Plan",
         comment:
@@ -142,7 +148,7 @@ struct ExamOptionChecks: View {
 
     ForEach(rows) { row in
       ChoiceRow(
-        Text(verbatim: row.label), detail: row.fillsAll ? fillsAllNote : nil,
+        Text(verbatim: row.fillsAll ? [row.label, fillsAllNote].joinedFacts() : row.label),
         picks: .several, isPicked: picks.names.contains(row.id), canPick: picks.canPick(row.id)
       ) {
         var next = picks
@@ -156,15 +162,15 @@ struct ExamOptionChecks: View {
     options.first { $0.name == name }.map { $0.shortName ?? $0.name } ?? name
   }
 
-  private var fillsAllNote: Text {
+  private var fillsAllNote: String {
     take == 2
-      ? Text(
-        "Counts as both", tableName: "Plan",
+      ? String(
+        localized: "Counts as both", table: "Plan",
         comment:
           "Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others"
       )
-      : Text(
-        "Counts as all \(take)", tableName: "Plan",
+      : String(
+        localized: "Counts as all \(take)", table: "Plan",
         comment:
           "Under an exam option that takes every place of a choice whose candidates take {take} options, so picking it replaces the others. {take} is 3 or more"
       )
@@ -172,13 +178,20 @@ struct ExamOptionChecks: View {
 }
 
 struct UnavailableChoice: View {
+  let group: String
   let names: [String]?
 
+  private func struckThrough(_ list: String) -> AttributedString {
+    var value = AttributedString(list)
+    value.strikethroughStyle = .single
+    return value
+  }
+
   var body: some View {
-    if let names, !names.isEmpty {
+    if let names, !names.isEmpty, names != [group] {
       let list = names.formatted(.list(type: .and))
       let unavailable = String(localized: "No longer available", table: "SavedLessons")
-      Text(verbatim: "\(list) · \(unavailable)")
+      Text(struckThrough(list) + AttributedString(" · \(unavailable)"))
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
     }
@@ -186,6 +199,7 @@ struct UnavailableChoice: View {
 }
 
 struct ExamChoiceAnswers: View {
+  let group: String
   let options: [GoalPlan.ExamChoice.Option]
   let take: Int
   let unavailable: [String]?
@@ -193,7 +207,10 @@ struct ExamChoiceAnswers: View {
   let choose: ([String]) -> Void
 
   var body: some View {
-    UnavailableChoice(names: unavailable)
+    UnavailableChoice(group: group, names: unavailable)
+    if take > 1 || unavailable?.isEmpty != false {
+      SuggestionDescription(Text.examChoiceDescription(take: take))
+    }
     if take > 1 {
       DividedRows {
         ExamOptionChecks(options: options, take: take, picked: $draft)

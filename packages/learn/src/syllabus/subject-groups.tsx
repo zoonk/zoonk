@@ -1,4 +1,5 @@
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { CircleDashedIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { ListGroup, ListRow, ListRowDescription, ListRowTitle } from "../_components/list-group";
@@ -19,8 +20,6 @@ export function SubjectGroups<Subject extends SyllabusSectionSubject>({
   };
   titleId: string;
 }) {
-  const t = useExtracted();
-
   const waiting = choices.flatMap((choice) =>
     choice.section && choice.subjects.length === 0
       ? [{ choice: choice.group, group: choice.section }]
@@ -48,10 +47,7 @@ export function SubjectGroups<Subject extends SyllabusSectionSubject>({
               {group.subjects.map((subject) =>
                 "choice" in subject ? (
                   <li key={`choice:${subject.choice}`}>
-                    <ListRow>
-                      <ListRowTitle className="flex-1">{subject.choice}</ListRowTitle>
-                      <ListRowDescription>{t("Not set")}</ListRowDescription>
-                    </ListRow>
+                    <PendingChoice name={subject.choice} />
                   </li>
                 ) : (
                   <li key={subject.key}>{renderSubject(subject)}</li>
@@ -62,5 +58,19 @@ export function SubjectGroups<Subject extends SyllabusSectionSubject>({
         );
       })}
     </div>
+  );
+}
+
+function PendingChoice({ name }: { name: string }) {
+  const t = useExtracted();
+
+  return (
+    <ListRow>
+      <ListRowTitle className="flex-1">{name}</ListRowTitle>
+      <ListRowDescription className="flex items-center gap-1.5">
+        <CircleDashedIcon aria-hidden className="size-4" />
+        {t("Not set")}
+      </ListRowDescription>
+    </ListRow>
   );
 }

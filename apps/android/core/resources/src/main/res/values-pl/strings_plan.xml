@@ -151,6 +151,7 @@
   "plan_exam_date_not_set": "e3808023877cff4fc27a1d4c32ffa7efc53327171abf7d9e17345f91813677ba",
   "plan_exam_day_about": "c5317ec94eae14bdc6eb0e305e3f4d0d4690b074c1f834362fbccff5a1bb1379",
   "plan_exam_day_on": "cb3b446500285fc79a23c18ff4763dc71b2f50010839659101a315b0b3cbfc5e",
+  "plan_exam_replace_subject": "eaf9d12b3fa1b80a53b34a2588bf1acf98a1d6b137241a5cfc5e5fe61c8ec394",
   "plan_extra_offer_title": "a05b19f880ce50e6dde2ccd1e4bbb6c6ab31fc5c192ea8695a0126e15ba0bb7a",
   "plan_far_explain": "b60d4e8c61df4b2df94b6afc573ae587f76efd6ed403accfff786ee8a0f28242",
   "plan_far_lessons": "b44e923c0af80f5ff46963484532e44c48e3ce9b5a4f48ae25db92249c342d8f",
@@ -648,6 +649,8 @@
     <string name="plan_exam_choice_question">%1$s: który przedmiot będziesz zdawać?</string>
     <!-- %1$s is a group of the exam's subjects of which each candidate takes several, such as the modules of a course. -->
     <string name="plan_exam_choice_question_several">%1$s: które opcje wybierzesz?</string>
+    <!-- The learner named a subject that could not be matched to the exam. -->
+    <string name="plan_exam_replace_subject">Który przedmiot wybierasz zamiast „%1$s”?</string>
     <string name="plan_exam_choice_not_set">Nie ustawiono</string>
     <string name="plan_prerequisites">Podstawy</string>
     <string name="plan_prerequisites_description">Co jest podstawą tych tematów. Wybierz, ile chcesz się uczyć.</string>

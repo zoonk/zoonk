@@ -5,7 +5,12 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PageSectionTitle } from "../../_components/page";
-import { ExamOptionChecks, ExamPickLimit, UnavailableChoice } from "../../plan/exam-choice-picks";
+import {
+  ExamOptionChecks,
+  ExamPickLimit,
+  UnavailableChoice,
+  useReplacementQuestion,
+} from "../../plan/exam-choice-picks";
 import { ChoiceList } from "../choice-list";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
@@ -24,6 +29,7 @@ export function ExamChoiceStep({
   subject: string;
 }) {
   const t = useExtracted();
+  const replacement = useReplacementQuestion();
 
   const [picks, setPicks] = useState<Picks>(() =>
     Object.fromEntries(choices.map((choice) => [choice.group, choice.subjects])),
@@ -69,7 +75,7 @@ export function ExamChoiceStep({
 
         return (
           <section className="flex flex-col gap-1" key={choice.group}>
-            <PageSectionTitle>{choice.group}</PageSectionTitle>
+            <PageSectionTitle>{replacement(choice) ?? choice.group}</PageSectionTitle>
             <UnavailableChoice choice={choice} />
 
             {choice.take > 1 ? (

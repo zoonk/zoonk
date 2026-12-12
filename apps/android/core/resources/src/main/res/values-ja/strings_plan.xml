@@ -151,6 +151,7 @@
   "plan_exam_date_not_set": "5c2be0d30483e72ec629de5665714ef69ae07acec169d9c7bd92b8eb310be5d6",
   "plan_exam_day_about": "101ed242f0b88c0759e192778dc9fb54fed4c8bfb56bbec6d8122d4a4c04ec1d",
   "plan_exam_day_on": "c2a96a33afe10d0e3a823a9be9f0713ed490d58b3f1761383f1e1cdf4b7d33b7",
+  "plan_exam_replace_subject": "948d616ec184dd1a610fbfde2cc3a1be30ade9e59a0813b2f68603d339bc9d8e",
   "plan_extra_offer_title": "cf8f78caf6e622d942be3bd90e0fcf032d25e851fad3f69ccf653eeb98d1c1b7",
   "plan_far_explain": "9c152af440aaee80d59c8fac01d5cade96f5d492f55263c4f72dee8363afa3de",
   "plan_far_lessons": "7b50d54f6c4c4893db77a4b923b9942c3e23ed97fd33950169a05f7b65a9afa6",
@@ -579,6 +580,8 @@
     <string name="plan_exam_choice_question">%1$sはどの科目を受験しますか？</string>
     <!-- %1$s is a group of the exam's subjects of which each candidate takes several, such as the modules of a course. -->
     <string name="plan_exam_choice_question_several">%1$s：どれを受験しますか？</string>
+    <!-- The learner named a subject that could not be matched to the exam. -->
+    <string name="plan_exam_replace_subject">「%1$s」の代わりにどの科目を選びますか？</string>
     <string name="plan_exam_choice_not_set">未設定</string>
     <string name="plan_prerequisites">前提知識</string>
     <string name="plan_prerequisites_description">トピックの土台となる内容です。学習量を選べます。</string>

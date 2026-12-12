@@ -151,6 +151,7 @@
   "plan_exam_date_not_set": "4bd7c80ef07f30d46351b871b874944e32deb643c00780f07fef3ea02fbfe419",
   "plan_exam_day_about": "9625080306f20df5230f9c43d35032ba36c66cb7301f31056bf8ba4a584bf2c7",
   "plan_exam_day_on": "63b3e50da406262d769117b94852a7760a5d43c8808ffbbcfeb034f47e216340",
+  "plan_exam_replace_subject": "ae49217e23d53cde0bc16c307ef168725d7d9ed7953d9cb940dae8992f724e07",
   "plan_extra_offer_title": "d41a8600d30e4dc089147b74afa439e37483e15543e2646b2cad7a0a4258f7c8",
   "plan_far_explain": "4fa8d9604911e58c759385e8d2a3fced259ad089fb0c058afe5e2fefd5d83ee5",
   "plan_far_lessons": "3a0850df7b73a26118e051fc1531f03a16ebf35664f64f37ec9da9063569a6df",
@@ -579,6 +580,8 @@
     <string name="plan_exam_choice_question">%1$s: 어떤 과목으로 시험을 볼 건가요?</string>
     <!-- %1$s is a group of the exam's subjects of which each candidate takes several, such as the modules of a course. -->
     <string name="plan_exam_choice_question_several">%1$s: 어떤 항목에 응시할 건가요?</string>
+    <!-- The learner named a subject that could not be matched to the exam. -->
+    <string name="plan_exam_replace_subject">‘%1$s’ 대신 어떤 과목을 선택할까요?</string>
     <string name="plan_exam_choice_not_set">설정 안 됨</string>
     <string name="plan_prerequisites">사전 지식</string>
     <string name="plan_prerequisites_description">주제의 바탕이 되는 내용이에요. 학습량을 선택하세요.</string>

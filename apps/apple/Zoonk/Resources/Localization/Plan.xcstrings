@@ -27473,6 +27473,65 @@
         }
       }
     },
+    "Which subject should replace %@?" : {
+      "comment" : "The learner named a subject that could not be matched to the exam.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welches Fach möchtest du statt „%@“ wählen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué materia quieres elegir en lugar de «%@»?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle matière veux-tu choisir à la place de « %@ » ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quale materia vuoi scegliere al posto di «%@»?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」の代わりにどの科目を選びますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 대신 어떤 과목을 선택할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Który przedmiot wybierasz zamiast „%@”?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual matéria você quer escolher no lugar de “%@”?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” yerine hangi dersi seçmek istersin?"
+          }
+        }
+      }
+    },
     "Who your lessons are for" : {
       "comment" : "Title of a choice between lessons written for someone who works in the goal's field or for someone new to it",
       "localizations" : {
