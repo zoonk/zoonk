@@ -1,6 +1,20 @@
 import { type GuestSession } from "@/lib/guest/ensure-guest-session";
 import { learnerStaying } from "@/lib/learner/learner-store";
-import { LEFT, currentVisit, noteNavigationStart, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, currentVisit, untilNavigation } from "@zoonk/ui/lib/page-visit";
+
+let nextOpen = Promise.withResolvers<"left">();
+
+/** A new destination can replace another tap even if it never leaves this page. */
+function supersedeOpen() {
+  nextOpen.resolve("left");
+  nextOpen = Promise.withResolvers();
+}
+
+function currentTap() {
+  const here = currentVisit();
+  const open = nextOpen;
+  return () => here() && open === nextOpen;
+}
 
 function staysSince(here: () => boolean, learner?: string): () => Promise<boolean> {
   const learnerHere = learnerStaying(learner);
@@ -12,12 +26,12 @@ function staysSince(here: () => boolean, learner?: string): () => Promise<boolea
  * when known) still holds the session and starts no navigation, even one still loading.
  */
 export function stayingHere(learner?: string): () => Promise<boolean> {
-  return staysSince(currentVisit(), learner);
+  return staysSince(currentTap(), learner);
 }
 
 /** A tap that opens something is the learner's newest intent: an open tapped before it gives way. */
 export function openingHere(learner?: string): () => Promise<boolean> {
-  noteNavigationStart();
+  supersedeOpen();
   return stayingHere(learner);
 }
 
@@ -26,8 +40,8 @@ export function openingHere(learner?: string): () => Promise<boolean> {
  * the visitor who tapped, and counts navigations from the tap, so leaving during the sign-in counts.
  */
 export function openingAsGuest(signIn: Promise<GuestSession>): () => Promise<boolean> {
-  noteNavigationStart();
-  const here = currentVisit();
+  supersedeOpen();
+  const here = currentTap();
 
   return async () => {
     const guest = await signIn;
@@ -52,7 +66,10 @@ export async function answerHere<T>(
   );
 
   const result = await untilNavigation(
-    answered.then(async (answer) => ((await stillHere()) ? answer : ("left" as const))),
+    Promise.race([
+      nextOpen.promise,
+      answered.then(async (answer) => ((await stillHere()) ? answer : ("left" as const))),
+    ]),
   );
 
   return result === LEFT ? "left" : result;

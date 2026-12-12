@@ -29,9 +29,12 @@ const DELETE_BUTTON_CLASS =
 async function leaveDeletedAccount(here: () => boolean) {
   await safeAsync(forgetDeletedSession);
 
+  rememberAccountDeleted();
+
   if (here()) {
-    rememberAccountDeleted();
     globalThis.location.assign("/");
+  } else {
+    globalThis.location.reload();
   }
 }
 

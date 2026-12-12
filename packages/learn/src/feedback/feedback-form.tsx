@@ -63,6 +63,31 @@ function unsentPart({ current, sent }: { current: string; sent: string }): strin
   return current.startsWith(sent) ? current.slice(sent.length).trimStart() : current;
 }
 
+/** Leaving releases the form action, but only delivery can remove the submitted words. */
+function useFeedbackDraft(initial: string) {
+  const [draft, setDraft] = useState(initial);
+  const [sending, setSending] = useState(false);
+  const hydrated = useIsMounted();
+
+  const track = async (request: Promise<FormStatus>, sent: FormDataEntryValue | null) => {
+    setSending(true);
+
+    try {
+      const result = await request;
+
+      if (result === "success" && typeof sent === "string") {
+        setDraft((current) => unsentPart({ current, sent }));
+      }
+
+      return result;
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return { draft, empty: hydrated && draft.trim() === "", sending, setDraft, track };
+}
+
 type FeedbackFormLayout = "dialog" | "page";
 
 /**
@@ -120,10 +145,11 @@ export function FeedbackForm({
   const [topic, setTopic] = useState<FeedbackTopic>("question");
   const placeholder = useTopicPlaceholder(topic);
 
-  const [draft, setDraft] = useState(isSaveReport ? t("I couldn't save my answers.") : "");
+  const { draft, empty, sending, setDraft, track } = useFeedbackDraft(
+    isSaveReport ? t("I couldn't save my answers.") : "",
+  );
   // The required field guards empty sends before hydration, while React queues a filled submit.
-  const hydrated = useIsMounted();
-  const sendDisabled = viewerEmail === undefined || (hydrated && draft.trim() === "");
+  const sendDisabled = viewerEmail === undefined || empty;
 
   const { visit, isCurrent } = usePageVisit();
   const [sentVisit, setSentVisit] = useState<number | null>(null);
@@ -141,15 +167,11 @@ export function FeedbackForm({
         ? { ...context, topic: readFeedbackTopic(formData.get("topic")) }
         : context;
 
-      const result = await untilNavigation(
-        sendMessage({ context: sentContext, email, feedback, message }),
-      ).catch(() => "error" as const);
+      const request = sendMessage({ context: sentContext, email, feedback, message });
 
-      const sent = formData.get("message");
-
-      if (result !== "error" && typeof sent === "string") {
-        setDraft((current) => unsentPart({ current, sent }));
-      }
+      const result = await untilNavigation(track(request, formData.get("message"))).catch(
+        () => "error" as const,
+      );
 
       if (result === LEFT || !isCurrent(visit)) {
         return "idle";
@@ -164,7 +186,8 @@ export function FeedbackForm({
     "idle",
   );
 
-  const status = sentVisit !== visit || isPending ? "idle" : outcome;
+  const busy = sending || isPending;
+  const status = sentVisit !== visit || busy ? "idle" : outcome;
 
   const form = (
     <form
@@ -191,7 +214,7 @@ export function FeedbackForm({
             name="message"
             onChange={(event) => setDraft(event.target.value)}
             placeholder={placeholder}
-            readOnly={isPending && layout === "dialog"}
+            readOnly={busy && layout === "dialog"}
             required
             value={draft}
           />
@@ -231,7 +254,7 @@ export function FeedbackForm({
     </form>
   );
 
-  const send = <SendButton busy={isPending} disabled={sendDisabled} form={formId} />;
+  const send = <SendButton busy={busy} disabled={sendDisabled} form={formId} />;
 
   if (layout === "dialog") {
     return (
