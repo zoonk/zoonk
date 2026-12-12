@@ -304,7 +304,6 @@ class RecordNoteScreenshots {
                         model,
                         previewSpeech(),
                         rememberAppNavigator(),
-                        buddy = null,
                     )
                 }
             }
