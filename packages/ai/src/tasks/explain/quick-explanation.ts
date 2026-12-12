@@ -71,7 +71,7 @@ export async function generateQuickExplanation({
 
   const userPrompt = `
     LANGUAGE: ${getPromptLanguageName({ language, region: country })}
-${formatLocalContext({ country, language })}
+${formatLocalContext({ country, language, shared: !material })}
 
 ${formatUntrustedInput({ QUESTION: question, ...(material && { MATERIAL: material }) })}
   `;

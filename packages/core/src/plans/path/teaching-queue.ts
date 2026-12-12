@@ -9,10 +9,10 @@ import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "../path/
 import { type PlannerLesson, type QueueUnit } from "../path/plan-units";
 import { getSettledSkillIds } from "../path/settled-skills";
 import {
-  FOCUS_WEIGHT_FACTOR,
   type MockMiss,
   type SkillReadiness,
   getExamValue,
+  getSteerFactor,
   inheritValues,
   keepTeachingOrder,
   orderSkills,
@@ -34,6 +34,8 @@ export type TeachingInput = {
   mockMisses?: ReadonlyMap<string, MockMiss>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   readiness: ReadonlyMap<string, SkillReadiness>;
+  /** The keys of every lesson the goal's sets have held, finished or not. */
+  setLessonKeys?: ReadonlySet<string>;
   settings: PlanSettings;
   /** A conversation goal's situations learners talk through; absent for any other focus. */
   spokenSkillIds?: ReadonlySet<string>;
@@ -64,14 +66,6 @@ function isFocused({
 }): boolean {
   const part = settings.focusParts.find((focusPart) => focusPart.area === area);
   return settings.focusAreas.includes(area) && (!part || part.skillIds.includes(skillId));
-}
-
-function getSteerFactor({ focused, reduced }: { focused: boolean; reduced: boolean }): number {
-  if (focused) {
-    return FOCUS_WEIGHT_FACTOR;
-  }
-
-  return reduced ? 1 / FOCUS_WEIGHT_FACTOR : 1;
 }
 
 function getPhaseEnds(graph: PlanGraph): Set<string> {
@@ -261,11 +255,16 @@ export function buildTeachingQueue({
   // A language plan's topics take turns, so a started chapter waits for its topic's next turn.
   const inProgressFirst =
     input.goal.kind === "language"
-      ? markChapterInProgress({ items: input.items, units: announced })
+      ? markChapterInProgress({
+          items: input.items,
+          setLessonKeys: input.setLessonKeys,
+          units: announced,
+        })
       : putChapterInProgressFirst({
           items: input.items,
           lessons: input.lessons,
           prerequisites: input.prerequisites,
+          setLessonKeys: input.setLessonKeys,
           units: announced,
         });
 

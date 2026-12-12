@@ -1,45 +1,87 @@
 import SwiftUI
 
-/// Main's `RevealPathParts`: everything the plan holds, in the groups the Plan shows it in: an
-/// exam's subjects, or the path's phases. Each group opens to the names it holds, and nothing here
-/// leaves the screen or looks like it would. `titled` beside the column, where no sheet names it.
-struct RevealStructure: View {
-  let context: PlanContext
-  let syllabus: Resource<GoalSyllabus>
-  /// What's open, kept above the panes so a rotation or a fold keeps it.
-  @Binding var open: Set<String>
-  var titled = false
-
-  var body: some View {
-    switch syllabus.state {
-    case .loaded(let syllabus) where syllabus.hasSubjectPages:
-      RevealSubjects(goal: context.goal, syllabus: syllabus, open: $open)
-    case .loaded, .empty, .failed:
-      RevealPath(context: context, open: $open, titled: titled)
+extension Resource where Value == GoalSyllabus {
+  /// Nil while loading. Other goals and exams without subjects reveal the path by chapter.
+  var revealSubjects: [SyllabusSubject]? {
+    switch state {
     case .idle, .loading:
-      EmptyView()
+      return nil
+    case .loaded(let syllabus) where syllabus.goal.kind == "exam" && syllabus.hasSubjectPages:
+      return syllabus.subjects.filter {
+        $0.notPlannedReason == nil || $0.notPlannedReason == "missing"
+      }
+    case .loaded, .empty, .failed:
+      return []
     }
   }
 }
 
-private struct RevealPath: View {
+extension PlanPhase {
+  var revealChapters: [String] {
+    chapters.map(\.title).filter { !$0.isEmpty }
+  }
+}
+
+struct RevealStructure: View {
   let context: PlanContext
-  @Binding var open: Set<String>
-  let titled: Bool
+  let syllabus: Resource<GoalSyllabus>
+  @Binding var open: Set<String>?
+  var titled = false
+
+  private struct Part: Identifiable {
+    let id: String
+    let name: String
+    let names: [String]
+    var topics = false
+
+    var line: Text? {
+      guard !names.isEmpty else { return nil }
+      if topics {
+        return Text(
+          "\(names.count) topics", tableName: "Plan",
+          comment: "How many topics a subject has")
+      }
+      return Text(
+        "\(names.count) chapters", tableName: "Plan",
+        comment: "How many chapters a subject has")
+    }
+  }
+
+  private var parts: [Part] {
+    guard let subjects = syllabus.revealSubjects else { return [] }
+    if !subjects.isEmpty {
+      return subjects.map { subject in
+        let topics = !subject.topics.isEmpty
+        return Part(
+          id: "subject:\(subject.key)", name: subject.shortName,
+          names: topics ? subject.topics.map(\.name) : subject.chapters.map(\.title),
+          topics: topics)
+      }
+    }
+    return context.plan.walkedPhases.compactMap { phase in
+      let names = phase.revealChapters
+      guard !names.isEmpty else { return nil }
+      return Part(id: "phase:\(phase.index)", name: phase.label, names: names)
+    }
+  }
 
   var body: some View {
-    let phases = context.plan.phases
-    let rail = PathRail(phases: phases)
-
-    if !phases.isEmpty {
+    let rows = parts
+    if let first = rows.first {
+      let expanded = Binding(get: { open ?? [first.id] }, set: { open = $0 })
       PageSection {
-        ForEach(Array(phases.enumerated()), id: \.element.id) { position, phase in
-          RevealPhaseRow(
-            context: context, phase: phase, rail: rail.state(phase),
-            edge: PathRail.edge(position: position, total: phases.count),
-            isExpanded: $open.contains("phase:\(phase.index)"))
+        ForEach(rows) { part in
+          let label = ListRow(Text(part.name), description: part.line)
+          if part.names.isEmpty {
+            label
+          } else {
+            DisclosureGroup(isExpanded: expanded.contains(part.id)) {
+              FoldedNames(names: part.names)
+            } label: {
+              label
+            }
+          }
         }
-        .railPath()
       } header: {
         if titled {
           SectionTitle(
@@ -49,135 +91,4 @@ private struct RevealPath: View {
       }
     }
   }
-}
-
-/// Main's reveal `PhaseRow`: its node on the path's rail, how many chapters it holds, and a fold
-/// that names them.
-private struct RevealPhaseRow: View {
-  let context: PlanContext
-  let phase: PlanPhase
-  let rail: RailState
-  let edge: RailEdge?
-  @Binding var isExpanded: Bool
-
-  var body: some View {
-    let names = phase.chapters.filter { !$0.isWritingAhead }.map(\.shownTitle)
-    // Open, its names sit on the rail through its node, the line walked down to the next one.
-    let label = PlanPhaseLabel(
-      context: context, phase: phase,
-      description: names.isEmpty ? nil : chaptersLine(names.count),
-      rail: (isExpanded && rail == .place ? .walked : rail, edge))
-
-    if names.isEmpty {
-      label
-    } else {
-      DisclosureGroup(isExpanded: $isExpanded) {
-        FoldedNames(names: names)
-          .railNode(edge == .end ? nil : rail.under, hasNode: false)
-      } label: {
-        label
-      }
-      .disclosureGroupStyle(.foldOnRail)
-    }
-  }
-}
-
-private struct RevealSubjects: View {
-  let goal: LearnerGoal
-  let syllabus: GoalSyllabus
-  @Binding var open: Set<String>
-
-  var body: some View {
-    let groups = syllabus.subjectGroups
-
-    ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
-      PageSection {
-        ForEach(group.subjects) { subject in
-          RevealSubjectRow(goal: goal, subject: subject, open: $open)
-        }
-      } header: {
-        VStack(alignment: .leading, spacing: 12) {
-          if index == 0 {
-            SectionTitle(
-              syllabus.goal.kind == "exam"
-                ? Text("Subjects", tableName: "Plan", comment: "Section of an exam's subjects")
-                : Text("Modules", tableName: "Plan", comment: "Section of a plan's modules"))
-          }
-
-          if group.extra {
-            SectionLabel(Text(syllabus.extraLabel))
-          } else if let name = group.name {
-            SectionLabel(Text(name))
-          }
-        }
-      }
-    }
-  }
-}
-
-/// Opens in place to the names it holds: its topics, else its chapters.
-private struct RevealSubjectRow: View {
-  let goal: LearnerGoal
-  let subject: SyllabusSubject
-  @Binding var open: Set<String>
-
-  /// Main shows the exam's question count from a 32rem column: a phone's has no room for it.
-  @Environment(\.horizontalSizeClass) private var sizeClass
-
-  var body: some View {
-    let names = subject.topics.isEmpty ? subject.chapters.map(\.title) : subject.topics.map(\.name)
-
-    if names.isEmpty {
-      label
-    } else {
-      DisclosureGroup(isExpanded: $open.contains("subject:\(subject.key)")) {
-        FoldedNames(names: names)
-      } label: {
-        label
-      }
-    }
-  }
-
-  /// Lessons still being written aren't the learner's business on a plan made a minute ago, so
-  /// only the learner's own choices say why a subject isn't planned.
-  private var notPlanned: Bool {
-    subject.notPlannedReason != nil && subject.notPlannedReason != "missing"
-  }
-
-  private var label: some View {
-    ListRow(
-      Text(subject.shortName)
-        .foregroundStyle(notPlanned ? .mutedForeground : Color(.foreground)),
-      description: line
-    ) {
-    } trailing: {
-      if sizeClass == .regular, let questions = subject.questions, questions > 0 {
-        Text(
-          "\(questions) questions", tableName: "Plan",
-          comment: "[assessment-count] The number of questions in an exam or a mock exam.")
-      }
-    }
-    .accessibilityElement(children: .combine)
-  }
-
-  /// Why it isn't in the plan, else how much it holds.
-  private var line: Text? {
-    if notPlanned {
-      return planOutsideReason(subject.notPlannedReason, module: goal.kind != .exam)
-    }
-
-    if !subject.topics.isEmpty {
-      return Text(
-        "\(subject.topics.count) topics", tableName: "Plan",
-        comment: "How many topics a subject has")
-    }
-
-    return subject.chapters.isEmpty ? nil : chaptersLine(subject.chapters.count)
-  }
-}
-
-private func chaptersLine(_ count: Int) -> Text {
-  Text(
-    "\(count) chapters", tableName: "Plan",
-    comment: "How many chapters a subject has")
 }
