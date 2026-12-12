@@ -1,7 +1,7 @@
 import "server-only";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
-import { type LibraryQuestionLesson } from "./question-access";
+import { type QuestionLessonContext } from "./question-access";
 
 /**
  * Room for a few passages, so the tutor stays fast and its answer short: two guidelines' best pages,
@@ -11,7 +11,7 @@ const TUTOR_SOURCE_CHARACTERS = 10_000;
 
 /** The passages the lesson was written from, so the tutor states a rule as written, not as it remembers. */
 export async function loadTutorSources(
-  lesson: LibraryQuestionLesson,
+  lesson: QuestionLessonContext,
 ): Promise<Pick<LessonScopeContext, "sources">> {
   const { sources } = await loadLessonDocuments({
     chapterId: lesson.homeChapterId,
