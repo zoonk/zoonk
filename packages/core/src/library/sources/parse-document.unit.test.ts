@@ -14,12 +14,15 @@ function readFixture(name: string) {
   return readFile(new URL(`_test-fixtures/${name}`, import.meta.url));
 }
 
-async function zipFixtures(names: string[]): Promise<Uint8Array> {
+async function zipFixtures(
+  names: string[],
+  { stored = false }: { stored?: boolean } = {},
+): Promise<Uint8Array> {
   const files = await Promise.all(
     names.map(async (name) => [name, new Uint8Array(await readFixture(name))] as const),
   );
 
-  return zipSync(Object.fromEntries(files));
+  return zipSync(Object.fromEntries(files), stored ? { level: 0 } : {});
 }
 
 function findOffsets({ bytes, pattern }: { bytes: Uint8Array; pattern: Uint8Array }): number[] {
@@ -30,7 +33,11 @@ function findOffsets({ bytes, pattern }: { bytes: Uint8Array; pattern: Uint8Arra
 
 const CENTRAL_HEADER = new TextEncoder().encode("PK\u0001\u0002");
 
-/** Overwrites the uncompressed size each member declares, as a forged archive would. */
+/**
+ * Overwrites the uncompressed size each member declares, as a forged archive would. fflate refuses
+ * the whole archive when a deflated member declares more than deflate can produce, so forge stored
+ * members, whose declared size nothing checks.
+ */
 function declareSizes({ sizes, zip }: { sizes: number[]; zip: Uint8Array }): Uint8Array {
   const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
 
@@ -276,7 +283,9 @@ describe("parseDocument with a ZIP archive", () => {
         MAX_SOURCE_UPLOAD_BYTES * 0.75,
         MAX_SOURCE_UPLOAD_BYTES * 0.75,
       ],
-      zip: await zipFixtures(["notice.pdf", "two-pages.pdf", "typed-with-blank.pdf"]),
+      zip: await zipFixtures(["notice.pdf", "two-pages.pdf", "typed-with-blank.pdf"], {
+        stored: true,
+      }),
     });
 
     const parsed = await parseDocument({ bytes: zip, contentType: "application/zip" });
