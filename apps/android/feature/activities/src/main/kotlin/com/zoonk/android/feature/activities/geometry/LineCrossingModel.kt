@@ -119,8 +119,19 @@ internal object LineCrossingModel {
         plot: Vec = Vec(192.0, 192.0),
     ): ChartSlides {
         val domain = domain(amount, axis, lines, real)
-        val crossing = crossing(lines[0], lines[1])
-        return ChartSlides(domain, lines.map { slide(amount, axis, it, domain, crossing, plot) })
+        val origin = crossing(lines[0], lines[1])
+        val answer = crossing(moved(lines[0], real[0], axis), moved(lines[1], real[1], axis))
+        val candidates =
+            lines.mapIndexed { index, line ->
+                val other = lines[1 - index]
+                val options = slidesForLine(amount, axis, line, domain, origin, plot)
+                val crossings = options.first().offsets.map { crossing(moved(line, it, axis), other) }
+                options.map { Option(it, real[index], crossings) }
+            }
+        val size = Vec(domain.max.x - domain.min.x, domain.max.y - domain.min.y)
+        val pairs = candidates[0].flatMap { first -> candidates[1].map { second -> first to second } }
+        val best = pairs.minBy { (first, second) -> pairCost(first, second, size, answer) }
+        return ChartSlides(domain, listOf(best.first.slide, best.second.slide))
     }
 
     /** Main's `restoredOffset`: a saved answer keeps only its direction, so its line goes as far as the real move, or the furthest allowed stop that way. */
@@ -139,20 +150,67 @@ internal object LineCrossingModel {
         return Vec(start, line.yAt(start)) to Vec(end, line.yAt(end))
     }
 
-    /**
-     * One line of main's `chartSlides`: twice the real shift each way, as far as the line still passes through the
-     * chart inset by a handle's margin. At each shift the handle rides its moved line, at the point nearest its resting
-     * spot inside that inset. It rests 82% along the line, or at the nearest point to that clear of the resting
-     * [crossing], kept inside the inset.
-     */
-    private fun slide(
+    private class Option(
+        val slide: LineSlide,
+        real: Double,
+        val crossings: List<Vec>,
+    ) {
+        val rest = slide.at(0.0)
+        val answer = slide.at(real)
+        val stops = slide.offsets.partition { it in min(0.0, real)..max(0.0, real) }
+        val onWay = stops.first.map(slide.at)
+        val otherStops = stops.second.map(slide.at)
+    }
+
+    private data class Cost(
+        val overlap: Double,
+        val onWay: Int,
+        val other: Int,
+        val crossings: Int,
+    ) : Comparable<Cost> {
+        override fun compareTo(other: Cost) = compareValuesBy(this, other, Cost::overlap, Cost::onWay, Cost::other, Cost::crossings)
+    }
+
+    /** Main's pairCost prioritizes the resting and answer screens, then the path to the answer. */
+    private fun pairCost(
+        a: Option,
+        b: Option,
+        size: Vec,
+        answer: Vec,
+    ): Cost {
+        fun distance(
+            first: Vec,
+            second: Vec,
+        ) = hypot((first.x - second.x) / size.x, (first.y - second.y) / size.y)
+
+        fun overlap(
+            first: Vec,
+            second: Vec,
+            gap: Double,
+        ) = max(0.0, gap - distance(first, second))
+
+        fun near(
+            stops: List<Vec>,
+            point: Vec,
+            gap: Double,
+        ) = stops.count { distance(it, point) < gap }
+        return Cost(
+            overlap(a.rest, b.rest, HANDLES_APART) + overlap(a.answer, b.answer, HANDLES_APART) + overlap(a.answer, answer, CROSSING_GAP) +
+                overlap(b.answer, answer, CROSSING_GAP),
+            near(a.onWay, b.rest, HANDLES_APART) + near(b.onWay, a.rest, HANDLES_APART),
+            near(a.otherStops, b.rest, HANDLES_APART) + near(b.otherStops, a.rest, HANDLES_APART),
+            near(a.crossings, b.rest, CROSSING_GAP) + near(b.crossings, a.rest, CROSSING_GAP),
+        )
+    }
+
+    private fun slidesForLine(
         amount: Double,
         axis: PlaceOrientation,
         line: Line,
         domain: ChartDomain,
         crossing: Vec,
         plot: Vec,
-    ): LineSlide {
+    ): List<LineSlide> {
         val size = Vec(domain.max.x - domain.min.x, domain.max.y - domain.min.y)
         val radius = kotlin.math.ceil(HANDLE_RADIUS + HANDLE_STROKE / 2)
         val low = Vec(domain.min.x + size.x * radius / plot.x, domain.min.y + size.y * radius / plot.y)
@@ -167,12 +225,13 @@ internal object LineCrossingModel {
         val (from, to) = spanInside(line, low, high) ?: visible
         val along = { share: Double -> clamp(visible.first + (visible.second - visible.first) * share, from, to) }
         val isClear = { x: Double -> hypot((x - crossing.x) / size.x, (line.yAt(x) - crossing.y) / size.y) >= CROSSING_GAP }
-        val homeX = along(HANDLE_SHARES.firstOrNull { isClear(along(it)) } ?: HANDLE_SHARE)
-        return LineSlide(offsets, SnapRange(offsets.min(), offsets.max(), full.step)) { offset ->
-            val shifted = moved(line, offset, axis)
-            val preferred = if (axis == PlaceOrientation.Horizontal) homeX + offset else homeX
-            val x = spanInside(shifted, low, high)?.let { (start, end) -> clamp(preferred, start, end) } ?: preferred
-            Vec(clamp(x, low.x, high.x), clamp(shifted.yAt(x), low.y, high.y))
+        return HANDLE_SHARES.map(along).filter(isClear).ifEmpty { listOf(along(HANDLE_SHARE)) }.distinct().map { homeX ->
+            LineSlide(offsets, SnapRange(offsets.min(), offsets.max(), full.step)) { offset ->
+                val shifted = moved(line, offset, axis)
+                val preferred = if (axis == PlaceOrientation.Horizontal) homeX + offset else homeX
+                val x = spanInside(shifted, low, high)?.let { (start, end) -> clamp(preferred, start, end) } ?: preferred
+                Vec(clamp(x, low.x, high.x), clamp(shifted.yAt(x), low.y, high.y))
+            }
         }
     }
 
@@ -203,7 +262,8 @@ internal object LineCrossingModel {
 
     private const val HEADROOM = 1.25
     private const val HANDLE_SHARE = 0.82
-    private const val HANDLE_SHARE_STEPS = 100
+    private const val HANDLE_SHARE_STEPS = 20
+    private const val HANDLES_APART = 0.2
 
     const val HANDLE_RADIUS = 14
     const val HANDLE_STROKE = 2.5

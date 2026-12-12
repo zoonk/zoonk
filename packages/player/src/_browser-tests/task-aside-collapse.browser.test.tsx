@@ -39,16 +39,16 @@ describe("collapsing a task's sidebar", () => {
     await expect.element(aside()).toBeVisible();
     await expect.element(aside().getByText("From the lesson")).toBeVisible();
     await expect.poll(showsRecapRow).toBe(false);
-    expect(page.getByRole("button", { name: "Ask Pip" }).query()).toBeNull();
+    expect(page.getByRole("button", { exact: true, name: "Ask" }).query()).toBeNull();
 
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
 
     await expect.poll(() => aside().query()).toBeNull();
     await expect.poll(showsRecapRow).toBe(true);
-    await expect.element(page.getByRole("button", { name: "Ask Pip" })).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Ask" })).toBeVisible();
     expect(localStorage.getItem(SIDEBAR_STATE.end.key)).toBe("true");
 
-    await page.getByRole("button", { name: "Ask Pip" }).click();
+    await page.getByRole("button", { exact: true, name: "Ask" }).click();
 
     await expect.element(page.getByRole("dialog")).toBeVisible();
 

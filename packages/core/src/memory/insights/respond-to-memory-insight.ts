@@ -32,7 +32,7 @@ export async function respondToMemoryInsight({
   const userId = session.user.id;
 
   const insight = await prisma.memoryInsight.findFirst({
-    where: { id: insightId, kind: "tip", message: { not: null }, userId },
+    where: { id: insightId, message: { not: null }, userId },
   });
 
   if (!insight) {

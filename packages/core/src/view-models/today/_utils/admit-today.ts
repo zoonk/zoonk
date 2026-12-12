@@ -1,6 +1,6 @@
 import { hasStudyGoal } from "../../../goals/_utils/study-goal";
 import { type OwnedGoal } from "../../../learner/_utils/owned-goal";
-import { readActiveGoal, readLearningProfile } from "../../../learner/facts/learning-profile";
+import { readCurrentGoal } from "../../../learner/facts/learning-profile";
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../../learner/get-owned-goal";
 import { getSession } from "../../../users/get-session";
@@ -10,17 +10,6 @@ import { isGoalPathSetupLeft, isPlanRevealOwed } from "../../onboarding/onboardi
 async function isPlanBuilt({ goalId, userId }: { goalId: string; userId: string }) {
   const plan = await readSavedPlan(userId, goalId);
   return (plan?.items.length ?? 0) > 0;
-}
-
-async function findTodayGoalId(userId: string): Promise<string | null> {
-  const active = await readActiveGoal(userId);
-
-  if (active) {
-    return active.id;
-  }
-
-  const profile = await readLearningProfile(userId);
-  return profile?.activeGoalId ?? null;
 }
 
 export type TodayAdmission =
@@ -53,7 +42,13 @@ export async function admitToday(
   }
 
   const userId = session.user.id;
-  const goalId = requestedGoalId ?? (await findTodayGoalId(userId));
+  const current = requestedGoalId === undefined ? await readCurrentGoal(userId) : null;
+
+  if (current?.status === "notFound") {
+    return current;
+  }
+
+  const goalId = requestedGoalId ?? current?.goal?.id;
 
   if (!goalId) {
     return { status: "noGoal", userId };

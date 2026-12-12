@@ -5,20 +5,22 @@ import { useEffect, useEffectEvent, useRef, useState, useTransition } from "reac
 import { type TestPressed } from "./test-offer";
 
 /**
- * A visit to a test screen: the read that opens it and the saves made from it. A screen drawn
- * before this visit's read, such as a question the learner left and came back to or a copy the
- * browser kept, can't be answered until the read says where the test is. A button pressed on it
- * meanwhile waits for the read, and goes through only when the read keeps that screen. A read
- * lands only on the screen it was sent from: once the screen is hidden or the learner pressed
- * something, it no longer says where they are.
+ * The page's read opens the first visit. A question React kept hidden may have moved on elsewhere:
+ * read it again before accepting an answer, and keep a press only if it still fits that screen.
  */
 export function useTestVisit<Read>({
   keeps,
+  markOpened,
+  onFirstOpen,
   onRead,
   read,
+  ready,
 }: {
   /** Whether the screen on show is the one this read would open. */
   keeps: (data: Read) => boolean;
+  markOpened: () => void;
+  onFirstOpen?: () => Promise<void>;
+  ready: boolean;
   /** Gets null when the read failed. */
   onRead: (data: Read | null) => Promise<void>;
   read: () => Promise<Read>;
@@ -26,7 +28,8 @@ export function useTestVisit<Read>({
   const [failed, setFailed] = useState(false);
   const [pressed, setPressed] = useState<TestPressed>(null);
   const [isPending, startTransition] = useTransition();
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(ready || Boolean(onFirstOpen));
+  const firstVisit = useRef(true);
   const screen = useRef(0);
   const waitingPress = useRef<(() => void) | null>(null);
 
@@ -58,7 +61,19 @@ export function useTestVisit<Read>({
     setOpened(true);
   };
 
-  const readOnOpen = useEffectEvent(readNow);
+  const readOnOpen = useEffectEvent(() => {
+    markOpened();
+
+    if (!firstVisit.current) {
+      return readNow();
+    }
+
+    firstVisit.current = false;
+
+    if (!ready) {
+      return onFirstOpen ? onFirstOpen() : readNow();
+    }
+  });
 
   useEffect(() => {
     void readOnOpen();

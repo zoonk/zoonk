@@ -21,10 +21,6 @@ type ReviewSentence = PronunciationReviewsView["sentences"][number];
 
 type Pace = "normal" | "slow";
 
-/**
- * One sentence's sound for its screen: the buttons under the sentence and the bar's replay are the
- * same clip, so each shows what the other started and one failure is said once.
- */
 export function useSentenceListen({
   language,
   recording,
@@ -122,36 +118,6 @@ function SentenceListenButtons({ language, listen }: { language: string; listen:
         <SpeechFailedNote language={language} limit={failed.limit} onRetry={listen.retry} />
       )}
     </div>
-  );
-}
-
-/** The sentence again from the bar, beside Record, where the thumb already is. */
-export function SentenceReplayButton({ listen }: { listen: SentenceListen }) {
-  const t = useExtracted();
-  const { pace, state } = listen;
-  const isOn = pace === "normal" && state.status !== "idle";
-
-  if (!listen.isAvailable) {
-    return null;
-  }
-
-  return (
-    <Button
-      aria-busy={isOn && state.status === "loading"}
-      aria-label={t("Hear the sentence again")}
-      className="size-11 shrink-0"
-      disabled={listen.disabled}
-      onClick={() => listen.press("normal")}
-      size="icon"
-      type="button"
-      variant="outline"
-    >
-      {isOn ? (
-        <SpeechStatusIcon idle={<Volume2Icon aria-hidden="true" />} state={state} />
-      ) : (
-        <Volume2Icon aria-hidden="true" />
-      )}
-    </Button>
   );
 }
 

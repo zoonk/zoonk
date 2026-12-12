@@ -79,8 +79,7 @@ function useAxisDate() {
 function AxisDate({ day, year }: { day: string; year: string | null }) {
   return (
     <>
-      <span>{day}</span>
-      {year && <span>{year}</span>}
+      <span>{day}</span> {year && <span>{year}</span>}
     </>
   );
 }
@@ -116,7 +115,8 @@ function TakenColumn({
   const { dayOf } = useMomentDays();
   const share = getMockShare(mock);
   const percent = `${Math.round(share * PERCENT)}%`;
-  const date = formatDay(mock.finishedAt);
+  const axis = labeled && dated ? axisDate(dayOf(mock.finishedAt)) : null;
+  const date = axis ? [axis.day, axis.year].filter(Boolean).join(" ") : formatDay(mock.finishedAt);
   const subject = getMockSubject(mock);
   const name = t("Mock exam {number}", { number: String(mock.number) });
   const label = [name, subject, percent, date].filter(Boolean).join(", ");
@@ -133,7 +133,7 @@ function TakenColumn({
         />
       </span>
       <ColumnLabel className={cn(AXIS_LABEL_CLASS, crowded && CROWDED_DATE_CLASS)}>
-        {labeled && dated && <AxisDate {...axisDate(dayOf(mock.finishedAt))} />}
+        {axis && <AxisDate {...axis} />}
       </ColumnLabel>
     </>
   );
@@ -158,11 +158,14 @@ function RunningColumn({ crowded, running }: { crowded: boolean; running: ExamRu
   const title = useMockTitle();
   const { hrefs } = useExamScreen();
 
-  const label = t("Continue {mock}: {answered, number} of {questions, number} answered", {
+  const resume = t("Continue");
+
+  const progress = t("{answered, number} of {total, number} answered", {
     answered: running.answered,
-    mock: title(running),
-    questions: running.questions,
+    total: running.questions,
   });
+
+  const label = [resume, title(running), progress].join(", ");
 
   return (
     <li aria-current="step" className={COLUMN_CLASS} data-slot="mock-column">
@@ -177,7 +180,7 @@ function RunningColumn({ crowded, running }: { crowded: boolean; running: ExamRu
         <ColumnLabel
           className={cn("text-foreground font-sans font-medium", crowded && CROWDED_PERCENT_CLASS)}
         >
-          {t("Continue")}
+          {resume}
         </ColumnLabel>
       </LearnLink>
     </li>

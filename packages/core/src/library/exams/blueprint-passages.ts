@@ -2,7 +2,7 @@ import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-
 import { type Citation } from "./blueprint-contract";
 import { findNamesInDocument, isPassageInDocument, normalizeText } from "./passage-check";
 
-export type ExtractionDocument = { sourceId: string; text: string | null };
+export type ExtractionDocument = { official?: boolean; sourceId: string; text: string | null };
 
 export type Passage = { document: number; passage: string };
 
@@ -154,6 +154,7 @@ function listScoringPassages(
   }
 
   return [
+    ...(scoring.scale?.table?.passages ?? []),
     ...scoring.marking.flatMap((row) => row.passages),
     ...scoring.parts.flatMap((part) => part.passages),
     ...(scoring.totalMinimum?.passages ?? []),

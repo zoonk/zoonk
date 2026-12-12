@@ -11,6 +11,7 @@ import { ClaimedDeckProvider, usePreloadedDeck } from "../wait/wait-deck";
 import { getExamTarget, readKnownSubjects } from "./_utils/onboarding-view-reads";
 import { getGoalSubject } from "./goal-subject";
 import {
+  type InitialTest,
   type OnboardingActions,
   type OnboardingAnswer,
   type OnboardingRoutes,
@@ -154,6 +155,7 @@ export function OnboardingStepScreen(props: Parameters<typeof StepScreen>[0]) {
 
 function StepScreen({
   actions,
+  initialTest,
   onAnswer,
   onPlacementDone,
   openStop,
@@ -167,6 +169,7 @@ function StepScreen({
   view,
 }: {
   actions: OnboardingActions;
+  initialTest: InitialTest | null;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   onPlacementDone: (attemptId?: string) => Promise<boolean>;
   openStop: OpenStop;
@@ -224,6 +227,7 @@ function StepScreen({
       return (
         <PlacementStepScreen
           actions={actions}
+          initialTest={initialTest}
           onDone={onPlacementDone}
           run={run}
           subject={subject}

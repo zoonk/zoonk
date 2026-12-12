@@ -198,7 +198,38 @@ function sectionFacts({
   });
 }
 
-export function mockFacts({ documents, extraction, found }: FactSource): FactEntry[] {
+function tableFacts({ documents, exam, extraction }: FactSource): FactEntry[] {
+  const table = extraction.mock?.scoring.scale?.table;
+
+  if (
+    !table ||
+    !exam ||
+    table.year !== extraction.edition.year ||
+    table.rawMax !== table.scores.length - 1 ||
+    !table.passages.every(({ document }) => {
+      const source = documents[document - 1];
+      return source?.official && source.text;
+    })
+  ) {
+    return [];
+  }
+
+  const scores = table.scores.map((score, raw) => `${raw} → ${score}`).join(", ");
+
+  return toFacts({
+    claims: [
+      {
+        id: "mock.scoring.scale.table",
+        statement: `The ${table.year} paper for "${exam}" converts total raw points out of ${table.rawMax} to reported scores as follows: ${scores}`,
+      },
+    ],
+    documents,
+    passages: table.passages,
+  });
+}
+
+export function mockFacts(source: FactSource): FactEntry[] {
+  const { documents, extraction, found } = source;
   const { mock } = extraction;
 
   if (!mock) {
@@ -266,6 +297,7 @@ export function mockFacts({ documents, extraction, found }: FactSource): FactEnt
 
   return [
     ...scoring,
+    ...tableFacts(source),
     ...total,
     ...conditions,
     ...pointsFacts({ documents, found, scoring: mock.scoring }),

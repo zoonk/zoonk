@@ -77,6 +77,19 @@ function readWrittenLibrary({ url }: { url: URL }): Promise<string> {
 }
 
 /**
+ * Restored and seeded rows carry no planner statistics, and autovacuum leaves a small table without
+ * them until 50 more of its rows change, so a new database would plan and measure 2 to 3 times slower
+ * than one in use.
+ */
+function analyzeDatabase({ url }: { url: URL }): Promise<string> {
+  return run({
+    args: ["-X", "-w", "-v", "ON_ERROR_STOP=1", "-d", databaseName({ url }), "-c", "ANALYZE"],
+    command: "psql",
+    env: postgresEnvironment(url),
+  });
+}
+
+/**
  * A migration can retire stored lessons, the seed's hand-written ones too, so a development
  * database that keeps its rows gets the seed's Library again once the checkout's migrations or seed
  * change.
@@ -100,6 +113,7 @@ async function updateLibrary({ url, worktree }: { url: URL; worktree: string }):
   });
 
   await query({ source: url, sql: `${database} SET ${LIBRARY_SETTING} = ${sqlLiteral(source)}` });
+  await analyzeDatabase({ url });
 }
 
 /**
@@ -331,6 +345,19 @@ export async function seedDatabase({
   } else if (database.seed) {
     await prisma({ args: ["db", "seed"], env, worktree });
   } else {
+    // A copy starts without the Library hash, so this rewrites and analyzes it.
     await updateLibrary({ url: database.url, worktree });
+    return;
+  }
+
+  await analyzeDatabase(database);
+}
+
+/** `pnpm pr:prove --measure` compares two databases, so each gets statistics before it's measured, however old it is. */
+export async function analyzeDevelopmentDatabase(checkout: string): Promise<void> {
+  const url = localSource(checkout);
+
+  if (url && (await hasDatabase(url))) {
+    await analyzeDatabase({ url });
   }
 }

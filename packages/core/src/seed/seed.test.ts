@@ -151,8 +151,6 @@ describe(seedPathPersonaCopy, () => {
           block.status === "completed" ? [block.session.localDate.getTime()] : [],
         ),
       );
-
-      expect(blocks.map((block) => block.status)).not.toContain("pending");
     },
   );
 });

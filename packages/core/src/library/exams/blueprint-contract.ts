@@ -170,6 +170,12 @@ export type MarkingRow = z.infer<typeof markingRowSchema>;
 export type ScoredPart = z.infer<typeof scoredPartSchema>;
 export type FinalShare = z.infer<typeof finalShareSchema>;
 
+const scoreTableSchema = z.object({
+  citations: z.array(citationSchema).min(1),
+  scores: z.array(z.number()).min(2),
+  year: z.number().int(),
+});
+
 const mockConditionsSchema = z.object({
   adaptive: z.boolean(),
   citations: z.array(citationSchema),
@@ -206,6 +212,7 @@ const mockConditionsSchema = z.object({
         name: z.string().nullable(),
         passScore: z.number().nullable(),
         step: z.number().positive().nullable(),
+        table: scoreTableSchema.optional(),
       })
       .nullable()
       .optional(),

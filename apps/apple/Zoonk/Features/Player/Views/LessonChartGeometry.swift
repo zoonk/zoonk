@@ -13,7 +13,11 @@ struct LessonChartScale {
     let wholeNumbers = values.allSatisfy { $0 == $0.rounded() }
 
     self.domain = domain
-    self.ticks = ChartsAxis.ticks(domain).filter { !wholeNumbers || $0 == $0.rounded() }
+    let round = ChartsAxis.ticks(domain).filter { !wholeNumbers || $0 == $0.rounded() }
+    let start = domain.lowerBound
+    let gap = (domain.upperBound - start) * 0.1
+    ticks =
+      chart.axisStart == nil ? round : [start] + round.filter { $0 > start && $0 - start >= gap }
   }
 
   /// Where bars start: zero, or the axis's start when the axis is cut above zero.
@@ -118,7 +122,7 @@ enum LessonVisualValue {
   }
 }
 
-/// Main's `formatTicks`: as many decimals as the step between ticks needs, and large numbers
+/// Main's `formatTicks`: enough decimals for every tick, including a cropped start, and large numbers
 /// shortened ("12.5K") only where every shortened tick stays exact, so no two ticks print the same.
 /// The x axis groups digits only in large numbers, so years don't read as "2,024".
 enum LessonPlotTicks {
@@ -133,10 +137,8 @@ enum LessonPlotTicks {
   static func format(
     _ ticks: [Double], xAxis: Bool = false, unit: String? = nil, locale: Locale
   ) -> [String] {
-    let first = ticks.first ?? 0
     let large = isLarge(ticks)
-    let digits =
-      ticks.count > 1 ? decimals(ticks[1] - first) : ActivityNumberFormat.fractionDigits(first)
+    let digits = ticks.map(decimals).max() ?? 0
 
     if large {
       let short = ticks.map {
@@ -199,59 +201,21 @@ enum LessonChartBars {
     _ values: [String], band: Double, series: Int, width: (String) -> Double
   ) -> Bool {
     let bar = band * groupShare / Double(max(series, 1))
-    return bar >= minValueWidth && values.allSatisfy { width($0) <= bar }
+    return bar >= minValueWidth && values.allSatisfy { width($0) + 6 <= bar }
   }
 }
 
 /// A line's points print their values over them only for a single line whose points stand far
 /// enough apart that every value fits between its neighbors, as main's.
 enum LessonChartPoints {
-  static let minValueBand = 45.0
-
   static func valuesFit(
     _ values: [String], band: Double, series: Int, width: (String) -> Double
   ) -> Bool {
-    series == 1 && band >= minValueBand && values.allSatisfy { width($0) <= band }
+    series == 1 && values.allSatisfy { width($0) + 6 <= band }
   }
 }
 
-/// Whether a bar chart's category names fit under its bars: each wraps at spaces and after hyphens
-/// within its bar's width in at most two lines, with no word wider than that. When one doesn't,
-/// the chart lays its bars sideways with every name in full above its bars.
 enum LessonChartNames {
-  static let maxLines = 2
-
-  static func fitUnderBars(_ names: [String], band: Double, width: (String) -> Double) -> Bool {
-    names.allSatisfy { name in
-      lineCount(name, room: band, width: width).map { $0 <= maxLines } ?? false
-    }
-  }
-
-  /// The lines `name` takes wrapped at spaces and after hyphens within `room`, or `nil` when a
-  /// piece between breaks is wider than `room`.
-  static func lineCount(_ name: String, room: Double, width: (String) -> Double) -> Int? {
-    var lines = 0
-    var line = ""
-
-    for piece in pieces(name) {
-      let joined = line + piece
-
-      if !line.isEmpty, width(joined.trimmingTrailingSpaces) <= room {
-        line = joined
-        continue
-      }
-
-      guard width(piece.trimmingTrailingSpaces) <= room else {
-        return nil
-      }
-
-      line = piece
-      lines += 1
-    }
-
-    return lines
-  }
-
   /// The pieces a name may break between, each keeping the space or hyphen it breaks after.
   static func pieces(_ name: String) -> [String] {
     var pieces: [String] = []
@@ -267,11 +231,5 @@ enum LessonChartNames {
     }
 
     return piece.isEmpty ? pieces : pieces + [piece]
-  }
-}
-
-extension String {
-  fileprivate var trimmingTrailingSpaces: String {
-    String(reversed().drop { $0 == " " }.reversed())
   }
 }

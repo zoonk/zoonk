@@ -152,6 +152,7 @@ private struct LessonPlayerContent: View {
   var body: some View {
     NavigationStack {
       content
+        .background(Color(.background).ignoresSafeArea())
         .simultaneousGesture(TapGesture().onEnded { store.act() })
         .onKeyPress(phases: .down) { press in
           if press.key != .tab && press.key != .escape { store.act() }

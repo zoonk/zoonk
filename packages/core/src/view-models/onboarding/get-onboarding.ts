@@ -50,7 +50,11 @@ import {
 export type PathOnboardingView = OnboardingView;
 
 export type OnboardingResult =
-  | { onboarding: OnboardingView; status: "ready" }
+  | {
+      onboarding: OnboardingView;
+      initialTest: Awaited<ReturnType<typeof readOnboardingPlacement>>;
+      status: "ready";
+    }
   | { status: "notFound" | "unauthorized" };
 
 function getDateProblem({
@@ -157,9 +161,11 @@ function chooseOnboardingSteps({
 /** Requires ownership; uncached so every answer immediately changes the remaining screens. */
 export async function getPathOnboarding({
   goalId,
+  includeCurrentTest = false,
   locale = "en",
 }: {
   goalId: string;
+  includeCurrentTest?: boolean;
   locale?: SupportedLocale;
 }): Promise<OnboardingResult> {
   const owned = await findOwnedGoal(goalId);
@@ -224,9 +230,10 @@ export async function getPathOnboarding({
 
   const courseStart = readCourseStart(details);
 
-  const [placement, libraryCourse] = await Promise.all([
+  const [test, libraryCourse] = await Promise.all([
     readOnboardingPlacement({
       goal,
+      includeCurrentTest,
       requested: details.placementRequested === true,
       steps: plannedSteps,
     }),
@@ -240,9 +247,11 @@ export async function getPathOnboarding({
         }),
   ]);
 
+  const placement = test?.placement ?? null;
   const steps = plannedSteps.filter((step) => step !== "placement" || placement !== null);
 
   return {
+    initialTest: includeCurrentTest && steps[0] === "placement" ? test : null,
     onboarding: {
       bookedExam,
       contentCountry: {

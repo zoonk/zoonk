@@ -118,7 +118,7 @@ enum RecordNote: Equatable {
     case .microphoneUnavailableSkip:
       BarNote(
         LocalizedStringResource(
-          "We can't use your microphone, so skip this sentence.", table: "Voice"),
+          "We can't use your microphone", table: "Voice"),
         tone: .status)
     case .microphoneOff(let line):
       BarNote(

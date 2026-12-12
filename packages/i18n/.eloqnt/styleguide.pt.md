@@ -12,7 +12,7 @@
 ## Glossary
 
 - “lesson”: “aula”, not “lição”
-- “study plan”: “plano de estudo”, not “plano de estudos”, as the feature is named
+- “study plan”: “plano de estudos”, including in the feature name and in “planos de estudos”
 - “personal tutor”: “tutor particular”, not “tutor pessoal”, as the feature is named
 - “bookmark” (the icon that saves a lesson or a map): “ícone de salvar”, not “marcador”
 - “exam”: “prova”

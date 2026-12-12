@@ -108,6 +108,7 @@ describe("blueprint extraction durability", () => {
     expect(Object.keys(document ?? {}).toSorted()).toStrictEqual([
       "contentHash",
       "id",
+      "official",
       "text",
       "url",
     ]);

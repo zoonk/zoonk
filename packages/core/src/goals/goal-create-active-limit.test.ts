@@ -108,7 +108,7 @@ describe("onboarding counts active goals in the write that creates one", () => {
       prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: day.user.id } }),
     ).resolves.toMatchObject({ activeGoalId: created[0]?.id });
 
-    await expect(versions(day)).resolves.toStrictEqual({ inputVersion: before.inputVersion + 2 });
+    await expect(versions(day)).resolves.toStrictEqual(before);
   });
 
   it("keeps both simultaneous goals available to Plus", async () => {
@@ -135,7 +135,10 @@ describe("starting a goal at the active-goal limit can pause another to make roo
   it("pauses the named active goal in the write that creates the new one", async () => {
     const day = await full();
 
+    const before = await versions(day);
     const result = await createPathOnboardingGoals({ goals: [draft()], pauseGoalId: day.goal.id });
+
+    await expect(versions(day)).resolves.toStrictEqual({ inputVersion: before.inputVersion + 1 });
 
     expect(result).toMatchObject({ goals: [{ isActive: true, status: "active" }], refused: [] });
     await expect(statusOf(day.goal.id)).resolves.toBe("paused");

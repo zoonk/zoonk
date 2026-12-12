@@ -36,12 +36,6 @@ Disputed recordings
                                            base64, for eval:spoken-grading to hold in memory.
                                            A learner's voice: never save the output.
 
-Release repairs
-  staff repair-picture-backgrounds [--apply]
-                                           List the stored lesson pictures with a transparent
-                                           background; with --apply, store each on white as a new
-                                           file. Running it again finds nothing left.
-
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>
                                            For published lessons written before lessons practised

@@ -3,6 +3,10 @@ import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get-playable-library-lesson";
+import {
+  MAX_LESSON_DRAFTS,
+  parseHeldBackDrafts,
+} from "@zoonk/core/library/generation/held-back-drafts";
 import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -347,7 +351,7 @@ describe(lessonCheckWorkflow, () => {
     ).resolves.toStrictEqual({ cited: 0, status: "republished" });
   });
 
-  it("drafts a version no fix put right afresh, and takes a wrong one out of play when no draft passes", async () => {
+  it("drafts a version no fix put right afresh, and takes a wrong one out of play with what held each draft back when no draft passes", async () => {
     const { input, item, lesson } = await publishedLesson();
     vi.mocked(checkLessonQuality).mockResolvedValue(wrong);
 
@@ -375,6 +379,12 @@ describe(lessonCheckWorkflow, () => {
     ]);
 
     expect(stored).toMatchObject({ contentStatus: "failed", setAsideAt: expect.any(Date) });
+    expect(parseHeldBackDrafts(stored.heldBackDrafts)).toHaveLength(MAX_LESSON_DRAFTS);
+
+    expect(stored.heldBackDrafts).not.toContainEqual(
+      expect.objectContaining({ repairBase: expect.anything() }),
+    );
+
     expect(planItem.status).toBe("skipped");
     expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
   });

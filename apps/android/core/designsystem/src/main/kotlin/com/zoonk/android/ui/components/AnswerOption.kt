@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -70,6 +71,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -81,20 +83,25 @@ import kotlin.math.max
 @Composable
 fun AnswerOptionGroup(
     modifier: Modifier = Modifier,
+    stacked: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    Column(
+        modifier.fillMaxWidth().selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(if (stacked) 12.dp else 8.dp),
+        content = content,
+    )
 }
 
 /**
  * One option of a question (main's `AnswerOption`): its number key (for keyboards, where the key picks it
  * ([LocalOptionKeys]), so TalkBack skips it), its words (in `labelLarge`, main's 15/500, unless the content sets its own),
- * once checked the word its result shows, and the mark of a pick at its end. An option among several picks is a
+ * and the mark of a pick at its end. An option among several picks is a
  * [Role.Checkbox] and ends with a checkbox, one of a pick-one question a [Role.RadioButton] with a radio, so their shape
  * says which before a tap; one that acts at once is a [Role.Button], and one shown after the fact has no role and
  * nothing to press, and neither has a mark. With a keyboard, Space picks a checkbox or radio option and Enter goes on
  * to the screen's main action, as in main's forms, unless the option [keepsEnter] (a warm-up's guess, final at once),
- * where Enter picks it too. [tag] replaces the result's word (an order step's place). A [glyph] marks the option in
+ * where Enter picks it too. [tag] gives an order step's place. A [glyph] marks the option in
  * place of a number key, on every device, as main's review does (✓, ✗). The key and the mark sit on the words' first
  * line; a [stacked] card, a picture's, takes them over its picture's top corners. [readingContent] supplies a picture's
  * caption for intrinsic sizing without placing a second copy.
@@ -132,8 +139,6 @@ fun AnswerOption(
         drawn.snapTo(0f)
         drawn.animateTo(1f, tween(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut))
     }
-    // Once checked a number key does nothing: its room stays so the words stay put, and shows the verdict only on an option
-    // without a pick mark to hold it; a locked option hides its key.
     val key =
         if (glyph != null) {
             AnswerKey.Visible
@@ -143,16 +148,18 @@ fun AnswerOption(
     val verdictGlyph = result?.let { painterResource(it.glyph()) }
     val several = role == Role.Checkbox
     val marked = several || role == Role.RadioButton
-    // A checked option with a pick mark shows its verdict in the mark's place, so the key's room stays empty.
-    val keyGlyph = if (marked) glyph else verdictGlyph ?: glyph
+    val keyGlyph = glyph ?: verdictGlyph
     val interactions = remember { MutableInteractionSource() }
     val indication = LocalIndication.current
     val inputModes = LocalInputModeManager.current
-    val label = MaterialTheme.typography.labelLarge
+    val label = MaterialTheme.typography.labelLarge.copy(lineHeight = 24.sp)
     val optionStyle = label.copy(lineBreak = label.lineBreak.copy(strategy = LineBreak.Strategy.Simple))
-    val shownTag: (@Composable () -> Unit)? = tag ?: result?.let { checked -> { AnswerTag(picked, checked, guessed = guessed) } }
-    // A missed right answer is told apart by its color alone, so TalkBack hears it said.
-    val spokenResult = if (result == AnswerResult.Right && !picked) stringResource(R.string.answer_tag_correct) else null
+    val spokenResult =
+        when {
+            result == AnswerResult.Guess || (result != null && picked && guessed) -> stringResource(R.string.answer_tag_your_guess)
+            result == AnswerResult.Right && !picked -> stringResource(R.string.answer_tag_correct)
+            else -> null
+        }
 
     TagBesideOrUnder(
         modifier =
@@ -192,13 +199,12 @@ fun AnswerOption(
                 ).then(if (spokenResult == null) Modifier else Modifier.semantics { stateDescription = spokenResult })
                 .padding(if (stacked) PaddingValues(STACKED_PADDING) else PaddingValues(horizontal = 16.dp, vertical = 13.dp)),
         content = { ProvideTextStyle(optionStyle, content) },
-        tag = shownTag ?: {},
+        tag = tag ?: {},
         leading =
             if (key == AnswerKey.None) {
                 null
             } else {
                 {
-                    // Where an option has its mark, the mark shows the pick, so its key stays a key.
                     OptionKey(
                         marker,
                         picked && result == null && !marked,
@@ -221,7 +227,7 @@ fun AnswerOption(
         mark =
             if (marked) {
                 {
-                    val verdict = verdictGlyph
+                    val verdict = if (key == AnswerKey.None || glyph != null) verdictGlyph else null
                     AnswerMark(picked, several, optionStyle, onPicture = stacked, verdict) { drawn.value }
                 }
             } else {
@@ -282,7 +288,12 @@ private fun AnswerMark(
             RadioButton(selected = picked, onClick = null, modifier = control)
         }
         if (verdict != null) {
-            Icon(verdict, contentDescription = null, modifier = Modifier.drawnIn(drawn).size(16.dp), tint = LocalContentColor.current)
+            Icon(
+                verdict,
+                contentDescription = null,
+                modifier = Modifier.matchParentSize().requiredSize(16.dp * glyphScale()).drawnIn(drawn),
+                tint = LocalContentColor.current,
+            )
         }
     }
 }
@@ -343,7 +354,14 @@ fun OptionKey(
             textAlign = TextAlign.Center,
             style = MaterialTheme.zoonkType.key,
         )
-        glyph?.let { Icon(it, contentDescription = null, modifier = Modifier.size(16.dp), tint = LocalContentColor.current) }
+        glyph?.let {
+            Icon(
+                it,
+                contentDescription = null,
+                modifier = Modifier.matchParentSize().requiredSize(16.dp * glyphScale()),
+                tint = LocalContentColor.current,
+            )
+        }
     }
 }
 

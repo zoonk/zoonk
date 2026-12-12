@@ -46,6 +46,7 @@ export function OnboardingTaskScreen({
           top.onClose?.();
           return null;
         }}
+        bodyAs="section"
         exitAsk={stop && <TestWaysOut hint={test.stopHint} onStop={stop} waits={test.stopWaits} />}
         exitHref={backHref}
         exitToApp

@@ -136,17 +136,27 @@ function RangeHeading({
 export function ScoreHeading({
   counts,
   result,
+  scale,
   title,
 }: {
   counts: Counts;
+  scale?: MockScoreNotes["scale"];
   result: MockResult;
   title: string;
 }) {
   const score = useScore({ counts, result });
+  const t = useExtracted();
+  const number = useMockNumber();
+  const range = useMockRange();
 
   if (result.irt) {
     return <RangeHeading irt={result.irt} result={result} title={title} />;
   }
+
+  const objective =
+    result.points && result.points.parts.length > 1
+      ? t("Objective tests together")
+      : t("Objective test");
 
   return (
     <StepHeader>
@@ -154,8 +164,25 @@ export function ScoreHeading({
         <StepTitleNumber>{score.value}</StepTitleNumber>
       </ScoreTitle>
       <StepDetail className="text-sm">
-        <FactSegments facts={[score.caption, score.minimum]} />
+        <FactSegments
+          facts={[
+            score.caption,
+            Boolean(result.points?.written?.length) && objective,
+            score.minimum,
+          ]}
+        />
       </StepDetail>
+      {scale && scale.score !== null && (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-muted-foreground text-sm">{t("Estimated score")}</span>
+          <span className="text-xl font-semibold tabular-nums">
+            {t("{correct} of {total}", {
+              correct: scale.range ? range(scale.range) : number(scale.score),
+              total: number(scale.max),
+            })}
+          </span>
+        </div>
+      )}
       <DeltaLine result={result} />
     </StepHeader>
   );

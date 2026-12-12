@@ -9,6 +9,7 @@ import { MS_PER_MINUTE, MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { getServiceUrl } from "../dev/config.mts";
 import { isAppAnswer } from "../dev/ready.mts";
 import { inlineRscPayload } from "../verify/requests.mts";
+import { analyzeDevelopmentDatabase } from "../worktree/databases.mts";
 import { type CaptureOptions, captureFrom } from "./capture-side.mts";
 import { compareSides } from "./compare.mts";
 import { readShots } from "./media.mts";
@@ -284,6 +285,11 @@ export async function captureEachSide({
     let child: ChildProcess | undefined;
 
     try {
+      if (measure) {
+        // oxlint-disable-next-line no-await-in-loop -- one side at a time
+        await analyzeDevelopmentDatabase(checkout);
+      }
+
       console.log(`Serving ${app} from ${label}…`);
       // oxlint-disable-next-line no-await-in-loop -- one side's servers at a time
       child = await serve({ app, checkout, environment, log: join(PROOF, `${name}-server.log`) });

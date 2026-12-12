@@ -58,8 +58,12 @@ export type BlueprintReading = {
 
 type BlueprintTextDocument = Pick<
   Awaited<ReturnType<typeof loadSourceDocuments>>[number],
-  "contentHash" | "id" | "text" | "url"
+  "contentHash" | "id" | "official" | "text" | "url"
 >;
+
+function toExtractionDocument({ id, official, text }: BlueprintTextDocument) {
+  return { official, sourceId: id, text };
+}
 
 function toReadSubjects(extraction: BlueprintExtraction) {
   return extraction.subjects.map((subject) => ({
@@ -132,10 +136,7 @@ async function extractBlueprintDraftStep({
   // each retry is killed the same way.
   const serviceTier = chooseServiceTier({ wait: background ? "soon" : "learner" });
 
-  const extractionDocuments = documents.map((document) => ({
-    sourceId: document.id,
-    text: document.text,
-  }));
+  const extractionDocuments = documents.map((doc) => toExtractionDocument(doc));
 
   const readingCorrections = corrections.flatMap((problem) =>
     toReadingCorrections({ documents: extractionDocuments, problem }),
@@ -151,7 +152,13 @@ async function extractBlueprintDraftStep({
   });
 
   return {
-    documents: documents.map(({ contentHash, id, text, url }) => ({ contentHash, id, text, url })),
+    documents: documents.map(({ contentHash, id, official, text, url }) => ({
+      contentHash,
+      id,
+      official,
+      text,
+      url,
+    })),
     extraction,
     serviceTier,
     unconfirmedTopics: readingCorrections.flatMap((correction) =>
@@ -162,11 +169,13 @@ async function extractBlueprintDraftStep({
 
 async function prepareBlueprintChecksStep({
   documents,
+  exam,
   gradings,
   reading,
   shared,
 }: {
   documents: BlueprintTextDocument[];
+  exam: string;
   gradings: WrittenTaskGrading[];
   reading: BlueprintExtraction;
   shared: boolean;
@@ -176,7 +185,8 @@ async function prepareBlueprintChecksStep({
   const extraction = applyWrittenGrading({ extraction: reading, found: gradings });
 
   const facts = listBlueprintFacts({
-    documents: documents.map((document) => ({ sourceId: document.id, text: document.text })),
+    documents: documents.map((doc) => toExtractionDocument(doc)),
+    exam,
     extraction,
     material: !shared,
   });
@@ -246,6 +256,7 @@ export async function extractBlueprint({
 
   const { batches, extraction, facts } = await prepareBlueprintChecksStep({
     documents,
+    exam,
     gradings,
     reading: withSubjects,
     shared,
@@ -294,10 +305,7 @@ async function assembleBlueprintStep({
     throw new FatalError("None of the research sources exist anymore.");
   }
 
-  const extractionDocuments = documents.map((document) => ({
-    sourceId: document.id,
-    text: document.text,
-  }));
+  const extractionDocuments = documents.map((doc) => toExtractionDocument(doc));
 
   const supportedIds = checks.flatMap((check) => check.data.supportedIds);
 

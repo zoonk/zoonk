@@ -138,7 +138,12 @@ const TRIGGER_CLASS = {
   // The end's padding plus the chevron's blank side match the start's padding, so the fill is even by ink.
   bar: "hover:bg-muted aria-expanded:bg-muted data-held:bg-muted focus-visible:ring-ring/50 hit-area relative -ml-2.5 flex h-9 max-w-[calc(100%+0.625rem)] min-w-0 items-center gap-1 rounded-lg ps-2.5 pe-1.5 text-reading font-semibold outline-none focus-visible:ring-[3px]",
   sidebar:
-    "hover:bg-muted/60 aria-expanded:bg-muted data-held:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-8 w-full min-w-0 items-center gap-1 rounded-md px-2 text-compact font-semibold outline-none focus-visible:ring-[3px]",
+    "hover:bg-muted/60 aria-expanded:bg-muted data-held:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-8 w-full min-w-0 items-center gap-1 rounded-md ps-2 pe-0.5 text-compact font-semibold outline-none focus-visible:ring-[3px]",
+} as const;
+
+const TITLE_CLASS = {
+  bar: "min-w-0 flex-1 truncate text-left",
+  sidebar: "line-clamp-2 min-w-0 flex-1 text-left leading-4 text-balance wrap-anywhere",
 } as const;
 
 type SwitcherPlacement = keyof typeof TRIGGER_CLASS;
@@ -245,13 +250,11 @@ export function GoalSwitcher({
           title={selected?.displayName}
         >
           {selected && (
-            <span className={cn("flex shrink-0", placement === "bar" ? "me-2" : "me-1.5")}>
+            <span className={cn("flex shrink-0", placement === "bar" ? "me-2" : "me-1")}>
               <GoalMark goal={selected} />
             </span>
           )}
-          <span className="min-w-0 flex-1 truncate text-left">
-            {selected?.displayName ?? unselectedLabel}
-          </span>
+          <span className={TITLE_CLASS[placement]}>{selected?.displayName ?? unselectedLabel}</span>
           {/* After the title, so the trigger's name starts with the words on screen. */}
           {selected && <GoalCountryName goal={selected} />}
           {selected && <span className="sr-only">{t(", current goal. Switch goal")}</span>}

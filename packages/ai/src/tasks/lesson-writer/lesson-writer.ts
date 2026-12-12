@@ -134,7 +134,7 @@ function formatWriterPrompt(params: WriteLessonDraftParams): string {
 
   return `${plan}
 HELD_BACK_DRAFTS:
-Earlier drafts of this lesson were held back for these problems (screen numbers refer to the draft that had them). Write a new draft that has none of them.
+Earlier drafts of this lesson were held back for these problems (screen numbers refer to the draft that had them). Write a new draft that has none of them. When a problem says a fact is wrong and a brief or its \`Visual\` states that fact, the brief is wrong: write the corrected fact instead, in everyday words when its term isn't one the lesson teaches.
 ${formatLessonProblems(problems)}
 `;
 }

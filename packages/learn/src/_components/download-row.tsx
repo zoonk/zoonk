@@ -14,19 +14,18 @@ import { SettingRow } from "./setting-rows";
  * toast, so the rows under it stay where they are.
  */
 export function DownloadRow({
-  actionLabel,
   fileName,
   label,
   load,
 }: {
-  /** The button's name for screen readers, which hear it apart from the row: "Download your data". */
-  actionLabel: string;
   fileName: string;
   label: string;
   load: () => Promise<unknown>;
 }) {
   const t = useExtracted();
   const [isPending, startTransition] = useTransition();
+
+  const action = t("Download");
 
   const download = () => {
     startTransition(async () => {
@@ -44,14 +43,14 @@ export function DownloadRow({
   return (
     <SettingRow label={label}>
       <Button
-        aria-label={actionLabel}
+        aria-label={[action, label].join(", ")}
         busy={isPending}
         icon={<DownloadIcon aria-hidden="true" />}
         size="lg"
         onClick={download}
         variant="outline"
       >
-        {t("Download")}
+        {action}
       </Button>
     </SettingRow>
   );

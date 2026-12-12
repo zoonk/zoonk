@@ -77,17 +77,10 @@ test.describe("Pronunciation reviews", () => {
         .locator("[data-slot=bottom-bar]")
         .getByRole("region", { name: "Answer feedback" });
 
-      const replay = page
-        .locator("[data-slot=bottom-bar]")
-        .getByRole("button", { name: "Hear the sentence again" });
-
-      await expect(replay).toBeVisible();
-
       await page.getByRole("button", { exact: true, name: "Record" }).click();
       await page.getByRole("button", { name: /^Stop/u }).click();
 
       await expect(verdict).toContainText("Correct!");
-      await expect(replay).toBeVisible();
 
       await expect(page.getByRole("region", { name: "The sentence to say" })).toContainText(
         rent.word,

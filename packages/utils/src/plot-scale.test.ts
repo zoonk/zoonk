@@ -55,6 +55,29 @@ describe(niceDomain, () => {
 });
 
 describe(getChartValueAxis, () => {
+  it.each([
+    { axisStart: 31, ticks: [31, 35, 40], values: [35, 40] },
+    { axisStart: 19, ticks: [19, 50, 75, 100], values: [40, 100] },
+    { axisStart: 3.2, ticks: [3.2, 4, 5, 6], values: [3.5, 4.1] },
+  ])(
+    "labels the cut at $axisStart in preference to a nearby tick",
+    ({ axisStart, ticks, values }) => {
+      expect(
+        getChartValueAxis({ axisStart, chart: "bar", series: [{ values }] }).ticks,
+      ).toStrictEqual(ticks);
+    },
+  );
+
+  it("labels the baseline the lesson asks a reader to find", () => {
+    const axis = getChartValueAxis({
+      axisStart: 75,
+      chart: "bar",
+      series: [{ values: [78, 80, 83] }],
+    });
+
+    expect(axis.ticks).toStrictEqual([75, 80, 90, 100]);
+  });
+
   it("honors an explicit axis start and filters fractional ticks for whole-number values", () => {
     expect(
       getChartValueAxis({ axisStart: 9, chart: "line", series: [{ values: [9, 10, 11] }] }),

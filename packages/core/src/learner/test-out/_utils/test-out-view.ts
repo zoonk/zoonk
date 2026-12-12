@@ -11,6 +11,7 @@ import { ITEM_IMAGE_INCLUDE } from "../../../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
 import { canUndoChange } from "../../../plans/_utils/plan-change-view";
+import { readChangeWithUndo } from "../../../plans/_utils/read-plan-changes";
 import { loadExamStructure } from "../../../sessions/_utils/exam-structure";
 import { findWeekBeat } from "../../../sessions/_utils/week-beat";
 import { type FinishedChapter } from "../../../sessions/completion-contract";
@@ -111,15 +112,7 @@ async function readResult({
   const receipt = await readTestOutReceipt(event);
 
   const [change, week] = await Promise.all([
-    receipt.changeId
-      ? prisma.planChange.findFirst({
-          include: {
-            plan: { select: { version: true } },
-            snapshot: { select: { changeId: true } },
-          },
-          where: { id: receipt.changeId, plan: { goalId } },
-        })
-      : null,
+    receipt.changeId ? readChangeWithUndo({ changeId: receipt.changeId, goalId }) : null,
     findWeekBeat({ activityId: receipt.eventId, userId }),
   ]);
 
