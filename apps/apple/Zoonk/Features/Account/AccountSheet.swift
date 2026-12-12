@@ -42,37 +42,6 @@ private struct AccountDeletionDestination: Hashable {
   let subscription: AccountSubscription?
 }
 
-struct AccountUnavailable: View {
-  @Environment(SessionStore.self) private var session
-
-  var body: some View {
-    GateScreen(
-      title: Text(
-        "Account unavailable",
-        tableName: "Account",
-        comment: "Title shown when the saved account cannot be loaded"),
-      symbol: "wifi.exclamationmark"
-    ) {
-      Text(
-        "You're still logged in. Check your connection and try again.",
-        tableName: "Account",
-        comment: "Explains that a temporary account load failure did not remove the session")
-    }
-    .headsPage()
-    .lonePage()
-    .bottomBar {
-      BusyButton(isBusy: session.isWorking) {
-        Task {
-          await session.retryRestore()
-        }
-      } label: {
-        Text("Try again", tableName: "Account", comment: "Retries loading the saved account")
-      }
-      .buttonStyle(.mainAction)
-    }
-  }
-}
-
 struct AccountSheet: View {
   /// A guest gets sign-in instead of the hub. Any sign-in made in the sheet closes it once the
   /// profile is set up.
@@ -356,6 +325,37 @@ struct AccountSheet: View {
     }
   }
 
+}
+
+struct AccountUnavailable: View {
+  @Environment(SessionStore.self) private var session
+
+  var body: some View {
+    GateScreen(
+      title: Text(
+        "Account unavailable",
+        tableName: "Account",
+        comment: "Title shown when the saved account cannot be loaded"),
+      symbol: "wifi.exclamationmark"
+    ) {
+      Text(
+        "You're still logged in. Check your connection and try again.",
+        tableName: "Account",
+        comment: "Explains that a temporary account load failure did not remove the session")
+    }
+    .headsPage()
+    .lonePage()
+    .bottomBar {
+      BusyButton(isBusy: session.isWorking) {
+        Task {
+          await session.retryRestore()
+        }
+      } label: {
+        Text("Try again", tableName: "Account", comment: "Retries loading the saved account")
+      }
+      .buttonStyle(.mainAction)
+    }
+  }
 }
 
 /// A guest gets "Create a free account" instead of logging out, which would lose their plan.

@@ -451,6 +451,9 @@ enum class AppSection {
 /** What a screen needs before it can show anything of its own; [ShellGate] shows the rest. */
 enum class Requirement {
     None,
+
+    /** Reads can start during restore. The screen waits for the result before offering visitor actions. */
+    Viewer,
     ResolvedSession,
 
     /** A session, a guest's included (main's `AuthGate`). */
@@ -511,8 +514,9 @@ val AppRoute.requirement: Requirement
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.Goal
 
-            is AppRoute.CourseStart, is AppRoute.StartGoal, is AppRoute.Lesson, is AppRoute.PlanLink, AppRoute.Login,
-            -> Requirement.ResolvedSession
+            is AppRoute.CourseStart, is AppRoute.Lesson, is AppRoute.PlanLink -> Requirement.Viewer
+
+            is AppRoute.StartGoal, AppRoute.Login -> Requirement.ResolvedSession
 
             // Main's Plan without a goal offers its own goal box; every learner can make mind maps of their own.
             is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,

@@ -39,23 +39,33 @@ fun AccountUnavailable(
     app: AppContainer,
     modifier: Modifier = Modifier,
 ) {
-    if (app.sessions.current == null) {
-        LoadFailedMessage(onRetry = app::retrySessionRestore, modifier = modifier)
-        return
-    }
     BeforeFold(modifier) { beforeFold ->
         Column(
             modifier = beforeFold.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            EmptyState(
-                title = stringResource(R.string.account_unavailable),
-                description = stringResource(R.string.account_unavailable_description),
-                modifier = Modifier.taskColumn(),
-                icon = R.drawable.ic_warning,
-            )
-            LoadFailureRetry(app::retrySessionRestore)
+            AccountUnavailableNotice(app, Modifier.taskColumn())
         }
+    }
+}
+
+@Composable
+fun AccountUnavailableNotice(
+    app: AppContainer,
+    modifier: Modifier = Modifier,
+    inBar: Boolean = true,
+) {
+    if (app.sessions.current == null) {
+        LoadFailedMessage(onRetry = app::retrySessionRestore, modifier = modifier, inBar = inBar)
+        return
+    }
+    EmptyState(
+        title = stringResource(R.string.account_unavailable),
+        description = stringResource(R.string.account_unavailable_description),
+        modifier = modifier,
+        icon = R.drawable.ic_wifi_off,
+    ) {
+        LoadFailureRetry(app::retrySessionRestore, inBar = inBar)
     }
 }
 

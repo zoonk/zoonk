@@ -28,13 +28,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.SignOutResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountAvatar
 import com.zoonk.android.feature.reminders.reminderTime
-import com.zoonk.android.navigation.AccountUnavailable
+import com.zoonk.android.navigation.AccountUnavailableNotice
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
@@ -45,7 +47,6 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WholeWordsText
@@ -56,6 +57,10 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.StudyReminder
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
+
+@Composable
+internal fun <T : Any> Resource<T>.accountSetting(session: SessionState): LoadState<T> =
+    if (session is SessionState.SignedIn) collectShown().value else LoadState.Idle
 
 /**
  * Main's settings hub: the account, then Preferences, Reminders, About you, Memory and Privacy, then Subscription and Help, and
@@ -89,19 +94,10 @@ fun SettingsScreen(
             }
         },
     ) { padding ->
-        if (session == SessionState.Unavailable) {
-            AccountUnavailable(app, Modifier.padding(padding))
-            return@PageScaffold
-        }
-        if (session == SessionState.Restoring) {
-            PageLoading()
-            return@PageScaffold
-        }
-
-        val learner by app.learnerSummary.summary.collectShown()
-        val reminder by app.reminders.reminder.collectShown()
-        val questions by app.profileQuestions.questions.collectShown()
-        val memory by app.memory.memory.collectShown()
+        val learner = app.learnerSummary.summary.accountSetting(session)
+        val reminder = app.reminders.reminder.accountSetting(session)
+        val questions = app.profileQuestions.questions.accountSetting(session)
+        val memory = app.memory.memory.accountSetting(session)
         Box(
             modifier =
                 Modifier
@@ -116,7 +112,9 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 PageTitleRow(stringResource(R.string.account_menu_settings), Modifier.padding(horizontal = LIST_ITEM_INSET))
-                if (account != null) {
+                if (session == SessionState.Unavailable) {
+                    AccountUnavailableNotice(app, Modifier.padding(horizontal = LIST_ITEM_INSET), inBar = false)
+                } else if (account != null) {
                     ListRow(
                         headline = {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -180,7 +178,7 @@ fun SettingsScreen(
                             value = facts?.let { { Text(formatCount(it), style = MaterialTheme.zoonkType.data) } },
                         ),
                         SettingsPage(stringResource(R.string.settings_privacy), AppRoute.PrivacySettings, current, R.drawable.ic_shield),
-                    ),
+                    ).filter { session.isResolved || it.route == AppRoute.Preferences },
                     open,
                 )
 
@@ -196,7 +194,7 @@ fun SettingsScreen(
                         ),
                         SettingsPage(stringResource(R.string.account_menu_help), AppRoute.Help, current, R.drawable.ic_support),
                         SettingsPage(stringResource(R.string.settings_licenses), AppRoute.Licenses, current, R.drawable.ic_description),
-                    ),
+                    ).filterNot { !session.isResolved && it.route == AppRoute.Subscription },
                     open,
                 )
 
