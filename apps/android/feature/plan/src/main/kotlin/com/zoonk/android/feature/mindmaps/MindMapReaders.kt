@@ -194,12 +194,18 @@ fun SharedMindMapScreen(
                 .addPathSegments("shared/mind-maps")
                 .addPathSegment(route.code)
                 .addPathSegment("image")
+                .build()
         val image =
             map.image?.let {
                 MindMapImage(
                     height = it.height,
-                    thumbnailUrl = picture.addQueryParameter("size", "thumbnail").build().toString(),
-                    url = picture.build().toString(),
+                    thumbnailUrl =
+                        picture
+                            .newBuilder()
+                            .addQueryParameter("size", "thumbnail")
+                            .build()
+                            .toString(),
+                    url = picture.toString(),
                     width = it.width,
                 )
             }
