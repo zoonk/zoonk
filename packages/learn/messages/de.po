@@ -363,7 +363,7 @@ msgstr "Abbrechen"
 #: src/certificates/certificate-name.tsx
 #: src/conversation/tutor-country-offer.tsx
 #: src/mind-maps/mind-map-save-button.tsx
-#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/plan/exam-choice-picks.tsx
 #: src/plan/plan-bases-sheet.tsx
@@ -875,7 +875,7 @@ msgstr "{done, plural, =0 {# von {total, number} erledigt} other {# von {total, 
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -3580,13 +3580,6 @@ msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, one {#-mal} other {#-mal}}"
 
 #: src/exam/exam-map-section.tsx
-#: src/syllabus/subject-screen.tsx
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tLzh0I"
-msgid "{share} of the exam"
-msgstr "{share} der Prüfung"
-
-#: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
 msgid "From past exams"
 msgstr "Aus früheren Prüfungen"
@@ -3890,6 +3883,37 @@ msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "Fragen"
 
+#: src/exam/use-subject-score.ts
+msgctxt "QRfeh-"
+msgid "Minimum to pass: {share} of the points"
+msgstr "Zum Bestehen mindestens {share} der Punkte"
+
+#: src/exam/use-subject-score.ts
+msgctxt "B96Fmq"
+msgid "Minimum to pass: {minimum}"
+msgstr "Zum Bestehen mindestens {minimum}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "76yuN2"
+msgid "Minimum to pass: {minimum} of {max}"
+msgstr "Zum Bestehen mindestens {minimum} von {max} Punkten"
+
+#: src/exam/use-subject-score.ts
+msgctxt "uvK70I"
+msgid "Pass required"
+msgstr "Bestehen erforderlich"
+
+#: src/exam/use-subject-score.ts
+#: src/mock/mock-result-points.tsx
+msgctxt "8Qf9bm"
+msgid "Doesn't count toward the total"
+msgstr "Zählt nicht zur Gesamtpunktzahl"
+
+#: src/exam/use-subject-score.ts
+msgctxt "FX6NJh"
+msgid "{share} of your final score"
+msgstr "{share} deines Gesamtscores"
+
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
@@ -3985,14 +4009,14 @@ msgid "Send feedback"
 msgstr "Feedback senden"
 
 #: src/feedback/feedback-form-dialog.tsx
-msgctxt "feedback.e60J1V"
-msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail."
-
-#: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
 msgstr "Danke! Deine Nachricht ist bei uns angekommen."
+
+#: src/feedback/feedback-form-dialog.tsx
+msgctxt "feedback.e60J1V"
+msgid "Ask a question, report a problem or share an idea. We answer by email."
+msgstr "Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"
@@ -8681,11 +8705,6 @@ msgid "About {correct} of {total}"
 msgstr "Etwa {correct} von {total}"
 
 #: src/mock/mock-result-points.tsx
-msgctxt "8Qf9bm"
-msgid "Doesn't count toward the total"
-msgstr "Zählt nicht zur Gesamtpunktzahl"
-
-#: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
@@ -9129,6 +9148,7 @@ msgid "We couldn't read “{title}”. Try a sharper photo or paste the text."
 msgstr "Wir konnten „{title}“ nicht lesen. Versuch es mit einem schärferen Foto oder füge den Text ein."
 
 #: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
@@ -12858,21 +12878,6 @@ msgstr "{count, plural, one {# Version} other {# Versionen}}"
 msgctxt "5m07cc"
 msgid "Your answers"
 msgstr "Deine Antworten"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "QRfeh-"
-msgid "Minimum to pass: {share} of the points"
-msgstr "Zum Bestehen mindestens {share} der Punkte"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "B96Fmq"
-msgid "Minimum to pass: {minimum}"
-msgstr "Zum Bestehen mindestens {minimum}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "76yuN2"
-msgid "Minimum to pass: {minimum} of {max}"
-msgstr "Zum Bestehen mindestens {minimum} von {max} Punkten"
 
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"

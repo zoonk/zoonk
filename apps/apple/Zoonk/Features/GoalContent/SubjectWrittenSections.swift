@@ -29,7 +29,7 @@ private struct SubjectWrittenLevels: View {
           "Your answers are graded by level. A points estimate isn't available for this test yet.",
           tableName: "Plan")
         if let minimum = points.minimum {
-          minimumText(minimum, max: points.max)
+          Text(minimumText(minimum, max: points.max))
         }
       }
       .typeStyle(.body)
@@ -64,7 +64,7 @@ private struct SubjectWrittenPoints: View {
         }
 
         if let minimum = points.minimum {
-          let text = minimumText(minimum, max: points.max)
+          let text = Text(minimumText(minimum, max: points.max))
 
           if points.range != nil {
             MinimumLegend(text)
@@ -100,24 +100,6 @@ private struct SubjectWrittenPoints: View {
 /// Where a minimum falls on a scale, as a share of it.
 private func minimumShare(_ minimum: PointsMinimum, max: Double) -> Double? {
   minimum.unit == .percent ? minimum.value / 100 : max > 0 ? minimum.value / max : nil
-}
-
-/// "Minimum to pass: 50 of 100", or a share of the points when the notice gives one.
-private func minimumText(_ minimum: PointsMinimum, max: Double?) -> Text {
-  if minimum.unit == .percent {
-    return Text(
-      "Minimum to pass: \(WritingLabels.share(minimum.value / 100)) of the points",
-      tableName: "Plan")
-  }
-
-  guard let max else {
-    return Text(
-      "Minimum to pass: \(WritingLabels.points(minimum.value))", tableName: "Plan")
-  }
-
-  return Text(
-    "Minimum to pass: \(WritingLabels.points(minimum.value)) of \(WritingLabels.partPoints(max))",
-    tableName: "Plan")
 }
 
 /// One small bar per answer, oldest first, the latest in full color.

@@ -27,8 +27,8 @@ export const STATUTE_DRILL_OPTION_COUNT = 4;
 
 type StatuteDrillFormat = "trueFalse" | "typed" | "multipleChoice";
 
-/** Cebraspe judges statements right or wrong, FGV asks multiple choice, and generic mixes both. */
-type StatuteDrillStyle = "cebraspe" | "fgv" | "generic";
+/** A replacement must fit the original drill, even when its exam allows mixed formats. */
+type StatuteDrillStyle = "cebraspe" | "fgv" | "generic" | "typed";
 
 export type StatuteArticle = { reference: string; text: string };
 
@@ -83,6 +83,7 @@ const STYLE_SCHEMAS = {
     DRILL_SCHEMAS.typed,
     DRILL_SCHEMAS.multipleChoice,
   ]),
+  typed: DRILL_SCHEMAS.typed,
 } as const satisfies Record<string, z.ZodType<Omit<StatuteDrill, keyof typeof NO_PICTURES>>>;
 
 function buildUserPrompt({
@@ -127,7 +128,8 @@ export async function generateStatuteDrills(params: StatuteDrillParams) {
     useFallback = true,
   } = params;
 
-  const fillInTheBlank = style === "generic" && Boolean(params.fillInTheBlank);
+  const mixedWithBlanks = style === "generic" && Boolean(params.fillInTheBlank);
+  const fillInTheBlank = style === "typed" || mixedWithBlanks;
 
   const systemPrompt = selectPromptVariants({
     template: rulesTemplate,
@@ -135,11 +137,12 @@ export async function generateStatuteDrills(params: StatuteDrillParams) {
       choicesOnly: !fillInTheBlank,
       fillInTheBlank,
       practitioner: Boolean(params.practitioner),
+      typedOnly: style === "typed",
     },
   });
 
   const userPrompt = buildUserPrompt(params);
-  const drillSchema = fillInTheBlank ? STYLE_SCHEMAS.genericWithBlanks : STYLE_SCHEMAS[style];
+  const drillSchema = mixedWithBlanks ? STYLE_SCHEMAS.genericWithBlanks : STYLE_SCHEMAS[style];
   const schema = z.object({ drills: z.array(drillSchema) });
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
 

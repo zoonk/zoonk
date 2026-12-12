@@ -9,10 +9,10 @@ import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "../path/
 import { type PlannerLesson, type QueueUnit } from "../path/plan-units";
 import { getSettledSkillIds } from "../path/settled-skills";
 import {
-  FOCUS_WEIGHT_FACTOR,
   type MockMiss,
   type SkillReadiness,
   getExamValue,
+  getSteerFactor,
   inheritValues,
   keepTeachingOrder,
   orderSkills,
@@ -64,14 +64,6 @@ function isFocused({
 }): boolean {
   const part = settings.focusParts.find((focusPart) => focusPart.area === area);
   return settings.focusAreas.includes(area) && (!part || part.skillIds.includes(skillId));
-}
-
-function getSteerFactor({ focused, reduced }: { focused: boolean; reduced: boolean }): number {
-  if (focused) {
-    return FOCUS_WEIGHT_FACTOR;
-  }
-
-  return reduced ? 1 / FOCUS_WEIGHT_FACTOR : 1;
 }
 
 function getPhaseEnds(graph: PlanGraph): Set<string> {

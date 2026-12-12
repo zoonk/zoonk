@@ -1,40 +1,11 @@
-import { findChoiceOptions } from "@zoonk/ai/tasks/research/find-choice-options";
-import {
-  findChoiceOptionsLookup,
-  recordChoiceOptions,
-} from "@zoonk/core/library/exams/record-choice-options";
+import { recordChoiceOptions } from "@zoonk/core/library/exams/record-choice-options";
+import { researchChoiceOptions } from "@zoonk/core/library/exams/research-choice-options";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { publishWithExamWords } from "../publish-exam-words";
 
-async function findChoiceOptionsStep({
-  analytics,
-  examBlueprintId,
-}: {
-  analytics: ResearchAnalytics;
-  examBlueprintId: string;
-}) {
+async function findChoiceOptionsStep(input: Parameters<typeof researchChoiceOptions>[0]) {
   "use step";
-
-  const lookup = await findChoiceOptionsLookup({ examBlueprintId });
-
-  if (!lookup) {
-    return;
-  }
-
-  const { data } = await findChoiceOptions({
-    ...lookup,
-    analytics,
-    today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
-  });
-
-  return {
-    board: data.board,
-    edition: data.edition,
-    examBlueprintId,
-    options: data.options,
-    source: data.source,
-  };
+  return researchChoiceOptions(input);
 }
 
 async function saveChoiceOptionsStep(input: Parameters<typeof recordChoiceOptions>[0]) {
