@@ -6,7 +6,7 @@ import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schem
 import { type GenerationStatus } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { readStoredFile } from "../../files/read-stored-file";
-import { readMapRun } from "../map-run";
+import { findMapRun } from "../map-run";
 import { saveMindMapImage } from "./save-mind-map-image";
 
 export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId"> & {
@@ -115,7 +115,7 @@ export async function holdDrawing({
     return true;
   }
 
-  if (map.runId && (await readMapRun({ id, kind, runId: map.runId })) !== runId) {
+  if (map.runId && (await findMapRun({ id, kind, runId: map.runId })) !== runId) {
     return false;
   }
 

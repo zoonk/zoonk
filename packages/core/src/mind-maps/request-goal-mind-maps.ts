@@ -173,7 +173,7 @@ export async function requestGoalMindMaps({
   const { goal } = owned;
 
   const [facts, numbering, viewer, platform] = await Promise.all([
-    loadMindMapChapters({ goal, releaseEnded: true }),
+    loadMindMapChapters({ goal, runs: "release" }),
     loadChapterNumbering(goal),
     getEntitlementViewer(),
     getRequestPlatform(),

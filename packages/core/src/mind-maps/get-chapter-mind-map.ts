@@ -39,7 +39,7 @@ export async function getChapterMindMap({
   const { goal } = resolved;
 
   const [[facts], numbering, savedRows] = await Promise.all([
-    loadMindMapChapters({ chapterIds: [chapterId], goal }),
+    loadMindMapChapters({ chapterIds: [chapterId], goal, runs: "read" }),
     loadChapterNumbering(goal),
     readSavedMindMaps(goal.userId),
   ]);

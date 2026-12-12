@@ -54,10 +54,14 @@ async function readFromApi(map: MapRun): Promise<string | null> {
     .parse(await response.json());
 }
 
+export function findMapRun(map: MapRun) {
+  const read = globalThis.zoonkMapRunReader ?? readFromApi;
+  return read(map);
+}
+
 /** Null means the run ended. An unreadable run stays on its way, so nobody pays to replace it. */
 export async function readMapRun(map: MapRun): Promise<string | null | undefined> {
-  const read = globalThis.zoonkMapRunReader ?? readFromApi;
-  const { data, error } = await safeAsync(() => read(map));
+  const { data, error } = await safeAsync(() => findMapRun(map));
 
   if (error) {
     logWarning("Couldn't read the workflow drawing a mind map.", error);

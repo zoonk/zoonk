@@ -85,7 +85,7 @@ export async function listGoalMindMaps(
   const { goal } = resolved;
 
   const [facts, numbering, now, savedRows, viewer] = await Promise.all([
-    loadMindMapChapters({ goal }),
+    loadMindMapChapters({ goal, runs: "read" }),
     loadChapterNumbering(goal),
     getRequestInstant(),
     readSavedMindMaps(goal.userId),

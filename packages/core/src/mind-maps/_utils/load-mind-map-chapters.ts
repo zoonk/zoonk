@@ -119,11 +119,11 @@ function readChapterRows({
 export async function loadMindMapChapters({
   chapterIds,
   goal,
-  releaseEnded = false,
+  runs = "skip",
 }: {
   chapterIds?: readonly string[];
   goal: MindMapGoal;
-  releaseEnded?: boolean;
+  runs?: "skip" | "read" | "release";
 }): Promise<MindMapChapterFacts[]> {
   const chapters = await readChapterRows({ chapterIds, goalId: goal.id });
 
@@ -132,13 +132,14 @@ export async function loadMindMapChapters({
       const row = toMindMapRow(chapter);
 
       const owner =
+        runs !== "skip" &&
         row?.status === "running" &&
         !row.redrawOwedAt &&
         !chapter.launchPending &&
         chapter.canHaveMap
           ? await resolveChapterRun(
               { chapterId: chapter.chapterId, runId: row.runId, updatedAt: row.updatedAt },
-              releaseEnded,
+              runs === "release",
             )
           : null;
 

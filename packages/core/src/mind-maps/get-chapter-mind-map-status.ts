@@ -27,7 +27,11 @@ export async function getChapterMindMapStatus({
     return { status: "notFound" };
   }
 
-  const [facts] = await loadMindMapChapters({ chapterIds: [chapterId], goal: owned.goal });
+  const [facts] = await loadMindMapChapters({
+    chapterIds: [chapterId],
+    goal: owned.goal,
+    runs: "read",
+  });
 
   if (!facts) {
     return { status: "notFound" };

@@ -126,7 +126,7 @@ async function requestFor({
     return { status: "notFound" };
   }
 
-  const [facts] = await loadMindMapChapters({ chapterIds: [chapterId], goal, releaseEnded: true });
+  const [facts] = await loadMindMapChapters({ chapterIds: [chapterId], goal, runs: "release" });
 
   if (!facts) {
     return { status: "notFound" };
