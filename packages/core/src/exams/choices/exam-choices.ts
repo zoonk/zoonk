@@ -4,7 +4,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
 import { sumKnown } from "../_utils/sum-known";
 import { getWritingScope } from "../essays/_utils/writing-scope";
-import { findChosenOptions, isTakenWith, listChoiceGroups } from "./choice-groups";
+import { findChosenOptions, isTakenWith, listChoiceGroups, listFirstPick } from "./choice-groups";
 import { examChoicePickSchema } from "./exam-choice-contract";
 import { scopeExamStructure, scopeSections } from "./exam-scope";
 
@@ -82,7 +82,7 @@ function listUnchosenOptions({
   ]);
 }
 
-/** With the first `take` options of each choice the learner hasn't picked: a candidate's whole exam. */
+/** With the first pick of each choice the learner hasn't picked: a candidate's whole exam. */
 function withFirstOptions({
   picks,
   whole,
@@ -93,7 +93,7 @@ function withFirstOptions({
   const waiting = listChoiceGroups(whole).flatMap((group) => {
     const pick = picks.examChoices.find((choice) => choice.group === group.name);
     const isPicked = pick && findChosenOptions({ choice: pick, structure: whole });
-    const first = group.options.slice(0, group.take).map((option) => option.name);
+    const first = listFirstPick(group).map((option) => option.name);
     return isPicked ? [] : [{ group: group.name, subjects: first }];
   });
 
@@ -269,6 +269,8 @@ function toWaitingMock({
       ? scopeSections({
           kept: new Set(kept.map((subject) => subject.name)),
           structure: { ...structure, subjects: full },
+          waiting: true,
+          whole,
         })
       : null;
 

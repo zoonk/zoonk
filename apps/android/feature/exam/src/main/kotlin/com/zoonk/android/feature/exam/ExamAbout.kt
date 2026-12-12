@@ -134,7 +134,7 @@ private fun FormatDayRow(
         }
     val date =
         when {
-            dated != null && start != null -> stringResource(R.string.exam_format_day_start, dated, start)
+            dated != null && start != null -> stringResource(R.string.exam_format_day_time, dated, start)
             dated != null -> dated
             else -> stringResource(R.string.plan_date_to_be_confirmed)
         }

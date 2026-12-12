@@ -27,6 +27,8 @@
   "diff_line_spoken": "3e640ae0352897a69aa98984ed40993b97e732f993864a71b89347639f689fae",
   "disclosure_collapsed": "40f58a8a5e35a80f36c8bb7c86c7bb86be95aebdf76486656ca6b379710d56a9",
   "disclosure_expanded": "b5e29508fa6a841bf9b07e0989312806878fa8dfcc0d1a219dcce1b892b0c57d",
+  "exam_choice_counts_as_all": "5dc7c68665965430ad913efd55607898cde7e0de00cb9e63da2c59733ff0f9a8",
+  "exam_choice_counts_as_both": "0bf7482e35dd397593512b39d751090929edd26610fa89dec817c270655fe63b",
   "exam_choice_left_out": "1f29d32d5a52fb8317c76dc0d91527772c0aa3fd00df03d574d09eb4e4c495aa",
   "exam_choice_left_out_several": "6ddd0fba1fb8a5d9291fe27705e0857692cca5e978771d5a79f2d817fbf13fb6",
   "exam_choice_pick_up_to": "be38a54275c2ec32594979689edd0f26014cda6205a9e8bb73fa21235bc4ac66",
@@ -146,6 +148,10 @@
     <string name="exam_choice_left_out">Scegli un’opzione per includerla nel tuo piano.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">Scegli fino a %1$d opzioni da includere nel tuo piano.</string>
+    <!-- Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others -->
+    <string name="exam_choice_counts_as_both">Vale per entrambe</string>
+    <!-- Under an exam option that takes every place of a choice whose candidates take %1$d options, so picking it replaces the others. %1$d is 3 or more -->
+    <string name="exam_choice_counts_as_all">Vale per tutte e %1$d</string>
     <string name="disclosure_expanded">Aperto</string>
     <string name="disclosure_collapsed">Chiuso</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->

@@ -7,8 +7,8 @@ import { countActiveLearners } from "@/data/stats/count-active-learners";
 import { getActiveLearnerTrend } from "@/data/stats/get-active-learner-trend";
 import { getDailySignups } from "@/data/stats/get-daily-signups";
 import { getLearningTimeTrend } from "@/data/stats/get-learning-time-trend";
-import { getRollingUtcDateWindowStarts } from "@/lib/rolling-date-windows";
-import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
+import { getRollingDateWindowStarts } from "@/lib/rolling-date-windows";
+import { DAYS_PER_WEEK, MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { sumOf } from "@zoonk/utils/number";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Route } from "next";
@@ -121,24 +121,25 @@ function halves(daily: number[]): WeekNumber {
 /**
  * The last 7 days beside the 7 before, day by day: each tile's number, its comparison and its
  * sparkline come from one read of its 14 days. Active learners are counted per period as well,
- * since someone who studied on three days is one learner.
+ * since someone who studied on three days is one learner. Signups and spend fall on the day they
+ * happened in `timeZone`, the staff zone.
  */
-export async function loadWeek(now: Date) {
+export async function loadWeek({ now, timeZone }: { now: Date; timeZone: string }) {
   // Progress is keyed by learner-local date. Close each date after it ends in UTC−12.
   const lastLocalMidnight = getDateInTimeZone({ date: now, timeZone: "Etc/GMT+12" });
   const end = new Date(lastLocalMidnight.getTime() - 1);
 
-  const { currentPeriodStart, previousPeriodStart } = getRollingUtcDateWindowStarts({
+  const { currentPeriodStart, previousPeriodStart } = getRollingDateWindowStarts({
     days: DAYS_PER_WEEK,
-    now: end,
+    lastDay: toUTCMidnight(end),
   });
 
   const [activeLearners, activeDaily, signups, time, spend] = await Promise.all([
     countActiveLearners({ currentPeriodEnd: end, currentPeriodStart, previousPeriodStart }),
     getActiveLearnerTrend(previousPeriodStart, end, "month"),
-    getDailySignups(previousPeriodStart, end),
+    getDailySignups(previousPeriodStart, end, timeZone),
     getLearningTimeTrend(previousPeriodStart, end, "month"),
-    listDailyAiSpendBetween(previousPeriodStart, end),
+    listDailyAiSpendBetween(previousPeriodStart, end, timeZone),
   ]);
 
   return {

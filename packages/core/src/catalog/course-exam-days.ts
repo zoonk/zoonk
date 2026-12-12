@@ -13,14 +13,14 @@ import { type CourseExamDays } from "./course-exam-days-contract";
 
 async function getCachedCourseExamDays({
   courseId,
+  blueprint,
   blueprintId,
-  edition,
   today,
   timeZone,
 }: {
   courseId: string;
+  blueprint: { edition: unknown; structure: unknown };
   blueprintId: string;
-  edition: unknown;
   today: string;
   timeZone: string;
 }): Promise<CourseExamDays | null> {
@@ -33,7 +33,7 @@ async function getCachedCourseExamDays({
     getExamBlueprintCacheTag(blueprintId),
   );
 
-  const found = getPlanExamDays({ details: {}, edition, goalDate: null, today });
+  const found = getPlanExamDays({ blueprint, details: {}, goalDate: null, today });
 
   return found.days.length > 0
     ? { days: found.days.map((day) => day.date), estimated: found.estimated, timeZone }
@@ -66,9 +66,9 @@ export async function getCourseExamDays(courseId: string): Promise<CourseExamDay
   const calendar = getExamCalendarDay({ edition: exam.blueprint.edition, now: new Date() });
 
   return getCachedCourseExamDays({
+    blueprint: { edition: exam.blueprint.edition, structure: exam.blueprint.structure },
     blueprintId: exam.blueprint.id,
     courseId: id,
-    edition: exam.blueprint.edition,
     ...calendar,
   });
 }

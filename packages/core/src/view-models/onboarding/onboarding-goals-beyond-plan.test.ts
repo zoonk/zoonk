@@ -134,6 +134,15 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
             ([key]) => key !== "displayName",
           ),
         ),
+        examDates: [
+          {
+            date: "2030-08-15",
+            estimated: false,
+            label: "Day 1",
+            registrationClosed: false,
+            source: null,
+          },
+        ],
       })),
     };
 

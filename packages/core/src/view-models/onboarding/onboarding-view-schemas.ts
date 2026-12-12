@@ -35,6 +35,13 @@ const examDateSchema = z
         description:
           "The notice gives this sitting's last day to register, and it has passed: left out of the sittings a learner without a date picks from",
       }),
+    sitting: z
+      .number()
+      .int()
+      .meta({
+        description:
+          "Dates sharing it are one sitting, sat in one go: the days a notice numbers 1 to N, its phases however far apart. Several sittings are separate chances to take the whole exam",
+      }),
     source: z
       .object({ title: z.string().nullable(), url: z.string() })
       .nullable()

@@ -166,7 +166,10 @@ export function listExtractionPassages(extraction: BlueprintExtraction): Passage
 
   return [
     ...extraction.subjects.flatMap((subject) => subject.passages),
-    ...extraction.choiceGroups.flatMap((group) => group.passages),
+    ...extraction.choiceGroups.flatMap((group) => [
+      ...group.passages,
+      ...group.fixedPicks.flatMap((pick) => pick.passages),
+    ]),
     ...extraction.formats.flatMap((format) => [
       format,
       ...listMarkingPassages(format),

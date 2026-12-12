@@ -9,6 +9,7 @@ import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
 import { ReviewFlagNotice } from "@/components/review-flag-notice";
 import { getLibraryLesson } from "@/data/lessons/get-library-lesson";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDate, toWords } from "@/lib/format";
 import { formatMinutes } from "@/lib/format-duration";
 import { languagePairName } from "@/lib/language-filter";
@@ -44,6 +45,7 @@ export default function LibraryLessonPage({ params, searchParams }: PageProps<"/
 }
 
 async function LessonContent({ params, searchParams }: PageProps<"/lessons/[id]">) {
+  const timeZone = await getAdminTimeZone();
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
   if (!isUuid(id)) {
@@ -75,7 +77,7 @@ async function LessonContent({ params, searchParams }: PageProps<"/lessons/[id]"
           toWords(lesson.level),
           formatMinutes(lesson.estimatedMinutes),
           formatCount(lesson.steps.length, "screen"),
-          `Updated ${formatDate(lesson.updatedAt)}`,
+          `Updated ${formatDate(lesson.updatedAt, { timeZone })}`,
         ]}
         parents={LESSON_PARENTS}
         title={lesson.title}

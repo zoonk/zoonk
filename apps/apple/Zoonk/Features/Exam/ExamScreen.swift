@@ -830,27 +830,34 @@ struct ExamFormatSection: View {
 
   /// "Day 2 · Sun, Nov 14 at 1:30 PM", as main's day row: its number only when there are several.
   private func title(_ day: ExamView.FormatDay) -> String {
-    let dated = day.date.map {
-      let text = PlanDate.text($0, today: PlanDate.today(), weekday: !exam.daysEstimated)
-      return exam.daysEstimated
-        ? String(
-          localized: "~\(text)", table: "Plan",
-          comment: "An estimated day or month, like '~Nov 20'")
-        : text
-    }
-    let start = exam.days.first { $0.date == day.date }?.startTime.flatMap(examTimeOfDay)
-    let date =
-      if let dated, let start {
-        String(
-          localized: "\(dated) at \(start)", table: "Exam",
-          comment: "An exam day's date and the time it starts")
-      } else {
-        dated ?? String(localized: "Date to be confirmed", table: "Exam")
-      }
-
+    let date = dayDate(day)
     guard exam.format.count > 1 else { return date }
-    let number = String(localized: "Day \(day.day)", table: "Exam", comment: "An exam day")
-    return [number, date].joined(separator: " · ")
+    return [String(localized: "Day \(day.day)", table: "Exam", comment: "An exam day"), date]
+      .joinedFacts()
+  }
+
+  private func dayDate(_ day: ExamView.FormatDay) -> String {
+    guard let date = day.date else {
+      return String(localized: "Date to be confirmed", table: "Exam")
+    }
+
+    let dated = PlanDate.text(date, today: PlanDate.today(), weekday: !exam.daysEstimated)
+    let text =
+      exam.daysEstimated
+      ? String(
+        localized: "~\(dated)", table: "Plan",
+        comment: "An estimated day or month, like '~Nov 20'")
+      : dated
+
+    guard
+      let time = exam.days.first(where: { $0.date == date })?.startTime.flatMap(examTimeOfDay)
+    else {
+      return text
+    }
+
+    return String(
+      localized: "\(text) at \(time)", table: "Exam",
+      comment: "An exam day's date, then the time it starts")
   }
 
   /// How long the day lasts in words, so it never reads as the hour it starts, and its questions.

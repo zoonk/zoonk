@@ -84,8 +84,8 @@ describe("onboarding an exam with a choice", () => {
         group: FOREIGN,
         leftOut: { examPoints: null, examQuestions: 90, name: FOREIGN, points: null, questions: 5 },
         options: [
-          { name: ENGLISH, shortName: "Inglês" },
-          { name: SPANISH, shortName: "Espanhol" },
+          { fixedPick: null, name: ENGLISH, shortName: "Inglês" },
+          { fixedPick: null, name: SPANISH, shortName: "Espanhol" },
         ],
         required: false,
         subjects: [],

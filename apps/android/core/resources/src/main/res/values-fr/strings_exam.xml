@@ -34,8 +34,8 @@
   "exam_did_you_pass": "7addad7da85406db26c6605548c7b0f9c7cfe4e1ec7d88c1c6c63d3634240a04",
   "exam_format_day": "841706d73cb0ccd946c83c1e2781ddf35575557c4eeadb05a50d314ab3065c78",
   "exam_format_day_length": "4f153ae6788e43ee6275ce1a8ea4aa6afc6f3dcad41367a42aec1348d538f188",
-  "exam_format_day_start": "898de82d2da8e94341008f7e38413eb7c052b128e3ac1170a817cb6ae4492312",
-  "exam_format_days": "60563eb1ae450a55468133f2ee716f4c5f7a6eaf0c369d6093e6d7e71afdfd34",
+  "exam_format_day_time": "7e5225eba47d25a83a270beda9ead97390d0cf39c9abe1a856548b065757050c",
+  "exam_format_days": "9c9060f214bc3be22b9097a7cc285d5b65b805a2287c84623b34845b0f30e9fd",
   "exam_format_one_day": "47eb82b4136f22920703cad85f9c730d6442067bddbebe784762a4162f832afc",
   "exam_format_two_days": "da17cd79d2f62d8d9cf5b3c4e1ff41130fe611e64e8b61e08e72e2631a8e8c0c",
   "exam_how_did_it_go": "9ec129092172060076cfdba6e89606ea6d22b9f6321849fe73f14a82097307d3",
@@ -193,13 +193,13 @@
     <string name="exam_format_two_days">Les deux jours</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
     <plurals name="exam_format_days">
-        <item quantity="one">Les %d jours</item>
+        <item quantity="one">Le %d jour</item>
         <item quantity="many">Les %d jours</item>
         <item quantity="other">Les %d jours</item>
     </plurals>
     <string name="exam_format_day">Jour %1$d</string>
     <!-- %1$s is an exam day's date, %2$s the time it starts. -->
-    <string name="exam_format_day_start">%1$s à %2$s</string>
+    <string name="exam_format_day_time">%1$s à %2$s</string>
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">%1$s au total</string>
     <string name="exam_about">À propos de l’examen</string>

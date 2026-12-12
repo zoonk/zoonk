@@ -1,8 +1,6 @@
 import { completedLessonActivitySql } from "@/data/stats/_utils/analytics-user-filter";
 import { type Sql, sql } from "@zoonk/db";
 
-export const utcTodaySql = sql`(NOW() AT TIME ZONE 'UTC')::date`;
-
 /** Callers join `users` to leave out learners who turned analytics off. */
 export function getLearnerActivityDaysSql({ end, start }: { end: Date; start: Date }): Sql {
   return sql`
@@ -30,14 +28,15 @@ export function getLearnerActivityDaysSql({ end, start }: { end: Date; start: Da
 
 /**
  * Reads the calling query's CTEs `cohort` (`user_id`, `signup_date`) and `activity` (`user_id`,
- * `activity_date`).
+ * `activity_date`). `today` is the staff zone's calendar day.
  */
-export const learnerRetentionSql = sql`
+export function getLearnerRetentionSql({ today }: { today: Date }): Sql {
+  return sql`
   SELECT
     cohort.user_id,
-    cohort.signup_date + 1 <= ${utcTodaySql} AS d1_eligible,
-    cohort.signup_date + 7 <= ${utcTodaySql} AS d7_eligible,
-    cohort.signup_date + 30 <= ${utcTodaySql} AS d30_eligible,
+    cohort.signup_date + 1 <= ${today}::date AS d1_eligible,
+    cohort.signup_date + 7 <= ${today}::date AS d7_eligible,
+    cohort.signup_date + 30 <= ${today}::date AS d30_eligible,
     COALESCE(BOOL_OR(activity.activity_date = cohort.signup_date + 1), FALSE) AS d1_retained,
     COALESCE(BOOL_OR(activity.activity_date = cohort.signup_date + 7), FALSE) AS d7_retained,
     COALESCE(BOOL_OR(activity.activity_date = cohort.signup_date + 30), FALSE) AS d30_retained
@@ -45,3 +44,4 @@ export const learnerRetentionSql = sql`
   LEFT JOIN activity ON activity.user_id = cohort.user_id
   GROUP BY cohort.user_id, cohort.signup_date
 `;
+}

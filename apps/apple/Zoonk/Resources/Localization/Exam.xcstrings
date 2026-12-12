@@ -66,6 +66,71 @@
         }
       }
     },
+    "%@ at %@" : {
+      "comment" : "An exam day's date, then the time it starts",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ um %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ at %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a las %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ à %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ alle %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ o %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ às %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ saat %2$@"
+          }
+        }
+      }
+    },
     "%@ done." : {
       "comment" : "What the learner did before the exam: days of study, mock exams or both",
       "localizations" : {
@@ -4334,7 +4399,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Die %lld Prüfungstage"
+                  "value" : "Der %lld Prüfungstag"
                 }
               },
               "other" : {
@@ -4370,7 +4435,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Los %lld días"
+                  "value" : "El %lld día"
                 }
               },
               "other" : {
@@ -4388,7 +4453,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Les %lld jours"
+                  "value" : "Le %lld jour"
                 }
               },
               "other" : {
@@ -4406,7 +4471,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Le %lld giornate"
+                  "value" : "La %lld giornata"
                 }
               },
               "other" : {
@@ -4448,7 +4513,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dni egzaminu"
+                  "value" : "%lld dzień egzaminu"
                 }
               },
               "other" : {
@@ -4466,7 +4531,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Os %lld dias"
+                  "value" : "O %lld dia"
                 }
               },
               "other" : {

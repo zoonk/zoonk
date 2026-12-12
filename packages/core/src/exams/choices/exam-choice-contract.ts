@@ -18,7 +18,7 @@ export const examChoicePickSchema = z
       .max(MAX_PICKED_OPTIONS)
       .meta({
         description:
-          "The options the learner takes, by name: from one to the choice's `take` of its subjects",
+          "The options the learner takes, by name: from one to the choice's `take` of its subjects, or one option's whole `fixedPick`",
       }),
   })
   .strict()
@@ -46,7 +46,19 @@ export const examChoiceViewSchema = z
         description:
           "What the plan and mocks leave out while nothing is picked: `name` is the test the options make up (a specialty's own test), or the choice itself. `points` and `questions` are what the options a candidate takes are worth and how many questions they have, the subjects only those options sit included; `examPoints` and `examQuestions` the whole exam's with them. Each is null when the notice doesn't say",
       }),
-    options: z.array(z.object({ name: z.string(), shortName: z.string().nullable() })),
+    options: z.array(
+      z.object({
+        fixedPick: z
+          .array(z.string())
+          .nullable()
+          .meta({
+            description:
+              "The options a candidate who takes this one takes, itself included and no other, in the notice's order: itself alone when it fills every place, or the options it's taken together with. Null when it combines with any other option, up to `take`",
+          }),
+        name: z.string(),
+        shortName: z.string().nullable(),
+      }),
+    ),
     required: z
       .boolean()
       .meta({
@@ -63,7 +75,8 @@ export const examChoiceViewSchema = z
       .int()
       .min(1)
       .meta({
-        description: "How many of the options each candidate takes; a pick has one to this many",
+        description:
+          "How many of the options each candidate takes; a pick has one to this many, or is one option's whole `fixedPick`",
       }),
   })
   .meta({ id: "ExamChoice" });

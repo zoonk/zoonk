@@ -9,14 +9,16 @@ import { type NoSitting, type NoticeDay } from "../../plans/plan-view-contract";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { readOfferedNoticeDay } from "../kept-month";
 import { getExamEditionDays, readExamMonth, readExamYear } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 import {
+  type SittingDay,
   findClosestSittings,
   findLearnerSitting,
   findNearestSitting,
   groupSittings,
 } from "./exam-sittings";
 
-type NoticeDayBlueprint = Pick<ExamBlueprint, "edition" | "ownerId">;
+type NoticeDayBlueprint = Pick<ExamBlueprint, "edition" | "ownerId" | "structure">;
 
 export type NoticeDates = {
   day: NoticeDay | null;
@@ -44,11 +46,12 @@ function readNoticeDays({
     examMonth: readExamMonth(details),
     examYear: readExamYear(details),
     from: today,
+    sittingDays: countSittingDays(blueprint.structure),
   });
 }
 
 /** A day the notice set moves to its nearest sitting when that sitting moved out of its month. */
-function findMovedSitting<Day extends { date: string }>({
+function findMovedSitting<Day extends SittingDay>({
   days,
   goalDate,
   isNoticeDated,
@@ -155,6 +158,7 @@ function getNextSitting({
     edition: examEditionSchema.safeParse(blueprint.edition).data ?? null,
     examYear: null,
     from,
+    sittingDays: countSittingDays(blueprint.structure),
   });
 
   const next = groupSittings(days).find((sitting) => (sitting[0]?.date ?? "") >= from);
@@ -204,7 +208,7 @@ export async function loadNoticeDates({
   const [blueprint, kept] = await Promise.all([
     knownBlueprint === undefined
       ? prisma.examBlueprint.findUnique({
-          select: { edition: true, ownerId: true },
+          select: { edition: true, ownerId: true, structure: true },
           where: { id: goal.examBlueprintId },
         })
       : knownBlueprint,

@@ -6,6 +6,7 @@ import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-st
 import {
   type ChoiceGroup,
   findChosenOptions,
+  isPossiblePick,
   isRequiredChoice,
   listChoiceGroups,
 } from "./choice-groups";
@@ -36,7 +37,7 @@ function namesOption({ option, said }: { option: Option; said: string }): boolea
 /**
  * The reading's position may hold more than the options ("Auditor de TI, desenvolvimento de
  * sistemas"); a typed answer must be an option's name, since nothing filtered what it rejects or
- * doubts ("possivelmente Auditoria"). Null unless they name exactly as many as candidates take.
+ * doubts ("possivelmente Auditoria"). Null unless they name a whole pick candidates can make.
  */
 function findNamedOptions({
   group,
@@ -56,7 +57,8 @@ function findNamedOptions({
       typedPhrases.some((said) => namesOption({ option, said })),
   );
 
-  return named.length === group.take ? named.map((option) => option.name) : null;
+  const names = named.map((option) => option.name);
+  return isPossiblePick({ group, names: new Set(names), whole: true }) ? names : null;
 }
 
 /**

@@ -83,7 +83,7 @@ export async function findExamNotice({
 
   const views = stored ? listExamChoiceViews({ picks, structure: stored }) : [];
   const isShared = Boolean(blueprint) && !blueprint?.ownerId;
-  const examDays = isShared ? getNextSittingDays({ edition: blueprint?.edition, today }) : null;
+  const examDays = isShared && blueprint ? getNextSittingDays({ blueprint, today }) : null;
   const edition = blueprint ? readLearnerExamContent(blueprint).edition : null;
 
   return {
@@ -103,15 +103,15 @@ export async function findExamNotice({
 
 /** After both the exam's day and the learner's, so the sitting offered can still be planned for. */
 function getNextSittingDays({
-  edition,
+  blueprint,
   today,
 }: {
-  edition: unknown;
+  blueprint: { edition: unknown; structure: unknown };
   today: string;
 }): OnboardingView["examDays"] {
-  const examDay = getExamCalendarDay({ edition, now: new Date() }).today;
+  const examDay = getExamCalendarDay({ edition: blueprint.edition, now: new Date() }).today;
   const from = examDay > today ? examDay : today;
-  const found = getPlanExamDays({ details: {}, edition, goalDate: null, today: from });
+  const found = getPlanExamDays({ blueprint, details: {}, goalDate: null, today: from });
 
   return found.days.length > 0
     ? { days: found.days.map((day) => day.date), estimated: found.estimated }

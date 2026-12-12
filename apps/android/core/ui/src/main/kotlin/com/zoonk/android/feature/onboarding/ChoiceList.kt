@@ -132,6 +132,7 @@ fun <T> CheckList(
     modifier: Modifier = Modifier,
     max: Int? = null,
     readOnly: Boolean = false,
+    canPick: ((T) -> Boolean)? = null,
     afterChoice: @Composable (T) -> Unit = {},
 ) {
     val full = max != null && value.size >= max
@@ -146,7 +147,7 @@ fun <T> CheckList(
             val checked = choice.value in value
             if (index > 0) ListDivider(besideHighlight = checked || choices[index - 1].value in value)
             val interaction = remember { MutableInteractionSource() }
-            val open = !readOnly && (checked || !full)
+            val open = !readOnly && (canPick?.invoke(choice.value) ?: (checked || !full))
             // A disabled option is dimmed in its words' own colors (Material's disabled emphasis), so what it draws
             // stays its words' color, and the box takes Material's disabled look.
             val dim = { color: Color -> if (open) Color.Unspecified else color.disabledEmphasis() }

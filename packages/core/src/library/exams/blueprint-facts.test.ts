@@ -36,6 +36,7 @@ describe(listBlueprintFacts, () => {
       extraction: blueprintExtraction({
         choiceGroups: [
           {
+            fixedPicks: [],
             name: "Optional papers",
             passages: [{ document: 1, passage: "set by the course each candidate applies to" }],
             take: 2,
@@ -176,6 +177,64 @@ describe(listBlueprintFacts, () => {
         { ...first, day: 2, name: "Dia 2" },
       ]),
     ).toBe(`Timed part of the exam "${first.name}" on exam day 1 lasts ${first.minutes} minutes`);
+  });
+
+  it("names a day's date and the dates it counts, since no passage says which day it is", () => {
+    const extraction = blueprintExtraction();
+    const [day1, , ...rest] = extraction.dates;
+    const day2 = { ...day1!, date: "2026-11-15", label: "2º dia" };
+    const [first, second] = extraction.mock!.sections;
+
+    const statements = Object.fromEntries(
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: {
+          ...extraction,
+          dates: [day2, day1!, ...rest],
+          mock: { ...extraction.mock!, sections: [first!, { ...second!, minutes: 300 }] },
+        },
+      }).map((fact) => [fact.id, fact.statement]),
+    );
+
+    expect(statements["mock.sections.1.day"]).toBe(
+      'Timed part of the exam "Matemática" is on exam day 2: it takes place on 2026-11-15, and the exam takes place on these dates, in order: 2026-11-08, 2026-11-15',
+    );
+
+    expect(statements["mock.sections.1.minutes"]).toBe(
+      'Timed part of the exam "Matemática" on 2026-11-15 lasts 300 minutes',
+    );
+  });
+
+  it("keeps a day's number alone when the days don't count the dates from 1", () => {
+    const extraction = blueprintExtraction();
+    const [day1, , ...rest] = extraction.dates;
+    const day2 = { ...day1!, date: "2026-11-15", label: "2º dia" };
+    const [first, second] = extraction.mock!.sections;
+
+    const statements = Object.fromEntries(
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: {
+          ...extraction,
+          dates: [day1!, day2, ...rest],
+          mock: {
+            ...extraction.mock!,
+            sections: [
+              { ...first!, day: 2 },
+              { ...second!, day: 3, minutes: 300 },
+            ],
+          },
+        },
+      }).map((fact) => [fact.id, fact.statement]),
+    );
+
+    expect(statements["mock.sections.1.day"]).toBe(
+      'Timed part of the exam "Matemática" is on exam day 3',
+    );
+
+    expect(statements["mock.sections.1.minutes"]).toBe(
+      'Timed part of the exam "Matemática" on exam day 3 lasts 300 minutes',
+    );
   });
 
   it("gives a part's claims the found passages quoted elsewhere that name it", () => {

@@ -8,7 +8,13 @@ import { getGroupLabel } from "../../library/exams/group-label";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { getExamEditionDays, readExamMonth, readExamYear } from "./exam-edition-days";
+import {
+  type EditionExamDays,
+  getExamEditionDays,
+  readExamMonth,
+  readExamYear,
+} from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 import { findLearnerSitting } from "./exam-sittings";
 import { loadChosenExamNotice } from "./load-chosen-exam-notice";
 
@@ -50,6 +56,30 @@ function toSubject({
   };
 }
 
+function getGoalToday(goal: FactsGoal): string {
+  return toIsoDate(getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) }));
+}
+
+function readNoticeDays({
+  edition,
+  goal,
+  structure,
+  today,
+}: {
+  edition: ExamEdition;
+  goal: FactsGoal;
+  structure: ExamStructure;
+  today: string;
+}): EditionExamDays {
+  return getExamEditionDays({
+    edition,
+    examMonth: readExamMonth(goal.details),
+    examYear: readExamYear(goal.details),
+    from: today,
+    sittingDays: countSittingDays(structure),
+  });
+}
+
 export async function loadExamNoticeFacts(
   goal: FactsGoal,
   { blueprint: knownBlueprint }: { blueprint?: LearnerExamBlueprint | null } = {},
@@ -61,17 +91,8 @@ export async function loadExamNoticeFacts(
   }
 
   const { edition, fromMaterial, name, questionsSource, structure } = notice;
-
-  const today = toIsoDate(
-    getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) }),
-  );
-
-  const { days, estimated } = getExamEditionDays({
-    edition,
-    examMonth: readExamMonth(goal.details),
-    examYear: readExamYear(goal.details),
-    from: today,
-  });
+  const today = getGoalToday(goal);
+  const { days, estimated } = readNoticeDays({ edition, goal, structure, today });
 
   return {
     days: days.map((day) => ({ date: day.date, label: day.label })),
@@ -91,21 +112,30 @@ export async function loadExamNoticeFacts(
 
 export type OfficialExamDate = { date: string; source: string | null };
 
-export function findOfficialDateConflict({
-  facts,
+/** For a date the learner set off the notice: the next day of the notice's sitting in that month. */
+export async function findOfficialDateConflict({
+  goal,
   targetDate,
-  today,
 }: {
-  facts: ExamFactsContext | null;
-  targetDate: string | null;
-  today: string;
-}): OfficialExamDate | null {
-  if (!facts?.official || !targetDate || facts.days.some((day) => day.date === targetDate)) {
+  goal: FactsGoal;
+  targetDate: string;
+}): Promise<OfficialExamDate | null> {
+  const notice = await loadChosenExamNotice({ goal });
+
+  if (!notice || notice.fromMaterial) {
     return null;
   }
 
-  const sitting = findLearnerSitting({ days: facts.days, from: today, goalDate: targetDate });
-  const [first] = sitting ?? [];
+  const { edition, structure } = notice;
+  const today = getGoalToday(goal);
+  const { days, estimated } = readNoticeDays({ edition, goal, structure, today });
 
-  return first ? { date: first.date, source: facts.source } : null;
+  if (estimated || days.some((day) => day.date === targetDate)) {
+    return null;
+  }
+
+  const sitting = findLearnerSitting({ days, from: today, goalDate: targetDate }) ?? [];
+  const next = sitting.find((day) => day.date >= today);
+
+  return next ? { date: next.date, source: edition.noticeUrl } : null;
 }
