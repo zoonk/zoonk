@@ -9368,6 +9368,12 @@ msgctxt "ftvxKI"
 msgid "Where this comes from"
 msgstr "Sources de cette réponse"
 
+#. Label of the field where the learner types a question.
+#: src/onboarding/entry/material-questions.tsx
+msgctxt "LIVM_k"
+msgid "Your question"
+msgstr "Ta question"
+
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "QvC3iA"
 msgid "Ask about your material"
@@ -9378,24 +9384,12 @@ msgctxt "Se8ZuD"
 msgid "Reading your material…"
 msgstr "Lecture de tes documents…"
 
-#. Label of the field where the learner types a question.
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "LIVM_k"
-msgid "Your question"
-msgstr "Ta question"
-
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "uLIbj1"
-msgid "E.g., why does glycolysis net only 2 ATP?"
-msgstr "Ex. : pourquoi la glycolyse ne produit-elle que 2 ATP nets ?"
-
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Poser une question"
 
 #: src/onboarding/entry/paperclip.tsx
-#: src/research/request-material-box.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "Ajouter un fichier ou une photo"

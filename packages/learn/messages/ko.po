@@ -9368,6 +9368,12 @@ msgctxt "ftvxKI"
 msgid "Where this comes from"
 msgstr "답변 출처"
 
+#. Label of the field where the learner types a question.
+#: src/onboarding/entry/material-questions.tsx
+msgctxt "LIVM_k"
+msgid "Your question"
+msgstr "내 질문"
+
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "QvC3iA"
 msgid "Ask about your material"
@@ -9378,24 +9384,12 @@ msgctxt "Se8ZuD"
 msgid "Reading your material…"
 msgstr "자료를 읽고 있어요…"
 
-#. Label of the field where the learner types a question.
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "LIVM_k"
-msgid "Your question"
-msgstr "내 질문"
-
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "uLIbj1"
-msgid "E.g., why does glycolysis net only 2 ATP?"
-msgstr "예: 해당 과정에서 ATP가 2개만 순생성되는 이유는 무엇인가요?"
-
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "물어보기"
 
 #: src/onboarding/entry/paperclip.tsx
-#: src/research/request-material-box.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "파일 또는 사진 추가"

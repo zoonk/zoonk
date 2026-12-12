@@ -9368,6 +9368,12 @@ msgctxt "ftvxKI"
 msgid "Where this comes from"
 msgstr "回答の出典"
 
+#. Label of the field where the learner types a question.
+#: src/onboarding/entry/material-questions.tsx
+msgctxt "LIVM_k"
+msgid "Your question"
+msgstr "質問"
+
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "QvC3iA"
 msgid "Ask about your material"
@@ -9378,24 +9384,12 @@ msgctxt "Se8ZuD"
 msgid "Reading your material…"
 msgstr "資料を読み込んでいます…"
 
-#. Label of the field where the learner types a question.
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "LIVM_k"
-msgid "Your question"
-msgstr "質問"
-
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "uLIbj1"
-msgid "E.g., why does glycolysis net only 2 ATP?"
-msgstr "例：解糖系でATPが正味2分子しか得られないのはなぜですか？"
-
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "質問する"
 
 #: src/onboarding/entry/paperclip.tsx
-#: src/research/request-material-box.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "ファイルまたは写真を追加"

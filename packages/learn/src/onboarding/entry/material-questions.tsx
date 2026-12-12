@@ -164,6 +164,12 @@ export function MaterialQuestions({
   const t = useExtracted();
   const locale = useAppLocale();
   const inputId = useId();
+
+  const label = t({
+    description: "Label of the field where the learner types a question.",
+    message: "Your question",
+  });
+
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const trimmed = question.trim();
@@ -266,10 +272,7 @@ export function MaterialQuestions({
         ref={formRef}
       >
         <label className="sr-only" htmlFor={inputId}>
-          {t({
-            description: "Label of the field where the learner types a question.",
-            message: "Your question",
-          })}
+          {label}
         </label>
         <Textarea
           autoFocus
@@ -283,7 +286,7 @@ export function MaterialQuestions({
               submit();
             }
           }}
-          placeholder={t("E.g., why does glycolysis net only 2 ATP?")}
+          placeholder={label}
           ref={input}
           rows={1}
           value={question}
