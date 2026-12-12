@@ -1,7 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
-import { findExamSpeakingSetup } from "../../../language/exam-speaking/_utils/exam-speaking-setup";
 import { loadGoalSkillIds } from "../../../learner/_utils/goal-skill-graph";
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
@@ -14,6 +13,7 @@ import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { readExamPicks } from "../../choices/exam-choices";
 import { loadExamPicks } from "../../choices/load-exam-choices";
 import { getExamName } from "../../exam-name";
+import { toListeningExam } from "../../listening/listening-exam";
 import { type AnytimeMockChoice } from "../mock-contract";
 import { getDaySections } from "../mock-day-sections";
 import { getMockFormatMix } from "../mock-format-mix";
@@ -26,6 +26,7 @@ import { loadExamPlanAreas } from "./mock-candidates";
 import { loadMockEssays } from "./mock-essays";
 import { type MockListening, loadListeningCandidates } from "./mock-listening";
 import { loadMockPace } from "./mock-pace";
+import { readMockSpeakingFormat } from "./mock-speaking-format";
 import { loadBankTypedParts } from "./mock-typed-parts";
 import { withMockWritingAvailability } from "./mock-writing-choices";
 import { hasStoredTimeRunOutAway } from "./owned-mock";
@@ -67,7 +68,7 @@ export async function loadAnytimeMockSetup({
 }): Promise<AnytimeMockSetup> {
   const plan = page ? await page.plan : undefined;
 
-  const [blueprint, { areas, graph }, pace, essays, picks, typed, speaking] = await Promise.all([
+  const [blueprint, { areas, graph }, pace, essays, picks, typed] = await Promise.all([
     knownBlueprint === undefined && goal.examBlueprintId
       ? loadLearnerBlueprint({
           examBlueprintId: goal.examBlueprintId,
@@ -80,7 +81,6 @@ export async function loadAnytimeMockSetup({
     page?.essays ?? loadMockEssays({ goal, userId: goal.userId }),
     plan === undefined ? loadExamPicks(goal.id) : readExamPicks(plan?.settings),
     page?.typed ?? loadBankTypedParts(goal.examBlueprintId),
-    findExamSpeakingSetup({ goalId: goal.id, userId: goal.userId }),
   ]);
 
   const buildable = blueprint !== null || areas.size > 0;
@@ -91,12 +91,15 @@ export async function loadAnytimeMockSetup({
     ? readMockStructure({ blueprint, includePendingWriting: true, picks })
     : null;
 
-  const { recordings, unvoiced, missingParts } = await loadListeningCandidates({
-    goalId: goal.id,
-    mix: getMockFormatMix(structure),
-    now: page?.now,
-    userId: goal.userId,
-  });
+  const [{ recordings, unvoiced, missingParts }, speaking] = await Promise.all([
+    loadListeningCandidates({
+      exam: toListeningExam({ ...goal, examBlueprint: blueprint }),
+      mix: getMockFormatMix(structure),
+      now: page?.now,
+      userId: goal.userId,
+    }),
+    readMockSpeakingFormat({ blueprint, goal, structure }),
+  ]);
 
   const goalAreas = [...new Set(areas.values())];
 

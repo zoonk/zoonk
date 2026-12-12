@@ -133,6 +133,7 @@ msgid "Mock exam {number}"
 msgstr "Deneme sınavı {number}"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "Deneme sınavları"
@@ -622,11 +623,6 @@ msgstr "Her ünitedeki kavramlar, aralarındaki ilişkileri gözden geçirmen i�
 msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
 msgstr "Yanlış cevapladığın sorular, hatalarının nedenleri ve doğru cevaplayana kadar yapabileceğin alıştırmalar."
-
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "SYekLx"
-msgid "An extra mock exam"
-msgstr "Ek bir deneme sınavı"
 
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "OsH_hN"

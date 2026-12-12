@@ -11,6 +11,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "./list-group";
+import { TITLE_ROW_CLASS } from "./title-row";
 
 export type RowChoice<Value extends string> = {
   description?: string;
@@ -48,6 +49,24 @@ function ChoiceTitle({ choice, markRoom }: { choice: RowChoice<string>; markRoom
         <Badge variant="outline">{choice.mark ?? markRoom}</Badge>
       </span>
     </ListRowTitle>
+  );
+}
+
+function ChoiceHeading({ choice, markRoom }: { choice: RowChoice<string>; markRoom?: string }) {
+  const title = <ChoiceTitle choice={choice} markRoom={markRoom} />;
+
+  if (!choice.figure) {
+    return title;
+  }
+
+  return (
+    <span className="flex items-center gap-3">
+      <span className={cn(TITLE_ROW_CLASS, "min-w-0 flex-1")}>
+        {title}
+        {choice.trailing && <ListRowTrailing>{choice.trailing}</ListRowTrailing>}
+      </span>
+      <RadioGroupItem value={choice.value} />
+    </span>
   );
 }
 
@@ -98,21 +117,22 @@ export function ChoiceRows<Value extends string>({
           <ListRowBody
             className={cn(
               stackOnPhone && "max-sm:gap-y-px max-sm:*:first:max-w-none max-sm:*:first:basis-full",
-              // A figure measures against the row, so it takes the room its title leaves.
-              choice.figure && "*:first:max-w-none",
+              choice.figure && "*:first:max-w-none *:first:basis-full",
             )}
           >
             <ListRowContent>
-              <ChoiceTitle choice={choice} markRoom={markRoom} />
+              <ChoiceHeading choice={choice} markRoom={markRoom} />
               {choice.figure}
               {choice.description && <ListRowDescription>{choice.description}</ListRowDescription>}
               {choice.note && <ListRowDescription>{choice.note}</ListRowDescription>}
             </ListRowContent>
 
-            {choice.trailing && <ListRowTrailing>{choice.trailing}</ListRowTrailing>}
+            {!choice.figure && choice.trailing && (
+              <ListRowTrailing>{choice.trailing}</ListRowTrailing>
+            )}
           </ListRowBody>
 
-          <RadioGroupItem className="self-center" value={choice.value} />
+          {!choice.figure && <RadioGroupItem className="self-center" value={choice.value} />}
         </RadioGroupOption>
       ))}
     </RadioGroup>

@@ -65,40 +65,29 @@ enum MockLabels {
 
   /// An exam of several tests: the full option names each, and each can be taken alone.
   static func examTests(_ options: [MockOption]) -> Int {
-    let offersEachTest = options.contains { $0.kind == .objective || $0.kind == .written }
+    let offersEachTest = options.contains { $0.kind == .objective }
     return offersEachTest ? (options.first { $0.kind == .full }?.sections?.count ?? 0) : 0
   }
 
-  /// A written test's questions are its tasks, which the objective count leaves out.
-  static func questions(_ option: MockOption) -> Int {
-    guard let sections = option.sections, !sections.isEmpty else { return option.questions }
-    return sections.reduce(0) { $0 + ($1.questions ?? 0) }
+  static func questionCount(_ questions: Int) -> String {
+    String(
+      localized: "\(questions) questions", table: "Mock",
+      comment: "[assessment-count] The number of questions in a mock exam.")
   }
 
-  /// Main's `useMockOptionQuestions`: a written test's size is its essays, at least one.
-  static func size(_ option: MockOption) -> String {
-    let questions = questions(option)
-
-    guard option.kind == .written else {
-      return String(
-        localized: "\(questions) questions", table: "Mock",
-        comment: "[assessment-count] The number of questions in a mock exam.")
-    }
-
-    let essays = questions > 0 ? questions : max(1, option.written.count)
-
-    return String(
-      localized: "\(essays) essays", table: "Mock",
-      comment:
-        "A mock exam option's size when it is only the exam's written part, such as “1 essay”.")
+  static func size(_ option: MockOption) -> String? {
+    let written = (option.sections ?? []).filter { $0.kind == .written }
+    let counts = written.compactMap(\.questions)
+    let count = option.questions + (counts.count == written.count ? counts.reduce(0, +) : 0)
+    return count > 0 ? questionCount(count) : nil
   }
 
   static func optionName(_ option: MockOption, severalDays: Bool, tests: Int = 0) -> String {
-    // One test of an exam of several is named as the notice names it; all of them, by their count.
-    if !severalDays, option.kind == .objective || option.kind == .written,
-      let section = option.sections?.first
-    {
-      return section.name
+    if option.kind == .objective || option.kind == .written {
+      let names = option.sections?.map(\.name) ?? option.written
+      return names.isEmpty
+        ? String(localized: "Written part", table: "Mock")
+        : names.formatted(.list(type: .and).locale(.appLanguage))
     }
 
     if !severalDays, option.kind == .full, tests > 1 {
@@ -107,12 +96,6 @@ enum MockLabels {
         : String(
           localized: "All \(tests) tests", table: "Mock",
           comment: "A mock exam of every test of an exam")
-    }
-
-    if option.kind == .written {
-      return String(
-        localized: "Essay", table: "Mock",
-        comment: "A mock exam option that is only the exam's written part, an essay.")
     }
 
     if option.kind == .area {

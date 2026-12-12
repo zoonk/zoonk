@@ -133,6 +133,7 @@ msgid "Mock exam {number}"
 msgstr "{number}회 모의고사"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "모의고사"
@@ -622,11 +623,6 @@ msgstr "각 챕터의 내용을 한 장의 마인드맵으로 보며 서로 어�
 msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
 msgstr "틀린 문제와 틀린 이유를 살펴보고 맞힐 때까지 연습할 수 있어요."
-
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "SYekLx"
-msgid "An extra mock exam"
-msgstr "추가 모의고사"
 
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "OsH_hN"

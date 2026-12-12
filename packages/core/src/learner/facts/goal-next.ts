@@ -16,6 +16,7 @@ import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalMissionPicks, toGoalMissions } from "../../sessions/missions/goal-missions";
 import { completeGoalNext, loadSetAgenda, sizeSetAgenda } from "../../sets/_utils/load-goal-next";
+import { loadMockPaper } from "../../sets/_utils/long-task-size";
 import { loadSetFacts } from "../../sets/_utils/set-facts";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
@@ -89,6 +90,11 @@ function toAgendaContext(
   return {
     ...context,
     client: prisma,
+    readMockPaper: () =>
+      loadMockPaper({
+        goal: context.goal,
+        known: { blueprint: readGoalBlueprint(context.goal), picks: context.examPicks },
+      }),
     readReviewClaims: async () => {
       const skills = toIdKey(getPlanSkillIds(context.facts));
       return skills.length > 0 ? listToConfirm(await readClaimEvents(userId, goalId, skills)) : [];

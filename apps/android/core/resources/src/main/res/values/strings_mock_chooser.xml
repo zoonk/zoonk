@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mock_chooser_bar_title">Mock exams</string>
-    <string name="mock_chooser_title">Take a mock exam</string>
-    <string name="mock_chooser_line">Timed like the real exam. You see your result at the end.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Start</string>
     <string name="mock_chooser_one_subject">One subject</string>
@@ -29,13 +27,4 @@
     <string name="mock_chooser_full_exam_without">The full exam, without %1$s</string>
     <string name="mock_chooser_failed">We couldn\'t start the mock exam. Try again.</string>
     <string name="mock_chooser_last_mock">Your last mock exam</string>
-    <!-- A mock exam option that is only the exam's written part, an essay. -->
-    <string name="mock_chooser_essay">Essay</string>
-    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
-    <plurals name="mock_chooser_essays">
-        <item quantity="one">%1$d essay</item>
-        <item quantity="other">%1$d essays</item>
-    </plurals>
-    <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
-    <string name="mock_chooser_an_essay">an essay</string>
 </resources>

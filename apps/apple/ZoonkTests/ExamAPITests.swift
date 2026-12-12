@@ -10,19 +10,21 @@ final class ExamAPITests: XCTestCase {
   private let itemId = "01a12229-b961-72ae-a802-006ceef4fd0d"
 
   func testStartingAMockSendsOnlyItsShapeWithItsNullsAndTheBodysOwnLength() async throws {
-    for kind in [MockShape.Kind.half, .objective, .written] {
+    for kind in [MockShape.Kind.half, .objective, .written, .full] {
+      let day: Int? = kind == .full ? 2 : nil
       let transport = RecordingTransport(answer: #"{"id": null, "status": "preparing"}"#)
       let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
 
       let outcome = try await api.startMock(
-        token: "token", goalId: goalId, shape: MockShape(kind: kind))
+        token: "token", goalId: goalId, shape: MockShape(day: day, kind: kind))
 
       XCTAssertEqual(outcome, .preparing)
       let sent = try XCTUnwrap(transport.sent.value.first)
       XCTAssertEqual(sent.contentLength, sent.body.count, "A server would wait for missing bytes")
       XCTAssertEqual(
         sent.json,
-        ["shape": ["area": NSNull(), "day": NSNull(), "kind": kind.rawValue]] as NSDictionary)
+        ["shape": ["area": NSNull(), "day": (day as Any?) ?? NSNull(), "kind": kind.rawValue]]
+          as NSDictionary)
     }
   }
 

@@ -2,29 +2,22 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "a6b2817d5051907e5aec45d95554e3561eee4286c1e6a823364143ade2837598",
-  "mock_chooser_an_essay": "a64b84a4c1a1cd06d210b0219fb0b096db026149d41590d1c7909aee32ccbd90",
   "mock_chooser_bar_title": "b28c47ab62bb0098550b313b8e67401a0771c3926c180ba2d46335f970ab8bc4",
   "mock_chooser_both_tests": "3ec952c9210f0c13d8ad723000d73d375773902267a01c5fef9cad4fb75a7aea",
   "mock_chooser_day": "c6361cbfefc6ea0cff5c98906b8d463523e24d4c14e1b2086561e47233af519f",
   "mock_chooser_day_without": "cdf354307a85c8815dbd1543619500641102512f4e73067de2e149bb80243758",
-  "mock_chooser_essay": "f95b309e5cac0f519101ed63b2fd1820b3bdb790a749007e3c0979700da8a8c9",
-  "mock_chooser_essays": "4579f5f05d6919deba5e7f6126843b8511781f62905a0d1d072c65eac981f581",
   "mock_chooser_exam_tests": "22b2a3e2764f89696ccebd1cfda3c5166306cd42cfc5f2845942ba7e425aaf99",
   "mock_chooser_failed": "4ab0e4ab310bc2010c32c8cdae61d282152190bca1dc8286d2f16bcea77e7421",
   "mock_chooser_full_exam": "08841dbe71f55d82471993d4021dfc5eecc7867502980ca6276e7c2c4f2f8520",
   "mock_chooser_full_exam_without": "f0b023a9c0dd511c4cd33653b5e27a571fe0592f262a95cb9d1a733cda836b1d",
   "mock_chooser_last_mock": "eadb514982f2fc7e6dfe8e0738fac0e41880958104b80979c47e550326c0a7c5",
-  "mock_chooser_line": "48e912b8dc485f29b7173140bad1a0233fd227fa67bf8b8795e5d21b31904bb1",
   "mock_chooser_one_subject": "4cf12b80426cd68e2a609ee68e0a511086461fc855a2318b778393aa5eb6be09",
   "mock_chooser_start": "ee7906007cd5c81a150120585285075bc941dc13a96f6a9d73c3ca49f91a97fb",
-  "mock_chooser_the_exam": "85cf40d8f8361db536a1a7443c111ecc248340a4d15116862b055733902a9b4e",
-  "mock_chooser_title": "56f98ea0682b7eb2f5bd97141da22af8de068fe8d56b8455420abd5074a9b84d"
+  "mock_chooser_the_exam": "85cf40d8f8361db536a1a7443c111ecc248340a4d15116862b055733902a9b4e"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mock_chooser_bar_title">Simulados</string>
-    <string name="mock_chooser_title">Fazer um simulado</string>
-    <string name="mock_chooser_line">Cronometrado, como na prova de verdade. Você vê seu resultado no final.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Começar</string>
     <string name="mock_chooser_one_subject">Uma matéria</string>
@@ -53,14 +46,4 @@
     <string name="mock_chooser_full_exam_without">A prova completa, sem %1$s</string>
     <string name="mock_chooser_failed">A gente não conseguiu começar o simulado. Tente de novo.</string>
     <string name="mock_chooser_last_mock">Seu último simulado</string>
-    <!-- A mock exam option that is only the exam's written part, an essay. -->
-    <string name="mock_chooser_essay">Prova discursiva</string>
-    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
-    <plurals name="mock_chooser_essays">
-        <item quantity="one">%1$d redação</item>
-        <item quantity="many">%1$d redações</item>
-        <item quantity="other">%1$d redações</item>
-    </plurals>
-    <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
-    <string name="mock_chooser_an_essay">uma redação</string>
 </resources>

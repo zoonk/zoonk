@@ -40,13 +40,18 @@ function getDayAreas({
   structure: ExamStructure | null;
 }): string[] {
   const objective = getDayObjectiveSections({ day, structure });
+
+  if (objective.length === 0 && structure?.mock?.sections.length) {
+    return [];
+  }
+
   const named = objective.map((section) => section.name).filter((name) => name.trim().length > 0);
 
   const isOnDay = (subject: Subject) =>
     listAreaSections({ area: subject.name, structure }).some((name) => named.includes(name));
 
   const asked =
-    getMockDays(structure).length > 1 && (named.length > 0 || objective.length === 0)
+    getMockDays(structure).length > 1 && named.length > 0
       ? subjects.filter((subject) => isOnDay(subject))
       : subjects;
 
@@ -90,7 +95,12 @@ function listOptionSections({
       kind: "written" as const,
       minutes: part.minutes,
       name: part.name,
-      questions: countPartEssays(part),
+      questions: sections.some(
+        (source) =>
+          source.kind === "written" && getSectionName(source) === part.name && source.tasks?.length,
+      )
+        ? countPartEssays(part)
+        : null,
       session: part.tasks[0]?.session ?? null,
     }));
 
@@ -103,7 +113,7 @@ function listOptionSections({
   return covered.length > 0 ? covered : undefined;
 }
 
-function toDayOption({
+export function getFullDayOption({
   day,
   listening,
   pace,
@@ -163,6 +173,15 @@ function toDayOption({
   };
 }
 
+export function isWrittenDay(option: MockOption): boolean {
+  return (
+    option.kind === "full" &&
+    option.questions === 0 &&
+    option.written.length > 0 &&
+    !option.sections?.some(({ kind }) => kind === "speaking")
+  );
+}
+
 export function listDayOptions({
   listening,
   pace,
@@ -171,16 +190,16 @@ export function listDayOptions({
   subjects,
   typed,
   unpicked,
-}: Omit<Parameters<typeof toDayOption>[0], "day">): MockOption[] {
+}: Omit<Parameters<typeof getFullDayOption>[0], "day">): MockOption[] {
   const days = getMockDays(structure);
   const shared = { listening, pace, speaking, structure, subjects, typed, unpicked };
 
   // A day's whole sitting is the only length a mock has: no paper is cut in half.
   return days.flatMap<MockOption>((day) => {
-    const both = toDayOption({ ...shared, day });
+    const both = getFullDayOption({ ...shared, day });
     const parts = getDayWrittenParts({ day, structure });
 
-    if (parts.length === 0) {
+    if (parts.length === 0 || isWrittenDay(both)) {
       return [both];
     }
 
@@ -230,7 +249,7 @@ export function listDayOptions({
       return [both, written];
     }
 
-    const objective = toDayOption({
+    const objective = getFullDayOption({
       ...shared,
       day,
       listening: new Set(),
