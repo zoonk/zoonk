@@ -1,30 +1,58 @@
 import SwiftUI
 
 struct CatalogStartActions: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
+  @Environment(SettingsStore.self) private var settings
   @Environment(GoalSwitch.self) private var goalSwitch
 
   let courseID: String
+  let courseTitle: String
   /// The chapter a chapter page starts the plan from; nil for the whole course.
   var chapterID: String?
   /// The learner's goal that follows this course, which they continue instead of starting again.
-  var goal: LearnerGoal?
+  private var goal: LearnerGoal? {
+    learner.summary.value?.goals.first { $0.opens(for: courseID) }
+  }
+
+  private var goals: [LearnerGoal] {
+    learner.summary.value?.followedGoals.filter { $0.status == .active } ?? []
+  }
+
+  private var limit: GoalLimitReason? {
+    guard goal == nil, !goals.isEmpty else { return nil }
+    if learner.summary.value?.identity.isAnonymous == true { return .guest }
+    return settings.allowance.value?.goalStartLimit == .activeGoals ? .activeGoals : nil
+  }
+
+  var planStart: PlanLine.Start?
   let tryLessonID: String?
   /// Nil shows the visitor's "Start free, no account needed."
   var note: Text?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
+      if goal == nil {
+        if !goals.isEmpty {
+          CourseGoals(goals: goals, courseTitle: courseTitle, limit: limit)
+            .loads(settings.allowance, refreshable: false)
+        } else if let planStart {
+          PlanLine(start: planStart)
+        }
+      }
       ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) {
-          startButtons
+        if !dynamicTypeSize.isAccessibilitySize {
+          HStack(spacing: 8) {
+            startButtons
+          }
         }
 
         VStack(alignment: .leading, spacing: 8) {
           startButtons
         }
+        .buttonSizing(.flexible)
       }
       .controlSize(.large)
 
@@ -32,7 +60,7 @@ struct CatalogStartActions: View {
         note
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-      } else if session.authenticatedSession == nil {
+      } else if session.authenticatedSession == nil && goals.isEmpty {
         Text(
           "Start free, no account needed.",
           tableName: "Courses",
@@ -60,9 +88,14 @@ struct CatalogStartActions: View {
       BusyButton(isBusy: false, icon: .forward) {
         router.open(.courseStart(courseId: courseID, chapterId: chapterID))
       } label: {
-        Text(
-          "Build my plan", tableName: "Courses",
-          comment: "Opens the start screen that builds the learner's plan from this course")
+        if limit != nil {
+          Text("Continue", tableName: "Onboarding", comment: "Saves an onboarding answer")
+        } else if goals.isEmpty {
+          Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
+        } else {
+          Text(
+            "Add course", tableName: "Courses", comment: "Starts another course as a separate goal")
+        }
       }
       .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
       .buttonStyle(.mainAction)
@@ -91,6 +124,44 @@ struct CatalogStartActions: View {
     } else {
       goalSwitch.start(goal.id, learner: learner, router: router)
     }
+  }
+}
+
+struct CourseGoals: View {
+  let goals: [LearnerGoal]
+  let courseTitle: String
+  var limit: GoalLimitReason?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
+        ForEach(goals) { goal in
+          GridRow {
+            GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
+            Text(verbatim: goal.displayName)
+          }
+        }
+        GridRow {
+          Image(systemName: "plus").accessibilityHidden(true)
+          Text(verbatim: courseTitle)
+        }
+        .fontWeight(.semibold)
+      }
+      Group {
+        if let gate = GoalLimitGate(limit, at: .now) {
+          gate.title
+          gate.line
+        } else if let limit {
+          Text(limit.message)
+        } else {
+          Text(
+            "Today will show this course. Select its name to switch back without losing progress.",
+            tableName: "Courses", comment: "The goal menu on Today opens from the course name")
+        }
+      }
+      .foregroundStyle(.mutedForeground)
+    }
+    .typeStyle(.note)
   }
 }
 

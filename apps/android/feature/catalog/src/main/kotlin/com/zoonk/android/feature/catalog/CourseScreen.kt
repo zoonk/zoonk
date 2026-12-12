@@ -159,7 +159,7 @@ private fun courseBlocks(
             },
         )
 
-        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
+        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId, course.title) })
     }
 }
 
@@ -231,9 +231,9 @@ private fun CourseHero(
         }
 
         Spacer(Modifier.size(16.dp))
-        PlanLine(startsHere = false, untilExam = course.format == CourseResource.Format.EXAM)
-        Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, course.id.toString(), onTryLesson = onTryLesson)
+        StartActions(app, navigator, course.id.toString(), course.title, onTryLesson = onTryLesson) {
+            PlanLine(startsHere = false, untilExam = course.format == CourseResource.Format.EXAM)
+        }
     }
 }
 
@@ -325,6 +325,7 @@ private fun CourseClosing(
     app: AppContainer,
     navigator: AppNavigator,
     courseId: String,
+    courseTitle: String,
 ) {
     val follows = followsCourse(app, courseId)
 
@@ -341,6 +342,6 @@ private fun CourseClosing(
         }
 
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, courseId)
+        StartActions(app, navigator, courseId, courseTitle)
     }
 }

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "catalog_add_course": "1f9be597241c701dc8265608a3d356f740d397f2168e0db60628987a2de3f398",
   "catalog_after_this_chapter": "a4579816e47b60b4d93115dd99cd1ebbd119d1b161759092e0bdf2c90ca7304e",
   "catalog_all": "43b58d2471eeb171aa90d107377c4ca9a5566dd69b083124a42d9667008ba450",
   "catalog_answer_starts_lesson": "c134ef123e1914ebd73794d132b27e9cbd32507212c6395a6f6f5a9e4394b354",
   "catalog_audience": "3e5d64321a24f1e45d65969670642032a160bbcc3a76c1498f051d3d44ee1114",
-  "catalog_build_plan": "aa48286b08fcfcd67d08aa25882f4ca0f0632ce5d66c2ac3edf3d8b706002b9d",
   "catalog_categories": "50b823803c7dd65f73a8141c3c2603f55ca7eb904cff1690c3806d30c94f8556",
   "catalog_category_title": "0eecbadde7cb3ab2ed786fae764f50e6d97547e8a965005ae6b83a9a907222b8",
   "catalog_chapter_closing": "478f9c347c7ae98b308285e5cfac89164b4b12b918ae18cce689694bc7e2eb8c",
@@ -72,6 +72,7 @@
   "catalog_quick_question": "a42de0c2b91fca06a2a357f2caf7a7ff82bdc4c8afe760ae68cde3ef7bb746bd",
   "catalog_show_fewer_chapters": "f13c04678ccc679e5915b7ddb6aa95eca14918ed94aa868f418a8b9f41d2181e",
   "catalog_show_more_chapters": "41ce82227a7942a06498bbb3b571e5e958b3292de1fa57cd28f3ddc3f74a04d9",
+  "catalog_start_course": "b0100dca9476dcceceffc0656305c7f295507e165aadb35bcce4b7bacd7ffe67",
   "catalog_start_free": "11f67af88125391843a47096c951217ccf2766c301dec652c9ab05676d874bcc",
   "catalog_start_lesson": "8a24c17271f7197e4a75dc99a61acfd46e43c7548a71c0cbd38983f8fa4cf40b",
   "catalog_start_this_lesson": "e3fd6c17d456db35d84fd1b6c1bb1289610299e8fcf54ca439e9775403b4ead2",
@@ -92,6 +93,7 @@
   "catalog_subject_society": "be38a5c1565c8e1c9c76d0693fe214b3a8bfd8e19127fe8105be0ff7aff5ecd1",
   "catalog_subject_tech": "86ef6aa5919d8c4a60416593897f7cf6b6bea2663df4df842a7cc5f03f278d52",
   "catalog_subtitle": "87b13381dcca593086f433fc9717d92a93eb0e903960429d31cd188e3708122a",
+  "catalog_switch_back": "2da9030df6c869c1b852d1660c0ad75f62e33c0b679169babb3def29680f7063",
   "catalog_this_chapter": "f53f7fb3e2d767d0b0abb1ee804838a7b560796cd6159f0fcc7aedd5fe28c2b6",
   "catalog_title": "156f645f096c7171eb6508235e5f3aff9a463ef353ac284c2cdfbedfa339a00a",
   "catalog_try_free": "012066659f8bb4f7797db298b725614132eb5bdfd366aaf6ecc88a2499f3b055",
@@ -120,6 +122,38 @@
     <string name="catalog_subject_tech">Teknoloji</string>
     <string name="catalog_title">Kursları keşfet</string>
     <string name="catalog_category_title">%1$s alanında kurslar</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_arts">insan çizmeyi öğrenmek</string>
+    <!-- The goal box's example after “I want to” on the Business courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “conseguir meus primeiros 10 clientes”. -->
+    <string name="catalog_goal_example_business">ilk 10 müşterimi bulmak</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_communication">toplantılarda özgüvenle konuşmak</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_culture">dünyanın dinlerini anlamak</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_economics">fiyatların neden arttığını anlamak</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_engineering">köprülerin nasıl ayakta kaldığını anlamak</string>
+    <!-- The goal box's example after “I want to” on the Exams courses page. Each language shows its own learners' example here, not a translation, naming an exam its learners take: in Brazilian Portuguese “passar no concurso do INSS”. -->
+    <string name="catalog_goal_example_exams">YKS\'ye hazırlanmak</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_geography">iklim kuşaklarının nasıl işlediğini anlamak</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_health">besin değerleri tablolarını anlamak</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_history">Soğuk Savaş’ı anlamak</string>
+    <!-- The goal box's example after “I want to” on Explore courses and the Languages courses page. Each language shows its own learners' example here, not a translation, naming a language its learners want: in Brazilian Portuguese “falar inglês para morar em Londres”. -->
+    <string name="catalog_goal_example_languages">Londra\'da yaşamak için İngilizce konuşmak</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_law">sözleşmelerin nasıl işlediğini anlamak</string>
+    <!-- The goal box's example after “I want to” on the Math courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “passar na prova de álgebra linear”. -->
+    <string name="catalog_goal_example_math">lineer cebir sınavını geçmek</string>
+    <!-- The goal box's example after “I want to” on the Science courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “entender física quântica”. -->
+    <string name="catalog_goal_example_science">kuantum fiziğini anlamak</string>
+    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
+    <string name="catalog_goal_example_society">seçimlerin nasıl işlediğini anlamak</string>
+    <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
+    <string name="catalog_goal_example_tech">veri analisti olmak</string>
     <string name="catalog_subtitle">Bir kursla başla ya da neye hazırlandığını Zoonk’a anlat.</string>
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tümü</string>
@@ -137,7 +171,9 @@
     <string name="catalog_plan_line">Zaten bildiklerinden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz.</string>
     <string name="catalog_plan_line_chapter">Bu üniteden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz.</string>
     <string name="catalog_plan_line_exam">Sınavın için bir çalışma planı hazırlıyoruz. Plan zaten bildiklerinden başlıyor ve sana her seferinde birkaç ders sunuyor.</string>
-    <string name="catalog_build_plan">Planımı oluştur</string>
+    <string name="catalog_start_course">Kursa başla</string>
+    <string name="catalog_add_course">Kurs ekle</string>
+    <string name="catalog_switch_back">Bugün sekmesinde bu kurs görünecek. İlerlemeyi kaybetmeden önceki hedefe dönmek için kursun adına dokun.</string>
     <string name="catalog_continue_plan">Planına devam et</string>
     <string name="catalog_try_lesson">Bir ders dene</string>
     <string name="catalog_start_free">Ücretsiz başla, hesap gerekmez.</string>
@@ -210,36 +246,4 @@
     <string name="catalog_for_professionals">Alanında çalışanlar için</string>
     <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
     <string name="catalog_for_everyone">Herkes için</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_arts">insan çizmeyi öğrenmek</string>
-    <!-- The goal box's example after “I want to” on the Business courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “conseguir meus primeiros 10 clientes”. -->
-    <string name="catalog_goal_example_business">ilk 10 müşterimi bulmak</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_communication">toplantılarda özgüvenle konuşmak</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_culture">dünyanın dinlerini anlamak</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_economics">fiyatların neden arttığını anlamak</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_engineering">köprülerin nasıl ayakta kaldığını anlamak</string>
-    <!-- The goal box's example after “I want to” on the Exams courses page. Each language shows its own learners' example here, not a translation, naming an exam its learners take: in Brazilian Portuguese “passar no concurso do INSS”. -->
-    <string name="catalog_goal_example_exams">YKS\'ye hazırlanmak</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_geography">iklim kuşaklarının nasıl işlediğini anlamak</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_health">besin değerleri tablolarını anlamak</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_history">Soğuk Savaş’ı anlamak</string>
-    <!-- The goal box's example after “I want to” on Explore courses and the Languages courses page. Each language shows its own learners' example here, not a translation, naming a language its learners want: in Brazilian Portuguese “falar inglês para morar em Londres”. -->
-    <string name="catalog_goal_example_languages">Londra\'da yaşamak için İngilizce konuşmak</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_law">sözleşmelerin nasıl işlediğini anlamak</string>
-    <!-- The goal box's example after “I want to” on the Math courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “passar na prova de álgebra linear”. -->
-    <string name="catalog_goal_example_math">lineer cebir sınavını geçmek</string>
-    <!-- The goal box's example after “I want to” on the Science courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “entender física quântica”. -->
-    <string name="catalog_goal_example_science">kuantum fiziğini anlamak</string>
-    <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_society">seçimlerin nasıl işlediğini anlamak</string>
-    <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
-    <string name="catalog_goal_example_tech">veri analisti olmak</string>
 </resources>

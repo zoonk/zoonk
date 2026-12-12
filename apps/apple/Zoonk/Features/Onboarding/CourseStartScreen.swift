@@ -5,10 +5,12 @@ struct CourseStartScreen: View {
   let courseId: String
   var chapterId: String? = nil
 
+  @Environment(\.locale) private var locale
   @Environment(CourseCatalogStore.self) private var catalog
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(SettingsStore.self) private var settings
   @Environment(SessionStore.self) private var session
   @State private var level: String?
   @State private var isStarting = false
@@ -27,7 +29,7 @@ struct CourseStartScreen: View {
           .barName(title)
       }
     }
-    .loads(learner.summary, refreshable: false)
+    .loads(learner.summary, settings.allowance, refreshable: false)
     .task(id: existingGoal?.id) {
       guard !isStarting, goalID == nil, let goal = existingGoal else { return }
       if goal.isSettingUp {
@@ -75,12 +77,18 @@ struct CourseStartScreen: View {
     }
   }
 
+  private var limit: GoalLimitReason? {
+    error?.limit ?? settings.allowance.value?.goalStartLimit
+  }
+
   private var form: some View {
     let course = catalog.course(id: startCourseID)
 
     return ZoonkList {
-      OpeningClock(availableAt: error?.limit?.availableAt) { now in
-        if let gate = GoalLimitGate(error?.limit, at: now, subject: subject) {
+      OpeningClock(availableAt: limit?.availableAt) { now in
+        if limit == .guest {
+          StepHeader(subject: subject, title: Text(GoalLimitReason.guest.message), description: nil)
+        } else if let gate = GoalLimitGate(limit, at: now, subject: subject) {
           // Main's: the course stays the subject, the limit is the heading, and the bar holds the
           // way on, so nothing is left to choose.
           StepHeader(subject: subject, title: gate.title, description: gate.line)
@@ -91,15 +99,14 @@ struct CourseStartScreen: View {
       }
     }
     .bottomBar {
-      OpeningClock(availableAt: error?.limit?.availableAt) { now in
-        if let limit = error?.limit, GoalLimitGate(limit, at: now) != nil {
+      OpeningClock(availableAt: limit?.availableAt) { now in
+        if limit == .guest {
+          CreateAccountButton()
+        } else if let limit, GoalLimitGate(limit, at: now) != nil {
           GoalLimitActions(limit: limit)
         } else if error?.needsAccount != true {
           StepButtons(
             canContinue: startChapterID != nil || level != nil,
-            continueLabel: Text(
-              "Build my plan", tableName: "Onboarding",
-              comment: "Starts a course as the learner's goal"),
             onContinue: start
           )
           .environment(\.isSavingAnswer, isStarting)
@@ -130,9 +137,13 @@ struct CourseStartScreen: View {
         description: languageNote)
 
       ChoiceRows(
-        choices: LevelChoices.all(testMinutes: course?.course.quickTestMinutes),
+        choices: LevelChoices.all(testMinutes: course?.course.quickTestMinutes, locale: locale),
         picked: level
       ) { level = $0 }
+    }
+
+    if let current = learner.summary.value?.shownGoal, current.status == .active, let course {
+      CourseGoals(goals: [current], courseTitle: course.course.title)
     }
 
     if let error {
@@ -142,7 +153,7 @@ struct CourseStartScreen: View {
     if session.authenticatedSession == nil {
       Text(
         "Start free, no account needed.", tableName: "Onboarding",
-        comment: "Under a course's Build my plan for a visitor"
+        comment: "Under a course's level choices for a visitor"
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)

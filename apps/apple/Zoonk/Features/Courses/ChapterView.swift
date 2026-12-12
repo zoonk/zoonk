@@ -108,11 +108,9 @@ private struct ChapterLandingList: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        PlanLine(start: startsHere ? .chapter : .course)
-
         ChapterStart(
           chapter: chapter, hasLesson: hasLesson, startsHere: startsHere,
-          tryLessonID: detail.tryLessonID
+          planStart: startsHere ? .chapter : .course, tryLessonID: detail.tryLessonID
         )
         .padding(.top, 4)
       }
@@ -179,12 +177,14 @@ private struct ChapterStart: View {
   let chapter: ChapterReference
   let hasLesson: Bool
   let startsHere: Bool
+  var planStart: PlanLine.Start?
   let tryLessonID: String?
 
   var body: some View {
     CatalogStartActions(
-      courseID: chapter.courseID, chapterID: startsHere ? chapter.id : nil,
-      tryLessonID: tryLessonID,
+      courseID: chapter.courseID, courseTitle: chapter.courseTitle,
+      chapterID: startsHere ? chapter.id : nil,
+      planStart: planStart, tryLessonID: tryLessonID,
       note: hasLesson
         ? nil
         : Text(

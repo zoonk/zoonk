@@ -72,6 +72,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CourseChapter
+import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.launch
 
 @Composable
@@ -103,11 +104,16 @@ fun CourseStartScreen(
                 ?.id
                 ?.toString(),
         navigator = navigator,
+        currentGoal =
+            summary.value?.goals?.firstOrNull {
+                it.isActive && it.kind != LearnerSummaryGoal.Kind.EXPLAIN &&
+                    it.status == LearnerSummaryGoal.Status.ACTIVE
+            },
         existingGoalActive = summary.value?.goalOnCourse(route.courseId)?.isActive != false,
     )
 }
 
-/** Opening it creates nothing: only Build my plan starts the course, and a course a goal already follows opens that goal. */
+/** Opening it creates nothing: only Continue starts the course, and a course a goal already follows opens that goal. */
 @Composable
 internal fun CourseStartScreen(
     route: AppRoute.CourseStart,
@@ -118,6 +124,7 @@ internal fun CourseStartScreen(
     existingGoalId: String?,
     navigator: AppNavigator,
     existingGoalActive: Boolean = true,
+    currentGoal: LearnerSummaryGoal? = null,
 ) {
     val vm = viewModel { CourseStartViewModel(store, createSavedStateHandle()) }
     VisitOf(vm.visit)
@@ -162,6 +169,7 @@ internal fun CourseStartScreen(
                                     },
                                     vm,
                                     caps.value?.goalStartLimit(),
+                                    currentGoal,
                                     signedIn,
                                     navigator,
                                 )
@@ -199,13 +207,14 @@ private fun CourseStartForm(
     languageNote: String?,
     vm: CourseStartViewModel,
     upFront: GoalLimitReason?,
+    currentGoal: LearnerSummaryGoal?,
     signedIn: Boolean,
     navigator: AppNavigator,
 ) {
     val course = detail.course
     val chapter = detail.chapters.find { it.id.toString() == chapterId && it.lessonCount > 0 }
     val planned = chapter?.let { detail.chapters.drop(detail.chapters.indexOf(it)) } ?: detail.chapters
-    // A cap whose day came while the page is open gives the choices and Build my plan back; the server decides again.
+    // A cap whose day came while the page is open gives the choices and Continue back; the server decides again.
     val limit =
         ((vm.failure as? CourseStartFailure.Limit)?.reason ?: upFront.takeIf { vm.failure == null })
             ?.takeUnless { GoalError.Limit(it).lifted() }
@@ -218,7 +227,12 @@ private fun CourseStartForm(
         CourseStartHeading(course.title, chapter?.title, languageNote, gate = limit?.takeIf { blocked })
 
         if (!blocked) {
-            if (chapter != null) PlanPreview(planned) else LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick)
+            if (chapter != null) {
+                PlanPreview(planned)
+            } else {
+                LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick, readOnly = vm.isStarting)
+            }
+            if (currentGoal != null) CourseGoals(listOf(currentGoal), course.title)
         }
 
         // The heading says why; the bar holds only the way on (main's `CourseStartBlockedAction`).
@@ -258,7 +272,7 @@ private fun CourseStartForm(
                             if (vm.isStarting) stateDescription = starting
                         },
                     enabled = chapter != null || vm.level != null,
-                ) { Text(stringResource(R.string.onboarding_course_build)) }
+                ) { Text(stringResource(R.string.onboarding_continue)) }
                 if (!signedIn && vm.failure == null) {
                     Text(
                         stringResource(R.string.onboarding_course_start_free),

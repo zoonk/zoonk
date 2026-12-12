@@ -231,13 +231,12 @@ private struct LessonPlanDay: View {
     }
 
     CatalogClosing(title: closingTitle) {
-      if goal == nil {
-        PlanLine(start: startsAtChapter ? .chapter : .course)
-      }
+      EmptyView()
     } start: {
       CatalogStartActions(
-        courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-        goal: goal, tryLessonID: nil)
+        courseID: lesson.chapter.courseID, courseTitle: lesson.chapter.courseTitle,
+        chapterID: startsAtChapter ? lesson.chapter.id : nil,
+        planStart: startsAtChapter ? .chapter : .course, tryLessonID: nil)
     }
   }
 

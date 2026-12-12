@@ -23,6 +23,7 @@ import {
   useSyncExternalStore,
   useTransition,
 } from "react";
+import { CourseGoals, useCourseGoals } from "./course-goals";
 import { type CourseProgress } from "./course-progress-contract";
 
 type ProgressScope = { courseId: string; lessonId: string | null };
@@ -115,16 +116,11 @@ export function CourseProgressScope({
   return <ProgressKeyContext value={key}>{children}</ProgressKeyContext>;
 }
 
-function useCourseGoal(courseId: string, forStart = false): LearnerSummaryGoal | null {
-  const learner = useLearnerSummary();
-
-  return learner.status === "ready"
-    ? (learner.summary.goals.find((goal) =>
-        forStart && goal.startCourseIds
-          ? goal.startCourseIds.includes(courseId)
-          : goal.courseId === courseId,
-      ) ?? null)
-    : null;
+function courseGoal(goals: LearnerSummaryGoal[], courseId: string): LearnerSummaryGoal | null {
+  return (
+    goals.find((goal) => goal.startCourseIds?.includes(courseId) ?? goal.courseId === courseId) ??
+    null
+  );
 }
 
 /**
@@ -148,7 +144,7 @@ export function CourseContinueLink({
   const t = useExtracted();
   const router = useRouter();
   const switchFailed = t("We couldn't switch goals. Try again.");
-  const goal = useCourseGoal(courseId, true);
+  const goal = courseGoal(useCourseGoals().goals, courseId);
   const [isPending, startTransition] = useTransition();
 
   if (!goal) {
@@ -203,7 +199,7 @@ export function CourseContinueLink({
 
 /**
  * Until the summary answers, a browser whose session hint says it holds a session keeps the start
- * out of sight in its own room, so a learner never sees "Build my plan" turn into "Continue your plan".
+ * out of sight in its own room, so a learner never sees "Start course" turn into "Continue your plan".
  */
 export function CourseGoalSwitch({
   continueLink,
@@ -215,7 +211,7 @@ export function CourseGoalSwitch({
   startLinks: ReactNode;
 }) {
   const learner = useLearnerSummary();
-  const goal = useCourseGoal(courseId, true);
+  const goal = courseGoal(useCourseGoals().goals, courseId);
 
   if (learner.status === "ready") {
     return goal ? continueLink : startLinks;
@@ -226,6 +222,36 @@ export function CourseGoalSwitch({
       {startLinks}
     </span>
   );
+}
+
+export function CourseBarLabel({
+  children,
+  courseId,
+  title,
+}: {
+  children: ReactNode;
+  courseId: string;
+  title: string;
+}) {
+  const state = useCourseGoals();
+  const goal = courseGoal(state.goals, courseId);
+
+  return !goal && state.goals.length > 0 ? (
+    <CourseGoals {...state} courseTitle={title} />
+  ) : (
+    children
+  );
+}
+
+export function CourseStartLabel() {
+  const t = useExtracted();
+  const { full, goals } = useCourseGoals();
+
+  if (full) {
+    return t("Continue");
+  }
+
+  return goals.length > 0 ? t("Add course") : t("Start course");
 }
 
 const LESSON_VERSION_CLASS = "col-start-1 row-start-1 flex min-w-0 flex-col";

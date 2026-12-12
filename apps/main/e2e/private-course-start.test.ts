@@ -30,7 +30,10 @@ async function expectOwnerOnly({
       await expect(viewer).not.toHaveTitle(new RegExp(course.title, "u"));
       expect(await viewer.content()).not.toContain(course.title);
       expect(await viewer.content()).not.toContain(chapters[0]!.title);
-      await expect(viewer.getByRole("button", { name: "Build my plan" })).toHaveCount(0);
+
+      await expect(
+        viewer.getByRole("main").getByRole("button", { exact: true, name: "Continue" }),
+      ).toHaveCount(0);
     }),
   );
 }

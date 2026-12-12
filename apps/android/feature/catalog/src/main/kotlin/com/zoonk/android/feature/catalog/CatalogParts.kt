@@ -50,6 +50,9 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.GoalLimitReason
+import com.zoonk.android.feature.onboarding.course.CourseGoals
+import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -274,7 +277,7 @@ internal fun PlanLine(
 }
 
 /**
- * Main's start block: "Build my plan" (or "Continue your plan" for a goal that follows the course),
+ * Main's start block: "Start course" (or "Continue your plan" for a goal that follows the course),
  * "Try a lesson" where the page has one to scroll to, and the visitor's note under them.
  */
 @Composable
@@ -282,19 +285,42 @@ internal fun StartActions(
     app: AppContainer,
     navigator: AppNavigator,
     courseId: String,
+    courseTitle: String,
     modifier: Modifier = Modifier,
     chapterId: String? = null,
     note: String? = null,
     onTryLesson: (() -> Unit)? = null,
+    planLine: (@Composable () -> Unit)? = null,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val goal = summary.value?.goalOnCourse(courseId)
-    val follows = goal != null
+    val goals =
+        summary.value?.goals.orEmpty().filter {
+            it.status == LearnerSummaryGoal.Status.ACTIVE &&
+                it.kind != LearnerSummaryGoal.Kind.EXPLAIN
+        }
+    val limit =
+        if (goal == null && goals.isNotEmpty()) {
+            val allowance by app.subscriptions.allowance.collectShown()
+            allowance.value?.goalStartLimit()?.takeIf { it == GoalLimitReason.ActiveGoals || it == GoalLimitReason.Guest }
+        } else {
+            null
+        }
+    val label =
+        when {
+            goal != null -> R.string.catalog_continue_plan
+            limit != null -> R.string.onboarding_continue
+            goals.isEmpty() -> R.string.catalog_start_course
+            else -> R.string.catalog_add_course
+        }
     val visitorNote = if (isVisitor(app)) stringResource(R.string.catalog_start_free) else null
     val saving by app.goalSwitch.saving.collectAsStateWithLifecycle()
     val continuing = LocalCatalogContinuation.current
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (goal == null) {
+            if (goals.isEmpty()) planLine?.invoke() else CourseGoals(goals, courseTitle, limit)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val start: () -> Unit = {
                 when (val next = goal?.let(::courseContinue)) {
@@ -324,7 +350,7 @@ internal fun StartActions(
                 busy = saving,
                 trailingIcon = ForwardIcon,
             ) {
-                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_build_plan))
+                Text(stringResource(label))
             }
 
             if (onTryLesson != null) {
