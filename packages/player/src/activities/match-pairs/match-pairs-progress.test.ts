@@ -6,16 +6,15 @@ const card = (id: string) => ({ id, text: id, why: null });
 const columns = { left: [card("a"), card("b")], right: [card("b"), card("a")] };
 
 describe(matchAnswer, () => {
-  it("keeps each left card's first try: its partner, or the first wrong one", () => {
+  it("keeps repeated misses on one card distinct from a single correction", () => {
     const misses = [
       { left: 1, right: 1 },
       { left: 1, right: 1 },
     ];
 
-    expect(matchAnswer(columns, misses)).toStrictEqual({
-      kind: "assignment",
-      pairs: { a: "a", b: "a" },
-    });
+    const answer = matchAnswer(columns, misses);
+
+    expect(boardFromAnswer(columns, answer)).toStrictEqual({ misses, pairs: [1, 0] });
   });
 });
 

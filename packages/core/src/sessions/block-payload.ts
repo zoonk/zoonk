@@ -142,6 +142,7 @@ const blockPayloadSchema = z.object({
   replacedOnlyLesson: z.literal(true).optional(),
   returning: returningLessonSchema.nullable().default(null),
   sayIt: sayItSchema.optional(),
+  separatesMatches: z.literal(true).optional(),
   settledBySkip: z.literal(true).optional(),
   /** Lays out its questions' options in an order of its own. Unset on blocks made before that, whose answers point into the stored order. */
   shufflesOptions: z.literal(true).optional(),
@@ -215,10 +216,18 @@ export function getUnservedMistakeIds({
   return mistakeIds.filter((id) => !uncheckedMistakeIds.includes(id));
 }
 
+/** Answers are saved as shown indexes. Each block keeps the shuffle it opened with. */
+export function getBlockOrder(payload: BlockPayload) {
+  return {
+    keepsStoredOrder: !payload.shufflesOptions,
+    separatesMatches: payload.separatesMatches === true,
+  };
+}
+
 const EMPTY_BLOCK_PAYLOAD: BlockPayload = blockPayloadSchema.parse({});
 
 export function toBlockPayload(fields: Partial<BlockPayload>): BlockPayload {
-  return { ...EMPTY_BLOCK_PAYLOAD, shufflesOptions: true, ...fields };
+  return { ...EMPTY_BLOCK_PAYLOAD, separatesMatches: true, shufflesOptions: true, ...fields };
 }
 
 /** Reports invalid stored payloads and returns an empty payload rather than interrupting the day. */

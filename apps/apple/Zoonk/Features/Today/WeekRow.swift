@@ -21,8 +21,7 @@ struct WeekRow<Content: View>: View {
 
   var body: some View {
     SheetRow(title: Text(week.title), isOpen: $isOpen, onDismiss: onDismiss, valuePart: .glyphs) {
-      Image(systemName: "calendar.badge.checkmark")
-        .accessibilityHidden(true)
+      RowSymbol("calendar.badge.checkmark")
     } trailing: {
       WeekKeyRings(week: week)
         // Seven rings fit beside the mark and the words only while they stop growing at the largest

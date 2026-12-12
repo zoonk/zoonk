@@ -1,4 +1,5 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type NoticeGraphParams } from "@zoonk/core/library/curriculum/check-notice-graph";
 import {
   loadExamGraphReconcile,
   saveReconciledExamGraph,
@@ -7,9 +8,8 @@ import { listExamCourses } from "@zoonk/core/library/curriculum/exam-library-ski
 import { listExamGraphLanguages } from "@zoonk/core/library/curriculum/exam-skill-graph";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { toNoticeReferences } from "@zoonk/core/library/curriculum/notice-graph-sections";
-import { toContentAnalytics } from "../../_shared/content-analytics";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type GoalRunContext } from "../../goals/goal-run-context";
-import { type NoticeGraphParams } from "../../goals/steps/notice-graph-steps";
 
 export async function listExamGraphLanguagesStep(examBlueprintId: string): Promise<string[]> {
   "use step";
