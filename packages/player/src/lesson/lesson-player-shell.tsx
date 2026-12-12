@@ -7,9 +7,10 @@ import {
   type SaveLesson,
   useLessonSaves,
 } from "@zoonk/learn/saved-lessons/use-lesson-saves";
+import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Activity, lazy, useEffect, useRef, useState } from "react";
+import { Activity, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { type ScreenTurn } from "../components/screen-turn";
 import { PlayerAudioProvider } from "../player-audio-context";
 import { getPlayerStepAudioUrl } from "../player-step";
@@ -20,6 +21,7 @@ import { LessonCompletionReady } from "./completion/lesson-completion-ready";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { LessonActionBar } from "./lesson-action-bar";
 import { LessonAside } from "./lesson-aside";
+import { LessonMapScreen } from "./lesson-map-screen";
 import {
   LessonPlayerRuntimeContext,
   useLessonPlayer,
@@ -40,10 +42,6 @@ const LessonCompletionMoment = lazy(() =>
   import("./completion/lesson-completion-moment").then((mod) => ({
     default: mod.LessonCompletionMoment,
   })),
-);
-
-const LessonMapScreen = lazy(() =>
-  import("./lesson-map-screen").then((mod) => ({ default: mod.LessonMapScreen })),
 );
 
 function usePromptAudioUrl(step: PlayableLibraryStep): string | null {
@@ -87,6 +85,7 @@ function useStoryHeader(): boolean {
 }
 
 function LessonContent({ saves }: { saves: LessonSaves | null }) {
+  const t = useExtracted();
   const { played, screen, state } = useLessonPlayer();
   const turn = useScreenTurn(state);
   const shown = screen.step && getScreenRef(state, screen.step.id);
@@ -97,7 +96,11 @@ function LessonContent({ saves }: { saves: LessonSaves | null }) {
   }
 
   if (state.phase === "completed") {
-    return <LessonCompletion saves={saves} />;
+    return (
+      <Suspense fallback={<PendingMoment action={t("Continue")} />}>
+        <LessonCompletion saves={saves} />
+      </Suspense>
+    );
   }
 
   const screens = [...(shown ? [shown] : []), ...kept].map(({ key, stepId }) => {
@@ -196,7 +199,7 @@ function useDotPaper(): boolean {
 
 function LessonPlayerFrame() {
   const t = useExtracted();
-  const { adapters, lesson, slots } = useLessonPlayerConfig();
+  const { adapters, slots } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
   // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
@@ -213,18 +216,10 @@ function LessonPlayerFrame() {
   const turns = useScreenTurns();
 
   useEffect(() => {
-    if (state.run.status !== "started") {
-      return;
-    }
-
-    if (lesson.summary) {
-      void import("./lesson-map-screen").catch(() => null);
-    }
-
-    if (!slots.completion) {
+    if (!slots.completion && state.run.status === "started") {
       void import("./completion/lesson-completion-moment").catch(() => null);
     }
-  }, [lesson.summary, slots.completion, state.run.status]);
+  }, [slots.completion, state.run.status]);
 
   useLessonKeyboard();
   useSkipUnanswerableSteps();

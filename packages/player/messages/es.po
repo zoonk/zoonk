@@ -2486,6 +2486,7 @@ msgstr "Iniciar el ritmo"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continuar"

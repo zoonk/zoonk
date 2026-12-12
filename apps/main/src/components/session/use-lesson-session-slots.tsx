@@ -31,15 +31,21 @@ export function useLessonStorySlots({
   const router = useRouter();
 
   useEffect(() => {
-    if (!navigator.onLine) {
+    function warmEnding() {
+      void import("./lesson-story").catch(() => null);
+
+      if (inSession) {
+        router.prefetch("/session");
+      }
+    }
+
+    if (navigator.onLine) {
+      warmEnding();
       return;
     }
 
-    void import("./lesson-story").catch(() => null);
-
-    if (inSession) {
-      router.prefetch("/session");
-    }
+    globalThis.addEventListener("online", warmEnding, { once: true });
+    return () => globalThis.removeEventListener("online", warmEnding);
   }, [inSession, router]);
 
   return useMemo(() => {

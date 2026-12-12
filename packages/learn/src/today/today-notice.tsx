@@ -2,7 +2,7 @@
 
 import { type GoalTodayNoticeKind } from "@zoonk/core/view-models/today/today-notice";
 import { cn } from "@zoonk/ui/lib/utils";
-import { lazy, useRef, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../_components/suggestion-focus";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { useTodayScreen } from "./today-context";
@@ -91,7 +91,9 @@ export function TodayNotice({
       onClickCapture={hold}
       ref={slot}
     >
-      <NoticeOfKind key={visit} kind={kind} />
+      <Suspense>
+        <NoticeOfKind key={visit} kind={kind} />
+      </Suspense>
       {children}
     </div>
   );

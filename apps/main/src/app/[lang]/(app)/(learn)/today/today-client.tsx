@@ -29,6 +29,9 @@ import { getSessionHref } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
+import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
+import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
+import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
 import dynamic from "next/dynamic";
@@ -39,22 +42,6 @@ import { writtenLessonHref } from "./written-lesson-href";
 
 const UploadRequestClient = dynamic(() =>
   import("@/components/learn/upload-request-client").then((mod) => mod.UploadRequestClient),
-);
-
-const SpeakingPracticeRow = dynamic(() =>
-  import("@zoonk/learn/language/exam-speaking/speaking-practice-row").then(
-    (mod) => mod.SpeakingPracticeRow,
-  ),
-);
-
-const PronunciationNotice = dynamic(() =>
-  import("@zoonk/learn/language/today/language-today-section").then(
-    (mod) => mod.PronunciationNotice,
-  ),
-);
-
-const MockEntryRow = dynamic(() =>
-  import("@zoonk/learn/mock/mock-entry").then((mod) => mod.MockEntryRow),
 );
 
 /**

@@ -63,9 +63,8 @@ export function LearningLink({
       preloadLessonPlayer();
     } else if (href === "/today" && !location.pathname.endsWith("/today")) {
       preloadToday();
-      router.prefetch(href, { kind: prefetch === "auto" ? "auto" : "full" });
     }
-  }, [href, lessonWritten, prefetch, router]);
+  }, [href, lessonWritten, prefetch]);
 
   async function openLesson(lessonId: string) {
     const signIn = ensureGuestSession();

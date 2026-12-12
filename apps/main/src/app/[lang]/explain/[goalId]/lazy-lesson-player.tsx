@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Suspense } from "react";
 import { importLessonPlayer } from "./lesson-player-code";
 
 export const LazyLessonPlayer = dynamic(() =>
@@ -14,9 +15,17 @@ function Empty() {
 }
 
 /** Next emits low-priority script preloads in the HTML, before the links hydrate. */
-export const LessonPlayerPreload = dynamic(() =>
+const Preload = dynamic(() =>
   importLessonPlayer(() => import("@/app/[lang]/learn/[lessonId]/lesson-player-client")).then(
     () => Empty,
     () => Empty,
   ),
 );
+
+export function LessonPlayerPreload() {
+  return (
+    <Suspense>
+      <Preload />
+    </Suspense>
+  );
+}
