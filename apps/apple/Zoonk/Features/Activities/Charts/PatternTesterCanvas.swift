@@ -445,7 +445,7 @@ struct PatternTesterCanvas: View {
       ForEach(Array(formula.examples.enumerated()), id: \.offset) { index, example in
         let result = results?[index]
 
-        Divider()
+        RowDivider()
 
         GridRow {
           ForEach(example.inputs, id: \.name) { input in

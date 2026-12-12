@@ -89,7 +89,7 @@ struct NumberedRows<Item, Row: View>: View {
 
     VStack(alignment: .leading, spacing: divided ? 0 : 12) {
       ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-        if divided, index > 0 { Divider() }
+        if divided, index > 0 { RowDivider() }
         HStack(alignment: .firstTextBaseline, spacing: size == .row ? 8 : 12) {
           if numbered {
             Text(index + 1, format: .number)

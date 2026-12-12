@@ -299,7 +299,7 @@ private struct CategorizeCanvas: View {
         VStack(spacing: 0) {
           ForEach(inGroup) { item in
             if item.id != inGroup.first?.id {
-              Divider()
+              RowDivider()
             }
 
             row(item)
