@@ -4,23 +4,50 @@ import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PageSectionTitle } from "../_components/page";
 import { SetMeter } from "../_components/set-meter";
-import { FollowingSetRow, StopRow, StopRows } from "../_components/stop-row";
+import { FollowingSetRow, type StopOpen, StopRow, StopRows } from "../_components/stop-row";
 import { type GoalNextSet, canStartStop, getSetRows } from "../session/set-stops";
-import { useTodayScreen } from "./today-context";
+import { type TodayActions, useTodayScreen } from "./today-context";
 
 const SET_TITLE_ID = "today-set-title";
 
+function getStopOpen({
+  actions,
+  next,
+  stop,
+}: {
+  actions: TodayActions;
+  next: GoalNextSet;
+  stop: GoalStop;
+}): StopOpen | undefined {
+  if (stop.kind === "lesson" && stop.status === "done" && stop.lessonId) {
+    return { href: actions.lessonAgainHref(stop.lessonId), lessonWritten: true, prefetch: false };
+  }
+
+  if (!canStartStop({ set: next.set, stop }) || (stop.hold && stop.key !== next.nextKey)) {
+    return;
+  }
+
+  return actions.open({ setId: next.set.id, stop });
+}
+
 function TodayStop({ next, stop }: { next: GoalNextSet; stop: GoalStop }) {
-  const { actions } = useTodayScreen();
-  const isNext = stop.key === next.nextKey;
-  const locked = stop.hold !== null;
-  const opens = canStartStop({ set: next.set, stop }) && (isNext || !locked);
+  const { actions, today } = useTodayScreen();
+
+  const mission = today.missions.some(
+    (entry) =>
+      entry.status === "todo" &&
+      entry.opens?.kind === "stop" &&
+      entry.opens.goalId === today.goal.id &&
+      entry.opens.setId === next.set.id &&
+      entry.opens.stopKey === stop.key,
+  );
 
   return (
     <StopRow
-      current={isNext ? "tile" : undefined}
-      locked={locked}
-      open={opens ? actions.open({ setId: next.set.id, stop }) : undefined}
+      current={stop.key === next.nextKey ? "tile" : undefined}
+      locked={stop.hold !== null}
+      mission={mission}
+      open={getStopOpen({ actions, next, stop })}
       stop={stop}
     />
   );

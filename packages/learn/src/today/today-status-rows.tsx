@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../_components/enter-button";
@@ -69,17 +68,11 @@ function TodayLimitRow() {
  * Where the learner stands, as rows: the limit on free lessons, the missions, the week. Today's
  * notice leads them, and joins their list when it's a row.
  */
-export function TodayStatusRows({
-  className,
-  notice,
-}: {
-  className?: string;
-  notice: React.ReactNode;
-}) {
+export function TodayStatusRows({ notice }: { notice: React.ReactNode }) {
   const { actions, buddy, today } = useTodayScreen();
 
   return (
-    <div className={cn("flex flex-col gap-7 has-data-[slot=suggestion-row]:gap-0", className)}>
+    <div className="flex flex-col gap-7 has-data-[slot=suggestion-row]:gap-0">
       {notice}
       <ListGroup
         className="empty:hidden [[data-slot=today-notice]:has([data-slot=suggestion-row])+&]:border-t"

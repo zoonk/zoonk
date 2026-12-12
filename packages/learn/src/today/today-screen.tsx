@@ -42,8 +42,6 @@ const NO_MISTAKES: MistakeAvailability = { ready: 0 };
 
 const NOTICE_CLASS = "max-[72rem]:-mt-4";
 
-const ASIDE_LEAD_CLASS = "min-[72rem]:order-first";
-
 /** A mock that's the next stop is the tile itself, so "Practice anytime" doesn't offer another. */
 function isMockNext(next: GoalNext): boolean {
   return (
@@ -203,7 +201,6 @@ export function TodayScreen({
         aside={
           <>
             <TodayStatusRows
-              className={ASIDE_LEAD_CLASS}
               notice={
                 <TodayNotice className={NOTICE_CLASS} fallbackFocus={aside}>
                   {unfinishedGoal}

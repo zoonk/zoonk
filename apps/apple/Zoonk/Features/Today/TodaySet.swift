@@ -4,6 +4,8 @@ struct TodaySetSection: View {
   @Environment(AppRouter.self) private var router
 
   let next: NextSet
+  let goalID: String
+  let missions: [StudyMission]
   let busy: TodayGoalView.Tap?
   let failed: TodayGoalView.Tap?
   let start: (GoalStop) -> Void
@@ -45,7 +47,7 @@ struct TodaySetSection: View {
       .accessibilityBusy(busy == .stop(stop.key))
       // The tile's own highlight can't reach the list's hairlines from inside the button.
       .listRowSeparator(isNext ? .hidden : .automatic)
-    } else if stop.status == .done || stop.status == .known, let lessonID = stop.lessonId {
+    } else if stop.kind == .lesson, stop.status == .done, let lessonID = stop.lessonId {
       Button {
         router.open(.lesson(lessonId: lessonID))
       } label: {
@@ -63,11 +65,13 @@ struct TodaySetSection: View {
   private func content(_ stop: GoalStop, isNext: Bool, isLocked: Bool) -> some View {
     let isBusy = busy == .stop(stop.key)
     let didFail = failed == .stop(stop.key)
+    let request = StopRequest(stop, in: next, goalID: goalID)
+    let mission = !stop.isOver && missions.contains { !$0.isDone && $0.opens?.stop == request }
 
     if isNext {
-      StopTile(stop: stop, isLocked: isLocked, isBusy: isBusy, failed: didFail)
+      StopTile(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy, failed: didFail)
     } else {
-      StopRow(stop: stop, isLocked: isLocked, isBusy: isBusy, failed: didFail)
+      StopRow(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy, failed: didFail)
     }
   }
 }

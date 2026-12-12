@@ -21,6 +21,7 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   dismissFocusTest: nothing,
   examHref: "#",
   keepStudying: nothing,
+  lessonAgainHref: () => "#",
   lessonsHref: "#",
   missionLinks: {
     hrefs: {
