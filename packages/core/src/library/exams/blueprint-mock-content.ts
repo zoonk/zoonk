@@ -1,68 +1,14 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
-import { type ExamStructure, type SectionNavigation } from "./blueprint-contract";
+import { type ExamStructure } from "./blueprint-contract";
 import { type KeptFacts, keptOr } from "./blueprint-kept";
 import { toPointsScoring } from "./blueprint-points-content";
+import { toModules, toSectionDetails } from "./blueprint-section-content";
 import { toWrittenGrading } from "./blueprint-written-facts";
 import { normalizePenalty } from "./marking-penalty";
 import { findTaskSubjects } from "./written-task-subjects";
 
 type Extraction = BlueprintExtraction;
 type MockConditions = NonNullable<ExamStructure["mock"]>;
-
-function toSectionDetails({
-  id,
-  kept,
-  section,
-}: {
-  id: string;
-  kept: KeptFacts;
-  section: NonNullable<Extraction["mock"]>["sections"][number];
-}): { breakAfterMinutes?: number; navigation?: SectionNavigation; tools?: string } {
-  const breakAfterMinutes = keptOr({
-    gap: null,
-    id: `${id}.breakAfterMinutes`,
-    kept,
-    value: section.breakAfterMinutes,
-  });
-
-  const tools = keptOr({ gap: null, id: `${id}.tools`, kept, value: section.tools });
-
-  const navigation = keptOr({
-    gap: null,
-    id: `${id}.navigation`,
-    kept,
-    value: toNavigation(section),
-  });
-
-  return {
-    ...(breakAfterMinutes ? { breakAfterMinutes } : {}),
-    ...(navigation ? { navigation } : {}),
-    ...(tools ? { tools } : {}),
-  };
-}
-
-function toNavigation(
-  section: NonNullable<Extraction["mock"]>["sections"][number],
-): SectionNavigation | null {
-  const { navigation } = section;
-
-  if (!navigation) {
-    return null;
-  }
-
-  const rules = {
-    answerChanges:
-      navigation.forwardOnly && navigation.answerChanges && navigation.answerChanges > 0
-        ? navigation.answerChanges
-        : null,
-    forwardOnly: navigation.forwardOnly,
-    itemSeconds:
-      navigation.itemSeconds && navigation.itemSeconds > 0 ? navigation.itemSeconds : null,
-    mustAnswer: navigation.mustAnswer,
-  };
-
-  return rules.forwardOnly || rules.mustAnswer || rules.itemSeconds ? rules : null;
-}
 
 function toPlays({
   id,
@@ -94,47 +40,6 @@ function toTaskSubjects({
       : [];
 
   return found.length > 0 ? { subjects: found } : {};
-}
-
-type MockSection = MockConditions["sections"][number];
-
-function splitEvenly(value: number | null, parts: number): number | null | undefined {
-  return value === null ? null : value % parts === 0 ? value / parts : undefined;
-}
-
-/**
- * A section given in equal, separately timed modules is stored as its modules ("Math, module 1"),
- * since each has its own clock and an adaptive exam routes the later ones.
- */
-function toModules({
-  modules,
-  section,
-}: {
-  modules: number | null;
-  section: MockSection;
-}): MockSection[] {
-  const questions = modules ? splitEvenly(section.questions, modules) : undefined;
-  const minutes = modules ? splitEvenly(section.minutes, modules) : undefined;
-
-  if (
-    !modules ||
-    modules < 2 ||
-    section.kind !== "objective" ||
-    questions === undefined ||
-    minutes === undefined
-  ) {
-    return [section];
-  }
-
-  const { breakAfterMinutes, ...rest } = section;
-
-  return Array.from({ length: modules }, (_, index) => ({
-    ...rest,
-    minutes,
-    name: `${section.name}, module ${index + 1}`,
-    questions,
-    ...(index === modules - 1 && breakAfterMinutes ? { breakAfterMinutes } : {}),
-  }));
 }
 
 function toSections({
