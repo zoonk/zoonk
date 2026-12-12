@@ -106,6 +106,7 @@ struct AppTabView: View {
             } label: {
               TabLabel(tab: tab)
             }
+            .defaultVisibility(tab == .statistics ? .hidden : .automatic, for: .sidebar)
           }
         } header: {
           Text(AppTab.statistics.title)

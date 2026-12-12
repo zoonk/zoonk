@@ -42,6 +42,21 @@ private struct AccountDeletionDestination: Hashable {
   let subscription: AccountSubscription?
 }
 
+/// Changing the view tree when the session ends would discard the deletion result.
+private struct AccountSheetSizing: PresentationSizing {
+  let showsHub: Bool
+
+  func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext)
+    -> ProposedViewSize
+  {
+    if showsHub {
+      PagePresentationSizing.page.proposedSize(for: root, context: context)
+    } else {
+      FormPresentationSizing.form.proposedSize(for: root, context: context)
+    }
+  }
+}
+
 struct AccountSheet: View {
   /// A guest gets sign-in instead of the hub. Any sign-in made in the sheet closes it once the
   /// profile is set up.
@@ -61,7 +76,7 @@ struct AccountSheet: View {
     _opensAt = State(initialValue: page)
   }
 
-  private var panes: some View {
+  var body: some View {
     PaneBeside(isAvailable: isShowingHub) {
       NavigationStack {
         accountContent(sectionOpen: AccountSectionOpen(shown: path.first, open: show))
@@ -92,16 +107,6 @@ struct AccountSheet: View {
         openDefaultSectionBeside()
       }
     }
-  }
-
-  var body: some View {
-    Group {
-      if isShowingHub {
-        panes.presentationSizing(.page)
-      } else {
-        panes.presentationSizing(.form)
-      }
-    }
     // Pushed once the hub is in place: a stack that starts at the page lays its list out without
     // the sheet's trailing margin.
     .onChange(of: isShowingHub, initial: true) {
@@ -124,6 +129,7 @@ struct AccountSheet: View {
     .interactiveDismissDisabled(requiresProfileSetup)
     .presentationDetents([.large])
     .presentationDragIndicator(requiresProfileSetup ? .hidden : .visible)
+    .presentationSizing(AccountSheetSizing(showsHub: isShowingHub))
     .helpSheet(isPresented: $isFeedbackPresented)
     .task {
       await session.reconcileSynchronizedCredential()

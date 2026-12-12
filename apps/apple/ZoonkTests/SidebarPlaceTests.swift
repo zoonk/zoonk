@@ -94,6 +94,15 @@ final class SidebarPlaceTests: XCTestCase {
     router.sidebarTabs = Set(AppTab.sidebarPlaces)
     router.select(try XCTUnwrap(AppTab.stats.first))
     XCTAssertEqual(router.selectedTab.studyRoute, .statistics())
+    let overview = router.shown
+    router.leaveStudyTab(keepingPlace: true)
+    router.sidebarTabs = []
+    XCTAssertEqual(router.path(for: .today).wrappedValue, path(.statistics()))
+
+    router.sidebarTabs = Set(AppTab.sidebarPlaces)
+    XCTAssertEqual(router.selectedTab, .statistics)
+    XCTAssertEqual(router.shown, overview)
+    XCTAssertTrue(router.path(for: .today).wrappedValue.isEmpty)
 
     router.open(.statistics(section: .energy))
     router.leaveStudyTab(keepingPlace: true)
