@@ -54,7 +54,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -249,12 +248,12 @@ fun SuggestionDescription(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    Text(text = text, modifier = modifier, style = descriptionStyle(), color = color)
+    ReadingText(text = text, modifier = modifier, style = descriptionStyle(), color = color)
 }
 
 @Composable
 fun SuggestionDescription(text: AnnotatedString) {
-    Text(text = text, style = descriptionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    ReadingText(text = text, style = descriptionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** On a [SuggestionCard], what focus moves to once the answer replaces the controls. */
@@ -586,15 +585,12 @@ private fun resultStyle() =
  * laid out as a paragraph (main's `text-pretty`) so a short last word doesn't sit alone.
  */
 @Composable
-private fun descriptionStyle(): TextStyle {
-    val style =
-        when (LocalPresentation.current) {
-            Presentation.Line -> MaterialTheme.zoonkType.compact
-            Presentation.Sheet -> MaterialTheme.zoonkType.sheetText
-            Presentation.Panel, Presentation.Card -> MaterialTheme.typography.bodySmall
-        }
-    return style.copy(lineBreak = style.lineBreak.copy(strategy = LineBreak.Strategy.HighQuality))
-}
+private fun descriptionStyle(): TextStyle =
+    when (LocalPresentation.current) {
+        Presentation.Line -> MaterialTheme.zoonkType.compact
+        Presentation.Sheet -> MaterialTheme.zoonkType.sheetText
+        Presentation.Panel, Presentation.Card -> MaterialTheme.typography.bodySmall
+    }
 
 private enum class Presentation { Line, Panel, Card, Sheet }
 

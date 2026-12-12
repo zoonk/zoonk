@@ -39,7 +39,7 @@ When `globals.css` changes, regenerate both apps with `pnpm palette` from the re
 
 ## Type
 
-Geist and Geist Mono, bundled in `:core:resources` (`res/font/`) and set in `ui/theme/Type.kt`, which holds main's roles once: Material's slots for what Material's components and most text use, and `MaterialTheme.zoonkType` for main's roles no slot carries. Its numbers are main's, measured at 390px, as are the Apple app's roles (`DesignSystem/Typography.swift`). Sizes are in `sp`, so they follow the font scale; Bold Text (API 31+) adds its weight on its own. Scripts Geist lacks fall back to the system font. Screens use roles, never sizes.
+Geist and Geist Mono, bundled in `:core:resources` (`assets/fonts/`) and set in `ui/theme/Type.kt`, which holds main's roles once: Material's slots for what Material's components and most text use, and `MaterialTheme.zoonkType` for main's roles no slot carries. Its numbers are main's, measured at 390px, as are the Apple app's roles (`DesignSystem/Typography.swift`). Sizes are in `sp`, so they follow the font scale; Bold Text (API 31+) adds its weight on its own. Scripts Geist lacks fall back to the system font. Screens use roles, never sizes.
 
 | Design-system role                                                                              | Compose                                                                                                                        |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |

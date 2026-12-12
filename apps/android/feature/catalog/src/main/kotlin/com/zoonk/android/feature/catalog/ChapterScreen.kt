@@ -49,6 +49,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.colors
@@ -148,7 +149,11 @@ private fun chapterBlocks(
                             style = MaterialTheme.typography.displaySmall,
                         )
                         Spacer(Modifier.size(12.dp))
-                        Text(chapter.description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
+                        ReadingText(
+                            chapter.description,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.zoonkType.lead,
+                        )
                         Spacer(Modifier.size(16.dp))
                         PlanLine(startsHere = startChapterId != null)
                         Spacer(Modifier.size(24.dp))
@@ -218,7 +223,7 @@ private fun chapterBlocks(
                         ),
                     )
                     Spacer(Modifier.size(8.dp))
-                    Text(
+                    ReadingText(
                         stringResource(
                             if (startChapterId !=
                                 null

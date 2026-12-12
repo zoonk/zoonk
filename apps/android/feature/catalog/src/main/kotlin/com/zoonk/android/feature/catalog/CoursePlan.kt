@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -94,7 +95,7 @@ private fun BigLine(text: AnnotatedString) {
 
 @Composable
 private fun ResultLine(text: String) {
-    Text(
+    ReadingText(
         text,
         modifier = Modifier.widthIn(max = RESULT_LINE_WIDTH),
         color = MaterialTheme.colorScheme.onSurfaceVariant,

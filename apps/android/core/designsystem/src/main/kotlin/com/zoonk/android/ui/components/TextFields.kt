@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.toSize
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.disabledEmphasis
+import com.zoonk.android.ui.theme.forEditing
 import com.zoonk.android.ui.theme.zoonk
 import kotlinx.coroutines.flow.drop
 
@@ -181,7 +182,7 @@ fun OutlinedTextField(
             modifier = modifier.fieldSemantics(label, isError).charactersLeftSemantics(left).ringInView(),
             enabled = enabled,
             readOnly = readOnly,
-            textStyle = textStyle.merge(TextStyle(color = textColor)),
+            textStyle = textStyle.copy(color = textColor).forEditing(),
             cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
             interactionSource = interaction,
             lineLimits = lineLimits,

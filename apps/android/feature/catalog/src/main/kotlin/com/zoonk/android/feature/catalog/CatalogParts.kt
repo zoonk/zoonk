@@ -58,6 +58,7 @@ import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -67,6 +68,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PickKeyOptions
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
@@ -248,13 +250,13 @@ internal fun LineWithIcon(
     style: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(
-            painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.glyphInk(icon).padding(top = 2.dp).size(markDp(ICON_SIZE)),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        FirstLineIcon(
+            icon,
+            style,
+            markDp(ICON_SIZE),
+            modifier = Modifier.glyphInk(icon),
         )
-        Text(text, color = color, style = style)
+        ReadingText(text, Modifier.alignByBaseline(), color = color, style = style)
     }
 }
 
