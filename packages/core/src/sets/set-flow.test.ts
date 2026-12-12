@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { changeGoalPath } from "../plans/change-goal-plan";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlockStory } from "../sessions/get-study-block-story";
@@ -38,6 +39,46 @@ async function playFirstSet({ chapters, goal, lessons }: Fixture) {
 async function skip({ goalId, stopKey }: { goalId: string; stopKey: string }) {
   return skipStop({ goalId, setId: await readSetId(goalId), stopKey, timeZone: SET_ZONE });
 }
+
+describe(changeGoalPath, () => {
+  it("changes the waiting exam set on focus, but keeps the set once a lesson starts", async () => {
+    setClock();
+
+    const fixture = await setGoalFixture({
+      chapters: [
+        { area: "History", lessons: 9, title: "History" },
+        { area: "Law", lessons: 6, title: "Law" },
+      ],
+      goal: { kind: "exam" },
+    });
+
+    const goalId = fixture.goal.id;
+
+    const focus = (area: string) =>
+      changeGoalPath({ goalId, input: { operations: [{ areas: [area], kind: "focusAreas" }] } });
+
+    await playFirstSet(fixture);
+    const waiting = await findOpenSet(goalId);
+
+    expect(waiting?.stops[0]?.lessonId).toBe(pick(fixture.lessons, 3).id);
+
+    await expect(focus("Law")).resolves.toMatchObject({ status: "applied" });
+
+    const next = await getGoalNext({ goalId, timeZone: SET_ZONE });
+    const set = expectSet(next.status === "ready" ? next.next : undefined).set;
+    const first = pick(set.stops, 0);
+
+    expect(first.lessonId).toBe(pick(fixture.lessons, 9).id);
+
+    const { stop } = await startedStop({ goalId, stopKey: first.key });
+
+    await expect(focus("History")).resolves.toMatchObject({ status: "applied" });
+
+    const active = await findOpenSet(goalId);
+
+    expect(active?.stops[0]).toMatchObject({ blockId: stop.blockId, key: first.key });
+  });
+});
 
 describe("a set's closing practice", () => {
   it("asks about what the set taught, finishes the set and tells the finished-set screen what was earned", async () => {
