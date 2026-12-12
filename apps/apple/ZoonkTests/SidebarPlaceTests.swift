@@ -69,6 +69,81 @@ final class SidebarPlaceTests: XCTestCase {
     XCTAssertEqual(router.shown, shown)
   }
 
+  func testWideningKeepsTheChapterOverThePlaceLinkedFromPlan() {
+    let router = AppRouter()
+    router.selectedTab = .plan
+    let plan = router.path(for: .plan)
+    plan.wrappedValue.append(AppRoute.mindMaps())
+    router.open(.mindMapStudy(goalId: "goal", tab: .chapters))
+    router.open(.chapter(chapterId: "chapter"))
+    let shown = router.shown
+
+    router.sidebarTabs = Set(AppTab.sidebarPlaces)
+    XCTAssertEqual(router.selectedTab, .mindMaps)
+    XCTAssertTrue(plan.wrappedValue.isEmpty)
+    XCTAssertEqual(router.shown, shown)
+    let maps = router.path(for: .mindMaps)
+    XCTAssertEqual(maps.wrappedValue, path(.chapter(chapterId: "chapter")))
+    maps.wrappedValue = NavigationPath()
+    XCTAssertEqual(router.selectedTab, .mindMaps)
+    XCTAssertTrue(router.tasks.isEmpty)
+  }
+
+  func testStatisticsOpensOnTheOverviewAndKeepsTheSelectedDetailOnResize() throws {
+    let router = AppRouter()
+    router.sidebarTabs = Set(AppTab.sidebarPlaces)
+    router.select(try XCTUnwrap(AppTab.stats.first))
+    XCTAssertEqual(router.selectedTab.studyRoute, .statistics())
+
+    router.open(.statistics(section: .energy))
+    router.leaveStudyTab(keepingPlace: true)
+    router.sidebarTabs = []
+    XCTAssertEqual(router.path(for: .today).wrappedValue, path(.statistics(section: .energy)))
+
+    router.sidebarTabs = Set(AppTab.sidebarPlaces)
+    XCTAssertEqual(router.selectedTab, .stats(.energy))
+  }
+
+  func testResizingKeepsTheExamAndItsOpenDateNote() async throws {
+    try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Requires the iPad tab bar.")
+    try await readsWhatVoiceOverReads()
+    let json = DeleExamTransport.json
+      .replacingOccurrences(of: DeleExamTransport.goalId, with: PageServer.goalID)
+      .replacingOccurrences(of: #""daysEstimated":false"#, with: #""daysEstimated":true"#)
+    let dependencies = AppDependencies(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: DeleExamTransport(json: json)),
+      session: .preview(account: .planTestAccount), imageLoader: .live(),
+      subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .exam))
+    await dependencies.learnerSummaryStore.summary.load()
+    let router = AppRouter()
+    let window = try show(
+      AppTabView().appDependencies(dependencies).environment(router).zoonkStyles())
+    let root = try XCTUnwrap(window.rootViewController)
+
+    func resize(_ width: CGFloat, to size: UIUserInterfaceSizeClass) async throws {
+      window.frame = CGRect(x: 0, y: 0, width: width, height: 960)
+      root.traitOverrides.horizontalSizeClass = size
+      try await waitForLayout(in: window)
+    }
+
+    try await resize(1024, to: .regular)
+    try await waitForTestCondition { router.sidebarTabs.contains(.exam) }
+    router.open(.exam())
+    try await activate("Estimated dates", in: window)
+    try await waitForTestCondition { root.presentedViewController?.isBeingPresented == false }
+    let note = try XCTUnwrap(root.presentedViewController)
+
+    try await resize(393, to: .compact)
+    try await waitForTestCondition { router.selectedTab == .today }
+    XCTAssertEqual(router.path(for: .today).wrappedValue, path(.exam()))
+    XCTAssertTrue(root.presentedViewController === note)
+    try await resize(1024, to: .regular)
+    try await waitForTestCondition { router.selectedTab == .exam }
+    XCTAssertTrue(root.presentedViewController === note)
+    try await closeRequestSheet(in: window)
+  }
+
   private func path(_ routes: AppRoute...) -> NavigationPath {
     NavigationPath(routes)
   }

@@ -61,7 +61,7 @@ struct AccountSheet: View {
     _opensAt = State(initialValue: page)
   }
 
-  var body: some View {
+  private var panes: some View {
     PaneBeside(isAvailable: isShowingHub) {
       NavigationStack {
         accountContent(sectionOpen: AccountSectionOpen(shown: path.first, open: show))
@@ -92,6 +92,16 @@ struct AccountSheet: View {
         openDefaultSectionBeside()
       }
     }
+  }
+
+  var body: some View {
+    Group {
+      if isShowingHub {
+        panes.presentationSizing(.page)
+      } else {
+        panes.presentationSizing(.form)
+      }
+    }
     // Pushed once the hub is in place: a stack that starts at the page lays its list out without
     // the sheet's trailing margin.
     .onChange(of: isShowingHub, initial: true) {
@@ -114,7 +124,6 @@ struct AccountSheet: View {
     .interactiveDismissDisabled(requiresProfileSetup)
     .presentationDetents([.large])
     .presentationDragIndicator(requiresProfileSetup ? .hidden : .visible)
-    .presentationSizing(.page)
     .helpSheet(isPresented: $isFeedbackPresented)
     .task {
       await session.reconcileSynchronizedCredential()
