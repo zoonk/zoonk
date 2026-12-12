@@ -7,15 +7,9 @@ import { logWarning } from "@zoonk/utils/logger";
 import { markMemoryFactsUsed } from "./_utils/mark-facts-used";
 import { isMemoryEnabled } from "./_utils/memory-access";
 import { currentFactsWhere } from "./_utils/memory-fact-view";
+import { MAX_FACTS_CHECKED } from "./memory-limits";
 
 const FACT_LIMIT = 10;
-
-/**
- * Every fact up to this cap reaches the relevance check, however it's worded. One check costs
- * about $0.00001, so the cap only bounds one lookup's calls for a learner with a very long memory,
- * whose oldest facts are then left out.
- */
-const MAX_FACTS_CHECKED = 100;
 
 export type MemoryFactForTask = Pick<MemoryFact, "category" | "id" | "statement">;
 

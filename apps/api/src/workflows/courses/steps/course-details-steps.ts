@@ -4,7 +4,10 @@ import {
 } from "@zoonk/core/cache/revalidate-course-content";
 import { writeCourseDetails } from "@zoonk/core/library/courses/course-details";
 import { drawCourseIcon, saveCourseIcon } from "@zoonk/core/library/courses/course-icon";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 
 type CourseDetailsContext = {
   analytics?: ContentAnalytics;

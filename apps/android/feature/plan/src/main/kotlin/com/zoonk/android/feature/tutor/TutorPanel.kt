@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -58,11 +59,11 @@ import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
-import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.LessonTutorSuggestion
 import kotlinx.coroutines.launch
 
@@ -130,7 +131,7 @@ fun rememberTutorAccess(app: AppContainer): TutorAccess {
 
 /**
  * The conversation as a page of its own, as main's `TutorConversation` on the buddy tab: the
- * buddy's hello opens it and its suggestions wait above the composer until the first question.
+ * buddy's hello opens it and its suggestions follow the greeting until the first question.
  * [onAsked] and [onAnswered] fire for questions asked and answered while it shows.
  */
 @Immutable
@@ -142,6 +143,7 @@ class TutorPage(
     val onAsked: () -> Unit = {},
     val onAnswered: () -> Unit = {},
     val composerFocus: FocusRequester? = null,
+    val header: (@Composable () -> Unit)? = null,
 )
 
 @Composable
@@ -154,6 +156,7 @@ fun TutorPanel(
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     page: TutorPage? = null,
     asksWhy: Boolean = false,
+    quote: TutorQuote? = null,
 ) {
     val suggestions = page?.suggestions ?: tutorSuggestions(vm.scope, lessonSuggestions, asksWhy)
     val composerPadding = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
@@ -165,16 +168,19 @@ fun TutorPanel(
                 LoadState.Loaded(TutorThread.Empty),
                 TutorConversationState(),
                 identity,
-                suggestions,
+                emptyList(),
                 routes,
                 Modifier.weight(1f),
                 page,
+                guest = true,
             )
-            PageAccountPrompt(routes, composerPadding)
             return@Column
         }
         if (access != TutorAccess.Ask) {
-            AccountPrompt(access, routes, Modifier.weight(1f))
+            AccountPrompt(access, routes, Modifier.weight(1f)) {
+                quote?.let { TutorQuoteLine(vm.scope, it) }
+                EmptyThread(identity)
+            }
             return@Column
         }
 
@@ -188,26 +194,12 @@ fun TutorPanel(
             LaunchedEffect(remote) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.followRemote(remote) } }
         }
 
-        // At large text the suggestions would cover the greeting, so they follow it in the scroll and the bar keeps the composer.
-        val suggestionsInScroll = page != null && isLargeText()
-        TutorThreadView(vm, thread, state, identity, suggestions, routes, Modifier.weight(1f), page, suggestionsInScroll)
-        if (page != null) {
-            TurnSignals(turns, page)
-            val empty = thread.value?.let(state::isEmpty) == true
-            if (empty && state.offersSuggestions && !suggestionsInScroll) {
-                Suggestions(
-                    suggestions,
-                    enabled = state.canAsk(turns.orEmpty()),
-                    onSend = vm::send,
-                    Modifier.padding(horizontal = 16.dp),
-                )
-            }
-        }
+        TutorThreadView(vm, thread, state, identity, suggestions, routes, Modifier.weight(1f), page, quote)
+        if (page != null) TurnSignals(turns, page)
         TutorComposer(
             vm,
             turns,
             state,
-            routes,
             composerPadding,
             placeholder = page?.placeholder ?: identity.askText(),
             focus = page?.composerFocus ?: remember { FocusRequester() },
@@ -216,7 +208,7 @@ fun TutorPanel(
 }
 
 @Composable
-internal fun Suggestions(
+fun TutorSuggestions(
     suggestions: List<TutorSuggestion>,
     enabled: Boolean,
     onSend: (TutorSuggestion) -> Unit,
@@ -224,26 +216,24 @@ internal fun Suggestions(
 ) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         suggestions.forEach { suggestion ->
-            OutlinedButton(onClick = { onSend(suggestion) }, enabled = enabled) { Text(suggestion.label) }
+            OutlinedButton(onClick = { onSend(suggestion) }, enabled = enabled, size = ButtonSize.Large) { Text(suggestion.label) }
         }
     }
 }
 
 /** Guests see the buddy's hello; talking takes an account, which the conversation would start. */
 @Composable
-private fun PageAccountPrompt(
-    routes: TutorRoutes,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedCard(modifier.fillMaxWidth()) {
-        Row(
-            Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+internal fun PageAccountPrompt(routes: TutorRoutes) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        FlowRow(
+            Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 stringResource(R.string.tutor_page_sign_up),
-                Modifier.weight(1f),
+                Modifier.padding(end = 12.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -295,6 +285,7 @@ internal fun TutorSheetHeader(
     identity: TutorIdentity,
     onClose: () -> Unit,
 ) {
+    val description = descriptionLabel(scope)
     Row(
         Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -304,16 +295,18 @@ internal fun TutorSheetHeader(
         Column(Modifier.weight(1f)) {
             Text(
                 text = identity.name,
-                modifier = Modifier.semantics { heading() },
+                modifier =
+                    Modifier.semantics {
+                        heading()
+                        if (scope !is TutorScope.Call) stateDescription = description
+                    },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(
-                descriptionLabel(scope),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (scope is TutorScope.Call) {
+                Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            }
         }
         IconButton(onClick = onClose) {
             Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.tutor_close))
@@ -334,7 +327,7 @@ internal fun TutorSheet(
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
-    quote: String? = null,
+    quote: TutorQuote? = null,
     asksWhy: Boolean = false,
 ) {
     val vm = rememberTutor(scope, app)
@@ -370,8 +363,16 @@ internal fun TutorSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.heightIn(min = minHeight).fillMaxHeight(share).semantics { paneTitle = identity.name }) {
             TutorSheetHeader(scope, identity, onClose = close)
-            quote?.let { TutorQuote(scope, it, Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp)) }
-            TutorPanel(vm, rememberTutorAccess(app), identity, routes, Modifier.weight(1f), lessonSuggestions, asksWhy = asksWhy)
+            TutorPanel(
+                vm,
+                rememberTutorAccess(app),
+                identity,
+                routes,
+                Modifier.weight(1f),
+                lessonSuggestions,
+                asksWhy = asksWhy,
+                quote = quote,
+            )
         }
     }
 }

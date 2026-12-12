@@ -10,7 +10,7 @@ import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSentenceSpace } from "@zoonk/utils/locale";
-import { CirclePlayIcon, SparklesIcon } from "lucide-react";
+import { CirclePlayIcon, DicesIcon, SparklesIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { LessonProgressSwitch } from "./course-progress";
@@ -54,11 +54,12 @@ async function QuestionScreen({
 }: FirstQuestionProps & { titled: boolean }) {
   const t = await getExtracted();
   const space = getSentenceSpace(await getAppLocale());
+  const Icon = screen.guess ? DicesIcon : SparklesIcon;
 
   return (
     <>
       {titled && (
-        <Eyebrow icon={<SparklesIcon aria-hidden="true" />}>
+        <Eyebrow icon={<Icon aria-hidden="true" />}>
           {screen.guess
             ? t({
                 description:

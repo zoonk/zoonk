@@ -69,7 +69,7 @@ function GoalCard({
   callsRequirePlus,
   edited,
   editing,
-  extraRows,
+  children,
   goal,
   onEdit,
   onSave,
@@ -79,7 +79,7 @@ function GoalCard({
   callsRequirePlus: boolean;
   edited: Field | null;
   editing: Field | null;
-  extraRows: UnderstoodRow[];
+  children?: React.ReactNode;
   goal: UnderstoodGoalView;
   onEdit: (field: Field | null) => void;
   onSave: (input: { field: EditableField; value: string }) => Promise<boolean>;
@@ -89,11 +89,10 @@ function GoalCard({
   const countryAsked = useFirstValue(Boolean(goal.draft.targetRegion));
 
   const goalRows = useGoalRows({ callsRequirePlus, countryAsked, goal, timeZone });
-  const rows = [...goalRows, ...extraRows];
 
   return (
     <ul className="flex flex-col [&>li+li]:border-t">
-      {rows.map((row) => (
+      {goalRows.map((row) => (
         <UnderstoodRowItem
           editValue={readEditValue({ draft: goal.draft, row })}
           editing={isField(row, editing)}
@@ -106,6 +105,7 @@ function GoalCard({
           timeZone={timeZone}
         />
       ))}
+      {children}
     </ul>
   );
 }
@@ -189,6 +189,7 @@ export function UnderstoodScreen({
   hasAccount,
   isCreating,
   material,
+  materialEditor,
   onConfirm,
   onRevise,
   onRewrite,
@@ -201,6 +202,7 @@ export function UnderstoodScreen({
   hasAccount: boolean;
   isCreating: boolean;
   material: Pick<OnboardingDraftView, "materialMissing" | "sources">;
+  materialEditor?: React.ReactNode;
   onConfirm: () => void;
   onRevise: (edit: OnboardingDraftEdit) => Promise<boolean>;
   onRewrite: (words: string) => void;
@@ -213,7 +215,7 @@ export function UnderstoodScreen({
   const [rewriting, setRewriting] = useState(false);
   const [isSaving, startSaving] = useTransition();
   const fixButtonRef = useRef<HTMLButtonElement>(null);
-  const firstGoalRows = [materialRow(material)].filter((row) => row !== null);
+  const sources = materialRow(material);
   const { cardError, plusLimit } = useCardLimit({ draft, error, goalLimit, hasAccount });
 
   const edit = (next: FieldEdit | null) => {
@@ -261,7 +263,6 @@ export function UnderstoodScreen({
           callsRequirePlus={draft.callsRequirePlus}
           edited={edited?.goal === index ? edited.field : null}
           editing={editing?.goal === index ? editing.field : null}
-          extraRows={index === 0 ? firstGoalRows : []}
           goal={understood}
           // oxlint-disable-next-line react/no-array-index-key -- A goal's place is its identity on the card; its title can change.
           key={index}
@@ -269,7 +270,13 @@ export function UnderstoodScreen({
           onSave={({ field, value }) => onRevise(toDraftEdit({ field, goal: index, value }))}
           startSaving={startSaving}
           timeZone={draft.timeZone}
-        />
+        >
+          {index === 0 && sources && (
+            <UnderstoodFactItem row={sources}>
+              {sources.warning && !editing && !rewriting && materialEditor}
+            </UnderstoodFactItem>
+          )}
+        </GoalCard>
       ))}
 
       {draft.lockedGoals.length > 0 && (

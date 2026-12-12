@@ -2292,6 +2292,65 @@
         }
       }
     },
+    "Allow the microphone in Settings." : {
+      "comment" : "How to say a sentence when the microphone is off",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviere den Mikrofonzugriff in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite el uso del micrófono en Configuración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorise l’accès au micro dans les réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti l’uso del microfono nelle Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定でマイクの使用を許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정에서 마이크 사용을 허용해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita o uso do microfone nas Configurações."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar’dan mikrofon erişimine izin ver."
+          }
+        }
+      }
+    },
     "Almost time. %@ will say goodbye after your answer." : {
       "localizations" : {
         "de" : {
@@ -5515,64 +5574,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dil bilgisi ve kelime bilgisi"
-          }
-        }
-      }
-    },
-    "Hear the sentence again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satz noch einmal anhören"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver a escuchar la oración"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réécouter la phrase"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ascolta di nuovo la frase"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もう一度文を聞く"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문장 다시 듣기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posłuchaj zdania jeszcze raz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvir a frase de novo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cümleyi tekrar dinle"
           }
         }
       }
@@ -12554,65 +12555,6 @@
         }
       }
     },
-    "Turn on the microphone for Zoonk in Settings to say the sentence. You can skip it for now." : {
-      "comment" : "How to say a sentence when the microphone is off",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktiviere in den Einstellungen das Mikrofon für Zoonk, um den Satz zu sprechen. Du kannst ihn vorerst überspringen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa el micrófono para Zoonk en Configuración para decir la oración. Puedes saltarla por ahora."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active le micro pour Zoonk dans Réglages pour dire la phrase. Tu peux la passer pour l’instant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attiva il microfono per Zoonk nelle Impostazioni per dire la frase. Per ora puoi saltarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定でZoonkのマイクをオンにすると、文を声に出して言えます。今はスキップできます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문장을 말하려면 설정에서 Zoonk의 마이크를 켜 주세요. 지금은 건너뛸 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Włącz mikrofon dla Zoonka w Ustawieniach, żeby powiedzieć zdanie. Na razie możesz je pominąć."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ative o microfone do Zoonk nas Configurações para falar a frase. Você pode pular por enquanto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cümleyi söylemek için Ayarlar’dan Zoonk’un mikrofonunu aç. Şimdilik geçebilirsin."
-          }
-        }
-      }
-    },
     "Turn your sound on." : {
       "localizations" : {
         "de" : {
@@ -13077,60 +13019,60 @@
         }
       }
     },
-    "We can't use your microphone, so skip this sentence." : {
+    "We can't use your microphone" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir können dein Mikrofon nicht verwenden. Überspring diesen Satz."
+            "value" : "Wir können dein Mikrofon nicht nutzen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No podemos usar tu micrófono, así que salta esta oración."
+            "value" : "No podemos usar tu micrófono"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On ne peut pas utiliser ton micro, alors saute cette phrase."
+            "value" : "Impossible d’utiliser ton micro"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non possiamo usare il microfono, quindi salta questa frase."
+            "value" : "Non riusciamo a usare il tuo microfono"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マイクを使えないため、この文はスキップしてください。"
+            "value" : "マイクを使用できません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마이크를 사용할 수 없어요. 이 문장은 건너뛰어 보세요."
+            "value" : "마이크를 사용할 수 없어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie możemy użyć mikrofonu, więc pomiń to zdanie."
+            "value" : "Nie możemy użyć twojego mikrofonu"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não conseguimos usar seu microfone, então pule esta frase."
+            "value" : "A gente não consegue usar seu microfone"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofonunu kullanamıyoruz, bu yüzden bu cümleyi atla."
+            "value" : "Mikrofonunu kullanamıyoruz"
           }
         }
       }

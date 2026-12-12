@@ -28,7 +28,7 @@ test.describe("Today's instant tab", () => {
     await instant(page, async () => {
       await today.click();
 
-      await expect(page.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
+      await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
     });
 
     await expect(page).toHaveURL(/\/today$/u);
@@ -53,8 +53,11 @@ test.describe("a written lesson's combined start", () => {
 
     const prefetched = waitForFullPrefetch(page, `/learn/${lesson.id}`);
     await page.goto("/today");
-    const row = page.getByRole("link", { exact: true, name: lesson.title });
+    const row = page.getByRole("link", { name: lesson.title });
     await expectHydrated(row);
+
+    await expect(row).toHaveAccessibleName(/, counts toward a mission$/u);
+
     await prefetched;
 
     await instant(page, async () => {

@@ -410,7 +410,7 @@ internal fun FirstQuestion(
         // Inside "Try a lesson" the card's own title says what this is.
         if (!secondary) {
             LineWithIcon(
-                icon = R.drawable.ic_auto_awesome,
+                icon = if (screen.guess) R.drawable.ic_casino else R.drawable.ic_auto_awesome,
                 text = stringResource(if (screen.guess) R.string.catalog_guess_chip else R.string.catalog_quick_question),
                 style = MaterialTheme.typography.labelLarge,
             )

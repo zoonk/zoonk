@@ -243,7 +243,11 @@ struct AppSheetView: View {
       case .practiceCall(let call):
         TutorPracticeCallSheet(call: call)
       case .tutor(let scope, let quote):
-        TutorPanel(scope: scope, quote: quote)
+        TutorPanel(
+          scope: scope,
+          quote: quote.map {
+            LessonTutorQuote(subject: $0, answer: scope.isAboutCheckedAnswer ? .checked : nil)
+          })
       }
     }
     .failureScreen(sheet.failureScreen)

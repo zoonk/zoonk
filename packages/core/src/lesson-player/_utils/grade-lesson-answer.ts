@@ -197,7 +197,7 @@ export async function gradeLessonAnswer(
         checked: true,
         corrections: [],
         keyPoints: null,
-        score: getChallengeScore(input),
+        score: graded.score ?? getChallengeScore(input),
         spelling: null,
       }
     : null;

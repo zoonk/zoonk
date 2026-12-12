@@ -217,12 +217,12 @@ export function ComposerBox({
     >
       <div
         className={cn(
-          "col-span-2 row-start-1 flex min-w-0 flex-wrap items-start gap-x-2 @xl:col-span-1",
+          "col-span-2 row-start-1 flex min-w-0 flex-wrap items-start @xl:col-span-1",
           classNames?.say,
         )}
       >
         <GoalFieldLabel className={classNames?.label} htmlFor={inputId}>
-          {label}
+          {label}{" "}
         </GoalFieldLabel>
 
         <div className={cn("group/goal grid min-w-0 grow basis-3/5", classNames?.words)}>

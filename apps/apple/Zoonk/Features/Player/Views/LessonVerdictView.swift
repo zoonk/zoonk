@@ -112,8 +112,18 @@ extension ShownVerdict {
     return result.keyPoints?.first { !$0.met }.map { .missing($0.text) }
   }
 
-  var count: (right: Int, total: Int)? {
-    guard !fixing, let result, !result.isCorrect, let points = result.keyPoints else { return nil }
+  var count: VerdictCount? {
+    guard !fixing, let result, result.checked else { return nil }
+    if result.isCorrect, case .matchColumns(let pairs, 1) = answer {
+      return (pairs.count - 1, pairs.count)
+    }
+    if case .activity(let content) = step.content,
+      content.template == ActivityRenderer.matchPairs.template,
+      case .activity(let answer) = answer
+    {
+      return MatchPairs.firstTryCount(content, answer: answer)
+    }
+    guard !result.isCorrect, let points = result.keyPoints else { return nil }
     let right = points.filter(\.met).count
     return points.count > 1 && right < points.count ? (right, points.count) : nil
   }
@@ -203,16 +213,17 @@ struct LessonBarVerdict: View {
 
   private var verdictBar: some View {
     let verdict = shown.verdict
+    let count = shown.count
 
     return VerdictBar(tone: verdict.tone) {
       VerdictBarHeader(Text(verdict.title)) {
-        if let count = shown.count {
+        if let count {
           VerdictBarCount(right: count.right, total: count.total)
         }
 
         if let save {
           VerdictBarSave(save: save)
-        } else if shown.count == nil, let streak {
+        } else if count == nil, let streak {
           VerdictBarStreak(count: streak)
         }
       } action: {
@@ -257,7 +268,8 @@ struct LessonBarVerdict: View {
       ? String(
         localized: "This question comes back at the end of the lesson", table: "Player") : nil
 
-    return [String(localized: shown.verdict.title), answer, reason, back].compactMap { $0 }
+    let count = shown.count.map { String(localized: VerdictBarCount.label($0)) }
+    return [String(localized: shown.verdict.title), count, answer, reason, back].compactMap { $0 }
       .joinedSentences()
   }
 }

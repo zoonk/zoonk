@@ -2,11 +2,12 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
+import { mergeRefs } from "@zoonk/ui/lib/utils";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ACCEPTED_FILES } from "./use-attach-material";
 
-const PAPERCLIP_CLASS = "text-muted-foreground me-auto shrink-0 @xl:ms-0 @xl:me-0";
+const PAPERCLIP_CLASS = "text-muted-foreground me-auto shrink-0 @xl:me-0";
 
 /**
  * Opens the picker itself: a phone's picker already offers the camera, photos and files. A box with
@@ -16,6 +17,7 @@ export function Paperclip({
   canAttach,
   full,
   label: ownLabel,
+  multiple = true,
   onAsk,
   onFiles,
   ref,
@@ -23,6 +25,7 @@ export function Paperclip({
   canAttach: boolean;
   full: boolean;
   label?: string;
+  multiple?: boolean;
   onAsk: () => void;
   onFiles: (files: File[]) => void;
   ref?: React.Ref<HTMLInputElement & HTMLButtonElement>;
@@ -35,7 +38,6 @@ export function Paperclip({
       <Button
         aria-label={label}
         className={PAPERCLIP_CLASS}
-        edge="start"
         onClick={onAsk}
         ref={ref}
         size="icon-lg"
@@ -47,20 +49,24 @@ export function Paperclip({
     );
   }
 
+  // A file chosen before hydration is still on the input. Clear it before a replayed change.
+  const take = (input: HTMLInputElement | null) => {
+    if (input?.files?.length) {
+      const files = [...input.files];
+      input.value = "";
+      onFiles(files);
+    }
+  };
+
   return (
     <FileButton
       accept={ACCEPTED_FILES}
       aria-label={label}
       className={PAPERCLIP_CLASS}
       disabled={full}
-      edge="start"
-      multiple
-      onChange={(event) => {
-        const files = [...(event.target.files ?? [])];
-        event.target.value = "";
-        onFiles(files);
-      }}
-      ref={ref}
+      multiple={multiple}
+      onChange={(event) => take(event.target)}
+      ref={mergeRefs(ref, take)}
       size="icon-lg"
       variant="ghost"
     >
