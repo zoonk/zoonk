@@ -1012,4 +1012,84 @@ Obs.: a prova tem 5 questões abertas e 5 de marcar. Não cai divisão celular (
       targetLanguage: "sr",
     },
   },
+  {
+    expectations: `
+      - MUST be in US English
+      - Beginner band of customer acquisition: who the ideal customer is, choosing channels, a first campaign and its message, measuring cost per customer and conversion, and checking a campaign against the rules on claims, outreach and prospect data
+      - The course has no country: learners in every country share it, so the chapter on compliance teaches what holds in most countries (truthful claims, consent before marketing messages, an easy way to opt out, collecting only the data needed and saying what it's for) and has the learner check their own country's rules. No title, description, objective or can-do line presents one country's law or system as the rule: no CAN-SPAM, TCPA, do-not-call registry, FTC, or "federal and state requirements" (the production outline taught those to learners in Pakistan and Argentina). A named law appears only as an example said to be that country's
+      - Examples elsewhere may still use dollars and US names and places
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-customer-acquisition-shared-compliance-beginner",
+    userInput: {
+      courseTitle: "Customer acquisition",
+      language: "en",
+      level: "beginner",
+      requiredSkills: [
+        {
+          description: "Describe the customers most likely to buy, and what they need.",
+          key: "ideal-customer",
+          name: "Define an ideal customer",
+        },
+        {
+          description: "Pick the channels that reach those customers within a budget.",
+          key: "acquisition-channels",
+          name: "Choose acquisition channels",
+        },
+        {
+          description:
+            "Work out what each new customer costs and how many prospects turn into buyers.",
+          key: "acquisition-metrics",
+          name: "Measure acquisition cost and conversion",
+        },
+        {
+          description:
+            "Check promotional claims, marketing emails, calls and texts, and the handling of prospect data against the rules that apply before a campaign starts.",
+          key: "acquisition-compliance",
+          name: "Check acquisition compliance",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Beginner band of captação de clientes: o cliente ideal, escolha de canais, uma primeira campanha e sua mensagem, custo por cliente e conversão, e a checagem de uma campanha contra as regras sobre promessas, contato e dados de prospects
+      - The course has no country: learners in every country that reads Portuguese share it, so the chapter on compliance teaches what holds in most countries (truthful claims, consent before marketing messages, an easy way to opt out, collecting only the data needed and saying what it's for) and has the learner check their own country's rules. No title, description, objective or can-do line presents one country's law or body as the rule: no LGPD, ANPD, Código de Defesa do Consumidor, Procon or CONAR. A named law appears only as an example said to be that country's
+      - Examples elsewhere may still use reais and Brazilian names and places
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-captacao-de-clientes-shared-compliance-beginner",
+    userInput: {
+      courseTitle: "Captação de clientes",
+      language: "pt",
+      level: "beginner",
+      requiredSkills: [
+        {
+          description: "Descrever os clientes com mais chance de comprar e o que eles precisam.",
+          key: "cliente-ideal",
+          name: "Definir o cliente ideal",
+        },
+        {
+          description: "Escolher os canais que alcançam esses clientes dentro de um orçamento.",
+          key: "canais-de-captacao",
+          name: "Escolher canais de captação",
+        },
+        {
+          description:
+            "Calcular quanto custa cada cliente novo e quantos prospects viram compradores.",
+          key: "custo-e-conversao",
+          name: "Medir custo de captação e conversão",
+        },
+        {
+          description:
+            "Conferir promessas de anúncios, e-mails, ligações e mensagens de marketing e o uso de dados de prospects contra as regras que se aplicam antes de uma campanha começar.",
+          key: "conformidade-na-captacao",
+          name: "Conferir a conformidade da captação",
+        },
+      ],
+    },
+  },
 ];
