@@ -98,6 +98,7 @@
   "player_lesson_of": "fe70475c2e119fa632dc56cad8fb9c65b09af2e3a5b969e9ac08dc41916015af",
   "player_lesson_ready": "1d4a91d733457668e22a8a19030e6fb9deac204a7a7d19978bad26a7a39479f0",
   "player_listen": "7a797408f10f7db925cf55836a89b1844f9663758f6a04d19378c20112163cb1",
+  "player_listen_again": "ad1b6c5a0eef6b0956b6191422ae644384496d71657e2623755aa099ffcff93a",
   "player_next_lesson": "a686aba05df320bb7261ba0442876fb13bfc67e3135c6866dbc7ad540ec5318f",
   "player_not_found_description": "6d9f5d454b42f880edb0c0cd74bd29db2d849c9b2cc6c13bcd61b609f9b918de",
   "player_not_found_title": "aee3867d9c7b469ac5bf5313d7fa987afcce4ba9315e06fe20d26a2651f55123",
@@ -217,6 +218,7 @@
     <string name="player_action_start">Starten</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Noch einmal versuchen</string>
+    <string name="player_listen_again">Noch einmal anhören</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">Noch einmal</string>
     <string name="player_previous_screen">Vorherige Seite</string>

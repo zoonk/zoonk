@@ -26,7 +26,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -66,8 +65,10 @@ import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.WordBankScene
+import com.zoonk.android.ui.components.AnswerDiffKind
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.diffWords
 import kotlinx.coroutines.launch
 
 internal enum class ArrangeKind { Reading, Listening }
@@ -91,14 +92,20 @@ internal fun ArrangeWordsView(
     onRestore: (LessonAnswer) -> Unit,
     prompt: @Composable () -> Unit,
 ) {
-    var placed by rememberSaveable(stateSaver = PlacedWordsSaver) { mutableStateOf(initialPlacement(answer)) }
+    var slots by rememberSaveable(
+        stateSaver =
+            remember(bank) {
+                placedWordsSaver(bank)
+            },
+    ) { mutableStateOf<List<PlacedWord?>>(initialPlacement(bank, answer)) }
+    val placed = if (locked && answer == null) emptyList() else slots.filterNotNull()
     val sounds = speech?.let { rememberSpokenAudio(it, language) }
     val checked = result != null
-    val editable = !checked && !locked
+    val editable = !locked
     val focus = rememberWordBankFocus(answer)
 
     fun update(next: List<PlacedWord>) {
-        placed = next
+        slots = next
         val words = next.map(PlacedWord::word)
         when {
             words.isNotEmpty() -> onAnswer(kind.answer(words))
@@ -114,11 +121,16 @@ internal fun ArrangeWordsView(
     }
 
     WordBankScene(
+        checked = checked && locked,
         question = {
             prompt()
             AnswerArea(
+                bank = bank,
                 placed = placed,
-                marks = result?.let { tileMarks(it, placed, correctWords) },
+                marks =
+                    remember(result, placed, correctWords) {
+                        result?.let { tileMarks(it, placed.map(PlacedWord::word), correctWords) }
+                    },
                 editable = editable,
                 language = language,
                 focus = focus,
@@ -140,7 +152,7 @@ internal fun ArrangeWordsView(
                 onPlace = { index ->
                     val option = bank[index]
                     option.audioUrl?.let { sounds?.speak(listOf(SpokenText(null, recording = it))) }
-                    val next = placed + PlacedWord(option.word, option.romanization, index)
+                    val next = placed + PlacedWord(option.word, index)
                     focus.placed(index, usedTiles(bank, next), complete = next.size == correctWords.size)
                     update(next)
                 },
@@ -155,30 +167,38 @@ private fun ArrangeKind.answer(words: List<String>): LessonAnswer =
         ArrangeKind.Listening -> LessonAnswer.Listening(words)
     }
 
-/** A right answer may be in another order the lesson accepts, so all its words are right; a miss compares each place with the lesson's order. */
-private fun tileMarks(
+internal fun tileMarks(
     result: StepResult,
-    placed: List<PlacedWord>,
+    placed: List<String>,
     correctWords: List<String>,
-): List<AnswerResult> =
-    placed.mapIndexed { index, word ->
-        val inPlace = correctWords.getOrNull(index)?.let { arrangeWordKey(it) == arrangeWordKey(word.word) } == true
-        if (result.isCorrect || inPlace) AnswerResult.Right else AnswerResult.Wrong
+): List<AnswerResult> {
+    if (result.isCorrect) return List(placed.size) { AnswerResult.Right }
+    return diffWords(placed, correctWords, ::arrangeWordKey).mapNotNull { (kind, _) ->
+        when (kind) {
+            AnswerDiffKind.Same -> AnswerResult.Right
+            AnswerDiffKind.Wrong -> AnswerResult.Wrong
+            AnswerDiffKind.Right -> null
+        }
     }
+}
 
-private fun initialPlacement(answer: LessonAnswer?): List<PlacedWord> {
+private fun initialPlacement(
+    bank: List<WordBankOption>,
+    answer: LessonAnswer?,
+): List<PlacedWord> {
     val words =
         when (answer) {
             is LessonAnswer.Reading -> answer.arrangedWords
             is LessonAnswer.Listening -> answer.arrangedWords
             else -> emptyList()
         }
-    return words.map { PlacedWord(it, romanization = null, bankIndex = null) }
+    return restoreWords(bank, words)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AnswerArea(
+    bank: List<WordBankOption>,
     placed: List<PlacedWord>,
     marks: List<AnswerResult>?,
     editable: Boolean,
@@ -187,7 +207,8 @@ private fun AnswerArea(
     onRemove: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
 ) {
-    val label = stringResource(R.string.player_language_your_answer)
+    if (!editable && placed.isEmpty()) return
+    val answerLabel = stringResource(R.string.player_language_your_answer)
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
     var dragging by remember { mutableStateOf<Int?>(null) }
     var offset by remember { mutableStateOf(Offset.Zero) }
@@ -207,7 +228,7 @@ private fun AnswerArea(
         if (to != from) onMove(from, to)
     }
 
-    Column {
+    Column(Modifier.revealAnswer(marks != null)) {
         TargetDirection(language) {
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             FlowRow(
@@ -215,7 +236,7 @@ private fun AnswerArea(
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
                     .padding(bottom = 12.dp)
-                    .semantics { contentDescription = label },
+                    .semantics { contentDescription = answerLabel },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -227,13 +248,15 @@ private fun AnswerArea(
                     )
                 }
                 placed.forEachIndexed { index, word ->
+                    val option = word.option(bank)
+                    val label = option?.tileWord ?: word.word
                     val result = marks?.getOrNull(index)
                     val verdict = if (result == AnswerResult.Right) correct else incorrect
                     val description =
                         if (result == null) {
-                            stringResource(R.string.player_language_position, index + 1, word.word)
+                            stringResource(R.string.player_language_position, index + 1, label)
                         } else {
-                            stringResource(R.string.player_language_checked_word, word.word, verdict)
+                            stringResource(R.string.player_language_checked_word, label, verdict)
                         }
                     val moves =
                         listOfNotNull(
@@ -241,8 +264,8 @@ private fun AnswerArea(
                             CustomAccessibilityAction(later) { true.also { onMove(index, index + 1) } }.takeIf { index < placed.lastIndex },
                         )
                     WordChip(
-                        word = word.word,
-                        romanization = word.romanization,
+                        word = label,
+                        romanization = option?.romanization,
                         language = language,
                         result = result,
                         enabled = editable,
@@ -323,18 +346,6 @@ private fun Modifier.longPressIsNotATap() =
             }
         }
     }
-
-private val PlacedWordsSaver =
-    listSaver<List<PlacedWord>, String>(
-        save = { words -> words.flatMap { listOf(it.word, it.romanization ?: NONE, it.bankIndex?.toString() ?: NONE) } },
-        restore = { saved ->
-            saved.chunked(3).map { (word, romanization, index) ->
-                PlacedWord(word, romanization.takeUnless { it == NONE }, index.takeUnless { it == NONE }?.toInt())
-            }
-        },
-    )
-
-private const val NONE = "\u0000"
 
 /**
  * Reading's prompt: the sentence in the learner's language, each word or phrase that stands for

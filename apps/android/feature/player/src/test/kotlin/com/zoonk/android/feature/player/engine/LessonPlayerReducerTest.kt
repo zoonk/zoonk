@@ -14,6 +14,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.numberAnswerStep
+import com.zoonk.android.feature.player.shownVerdict
 import com.zoonk.android.feature.player.spokenStep
 import com.zoonk.android.feature.player.stepResult
 import com.zoonk.android.feature.player.summaryStep
@@ -574,6 +575,60 @@ class LessonPlayerReducerTest {
         assertEquals(LessonPhase.Feedback, secondTry.phase)
         assertEquals(RIGHT_OPTION, secondTry.results["order"]?.correctAnswer)
         assertEquals(mapOf("order" to false), secondTry.firstVerdicts)
+    }
+
+    @Test
+    fun listeningInsteadOfSpeakingKeepsTheFirstMissAndLetsTheLearnerCorrectItOnce() {
+        val step = spokenStep("say", heardInstead = true)
+        val built = LessonAnswer.Listening(listOf("hungry.", "I'm"))
+        val miss = LessonAction.CheckResolved("say", stepResult(false), counts = true)
+        val checked = play(listOf(step), LessonAction.SelectAnswer("say", built), miss)
+        assertEquals(PrimaryLabel.TryAgain, checked.screen().primary?.label)
+        assertEquals(built, checked.answers["say"])
+
+        val again = checked.then(LessonAction.TryAgain).then(miss)
+        assertEquals(LessonPhase.Feedback, again.phase)
+        assertEquals(mapOf("say" to false), again.firstVerdicts)
+    }
+
+    @Test
+    fun resumesTheLastWordBankMissWithTheSameWordsAndNoSecondCorrection() {
+        val steps = listOf(spokenStep("say", heardInstead = true), checkStep("next"))
+        val answer = LessonAnswer.Listening(listOf("the", "the", "cat."))
+        val missed = RunAnswer("say", false, ANSWERED_AT, answer, stepResult(false))
+        val disputed = missed.copy(answer = null, result = missed.result.copy(disputed = true))
+        assertEquals(PrimaryLabel.TryAgain, play(steps, started(disputed, missed)).screen().primary?.label)
+        val back = play(steps, started(missed))
+        assertEquals("say", back.currentId)
+        assertEquals(answer, back.answers["say"])
+        assertEquals(LessonPhase.Playing, back.phase)
+        assertEquals(mapOf("say" to false), back.firstVerdicts)
+        assertEquals(PrimaryLabel.TryAgain, back.screen().primary?.label)
+        val cleared = back.then(LessonAction.SelectAnswer("say", LessonAnswer.Listening(emptyList())))
+        assertEquals(SpokenMode.Listen, cleared.spokenMode(steps.first(), cantTalk = false, cantListen = false))
+        assertEquals(false, cleared.screen().primary?.enabled)
+        val again = back.then(LessonAction.TryAgain).then(LessonAction.CheckResolved("say", stepResult(false), counts = true))
+        assertEquals(LessonPhase.Feedback, again.phase)
+        assertEquals("next", play(steps, started(missed, missed)).currentId)
+        assertEquals("next", back.then(started(missed, missed)).currentId)
+        assertEquals(LessonPhase.Completed, play(steps, started(missed, saved("next", true))).phase)
+    }
+
+    @Test
+    fun aSkippedSpokenReplayUsesTheAnswerInTheLanguageTheLearnerWasAskedFor() {
+        val step = spokenStep("say", heardInstead = true, targetText = "Veo un gato.")
+
+        fun sample(
+            cantTalk: Boolean,
+            fromServer: String,
+        ): String? {
+            val result = StepResult(isCorrect = false, checked = false, correctAnswer = fromServer)
+            val skipped = play(listOf(step), LessonAction.CheckResolved("say", result, counts = false))
+            return skipped.shownVerdict(cantTalk, cantListen = false)?.result?.correctAnswer
+        }
+
+        assertEquals("I see a cat.", sample(cantTalk = true, fromServer = "Veo un gato."))
+        assertEquals("Veo un gato.", sample(cantTalk = false, fromServer = "I see a cat."))
     }
 
     @Test

@@ -5609,6 +5609,65 @@
         }
       }
     },
+    "Here's what it says:" : {
+      "comment" : "Introduces the sentence when the listening clip fails",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wird gesagt:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto es lo que dice:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici ce qui est dit :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecco cosa dice:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声の内容はこちらです："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이런 내용이에요:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oto treść nagrania:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja o que diz o áudio:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söylenenler:"
+          }
+        }
+      }
+    },
     "Highlighting the key ideas" : {
       "comment" : "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it. \"Ideas\" are the lesson map's ideas, as in \"Idea 2 of 4\".",
       "localizations" : {
@@ -7086,6 +7145,65 @@
         }
       }
     },
+    "Listen again" : {
+      "comment" : "Hint on the first miss while arranging words by ear",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch einmal anhören"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escucha otra vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute à nouveau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascolta di nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度聞く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 들어 보세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posłuchaj jeszcze raz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouça de novo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar dinle"
+          }
+        }
+      }
+    },
     "listenInstead" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -8141,65 +8259,6 @@
         }
       }
     },
-    "Not quite. Look again and fix it yourself, then check." : {
-      "comment" : "A wrong language answer the learner can fix once",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht ganz. Schau noch einmal hin und korrigiere deine Antwort selbst. Prüf sie dann."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No es correcto. Revisa tu respuesta y corrígela por tu cuenta, luego compruébala."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas tout à fait. Regarde à nouveau et corrige toi-même, puis vérifie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non proprio. Guarda di nuovo e correggi la risposta, poi controlla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "少し違います。もう一度見直して、自分で直してから答え合わせをしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답은 아니에요. 다시 살펴보고 직접 고친 뒤 확인해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tym razem się nie udało. Spójrz jeszcze raz, popraw odpowiedź samodzielnie, a potem ją sprawdź."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não. Olhe de novo, corrija e depois confira."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doğru değil. Bir daha bakıp kendin düzelt, sonra kontrol et."
-          }
-        }
-      }
-    },
     "Not saved yet" : {
       "localizations" : {
         "de" : {
@@ -8428,6 +8487,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telaffuzu duraklat"
+          }
+        }
+      }
+    },
+    "Pick words to build your answer" : {
+      "comment" : "Hint in an empty answer made from word tiles",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Wörter für deine Antwort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige palabras para formar tu respuesta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis des mots pour construire ta réponse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli le parole per comporre la risposta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語を選んで答えを作ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단어를 골라 답을 만드세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz słowa, aby ułożyć odpowiedź"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha palavras para montar sua resposta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevabını oluşturmak için kelimeleri seç"
           }
         }
       }

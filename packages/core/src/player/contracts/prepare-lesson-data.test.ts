@@ -4,6 +4,7 @@ import {
   type TranslationOption,
   type WordBankOption,
   serializeExerciseSteps,
+  withTileWords,
 } from "./prepare-lesson-data";
 
 type SerializeInput = Parameters<typeof serializeExerciseSteps>[0];
@@ -299,4 +300,69 @@ describe(serializeExerciseSteps, () => {
       "Boa noite!",
     ]);
   });
+});
+
+describe(withTileWords, () => {
+  it.each([
+    {
+      language: "it",
+      sentence: "Quando pioveva, l'autobus è arrivato.",
+      tiles: ["quando", "pioveva", "l'autobus", "è", "arrivato"],
+      translation: "Chovia quando o ônibus chegou.",
+    },
+    {
+      language: "en",
+      sentence: "Save 10% on $15!",
+      tiles: ["save", "10%", "on", "$15"],
+      translation: "Economize 10% em $15!",
+    },
+    {
+      language: "en",
+      sentence: "I see Anna!",
+      tiles: ["I", "see", "Anna"],
+      translation: "Vejo Anna!",
+    },
+    {
+      language: "de",
+      sentence: "Kinder mögen Äpfel.",
+      tiles: ["Kinder", "mögen", "Äpfel"],
+      translation: "Crianças gostam de maçãs.",
+    },
+    {
+      language: "en",
+      sentence: "Anna likes apples.",
+      tiles: ["Anna", "likes", "apples"],
+      translation: "Anna gosta de maçãs.",
+    },
+  ])(
+    "removes sentence cues without changing the answer to $sentence",
+    ({ language, sentence, translation, tiles }) => {
+      const [exercise] = serialize({
+        steps: [
+          makeStep({
+            content: {},
+            kind: "reading",
+            sentence: makeSentence({ sentence, translation }),
+          }),
+        ],
+      });
+
+      if (!exercise) {
+        throw new Error("Missing reading");
+      }
+
+      const shown = withTileWords({
+        exercise,
+        lesson: { language: "pt", targetLanguage: language },
+      });
+
+      expect(
+        shown.wordBankOptions.map((tile) => tile.tileWord ?? tile.word).toSorted(),
+      ).toStrictEqual(tiles.toSorted());
+
+      expect(shown.wordBankOptions.map((tile) => tile.word).toSorted()).toStrictEqual(
+        sentence.split(" ").toSorted(),
+      );
+    },
+  );
 });

@@ -98,6 +98,7 @@
   "player_lesson_of": "11ec22b4b2f97a81333d67a2357f416b7f98020bf3861ef216da20eb084b6794",
   "player_lesson_ready": "bc1f1659f97247fcc3f2eb9fdfcf4bd1b332d76f813992f09415309df5f2488c",
   "player_listen": "344ce00cfaa6d2bfcd3c5585266a33583e4fa5b133f9b7ba8223cdb06e9e0de5",
+  "player_listen_again": "84b5c30c7366b4d51d1b496602bbe4b19023aa6899c249f056365e01a9e8f92b",
   "player_next_lesson": "8e219129fcc6c3abcaf36cc94eab9f574ec949d29ce3912ccd22c1da52b8f07a",
   "player_not_found_description": "f34568552d68bf59dc1a5cc7a82629907bb6a4bf49bbcaf3ad8b47837fe4138f",
   "player_not_found_title": "57f0c9e20822870ac89202a3fce3674217d2ab538e16bf80756b0053d69c2e30",
@@ -217,6 +218,7 @@
     <string name="player_action_start">Empezar</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Reintentar</string>
+    <string name="player_listen_again">Escucha otra vez</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">Otra vez</string>
     <string name="player_previous_screen">Pantalla anterior</string>

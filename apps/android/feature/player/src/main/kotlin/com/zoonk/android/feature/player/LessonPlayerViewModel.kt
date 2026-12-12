@@ -1089,9 +1089,11 @@ class LessonPlayerViewModel(
                 }.filterKeys { it !in workedHere }
         val resumed = state.withFirstAnswer(started)
         val unanswered = { id: String -> id !in resumed.results }
+        val edited = resumed.currentStep?.id?.let { it in answers && answers[it] != resumed.answers[it] } == true
         val runAnswered = resumed.results.keys - workedHere
         return resumed.copy(
             answers = resumed.answers + answers.filterKeys(unanswered),
+            missedTry = resumed.missedTry.takeUnless { edited },
             revealed = revealed.filterKeys(unanswered) + resumed.revealed,
             rounds = resumed.rounds + rounds + runAnswered.associateWith { (rounds[it] ?: 0) + 1 },
         )

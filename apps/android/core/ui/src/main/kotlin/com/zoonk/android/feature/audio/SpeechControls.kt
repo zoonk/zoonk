@@ -85,7 +85,7 @@ fun rememberSpokenAudio(
 
 /**
  * Plays [segments] on tap and stops them on the next one. A screen that shows [SpeechFailedNote]
- * passes `audio.state.withoutFailure()` as [state], so the note's Try again is the only retry.
+ * passes `audio.state.withoutFailure()` as [state], so the note offers the retry.
  * Two buttons with their own [SpokenAudio] (normal and slow) stop each other, since one sound
  * plays at a time.
  */
@@ -172,13 +172,14 @@ fun SpeechFailedNote(
     navigator: AppNavigator?,
     modifier: Modifier = Modifier,
     text: String? = null,
+    retryLabel: String = stringResource(R.string.audio_try_again),
 ) {
     Column(
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Once the day a cap gave comes, the note is the plain failure with its Try again.
+        // Once the day a cap gave comes, the note offers the retry.
         val refusal = limit?.takeUnless { limitLifted(it) }
         val words = refusal?.let { limitWords(it, LimitSubject.Help) }
         val reason = words?.run { title ?: line } ?: stringResource(R.string.audio_did_not_play)
@@ -199,7 +200,7 @@ fun SpeechFailedNote(
         // Beside the note's words, small, as the limit's Subscribe it takes the place of.
         if (onRetry != null && canRetrySpeech(limit)) {
             OutlinedButton(onClick = onRetry, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }) {
-                Text(stringResource(R.string.audio_try_again))
+                Text(retryLabel)
             }
         }
         if (refusal != null && navigator != null) {

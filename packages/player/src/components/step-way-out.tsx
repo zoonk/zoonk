@@ -1,7 +1,7 @@
 import { Button } from "@zoonk/ui/components/button";
 
 /**
- * A step's quiet way around what it asks ("I can't talk now"), on the column's edge under the step.
+ * A step's quiet way around what it asks ("I can't talk now"), on the column's edge.
  * Disabled, it keeps its room, so what sits under it doesn't move when a verdict arrives.
  */
 export function StepWayOut({

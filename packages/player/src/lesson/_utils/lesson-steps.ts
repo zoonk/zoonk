@@ -1,4 +1,3 @@
-import { toListeningStep } from "@zoonk/core/lesson-player/grade-step-answer";
 import {
   type LessonPlayerAnswer,
   type PlayableLanguageStep,
@@ -21,7 +20,7 @@ const EXPLAINING_KINDS = new Set<StepKind>(["explanation", "workedExample"]);
 
 const QUESTION_KINDS = new Set<StepKind>(["activity", "check", "typedAnswer"]);
 
-const SELF_CORRECT_KINDS = new Set<StepKind>(["fillBlank", "listening", "reading"]);
+const WORD_BANK_KINDS = new Set<StepKind>(["fillBlank", "listening", "reading"]);
 
 export function isReadStep(step: PlayableLibraryStep): boolean {
   if (step.kind === "hook") {
@@ -35,20 +34,26 @@ export function isLanguageStep(step: PlayableLibraryStep): step is PlayableLangu
   return "exercise" in step;
 }
 
-export function getAnsweredStep({
-  answer,
-  step,
-}: {
-  answer: LessonPlayerAnswer | undefined;
-  step: PlayableLibraryStep;
-}): PlayableLibraryStep {
-  return step.kind === "spokenAnswer" && step.listening && answer?.kind === "listening"
-    ? toListeningStep({ listening: step.listening, step })
-    : step;
+type Answered = { answer: LessonPlayerAnswer | undefined; step: PlayableLibraryStep };
+
+export function givenSpokenMode({ answer, step }: Answered) {
+  if (step.kind !== "spokenAnswer") {
+    return null;
+  }
+
+  if (answer?.kind === "spokenAnswer" && answer.text !== "") {
+    return "type";
+  }
+
+  return answer?.kind === "listening" && step.listening ? "listen" : null;
 }
 
-export function canSelfCorrect(step: PlayableLibraryStep): boolean {
-  return isLanguageStep(step) && SELF_CORRECT_KINDS.has(step.kind);
+export function hasWordBank(step: PlayableLibraryStep): boolean {
+  return WORD_BANK_KINDS.has(step.kind);
+}
+
+export function canSelfCorrect({ answer, step }: Answered): boolean {
+  return hasWordBank(step) || givenSpokenMode({ answer, step }) === "listen";
 }
 
 export function isRetryStep(step: PlayableLibraryStep): boolean {

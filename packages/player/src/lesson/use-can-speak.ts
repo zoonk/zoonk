@@ -3,17 +3,20 @@
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useCanRecord } from "@zoonk/ui/hooks/use-voice-recorder";
 import { useLessonPlayerConfig } from "./lesson-player-context";
+import { type PlayableLibraryStep } from "./lesson-player-types";
 
 /**
  * A speaking screen is answered aloud, or by its listening fallback when the learner can't talk.
  * With neither, there is no way to answer it: typing the sentence shown would only copy it.
  */
 export function getSpokenAnswerMode({
-  canListen,
+  step,
+  cantListen,
   canSpeak,
   cantTalk,
 }: {
-  canListen: boolean;
+  step: Extract<PlayableLibraryStep, { kind: "spokenAnswer" }>;
+  cantListen: boolean;
   canSpeak: boolean;
   cantTalk: boolean;
 }): "listen" | "speak" | null {
@@ -21,7 +24,11 @@ export function getSpokenAnswerMode({
     return "speak";
   }
 
-  return canListen ? "listen" : null;
+  const sentence = step.listening?.sentence;
+
+  return sentence && (!sentence.readsItself || (!cantListen && sentence.audioUrl))
+    ? "listen"
+    : null;
 }
 
 /** Null until the page is in the browser, where whether it can record is known. */

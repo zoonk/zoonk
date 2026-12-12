@@ -232,10 +232,8 @@ async function buildMistakeContext({
         })
       : null;
 
-  const step = showStepOptions({
-    seed: getAnsweredShowing({ answer: practiced?.answer, mistake }),
-    step: replay.lesson.step,
-  });
+  const seed = getAnsweredShowing({ answer: practiced?.answer, mistake });
+  const step = showStepOptions({ lesson: replay.lesson, seed, step: replay.lesson.step });
 
   const answer =
     context.kind === "answer"
@@ -302,7 +300,7 @@ export async function buildLibraryQuestionContextSnapshot({
 
   const sitting = getLessonSitting({ finishedAt, lessonId: lesson.id, userId });
   const loaded = await loadPlayableSteps({ lesson: row, rows: row.steps });
-  const lessonRows = loaded.map((step) => showStepOptions({ seed: sitting, step }));
+  const lessonRows = loaded.map((step) => showStepOptions({ lesson: row, seed: sitting, step }));
   const steps = getRequestedSteps({ context, steps: lessonRows });
 
   if (!steps) {

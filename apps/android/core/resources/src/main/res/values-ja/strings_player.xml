@@ -98,6 +98,7 @@
   "player_lesson_of": "1062104bd23d7e1820e0e9ab8e5196b8f29622506e859c4b90a9fa2d35c421c5",
   "player_lesson_ready": "47e72635d6ae0169e2c8a38732c02976761eeeb99c49a07ad8b5f6dc52b83097",
   "player_listen": "07157dbc085270a7b63d641fd19cd41eaaaeed5d9fc5a7f8be169b65f63fa9bc",
+  "player_listen_again": "4c3c6f0259c254c2f51287ff7cca29dd7c12d03a20f0b024c51bb497b1f1f7d6",
   "player_next_lesson": "11595f8f8fd088f7ab8ecc109101dae82551e7ed72225d8e35331f3b1f171226",
   "player_not_found_description": "f5a78dba3e1d80b5eb6789f033dbd8d66d06fa4bf448cb4fd18670a274c23a5a",
   "player_not_found_title": "fd7c7bf9194bf0e302698a3476549a9faa4da8458b8c2bbeb6f5f6afc21c5ac8",
@@ -217,6 +218,7 @@
     <string name="player_action_start">始める</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">もう一度試す</string>
+    <string name="player_listen_again">もう一度聞く</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">もう一度</string>
     <string name="player_previous_screen">前の画面へ</string>

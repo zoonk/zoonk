@@ -247,7 +247,10 @@ export async function getPlayableLibraryLesson({
     userLanguage: lesson.language,
   });
 
-  const shown = { ...lesson, steps: steps.map((step) => showStepOptions({ seed: sitting, step })) };
+  const shown = {
+    ...lesson,
+    steps: steps.map((step) => showStepOptions({ lesson, seed: sitting, step })),
+  };
 
   return {
     lesson: {

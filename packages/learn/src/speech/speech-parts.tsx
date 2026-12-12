@@ -68,6 +68,7 @@ export function SpeechFailedNote({
   language,
   limit,
   onRetry,
+  retryLabel,
   text,
 }: {
   className?: string;
@@ -75,6 +76,7 @@ export function SpeechFailedNote({
   limit: HelpLimit | null;
   /** Absent where the screen's own play control is the retry. */
   onRetry?: () => void;
+  retryLabel?: string;
   text?: string;
 }) {
   const t = useExtracted();
@@ -102,7 +104,7 @@ export function SpeechFailedNote({
       {canRetry && onRetry && (
         <Button onClick={onRetry} size="sm" type="button" variant="outline">
           <RotateCcwIcon aria-hidden="true" />
-          {t("Try again")}
+          {retryLabel ?? t("Try again")}
         </Button>
       )}
 

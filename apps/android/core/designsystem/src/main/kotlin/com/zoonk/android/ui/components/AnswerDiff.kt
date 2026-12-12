@@ -34,14 +34,14 @@ private fun tokens(text: String): List<Token> =
         .map(::Token)
 
 private fun commonLengths(
-    said: List<Token>,
-    right: List<Token>,
+    said: List<String>,
+    right: List<String>,
 ): Array<IntArray> {
     val lengths = Array(said.size + 1) { IntArray(right.size + 1) }
     for (row in said.indices.reversed()) {
         for (column in right.indices.reversed()) {
             lengths[row][column] =
-                if (said[row].key == right[column].key) {
+                if (said[row] == right[column]) {
                     lengths[row + 1][column + 1] + 1
                 } else {
                     maxOf(lengths[row + 1][column], lengths[row][column + 1])
@@ -51,12 +51,16 @@ private fun commonLengths(
     return lengths
 }
 
-private fun walk(
-    said: List<Token>,
-    right: List<Token>,
-): List<Pair<AnswerDiffKind, Token>> {
-    val lengths = commonLengths(said, right)
-    val parts = mutableListOf<Pair<AnswerDiffKind, Token>>()
+/** Match the longest sequence in order, keeping the earlier word of the expected answer on a tie. */
+fun <T : Any> diffWords(
+    said: List<T>,
+    right: List<T>,
+    key: (T) -> String,
+): List<Pair<AnswerDiffKind, T>> {
+    val saidKeys = said.map(key)
+    val rightKeys = right.map(key)
+    val lengths = commonLengths(saidKeys, rightKeys)
+    val parts = mutableListOf<Pair<AnswerDiffKind, T>>()
     var row = 0
     var column = 0
 
@@ -66,7 +70,7 @@ private fun walk(
         val skipsSaid = lengths[minOf(row + 1, said.size)][column] >= lengths[row][minOf(column + 1, right.size)]
 
         when {
-            saidToken != null && rightToken != null && saidToken.key == rightToken.key -> {
+            saidToken != null && rightToken != null && saidKeys[row] == rightKeys[column] -> {
                 parts += AnswerDiffKind.Same to rightToken
                 row++
                 column++
@@ -167,7 +171,7 @@ fun diffAnswer(
     val right = tokens(correct)
     if (said.isEmpty() || right.isEmpty()) return null
 
-    val parts = walk(said, right)
+    val parts = diffWords(said, right, Token::key)
     val kept = parts.count { it.first == AnswerDiffKind.Same }
     val changed = parts.any { it.first != AnswerDiffKind.Same }
     if (!changed || kept < right.size * (1 - MOST_OF_IT)) return null

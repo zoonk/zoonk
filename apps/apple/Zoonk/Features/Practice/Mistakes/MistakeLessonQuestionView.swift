@@ -125,12 +125,15 @@ struct MistakeLessonQuestionView: View {
     audio.owned(by: soundOwner)
   }
 
+  private var mode: SpokenAnswerMode? {
+    replay.step.spokenAnswerMode(
+      canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
+      answer: state.currentAnswer,
+      heard: state.currentResult?.heard)
+  }
+
   private var shownPrompt: URL? {
     guard !showsIdea else { return nil }
-    let mode = replay.step.spokenAnswerMode(
-      canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
-      lockedAnswer: state.phase == .playing ? nil : state.currentAnswer,
-      heard: state.currentResult?.heard)
     return replay.step.shownPromptAudio(spokenMode: mode, cantListen: cantListen)
   }
 
@@ -168,7 +171,9 @@ struct MistakeLessonQuestionView: View {
     PracticeTaskLayout(
       isSpread: !showsIdea, segments: segments, index: index,
       note: recordInBar.note ?? (showsIdea ? nil : dispute?.barNote),
-      band: showsIdea ? nil : band, fillsHeight: !showsIdea && replay.step.keepsBankAtBottom()
+      band: showsIdea ? nil : band,
+      fillsHeight: !showsIdea
+        && replay.step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)
     ) {
       if showsIdea, let lesson = entry.drill.lesson {
         DrillIdeaView(drill: entry.drill, lesson: lesson)
@@ -368,6 +373,9 @@ struct MistakeLessonQuestionView: View {
     var result = feedback
     result.notSure = sentDontKnow
     result.lessonResult?.isSampleAnswer = result.notSure
+    if result.notSure, let sample = replay.step.spokenSampleAnswer(mode: mode) {
+      result.lessonResult?.correctAnswer = sample
+    }
     grade = result
     if let lessonResult = result.lessonResult {
       state.showReplayResult(replay.step.id, result: lessonResult)

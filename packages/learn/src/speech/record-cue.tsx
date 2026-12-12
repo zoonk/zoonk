@@ -121,14 +121,14 @@ export function RecordCue({
   return (
     <div
       aria-hidden="true"
-      className="flex h-6 w-full items-center gap-3 text-sm"
+      className="flex min-h-6 w-full items-center gap-3 text-sm"
       data-slot="record-cue"
     >
       {busy && (
         <>
           <span
             className={cn(
-              "shrink-0 transition-colors",
+              "max-w-full shrink-0 wrap-anywhere transition-colors",
               status === "recording" ? "text-foreground font-medium" : "text-muted-foreground",
             )}
           >
@@ -145,7 +145,7 @@ export function RecordCue({
       )}
 
       {!busy && !checking && prompt !== null && (
-        <p className="text-muted-foreground truncate">
+        <p className="text-muted-foreground wrap-anywhere">
           {prompt ??
             t({
               description:

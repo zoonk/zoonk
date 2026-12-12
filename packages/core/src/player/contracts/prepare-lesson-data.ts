@@ -21,6 +21,7 @@ import {
   serializeDistractorWord,
 } from "./translation-options";
 
+export { withTileWords } from "./_utils/tile-word";
 export type { ReadingPromptWord } from "./reading-prompt-words";
 export type { TranslationOption } from "./translation-options";
 
@@ -92,6 +93,7 @@ type SerializedSentence = {
 
 /** romanization is null for Latin-script words; never include respelling hints. */
 export type WordBankOption = {
+  tileWord?: string;
   word: string;
   translation: string | null;
   romanization: string | null;

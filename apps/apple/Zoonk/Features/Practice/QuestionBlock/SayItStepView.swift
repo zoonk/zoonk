@@ -77,7 +77,7 @@ struct SayItStepView: View {
   private var mode: SpokenAnswerMode? {
     step.spokenAnswerMode(
       canSpeak: canSpeak, cantTalk: cantTalk, cantListen: cantListen,
-      lockedAnswer: state.phase == .playing ? nil : state.currentAnswer,
+      answer: state.currentAnswer,
       heard: state.currentResult?.heard)
   }
 
@@ -149,7 +149,7 @@ struct SayItStepView: View {
 
     PracticeTaskLayout(
       segments: segments, index: index, note: recordInBar.note, band: band,
-      fillsHeight: step.keepsBankAtBottom()
+      fillsHeight: step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)
     ) {
       content(.screen)
     } response: {

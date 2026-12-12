@@ -65,10 +65,9 @@ function bankTile(word: string) {
 }
 
 function bankWord(index: number) {
-  const word = page
-    .getByRole("group", { name: "Word bank" })
-    .getByRole("button")
-    .elements()
+  const word = [
+    ...page.getByRole("group", { name: "Word bank" }).element().querySelectorAll("button"),
+  ]
     .at(index)
     ?.getAttribute("aria-label");
 
@@ -529,7 +528,7 @@ describe("lesson by keyboard", () => {
 
       const check = page.getByRole("button", { name: /^Check/u });
 
-      await expect.element(bankTile("rent?")).toBeVisible();
+      await expect.element(bankTile("rent")).toBeVisible();
 
       await bankTile(bankWord(0)).click();
 
@@ -572,7 +571,7 @@ describe("lesson by keyboard", () => {
 
       await expect.element(bankTile(bankWord(-1))).toHaveFocus();
 
-      for (const word of ["How", "much", "is", "the", "rent?"]) {
+      for (const word of ["how", "much", "is", "the", "rent"]) {
         // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
         await pressEnterOn(bankTile(word));
       }
@@ -627,7 +626,7 @@ describe("lesson by keyboard", () => {
 
         await expect.poll(() => plays.mock.calls.length).toBe(shown + 1);
 
-        for (const word of ["Quanto", "é", "o", "aluguel?"]) {
+        for (const word of ["quanto", "é", "o", "aluguel"]) {
           // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
           await bankTile(word).click();
         }
@@ -669,11 +668,11 @@ describe("lesson by keyboard", () => {
         }),
       });
 
-      await focusOn(bankTile("How"));
+      await focusOn(bankTile("how"));
       await userEvent.keyboard("{Shift>}{Enter>8}{/Enter}{/Shift}");
       await expectCount(page.getByRole("group", { name: "Your answer" }).getByRole("button"), 1);
 
-      for (const word of ["much", "is", "the", "rent?"]) {
+      for (const word of ["much", "is", "the", "rent"]) {
         // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
         await pressEnterOn(bankTile(word));
       }

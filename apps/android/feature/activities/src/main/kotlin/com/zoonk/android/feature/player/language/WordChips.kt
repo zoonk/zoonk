@@ -20,9 +20,11 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -43,8 +45,10 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.LocalAnswerPick
+import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
 import java.util.Locale
@@ -146,16 +150,16 @@ internal fun WordBank(
         ) {
             words.forEachIndexed { index, option ->
                 WordChip(
-                    word = option.word,
+                    word = option.tileWord ?: option.word,
                     romanization = option.romanization,
                     language = language,
                     onClick = {
                         picks()
                         onPlace(index)
                     },
-                    modifier = with(focus) { Modifier.tile(index) },
+                    modifier = with(focus) { Modifier.tile(index) }.alpha(if (!enabled && !used[index]) 0.5f else 1f),
                     enabled = enabled,
-                    hidden = used.getOrElse(index) { false },
+                    hidden = used[index],
                 )
             }
         }
@@ -227,26 +231,44 @@ internal fun nearest(
     from: Int,
 ): Int? = (from + 1..available.lastIndex).firstOrNull { available[it] } ?: (from - 1 downTo 0).firstOrNull { available[it] }
 
-/**
- * Which bank words are in use: a word placed from the bank marks its own tile; a word restored from
- * an earlier answer marks the first tiles with the same text.
- */
-internal fun usedTiles(
-    words: List<WordBankOption>,
-    placed: List<PlacedWord>,
-): List<Boolean> =
-    words.mapIndexed { index, option ->
-        placed.any { it.bankIndex == index } ||
-            run {
-                val untracked = placed.count { it.bankIndex == null && it.word == option.word }
-                val occurrence = words.take(index + 1).count { it.word == option.word }
-                untracked >= occurrence
-            }
-    }
+@Composable
+internal fun Modifier.revealAnswer(checked: Boolean): Modifier =
+    if (checked) revealWhenShown(LocalRevealPage.current?.scroll?.viewportSize) else this
 
-/** [bankIndex] is null for a word restored from an earlier answer. */
 internal data class PlacedWord(
     val word: String,
-    val romanization: String?,
     val bankIndex: Int?,
-)
+) {
+    fun option(bank: List<WordBankOption>): WordBankOption? = bankIndex?.let(bank::getOrNull)?.takeIf { it.word == word }
+}
+
+internal fun restoreWords(
+    bank: List<WordBankOption>,
+    words: List<String>,
+): List<PlacedWord> {
+    val remaining = bank.indices.groupBy { bank[it].word }.mapValues { ArrayDeque(it.value) }
+    return words.map { word -> PlacedWord(word, remaining[word]?.removeFirstOrNull()) }
+}
+
+internal fun usedTiles(
+    words: List<WordBankOption>,
+    placed: List<PlacedWord?>,
+): List<Boolean> {
+    val used = placed.mapNotNull { it?.bankIndex }.toSet()
+    return words.indices.map(used::contains)
+}
+
+internal fun placedWordsSaver(bank: List<WordBankOption>) =
+    listSaver<List<PlacedWord?>, String>(
+        save = { words -> words.flatMap { listOf(it?.word ?: NONE, it?.bankIndex?.toString().orEmpty()) } },
+        restore = { saved ->
+            if (saved.size % 2 != 0) return@listSaver null
+            saved
+                .chunked(2)
+                .map { (word, index) ->
+                    if (word == NONE) null else PlacedWord(word, index.toIntOrNull())
+                }.takeIf { slots -> slots.all { it == null || it.option(bank) != null } }
+        },
+    )
+
+private const val NONE = "\u0000"

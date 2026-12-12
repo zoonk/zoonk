@@ -32,6 +32,7 @@ export type PlaybackTime = { elapsedMs: number; totalMs: number };
 type SpeechPlayer = {
   load: VoiceText;
   play: (input: {
+    autoplay?: boolean;
     onStart: () => void;
     onTime?: (time: PlaybackTime) => void;
     owner: PlaybackOwner;
@@ -92,7 +93,7 @@ function createSpeechPlayer(
     playing?.finish("stopped");
   };
 
-  const play: SpeechPlayer["play"] = ({ onStart, onTime, owner, rate, url }) => {
+  const play: SpeechPlayer["play"] = ({ autoplay, onStart, onTime, owner, rate, url }) => {
     stopCurrent();
     const element = getAudio();
 
@@ -142,9 +143,12 @@ function createSpeechPlayer(
             tell();
           }
         },
-        () => {
+        (error: unknown) => {
           if (current === playback) {
-            finish("failed");
+            const blocked =
+              autoplay && error instanceof DOMException && error.name === "NotAllowedError";
+
+            finish(blocked ? "stopped" : "failed");
           }
         },
       );

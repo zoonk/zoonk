@@ -17,7 +17,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,11 +57,15 @@ internal fun FillBlankView(
     question: @Composable () -> Unit,
 ) {
     val blankCount = content.answers.size
-    var blanks by rememberSaveable(stateSaver = BlanksSaver) {
-        mutableStateOf((answer as? LessonAnswer.FillBlank)?.userAnswers ?: List(blankCount) { null })
+    var blanks by rememberSaveable(stateSaver = remember(options) { placedWordsSaver(options) }) {
+        mutableStateOf<List<PlacedWord?>>(
+            (answer as? LessonAnswer.FillBlank)?.let {
+                restoreWords(options, it.userAnswers)
+            } ?: List(blankCount) { null },
+        )
     }
     val checked = result != null
-    val editable = !checked && !locked
+    val editable = !locked
     val focus = rememberWordBankFocus(answer)
     val romanization =
         remember(content) {
@@ -76,18 +79,19 @@ internal fun FillBlankView(
     // After the app was closed in the background, the saved blanks come back but the player's answer doesn't.
     LaunchedEffect(Unit) {
         if (answer == null && !checked && blanks.isNotEmpty() && blanks.none { it == null }) {
-            onAnswer(LessonAnswer.FillBlank(blanks.filterNotNull()))
+            onAnswer(LessonAnswer.FillBlank(blanks.mapNotNull { it?.word }))
         }
     }
 
     WordBankScene(
+        checked = checked && locked,
         question = {
             question()
 
             TargetDirection(language) {
                 // Words read as one stop with the empty blanks in it; a filled blank is its own stop.
                 FlowRow(
-                    Modifier.semantics(mergeDescendants = true) {},
+                    Modifier.revealAnswer(checked).semantics(mergeDescendants = true) {},
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     itemVerticalAlignment = Alignment.Bottom,
                 ) {
@@ -98,15 +102,13 @@ internal fun FillBlankView(
                             Text(word.value, style = style, modifier = Modifier.padding(bottom = 4.dp))
                         }
                         if (index < segments.lastIndex) {
+                            val placed = blanks.getOrNull(index)
                             BlankSlot(
                                 index = index,
-                                word = blanks.getOrNull(index),
+                                word = placed?.option(options)?.tileWord ?: placed?.word,
                                 correct =
                                     if (checked) {
-                                        blanks
-                                            .getOrNull(
-                                                index,
-                                            )?.equals(content.answers.getOrNull(index), ignoreCase = true)
+                                        placed?.word?.equals(content.answers.getOrNull(index), ignoreCase = true)
                                     } else {
                                         null
                                     },
@@ -117,8 +119,8 @@ internal fun FillBlankView(
                                     val next = blanks.toMutableList().also { it[index] = null }
                                     focus.removed(
                                         nearest(next.map { it != null }, index),
-                                        usedBlankTiles(options, blanks),
-                                        usedBlankTiles(options, next),
+                                        usedTiles(options, blanks),
+                                        usedTiles(options, next),
                                     )
                                     blanks = next
                                     if (answer != null) onAnswer(null)
@@ -134,7 +136,7 @@ internal fun FillBlankView(
         bank = {
             WordBank(
                 words = options,
-                used = usedBlankTiles(options, blanks),
+                used = usedTiles(options, blanks),
                 enabled = editable,
                 language = language,
                 focus = focus,
@@ -142,25 +144,15 @@ internal fun FillBlankView(
                     val empty = blanks.indexOf(null)
                     if (empty == -1) return@WordBank
                     val option = options[tile]
-                    val next = blanks.toMutableList().also { it[empty] = option.word }
-                    focus.placed(tile, usedBlankTiles(options, next), complete = next.none { it == null })
+                    val next = blanks.toMutableList().also { it[empty] = PlacedWord(option.word, tile) }
+                    focus.placed(tile, usedTiles(options, next), complete = next.none { it == null })
                     blanks = next
-                    if (next.none { it == null }) onAnswer(LessonAnswer.FillBlank(next.filterNotNull()))
+                    if (next.none { it == null }) onAnswer(LessonAnswer.FillBlank(next.mapNotNull { it?.word }))
                 },
             )
         },
     )
 }
-
-/** A tile is in use once as many blanks hold its word as tiles up to it show that word. */
-internal fun usedBlankTiles(
-    options: List<WordBankOption>,
-    blanks: List<String?>,
-): List<Boolean> =
-    options.mapIndexed { index, option ->
-        val occurrence = options.take(index + 1).count { it.word == option.word }
-        blanks.count { it == option.word } >= occurrence
-    }
 
 @Composable
 private fun BlankSlot(
@@ -229,9 +221,3 @@ private fun BlankSlot(
         Text(word.orEmpty(), style = style, modifier = Modifier.padding(bottom = 4.dp))
     }
 }
-
-private val BlanksSaver =
-    listSaver<List<String?>, String>(
-        save = { blanks -> blanks.map { it ?: "\u0000" } },
-        restore = { saved -> saved.map { it.takeUnless { value -> value == "\u0000" } } },
-    )

@@ -16,7 +16,7 @@ private fun LessonPlayerState.missedOnce(answers: List<RunAnswer>): List<String>
     }
 
 private fun retriedIn(answers: List<RunAnswer>): List<String> {
-    val stepIds = answers.map(RunAnswer::stepId)
+    val stepIds = answers.filterNot { it.result.disputed }.map(RunAnswer::stepId)
     return stepIds.filterIndexed { index, id -> stepIds.indexOf(id) != index }.distinct()
 }
 
@@ -58,8 +58,16 @@ internal fun LessonPlayerState.resume(
 
     val missed = missedOnce(known)
     val resumedQueue = queue + missed
-    val position = resumePosition(resumedQueue, known.map(RunAnswer::stepId).toSet(), queue.size)
     val resumed = copy(firstVerdicts = runVerdicts(known), queue = resumedQueue, retried = retriedIn(known) + missed).answeredAs(known)
+    val last = known.last()
+    val index = resumedQueue.indexOf(last.stepId)
+    if (index >= 0 && last.answer != null && !last.isCorrect && last.result.checked && !last.result.disputed &&
+        last.stepId !in resumed.retried && steps[last.stepId]?.canSelfCorrect(last.answer) == true
+    ) {
+        return resumed.copy(results = resumed.results - last.stepId).enterPosition(index, now).copy(missedTry = last.result)
+    }
+
+    val position = resumePosition(resumedQueue, known.map(RunAnswer::stepId).toSet(), queue.size)
 
     if (position >= resumedQueue.size) return resumed.copy(position = resumedQueue.size - 1).finish(CompletionStatus.Ready, now)
 

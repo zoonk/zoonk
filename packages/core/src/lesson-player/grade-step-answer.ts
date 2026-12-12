@@ -19,6 +19,8 @@ import {
   type PlayableTeachingStepOf,
 } from "./playable-lesson";
 
+export { getStepSampleAnswer } from "./_utils/step-sample-answer";
+
 export type GradedStepAnswer = {
   answerText: string | null;
   /** The lesson's answer on a miss or a correct word-bank answer in another order; null for its own order. */

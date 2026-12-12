@@ -49,9 +49,8 @@ export function removeKeepingFocus(event: Press, remove: () => void) {
   const word = event.currentTarget;
   const words = getButtons(word.closest(ANSWER_SELECTOR));
 
-  const usedTiles = getButtons(document.querySelector(BANK_SELECTOR)).filter(
-    (tile) => tile.disabled,
-  );
+  const bank = word.closest("[data-slot='interactive-step-layout']")?.querySelector(BANK_SELECTOR);
+  const usedTiles = getButtons(bank ?? null).filter((tile) => tile.disabled);
 
   updateKeepingFocus(
     event,

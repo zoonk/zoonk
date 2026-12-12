@@ -102,6 +102,54 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(LessonGrading.grade(wrong, step: ready)?.isCorrect, false)
   }
 
+  func testSkippingAReplayShowsTheSampleInTheLanguageBeingAskedFor() throws {
+    let spoken = try step(spokenStep("say", listening: true, dictation: false))
+    let mode = spoken.spokenAnswerMode(
+      canSpeak: false, cantTalk: false, cantListen: false, answer: nil, heard: nil)
+    XCTAssertTrue(spoken.hasWordBank(answer: nil, spokenMode: mode))
+    XCTAssertEqual(spoken.spokenSampleAnswer(mode: mode), "Hello there!")
+    XCTAssertEqual(spoken.spokenSampleAnswer(mode: .speak), "Bonjour")
+  }
+
+  func testListeningInsteadGetsOneCorrectionEvenAcrossResume() throws {
+    let spoken = try step(spokenStep("say", listening: true, dictation: false))
+    XCTAssertFalse(spoken.isUnanswerableAloud(canSpeak: false, cantListen: true))
+    let answer = LessonAnswer.listening(arrangedWords: ["Hello", "Hello"])
+    let miss = LessonStepResult(try XCTUnwrap(LessonGrading.grade(answer, step: spoken)))
+    XCTAssertEqual(miss.answerText, "Hello Hello")
+    var state = LessonPlayerState(lessonId: "lesson", steps: [spoken])
+    state.select(answer, for: "say")
+    state.resolve("say", result: miss)
+    XCTAssertTrue(state.isSelfCorrecting)
+    let fixed = LessonAnswer.listening(arrangedWords: ["Hello", "there!"])
+    state.select(fixed, for: "say")
+    XCTAssertFalse(state.isSelfCorrecting)
+    state.resolve(
+      "say", result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(fixed, step: spoken))))
+    XCTAssertEqual(state.currentResult?.isCorrect, true)
+    XCTAssertEqual(state.firstVerdicts, ["say": false])
+
+    let saved = LessonRunAnswer(stepId: "say", answeredAt: .now, answer: answer, result: miss)
+    var resumed = LessonPlayerState(lessonId: "lesson", steps: [spoken])
+    resumed.resume(from: [saved])
+    XCTAssertTrue(resumed.isSelfCorrecting)
+    XCTAssertEqual(resumed.currentAnswer, answer)
+    XCTAssertEqual(resumed.firstVerdicts, ["say": false])
+    resumed.tryAgain()
+    resumed.resolve("say", result: miss)
+    XCTAssertEqual(resumed.phase, .feedback)
+
+    var inFlight = LessonPlayerState(lessonId: "lesson", steps: [spoken])
+    inFlight.select(answer, for: "say")
+    inFlight.startRun(runId: "run", answers: [saved], keepsScreen: true)
+    inFlight.resolve("say", result: miss)
+    XCTAssertEqual(inFlight.phase, .feedback, "A late first miss does not grant another retry")
+
+    var done = LessonPlayerState(lessonId: "lesson", steps: [spoken])
+    done.resume(from: [saved, saved])
+    XCTAssertEqual(done.phase, .completed)
+  }
+
   func testBuiltLanguageAnswerGetsOneChanceToSelfCorrect() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: [try step(fillBlank)])
     let step = try XCTUnwrap(state.currentStep)
@@ -935,6 +983,35 @@ final class LessonPlayerStateTests: XCTestCase {
 }
 
 final class LessonGradingTests: XCTestCase {
+  func testRepeatedTilesKeepTheirOwnSlotsAndRestoreOnlyOnce() throws {
+    let bank = try JSONDecoder().decode(
+      [LanguageExercise.WordOption].self,
+      from: Data(
+        #"[{"word":"Have","tileWord":"have"},{"word":"had"},{"word":"had"}]"#.utf8))
+    XCTAssertEqual(bank.slots(for: ["had", ""], picked: [2, nil]), [2, nil])
+    XCTAssertEqual(bank.slots(for: ["had", "had"], picked: []), [1, 2])
+    XCTAssertEqual(bank.slots(for: ["had", "had", "had"], picked: []), [1, 2, nil])
+    XCTAssertEqual(bank[0].tileWord, "have")
+    XCTAssertEqual(bank[0].word, "Have")
+  }
+
+  func testMarksKeepTheLongestInOrderMatchIncludingRepeatedWords() {
+    let expected = ["How", "much", "is", "the", "rent?"]
+    XCTAssertEqual(
+      LessonGrading.arrangedWordMarks(
+        ["how", "much", "the", "rent", "is"], expected: expected, isCorrect: false),
+      [true, true, true, true, false])
+    XCTAssertEqual(
+      LessonGrading.arrangedWordMarks(
+        ["a", "b", "a", "a"], expected: ["b", "a", "a"], isCorrect: false),
+      [false, true, true, true])
+    XCTAssertEqual(
+      LessonGrading.arrangedWordMarks(
+        ["al", "mercato", "sono", "andato"], expected: ["sono", "andato", "al", "mercato"],
+        isCorrect: false),
+      [false, false, true, true])
+  }
+
   func testArrangedWordsIgnorePunctuationAndCase() throws {
     let step = try step(reading)
 
@@ -1256,12 +1333,15 @@ private let typedAnswer = teaching(
   content:
     #"{"question": "Why?", "basis": null, "keyPoints": ["size"], "sampleAnswer": "Because."}"#)
 
-private func spokenStep(_ id: String, listening: Bool = false) -> String {
+private func spokenStep(_ id: String, listening: Bool = false, dictation: Bool = true) -> String {
   let exercise =
     listening
     ? """
     , "listening": {"id": "listen", "position": 0, "kind": "listening", "content": {},
-      "sentence": null, "word": null, "wordBankOptions": [], "sentenceWordOptions": [],
+      "sentence": {"id": "s", "sentence": "\(dictation ? "Hello there!" : "Bonjour !")", "translation": "Hello there!",
+        "audioUrl": "https://example.test/hello.mp3", "distractors": [], "translationDistractors": [],
+        "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [], "readsItself": \(dictation)},
+      "word": null, "wordBankOptions": [{"word":"Hello"}, {"word":"Hello"}, {"word":"there!"}], "sentenceWordOptions": [],
       "readingPromptWords": [], "fillBlankOptions": [], "translationOptions": [],
       "vocabularyOptions": [], "matchColumnsRightItems": []}
     """ : ""

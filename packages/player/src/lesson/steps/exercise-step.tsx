@@ -50,48 +50,16 @@ function useDefinesWords(): boolean {
   return targetLanguage ? isSameLanguage({ learnerLanguage: language, targetLanguage }) : false;
 }
 
-function ListeningWayOuts({
-  canListen,
-  isLocked,
-  onCantListenChange,
-  wayOut,
-}: {
-  canListen: boolean;
-  isLocked: boolean;
-  onCantListenChange?: () => void;
-  wayOut: React.ReactNode;
-}) {
-  const [cantListen, setCantListen] = useTodayChoice(CANT_LISTEN_TODAY);
-
-  const change = (next: boolean) => {
-    onCantListenChange?.();
-    setCantListen(next);
-  };
-
-  return (
-    <>
-      {canListen && (
-        <CantListenSwitch cantListen={cantListen} disabled={isLocked} onChange={change} />
-      )}
-      {wayOut}
-    </>
-  );
-}
-
 export function ExerciseStepView({
   answer,
   isLocked,
   onAnswer,
   result,
-  onCantListenChange,
   step,
   wayOut,
-}: LessonStepViewProps<PlayableLanguageStep> & {
-  /** Another way around the step, shown after "I can't listen now" ("I can talk now"). */
-  wayOut?: React.ReactNode;
-  onCantListenChange?: () => void;
-}) {
+}: LessonStepViewProps<PlayableLanguageStep> & { wayOut?: React.ReactNode }) {
   const { exercise } = step;
+  const [cantListen, setCantListen] = useTodayChoice(CANT_LISTEN_TODAY);
   const selectedAnswer = toSelectedAnswer(answer);
   const definesWords = useDefinesWords();
 
@@ -132,12 +100,16 @@ export function ExerciseStepView({
           isLocked={isLocked}
           result={stepResult}
           wayOuts={
-            <ListeningWayOuts
-              canListen={getPlayerStepAudioUrl(exercise) !== null}
-              isLocked={isLocked}
-              onCantListenChange={onCantListenChange}
-              wayOut={wayOut}
-            />
+            <>
+              {wayOut}
+              {getPlayerStepAudioUrl(exercise) !== null && (
+                <CantListenSwitch
+                  cantListen={cantListen}
+                  disabled={isLocked}
+                  onChange={setCantListen}
+                />
+              )}
+            </>
           }
         />
       );

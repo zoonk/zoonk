@@ -145,7 +145,6 @@ data class LessonPlayerState(
     val revealed: Map<String, Int> = emptyMap(),
     val run: LessonRun = LessonRun.Idle,
     val reviewing: Boolean = false,
-    val selfCorrected: List<String> = emptyList(),
     /**
      * A first miss the learner fixes themselves (a word bank's): its verdict shows in the bar without the answer, which stays
      * theirs to change; their first change, or Try again, takes the verdict away and brings Check back.

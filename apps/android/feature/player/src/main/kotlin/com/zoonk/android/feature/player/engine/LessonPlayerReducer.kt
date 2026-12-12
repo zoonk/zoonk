@@ -300,7 +300,11 @@ private fun LessonPlayerState.startRun(
         copy(run = LessonRun.Started(action.runId, action.hyperdrive, carried))
             .skipSteps(action.optionalStepIds, now)
 
-    if (action.keepsScreen || firstVerdicts == runVerdicts(answers)) return started.fillUntouched(answers, action.workedStepIds)
+    if (action.keepsScreen ||
+        (missedTry == null && firstVerdicts == runVerdicts(answers))
+    ) {
+        return started.fillUntouched(answers, action.workedStepIds)
+    }
 
     return started.resumeFrom(answers, now)
 }

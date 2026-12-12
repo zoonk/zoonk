@@ -135,7 +135,7 @@ fun StepView(
         is StepContent.SpokenAnswer -> SpokenAnswerView(step, content, answer, state, actions, navigator, language, part)
         is StepContent.Activity -> ActivityView(step, content, answer, result, state, actions, navigator, part)
         is StepContent.Challenge -> ChallengeView(step, content, answer, result, state, actions, part)
-        is StepContent.Language -> LanguageStepView(content, answer, result, locked, language, actions, part)
+        is StepContent.Language -> LanguageStepView(content, answer, result ?: state.missedTry, locked, language, actions, part)
         is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()
     }
 

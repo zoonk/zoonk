@@ -46,7 +46,13 @@ private val LessonStep.isMatchBoard: Boolean
 
 private const val MATCH_PAIRS = "matchPairs"
 
-private fun LessonAnswer?.isReady(): Boolean = this != null && (writtenText?.isNotBlank() ?: true)
+private fun LessonAnswer?.isReady(): Boolean =
+    when (this) {
+        null -> false
+        is LessonAnswer.Listening -> arrangedWords.isNotEmpty()
+        is LessonAnswer.Reading -> arrangedWords.isNotEmpty()
+        else -> writtenText?.isNotBlank() ?: true
+    }
 
 private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
     val worked = step.content as? StepContent.WorkedExample

@@ -21,9 +21,9 @@ final class SpokenAnswerModeTests: XCTestCase {
   }
 
   func testAnAnsweredScreenShowsTheWayItWasAnswered() {
-    XCTAssertEqual(mode(cantTalk: true, lockedAnswer: .spokenAnswer(text: "Hola")), .typed)
+    XCTAssertEqual(mode(cantTalk: true, answer: .spokenAnswer(text: "Hola")), .typed)
     XCTAssertEqual(
-      mode(canListen: true, lockedAnswer: .listening(arrangedWords: ["Hola"])), .listen)
+      mode(canListen: true, answer: .listening(arrangedWords: ["Hola"])), .listen)
     XCTAssertEqual(
       mode(canListen: true, cantTalk: true, heard: SpokenHeard(words: [], wordsToPractice: [])),
       .speak)
@@ -31,10 +31,10 @@ final class SpokenAnswerModeTests: XCTestCase {
 
   private func mode(
     canListen: Bool = false, canSpeak: Bool = true, cantTalk: Bool = false,
-    cantListen: Bool = false, lockedAnswer: LessonAnswer? = nil, heard: SpokenHeard? = nil
+    cantListen: Bool = false, answer: LessonAnswer? = nil, heard: SpokenHeard? = nil
   ) -> SpokenAnswerMode {
     SpokenAnswerMode(
       canListen: canListen, canSpeak: canSpeak, cantTalk: cantTalk, cantListen: cantListen,
-      lockedAnswer: lockedAnswer, heard: heard)
+      answer: answer, heard: heard)
   }
 }

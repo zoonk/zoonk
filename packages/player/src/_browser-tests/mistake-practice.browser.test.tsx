@@ -7,7 +7,12 @@ import {
   openPractice,
   practiceEntries,
 } from "../_test-utils/mistake-practice";
-import { languageStep, spokenAnswerStep, teachingStep } from "../preview/preview-steps";
+import {
+  languageStep,
+  spokenAnswerStep,
+  spokenSentenceStep,
+  teachingStep,
+} from "../preview/preview-steps";
 
 function matchCard(name: string) {
   return page.getByRole("button", { exact: true, name });
@@ -273,6 +278,48 @@ describe("exact lesson mistake practice", () => {
     expect(record.mock.calls[1]?.[0]).not.toHaveProperty("micStartupMs");
     expect(record.mock.calls[2]?.[0]).not.toHaveProperty("micStartupMs");
   });
+
+  it.each([
+    { asked: "listening", expected: "Quanto é o aluguel?", stored: "How much is the rent?" },
+    { asked: "speaking", expected: "How much is the rent?", stored: "Quanto é o aluguel?" },
+  ])(
+    "reveals the $asked version of a skipped sentence, discarding any unfinished tiles",
+    async ({ asked, expected, stored }) => {
+      const skipped = feedback(false);
+
+      const answer = vi
+        .fn<Actions["answer"]>()
+        .mockResolvedValue({
+          ...skipped,
+          lessonResult: skipped.lessonResult && {
+            ...skipped.lessonResult,
+            checked: true,
+            correctAnswer: stored,
+            feedback: null,
+          },
+        });
+
+      openPractice(spokenSentenceStep(), {
+        answer,
+        record: vi.fn<NonNullable<Actions["record"]>>(),
+      });
+
+      if (asked === "listening") {
+        await page.getByRole("button", { name: "I can't talk now" }).click();
+        await page.getByRole("button", { name: /^quanto$/iu }).click();
+      }
+
+      await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+
+      await expect.element(verdict().getByText("Here's a good answer")).toBeVisible();
+      expect(verdict().element().textContent).toContain(expected);
+      expect(verdict().element().textContent).not.toContain(stored);
+
+      const placed = page.getByRole("group", { name: "Your answer" });
+
+      await expect.element(placed.getByRole("button")).not.toBeInTheDocument();
+    },
+  );
 
   it("offers no typing for a speaking mistake the learner can't say, keeping the way back to Record", async () => {
     openPractice(spokenAnswerStep(), { record: vi.fn<NonNullable<Actions["record"]>>() });

@@ -1,7 +1,7 @@
 "use client";
 
 import { type DraggableAttributes, type DraggableSyntheticListeners } from "@dnd-kit/core";
-import { normalizeArrangeWord } from "@zoonk/core/player/contracts/arrange-words-answers";
+import { arrangedWordMarks } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
@@ -12,9 +12,8 @@ import { useExtracted } from "next-intl";
 import { type StepResult } from "../step-answer";
 import { removeKeepingFocus } from "./_utils/word-bank-focus";
 import { RomanizationText } from "./romanization-text";
+import { type PlacedWord } from "./word-bank";
 import { WORD_CHIP_CLASS } from "./word-bank-option-content";
-
-export type PlacedWord = WordBankOption & { id: string };
 
 /**
  * The words draw the same without the drag code, so it loads once the page is up instead of with
@@ -40,25 +39,6 @@ export type TileDrag = {
   style: React.CSSProperties;
 };
 
-function getWordResultState({
-  correctWords,
-  isCorrect,
-  position,
-  word,
-}: {
-  correctWords: string[];
-  isCorrect: boolean;
-  position: number;
-  word: string;
-}): "correct" | "incorrect" {
-  const expected = correctWords[position];
-
-  const isInPlace =
-    expected !== undefined && normalizeArrangeWord(expected) === normalizeArrangeWord(word);
-
-  return isCorrect || isInPlace ? "correct" : "incorrect";
-}
-
 export function PlacedWordTile({
   drag,
   isLocked,
@@ -69,6 +49,7 @@ export function PlacedWordTile({
 }: TileProps & { drag?: TileDrag }) {
   const t = useExtracted();
   const hasResult = Boolean(resultState);
+  const label = option.tileWord ?? option.word;
 
   const ariaLabel = (() => {
     if (hasResult) {
@@ -81,11 +62,11 @@ export function PlacedWordTile({
             })
           : t("Incorrect");
 
-      return t("{item}. {result}.", { item: option.word, result });
+      return t("{item}. {result}.", { item: label, result });
     }
 
     return t("Position {position}: {item}. Tap to remove.", {
-      item: option.word,
+      item: label,
       position: String(position + 1),
     });
   })();
@@ -108,7 +89,7 @@ export function PlacedWordTile({
       style={drag?.style}
       type="button"
     >
-      <span>{option.word}</span>
+      <span>{label}</span>
 
       <RomanizationText>{option.romanization}</RomanizationText>
     </button>
@@ -136,16 +117,32 @@ export function AnswerWords({
   const t = useExtracted();
   const { arrives } = useAnswerFeel();
 
+  const marks =
+    result && !result.result.isCorrect
+      ? arrangedWordMarks({ expected: correctWords, placed: placedWords.map(({ word }) => word) })
+      : null;
+
+  function mark(index: number) {
+    if (!result) {
+      return;
+    }
+
+    return marks && !marks[index] ? "incorrect" : "correct";
+  }
+
   return (
     <div
       aria-label={t("Your answer")}
       className="border-border flex min-h-16 flex-wrap items-start gap-2 border-b pb-3"
       data-arrives={arrives ? "" : undefined}
+      data-bar-anchor=""
       data-slot="word-answer"
       role="group"
     >
       {placedWords.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t("Pick words to build your answer")}</p>
+        <p className={cn("text-muted-foreground text-sm", isLocked && "invisible")}>
+          {t("Pick words to build your answer")}
+        </p>
       ) : (
         placedWords.map((option, index) => (
           <Tile
@@ -155,16 +152,7 @@ export function AnswerWords({
             onClick={() => onRemove(index)}
             option={option}
             position={index}
-            resultState={
-              result
-                ? getWordResultState({
-                    correctWords,
-                    isCorrect: result.result.isCorrect,
-                    position: index,
-                    word: option.word,
-                  })
-                : undefined
-            }
+            resultState={mark(index)}
           />
         ))
       )}

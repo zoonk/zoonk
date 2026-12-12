@@ -142,7 +142,7 @@ export function startRun(
     return mergeUntouched(started, answers);
   }
 
-  if (!isSameProgress(state.firstVerdicts, getRunVerdicts(answers))) {
+  if (state.missedTry || !isSameProgress(state.firstVerdicts, getRunVerdicts(answers))) {
     return resumeFrom(started, answers);
   }
 

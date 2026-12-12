@@ -34,10 +34,12 @@ const lessonAnswerVerdictSchema = lessonStepCheckResultSchema
   .extend({ answerText: z.string().nullable() });
 
 function skippedAnswer(step: PlayableLibraryStep, snapshot: unknown): LessonAnswerVerdict {
+  const saved = readMistakeSnapshot(snapshot);
+
   return {
     answerText: null,
     checked: true,
-    correctAnswer: getStepSampleAnswer(step) ?? readMistakeSnapshot(snapshot).correctAnswer ?? null,
+    correctAnswer: getStepSampleAnswer(step, saved.format) ?? saved.correctAnswer ?? null,
     corrections: [],
     expected: null,
     feedback: null,

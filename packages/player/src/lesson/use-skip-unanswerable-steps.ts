@@ -43,11 +43,7 @@ function useSkipUnspeakableSteps() {
             (step) =>
               step.kind === "spokenAnswer" &&
               !(step.id in state.results) &&
-              getSpokenAnswerMode({
-                canListen: step.listening !== null && !cantListen,
-                canSpeak,
-                cantTalk,
-              }) === null,
+              getSpokenAnswerMode({ canSpeak, cantListen, cantTalk, step }) === null,
           )
           .map((step) => step.id)
           .join(" ");

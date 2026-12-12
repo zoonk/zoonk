@@ -476,7 +476,7 @@ struct LessonAnswerField: View {
 }
 
 /// Mirrors main's `getGivenMode` and `getAnswerMode`: a spoken screen is said or listened to, never
-/// typed. A screen the learner can neither say nor hear is left out. A saved text answer shows as typed.
+/// typed. A saved text answer shows as typed.
 enum SpokenAnswerMode: Equatable {
   case speak
   case listen
@@ -484,17 +484,17 @@ enum SpokenAnswerMode: Equatable {
   case cantAnswer
 
   init(
-    canListen: Bool, canSpeak: Bool, cantTalk: Bool, cantListen: Bool,
-    lockedAnswer: LessonAnswer? = nil, heard: SpokenHeard? = nil
+    canListen: Bool, canSpeak: Bool, cantTalk: Bool, cantListen: Bool, canRead: Bool = false,
+    answer: LessonAnswer? = nil, heard: SpokenHeard? = nil
   ) {
     if heard != nil {
       self = .speak
-    } else if case .spokenAnswer = lockedAnswer {
+    } else if case .spokenAnswer = answer {
       self = .typed
-    } else if canListen, case .listening = lockedAnswer {
+    } else if canListen || canRead, case .listening = answer {
       self = .listen
     } else if cantTalk || !canSpeak {
-      self = canListen && !cantListen ? .listen : .cantAnswer
+      self = canRead || (canListen && !cantListen) ? .listen : .cantAnswer
     } else {
       self = .speak
     }
@@ -503,21 +503,27 @@ enum SpokenAnswerMode: Equatable {
 
 extension LessonStep {
   func spokenAnswerMode(
-    canSpeak: Bool, cantTalk: Bool, cantListen: Bool, lockedAnswer: LessonAnswer?,
+    canSpeak: Bool, cantTalk: Bool, cantListen: Bool, answer: LessonAnswer?,
     heard: SpokenHeard?
   ) -> SpokenAnswerMode? {
     guard case .spokenAnswer(_, let listening) = content else { return nil }
 
     return SpokenAnswerMode(
-      canListen: listening != nil, canSpeak: canSpeak, cantTalk: cantTalk, cantListen: cantListen,
-      lockedAnswer: lockedAnswer, heard: heard)
+      canListen: listening?.promptAudio != nil, canSpeak: canSpeak, cantTalk: cantTalk,
+      cantListen: cantListen, canRead: listening?.sentence?.readsItself == false,
+      answer: answer, heard: heard)
+  }
+
+  func spokenSampleAnswer(mode: SpokenAnswerMode?) -> String? {
+    guard case .spokenAnswer(let content, let listening) = content else { return nil }
+    return mode == .listen ? listening?.sentence?.translation : content.targetText
   }
 
   /// A spoken screen nobody can answer now, which the lesson leaves out: it can't be said aloud
   /// (`canSpeak` false) and has no listening version the learner can play instead.
   func isUnanswerableAloud(canSpeak: Bool, cantListen: Bool) -> Bool {
     spokenAnswerMode(
-      canSpeak: canSpeak, cantTalk: false, cantListen: cantListen, lockedAnswer: nil, heard: nil)
+      canSpeak: canSpeak, cantTalk: false, cantListen: cantListen, answer: nil, heard: nil)
       == .cantAnswer
   }
 
@@ -554,16 +560,15 @@ private struct SpokenAnswerStepView: View {
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 
   private var mode: SpokenAnswerMode {
-    SpokenAnswerMode(
-      canListen: listening != nil, canSpeak: recording.input != nil, cantTalk: cantTalk,
-      cantListen: cantListen, lockedAnswer: context.isLocked ? context.answer : nil,
-      heard: context.result?.heard)
+    step.spokenAnswerMode(
+      canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
+      answer: context.answer, heard: context.result?.heard) ?? .cantAnswer
   }
 
   var body: some View {
     if mode == .listen, let listening {
       ArrangeWordsView(
-        exercise: listening, context: context, part: part, cantListen: leavingWhenCantListen
+        exercise: listening, context: context, part: part, cantListen: $cantListen
       ) {
         modeSwitch
       }
@@ -578,6 +583,7 @@ private struct SpokenAnswerStepView: View {
   @ViewBuilder
   private var screen: some View {
     ClosingColumn(spacing: 12) {
+      modeSwitch
       VStack(alignment: .leading, spacing: 4) {
         Text(content.targetText)
           .typeStyle(.spokenSentence)
@@ -592,7 +598,6 @@ private struct SpokenAnswerStepView: View {
       if mode == .speak, !context.isLocked {
         RecordCue(recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true)
       }
-      modeSwitch
     }
   }
 
@@ -627,20 +632,10 @@ private struct SpokenAnswerStepView: View {
     }
   }
 
-  /// Not listening leaves this screen out, and an answer started by listening doesn't carry over.
-  private var leavingWhenCantListen: Binding<Bool> {
-    Binding {
-      cantListen
-    } set: {
-      context.select(nil)
-      cantListen = $0
-    }
-  }
-
   /// An answer started one way doesn't carry over.
   @ViewBuilder
   private var modeSwitch: some View {
-    if !context.isLocked, recording.input != nil {
+    if recording.input != nil, mode != .typed {
       Button {
         context.select(nil)
         cantTalk = mode == .speak
@@ -664,13 +659,30 @@ private struct SpokenAnswerStepView: View {
       }
       .buttonStyle(.outline)
       .controlSize(.large)
+      .modifier(LessonWayOut(isLocked: context.isLocked))
       // Main's label says where it leads when the screen has a listening version.
       .accessibilityHint(
-        mode == .speak && listening != nil && !cantListen
+        mode == .speak && listening?.promptAudio != nil && !cantListen
           ? Text(
             LocalizedStringResource(
               "listenInstead", defaultValue: "Listen", table: "Player"))
           : Text(verbatim: ""))
+    }
+  }
+}
+
+/// Keep the prompt still when the check hides the switches. Large text needs that space for
+/// the learner's answer and verdict.
+struct LessonWayOut: ViewModifier {
+  @Environment(\.stacksContent) private var isStacked
+  let isLocked: Bool
+
+  func body(content: Content) -> some View {
+    if !isLocked || !isStacked {
+      ButtonRow { content }
+        .disabled(isLocked)
+        .opacity(isLocked ? 0 : 1)
+        .accessibilityHidden(isLocked)
     }
   }
 }

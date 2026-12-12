@@ -1,4 +1,4 @@
-import { segmentArrangeWords } from "./arrange-words-answers";
+import { normalizeArrangeWord, segmentArrangeWords } from "./arrange-words-answers";
 
 type BankScreen = { kind: string; sentence: { sentence: string; translation: string } | null };
 
@@ -29,8 +29,8 @@ export function hideAnswerOrder<Tile extends { word: string }>({
   bank: Tile[];
   screen: BankScreen;
 }): Tile[] {
-  const words = answerWordsOf(screen);
-  const shown = bank.map((tile) => tile.word);
+  const words = answerWordsOf(screen).map((word) => normalizeArrangeWord(word));
+  const shown = bank.map((tile) => normalizeArrangeWord(tile.word));
 
   if (new Set(words).size < 2 || !listsInOrder({ bank: shown, words })) {
     return bank;

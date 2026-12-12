@@ -1,8 +1,10 @@
 package com.zoonk.android.feature.player.language
 
+import android.app.UiModeManager
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -12,6 +14,8 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.spokenStep
 import com.zoonk.android.feature.player.summaryStep
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -24,6 +28,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -53,6 +58,58 @@ class WordBankScreenshots {
         writeRender(File(folder, "$name.png"), bitmap)
     }
 
+    private fun fallback(name: String) {
+        val spoken = spokenStep("say", targetText = "Yo veo un gato.", translation = "I see a cat.")
+        val heard = listening("hear", "unplayable", tileWords = mapOf("cat." to "cat")).content as StepContent.Language
+        val task = spoken.copy(content = (spoken.content as StepContent.SpokenAnswer).copy(listening = heard.exercise))
+        val restoration = StateRestorationTester(rule)
+        harness.play(listOf(task, summaryStep("end")), restoration = restoration, withSpeech = true, targetLanguage = "es") {
+            grade = { _, _ -> checkResult(isCorrect = false, correctAnswer = "I see a cat.") }
+        }
+        capture("$name-speak")
+        rule.onNodeWithText(appString(R.string.player_cant_talk_now)).tapForRender()
+        capture("$name-bank")
+        listOf("see", "a", "cat", "I").forEach { word -> rule.onNodeWithText(word).tapForRender() }
+        capture("$name-built")
+        if (name == "fallback-medium") restoration.emulateSavedInstanceStateRestore()
+        if (name == "fallback-phone" || name == "fallback-quiet") {
+            rule.onNodeWithText(appString(R.string.player_cant_listen_now)).tapForRender()
+            capture("$name-reading")
+            if (name == "fallback-phone") rule.onNodeWithText(appString(R.string.player_can_listen_now)).tapForRender()
+        }
+        rule.onNodeWithText(appString(R.string.player_action_check)).tapForRender()
+        capture("$name-first")
+        rule.onNodeWithText(appString(R.string.player_action_try_again)).tapForRender()
+        rule.onNodeWithText(appString(R.string.player_action_check)).tapForRender()
+        capture("$name-final")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun fallbackPhone() = fallback("fallback-phone")
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xxhdpi")
+    fun fallbackQuietMoreContrast() {
+        shadowOf(rule.activity.getSystemService(UiModeManager::class.java)).setContrast(1f)
+        fallback("fallback-quiet")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun fallbackLarge() {
+        RuntimeEnvironment.setFontScale(2f)
+        fallback("fallback-large")
+    }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun fallbackMedium() = fallback("fallback-medium")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun fallbackSpread() = fallback("fallback-spread")
+
     private fun build(
         name: String,
         step: LessonStep = longReading("read"),
@@ -65,7 +122,7 @@ class WordBankScreenshots {
         }
         capture("$name-0")
         words.forEachIndexed { index, word ->
-            harness.tap(word)
+            harness.tap(word.lowercase())
             capture("$name-${index + 1}")
         }
         rule.onNodeWithText(appString(R.string.player_action_check)).tapForRender()

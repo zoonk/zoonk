@@ -23,7 +23,7 @@ export const FRAME_GUTTER_CLASS =
  * mouse too (`keep-touch-size`): the screen's main action, and what sits level with it.
  */
 export const BOTTOM_BAR_ROOM_CLASS =
-  "keep-touch-size pt-[max(1rem,var(--page-gutter))] pb-[max(1rem,var(--page-gutter),var(--page-safe-bottom))]";
+  "keep-touch-size pt-[var(--page-gutter,1rem)] pb-[max(var(--page-gutter,1rem),var(--page-safe-bottom))]";
 
 export type { BottomBarTone } from "./bottom-bar-band";
 

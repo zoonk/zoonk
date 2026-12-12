@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  arrangedWordMarks,
   buildAcceptedArrangeWordSequences,
   matchesAcceptedArrangeWords,
 } from "./arrange-words-answers";
@@ -90,5 +91,22 @@ describe(buildAcceptedArrangeWordSequences, () => {
     expect(matchesAcceptedArrangeWords(accepted, ["おはよう", "田中さん、", "ございます"])).toBe(
       false,
     );
+  });
+});
+
+describe(arrangedWordMarks, () => {
+  it("marks only the verb moved past the rest of the sentence", () => {
+    expect(
+      arrangedWordMarks({
+        expected: ["How", "much", "is", "the", "rent?"],
+        placed: ["how", "much", "the", "rent", "is"],
+      }),
+    ).toStrictEqual([true, true, true, true, false]);
+  });
+
+  it("uses each occurrence once even when a repeated word loses its punctuation", () => {
+    expect(
+      arrangedWordMarks({ expected: ["No,", "no,", "wait!"], placed: ["no", "wait", "no"] }),
+    ).toStrictEqual([true, false, true]);
   });
 });

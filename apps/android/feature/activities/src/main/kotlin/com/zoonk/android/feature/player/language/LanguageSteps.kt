@@ -114,8 +114,7 @@ fun LanguageStepView(
     language: LessonLanguage,
     actions: StepActions,
     part: StepPart,
-    /** Another way around a listening screen, after "I can't listen now" ("I can talk now"). */
-    wayOut: (@Composable () -> Unit)? = null,
+    canTalkNow: (@Composable () -> Unit)? = null,
 ) {
     val languages = language.languages
     val prompt = language.prompt
@@ -175,7 +174,15 @@ fun LanguageStepView(
                     { ReadingPrompt(sentence.translation, exercise.readingPromptWords, languages.learner) },
                 ) { question ->
                     ArrangeWordsView(
-                        correctWords = exercise.sentenceWordOptions.map(WordBankOption::word),
+                        correctWords =
+                            remember(exercise, result) {
+                                val expected = result?.correctAnswer ?: sentence.sentence
+                                if (expected == sentence.sentence && exercise.sentenceWordOptions.isNotEmpty()) {
+                                    exercise.sentenceWordOptions.map(WordBankOption::word)
+                                } else {
+                                    segmentWords(expected)
+                                }
+                            },
                         kind = ArrangeKind.Reading,
                         bank = exercise.wordBankOptions,
                         answer = answer,
@@ -200,6 +207,8 @@ fun LanguageStepView(
                 // lesson leaves it out while the learner can't listen, and mistake practice offers "I don't know yet".
                 val listen = @Composable {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        canTalkNow?.invoke()
+                        if (offersCantListen) CantListenWayOut(actions)
                         if ((url != null && prompt != null) || sentence.readsItself) {
                             QuestionText(stringResource(R.string.player_language_what_do_you_hear))
                             if (url != null && prompt != null) PromptAudioControls(url, prompt)
@@ -209,21 +218,13 @@ fun LanguageStepView(
                                 QuestionText(stripWrappingQuotes(sentence.sentence))
                             }
                         }
-                        if (offersCantListen || wayOut != null) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                if (offersCantListen) CantListenWayOut(actions)
-                                wayOut?.invoke()
-                            }
-                        }
                         // Without its sound the screen still works: it shows the sentence to translate, unless that's the answer.
                         if (url != null && prompt != null && prompt.state is SpeechState.Failed) {
                             SpeechFailedNote(
                                 language = languages.target,
                                 limit = null,
                                 onRetry = { prompt.toggle(url) },
+                                retryLabel = stringResource(R.string.player_language_play_again),
                                 navigator = null,
                                 text = stripWrappingQuotes(sentence.sentence).takeUnless { sentence.readsItself },
                             )
@@ -232,15 +233,20 @@ fun LanguageStepView(
                 }
                 QuestionWithTurn(part, listen) { question ->
                     ArrangeWordsView(
-                        correctWords = remember(sentence.translation) { segmentLearnerWords(sentence.translation) },
+                        correctWords =
+                            remember(sentence.translation, result) {
+                                segmentLearnerWords(result?.correctAnswer ?: sentence.translation)
+                            },
                         kind = ArrangeKind.Listening,
                         bank = exercise.wordBankOptions,
                         answer = answer,
                         result = result,
                         locked = locked,
                         language = languages.learner,
-                        speech = speech,
-                        onAnswer = select,
+                        speech = speech.takeUnless { actions.cantListen },
+                        onAnswer = { words ->
+                            select(if (words == null && canTalkNow != null) LessonAnswer.Listening(emptyList()) else words)
+                        },
                         onRestore = restore,
                         prompt = question,
                     )
@@ -275,10 +281,6 @@ fun LanguageStepView(
     }
 }
 
-/**
- * Under the question, as a speaking screen has "I can't talk now", away from the word bank, where it would read as one more
- * word: for the rest of the day, sentences to hear are read instead; the words placed so far stay.
- */
 @Composable
 private fun CantListenWayOut(actions: StepActions) {
     val cantListen = actions.cantListen

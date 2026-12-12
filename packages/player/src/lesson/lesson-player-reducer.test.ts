@@ -1823,6 +1823,26 @@ describe(lessonPlayerReducer, () => {
     ]);
   });
 
+  it("closes an interrupted correction if the run already has its second miss", () => {
+    const miss = blankAnswer("rent", false);
+
+    const state = play(
+      [spokenAnswerStep("say"), fillBlankStep("blank"), checkStep("quiz")],
+      [
+        { answers: [miss], type: "unsentPlaced" },
+        { stepIds: ["say"], type: "skipSteps" },
+      ],
+    );
+
+    expect(getCurrentStep(state)?.id).toBe("blank");
+    expect(state.missedTry).toMatchObject({ isCorrect: false });
+
+    const refreshed = lessonPlayerReducer(state, runStarted({ answers: [miss, miss], held: [] }));
+
+    expect(refreshed.missedTry).toBeNull();
+    expect(getCurrentStep(refreshed)?.id).toBe("quiz");
+  });
+
   it("starts over only the screens whose shown answer a fresher run replaces", () => {
     const steps = [
       checkStep("q1"),
@@ -1837,7 +1857,7 @@ describe(lessonPlayerReducer, () => {
     const miss = blankAnswer("rent", false);
 
     const reviewing = play(steps, [
-      { answers: [right, miss], type: "unsentPlaced" },
+      { answers: [right, miss, miss], type: "unsentPlaced" },
       { direction: "prev", type: "navigate" },
     ]);
 

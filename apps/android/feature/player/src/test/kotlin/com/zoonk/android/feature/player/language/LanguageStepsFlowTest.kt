@@ -187,9 +187,10 @@ class LanguageStepsFlowTest {
 
     @Test
     fun aSentenceCanBeCheckedFromItsFirstWord() {
-        play(listOf(reading("read"), summaryStep("end")))
+        val read = reading("read", tileWords = mapOf("Yo" to "yo"))
+        play(listOf(read, summaryStep("end")))
 
-        tap("Yo")
+        tap("yo")
         tap(appString(R.string.player_action_check))
 
         assertEquals(Json.parseToJsonElement("""{"arrangedWords":["Yo"],"kind":"reading"}"""), sent("read"))

@@ -104,7 +104,28 @@ fun LessonPlayerState.shownVerdict(
     val shown = shownStep(step, cantTalk, cantListen)
     missedTry?.let { return ShownVerdict(shown, answers[step.id], it, fixing = true) }
     val result = results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null
-    return ShownVerdict(shown, answers[step.id], result, fixing = false)
+    val sample =
+        if (step.content is StepContent.SpokenAnswer && !result.checked && result.answerText == null && step.id !in answers) {
+            when (val content = shown.content) {
+                is StepContent.Language -> {
+                    content.exercise
+                        .toExercise()
+                        ?.sentence
+                        ?.translation
+                }
+
+                is StepContent.SpokenAnswer -> {
+                    content.content.targetText
+                }
+
+                else -> {
+                    null
+                }
+            }
+        } else {
+            null
+        }
+    return ShownVerdict(shown, answers[step.id], sample?.let { result.copy(correctAnswer = it) } ?: result, fixing = false)
 }
 
 @Immutable
@@ -306,6 +327,7 @@ fun LessonVerdict(
     onExplain: (() -> Unit)?,
     explainFocus: FocusRequester? = null,
     whole: Boolean = false,
+    listenAgain: Boolean = false,
     dispute: TakeDispute? = null,
     onDispute: () -> Unit = {},
     onSendRecording: () -> Unit = {},
@@ -364,6 +386,7 @@ fun LessonVerdict(
             null -> {}
         }
 
+        if (listenAgain) VerdictReason(stringResource(R.string.player_listen_again))
         unchecked?.let { VerdictReason(it) }
         reason?.takeIf { unchecked == null }?.let { VerdictReason(it, inExplain = onExplain != null) }
         onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
