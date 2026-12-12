@@ -381,8 +381,9 @@ private fun FormulaChart(
         formatX = formatX,
         area = CHART_AREA * density.fontScale.coerceIn(1f, MAX_CHART_GROWTH),
     ) {
-        view.baselineCurve?.let { line(it, muted, width = 2.dp, dash = BASELINE_DASH) }
+        // The earlier curve stays in sight over the filled area under the current one.
         if (view.yDomain.start >= 0) area(view.current, soft)
+        view.baselineCurve?.let { line(it, muted, width = 2.dp, dash = BASELINE_DASH) }
         line(view.current, accent)
         if (before != null && now != null && delta != null && abs(at(view.x, before).y - at(view.x, now).y) >= minDelta) {
             line(listOf(view.x to before, view.x to now), highlight, width = 1.5.dp, dash = 3.dp)
