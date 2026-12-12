@@ -1,8 +1,9 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { QUESTION_FOCUS_CLASS } from "../questions/focus-question";
 import { ItemStem } from "../questions/item-text";
 
 const QUESTION_TITLE_CLASS =
-  "text-foreground in-data-[phase=feedback]:text-muted-foreground text-xl leading-[1.35] font-semibold tracking-[-0.02em] outline-none";
+  "text-foreground in-data-[phase=feedback]:text-muted-foreground text-xl leading-[1.35] font-semibold tracking-[-0.02em]";
 
 export type QuestionTitleProps = Pick<
   React.ComponentProps<typeof QuestionTitle>,
@@ -27,7 +28,12 @@ export function QuestionTitle({
   muted?: boolean;
   text?: string;
 }) {
-  const titleClass = cn(QUESTION_TITLE_CLASS, muted && "text-muted-foreground", className);
+  const titleClass = cn(
+    QUESTION_TITLE_CLASS,
+    QUESTION_FOCUS_CLASS,
+    muted && "text-muted-foreground",
+    className,
+  );
 
   if (text !== undefined) {
     return (

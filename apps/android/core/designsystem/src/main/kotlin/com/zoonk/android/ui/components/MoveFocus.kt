@@ -1,6 +1,7 @@
 package com.zoonk.android.ui.components
 
 import android.view.accessibility.AccessibilityManager
+import androidx.compose.foundation.focusable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +16,16 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
+
+@Composable
+private fun reading() = LocalContext.current.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+
+/** The screen reader starts at the text. A keyboard keeps Enter on the action below it. */
+@Composable
+fun Modifier.focusReadingTitle(): Modifier = if (reading()) focusOnShow().focusable() else this
+
+@Composable
+fun Modifier.focusReadingAction(): Modifier = if (reading()) this else focusOnShow()
 
 @Composable
 private fun rememberFocusMoves(): () -> Boolean {
@@ -87,4 +98,13 @@ fun rememberPressFocus(
     return remember(requester, moves) {
         PressFocus(requester, arm = { pressed = true }, moveNow = { if (moves()) requester.requestFocus() })
     }
+}
+
+/** The new question's first answer, or the action that replaces the one the learner pressed. */
+@Composable
+fun Modifier.focusOnShow(place: Any? = Unit): Modifier {
+    val target = remember { FocusRequester() }
+    val move = rememberMoveFocus()
+    LaunchedEffect(place) { move(target) }
+    return focusMoveTarget(target)
 }

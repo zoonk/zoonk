@@ -82,6 +82,7 @@ export function RequestMaterialBox({
             event.preventDefault();
           }
         }}
+        requestedMaterial={items[0] ?? null}
         onDrop={(event) => {
           if (event.dataTransfer.types.includes("Files")) {
             event.preventDefault();

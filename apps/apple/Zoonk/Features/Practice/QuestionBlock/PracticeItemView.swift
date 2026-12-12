@@ -322,7 +322,6 @@ struct MatchPairsItemView: View {
       ) {
         LessonRichText(text(of: card))
       }
-      .practiceFocus(card == .left(0) ? .answer : nil)
     }
     .matchBoardFeedback(
       $picking, locked: question.checksEachPair ? pairs.count { $0 != nil } : 0,
@@ -535,6 +534,18 @@ private var answerPlaceholder: String {
   String(localized: "Your answer", table: "Practice")
 }
 
+struct PracticeFieldFocus: ViewModifier {
+  @Environment(\.practiceFocus) private var focus
+
+  func body(content: Content) -> some View {
+    if let focus {
+      content.accessibilityFocused(focus.voiceOver, equals: .answer)
+    } else {
+      content
+    }
+  }
+}
+
 struct NumericItemView: View {
   let entry: PracticeNumericEntry?
   let unit: PracticeNumericUnit?
@@ -562,6 +573,7 @@ struct NumericItemView: View {
         .keyboardType(entry?.kind == .fraction ? .numbersAndPunctuation : .decimalPad)
         .submitLabel(.done)
         .focused($isFocused)
+        .modifier(PracticeFieldFocus())
         .disabled(isLocked)
         .onSubmit(submit)
 
@@ -670,6 +682,7 @@ struct TypedItemView: View {
         .autocorrectionDisabled()
         .submitLabel(.done)
         .focused($isFocused)
+        .modifier(PracticeFieldFocus())
         .disabled(isLocked)
         .onSubmit {
           if let answer = draft?.complete { onSubmit(answer) }

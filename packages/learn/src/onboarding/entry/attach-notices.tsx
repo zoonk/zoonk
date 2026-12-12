@@ -12,6 +12,7 @@ import { type Allowance, AllowanceCells } from "../../_components/limit-row";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
 import { type AttachedSource } from "../onboarding-actions";
+import { AddedAnnouncement } from "./added-announcement";
 import { UnreadableNote, useMaterialFullLine } from "./attached-chips";
 import { type StartAttachment } from "./material-goal";
 import { type AttachFailure } from "./material-items";
@@ -177,26 +178,6 @@ export function UploadsLimit() {
       mark={UPLOADS_MARK}
       routes={routes}
     />
-  );
-}
-
-/** Read by screen readers once material is in; keyed, so a second "Your text" is heard too. */
-function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
-  const t = useExtracted();
-
-  return (
-    <p className="sr-only" role="status">
-      {added && (
-        <span key={added.id}>
-          {t({
-            description:
-              "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.",
-            message: "Added to your material: {title}",
-            values: { title: added.title || t("Your text") },
-          })}
-        </span>
-      )}
-    </p>
   );
 }
 

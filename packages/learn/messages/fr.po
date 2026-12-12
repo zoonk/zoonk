@@ -8995,6 +8995,21 @@ msgctxt "IfCNU-"
 msgid "You picked {answer}"
 msgstr "Tu as choisi {answer}"
 
+#. Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.
+#: src/onboarding/entry/added-announcement.tsx
+msgctxt "B7hTRC"
+msgid "Added to your material: {title}"
+msgstr "Ajouté à tes documents : {title}"
+
+#: src/onboarding/entry/added-announcement.tsx
+#: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/entry/pasted-text-sheet.tsx
+#: src/onboarding/understood/understood-material-row.ts
+#: src/writing/writing-text.tsx
+msgctxt "Uby0eW"
+msgid "Your text"
+msgstr "Ton texte"
+
 #. When the learner pastes more text than one piece of material can hold (about 100 pages). Nothing was added.
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "K9Exxj"
@@ -9044,21 +9059,6 @@ msgstr "<link>Crée un compte gratuit</link> pour ajouter un PDF, une photo de t
 msgctxt "0Bb6cl"
 msgid "{count, plural, one {# upload left} other {# uploads left}}"
 msgstr "{count, plural, one {# envoi restant} other {# envois restants}}"
-
-#. Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.
-#: src/onboarding/entry/attach-notices.tsx
-msgctxt "B7hTRC"
-msgid "Added to your material: {title}"
-msgstr "Ajouté à tes documents : {title}"
-
-#: src/onboarding/entry/attach-notices.tsx
-#: src/onboarding/entry/attached-chips.tsx
-#: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/understood/understood-material-row.ts
-#: src/writing/writing-text.tsx
-msgctxt "Uby0eW"
-msgid "Your text"
-msgstr "Ton texte"
 
 #. On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add.
 #: src/onboarding/entry/attached-chips.tsx

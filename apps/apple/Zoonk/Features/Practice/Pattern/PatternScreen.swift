@@ -157,14 +157,20 @@ struct PatternScreen: View {
     }
 
     let goOn = PracticeMainButton(
-      title: isLast
-        ? LocalizedStringResource(
-          "See result", table: "Practice")
-        : LocalizedStringResource(
-          "Continue", table: "Practice"),
-      isBusy: isSaving
+      title: result == nil
+        ? LocalizedStringResource("Check", table: "Practice")
+        : isLast
+          ? LocalizedStringResource(
+            "See result", table: "Practice")
+          : LocalizedStringResource(
+            "Continue", table: "Practice"),
+      isBusy: isSaving, isDisabled: result == nil && draft == nil
     ) {
-      if isLast {
+      if result == nil {
+        guard case .choice(let picked) = draft else { return }
+        checked = picked
+        picks.append(item.options[picked])
+      } else if isLast {
         Task { await save(pattern) }
       } else {
         checked = nil
@@ -189,20 +195,12 @@ struct PatternScreen: View {
           retry: { Task { await save(pattern) } })
       }
 
-      if result != nil {
-        goOn
-      } else {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Check", table: "Practice"),
-          isDisabled: draft == nil
-        ) {
-          guard case .choice(let picked) = draft else { return }
-          checked = picked
-          picks.append(item.options[picked])
-        }
-      }
+      goOn.practiceFocus(result == nil ? .check : .next)
     }
+    .practiceFlow(
+      saveFailures > 0 && !isSaving ? .retry : result == nil ? .answer : .next,
+      question: question
+    )
     .environment(\.answerArrives, true)
     .announcesStatus(checkedQuestion?.announcement)
     .answerSounds(answer: draft, verdict: checkedQuestion?.verdict.sound)

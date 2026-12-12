@@ -196,7 +196,7 @@ fun TodayGoalPage(
                 buddy = buddy,
                 buddyName = buddyName,
                 practice = practice,
-                notice = { layout ->
+                notice = { layout, onDismissed ->
                     TodayNotice(
                         TodayNoticeState(
                             read,
@@ -207,6 +207,7 @@ fun TodayGoalPage(
                             onboarding,
                         ),
                         layout,
+                        onDismissed = onDismissed,
                     )
                     if (onboarding != null) UnfinishedGoal(onboarding, navigator::open)
                 },

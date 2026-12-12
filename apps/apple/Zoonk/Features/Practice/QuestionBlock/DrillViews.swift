@@ -75,7 +75,10 @@ struct DrillIdeaView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
       VStack(alignment: .leading, spacing: 6) {
-        Text(lesson.title).typeStyle(.section)
+        Text(lesson.title)
+          .typeStyle(.section)
+          .accessibilityAddTraits(.isHeader)
+          .practiceFocus(.idea)
         if let line = drill.line {
           Text(line).foregroundStyle(.mutedForeground)
         }
@@ -98,7 +101,9 @@ struct DrillIdeaActions: View {
       PracticeMainButton(
         title: LocalizedStringResource(
           "Start the questions", table: "Practice"),
-        action: start)
+        action: start
+      )
+      .practiceFocus(.start)
 
       if let askButton = hooks.askButton {
         askButton(.lesson(lesson))

@@ -45,7 +45,7 @@ fun UpNextStop(
             detail = stop.minutes?.let { formatMinutes(it, currentLocale()) },
         )
     }
-    StageTitle(title ?: stopTitle(stop))
+    StageTitle(title ?: stopTitle(stop), readOnShow = false)
     (line ?: stopLine(stop).takeIf { state == NextStopState.Ready })?.let { StageText(it) }
     content?.invoke()
 }

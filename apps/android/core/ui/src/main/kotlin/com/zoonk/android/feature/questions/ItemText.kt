@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -147,7 +149,11 @@ fun QuestionTitle(
     Column(modifier.keptWhole(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         RichText(
             text = text,
-            modifier = Modifier.semantics { heading() },
+            modifier =
+                Modifier.semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
             style = if (graded) style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant) else style,
         )
         if (translation.isNotBlank()) {

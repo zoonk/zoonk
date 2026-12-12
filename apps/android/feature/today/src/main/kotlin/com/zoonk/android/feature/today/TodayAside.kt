@@ -9,7 +9,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.LocalNavigationSuiteType
 import com.zoonk.android.feature.session.MissionOpens
@@ -17,13 +19,15 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LocalSuggestionListGap
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.rememberMoveFocus
 
 /** What the aside needs beyond the goal: values the screen reads, and where its rows lead. */
 internal class TodayAsideState(
     val buddy: BuddyLook,
     val buddyName: String,
     val practice: @Composable () -> Unit,
-    val notice: @Composable (SuggestionLayout) -> Unit,
+    val notice: @Composable (SuggestionLayout, onDismissed: () -> Unit) -> Unit,
     val onMission: (MissionOpens) -> Unit,
     /** The tap Today waits for and the one that failed, read where a mission row shows them. */
     val pending: () -> TodayTap?,
@@ -38,12 +42,14 @@ internal fun TodayAside(
     beside: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val status = remember { FocusRequester() }
+    val moveFocus = rememberMoveFocus()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(ASIDE_GAP)) {
         Column {
             CompositionLocalProvider(LocalSuggestionListGap provides ASIDE_GAP) {
-                aside.notice(if (beside) SuggestionLayout.Panel else SuggestionLayout.Line)
+                aside.notice(if (beside) SuggestionLayout.Panel else SuggestionLayout.Line) { moveFocus(status) }
             }
-            TodayStatusRows(model, aside)
+            TodayStatusRows(model, aside, Modifier.focusMoveTarget(status))
         }
         // The drawer's Study places hold the same ways in, as main's sidebar does from `lg`.
         if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) aside.practice()

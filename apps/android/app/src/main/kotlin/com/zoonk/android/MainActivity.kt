@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,10 +20,12 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.reminders.reminderGoalId
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.ScreenKeys
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val screenKeys = ScreenKeys()
     private var pendingLink by mutableStateOf<AppRoute?>(null)
 
     // A device language Zoonk lacks stays first in Android's configuration while the strings fall back
@@ -53,10 +56,16 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             ZoonkTheme {
-                ZoonkApp(app = container, link = pendingLink, onLinkOpened = { pendingLink = null })
+                screenKeys.Host {
+                    ZoonkApp(app = container, link = pendingLink, onLinkOpened = { pendingLink = null })
+                }
             }
         }
     }
+
+    // Activity exposes this override. Lint sees the restricted androidx.core base class that implements it.
+    @SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = screenKeys.dispatch(event) || super.dispatchKeyEvent(event)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

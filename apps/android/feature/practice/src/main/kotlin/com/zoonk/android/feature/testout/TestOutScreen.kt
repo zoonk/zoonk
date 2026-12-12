@@ -71,6 +71,7 @@ import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.rememberPressFocus
 import com.zoonk.android.ui.format.currentLocale
@@ -256,7 +257,7 @@ internal fun TestOutPreparing(
             },
         )
     val start = {
-        focus.press()
+        if (waiting) focus.pressInHolder() else focus.press()
         viewModel.start()
     }
     val retryWriting = {
@@ -277,8 +278,8 @@ internal fun TestOutPreparing(
         if (waiting) {
             GenerationWait(
                 kind = GenerationKind.TestOutQuestions,
-                run = if (ui.writing) run else GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted),
-                onRetry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start,
+                run = if (ui.startFailed) GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted) else run,
+                onRetry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start.takeIf { ui.startFailed },
             ) {
                 RunIntro(stringResource(R.string.testout_writing_title), titleFocus = focus.requester)
             }
@@ -313,7 +314,7 @@ private fun StartActions(
                 Button(
                     busy = ui.starting,
                     onClick = onStart,
-                    modifier = width.focusRequester(replacementFocus),
+                    modifier = width.focusMoveTarget(replacementFocus),
                 ) {
                     Text(stringResource(R.string.testout_start))
                 }

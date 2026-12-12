@@ -41,6 +41,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.FeedbackSubmissionContext
 import java.util.UUID
@@ -105,7 +106,9 @@ internal fun ChoiceQuestionsRun(
     var saved by rememberDraft()
     val pick = saved.answerFor(shown, question)
     val locked = pending || failures > 0 || sent
-    var sender by rememberSaveable { mutableStateOf(if (sent) AnswerSender.Check else null) }
+    // A stop can close a resumed test before another answer. Its pending save belongs to the main button.
+    var sender by rememberSaveable { mutableStateOf(AnswerSender.Check) }
+    val replacingAction = pending && (failures > 0 || !sent)
 
     fun send(
         by: AnswerSender,
@@ -142,6 +145,7 @@ internal fun ChoiceQuestionsRun(
                     TaskActions { width ->
                         NotSureButton(
                             onClick = { send(AnswerSender.NotSure) { onAnswer(question, Answer.DontKnow) } },
+                            modifier = if (replacingAction && sender == AnswerSender.NotSure) Modifier.focusOnShow() else Modifier,
                             enabled = !locked,
                             busy = pending && sender == AnswerSender.NotSure,
                             focusableWhenDisabled = pending,
@@ -150,7 +154,7 @@ internal fun ChoiceQuestionsRun(
                         Button(
                             busy = pending && sender == AnswerSender.Check,
                             onClick = { next?.invoke() },
-                            modifier = width,
+                            modifier = if (replacingAction && sender == AnswerSender.Check) width.focusOnShow() else width,
                             enabled = next != null,
                             focusableWhenDisabled = pending,
                         ) {
@@ -202,6 +206,7 @@ internal fun ChoiceQuestionsRun(
                 onAnswer = { answer -> saved = Draft(shown, question.itemId, answer) },
                 onSubmit = { answer -> if (!locked) send(AnswerSender.Check) { onAnswer(question, answer) } },
                 part = part,
+                focusAnswer = !locked,
             )
         }
     }

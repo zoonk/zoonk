@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.pronunciation
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,13 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -132,6 +126,8 @@ import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -760,7 +756,7 @@ private fun SentenceActions(
                 Button(
                     busy = round.pending,
                     onClick = model::next,
-                    modifier = width,
+                    modifier = if (round.pending && round.finishFailures > 0) width.focusOnShow() else width,
                 ) {
                     Text(
                         stringResource(
@@ -780,7 +776,7 @@ private fun SentenceActions(
                 Button(
                     busy = round.pending,
                     onClick = model::next,
-                    modifier = width,
+                    modifier = if (round.pending && round.finishFailures > 0) width.focusOnShow() else width,
                 ) {
                     Text(
                         stringResource(
@@ -912,11 +908,8 @@ private const val TO_SAY_TINT = 0.1f
 private fun Modifier.taskKeys(
     onEnter: () -> Unit,
     onEscape: () -> Unit,
-): Modifier {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    return focusRequester(focus).focusable().onKeyEvent { event ->
-        if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+): Modifier =
+    screenKeys { event ->
         when (event.key) {
             Key.Enter, Key.NumPadEnter -> {
                 onEnter()
@@ -933,4 +926,3 @@ private fun Modifier.taskKeys(
             }
         }
     }
-}

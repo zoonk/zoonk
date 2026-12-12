@@ -189,7 +189,6 @@ class TestOutViewModel(
         val id = mutableUi.value.testOutId ?: return
         if (saving) return
         saving = true
-        saveFailures = 0
         publish()
         viewModelScope.launch {
             while (queue.isNotEmpty()) {
@@ -197,6 +196,7 @@ class TestOutViewModel(
                 when (store.answer(TestOutKey(goalId, id), itemId, given.first, given.second)) {
                     is MutationResult.Done -> {
                         queue.removeFirst()
+                        saveFailures = 0
                     }
 
                     is MutationResult.Failed -> {
@@ -223,12 +223,12 @@ class TestOutViewModel(
         val id = mutableUi.value.testOutId ?: return
         if (finishing) return
         finishing = true
-        finishFailures = 0
         publish()
         viewModelScope.launch {
             when (val finished = store.finish(TestOutKey(goalId, id))) {
                 is MutationResult.Done -> {
                     finishing = false
+                    finishFailures = 0
                     val outcome = finished.value.result?.outcome(finished.value)
                     mutableUi.update { it.copy(outcome = outcome, celebrate = outcome != null) }
                     publish()
@@ -251,7 +251,7 @@ class TestOutViewModel(
     private fun publish() {
         mutableUi.update {
             it.copy(
-                pending = finishing || (finishesWhenSaved && saving),
+                pending = finishing || ((finishesWhenSaved || saveFailures > 0) && saving),
                 failures = maxOf(saveFailures, finishFailures),
             )
         }

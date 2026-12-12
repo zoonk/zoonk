@@ -84,6 +84,8 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.VerdictSave
+import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.focusReadingAction
 
 @Composable
 internal fun MistakeSegments(state: PracticeState) {
@@ -229,7 +231,7 @@ internal fun MistakeLessonQuestion(
             if (ideas) {
                 TaskActions(ask = ask) { width ->
                     DrillLessonLink(task.drill, openLesson)
-                    DrillStartButton(viewModel::startDrill, width)
+                    DrillStartButton(viewModel::startDrill, width.focusReadingAction())
                 }
             } else {
                 if (state.run.phase == RunPhase.AnswerFailed) {
@@ -244,6 +246,7 @@ internal fun MistakeLessonQuestion(
                         NotSureButton(
                             onClick = { viewModel.checkLesson(dontKnow = true) },
                             enabled = lesson.phase != LessonPhase.Checking,
+                            focusableWhenDisabled = lesson.phase == LessonPhase.Checking,
                             dontKnowYet = task.drill.kind != Drill.Kind.NoGuessing,
                         )
                     }
@@ -253,7 +256,7 @@ internal fun MistakeLessonQuestion(
                     } else {
                         Button(
                             onClick = actions::runPrimary,
-                            modifier = width,
+                            modifier = if (checked || lesson.phase == LessonPhase.Checking) width.focusOnShow() else width,
                             enabled = checked || (primary?.enabled == true && lesson.phase != LessonPhase.Checking),
                             busy = lesson.phase == LessonPhase.Checking,
                         ) {
@@ -277,7 +280,7 @@ internal fun MistakeLessonQuestion(
                 return@CompositionLocalProvider
             }
             FillingColumn(
-                Modifier
+                (if (part.showsTurn) Modifier.focusOnShow() else Modifier)
                     .heightIn(min = LocalStepViewHeight.current ?: 0.dp)
                     .padding(bottom = LESSON_BANK_GAP - PAGE_PADDING),
                 PAGE_SPACING,
