@@ -31,8 +31,7 @@ function readParam(value: string | string[] | undefined): string | null {
 async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
   const [language, query] = await Promise.all([lang(), searchParams]);
 
-  const restore =
-    !query[DRAFT_PARAM] && !query[PLAN_PARAM] && !query[GOAL_PARAM] && !query[START_AGAIN_PARAM];
+  const restore = ![PLAN_PARAM, GOAL_PARAM, START_AGAIN_PARAM].some((key) => query[key]);
 
   const { allowance, canAttach, draft, goalLimit, hasSession, needsAccount, unsent } =
     await loadStartView(readParam(query[DRAFT_PARAM]), restore);
@@ -66,7 +65,7 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
         goalLimit={goalLimit}
         initialDraft={draft}
         needsAccount={needsAccount}
-        unsent={unsent}
+        unsent={draft && unsent?.sources.length ? null : unsent}
         planId={plan && isUuid(plan) ? plan : null}
       />
     </OnboardingPage>

@@ -273,7 +273,7 @@ export function UnderstoodScreen({
         >
           {index === 0 && sources && (
             <UnderstoodFactItem row={sources}>
-              {!editing && !rewriting && materialEditor}
+              {sources.warning && !editing && !rewriting && materialEditor}
             </UnderstoodFactItem>
           )}
         </GoalCard>

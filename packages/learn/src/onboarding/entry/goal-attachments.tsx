@@ -24,7 +24,7 @@ import {
   OnboardingHeading,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { MaterialNotices, SignUpPrompt, useShownUploads } from "./attach-notices";
+import { MaterialNotices, SignUpPrompt } from "./attach-notices";
 import { AttachedChips } from "./attached-chips";
 import { carryMaterial, takeCarriedMaterial } from "./carried-material";
 import { GoalEntry } from "./goal-entry";
@@ -184,9 +184,6 @@ function AttachableGoalEntry({
   waiting: boolean;
 }) {
   const locale = useAppLocale();
-  const uploads = useShownUploads();
-  // At the upload limit the paperclip leaves the box: the limit shows under it untapped.
-  const capped = Boolean(uploads?.limit) && canAttach;
   const [added, setAdded] = useState<AttachedSource | null>(null);
   const [heldWords, setHeldWords] = useState<string | null>(null);
   // Always drawn, so it hears focus on the chips that come and go inside it.
@@ -201,7 +198,6 @@ function AttachableGoalEntry({
     canAttach,
     items: attached,
     language: locale,
-    linksCapped: capped,
     maxSources: MAX_GOAL_SOURCES,
     onAdded: setAdded,
     setItems: setAttached,
@@ -263,7 +259,12 @@ function AttachableGoalEntry({
   const pasted = usePastedText({ attached, goal, material });
 
   const notices = (
-    <MaterialNotices added={added} attached={attached} capped={capped} failure={material.failure}>
+    <MaterialNotices
+      added={added}
+      attached={attached}
+      capped={material.capped}
+      failure={material.failure}
+    >
       {saveFailed && (
         <p className="text-destructive-text text-sm" role="alert">
           {t("We couldn't save your material.")}
@@ -297,7 +298,7 @@ function AttachableGoalEntry({
           onDropFiles: material.addFiles,
           onPaste: pasted.paste,
           onUndo: pasted.undo,
-          paperclip: !capped && (
+          paperclip: !material.capped && (
             <Paperclip
               canAttach={canAttach}
               full={material.left <= 0}

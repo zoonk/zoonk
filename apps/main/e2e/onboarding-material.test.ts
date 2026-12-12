@@ -236,6 +236,7 @@ test.describe("Material sent with the learner's words, or without any", () => {
     await page.reload();
 
     await expect(field).toHaveValue("Why do cells divide?");
+    await expect(page.getByText("How it works", { exact: true })).toBeHidden();
     await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
   });
 

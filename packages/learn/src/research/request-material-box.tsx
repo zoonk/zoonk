@@ -3,15 +3,12 @@
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { Button } from "@zoonk/ui/components/button";
+import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useMainActionVariant } from "../_components/suggestion";
-import {
-  AttachFailureNotice,
-  UploadAllowance,
-  useShownUploads,
-} from "../onboarding/entry/attach-notices";
+import { AttachFailureNotice, UploadAllowance } from "../onboarding/entry/attach-notices";
 import { AttachedChips } from "../onboarding/entry/attached-chips";
 import { GoalField } from "../onboarding/entry/goal-field";
 import { type StartAttachment } from "../onboarding/entry/material-goal";
@@ -20,26 +17,29 @@ import { toPastedMaterial } from "../onboarding/entry/pasted-material";
 import { useAttachMaterial } from "../onboarding/entry/use-attach-material";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding/onboarding-actions";
 
+type RequestMaterialBoxProps = {
+  action: string;
+  attach: GoalAttachActions;
+  busy: boolean;
+  instructions?: React.ReactNode;
+  language: string;
+  onReady: (sources: [AttachedSource, ...AttachedSource[]]) => void;
+  retained?: AttachedSource[];
+};
+
 /** One answer for a document request, or the goal's material when replacing unreadable sources. */
 export function RequestMaterialBox({
   action,
   attach,
   busy,
+  instructions,
   language,
   onReady,
   retained,
-}: {
-  action: string;
-  attach: GoalAttachActions;
-  busy: boolean;
-  language: string;
-  onReady: (sources: [AttachedSource, ...AttachedSource[]]) => void;
-  retained?: AttachedSource[];
-}) {
+}: RequestMaterialBoxProps) {
   const t = useExtracted();
   const inputId = useId();
-  const uploads = useShownUploads();
-  const capped = Boolean(uploads?.limit);
+  const formId = useId();
   const [items, setItems] = useState<StartAttachment[]>(retained ?? []);
   const [words, setWords] = useState("");
   const kept = useKeptTyping({ value: words });
@@ -53,7 +53,6 @@ export function RequestMaterialBox({
     canAttach: true,
     items,
     language,
-    linksCapped: capped,
     maxSources: retained ? MAX_GOAL_SOURCES : 1,
     onAdded: () => null,
     setItems,
@@ -79,9 +78,24 @@ export function RequestMaterialBox({
     }
   };
 
-  return (
+  const submit = (
+    <Button
+      variant={retained ? "default" : variant}
+      size={retained ? "lg" : "default"}
+      form={formId}
+      busy={busy || sending}
+      disabled={!canSend}
+      focusableWhenDisabled
+      type="submit"
+    >
+      {material.capped && !retained ? t("Send") : action}
+    </Button>
+  );
+
+  const box = (
     <div className="flex flex-col gap-3">
       <GoalField
+        id={formId}
         className="flex-col items-stretch"
         onDragOver={(event) => {
           if (event.dataTransfer.types.includes("Files")) {
@@ -134,7 +148,7 @@ export function RequestMaterialBox({
                   event.preventDefault();
                 }
               }}
-              placeholder={t("Paste the text, or attach a file")}
+              placeholder={material.capped ? t("Your text") : t("Paste the text, or attach a file")}
               value={words}
               {...kept}
             />
@@ -142,7 +156,7 @@ export function RequestMaterialBox({
         )}
 
         <div className="flex items-center justify-between gap-2">
-          {capped || material.left === 0 ? (
+          {material.capped || material.left === 0 ? (
             <span />
           ) : (
             <Paperclip
@@ -154,20 +168,24 @@ export function RequestMaterialBox({
             />
           )}
 
-          <Button
-            variant={variant}
-            busy={busy || sending}
-            disabled={!canSend}
-            focusableWhenDisabled
-            type="submit"
-          >
-            {action}
-          </Button>
+          {!retained && submit}
         </div>
       </GoalField>
 
       <AttachFailureNotice failure={material.failure} />
-      <UploadAllowance capped={capped} failure={material.failure} />
+      <UploadAllowance capped={material.capped} failure={material.failure} />
     </div>
+  );
+
+  return retained ? (
+    <>
+      <DrawerContent className="pt-1">{box}</DrawerContent>
+      <DrawerFooter>{submit}</DrawerFooter>
+    </>
+  ) : (
+    <>
+      {!material.capped && instructions}
+      {box}
+    </>
   );
 }

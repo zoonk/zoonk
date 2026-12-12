@@ -47,6 +47,22 @@ describe("material kept for an unsent goal", () => {
     expect(openBox({ revision: "changed", sources: [other] }).open()).toBeNull();
   });
 
+  it("keeps a new private paste when the preceding removal finishes during reload", async () => {
+    const removal = Promise.withResolvers<string>();
+    const box = openBox({ revision: "added", save: () => removal.promise, sources: [notes] });
+    const paste = toHeldText("New notes");
+    const cleared = box.save([], "");
+    const added = box.save([paste], "Next exam");
+
+    expect(openBox({ revision: "removed" }).open()).toMatchObject({
+      items: [paste],
+      words: "Next exam",
+    });
+
+    removal.resolve("removed");
+    await Promise.all([cleared, added]);
+  });
+
   it("clears even if the learner finishes before the earlier save answers", async () => {
     const first = Promise.withResolvers<string>();
     const save = vi.fn().mockReturnValueOnce(first.promise).mockResolvedValueOnce("removed");

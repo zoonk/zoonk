@@ -5920,6 +5920,7 @@ msgid "Or type your reply"
 msgstr "Lub wpisz odpowiedź"
 
 #: src/language/conversation/conversation-live.tsx
+#: src/research/request-material-box.tsx
 msgctxt "9WRlF4"
 msgid "Send"
 msgstr "Wyślij"
@@ -9054,6 +9055,7 @@ msgstr "Dodano do twoich materiałów: {title}"
 #: src/onboarding/entry/attached-chips.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/understood-material-row.ts
+#: src/research/request-material-box.tsx
 #: src/writing/writing-text.tsx
 msgctxt "Uby0eW"
 msgid "Your text"

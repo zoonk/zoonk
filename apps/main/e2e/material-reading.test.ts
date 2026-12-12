@@ -157,6 +157,7 @@ async function refuseFile(
 
   await expect(page.getByText("We couldn't add that", { exact: false })).toBeHidden();
   await expect(page.locator('[data-slot="uploads-left"]')).toHaveCount(0);
+  await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
   expect(signs).toHaveLength(1);
 }
 
@@ -192,7 +193,16 @@ test.describe("Material that's read after it's added", () => {
 
     await page.goto(`/start?draft=${draft.id}`);
     await editGoal(page);
-    await page.getByRole("textbox", { name: "I want to" }).fill("");
+    const field = page.getByRole("textbox", { name: "I want to" });
+
+    await expect(field).toHaveValue(draft.prompt);
+
+    await page.reload();
+
+    await expect(page.getByRole("button", { name: `Remove ${PHOTO}` })).toBeVisible();
+    await expect(field).toHaveValue(draft.prompt);
+
+    await field.fill("");
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("radio", { name: /^Ask questions/u }).click();
 
@@ -524,6 +534,16 @@ test.describe("Today's upload request with material that's read after it's added
 
       await openUploads(page);
       await refuseFile(page, "rolling30Days");
+
+      const field = page.getByRole("textbox", { name: "Your material" });
+
+      await expect(field).toHaveAttribute("placeholder", "Your text");
+
+      await field.fill("");
+      await pasteInto(field, LONG_NOTES);
+
+      await expect(page.getByRole("button", { exact: true, name: "Send" })).toBeEnabled();
+      await expect(page.getByText("You've used your uploads")).toBeVisible();
     });
   });
 

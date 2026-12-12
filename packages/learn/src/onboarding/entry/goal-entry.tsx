@@ -81,6 +81,7 @@ export function GoalEntry({
 
       <div className="flex flex-col gap-3">
         <GoalBox
+          classNames={{ label: hasMaterial ? "sr-only" : undefined }}
           defaultValue={defaultGoal}
           goal={goal}
           id={formId}

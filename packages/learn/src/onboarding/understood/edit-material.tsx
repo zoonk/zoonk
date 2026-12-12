@@ -3,7 +3,6 @@
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
-  DrawerContent,
   DrawerHeader,
   DrawerPopup,
   DrawerTitle,
@@ -57,20 +56,18 @@ export function EditMaterial({
         <DrawerHeader closeLabel={t("Close")}>
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
-        <DrawerContent className="flex flex-col gap-4">
-          <RequestMaterialBox
-            action={t("Save")}
-            attach={attach}
-            busy={disabled}
-            language={language}
-            retained={kept}
-            onReady={(items) => {
-              if (open.current) {
-                onSave(items);
-              }
-            }}
-          />
-        </DrawerContent>
+        <RequestMaterialBox
+          action={t("Save")}
+          attach={attach}
+          busy={disabled}
+          language={language}
+          retained={kept}
+          onReady={(items) => {
+            if (open.current) {
+              onSave(items);
+            }
+          }}
+        />
       </DrawerPopup>
     </Drawer>
   );

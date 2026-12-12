@@ -162,7 +162,11 @@ function GoalStartFlow({
     getInitialState({ defaultGoal, initialDraft, takesHandedOffGoal }),
   );
 
-  const material = useStartMaterial(state.kind === "entry" ? unsent : undefined);
+  const material = useStartMaterial({
+    restore: state.kind === "entry",
+    unsent: state.kind === "sending" ? undefined : unsent,
+  });
+
   useFocusTitleOnNewScreen(getScreenKey(state));
 
   const showDraft = useStartDraft({ creation, initialDraft, navigation, setState, state });
@@ -236,11 +240,8 @@ function GoalStartFlow({
 
   const examples = useExamplesThroughBox(goalSend.submit);
 
-  const rail = showsRail({ atGoalLimit, state }) ? (
-    <StartRail
-      examples={state.kind === "entry" && material.attached.length === 0 ? examples : undefined}
-      hasAccount={canAttach}
-    />
+  const rail = showsRail({ atGoalLimit, hasMaterial: material.attached.length > 0, state }) ? (
+    <StartRail examples={state.kind === "entry" ? examples : undefined} hasAccount={canAttach} />
   ) : null;
 
   return (

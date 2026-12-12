@@ -200,7 +200,6 @@ export function UploadRequestCard({
   return (
     <>
       <SuggestionHeader>{copy.title}</SuggestionHeader>
-      <SuggestionDescription>{copy.body}</SuggestionDescription>
 
       {hint && (
         <SuggestionDescription className="text-destructive-text" role="alert">
@@ -220,6 +219,7 @@ export function UploadRequestCard({
             action={copy.action}
             attach={actions.attach}
             busy={isPending}
+            instructions={<SuggestionDescription>{copy.body}</SuggestionDescription>}
             key={attempt}
             language={language}
             onReady={([source]) => attached(source)}

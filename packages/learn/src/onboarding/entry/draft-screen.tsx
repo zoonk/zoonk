@@ -117,9 +117,7 @@ function ReadDraft({
           isCreating={creation.isCreating}
           material={draft}
           materialEditor={
-            hasAccount &&
-            (draft.materialMissing ||
-              draft.sources.some((source) => source.readStatus === "unreadable")) && (
+            hasAccount && (
               <EditMaterial
                 attach={actions.attach}
                 disabled={creation.isCreating}

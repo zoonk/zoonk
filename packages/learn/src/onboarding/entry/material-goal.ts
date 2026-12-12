@@ -32,12 +32,18 @@ export type StartAttachment = AttachedSource & {
 };
 
 /** What the learner attached on Start; editing a draft brings back its own, with what this visit knew. */
-export function useStartMaterial(unsent?: MaterialStorage) {
+export function useStartMaterial({
+  restore: restoreEntry,
+  unsent,
+}: {
+  restore: boolean;
+  unsent?: MaterialStorage;
+}) {
   const question = useRef<HTMLTextAreaElement>(null);
   const [attached, setAttached] = useState<StartAttachment[]>(() => unsent?.sources ?? []);
   const t = useExtracted();
   // oxlint-disable-next-line react/hook-use-state -- The revision belongs to this visit, even as the entry screen unmounts.
-  const [storage] = useState(() => unsent && keepStartMaterial(unsent));
+  const [storage] = useState(() => unsent && keepStartMaterial(unsent, restoreEntry));
 
   const clear = () => {
     void storage?.save([], "").then((saved) => {

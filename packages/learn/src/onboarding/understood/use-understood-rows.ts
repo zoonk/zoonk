@@ -63,6 +63,7 @@ export type UnderstoodRow = {
   id: string;
   label: string;
   note?: string;
+  warning?: boolean;
   source?: { title: string | null; url: string } | null;
   suggestedDate?: string;
   value: string;

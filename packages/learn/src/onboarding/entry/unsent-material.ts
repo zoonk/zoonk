@@ -30,13 +30,14 @@ function isSavedItem(value: unknown): value is StartAttachment {
 }
 
 /** Words and unsubmitted pastes stay in this tab. Only registered uploads follow the account. */
-export function keepStartMaterial(storage: MaterialStorage) {
+export function keepStartMaterial(storage: MaterialStorage, restoreEntry = true) {
   const key = `zoonk:unsent-material:${storage.owner}`;
   let revision = storage.revision;
   let saved = registered(storage.sources).join(",");
   let latest = saved;
   let writing = Promise.resolve(true);
-  let opened = false;
+  // Back from a reloaded card starts with that draft's material, even in a tab with another paste.
+  let opened = !restoreEntry;
   let snapshot: { items: StartAttachment[]; words: string } | null = null;
 
   function open() {
@@ -60,7 +61,7 @@ export function keepStartMaterial(storage: MaterialStorage) {
     // A save can reach the server just as this tab closes, before its response arrives.
     const same = registered(local.items).join(",") === saved;
 
-    if (local.revision !== revision && !(same && saved)) {
+    if (local.revision !== revision && !same) {
       return null;
     }
 

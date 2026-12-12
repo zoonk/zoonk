@@ -81,20 +81,24 @@ export function getBack({
   return state.kind === "draft" ? () => editDraft(state.draft) : undefined;
 }
 
-/** "How it works" describes a plan's path, which an explanation offer doesn't have. */
+/** Attached material can lead straight to questions instead of a plan. */
 export function showsRail({
   atGoalLimit,
+  hasMaterial,
   state,
 }: {
   atGoalLimit: boolean;
+  hasMaterial: boolean;
   state: StartState;
 }): boolean {
+  if (atGoalLimit || (hasMaterial && state.kind !== "draft")) {
+    return false;
+  }
+
   const offersExplanation =
     state.kind === "draft" &&
     state.draft.status === "understood" &&
     state.draft.understanding?.status === "explain";
 
-  return (
-    !atGoalLimit && !offersExplanation && state.kind !== "questions" && state.kind !== "choose"
-  );
+  return !offersExplanation && state.kind !== "questions" && state.kind !== "choose";
 }
