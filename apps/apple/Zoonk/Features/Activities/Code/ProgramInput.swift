@@ -168,7 +168,7 @@ struct ProgramInputLines: View {
     .padding(.horizontal, 6)
     .padding(.vertical, 2)
     .background(
-      mark == .readNow ? Color.vizHighlight.opacity(0.15) : .clear,
+      mark == .readNow ? Color.vizHighlightSoft : .clear,
       in: .rect(cornerRadius: Radius.sm)
     )
     .accessibilityElement(children: .combine)

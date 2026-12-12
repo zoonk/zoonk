@@ -262,7 +262,7 @@ private struct CodeTracerCanvas: View {
       .padding(.horizontal, 8)
       .padding(.vertical, 6)
       .background(
-        changed ? Color.vizHighlight.opacity(0.15) : .clear,
+        changed ? Color.vizHighlightSoft : .clear,
         in: .rect(cornerRadius: Radius.xl)
       )
       .accessibilityElement(children: .combine)

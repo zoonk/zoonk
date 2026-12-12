@@ -380,15 +380,15 @@ extension BaseMapGeometry.Tone {
   /// Main's `viz-accent`, the pins' color.
   static var pin: Color { .vizAccent }
   /// Main's `viz-secondary-soft`, the sea around a map.
-  static var water: Color { .purple.opacity(0.14) }
+  static var water: Color { .vizSecondarySoft }
 
   var fill: Color {
     switch self {
     case .context: Color.muted
     case .focus: Color(.systemBackground)
-    case .groupA: .vizAccent.opacity(0.22)
-    case .groupB: .vizHighlight.opacity(0.22)
-    case .groupC: .vizSecondary.opacity(0.14)
+    case .groupA: .vizAccentSoft
+    case .groupB: .vizHighlightSoft
+    case .groupC: .vizSecondarySoft
     }
   }
 }
