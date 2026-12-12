@@ -141,6 +141,12 @@ class SubscriptionStore(
             session?.let { api.allowance(it) }
         }
 
+    /** What Play can change about this account's Plus here; re-read whenever the plan changes. */
+    val plusChange: Resource<PlusChange> =
+        cache.resource(Audience.SignedIn, setOf(DataDomain.UserSubscription)) { session ->
+            session?.let { billing.plusChange(it.accountId) }
+        }
+
     private val mutablePurchase = MutableStateFlow<PurchaseState>(PurchaseState.Idle)
     val purchase: StateFlow<PurchaseState> = mutablePurchase.asStateFlow()
 
@@ -244,6 +250,20 @@ class SubscriptionStore(
     fun forgetCheckout() {
         checkoutOnVisit = false
         mutablePurchase.update { if (it in CHECKOUT_OUTCOMES) PurchaseState.Idle else it }
+    }
+
+    /**
+     * Opens Play's own dialog for [change]. Once Play makes it, the server reads the purchase from Google, as Google's
+     * notification also has it do, so the plan on screen says what Google says rather than what the app claims.
+     */
+    suspend fun change(
+        activity: Activity,
+        change: PlusChange,
+    ): PlusChangeOutcome {
+        val session = fullAccount() ?: return PlusChangeOutcome.Dismissed
+        val outcome = billing.change(activity, change)
+        if (outcome == PlusChangeOutcome.Done) link(session, change.purchaseToken)
+        return outcome
     }
 
     /** Shown only when nothing changed the plan meanwhile, such as a purchase linked while it was read. */

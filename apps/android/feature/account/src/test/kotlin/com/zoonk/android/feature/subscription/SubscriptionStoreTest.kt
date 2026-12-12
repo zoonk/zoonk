@@ -93,6 +93,15 @@ internal class FakePlayBilling : PlayBilling {
     }
 
     override suspend fun unacknowledgedPurchases(): List<String> = unlinked
+
+    var changeOutcome = PlusChangeOutcome.Done
+
+    override suspend fun plusChange(accountId: String): PlusChange? = null
+
+    override suspend fun change(
+        activity: Activity,
+        change: PlusChange,
+    ) = changeOutcome
 }
 
 internal class FakeSubscriptionApi : SubscriptionApi {
@@ -178,6 +187,22 @@ class SubscriptionStoreTest {
                     ?.account
                     ?.subscription,
             )
+        }
+
+    @Test
+    fun aChangePlayMadeIsReadFromGoogleByTheServerAndAClosedDialogChangesNothing() =
+        runTest {
+            val (sessions, store) = store(ana)
+            val cancel = PlusChange("purchase-1", PlusChangeKind.Cancel)
+
+            billing.changeOutcome = PlusChangeOutcome.Dismissed
+            assertEquals(PlusChangeOutcome.Dismissed, store.change(activity, cancel))
+            assertEquals(emptyList<Pair<String, String>>(), api.linked)
+
+            billing.changeOutcome = PlusChangeOutcome.Done
+            assertEquals(PlusChangeOutcome.Done, store.change(activity, cancel))
+            assertEquals(listOf("token-a" to "purchase-1"), api.linked)
+            assertNotNull((sessions.state.value as SessionState.SignedIn).account.account.subscription)
         }
 
     @Test

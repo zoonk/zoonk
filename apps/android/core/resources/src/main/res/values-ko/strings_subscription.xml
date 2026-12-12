@@ -29,6 +29,7 @@
   "subscription_benefits_summary": "88a3ac4d625d9adb923814d7d10dbd82907ed3b781e0c104251a2083c10ec8c2",
   "subscription_billing_period": "365fd7c100e29f048c7c563f061244836e521406299509c6160a854fc51a365c",
   "subscription_cancel_anytime": "1af8422110d3ce66585540f0e7eb20797e05f1d98e9c46de0cf11908f8dd0f65",
+  "subscription_cancel_plus": "37388e19426a45fcd72b839019ddf036cb135a503d2e21e6ec9ef883bbd07dd0",
   "subscription_contact_support": "377eed1872744835e794f472abf805372f0cd1a1feff5ff6a8043c6e763ec5e9",
   "subscription_current_plan": "64b88f84a0cd48e7d3e45c3c65c27745bd81dbf3187a35add8028112e81fc79c",
   "subscription_date_renews": "fb8c5d39af81ea18d87f11682c424a465c13ec963498a2e169d1e84508d71701",
@@ -48,6 +49,7 @@
   "subscription_free_plan": "e611b13f24e12f2ad39e02b05cf6746ae7183cac7e498f6684e025ab395163f9",
   "subscription_free_summary": "a8c75db90f70b7c2e2e9a0afec2c4c713d608e40b85768fa6b5c3b7570240efe",
   "subscription_hide_answer": "6d6c995779f11d6919a9b7b495e4cc7a03e3187d2d71c81c797e6bcf6921a13a",
+  "subscription_keep_plus": "3f6f1f8498d7cb9f279da950f27978a4dd07d0821442f5081766a55cbb952126",
   "subscription_manage_apple": "763f9c6a2ab2ff16975fd387936bbca588ff6bef0616d90c57c1bc3b500728f7",
   "subscription_manage_google": "ae3d8ea5838e871ee1a2576a1c53ae6faa3acf43460ea10a90c61ea61502620d",
   "subscription_manage_website": "1103e0118bf8c5242fd58ef237fc03ae52e16b97354767e7bf7c1f120b6af7aa",
@@ -98,7 +100,10 @@
     <string name="subscription_period_ends_on">%1$s까지 요금이 결제되어 있어요.</string>
     <string name="subscription_manage_google">Google Play에서 관리하기</string>
     <string name="subscription_contact_support">도움 받기</string>
-    <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <!-- At the end of the "Through Google Play" row while Plus renews: opens Google Play's dialog that ends it at the period's end. Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <string name="subscription_cancel_plus">Plus 해지</string>
+    <!-- At the end of the "Through Google Play" row once Plus was canceled: opens Google Play's dialog that keeps it renewing. -->
+    <string name="subscription_keep_plus">Plus 계속 이용하기</string>
     <string name="subscription_renewal_failed">최근 갱신 결제에 실패했어요.</string>
     <string name="subscription_deletion_notice">계정을 삭제하면 Plus 이용이 바로 종료돼요.</string>
     <!-- In the dialog that deletes the account, for Plus bought in the App Store. -->
