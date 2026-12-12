@@ -218,13 +218,15 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   return (
     <>
       <PrefetchStudyFrame goalId={today.goal.id} lessonHref={lessonHref} />
-      <LazyTodayClient
-        banner={reminder}
-        data={result.data}
-        key={today.goal.id}
-        readAt={result.readAt}
-        unfinishedGoal={unfinished}
-      />
+      <Suspense fallback={<TodayShell />}>
+        <LazyTodayClient
+          banner={reminder}
+          data={result.data}
+          key={today.goal.id}
+          readAt={result.readAt}
+          unfinishedGoal={unfinished}
+        />
+      </Suspense>
       {lessonHref && <LessonPlayerPreload />}
     </>
   );
