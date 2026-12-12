@@ -342,27 +342,23 @@ export function scopeExamStructure({
     structure,
   });
 
-  const scoped =
-    (parts.length > 0 && scopeToParts({ kept, parts, structure })) ||
-    keepExamSubjects(structure, kept);
+  const scoped = parts.length > 0 && scopeToParts({ kept, parts, structure });
 
-  if (!structure.pastQuestions) {
+  if (scoped) {
     return scoped;
   }
 
-  return {
-    ...scoped,
-    pastQuestions: {
-      ...structure.pastQuestions,
-      subjects: structure.pastQuestions.subjects.filter(({ name }) => kept.has(name)),
-    },
-  };
-}
+  const { pastQuestions } = structure;
 
-function keepExamSubjects(structure: ExamStructure, kept: ReadonlySet<string>): ExamStructure {
   return {
     ...structure,
     mock: scopeMock({ kept, structure }),
+    ...(pastQuestions && {
+      pastQuestions: {
+        ...pastQuestions,
+        subjects: pastQuestions.subjects.filter(({ name }) => kept.has(name)),
+      },
+    }),
     subjects: structure.subjects.filter((subject) => kept.has(subject.name)),
   };
 }

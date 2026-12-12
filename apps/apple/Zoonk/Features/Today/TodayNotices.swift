@@ -40,6 +40,7 @@ struct TodayExamChoiceSection: View {
   /// Kept above the panes, so folding keeps the answer and the options ticked.
   @Binding var editor: PlanEditor?
   @Binding var draft: [String]
+  @State private var isOpen = false
 
   var body: some View {
     if let editor, case .applied(let change, let sentence) = editor.latest {
@@ -73,16 +74,24 @@ struct TodayExamChoiceSection: View {
           } summary: {
             title
           } action: {
-            SuggestionOpen(
+            SuggestionViewButton(
               label: Text("Choose", tableName: "Plan", comment: "Opens an exam choice's options")
             ) {
-              answers(choice, title: title)
-            } actions: {
-              save(choice)
+              isOpen = true
             }
           }
           .listRowSeparator(.hidden)
         }
+      }
+      .sheet(isPresented: $isOpen) {
+        SuggestionSheet {
+          SuggestionSheetBody {
+            answers(choice, title: title)
+          } actions: {
+            save(choice)
+          }
+        }
+        .zoonkSheet()
       }
     }
   }
@@ -133,6 +142,7 @@ struct TodayExamChoiceSection: View {
       if await editor.chooseExamOptions(subjects, in: group),
         case .applied(_, let sentence) = editor.latest
       {
+        isOpen = false
         announcePolitely(sentence)
       }
     }

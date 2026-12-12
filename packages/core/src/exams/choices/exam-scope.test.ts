@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
+import { getSubjectQuestions } from "../../library/exams/subject-questions";
 import { getSubjectShares } from "../mocks/mock-options";
 import {
   COMMON_TEST_STRUCTURE,
@@ -290,5 +291,26 @@ describe("a learner who prepares an exam's first phase", () => {
     expect(getSubjectShares(firstPhase).map((share) => share.questions)).toStrictEqual(
       Array.from({ length: 8 }, () => 30),
     );
+  });
+
+  it("uses past counts only for subjects exclusive to the selected phase", () => {
+    const scoped = scope(["Primeira Fase"], {
+      ...cacd,
+      pastQuestions: {
+        checkedAt: "2026-01-10T00:00:00.000Z",
+        edition: "2025",
+        source: null,
+        subjects: [
+          { name: "Geografia", questions: 50 },
+          { name: "História Mundial", questions: 24 },
+        ],
+      },
+    });
+
+    const counts = scoped.subjects
+      .filter(({ name }) => name === "Geografia" || name === "História Mundial")
+      .map((subject) => getSubjectQuestions({ structure: scoped, subject }));
+
+    expect(counts).toStrictEqual([null, 24]);
   });
 });
