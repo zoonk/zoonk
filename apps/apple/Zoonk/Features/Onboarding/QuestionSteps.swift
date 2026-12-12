@@ -2,9 +2,8 @@ import SwiftUI
 
 let onboardingAnswerLimit = 200
 
-/// A single choice moves on as soon as it's picked; boxes wait for Continue, and optional ones can be
-/// skipped.
 struct QuestionStep: View {
+  var sent: OnboardingAnswer?
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let subject: String
@@ -48,7 +47,8 @@ struct QuestionStep: View {
     case .buddy:
       BuddyQuestion(onAnswer: onAnswer)
     case .contentCountry:
-      CountryQuestion(view: view, subject: subject, onAnswer: onAnswer)
+      CountryQuestion(
+        view: view, subject: subject, onAnswer: onAnswer, picked: view.countryPick(sent: sent))
     case .addressForm, .work, .tools, .studies, .watch, .listen, .play, .read, .activities,
       .conditions, .learningSupport:
       EmptyView()
@@ -60,6 +60,17 @@ struct QuestionStep: View {
 
   private func detail(_ key: String) -> String? {
     (try? PracticeJSON.recode(view.goal.details, as: [String: OnboardingDetail].self))?[key]?.text
+  }
+}
+
+extension GoalOnboarding {
+  func countryPick(sent: OnboardingAnswer?) -> CountryChoice? {
+    guard case .PathOnboardingAnswerInputContentCountry(let pick) = sent else {
+      return contentCountry.picked.map { CountryChoice(code: $0.code, name: $0.name) }
+    }
+    guard let code = pick.country else { return nil }
+    let name = Locale(identifier: goal.language).localizedString(forRegionCode: code)
+    return CountryChoice(code: code, name: name ?? code)
   }
 }
 
@@ -212,8 +223,7 @@ struct StepHeader: View {
 }
 
 /// A step's Skip and Continue, for a screen's bottom bar: `.bottomBar { StepButtons(...) }`, or a
-/// `QuestionForm`'s `buttons`. Continue is the main action, so it is its label alone; Skip may carry
-/// one icon. Either one's request is `isSavingAnswer`; the one pressed spins.
+/// `QuestionForm`'s `buttons`. Plain Skip is text only. The pressed button spins while saving.
 struct StepButtons: View {
   var canContinue = true
   var canSkip = true
@@ -239,7 +249,7 @@ struct StepButtons: View {
           ?? Text(
             "Skip", tableName: "Onboarding", comment: "Skips an optional onboarding question")
       }
-      .buttonStyle(.outline)
+      .buttonStyle(skipLabel == nil ? .ghost : .outline)
       .disabled((!canSkip || isSaving) && !skips)
     }
 
@@ -306,7 +316,7 @@ private struct CountryQuestion: View {
   let subject: String
   let onAnswer: ([String: Any]) -> Void
 
-  @State private var picked: CountryChoice?
+  @State var picked: CountryChoice?
   @State private var isPickingAnother = false
   @State private var pickedInSheet = false
   /// A country picked in the sheet becomes the list's selected row; VoiceOver lands on it once the
@@ -378,7 +388,7 @@ private struct CountryQuestion: View {
       }
       .locksWhileSaving()
     } buttons: {
-      StepButtons(canContinue: picked != nil, skipIcon: .skip) {
+      StepButtons(canContinue: picked != nil) {
         if let picked {
           onAnswer(["country": picked.code, "question": "contentCountry"])
         }
@@ -413,7 +423,6 @@ private struct CountryQuestion: View {
   }
 }
 
-/// A pick moves on at once; Continue in the bar says a pick is what goes on, as main's step does.
 private struct PurposeQuestion: View {
   let subject: String
   let onAnswer: ([String: Any]) -> Void
@@ -663,8 +672,7 @@ private struct RoleQuestion: View {
         subject: subject,
         title: isCareerChange
           ? Text(
-            "Where are you headed?", tableName: "Onboarding",
-            comment: "Onboarding question for a career change")
+            "Change careers", tableName: "Onboarding", comment: "Purpose choice")
           : Text(
             "What do you do at work?", tableName: "Onboarding", comment: "Onboarding question"),
         description: nil)
@@ -705,9 +713,7 @@ private struct RoleQuestion: View {
       .locksWhileSaving()
 
     } buttons: {
-      StepButtons(
-        canContinue: !trimmed(isCareerChange ? second : role).isEmpty, skipIcon: .skip
-      ) {
+      StepButtons(canContinue: !trimmed(isCareerChange ? second : role).isEmpty) {
         var input: [String: Any] = ["question": "role", "role": value(role)]
         input[isCareerChange ? "targetPosition" : "tasks"] = value(second)
         onAnswer(input)
@@ -789,7 +795,7 @@ private struct TextQuestion: View {
       .locksWhileSaving()
 
     } buttons: {
-      StepButtons(canContinue: !trimmed(text).isEmpty, skipIcon: .skip) {
+      StepButtons(canContinue: !trimmed(text).isEmpty) {
         onAnswer(answer(trimmed(text)))
       } onSkip: {
         onAnswer(answer(nil))
@@ -1163,7 +1169,7 @@ private struct FollowUpsQuestion: View {
       .locksWhileSaving()
 
     } buttons: {
-      StepButtons(skipIcon: .skip) {
+      StepButtons {
         onAnswer(["answers": answers.map(value), "question": "followUps"])
       } onSkip: {
         onAnswer(["answers": questions.map { _ in NSNull() }, "question": "followUps"])
@@ -1411,7 +1417,7 @@ private struct SubjectsLevelQuestion: View {
       .locksWhileSaving()
 
     } buttons: {
-      StepButtons(skipIcon: .skip) {
+      StepButtons {
         onAnswer([
           "knownSubjects": subjects.map(\.name).filter(known.contains), "level": NSNull(),
           "question": "level",

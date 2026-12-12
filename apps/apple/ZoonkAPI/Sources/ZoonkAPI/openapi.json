@@ -58019,6 +58019,23 @@
                   "name"
                 ]
               },
+              "picked": {
+                "nullable": true,
+                "description": "The country explicitly chosen for this course or exam, null after Skip or without a selection",
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "name"
+                ]
+              },
               "suggested": {
                 "maxItems": 8,
                 "type": "array",
@@ -58050,6 +58067,7 @@
             },
             "required": [
               "defaultCountry",
+              "picked",
               "suggested"
             ]
           },

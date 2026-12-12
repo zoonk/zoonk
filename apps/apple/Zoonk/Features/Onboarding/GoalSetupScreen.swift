@@ -14,12 +14,17 @@ struct GoalSetupScreen: View {
 struct GoalSetupContent: View {
   /// Inside the start flow, starting over goes back to its box; opened on its own, the start flow opens.
   var onStartOver: (() -> Void)?
+  let backToCard: ((GoalOnboarding) -> (() -> Void)?)?
 
   @State private var goalID: String
 
   @Environment(OnboardingStore.self) private var onboarding
 
-  init(goalID: String, onStartOver: (() -> Void)? = nil) {
+  init(
+    goalID: String, backToCard: ((GoalOnboarding) -> (() -> Void)?)? = nil,
+    onStartOver: (() -> Void)? = nil
+  ) {
+    self.backToCard = backToCard
     self.onStartOver = onStartOver
     _goalID = State(initialValue: goalID)
   }
@@ -30,8 +35,10 @@ struct GoalSetupContent: View {
     Group {
       switch resource.state {
       case .loaded(let view):
-        GoalSteps(view: view, store: onboarding, onStartOver: onStartOver) { goalID = $0 }
-          .id(view.goal.id)
+        GoalSteps(
+          view: view, store: onboarding, onStartOver: onStartOver, onBackToCard: backToCard?(view)
+        ) { goalID = $0 }
+        .id(view.goal.id)
       case .failed:
         GoalLoadFailure {
           await resource.refresh()
@@ -158,6 +165,7 @@ private struct GoalSteps: View {
   /// The server's latest view: each answer's reply and every read of it.
   let view: GoalOnboarding
   let onStartOver: (() -> Void)?
+  let onBackToCard: (() -> Void)?
   /// "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal.
   let onGoalMoved: (String) -> Void
 
@@ -183,10 +191,12 @@ private struct GoalSteps: View {
     view: GoalOnboarding,
     store: OnboardingStore,
     onStartOver: (() -> Void)?,
+    onBackToCard: (() -> Void)?,
     onGoalMoved: @escaping (String) -> Void
   ) {
     self.view = view
     self.onStartOver = onStartOver
+    self.onBackToCard = onBackToCard
     self.onGoalMoved = onGoalMoved
     _flow = State(
       initialValue: GoalSetupFlow(
@@ -209,7 +219,7 @@ private struct GoalSteps: View {
   }
 
   private var canGoBack: Bool {
-    flow.answers.canGoBack(returns: returns)
+    flow.answers.canGoBack(returns: returns) || onBackToCard != nil
   }
 
   @ViewBuilder private var moreActions: some View {
@@ -278,7 +288,7 @@ private struct GoalSteps: View {
         GateWait(note: note)
       } else {
         StepScreen(
-          step: step, view: view, note: note,
+          step: step, view: view, note: note, sent: flow.answers.sentHere,
           isWaiting: flow.answers.isWaiting,
           profile: profile,
           onAnswer: { answer($0, for: shown) },
@@ -287,7 +297,7 @@ private struct GoalSteps: View {
         )
       }
     }
-    .disabled(flow.leavingFrom != nil)
+    .disabled(flow.leavingFrom != nil || startingOver.isRunning)
     .environment(\.onboardingAside, .planSoFar(planFacts))
     // VoiceOver and Switch Control press for the learner: their presses always count.
     .environment(
@@ -336,7 +346,7 @@ private struct GoalSteps: View {
               Image(systemName: "chevron.backward")
             }
           }
-          .disabled(flow.leavingFrom != nil || flow.answers.isWaiting)
+          .disabled(flow.leavingFrom != nil || flow.answers.isWaiting || startingOver.isRunning)
         }
       }
 
@@ -487,8 +497,12 @@ private struct GoalSteps: View {
 
   private func back() {
     startingOver.outcome = nil
-    cameBack = true
-    flow.back(returns: returns)
+    if !flow.answers.canGoBack(returns: returns), let onBackToCard {
+      flow.leave(from: .finishLater, onSaved: onBackToCard)
+    } else {
+      cameBack = true
+      flow.back(returns: returns)
+    }
   }
 
   private func startOver() async -> Bool? {
@@ -601,6 +615,7 @@ private struct StepScreen: View {
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let note: SetupNote?
+  let sent: OnboardingAnswer?
   /// An answer that decides what follows is saving: its button spins until it's saved.
   let isWaiting: Bool
   let profile: ProfileStepModel?
@@ -649,7 +664,7 @@ private struct StepScreen: View {
     case .plan:
       PlanStep(view: view)
     default:
-      QuestionStep(step: step, view: view, subject: subject, onAnswer: onAnswer)
+      QuestionStep(sent: sent, step: step, view: view, subject: subject, onAnswer: onAnswer)
         .onboardingColumn()
         .questionShown(step, of: view)
         .sendsAnswer(isSaving: isWaiting, note: note)

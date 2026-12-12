@@ -13,7 +13,7 @@ import { ChoiceList } from "../onboarding/choice-list";
 import { TextField } from "../onboarding/steps/text-field";
 import { type BodyProps, setText, useExclusiveLabels, usePicker } from "./profile-body-parts";
 import { ProfileChips, TypedChips } from "./profile-chips";
-import { type ChipQuestion, toggleProfileExclusive, toggleProfilePick } from "./profile-draft";
+import { type ChipQuestion } from "./profile-draft";
 import { addTypedTools, canAddTypedTools, typeInToolsField } from "./typed-tools";
 
 function useFavoritesField(question: ChipQuestion) {
@@ -158,13 +158,39 @@ export function ChipBody(props: BodyProps & { chip: ChipQuestion; label: string 
   );
 }
 
-export function WorkBody(
-  props: BodyProps & { declineAsSkip: boolean; jobPrefill: string | null; label: string },
-) {
-  const t = useExtracted();
-  const { draft, jobPrefill, question } = props;
+type SingleChoiceProps = BodyProps & { declineAsSkip: boolean; label: string };
+
+function SingleChoiceBody(props: SingleChoiceProps & { jobField?: React.ReactNode }) {
+  const { draft, question } = props;
   const exclusiveLabels = useExclusiveLabels();
+  const picker = usePicker(props);
   const status = draft.exclusive ?? draft.picks[0] ?? null;
+
+  return (
+    <ChoiceList
+      choices={[
+        ...question.options.map((option) => ({
+          after:
+            status === option.id && (option.id === "work" || option.id === "workAndStudy")
+              ? props.jobField
+              : undefined,
+          description: option.description ?? undefined,
+          label: option.label,
+          value: option.id,
+        })),
+        ...(props.declineAsSkip ? [] : [{ label: exclusiveLabels.ratherNot, value: "ratherNot" }]),
+      ]}
+      label={props.label}
+      onChange={(value) => (value === "ratherNot" ? picker.exclusive(value) : picker.toggle(value))}
+      readOnly={props.readOnly}
+      value={status}
+    />
+  );
+}
+
+export function WorkBody(props: SingleChoiceProps & { jobPrefill: string | null }) {
+  const t = useExtracted();
+  const { draft, jobPrefill } = props;
 
   const jobField = (
     <TextField
@@ -180,59 +206,11 @@ export function WorkBody(
     />
   );
 
-  return (
-    <ChoiceList
-      choices={[
-        ...question.options.map((option) => ({
-          after:
-            status === option.id && (option.id === "work" || option.id === "workAndStudy")
-              ? jobField
-              : undefined,
-          label: option.label,
-          value: option.id,
-        })),
-        ...(props.declineAsSkip ? [] : [{ label: exclusiveLabels.ratherNot, value: "ratherNot" }]),
-      ]}
-      label={props.label}
-      onChange={(value) =>
-        props.onChange(
-          value === "ratherNot"
-            ? toggleProfileExclusive({ draft, exclusive: value })
-            : toggleProfilePick({ draft, id: value, question: question.id }),
-        )
-      }
-      value={status}
-    />
-  );
+  return <SingleChoiceBody {...props} jobField={jobField} />;
 }
 
-export function AddressFormBody(props: BodyProps & { declineAsSkip: boolean; label: string }) {
-  const { draft, question } = props;
-  const exclusiveLabels = useExclusiveLabels();
-
-  return (
-    <ChoiceList
-      choices={[
-        ...question.options.map((option) => ({
-          description: option.description ?? undefined,
-          label: option.label,
-          value: option.id,
-        })),
-        ...(props.declineAsSkip
-          ? []
-          : [{ label: exclusiveLabels.ratherNot, value: "ratherNot" as const }]),
-      ]}
-      label={props.label}
-      onChange={(value) =>
-        props.onChange(
-          value === "ratherNot"
-            ? toggleProfileExclusive({ draft, exclusive: value })
-            : toggleProfilePick({ draft, id: value, question: question.id }),
-        )
-      }
-      value={draft.exclusive ?? draft.picks[0] ?? null}
-    />
-  );
+export function AddressFormBody(props: SingleChoiceProps) {
+  return <SingleChoiceBody {...props} />;
 }
 
 export function StudiesBody(props: BodyProps & { label: string }) {

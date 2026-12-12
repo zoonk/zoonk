@@ -4,7 +4,10 @@ import { ButtonSkeleton } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { ListRowContent, ListRowDescription, ListRowTitle } from "../_components/list-group";
+import { StepDots } from "../_components/step-dots";
 import { TASK_MAIN_ACTION_CLASS } from "../_components/task-layout";
+import { CHOICE_GROUP_CLASS } from "./choice-list";
 import { GoalEntrySubmit } from "./entry/goal-entry-submit";
 import { SendingGoal } from "./entry/understanding-wait";
 import { OnboardingHowItWorks } from "./how-it-works";
@@ -43,16 +46,15 @@ function RowsSkeleton({ rows, twoLines = false }: { rows: number; twoLines?: boo
 function RailSkeleton() {
   return (
     <div className="flex flex-col gap-2">
-      <Skeleton className="h-3 w-24" />
+      <Skeleton className="mt-4 h-3 w-24" />
       <RowsSkeleton rows={3} />
     </div>
   );
 }
 
-function HeadingSkeleton({ eyebrow = false }: { eyebrow?: boolean }) {
+function HeadingSkeleton() {
   return (
     <OnboardingHeading>
-      {eyebrow && <Skeleton className="h-5.5 w-32" data-slot="onboarding-subject" />}
       <Skeleton className="h-16.5 w-4/5 sm:h-8.25" />
       <Skeleton className="mt-1 h-5 w-3/5" />
     </OnboardingHeading>
@@ -139,18 +141,55 @@ function StepActionSkeleton() {
   );
 }
 
+function LevelSkeleton() {
+  const t = useExtracted();
+
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-6">
+      <OnboardingHeading>
+        <Skeleton className="h-5.5 w-40 rounded-sm" data-slot="onboarding-subject" />
+        <OnboardingTitle className="relative">
+          <span className="invisible">{t("How much do you already know?")}</span>
+          <Skeleton as="span" className="absolute inset-y-1 left-0 w-4/5" />
+        </OnboardingTitle>
+      </OnboardingHeading>
+      <div className={CHOICE_GROUP_CLASS}>
+        {ROW_WIDTHS.map((width) => (
+          <div className="flex items-center gap-3" key={width}>
+            <span className="hidden w-5 pointer-fine:block" />
+            <ListRowContent>
+              <ListRowTitle>
+                <Skeleton as="span" className={cn("my-1 h-3", width)} />
+              </ListRowTitle>
+              <ListRowDescription>
+                <Skeleton as="span" className="my-1 h-2 w-1/3" />
+              </ListRowDescription>
+            </ListRowContent>
+            <Skeleton className="size-4 rounded-full" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function StepsSkeleton() {
   return (
     <OnboardingRailProvider rail={<RailSkeleton />}>
       <OnboardingFrame
         bar={{
+          backDisabled: true,
           end: <StartOverMenuSkeleton />,
-          middle: <Skeleton className={cn("h-1", BAR_MIDDLE_CLASS)} />,
+          middle: (
+            <div aria-hidden="true" className={BAR_MIDDLE_CLASS}>
+              <StepDots className={BAR_MIDDLE_CLASS} current={-1} total={5} />
+            </div>
+          ),
+          onBack: () => null,
         }}
       >
         <OnboardingColumn aria-busy="true" bar={<StepActionSkeleton />}>
-          <HeadingSkeleton eyebrow />
-          <RowsSkeleton rows={4} twoLines />
+          <LevelSkeleton />
         </OnboardingColumn>
       </OnboardingFrame>
     </OnboardingRailProvider>

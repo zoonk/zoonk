@@ -111,9 +111,6 @@ struct ProfileQuestionSections: View {
   @ViewBuilder private var interests: some View {
     Section {
       chips
-    }
-
-    Section {
       LabeledField(
         label: ProfileCopy.favoritesLabel(view.id), prompt: ProfileCopy.favoritesPrompt(view.id),
         text: $draft.text, limit: ProfileDraft.favoritesLimit, multiline: false)
@@ -125,9 +122,6 @@ struct ProfileQuestionSections: View {
   @ViewBuilder private var tools: some View {
     Section {
       chips
-    }
-
-    Section {
       ToolField(
         label: ProfileCopy.favoritesLabel(view.id), prompt: ProfileCopy.favoritesPrompt(view.id),
         draft: $draft
@@ -179,27 +173,22 @@ struct ProfileQuestionSections: View {
   @ViewBuilder private var studies: some View {
     Section {
       chips
-    }
+      let picked = draft.picks.compactMap { id in view.options.first { $0.id == id } }
 
-    let picked = draft.picks.compactMap { id in view.options.first { $0.id == id } }
-
-    if !picked.isEmpty {
-      Section {
-        ForEach(picked, id: \.id) { option in
-          LabeledField(
-            label: option.id == ProfileDraft.otherOption
-              ? Text(
-                "Which field?", tableName: "AboutYou", comment: "Box naming another field studied")
-              : Text(
-                "\(option.label): course or subject (optional)", tableName: "AboutYou",
-                comment:
-                  "Box for the course or subject studied in a field, like journalism in Media"),
-            prompt: option.id == ProfileDraft.otherOption
-              ? nil
-              : Text(
-                "E.g., journalism", tableName: "AboutYou", comment: "Example subject studied"),
-            text: subject(option.id), limit: 80, multiline: false)
-        }
+      ForEach(picked, id: \.id) { option in
+        LabeledField(
+          label: option.id == ProfileDraft.otherOption
+            ? Text(
+              "Which field?", tableName: "AboutYou", comment: "Box naming another field studied")
+            : Text(
+              "\(option.label): course or subject (optional)", tableName: "AboutYou",
+              comment:
+                "Box for the course or subject studied in a field, like journalism in Media"),
+          prompt: option.id == ProfileDraft.otherOption
+            ? nil
+            : Text(
+              "E.g., journalism", tableName: "AboutYou", comment: "Example subject studied"),
+          text: subject(option.id), limit: 80, multiline: false)
       }
     }
   }
@@ -585,7 +574,7 @@ struct ProfileStep: View {
         canContinue: hasAnswer,
         skipLabel: question.id == .addressForm
           ? ProfileCopy.decline(question.id, .ratherNotSay) : nil,
-        skipIcon: .skip,
+        skipIcon: question.id == .addressForm ? .skip : nil,
         onContinue: continueWithAnswer
       ) {
         if question.id == .conditions {

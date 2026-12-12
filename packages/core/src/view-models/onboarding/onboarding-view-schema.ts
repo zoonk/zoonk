@@ -58,6 +58,12 @@ export const onboardingViewSchema = z
         .meta({
           description: "Null for an exam: only the learner's words or pick say whose exam it is",
         }),
+      picked: countryChoiceSchema
+        .nullable()
+        .meta({
+          description:
+            "The country explicitly chosen for this course or exam, null after Skip or without a selection",
+        }),
       suggested: suggestedCountriesSchema,
     }),
     dateProblem: dateProblemSchema,

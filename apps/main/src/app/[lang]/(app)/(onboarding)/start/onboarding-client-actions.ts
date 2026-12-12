@@ -16,11 +16,13 @@ import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import {
   type CreateGoalsOutcome,
   type OnboardingActions,
+  type OnboardingNavigation,
   type OnboardingRoutes,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
 import { readFirstLessonAction } from "./first-lesson-action";
 import { getFocusTestActions } from "./focus-test-client-actions";
 import { getLanguagePlanTestActions } from "./language-plan-test-client-actions";
@@ -29,6 +31,7 @@ import {
   finishPlacementAction,
   getPlanAction,
   joinWaitlistAction,
+  releaseSetupAction,
   startOverAction,
 } from "./onboarding-actions";
 import { getPlacementTestActions } from "./placement-test-client-actions";
@@ -102,9 +105,80 @@ export function useWebOnboardingRoutes(): OnboardingRoutes {
   return useMemo(() => ({ ...WEB_ONBOARDING_ROUTES, signUp }), [signUp]);
 }
 
-export function getPlanLinkOnboardingActions(planId: string): OnboardingActions {
+function getPlanLinkOnboardingActions(planId: string): OnboardingActions {
   return {
     ...WEB_ONBOARDING_ACTIONS,
     createGoals: (input) => createAsGuest(() => createGoalsFromPlanLinkAction(planId, input)),
   };
+}
+
+export function useStartActions({
+  confirmation,
+  planId,
+  visit,
+}: {
+  confirmation: NonNullable<Parameters<OnboardingNavigation["toSteps"]>[1]> | null;
+  planId: string | null;
+  visit: number;
+}) {
+  const query = useSearchParams();
+  const [confirmed, setConfirmed] = useState(confirmation);
+  const [opened, setOpened] = useState(visit);
+
+  if (opened !== visit) {
+    setOpened(visit);
+
+    if (query.get("review") !== confirmed?.goalIds.join(",")) {
+      setConfirmed(null);
+    }
+  }
+
+  const actions = planId ? getPlanLinkOnboardingActions(planId) : WEB_ONBOARDING_ACTIONS;
+  const goalId = confirmed?.goalIds[0];
+
+  if (!confirmed || !goalId) {
+    return { actions, confirmed, setConfirmed };
+  }
+
+  const release = async () => {
+    const result = await releaseSetupAction({
+      draftId: confirmed.draft.id,
+      goalIds: confirmed.goalIds,
+    });
+
+    if (result.status === "allowed") {
+      setConfirmed(null);
+    }
+
+    return result;
+  };
+
+  const reviewed: OnboardingActions = {
+    ...actions,
+    createGoals: () =>
+      Promise.resolve({
+        generationId: null,
+        goalId,
+        goalIds: confirmed.goalIds,
+        status: "created",
+      }),
+    understanding: {
+      ...actions.understanding,
+      revise: async (input) => {
+        const result = await release();
+
+        if (result.status === "limitReached") {
+          return result;
+        }
+
+        return result.status === "allowed" ? actions.understanding.revise(input) : null;
+      },
+      start: async (input) => {
+        const result = await release();
+        return result.status === "allowed" ? actions.understanding.start(input) : result;
+      },
+    },
+  };
+
+  return { actions: reviewed, confirmed, setConfirmed };
 }

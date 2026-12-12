@@ -225,14 +225,11 @@
   "onboarding_reveal_start_here": "20cba9a08a3fc5766740dc7acc8e8792ae16714d8e11dc901de88b8df3d36449",
   "onboarding_reveal_subjects": "6d1ca0cccbf565391897529fe0b009170b93781c3fb2a47d444bb5e92606971c",
   "onboarding_rewrite_hint": "192bfd658b3634e22e57281351b6570364a5b86770e1aa96617a95788ae321a8",
-  "onboarding_role_career_description": "688e96d0d063fdf3e46740c34d36cebfc8ff23c5bf26b6d1b5c14aacf1e1e42c",
-  "onboarding_role_career_title": "0cfbcb76b02fb4869e1ba7d6f579f36dacde32e3326289c0bd4fb9721fe38b52",
   "onboarding_role_now_placeholder": "3763786292dc1fd75d43163458014668dd878f67b6efed84b476b7a3d5d7e61c",
   "onboarding_role_placeholder": "6d21ca39184a25826ce383dd46918e29c2ed629af13b5ed48e06041410881038",
   "onboarding_role_tasks": "3311fc63c096d8e060910f63cf47257f672c646c50340dcbad52cad2c7efad51",
   "onboarding_role_tasks_placeholder": "e13615dcce78b579e65f01a41415946b39a4f8b908be3faa333cc3b85cbe363d",
   "onboarding_role_wanted_placeholder": "2405bf28fcaf151d352235c9c87481763bd13fe440a4ee3ab5e52609a8730c7a",
-  "onboarding_role_work_description": "9f534b23ca00cd867befe21ef0829679a4c25f151dfb27fc7bfca3327c0caaa3",
   "onboarding_role_work_title": "a6add58090435895fe9f143c582c4e30338493065c1cd3cd1cedad714702b738",
   "onboarding_row_course": "78d7359ff111ffaf05389fd3093fbd4d256f6a77ea464ce9dfe86b9dec14d96f",
   "onboarding_row_cutoff_score": "0058d0d7ffd1eb5d5b2a59b0a0d5b105e714d4f47b9b0825aa7fca16ef779462",
@@ -647,10 +644,7 @@
     <string name="onboarding_follow_ups_title">Bize biraz daha anlat</string>
     <string name="onboarding_follow_ups_description">Birkaç ayrıntı, planını sana daha uygun hâle getirir.</string>
     <string name="onboarding_your_answer">Cevabın</string>
-    <string name="onboarding_role_career_title">Ne iş yapmak istiyorsun?</string>
-    <string name="onboarding_role_career_description">Plan, o işte ilk günden bilmen gerekenleri kapsar.</string>
     <string name="onboarding_role_work_title">İşinde neler yapıyorsun?</string>
-    <string name="onboarding_role_work_description">İşinden örneklerle çalışacağız.</string>
     <string name="onboarding_role_wanted_placeholder">Örn. veri analisti, hemşire</string>
     <string name="onboarding_role_now_placeholder">Örn. öğretmen, öğrenci</string>
     <string name="onboarding_role_placeholder">Örn. hemşire, öğretmen</string>

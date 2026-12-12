@@ -73,6 +73,11 @@ async function createChoiceGoal(userId: string) {
   return goal;
 }
 
+const touch = (button: Element) =>
+  button.dispatchEvent(
+    new PointerEvent("click", { bubbles: true, cancelable: true, detail: 1, pointerType: "touch" }),
+  );
+
 test("a new exam goal asks which option the learner takes, saves it for the plan and goes on", async ({
   noProgressUser,
   userWithoutProgress: page,
@@ -83,8 +88,36 @@ test("a new exam goal asks which option the learner takes, saves it for the plan
 
   const options = page.getByRole("radiogroup", { name: "Foreign language" });
   const spanish = options.getByRole("radio", { name: /Spanish/u });
+  const release = Promise.withResolvers<null>();
+  const saving = Promise.withResolvers<null>();
+
+  await page.route(`**/v1/goals/${goal.id}/onboarding/answers`, async (route) => {
+    saving.resolve(null);
+    await release.promise;
+    await route.continue();
+  });
+
   await spanish.click();
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect(spanish).toBeChecked();
+  await expect(page.getByRole("button", { exact: true, name: "Continue" })).toBeEnabled();
+
+  await page.getByRole("button", { exact: true, name: "Continue" }).evaluate(touch);
+  await saving.promise;
+
+  await expect(page.getByRole("button", { exact: true, name: "Continue" })).toBeDisabled();
+
+  await page.keyboard.press("1");
+
+  await expect(page.locator('form[inert] [role="radio"][aria-checked="true"]')).toHaveCount(1);
+
+  await expect(page.getByRole("button", { exact: true, name: "Continue" })).toHaveAttribute(
+    "aria-busy",
+    "true",
+  );
+
+  release.resolve(null);
+  await page.getByRole("button", { exact: true, name: "Skip" }).evaluate(touch);
 
   await expect
     .poll(() => loadPicks(goal.id))

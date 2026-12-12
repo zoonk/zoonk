@@ -30,6 +30,60 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertEqual(OnboardingStore.uploadExtension("archive.사진"), "")
   }
 
+  func testBackOffersOnlyTheCardJustConfirmedForAnUnrevealedSetup() throws {
+    var setup = try view(status: "ready")
+    setup.goal.details = try PracticeJSON.recode(["onboardingId": Self.draftID])
+    setup.goalIds = [setup.goal.id]
+    let confirmation = DraftVisit.Confirmation(
+      draft: Self.draft(prompt: "Spanish", goalsLeft: 1),
+      goals: .init(first: setup.goal.id, ids: setup.goalIds))
+    XCTAssertTrue(confirmation.matches(setup))
+
+    setup.planRevealed = true
+    XCTAssertFalse(confirmation.matches(setup))
+    setup.planRevealed = false
+    setup.goalIds.append(Self.goalID)
+    XCTAssertFalse(confirmation.matches(setup), "A new goal in the group must not be cleared")
+    setup.goalIds.removeLast()
+    setup.goal.details = try PracticeJSON.recode(["onboardingId": Self.otherSourceID])
+    XCTAssertFalse(confirmation.matches(setup))
+  }
+
+  func testARefusedCorrectionKeepsTheGuestGoalAvailableToResume() async throws {
+    let visit = DraftVisit()
+    visit.confirmation = .init(
+      draft: Self.draft(prompt: "Spanish", goalsLeft: 1),
+      goals: .init(first: Self.goalID, ids: [Self.goalID]))
+    let cache = AppCache(session: SessionStore.preview())
+    let allowance: Resource<PlanAllowance> = cache.resource(audience: .everyone) { _ in
+      PlanAllowance(
+        tier: .guest, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
+        activeGoals: .init(limit: 1, used: 1), newGoalsTotal: .init(limit: 1, used: 1))
+    }
+    let released = try await visit.releaseForEdit(
+      using: makeStore(transport: OfflineTransport()), allowance: allowance)
+    XCTAssertFalse(released)
+    XCTAssertEqual(visit.confirmation?.goals.first, Self.goalID)
+    XCTAssertEqual(visit.editError?.needsAccount, true)
+  }
+
+  func testBackKeepsOnlyAnExplicitCountryAndPrefersTheAnswerStillSaving() throws {
+    var setup = try view(status: "ready")
+    for kind in [Components.Schemas.PathGoal.KindPayload.learn, .exam] {
+      setup.goal.kind = kind
+      setup.contentCountry.picked = nil
+      XCTAssertNil(setup.countryPick(sent: nil), "The language default is not a pick")
+      setup.contentCountry.picked = .init(code: "PT", name: "Portugal")
+      XCTAssertEqual(setup.countryPick(sent: nil)?.code, "PT")
+      let changed = OnboardingAnswer.PathOnboardingAnswerInputContentCountry(
+        .init(country: "BR", question: .contentCountry))
+      XCTAssertEqual(setup.countryPick(sent: changed)?.code, "BR")
+      let skipped = OnboardingAnswer.PathOnboardingAnswerInputContentCountry(
+        .init(question: .contentCountry))
+      XCTAssertNil(setup.countryPick(sent: skipped))
+    }
+  }
+
   func testAFreshReadyDeckOverridesTheFollowingRunsEarlierFailure() async throws {
     let store = makeStore(event: #"{"status":"completed","step":"warmUpFailed"}"#)
     let followed = await store.followDeck(generationID: "follower-run")
@@ -322,7 +376,7 @@ final class OnboardingStoreTests: XCTestCase {
       GoalOnboarding.self,
       from: Data(
         #"""
-        {"profile":{"memoryEnabled":true,"questions":[]},"bookedExam":false,"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":null,"followUps":[],"generationId":"follower-run","goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"libraryCourse":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":[],"timeChoices":[],"warmUp":{"id":"shared-deck","status":"\#(status)"}}
+        {"profile":{"memoryEnabled":true,"questions":[]},"bookedExam":false,"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":null,"followUps":[],"generationId":"follower-run","goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"libraryCourse":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":[],"timeChoices":[],"warmUp":{"id":"shared-deck","status":"\#(status)"}}
         """#.utf8))
   }
 }

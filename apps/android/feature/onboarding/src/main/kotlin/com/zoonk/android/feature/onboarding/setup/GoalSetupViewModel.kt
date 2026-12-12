@@ -185,7 +185,7 @@ internal class GoalSetupViewModel(
         input: PathOnboardingAnswerInput,
         profileAnswer: ProfileDraft? = null,
     ): Boolean {
-        if (leaving != null) return false
+        if (answerPending) return false
         val step = flow.current ?: return false
         val view = (store.onboardings[goalId].state.value as? LoadState.Loaded)?.value
         val next = flow.answering(input, step, waits = view?.decidesWhatFollows.orEmpty().contains(step))

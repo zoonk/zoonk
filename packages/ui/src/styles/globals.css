@@ -41,6 +41,19 @@
   width: calc(100% + var(--row-reach) + var(--spacing-bleed));
 }
 
+@utility aside-heading {
+  & > :first-child,
+  & > :first-child > :first-child,
+  & > :first-child > :first-child > :first-child {
+    &[data-slot="page-section-header"] {
+      margin-top: --spacing(2.5);
+    }
+    &[data-slot="page-section-title"]:not([data-slot="page-section-header"] > *) {
+      margin-top: --spacing(3);
+    }
+  }
+}
+
 /* Rows under a row: everything in it starts at the list's label edge (craft E1: a 16px mark and a 12px gap), and its `row-bleed` rows reach back to the column. */
 @utility nested-rows {
   --row-indent: --spacing(7);
@@ -743,8 +756,8 @@
   /* On a phone the bar rests on the tab bar, which the shell docks below the root's reach. */
   @media (width < 64rem) {
     :root:has([data-slot="bottom-bar"]):has([data-slot="learn-bottom-navigation"]):not(
-        :has([data-slot="bottom-bar"]:focus-within)
-      ) {
+        :has([data-onboarding-bar])
+      ):not(:has([data-slot="bottom-bar"]:focus-within)) {
       scroll-padding-bottom: calc(2.75rem + 3 * var(--spacing-frame) + var(--tab-bar-height));
     }
   }

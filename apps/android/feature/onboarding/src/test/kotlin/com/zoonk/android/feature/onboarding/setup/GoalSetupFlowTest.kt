@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -47,6 +48,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingContentCountryPicked
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +116,83 @@ class GoalSetupFlowTest {
         }
     }
 
+    private fun openSavedCountry(kind: String) {
+        val view =
+            setupView(
+                listOf("level", "plan"),
+                kind = kind,
+                details = """{"answered":["contentCountry"]}""",
+                decidesWhatFollows = if (kind == "exam") listOf("contentCountry") else emptyList(),
+            )
+        api.setup = { view.copy(contentCountry = view.contentCountry.copy(picked = PathOnboardingContentCountryPicked("BR", "Brazil"))) }
+        api.reply = { _, answer ->
+            val code = (answer as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue).value.country
+            view.copy(
+                contentCountry = view.contentCountry.copy(picked = code?.let { PathOnboardingContentCountryPicked(it, "United States") }),
+            )
+        }
+        show()
+        rule.runOnIdle {
+            navigator.open(AppRoute.StartGoal())
+            navigator.open(AppRoute.GoalSetup(GOAL_ID))
+        }
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("Brazil").assertIsSelected()
+    }
+
+    @Test
+    fun aStudyCountryFromTheFullListCanChangeAndComesBackWhileSaving() {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
+        openSavedCountry("learn")
+        rule.onNodeWithText("United States").performClick()
+        rule.onNodeWithText("United States").assertIsSelected()
+        rule.runOnIdle { assertEquals(0, api.answers.size) }
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("United States").assertIsSelected()
+        save.complete(Unit)
+        rule.waitForIdle()
+        val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue
+        assertEquals("US", sent.value.country)
+    }
+
+    @Test
+    fun skippingWhileAnotherCountryIsSavedClearsTheSelectionOnBack() {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
+        openSavedCountry("learn")
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("Brazil").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
+        save.complete(Unit)
+        rule.waitForIdle()
+        val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue
+        assertEquals(null, sent.value.country)
+    }
+
+    @Test
+    fun anExamCountryCanChangeAndHoldsBackUntilSavedThenReturnsToTheCard() {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
+        openSavedCountry("exam")
+        rule.onNodeWithText("United States").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText("United States").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_country_other)).assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsNotEnabled()
+
+        save.complete(Unit)
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("United States").assertIsSelected()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.StartGoal(), navigator.currentRoute) }
+        val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue
+        assertEquals("US", sent.value.country)
+    }
+
     @Test
     fun finishLaterWaitsForBothQueuedAnswers() {
         val first = CompletableDeferred<Unit>()
@@ -142,9 +221,10 @@ class GoalSetupFlowTest {
         var fails = true
         queueTwoAnswers(first, second) { if (fails) throw ApiException(ApiError.Network) }
 
-        repeat(3) { rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick() }
+        repeat(2) { rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick() }
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
         rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
-        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).assertIsNotEnabled()
 
         first.complete(Unit)
         second.complete(Unit)
@@ -158,7 +238,7 @@ class GoalSetupFlowTest {
             assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)
         }
 
-        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
         rule.runOnIdle { assertEquals(AppRoute.Today, navigator.currentRoute) }
     }
 

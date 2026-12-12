@@ -336,10 +336,7 @@
     <string name="onboarding_follow_ups_title">Tell us a bit more</string>
     <string name="onboarding_follow_ups_description">A couple of details make your plan fit better.</string>
     <string name="onboarding_your_answer">Your answer</string>
-    <string name="onboarding_role_career_title">Where are you headed?</string>
-    <string name="onboarding_role_career_description">The plan covers what that role needs on day one.</string>
     <string name="onboarding_role_work_title">What do you do at work?</string>
-    <string name="onboarding_role_work_description">We\'ll use cases from your work.</string>
     <string name="onboarding_role_wanted_placeholder">E.g., data analyst, nurse</string>
     <string name="onboarding_role_now_placeholder">E.g., teacher, student</string>
     <string name="onboarding_role_placeholder">E.g., nurse, teacher</string>

@@ -19,6 +19,7 @@ import com.zoonk.android.data.GenerationFollower
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.AttachedSource
@@ -30,10 +31,13 @@ import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.goalLimitReason
+import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.startError
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.MaterialQuestionAnswer
+import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
@@ -71,6 +75,13 @@ sealed interface StartScreen {
     ) : StartScreen
 }
 
+@Serializable
+data class ConfirmedCard(
+    val draftId: String,
+    val goalId: String,
+    val activeGoalsLeft: Long?,
+)
+
 /** What survives process death: the screen, the words and the box's material, not what was on its way. */
 @Serializable
 data class StartFlowState(
@@ -104,6 +115,7 @@ class StartGoalViewModel(
     private val planId: String?,
     private val analytics: EventTracker = EventTracker {},
     attach: Boolean = false,
+    private val allowance: Resource<AllowanceResponse>? = null,
 ) : ViewModel() {
     /** This visit to the start screen: the goal it made opens, or its failure shows, only on it. */
     val visit = Visit(::stopWaiting)
@@ -126,6 +138,18 @@ class StartGoalViewModel(
         },
     )
         private set
+
+    private val replacementFailure = visit.outcome<GoalError.Limit>()
+    val replacementError get() = replacementFailure.value
+
+    private var savedCard by handle.saved<ConfirmedCard?> { null }
+    var confirmed by mutableStateOf(savedCard)
+        private set
+
+    private fun rememberCard(card: ConfirmedCard?) {
+        confirmed = card
+        savedCard = card
+    }
 
     var entryError by mutableStateOf<GoalError?>(null)
         private set
@@ -451,7 +475,17 @@ class StartGoalViewModel(
         intent: MaterialIntent? = null,
     ) {
         if (isSending) return
+        val card = (flow.screen as? StartScreen.Draft)?.takeIf { confirmed != null }
         val sourceIds = composer.sourceIds.map(UUID::fromString).ifEmpty { null }
+        val original =
+            confirmed?.takeIf { flow.screen == StartScreen.Entry }?.let {
+                store.drafts[it.draftId]
+                    .state.value.value
+            }
+        if (original != null && goal == original.prompt && original.sources.map { it.id } == sourceIds.orEmpty() && intent == null) {
+            showDraft(original)
+            return
+        }
         val materialIntent =
             when (intent.takeIf { sourceIds != null }) {
                 MaterialIntent.Exam -> GoalUnderstandingInput.MaterialIntent.EXAM
@@ -464,7 +498,17 @@ class StartGoalViewModel(
         entryError = null
         update { it.copy(screen = StartScreen.Sending(goal), waitStartedAt = attempt.submittedAt, attemptId = attempt.attemptId) }
         viewModelScope.launch {
-            val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent)
+            val outcome =
+                if (replaceConfirmed()) {
+                    store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent)
+                } else {
+                    if (card != null && replacementError != null) {
+                        isSending = false
+                        update { it.copy(screen = card) }
+                        return@launch
+                    }
+                    WriteOutcome.Failed
+                }
             isSending = false
             when (outcome) {
                 is WriteOutcome.Done -> {
@@ -501,10 +545,12 @@ class StartGoalViewModel(
     ) {
         val previous = sessionKey
         val upgradesGuest = previous != null && !sessionHasAccount && key != null && hasAccount
+        if (previous != null && previous != key && !upgradesGuest) rememberCard(null)
         sessionKey = key
         sessionHasAccount = hasAccount
         if (previous == null || previous == key) return
         if (upgradesGuest) {
+            replacementFailure.clear()
             entryError = null
             creationFailure.clear()
             draftLimit = null
@@ -518,6 +564,7 @@ class StartGoalViewModel(
     }
 
     fun edit(field: String?) {
+        replacementFailure.clear()
         editing = field
         editFailure.clear()
     }
@@ -574,12 +621,12 @@ class StartGoalViewModel(
         edit: PathOnboardingDraftEdit,
     ) {
         val id = draftId ?: return
-        if (savingEdit != null) return
+        if (savingEdit != null || isCreating) return
         savingEdit = field
         editFailure.clear()
         val started = visit.number
         viewModelScope.launch {
-            when (store.revise(id, edit)) {
+            when (if (replaceConfirmed()) store.revise(id, edit) else WriteOutcome.Failed) {
                 is WriteOutcome.Done -> {
                     if (editing == field) editing = null
                 }
@@ -587,7 +634,7 @@ class StartGoalViewModel(
                 WriteOutcome.Obsolete -> {}
 
                 else -> {
-                    editFailure.send(started, field)
+                    if (replacementError != null) editing = null else editFailure.send(started, field)
                 }
             }
             savingEdit = null
@@ -606,7 +653,40 @@ class StartGoalViewModel(
     /** A draft's material back in the box. What it was for isn't: words say it again, or the learner picks it again. */
     private fun restoreDraftMaterial(draft: PathOnboardingDraft) = composer.restore(draft.sources)
 
-    fun confirm(input: PathGoalCreateInput) = create(input, GoalOpens.Setup)
+    private suspend fun replaceConfirmed(): Boolean {
+        val card = confirmed ?: return true
+        val limits = allowance ?: return false
+        val started = visit.number
+        replacementFailure.clear()
+        limits.refresh()
+        val current = limits.state.value.value ?: return false
+        if (limits.freshState.value !is LoadState.Loaded || confirmed != card || visit.number != started) return false
+        current.goalStartLimit(replacing = true)?.let {
+            replacementFailure.send(started, GoalError.Limit(it))
+            return false
+        }
+        val setup = store.onboardings[card.goalId]
+        setup.refresh()
+        val view = setup.state.value.value ?: return false
+        if (setup.freshState.value !is LoadState.Loaded || confirmed != card || visit.number != started || view.planRevealed ||
+            view.goal.status != PathGoal.Status.ACTIVE || view.goal.id !in view.goalIds ||
+            view.goal.id.toString() != card.goalId || view.goal.details.text("onboardingId") != card.draftId
+        ) {
+            return false
+        }
+        if (store.startOver(view.goalIds.map { it.toString() }) !is WriteOutcome.Done) return false
+        rememberCard(null)
+        return true
+    }
+
+    fun confirm(input: PathGoalCreateInput) {
+        val card = confirmed
+        if (card == null) {
+            create(input, GoalOpens.Setup)
+        } else {
+            created.send(visit.number, CreatedGoal(card.goalId, GoalOpens.Setup))
+        }
+    }
 
     fun joinWaitlist(
         instrument: String,
@@ -684,9 +764,19 @@ class StartGoalViewModel(
         creationFailure.clear()
         if (waitlist != WaitlistOutcome.Joined) waitlist = null
         val asked = visit.number
+        val card =
+            draftId
+                ?.takeIf { planId == null && opens == GoalOpens.Setup }
+                ?.let {
+                    store.drafts[it]
+                        .state.value.value
+                }?.takeIf { it.understanding is PathGoalUnderstanding.PathGoalUnderstandingGoalsValue }
         viewModelScope.launch {
             when (val outcome = store.createGoals(input, planId, draftId)) {
                 is WriteOutcome.Done -> {
+                    if (card != null && asked == visit.number && card.id.toString() == draftId) {
+                        rememberCard(ConfirmedCard(card.id.toString(), outcome.value, card.activeGoalsLeft))
+                    }
                     created.send(asked, CreatedGoal(outcome.value, opens))
                 }
 

@@ -91,6 +91,8 @@ export type TestQuestionTop = {
 export type OnboardingBar = {
   /** While a request that moves the learner on is out, Back waits with it. */
   backDisabled?: boolean;
+  backLabel?: string;
+  onActionCapture?: (event: React.MouseEvent) => void;
   end?: ReactNode;
   leave?: { busy: boolean; disabled: boolean; onPress: () => void };
   middle?: ReactNode;

@@ -21,6 +21,7 @@ import {
   placementCompletionInputSchema,
 } from "@zoonk/core/learner/placement/placement-contract";
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
+import { releaseConfirmedSetup } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
 import {
   type CreateGoalsOutcome,
   type PlacementOutcome,
@@ -29,6 +30,7 @@ import {
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { type PlacementFinishOutcome } from "@zoonk/learn/placement-test/placement-test-actions";
 import { isUuid } from "@zoonk/utils/uuid";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toPlacementOutcome } from "./placement-outcome";
 
@@ -68,7 +70,12 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
 
   const generation = created.generations.find((start) => start.goalId === main.id);
 
-  return { generationId: generation?.generationId ?? null, goalId: main.id, status: "created" };
+  return {
+    generationId: generation?.generationId ?? null,
+    goalId: main.id,
+    goalIds: created.goals.map(({ id }) => id),
+    status: "created",
+  };
 }
 
 export async function getPlacementAction({
@@ -213,6 +220,29 @@ export async function joinWaitlistAction(input: unknown): Promise<WaitlistOutcom
   }
 
   return "failed";
+}
+
+export async function releaseSetupAction(input: unknown) {
+  const parsed = z
+    .object({ draftId: uuidSchema(), goalIds: z.array(uuidSchema()).min(1) })
+    .parse(input);
+
+  const result = await releaseConfirmedSetup(parsed);
+
+  if (result.status === "limitReached") {
+    const { availableAt, period, tier } = result.limit;
+
+    return {
+      availableAt: availableAt?.toISOString() ?? null,
+      period,
+      status: result.status,
+      tier,
+    } as const;
+  }
+
+  return result.status === "conflict" || result.status === "unauthorized"
+    ? ({ status: "failed" } as const)
+    : result;
 }
 
 export async function startOverAction(goalIds: unknown): Promise<void> {

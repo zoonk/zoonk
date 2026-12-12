@@ -195,12 +195,17 @@ final class OnboardingStore {
     return nil
   }
 
+  struct CreatedGoals: Sendable {
+    let first: String
+    let ids: [String]
+  }
+
   /// In the draft's `timeZone`, which counted the learner's today for the card's dates.
   func createGoals(
     _ goals: [Components.Schemas.PathGoalDraftOutput],
     from draftID: String,
     timeZone: String
-  ) async throws -> String {
+  ) async throws -> CreatedGoals {
     try await create(
       from: draftID,
       .init(goals: try goals.map { try PracticeJSON.recode($0) }, timeZone: timeZone))
@@ -214,6 +219,7 @@ final class OnboardingStore {
     input.timeZone = TimeZone.current.identifier
     input.pauseGoalId = pausedGoalID
     return try await create(input, alsoInvalidating: pausedGoalID == nil ? [] : [.learnerModel])
+      .first
   }
 
   func createExplanation(draft: OnboardingDraft, question: String) async throws -> String {
@@ -229,7 +235,8 @@ final class OnboardingStore {
             "title": question,
           ])
         ],
-        timeZone: TimeZone.current.identifier))
+        timeZone: TimeZone.current.identifier)
+    ).first
   }
 
   func createMusicianship(draft: OnboardingDraft, instrument: String) async throws -> String {
@@ -254,7 +261,8 @@ final class OnboardingStore {
                 comment: "Title of the goal that teaches musicianship for an instrument")),
           ])
         ],
-        timeZone: TimeZone.current.identifier))
+        timeZone: TimeZone.current.identifier)
+    ).first
   }
 
   func joinInstrumentWaitlist(instrument: String) async throws -> WaitlistOutcome {
@@ -582,7 +590,7 @@ final class OnboardingStore {
   /// have made it, so the draft is stale until read again, and its card offers no create until then.
   private func create(
     from draftID: String, _ input: Components.Schemas.PathGoalCreateInput
-  ) async throws -> String {
+  ) async throws -> CreatedGoals {
     do {
       return try await create(input)
     } catch let refusal as OnboardingError where refusal.isAnswer {
@@ -595,7 +603,7 @@ final class OnboardingStore {
 
   private func create(
     _ input: Components.Schemas.PathGoalCreateInput, alsoInvalidating domains: Set<DataDomain> = []
-  ) async throws -> String {
+  ) async throws -> CreatedGoals {
     let response = try await cache.onboardingWrite(
       invalidating: domains.union([.goals, .learningProfile])
     ) {
@@ -607,7 +615,7 @@ final class OnboardingStore {
       throw OnboardingError.failed(.unavailable)
     }
 
-    return goalID
+    return CreatedGoals(first: goalID, ids: response.goals.map(\.id))
   }
 
   private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.PathGoalDraft {

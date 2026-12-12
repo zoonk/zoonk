@@ -82,11 +82,17 @@ test.describe("Sending a goal", () => {
 
     await page.getByRole("button", { name: /^Looks right/u }).click();
 
-    await expect(page.getByRole("button", { exact: true, name: "Back" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /^Back\b/u })).toBeDisabled();
 
     release.resolve(null);
 
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
+
+    const first = page.url();
+    await page.getByRole("button", { name: /^Back to Here/u }).click();
+    await page.getByRole("button", { name: /^Looks right/u }).click();
+
+    await expect(page).toHaveURL(first);
     await expect(prisma.goal.count({ where: { prompt: goal } })).resolves.toBe(1);
   });
 });

@@ -183,6 +183,7 @@ function RowEditBar({ isSaving, onCancel }: { isSaving: boolean; onCancel: () =>
 
 export function UnderstoodScreen({
   draft,
+  editError,
   error,
   goal,
   goalLimit = null,
@@ -195,6 +196,7 @@ export function UnderstoodScreen({
   signUpHref,
 }: {
   draft: UnderstandingDraft;
+  editError?: GoalError | null;
   error: GoalError | null;
   goal: string;
   goalLimit?: GoalLimit | null;
@@ -294,7 +296,7 @@ export function UnderstoodScreen({
         </div>
       )}
 
-      {!plusLimit && <GoalErrorMessage error={cardError} />}
+      {!plusLimit && <GoalErrorMessage error={editError ?? cardError} />}
     </OnboardingColumn>
   );
 }

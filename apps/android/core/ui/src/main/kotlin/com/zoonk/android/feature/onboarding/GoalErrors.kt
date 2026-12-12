@@ -174,7 +174,7 @@ fun WriteOutcome<*>.startError(): GoalError =
     }
 
 /** The first cap a new goal would hit, checked in core's order. */
-fun AllowanceResponse.goalStartLimit(): GoalLimitReason? {
+fun AllowanceResponse.goalStartLimit(replacing: Boolean = false): GoalLimitReason? {
     val goal = item(AllowanceItem.Kind.GOAL)
     val period =
         when {
@@ -186,7 +186,7 @@ fun AllowanceResponse.goalStartLimit(): GoalLimitReason? {
         }
     val limit =
         when {
-            activeGoals.limit?.let { activeGoals.used >= it } == true -> UsageLimit("total", "activeGoals", tier.value)
+            !replacing && activeGoals.limit?.let { activeGoals.used >= it } == true -> UsageLimit("total", "activeGoals", tier.value)
             period != null -> UsageLimit(period, "goal", tier.value, goal?.availableAt?.toString())
             else -> return null
         }

@@ -21,9 +21,9 @@ final class DraftCreation {
   /// The write is the learner's, not the visit's: it finishes whatever happens to the screen. What
   /// its answer leads to (`then`, or the error it shows) is the visit's, and ends when it leaves.
   @discardableResult
-  func create(
-    from card: Resource<OnboardingDraft>, _ write: @escaping @MainActor () async throws -> String,
-    then: @escaping @MainActor (String) -> Void
+  func create<Value: Sendable>(
+    from card: Resource<OnboardingDraft>, _ write: @escaping @MainActor () async throws -> Value,
+    then: @escaping @MainActor (Value) -> Void
   ) -> Task<Void, Never>? {
     guard !isCreating, Self.canCreate(from: card) else {
       return nil
@@ -37,9 +37,9 @@ final class DraftCreation {
       defer { isCreating = false }
 
       do {
-        let goalID = try await sent.value
+        let created = try await sent.value
         try Task.checkCancellation()
-        then(goalID)
+        then(created)
       } catch is CancellationError {
       } catch {
         if !Task.isCancelled {
@@ -63,8 +63,63 @@ final class DraftCreation {
   }
 }
 
+/// Only a card confirmed on this visit can be revisited from its questions. The snapshot keeps
+/// the room for goals the card had before confirming, even when that used the last place.
+@MainActor
+@Observable
+final class DraftVisit {
+  struct Confirmation {
+    let draft: OnboardingDraft
+    let goals: OnboardingStore.CreatedGoals
+
+    func matches(_ view: GoalOnboarding) -> Bool {
+      !view.planRevealed && view.goal.status == .active && view.onboardingID == draft.id
+        && goals.ids.contains(view.goal.id) && Set(view.goalIds) == Set(goals.ids)
+    }
+  }
+
+  var confirmation: Confirmation? {
+    didSet { editError = nil }
+  }
+  private(set) var isReleasing = false
+  private(set) var editError: GoalError?
+
+  func releaseForEdit(using onboarding: OnboardingStore, allowance: Resource<PlanAllowance>)
+    async throws -> Bool
+  {
+    guard let confirmation else { return true }
+    guard !isReleasing else { throw OnboardingError.failed(.unavailable) }
+    isReleasing = true
+    defer { isReleasing = false }
+
+    allowance.invalidate(rereadsWhileShown: false)
+    await allowance.load()
+    try Task.checkCancellation()
+    guard let plan = allowance.freshValue else { throw OnboardingError.failed(.unavailable) }
+    if let limit = plan.replacementLimit {
+      editError = GoalError.creating(OnboardingError.goalLimit(limit))
+      return false
+    }
+
+    // Another device may have moved on since Back. Check every goal before archiving any.
+    for id in confirmation.goals.ids {
+      let setup = onboarding.onboarding(goalID: id)
+      setup.invalidate(rereadsWhileShown: false)
+      await setup.load()
+      try Task.checkCancellation()
+      guard let view = setup.freshValue, confirmation.matches(view) else {
+        throw OnboardingError.failed(.unavailable)
+      }
+    }
+    try await onboarding.startOver(goalIDs: confirmation.goals.ids)
+    self.confirmation = nil
+    return true
+  }
+}
+
 struct ReadDraftView: View {
   let card: Resource<OnboardingDraft>
+  let visit: DraftVisit
   let draft: OnboardingDraft
   let creation: DraftCreation
   /// Sent in this flow just now: a question opens its explanation by itself.
@@ -79,7 +134,7 @@ struct ReadDraftView: View {
   /// The card's controls wait while its goal is made, and while a draft read again since may
   /// already have one.
   private var isWaiting: Bool {
-    creation.isCreating || !DraftCreation.canCreate(from: card)
+    creation.isCreating || (visit.confirmation == nil && !DraftCreation.canCreate(from: card))
   }
 
   var body: some View {
@@ -91,15 +146,22 @@ struct ReadDraftView: View {
     case .PathGoalUnderstandingUnknown: EmptyView()
     case .PathGoalUnderstandingGoals(let understood):
       UnderstoodCard(
-        draft: draft, understood: understood, isCreating: isWaiting, error: creation.error,
+        visit: visit, draft: draft, understood: understood, isCreating: isWaiting,
+        error: creation.error,
         onRewrite: onRewrite
       ) {
-        create {
+        if let confirmation = visit.confirmation {
+          onCreated(confirmation.goals.first)
+          return
+        }
+
+        creation.create(from: card) {
           try await onboarding.createGoals(
             understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft),
             from: draft.id, timeZone: draft.timeZone)
-        } then: {
-          onCreated($0)
+        } then: { goals in
+          visit.confirmation = DraftVisit.Confirmation(draft: draft, goals: goals)
+          onCreated(goals.first)
         }
       }
       .onChange(of: draft) {
@@ -158,6 +220,7 @@ struct ReadDraftView: View {
 }
 
 private struct UnderstoodCard: View {
+  let visit: DraftVisit
   let draft: OnboardingDraft
   let understood: Components.Schemas.PathGoalUnderstandingGoals
   let isCreating: Bool
@@ -167,6 +230,7 @@ private struct UnderstoodCard: View {
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SettingsStore.self) private var settings
   @State private var rewriting = false
   @State private var editing: FieldEdit?
   @State private var choosingVariety: VarietyChoice?
@@ -193,6 +257,10 @@ private struct UnderstoodCard: View {
         words: draft.prompt, rewriting: $rewriting, isDisabled: isCreating, onRewrite: onRewrite)
 
       StepHeader(title: Text("Here's what we understood", tableName: "Onboarding"))
+
+      if let editError = visit.editError {
+        GoalErrorSection(error: editError)
+      }
 
       ForEach(startable, id: \.self) { index in
         Section {
@@ -413,11 +481,22 @@ private struct UnderstoodCard: View {
       return false
     }
 
+    if visit.confirmation != nil, field.editor == .text, let value,
+      rows(goal: goal).first(where: { $0.field == field })?.editValue == value
+    {
+      editing = nil
+      return true
+    }
+
     if field == .targetRegion {
       countryAsked.insert(goal)
     }
 
     do {
+      guard try await visit.releaseForEdit(using: onboarding, allowance: settings.allowance) else {
+        editing = nil
+        return true
+      }
       try await onboarding.revise(draftID: draft.id, field: field, goal: goal, value: value)
       editing = nil
       return true
@@ -519,6 +598,7 @@ private struct RewritableWords: View {
   private func rewrite() {
     let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !isDisabled, !trimmed.isEmpty else { return }
+    rewriting = false
     onRewrite(trimmed)
   }
 

@@ -92,6 +92,95 @@ test.describe("Onboarding from a typed goal", () => {
       targetLanguage: "es",
       targetRegion: "ES",
     });
+
+    const first = page.url();
+    await page.goBack();
+    await page.getByRole("button", { name: "Edit Language" }).click();
+    await page.getByLabel("Country", { exact: true }).selectOption("AR");
+    await page.getByRole("button", { exact: true, name: "Save" }).click();
+
+    await expect(page.getByText("No more new goals today without an account.")).toBeVisible();
+    await expect(page.getByText("Spanish (Spain)", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(first);
+
+    await expect(prisma.goal.findFirstOrThrow({ where: { prompt: goal } })).resolves.toMatchObject({
+      status: "active",
+      targetRegion: "ES",
+    });
+  });
+
+  test("browser Back reopens the card and a pencil correction replaces the original setup", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = `learn Spanish in Argentina ${uniqueTag()}`;
+
+    await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId: noProgressUser.id });
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+
+    const original = page.url();
+    await page.goBack();
+    await page.getByRole("button", { name: "Edit Language" }).click();
+    await page.getByLabel("Country", { exact: true }).selectOption("ES");
+    await page.getByRole("button", { exact: true, name: "Save" }).click();
+
+    await expect(page.getByText("Spanish (Spain)", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+    await expect(page).not.toHaveURL(original);
+
+    const goals = await prisma.goal.findMany({
+      select: { status: true, targetRegion: true },
+      where: { userId: noProgressUser.id },
+    });
+
+    expect(goals).toHaveLength(2);
+    expect(goals).toContainEqual({ status: "archived", targetRegion: "AR" });
+    expect(goals).toContainEqual({ status: "active", targetRegion: "ES" });
+  });
+
+  test("rewriting a confirmed card after reload replaces the goal the learner came from", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = `learn Spanish in Argentina ${uniqueTag()}`;
+    const correction = `understand quantum physics ${uniqueTag()}`;
+    const userId = noProgressUser.id;
+    await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
+    await goalUnderstandingFixture({ goal: correction, result: QUANTUM, userId });
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { name: "Back to Here's what we understood" }).click();
+
+    await expect(page.getByRole("button", { name: "Fix something" })).toBeVisible();
+
+    await page.reload();
+    await page.getByRole("button", { name: "Fix something" }).click();
+    const words = page.getByRole("textbox", { name: "What you wrote" });
+    await words.fill(correction);
+    await words.press("Enter");
+
+    await expect(page.getByText(correction, { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+
+    await expect(
+      prisma.goal.findMany({ select: { prompt: true }, where: { status: "active", userId } }),
+    ).resolves.toEqual([{ prompt: correction }]);
   });
 
   test("a visitor goes from a goal in their words to a plan", async ({ page }) => {
@@ -135,7 +224,7 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("radio", { name: /^The basics/u }).click();
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(page.getByRole("heading", { name: "Where are you headed?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Change careers" })).toBeVisible();
 
     await page.getByRole("textbox", { name: "The role you want" }).fill("Data analyst");
     await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");

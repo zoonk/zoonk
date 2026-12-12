@@ -75,6 +75,18 @@ export function getStepsAhead(state: Pick<FlowState, "queue" | "view">): PathOnb
   return state.view.steps.filter((step) => !isCovered({ answers: state.queue.answers, step }));
 }
 
+export function getShownCountry({ queue, view }: Pick<FlowState, "queue" | "view">) {
+  const latest = queue.answers.findLast(({ step }) => step === "contentCountry")?.input;
+
+  if (latest?.question !== "contentCountry") {
+    return view.contentCountry;
+  }
+
+  const code = latest.country;
+  const name = code && new Intl.DisplayNames([view.goal.language], { type: "region" }).of(code);
+  return { ...view.contentCountry, picked: code && name ? { code, name } : null };
+}
+
 /** Reaching a screen already in the history returns to it as it was, so Back skips the questions opened from it. */
 function arrive({
   history,

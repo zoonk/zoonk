@@ -1,6 +1,18 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { after } from "next/server";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import {
+  getGoalsCacheTag,
+  getLearnerModelCacheTag,
+  getLearningProfileCacheTag,
+} from "../../cache/tags";
+import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { evaluateUsage } from "../../entitlements/_utils/evaluate-usage";
+import { countUsage } from "../../entitlements/_utils/usage-counts";
+import { type UsageDecision } from "../../entitlements/contract";
+import { saveMetadataInTransaction } from "../../goals/_utils/goal-metadata";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { assertTargetDates } from "../../plans/target-date-range";
 import { getSession } from "../../users/get-session";
@@ -150,4 +162,81 @@ export async function revisePathOnboardingDraft(input: {
 }) {
   const result = await reviseDraft({ ...input });
   return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;
+}
+
+/** Replacing a confirmed card frees active places, never past usage. Keep the whole setup when a replacement cannot start. */
+export async function releaseConfirmedSetup({
+  draftId,
+  goalIds,
+}: {
+  draftId: string;
+  goalIds: string[];
+}) {
+  const viewer = await getEntitlementViewer();
+
+  if (!viewer) {
+    return { status: "conflict" } as const;
+  }
+
+  const { userId, tier } = viewer;
+
+  const result = await writeLearnerChange<UsageDecision | { status: "conflict" }>(
+    { planInputs: true, userId },
+    async (tx) => {
+      const goals = await tx.goal.findMany({
+        where: {
+          details: { equals: draftId, path: ["onboardingId"] },
+          status: { not: "archived" },
+          userId,
+        },
+      });
+
+      if (
+        goals.length === 0 ||
+        goals.length !== goalIds.length ||
+        goals.some(
+          (goal) => goal.planRevealedAt || goal.status !== "active" || !goalIds.includes(goal.id),
+        )
+      ) {
+        return unchanged({ status: "conflict" });
+      }
+
+      const now = new Date();
+      const counts = await countUsage({ client: tx, kind: "goal", now, userId });
+
+      const decision = evaluateUsage({
+        costMicros: 0,
+        counts: { ...counts, activeGoals: counts.activeGoals - goals.length },
+        generated: false,
+        kind: "goal",
+        now,
+        tier,
+      });
+
+      if (decision.status !== "allowed") {
+        return unchanged(decision);
+      }
+
+      await Promise.all(
+        goals.map((goal) =>
+          saveMetadataInTransaction(tx, { goal, input: { status: "archived" }, userId }),
+        ),
+      );
+
+      return decision;
+    },
+  );
+
+  if (result.status === "allowed") {
+    // A refresh in the action response remounts the confirmed card during the edit.
+    after(() =>
+      revalidateCacheTags([
+        getGoalsCacheTag(userId),
+        getLearningProfileCacheTag(userId),
+        getLearnerModelCacheTag(userId),
+      ]),
+    );
+  }
+
+  return result;
 }

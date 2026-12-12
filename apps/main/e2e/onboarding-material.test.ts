@@ -62,7 +62,7 @@ test.describe("A goal sent with the learner's material", () => {
 
     expect(sent.materialIntent).toBeNull();
 
-    await page.getByRole("button", { exact: true, name: "Back" }).click();
+    await page.getByRole("button", { name: /^Back\b/u }).click();
     await prisma.learnerSource.deleteMany({ where: { origin: "upload", userId: user.id } });
     await send.click();
 

@@ -404,7 +404,7 @@ class OnboardingStore(
 
     /** Archives what this onboarding made, so the learner starts over from their words. */
     suspend fun startOver(goalIds: List<String>) =
-        write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel)) { session ->
+        write(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Allowance)) { session ->
             coroutineScope { goalIds.map { async { api.archive(session, it) } }.awaitAll() }
             Unit
         }

@@ -13,9 +13,22 @@ import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-f
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { StepsFlow } from "@zoonk/learn/onboarding/steps-flow";
 import { PageDeckProvider } from "@zoonk/learn/wait/wait-deck";
+import { useSyncExternalStore } from "react";
 import { retryGenerationAction } from "../onboarding-actions";
 import { WEB_ONBOARDING_ACTIONS, useWebOnboardingRoutes } from "../onboarding-client-actions";
 import { useOnboardingNavigation } from "../use-onboarding-navigation";
+
+function subscribeToHistory(change: () => void) {
+  globalThis.addEventListener("popstate", change);
+  return () => globalThis.removeEventListener("popstate", change);
+}
+
+function previousCard() {
+  const { navigation } = globalThis as Partial<Pick<Window, "navigation">>;
+  const index = navigation?.currentEntry?.index ?? 0;
+  const url = navigation?.entries()[index - 1]?.url;
+  return url ? (new URL(url).searchParams.get("review")?.split(",")[0] ?? null) : null;
+}
 
 export function StepsClient({
   deck,
@@ -32,6 +45,7 @@ export function StepsClient({
   const openStop = useOpenStop(userId);
   const routes = useWebOnboardingRoutes();
   const goalId = onboarding.goal.id;
+  const card = useSyncExternalStore(subscribeToHistory, previousCard, () => null);
   // Unknown until the learner's summary reads; a stopped build draws no buddy until then.
   const learner = useLearnerSummary();
 
@@ -60,6 +74,11 @@ export function StepsClient({
           initialPlan={initialPlan}
           navigation={navigation}
           onboarding={onboarding}
+          onBackToCard={
+            card === goalId && !onboarding.planRevealed
+              ? () => globalThis.history.back()
+              : undefined
+          }
           openStop={openStop}
           routes={routes}
           summaryAudience={audience}

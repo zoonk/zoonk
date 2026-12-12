@@ -134,7 +134,13 @@ export function useDraftActions({
       return false;
     }
 
+    if (next?.status === "limitReached") {
+      setLimit(toError(next));
+      return true;
+    }
+
     if (next) {
+      setLimit(null);
       onDraft(next);
     }
 

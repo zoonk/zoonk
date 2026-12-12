@@ -133,7 +133,7 @@ fun setupView(
             ",",
         ) {
             "\"$it\""
-        }}],"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
+        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
          "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],
@@ -314,10 +314,15 @@ class FakeOnboardingApi : OnboardingApi {
         goalId: String,
     ) = "run-2"
 
+    val archived = mutableListOf<String>()
+
     override suspend fun archive(
         session: AuthenticatedSession,
         goalId: String,
-    ) = Unit
+    ) {
+        archived += goalId
+        if (draft.goalId?.toString() == goalId) draft = draft.copy(goalId = null)
+    }
 
     val uploadedPathnames = mutableListOf<String>()
     val attachRequests = mutableListOf<CreateUploadRequest>()

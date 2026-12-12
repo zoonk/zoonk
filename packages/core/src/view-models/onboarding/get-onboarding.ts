@@ -4,6 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { searchCourses } from "../../courses/search-courses";
+import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
 import { readCourseStart } from "../../goals/course-start-details";
 import { type GoalView } from "../../goals/goal-contract";
@@ -246,6 +247,10 @@ export async function getPathOnboarding({
       bookedExam,
       contentCountry: {
         defaultCountry: goal.kind === "exam" ? null : view.languageCountry,
+        picked:
+          details.contentCountrySource === "picked"
+            ? toCountryChoice({ code: goal.contentCountry, language: goal.language })
+            : null,
         suggested: view.suggested,
       },
       dateProblem: dateProblem?.kind === "noSitting" ? dateProblem : null,

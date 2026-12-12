@@ -190,7 +190,9 @@ fun GoalSetupScreen(
     ) { store.onboardings[vm.goalId].refreshed() }
     val inQuestions = step != null && step != PathOnboardingStep.PLAN
     val testing = vm.placementProgress.takeIf { step == PathOnboardingStep.PLACEMENT }
-    val questionBack = inQuestions && vm.flow.goingBack() != null && !vm.flow.waitingOnAnswer
+    val questionBack = inQuestions && vm.flow.history.isNotEmpty()
+    val fromCard = navigator.previousRoute is AppRoute.StartGoal
+    val pastCard = fromCard && (step == PathOnboardingStep.PLAN || vm.goalId != route.goalId)
 
     view?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
     if (view?.goal?.kind == PathGoal.Kind.EXPLAIN) {
@@ -206,7 +208,7 @@ fun GoalSetupScreen(
     val leaveTest = { vm.requestExit(SetupExit.CloseTest) }
     ActOn(vm.readyToLeave) { exit ->
         if (exit == SetupExit.Back) {
-            navigator.back()
+            if (pastCard) navigator.closeSection() else navigator.back()
         } else {
             if (exit == SetupExit.CloseTest) testing?.asking?.let { tracker.track(it.left) }
             navigator.showRoot(AppTab.Today)
@@ -217,14 +219,14 @@ fun GoalSetupScreen(
     LaunchedEffect(saveBlocked) { if (saveBlocked) waysOut.value = false }
     val back: () -> Unit = {
         when {
-            vm.leaving != null || vm.isStartingOver -> Unit
+            vm.answerPending -> Unit
             testing != null -> closeTest(testing, waysOut, leaveTest)
             questionBack -> vm.back()
             else -> vm.requestExit(SetupExit.Back)
         }
     }
     val handlesBack =
-        questionBack || testing != null || vm.answerPending ||
+        questionBack || testing != null || vm.answerPending || pastCard ||
             vm.flow.queue.answers
                 .isNotEmpty()
     BackHandler(enabled = handlesBack, onBack = back)
@@ -234,9 +236,9 @@ fun GoalSetupScreen(
         onBack = {
             if (backDispatcher?.hasEnabledCallbacks() == true) backDispatcher.onBackPressed() else back()
         },
-        backEnabled = !vm.isStartingOver && (vm.leaving == null || backBusy),
+        backEnabled = !vm.answerPending || backBusy,
         backBusy = backBusy,
-        closes = testing != null,
+        closes = testing != null || (!questionBack && (pastCard || (inQuestions && !fromCard))),
         middle = {
             when {
                 testing != null -> {
@@ -430,7 +432,18 @@ private fun ColumnScope.QuestionStep(
         }
 
         PathOnboardingStep.CONTENT_COUNTRY -> {
-            CountryStep(subject, view.contentCountry, view.goal.kind == PathGoal.Kind.EXAM, view.goal.language, pending, vm::answer)
+            CountryStep(
+                subject,
+                view.contentCountry,
+                view.goal.kind == PathGoal.Kind.EXAM,
+                view.goal.language,
+                pending,
+                vm::answer,
+                sent =
+                    vm.flow.queue.answers
+                        .lastOrNull { it.step == step }
+                        ?.input,
+            )
         }
 
         PathOnboardingStep.PURPOSE -> {
@@ -439,6 +452,7 @@ private fun ColumnScope.QuestionStep(
 
         PathOnboardingStep.ROLE -> {
             RoleStep(
+                subject,
                 careerChange = view.goal.details.text("purpose") == "careerChange",
                 pending,
                 rememberUnsentWords(vm.goalId, step.value, count = 2),

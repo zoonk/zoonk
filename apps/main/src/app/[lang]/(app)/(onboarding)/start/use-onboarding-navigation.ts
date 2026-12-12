@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { GOAL_PARAM } from "@/lib/public/public-hrefs";
+import { getPathname, useRouter } from "@/i18n/navigation";
+import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type OnboardingNavigation } from "@zoonk/learn/onboarding/onboarding-actions";
 import { DRAFT_PARAM, START_AGAIN_PARAM } from "./start-params";
 
@@ -9,6 +10,7 @@ import { DRAFT_PARAM, START_AGAIN_PARAM } from "./start-params";
 function replaceDraftParam(draftId: string | null) {
   const url = new URL(globalThis.location.href);
 
+  url.searchParams.delete("review");
   url.searchParams.delete(GOAL_PARAM);
   url.searchParams.delete(START_AGAIN_PARAM);
 
@@ -23,11 +25,10 @@ function replaceDraftParam(draftId: string | null) {
 
 export function useOnboardingNavigation(): OnboardingNavigation {
   const router = useRouter();
+  const locale = useAppLocale();
 
   // The goal whose steps open is the active one now, while the pages kept from before show the one
   // before it. The refresh waits for the navigation, so it reads the steps page, not the one left.
-  // The steps take the place of the page that started the goal, so Back leaves setup instead of
-  // offering to start another.
   const replaceSteps = (goalId: string) => {
     router.replace(`/start/${goalId}`);
     router.refresh();
@@ -39,7 +40,29 @@ export function useOnboardingNavigation(): OnboardingNavigation {
     showDraft: replaceDraftParam,
     toExplanation: (goalId) => router.push(`/explain/${goalId}`),
     toStart: () => router.push(`/start?${START_AGAIN_PARAM}=${Date.now()}`),
-    toSteps: replaceSteps,
+    toSteps: (goalId, card) => {
+      if (!card) {
+        replaceSteps(goalId);
+        return;
+      }
+
+      const url = new URL(globalThis.location.href);
+      url.pathname = getPathname({ href: "/start", locale });
+      const plan = url.searchParams.get(PLAN_PARAM);
+
+      url.search = new URLSearchParams({
+        [DRAFT_PARAM]: card.draft.id,
+        review: card.goalIds.join(","),
+      }).toString();
+
+      if (plan) {
+        url.searchParams.set(PLAN_PARAM, plan);
+      }
+
+      globalThis.history.replaceState(null, "", url);
+      router.push(`/start/${goalId}`);
+      router.refresh();
+    },
     toToday: () => router.push("/today"),
   };
 }

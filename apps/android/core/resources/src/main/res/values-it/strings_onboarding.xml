@@ -225,14 +225,11 @@
   "onboarding_reveal_start_here": "8ccecb2d290bf889ec6b286d27baa048bf034e2e98607b074ba7c52aed5b0506",
   "onboarding_reveal_subjects": "3068488ba0f1d322824b842e16c69e68739a16bdf522a14e2dc19887d15b56d2",
   "onboarding_rewrite_hint": "412196c550389ee2a8576deac493f988c73cd6279f247dab0e2e2c2e05bfc40b",
-  "onboarding_role_career_description": "97d76b2bef4cd44523a66fda39dea4c9687ff99549eff6e63b29a5f5ebe0bf15",
-  "onboarding_role_career_title": "44600a42c02c5063fd2e1048e868b0d58b153e78f849ff01529c6b975ce84320",
   "onboarding_role_now_placeholder": "44c32815b80dc17baa293ab099ffb9535f6ae8570cb32ffed492564c5da8f866",
   "onboarding_role_placeholder": "75d38076fb2b82b887318c35cdbc4a62791684ea6d8ed0afc7be7d1306d9b822",
   "onboarding_role_tasks": "856a20b72c5c51ddb34612eeea78b8febafffbc5622a733fdf20b49ae2c19906",
   "onboarding_role_tasks_placeholder": "3b76e5100ca9387012e0f1699ef5a35dfafd02ccf145f3fb4b7435b0fca7bd05",
   "onboarding_role_wanted_placeholder": "19d43f31c12880972a1bf1d30e4e83991beac1d0a4b2f7214ce3ed79e498e690",
-  "onboarding_role_work_description": "59ce61fd08839ff63ffbc666b53f3e6ce47e68e670843c252a51d145fc370a86",
   "onboarding_role_work_title": "6496f962e9dfe30fc8cb7e8c0336a6c71e49cf29bb0bdbfbcd1811a29ee02d88",
   "onboarding_row_course": "33aac90fd699cf255ff91d4a92606554fe630576ca975ab75e66fbd0b5d86ea1",
   "onboarding_row_cutoff_score": "c640161c5676afee0c4fa7925c3e520d21cb85d700e6811bb71af214fd87d143",
@@ -652,10 +649,7 @@
     <string name="onboarding_follow_ups_title">Raccontaci qualcosa in più</string>
     <string name="onboarding_follow_ups_description">Un paio di dettagli rendono il piano più adatto a te.</string>
     <string name="onboarding_your_answer">La tua risposta</string>
-    <string name="onboarding_role_career_title">Dove vuoi arrivare?</string>
-    <string name="onboarding_role_career_description">Il piano include quello che ti serve fin dal primo giorno in quel ruolo.</string>
     <string name="onboarding_role_work_title">Di cosa ti occupi al lavoro?</string>
-    <string name="onboarding_role_work_description">Useremo esempi tratti dal tuo lavoro.</string>
     <string name="onboarding_role_wanted_placeholder">Es. analista di dati, infermiere</string>
     <string name="onboarding_role_now_placeholder">Es. insegnante, studente</string>
     <string name="onboarding_role_placeholder">Es. infermiere, insegnante</string>
