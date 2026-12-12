@@ -2,70 +2,38 @@ import SwiftUI
 
 struct TutorComposerBar: View {
   @Bindable var conversation: TutorConversation
-  let canTalk: Bool
   let buddyName: String
-  let suggestions: [TutorSuggestion]
+  let scopeHint: Text
+  let canSend: Bool
+  let availableHeight: CGFloat
   let placeholder: Text
   /// Each raise puts the cursor here.
   var focusRequest = 0
-  /// Off when the conversation shows the suggestions under its greeting instead.
-  var showsSuggestions = true
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @FocusState private var isFocused: Bool
 
   var body: some View {
-    // Draws again when a limit lifts, which enables Send.
-    OpeningClock(availableAt: conversation.limit?.liftsAt) { _ in
-      content
-    }
-  }
+    let line = TypeStyle.reading.rowHeight(dynamicTypeSize).rounded(.up)
+    let fieldInset: CGFloat = 4
+    let panelInset: CGFloat = 7
+    let room = availableHeight / 4 - 2 * (fieldInset + panelInset)
+    let limit = 2000
+    let showsCount = CharactersLeft.shown(in: conversation.draft, limit: limit) != nil
+    let retries = conversation.hasUnsentQuestion && !conversation.isAsking
+    let lines = max(showsCount ? 2 : 1, min(6, Int(room / line)))
+    let prompt =
+      lines == 1 && dynamicTypeSize.isAccessibilitySize
+      ? Text("Question", tableName: "Feedback") : placeholder
 
-  private var content: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      if !canTalk {
-        signUpPrompt
-      } else {
-        if showsSuggestions {
-          TutorSuggestionChips(conversation: conversation, suggestions: suggestions)
-        }
-
-        VStack(alignment: .leading, spacing: 0) {
-          if let limit = conversation.limit {
-            TutorLimitNotice(failure: limit)
-              .padding(.bottom, 16)
-          }
-
-          composer
-
-          if conversation.limit == nil, let failure = conversation.askFailure, !failure.isLimit {
-            FailureLine(
-              message: failure == .failed
-                ? String(
-                  localized: "We couldn't send your last question. Try again.", table: "Tutor")
-                : failure.message,
-              reports: failure == .failed ? .line : nil
-            )
-            .typeStyle(.note)
-            .padding(.top, 8)
-          }
-        }
-      }
-    }
-    .listRowEdges()
-    .padding(.vertical, 8)
-    // The notice leaves as a short break ends, so the bar, which stays, says that sending is back.
-    .announcesStatus(
-      conversation.isShortBreakOver ? String(localized: HelpLimit.tryAgainNow) : nil)
-  }
-
-  private var composer: some View {
     HStack(alignment: .bottom, spacing: 8) {
       MultilineTextField(
-        text: $conversation.draft, limit: 2000, prompt: placeholder,
+        text: $conversation.draft, limit: limit, prompt: prompt,
         label: Text(
           "Message \(buddyName)", tableName: "Tutor")
       )
-      .lineLimit(1...6)
+      .lineLimit(1...lines)
+      .accessibilityHint(scopeHint, isEnabled: !showsCount)
       .focused($isFocused)
       .onChange(of: focusRequest) { isFocused = true }
       .onKeyPress(.return, phases: .down) { press in
@@ -77,14 +45,20 @@ struct TutorComposerBar: View {
         return .handled
       }
       .typeStyle(.reading)
-      .padding(.vertical, 4)
+      .padding(.vertical, fieldInset)
       .frame(minHeight: 30)
 
       Button(action: send) {
         Label {
-          Text("Send", tableName: "Tutor")
+          if retries {
+            Text(
+              "Retry last question", tableName: "Tutor",
+              comment: "Retries a question the buddy may already have received.")
+          } else {
+            Text("Send", tableName: "Tutor")
+          }
         } icon: {
-          Image(systemName: "arrow.up")
+          Image(systemName: retries ? "arrow.counterclockwise" : "arrow.up")
             .fontWeight(.semibold)
         }
         .labelStyle(.iconOnly)
@@ -92,26 +66,17 @@ struct TutorComposerBar: View {
       .buttonStyle(.mainAction.icon)
       .controlSize(.small)
       .keyboardShortcut(.return, modifiers: .command)
-      .disabled(!conversation.canSendDraft)
+      .disabled(!canSend)
+      .frame(minHeight: line + 2 * fieldInset)
+      .padding(.bottom, showsCount ? TypeStyle.data.rowHeight(dynamicTypeSize) : 0)
     }
     // Main's `min-h-11`: 44pt on one line, the send button 8pt in from the end.
-    .padding(.leading, 14)
+    .padding(.leading, 12)
     .padding(.trailing, 8)
-    .padding(.vertical, 7)
+    .padding(.vertical, panelInset)
     .inputPanel(isFocused: isFocused, softFocus: true)
-  }
-
-  private var signUpPrompt: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Text(
-        "Create a free account to start the conversation.", tableName: "Tutor"
-      )
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-
-      TutorRemedyButton(failure: .signUpRequired, retry: {})
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .listRowEdges()
+    .padding(.vertical, 8)
   }
 
   private func send() {
@@ -128,7 +93,8 @@ struct TutorSuggestionChips: View {
   let suggestions: [TutorSuggestion]
 
   var body: some View {
-    if conversation.thread.value?.turns.isEmpty == true, !conversation.hasUnsentQuestion,
+    if conversation.thread.value != nil, conversation.turns.isEmpty,
+      !conversation.hasUnsentQuestion,
       !suggestions.isEmpty
     {
       TapChips {
@@ -139,7 +105,6 @@ struct TutorSuggestionChips: View {
             Text(suggestion.label)
               .multilineTextAlignment(.leading)
           }
-          .disabled(!conversation.canAsk)
         }
       }
       .accessibilityElement(children: .contain)

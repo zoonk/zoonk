@@ -45,6 +45,7 @@
   "today_start_goal": "9a1c9d3b0b148d5b224a2367ed4d25eeb07a09d7c656a7fff7671dac3cdab3e7",
   "today_start_session": "05f40dea1f6a67f914ae61fd9fc40a6edef0b7816dbefcd9805feb6b5b73ce4a",
   "today_step_being_written": "120f91a319ac43d7a657544d7edf19d43fa30704c76bc1ef056f39b8a3d069f1",
+  "today_step_counts_toward_mission": "fd3a3af901e725658755b784f4a17ad3d80705b75ce02e08329303a70107138a",
   "today_step_done": "9191a6d5522b4c569f31abb1152382303cc6a0dfea7e849ac17b4a6776ec2a50",
   "today_step_locked": "8cd898b8b2e56d6b9485ba119eea90b8e6d8f7586ea0a2596fbeb0463a7bff2e",
   "today_step_more_options": "3a01925ab7eb175c6481526cd1a87c6b4aab2c1ca0be2cd250351eac41fddc10",
@@ -83,6 +84,7 @@
     <string name="today_step_skipped">Übersprungen</string>
     <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
     <string name="today_step_locked">Gesperrt, bis wieder mehr kostenlose Lektionen verfügbar sind</string>
+    <string name="today_step_counts_toward_mission">Zählt für eine Mission</string>
     <string name="today_step_being_written">Wir bereiten alles vor…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="today_start_session">Starten</string>

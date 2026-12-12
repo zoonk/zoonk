@@ -144,7 +144,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
       if isStacked, let stackedMarkSpacing {
         AnyLayout(VStackLayout(alignment: .leading, spacing: stackedMarkSpacing))
       } else {
-        AnyLayout(HStackLayout(alignment: alignment, spacing: 12))
+        AnyLayout(HStackLayout(alignment: alignment, spacing: MarkColumnMetrics.gap))
       }
 
     HStack(spacing: 12) {

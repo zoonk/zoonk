@@ -20,7 +20,7 @@ export function fromLocalGrade(graded: GradedStepAnswer): LessonStepResult {
     isCorrect: graded.isCorrect,
     keyPoints: null,
     savedMistake: false,
-    score: null,
+    score: graded.score ?? null,
     spelling: null,
   };
 }

@@ -287,6 +287,10 @@ struct WorkedStepsView: View {
 /// Choice and true-or-false questions mark the right option instead, and a learning match lays its
 /// answer out on the board, so they need no line.
 enum PracticeAnswerText {
+  static func pair(_ left: String, _ right: String) -> RichInline {
+    joined([LessonRichText.typeset(left), LessonRichText.typeset(right)], separator: " → ")
+  }
+
   static func rightAnswerLine(_ answer: RichInline) -> RichInline {
     RichInline(
       localized: LocalizedStringResource(
@@ -333,8 +337,7 @@ enum PracticeAnswerText {
         let match =
           matches.indices.contains(index) && question.right.indices.contains(matches[index])
           ? question.right[matches[index]] : ""
-        return joined(
-          [LessonRichText.typeset(entry), LessonRichText.typeset(match)], separator: " → ")
+        return pair(entry, match)
       }
       return joined(pairs, separator: "; ")
     case .number(let number):

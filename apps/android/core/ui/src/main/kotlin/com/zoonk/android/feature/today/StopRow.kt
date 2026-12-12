@@ -3,6 +3,7 @@ package com.zoonk.android.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -41,6 +43,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
 /**
@@ -81,6 +84,7 @@ fun StopRow(
     busy: Boolean = false,
     openFailed: Boolean = false,
     locked: Boolean = false,
+    mission: Boolean = false,
     divider: Boolean = true,
     footer: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -93,7 +97,7 @@ fun StopRow(
     val hasFooter = tile && (facts.isNotEmpty() || line != null || footer != null)
 
     DayQueueRow(
-        onClick = onOpen.takeUnless { locked },
+        onClick = onOpen.takeUnless { locked && !isNext },
         modifier = modifier,
         leading = {
             if (writing) {
@@ -105,7 +109,11 @@ fun StopRow(
         isNext = tile,
         busy = busy,
         divider = divider,
-        stateDescription = stopState(stop, tile, writing, locked),
+        stateDescription =
+            listOfNotNull(
+                stopState(stop, tile, writing, locked),
+                if (mission) stringResource(R.string.today_step_counts_toward_mission) else null,
+            ).joinToString(", ").ifEmpty { null },
         supporting = if (openFailed) ({ StepOpenFailed() }) else null,
         footer =
             if (hasFooter && !openFailed) {
@@ -119,11 +127,7 @@ fun StopRow(
             },
         headlineStyle = style,
         meta =
-            when {
-                stop.isOver -> null
-                locked -> ({ Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(16.dp)) })
-                else -> ({ stop.minutes?.let { StopMinutes(it) } ?: Spacer(Modifier.width(16.dp)) })
-            },
+            if (stop.isOver) null else ({ StopValue(stop, locked, mission) }),
         trailing = trailing,
     ) {
         Text(
@@ -157,6 +161,30 @@ fun FollowingRow(
             )
         },
     )
+}
+
+@Composable
+private fun StopValue(
+    stop: SetStop,
+    locked: Boolean,
+    mission: Boolean,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (mission) {
+            Icon(
+                painterResource(R.drawable.ic_checklist),
+                contentDescription = null,
+                Modifier.size(14.dp),
+                tint = MaterialTheme.zoonk.brain,
+            )
+        }
+        val minutes = stop.minutes
+        when {
+            locked -> Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(16.dp))
+            minutes != null -> StopMinutes(minutes)
+            !mission -> Spacer(Modifier.width(16.dp))
+        }
+    }
 }
 
 @Composable
