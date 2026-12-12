@@ -40,11 +40,13 @@ export type PlacementCompletion = {
  * and its test settles on the plan as it stands after the answers were applied.
  */
 export async function completePlacement({
+  answered,
   goal,
   plan,
-  sittingId = readFocusTestRecord(goal)?.sitting?.id ?? null,
+  sittingId,
   timeZone,
 }: {
+  answered?: number;
   goal: Goal;
   plan: GoalPlan;
   sittingId?: string | null;
@@ -54,12 +56,25 @@ export async function completePlacement({
   /** The sitting an exam goal's start would open after this finish. */
   offer: SittingOffer | null;
   state: PlacementState;
-}> {
+} | null> {
   const { id: goalId, userId } = goal;
   const now = new Date();
   const tested = goal.kind === "exam";
 
-  const closed = tested ? await closeTestSitting({ goal, sittingId, timeZone }) : null;
+  const observed = readFocusTestRecord(goal)?.sitting?.id;
+
+  if (tested && answered !== undefined && !sittingId && observed) {
+    return null;
+  }
+
+  const closed = tested
+    ? await closeTestSitting({ answered, goal, sittingId: sittingId ?? observed ?? null, timeZone })
+    : null;
+
+  if (sittingId && !closed) {
+    return null;
+  }
+
   const applied = await applyPlacement({ goalId, now, plan, timeZone, userId });
 
   if (closed) {

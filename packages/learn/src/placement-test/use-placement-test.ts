@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
 import { type PlacementAnswer, type PlacementOutcome } from "../onboarding/onboarding-actions";
 import { usePlacementQuestionPoll } from "../onboarding/steps/use-placement-question-poll";
@@ -38,7 +38,7 @@ function countFailure({
   current: PlacementTestPhase;
   from: PlacementQuestionPhase;
 }): PlacementTestPhase {
-  return current.kind === "question" && current.question.itemId === from.question.itemId
+  return current.kind === "question" && screenOf(current) === screenOf(from)
     ? { ...current, failures: current.failures + 1 }
     : current;
 }
@@ -141,7 +141,7 @@ export function usePlacementTest({
     const next = toPlacementTestPhase({ asked, attemptId, canStart, outcome, surface });
 
     if (next.kind !== "over") {
-      setPhase(next);
+      startTransition(() => setPhase(next));
       return true;
     }
 
@@ -197,14 +197,13 @@ export function usePlacementTest({
   const answer = (from: PlacementQuestionPhase) => (choice: PlacementAnswer, durationMs: number) =>
     run(async () => {
       const outcome = await answerOrRead({
-        answer: () =>
-          actions.answer({
-            answer: choice,
-            attemptId: from.attempt.id,
-            durationMs,
-            itemId: from.question.itemId,
-          }),
-        question: from.question,
+        answer: actions.answer,
+        input: {
+          answer: choice,
+          attemptId: from.attempt.id,
+          durationMs,
+          itemId: from.question.itemId,
+        },
         read: actions.get,
       });
 

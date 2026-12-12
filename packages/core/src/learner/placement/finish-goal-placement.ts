@@ -96,7 +96,7 @@ export async function finishGoalPlacement({
     return { status: "unavailable" };
   }
 
-  if (input.attemptId) {
+  if (input.attemptId && owned.goal.kind !== "exam") {
     const completion =
       owned.goal.kind === "learn" && !input.fromScratch
         ? await finishPlacementAttempt({
@@ -137,11 +137,15 @@ export async function finishGoalPlacement({
     };
   }
 
-  const { completion } = await completePlacement({
+  const finished = await completePlacement({
+    answered: input.answered,
     goal: owned.goal,
     plan,
+    sittingId: input.attemptId,
     timeZone: getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone }),
   });
 
-  return { completion, status: "ready" };
+  return finished
+    ? { completion: finished.completion, status: "ready" }
+    : { status: "staleAttempt" };
 }

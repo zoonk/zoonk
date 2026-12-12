@@ -4,7 +4,7 @@ import {
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
 import { describe, expect, it } from "vitest";
-import { toListeningOut, toOpenedLevelTestPhase } from "./level-test-phase";
+import { sendLevelAnswer, toListeningOut, toOpenedLevelTestPhase } from "./level-test-phase";
 
 const ATTEMPT_ID = "0198a6c4-2f6e-7c1a-9b1e-3f2d4c5b6a71";
 
@@ -123,5 +123,34 @@ describe(toListeningOut, () => {
     expect(toListeningOut({ audioPending: true, heard: true, playFailed: false })).toBe(
       "notUnderstood",
     );
+  });
+});
+
+describe(sendLevelAnswer, () => {
+  it("resends after a lost reply only while that question is still open", async () => {
+    const view = ready({ attemptId: ATTEMPT_ID });
+    const sent: string[] = [];
+
+    const actions = {
+      answer: async ({ questionId }: { questionId: string }) => {
+        sent.push(questionId);
+        return null;
+      },
+      get: async () => view,
+    };
+
+    const input = {
+      answerIndex: 1,
+      attemptId: ATTEMPT_ID,
+      durationMs: 1000,
+      questionId: "reading-1",
+    };
+
+    await expect(sendLevelAnswer({ actions, input, retry: true })).resolves.toBe(view);
+    expect(sent).toStrictEqual([]);
+
+    await sendLevelAnswer({ actions, input: { ...input, questionId: "listening-1" }, retry: true });
+
+    expect(sent).toStrictEqual(["listening-1"]);
   });
 });

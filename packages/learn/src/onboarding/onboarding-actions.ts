@@ -169,7 +169,11 @@ export type PlacementOutcome =
       status: "unavailable";
     }
   /** With an `attempt`, its questions couldn't be written: starting it again retries. */
-  | { attempt?: PlacementAttemptView | null; status: "generationFailed" };
+  | {
+      attempt?: PlacementAttemptView | null;
+      focusTest?: FocusTestView | null;
+      status: "generationFailed";
+    };
 
 export type InitialTest =
   | { kind: "language"; view: LanguageLevelTestView }

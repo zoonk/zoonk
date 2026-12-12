@@ -58,9 +58,9 @@ class FocusTestPhaseTest {
     fun endsASittingThatHasNothingMoreToAsk() {
         val sitting = focusSittingOf(answered = 6, subject = null)
         val test = focusTestOf(asked = 6, sitting = sitting, offer = null, checkpoint = focusCheckpointOf())
-        val shown = phase(placementOf(status = "done", next = null, focusTest = test))
+        val ended = placementOf(status = "done", next = null, focusTest = test)
 
-        assertEquals(FocusTestPhase.Ended, shown)
+        assertEquals(ended.focusTest?.sitting, (phase(ended) as FocusTestPhase.Ended).sitting)
     }
 
     @Test

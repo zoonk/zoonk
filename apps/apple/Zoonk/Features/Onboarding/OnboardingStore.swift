@@ -369,20 +369,18 @@ final class OnboardingStore {
     return try await api.placement(goalID: goalID, token: token)
   }
 
-  /// `attempt` is the test taken from the plan the answer counts in; nil for onboarding's and the
-  /// Focus test.
   func answerPlacement(
     goalID: String,
     itemID: String,
     answer: PracticeAnswer,
     duration: Duration,
-    attempt: PlacementAttempt? = nil
+    attemptID: String? = nil
   ) async throws -> Components.Schemas.PlacementAnswerResult {
     let input = Components.Schemas.PlacementAnswerInput(
       answer: try PracticeJSON.recode(answer),
       durationMs: Int(duration.components.seconds * 1000),
       itemId: itemID,
-      attemptId: attempt?.id,
+      attemptId: attemptID,
       timeZone: TimeZone.current.identifier)
 
     return try await cache.learnerAnswer(through: saves, invalidating: [.learnerModel]) {
@@ -393,13 +391,15 @@ final class OnboardingStore {
 
   /// An exam goal's answer is its Focus test as it stands after it.
   @discardableResult
-  func finishPlacement(goalID: String, fromScratch: Bool = false) async throws -> FocusTest? {
+  func finishPlacement(goalID: String, fromScratch: Bool = false, sitting: FocusTest.Sitting? = nil)
+    async throws -> FocusTest?
+  {
     try await cache.onboardingWrite(
       invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
     ) {
       [api] identity in
       try await api.completePlacement(
-        goalID: goalID, fromScratch: fromScratch, token: identity.bearerToken)
+        goalID: goalID, fromScratch: fromScratch, sitting: sitting, token: identity.bearerToken)
     }
   }
 

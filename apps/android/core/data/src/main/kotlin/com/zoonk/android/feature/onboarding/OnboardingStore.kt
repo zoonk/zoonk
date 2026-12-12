@@ -573,7 +573,6 @@ class OnboardingStore(
             session?.let { api.placement(it, goalId) }
         }
 
-    /** [attemptId] is the test taken from the plan the answer belongs to; onboarding's and the Focus test's have none. */
     suspend fun answerPlacement(
         goalId: String,
         itemId: String,

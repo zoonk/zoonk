@@ -19,6 +19,7 @@ import com.zoonk.android.data.TestContext
 import com.zoonk.android.data.TrackOnboardingQuestion
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.isStopped
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.setup.PlacementQuestion
@@ -78,6 +79,7 @@ internal fun ColumnScope.FocusTestFlow(
     val resource = store.placements[goalId]
     val placement by resource.collectShown()
     val phase = vm.phase(placement)
+    val sittingShown = placement.value?.focusTest?.sitting
     val scope = rememberCoroutineScope()
     val waiting = phase is FocusTestPhase.Waiting
     val poll = rememberPoll(active = waiting && !run.isStopped) { vm.check() }
@@ -98,7 +100,7 @@ internal fun ColumnScope.FocusTestFlow(
     val open =
         shown != FocusTestPhase.Loading && shown != FocusTestPhase.Starting && shown != FocusTestPhase.LoadFailed &&
             shown !is FocusTestPhase.Offer
-    LaunchedEffect(question?.sitting?.answered, question?.sitting?.questions, title, open, vm.busy) {
+    LaunchedEffect(question?.sitting, title, open, vm.busy) {
         onSitting(
             when {
                 question != null && title != null -> {
@@ -112,7 +114,7 @@ internal fun ColumnScope.FocusTestFlow(
                             TestStop(
                                 stopHint.takeIf { sitting.hint == FocusTestSitting.Hint.MANY_UNKNOWN },
                                 enabled = !vm.busy,
-                                onStop = vm::stop,
+                                onStop = { vm.stop(sitting) },
                             ).takeIf { sitting.answered > 0 },
                     )
                 }
@@ -147,7 +149,7 @@ internal fun ColumnScope.FocusTestFlow(
                 hold = hold,
                 pending = vm.busy,
                 failed = vm.failed,
-                onSkip = { vm.leave(closes = shown.answered || onboarding) },
+                onSkip = { vm.leave(closes = shown.answered || onboarding, sitting = sittingShown) },
                 onboarding = onboarding,
                 skipLabel = stringResource(R.string.focustest_see_my_result).takeIf { shown.answered },
             )
@@ -160,7 +162,7 @@ internal fun ColumnScope.FocusTestFlow(
                 hold = hold,
                 pending = vm.busy,
                 failed = vm.failedOn(Pressed.Other),
-                onSkip = { vm.leave(closes = onboarding) },
+                onSkip = { vm.leave(closes = onboarding, sitting = sittingShown) },
                 onboarding = onboarding,
             )
         }
@@ -169,7 +171,7 @@ internal fun ColumnScope.FocusTestFlow(
             PlacementUnavailable(
                 pending = vm.pressed != null,
                 failed = vm.failed,
-                onContinue = { vm.leave(closes = onboarding) },
+                onContinue = { vm.leave(closes = onboarding, sitting = sittingShown) },
             )
         }
 
@@ -185,7 +187,7 @@ internal fun ColumnScope.FocusTestFlow(
                 onStart = vm::start,
                 onSkip = {
                     if (!onboarding) tracker.track(AnalyticsEvent.TestSkipped(test))
-                    vm.leave(closes = onboarding)
+                    vm.leave(closes = onboarding, sitting = sittingShown)
                 },
                 analytics = test,
             )
@@ -196,8 +198,8 @@ internal fun ColumnScope.FocusTestFlow(
             TestQuestion(shown, vm, onReportSaveFailure)
         }
 
-        shown == FocusTestPhase.Ended -> {
-            FocusTestEnded(pending = vm.pressed == Pressed.Main, failed = vm.failed, onFinish = vm::finish)
+        shown is FocusTestPhase.Ended -> {
+            FocusTestEnded(pending = vm.pressed == Pressed.Main, failed = vm.failed, onFinish = { vm.finish(shown.sitting) })
         }
 
         shown is FocusTestPhase.Checkpoint -> {
@@ -231,7 +233,7 @@ private fun ColumnScope.TestQuestion(
     onReportSaveFailure: () -> Unit,
 ) {
     SetupContent {
-        key(question.item.itemId) {
+        key(question.sitting.id, question.item.itemId) {
             PlacementQuestion(
                 item = question.item,
                 labels = question.labels,

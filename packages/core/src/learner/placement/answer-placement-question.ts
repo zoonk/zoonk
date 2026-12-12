@@ -8,7 +8,6 @@ import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getAskedItemFilter } from "../../library/items/item-field";
 import { ITEM_IMAGE_INCLUDE } from "../../library/items/item-image";
 import { createLearnerAttempt } from "../_utils/create-learner-attempt";
-import { type loadPlacementPlan } from "../_utils/goal-skill-graph";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
 import {
@@ -56,20 +55,6 @@ async function findGoalItem({
 
   const parsed = item ? parsePlacementItem(item) : null;
   return item && parsed ? { ...parsed, difficulty: item.difficulty } : null;
-}
-
-async function readCourseQuestionState({
-  goalId,
-  input,
-  tx,
-}: {
-  goalId: string;
-  input: LearnerAnswer;
-  tx: Parameters<typeof loadPlacementPlan>[1];
-}) {
-  const { state } = await loadPlacementWithSummary({ goalId, tx, userId: input.userId });
-
-  return state.next?.itemId === input.itemId ? state : null;
 }
 
 function answerEventContext({
@@ -120,7 +105,7 @@ function readStoredAnswer({
   userId,
   tx,
 }: {
-  attemptId?: string;
+  attemptId: string | null;
   itemId: string;
   userId: string;
   tx: TransactionClient;
@@ -129,43 +114,74 @@ function readStoredAnswer({
     select: { isCorrect: true },
     where: {
       ...SITTING_ANSWER_FILTER,
-      ...(attemptId ? { focusTestId: attemptId } : {}),
+      ...(attemptId && { focusTestId: attemptId }),
       itemId,
       userId,
     },
   });
 }
 
-async function recordPlacementAnswer({
-  attemptId,
-  goal: { id: goalId, kind },
-  input,
-  part,
+function answerTarget({
+  goal,
+  observed,
+  request: { attemptId, part },
 }: {
-  attemptId?: string;
-  goal: Pick<Goal, "id" | "kind">;
-  input: LearnerAnswer & { itemId: string };
-  part?: number;
+  goal: Goal;
+  observed: Goal;
+  request: PlacementAnswerInput;
 }) {
-  const { itemId, userId } = input;
+  const { attempt, result } = readPlacementAttempt(goal);
+  const sitting = readFocusTestRecord(goal)?.sitting;
+  const finished = result !== null && result.attemptId === attemptId;
+
+  if (goal.kind === "exam") {
+    // Released clients omit the sitting. A new one can open while the request waits for the lock.
+    const observedId = attemptId ?? readFocusTestRecord(observed)?.sitting?.id;
+
+    if (observedId !== sitting?.id) {
+      return null;
+    }
+  } else if (
+    (goal.kind === "learn" && !attemptId) ||
+    (!finished && !matchesAttempt({ attempt, attemptId, part }))
+  ) {
+    return null;
+  }
+
+  return { attempt, finished, sitting };
+}
+
+async function recordPlacementAnswer({
+  goal: observed,
+  input: request,
+  item,
+  timeZone,
+}: {
+  goal: Goal;
+  input: PlacementAnswerInput;
+  item: PlacementItem;
+  timeZone: string;
+}) {
+  const { id: goalId, kind, userId } = observed;
+  const { attemptId, itemId } = request;
 
   const saved = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
     const goal = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
-    const { attempt, result } = readPlacementAttempt(goal);
-    const sitting = readFocusTestRecord(goal)?.sitting;
+    const target = answerTarget({ goal, observed, request });
+
+    if (!target) {
+      return unchanged(null);
+    }
+
+    const { attempt, finished, sitting } = target;
     const focusTestId = sitting?.id ?? null;
 
-    if (goal.kind === "learn" && !attemptId) {
-      return unchanged(null);
-    }
-
-    const finished = result !== null && result.attemptId === attemptId;
-
-    if (!finished && !matchesAttempt({ attempt, attemptId, part })) {
-      return unchanged(null);
-    }
-
-    const answered = await readStoredAnswer({ attemptId, itemId, tx, userId });
+    const answered = await readStoredAnswer({
+      attemptId: attemptId ?? focusTestId,
+      itemId,
+      tx,
+      userId,
+    });
 
     if (answered) {
       return unchanged({ analytics: null, events: null, isCorrect: answered.isCorrect });
@@ -181,13 +197,35 @@ async function recordPlacementAnswer({
       return unchanged(null);
     }
 
-    const course = attemptId ? await readCourseQuestionState({ goalId, input, tx }) : null;
+    const current =
+      attempt || sitting ? await loadPlacementWithSummary({ goalId, tx, userId }) : null;
 
-    if (attempt && !course) {
+    if (current && current.state.next?.itemId !== itemId) {
       return unchanged(null);
     }
 
-    const analytics = answerEventContext({ course, goal, sitting, sittingAnswers });
+    const graded = gradePlacementAnswer({ answer: request.answer, item });
+    const { snapshot } = graded;
+
+    const input: LearnerAnswer = {
+      answer: request.answer,
+      graded: { durationMs: request.durationMs, isCorrect: graded.isCorrect },
+      isPlacement: true,
+      itemId: item.id,
+      language: item.language,
+      mistake: { questionText: snapshot.question, snapshot },
+      purpose: "diagnostic",
+      skillId: item.skillId,
+      timeZone,
+      userId,
+    };
+
+    const analytics = answerEventContext({
+      course: current?.state ?? null,
+      goal,
+      sitting,
+      sittingAnswers,
+    });
 
     if (attempt) {
       await createLearnerAttempt({
@@ -253,27 +291,8 @@ export async function answerPlacementQuestion({
     return { status: "invalidItem" };
   }
 
-  const graded = gradePlacementAnswer({ answer: input.answer, item });
-  const { snapshot } = graded;
   const timeZone = getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone });
-
-  const saved = await recordPlacementAnswer({
-    attemptId: input.attemptId,
-    goal: owned.goal,
-    input: {
-      answer: input.answer,
-      graded: { durationMs: input.durationMs, isCorrect: graded.isCorrect },
-      isPlacement: true,
-      itemId: item.id,
-      language: item.language,
-      mistake: { questionText: snapshot.question, snapshot },
-      purpose: "diagnostic",
-      skillId: item.skillId,
-      timeZone,
-      userId: owned.userId,
-    },
-    part: input.part,
-  });
+  const saved = await recordPlacementAnswer({ goal: owned.goal, input, item, timeZone });
 
   if (!saved) {
     return { status: "invalidItem" };
@@ -290,7 +309,9 @@ export async function answerPlacementQuestion({
   };
 
   const { state: placement } =
-    owned.goal.kind === "exam" ? await saveTestSummary(read) : await loadPlacementWithSummary(read);
+    recorded && owned.goal.kind === "exam"
+      ? await saveTestSummary(read)
+      : await loadPlacementWithSummary(read);
 
   if (recorded) {
     const test = owned.goal.kind === "exam" ? "focus" : "course";

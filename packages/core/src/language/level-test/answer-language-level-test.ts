@@ -9,6 +9,7 @@ import {
   loadLevelTestContext,
   toLevelTestView,
 } from "./_utils/level-test-state";
+import { getLanguageLevelTest } from "./get-language-level-test";
 import {
   LANGUAGE_LEVEL_TEST_OFFER,
   type LanguageLevelTestView,
@@ -220,7 +221,7 @@ export async function answerLanguageLevelTest({
   });
 
   if (!saved) {
-    return { status: "invalid" };
+    return getLanguageLevelTest(goalId, input.attemptId);
   }
 
   trackAcceptedAnswer({

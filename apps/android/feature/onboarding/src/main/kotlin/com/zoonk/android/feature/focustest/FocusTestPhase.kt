@@ -41,7 +41,9 @@ internal sealed interface FocusTestPhase {
     ) : FocusTestPhase
 
     /** A sitting that's over and not closed yet: the learner came back to it, or closing it failed. */
-    data object Ended : FocusTestPhase
+    data class Ended(
+        val sitting: FocusTestSitting,
+    ) : FocusTestPhase
 
     data class Checkpoint(
         val test: FocusTest,
@@ -80,7 +82,7 @@ internal fun focusTestPhase(
 
     test ?: return FocusTestPhase.Unavailable
     val sitting = test.sitting ?: return resting(test) ?: FocusTestPhase.Unavailable
-    val next = read.next ?: return FocusTestPhase.Ended
+    val next = read.next ?: return FocusTestPhase.Ended(sitting)
     return FocusTestPhase.Question(next.item(), sitting, read.trueFalseLabels)
 }
 

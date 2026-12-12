@@ -353,7 +353,7 @@ struct PlacementTestFlow: View {
       do {
         result = try await store.answerPlacement(
           goalID: goalID, itemID: asked.question.itemId, answer: answer,
-          duration: .milliseconds(sent.durationMs), attempt: asked.attempt)
+          duration: .milliseconds(sent.durationMs), attemptID: asked.attempt.id)
       } catch is CancellationError {
         return
       } catch {

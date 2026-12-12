@@ -643,13 +643,18 @@ struct OnboardingAPI: Sendable {
 
   /// Ends placement: what was answered sets where each phase starts, or every phase starts at its
   /// beginning. An exam goal's answer is its Focus test as it stands after it.
-  func completePlacement(goalID: String, fromScratch: Bool, token: String) async throws
+  func completePlacement(
+    goalID: String, fromScratch: Bool, sitting: FocusTest.Sitting?, token: String
+  ) async throws
     -> FocusTest?
   {
     let output = try await clients.perform(token: token) { client in
       try await client.completeGoalPlacement(
         path: .init(goalId: goalID),
-        body: .json(.init(fromScratch: fromScratch, timeZone: TimeZone.current.identifier)))
+        body: .json(
+          .init(
+            attemptId: sitting?.id, answered: sitting?.answered ?? 0, fromScratch: fromScratch,
+            timeZone: TimeZone.current.identifier)))
     }
 
     switch output {

@@ -59,9 +59,16 @@ export async function startPlacementSitting({
     return { placement: open.state, status: "ready" };
   }
 
-  const { offer, state } = test.sittingId
+  const finished = test.sittingId
     ? await completePlacement({ goal, plan, sittingId: test.sittingId, timeZone })
     : { offer: test.offer, state: open.state };
+
+  if (!finished) {
+    const { state } = await loadPlacementWithSummary({ goalId, userId });
+    return { placement: state, status: "ready" };
+  }
+
+  const { offer, state } = finished;
 
   if (!state.focusTest || !offer) {
     return { placement: state, status: "ready" };

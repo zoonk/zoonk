@@ -238,42 +238,129 @@ describe("an exam goal's Focus test", () => {
     });
   });
 
-  it("counts an answer sent twice once", async () => {
+  it("replays a lost reply and racing retries, then counts the same choice on the next question", async () => {
     const { goal, user } = await examTestGoalFixture({ subjects: THREE_SUBJECTS });
     const first = await startSitting(goal.id);
+    const flush = runDeferredWork();
+    const attemptId = first.focusTest!.sitting!.id;
 
-    const [repeated] = await Promise.all([
-      answer({ goalId: goal.id, placement: first }),
-      answer({ goalId: goal.id, placement: first }),
+    const send = (itemId: string) =>
+      answerPlacementQuestion({
+        goalId: goal.id,
+        input: { answer: DONT_KNOW, attemptId, durationMs: 30_000, itemId },
+      });
+
+    const itemId = first.next!.itemId;
+    const [lost, raced] = await Promise.all([send(itemId), send(itemId)]);
+    const repeated = await send(itemId);
+
+    expect(repeated).toMatchObject({
+      isCorrect: false,
+      placement: { focusTest: { sitting: { answered: 1 } } },
+      status: "ready",
+    });
+
+    expect([lost, raced]).toStrictEqual([repeated, repeated]);
+
+    if (repeated.status !== "ready") {
+      throw new Error("Missing replay");
+    }
+
+    const next = repeated.placement.next!.itemId;
+
+    expect(next).not.toBe(itemId);
+
+    await expect(send(next)).resolves.toMatchObject({
+      placement: { focusTest: { sitting: { answered: 2 } } },
+    });
+
+    await flush();
+
+    expect(
+      analytics.trackServerEvent.mock.calls
+        .flat()
+        .filter((event) => event.name === "Test Answered" && event.properties.goal_id === goal.id),
+    ).toMatchObject([
+      { properties: { question_number: 1 } },
+      { properties: { question_number: 2 } },
     ]);
 
-    expect(repeated.focusTest?.sitting).toMatchObject({ answered: 1, minutes: 3 });
-
     await expect(prisma.attempt.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { cause: null, evidence: null },
+      { focusTestId: attemptId },
+      { focusTestId: attemptId },
     ]);
   });
 
-  it("keeps all concurrent answers in the plan summary and settles their time once", async () => {
-    const { goal, items, skills, user } = await examTestGoalFixture({
+  it("rejects an unasked item even from a released client without a sitting ID", async () => {
+    const { goal, items, user } = await examTestGoalFixture({ subjects: THREE_SUBJECTS });
+    const first = await startSitting(goal.id);
+    const itemId = items.find((item) => item.id !== first.next?.itemId)!.id;
+
+    await expect(
+      answerPlacementQuestion({
+        goalId: goal.id,
+        input: { answer: DONT_KNOW, durationMs: 5000, itemId },
+      }),
+    ).resolves.toStrictEqual({ status: "invalidItem" });
+
+    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("keeps a newer sitting open when the old screen answers the same item or stops", async () => {
+    const { goal, user } = await examTestGoalFixture({
+      goal: PLAN_SHOWN,
+      subjects: [{ name: "Biologia", questions: 10, skills: 4 }],
+    });
+
+    const first = await startSitting(goal.id);
+    const attemptId = first.focusTest!.sitting!.id;
+    const stop = () => finishGoalPlacement({ goalId: goal.id, input: { attemptId } });
+
+    await expect(stop()).resolves.toMatchObject({ status: "ready" });
+
+    const second = await startSitting(goal.id);
+
+    expect(second.next?.itemId).toBe(first.next!.itemId);
+
+    await expect(
+      answerPlacementQuestion({
+        goalId: goal.id,
+        input: { answer: DONT_KNOW, attemptId, durationMs: 5000, itemId: first.next!.itemId },
+      }),
+    ).resolves.toStrictEqual({ status: "invalidItem" });
+
+    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await answer({ goalId: goal.id, placement: second });
+
+    await expect(stop()).resolves.toStrictEqual({ status: "staleAttempt" });
+
+    await expect(
+      finishGoalPlacement({
+        goalId: goal.id,
+        input: { answered: 0, attemptId: second.focusTest!.sitting!.id },
+      }),
+    ).resolves.toStrictEqual({ status: "staleAttempt" });
+
+    await expect(readRecord(goal.id)).resolves.toMatchObject({
+      sitting: { answered: 1, id: second.focusTest!.sitting!.id },
+    });
+  });
+
+  it("keeps the summary and study time when released clients race on the same questions", async () => {
+    const { goal, user } = await examTestGoalFixture({
       goal: PLAN_SHOWN,
       subjects: THREE_SUBJECTS,
     });
 
-    await startSitting(goal.id);
+    let placement = await startSitting(goal.id);
 
-    await Promise.all(
-      skills.map((skill) =>
-        answerPlacementQuestion({
-          goalId: goal.id,
-          input: {
-            answer: DONT_KNOW,
-            durationMs: 30_000,
-            itemId: items.find((item) => item.skillId === skill.id)?.id ?? "",
-          },
-        }),
-      ),
-    );
+    for (let index = 0; index < 3; index += 1) {
+      const current = { given: DONT_KNOW, goalId: goal.id, placement };
+      // oxlint-disable-next-line no-await-in-loop -- Both devices answer each successive question.
+      const [next] = await Promise.all([answer(current), answer(current)]);
+      placement = next;
+    }
 
     await expect(readRecord(goal.id)).resolves.toMatchObject({
       sitting: { answered: 3 },

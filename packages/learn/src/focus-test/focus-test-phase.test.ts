@@ -113,7 +113,7 @@ describe(toFocusTestPhase, () => {
     const sitting = sittingWith({ answered: 6, minutes: 9, subject: null });
     const outcome = ready(testWith({ checkpoint: CHECKPOINT, sitting }));
 
-    expect(toFocusTestPhase({ opening: false, outcome })).toStrictEqual({ kind: "ended" });
+    expect(toFocusTestPhase({ opening: false, outcome })).toStrictEqual({ kind: "ended", sitting });
   });
 
   it("waits while questions are being written, and says whether there are answers to use", () => {
@@ -121,7 +121,16 @@ describe(toFocusTestPhase, () => {
 
     expect(
       toFocusTestPhase({ opening: true, outcome: { focusTest, status: "notReady" } }),
-    ).toStrictEqual({ answered: true, kind: "waiting" });
+    ).toStrictEqual({ answered: true, kind: "waiting", sitting: focusTest.sitting });
+
+    expect(
+      toFocusTestPhase({ opening: true, outcome: { focusTest, status: "generationFailed" } }),
+    ).toStrictEqual({
+      answered: true,
+      buildFailed: true,
+      kind: "waiting",
+      sitting: focusTest.sitting,
+    });
 
     expect(
       toFocusTestPhase({ opening: true, outcome: { focusTest: null, status: "notReady" } }),

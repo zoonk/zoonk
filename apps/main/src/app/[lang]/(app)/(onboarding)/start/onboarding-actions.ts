@@ -136,6 +136,8 @@ export async function finishPlacementAction({
   goalId,
   ...input
 }: {
+  answered?: number;
+  attemptId?: string;
   fromScratch: boolean;
   goalId: string;
   timeZone: string;

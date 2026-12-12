@@ -156,10 +156,12 @@ function getSittingEnd({
  * same write, so a repeated close counts nothing twice. Null when no sitting was open.
  */
 export async function closeTestSitting({
+  answered,
   goal,
   sittingId,
   timeZone,
 }: {
+  answered?: number;
   goal: Pick<Goal, "id" | "planRevealedAt" | "userId">;
   sittingId: string | null;
   timeZone: string;
@@ -170,7 +172,7 @@ export async function closeTestSitting({
     const current = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
 
     if (!sittingId || readFocusTestRecord(current)?.sitting?.id !== sittingId) {
-      return null;
+      return unchanged(null);
     }
 
     const { focusTest } = await loadPlacementWithSummary({
@@ -179,6 +181,10 @@ export async function closeTestSitting({
       tx,
       userId,
     });
+
+    if (answered !== undefined && answered !== focusTest?.view.sitting?.answered) {
+      return unchanged(null);
+    }
 
     const { before } = await changeFocusTestRecord({
       change: (record) =>
@@ -223,6 +229,10 @@ export async function closeTestSitting({
       questions: before.sitting.questions,
     };
   });
+
+  if (!closed) {
+    return null;
+  }
 
   revalidateCacheTags([
     getGoalsCacheTag(userId),

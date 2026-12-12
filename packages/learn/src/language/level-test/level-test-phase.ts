@@ -1,5 +1,6 @@
 import {
   type LanguageLevelTestView,
+  type LevelTestAnswerInput,
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
 import { LEVEL_TEST_BLOCK_SIZE } from "@zoonk/core/language/level-test/level-test-size";
@@ -98,4 +99,34 @@ export function toOpenedLevelTestPhase({
   }
 
   return { attemptId: view.attemptId, failures: 0, kind: "test", test: view };
+}
+
+/** After a lost reply, send again only if the same attempt still asks this question. */
+export async function sendLevelAnswer({
+  actions,
+  input,
+  retry,
+}: {
+  actions: {
+    answer: (input: LevelTestAnswerInput) => Promise<LanguageLevelTestView | null>;
+    get: () => Promise<LanguageLevelTestView | null>;
+  };
+  input: LevelTestAnswerInput;
+  retry: boolean;
+}) {
+  if (retry) {
+    const current = await actions.get();
+
+    if (
+      current?.status !== "ready" ||
+      current.attemptId !== input.attemptId ||
+      current.result?.attemptId === input.attemptId ||
+      current.next.kind === "done" ||
+      current.next.question.id !== input.questionId
+    ) {
+      return current;
+    }
+  }
+
+  return actions.answer(input);
 }
