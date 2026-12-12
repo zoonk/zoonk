@@ -72,6 +72,32 @@ class FeedbackViewModelTest {
         }
 
     @Test
+    fun aReceiptBelongsToTheSentDraftUntilTheNextEdit() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val form = FeedbackViewModel(sender, FeedbackTarget("support"), handle = SavedStateHandle(), topics = true)
+            form.messageField.setTextAndPlaceCursorAtEnd("Where are my notes?")
+            form.send("learner@example.com")
+            advanceUntilIdle()
+
+            assertEquals("", form.message)
+            form.edited()
+            assertEquals(FeedbackStatus.Sent, form.status)
+
+            form.pickTopic(FeedbackSubmissionContext.Topic.IDEA)
+            assertEquals(FeedbackStatus.Idle, form.status)
+            form.messageField.setTextAndPlaceCursorAtEnd("Let me pin a note.")
+            form.send("learner@example.com")
+            advanceUntilIdle()
+            assertEquals(FeedbackSubmissionContext.Topic.IDEA, sent.last().context?.topic)
+            assertEquals(FeedbackStatus.Sent, form.status)
+
+            form.messageField.setTextAndPlaceCursorAtEnd("One more thing")
+            form.edited()
+            assertEquals(FeedbackStatus.Idle, form.status)
+        }
+
+    @Test
     fun anAccountReportUsesTheAccountEmail() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
