@@ -4,7 +4,7 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
-import { type StreamEvent, followRun, reply } from "./generation-run";
+import { type StreamEvent, followRun } from "./generation-run";
 import { confirmLessonWriter } from "./lesson-writer";
 import {
   LESSON_QUESTION,
@@ -185,7 +185,11 @@ test.describe("A lesson that isn't written yet", () => {
 
     const page = await openAs(browser, user);
     const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
-    await followRun({ events: [], page, runId });
+
+    await page.route(`**/v1/generations/${runId}/events**`, () => {
+      // Closing the stream would interrupt the first readiness check and start another one.
+    });
+
     await page.route(readiness, (route) => route.abort());
 
     await page.route(
@@ -193,10 +197,7 @@ test.describe("A lesson that isn't written yet", () => {
       async (route) => {
         await prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } });
 
-        await reply(route, {
-          json: { generationId: null, setAside: false, status: "failed" },
-          status: 200,
-        });
+        await route.continue();
       },
       { times: 1 },
     );
