@@ -91,7 +91,7 @@ private struct CourseLandingList: View {
     CourseOutlineSections(
       detail: detail, example: example, lead: outlineLead,
       learner: OutlineLearner(
-        signedIn: session.authenticatedSession != nil, summary: learner.summary.state,
+        signedIn: !session.state.isSignedOut, summary: learner.summary.state,
         courseID: detail.course.id),
       disclosures: $outline)
 

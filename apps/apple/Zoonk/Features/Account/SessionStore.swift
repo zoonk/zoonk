@@ -269,8 +269,8 @@ final class SessionStore {
   /// True once a session exists. A session that starts while the guest is being made stays, and
   /// the guest goes unused.
   func continueAsGuest() async -> Bool {
-    if authenticatedSession != nil {
-      return true
+    guard state.isSignedOut, !isReconciling else {
+      return authenticatedSession != nil
     }
 
     markInteractiveOperationStarted()
@@ -282,8 +282,12 @@ final class SessionStore {
       let token = try await api.signInAsGuest()
       let account = try await api.getCurrentAccount(token: token)
 
-      guard authenticatedSession == nil else {
-        return true
+      guard state.isSignedOut else {
+        return authenticatedSession != nil
+      }
+      guard try credentialStore.read() == nil else {
+        _ = await loadLatestCredential()
+        return authenticatedSession != nil
       }
 
       try credentialStore.save(token)

@@ -406,14 +406,22 @@ final class SessionStoreTests: XCTestCase {
   @MainActor
   func testRestoreWithTemporaryFailurePreservesCredential() async {
     let credentialStore = SessionCredentialStoreSpy(token: "stored-session")
-    let session = makeSession(
-      api: SessionStoreAPIStub(currentAccountResult: .failure(.network)),
-      credentialStore: credentialStore)
+    let api = SessionStoreAPIStub(currentAccountResult: .failure(.network))
+    let session = makeSession(api: api, credentialStore: credentialStore)
 
     await session.restore()
 
     XCTAssertEqual(session.state, .unavailable)
     XCTAssertEqual(session.failure, .network)
+    let account = makeAccount()
+    let guest = makeAccount(userID: "guest")
+    api.guestSignInResult = .success("guest-session")
+    api.currentAccountHandler = { $0 == "stored-session" ? account : guest }
+    let continued = await session.continueAsGuest()
+    XCTAssertFalse(continued)
+    XCTAssertTrue(credentialStore.savedTokens.isEmpty)
+    await session.retryRestore()
+    XCTAssertEqual(session.state, .signedIn(account))
     XCTAssertEqual(credentialStore.token, "stored-session")
     XCTAssertEqual(credentialStore.deleteCallCount, 0)
   }
@@ -485,6 +493,7 @@ final class SessionStoreTests: XCTestCase {
     api.guestSignInResult = .success("guest-session")
     let credentialStore = SessionCredentialStoreSpy()
     let session = makeSession(api: api, credentialStore: credentialStore)
+    await session.restore()
     let guest = makeAccount(userID: "guest")
     api.currentAccountHandler = { token in
       guard token == "guest-session" else {
@@ -500,6 +509,29 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertTrue(started)
     XCTAssertEqual(session.state, .signedIn(account))
     XCTAssertEqual(credentialStore.savedTokens, ["account-session"])
+  }
+
+  @MainActor
+  func testGuestCannotOverwriteASignInThatSyncsWhileItStarts() async {
+    let credentialStore = SessionCredentialStoreSpy()
+    let api = SessionStoreAPIStub()
+    let session = makeSession(api: api, credentialStore: credentialStore)
+    await session.restore()
+
+    let learner = makeAccount()
+    let guest = makeAccount(userID: "guest")
+    api.guestSignInResult = .success("guest-session")
+    api.currentAccountHandler = { token in
+      if token == "synced-session" { return learner }
+      credentialStore.token = "synced-session"
+      return guest
+    }
+
+    let continued = await session.continueAsGuest()
+    XCTAssertTrue(continued)
+    XCTAssertEqual(session.state, .signedIn(learner))
+    XCTAssertEqual(credentialStore.token, "synced-session")
+    XCTAssertTrue(credentialStore.savedTokens.isEmpty)
   }
 
   @MainActor

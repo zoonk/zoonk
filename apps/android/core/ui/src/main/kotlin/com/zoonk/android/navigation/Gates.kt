@@ -23,11 +23,41 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.EmptyState
+import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
+
+@Composable
+fun AccountUnavailable(
+    app: AppContainer,
+    modifier: Modifier = Modifier,
+) {
+    if (app.sessions.current == null) {
+        LoadFailedMessage(onRetry = app::retrySessionRestore, modifier = modifier)
+        return
+    }
+    BeforeFold(modifier) { beforeFold ->
+        Column(
+            modifier = beforeFold.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            EmptyState(
+                title = stringResource(R.string.account_unavailable),
+                description = stringResource(R.string.account_unavailable_description),
+                modifier = Modifier.taskColumn(),
+                icon = R.drawable.ic_warning,
+            )
+            LoadFailureRetry(app::retrySessionRestore)
+        }
+    }
+}
 
 @Composable
 fun SignInGate(

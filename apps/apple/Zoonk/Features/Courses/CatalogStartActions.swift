@@ -32,7 +32,7 @@ struct CatalogStartActions: View {
         note
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-      } else if session.authenticatedSession == nil {
+      } else if session.state.isSignedOut {
         Text(
           "Start free, no account needed.",
           tableName: "Courses",

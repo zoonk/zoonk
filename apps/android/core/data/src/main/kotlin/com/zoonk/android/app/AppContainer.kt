@@ -390,7 +390,12 @@ class AppContainer private constructor(
                 .stateIn(scope, SharingStarted.Eagerly, LearnerAccess.Restoring)
 
     fun retrySessionRestore() {
-        scope.launch { sessions.retryRestore() }
+        scope.launch {
+            sessions.retryRestore()
+            if (sessions.state.value is SessionState.SignedIn && learnerSummary.summary.state.value is LoadState.Failed) {
+                learnerSummary.summary.load()
+            }
+        }
     }
 
     val catalog = CatalogStore(LiveCatalogApi(api), cache)

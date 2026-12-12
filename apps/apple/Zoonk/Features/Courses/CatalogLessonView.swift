@@ -146,7 +146,7 @@ private struct CatalogLessonList: View {
         .controlSize(.large)
         .layoutFillsCell()
       } footer: {
-        if session.authenticatedSession == nil {
+        if session.state.isSignedOut {
           SectionFooter {
             Text(
               "No account needed.", tableName: "Courses",

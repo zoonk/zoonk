@@ -12,7 +12,6 @@ import androidx.navigation3.runtime.NavKey
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.LoadFailedMessage
 
 /**
  * Every entry behind [ShellGate], so a screen can assume what its route requires and no lane
@@ -40,6 +39,7 @@ fun ShellGate(
     val requirement = route.requirement
     val isOpen =
         requirement == Requirement.None ||
+            (requirement == Requirement.ResolvedSession && access != LearnerAccess.Restoring && access != LearnerAccess.Unavailable) ||
             access == LearnerAccess.SignedIn ||
             access == LearnerAccess.Learner ||
             (requirement == Requirement.Account && access == LearnerAccess.NoGoal)
@@ -56,10 +56,7 @@ fun ShellGate(
             }
 
             LearnerAccess.Unavailable -> {
-                LoadFailedMessage(
-                    onRetry = app::retrySessionRestore,
-                    modifier = Modifier.padding(padding),
-                )
+                AccountUnavailable(app, Modifier.padding(padding))
             }
 
             LearnerAccess.NoGoal -> {

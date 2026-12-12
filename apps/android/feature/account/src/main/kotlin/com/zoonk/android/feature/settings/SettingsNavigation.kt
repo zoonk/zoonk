@@ -25,10 +25,9 @@ fun EntryProviderScope<NavKey>.settingsEntries(
             ListDetailSceneStrategy.listPane(
                 detailPlaceholder = {
                     val session by app.sessions.state.collectAsStateWithLifecycle()
-                    if ((session as? SessionState.SignedIn)?.isGuest == false) {
-                        ProfileScreen(app, navigator)
-                    } else {
-                        PreferencesScreen(app, navigator)
+                    when {
+                        (session as? SessionState.SignedIn)?.isGuest == false -> ProfileScreen(app, navigator)
+                        session is SessionState.SignedIn || session is SessionState.SignedOut -> PreferencesScreen(app, navigator)
                     }
                 },
             ),

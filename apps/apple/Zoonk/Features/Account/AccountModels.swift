@@ -94,6 +94,10 @@ enum AccountSessionState: Equatable {
   case signedIn(CurrentAccount)
   case unavailable
 
+  var isSignedOut: Bool {
+    if case .signedOut = self { true } else { false }
+  }
+
   var account: CurrentAccount? {
     if case .signedIn(let account) = self { account } else { nil }
   }

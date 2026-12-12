@@ -34,6 +34,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountAvatar
 import com.zoonk.android.feature.reminders.reminderTime
+import com.zoonk.android.navigation.AccountUnavailable
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
@@ -44,6 +45,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WholeWordsText
@@ -65,10 +67,6 @@ fun SettingsScreen(
     navigator: AppNavigator,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
-    val learner by app.learnerSummary.summary.collectShown()
-    val reminder by app.reminders.reminder.collectShown()
-    val questions by app.profileQuestions.questions.collectShown()
-    val memory by app.memory.memory.collectShown()
     val signedIn = session as? SessionState.SignedIn
     val account = signedIn?.takeUnless { it.isGuest }?.account?.user
     val open = { route: AppRoute -> navigator.openSettingsPage(route) }
@@ -79,11 +77,11 @@ fun SettingsScreen(
         columnWidth = SETTINGS_COLUMN_WIDTH,
         actions = {
             when {
-                signedIn == null -> {
+                session is SessionState.SignedOut -> {
                     TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
                 }
 
-                signedIn.isGuest -> {
+                signedIn?.isGuest == true -> {
                     TextButton(
                         onClick = { navigator.open(AppRoute.Login) },
                     ) { Text(stringResource(R.string.account_menu_create_account)) }
@@ -91,6 +89,19 @@ fun SettingsScreen(
             }
         },
     ) { padding ->
+        if (session == SessionState.Unavailable) {
+            AccountUnavailable(app, Modifier.padding(padding))
+            return@PageScaffold
+        }
+        if (session == SessionState.Restoring) {
+            PageLoading()
+            return@PageScaffold
+        }
+
+        val learner by app.learnerSummary.summary.collectShown()
+        val reminder by app.reminders.reminder.collectShown()
+        val questions by app.profileQuestions.questions.collectShown()
+        val memory by app.memory.memory.collectShown()
         Box(
             modifier =
                 Modifier

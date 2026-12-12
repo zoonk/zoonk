@@ -71,6 +71,7 @@ import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.navigation.AccountUnavailable
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -143,7 +144,7 @@ fun SubscriptionScreen(
             }
 
             SessionState.Unavailable -> {
-                LoadFailedMessage(onRetry = app::retrySessionRestore)
+                AccountUnavailable(app)
             }
         }
     }

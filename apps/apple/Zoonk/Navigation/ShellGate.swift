@@ -2,6 +2,7 @@ import SwiftUI
 
 enum LearnerAccess {
   case restoring
+  case unavailable
   case visitor
   case sessionEnded
   /// Summary not read yet: screens load as for a learner with a goal.
@@ -14,10 +15,12 @@ enum LearnerAccess {
     switch session.state {
     case .restoring where session.authenticatedSession == nil:
       self = .restoring
+    case .unavailable:
+      self = .unavailable
     case .signedOut(let sessionEnded):
       self = sessionEnded ? .sessionEnded : .visitor
     // A restored token reads as signed in while launch validates it.
-    case .restoring, .signedIn, .unavailable:
+    case .restoring, .signedIn:
       guard let summary else {
         self = .signedIn
         return
@@ -45,8 +48,17 @@ struct ShellGate<Content: View>: View {
     let access = LearnerAccess(session: session, summary: learner.summary.value)
 
     switch (requirement, access) {
-    case (.none, _), (_, .signedIn), (_, .learner), (.account, .noGoal):
+    case (.resolvedSession, .unavailable):
+      NavigationStack {
+        AccountUnavailable().closesTask()
+      }
+    case (.resolvedSession, .restoring):
+      ProgressView()
+    case (.none, _), (.resolvedSession, _), (_, .signedIn), (_, .learner), (.account, .noGoal):
       content
+    case (_, .unavailable):
+      AccountUnavailable()
+        .barTitleAfterHero(String(localized: title))
     case (_, .restoring):
       Color.clear
         .barTitleAfterHero(String(localized: title))
