@@ -1,7 +1,9 @@
 import { removeAccents } from "@zoonk/utils/string";
 
 const MIN_WORD_LENGTH = 3;
+
 const MIN_SHARED_WORDS = 0.6;
+
 const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 
 function toWords(title: string): Set<string> {

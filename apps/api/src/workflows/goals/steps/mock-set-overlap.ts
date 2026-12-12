@@ -1,10 +1,10 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { getWrittenSetStimulus } from "@zoonk/core/library/items/check-item-set-keys";
 import {
   type ItemSetToStore,
   type WrittenSetItem,
 } from "@zoonk/core/library/items/create-item-set";
-import { toContentAnalytics } from "../../_shared/content-analytics";
 import { checkMockOverlapStep } from "./check-mock-overlap-step";
 import { loadMockWritingSkillsStep } from "./mock-question-steps";
 

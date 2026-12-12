@@ -1,5 +1,5 @@
-import { type PlacementItemPick } from "@zoonk/core/lookahead/placement-item-skills";
 import { splitEvenly } from "@zoonk/utils/split-evenly";
+import { type PlacementItemPick } from "../../lookahead/placement-item-skills";
 
 /** Small calls keep the first question from waiting on a long output; batching avoids repeated instructions. */
 const ITEMS_PER_CALL = 2;
