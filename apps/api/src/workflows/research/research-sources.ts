@@ -2,16 +2,19 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type FoundSourceDocument } from "@zoonk/ai/tasks/research/find-official-sources";
 import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { type SourceResearchPlan } from "@zoonk/ai/tasks/research/source-research-plan";
+import { type ResearchGoal } from "@zoonk/core/library/sources/plan-research";
+import {
+  type ResearchAnalytics,
+  toPlanAnalytics,
+} from "@zoonk/core/library/sources/research-analytics";
 import { hasOwnFreshnessChecks } from "@zoonk/core/library/sources/source-contract";
 import { type ResearchSourceTopic } from "@zoonk/core/library/sources/stored-research-sources";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
-import { type ResearchAnalytics, toPlanAnalytics } from "./_utils/research-analytics";
 import { type ResearchResult } from "./research-result";
 import { findSourcesStep } from "./steps/find-sources-step";
 import { findStoredSourcesStep } from "./steps/find-stored-sources-step";
 import { linkGoalToSourcesStep } from "./steps/link-goal-step";
-import { type ResearchGoal } from "./steps/load-research-goal-step";
 import {
   type StoredSource,
   keepReadableSourcesStep,

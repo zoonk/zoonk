@@ -1,32 +1,6 @@
-import {
-  type UploadVisibility,
-  classifyUploadVisibility,
-} from "@zoonk/ai/tasks/research/upload-visibility";
-import { loadUploadForVisibility } from "@zoonk/core/library/sources/load-source-documents";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { classifyUpload } from "@zoonk/core/library/sources/classify-upload";
 
-export async function classifyUploadStep({
-  analytics,
-  ownerId,
-  sourceId,
-}: {
-  analytics: ResearchAnalytics;
-  ownerId: string;
-  sourceId: string;
-}): Promise<UploadVisibility | null> {
+export async function classifyUploadStep(input: Parameters<typeof classifyUpload>[0]) {
   "use step";
-
-  const document = await loadUploadForVisibility({ ownerId, sourceId });
-
-  if (!document) {
-    return null;
-  }
-
-  const { data } = await classifyUploadVisibility({
-    analytics,
-    document,
-    fileName: document.title,
-  });
-
-  return data;
+  return classifyUpload(input);
 }

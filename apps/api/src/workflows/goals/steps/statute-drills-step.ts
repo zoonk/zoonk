@@ -1,19 +1,16 @@
-import {
-  STATUTE_DRILL_OPTION_COUNT,
-  type StatuteDrill,
-  generateStatuteDrills,
-} from "@zoonk/ai/tasks/items/statute-drills";
+import { type StatuteDrill } from "@zoonk/ai/tasks/items/statute-drills";
 import {
   type StatuteDrillTarget,
   checkStatuteDrillKeys,
+  draftStatuteDrills,
   loadStatuteDrillTargets,
   writeStatuteDrills,
 } from "@zoonk/core/exams/statutes/statute-drill-targets";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
-
-/** A first set per law: enough for a few days of drills, more as the plan reaches the law. */
-const DRILLS_PER_LAW = 12;
 
 type LawDrillsWrite = {
   analytics?: ContentAnalytics;
@@ -21,7 +18,7 @@ type LawDrillsWrite = {
   workflowRunId: string;
 };
 
-type WrittenDrills = Awaited<ReturnType<typeof generateStatuteDrills>>;
+type WrittenDrills = Awaited<ReturnType<typeof draftStatuteDrills>>;
 
 function toDrillAnalytics({ analytics, workflowRunId }: LawDrillsWrite) {
   return toContentAnalytics({ analytics, scope: { ownerId: null }, workflowRunId });
@@ -37,22 +34,7 @@ async function writeLawDrillsStep(
   input: LawDrillsWrite,
 ): Promise<{ drills: StatuteDrill[]; provenance: WrittenDrills["provenance"] }> {
   "use step";
-
-  const { target } = input;
-
-  const { data, provenance } = await generateStatuteDrills({
-    analytics: toDrillAnalytics(input),
-    articles: target.articles,
-    count: DRILLS_PER_LAW,
-    country: target.country,
-    fillInTheBlank: target.fillInTheBlank,
-    language: target.language,
-    law: target.law,
-    practitioner: target.practitioner,
-    style: target.style,
-  });
-
-  return { drills: data.drills, provenance };
+  return draftStatuteDrills({ analytics: toDrillAnalytics(input), target: input.target });
 }
 
 async function checkLawDrillsStep({
@@ -61,15 +43,10 @@ async function checkLawDrillsStep({
 }: LawDrillsWrite & { drills: StatuteDrill[] }): Promise<KeyCheckedItem<StatuteDrill>[]> {
   "use step";
 
-  const { target } = input;
-
   return checkStatuteDrillKeys({
     analytics: toDrillAnalytics(input),
-    articles: target.articles,
     drills,
-    language: target.language,
-    law: target.law,
-    optionCount: STATUTE_DRILL_OPTION_COUNT,
+    target: input.target,
   });
 }
 
@@ -83,12 +60,7 @@ async function storeLawDrillsStep({
 }): Promise<number> {
   "use step";
 
-  return writeStatuteDrills({
-    drills,
-    optionCount: STATUTE_DRILL_OPTION_COUNT,
-    provenance,
-    target,
-  });
+  return writeStatuteDrills({ drills, provenance, target });
 }
 
 export async function prepareLawDrills(input: LawDrillsWrite): Promise<number> {

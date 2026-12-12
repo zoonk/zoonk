@@ -1,14 +1,24 @@
+import "server-only";
 import { type CoverageCheckParams, checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { type SkillGraphParams } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
-import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 
 export function readGraphCoverage({
   graph,
   params,
   references,
 }: {
-  graph: GoalSkillGraph;
-  params: SkillGraphParams;
+  graph: Pick<CoverageCheckParams, "courses" | "skills">;
+  params: Pick<
+    SkillGraphParams,
+    | "analytics"
+    | "country"
+    | "courseLevel"
+    | "examBlueprint"
+    | "goal"
+    | "goalKind"
+    | "language"
+    | "serviceTier"
+  >;
   references: CoverageCheckParams["references"];
 }) {
   return checkCoverage({

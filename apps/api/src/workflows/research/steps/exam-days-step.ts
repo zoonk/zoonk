@@ -1,16 +1,13 @@
-import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type ExamDaysFinding, findExamDays } from "@zoonk/ai/tasks/research/find-exam-days";
 import {
   type ExamDaysChange,
   type ExamDaysLookup,
   findExamDaysLookup,
   recordExamDays,
 } from "@zoonk/core/library/exams/record-exam-days";
+import { researchExamDays } from "@zoonk/core/library/exams/research-exam-days";
 import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
-import { readExamDocument } from "@zoonk/core/library/sources/read-page";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { safeAsync } from "@zoonk/utils/error";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
 
 export async function claimExamDaysLookupStep(
   input: Parameters<typeof findExamDaysLookup>[0],
@@ -20,26 +17,9 @@ export async function claimExamDaysLookupStep(
   return findExamDaysLookup(input);
 }
 
-export async function findExamDaysStep({
-  analytics,
-  lookup,
-  weekly,
-}: {
-  analytics: ResearchAnalytics;
-  lookup: ExamDaysLookup;
-  weekly: boolean;
-}): Promise<ExamDaysFinding> {
+export async function findExamDaysStep(input: Parameters<typeof researchExamDays>[0]) {
   "use step";
-
-  const { data } = await findExamDays({
-    ...lookup,
-    analytics,
-    readPage: readExamDocument,
-    serviceTier: chooseServiceTier({ wait: weekly ? "later" : "soon" }),
-    today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
-  });
-
-  return data;
+  return researchExamDays(input);
 }
 
 /** A document that can't be downloaded can't vouch for the days, so the finding records nothing. */

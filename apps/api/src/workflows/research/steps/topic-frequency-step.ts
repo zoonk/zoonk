@@ -1,8 +1,8 @@
-import { findTopicFrequency } from "@zoonk/ai/tasks/research/find-topic-frequency";
 import {
   findTopicFrequencyLookup,
   recordTopicFrequency,
 } from "@zoonk/core/library/exams/record-topic-frequency";
+import { findSubjectFrequency } from "@zoonk/core/library/exams/research-topic-frequency";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { publishWithExamWords } from "../publish-exam-words";
@@ -12,10 +12,9 @@ async function readTopicLookupStep(examBlueprintId: string) {
   return findTopicFrequencyLookup({ examBlueprintId });
 }
 
-async function findSubjectFrequencyStep(input: Parameters<typeof findTopicFrequency>[0]) {
+async function findSubjectFrequencyStep(input: Parameters<typeof findSubjectFrequency>[0]) {
   "use step";
-  const { data } = await findTopicFrequency(input);
-  return data.subjects;
+  return findSubjectFrequency(input);
 }
 
 async function saveTopicFrequencyStep(input: Parameters<typeof recordTopicFrequency>[0]) {

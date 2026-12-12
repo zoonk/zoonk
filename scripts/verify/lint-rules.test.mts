@@ -24,6 +24,35 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
+      'import { generateStatuteDrills as draft } from "@zoonk/ai/tasks/items/statute-drills";',
+      'import { type CourseOutlineParams, streamCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";',
+      'import * as tasks from "@zoonk/ai/tasks/research/find-official-sources";',
+      'export { generateItems } from "@zoonk/ai/tasks/items/generate-items";',
+      'export * from "@zoonk/ai/tasks/items/generate-items";',
+      'const mod = await import("@zoonk/ai/tasks/research/research-plan");',
+      'import { LEVEL_TEST_LEVELS, another } from "@zoonk/ai/tasks/language/level-test-levels";',
+      'import { judgeClip as wrong } from "@zoonk/ai/tasks/other";',
+      'import * as judgeClip from "@zoonk/ai/tasks/audio/judge-clip";',
+      `const lazy = import(\`@zoonk/ai/tasks/items/${VALUE}\`);`,
+      'const required = require("@zoonk/ai/tasks/items/generate-items");',
+      'import { generateText as write } from "ai";',
+      'import { zoonkGateway } from "@zoonk/ai/gateway";',
+      'import { directOpenAI } from "@zoonk/ai/direct-providers";',
+      'import { classify } from "@zoonk/ai/evaluate/classify";',
+      'const sdk = import("@ai-sdk/openai");',
+    ],
+    good: [
+      'import { type StatuteDrill } from "@zoonk/ai/tasks/items/statute-drills";',
+      'import type { generateItems } from "@zoonk/ai/tasks/items/generate-items";',
+      'export type { CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";',
+      'import { LEVEL_TEST_LEVELS as levels, type TestLevel } from "@zoonk/ai/tasks/language/level-test-levels";',
+      'import { draftStatuteDrills } from "@zoonk/core/exams/statutes/statute-drill-targets";',
+      'import { type LanguageModel } from "ai";',
+    ],
+    rule: "no-workflow-ai-task",
+  },
+  {
+    bad: [
       "// oxlint-disable-next-line no-console",
       "/* eslint-disable no-await-in-loop */",
       "console.log(1); // oxlint-disable-line no-console --",

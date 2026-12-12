@@ -1,5 +1,6 @@
 import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
+import { type ResearchGoal } from "@zoonk/core/library/sources/plan-research";
 import { createHook, getWorkflowMetadata } from "workflow";
 import { type Run } from "workflow/api";
 import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
@@ -28,7 +29,7 @@ import {
   refreshFollowerSummariesStep,
   unlinkGoalFromSharedExamStep,
 } from "./steps/link-goal-step";
-import { type ResearchGoal, loadResearchGoalStep } from "./steps/load-research-goal-step";
+import { loadResearchGoalStep } from "./steps/load-research-goal-step";
 import { recordNoticeFormatsStep } from "./steps/notice-formats-step";
 import { planExamResearchStep, planSourceResearchStep } from "./steps/plan-research-step";
 import { recordResearchOutcomeStep } from "./steps/record-research-outcome-step";

@@ -1,10 +1,12 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { toSectionCalls } from "@zoonk/ai/tasks/curriculum/_utils/skill-graph-sections";
+import { type SkillsPart } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import {
-  type SkillGraphParams,
-  type SkillsPart,
-} from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
-import { applyGraphCoverage } from "@zoonk/core/library/curriculum/add-coverage-skills";
+  type NoticeGraphCheck,
+  type NoticeGraphParams,
+  checkNoticeSkills,
+  coverNoticeRemainder,
+} from "@zoonk/core/library/curriculum/check-notice-graph";
 import {
   type CurriculumScope,
   getScopeModel,
@@ -15,29 +17,15 @@ import {
   addNoticeSections,
   buildNoticeFramePrompt,
   extendNoticeFrame,
-  placeNoticeSkills,
   requireNoticeSection,
 } from "@zoonk/core/library/curriculum/notice-graph-sections";
-import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { toScopedGraphPrompt } from "@zoonk/core/library/curriculum/shared-graph-prompt";
 import {
   writeSkillGraphFrame,
   writeSkillGraphSection,
 } from "@zoonk/core/library/curriculum/write-skill-graph";
-import { toContentAnalytics } from "../../_shared/content-analytics";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type GoalRunContext } from "../goal-run-context";
-import { readGraphCoverage } from "./check-graph-coverage";
-
-export type NoticeGraphParams = Omit<
-  SkillGraphParams,
-  "examBlueprint" | "findLibrarySkills" | "onSkillNamed"
-> & { examBlueprint: NonNullable<SkillGraphParams["examBlueprint"]> };
-
-type NoticeGraphCheck = {
-  graph: GoalSkillGraph;
-  params: NoticeGraphParams;
-  references: GoalCurriculumInputs["references"];
-};
 
 export async function prepareGoalNoticeParamsStep({
   context,
@@ -66,19 +54,9 @@ export async function prepareGoalNoticeParamsStep({
     : null;
 }
 
-export async function placeNoticeSkillsStep(input: NoticeGraphCheck) {
+export async function placeNoticeSkillsStep(input: Parameters<typeof checkNoticeSkills>[0]) {
   "use step";
-
-  const { data, provenance } = await readGraphCoverage(input);
-
-  return {
-    ...placeNoticeSkills({
-      coverage: data,
-      graph: input.graph,
-      outline: input.params.examBlueprint,
-    }),
-    provenance,
-  };
+  return checkNoticeSkills(input);
 }
 
 export async function extendNoticeFrameStep({
@@ -122,17 +100,7 @@ export async function addNoticeSectionsStep(input: Parameters<typeof addNoticeSe
   return addNoticeSections(input);
 }
 
-export async function coverNoticeRemainderStep(input: NoticeGraphCheck) {
+export async function coverNoticeRemainderStep(input: Parameters<typeof coverNoticeRemainder>[0]) {
   "use step";
-
-  const { data, provenance } = await readGraphCoverage(input);
-
-  return {
-    ...applyGraphCoverage({
-      coverage: data,
-      graph: input.graph,
-      outline: input.params.examBlueprint,
-    }),
-    provenance,
-  };
+  return coverNoticeRemainder(input);
 }

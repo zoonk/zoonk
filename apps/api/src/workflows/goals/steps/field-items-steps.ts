@@ -1,30 +1,26 @@
-import { type ItemDrawing, generateItems } from "@zoonk/ai/tasks/items/generate-items";
-import { type DrawingRequest, type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
 import {
-  FIELD_ITEMS_PER_SKILL,
   type FieldItemTarget,
   listGoalFieldItemTargets,
   listLessonFieldItemTargets,
 } from "@zoonk/core/library/items/field-items";
 import { resolveGoalField } from "@zoonk/core/library/items/goal-field";
 import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
-import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+import {
+  type FieldItemsWrite,
+  type WrittenItems,
+  writeFieldItems,
+} from "@zoonk/core/library/items/write-skill-items";
 import { startPictureChecks } from "../../images/start-picture-checks";
 import { writeItemsWithDrawings } from "../item-drawings";
 import { readItemGuideline } from "../read-item-guideline";
 import { checkItemKeysStep } from "./item-keys-step";
-
-type FieldItemsWrite = {
-  analytics?: ContentAnalytics;
-  target: FieldItemTarget;
-  workflowRunId: string;
-};
-
-type WrittenItems = Awaited<ReturnType<typeof generateItems>>;
 
 async function resolveGoalFieldStep({
   analytics,
@@ -69,44 +65,9 @@ export async function listLessonFieldItemTargetsStep(input: {
   return listLessonFieldItemTargets(input);
 }
 
-/** A first call, or with `drawing` the questions it asked to show with a drawing of one family. */
-async function writeFieldItemsStep({
-  analytics,
-  drawing,
-  guideline,
-  target,
-  workflowRunId,
-}: FieldItemsWrite & { drawing?: ItemDrawing; guideline: ItemGuideline | null }): Promise<{
-  items: GeneratedItem[];
-  provenance: WrittenItems["provenance"];
-  requests: DrawingRequest[];
-}> {
+async function writeFieldItemsStep(input: Parameters<typeof writeFieldItems>[0]) {
   "use step";
-
-  const { field, skill, usedSituations } = target;
-  const tables = await loadSkillDataTables([skill.id]);
-
-  const { data, provenance } = await generateItems({
-    analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),
-    count: FIELD_ITEMS_PER_SKILL,
-    country: skill.country,
-    data: tables,
-    drawing,
-    field,
-    format: "multipleChoice",
-    language: skill.language,
-    level: skill.level ?? "beginner",
-    practitioner: skill.audience === "practitioner",
-    skill: { description: skill.description, example: skill.example, name: skill.name },
-    sources: guideline?.sources,
-    usedSituations,
-  });
-
-  return {
-    items: drawGeneratedItems({ items: data.items, tables }),
-    provenance,
-    requests: data.requests,
-  };
+  return writeFieldItems(input);
 }
 
 async function storeFieldItemsStep({

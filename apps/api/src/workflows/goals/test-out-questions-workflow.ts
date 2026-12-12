@@ -4,12 +4,13 @@ import {
   readTestOutListening,
   writeTestOutListeningSet,
 } from "@zoonk/core/learner/test-out/write-test-out-questions";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import {
   TEST_OUT_QUESTIONS_READY_STEP,
   type TestOutQuestionsStepName,
 } from "@zoonk/core/library/generation/generation-steps";
 import { getWorkflowMetadata } from "workflow";
-import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import { type ContentAnalytics } from "../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../_shared/item-set-steps";
 import { acquireRunToken } from "../_shared/run-token";
 import { voiceListeningRecording } from "../listening/voice-listening-recording";

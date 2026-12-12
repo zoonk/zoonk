@@ -1,6 +1,10 @@
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import "server-only";
-import { type StatuteDrill } from "@zoonk/ai/tasks/items/statute-drills";
+import {
+  STATUTE_DRILL_OPTION_COUNT,
+  type StatuteDrill,
+  generateStatuteDrills,
+} from "@zoonk/ai/tasks/items/statute-drills";
 import { prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
 import { asksShortAnswers } from "../../library/exams/short-answers";
@@ -10,6 +14,7 @@ import {
 } from "../../library/exams/words/learner-exam";
 import { type KeyCheckedItem, checkItemKeys } from "../../library/items/check-item-keys";
 import { createItems } from "../../library/items/create-items";
+import { type FlaggedDrillGroup } from "../../library/review-flags/flagged-content";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { namesMatch } from "../_utils/name-match";
 import {
@@ -159,28 +164,44 @@ export async function loadStatuteDrillTargets(goalId: string): Promise<StatuteDr
   }));
 }
 
-/** Solves the drills against the articles they were written from; each keeps its reference. */
+type DrillRequest = {
+  analytics: AiGenerationContext;
+  target: StatuteDrillTarget | FlaggedDrillGroup;
+};
+
+const DRILLS_PER_LAW = 12;
+
+function drillArticles(target: DrillRequest["target"]) {
+  return "article" in target ? [target.article] : target.articles;
+}
+
+export async function draftStatuteDrills({ analytics, target }: DrillRequest) {
+  const { data, provenance } = await generateStatuteDrills({
+    analytics,
+    articles: drillArticles(target),
+    count: "itemIds" in target ? target.itemIds.length : DRILLS_PER_LAW,
+    country: target.country,
+    fillInTheBlank: "format" in target ? target.format === "typed" : target.fillInTheBlank,
+    language: target.language,
+    law: target.law,
+    practitioner: target.practitioner,
+    style: target.style,
+  });
+
+  return { drills: data.drills, provenance };
+}
+
 export async function checkStatuteDrillKeys({
   analytics,
-  articles,
   drills,
-  language,
-  law,
-  optionCount,
-}: {
-  analytics?: AiGenerationContext;
-  articles: readonly StatuteArticleText[];
-  drills: readonly StatuteDrill[];
-  language: string;
-  law: { shortName: string; title: string };
-  optionCount: number;
-}): Promise<KeyCheckedItem<StatuteDrill>[]> {
+  target,
+}: DrillRequest & { drills: readonly StatuteDrill[] }): Promise<KeyCheckedItem<StatuteDrill>[]> {
   const { kept } = await checkItemKeys({
     analytics,
     items: drills,
-    language,
-    optionCount,
-    stimulus: formatStatuteSource({ articles, law }),
+    language: target.language,
+    optionCount: STATUTE_DRILL_OPTION_COUNT,
+    stimulus: formatStatuteSource({ articles: drillArticles(target), law: target.law }),
   });
 
   return kept.map(({ item }) => item);
@@ -188,12 +209,10 @@ export async function checkStatuteDrillKeys({
 
 export async function writeStatuteDrills({
   drills,
-  optionCount,
   provenance,
   target,
 }: {
   drills: readonly KeyCheckedItem<StatuteDrill>[];
-  optionCount: number;
   provenance: LibraryProvenance;
   target: StatuteDrillTarget;
 }): Promise<number> {
@@ -212,7 +231,7 @@ export async function writeStatuteDrills({
               format: first.format,
               items: group.map(({ reference: _reference, ...item }) => item),
               language: target.language,
-              optionCount: first.format === "multipleChoice" ? optionCount : null,
+              optionCount: first.format === "multipleChoice" ? STATUTE_DRILL_OPTION_COUNT : null,
               provenance: {
                 ...provenance,
                 runId: `${provenance.runId}:${first.format}:${first.reference}`,

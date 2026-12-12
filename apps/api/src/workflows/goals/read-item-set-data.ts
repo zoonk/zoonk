@@ -1,46 +1,19 @@
-import { type CallWait } from "@zoonk/ai/provider-options";
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
-import { generateNamedData } from "@zoonk/ai/tasks/data-tables/name-data";
 import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
-import { type ItemSetTarget } from "@zoonk/core/lookahead/item-set-targets";
-import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import {
+  type ItemSetDataRequest,
+  nameItemSetData,
+} from "@zoonk/core/library/data-tables/name-data";
 import { findDataTablesForWriter } from "../research/find-data-tables-for-writer";
-
-type ItemSetDataRequest = {
-  analytics?: ContentAnalytics;
-  target: ItemSetTarget;
-  workflowRunId: string;
-  wait?: CallWait;
-};
 
 async function loadSkillDataStep(skillIds: string[]) {
   "use step";
   return loadSkillDataTables(skillIds);
 }
 
-async function nameItemSetDataStep({ analytics, target, wait, workflowRunId }: ItemSetDataRequest) {
+async function nameItemSetDataStep(input: Parameters<typeof nameItemSetData>[0]) {
   "use step";
-
-  const [first] = target.skills;
-
-  if (!first) {
-    return null;
-  }
-
-  const privateInput = target.skills.some((skill) => skill.ownerId !== null);
-
-  const { data } = await generateNamedData({
-    analytics: toContentAnalytics({ analytics, scope: first, workflowRunId }),
-    country: first.country ?? undefined,
-    courseTitle: first.exam?.name ?? first.name,
-    examName: first.exam?.name ?? undefined,
-    isPrivate: privateInput,
-    language: first.language,
-    skills: target.skills.map((skill) => `${skill.name}: ${skill.description}`),
-    wait,
-  });
-
-  return { privateInput, requests: data.data };
+  return nameItemSetData(input);
 }
 
 export async function readItemSetData(input: ItemSetDataRequest): Promise<ConfirmedDataTable[]> {

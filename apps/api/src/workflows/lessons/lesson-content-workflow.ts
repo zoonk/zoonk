@@ -1,4 +1,5 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
+import { type LessonSpecOutcome } from "@zoonk/core/library/curriculum/plan-lesson";
 import { LESSON_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { MAX_LESSON_DRAFTS } from "@zoonk/core/library/generation/held-back-drafts";
 import { type PlanGenerationManifest } from "@zoonk/core/lookahead/speculative-lessons";
@@ -38,7 +39,6 @@ import {
   writeLessonContentStep,
 } from "./steps/write-lesson-content-step";
 import {
-  type LessonSpecOutcome,
   judgeLessonPictureStep,
   planLessonSpecStep,
   saveLessonSpecStep,
