@@ -65,7 +65,7 @@ export function ReminderTimeReadout({
           <ReminderTimeSelect
             aria-describedby={labelId}
             aria-label={[change, timeLabel].join(FACT_SEPARATOR)}
-            className="absolute! inset-0 w-full opacity-0! *:h-full"
+            className="absolute! inset-x-0 top-1/2 w-full -translate-y-1/2 opacity-0!"
             disabled={disabled}
             onChange={onChange}
             time={time}
