@@ -587,6 +587,7 @@ test.describe("Today's upload request with material that's read after it's added
       const photo = await addUpload({ readState: "read", userId: user.id });
       const answers = await attachAs(page, { id: photo.id, readStatus: "unreadable" });
 
+      await page.setViewportSize({ height: 844, width: 390 });
       const field = await openUploads(page);
       await field.fill("My notes");
       await page.getByRole("button", { exact: true, name: "Send" }).click();
@@ -594,6 +595,11 @@ test.describe("Today's upload request with material that's read after it's added
       await expect(page.getByText(UNREADABLE_LINE).filter({ visible: true }).first()).toBeVisible();
       await expect(page.getByLabel("Upload a document").filter({ visible: true })).toBeEnabled();
       expect(answers).toHaveLength(0);
+
+      await page.getByRole("button", { exact: true, name: "Close" }).click();
+
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByText(UNREADABLE_LINE).filter({ visible: true })).toBeVisible();
     });
   });
 });

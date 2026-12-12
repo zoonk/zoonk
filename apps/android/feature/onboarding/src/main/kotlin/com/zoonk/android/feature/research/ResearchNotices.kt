@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.SourceReadStatus
@@ -91,7 +92,7 @@ fun UploadRequestNotice(
             SuggestionResult(thanks)
         } else {
             SuggestionHeader(copy.title)
-            if (canUpload) SuggestionDescription(copy.body)
+            if (canUpload && hint == null) SuggestionDescription(copy.body)
             hint?.let {
                 SuggestionDescription(
                     it,
@@ -144,7 +145,7 @@ private fun SuggestionContentScope.UploadBox(
         placeholder = stringResource(if (canUpload) R.string.research_upload_placeholder else R.string.onboarding_your_text),
         hiddenLabel = stringResource(R.string.onboarding_your_text),
         buttonBeside = false,
-        wordsStyle = descriptionTextStyle,
+        wordsStyle = if (vm.words.text.isEmpty()) descriptionTextStyle.balanced() else descriptionTextStyle,
         showsWords = composer.chips.isEmpty(),
         action = { submit ->
             if (canUpload && chips.isEmpty() && vm.words.text.isBlank()) {

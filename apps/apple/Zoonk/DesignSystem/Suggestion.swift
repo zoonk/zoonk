@@ -495,9 +495,8 @@ struct SuggestionSheet<Content: View>: View {
 /// phone with the main one on top, as every sheet's footer is. A failed answer is the bar's line.
 struct SuggestionSheetBody<Content: View, Actions: View>: View {
   var note: BarNote?
-  /// A keyboard changes the scroll insets as a sheet resizes. An editor uses the system detents
-  /// so that change doesn't resize the sheet again.
-  var fitsContent = true
+  /// An editor keeps its opening height: resizing for the keyboard changes the insets again.
+  var tracksHeight = true
   @ViewBuilder let content: Content
   @ViewBuilder let actions: Actions
 
@@ -515,10 +514,15 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
       .listMarginsPadding()
     }
     // The close button's bar is the scroll's top inset; the answers' bar is in its bottom one.
-    .onScrollGeometryChange(for: CGFloat.self) { geometry in
-      geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+    .onScrollGeometryChange(for: CGFloat?.self) { geometry in
+      if !tracksHeight && (geometry.containerSize.width == 0 || geometry.contentInsets.bottom == 0)
+      {
+        return nil
+      }
+      return geometry.contentSize.height + geometry.contentInsets.top
+        + geometry.contentInsets.bottom
     } action: { _, height in
-      if fitsContent { size?.height = height }
+      if let height, tracksHeight || size?.height == nil { size?.height = height }
     }
     .bottomBar(note: note) {
       actions

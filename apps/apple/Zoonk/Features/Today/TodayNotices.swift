@@ -132,7 +132,7 @@ private struct TodayPrompt<Summary: View, Details: View, Actions: View>: View {
   let mark: String
   var label: Text?
   var failed = false
-  var fitsContent = true
+  var tracksHeight = true
   @ViewBuilder let summary: Summary
   @ViewBuilder let details: (_ inSheet: Bool) -> Details
   @ViewBuilder let actions: Actions
@@ -160,7 +160,7 @@ private struct TodayPrompt<Summary: View, Details: View, Actions: View>: View {
     .sheet(isPresented: $isOpen) {
       SuggestionSheet {
         SuggestionSheetBody(
-          note: failed ? BarNote(SuggestionSaveError.message) : nil, fitsContent: fitsContent
+          note: failed ? BarNote(SuggestionSaveError.message) : nil, tracksHeight: tracksHeight
         ) {
           details(true)
         } actions: {
@@ -262,7 +262,7 @@ struct TodayUploadRequestSection: View {
           TodayPrompt(
             isOpen: $isOpen, mark: "doc.text.magnifyingglass",
             label: Text("Upload", tableName: "Today", comment: "Opens the document request"),
-            failed: dismissal.outcome == false, fitsContent: false
+            failed: dismissal.outcome == false, tracksHeight: false
           ) {
             if let unreadableTitle {
               Text(LocalizedStringResource.unreadableMaterial(title: unreadableTitle))
@@ -293,7 +293,7 @@ struct TodayUploadRequestSection: View {
 
   @ViewBuilder private func form(inSheet: Bool) -> some View {
     SuggestionHeader(Text(title))
-    if !atUploadsLimit {
+    if !atUploadsLimit, unreadableTitle == nil {
       SuggestionDescription(Text(description))
     }
 

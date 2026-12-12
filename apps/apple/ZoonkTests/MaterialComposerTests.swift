@@ -547,22 +547,23 @@ final class MaterialComposerTests: XCTestCase {
 
   func testTodaysUploadKeepsTheDraftAndRetryWhenTheSheetResizes() async throws {
     let operation = "dismissGoalUploadRequest"
-    let composer = MaterialComposer(capacity: 1)
-    let dismissal = VisitRequest<Bool>()
-    let request = TodayView.UploadRequest(
-      examDocument: .notice, goalId: PageServer.goalID, goalKind: .exam, language: "en",
-      reason: .unverified, unreadableUpload: nil)
+    var fixtures = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: SetFixtures.data("today")) as? [String: Any])
+    var view = try XCTUnwrap(fixtures.removeValue(forKey: "mid-set") as? [String: Any])
+    view["notice"] = "uploadRequest"
+    view["goal"] = [
+      "examDocument": "notice", "id": PageServer.goalID, "kind": "exam", "title": "ENEM",
+    ]
+    view["uploadRequest"] = [
+      "examDocument": "notice", "goalId": PageServer.goalID, "goalKind": "exam",
+      "language": "en", "reason": "unverified",
+    ]
+    let day = try JSONDecoder().decode(
+      TodayView.self, from: JSONSerialization.data(withJSONObject: view))
     let visit = try await PageVisit(in: self, goal: .exam, holding: operation) {
-      PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
-        Text("Aside")
-      } content: { _ in
-        ZoonkList {
-          TodayUploadRequestSection(
-            request: request, answer: nil, composer: composer,
-            dismissal: dismissal, onAnswered: { _ in }, onRead: { _ in })
-        }
-      }
+      TodayGoalView(view: day)
     }
+    visit.window.frame.size = CGSize(width: 420, height: 920)
 
     try await visit.activate(String(localized: "Upload", table: "Today"))
     try await waitForTestCondition {

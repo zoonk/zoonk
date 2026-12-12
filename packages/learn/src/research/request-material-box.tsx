@@ -140,8 +140,8 @@ export function MaterialField({
             </label>
             <textarea
               className={cn(
-                "placeholder:text-muted-foreground field-sizing-content max-h-48 min-h-12 w-full resize-none bg-transparent text-base outline-none",
-                panel && "placeholder:text-xs",
+                "placeholder:text-muted-foreground field-sizing-content max-h-48 min-h-12 w-full resize-none bg-transparent outline-none",
+                panel ? "text-xs" : "text-base",
               )}
               id={inputId}
               maxLength={MAX_PASTED_TEXT_LENGTH}

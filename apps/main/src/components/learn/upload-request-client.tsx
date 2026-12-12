@@ -27,6 +27,7 @@ import {
 } from "@zoonk/learn/research/upload-request-card";
 import { FileSearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 
 /**
  * The host keeps the learner's answer, so it thanks after `onAnswered` while the upload is read, asks
@@ -48,6 +49,7 @@ export function UploadRequestClient({
   const t = useExtracted();
   const router = useRouter();
   const copy = useRequestCopy(request);
+  const [attempt, setAttempt] = useState(0);
   const { goalId } = request;
 
   useAnsweredUploadRead({
@@ -86,6 +88,11 @@ export function UploadRequestClient({
         </SuggestionContent>
       ) : (
         <UploadRequestCard
+          key={attempt}
+          onUnreadable={(source) => {
+            onUnreadable(source);
+            setAttempt((current) => current + 1);
+          }}
           actions={{
             answer: async (source) => {
               const outcome = await answerUploadRequest({ goalId, sourceIds: [source.id] });

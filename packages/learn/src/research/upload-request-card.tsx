@@ -36,8 +36,6 @@ type UploadRequestActions = {
 
 type Failure = Exclude<UploadAnswer, "answered" | "unreadable">;
 
-type Unreadable = Pick<AttachedSource, "title">;
-
 /**
  * Follows an answered upload until its read settles; `onUnreadable` once nothing on it could be read.
  * A read that failed is owed again when the same file answers again, so each answer is followed.
@@ -79,7 +77,7 @@ export function useRequestCopy(request: UploadRequestView) {
   const copy = useAskCopy(request);
   const hint = request.unreadableUpload ? noWordsHint([request.unreadableUpload]) : null;
 
-  return { ...copy, summary: hint ?? copy.title };
+  return { ...copy, hint, summary: hint ?? copy.title };
 }
 
 function useAskCopy({
@@ -136,46 +134,18 @@ export function UploadRequestCard({
   actions,
   language,
   request,
+  onUnreadable,
 }: {
   actions: UploadRequestActions;
   language: string;
   request: UploadRequestView;
-}) {
-  const [unreadable, setUnreadable] = useState<Unreadable | null>(request.unreadableUpload ?? null);
-  const [attempt, setAttempt] = useState(0);
-
-  return (
-    <UploadForm
-      key={attempt}
-      actions={actions}
-      language={language}
-      request={request}
-      unreadable={unreadable}
-      onUnreadable={(source) => {
-        setUnreadable(source);
-        setAttempt((current) => current + 1);
-      }}
-    />
-  );
-}
-
-function UploadForm({
-  actions,
-  language,
-  request,
-  unreadable,
-  onUnreadable,
-}: React.ComponentProps<typeof UploadRequestCard> & {
-  unreadable: Unreadable | null;
-  onUnreadable: (source: Unreadable) => void;
+  onUnreadable: (source: AttachedSource) => void;
 }) {
   const draft = useMaterialDraft({ attach: actions.attach, language });
   const t = useExtracted();
   const copy = useRequestCopy(request);
-  const noWordsHint = useNoWordsHint();
   const [failure, setFailure] = useState<Failure | null>(null);
   const [isPending, startTransition] = useTransition();
-  const hint = unreadable ? noWordsHint([unreadable]) : null;
 
   const dismiss = () =>
     startTransition(async () => {
@@ -206,9 +176,9 @@ function UploadForm({
     <SuggestionContent>
       <SuggestionHeader>{copy.title}</SuggestionHeader>
 
-      {hint && (
+      {copy.hint && (
         <SuggestionDescription className="text-destructive-text" role="alert">
-          {hint}
+          {copy.hint}
         </SuggestionDescription>
       )}
 
@@ -216,7 +186,7 @@ function UploadForm({
         action={copy.action}
         draft={draft}
         busy={isPending}
-        instructions={<SuggestionDescription>{copy.body}</SuggestionDescription>}
+        instructions={!copy.hint && <SuggestionDescription>{copy.body}</SuggestionDescription>}
         onReady={([source]) => attached(source)}
       />
 
