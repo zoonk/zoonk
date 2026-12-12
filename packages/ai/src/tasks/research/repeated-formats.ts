@@ -13,24 +13,30 @@ function agrees<T>(first: T | null, second: T | null): boolean {
   return first === null || second === null || isDeepStrictEqual(first, second);
 }
 
-function isSameSections(first: QuestionFormat, second: QuestionFormat): boolean {
-  return isDeepStrictEqual(first.sections.toSorted(), second.sections.toSorted());
+function withSortedSections(format: QuestionFormat): QuestionFormat {
+  return { ...format, sections: format.sections.toSorted() };
 }
 
 /**
- * The same format again: one listed for every part (no `sections`) or for the same parts, with no
- * fact that tells it apart. Copies of one passage tied to different parts are each part's own.
+ * The same format again. With the same parts, only an identical entry is: one sentence can state two
+ * formats of one kind ("8 single-answer and 2 select-all questions"). A copy for every part (no
+ * `sections`) repeats one tied to parts when no stated fact tells them apart; copies of one passage
+ * tied to different parts are each part's own.
  */
 function isRepeat({ kept, next }: { kept: QuestionFormat; next: QuestionFormat }): boolean {
-  const covers =
-    kept.sections.length === 0 || next.sections.length === 0 || isSameSections(kept, next);
+  if (isDeepStrictEqual(withSortedSections(kept), withSortedSections(next))) {
+    return true;
+  }
+
+  const oneScoped = (kept.sections.length === 0) !== (next.sections.length === 0);
 
   return (
-    covers &&
+    oneScoped &&
     isSameStatement(kept, next) &&
     agrees(kept.options, next.options) &&
     agrees(kept.select, next.select) &&
-    agrees(kept.entry, next.entry)
+    agrees(kept.entry, next.entry) &&
+    agrees(kept.count, next.count)
   );
 }
 

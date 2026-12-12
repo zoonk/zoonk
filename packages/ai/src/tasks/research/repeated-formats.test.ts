@@ -88,4 +88,25 @@ describe(mergeRepeatedFormats, () => {
 
     expect(mergeRepeatedFormats(formats)).toStrictEqual(formats);
   });
+
+  it("keeps two formats of one kind that one sentence states for the same parts", () => {
+    const passage =
+      "Questions 1–8 have one correct answer; in questions 9–10 choose all that apply.";
+
+    const exam = { per: "exam", unit: "questions" } as const;
+    const single = format({ count: { ...exam, value: 8 }, kind: "multipleChoice", passage });
+    const several = { ...single, count: { ...exam, value: 2 }, select: "all" as const };
+    const labels = format({ description: "Label the diagram", kind: "shortAnswer", passage });
+    const blanks = { ...labels, description: "Fill in the blanks" };
+    const formats = [single, several, labels, blanks];
+
+    expect(mergeRepeatedFormats(formats)).toStrictEqual(formats);
+    expect(mergeRepeatedFormats([several, single])).toStrictEqual([several, single]);
+  });
+
+  it("keeps one entry for a format listed twice for the same parts", () => {
+    const picks = format({ kind: "multipleChoice", passage: PICKS, sections: [PAPER] });
+
+    expect(mergeRepeatedFormats([picks, { ...picks }])).toStrictEqual([picks]);
+  });
 });
