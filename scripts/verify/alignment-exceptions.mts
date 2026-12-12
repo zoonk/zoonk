@@ -38,7 +38,16 @@ function androidExceptions(): AlignmentException[] {
 }
 
 export const EXCEPTIONS: AlignmentException[] = [
-  ...["laptop keys", "phone touch", "laptop keys pt", "phone touch pt"].map((configuration) => {
+  ...[
+    "phone touch",
+    "tablet touch",
+    "laptop keys",
+    "tablet-landscape touch",
+    "desktop keys",
+    "wide keys",
+    "laptop keys pt",
+    "phone touch pt",
+  ].map((configuration) => {
     const pt = configuration.endsWith(" pt");
 
     return {
