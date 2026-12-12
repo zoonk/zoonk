@@ -171,6 +171,11 @@ export function getMockQuestionsShortfall({
   structure: ExamStructure | null;
 }): MockFormatShortfall[] {
   const shortFormats = new Set(listShortFormats({ candidates, mix, option, plan }));
+
+  if (shortFormats.size === 0) {
+    return [];
+  }
+
   const selected = new Set(getPlannedItemIds(plan));
 
   const fresh = candidates.filter(
@@ -183,30 +188,40 @@ export function getMockQuestionsShortfall({
 
   let remaining = onlyMissing ? Math.max(0, demand - fresh.length) : Number.POSITIVE_INFINITY;
 
-  const subjectOf = (skill: MockWritingSkill) =>
-    skill.area ? (findAreaSubject({ area: skill.area, structure })?.name ?? skill.area) : "";
+  const areas = [...new Set(skills.map((skill) => skill.area))];
 
-  const subjects = [...Map.groupBy(skills, (skill) => subjectOf(skill))].map(([name, group]) => ({
+  const names = new Map(
+    areas.map((area) => [area, area ? (findAreaSubject({ area, structure })?.name ?? area) : ""]),
+  );
+
+  const subjectOf = (skill: MockWritingSkill) => names.get(skill.area) ?? "";
+
+  const subjects = [...Map.groupBy(skills, subjectOf)].map(([name, group]) => ({
     name,
     skillIds: group.map((skill) => skill.id),
   }));
+
+  const writersFor = (format: MockFormat) => {
+    const formats = new Map(
+      areas.map((area) => [area, getAreaFormat({ area, format, structure })]),
+    );
+
+    const eligible = skills.flatMap((skill) => {
+      const own = formats.get(skill.area);
+      return own && canWrite({ candidates, format: own, skill }) ? [{ format: own, skill }] : [];
+    });
+
+    return Map.groupBy(eligible, ({ skill }) => subjectOf(skill));
+  };
+
+  const writers = new Map(mix.map((format) => [format, writersFor(format)]));
 
   // An area mock and skills outside any subject have no paper to seat, so they split by shares.
   const seated =
     option.kind === "area" || subjects.some(({ name }) => !name)
       ? null
       : seatEveryFormat({
-          // Only what some skill can write, or the paper reserves questions nobody writes.
-          canSeat: (name, format) =>
-            skills.some((skill) => {
-              const own = getAreaFormat({ area: skill.area, format, structure });
-
-              return (
-                subjectOf(skill) === name &&
-                own !== null &&
-                canWrite({ candidates, format: own, skill })
-              );
-            }),
+          canSeat: (name, format) => writers.get(format)?.has(name) ?? false,
           mix,
           plan,
           size: demand,
@@ -215,21 +230,12 @@ export function getMockQuestionsShortfall({
         });
 
   return countFormats({ candidates, mix, option, plan }).flatMap(({ format, needed, wanted }) => {
-    const eligible = skills.flatMap((skill) => {
-      const own = getAreaFormat({ area: skill.area, format, structure });
-
-      return own !== null && canWrite({ candidates, format: own, skill })
-        ? [{ format: own, skill }]
-        : [];
-    });
-
+    const bySubject = writers.get(format);
     const size = plan.formatsWanted ? wanted : needed;
 
-    if (!shortFormats.has(format) || eligible.length === 0 || size === 0) {
+    if (!shortFormats.has(format) || !bySubject?.size || size === 0) {
       return [];
     }
-
-    const bySubject = Map.groupBy(eligible, ({ skill }) => subjectOf(skill));
 
     const eligibleSubjects = [...bySubject.entries()];
 
