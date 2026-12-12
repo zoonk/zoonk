@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.graphics.get
 import com.zoonk.android.ui.components.DrawnDescriptionsKey
 import com.zoonk.android.ui.components.EditorScrollKey
 import com.zoonk.android.ui.components.FoldedPassageKey
@@ -963,7 +964,7 @@ internal object LayoutCapture {
             // A filled end can paint its entire box. Read the row beside it, not the fill behind its check mark.
             val edge =
                 if (end && left > 0 && right < bitmap.width) {
-                    (top until bottom).flatMap { y -> listOf(bitmap.getPixel(left - 1, y), bitmap.getPixel(right, y)) }
+                    (top until bottom).flatMap { y -> listOf(bitmap[left - 1, y], bitmap[right, y]) }
                 } else {
                     (0 until width).map { pixels[it] } + (0 until width).map { pixels[pixels.size - width + it] }
                 }
