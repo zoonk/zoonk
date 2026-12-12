@@ -7,6 +7,7 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { streamTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { choiceGroupSchema } from "./blueprint-choice-schema";
 import { readFollowUps } from "./blueprint-follow-ups";
 import { pointsScoringShape } from "./blueprint-points-schema";
 import { type ReadGrading, writtenTaskSchema } from "./blueprint-written-schema";
@@ -63,7 +64,7 @@ const navigationSchema = z.object({
 
 const extractionSchema = z.object({
   /** Empty when candidates take one option of every choice. */
-  choiceGroups: z.array(z.object({ ...citedMany, name: z.string(), take: z.number().int() })),
+  choiceGroups: z.array(choiceGroupSchema),
   dates: z.array(
     z.object({
       ...cited,

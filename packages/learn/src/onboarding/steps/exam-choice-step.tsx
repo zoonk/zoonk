@@ -5,8 +5,8 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PageSectionTitle } from "../../_components/page";
-import { ExamPickLimit } from "../../plan/exam-choice-picks";
-import { CheckList, ChoiceList } from "../choice-list";
+import { ExamOptionChecks, ExamPickLimit } from "../../plan/exam-choice-picks";
+import { ChoiceList } from "../choice-list";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
@@ -75,10 +75,8 @@ export function ExamChoiceStep({
               <>
                 <ExamPickLimit take={choice.take} />
 
-                <CheckList
-                  choices={options}
-                  label={choice.group}
-                  max={choice.take}
+                <ExamOptionChecks
+                  choice={choice}
                   numberKeys={choices.length === 1}
                   onChange={(names) => setPicks({ ...picks, [choice.group]: names })}
                   readOnly={pending}

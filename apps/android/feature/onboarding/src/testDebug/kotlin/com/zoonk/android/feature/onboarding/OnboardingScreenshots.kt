@@ -985,21 +985,21 @@ class OnboardingScreenshots {
         val SPECIALTY =
             """
             [{"group":"Specialty","leftOut":{"examPoints":360,"examQuestions":null,"name":"Specialty knowledge (P3)","points":180,"questions":null},
-              "options":[{"name":"Auditing and control","shortName":null},{"name":"Information technology","shortName":null}],"subjects":[],"take":1,"required":false}]
+              "options":[{"fixedPick":null,"name":"Auditing and control","shortName":null},{"fixedPick":null,"name":"Information technology","shortName":null}],"subjects":[],"take":1,"required":false}]
             """.trimIndent()
 
         val MODULES =
             """
             [{"group":"Knowledge modules","leftOut":{"examPoints":null,"examQuestions":null,"name":"Knowledge modules","points":null,"questions":48},
-              "options":[{"name":"Biology","shortName":null},{"name":"Chemistry","shortName":null},{"name":"Law","shortName":null},
-               {"name":"Social sciences and humanities","shortName":null}],"subjects":["Biology","Chemistry"],"take":2,"required":false}]
+              "options":[{"fixedPick":null,"name":"Biology","shortName":null},{"fixedPick":null,"name":"Chemistry","shortName":null},{"fixedPick":null,"name":"Law","shortName":null},
+               {"fixedPick":null,"name":"Social sciences and humanities","shortName":null}],"subjects":["Biology","Chemistry"],"take":2,"required":false}]
             """.trimIndent()
 
         val DISCIPLINES =
             """
             [{"group":"Discipline","leftOut":{"examPoints":null,"examQuestions":110,"name":"Discipline","points":null,"questions":110},
-              "options":[{"name":"FE Chemical","shortName":"Chemical"},{"name":"FE Civil","shortName":"Civil"},
-               {"name":"FE Electrical and Computer","shortName":"Electrical and Computer"},{"name":"FE Mechanical","shortName":"Mechanical"}],
+              "options":[{"fixedPick":null,"name":"FE Chemical","shortName":"Chemical"},{"fixedPick":null,"name":"FE Civil","shortName":"Civil"},
+               {"fixedPick":null,"name":"FE Electrical and Computer","shortName":"Electrical and Computer"},{"fixedPick":null,"name":"FE Mechanical","shortName":"Mechanical"}],
               "subjects":[],"take":1,"required":true}]
             """.trimIndent()
 

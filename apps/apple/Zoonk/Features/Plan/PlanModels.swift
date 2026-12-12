@@ -28,6 +28,10 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
   struct ExamChoice: Decodable, Hashable, Identifiable, Sendable {
     struct Option: Decodable, Equatable, Hashable, Sendable {
+      /// The whole pick a candidate who takes this option takes, itself included: itself alone
+      /// when it fills every place, or the options it's only taken with. Nil when it combines
+      /// with any other, up to `take`.
+      let fixedPick: [String]?
       let name: String
       let shortName: String?
     }

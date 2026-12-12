@@ -93,6 +93,16 @@ describe(listExamChoiceViews, () => {
       CHEMISTRY,
     ]);
 
+    expect(
+      listExamChoiceViews({ picks: unpicked, structure: exani })[0]?.options.flatMap((option) =>
+        option.fixedPick ? [[option.name, option.fixedPick]] : [],
+      ),
+    ).toStrictEqual([
+      [PREMED, [PREMED]],
+      ["Ciencias experimentales", ["Ciencias experimentales", "Ciencias sociales"]],
+      ["Ciencias sociales", ["Ciencias experimentales", "Ciencias sociales"]],
+    ]);
+
     const premedOnly = {
       ...exani,
       subjects: exani.subjects.map((item) =>

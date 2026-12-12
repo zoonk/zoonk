@@ -51,8 +51,8 @@ import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
+import com.zoonk.android.feature.plan.ExamOptionChecks
 import com.zoonk.android.feature.plan.ExamPickLimit
-import com.zoonk.android.feature.plan.toggled
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.components.Button
@@ -845,12 +845,10 @@ internal fun ColumnScope.ExamChoiceStep(
                 )
                 if (choice.take > 1) {
                     ExamPickLimit(choice.take)
-                    CheckList(
-                        choices = options,
-                        value = picked,
-                        label = choice.group,
-                        onToggle = { picks = picks + (choice.group to choice.toggled(picked, it)) },
-                        max = choice.take.toInt(),
+                    ExamOptionChecks(
+                        choice,
+                        picked,
+                        onChange = { picks = picks + (choice.group to it) },
                         readOnly = pending,
                     )
                 } else {

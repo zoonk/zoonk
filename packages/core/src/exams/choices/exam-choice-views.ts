@@ -6,9 +6,11 @@ import { findExamQuestions } from "../mocks/mock-structure";
 import {
   type ChoiceGroup,
   findChosenOptions,
+  findFixedPick,
   isRequiredChoice,
   listChoiceGroups,
   listCountedSubjects,
+  listFirstPick,
 } from "./choice-groups";
 import { type ExamChoiceView } from "./exam-choice-contract";
 import { type ExamPicks, toChosenStructure } from "./exam-choices";
@@ -82,8 +84,8 @@ function listStatedCounts({
 }
 
 /**
- * Counted as a learner who picked the first `take` options takes it, with the subjects only those
- * options sit: every option is the same size.
+ * Counted as a learner who picked the first options takes it, with the subjects only those options
+ * sit: every option that combines is the same size.
  */
 function describeLeftOut({
   examSubjects = [],
@@ -94,7 +96,9 @@ function describeLeftOut({
   group: ChoiceGroup<Subject>;
   structure: ExamStructure;
 }): ExamChoiceView["leftOut"] {
-  const first = group.options.slice(0, group.take).map((option) => option.name);
+  const pick = listFirstPick(group);
+  const first = pick.map((option) => option.name);
+  const isFixed = Boolean(first[0] && findFixedPick({ group, name: first[0] }));
 
   const taken = toChosenStructure({
     picks: { examChoices: [{ group: group.name, subjects: first }], examSubjects },
@@ -106,8 +110,11 @@ function describeLeftOut({
   );
 
   const options = taken.subjects.filter((subject) => first.includes(subject.name));
-  const take = options.length > 0 ? group.take : 0;
-  const counts = listStatedCounts({ structure, subjects: group.options }).slice(0, take);
+  const take = options.length > 0 ? pick.length : 0;
+
+  const combined = group.options.filter((option) => !findFixedPick({ group, name: option.name }));
+  const stated = listStatedCounts({ structure, subjects: isFixed ? pick : combined });
+  const counts = stated.slice(0, take);
   const tiedCounts = listStatedCounts({ structure, subjects: tied });
 
   const counted = statesPoints(structure);
@@ -141,11 +148,12 @@ export function findUnpickedChoices(views: readonly ExamChoiceView[]): UnpickedC
 }
 
 /** A short name that two options share can't tell them apart, so both show their full names. */
-function listOptions(options: readonly Subject[]): ExamChoiceView["options"] {
-  const shorts = options.map((option) => option.shortName);
+function listOptions(group: ChoiceGroup<Subject>): ExamChoiceView["options"] {
+  const shorts = group.options.map((option) => option.shortName);
   const shared = new Set(shorts.filter((short, index) => short && shorts.indexOf(short) !== index));
 
-  return options.map((option) => ({
+  return group.options.map((option) => ({
+    fixedPick: findFixedPick({ group, name: option.name }),
     name: option.name,
     shortName: option.shortName && !shared.has(option.shortName) ? option.shortName : null,
   }));
@@ -178,7 +186,7 @@ export function listExamChoiceViews({
       leftOut: isOwn
         ? describeLeftOut({ group, structure })
         : describeLeftOut({ examSubjects: picks.examSubjects, group, structure: whole }),
-      options: listOptions(group.options),
+      options: listOptions(group),
       required: isRequiredChoice({ group, structure }),
       subjects: (chosen ?? []).map((option) => option.name),
       take: group.take,

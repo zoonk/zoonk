@@ -1188,6 +1188,36 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        { kind: "subject", name: "Comprensión lectora", questions: 30 },
+        {
+          fixedPicks: [["Premedicina"], ["Ciencias experimentales", "Ciencias sociales"]],
+          kind: "choice",
+          options: [
+            "Biología",
+            "Derecho",
+            "Premedicina",
+            "Ciencias experimentales",
+            "Ciencias sociales",
+          ],
+          take: 2,
+        },
+      ],
+    },
+    id: "exani-ii-module-combinations",
+    language: "es",
+    userInput: {
+      documents: [
+        {
+          title: "Examen Nacional de Ingreso a la Educación Superior (EXANI-II)",
+          url: "https://ceneval.edu.mx/examenes-ingreso-exani_ii/",
+        },
+      ],
+      exam: "EXANI-II",
+    },
+  },
+  {
+    expected: {
+      facts: [
         { compulsory: true, kind: "subject", name: "Comprensión lectora", questions: 30 },
         { compulsory: true, kind: "subject", name: "Redacción indirecta", questions: 30 },
         { compulsory: true, kind: "subject", name: "Pensamiento matemático", questions: 30 },

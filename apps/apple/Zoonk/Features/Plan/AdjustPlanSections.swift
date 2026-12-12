@@ -87,8 +87,7 @@ private struct PlanExamChoiceSection: View {
 
   var body: some View {
     let picked = draft ?? choice.subjects
-    let picks = ExamOptionPicks(
-      options: choice.options.map(\.name), take: choice.take, names: picked)
+    let picks = ExamOptionPicks(options: choice.options, take: choice.take, names: picked)
 
     return Section {
       // Main's quiet line over the options, not a second header line.

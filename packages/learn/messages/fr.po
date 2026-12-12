@@ -10166,6 +10166,18 @@ msgctxt "i0qFNZ"
 msgid "Lessons for everyone from now on."
 msgstr "Désormais, des leçons pour tout le monde."
 
+#. Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others
+#: src/plan/exam-choice-picks.tsx
+msgctxt "3kyDaO"
+msgid "Counts as both"
+msgstr "Compte pour les deux options"
+
+#. Under an exam option that takes every place of a choice whose candidates take {take} options, so picking it replaces the others. {take} is 3 or more
+#: src/plan/exam-choice-picks.tsx
+msgctxt "KA7er6"
+msgid "Counts as all {take, number}"
+msgstr "Compte pour les {take, number} options"
+
 #: src/plan/exam-choice-picks.tsx
 msgctxt "cIh6nO"
 msgid "Pick up to {take, number}."

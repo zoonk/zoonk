@@ -1209,7 +1209,8 @@ private struct ExamChoiceQuestion: View {
 
       ForEach(choices, id: \.group) { choice in
         let options = choice.options.map {
-          GoalPlan.ExamChoice.Option(name: $0.name, shortName: $0.shortName)
+          GoalPlan.ExamChoice.Option(
+            fixedPick: $0.fixedPick, name: $0.name, shortName: $0.shortName)
         }
 
         if choice.take > 1 {
