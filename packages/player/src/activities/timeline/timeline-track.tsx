@@ -212,7 +212,8 @@ export function TimelineTrack({
         <button
           type="button"
           tabIndex={-1}
-          aria-label={active.label}
+          aria-hidden="true"
+          onMouseDown={(event) => event.preventDefault()}
           className="absolute inset-y-0 left-0 cursor-pointer"
           style={{ width: CARD_LEFT }}
           onClick={(event) => {

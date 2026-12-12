@@ -54,21 +54,17 @@ private struct TimelineCanvas: View {
 
         // Checked, what was under the line keeps its room, so the line and the page hold still.
         if let next = unplaced.first {
-          VStack(alignment: .leading, spacing: 8) {
-            ActivityCaption(
-              Text(
-                "\(fields.events.count - unplaced.count) of \(fields.events.count) events placed",
-                tableName: "Activities"))
-
-            Button {
-              placements.append(
-                TimelineScale.Placement(
-                  id: next.id,
-                  year: TimelineScale.snapYear(
-                    Double(TimelineScale.index(fields.start) + TimelineScale.index(fields.end)) / 2,
-                    start: fields.start, end: fields.end)))
-              report()
-            } label: {
+          let count = fields.events.count - unplaced.count
+          Button {
+            placements.append(
+              TimelineScale.Placement(
+                id: next.id,
+                year: TimelineScale.snapYear(
+                  Double(TimelineScale.index(fields.start) + TimelineScale.index(fields.end)) / 2,
+                  start: fields.start, end: fields.end)))
+            report()
+          } label: {
+            HStack {
               Label {
                 LessonRichText(
                   String(
@@ -77,9 +73,14 @@ private struct TimelineCanvas: View {
                 Image(systemName: "plus")
               }
               .frame(maxWidth: .infinity, alignment: .leading)
+              ActivityCaption(Text(verbatim: "\(count) / \(fields.events.count)"))
+                .accessibilityHidden(true)
             }
-            .buttonStyle(ActivityTileStyle(mark: .plain))
           }
+          .buttonStyle(ActivityTileStyle(mark: .plain))
+          .accessibilityValue(
+            Text("\(count) of \(fields.events.count) events placed", tableName: "Activities")
+          )
           .opacity(isChecked ? 0 : 1)
           .disabled(isChecked)
           .accessibilityHidden(isChecked)
