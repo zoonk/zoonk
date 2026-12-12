@@ -260,13 +260,14 @@ fun StageObject(
 fun StageTitle(
     text: String,
     modifier: Modifier = Modifier,
+    readOnShow: Boolean = true,
 ) {
     val center = LocalStageAlign.current == StageAlign.Center
     val wide = stageIsWide()
     WholeWordsText(
         text,
         modifier =
-            modifier
+            (if (readOnShow) modifier.focusReadingTitle() else modifier)
                 .padding(
                     top =
                         when {

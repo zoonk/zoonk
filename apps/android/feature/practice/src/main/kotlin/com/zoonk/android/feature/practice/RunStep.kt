@@ -119,6 +119,7 @@ import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.focusReadingAction
 import com.zoonk.android.ui.components.pressesNumberKey
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.revealPage
@@ -545,7 +546,7 @@ internal fun AnswerActions(
     if (!done && run.stage == DrillStage.Ideas) {
         TaskActions(ask = ask) { width ->
             question.drill?.let { DrillLessonLink(it, openLesson) }
-            DrillStartButton(onStart = controls::startDrill, modifier = width.focusOnShow())
+            DrillStartButton(onStart = controls::startDrill, modifier = width.focusReadingAction())
         }
         return
     }

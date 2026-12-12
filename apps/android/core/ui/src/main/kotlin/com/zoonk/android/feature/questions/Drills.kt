@@ -33,6 +33,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.focusReadingTitle
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.components.reservesRoom
@@ -69,7 +70,11 @@ fun DrillIdeas(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         if (count > 0) RedoCount(count)
-        Text(text = lesson.title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
+        Text(
+            text = lesson.title,
+            modifier = Modifier.focusReadingTitle().semantics { heading() },
+            style = MaterialTheme.typography.headlineLarge,
+        )
         if (idea != null) {
             RichInlineText(text = idea, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Normal))
         } else {

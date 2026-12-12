@@ -59,6 +59,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.TaskBarKeys
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.focusReadingAction
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -454,7 +455,7 @@ private fun BeatBar(
         TaskActions(
             back = if (open == null || open.keepsBack) ({ StepBackButton(onClick = onBack, enabled = canGoBack) }) else null,
         ) { width ->
-            val main = width.focusOnShow(open != null)
+            val main = if (chosen) width.focusOnShow() else width.focusReadingAction()
             if (open != null) {
                 OutlinedButton(
                     onClick = {

@@ -85,6 +85,7 @@ import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.focusReadingAction
 
 @Composable
 internal fun MistakeSegments(state: PracticeState) {
@@ -230,7 +231,7 @@ internal fun MistakeLessonQuestion(
             if (ideas) {
                 TaskActions(ask = ask) { width ->
                     DrillLessonLink(task.drill, openLesson)
-                    DrillStartButton(viewModel::startDrill, width.focusOnShow())
+                    DrillStartButton(viewModel::startDrill, width.focusReadingAction())
                 }
             } else {
                 if (state.run.phase == RunPhase.AnswerFailed) {
