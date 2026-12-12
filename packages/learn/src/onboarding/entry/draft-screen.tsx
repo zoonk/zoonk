@@ -4,7 +4,9 @@ import {
   type GoalUnderstandingView,
   type OnboardingDraftView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { useState, useTransition } from "react";
+import { ButtonSkeleton } from "@zoonk/ui/components/button";
+import { PencilIcon } from "lucide-react";
+import { Suspense, lazy, useState, useTransition } from "react";
 import { useAppLocale } from "../../_utils/locale";
 import { type GoalError } from "../goal-errors";
 import {
@@ -21,6 +23,10 @@ import { DeclinedGoal, ExplainGoal, InstrumentGoal, UnclearGoal } from "./goal-o
 import { getSentGoal } from "./understanding-start";
 import { UnderstandingWait } from "./understanding-wait";
 import { type useDraftActions } from "./use-draft-actions";
+
+const LazyEditMaterial = lazy(() =>
+  import("../understood/edit-material").then(({ EditMaterial }) => ({ default: EditMaterial })),
+);
 
 type DraftActions = ReturnType<typeof useDraftActions>;
 
@@ -39,6 +45,7 @@ type DraftStepProps = {
   goalLimit: GoalLimit | null;
   hasAccount: boolean;
   onBack: () => void;
+  onReplace: (sources: OnboardingDraftView["sources"]) => void;
   onRewrite: (words: string) => void;
   routes: OnboardingRoutes;
 };
@@ -92,6 +99,7 @@ function ReadDraft({
   goalLimit,
   hasAccount,
   onBack,
+  onReplace,
   onRewrite,
   routes,
   understanding,
@@ -113,6 +121,24 @@ function ReadDraft({
           hasAccount={hasAccount}
           isCreating={creation.isCreating}
           material={draft}
+          materialEditor={
+            hasAccount && (
+              <Suspense
+                fallback={
+                  <ButtonSkeleton className="-my-2 shrink-0" edge="end" size="icon" variant="ghost">
+                    <PencilIcon aria-hidden="true" />
+                  </ButtonSkeleton>
+                }
+              >
+                <LazyEditMaterial
+                  attach={actions.attach}
+                  disabled={creation.isCreating}
+                  onSave={onReplace}
+                  sources={draft.sources}
+                />
+              </Suspense>
+            )
+          }
           onConfirm={() => creation.run(() => actions.createGoals(toGoalCreateInput(card)))}
           onRevise={draftActions.revise}
           onRewrite={onRewrite}
