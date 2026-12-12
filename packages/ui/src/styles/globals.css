@@ -903,14 +903,28 @@
 @utility task-aside {
   @container task-aside (width < 14rem) {
     & [data-slot="tutor-dock"] {
-      --spacing-frame: 16px;
+      & > div {
+        padding-inline: 16px;
+      }
 
       & [data-align="inline-start"] {
         display: none;
       }
 
-      & [data-slot="input-group-control"]:placeholder-shown {
+      & [data-align="inline-end"] {
+        margin: 0;
+        padding: 12px 12px 12px 0;
+      }
+
+      & [data-slot="input-group-control"] {
+        min-height: 72px;
+        padding: 12px 8px 12px 16px;
+      }
+
+      & [data-slot="input-group-control"]:placeholder-shown,
+      & [data-slot="input-group-control"]::placeholder {
         white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
 
       & [data-slot="composer-send"] {
