@@ -45,7 +45,9 @@ function BackLink({
             <BusyIcon data-icon="inline-start">
               <ChevronLeftIcon aria-hidden="true" />
             </BusyIcon>
-            <span className="truncate">{children}</span>
+            <span className="truncate" data-slot="back-link-label">
+              {children}
+            </span>
           </>
         ),
       },
