@@ -155,7 +155,7 @@ export function FeedbackForm({
     "idle",
   );
 
-  const status = edited ? "idle" : outcome;
+  const status = edited || isPending ? "idle" : outcome;
 
   const form = (
     <form
@@ -193,8 +193,14 @@ export function FeedbackForm({
             </FieldDescription>
           )}
 
-          {layout === "page" && status !== "error" && (
-            <div role="status" className="text-success-text -mb-4 text-sm font-medium">
+          {layout === "page" && (
+            <div
+              role="status"
+              className={cn(
+                "text-success-text -mb-4 text-sm font-medium",
+                status === "error" && "sr-only",
+              )}
+            >
               <span className={cn("flex items-start gap-2", status !== "success" && "invisible")}>
                 <CheckIcon aria-hidden="true" className="size-5 shrink-0" />
                 {t("Message sent successfully! We'll get back to you soon.")}
