@@ -684,11 +684,6 @@ msgid "{value} per {unit}"
 msgstr "{value} ({unit} başına)"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ISwdKr"
-msgid "Pick a part of the chart to measure it"
-msgstr "Ölçmek için grafiğin bir bölümünü seç"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
 msgid "Parts of the chart to measure"
 msgstr "Grafiğin ölçülecek bölümleri"
@@ -1518,6 +1513,14 @@ msgstr "Bir çizgiyi tutamacından yukarı veya aşağı sürükle."
 msgctxt "Ku-lfL"
 msgid "Drag a line up or down by its handle, or use the arrow keys."
 msgstr "Bir çizgiyi tutamacından yukarı veya aşağı sürükle ya da ok tuşlarını kullan."
+
+#: src/activities/line-crossing/line-crossing-parts.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Cevabın"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -2885,13 +2888,6 @@ msgstr "{item}. {result}."
 msgctxt "vPyO9S"
 msgid "Position {position}: {item}. Tap to remove."
 msgstr "{position}. sıra: {item}. Kaldırmak için dokun."
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Cevabın"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"

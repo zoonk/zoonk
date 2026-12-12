@@ -186,7 +186,7 @@ private fun Plot(visual: LessonVisual.Chart) {
             }
         val sideways = layout is SidewaysLayout
 
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AxisCaption(if (sideways) visual.categoryLabel else visual.unitLabel)
             if (layout != null) {
                 Canvas(
@@ -198,17 +198,26 @@ private fun Plot(visual: LessonVisual.Chart) {
                     when (layout) {
                         is UprightLayout -> {
                             drawGrid(layout, grid)
-                            if (visual.chart == LessonVisual.Chart.Kind.Bar) drawBars(layout, marks) else drawLines(layout, marks, surface)
+                            if (visual.chart ==
+                                LessonVisual.Chart.Kind.Bar
+                            ) {
+                                drawBars(layout, marks, surface)
+                            } else {
+                                drawLines(layout, marks, surface)
+                            }
                             drawCategories(layout)
                         }
 
                         is SidewaysLayout -> {
-                            drawSideways(layout, grid, marks)
+                            drawSideways(layout, grid, marks, surface)
                         }
                     }
                 }
             }
             AxisCaption(if (sideways) visual.unitLabel else visual.categoryLabel)
+            if (layout is UprightLayout && layout.key.isNotEmpty()) {
+                PointKey(layout.key, Modifier)
+            }
         }
     }
 }
@@ -221,8 +230,9 @@ internal fun AxisCaption(
     Text(
         text = text,
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics { description?.let { contentDescription = it } },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.bodySmall,
+        fontWeight = FontWeight.SemiBold,
     )
 }
 
@@ -305,13 +315,27 @@ private fun plotLayout(
                 widestValue = axis.widestValue,
                 dp = with(text.density) { 1.dp.toPx() },
                 width = labelWidth,
-            )?.let { CategoryLabels(it, 1) }
+            )?.let { CategoryLabels(it) }
         } else {
             categoryLabels(band, visual.categories, labelWidth)
         }
 
     return categoryLines?.let { UprightLayout(visual, text, axis, left, right, it) } ?: SidewaysLayout(visual, width, text, axis)
 }
+
+internal fun chartTicks(
+    domain: ClosedFloatingPointRange<Double>,
+    wholeNumbers: Boolean,
+    cropped: Boolean,
+): List<Double> {
+    val round = niceTicks(domain).filter { !wholeNumbers || it == Math.floor(it) }
+    if (!cropped) return round
+    val start = domain.start
+    val gap = (domain.endInclusive - start) * MIN_TICK_SHARE
+    return listOf(start) + round.filter { it > start && it - start >= gap }
+}
+
+private const val MIN_TICK_SHARE = 0.1
 
 private class ValueAxis(
     visual: LessonVisual.Chart,
@@ -329,7 +353,7 @@ private class ValueAxis(
     val origin = max(domain.start, 0.0)
 
     val ticks =
-        niceTicks(domain).filter { !wholeNumbers || it == Math.floor(it) }.let { ticks ->
+        chartTicks(domain, wholeNumbers, visual.axisStart != null).let { ticks ->
             ticks.zip(formatTicks(ticks, text.locale, unit = visual.numberUnit).map(text::label))
         }
 
@@ -362,7 +386,7 @@ private class UprightLayout(
             .label("0")
             .size.height
             .toFloat()
-    val top = lineHeight + gap
+    val top = lineHeight + gap + with(text.density) { DOT_RADIUS.toPx() }
 
     // Grows with the font, so a large font's axis labels don't crowd each other.
     private val plotHeight = max(with(text.density) { CHART_PLOT_HEIGHT.toPx() }, lineHeight * CHART_PLOT_LINES)
@@ -384,7 +408,21 @@ private class UprightLayout(
     val valueLabels: List<List<TextLayoutResult>>? =
         axis.valueLabels.takeIf {
             visual.chart == LessonVisual.Chart.Kind.Bar ||
-                (visual.series.size == 1 && band >= with(text.density) { MIN_POINT_LABEL_BAND.toPx() } && axis.widestValue <= band)
+                (visual.series.size == 1 && axis.widestValue + gap <= band)
+        }
+
+    val key =
+        categoryLines.key.mapIndexed { index, entry ->
+            val value =
+                visual.series
+                    .singleOrNull()
+                    ?.values
+                    ?.getOrNull(index)
+            if (valueLabels == null && value != null) {
+                entry.copy(label = "${entry.label}  ${formatVisualValue(value, text.locale, visual.numberUnit)}")
+            } else {
+                entry
+            }
         }
 
     fun center(index: Int): Float = left + band * index + band / 2
@@ -411,7 +449,7 @@ private class SidewaysLayout(
 
     private val nameGap = with(text.density) { SIDEWAYS_NAME_GAP.toPx() }
     private val rowGap = with(text.density) { SIDEWAYS_ROW_GAP.toPx() }
-    private val barsHeight = thickness * visual.series.size + barGap * (visual.series.size - 1)
+    val barsHeight = thickness * visual.series.size + barGap * (visual.series.size - 1)
 
     val barTops =
         names
@@ -488,9 +526,19 @@ private fun DrawScope.drawGrid(
     }
 }
 
+private fun DrawScope.drawValue(
+    label: TextLayoutResult,
+    surface: Color,
+    position: Offset,
+) {
+    drawRect(surface, topLeft = position, size = Size(label.size.width.toFloat(), label.size.height.toFloat()))
+    drawText(label, topLeft = position)
+}
+
 private fun DrawScope.drawBars(
     layout: UprightLayout,
     marks: List<SeriesMark>,
+    surface: Color,
 ) {
     val gap = CHART_LABEL_GAP.toPx()
     val zero = layout.y.toPixel(layout.origin)
@@ -507,7 +555,7 @@ private fun DrawScope.drawBars(
                 radius = BAR_RADIUS,
             )
             layout.valueLabels?.getOrNull(seriesIndex)?.getOrNull(index)?.let { label ->
-                drawText(label, topLeft = Offset(x + layout.barWidth / 2 - label.size.width / 2f, barTop - gap - label.size.height))
+                drawValue(label, surface, Offset(x + layout.barWidth / 2 - label.size.width / 2f, barTop - gap - label.size.height))
             }
         }
     }
@@ -541,7 +589,19 @@ private fun DrawScope.drawLines(
         points.forEachIndexed { index, point ->
             drawSeriesPoint(mark, point, surface)
             layout.valueLabels?.getOrNull(seriesIndex)?.getOrNull(index)?.let { label ->
-                drawText(label, topLeft = Offset(point.x - label.size.width / 2f, point.y - dot - gap - label.size.height))
+                val previous = points.getOrNull(index - 1)?.y ?: point.y
+                val next = points.getOrNull(index + 1)?.y ?: point.y
+                val share = (label.size.width / 2f + 2.dp.toPx()) / layout.band
+                val above = (point.y - minOf(point.y, previous, next)) * share
+                val below = (maxOf(point.y, previous, next) - point.y) * share
+                val lowerTop = point.y + dot + gap + below
+                val top =
+                    if (below < above && lowerTop + label.size.height <= layout.bottom) {
+                        lowerTop
+                    } else {
+                        point.y - dot - gap - label.size.height - above
+                    }
+                drawValue(label, surface, Offset(point.x - label.size.width / 2f, top))
             }
         }
     }
@@ -549,11 +609,12 @@ private fun DrawScope.drawLines(
 
 private fun DrawScope.drawCategories(layout: UprightLayout) {
     val inset = CHART_LABEL_GAP.toPx() / 2
+    val left = if (layout.categoryLines.step > 1) 0f else layout.left
     layout.categoryLayouts.forEachIndexed { index, lines ->
         if (index % layout.categoryLines.step != 0) return@forEachIndexed
         var y = layout.categoriesTop
         lines.forEach { line ->
-            val x = axisLabelStart(layout.center(index), line.size.width.toFloat(), layout.left, size.width, inset)
+            val x = axisLabelStart(layout.center(index), line.size.width.toFloat(), left, size.width, inset)
             drawText(line, topLeft = Offset(x, y))
             y += line.size.height
         }
@@ -564,12 +625,15 @@ private fun DrawScope.drawSideways(
     layout: SidewaysLayout,
     grid: Color,
     marks: List<SeriesMark>,
+    surface: Color,
 ) {
     val gap = CHART_LABEL_GAP.toPx()
     val zero = layout.x.toPixel(layout.origin)
 
     layout.ticks.forEachIndexed { index, tick ->
-        drawLine(grid, Offset(tick.at, 0f), Offset(tick.at, layout.plotBottom), strokeWidth = 1.dp.toPx())
+        layout.barTops.forEach { top ->
+            drawLine(grid, Offset(tick.at, top), Offset(tick.at, top + layout.barsHeight), strokeWidth = 1.dp.toPx())
+        }
         if (index % layout.tickStep == 0) drawText(tick.label, topLeft = Offset(tick.labelLeft, layout.ticksTop))
     }
 
@@ -590,31 +654,32 @@ private fun DrawScope.drawSideways(
             )
             layout.valueLabels?.getOrNull(seriesIndex)?.getOrNull(index)?.let { label ->
                 val x = if (value < layout.origin) min(zero, end) - gap - label.size.width else max(zero, end) + gap
-                drawText(label, topLeft = Offset(x, top + layout.thickness / 2 - label.size.height / 2f))
+                drawValue(label, surface, Offset(x, top + layout.thickness / 2 - label.size.height / 2f))
             }
         }
     }
 }
 
-/** Which categories show their label (every [step]th) and how each breaks into lines. */
 data class CategoryLabels(
     val lines: List<List<String>>,
-    val step: Int,
+    val key: List<KeyEntry> = emptyList(),
+    val step: Int = 1,
 )
 
-/**
- * A line chart's axis is ordered, so its names can skip: each wraps at a space or hyphen to fit its
- * point's band, and when a word is wider than a band only every few names show, each with the room of
- * the ones it skips (main's `getCategoryLabels`).
- */
 fun categoryLabels(
     band: Float,
     categories: List<String>,
     width: (String) -> Float,
 ): CategoryLabels {
-    val widestWord = categories.flatMap(::labelWords).maxOfOrNull { width(it.trim()) } ?: band
-    val step = ceil(widestWord / band).toInt().coerceIn(1, max(categories.size, 1))
-    return CategoryLabels(categories.map { wrapLabel(it, band * step, width) }, step)
+    val widest = categories.flatMap(::labelWords).maxOfOrNull { width(it.trim()) } ?: band
+    if (widest > band && categories.size <= MAX_KEY_ENTRIES) {
+        val key = categories.mapIndexed { index, name -> KeyEntry((index + 1).toString(), name) }
+        val step = ceil(width(key.size.toString()) / band).toInt().coerceAtLeast(1)
+        return CategoryLabels(key.map { listOf(it.marker) }, key, step)
+    }
+    val inset = max(0f, widest - band) / 2
+    val step = ceil((widest + inset) / band).toInt().coerceIn(1, max(categories.size, 1))
+    return CategoryLabels(categories.map { wrapLabel(it, max(band, band * step - inset), width) }, step = step)
 }
 
 internal fun uprightBarLabels(
@@ -626,9 +691,9 @@ internal fun uprightBarLabels(
     width: (String) -> Float,
 ): List<List<String>>? {
     val barWidth = band * GROUP_SHARE / series
-    if (barWidth < MIN_BAR_VALUE_WIDTH.value * dp || widestValue > barWidth) return null
-    if (categories.flatMap(::labelWords).any { width(it.trim()) > band }) return null
-    return categories.map { wrapLabel(it, band, width) }.takeIf { labels -> labels.all { it.size <= UPRIGHT_NAME_LINES } }
+    if (barWidth < MIN_BAR_VALUE_WIDTH.value * dp || widestValue + CHART_LABEL_GAP.value * dp > barWidth) return null
+    if (categories.any { width(it) > band }) return null
+    return categories.map { listOf(it) }
 }
 
 private val LABEL_BREAK = Regex("(?<=[\\s-])")
@@ -717,18 +782,17 @@ private val ACTION_PULL = 12.dp
 internal val CHART_LABEL_GAP = 6.dp
 internal val CHART_PLOT_END = 8.dp
 internal val CHART_PLOT_HEIGHT = 160.dp
-internal const val CHART_PLOT_LINES = 6
+internal const val CHART_PLOT_LINES = 10
 private val BAR_RADIUS = 3.dp
 private val SWATCH_RADIUS = 2.dp
 private val DOT_RADIUS = 3.5.dp
 private val TIMELINE_DOT = 12.dp
 
+private const val MAX_KEY_ENTRIES = 6
 private const val GROUP_SHARE = 0.68f
 private val BAR_INSET = 1.dp
 private val MIN_BAR_VALUE_WIDTH = 30.dp
-private val MIN_POINT_LABEL_BAND = 45.dp
 
-private const val UPRIGHT_NAME_LINES = 2
 private val SIDEWAYS_BAR = 14.dp
 private val SIDEWAYS_BAR_GAP = 2.dp
 private val SIDEWAYS_NAME_GAP = 4.dp

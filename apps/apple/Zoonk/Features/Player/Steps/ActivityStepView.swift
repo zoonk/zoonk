@@ -83,7 +83,7 @@ struct ActivityStepView: View {
         if !context.isLocked {
           context.complete(.activity(value))
         }
-      }, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
+      }, data: content.data, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
       codeLanguage: content.codeLanguage)
 
     // As on main, nothing on the canvas answers (taps, menus, number keys) until a required
@@ -92,8 +92,6 @@ struct ActivityStepView: View {
       if let renderer = activityRenderers.renderer(for: content.template) {
         renderer.canvas(canvasContext)
       }
-
-      ActivityDataNote(data: content.data)
     }
     .disabled(context.waitsForPicture)
   }

@@ -1,15 +1,13 @@
 "use client";
 
-import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { useAppLocale, useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { getHourFormatter } from "@zoonk/utils/date-format";
 import { niceDomain, niceTicks } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import {
-  ActivityCanvas,
-  ActivityCanvasLabel,
-  ActivityTextAlternative,
-} from "../_components/activity-canvas";
+import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import {
   ActivityPlot,
   ActivityPlotBand,
@@ -81,7 +79,15 @@ export function ChartReaderActivity({
   const measure = (spanId: string) => computeActivityValue(content, { output: spanId });
   const targetId = check.kind === "numeric" ? (check.output ?? fields.spans[0]?.id) : null;
   const plainX = isPlainAxis(xs);
-  const formatX = (value: number) => format(value, { grouping: !plainX });
+  const locale = useAppLocale();
+  const hour = fields.xIsHour ? getHourFormatter(locale) : null;
+
+  const formatX = (value: number) =>
+    hour
+      ? hour.format(value * MS_PER_HOUR).toLocaleLowerCase(locale)
+      : format(value, { grouping: !plainX });
+
+  const hours = hour ? niceTicks(xDomain).filter((tick) => Number.isInteger(tick)) : null;
 
   function handleToggle(spanId: string) {
     const next = selected.includes(spanId)
@@ -116,7 +122,13 @@ export function ChartReaderActivity({
           format={(value) => format(value, { compact: true })}
           ticks={niceTicks(yDomain, 3)}
         />
-        <ActivityPlotAxisX format={formatX} ticks={niceTicks(xDomain, 3)} />
+        <ActivityPlotAxisX
+          format={formatX}
+          ticks={hours ?? niceTicks(xDomain, 3)}
+          fallbackTicks={
+            hours ? [hours.filter((_, index) => index % 2 === 0), hours.slice(0, 1)] : undefined
+          }
+        />
 
         {shownSpans.map((span) => (
           <ActivityPlotBand from={span.from} key={span.id} to={span.to} />
@@ -157,13 +169,10 @@ export function ChartReaderActivity({
         })}
       </ActivityPlot>
 
-      <ActivityCanvasLabel className="text-sm">
-        {t("Pick a part of the chart to measure it")}
-      </ActivityCanvasLabel>
-
       <ActivitySelectGrid label={t("Parts of the chart to measure")}>
         {fields.spans.map((span) => (
           <ActivitySelectGridItem
+            className="items-end"
             disabled={isChecked}
             isSelected={selected.includes(span.id)}
             key={span.id}
@@ -171,6 +180,11 @@ export function ChartReaderActivity({
             resultState={isChecked && span.id === targetId ? "correct" : null}
           >
             {span.label}
+            <span className="text-muted-foreground mt-1 block text-xs">
+              {format(pointAt(fields, span.from), { unit: fields.yUnit })}
+              {" → "}
+              {format(pointAt(fields, span.to), { unit: fields.yUnit })}
+            </span>
           </ActivitySelectGridItem>
         ))}
       </ActivitySelectGrid>

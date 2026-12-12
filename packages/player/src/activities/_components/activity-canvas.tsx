@@ -1,5 +1,6 @@
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
+import { createContext, use } from "react";
 import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 
 export const ACTIVITY_PANEL_CLASS =
@@ -42,7 +43,10 @@ export const ACTIVITY_LINE_CLASS = {
   wrong: ACTIVITY_COLOR.wrong.box,
 };
 
+export const ActivityNoteContext = createContext<React.ReactNode>(null);
+
 export function ActivityCanvas({
+  children,
   className,
   labelId,
   ...props
@@ -50,10 +54,17 @@ export function ActivityCanvas({
   return (
     <figure
       aria-labelledby={labelId}
-      className={cn(ACTIVITY_PANEL_CLASS, "flex flex-col gap-3", className)}
+      className={cn(
+        ACTIVITY_PANEL_CLASS,
+        "flex flex-col gap-3 *:data-[slot=data-note]:order-last",
+        className,
+      )}
       data-slot="activity-canvas"
       {...props}
-    />
+    >
+      {use(ActivityNoteContext)}
+      {children}
+    </figure>
   );
 }
 
