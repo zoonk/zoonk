@@ -4,6 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -581,9 +583,10 @@ class MistakePracticeScreenshots {
             play = {
                 rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()
                 rule.onNodeWithText(appString(R.string.player_verdict_sample_answer)).assertIsDisplayed()
+                rule.onNodeWithText(sample).assertIsDisplayed()
                 write("long-mistake-sample-bar")
                 rule.onNodeWithText(appString(R.string.verdict_explain)).tapForRender()
-                rule.onNodeWithText(sample).assertIsDisplayed()
+                rule.onNode(hasText(sample) and hasAnyAncestor(isDialog())).assertIsDisplayed()
             },
         )
     }

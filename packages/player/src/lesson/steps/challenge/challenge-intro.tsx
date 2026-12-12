@@ -36,7 +36,7 @@ function ChallengeTeamList({
               <ChallengeAvatar name={name} slot={slot} />
               <span className="flex flex-col">
                 <span className="text-foreground text-sm font-semibold">{name}</span>
-                {!slot.ai && (
+                {!slot.ai && name !== slot.role && (
                   <span className="text-muted-foreground text-xs">{names.fill(slot.role)}</span>
                 )}
               </span>

@@ -204,7 +204,7 @@ private fun ChallengeIntro(
                         ChallengeAvatar(name, slot)
                         Column {
                             Text(name, style = MaterialTheme.typography.labelLarge)
-                            if (!slot.ai) {
+                            if (!slot.ai && name != slot.role) {
                                 Text(
                                     names.fill(slot.role),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -506,7 +506,7 @@ private fun ChallengeMessageView(
 ) {
     val slot = slots.firstOrNull { it.id == message.from }
     val name = names.names[message.from] ?: message.from
-    val role = slot?.takeUnless { it.ai }?.let { names.fill(it.role) }
+    val role = slot?.takeUnless { it.ai || name == it.role }?.let { names.fill(it.role) }
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ChallengeAvatar(name, slot)

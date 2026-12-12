@@ -122,9 +122,6 @@ sealed interface BarAnswer {
     ) : BarAnswer
 }
 
-/** Past this, a right answer is a passage to read in Explain, not the bar's one line. */
-private const val ANSWER_LENGTH = 120
-
 private val SENTENCE_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading, StepKind.SpokenAnswer, StepKind.TypedAnswer)
 
 private const val BLANK = "[BLANK]"
@@ -151,7 +148,7 @@ private fun ShownVerdict.missAnswer(): BarAnswer? {
     if (placed != null) return BarAnswer.Diff(placed)
 
     val correct = result.correctAnswer
-    if (correct != null && correct.length <= ANSWER_LENGTH) {
+    if (correct != null && correct.length <= StepResult.BAR_ANSWER_LENGTH) {
         return written?.let { diffAnswer(it, correct) }?.let(BarAnswer::Diff) ?: BarAnswer.Text(correct)
     }
 
@@ -165,7 +162,7 @@ private fun ShownVerdict.missAnswer(): BarAnswer? {
 fun ShownVerdict.barAnswer(): BarAnswer? =
     when {
         fixing || step.kind == StepKind.MatchColumns || result.disputed -> null
-        !result.checked -> result.correctAnswer?.takeIf { it.length <= ANSWER_LENGTH }?.let(BarAnswer::Text)
+        !result.checked -> result.correctAnswer?.takeIf { it.length <= StepResult.BAR_ANSWER_LENGTH }?.let(BarAnswer::Text)
         result.isCorrect -> result.spelling?.let(BarAnswer::Text)
         else -> missAnswer()
     }

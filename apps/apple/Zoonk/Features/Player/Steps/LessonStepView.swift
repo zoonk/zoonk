@@ -403,17 +403,24 @@ private struct TypedAnswerStepView: View {
         LessonVisualView(visual: visual, isQuestion: true)
       }
     case .turn:
-      let question = LessonQuestionParts(content.question).question
+      if let result = context.result, result.isSampleAnswer, let sample = result.correctAnswer {
+        if sample.count > ShownVerdict.answerLength {
+          LessonRichText(sample)
+            .typeStyle(.reading)
+        }
+      } else {
+        let question = LessonQuestionParts(content.question).question
 
-      LessonAnswerField(
-        label: question.isEmpty ? nil : Text(verbatim: LessonRichText.spoken(question)),
-        text: context.answer?.text ?? "",
-        isLocked: context.isLocked,
-        isNumber: content.isNumberAnswer,
-        isFocused: $isFocused,
-        check: context.check
-      ) { context.select($0.isEmpty ? nil : .typedAnswer(text: $0)) }
-      .onAppear { isFocused = !context.isLocked && context.opensKeyboard }
+        LessonAnswerField(
+          label: question.isEmpty ? nil : Text(verbatim: LessonRichText.spoken(question)),
+          text: context.answer?.text ?? "",
+          isLocked: context.isLocked,
+          isNumber: content.isNumberAnswer,
+          isFocused: $isFocused,
+          check: context.check
+        ) { context.select($0.isEmpty ? nil : .typedAnswer(text: $0)) }
+        .onAppear { isFocused = !context.isLocked && context.opensKeyboard }
+      }
     }
   }
 }

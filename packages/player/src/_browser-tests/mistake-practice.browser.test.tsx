@@ -170,6 +170,26 @@ describe("exact lesson mistake practice", () => {
     );
   });
 
+  it("shows a long sample where the empty field was, without opening Explain", async () => {
+    const sample =
+      "An electron cloud shows where an electron is likely to be found. The denser the cloud, the more likely it is to be found there.";
+
+    const skipped = feedback(false);
+
+    openPractice(teachingStep("typedAnswer"), {
+      answer: async () => ({
+        ...skipped,
+        answerId: "revealed",
+        lessonResult: skipped.lessonResult && { ...skipped.lessonResult, correctAnswer: sample },
+      }),
+    });
+
+    await page.getByRole("button", { name: "I don't know yet" }).click();
+
+    await expect.element(page.getByText(sample)).toBeVisible();
+    await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
+  });
+
   it("reveals the original fill-in without guessing", async () => {
     const step = languageStep("fillBlank");
 
