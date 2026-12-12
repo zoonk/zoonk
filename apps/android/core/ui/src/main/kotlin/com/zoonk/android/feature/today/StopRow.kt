@@ -79,6 +79,7 @@ fun StopRow(
     modifier: Modifier = Modifier,
     onOpen: (() -> Unit)? = null,
     busy: Boolean = false,
+    waiting: Boolean = false,
     openFailed: Boolean = false,
     locked: Boolean = false,
     divider: Boolean = true,
@@ -103,6 +104,7 @@ fun StopRow(
             }
         },
         isNext = tile,
+        waiting = waiting,
         busy = busy,
         divider = divider,
         stateDescription = stopState(stop, tile, writing, locked),

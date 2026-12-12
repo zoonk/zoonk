@@ -30,7 +30,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -152,7 +151,7 @@ fun ListRow(
                 },
             ).semantics {
                 if (state != null) this.stateDescription = state
-                if (expanded != null && onClick != null) {
+                if (expanded != null && onClick != null && enabled && !busy) {
                     val toggle = {
                         onClick()
                         true
@@ -163,7 +162,6 @@ fun ListRow(
             .clipDrawing(highlightShape)
             .background(if (highlighted) highlightColor else Color.Transparent)
             .indication(interaction, ripple())
-            .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)
             .padding(start = HIGHLIGHT_OUTSET + indent, end = HIGHLIGHT_OUTSET, top = WORDS_PADDING, bottom = WORDS_PADDING)
     val parts = remember { RowParts() }
     val markSlot = markSize()
@@ -635,5 +633,3 @@ private val HIGHLIGHT_INSET = 2.dp
 /** Main's 11dp above and below a row's words, less the highlight's inset. */
 private val ROW_PADDING = 11.dp
 private val WORDS_PADDING = ROW_PADDING - HIGHLIGHT_INSET
-
-private const val DISABLED_ALPHA = 0.5f

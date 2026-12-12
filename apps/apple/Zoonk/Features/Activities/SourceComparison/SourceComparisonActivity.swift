@@ -284,7 +284,7 @@ private struct SourceComparisonCanvas: View {
           part.link = link.url
         }
 
-        part.swiftUI.foregroundColor = Color.primary
+        part.swiftUI.foregroundColor = Color(.foreground)
 
         switch state(of: passage) {
         case .unmarked:

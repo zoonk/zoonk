@@ -40,6 +40,7 @@ struct AccountAvatar: View {
     .frame(width: size, height: size)
     .background(.muted, in: Circle())
     .clipShape(Circle())
+    .overlay { Circle().strokeBorder(.border, lineWidth: 1) }
     .contentShape(Circle())
   }
 

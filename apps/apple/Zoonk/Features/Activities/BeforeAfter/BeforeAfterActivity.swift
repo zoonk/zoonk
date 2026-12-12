@@ -188,7 +188,7 @@ private struct BeforeAfterCanvas: View {
       if let change {
         changeText(change)
           .typeStyle(.meta.weight(.semibold).monospaced())
-          .foregroundStyle(fact.id == highlightId ? Color.successText : .primary)
+          .foregroundStyle(fact.id == highlightId ? Color.successText : Color(.foreground))
           .opacity(isChecked ? 1 : 0)
           .accessibilityHidden(!isChecked)
       }

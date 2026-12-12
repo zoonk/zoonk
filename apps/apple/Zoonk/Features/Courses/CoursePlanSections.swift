@@ -64,7 +64,7 @@ private func planReadout(_ text: AttributedString, number: String) -> Attributed
 
   if let range = readout.range(of: number) {
     readout[range].font = .largeTitle.weight(.semibold).monospacedDigit()
-    readout[range].foregroundColor = .primary
+    readout[range].foregroundColor = Color(.foreground)
   }
 
   return readout

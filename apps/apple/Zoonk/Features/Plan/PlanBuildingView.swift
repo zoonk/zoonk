@@ -18,7 +18,7 @@ struct PlanBuildingView: View {
           Label {
             VStack(alignment: .leading, spacing: 2) {
               Text(phase.title)
-                .foregroundStyle(phase.state == .todo ? .mutedForeground : .primary)
+                .foregroundStyle(phase.state == .todo ? .mutedForeground : Color(.foreground))
 
               if let skillName = phase.skillName {
                 Text(skillName)

@@ -175,6 +175,7 @@ struct PlanLinkScreen: View {
 
         makesRoom = false
       }
+      .zoonkSheet()
     }
   }
 

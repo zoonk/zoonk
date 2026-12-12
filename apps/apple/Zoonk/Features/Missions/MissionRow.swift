@@ -148,7 +148,7 @@ struct MissionRow: View {
       title
         .layoutPart(.label, text: title)
         .typeStyle(.rowTitle)
-        .foregroundStyle(mission.isDone && justDone == nil ? .mutedForeground : .primary)
+        .foregroundStyle(mission.isDone && justDone == nil ? .mutedForeground : Color(.foreground))
 
       if failed {
         FailureLine(

@@ -8,6 +8,7 @@ struct MissionsRow: View {
   let missions: [StudyMission]
   @Binding var isOpen: Bool
   var busy: StudyMission.Kind?
+  var startsEnabled = true
   var failed: StudyMission.Kind?
   var onDismiss: (() -> Void)?
   /// Closes the sheet, then opens what the mission does.
@@ -32,7 +33,8 @@ struct MissionsRow: View {
           ) {
             go(mission)
           }
-          .disabled(busy != nil && busy != mission.kind)
+          .disabled(
+            !startsEnabled && busy != mission.kind && mission.opens?.stop != nil && !mission.isDone)
         }
       }
     }

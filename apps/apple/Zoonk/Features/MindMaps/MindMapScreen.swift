@@ -205,7 +205,7 @@ private struct ComparisonTable: View {
         }
 
         ForEach(0..<rows, id: \.self) { row in
-          Divider()
+          RowDivider()
 
           GridRow {
             ForEach(comparison.columns, id: \.self) { column in

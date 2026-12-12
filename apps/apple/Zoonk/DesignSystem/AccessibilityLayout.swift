@@ -205,6 +205,7 @@ extension View {
       .toggleStyle(ColumnSwitchStyle())
       .disclosureGroupStyle(.fold)
       .typeStyle(.body)
+      .foregroundStyle(Color(.foreground))
       .environment(\.barHoldsMainAction, false)
       .outsideReadableColumns()
       .environment(\.isTaskScreen, false)

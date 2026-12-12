@@ -81,7 +81,7 @@ private struct Fold: View {
         ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")
         : Text("Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed")
     )
-    .listRowSeparator(startsList || hidesRowSeparators ? .hidden : .automatic)
+    .modifier(RowSeparators(hidden: startsList || hidesRowSeparators ? .all : []))
 
     if configuration.isExpanded {
       let separatorStart = opensUnderLabel ? contentIndent : 0

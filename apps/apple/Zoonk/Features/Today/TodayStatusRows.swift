@@ -41,6 +41,7 @@ struct TodayStatusSection<Lead: View>: View {
       if !view.missions.isEmpty {
         MissionsRow(
           missions: view.missions, isOpen: $disclosures.missions, busy: mission(busy),
+          startsEnabled: busy == nil,
           failed: mission(failed), onDismiss: finishSheet
         ) { mission in
           close(\.missions, then: .mission(mission))
