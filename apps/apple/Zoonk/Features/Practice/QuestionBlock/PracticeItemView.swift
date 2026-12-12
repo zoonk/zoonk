@@ -592,7 +592,11 @@ struct NumericItemView: View {
         }
 
         TextField(
-          text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
+          text: Binding(
+            get: {
+              typedText
+                ?? NumericEntryParser.text(for: draft, locale: entry?.numberLocale ?? .appLanguage)
+            }, set: type),
           prompt: Text(answerPlaceholder).fieldPrompt()
         ) {
           Text(answerPlaceholder)
@@ -662,7 +666,7 @@ struct NumericItemView: View {
   }
 
   private var invalidHint: LocalizedStringResource {
-    let example = 2.5.formatted(.number.locale(.appLanguage))
+    let example = 2.5.formatted(.number.locale(entry?.numberLocale ?? .appLanguage))
 
     switch entry?.kind {
     case .fraction:
@@ -758,8 +762,9 @@ enum NumericEntryParser {
   }
 
   static func parse(
-    _ text: String, entry: PracticeNumericEntry?, locale: Locale = .appLanguage
+    _ text: String, entry: PracticeNumericEntry?, locale fallback: Locale = .appLanguage
   ) -> Double? {
+    let locale = entry?.numberLocale ?? fallback
     let trimmed = text.trimmingCharacters(in: .whitespaces)
 
     if entry?.kind == .fraction, trimmed.contains("/") {

@@ -1,7 +1,9 @@
 import { type Item } from "@zoonk/db";
+import { getFormattingLocale } from "@zoonk/utils/locale";
 import { formatMathAnswer, getUnitPosition } from "@zoonk/utils/math-answer";
 import { hashSeed, seededRandom } from "@zoonk/utils/seeded-random";
 import { z } from "zod";
+import { answerDigits, fillMathStep } from "../../library/items/_utils/math-values";
 import { readStoredItem } from "../../library/items/_utils/read-stored-item";
 import { type ParsedItemContent } from "../../library/items/item-content";
 import { type MathVersion, checkMathAnswer, withNewNumbers } from "../../library/items/item-math";
@@ -46,7 +48,7 @@ function toUnitView({ language, unit }: { language: string; unit: string | null 
 export function toMathQuestionView({ item, version }: { item: MathItem; version: MathVersion }) {
   return {
     context: version.context,
-    entry: item.content.entry,
+    entry: { ...item.content.entry, locale: getFormattingLocale(item.language) },
     format: item.format,
     image: null,
     itemId: item.id,
@@ -56,10 +58,6 @@ export function toMathQuestionView({ item, version }: { item: MathItem; version:
     unit: toUnitView({ language: item.language, unit: item.content.math.unit }),
     visual: null,
   };
-}
-
-function formatAnswer({ item, value }: { item: MathItem; value: number }): string {
-  return formatMathAnswer({ language: item.language, unit: item.content.math.unit, value });
 }
 
 /** version must be the serving the learner saw; the attempt preserves its numbers. */
@@ -83,11 +81,32 @@ export function gradeMathAnswer({
           values: version.values,
         });
 
-  const explanation = graded.mistake?.reason ?? null;
+  const explanation = graded.mistake
+    ? fillMathStep({
+        language: item.language,
+        step: { expression: graded.mistake.expression, text: graded.mistake.reason },
+        unit: item.content.math.unit,
+        values: version.values,
+      })
+    : null;
+
+  const formattedAnswer = formatMathAnswer({
+    language: item.language,
+    maximumFractionDigits: answerDigits(item.content.entry),
+    unit: item.content.math.unit,
+    value: version.answer,
+  });
 
   const snapshot: MistakeSnapshot = {
-    answer: answer === null ? null : formatAnswer({ item, value: answer }),
-    correctAnswer: formatAnswer({ item, value: version.answer }),
+    answer:
+      answer === null
+        ? null
+        : formatMathAnswer({
+            language: item.language,
+            unit: item.content.math.unit,
+            value: answer,
+          }),
+    correctAnswer: formattedAnswer,
     explanation: [explanation, ...version.steps].filter(Boolean).join(" "),
     format: item.format,
     misconception: graded.mistake?.misconception ?? null,
@@ -98,6 +117,7 @@ export function gradeMathAnswer({
   return {
     correctAnswer: { number: version.answer },
     explanation,
+    formattedAnswer,
     isCorrect: graded.isCorrect,
     recorded: { number: answer, values: version.values },
     snapshot,

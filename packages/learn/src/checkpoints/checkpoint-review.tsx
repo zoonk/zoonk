@@ -71,7 +71,11 @@ function ReviewAnswer({
     );
   }
 
-  const rightAnswer = answerLine({ answer: answer.correctAnswer, question });
+  const rightAnswer = answerLine({
+    answer: answer.correctAnswer,
+    formattedAnswer: answer.formattedAnswer,
+    question,
+  });
 
   if (!rightAnswer) {
     return null;

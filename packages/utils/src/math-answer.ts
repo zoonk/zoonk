@@ -1,8 +1,8 @@
 import { formatLocalizedNumber, getNumberFormatter } from "./localized-number";
 
-const MAX_FRACTION_DIGITS = 2;
-const SMALL_VALUE_SIGNIFICANT_DIGITS = 2;
-const SMALL_VALUE = 0.01;
+const MATH_PRECISION = 12;
+const KEEP_FOUR_DECIMALS_BELOW = 100_000_000;
+const MAX_DECIMALS = 100;
 
 const MINUS_SIGN = "−";
 const MONEY_FRACTION_DIGITS = 2;
@@ -194,21 +194,13 @@ function currencyLayout({
   return { gap, position: "prefix" };
 }
 
-function formatNumber({ language, value }: { language: string; value: number }): string {
-  const magnitude = Math.abs(value);
-
-  const options: Intl.NumberFormatOptions =
-    magnitude > 0 && magnitude < SMALL_VALUE
-      ? { maximumSignificantDigits: SMALL_VALUE_SIGNIFICANT_DIGITS }
-      : { maximumFractionDigits: MAX_FRACTION_DIGITS };
-
-  return getNumberFormatter(language, options).format(value);
+/** Keep the precision of drawn values, dropping arithmetic noise such as 0.30000000000000004. */
+function mathValue(value: number): number {
+  return Number.isInteger(value) || Math.abs(value) >= KEEP_FOUR_DECIMALS_BELOW
+    ? value
+    : Number(value.toPrecision(MATH_PRECISION));
 }
 
-/**
- * `maximumFractionDigits` keeps a finer answer exact where two decimals would make a near miss read
- * like the answer (`exactFractionDigitsFor`).
- */
 export function formatMathAnswer({
   language,
   maximumFractionDigits,
@@ -220,21 +212,26 @@ export function formatMathAnswer({
   unit: string | null;
   value: number;
 }): string {
-  const currency = currencyFor(unit);
+  const amount = maximumFractionDigits === undefined ? mathValue(value) : value;
+  const money = splitMoneyUnit(unit);
 
-  if (currency) {
-    return formatMoney({
-      currency,
+  if (money) {
+    const cents = Number.isInteger(amount) ? 0 : MONEY_FRACTION_DIGITS;
+
+    const formatted = formatMoney({
+      currency: money.currency,
       locale: language,
-      maximumFractionDigits: maximumFractionDigits ?? MONEY_FRACTION_DIGITS,
-      value,
+      maximumFractionDigits: maximumFractionDigits ?? MAX_DECIMALS,
+      minimumFractionDigits: maximumFractionDigits === undefined ? cents : undefined,
+      value: amount,
     });
+
+    return money.rest ? `${formatted} ${money.rest}` : formatted;
   }
 
-  const number =
-    maximumFractionDigits === undefined
-      ? formatNumber({ language, value })
-      : getNumberFormatter(language, { maximumFractionDigits }).format(value);
+  const number = getNumberFormatter(language, {
+    maximumFractionDigits: maximumFractionDigits ?? MAX_DECIMALS,
+  }).format(amount);
 
   return withUnit(number, unit);
 }

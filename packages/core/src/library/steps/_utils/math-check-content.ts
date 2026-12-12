@@ -42,6 +42,7 @@ function toOption({
     reason: fillMathText({
       language,
       text: reason,
+      unit,
       values: { ...values, [RESULT_PLACEHOLDER]: value },
     }).trim(),
     text: formatMathAnswer({ language, unit, value }),

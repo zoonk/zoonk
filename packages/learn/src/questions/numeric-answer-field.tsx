@@ -20,6 +20,11 @@ type NumericUnit = { position: "prefix" | "suffix"; symbol: string };
 
 const DECIMAL_EXAMPLE = 2.5;
 
+function useNumberLocale(entry: NumericEntry | null) {
+  const appLocale = useAppLocale();
+  return entry?.locale ?? appLocale;
+}
+
 function EntryRule({ entry, id }: { entry: NumericEntry; id?: string }) {
   const t = useExtracted();
 
@@ -44,7 +49,7 @@ function EntryRule({ entry, id }: { entry: NumericEntry; id?: string }) {
 /** Without an `id` it's a spacer: the line's room, not an alert. */
 function InvalidHint({ entry, id }: { entry: NumericEntry | null; id?: string }) {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const locale = useNumberLocale(entry);
 
   const example = formatLocalizedNumber({ locale, value: DECIMAL_EXAMPLE });
 
@@ -208,7 +213,7 @@ export function NumericAnswerField({
   unit: NumericUnit | null;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const locale = useNumberLocale(entry);
   const [inputId, unitId, hintId, ruleId] = [useId(), useId(), useId(), useId()];
 
   const [text, setText] = useNumericText({

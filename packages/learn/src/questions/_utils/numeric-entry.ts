@@ -2,6 +2,7 @@ import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 
 export type NumericEntry = {
   kind: "number" | "integer" | "decimals" | "fraction";
+  locale?: string;
   places: number | null;
 };
 

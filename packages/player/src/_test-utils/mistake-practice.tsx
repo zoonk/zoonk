@@ -175,7 +175,7 @@ export function bankQuestion(format: Format): Question {
   if (format === "numeric") {
     return {
       ...base,
-      entry: { kind: "integer", places: null },
+      entry: { kind: "integer", locale: "en", places: null },
       format,
       question: "What is 20% of 40?",
     };

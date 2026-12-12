@@ -237,7 +237,8 @@ struct QuestionBlockView: View {
 
     return CheckedQuestion(
       answer: graded.answer, question: question, labels: run.detail.trueFalseLabels,
-      isCorrect: feedback.isCorrect, blank: feedback.blank, correctAnswer: feedback.correctAnswer,
+      isCorrect: feedback.isCorrect, blank: feedback.blank,
+      correctAnswer: feedback.formattedAnswer.map(PracticeAnswer.text) ?? feedback.correctAnswer,
       explanation: feedback.explanation,
       workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
   }

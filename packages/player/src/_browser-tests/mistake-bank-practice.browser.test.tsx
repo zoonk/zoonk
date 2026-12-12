@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { moveWithKeyboard } from "../_test-utils/keyboard";
 import { atLargeTextOnSmallPhone } from "../_test-utils/large-text";
@@ -60,6 +60,38 @@ describe("exact standalone bank mistake practice", () => {
     const explain = await openExplain();
 
     await expect.element(explain.getByText("40 × 0.2 = 8")).toBeVisible();
+  });
+
+  it("reads a Portuguese grouped number and shows the correction in the question's language", async () => {
+    const answer = vi
+      .fn<Actions["answer"]>()
+      .mockResolvedValue({
+        ...practiceFeedback(false),
+        answerId: "saved-answer",
+        correctAnswer: { number: 1234.5 },
+        formattedAnswer: "1.234,5 m",
+        lessonResult: null,
+      });
+
+    const numeric = question("numeric");
+    assert(numeric.format === "numeric");
+
+    openPractice(
+      null,
+      { answer },
+      {
+        ...numeric,
+        entry: { kind: "number", locale: "pt", places: null },
+        question: "Qual é a distância?",
+        unit: { position: "suffix", symbol: "m" },
+      },
+    );
+
+    await page.getByRole("textbox").fill("1.234");
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    await expect.element(verdict().getByText("Right answer: 1.234,5 m")).toBeVisible();
+    expect(answer.mock.calls[0]?.[0]).toMatchObject({ answer: { number: 1234 } });
   });
 
   it("checks a typed bank answer and shows its correct original wording as typed", async () => {

@@ -53,7 +53,19 @@ export function readMistakeReplay(snapshot: unknown): MistakeReplay | null {
   }
 
   if (replay.kind === "item" && "item" in replay) {
-    return storedReplaySchema.parse(replay);
+    const saved = storedReplaySchema.parse(replay);
+
+    if (saved.kind === "item" && saved.item.format === "numeric" && saved.math) {
+      const math = withRecordedNumbers({
+        ...saved.item.content,
+        language: saved.item.language,
+        values: saved.math.values,
+      });
+
+      return math ? { ...saved, math } : saved;
+    }
+
+    return saved;
   }
 
   return replay.kind === "lesson" && "lesson" in replay ? storedReplaySchema.parse(replay) : null;

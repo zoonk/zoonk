@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.insert
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,7 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,12 +43,17 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.readOnlyFieldState
+import com.zoonk.android.ui.format.currencyFor
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatMoney
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.isAttachedUnit
 import com.zoonk.android.ui.format.parseLocalizedNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import java.util.Locale
+
+internal fun NumericEntry?.numberLocale(fallback: Locale): Locale = this?.locale?.let(Locale::forLanguageTag) ?: fallback
 
 /** A typed or numeric answer once checked; the field shows only whether it was right. */
 enum class AnswerMark { Correct, Wrong }
@@ -70,7 +77,7 @@ fun NumericAnswerField(
     checkedText: String? = null,
     question: String? = null,
 ) {
-    val locale = currentLocale()
+    val locale = entry.numberLocale(currentLocale())
     val field = rememberTextFieldState(initialText)
     val shown = checkedText?.takeIf { mark != null }?.let { readOnlyFieldState(it) } ?: field
     var invalid by rememberSaveable { mutableStateOf(false) }
@@ -128,8 +135,14 @@ private fun NumericBox(
     question: String?,
     submit: () -> Unit,
 ) {
-    // A degree closes up on its number, as main's does ("180°"); any other unit stands at the field's edge.
-    val degree = unit?.takeIf { it.position == NumericUnit.Position.Suffix && it.symbol == DEGREE }
+    val locale = entry.numberLocale(currentLocale())
+    val attached = unit?.takeIf { isAttachedUnit(it.symbol) }
+    val prefix =
+        remember(unit, locale) {
+            unit?.takeIf { it.position == NumericUnit.Position.Prefix }?.let {
+                currencyFor(it.symbol)?.let { code -> formatMoney(1.0, code, locale).takeWhile { char -> !char.isDigit() } } ?: it.symbol
+            }
+        }
     val unitColor = MaterialTheme.colorScheme.onSurfaceVariant
     val yourAnswer = stringResource(R.string.questions_your_answer)
     OutlinedTextField(
@@ -137,24 +150,34 @@ private fun NumericBox(
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = question ?: yourAnswer },
         placeholder = question?.let { { Text(yourAnswer) } },
         outputTransformation =
-            degree?.let {
-                OutputTransformation {
-                    if (length > 0) {
-                        append(it.symbol)
-                        addStyle(SpanStyle(color = unitColor), length - it.symbol.length, length)
+            when {
+                prefix != null -> {
+                    OutputTransformation {
+                        val first = asCharSequence().firstOrNull()
+                        if (first == '-') replace(0, 1, "−")
+                        val start = if (first == '-' || first == '−' || first == '+') 1 else 0
+                        insert(start, prefix)
+                        addStyle(SpanStyle(color = unitColor), start, start + prefix.length)
                     }
+                }
+
+                attached != null -> {
+                    OutputTransformation {
+                        if (length > 0) {
+                            append(attached.symbol)
+                            addStyle(SpanStyle(color = unitColor), length - attached.symbol.length, length)
+                        }
+                    }
+                }
+
+                else -> {
+                    null
                 }
             },
         readOnly = locked,
         textStyle = MaterialTheme.typography.titleLarge.withTabularFigures(),
-        // Material shows a prefix or suffix only once the label floats; a unit stays in view, as on main.
-        leadingIcon =
-            unit
-                ?.takeIf {
-                    it.position == NumericUnit.Position.Prefix
-                }?.let { { Text(it.symbol, style = MaterialTheme.typography.bodyLarge) } },
         trailingIcon =
-            unit?.takeIf { it.position == NumericUnit.Position.Suffix && it != degree }.let { suffix ->
+            unit?.takeIf { it.position == NumericUnit.Position.Suffix && it != attached }.let { suffix ->
                 if (suffix == null && mark == null) return@let null
                 {
                     Row(
@@ -248,8 +271,6 @@ private fun MarkIcon(mark: AnswerMark) {
         tint = if (mark == AnswerMark.Correct) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.error,
     )
 }
-
-private const val DEGREE = "°"
 
 /** Main's answer field (`ANSWER_GROUP_CLASS`): `h-14`, taller than a form's field. */
 private val ANSWER_FIELD_HEIGHT = 56.dp

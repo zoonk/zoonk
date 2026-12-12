@@ -102,6 +102,7 @@ export async function answerItemMistake({
 
   const feedback = {
     correctAnswer: graded.correctAnswer,
+    ...(graded.formattedAnswer && { formattedAnswer: graded.formattedAnswer }),
     explanation: verdict.feedback,
     lessonResult: null,
     trap: drilled.trap,

@@ -240,7 +240,28 @@ final class PracticeModelTests: XCTestCase {
     XCTAssertFalse(PracticeSelect.count(2).isComplete([3]))
   }
 
+  func testNumericMistakeKeepsItsRightAnswerThroughTheGeneratedClient() throws {
+    let payload = #"""
+      {"answerId": null, "correctAnswer": {"number":0.00006}, "formattedAnswer":"0,00006 N",
+       "fixed":false, "fixedMistakeIds":[], "isCorrect":false, "lessonResult":null,
+       "explanation":null, "mistakeStatus":"open", "reached":{"energy":null,"level":null},
+       "requiresLaterDay":false, "trap":null, "workedSteps":["A intensidade é 0,00006 N."]}
+      """#
+    let grade = try MistakePracticeGrade(
+      JSONDecoder().decode(
+        Components.Schemas.MistakePracticeFeedback.self, from: Data(payload.utf8)))
+    let checked = CheckedQuestion(
+      answer: .number(0), question: makeQuestion("force"), labels: .trueFalse,
+      isCorrect: grade.isCorrect, correctAnswer: grade.correctAnswer,
+      explanation: grade.explanation,
+      workedSteps: grade.workedSteps)
+    XCTAssertEqual(checked.barAnswer?.said, "0,00006 N")
+  }
+
   func testNumericEntryReadsCommasPointsAndFractions() {
+    let portuguese = PracticeNumericEntry(kind: .number, places: nil, locale: "pt")
+    XCTAssertEqual(NumericEntryParser.parse("1.234", entry: portuguese), 1234)
+    XCTAssertEqual(NumericEntryParser.parse("1,234", entry: portuguese), 1.234)
     XCTAssertEqual(NumericEntryParser.parse("2,5", entry: nil), 2.5)
     XCTAssertEqual(NumericEntryParser.parse("1.234,5", entry: nil), 1234.5)
     XCTAssertEqual(NumericEntryParser.parse("2/4", entry: .init(kind: .fraction, places: nil)), 0.5)

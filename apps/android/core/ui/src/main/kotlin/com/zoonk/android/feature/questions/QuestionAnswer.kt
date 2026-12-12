@@ -46,7 +46,7 @@ fun QuestionAnswer(
                 (check?.answer as? Answer.Numeric)?.value?.let {
                     formatNumber(
                         it,
-                        currentLocale(),
+                        question.entry.numberLocale(currentLocale()),
                         MAX_SHOWN_DIGITS,
                         grouping = false,
                     )

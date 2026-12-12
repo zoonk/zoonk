@@ -35,6 +35,25 @@ class AnswerFieldSubmitTest {
         assertEquals(Answer.Numeric(42.0), submitted)
     }
 
+    @Test
+    fun theCurrencyIsOnlyForDisplayAndGroupingFollowsTheQuestion() {
+        var submitted: Answer? = null
+        compose.setContent {
+            ZoonkTheme {
+                NumericAnswerField(
+                    NumericEntry(NumericEntry.Kind.Number, locale = "pt"),
+                    NumericUnit(NumericUnit.Position.Prefix, "R$"),
+                    null,
+                    true,
+                    onAnswer = {},
+                    onSubmit = { submitted = it },
+                )
+            }
+        }
+        typeThenDoneInOneFrame("-1.23", "4")
+        assertEquals(Answer.Numeric(-1234.0), submitted)
+    }
+
     private fun typeThenDoneInOneFrame(
         typed: String,
         last: String,

@@ -86,13 +86,19 @@ export function useAnswerLine(trueFalseLabels: TrueFalseLabels) {
 
   return function answerLine({
     answer,
+    formattedAnswer,
     question,
   }: {
     answer: StudyQuestionAnswer | null;
+    formattedAnswer?: string;
     question: Pick<StudyQuestion, "options" | "left" | "right" | "unit">;
   }): React.ReactNode {
     if (!answer) {
       return null;
+    }
+
+    if ("number" in answer && formattedAnswer) {
+      return formattedAnswer;
     }
 
     if ("text" in answer) {
@@ -131,10 +137,10 @@ export function WorkedSteps({ steps }: { steps: string[] }) {
 /** A checked question, as the session's block and the notebook's practice both hold it. */
 export type CheckedQuestion = {
   answer: StudyQuestionAnswer | LessonStepAnswer;
-  feedback: Pick<StudyAnswerFeedback, "correctAnswer" | "explanation" | "isCorrect"> & {
-    blank?: boolean;
-    workedSteps: string[];
-  };
+  feedback: Pick<
+    StudyAnswerFeedback,
+    "correctAnswer" | "explanation" | "formattedAnswer" | "isCorrect"
+  > & { blank?: boolean; workedSteps: string[] };
   question: Pick<StudyQuestion, "left" | "options" | "right" | "unit"> &
     Partial<Pick<StudyQuestion, "citation" | "key">>;
   trueFalseLabels: TrueFalseLabels;
@@ -250,7 +256,11 @@ export function QuestionVerdict({
 
   const line = right.listed
     ? null
-    : answerLine({ answer: right.answer, question: checked.question });
+    : answerLine({
+        answer: right.answer,
+        formattedAnswer: checked.feedback.formattedAnswer,
+        question: checked.question,
+      });
 
   const { reason } = getVerdictReason({ feedback: checked.feedback.explanation, language: locale });
   const countOf = useCountOf();
