@@ -3,6 +3,18 @@ import XCTest
 @testable import Zoonk
 
 final class RichTextTypographyTests: XCTestCase {
+  @MainActor
+  func testQuotingAnAnswerPreservesLiteralInputAndSpokenMath() {
+    let answer = RichInline(text: AttributedString("**x**"))
+    let formula = LessonMath.typeset("x^2")
+    let quote = RichInline(
+      localized: "\(placeholder: .object) → \(placeholder: .object)",
+      inserting: [answer, formula])
+
+    XCTAssertEqual(String(quote.text.characters), "**x** → " + String(formula.text.characters))
+    XCTAssertEqual(quote.spoken, "**x** → " + formula.said)
+  }
+
   func testLeavesInlineCodeAsWritten() throws {
     let text = try AttributedString(
       markdown: "`12000` is **12000**", options: .init(interpretedSyntax: .inlineOnly))

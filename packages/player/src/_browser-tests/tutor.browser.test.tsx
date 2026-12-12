@@ -169,7 +169,7 @@ describe("asking the tutor", () => {
     await focusOn(sheet.getByRole("button", { name: "Close questions" }));
     await press("ArrowLeft");
 
-    await expect.element(sheet.getByText("Ask about this screen")).toBeVisible();
+    await expect.element(sheet).toHaveAccessibleDescription("Ask about this screen");
 
     await press("Escape");
 
@@ -245,6 +245,7 @@ describe("asking the tutor", () => {
     await expect.poll(() => api.questions).toHaveLength(1);
 
     await textbox.fill(followUp);
+    const fieldBottom = textbox.element().getBoundingClientRect().bottom;
     connectionDrops.resolve(null);
 
     await expect
@@ -252,6 +253,7 @@ describe("asking the tutor", () => {
       .toHaveTextContent("We couldn't send your last question. Try again.");
 
     await expect.element(textbox).toHaveValue(followUp);
+    expect(textbox.element().getBoundingClientRect().bottom).toBe(fieldBottom);
     await expect.element(retry).toBeVisible();
     expect(api.questions).toHaveLength(1);
 

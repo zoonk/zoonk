@@ -20,6 +20,7 @@ export type BuddyLook = { beltColor: BeltColor; energy: number | null; studiedTo
 
 const OPTION_CLASS = cn(
   "border-border has-focus-visible:ring-ring/50 relative flex cursor-pointer flex-col items-center gap-1 rounded-xl border p-3 pt-4 text-center has-focus-visible:ring-[3px]",
+  "@max-[16rem]/picker:grid @max-[16rem]/picker:grid-cols-[auto_1fr_auto] @max-[16rem]/picker:gap-x-1.5 @max-[16rem]/picker:p-2 @max-[16rem]/picker:text-left @max-[16rem]/picker:wrap-anywhere",
   CHOICE_CARD_PICKED_CLASS,
 );
 
@@ -36,10 +37,13 @@ function BuddyOption({
 
   return (
     <RadioGroupOption className={OPTION_CLASS}>
-      <RadioGroupItem className="absolute top-3 right-3" value={kind} />
+      <RadioGroupItem
+        className="absolute top-3 right-3 @max-[16rem]/picker:relative @max-[16rem]/picker:inset-auto @max-[16rem]/picker:col-start-3 @max-[16rem]/picker:row-start-1 @max-[16rem]/picker:scroll-mt-4 @max-[16rem]/picker:scroll-mb-16"
+        value={kind}
+      />
       <Buddy
         beltColor={look.beltColor}
-        className="h-23"
+        className="h-23 @max-[16rem]/picker:col-start-1 @max-[16rem]/picker:row-start-1 @max-[16rem]/picker:h-7"
         energy={look.energy}
         expression="happy"
         glasses={choice.kind === kind ? choice.glasses : "round"}
@@ -47,7 +51,7 @@ function BuddyOption({
         studiedToday={look.studiedToday}
       />
       <span className="text-sm font-semibold">{name}</span>
-      <span className="text-muted-foreground text-xs">
+      <span className="text-muted-foreground text-xs @max-[16rem]/picker:col-span-full">
         <BuddyTagline kind={kind} />
       </span>
     </RadioGroupOption>
@@ -73,10 +77,10 @@ export function BuddyPicker({
   const defaultName = getDefaultName(choice.kind);
 
   return (
-    <div className="flex flex-col gap-5" data-slot="buddy-picker">
+    <div className="@container/picker flex flex-col gap-5" data-slot="buddy-picker">
       <RadioGroup
         aria-label={t("Buddy")}
-        className="grid grid-cols-2 gap-3 @lg/buddy-pane:grid-cols-4"
+        className="grid grid-cols-2 gap-3 @max-[16rem]/picker:grid-cols-1 @lg/buddy-pane:grid-cols-4"
         onValueChange={(value) => {
           const kind = BUDDY_KINDS.find((item) => item === value);
 

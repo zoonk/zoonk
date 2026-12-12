@@ -36,6 +36,9 @@ struct TutorPlanChangeCard: View {
       VStack(alignment: .leading, spacing: 12) {
         VStack(alignment: .leading, spacing: 4) {
           Text(facts?.deepen?.topic ?? words.title)
+            .foregroundStyle(
+              change.status == .replaced ? Color.mutedForeground : Color(.foreground)
+            )
             .typeStyle(.body.weight(.semibold))
 
           if facts?.deepen == nil, let why = words.why {

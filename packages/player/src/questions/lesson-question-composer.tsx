@@ -2,7 +2,10 @@
 
 import { MAX_LESSON_QUESTION_LENGTH } from "@zoonk/core/lesson-questions/question-length";
 import { type HelpLimit, WaitOverStatus } from "@zoonk/learn/_components/help-limit-notice";
-import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-composer";
+import {
+  TUTOR_COMPOSER_FRAME_CLASS,
+  TutorCompactPrompt,
+} from "@zoonk/learn/conversation/tutor-composer";
 import {
   InputGroup,
   InputGroupAddon,
@@ -51,53 +54,52 @@ function SubmitIcon({ isResolvingPreviousQuestion }: { isResolvingPreviousQuesti
   return <ArrowUpIcon aria-hidden="true" />;
 }
 
-type ComposerVariant = "compact" | "page";
-
 const FOCUS_CLASS =
   "has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-1 has-[[data-slot=input-group-control]:focus-visible]:ring-foreground/35 contrast-more:has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] contrast-more:has-[[data-slot=input-group-control]:focus-visible]:ring-foreground";
 
-const FRAME_CLASS = cn(TUTOR_COMPOSER_FRAME_CLASS, "items-end rounded-xl! border-0", FOCUS_CLASS);
+const FRAME_CLASS = cn(
+  TUTOR_COMPOSER_FRAME_CLASS,
+  "@container/composer items-end rounded-xl! border-0",
+  FOCUS_CLASS,
+);
 
-const ONE_LINE_PLACEHOLDER_CLASS = "placeholder-shown:truncate placeholder:truncate";
+const ONE_LINE_PLACEHOLDER_CLASS =
+  "peer placeholder-shown:truncate placeholder:truncate @max-[14rem]/composer:placeholder:opacity-0";
 
-const TEXTAREA_MAX_CLASS: Record<ComposerVariant, string> = {
-  compact: "max-h-[min(8rem,25dvh)]",
-  page: "max-h-40",
-};
-
-/** 44px at every width: 16px text on a phone, so it doesn't zoom, takes 2px less padding. */
+/** 44px at every width: 16px text on touch, so it doesn't zoom, takes 2px less padding. */
 const TEXTAREA_CLASS = cn(
-  "min-h-11 py-2.5 pl-3 text-base md:py-3 md:text-sm",
+  "max-h-[min(8rem,25dvh)] min-h-11 min-w-0 py-2.5 pr-2 pl-3 text-base text-wrap pointer-fine:py-3 pointer-fine:text-sm",
   ONE_LINE_PLACEHOLDER_CLASS,
 );
 
 function ComposerLimit({ limit }: { limit: HelpLimit }) {
   return (
-    <div className="mb-4" data-slot="question-composer-limit" role="alert">
+    <div
+      className="mb-3 max-h-[20dvh] overflow-y-auto"
+      data-slot="question-composer-limit"
+      role="alert"
+    >
       <QuestionLimitNotice limit={limit} />
     </div>
   );
 }
 
 export function QuestionComposer({
-  avatar,
   className,
   controller,
   inputRef,
   label,
   placeholder,
-  variant = "compact",
 }: {
-  avatar?: React.ReactNode;
   className?: string;
   controller: LessonQuestionController;
   inputRef?: Ref<HTMLTextAreaElement>;
   label?: string;
   placeholder: string;
-  variant?: ComposerVariant;
 }) {
   const t = useExtracted();
   const inputId = useId();
+  const hintId = useId();
   const mounted = useIsMounted();
   const { state } = controller;
   const isResolvingPreviousQuestion = controller.unresolvedQuestion !== null;
@@ -130,22 +132,35 @@ export function QuestionComposer({
       {limit && <ComposerLimit limit={limit} />}
       {isShortBreak && <WaitOverStatus over={limit === null} />}
 
+      {state.error === "create" && !isUsageRefusal(state.requestError) && (
+        <p
+          className="text-destructive-text mb-2 max-h-[20dvh] overflow-y-auto text-sm"
+          role="alert"
+        >
+          <ComposerError
+            isResolvingPreviousQuestion={isResolvingPreviousQuestion}
+            requestError={state.requestError}
+          />
+        </p>
+      )}
+
+      {createNavigationError && (
+        <div className="mb-3">
+          <QuestionErrorAction
+            className="w-full"
+            error={state.requestError}
+            onRetry={() => void controller.send()}
+          />
+        </div>
+      )}
+
       <label className="sr-only" htmlFor={inputId}>
         {label ?? t("Ask a question")}
       </label>
       <InputGroup className={FRAME_CLASS}>
-        {avatar && (
-          <InputGroupAddon align="inline-start" className="pr-0 pb-2.75 pl-2.5">
-            <span
-              aria-hidden="true"
-              className="flex size-5.5 items-center justify-center *:size-5.5!"
-            >
-              {avatar}
-            </span>
-          </InputGroupAddon>
-        )}
         <InputGroupTextarea
-          className={cn(TEXTAREA_CLASS, TEXTAREA_MAX_CLASS[variant], avatar && "pl-2")}
+          aria-describedby={hintId}
+          className={TEXTAREA_CLASS}
           id={inputId}
           maxLength={MAX_LESSON_QUESTION_LENGTH}
           onChange={(event) => controller.changeDraft(event.target.value)}
@@ -155,6 +170,7 @@ export function QuestionComposer({
           ref={inputRef}
           value={state.draft}
         />
+        <TutorCompactPrompt className="pointer-events-none absolute left-3 hidden self-center @max-[14rem]/composer:peer-placeholder-shown:block" />
         <InputGroupAddon align="inline-end" className="py-1.75">
           <InputGroupButton
             aria-label={submitLabel}
@@ -170,26 +186,7 @@ export function QuestionComposer({
         </InputGroupAddon>
       </InputGroup>
 
-      {state.error === "create" && !isUsageRefusal(state.requestError) && (
-        <p className="text-destructive-text mt-2 text-sm" role="alert">
-          <ComposerError
-            isResolvingPreviousQuestion={isResolvingPreviousQuestion}
-            requestError={state.requestError}
-          />
-        </p>
-      )}
-
-      {createNavigationError && (
-        <div className="mt-3">
-          <QuestionErrorAction
-            className="w-full"
-            error={state.requestError}
-            onRetry={() => void controller.send()}
-          />
-        </div>
-      )}
-
-      {variant === "page" && <EnterHint action="send" className="mt-2" />}
+      <EnterHint action="send" className="mt-2" id={hintId} />
     </div>
   );
 }

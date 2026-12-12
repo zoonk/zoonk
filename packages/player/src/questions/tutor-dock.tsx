@@ -29,8 +29,6 @@ import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
 import { type LessonQuestionController } from "./use-lesson-questions";
 import { useTutorSuggestions } from "./use-tutor-suggestions";
 
-const SUGGESTED = 2;
-
 function useComposerLabel({ context, identity }: TutorBuddy): string {
   const t = useExtracted();
   const { name } = identity;
@@ -80,7 +78,6 @@ function DockComposer({ buddy }: { buddy: TutorBuddy }) {
 
   return (
     <QuestionComposer
-      avatar={buddy.identity.avatar}
       controller={dockController}
       inputRef={inputRef}
       label={label}
@@ -132,7 +129,7 @@ function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
     <section
       aria-label={t("Questions to {name}", { name: buddy.identity.name })}
       className={cn(
-        "bg-background with-aside:top-0 with-aside:bottom-(--task-aside-bottom) with-aside:z-40 with-aside:flex with-aside:flex-col hidden",
+        "bg-background with-aside:top-(--task-top) with-aside:bottom-(--task-aside-inset) with-aside:z-40 with-aside:flex with-aside:flex-col hidden",
         TASK_ASIDE_PLACE_CLASS,
       )}
       data-aside-cover=""
@@ -186,7 +183,7 @@ function Dock({ buddy }: { buddy: TutorBuddy }) {
     <LessonQuestionNavigationContext value={buddy.navigation}>
       {/* Question material occupies the aside from the task body; a lesson recap sits in the aside itself. */}
       <TutorWelcome
-        className="not-first:hidden group-has-data-[slot=task-aside-content]/task:hidden"
+        className="not-first:hidden group-has-data-aside-cover/task:invisible group-has-data-[slot=task-aside-content]/task:hidden"
         data-slot="tutor-intro"
         identity={buddy.identity}
         onSelect={buddy.ask}
@@ -196,15 +193,15 @@ function Dock({ buddy }: { buddy: TutorBuddy }) {
       {buddy.docked && <DockedConversation buddy={buddy} />}
 
       <div
-        className={cn("flex flex-col lg:bottom-0", TASK_ASIDE_PLACE_CLASS)}
+        className={cn("flex flex-col lg:bottom-(--task-bottom)", TASK_ASIDE_PLACE_CLASS)}
         data-slot="tutor-dock"
         ref={dockRef}
       >
         {suggests && (
           <TutorSuggestions
-            className="bg-background px-frame pb-3 group-not-has-data-[slot=task-aside-content]/task:[[data-slot=tutor-intro]:first-child~*_&]:hidden"
+            className="bg-background px-frame max-h-[25dvh] overflow-y-auto py-2 group-not-has-data-[slot=task-aside-content]/task:[[data-slot=tutor-intro]:first-child~*_&]:hidden"
             onSelect={buddy.ask}
-            suggestions={suggestions.slice(0, SUGGESTED)}
+            suggestions={suggestions}
           />
         )}
 

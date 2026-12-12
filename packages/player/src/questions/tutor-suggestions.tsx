@@ -1,5 +1,6 @@
 "use client";
 
+import { TUTOR_SUGGESTION_CLASS } from "@zoonk/learn/conversation/tutor-composer";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -13,7 +14,6 @@ export function useOffersSuggestions(): boolean {
   return state.creating === null && unresolvedQuestion === null;
 }
 
-/** Rows 36px tall with an 8px gap keep each 44px hit area out of its neighbor's. */
 export function TutorSuggestions({
   className,
   onSelect,
@@ -35,7 +35,7 @@ export function TutorSuggestions({
       {suggestions.map((suggestion) => (
         <li className="min-w-0" key={suggestion.question}>
           <Button
-            className="bg-background min-h-control h-auto max-w-full py-1.5 text-left whitespace-normal"
+            className={TUTOR_SUGGESTION_CLASS}
             disabled={limited}
             focusableWhenDisabled
             onClick={() => onSelect(suggestion)}

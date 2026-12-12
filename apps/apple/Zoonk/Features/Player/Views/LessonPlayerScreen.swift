@@ -702,8 +702,8 @@ struct LessonAskPanel: View {
         LessonTutorScope(
           lessonId: lesson.id, stepId: stepId,
           stepNumber: store.state.flatMap { $0.currentStep == nil ? nil : $0.position + 1 },
-          answer: store.state?.answerInView, stepIds: store.state?.lessonOrder ?? [],
-          suggestions: isBeside ? store.suggestionsBeside : lesson.tutorSuggestions,
+          answer: store.state?.answerInView, quote: store.state?.tutorQuote,
+          stepIds: store.state?.lessonOrder ?? [], suggestions: lesson.tutorSuggestions,
           asksWhy: lesson.tutorAsksWhy, startingOffer: store.startingOffer(about: stepId)),
         isBeside)
     }

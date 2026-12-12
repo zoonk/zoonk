@@ -41,8 +41,8 @@ enum class PlaceIcon(
     /** lucide ChartNoAxesColumn, SF chart.bar. */
     Statistics(R.drawable.ic_bar_chart, R.drawable.ic_bar_chart_filled),
 
-    /** lucide Brain, SF brain; Material's filled psychology is the same drawing. */
-    Level(R.drawable.ic_psychology, R.drawable.ic_psychology),
+    /** lucide Brain, SF brain. */
+    Level(R.drawable.ic_neurology, R.drawable.ic_neurology),
 
     /** lucide Zap, SF bolt; Material's filled bolt is the same drawing. */
     Energy(R.drawable.ic_bolt, R.drawable.ic_bolt),

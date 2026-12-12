@@ -515,7 +515,7 @@ private fun Prize(read: CheckpointRead) {
         )
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(
-            painterResource(R.drawable.ic_psychology),
+            painterResource(R.drawable.ic_neurology),
             contentDescription = null,
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,

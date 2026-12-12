@@ -425,7 +425,7 @@ fun LessonPlayer(
                 ?.takeUnless { screen.step?.isUnsupported == true }
                 ?.askButton
                 ?.invoke(
-                    state.tutorScope(screen),
+                    remember(state, screen) { state.tutorContext(screen) },
                     asking && (spread || !askedOnSpread),
                     tutor.suggestions.firstOrNull { it.id == offerId }?.let { TutorOffer(it, offerAsked) },
                     nudged,

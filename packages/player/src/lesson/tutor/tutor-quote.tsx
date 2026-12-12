@@ -2,6 +2,7 @@
 
 import { LessonRichLine } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
+import { TUTOR_QUOTE_CLASS } from "../../questions/lesson-question-thread-viewport";
 import { getTutorQuoteText } from "../_utils/lesson-aside";
 import { useLessonPlayer } from "../lesson-player-context";
 import { type LessonPlayerAnswer } from "../lesson-player-types";
@@ -42,10 +43,7 @@ export function TutorQuote() {
   );
 
   return (
-    <p
-      className="text-muted-foreground border-input mx-4 mt-3.5 line-clamp-2 border-l-2 pl-2.5 text-xs leading-relaxed"
-      data-slot="tutor-quote"
-    >
+    <p className={TUTOR_QUOTE_CLASS} data-slot="tutor-quote">
       {!answerText &&
         t.rich({
           description:

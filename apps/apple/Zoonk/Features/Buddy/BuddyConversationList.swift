@@ -106,19 +106,19 @@ struct BuddyConversationList: View {
 
   private func row(_ conversation: BuddyConversation) -> some View {
     let isOpen = conversation.id == open?.id
+    let date = Text(
+      Calendar.current.isDateInToday(conversation.lastAskedAt)
+        ? PlanDate.timeOfDay(conversation.lastAskedAt)
+        : PlanDate.momentDay(conversation.lastAskedAt)
+    )
 
     return Button {
       select(conversation.id)
     } label: {
-      ListRow(Text(conversation.title)) {
+      ListRow(Text(conversation.title), valuePart: .text(date)) {
         EmptyView()
       } trailing: {
-        Text(
-          Calendar.current.isDateInToday(conversation.lastAskedAt)
-            ? PlanDate.timeOfDay(conversation.lastAskedAt)
-            : PlanDate.momentDay(conversation.lastAskedAt)
-        )
-        .layoutRole(.date)
+        date.layoutRole(.date)
       }
       .lineLimit(1)
       .disclosureChevron()

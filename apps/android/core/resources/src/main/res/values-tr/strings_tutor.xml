@@ -120,6 +120,8 @@
   "tutor_plan_change_undo": "64f82fed65ea2630c7d7126a38efe9b319aceafa54dd0c38963ca386185ca83f",
   "tutor_quote": "fdab60a707fc8dfe3bcf37a4dfed8cf578057ebfad3c712ac7444a1ca8bcd07c",
   "tutor_quote_answer": "812b1289940245abf8e9fd393cd998ff1f2cd280d2458f513599bb84af4b56f7",
+  "tutor_quote_picked": "153cf5c820cfce8625a36e2d2e86eee975d29c5b0f43a3397550d80e93c58c27",
+  "tutor_quote_wrote": "69183bf6256d27bfff6e1872a3141e72f77e67978d40a1c65fb7b0782e782f79",
   "tutor_retry_last_question": "522c8cd26e22d19428c873974aa18fc01f1e6d8978d9dd78de8026ec21374d38",
   "tutor_send": "08e93890983ac2d7a684b4a887b55955c4c4b42bac135740e4963b9848b1867c",
   "tutor_sign_in": "6c9639610de06bdd56a35aaaa2609f40573a9ed86800ff303873b3e169cdbdfe",
@@ -183,6 +185,10 @@
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">“%1$s” hakkında</string>
     <string name="tutor_quote_answer">“%1$s” sorusuna verdiğin cevap hakkında</string>
+    <!-- %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_picked">%1$s cevabını “%2$s” sorusunda seçtin</string>
+    <!-- %1$s is the displayed answer the learner typed or spoke. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_wrote">%1$s cevabını “%2$s” sorusuna yazdın</string>
     <string name="tutor_about_answer">Cevabın hakkında</string>
     <string name="tutor_about_chapter">Bu ünite hakkında</string>
     <string name="tutor_about_lesson">Bu ders hakkında</string>

@@ -120,6 +120,8 @@
   "tutor_plan_change_undo": "303059a73c7b04dc7dee457b4e512e936fa699ecfcbf97d43b62c78a66c4f443",
   "tutor_quote": "ac2c5c093b46ccc924743c741fe99ba495bb8ff33de106e15bad5e2744342144",
   "tutor_quote_answer": "9632f1aa39e15e364e0f8fcddaf33472d62fdab8b523f99eeeb40562544c7589",
+  "tutor_quote_picked": "48499f1e3422d17b7c9e402596d0c16d920d37b3ccb3cee31d02c9703c628d12",
+  "tutor_quote_wrote": "ae2364a4e51df2fe516d8cbca735a3a096e2410d7c8fbf94d1f2e30a1db92678",
   "tutor_retry_last_question": "5ac1d9c02aa755d3d4b6518472cf219bc23679279996f8228fabd635d814035b",
   "tutor_send": "029efbce94f6801698e1c30b218000d859ff3a3623117559888368a14c810734",
   "tutor_sign_in": "bd58ccb559940daf845d4bc0249ebd7a00b98315e6de4f77d531e0758e955f48",
@@ -183,6 +185,10 @@
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">「%1$s」について</string>
     <string name="tutor_quote_answer">「%1$s」への答えについて</string>
+    <!-- %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_picked">%1$sを選んで「%2$s」に答えました</string>
+    <!-- %1$s is the displayed answer the learner typed or spoke. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_wrote">%1$sと書いて「%2$s」に答えました</string>
     <string name="tutor_about_answer">回答について</string>
     <string name="tutor_about_chapter">この章について</string>
     <string name="tutor_about_lesson">このレッスンについて</string>

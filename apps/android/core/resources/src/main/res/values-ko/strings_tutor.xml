@@ -120,6 +120,8 @@
   "tutor_plan_change_undo": "5e3a2eb706643d9d7275775924cf2068cc2ee2e0234df28b477a4bb3a0b87bb5",
   "tutor_quote": "b6d53a676c65c6521d6f15de9d782025291fef1d743bb310f90b6685e8cc032d",
   "tutor_quote_answer": "d8daab7a14f4653a2e03aca6770ed04cc92f86bce40f9754df859dcc6c672b15",
+  "tutor_quote_picked": "26d965a7d90e14afd95c9f919efc690f16e3a5c44d7e98eca2c085963d5dbb4b",
+  "tutor_quote_wrote": "1c0569328c5345fcc1d87936578db863fc9a9cbeacbb4a2114fd1279e24bb810",
   "tutor_retry_last_question": "9bf4e66538dd4b8858ca6cbcd2858afaddca2f92435601221129a6e57d0f53e6",
   "tutor_send": "31695b9f0fa135fe3d76e2ed2c7ff1a109f499291fa478ed76a703a03fb5a4a8",
   "tutor_sign_in": "ffb5f1786dec16850155a0e4446df26edf7c9feb263341529ee7680b2686b4a1",
@@ -183,6 +185,10 @@
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">“%1$s”에 대해</string>
     <string name="tutor_quote_answer">“%1$s”에 답한 내용에 대해</string>
+    <!-- %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_picked">고른 답: %1$s · 문제: “%2$s”</string>
+    <!-- %1$s is the displayed answer the learner typed or spoke. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_wrote">쓴 답: %1$s · 문제: “%2$s”</string>
     <string name="tutor_about_answer">내 답에 대해</string>
     <string name="tutor_about_chapter">이 챕터에 대해</string>
     <string name="tutor_about_lesson">이 레슨에 대해</string>
