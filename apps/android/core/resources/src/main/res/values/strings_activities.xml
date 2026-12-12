@@ -31,7 +31,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_spans">Parts of the chart to measure</string>
-    <string name="activities_chart_rate">%1$s per %2$s</string>
 
     <string name="activities_find_error_ai_asked">Someone asked an AI assistant</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
