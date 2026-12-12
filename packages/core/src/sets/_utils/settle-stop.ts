@@ -1,10 +1,8 @@
 import "server-only";
 import { type Goal, type GoalSetStop, type TransactionClient } from "@zoonk/db";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getActivityDay } from "../../learner/_utils/activity-day";
-import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { ensureOpenSet, replacePreparedSet } from "./open-set";
+import { openAndPrepareNextSet, replacePreparedSet } from "./open-set";
 import { readReturningKey } from "./returning-lesson";
 import { type OpenSet, type SetFacts, loadSetFacts } from "./set-facts";
 
@@ -145,15 +143,8 @@ async function finishSet(
 
   const finished = { ...set, finishedAt: now };
 
-  const next = await ensureOpenSet(tx, {
-    facts: withSetStudied({ facts, set: finished }),
-    goal,
-    now,
-  });
-
-  const followUps = [
-    ...(facts.oldLayout ? [{ input: { goalId: goal.id }, kind: "refreshPath" as const }] : []),
-    ...(set.kind === "lessons"
+  const followUps =
+    set.kind === "lessons"
       ? [
           {
             input: {
@@ -166,29 +157,19 @@ async function finishSet(
             kind: "checkDailyInsight" as const,
           },
         ]
-      : []),
-  ];
+      : [];
 
-  // A goal whose next lessons aren't outlined reads as getting them from now on.
-  const lessonsAskedAt =
-    next === "preparing" ? await markLessonsAsked(tx, { goalId: goal.id, now }) : null;
-
-  await oweFollowUps({
-    db: tx,
-    followUps: [
-      { input: { goalId: goal.id, lessonsAskedAt }, kind: "prepareGoalLessons" },
-      ...followUps,
-    ],
-    userId: goal.userId,
+  await openAndPrepareNextSet(tx, {
+    also: followUps,
+    facts: withSetStudied({ facts, set: finished }),
+    goal,
+    now,
   });
 }
 
 /**
- * Brings a goal's open set in line with what its stops' blocks and plan items say now: a finished
- * block's stop is done, a skipped one's is skipped, a lesson a test found known is known, and one
- * an undo brought back is to do again. When no stop is left, the set is finished and the next one
- * opens. Call it in the transaction that changed a block or a plan item, under the learner's lock.
- * Calling it again changes nothing.
+ * Settle under the learner's lock in the write that changed a block or a plan item. An active
+ * lesson stays open even after a test places the learner past it.
  */
 export async function settleOpenSet(
   tx: TransactionClient,

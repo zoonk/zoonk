@@ -29,6 +29,7 @@ const BLOCK_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
   "essay",
   "practice",
   "review",
+  "somethingNew",
   "weakSpot",
   "weeklyChallenge",
 ]);
@@ -179,7 +180,11 @@ export function countMissionDone({
     case "review":
       return blocks.filter((block) => block.kind === "review").length;
     case "somethingNew":
-      return activity.lessons;
+      // A lesson finished after a test can still be marked tested out on the path.
+      return (
+        activity.lessons ||
+        Number(blocks.some(({ kind, payload }) => kind === "learn" && payload.planItemKey))
+      );
     case "weakSpot":
       return blocks.filter((block) => isAreaPractice(pick, block)).length;
     default:

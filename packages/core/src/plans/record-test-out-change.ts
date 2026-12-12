@@ -102,7 +102,6 @@ export async function recordTestOutChange(input: Input): Promise<void> {
         select: { id: true },
       });
 
-      // Undo restores tested-out snapshot items named in the change to todo, including new stand-ins.
       await savePlanSnapshot({ changeId: change.id, context, tx });
 
       const write = input.onLessonStates ?? writeOpenLessonStates;

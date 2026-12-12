@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { listOwed } from "../_test-utils/follow-ups";
 import { pickInPlacement } from "../_test-utils/shown-choice";
 import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
 import { takeTestOut } from "../learner/_test-utils/test-out";
@@ -7,6 +8,7 @@ import { finishTestOut } from "../learner/test-out/finish-test-out";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { decidePathChange } from "../plans/decide-plan-change";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
+import { getToday } from "../view-models/today/get-today";
 import { answerLessonCheck, expectSet, startedStop } from "./_test-utils/play-stop";
 import { SET_ZONE, pick, setGoalFixture } from "./_test-utils/set-goal";
 import { ensureOpenSetFor } from "./ensure-open-set-for";
@@ -53,7 +55,7 @@ async function chapterTest() {
     };
   }
 
-  return { before, first, goalId, next, pass, row: pick(rows, 0), userId: user.id };
+  return { before, first, goalId, lessons, next, pass, row: pick(rows, 0), userId: user.id };
 }
 
 describe("a chapter test with a set on Today", () => {
@@ -108,11 +110,45 @@ describe("a chapter test with a set on Today", () => {
       prisma.goalSetStop.findUnique({ where: { blockId: stop.blockId! } }),
     ).resolves.toMatchObject({ status: "done" });
 
+    const credit = {
+      today: {
+        missions: expect.arrayContaining([
+          expect.objectContaining({ kind: "somethingNew", status: "done" }),
+        ]),
+      },
+    };
+
+    await expect(getToday({ goalId })).resolves.toMatchObject(credit);
     await expect(undo()).resolves.toMatchObject({ status: "updated" });
+    await expect(getToday({ goalId })).resolves.toMatchObject(credit);
 
     const restored = await readNext(goalId);
 
     expect(restored.set.stops[0]?.key).toBe(after.set.stops[1]?.key);
+  });
+
+  it("asks for the next lessons when a pass leaves an untouched set without an outline", async () => {
+    const { goalId, lessons, pass, userId } = await chapterTest();
+    const ids = lessons.slice(4).map(({ id }) => id);
+    await prisma.lessonSkill.deleteMany({ where: { lessonId: { in: ids } } });
+    await ensureOpenSetFor({ goalId, userId });
+
+    await prisma.planItem.updateMany({
+      data: { lessonId: null },
+      where: { lessonId: { in: ids }, plan: { goalId } },
+    });
+
+    await pass();
+
+    await expect(getGoalNext({ goalId })).resolves.toMatchObject({
+      next: { status: "preparing", writing: true },
+    });
+
+    await expect(listOwed(userId)).resolves.toContainEqual({
+      input: { goalId, lessonsAskedAt: expect.any(Number) },
+      key: goalId,
+      kind: "prepareGoalLessons",
+    });
   });
 
   it("keeps the next lesson in progress when Finish is retried and the test is undone", async () => {

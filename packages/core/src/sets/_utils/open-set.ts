@@ -1,6 +1,8 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { planNextSet } from "./planned-set";
 import { loadReturningLesson } from "./returning-lesson";
@@ -119,6 +121,31 @@ export async function ensureOpenSet(
   });
 }
 
+export async function openAndPrepareNextSet(
+  tx: TransactionClient,
+  {
+    also = [],
+    facts,
+    goal,
+    now,
+  }: { also?: readonly FollowUp[]; facts: SetFacts; goal: Goal; now: Date },
+): Promise<void> {
+  const next = await ensureOpenSet(tx, { facts, goal, now });
+
+  const lessonsAskedAt =
+    next === "preparing" ? await markLessonsAsked(tx, { goalId: goal.id, now }) : null;
+
+  await oweFollowUps({
+    db: tx,
+    followUps: [
+      { input: { goalId: goal.id, lessonsAskedAt }, kind: "prepareGoalLessons" },
+      ...(facts.oldLayout ? [{ input: { goalId: goal.id }, kind: "refreshPath" as const }] : []),
+      ...also,
+    ],
+    userId: goal.userId,
+  });
+}
+
 /** A test or its Undo can change what comes first before the learner has acted on any stop. */
 export async function replacePreparedSet(
   tx: TransactionClient,
@@ -141,10 +168,17 @@ export async function replacePreparedSet(
   }
 
   const goal = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
-  const facts = await loadSetFacts({ client: tx, goal, now });
+  const facts = goal.status === "active" && (await loadSetFacts({ client: tx, goal, now }));
 
-  if (facts) {
+  if (!facts) {
+    return true;
+  }
+
+  if (restoredKey) {
+    // Undo already owes the plan's lessons.
     await ensureOpenSet(tx, { facts, goal, now });
+  } else {
+    await openAndPrepareNextSet(tx, { facts, goal, now });
   }
 
   return true;
