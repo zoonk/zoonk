@@ -7,6 +7,15 @@ import UniformTypeIdentifiers
 /// then the map with Download, Share and As text under it, and the goal box to learn it. A request
 /// that made no map says why in one line and keeps its words in the maker's box.
 struct OwnMindMapScreen: View {
+  @State var id: String
+
+  var body: some View {
+    OwnMindMapPage(id: id) { id = $0 }
+      .id(id)
+  }
+}
+
+private struct OwnMindMapPage: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.imageLoader) private var images
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -14,6 +23,7 @@ struct OwnMindMapScreen: View {
   @Environment(SessionStore.self) private var session
 
   let id: String
+  let open: (String) -> Void
 
   @State private var picture = MindMapPictureLoad()
   @State private var zoomed = false
@@ -141,7 +151,7 @@ struct OwnMindMapScreen: View {
           line: Text(
             "Try another topic.", tableName: "MindMaps",
             comment: "Under a refused mind map: what to do"),
-          maker: maker)
+          maker: maker, open: open)
       case .failed:
         MindMapStop(
           title: Text(
@@ -150,7 +160,7 @@ struct OwnMindMapScreen: View {
           line: Text(
             "Something went wrong on our side. Try again.", tableName: "MindMaps",
             comment: "Under a mind map that failed to be made"),
-          maker: maker, retrying: value)
+          maker: maker, open: open, retrying: value)
       }
     case .failed(.notFound), .empty:
       StateMessage {
@@ -813,12 +823,12 @@ private struct NearMindMaps: View {
 /// failed map, Try again, which sends the learner's own request again, its files included. A file
 /// gone from their library leaves the box, its words in it, to add the file again.
 private struct MindMapStop: View {
-  @Environment(AppRouter.self) private var router
   @Environment(OwnMindMapsStore.self) private var store
 
   let title: Text
   let line: Text
   let maker: MindMapMaker
+  let open: (String) -> Void
   /// The failed map Try again sends again.
   var retrying: OwnMindMap? = nil
 
@@ -865,10 +875,5 @@ private struct MindMapStop: View {
       }
     }
     .lonePage()
-  }
-
-  private func open(_ id: String) {
-    router.dismissTask()
-    router.open(.ownMindMap(id: id))
   }
 }
