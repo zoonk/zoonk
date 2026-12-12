@@ -3764,7 +3764,6 @@ msgid "From {min} to {max}."
 msgstr "Od {min} do {max}."
 
 #: src/exam/exam-scoring-section.tsx
-#: src/mock/mock-notes.tsx
 msgctxt "jTfOXz"
 msgid "To pass: {score} or more."
 msgstr "Aby zdać: co najmniej {score}."
@@ -5103,6 +5102,7 @@ msgstr "{count, plural, one {Na podstawie twojego ostatniego egzaminu próbnego}
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-score.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
 #: src/writing/writing-points-header.tsx
@@ -5255,6 +5255,8 @@ msgid "Write"
 msgstr "Pisz"
 
 #: src/journey/preparation/written-projection.tsx
+#: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Test obiektywny"
@@ -8164,6 +8166,7 @@ msgstr "Cały egzamin lub jeden przedmiot"
 
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-result-points.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "Cały egzamin"
@@ -8520,6 +8523,7 @@ msgid "Blank answers count as wrong."
 msgstr "Brak odpowiedzi liczy się jako błąd."
 
 #: src/mock/mock-result-breakdown.tsx
+#: src/mock/mock-result-details.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "3YnSzO"
@@ -8679,6 +8683,7 @@ msgid "Doesn't count toward the total"
 msgstr "Nie wlicza się do sumy punktów"
 
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "Części testowe łącznie"

@@ -52,7 +52,6 @@
   "mock_result_pass_floor": "10a207b49477a640676fa33848149eb6edf8951057a1c803c0c9f27ad7a7b7b7",
   "mock_result_pass_group": "19c001e446e9a4001f8d320e547ceaec1dc4b9e32c3b247386ccda03ccdcfe3d",
   "mock_result_pass_paper": "8e1bf360b7de5b9c305e7bcba3abcd31faf598615d0dcdeb83f34790cbb0545a",
-  "mock_result_pass_score": "fea42e1b3bd2eaff6de72a7ea73104e24fced79ea743367922d4a42ce870bbe2",
   "mock_result_plan_moved": "bfe45549de02c7285fd61a7c39ec8cb1f22b846db5a9474930068b1523b9f4fc",
   "mock_result_plan_not_saved": "77d9bcc2fd235d3afec142cda20e16801eeb0073565c47648def2431de452eeb",
   "mock_result_plan_unchanged": "04708af19694f4b2395f2f60623fb3394b63d4cd5dacefbf1ab80f47c5b597da",
@@ -157,7 +156,6 @@
     <!-- %1$s is the mock's score on the exam's scale; %2$s is the scale's name; %3$s and %4$s are its lowest and highest scores. -->
     <string name="mock_result_scale_score_named">約%1$sです（%2$sの尺度：%3$s〜%4$s）。</string>
     <string name="mock_result_scale_score">本番の試験のスコアに換算すると約%1$sです（%2$s〜%3$s）。</string>
-    <string name="mock_result_pass_score">合格ラインは%1$s以上です。</string>
     <!-- %1$s is the rule in the notice's own words. -->
     <string name="mock_result_notice_scoring">本番の試験の採点方法：%1$s</string>
     <string name="mock_result_relative">本番の試験では、ほかの受験者と比べて順位が決まります。</string>

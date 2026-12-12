@@ -513,7 +513,7 @@ describe("answering a say-it", () => {
 
     await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "notFound" });
 
-    await prisma.studySessionBlock.update({ data: { status: "pending" }, where: { id: block.id } });
+    await prisma.studySessionBlock.update({ data: { status: "skipped" }, where: { id: block.id } });
 
     await expect(gradeSpokenAnswer({ ...input, stepId: screen.stepId })).resolves.toStrictEqual({
       status: "notFound",

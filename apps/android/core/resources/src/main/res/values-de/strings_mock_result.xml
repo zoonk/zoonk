@@ -52,7 +52,6 @@
   "mock_result_pass_floor": "255f2dc2fb307a505d899cea3fc17972659b775d14fbaf43327d1dca6c462572",
   "mock_result_pass_group": "da2710316b161b0989817c5ea7d8434b80255fddc9f87c5c6e97370d19fad70c",
   "mock_result_pass_paper": "ebcb79f43855f1725c9afec6a85fd47b870f9ede5b78e257649631d1422299d6",
-  "mock_result_pass_score": "dff5553c5360d80b8b0aeea464c52d861e3134e135691991196c7ba39346804d",
   "mock_result_plan_moved": "45026eae846ea0ec9e6f04a468a16930050326c3c82ca976f0f26eb04c41c5be",
   "mock_result_plan_not_saved": "ee19f0d24c899d66e62cd8bdd5427047c9fe07576596abf692e054b7cfb144ba",
   "mock_result_plan_unchanged": "7714416e62bf8095419fc3762a5fa82236160faa90a75c13d48223928e02f11e",
@@ -157,7 +156,6 @@
     <!-- %1$s is the mock's score on the exam's scale; %2$s is the scale's name; %3$s and %4$s are its lowest and highest scores. -->
     <string name="mock_result_scale_score_named">Etwa %1$s auf der Skala %2$s von %3$s bis %4$s.</string>
     <string name="mock_result_scale_score">Etwa %1$s auf der Prüfungsskala von %2$s bis %3$s.</string>
-    <string name="mock_result_pass_score">Zum Bestehen: mindestens %1$s.</string>
     <!-- %1$s is the rule in the notice's own words. -->
     <string name="mock_result_notice_scoring">So wird das in der echten Prüfung bewertet: %1$s</string>
     <string name="mock_result_relative">In der echten Prüfung wird dein Rang unter allen Teilnehmenden bestimmt.</string>

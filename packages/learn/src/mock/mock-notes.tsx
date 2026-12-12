@@ -8,6 +8,7 @@ import {
 } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { QuestionsSourceText } from "../_components/questions-source-text";
+import { useFormatRange } from "../_utils/range";
 import { useFormatDuration } from "../_utils/time-format";
 
 type AboutView = Pick<
@@ -66,6 +67,7 @@ function useLeftOutLine() {
 function useScaleLine() {
   const t = useExtracted();
   const format = useFormatter();
+  const formatRange = useFormatRange();
 
   return (scale: NonNullable<MockScoreNotes["scale"]>): string => {
     const range = { max: format.number(scale.max), min: format.number(scale.min) };
@@ -79,7 +81,9 @@ function useScaleLine() {
         : t("The real exam scores from {min} to {max}.", range);
     }
 
-    const score = format.number(scale.score);
+    const score = scale.range
+      ? formatRange(format.number(scale.range.low), format.number(scale.range.high))
+      : format.number(scale.score);
 
     return scale.name
       ? t("About {score} on the {name} scale, from {min} to {max}.", {
@@ -111,19 +115,16 @@ function useCountsLine() {
 function useScoreLines(notes: MockScoreNotes): string[] {
   const t = useExtracted();
   const countsLine = useCountsLine();
-  const format = useFormatter();
   const scaleLine = useScaleLine();
   const { scale } = notes;
   const unconverted = scale !== null && scale.score === null;
 
   return [
-    scale && scaleLine(scale),
-    scale?.passScore !== null &&
-      scale?.passScore !== undefined &&
-      t("To pass: {score} or more.", { score: format.number(scale.passScore) }),
+    scale && (unconverted || scale.name || scale.min !== 0) && scaleLine(scale),
     notes.noticeScoring && t("How the real exam scores it: {rule}", { rule: notes.noticeScoring }),
     notes.relative && t("The real exam ranks you against the other candidates."),
-    (notes.noticeScoring || notes.relative || unconverted) && countsLine(notes.counts),
+    (notes.noticeScoring || notes.relative || (unconverted && !notes.total)) &&
+      countsLine(notes.counts),
   ].filter((text) => typeof text === "string");
 }
 
