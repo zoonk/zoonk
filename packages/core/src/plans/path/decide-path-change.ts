@@ -226,7 +226,7 @@ export async function decidePathChange({
 
       revalidatePlanTags(context.goal.userId);
 
-      const view = await loadPathEditResult({ changeId, context, readLatest: true });
+      const view = await loadPathEditResult({ changeId, context });
 
       if (trackAnalytics && view && view.status !== change.status) {
         trackPlanEdited({

@@ -175,6 +175,7 @@
     "./language/no-speech-message": "./src/language/no-speech-message.ts",
     "./language/pattern/language-pattern-screen": "./src/language/pattern/language-pattern-screen.tsx",
     "./language/pronunciation/pronunciation-review-screen": "./src/language/pronunciation/pronunciation-review-screen.tsx",
+    "./language/pronunciation/pronunciation-round-end": "./src/language/pronunciation/pronunciation-round-end.tsx",
     "./language/today/language-today-section": "./src/language/today/language-today-section.tsx",
     "./language/unit/language-unit-screen": "./src/language/unit/language-unit-screen.tsx",
     "./learn-link": "./src/learn-link.tsx",
@@ -351,7 +352,7 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.130",
+    "@ai-sdk/openai": "4.0.134",
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",

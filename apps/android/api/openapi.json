@@ -70970,6 +70970,10 @@
                   "ratePerUnit"
                 ]
               },
+              "xIsHour": {
+                "description": "True when x is a clock hour of the day (0 through 23), not elapsed time.",
+                "type": "boolean"
+              },
               "xLabel": {
                 "type": "string",
                 "minLength": 1,
@@ -78395,6 +78399,10 @@
                   "percentChange",
                   "ratePerUnit"
                 ]
+              },
+              "xIsHour": {
+                "description": "True when x is a clock hour of the day (0 through 23), not elapsed time.",
+                "type": "boolean"
               },
               "xLabel": {
                 "type": "string",

@@ -3,6 +3,18 @@ import { getExtracted } from "next-intl/server";
 /** `pricing` ends the answer with the way to the prices; no amount is ever written. */
 export type MarketingQuestion = { answer: string; id: string; pricing?: boolean; question: string };
 
+export async function getMockScoreQuestion(): Promise<MarketingQuestion> {
+  const t = await getExtracted("marketing");
+
+  return {
+    answer: t(
+      "No. It shows how you did on the mock exam. Depending on the exam, you'll see how many you got right, the points you earned or an estimated range.",
+    ),
+    id: "score",
+    question: t("Is my mock exam score official?"),
+  };
+}
+
 export async function getAiLessonsQuestion(): Promise<MarketingQuestion> {
   const t = await getExtracted("marketing");
 

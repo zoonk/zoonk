@@ -49,7 +49,7 @@ async function createOne(goalDraft = draft()) {
 }
 
 describe("new goal plan marks", () => {
-  it("marks creation and the real active-goal switch in their owning transactions", async () => {
+  it("selects a new goal without changing another plan’s inputs", async () => {
     const day = await setup();
     const before = await versions(day);
     const created = await createOne();
@@ -62,11 +62,32 @@ describe("new goal plan marks", () => {
       prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: day.user.id } }),
     ).resolves.toMatchObject({ activeGoalId: created.id });
 
-    await expect(versions(day)).resolves.toStrictEqual({ inputVersion: before.inputVersion + 2 });
+    await expect(versions(day)).resolves.toStrictEqual(before);
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { goalId: created.id } }),
-    ).resolves.toMatchObject({ inputVersion: 1, phases: [] });
+    ).resolves.toMatchObject({ inputVersion: 0, phases: [] });
+  });
+
+  it("opens the first study plan when a card also starts a quick explanation", async () => {
+    await setup();
+
+    await expect(
+      createPathGoals({
+        goals: [
+          draft({ kind: "explain" }),
+          draft({ title: "Chemistry" }),
+          draft({ title: "Physics" }),
+        ],
+      }),
+    ).resolves.toMatchObject({
+      goals: [
+        { isActive: false },
+        { isActive: true, title: "Chemistry" },
+        { isActive: false, title: "Physics" },
+      ],
+      status: "created",
+    });
   });
 
   it("retains the active goal for an explanation without publishing a redundant switch", async () => {
@@ -80,7 +101,7 @@ describe("new goal plan marks", () => {
       prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: day.user.id } }),
     ).resolves.toMatchObject({ activeGoalId: day.goal.id });
 
-    await expect(versions(day)).resolves.toStrictEqual({ inputVersion: before.inputVersion + 1 });
+    await expect(versions(day)).resolves.toStrictEqual(before);
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { goalId: created.id } }),
@@ -110,15 +131,22 @@ describe("new goal plan marks", () => {
     await expect(prisma.plan.count({ where: { goal: { userId: day.user.id } } })).resolves.toBe(1);
   });
 
-  it("a real creation constraint failure rolls back the early marker and the claim", async () => {
+  it("a real creation constraint failure rolls back the pause, the plan mark and the claim", async () => {
     const day = await setup();
+
+    const active = await prisma.goal.update({
+      data: { status: "active" },
+      where: { id: day.goal.id },
+    });
+
     const before = await versions(day);
 
     await expect(
       createGoal({
         draft: draft(),
         id: day.goal.id,
-        input: { goals: [draft()], timeZone: "UTC" },
+        input: { goals: [draft()], pauseGoalId: day.goal.id, timeZone: "UTC" },
+        select: true,
         testedLanguage: null,
         userId: day.user.id,
         viewer: { isGuest: false, tier: "free", userId: day.user.id },
@@ -130,6 +158,6 @@ describe("new goal plan marks", () => {
 
     await expect(
       prisma.goal.findUniqueOrThrow({ where: { id: day.goal.id } }),
-    ).resolves.toStrictEqual(day.goal);
+    ).resolves.toStrictEqual(active);
   });
 });

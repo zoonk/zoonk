@@ -684,11 +684,6 @@ msgid "{value} per {unit}"
 msgstr "{value}（{unit}あたり）"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ISwdKr"
-msgid "Pick a part of the chart to measure it"
-msgstr "グラフの測りたい部分を選んでください"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
 msgid "Parts of the chart to measure"
 msgstr "グラフで測る部分"
@@ -1518,6 +1513,14 @@ msgstr "つまみをドラッグして、線を上下に動かしてください
 msgctxt "Ku-lfL"
 msgid "Drag a line up or down by its handle, or use the arrow keys."
 msgstr "つまみをドラッグするか、矢印キーで線を上下に動かしてください。"
+
+#: src/activities/line-crossing/line-crossing-parts.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "答え"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -2885,13 +2888,6 @@ msgstr "{item}。{result}。"
 msgctxt "vPyO9S"
 msgid "Position {position}: {item}. Tap to remove."
 msgstr "{position}番目：{item}。タップで取り除けます。"
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "答え"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"

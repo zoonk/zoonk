@@ -1,29 +1,34 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { IdeaPlate, Stage } from "../feature-stage";
 import { b } from "../feature-words";
 import { em } from "../index-hero";
 import { Plate } from "../site-pieces";
-import { getFreeQuestion } from "./shared-questions";
+import { getFreeQuestion, getMockScoreQuestion } from "./shared-questions";
+
+const VERDICT_AT = { net: 0.31, raw: 0.39 };
 
 export async function getMockExamsPage(): Promise<FeaturePageContent> {
-  const [t, goals, freeQuestion] = await Promise.all([
+  const [t, goals, freeQuestion, scoreQuestion, { exam }] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getFreeQuestion(),
+    getMockScoreQuestion(),
+    getExampleSet(),
   ]);
 
   return {
     closing: goals["exam-prep"],
     description: t(
-      "Take mock exams timed like the real one and see an estimated score range, a range for each part and the questions to review. Start free.",
+      "Take a timed mock exam and see how you did in each subject, which questions you missed and what to review. Start free.",
     ),
     example: goals["exam-prep"],
     headline: t.rich({
       description:
-        "The Mock exams page's headline: a practice exam like the real one, taken before the real one. <em> marks the highlighted phrase.",
-      message: "The real exam, <em>before the real exam.</em>",
+        "The Mock exams page's headline: a timed practice exam. <em> marks the highlighted phrase.",
+      message: "Practice at <em>exam pace.</em>",
       values: { em },
     }),
     hero: (
@@ -31,17 +36,25 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.12, side: "left", text: t("Your estimated score, as a range") },
-            { at: 0.42, side: "right", text: t("Your strongest part, and what to work on") },
-            { at: 0.6, side: "left", text: t("Every answer counted") },
-            { at: 0.86, side: "right", text: t("A range for each part") },
+            {
+              at: 0.12,
+              side: "left",
+              text:
+                exam.mock?.wrongPenalty === 1
+                  ? t("Here, each wrong answer cancels out a right one")
+                  : t("Your overall result"),
+            },
+            {
+              at: exam.mock?.wrongPenalty ? VERDICT_AT.net : VERDICT_AT.raw,
+              side: "right",
+              text: t("Your strongest part, and what to work on"),
+            },
+            { at: 0.82, side: "left", text: t("How you did in each subject") },
           ]}
           solo
         >
           <Plate
-            alt={t(
-              "A mock exam's result: an estimated score range, the strongest part and the one to work on, the answers, and a range for each part.",
-            )}
+            alt={t("A mock exam result with the overall score and a breakdown by subject.")}
             name="mockHeroResult"
           />
         </Stage>
@@ -55,10 +68,10 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
             "The word beside an idea's number: the questions to review after a mock exam.",
           message: "To review",
         }),
-        lead: t("Every question you got wrong waits in one list, to practice whenever you like."),
+        lead: t("Review questions you missed and answers you marked as guesses."),
         scene: (
           <IdeaPlate
-            alt={t("A mock exam's questions to review, each one a question you got wrong.")}
+            alt={t("Questions to review after a mock exam, including a correct guess.")}
             name="mockReview"
           />
         ),
@@ -80,13 +93,7 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
     ],
     mood: "proud",
     questions: [
-      {
-        answer: t(
-          "No. It's our estimate from your answers, shown as a range. It isn't an official score.",
-        ),
-        id: "official",
-        question: t("Is the estimated score official?"),
-      },
+      scoreQuestion,
       {
         answer: t(
           "Any exam whose official format we can read: its sections, its questions and its time. If the format isn't published, you can upload the exam's guide.",

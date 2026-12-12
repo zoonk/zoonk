@@ -1,5 +1,6 @@
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
+import { createContext, use } from "react";
 import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 
 export const ACTIVITY_PANEL_CLASS =
@@ -16,10 +17,10 @@ export const ACTIVITY_HELD_CLASS =
   "data-held:border-viz-accent data-held:ring-viz-accent data-held:ring-1 data-held:ring-inset";
 
 /** Added to a box the learner taps or drags. */
-export const ACTIVITY_PRESS_CLASS = cn(
-  "focus-visible:ring-ring/50 min-h-11 text-left outline-none select-none focus-visible:ring-[3px]",
-  ACTIVITY_HELD_CLASS,
-);
+export const ACTIVITY_CONTROL_CLASS =
+  "focus-visible:ring-ring/50 min-h-11 text-left outline-none select-none focus-visible:ring-[3px]";
+
+export const ACTIVITY_PRESS_CLASS = cn(ACTIVITY_CONTROL_CLASS, ACTIVITY_HELD_CLASS);
 
 /** A box the learner types in. */
 export const ACTIVITY_FIELD_CLASS = cn(
@@ -42,7 +43,10 @@ export const ACTIVITY_LINE_CLASS = {
   wrong: ACTIVITY_COLOR.wrong.box,
 };
 
+export const ActivityNoteContext = createContext<React.ReactNode>(null);
+
 export function ActivityCanvas({
+  children,
   className,
   labelId,
   ...props
@@ -50,10 +54,17 @@ export function ActivityCanvas({
   return (
     <figure
       aria-labelledby={labelId}
-      className={cn(ACTIVITY_PANEL_CLASS, "flex flex-col gap-3", className)}
+      className={cn(
+        ACTIVITY_PANEL_CLASS,
+        "flex flex-col gap-3 *:data-[slot=data-note]:order-last",
+        className,
+      )}
       data-slot="activity-canvas"
       {...props}
-    />
+    >
+      {use(ActivityNoteContext)}
+      {children}
+    </figure>
   );
 }
 

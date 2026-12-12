@@ -1,11 +1,21 @@
 package com.zoonk.android.ui.components
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.theme.ZoonkRadius
 
 /** A key a task's bar answers with one of its buttons: [Sound] is P, main's `audio` shortcut, and [Main] is Enter. */
 enum class TaskBarKey { Sound, Main }
@@ -69,3 +79,25 @@ internal fun TakeMainKey(
 ) {
     if (LocalTaskBarKeys.current?.mainButtons == true && modifier.isTaskMain()) TakeTaskBarKey(TaskBarKey.Main, onPress)
 }
+
+/** For a button whose frame sends Enter to that same action. */
+@Composable
+fun enterHint(): (@Composable () -> Unit)? =
+    when (LocalConfiguration.current.keyboard) {
+        Configuration.KEYBOARD_NOKEYS, Configuration.KEYBOARD_UNDEFINED -> {
+            null
+        }
+
+        else -> {
+            {
+                Text(
+                    "⏎",
+                    modifier =
+                        Modifier
+                            .clearAndSetSemantics {}
+                            .background(LocalContentColor.current.copy(alpha = 0.15f), RoundedCornerShape(ZoonkRadius.sm))
+                            .padding(horizontal = 4.dp),
+                )
+            }
+        }
+    }

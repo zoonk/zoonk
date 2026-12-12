@@ -117,7 +117,11 @@ export function WorkedSteps({ steps }: { steps: string[] }) {
   return (
     <div className="flex flex-col">
       <p className="sr-only">{t("How to solve it")}</p>
-      <DiffLines labels={{ added: t("Result"), removed: t("Your step") }} lines={lines} />
+      <DiffLines
+        className="font-sans"
+        labels={{ added: t("Result"), removed: t("Your step") }}
+        lines={lines}
+      />
     </div>
   );
 }

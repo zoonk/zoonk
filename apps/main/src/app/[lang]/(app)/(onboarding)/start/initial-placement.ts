@@ -6,10 +6,6 @@ import { type PlacementOutcome } from "@zoonk/learn/onboarding/onboarding-action
 import { cacheTag } from "next/cache";
 import { toPlacementOutcome } from "./placement-outcome";
 
-/**
- * Kept for the learner's browser, so a link draws a test where it stands; each answer expires it,
- * and the test reads it again as it opens. Null leaves the test to read it then.
- */
 export async function readInitialPlacement(goalId: string): Promise<PlacementOutcome | null> {
   "use cache: private";
 

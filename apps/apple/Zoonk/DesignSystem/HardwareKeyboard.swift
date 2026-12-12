@@ -19,3 +19,22 @@ private struct HardwareKeyboardPresence: ViewModifier {
     content.environment(\.hasHardwareKeyboard, HardwareKeyboard.shared.isConnected)
   }
 }
+
+struct TaskActionLabel: View {
+  let title: LocalizedStringResource
+
+  @Environment(\.hasHardwareKeyboard) private var hasKeyboard
+
+  var body: some View {
+    HStack(spacing: 8) {
+      Text(title)
+      if hasKeyboard {
+        Image(systemName: "return")
+          .imageScale(.small)
+          .padding(4)
+          .background(.foreground.opacity(0.15), in: .rect(cornerRadius: Radius.sm))
+          .accessibilityHidden(true)
+      }
+    }
+  }
+}

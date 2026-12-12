@@ -176,7 +176,7 @@ export function plateJobs(screens: ReadonlySet<string> | null) {
           part,
           screen: plate.screen,
           size,
-          through,
+          through: "through" in size ? size.through : through,
         });
       }
     }

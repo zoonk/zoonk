@@ -1,18 +1,17 @@
-import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getExampleExams } from "@/lib/public/examples/exams";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
-import { getAiLessonsQuestion } from "../pages/shared-questions";
+import { getAiLessonsQuestion, getMockScoreQuestion } from "../pages/shared-questions";
 import { Plate, Said, Scene, Stem } from "../site-pieces";
 import { type SolutionContent, ink, line } from "../solution-page";
 
 /** The three questions a visitor asks first, the first one open. */
 async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
-  const [t, aiQuestion, { exams: examList }] = await Promise.all([
+  const [t, aiQuestion, scoreQuestion, { exams: examList }] = await Promise.all([
     getExtracted("marketing"),
     getAiLessonsQuestion(),
+    getMockScoreQuestion(),
     getExampleSet(),
   ]);
 
@@ -27,28 +26,22 @@ async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
       id: "which-exams",
       question: t("Which exams can I study for?"),
     },
-    {
-      answer: t(
-        "No. It's our estimate from your answers on a practice exam, shown as a range. It tells you where you stand and what to study next, and it isn't an official score.",
-      ),
-      id: "estimate",
-      question: t("Is the estimated score my real score?"),
-    },
+    scoreQuestion,
     aiQuestion,
   ];
 }
 
 /** What do I study, will it look like the exam, am I ready, and what about what I get wrong. */
 export async function getExamPrepSolution(): Promise<SolutionContent> {
-  const [t, locale, goals, questions] = await Promise.all([
+  const [t, { exam }, goals, questions] = await Promise.all([
     getExtracted("marketing"),
-    getAppLocale(),
+    getExampleSet(),
     getExampleGoals(),
     getExamPrepQuestions(),
   ]);
 
   const goal = goals["exam-prep"];
-  const [first, second, third] = getExampleExams({ firstGoal: goal, locale });
+  const { label, more } = exam;
 
   return {
     also: {
@@ -63,7 +56,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
           alt: t("A speaking task's estimated band for each criterion."),
           feature: "conversation-practice",
           plate: "examSpeaking",
-          what: t("Your exam's speaking tasks, out loud"),
+          what: t("Speaking tasks for language exams"),
         },
         {
           alt: t("A review question from an earlier lesson."),
@@ -79,8 +72,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
     ),
     examples: [
       goal,
-      second.goal,
-      third.goal,
+      ...more,
       t({
         description:
           "An example goal written after “I want to”, on a public page: an English exam people take in many countries, with a band score of 7.",
@@ -100,7 +92,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
             <Said lead={t("I want to")} words={goal} />
             <Stem />
             <Plate
-              alt={t("Today's lessons in a study plan for {exam}.", { exam: first.label })}
+              alt={t("Today's lessons in a study plan for {exam}.", { exam: label })}
               name="examPlan"
             />
           </Scene>
@@ -133,12 +125,12 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
           message: "The mock exam",
         }),
         lead: t(
-          "A full mock exam with the real sections and clock gives you an estimated score, overall and for each part.",
+          "Take a timed mock exam. See how you did in each subject and which questions to review.",
         ),
         scene: (
           <Scene>
             <Plate
-              alt={t("A mock exam's estimated score, overall and by subject.")}
+              alt={t("A mock exam result with the overall score and a breakdown by subject.")}
               name="examMock"
             />
           </Scene>

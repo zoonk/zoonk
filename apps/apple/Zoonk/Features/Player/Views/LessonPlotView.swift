@@ -63,7 +63,7 @@ struct LessonPlotView: View {
       .accessibilityChartDescriptor(LessonPlotDescriptor(plot: plot))
 
       if !layout.key.isEmpty {
-        key(layout.key)
+        Self.key(layout.key)
       }
 
       if let source = plot.source {
@@ -181,7 +181,7 @@ struct LessonPlotView: View {
     .accessibilityHidden(true)
   }
 
-  private func key(_ entries: [LessonPlotLayout.KeyEntry]) -> some View {
+  static func key(_ entries: [LessonPlotLayout.KeyEntry]) -> some View {
     VStack(alignment: .leading, spacing: 4) {
       ForEach(entries, id: \.marker) { entry in
         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -192,6 +192,7 @@ struct LessonPlotView: View {
           Text(entry.label)
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
+            .fixedSize(horizontal: false, vertical: true)
         }
       }
     }

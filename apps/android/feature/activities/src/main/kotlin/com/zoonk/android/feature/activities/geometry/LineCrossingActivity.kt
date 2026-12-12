@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,7 +57,7 @@ import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.PlaceOrientation
 import com.zoonk.android.feature.activities.axisTitle
 import com.zoonk.android.feature.activities.drawPlotAxes
-import com.zoonk.android.feature.activities.fittedPlotTicks
+import com.zoonk.android.feature.activities.fittedTicks
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.player.model.ActivityAnswer
@@ -113,7 +114,10 @@ private fun LineCrossingActivity(props: ActivityProps) {
     val axis = LineCrossingModel.axis(fields.shift.direction)
     val realOffset = LineCrossingModel.offset(fields.shift.direction, fields.shift.amount)
     val realOffsetOf = { line: FieldLine -> if (line.id == fields.shift.line) realOffset else 0.0 }
-    val chart = LineCrossingModel.slides(fields.shift.amount, axis, fields.lines.map { it.line() }, fields.lines.map(realOffsetOf))
+    val chart =
+        remember(
+            fields,
+        ) { LineCrossingModel.slides(fields.shift.amount, axis, fields.lines.map { it.line() }, fields.lines.map(realOffsetOf)) }
     val given = props.answer.curveShift
     var movedId by rememberSaveable { mutableStateOf(given?.curve) }
     var movedBy by rememberSaveable {
@@ -193,6 +197,12 @@ private fun LineCrossingActivity(props: ActivityProps) {
         )
 
         if (moved) {
+            fields.lines.firstOrNull { offsetOf(it) != 0.0 }?.let { line ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ActivityCanvasLabel(stringResource(R.string.player_your_answer))
+                    Text(movedText(line, offsetOf(line), axis), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             FlowRow(
                 Modifier.clearAndSetSemantics {},
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -282,11 +292,17 @@ private fun LineCrossingChart(
     val domain = chart.domain
     val xTicks = chart.xTicks
     val yTicks = chart.yTicks
-    val yLabels = yTicks.map { it to measurer.measure(formatAmount(it, locale), axisStyle.copy(color = colors.muted)) }
     val shown = fields.lines.map { LineCrossingModel.moved(it.line(), offsetOf(it), axis) }
     val movedLines = fields.lines.filter { offsetOf(it) != 0.0 }.map { it.line() }
     val before = LineCrossingModel.crossing(lines[0], lines[1])
     val after = LineCrossingModel.crossing(shown[0], shown[1])
+    val tickStyle = axisStyle.copy(color = colors.muted)
+    val yLabels =
+        guideTicks(
+            yTicks,
+            after.y,
+            domain.max.y - domain.min.y,
+        ).map { it to measurer.measure(formatAmount(it, locale), tickStyle) }
     val band =
         with(density) {
             measurer
@@ -315,21 +331,30 @@ private fun LineCrossingChart(
             val x = LinearScale(domain.min.x..domain.max.x, left to right)
             val y = LinearScale(domain.min.y..domain.max.y, bottom to top)
             val tickGap = with(density) { TICK_LABEL_GAP.toPx() }
-            val xLabels = measurer.fittedPlotTicks(x, axisStyle.copy(color = colors.muted), tickGap) { formatAmount(it, locale) }
+            val xs = guideTicks(xTicks, after.x, domain.max.x - domain.min.x)
+            val labelsByTick = xs.associateWith { measurer.measure(formatAmount(it, locale), tickStyle) }
+            val xLabels =
+                x.fittedTicks(xs, listOf(listOf(after.x)), tickGap) { labelsByTick.getValue(it).size.width }.map {
+                    it to
+                        labelsByTick.getValue(it)
+                }
             val pixel = { point: Vec -> Offset(x.toPixel(point.x), y.toPixel(point.y)) }
             val segment = { line: Line ->
                 val (from, to) = LineCrossingModel.segment(line, domain)
                 LabelSegment(pixel(from), pixel(to))
             }
             val knob = with(density) { (KNOB_RADIUS + KNOB_STROKE / 2).toPx() }
+            val plotSize = Vec(((right - left) / density.density).toDouble(), ((bottom - top) / density.density).toDouble())
             val fitted =
-                LineCrossingModel.slides(
-                    fields.shift.amount,
-                    axis,
-                    lines,
-                    real,
-                    Vec(((right - left) / density.density).toDouble(), ((bottom - top) / density.density).toDouble()),
-                )
+                remember(fields, plotSize) {
+                    LineCrossingModel.slides(
+                        fields.shift.amount,
+                        axis,
+                        lines,
+                        real,
+                        plotSize,
+                    )
+                }
             val handles =
                 fields.lines.zip(fitted.slides) { line, slide -> PlacedHandle(line, slide, pixel(slide.at(offsetOf(line)))) }
             val shownNames =
@@ -356,8 +381,6 @@ private fun LineCrossingChart(
                     )
                 }
             val unit = density.density
-            val arrows = if (movedLines.isEmpty()) emptyList() else changeArrowSegments(pixel(before), pixel(after), left, bottom, unit)
-            val arrowReach = (ARROW_HEAD.value * ARROW_SPREAD + ARROW_STROKE.value / 2) * unit
             val dots = listOfNotNull(pixel(after), pixel(before).takeIf { movedLines.isNotEmpty() })
             val boxes =
                 placeChartLabels(
@@ -366,19 +389,10 @@ private fun LineCrossingChart(
                     revealed = labels.drop(shownNames.size),
                     marks =
                         LabelMarks(
-                            arrows =
-                                arrows.map { (from, to) ->
-                                    Rect(
-                                        minOf(from.x, to.x),
-                                        minOf(from.y, to.y),
-                                        maxOf(from.x, to.x),
-                                        maxOf(from.y, to.y),
-                                    ).inflate(arrowReach)
-                                },
                             circles =
                                 handles.map { LabelCircle(it.center, knob) } +
                                     dots.map { LabelCircle(it, (DOT_RADIUS + DOT_STROKE / 2).value * unit) },
-                            lines = dots.flatMap { crossingGuides(it, left, bottom) },
+                            lines = crossingGuides(pixel(after), left, bottom),
                         ),
                     unit = unit,
                 )
@@ -397,11 +411,7 @@ private fun LineCrossingChart(
                 names.forEachIndexed { index, name ->
                     boxes[index]?.let { drawLabel(texts[index], Offset(it.left, it.center.y), name.color, colors.halo, LabelAnchor.Start) }
                 }
-                if (movedLines.isNotEmpty()) {
-                    crossingGuide(pixel(before), left, bottom, isBefore = true, colors)
-                    arrows.forEach { arrow(it.from, it.to, colors.ink) }
-                }
-                crossingGuide(pixel(after), left, bottom, isBefore = false, colors)
+                crossingGuide(pixel(after), left, bottom, colors)
             }
 
             val reach = with(density) { TRACK_WIDTH.toPx() / 2 }
@@ -579,10 +589,9 @@ private fun DrawScope.crossingGuide(
     at: Offset,
     left: Float,
     bottom: Float,
-    isBefore: Boolean,
     colors: ChartColors,
 ) {
-    val guide = if (isBefore) colors.muted.copy(alpha = BEFORE_GUIDE_ALPHA) else colors.ink.copy(alpha = AFTER_GUIDE_ALPHA)
+    val guide = colors.ink.copy(alpha = AFTER_GUIDE_ALPHA)
     val path =
         Path().apply {
             val (horizontal, vertical) = crossingGuides(at, left, bottom)
@@ -609,40 +618,13 @@ private fun DrawScope.crossingDot(
     }
 }
 
-private fun changeArrowSegments(
-    before: Offset,
-    after: Offset,
-    left: Float,
-    bottom: Float,
-    unit: Float,
-): List<LabelSegment> {
-    val inset = ARROW_OFFSET.value * unit
-    val dot = DOT_RADIUS.value * unit
-    return listOf(
-        LabelSegment(Offset(left + inset, before.y), Offset(left + inset, after.y)),
-        LabelSegment(Offset(before.x, bottom - inset), Offset(after.x, bottom - inset)),
-    ).filter { (it.to - it.from).getDistance() > dot }
-}
+private fun guideTicks(
+    ticks: List<Double>,
+    value: Double,
+    span: Double,
+) = (ticks.filter { kotlin.math.abs(it - value) >= span * GUIDE_GAP } + value).sorted()
 
-private fun DrawScope.arrow(
-    from: Offset,
-    to: Offset,
-    ink: Color,
-) {
-    val width = ARROW_STROKE.toPx()
-    drawLine(ink, from, to, width)
-    val length = (to - from).getDistance()
-    val direction = (to - from) / length
-    val back = to - direction * ARROW_HEAD.toPx()
-    val side = Offset(-direction.y, direction.x) * (ARROW_HEAD.toPx() * ARROW_SPREAD)
-    val head =
-        Path().apply {
-            moveTo((back + side).x, (back + side).y)
-            lineTo(to.x, to.y)
-            lineTo((back - side).x, (back - side).y)
-        }
-    drawPath(head, ink, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
-}
+private const val GUIDE_GAP = 0.12
 
 private data class PlacedHandle(
     val line: FieldLine,
@@ -671,11 +653,6 @@ private val LINE_DASH = 5.dp
 private val GUIDE_DASH = 3.dp
 private val DOT_RADIUS = 6.dp
 private val DOT_STROKE = 2.dp
-private val ARROW_OFFSET = 10.dp
-private val ARROW_HEAD = 6.dp
-private val ARROW_STROKE = 2.dp
-private const val ARROW_SPREAD = 0.6f
 private const val MAX_PLOT_GROWTH = 1.5f
 private const val AXIS_ALPHA = 0.4f
-private const val BEFORE_GUIDE_ALPHA = 0.5f
 private const val AFTER_GUIDE_ALPHA = 0.6f

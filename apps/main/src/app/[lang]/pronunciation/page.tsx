@@ -5,6 +5,9 @@ import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getPronunciationReviews } from "@zoonk/core/language/pronunciation/get-pronunciation-reviews";
+import { TaskHeaderTitle } from "@zoonk/learn/_components/task-header";
+import { PronunciationRoundEnd } from "@zoonk/learn/language/pronunciation/pronunciation-round-end";
+import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -19,18 +22,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Say it again") };
 }
 
-function PronunciationSkeleton() {
+async function PronunciationSkeleton() {
+  const t = await getExtracted();
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-6 px-4 py-3">
-      <Skeleton className="size-9 rounded-lg" />
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-5.5 w-24 rounded-sm" />
-        <Skeleton className="h-8 w-1/2 rounded-lg" />
-        <Skeleton className="h-4 w-40 rounded-md" />
-      </div>
-      <Skeleton className="h-7.5 w-48 rounded-md" />
-      <Skeleton className="mt-auto h-11 w-full rounded-lg" />
-    </main>
+    <MainLearnProvider>
+      <TaskFrame
+        exitHref="/today"
+        exitToApp
+        footer={<Skeleton className="h-11 w-full rounded-lg lg:w-44" />}
+        headerTitle={<TaskHeaderTitle title={t("Say it again")} />}
+        progress={{ bar: <Skeleton className="h-1 w-full rounded-xs" /> }}
+      >
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-8 w-3/4 rounded-lg" />
+          <Skeleton className="h-5 w-32 rounded-sm" />
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-24 rounded-lg" />
+            <Skeleton className="h-9 w-24 rounded-lg" />
+          </div>
+        </div>
+      </TaskFrame>
+    </MainLearnProvider>
   );
 }
 
@@ -48,7 +61,7 @@ async function PronunciationContent({ searchParams }: Pick<Props, "searchParams"
     return <AuthGateScreen next={{ pathname: "/pronunciation", query }} />;
   }
 
-  if (result.status !== "ready") {
+  if (result.status === "notFound") {
     return (
       <NotFoundPage>
         <TaskNotFound />
@@ -59,7 +72,11 @@ async function PronunciationContent({ searchParams }: Pick<Props, "searchParams"
   return (
     <MainLearnProvider>
       <StoryHostView>
-        <PronunciationClient buddy={buddy} reviews={result.reviews} />
+        {result.status === "ready" ? (
+          <PronunciationClient buddy={buddy} reviews={result.reviews} />
+        ) : (
+          <PronunciationRoundEnd buddy={buddy} exitHref="/today" nextDay={null} result={null} />
+        )}
       </StoryHostView>
     </MainLearnProvider>
   );

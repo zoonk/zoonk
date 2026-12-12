@@ -53,7 +53,7 @@ struct LinkedMindMapScreen: View {
     }
     .fullScreenCover(item: $zoomed) { zoomed in
       NavigationStack {
-        ZoomableRemoteImage(url: zoomed.url, title: zoomed.title)
+        ZoomableRemoteImage(picture: zoomed.picture, title: zoomed.title)
           .taskTitle(Text(zoomed.title))
           .taskClose {
             Button(role: .close) {
@@ -78,8 +78,8 @@ struct LinkedMindMapScreen: View {
   {
     switch state {
     case .loaded(let content):
-      LinkedMapPage(content: content, link: link, slug: slug) { url in
-        zoomed = ZoomedPicture(url: url, title: content.title)
+      LinkedMapPage(content: content, link: link, slug: slug) { source in
+        zoomed = ZoomedPicture(picture: source, title: content.title)
       }
       .taskTitle(Text(content.title))
     case .failed(.notFound), .empty:
@@ -126,23 +126,21 @@ struct LinkedMindMapScreen: View {
 /// being drawn reads as its words until its picture is there.
 private struct LinkedMapPage: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.imageLoader) private var images
   @Environment(AppRouter.self) private var router
-  @Environment(SessionStore.self) private var session
-  @State private var picture = MindMapPictureLoad()
+  var picture = MindMapPictureLoad()
   @State private var maker = MindMapMaker()
 
   let content: MindMapContent
   let link: URL
   /// A public map's slug, which the reader can keep; nil for a private map shared by its link.
   let slug: String?
-  let zoom: (URL) -> Void
+  let zoom: (MindMapContent.Picture) -> Void
 
   var body: some View {
     ZoonkList {
       Section {
-        if let url = content.picture?.url {
-          pictureButton(url)
+        if let source = content.picture {
+          pictureButton(source)
             .listRowSeparator(.hidden)
         }
 
@@ -171,35 +169,18 @@ private struct LinkedMapPage: View {
           ), role: .section)
       }
     }
-    .task(id: content.picture?.url) {
-      await picture.load(
-        content.picture?.url, with: images, token: session.authenticatedSession?.bearerToken)
+    .task(id: picture.key(content.picture?.url)) {
+      await picture.load(content.picture?.url)
     }
   }
 
-  private func pictureButton(_ url: URL) -> some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
-
-    return Button {
-      zoom(url)
-    } label: {
-      MindMapPicture(url: url)
-        .aspectRatio(1, contentMode: .fit)
-        .clipShape(shape)
-        .overlay(shape.strokeBorder(.border))
-        .overlay(alignment: .bottomTrailing) {
-          OpensFullSizeMark()
-            .padding(12)
-        }
-        .frame(maxWidth: 560)
-        .frame(maxWidth: .infinity)
+  private func pictureButton(_ source: MindMapContent.Picture) -> some View {
+    MindMapPictureButton(
+      title: content.title,
+      image: picture.original(source.url) ?? picture.preview(source.thumbnail)
+    ) {
+      zoom(source)
     }
-    .buttonStyle(.plain)
-    .accessibilityLabel(Text("Open \(content.title)", tableName: "MindMaps"))
-    .accessibilityHint(
-      Text(
-        "Opens the picture to zoom in.", tableName: "MindMaps",
-        comment: "What tapping a map's picture in the reader does"))
   }
 
   /// Main's actions under the map: on a phone Download takes the first row and the other two share
@@ -249,7 +230,7 @@ private struct LinkedMapPage: View {
       Image(systemName: "arrow.down.to.line")
     }
 
-    if let image = picture.image {
+    if let image = picture.original(content.picture?.url) {
       ShareLink(
         item: MindMapPNG(image: image, title: content.title),
         preview: SharePreview(content.title, image: Image(uiImage: image))
@@ -286,10 +267,10 @@ private struct LinkedMapPage: View {
 }
 
 private struct ZoomedPicture: Identifiable {
-  let url: URL
+  let picture: MindMapContent.Picture
   let title: String
 
-  var id: URL { url }
+  var id: URL { picture.url }
 }
 
 /// Keeps a public map in the learner's maps, or takes it out, under the Save and Saved every saved

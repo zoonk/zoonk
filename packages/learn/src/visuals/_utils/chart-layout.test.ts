@@ -3,7 +3,13 @@ import { formatLocalizedNumber } from "@zoonk/utils/localized-number";
 import { assert, integer, property, stringMatching, uniqueArray } from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getLabelWidth } from "./category-labels";
-import { type ColumnLayout, PADDING, type RowLayout, getLayout } from "./chart-layout";
+import {
+  type ColumnLayout,
+  PADDING,
+  type RowLayout,
+  getLayout,
+  pointLabelOffset,
+} from "./chart-layout";
 
 const visual: ChartVisual = {
   axisStart: null,
@@ -83,6 +89,45 @@ describe(getLayout, () => {
     expect(layout.yTicks.every((tick) => getLabelWidth(tick.label) <= layout.left)).toBe(true);
   });
 
+  it("keeps the middle points identifiable when region names do not fit", () => {
+    const chart: ChartVisual = {
+      ...visual,
+      categories: REGIONS,
+      chart: "line",
+      series: [{ name: "Share", values: [18, 42, 64, 30, 22] }],
+    };
+
+    const { labels } = columns(layoutFor(chart, NARROW));
+
+    expect(
+      labels.lines.map(([marker]) => labels.key.find((entry) => entry.marker === marker)?.label),
+    ).toStrictEqual(REGIONS);
+  });
+
+  it.each([
+    { categories: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), period: "months" },
+    { categories: Array.from({ length: 10 }, (_, index) => String(2015 + index)), period: "years" },
+  ])("keeps $period on a narrow axis", ({ categories }) => {
+    const layout = columns(
+      layoutFor(
+        {
+          ...visual,
+          categories,
+          chart: "line",
+          series: [{ name: "Visits", values: categories.map((_, index) => index) }],
+        },
+        NARROW,
+      ),
+    );
+
+    const { labels } = layout;
+
+    expect(layout.labelCenters[0]).toBe(layout.center(0));
+    expect(labels.key).toStrictEqual([]);
+    expect(labels.step).toBeGreaterThan(1);
+    expect(labels.lines.flat()).toStrictEqual(categories);
+  });
+
   it("prints a cropped axis's ticks with the decimals that tell them apart", () => {
     const layout = columns(
       getLayout({
@@ -150,16 +195,16 @@ describe(getLayout, () => {
   it("starts sideways bars where a cropped axis starts", () => {
     const cropped = {
       ...visual,
-      axisStart: 30,
+      axisStart: 31,
       categories: REGIONS,
       series: [{ name: "A", values: [35, 36, 40, 38, 33] }],
     };
 
     const layout = rows(layoutFor(cropped, NARROW));
 
-    expect(layout.origin).toBe(30);
-    expect(layout.x.domain[0]).toBe(30);
-    expect(layout.xTicks.map((tick) => tick.value)).toContain(30);
+    expect(layout.origin).toBe(31);
+    expect(layout.x.domain[0]).toBe(31);
+    expect(layout.xTicks.map((tick) => tick.value)).toContain(31);
   });
 
   it("keeps a name longer than the chart inside it, broken between letters", () => {
@@ -215,7 +260,8 @@ describe(getLayout, () => {
 
           if (layout.orientation === "vertical") {
             return (
-              layout.labels.step === 1 && layout.labels.lines.every((lines) => lines.length <= 2)
+              layout.labels.key.length === 0 &&
+              layout.labels.lines.every((lines) => lines.length === 1)
             );
           }
 
@@ -235,5 +281,18 @@ describe(getLayout, () => {
         },
       ),
     );
+  });
+});
+
+describe(pointLabelOffset, () => {
+  it("stays close below a valley unless the axis is in the way", () => {
+    const point = { band: 50, previous: 20, width: 30, y: 100 };
+
+    const valley = pointLabelOffset({ ...point, next: 0 });
+
+    expect(pointLabelOffset({ ...point, next: 120 })).toBeGreaterThan(0);
+    expect(valley).toBeGreaterThan(0);
+    expect(valley).toBeLessThan(25);
+    expect(pointLabelOffset({ ...point, next: 0, y: 175 })).toBeLessThan(-50);
   });
 });

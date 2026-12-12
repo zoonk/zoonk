@@ -71,7 +71,7 @@ async function getSolutionLines(): Promise<Record<SolutionSlug, { alt: string; l
       ),
     },
     "language-learning": {
-      alt: t("A practice call in Spanish about to start, with what to get across."),
+      alt: t("A practice call about to start, with what to get across."),
       line: t("The words for the situations you'll be in, and someone to say them to first."),
     },
     "learn-anything": {

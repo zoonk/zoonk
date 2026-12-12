@@ -10,7 +10,7 @@ import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
-import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
+import { type InitialTest, type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { StepsFlow } from "@zoonk/learn/onboarding/steps-flow";
 import { PageDeckProvider } from "@zoonk/learn/wait/wait-deck";
 import { retryGenerationAction } from "../onboarding-actions";
@@ -20,11 +20,13 @@ import { useOnboardingNavigation } from "../use-onboarding-navigation";
 export function StepsClient({
   deck,
   initialPlan,
+  initialTest,
   onboarding,
   userId,
 }: {
   deck: WarmUpDeck | null;
   initialPlan: RevealedPlan | null;
+  initialTest: InitialTest | null;
   onboarding: PathOnboardingView;
   userId: string;
 }) {
@@ -58,6 +60,7 @@ export function StepsClient({
           buddy={learner.status === "ready" ? learner.summary.buddy : undefined}
           generation={generation}
           initialPlan={initialPlan}
+          initialTest={initialTest}
           navigation={navigation}
           onboarding={onboarding}
           openStop={openStop}

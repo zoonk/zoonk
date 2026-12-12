@@ -16,6 +16,7 @@ export const it: ExampleSet = {
   exam: {
     goal: "prepararmi alla maturità",
     headline: "Passare la maturità",
+    label: "Maturità",
     lessons: {
       next: "Studio di funzione",
       title: "Derivate",
@@ -25,14 +26,7 @@ export const it: ExampleSet = {
         "Derivata di una funzione composta",
       ],
     },
-    mock: {
-      firm: ["Integrali", "Probabilità"],
-      minutes: 360,
-      mistakes: 3,
-      name: "Seconda prova",
-      review: ["Derivate", "Limiti"],
-      scores: [{ label: "Seconda prova", range: "14–16/20" }],
-    },
+    more: ["superare il test di medicina", "vincere un concorso pubblico"],
     topics: [
       "Derivate",
       "Limiti",
@@ -70,5 +64,13 @@ export const it: ExampleSet = {
     laterChapters: 7,
     name: "Fisica quantistica da zero",
     subjects: "La fisica quantistica, la storia dell'arte, come funziona la Borsa",
+  },
+  writing: {
+    goal: "prepararmi alla prima prova della maturità",
+    lessons: {
+      next: "La conclusione",
+      title: "Il testo argomentativo",
+      titles: ["Formulare la tesi", "Sostenere un argomento", "Rispondere a un’obiezione"],
+    },
   },
 };

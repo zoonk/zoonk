@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.ui.scaffold.BAR_GAP
 import com.zoonk.android.ui.scaffold.isOnBookPage
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 
@@ -255,15 +256,18 @@ fun Modifier.taskOption(): Modifier = barItem(BarRole.OwnLine)
 fun isWideLayout(): Boolean =
     windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) && !isOnBookPage()
 
-/** Main's `TASK_COLUMN_CLASS`: a task's one column, centered at a readable measure with the same sides at every width. */
-fun Modifier.taskColumn(): Modifier =
-    widthIn(max = TASK_COLUMN_WIDTH).fillMaxWidth().layoutPageMargin(TASK_MARGIN).padding(horizontal = TASK_MARGIN)
+/** Main's `TASK_COLUMN_CLASS`: a task's one column, centered at a readable measure with the page’s margins. */
+@Composable
+fun Modifier.taskColumn(): Modifier {
+    val margin = pageMargin()
+    return widthIn(max = TASK_COLUMN_WIDTH).fillMaxWidth().layoutPageMargin(margin).padding(horizontal = margin)
+}
 
 /** [taskColumn] in a task's bottom bar, which keeps the column's sides itself: as wide as what the column holds. */
-fun Modifier.taskBarColumn(): Modifier = widthIn(max = TASK_COLUMN_WIDTH - TASK_MARGIN * 2).fillMaxWidth()
+@Composable
+fun Modifier.taskBarColumn(): Modifier = widthIn(max = TASK_COLUMN_WIDTH - pageMargin() * 2).fillMaxWidth()
 
 internal val TASK_COLUMN_WIDTH = 640.dp
-internal val TASK_MARGIN = 16.dp
 private val MAIN_ACTION_WIDTH = 160.dp
 
 /** Whether a bar [width] wide has room for its main action at its end at its own width: wider than any phone's or book page's bar (about 400dp), narrower than a tablet's page in a spread. */

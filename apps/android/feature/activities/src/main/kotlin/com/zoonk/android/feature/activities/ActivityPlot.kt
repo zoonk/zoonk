@@ -156,7 +156,7 @@ class Plot internal constructor(
         val measured = measurer.measure(text, style.copy(color = color, fontWeight = FontWeight.SemiBold))
         val point = at(x, y)
         val left = if (end) point.x - measured.size.width else point.x - measured.size.width / 2
-        val top = point.y - lift.toPx() - measured.size.height / 2
+        val top = point.y - max(lift.toPx(), measured.size.height / 2 + MARK_GAP.toPx()) - measured.size.height / 2
         val topLeft =
             Offset(
                 left.coerceIn(0f, max(0f, size.width - measured.size.width)),
@@ -197,6 +197,7 @@ fun ActivityPlot(
     formatX: (Double) -> String,
     modifier: Modifier = Modifier,
     xTicks: List<Double>? = null,
+    allowTickLabelOverhang: Boolean = false,
     xFallbackTicks: List<List<Double>>? = null,
     area: Dp = 148.dp,
     draw: Plot.() -> Unit,
@@ -212,25 +213,28 @@ fun ActivityPlot(
                 .size.height
                 .toDp()
         }
-    val height = TOP + area + maxOf(MIN_BOTTOM, labelHeight + LABEL_GAP)
+    val start = if (yTicks.isEmpty()) PLOT_RIGHT else plotStart(yTicks.map(formatY))
+    val topRoom = if (yTicks.isEmpty()) TOP else labelHeight + MARK_GAP
+    val height = topRoom + area + maxOf(MIN_BOTTOM, labelHeight + LABEL_GAP)
 
     Canvas(modifier.fillMaxWidth().height(height).clearAndSetSemantics {}) {
         val yLabels = yTicks.map { measurer.measure(formatY(it), style.copy(color = muted)) }
         val gap = LABEL_GAP.toPx()
-        val left = if (yLabels.isEmpty()) RIGHT.toPx() else max(MIN_LEFT.toPx(), yLabels.maxOf { it.size.width } + gap)
-        val right = size.width - RIGHT.toPx()
-        val top = TOP.toPx()
+        val left = start.toPx()
+        val right = size.width - PLOT_RIGHT.toPx()
+        val top = topRoom.toPx()
         val bottom = size.height - max(MIN_BOTTOM.toPx(), labelHeight.toPx() + gap)
         val x = LinearScale(xDomain, left to right)
         val y = LinearScale(yDomain, bottom to top)
         val xStyle = style.copy(color = muted)
+        val bounds = if (allowTickLabelOverhang) 0f to size.width else x.range
         val xLabels =
             xTicks?.let { ticks ->
                 val labels = mutableMapOf<Double, TextLayoutResult>()
                 val label = { tick: Double -> labels.getOrPut(tick) { measurer.measure(formatX(tick), xStyle) } }
-                x.fittedTicks(ticks, xFallbackTicks, TICK_LABEL_GAP.toPx()) { label(it).size.width }.map { it to label(it) }
+                x.fittedTicks(ticks, xFallbackTicks, TICK_LABEL_GAP.toPx(), bounds) { label(it).size.width }.map { it to label(it) }
             } ?: measurer.fittedPlotTicks(x, xStyle, TICK_LABEL_GAP.toPx(), formatX)
-        drawPlotAxes(x, y, xLabels, yTicks.zip(yLabels), gridColor)
+        drawPlotAxes(x, y, xLabels, yTicks.zip(yLabels), gridColor, bounds)
         Plot(this, x, y, top, bottom, measurer, style).draw()
     }
 }
@@ -248,9 +252,17 @@ internal fun TextMeasurer.measureLine(
     constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(0)),
 )
 
+@Composable
+internal fun plotStart(labels: List<String>): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelSmall.withTabularFigures()
+    return with(LocalDensity.current) { maxOf(MIN_LEFT, labels.maxOf { measurer.measure(it, style).size.width }.toDp() + LABEL_GAP) }
+}
+
 private val MIN_LEFT = 44.dp
-private val RIGHT = 12.dp
+internal val PLOT_RIGHT = 12.dp
 private val TOP = 12.dp
+private val MARK_GAP = 8.dp
 private val MIN_BOTTOM = 24.dp
 private val LABEL_GAP = 12.dp
 private val DASH = 3.dp
@@ -269,6 +281,7 @@ internal fun DrawScope.drawPlotAxes(
     xLabels: List<Pair<Double, TextLayoutResult>>,
     yLabels: List<Pair<Double, TextLayoutResult>>,
     gridColor: Color,
+    bounds: Pair<Float, Float> = x.range,
 ) {
     val gap = LABEL_GAP.toPx()
     val left = x.range.first
@@ -283,7 +296,7 @@ internal fun DrawScope.drawPlotAxes(
         drawText(label, topLeft = Offset(left - gap - label.size.width, py - label.size.height / 2))
     }
     xLabels.forEach { (tick, label) ->
-        val start = x.labelSpan(tick, label.size.width).first
+        val start = x.labelSpan(tick, label.size.width, bounds).first
         drawLine(gridColor, Offset(x.toPixel(tick), bottom), Offset(x.toPixel(tick), bottom + 4.dp.toPx()), 1.dp.toPx())
         drawText(label, topLeft = Offset(start, bottom + gap))
     }
@@ -293,8 +306,9 @@ internal fun DrawScope.drawPlotAxes(
 private fun LinearScale.labelSpan(
     tick: Double,
     width: Int,
+    bounds: Pair<Float, Float> = range,
 ): Pair<Float, Float> {
-    val start = (toPixel(tick) - width / 2f).coerceIn(range.first, max(range.first, range.second - width))
+    val start = (toPixel(tick) - width / 2f).coerceIn(bounds.first, max(bounds.first, bounds.second - width))
     return start to start + width
 }
 
@@ -306,12 +320,13 @@ internal fun LinearScale.fittedTicks(
     ticks: List<Double>,
     fallback: List<List<Double>>?,
     gap: Float,
+    bounds: Pair<Float, Float> = range,
     width: (Double) -> Int,
 ): List<Double> {
     val choices = listOf(ticks) + (fallback ?: (ROUND_FALLBACK_TICKS downTo 1).map { niceTicks(domain, it) })
     return fittingTicks(
         domain,
-        frame = { labelSpan(it, width(it)) },
+        frame = { labelSpan(it, width(it), bounds) },
         values = { choices[choices.size - it].distinct().sorted() },
         count = choices.size,
         gap = gap,
