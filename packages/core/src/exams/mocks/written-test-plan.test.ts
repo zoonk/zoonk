@@ -84,6 +84,57 @@ describe("written mock options", () => {
     }
   });
 
+  it("uses the mixed paper's writing pace when sitting its six problems alone", () => {
+    const structure: ExamStructure = {
+      ...CGU,
+      mock: CGU.mock && {
+        ...CGU.mock,
+        sections: [
+          {
+            day: null,
+            kind: "objective",
+            minutes: 235,
+            name: "Physics",
+            questions: 20,
+            tools: "Calculator",
+          },
+          {
+            day: null,
+            kind: "written",
+            minutes: 235,
+            name: "Physics",
+            ownName: "Extended responses",
+            questions: null,
+            tasks: [{ count: 6, description: "Problems" }],
+          },
+        ],
+        totalQuestions: 20,
+      },
+    };
+
+    const options = listMockOptions({ goalAreas: ["Control"], structure });
+    const essays = outlineWrittenPrompts({ day: null, structure });
+    const candidates = Array.from({ length: 20 }, (_, index) => candidate(index));
+
+    expect(options).toMatchObject([
+      { kind: "full", minutes: 235 },
+      { kind: "written", minutes: 118, pacing: "practice" },
+    ]);
+
+    for (const option of options) {
+      const plan = planOptionMock({ candidates, essays, option, structure });
+
+      expect(plan.sections).toMatchObject([
+        {
+          essays: essays.map(({ itemId }) => itemId),
+          minutes: option.minutes,
+          questions: option.questions,
+          tools: "Calculator",
+        },
+      ]);
+    }
+  });
+
   it("drops an implausible saved count across the sitting's written parts", () => {
     const section = CGU.mock?.sections.find(({ kind }) => kind === "written");
 

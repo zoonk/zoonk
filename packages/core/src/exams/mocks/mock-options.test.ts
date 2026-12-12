@@ -220,13 +220,14 @@ describe(listMockOptions, () => {
     expect(listMockOptions({ goalAreas: ["Direito Civil"], structure: writtenOnly })).toMatchObject(
       [
         {
+          areas: [],
           kind: "full",
           minutes: 300,
           objectiveOnly: false,
           questions: 0,
+          sections: [{ questions: 5 }],
           written: ["Prova prático-profissional"],
         },
-        { kind: "written", minutes: 300, sections: [{ questions: 5 }] },
       ],
     );
   });
@@ -414,13 +415,28 @@ describe("an exam with listening and speaking papers", () => {
             ],
           },
         ],
-        totalQuestions: 30,
+        totalQuestions: 50,
       },
     };
 
     const options = listMockOptions({ goalAreas, structure: writtenApart });
 
-    expect(options.find((option) => option.kind === "objective")?.questions).toBe(20);
+    const objective = options.find((option) => option.kind === "objective");
+
+    if (!objective) {
+      throw new Error("Expected the objective test");
+    }
+
+    expect(objective.questions).toBe(40);
+
+    const plan = planOptionMock({
+      candidates: candidates("Reading", 50),
+      option: objective,
+      structure: writtenApart,
+    });
+
+    expect(plan.sections).toMatchObject([{ minutes: 60, questions: 40 }]);
+    expect(plan.sections[0]?.itemIds).toHaveLength(40);
   });
 });
 
@@ -636,6 +652,37 @@ describe("a qualifying first phase that retests the written phase's subjects", (
 });
 
 describe("a choice whose options a written test is also named after", () => {
+  it("seats the objective questions of a subject with a written namesake", () => {
+    const goalAreas = ["Control", "Accounting"];
+
+    const structure: ExamStructure = {
+      ...OAB,
+      mock: OAB.mock && {
+        ...OAB.mock,
+        sections: [
+          { day: null, kind: "objective", minutes: 80, name: "Objective test", questions: 40 },
+          { day: null, kind: "written", minutes: 60, name: "Control", questions: null },
+        ],
+        totalQuestions: 40,
+      },
+      subjects: goalAreas.map((name) => ({ ...subject(name, 20), group: "Objective test" })),
+    };
+
+    const bank = goalAreas.flatMap((area) => candidates(area, 30));
+    const options = listMockOptions({ goalAreas, structure });
+
+    expect(options.filter(({ kind }) => kind === "area").map(({ area }) => area)).toStrictEqual(
+      goalAreas,
+    );
+
+    for (const option of options.filter(({ kind }) => kind === "full" || kind === "objective")) {
+      const plan = planOptionMock({ candidates: bank, option, structure });
+
+      expect(plan.sections[0]?.itemIds).toHaveLength(40);
+      expect(plan.sections[0]?.itemIds.filter((id) => id.startsWith("Control"))).toHaveLength(20);
+    }
+  });
+
   it("keeps asking the options' stated questions", () => {
     const citation = { passage: "…", sourceId: "notice" };
     const option = { choiceGroup: "Language", group: "Objective", topics: [], weight: null };
