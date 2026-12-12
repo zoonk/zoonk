@@ -14,6 +14,24 @@ describe(sandboxRunError, () => {
 
   it.each([
     [
+      "cpp",
+      "terminate called after throwing an instance of 'std::runtime_error'\n  what():  empty cart",
+      "empty cart",
+    ],
+    [
+      "pascal",
+      "An unhandled exception occurred at $00000001001CC77C:\nException: empty cart\n  $00000001001CC77C",
+      "Exception: empty cart",
+    ],
+  ] as const)(
+    "keeps the %s exception message when the runtime gives no location",
+    (language, diagnostics, message) => {
+      expect(sandboxRunError(language, diagnostics)).toStrictEqual({ line: null, message });
+    },
+  );
+
+  it.each([
+    [
       "lua",
       "lua5.4: main.lua:3: empty cart\nstack traceback:\n\t[C]: in function 'error'\n\tmain.lua:3: in main chunk",
       "empty cart",

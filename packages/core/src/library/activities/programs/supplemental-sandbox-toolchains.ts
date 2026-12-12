@@ -17,6 +17,7 @@ const { version: juliaVersion } = PINNED_SANDBOX_TOOLCHAINS.julia;
 const { version: scalaVersion } = PINNED_SANDBOX_TOOLCHAINS.scala;
 const juliaSeries = juliaVersion.split(".").slice(0, 2).join(".");
 const scalaArchive = `https://github.com/scala/scala3/releases/download/${scalaVersion}/scala3-${scalaVersion}.tar.gz`;
+const scalaJava = ["java", "-XX:TieredStopAtLevel=1", "-cp"];
 const scalaLibrary = `/opt/scala/maven2/org/scala-lang/scala-library/${scalaVersion}/scala-library-${scalaVersion}.jar`;
 
 export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
@@ -226,6 +227,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     ...defaultResources,
     compile: ["fpc", "-v0", "-l-", "-omain", "main.pas"],
     errorLine: /main\.pas\((?<line>\d+),\d+\)\s+(?:Error|Fatal):/u,
+    errorMessage: /^An unhandled exception occurred at .+:\n(?<message>.+)/mu,
     install: apt("fp-compiler"),
     run: nativeRun,
     smoke: {
@@ -280,9 +282,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   scala: {
     ...defaultResources,
     compile: [
-      "java",
-      "-XX:TieredStopAtLevel=1",
-      "-cp",
+      ...scalaJava,
       "/opt/scala/lib/scala.jar",
       "dotty.tools.dotc.Main",
       "-color:never",
@@ -294,7 +294,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     errorMessage:
       /^[ \t]*\|[ \t]*(?<message>[A-Za-z][^\n]*)(?:\n[ \t]*\|[ \t]*(?<detail>Required:[^\n]*))?/mu,
     install: `${apt("openjdk-25-jdk-headless")} && curl -fsSL ${scalaArchive} -o scala.tar.gz && echo '02bffb7cb800138fc78f54a42fa802feac50918d2202f58d4cd781abf6e953c9  scala.tar.gz' | sha256sum -c - && mkdir -p /opt/scala && tar -xzf scala.tar.gz -C /opt/scala --strip-components=1 && rm scala.tar.gz`,
-    run: ["java", "-XX:TieredStopAtLevel=1", "-cp", `.:${scalaLibrary}`, "Main"],
+    run: [...scalaJava, `.:${scalaLibrary}`, "Main"],
     smoke: {
       hello: 'object Main:\n  def main(args: Array[String]): Unit =\n    println("hello")',
       invalid: 'object Main:\n  def main(args: Array[String]): Unit =\n    val n: Int = "text"',

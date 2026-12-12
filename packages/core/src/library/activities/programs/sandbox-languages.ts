@@ -17,7 +17,6 @@ import {
 import { PINNED_SANDBOX_TOOLCHAINS } from "./sandbox-toolchain-versions";
 import { SUPPLEMENTAL_SANDBOX_TOOLCHAINS } from "./supplemental-sandbox-toolchains";
 
-const typescriptNode = "/opt/typescript/node_modules/.bin/node";
 const { version: kotlinVersion } = PINNED_SANDBOX_TOOLCHAINS.kotlin;
 const { version: swiftVersion } = PINNED_SANDBOX_TOOLCHAINS.swift;
 const swiftArchive = `https://download.swift.org/swift-${swiftVersion}-release/ubuntu2604/swift-${swiftVersion}-RELEASE/swift-${swiftVersion}-RELEASE-ubuntu26.04.tar.gz`;
@@ -30,6 +29,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     ...defaultResources,
     compile: ["g++", "-std=c++23", "-o", "main", "main.cpp"],
     errorLine: /main\.cpp:(?<line>\d+):/u,
+    errorMessage: /^[ \t]*what\(\):[ \t]+(?<message>[^\n]+)/mu,
     install: apt("g++"),
     run: nativeRun,
     smoke: {
@@ -173,7 +173,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
   typescript: {
     ...defaultResources,
     compile: [
-      typescriptNode,
+      "node",
       "/opt/typescript/node_modules/typescript/bin/tsc",
       "--target",
       "ES2025",
@@ -185,8 +185,8 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     ],
     errorLine: /main\.ts[(:](?<line>\d+)/u,
     errorMessage: /^[ \t]*\^+\n\n?(?<message>[^\n]+)/mu,
-    install: `npm install --prefix /opt/typescript --no-audit --no-fund --ignore-scripts node-linux-$(node -p process.arch)@24 typescript@${PINNED_SANDBOX_TOOLCHAINS.typescript.version}`,
-    run: [typescriptNode, "--enable-source-maps", "main.js"],
+    install: `npm install --prefix /opt/typescript --no-audit --no-fund --ignore-scripts typescript@${PINNED_SANDBOX_TOOLCHAINS.typescript.version}`,
+    run: ["node", "--enable-source-maps", "main.js"],
     smoke: {
       hello: [
         'const words = ["world", "hello"].toSorted();',
@@ -198,6 +198,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
       invalid: '\n\nconst x: number = "text";',
       message: "Type 'string' is not assignable to type 'number'.",
     },
+    warm: `node -e 'require("node:assert/strict").match(process.version, /^v24[.]/)'`,
   },
 };
 
