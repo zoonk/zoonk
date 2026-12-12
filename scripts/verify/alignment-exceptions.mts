@@ -222,15 +222,6 @@ export const EXCEPTIONS: AlignmentException[] = [
     words: "Teste tes connaissances",
   },
   {
-    configuration: "laptop keys text ×2",
-    issue: 3636,
-    maxMeasured: 720,
-    piece: "page",
-    reason: "Today's two-column cards leave a lone last card in half a row at 2× text, on main too",
-    relation: "column",
-    scenario: "today.start",
-  },
-  {
     configuration: "phone touch",
     issue: 3175,
     maxMeasured: 8.76,
@@ -249,27 +240,6 @@ export const EXCEPTIONS: AlignmentException[] = [
       "The exam's day rows set their duration on the title's line, not the row's center, on main too",
     relation: "line",
     scenario: "exam.detail",
-  },
-  {
-    configuration: "phone touch",
-    issue: 3771,
-    maxMeasured: 63,
-    piece: "page",
-    reason:
-      "The verdict bar's save word wraps out of its one-line row beside a long verdict on purpose, leaving the glyph; the cut check reads it as cut, on main too",
-    relation: "cut",
-    scenario: "/preview",
-    words: "Saved Saved to your mistakes",
-  },
-  {
-    configuration: "phone touch pt text ×2",
-    issue: 2331,
-    maxMeasured: 36,
-    piece: "page",
-    reason:
-      "At twice the text size the lesson bar's Continuar wraps and outgrows the buddy button, on main too",
-    relation: "one-height",
-    scenario: "/pt/learn/01a24649-c995-7002-a010-245b2e770dd6",
   },
   ...androidExceptions(),
   {

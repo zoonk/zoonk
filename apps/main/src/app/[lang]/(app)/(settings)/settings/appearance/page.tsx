@@ -69,12 +69,14 @@ async function AppearanceSkeleton() {
   const t = await getExtracted();
 
   return (
-    <div className={cn("flex flex-col gap-7", LIST_DETAIL_GRID_CLASS)}>
-      <Skeleton className="h-22 rounded-xl xl:in-data-signed-in:hidden" />
+    <div
+      className={cn("flex flex-col gap-7 @max-[40rem]/preferences:flex!", LIST_DETAIL_GRID_CLASS)}
+    >
+      <Skeleton className="h-22 rounded-xl xl:@min-[40rem]/preferences:in-data-signed-in:hidden" />
 
       <div
         className={cn(
-          "hidden xl:in-data-signed-in:col-start-2 xl:in-data-signed-in:row-start-1",
+          "hidden xl:in-data-signed-in:col-start-2 xl:in-data-signed-in:row-start-1 @max-[40rem]/preferences:hidden!",
           SIDE_DETAIL_PANE_CLASS,
         )}
       >
@@ -96,7 +98,7 @@ export default async function AppearancePage() {
   const t = await getExtracted();
 
   return (
-    <Page className="flex-1">
+    <Page className="@container/preferences flex-1">
       <SectionPageHeader
         title={t({
           description:

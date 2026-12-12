@@ -105,7 +105,7 @@ export function DetailContent({ className, ...props }: React.ComponentProps<"div
 
 export const DETAIL_PRIMARY_CLASS = cn(
   buttonVariants({ size: "lg" }),
-  "min-w-0 flex-1 md:flex-none md:px-5",
+  "min-w-0 flex-1 md:flex-none md:px-5 @max-[12rem]/bottom-bar:px-[4px]",
 );
 
 export function DetailContinueLink({

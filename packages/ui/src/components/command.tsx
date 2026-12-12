@@ -152,7 +152,7 @@ function CommandInput({
         </DialogClose>
       </CommandSearchField>
 
-      <DialogClose className="hit-area focus-visible:ring-ring/50 relative shrink-0 rounded-md text-sm font-medium outline-none focus-visible:ring-[3px] sm:hidden">
+      <DialogClose className="hit-area focus-visible:ring-ring/50 relative min-h-11 shrink-0 rounded-md text-sm font-medium outline-none focus-visible:ring-[3px] sm:hidden">
         {cancelLabel}
       </DialogClose>
     </div>

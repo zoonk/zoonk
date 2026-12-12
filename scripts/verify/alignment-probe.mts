@@ -1640,7 +1640,10 @@ export function readAlignment({
       return "title";
     }
 
-    if (element.matches("button,[role=button],[data-slot=button]")) {
+    if (
+      element.matches("button,[role=button],[data-slot=button]") ||
+      flow.closest('a[class~="group/button"]')
+    ) {
       return "button";
     }
 
@@ -1948,15 +1951,20 @@ export function readAlignment({
       return box.right <= outer.left && box.top >= outer.top && box.bottom <= outer.bottom;
     }
 
-    // A zero-height flex suffix wraps out of view deliberately; a label with height still counts.
+    const parent = getComputedStyle(clip);
+
+    if (
+      child.parentElement !== clip ||
+      parent.display !== "flex" ||
+      parent.flexWrap !== "wrap" ||
+      box.top < outer.bottom
+    ) {
+      return false;
+    }
+
     return (
-      child.parentElement === clip &&
-      getComputedStyle(clip).display === "flex" &&
-      getComputedStyle(clip).flexWrap === "wrap" &&
-      style.height === "0px" &&
-      box.height === 0 &&
-      box.top >= outer.bottom &&
-      /^\s*·\s+\S/u.test(child.textContent ?? "")
+      (child.matches("span[aria-hidden=true]") && clip.matches("[data-slot=verdict-save]")) ||
+      (style.height === "0px" && box.height === 0 && /^\s*·\s+\S/u.test(child.textContent ?? ""))
     );
   }
 
