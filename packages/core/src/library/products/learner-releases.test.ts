@@ -108,6 +108,7 @@ describe("a product course the learner already started", () => {
 
     await expect(getChapterView({ chapterId, goalId })).resolves.toMatchObject({
       chapter: {
+        chapter: { position: 4 },
         lessons: [{ lessonId: lesson.id, plan: "notPlanned" }],
         testOut: { available: false },
       },
@@ -135,7 +136,7 @@ describe("a product course the learner already started", () => {
     expect(change).toMatchObject({ count: 1, kind: "add", placement: "plan" });
 
     await expect(getPathChapterView(target)).resolves.toMatchObject({
-      chapter: { lessonChange: change, testOut: { available: false } },
+      chapter: { chapter: { position: 4 }, lessonChange: change, testOut: { available: false } },
     });
 
     const saved = () => prisma.planItem.count({ where: { lessonId: lesson.id, planId: plan.id } });

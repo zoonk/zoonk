@@ -14,7 +14,6 @@ import { useExtracted } from "next-intl";
 import {
   ListGroup,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
@@ -207,7 +206,6 @@ export function ProductCourses({ links }: { links: JourneyPathLinks }) {
           </ListRowLeading>
           <ListRowContent>
             <ListRowTitle>{title}</ListRowTitle>
-            <ListRowDescription>{t("Optional chapter")}</ListRowDescription>
           </ListRowContent>
         </ListRowLink>
       );

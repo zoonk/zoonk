@@ -60,7 +60,6 @@
   "catalog_load_more_failed": "74fa98ccfbd1dec5334ff8d92ecd6b2dfa0a755df2cbe9a8edd20af8d54c4a9a",
   "catalog_loading_more": "1903ec455add80f3d2bfea131637cdf34949107ce617c028c2e4d98a68a92512",
   "catalog_open_course": "3b43fa2ef13fe5aff789edcb9c27ea7a04237810778840eab5deb34d88d48fa0",
-  "catalog_optional_chapter": "2069bd22aeda334487e33d88fac25a005c3ca4973adff8b75df7fadb36b7464c",
   "catalog_outcomes": "110032a5aaa6aea620d01d7005594c7b07c91cc4baa356876c7ab9a503182fcd",
   "catalog_outline": "9c4de5447d05c85acce8e0ca483a6add9cef1b49ca3290a9f575b97fc651c310",
   "catalog_outline_unwritten": "37a79f68f1c60b381af3fe709c95e8e7369805c65da1aaa4fb804f84182d761c",
@@ -243,6 +242,5 @@
     <string name="catalog_goal_example_tech">데이터 분석가 되기</string>
     <string name="catalog_release">%1$s 기준</string>
     <string name="catalog_release_pinned">%1$s 버전으로 고정</string>
-    <string name="catalog_optional_chapter">선택 챕터</string>
     <string name="catalog_this_version_only">이 버전만</string>
 </resources>

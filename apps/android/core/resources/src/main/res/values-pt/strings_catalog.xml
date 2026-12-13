@@ -60,7 +60,6 @@
   "catalog_load_more_failed": "a71d6a0439f3005a510437253913427dfe471865acc08c41ba7a88c0175e0393",
   "catalog_loading_more": "550cc4c867b96aae7e4305a50ac2b701934ac95a800fb1b0d7b566bae1fbcb24",
   "catalog_open_course": "2d10d0b296c411a0a08732e0c7a65e379f264312573f7423ad8eca3809f927ab",
-  "catalog_optional_chapter": "592ec3c852ebd83a68466340cfc9069023c11cb67486a9522cc383f0216d051f",
   "catalog_outcomes": "5abe8bb5d149fd1824cb26bf1c9e1614a6e5aaad3ed52930e05113c37d8307f4",
   "catalog_outline": "0f75dfc5670181d3567f452883e07ca673b21e08cc3e6847cc2fd72959aa289f",
   "catalog_outline_unwritten": "1076b177e81b7cb3679d143119579a48d78b1c3585b865c6d8f3749be6a8f979",
@@ -253,6 +252,5 @@
     <string name="catalog_goal_example_tech">virar analista de dados</string>
     <string name="catalog_release">Feito para %1$s</string>
     <string name="catalog_release_pinned">Continua na versão %1$s</string>
-    <string name="catalog_optional_chapter">Capítulo opcional</string>
     <string name="catalog_this_version_only">Só esta versão</string>
 </resources>

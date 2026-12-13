@@ -5,7 +5,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -42,7 +41,6 @@ private fun OptionalChapterRow(
 ) {
     ListRow(
         headline = { Text(chapter.title) },
-        supporting = { Text(stringResource(R.string.catalog_optional_chapter)) },
         onClick = { links.chapter(chapter.chapterId.toString()) },
         leading = { MarkIcon(R.drawable.ic_menu_book) },
     )

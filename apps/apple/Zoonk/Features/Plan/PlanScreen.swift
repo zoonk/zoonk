@@ -340,9 +340,11 @@ private struct PlanContent: View {
   }
 
   private func planTitle(_ context: PlanContext) -> some View {
-    PageHeader(
+    let plan = context.plan
+    let product = plan.productCourses?.first { $0.courseId == plan.course?.courseId }
+    return PageHeader(
       LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab"),
-      facts: (context.plan.productCourses ?? []).map { $0.release.label(title: goal.displayName) }
+      supporting: product.map { Text($0.release.label()) }
     ) {
       PlanHeaderActions(context: context)
     }
@@ -426,12 +428,7 @@ private struct OptionalChapters: View {
 
   private func row(_ chapter: GoalPlan.ProductCourse.Chapter) -> some View {
     PageLink(route: .chapter(chapterId: chapter.chapterId)) {
-      ListRow(
-        chapter.title,
-        description: Text(
-          "Optional chapter", tableName: "Courses",
-          comment: "A new chapter the learner can choose to add to the plan.")
-      ) {
+      ListRow(chapter.title) {
         Image(systemName: "book")
       }
     }

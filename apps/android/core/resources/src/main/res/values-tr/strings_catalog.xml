@@ -60,7 +60,6 @@
   "catalog_load_more_failed": "99b37e54d9e0641fa4dc0f342d707bc2867715b3de13bc2aa61e53f94373f78e",
   "catalog_loading_more": "fdacc73dcdecb8d792b276f5f8896bbab37c2879360f04e50bb155276e78e0f8",
   "catalog_open_course": "c8fa13a834e3bc191c3816a37713f5707269bfa96faac4463379d33942acda3a",
-  "catalog_optional_chapter": "99508eac9d368017a7aecd0e68a63220c2d98e293e030b922df84574c792c4e1",
   "catalog_outcomes": "88049953b795e25861e9b673adfa24f88d395816d62dbe05d1b2b22dfd03789b",
   "catalog_outline": "64aeb4ff81b23d7e9c0d781d73873c9e25e72536f22bcc61baa8a8e69cc64b6d",
   "catalog_outline_unwritten": "6fbfd539a387d3673ca364543d27ea92306c2557bd0bca9f9a46aa832820f5d2",
@@ -248,6 +247,5 @@
     <string name="catalog_goal_example_tech">veri analisti olmak</string>
     <string name="catalog_release">%1$s için hazırlandı</string>
     <string name="catalog_release_pinned">%1$s sürümünde kalır</string>
-    <string name="catalog_optional_chapter">İsteğe bağlı ünite</string>
     <string name="catalog_this_version_only">Yalnızca bu sürüm</string>
 </resources>

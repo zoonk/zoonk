@@ -77,9 +77,9 @@ internal fun PlanHeader(
             }
             PlanMenu(page, links, resume, isSaving, onSetStatus, rename, report, examInMenu)
         }
-        page.plan.productCourses.orEmpty().forEach { product ->
+        page.plan.productCourses?.firstOrNull { it.courseId == page.plan.course?.courseId }?.let { product ->
             Text(
-                product.release.label(page.goal.displayName),
+                product.release.label(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )

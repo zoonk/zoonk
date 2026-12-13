@@ -60,7 +60,6 @@
   "catalog_load_more_failed": "fcc6d609a47b56ff8c3d007994d65149868f5dc0a9349909c7bae9ce76eb064f",
   "catalog_loading_more": "d82c9c0e7ce1e3da9edb3e10efb6073e994e040ae4c9c1c338c9aa691c8dde43",
   "catalog_open_course": "6cba1067825aa8f5e0e2a0c0200972190ec30ac3a927d0d7e06590332fd7897d",
-  "catalog_optional_chapter": "fe4ca65737d0bdec2fb529ae441c670ff784cb03759b11ced9e4de89602af24b",
   "catalog_outcomes": "fe4bd796741243615fe432bcdf00c1d5170de3fb5d3c5908077656a2cd5ec607",
   "catalog_outline": "6e87665a9ff24b696456c0494893f6c251c3b482ca64646c6cd168a1bc833cdb",
   "catalog_outline_unwritten": "c0ec1469d24adc8aea85baee53375dad9d419a0dc4fec06be1156f9a37b2b665",
@@ -243,6 +242,5 @@
     <string name="catalog_goal_example_tech">データアナリストになる</string>
     <string name="catalog_release">%1$s に対応</string>
     <string name="catalog_release_pinned">%1$s に固定</string>
-    <string name="catalog_optional_chapter">任意の章</string>
     <string name="catalog_this_version_only">このバージョンのみ</string>
 </resources>

@@ -117,6 +117,10 @@ function JourneyBody({
   const course = getPlanLibraryCourse(plan);
   const courseHref = course && links.course(course);
 
+  const release = plan.productCourses?.find(
+    (product) => product.courseId === plan.course?.courseId,
+  )?.release;
+
   const hasTestRow = usePlacementTestRow() !== null || plan.focusTest !== null;
 
   const tests = (
@@ -158,13 +162,7 @@ function JourneyBody({
         bottomBar={goalStatus && <JourneyBottomBar examOver={examOver} goalStatus={goalStatus} />}
       >
         <Page data-slot="journey">
-          <PlanHeader
-            subtitle={plan.productCourses?.map(({ courseId, release }) => (
-              <span key={courseId}>
-                <CourseReleaseLabel release={release} title={goal.displayName} />
-              </span>
-            ))}
-          >
+          <PlanHeader subtitle={release && <CourseReleaseLabel release={release} />}>
             {canAdjust && <AdjustPlanButton onAdjust={() => editor.open()} />}
             <JourneyMenu courseHref={courseHref} examHref={links.exam} goal={goalMenu} />
           </PlanHeader>

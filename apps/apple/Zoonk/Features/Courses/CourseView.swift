@@ -133,7 +133,7 @@ private struct EditionNotice: View {
 }
 
 extension CourseRelease {
-  func label(title: String) -> String {
+  func label(title: String? = nil) -> String {
     if isPinned && title == name {
       return String(
         localized: "This version only", table: "Courses",

@@ -60,7 +60,6 @@
   "catalog_load_more_failed": "8605623a8ad46fc40700e65ccf1d3a70358fb5678e34d7e5f95e55044b8ac8d1",
   "catalog_loading_more": "7604c8e429ad41f45f9172a24c2ea662b819ee9edc7bc337ce2f769fae9122f5",
   "catalog_open_course": "82fa99ff137ea5e88543d360dcd9e0c241baddf367df28339b19ee914ebe9af5",
-  "catalog_optional_chapter": "ae96423710242d2df02451fcce2958e3a60bd35209249959dabab276101cbca0",
   "catalog_outcomes": "bcc308f747e08ac3d7970bf6cc7640395fccd1bfa07b21c29fdb69f4265c59f2",
   "catalog_outline": "aab7123a4cbd14672682debae88355b1f57b4bfb7e1b7a2dfc68bea6155773c0",
   "catalog_outline_unwritten": "eb0d7ddf4b60fcc54437b574fb228df664b9369812c69b9b9611a5a18b500d3d",
@@ -253,6 +252,5 @@
     <string name="catalog_goal_example_tech">devenir data analyst</string>
     <string name="catalog_release">Conçu pour %1$s</string>
     <string name="catalog_release_pinned">Reste sur %1$s</string>
-    <string name="catalog_optional_chapter">Chapitre facultatif</string>
     <string name="catalog_this_version_only">Cette version uniquement</string>
 </resources>

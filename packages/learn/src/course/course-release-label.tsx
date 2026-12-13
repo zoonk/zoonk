@@ -5,7 +5,7 @@ export function CourseReleaseLabel({
   title,
 }: {
   release: { isPinned: boolean; name: string };
-  title: string;
+  title?: string;
 }) {
   const t = useExtracted();
 
