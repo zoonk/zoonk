@@ -45,7 +45,7 @@ export async function CoursePlace({
         <h2 className="st-h2 st-trim" id="course-place">
           {t("Part of {course}", { course: course.title })}
         </h2>
-        <p className="st-gline st-ohead-facts st-trim">
+        <p className="st-gline st-ohead-facts">
           <FactSegments
             facts={[
               t("Chapter {number} of {total}", { number: String(number), total: String(total) }),

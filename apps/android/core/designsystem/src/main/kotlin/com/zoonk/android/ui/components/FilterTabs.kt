@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -13,11 +15,13 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -25,11 +29,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonkType
@@ -47,8 +53,7 @@ data class FilterTab(
 
 /**
  * Main's row of tabs that scrolls sideways, for a list's groups where there's no room beside it:
- * Material's filter chips, drawn as main's small buttons, the open group on the same tint as in the column and the others
- * outlined. [counts] ends each chip with how many it lists.
+ * the open group is checked. [counts] ends each chip with how many it lists.
  */
 @Composable
 fun FilterChips(
@@ -67,7 +72,17 @@ fun FilterChips(
             selected = tab.selected,
             onClick = { onSelect(tab.key) },
             label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
-            leadingIcon = tab.leading,
+            leadingIcon =
+                if (tab.selected) {
+                    {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            FilterCheck()
+                            tab.leading?.invoke()
+                        }
+                    }
+                } else {
+                    tab.leading
+                },
             trailingIcon =
                 if (counts) {
                     {
@@ -85,7 +100,7 @@ fun FilterChips(
                 FilterChipDefaults.filterChipColors(
                     labelColor = MaterialTheme.colorScheme.onSurface,
                     iconColor = MaterialTheme.colorScheme.onSurface,
-                    selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    selectedContainerColor = Color.Transparent,
                     selectedLabelColor = MaterialTheme.colorScheme.onSurface,
                     selectedLeadingIconColor = MaterialTheme.colorScheme.onSurface,
                 ),
@@ -94,7 +109,7 @@ fun FilterChips(
                     enabled = true,
                     selected = tab.selected,
                     borderColor = MaterialTheme.colorScheme.outline,
-                    selectedBorderColor = MaterialTheme.colorScheme.onSurface,
+                    selectedBorderColor = MaterialTheme.colorScheme.outline,
                     selectedBorderWidth = 1.dp,
                 ),
         )
@@ -173,8 +188,18 @@ fun FilterList(
                         .then(if (tab.selected) Modifier.revealWhenShown(key = tabs.size) else Modifier),
                 highlighted = tab.selected,
                 leading = tab.leading,
-                meta = { Text(formatNumber(tab.count.toDouble(), locale)) },
+                meta = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (tab.selected) FilterCheck()
+                        Text(formatNumber(tab.count.toDouble(), locale))
+                    }
+                },
             )
         }
     }
+}
+
+@Composable
+private fun FilterCheck() {
+    Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(16.dp))
 }

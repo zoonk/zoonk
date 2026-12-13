@@ -27,7 +27,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -270,15 +268,7 @@ private fun CategoryList(
 
 @Composable
 private fun List<CategoryLink>.asTabs(): List<FilterTab> =
-    map { link ->
-        val mark: (@Composable () -> Unit)? =
-            when {
-                link.selected -> ({ Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp)) })
-                link.key != null -> ({ SubjectGlyph(Subject.of(link.key)) })
-                else -> null
-            }
-        FilterTab(link.key, link.label, link.count, link.selected, mark)
-    }
+    map { link -> FilterTab(link.key, link.label, link.count, link.selected, link.key?.let { { SubjectGlyph(Subject.of(it)) } }) }
 
 /**
  * Main's catalog header: the page's title and its line, then the goal box with what went wrong

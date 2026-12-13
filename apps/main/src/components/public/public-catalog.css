@@ -253,7 +253,7 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
-  align-items: end;
+  align-items: last baseline;
 
   & .st-h2 {
     grid-column: 1 / span 7;
@@ -261,6 +261,7 @@
 
   & .st-ohead-facts {
     grid-column: 8 / span 5;
+    text-align: start;
   }
 
   @media (width < 64rem) {
