@@ -27,11 +27,10 @@
   "activities_reasoning_map_americas": "579dde6a32bfe13363e02b8758c39232bd8389c6283e235b8a5444990dc16b78",
   "activities_reasoning_map_asia": "5382ca24e0b2847a810e4fd3975b2c286fb61a8730af368141b41c13b5ea8533",
   "activities_reasoning_map_brazil_states": "c618dc7d85105f5f6f2e09bf94a802e373d46273c6964ae3978c5c9931ad6841",
+  "activities_reasoning_map_clues": "80ce677afac5122f7c665c3d791b2138cf0c3840d5a34f59dcc490f6e232ba53",
   "activities_reasoning_map_description": "735c143e9a612cae81ddbd52cf0e1adba4664fe6d7ba78fcfd2362f79b43be57",
   "activities_reasoning_map_europe": "159b5726036a99af0ef513da3a87fc9b27a63194da69221701b99ae8e03d210b",
   "activities_reasoning_map_europe_1914": "fea23c13e72189747218b8ab29397d28358ada4fe3799d2846a0bbc9a95a9c03",
-  "activities_reasoning_map_explored": "6296b05901bb542ccb65123778f663f825f9e09096ad25b6ced81f700ccb1b7a",
-  "activities_reasoning_map_hint": "f2d82a976246fe9c4939ca591b612de57617ffc2b57f63c458da757cc48e3c12",
   "activities_reasoning_map_label_africa": "e078d160f6f4551cdae75912293a0b0517d388e0f104036b1eb011a9da79f7a3",
   "activities_reasoning_map_label_antarctica": "97eb9f3d41819e42ab2ad1706bddf054f82c1f5394d7bdba98f2416f7dd3943c",
   "activities_reasoning_map_label_asia": "6db7bee8abf1f6f2b9fb8686847c13f76ae154a25322b78103f09ff85314bf4a",
@@ -87,7 +86,7 @@
   "activities_reasoning_weak": "17b1e699dd7e6267b2763a36f8243e45de17e84849b9dafe7d397ce10a9d520e"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A grid like a Punnett square, where the learner fills each square. -->
     <string name="activities_reasoning_badge_fill_square">Preencha o quadrado</string>
     <string name="activities_reasoning_grid_punnett">Um quadro de Punnett para %1$s: %2$s (%3$s) na lateral e %4$s (%5$s) no topo.</string>
@@ -139,13 +138,8 @@
     <string name="activities_reasoning_source_wrong_mark">Marcado por engano</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">Explore o mapa</string>
-    <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
-    <plurals name="activities_reasoning_map_explored">
-        <item quantity="one">%1$d de %2$d explorado</item>
-        <item quantity="many">%1$d de %2$d explorados</item>
-        <item quantity="other">%1$d de %2$d explorados</item>
-    </plurals>
-    <string name="activities_reasoning_map_hint">Toque em um lugar numerado para ver o que tem lá.</string>
+    <!-- A map has at least two places. The second number is the total, never one. -->
+    <string name="activities_reasoning_map_clues" tools:ignore="PluralsCandidate">%1$d de %2$d pistas encontradas</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useLayoutEffect, useState } from "react";
 
 export const LABEL_FONT_SIZE = 12;
 
@@ -12,7 +12,7 @@ export const LABEL_FONT_SIZE = 12;
 function useTextScale(ref: RefObject<HTMLElement | null>): number {
   const [scale, setScale] = useState(1);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (ref.current) {
       setScale(Number(getComputedStyle(ref.current).fontSize.replace("px", "")) / LABEL_FONT_SIZE);
     }

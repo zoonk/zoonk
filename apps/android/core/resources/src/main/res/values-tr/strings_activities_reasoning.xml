@@ -27,11 +27,10 @@
   "activities_reasoning_map_americas": "56778d1ad9b0ca1e3e20acfdbb19a6a44634e31b9ffc57b6326059a068279e36",
   "activities_reasoning_map_asia": "95ed66bb8722cb52e1ec8b460e9190d316d3a0706f2345422959ca1da8e4e31c",
   "activities_reasoning_map_brazil_states": "9308841f3f49ca002566e6fc9b622d21f257a52828badd13841fa1c529ecc568",
+  "activities_reasoning_map_clues": "144ad35e9b995bb4629f9984e94ee6baa7ab0fd33e8de4de2bec2ad86c3820f8",
   "activities_reasoning_map_description": "2b5c7c96ab6e6152a757491b838b8cd8af8d6b4774c561bc0b32c63477421a68",
   "activities_reasoning_map_europe": "3c44a6360271222d8278bdfd2b2ce022bed129a5b85826cc9dd9a2a1f0ae7c96",
   "activities_reasoning_map_europe_1914": "60adfaaaa04abd7b06d4c81f3a770089eb704efb28016103076f29e3a5733b4d",
-  "activities_reasoning_map_explored": "51ca2c161942c162e6e0d87dc30d864962044daf7bed9e1968a069f398226f26",
-  "activities_reasoning_map_hint": "2dd9ab33a0ef71a3d9104d2ae0391bc5ede70ed6fc4136a02fd9efc97f615760",
   "activities_reasoning_map_label_africa": "13b9e6e426cb88f68ef3f0f49ba7495f96917c34083476699de714e418b01b0a",
   "activities_reasoning_map_label_antarctica": "699fea352b6f8ce14d652001aafc95b449a2c653fc1a64f3d21c06751248cdd5",
   "activities_reasoning_map_label_asia": "df4edfc1856c2ce6fdaa141b0cda1dd42b3c05d47fc98ba3d46444bbc1b36e88",
@@ -87,7 +86,7 @@
   "activities_reasoning_weak": "3a15d360925e8296f39c8b8d8a83565a49e5ca04278eb79dabd614e505a86e7a"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A grid like a Punnett square, where the learner fills each square. -->
     <string name="activities_reasoning_badge_fill_square">Kareyi doldur</string>
     <string name="activities_reasoning_grid_punnett">%1$s için Punnett karesi: yan tarafta %2$s (%3$s), üstte %4$s (%5$s).</string>
@@ -137,12 +136,8 @@
     <string name="activities_reasoning_source_wrong_mark">Yanlış işaretlenen</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">Haritayı keşfet</string>
-    <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
-    <plurals name="activities_reasoning_map_explored">
-        <item quantity="one">%1$d/%2$d yer keşfedildi</item>
-        <item quantity="other">%1$d/%2$d yer keşfedildi</item>
-    </plurals>
-    <string name="activities_reasoning_map_hint">Orada neler olduğunu görmek için numaralı bir yere dokun.</string>
+    <!-- A map has at least two places. The second number is the total, never one. -->
+    <string name="activities_reasoning_map_clues" tools:ignore="PluralsCandidate">Bulunan ipucu: %1$d / %2$d</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->

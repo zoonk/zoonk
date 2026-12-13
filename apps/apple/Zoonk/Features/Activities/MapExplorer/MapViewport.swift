@@ -36,15 +36,14 @@ enum MapViewport {
         + projection(other, CGPoint(x: 0, y: 1)) + 3
   }
   private static func inFrame(_ label: Label, _ frame: CGSize) -> Bool {
-    let rx = projection(label, CGPoint(x: 1, y: 0))
-    let ry = projection(label, CGPoint(x: 0, y: 1))
+    let rx = projection(label, CGPoint(x: 1, y: 0)) + 3
+    let ry = projection(label, CGPoint(x: 0, y: 1)) + 3
     return label.center.x >= rx && label.center.x + rx <= frame.width && label.center.y >= ry
       && label.center.y + ry <= frame.height
   }
   struct Placement: Equatable {
     let center: CGPoint
     var scale: Double = 1
-    var overPinCircle = false
     var x: Double { center.x }
     var y: Double { center.y }
   }
@@ -74,9 +73,7 @@ enum MapViewport {
         $0 == path || distance + label.size.height / 2 <= pathDistance(label.center, $0)
       }
   }
-  private static func streetCandidates(
-    _ label: Label, inlineFrame: CGSize? = nil, boxes: [CGRect] = []
-  ) -> [CGPoint] {
+  private static func streetCandidates(_ label: Label) -> [CGPoint] {
     let normal = axes(label)[1]
     let offset = min(maxStreetOffset, projection(label, normal) + 23)
     let path = label.positions ?? []
@@ -89,24 +86,10 @@ enum MapViewport {
       let from = path[index]
       let to = index + 1 < path.count ? path[index + 1] : from
       let steps = max(1, Int(ceil(hypot(to.x - from.x, to.y - from.y) / streetSampleStep)))
-      let rx = projection(label, CGPoint(x: 1, y: 0))
-      let ry = projection(label, CGPoint(x: 0, y: 1))
-      let xs: [Double] =
-        inlineFrame.map { [rx, $0.width - rx] + boxes.flatMap { [$0.minX - rx, $0.maxX + rx] } }
-        ?? []
-      let ys: [Double] =
-        inlineFrame.map { [ry, $0.height - ry] + boxes.flatMap { [$0.minY - ry, $0.maxY + ry] } }
-        ?? []
-      let regular = (0..<steps).map { Double($0) / Double(steps) }
-      let alongX = xs.map { ($0 - from.x) / (to.x - from.x) }
-      let alongY = ys.map { ($0 - from.y) / (to.y - from.y) }
-      let fractions = (regular + alongX + alongY).filter { $0 >= 0 && $0 <= 1 }
-      let cuts = fractions.sorted()
-      let midpoints = zip(cuts, cuts.dropFirst()).map { ($0 + $1) / 2 }
-      let candidates = inlineFrame == nil ? fractions : cuts + midpoints
-      return candidates.flatMap { t -> [CGPoint] in
+      return (0..<steps).flatMap { step -> [CGPoint] in
+        let t = Double(step) / Double(steps)
         let point = CGPoint(x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t)
-        return (inlineFrame == nil ? offsets : [0]).map { across in
+        return offsets.map { across in
           CGPoint(x: point.x + normal.x * across, y: point.y + normal.y * across)
         }
       }
@@ -118,22 +101,24 @@ enum MapViewport {
     if label.street { return streetCandidates(label) }
     let rx = projection(label, CGPoint(x: 1, y: 0))
     let ry = projection(label, CGPoint(x: 0, y: 1))
-    if rx * 2 > frame.width || ry * 2 > frame.height { return [] }
+    let insetX = rx + 3
+    let insetY = ry + 3
+    if insetX * 2 > frame.width || insetY * 2 > frame.height { return [] }
     let seeds = (label.positions ?? []) + [label.center]
     let obstacles =
       placed.map {
         ($0.center, projection($0, CGPoint(x: 1, y: 0)), projection($0, CGPoint(x: 0, y: 1)))
       } + pins.map { ($0, 20.0, 20.0) }
     let rawX: [Double] =
-      [rx, Double(frame.width) - rx] + seeds.map { Double($0.x) }
+      [insetX, Double(frame.width) - insetX] + seeds.map { Double($0.x) }
       + obstacles.flatMap { p, x, _ in [p.x - rx - x - 3, p.x + rx + x + 3] }
     let rawY: [Double] =
-      [ry, Double(frame.height) - ry] + seeds.map { Double($0.y) }
+      [insetY, Double(frame.height) - insetY] + seeds.map { Double($0.y) }
       + obstacles.flatMap { p, _, y in [p.y - ry - y - 3, p.y + ry + y + 3] }
-    let xs = rawX.map { clamp($0, rx, frame.width - rx) }.reduce(into: [Double]()) {
+    let xs = rawX.map { clamp($0, insetX, frame.width - insetX) }.reduce(into: [Double]()) {
       if !$0.contains($1) { $0.append($1) }
     }
-    let ys = rawY.map { clamp($0, ry, frame.height - ry) }.reduce(into: [Double]()) {
+    let ys = rawY.map { clamp($0, insetY, frame.height - insetY) }.reduce(into: [Double]()) {
       if !$0.contains($1) { $0.append($1) }
     }
     return xs.flatMap { x in ys.map { y in CGPoint(x: x, y: y) } }
@@ -161,8 +146,7 @@ enum MapViewport {
     return [source, text].contains { !$0.isEmpty && named.contains($0.lowercased()) }
   }
   static func placeLabels(
-    _ labels: [Label], pins: [CGPoint], frame: CGSize, streets: [[CGPoint]]? = nil,
-    pinNumbers: [CGRect]? = nil
+    _ labels: [Label], pins: [CGPoint], frame: CGSize, streets: [[CGPoint]]? = nil
   ) -> [Placement?] {
     let streetPaths = streets ?? labels.filter(\.street).compactMap(\.positions)
     let order = labels.indices.sorted { a, b in
@@ -230,44 +214,6 @@ enum MapViewport {
         }
         return a.offset < b.offset
       }.first!.element
-    // The last resort stays on the street's line and may cover a circle, never its number.
-    if let pinNumbers, pinNumbers.count == pins.count {
-      for index in named where chosen.spots[index] == nil && labels[index].street {
-        let original = labels[index]
-        let label = Label(
-          center: original.center,
-          size: CGSize(
-            width: original.size.width * minLabelScale, height: original.size.height * minLabelScale
-          ),
-          angle: original.angle, street: true, priority: original.priority,
-          positions: original.positions, question: original.question)
-        let boxes =
-          pinNumbers
-          + chosen.placed.map { other in
-            let rx = projection(other, CGPoint(x: 1, y: 0)) + 3
-            let ry = projection(other, CGPoint(x: 0, y: 1)) + 3
-            return CGRect(
-              x: other.center.x - rx, y: other.center.y - ry, width: rx * 2, height: ry * 2)
-          }
-        let spot = streetCandidates(label, inlineFrame: frame, boxes: boxes).sorted {
-          hypot($0.x - label.center.x, $0.y - label.center.y)
-            < hypot($1.x - label.center.x, $1.y - label.center.y)
-        }.map { label.at($0) }.first { candidate in
-          inFrame(candidate, frame) && chosen.placed.allSatisfy { clearOfLabel(candidate, $0) }
-            && pinNumbers.allSatisfy { box in
-              abs(candidate.center.x - box.midX) >= projection(candidate, CGPoint(x: 1, y: 0)) + box
-                .width / 2 + 3
-                || abs(candidate.center.y - box.midY) >= projection(candidate, CGPoint(x: 0, y: 1))
-                  + box.height / 2 + 3
-            }
-        }
-        if let spot {
-          chosen.placed.append(spot)
-          chosen.spots[index] = Placement(
-            center: spot.center, scale: minLabelScale, overPinCircle: true)
-        }
-      }
-    }
     for index in order where !labels[index].priority && !labels[index].question {
       let label = labels[index]
       let candidates =

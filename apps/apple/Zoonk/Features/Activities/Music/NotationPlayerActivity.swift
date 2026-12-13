@@ -230,7 +230,7 @@ private struct NotationPlayerCanvas: View {
   private func controls(bar: Int?) -> some View {
     let bars = tune.outline.count
 
-    HStack(spacing: 12) {
+    let transport = HStack(spacing: 12) {
       Button {
         if playback.isPlaying {
           playback.stop(audio: audio)
@@ -269,20 +269,40 @@ private struct NotationPlayerCanvas: View {
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
       }
+    }
 
-      Picker(selection: $tempo) {
-        ForEach(ABCTune.practiceTempos(fields.tempo), id: \.self) { option in
-          Text(
-            "\(option) beats/min", tableName: "ActivitiesMusic"
-          )
-          .tag(option)
-        }
-      } label: {
-        Text("Tempo", tableName: "ActivitiesMusic")
+    let options = Picker(selection: $tempo) {
+      ForEach(ABCTune.practiceTempos(fields.tempo), id: \.self) { option in
+        Text(
+          "\(option) beats/min", tableName: "ActivitiesMusic"
+        )
+        .tag(option)
       }
-      .pickerStyle(.menu)
-      .fixedSize()
-      .onChange(of: tempo) { playback.stop(audio: audio) }
+    } label: {
+      Text("Tempo", tableName: "ActivitiesMusic")
+    }
+
+    let tempoPicker = Menu {
+      options.pickerStyle(.inline)
+    } label: {
+      Text("\(tempo) beats/min", tableName: "ActivitiesMusic")
+        .fixedSize(horizontal: false, vertical: true)
+        .disclosureSelect()
+    }
+    .buttonStyle(.outline)
+    .accessibilityRepresentation { options }
+    .onChange(of: tempo) { playback.stop(audio: audio) }
+
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 12) {
+        transport
+        tempoPicker.fixedSize()
+      }
+
+      VStack(alignment: .leading, spacing: 12) {
+        transport
+        tempoPicker
+      }
     }
   }
 

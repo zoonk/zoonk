@@ -68,31 +68,32 @@ private struct MapExplorerCanvas: View {
 
   @ActivityState("selectedId") private var selectedId: String? = nil
   @ActivityState("visited") private var visited: [String] = []
-  /// Main's `FALLBACK_WIDTH` until the column is measured.
-  @State private var width = 318.0
 
   private static let pinSpacing = 40.0
-  private static let maxHeight = 440.0
 
   var body: some View {
     let selected = fields.places.firstIndex { $0.id == selectedId }
 
     VStack(alignment: .leading, spacing: 10) {
-      HStack(alignment: .firstTextBaseline) {
-        ActivityCaption(MapWords.name(fields.baseMapId))
-        Spacer()
-        ActivityCaption(
-          Text(
-            "\(visited.count) of \(fields.places.count) explored", tableName: "Activities"))
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline) {
+          ActivityCaption(MapWords.name(fields.baseMapId))
+          Spacer()
+          progress
+        }
+        VStack(alignment: .leading, spacing: 4) {
+          ActivityCaption(MapWords.name(fields.baseMapId))
+          progress
+        }
       }
 
-      drawing(width: width)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onGeometryChange(for: Double.self) {
-          $0.size.width
-        } action: {
-          width = max($0, 1)
+      let layout = ExplorerMapLayout(map: map, points: points)
+      layout {
+        GeometryReader { proxy in
+          drawing(frame: layout.frame(width: proxy.size.width))
         }
+      }
+      .padding(.horizontal, -16)
 
       if !map.legend.isEmpty {
         FlowLayout(spacing: 12) {
@@ -136,21 +137,19 @@ private struct MapExplorerCanvas: View {
     }
   }
 
+  private var progress: some View {
+    ActivityCaption(
+      Text("\(visited.count) of \(fields.places.count) clues found", tableName: "Activities"))
+  }
+
   private var points: [CGPoint] {
     fields.places.compactMap { place in
       places.first { $0.id == place.id }.map { CGPoint(x: $0.x, y: $0.y) }
     }
   }
 
-  private func crop(width: Double) -> CGRect {
-    BaseMapFit.fit(
-      map: map.size, maxAspect: Self.maxHeight / width, maxZoom: map.maxZoom, points: points,
-      minAspect: map.streets.isEmpty ? nil : BaseMapFit.maxAspect)
-  }
-
-  @ViewBuilder
-  private func drawing(width: Double) -> some View {
-    let frame = BaseMapFrame(crop: crop(width: width), width: width)
+  private func drawing(frame: BaseMapFrame) -> some View {
+    let width = frame.size.width
     let height = frame.size.height
     let pins = fields.places.enumerated().compactMap { index, place in
       places.first { $0.id == place.id }.map { spot in
@@ -167,7 +166,7 @@ private struct MapExplorerCanvas: View {
       map: map, frame: frame, question: question, references: references,
       pins: zip(pins.map(\.spot), shown).map { (spot: $0, shown: $1) })
 
-    ZStack(alignment: .topLeading) {
+    return ZStack(alignment: .topLeading) {
       MapShapes(naming: naming)
         .accessibilityElement()
         .accessibilityLabel(textAlternative)
@@ -180,6 +179,7 @@ private struct MapExplorerCanvas: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .frame(width: width, height: height)
     .background(map.sphere == nil ? BaseMapGeometry.Tone.water : .clear)
     .clipShape(.rect(cornerRadius: Radius.option))
@@ -218,6 +218,7 @@ private struct MapExplorerCanvas: View {
             : isVisited ? BaseMapGeometry.Tone.groupA.fill : Color(.systemBackground),
           in: .circle
         )
+        .background(Color(.systemBackground), in: .circle)
         .overlay { Circle().strokeBorder(BaseMapGeometry.Tone.pin, lineWidth: 2) }
         .shadow(radius: 2, y: 1)
         .frame(width: 44, height: 44)
@@ -231,6 +232,30 @@ private struct MapExplorerCanvas: View {
         comment: "[numbered-label] VoiceOver: a numbered place on a map")
     )
     .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+}
+
+private struct ExplorerMapLayout: Layout {
+  let map: BaseMapGeometry
+  let points: [CGPoint]
+
+  func frame(width: Double) -> BaseMapFrame {
+    let crop = BaseMapFit.fit(
+      map: map.size, maxAspect: 440 / width, maxZoom: map.maxZoom, points: points,
+      minAspect: map.streets.isEmpty ? nil : BaseMapFit.maxAspect)
+    return BaseMapFrame(crop: crop, width: width)
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let width = proposal.width, width.isFinite, width > 0 else { return .zero }
+    return frame(width: width).size
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
   }
 }
 
@@ -256,8 +281,8 @@ private struct MapShapes: View {
 
       for street in map.streets {
         context.stroke(
-          path(street.path), with: .color(Color(.systemBackground)),
-          style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
+          path(street.path), with: .color(.mutedForeground),
+          style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
       }
 
       for inset in map.insets {
@@ -299,7 +324,7 @@ private struct MapNaming {
     let painter = BaseMapPainter(map: map, transform: transform)
     let texts = map.labels.map { label in
       MapWords.label(key: label.key, text: label.text).font(
-        (label.kind == .street ? TypeStyle.small.weight(.medium) : .meta.weight(.semibold)).font(
+        (label.kind == .street ? TypeStyle.meta.weight(.medium) : .meta.weight(.semibold)).font(
           in: context.environment))
     }
     let streetPaths = map.streets.map { streetPositions(painter.path($0.path)) }
@@ -323,16 +348,8 @@ private struct MapNaming {
             locale: context.environment.locale))
       )
     }
-    let pinFont = mapPinNumberStyle.uiFont(
-      context.environment.dynamicTypeSize, legibility: context.environment.legibilityWeight)
-    let pinNumbers = pins.enumerated().map { index, pin in
-      let size = (String(index + 1) as NSString).size(withAttributes: [.font: pinFont])
-      return CGRect(
-        x: pin.shown.x - size.width / 2, y: pin.shown.y - size.height / 2, width: size.width,
-        height: size.height)
-    }
     let spots = MapViewport.placeLabels(
-      labels, pins: pins.map(\.shown), frame: size, streets: streetPaths, pinNumbers: pinNumbers)
+      labels, pins: pins.map(\.shown), frame: size, streets: streetPaths)
     return (texts, spots)
   }
 
@@ -358,8 +375,9 @@ private struct MapLabels: View {
         labelContext.scaleBy(x: point.scale, y: point.scale)
 
         for offset in [
-          CGSize(width: 1, height: 0), CGSize(width: -1, height: 0), CGSize(width: 0, height: 1),
-          CGSize(width: 0, height: -1),
+          CGSize(width: 1.5, height: 0), CGSize(width: -1.5, height: 0),
+          CGSize(width: 0, height: 1.5),
+          CGSize(width: 0, height: -1.5),
         ] {
           labelContext.draw(
             text.foregroundStyle(Color(.systemBackground)),
@@ -368,7 +386,7 @@ private struct MapLabels: View {
 
         labelContext.draw(
           text.foregroundStyle(
-            label.kind == .street ? Color.mutedForeground : Color.primary.opacity(0.75)),
+            label.kind == .street ? Color.primary : Color.primary.opacity(0.75)),
           at: .zero)
       }
 

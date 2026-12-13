@@ -35,10 +35,11 @@ struct MusicSoundButton: View {
 
   var body: some View {
     Button(action: action) {
-      Label {
-        title
-      } icon: {
+      HStack {
         Image(systemName: "speaker.wave.2")
+          .accessibilityHidden(true)
+        title
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
     .buttonStyle(.outline)
@@ -133,9 +134,8 @@ struct PianoKeyboard: View {
   /// Pressing a key toggles it; without it the keyboard only shows notes.
   var onPress: ((Int) -> Void)?
 
-  /// Main's narrowest white key, which keeps room for its note's mark and grows with the text, so
-  /// an octave fits the card on every phone at the usual text size; only larger text scrolls.
-  @ScaledMetric(relativeTo: .caption) private var narrowestWhiteKey = 36.0
+  @ScaledMetric(relativeTo: .caption2) private var markSize = 28.0
+  private static let minimumTarget = 44.0
   private static let blackKeyShare: CGFloat = 0.62
 
   private var midis: [Int] { Array(from...to) }
@@ -143,6 +143,7 @@ struct PianoKeyboard: View {
 
   var body: some View {
     let keyboardHeight = min(height, 220)
+    let narrowestWhiteKey = max(Self.minimumTarget, markSize / Self.blackKeyShare)
 
     Group {
       if onPress != nil {
@@ -171,6 +172,7 @@ struct PianoKeyboard: View {
     } action: {
       width = $0
     }
+    .padding(.horizontal, -16)
   }
 
   private func keys(width: CGFloat, height: CGFloat) -> some View {
@@ -188,16 +190,18 @@ struct PianoKeyboard: View {
         let whitesBefore = whiteKeys.filter { $0 < midi }.count
         let blackWidth = whiteWidth * Self.blackKeyShare
 
-        key(midi, isBlack: true)
-          .frame(width: blackWidth, height: height * 0.6)
-          .offset(x: CGFloat(whitesBefore) * whiteWidth - blackWidth / 2)
+        let target = onPress == nil ? blackWidth : max(Self.minimumTarget, blackWidth)
+
+        key(midi, isBlack: true, drawnWidth: blackWidth)
+          .frame(width: target, height: height * 0.6)
+          .offset(x: CGFloat(whitesBefore) * whiteWidth - target / 2)
       }
     }
     .frame(width: width, height: height)
   }
 
   @ViewBuilder
-  private func key(_ midi: Int, isBlack: Bool) -> some View {
+  private func key(_ midi: Int, isBlack: Bool, drawnWidth: CGFloat? = nil) -> some View {
     let mark = marks[midi]
     let shape = UnevenRoundedRectangle(
       bottomLeadingRadius: isBlack ? 8 : 12, bottomTrailingRadius: isBlack ? 8 : 12,
@@ -220,9 +224,8 @@ struct PianoKeyboard: View {
       }
       .padding(.bottom, isBlack ? 6 : 8)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .contentShape(shape)
     }
-    .buttonStyle(PianoKeyStyle(isBlack: isBlack, shape: shape))
+    .buttonStyle(PianoKeyStyle(isBlack: isBlack, shape: shape, drawnWidth: drawnWidth))
     .overlay {
       if isFocused, focusedMidi ?? from == midi {
         shape.inset(by: 2).strokeBorder(.tint, lineWidth: 3)
@@ -255,6 +258,7 @@ private struct PianoKeyStyle: ButtonStyle {
 
   let isBlack: Bool
   let shape: UnevenRoundedRectangle
+  let drawnWidth: CGFloat?
 
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
@@ -269,6 +273,9 @@ private struct PianoKeyStyle: ButtonStyle {
       .overlay {
         shape.strokeBorder(Color.black.opacity(isBlack ? 0 : 0.22), lineWidth: 1)
       }
+      .frame(width: drawnWidth)
+      .frame(maxWidth: .infinity)
+      .contentShape(Rectangle())
   }
 }
 
@@ -431,6 +438,7 @@ struct GuitarFretboard: View {
         NoteMark(kind: .new, label: "").hidden()
       }
     }
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .frame(minWidth: 44, maxWidth: .infinity, minHeight: height, maxHeight: .infinity)
     .overlay(alignment: .trailing) {
       Rectangle().fill(.border).frame(width: 2)

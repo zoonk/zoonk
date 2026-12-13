@@ -1,4 +1,4 @@
-import { type MapBox, type MapPoint } from "@zoonk/learn/maps/map-viewport";
+import { type MapPoint } from "@zoonk/learn/maps/map-viewport";
 import { clamp } from "@zoonk/utils/clamp";
 import { LABEL_CLEARANCE } from "../_utils/drawing-label";
 import {
@@ -32,15 +32,15 @@ function clearOfPin(label: MapLabelSpot, pin: MapPoint): boolean {
 }
 
 function inFrame(label: MapLabelSpot, frame: { height: number; width: number }): boolean {
-  const rx = labelProjection(label, { x: 1, y: 0 });
-  const ry = labelProjection(label, { x: 0, y: 1 });
+  const rx = labelProjection(label, { x: 1, y: 0 }) + LABEL_CLEARANCE;
+  const ry = labelProjection(label, { x: 0, y: 1 }) + LABEL_CLEARANCE;
 
   return (
     label.x >= rx && label.x + rx <= frame.width && label.y >= ry && label.y + ry <= frame.height
   );
 }
 
-export type MapLabelPlacement = MapPoint & { scale?: number; overPinCircle?: boolean };
+export type MapLabelPlacement = MapPoint & { scale?: number };
 const MIN_LABEL_SCALE = 0.8;
 const LABEL_SCALES = [1, (1 + MIN_LABEL_SCALE) / 2, MIN_LABEL_SCALE] as const;
 
@@ -57,7 +57,10 @@ function namedCandidates(
   const rx = labelProjection(label, { x: 1, y: 0 });
   const ry = labelProjection(label, { x: 0, y: 1 });
 
-  if (rx * 2 > frame.width || ry * 2 > frame.height) {
+  const insetX = rx + LABEL_CLEARANCE;
+  const insetY = ry + LABEL_CLEARANCE;
+
+  if (insetX * 2 > frame.width || insetY * 2 > frame.height) {
     return [];
   }
 
@@ -74,24 +77,24 @@ function namedCandidates(
   ];
 
   const xs = [
-    rx,
-    frame.width - rx,
+    insetX,
+    frame.width - insetX,
     ...seeds.map((point) => point.x),
     ...obstacles.flatMap((other) => [
       other.x - rx - other.rx - LABEL_CLEARANCE,
       other.x + rx + other.rx + LABEL_CLEARANCE,
     ]),
-  ].map((value) => clamp(value, rx, frame.width - rx));
+  ].map((value) => clamp(value, insetX, frame.width - insetX));
 
   const ys = [
-    ry,
-    frame.height - ry,
+    insetY,
+    frame.height - insetY,
     ...seeds.map((point) => point.y),
     ...obstacles.flatMap((other) => [
       other.y - ry - other.ry - LABEL_CLEARANCE,
       other.y + ry + other.ry + LABEL_CLEARANCE,
     ]),
-  ].map((value) => clamp(value, ry, frame.height - ry));
+  ].map((value) => clamp(value, insetY, frame.height - insetY));
 
   return [...new Set(xs)].flatMap((x) => [...new Set(ys)].map((y) => ({ x, y })));
 }
@@ -113,13 +116,11 @@ export function placeMapLabels({
   frame,
   labels,
   pins,
-  pinNumbers,
   streets = labels.flatMap((label) =>
     label.kind === "street" && label.positions ? [label.positions] : [],
   ),
 }: {
   streets?: readonly (readonly MapPoint[])[];
-  pinNumbers?: readonly MapBox[];
   frame: { height: number; width: number };
   labels: readonly MapLabelSpot[];
   pins: readonly MapPoint[];
@@ -134,53 +135,11 @@ export function placeMapLabels({
 
   const named = order.filter(({ label }) => label.priority || label.question);
 
-  const clear = (
-    candidate: MapLabelSpot,
-    placed: readonly MapLabelSpot[],
-    numbers?: readonly MapBox[],
-    onPath = false,
-  ) =>
+  const clear = (candidate: MapLabelSpot, placed: readonly MapLabelSpot[]) =>
     inFrame(candidate, frame) &&
-    (numbers
-      ? numbers.every(
-          (box) =>
-            Math.abs(candidate.x - box.x - box.width / 2) >=
-              labelProjection(candidate, { x: 1, y: 0 }) + box.width / 2 + LABEL_CLEARANCE ||
-            Math.abs(candidate.y - box.y - box.height / 2) >=
-              labelProjection(candidate, { x: 0, y: 1 }) + box.height / 2 + LABEL_CLEARANCE,
-        )
-      : pins.every((pin) => clearOfPin(candidate, pin))) &&
-    (onPath || besideOwnStreet(candidate, streets)) &&
+    pins.every((pin) => clearOfPin(candidate, pin)) &&
+    besideOwnStreet(candidate, streets) &&
     placed.every((other) => clearOfLabel(candidate, other));
-
-  function placeInlineStreet(
-    original: MapLabelSpot,
-    placed: readonly MapLabelSpot[],
-    numbers: readonly MapBox[],
-  ) {
-    const boxes = [
-      ...numbers,
-      ...placed.map((other) => {
-        const rx = labelProjection(other, { x: 1, y: 0 });
-        const ry = labelProjection(other, { x: 0, y: 1 });
-        return { height: ry * 2, width: rx * 2, x: other.x - rx, y: other.y - ry };
-      }),
-    ];
-
-    const label = {
-      ...original,
-      height: original.height * MIN_LABEL_SCALE,
-      width: original.width * MIN_LABEL_SCALE,
-    };
-
-    return streetCandidates(label, { boxes, frame })
-      .toSorted(
-        (a, b) =>
-          Math.hypot(a.x - label.x, a.y - label.y) - Math.hypot(b.x - label.x, b.y - label.y),
-      )
-      .map((point) => ({ ...label, ...point }))
-      .find((candidate) => clear(candidate, placed, numbers, true));
-  }
 
   function arrange(scale: number, pack: boolean) {
     const placed: MapLabelSpot[] = [];
@@ -237,20 +196,6 @@ export function placeMapLabels({
 
     if (chosen.placed.length === named.length) {
       break;
-    }
-  }
-
-  // The last resort stays on the street's line and may cover a circle, never its number.
-  if (pinNumbers?.length === pins.length) {
-    for (const { index, label: original } of named.filter(
-      (item) => !chosen.spots[item.index] && item.label.kind === "street",
-    )) {
-      const spot = placeInlineStreet(original, chosen.placed, pinNumbers);
-
-      if (spot) {
-        chosen.placed.push(spot);
-        chosen.spots[index] = { overPinCircle: true, scale: MIN_LABEL_SCALE, x: spot.x, y: spot.y };
-      }
     }
   }
 

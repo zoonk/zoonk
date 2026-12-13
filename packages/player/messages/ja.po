@@ -1538,9 +1538,9 @@ msgid "The new crossing is at {value}."
 msgstr "新しい交点は{value}です。"
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "PAYKae"
-msgid "{count} of {total} explored"
-msgstr "{count}か所を探索済み（全{total}か所）"
+msgctxt "D4Ki1f"
+msgid "{count} of {total} clues found"
+msgstr "{total}個中{count}個の手がかりを発見"
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "-Jv0vH"

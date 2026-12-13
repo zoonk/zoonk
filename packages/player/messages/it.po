@@ -1538,9 +1538,9 @@ msgid "The new crossing is at {value}."
 msgstr "Il nuovo punto d’intersezione è a {value}."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "PAYKae"
-msgid "{count} of {total} explored"
-msgstr "{count} su {total} esplorati"
+msgctxt "D4Ki1f"
+msgid "{count} of {total} clues found"
+msgstr "Indizi trovati: {count} su {total}"
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "-Jv0vH"

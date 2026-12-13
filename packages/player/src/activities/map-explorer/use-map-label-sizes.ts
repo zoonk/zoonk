@@ -1,6 +1,6 @@
 "use client";
 
-import { type MapBox, type MapPoint } from "@zoonk/learn/maps/map-viewport";
+import { type MapPoint } from "@zoonk/learn/maps/map-viewport";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { measureDrawingLabel } from "../_utils/drawing-label";
 
@@ -14,7 +14,6 @@ export function useMapLabelSizes(labelKey: string, pixelSize: number) {
     pixelSize: number;
     sizes: Readonly<Record<number, MapLabelSize>>;
     streets: Readonly<Record<string, readonly MapPoint[]>>;
-    pinNumbers: readonly MapBox[];
   } | null>(null);
 
   const measureLabel = useCallback((index: number, element: SVGTextElement | null) => {
@@ -51,32 +50,7 @@ export function useMapLabelSizes(labelKey: string, pixelSize: number) {
         ]),
       );
 
-      const bounds = map?.getBoundingClientRect();
-      const context = document.createElement("canvas").getContext("2d");
-
-      if (!context) {
-        return;
-      }
-
-      const pinNumbers = [
-        ...(map?.querySelectorAll<HTMLElement>('[data-slot="map-pin"] > span') ?? []),
-      ].map((element) => {
-        const style = getComputedStyle(element);
-        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        const ink = context.measureText(element.textContent ?? "");
-        const box = element.getBoundingClientRect();
-        const width = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight;
-        const height = ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent;
-
-        return {
-          height,
-          width,
-          x: (box.left + box.right - width) / 2 - (bounds?.left ?? 0),
-          y: (box.top + box.bottom - height) / 2 - (bounds?.top ?? 0),
-        };
-      });
-
-      const next = { labelKey, pinNumbers, pixelSize, sizes, streets };
+      const next = { labelKey, pixelSize, sizes, streets };
       setCache((known) => (JSON.stringify(known) === JSON.stringify(next) ? known : next));
     };
 
@@ -101,8 +75,5 @@ export function useMapLabelSizes(labelKey: string, pixelSize: number) {
   const streets =
     cache?.labelKey === labelKey && cache.pixelSize === pixelSize ? cache.streets : {};
 
-  const pinNumbers =
-    cache?.labelKey === labelKey && cache.pixelSize === pixelSize ? cache.pinNumbers : undefined;
-
-  return { measureLabel, pinNumbers, sizes, streets };
+  return { measureLabel, sizes, streets };
 }

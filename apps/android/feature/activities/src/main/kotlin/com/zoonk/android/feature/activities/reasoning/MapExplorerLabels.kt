@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.maps.BaseMap
 import com.zoonk.android.feature.maps.BaseMapLabel
 import com.zoonk.android.feature.maps.LabelKind
-import com.zoonk.android.feature.maps.MapBox
 import com.zoonk.android.feature.maps.MapPoint
 import kotlin.math.min
 
@@ -31,7 +30,6 @@ internal data class MapLabelsLayout(
     val texts: List<Pair<BaseMapLabel, TextLayoutResult>>,
     val labels: List<MapLabelSpot>,
     val spots: List<MapLabelPlacement?>,
-    val pinNumbers: List<MapBox>,
 )
 
 @Composable
@@ -42,7 +40,6 @@ internal fun mapLabelLayout(
     question: String,
 ): MapLabelsLayout {
     val measurer = rememberTextMeasurer()
-    val numberStyle = mapPinNumberStyle()
     val density = LocalDensity.current.density
     val fontScale = LocalDensity.current.fontScale
     val labelSize = MaterialTheme.typography.labelMedium.fontSize * (min(fontScale, MAX_LABEL_SCALE) / fontScale)
@@ -50,7 +47,7 @@ internal fun mapLabelLayout(
     val streetStyle = MaterialTheme.typography.labelMedium.copy(fontSize = labelSize, fontWeight = FontWeight.Medium)
     val labelTexts = map.drawing.labels.map { label -> label.key?.let(::baseMapLabel)?.let { stringResource(it) } ?: label.text }
     val labels =
-        remember(map, labelTexts, regionStyle, streetStyle) {
+        remember(measurer, map, labelTexts, regionStyle, streetStyle) {
             map.drawing.labels.mapIndexed { index, label ->
                 label to measurer.measure(labelTexts[index], if (label.kind == LabelKind.Street) streetStyle else regionStyle)
             }
@@ -90,13 +87,6 @@ internal fun mapLabelLayout(
                 question = isMapLabelNamed(question, label.text, labelTexts[index]),
             )
         }
-    val pinNumbers =
-        layout.pins.map { pin ->
-            val number = measurer.measure(pin.number.toString(), numberStyle)
-            val w = number.size.width.toDouble() / density
-            val h = number.size.height.toDouble() / density
-            MapBox(pin.shown.x - w / 2, pin.shown.y - h / 2, w, h)
-        }
     val spots =
         placeMapLabels(
             geometry,
@@ -104,9 +94,8 @@ internal fun mapLabelLayout(
             layout.width,
             layout.height,
             streets = streetPaths,
-            pinNumbers = pinNumbers,
         )
-    return MapLabelsLayout(labels, geometry, spots, pinNumbers)
+    return MapLabelsLayout(labels, geometry, spots)
 }
 
 @Composable
@@ -129,7 +118,7 @@ internal fun MapLabels(
             rotate(label.angle.toFloat(), pivot = center) {
                 withTransform({ scale(spot.scale.toFloat(), spot.scale.toFloat(), pivot = center) }) {
                     drawText(text, colors.surface, topLeft, drawStyle = halo)
-                    drawText(text, if (label.kind == LabelKind.Street) colors.onSurfaceVariant else regionLabel, topLeft, drawStyle = Fill)
+                    drawText(text, if (label.kind == LabelKind.Street) colors.onSurface else regionLabel, topLeft, drawStyle = Fill)
                 }
             }
         }

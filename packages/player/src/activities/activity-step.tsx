@@ -27,7 +27,7 @@ import { ActivityChoiceCheck } from "./_components/activity-choice-check";
 import { CanvasKeysContext, CanvasQuestionContext } from "./_utils/canvas-question";
 import { activityRenderers } from "./activity-registry";
 import { type ActivityStepProps } from "./activity-renderer";
-import { BrowserCanvas } from "./browser-canvas";
+import { BrowserCanvas, CanvasBoundary } from "./browser-canvas";
 
 function numericResult(isCorrect: boolean | null) {
   if (isCorrect === null) {
@@ -114,6 +114,38 @@ function QuestionKeys({ children, paused }: { children: React.ReactNode; paused:
   );
 }
 
+function ActivityBoard({
+  arrives,
+  children,
+  isLocked,
+  setCanvasAsks,
+  setCanvasHasKeys,
+}: {
+  arrives: boolean;
+  children: React.ReactNode;
+  isLocked: boolean;
+  setCanvasAsks: (asking: boolean) => void;
+  setCanvasHasKeys: (hasKeys: boolean) => void;
+}) {
+  const interactionState = usePlayerInteractionState();
+
+  return (
+    <fieldset
+      className="flex min-w-0 flex-col gap-2"
+      data-arrives={arrives ? "" : undefined}
+      disabled={isLocked}
+      inert={isLocked}
+    >
+      {/* `inert` stops clicks but not the window-level keys a canvas listens to. */}
+      <PlayerInteractionContext value={isLocked ? "paused" : interactionState}>
+        <CanvasQuestionContext value={setCanvasAsks}>
+          <CanvasKeysContext value={setCanvasHasKeys}>{children}</CanvasKeysContext>
+        </CanvasQuestionContext>
+      </PlayerInteractionContext>
+    </fieldset>
+  );
+}
+
 function numericValue(answer: ActivityStepProps["answer"]): number | undefined {
   return answer?.kind === "numeric" ? answer.value : undefined;
 }
@@ -148,7 +180,6 @@ export function ActivityStep({
   picture,
 }: ActivityStepProps) {
   const labelId = useId();
-  const interactionState = usePlayerInteractionState();
   const { arrives } = useAnswerFeel();
   const { answersOnCanvas, badge, loadExplain } = activityRenderers[content.template];
   const display = getActivityRoundedAnswer(content);
@@ -211,43 +242,38 @@ export function ActivityStep({
 
       {picture}
 
-      <fieldset
-        className="flex min-w-0 flex-col gap-2"
-        data-arrives={arrives && phase === "checked" ? "" : undefined}
-        disabled={isLocked}
-        inert={isLocked}
-      >
-        {/* `inert` stops clicks but not the window-level keys a canvas listens to. */}
-        <PlayerInteractionContext value={isLocked ? "paused" : interactionState}>
-          <CanvasQuestionContext value={setCanvasAsks}>
-            <CanvasKeysContext value={setCanvasHasKeys}>
-              <BrowserCanvas
-                answer={canvasAnswer}
-                content={content}
-                expected={expected}
-                labelId={labelId}
-                onAnswerChange={changeCanvasAnswer}
-                phase={phase}
-              />
-            </CanvasKeysContext>
-          </CanvasQuestionContext>
-        </PlayerInteractionContext>
-      </fieldset>
-
-      {!canvasAsks && !answersOnCanvas && (
-        <QuestionKeys paused={canvasHasKeys}>
-          <ActivityCheckArea
-            isCorrect={isCorrect}
-            answer={answer}
-            className="pt-2"
+      <CanvasBoundary>
+        <ActivityBoard
+          arrives={arrives && phase === "checked"}
+          isLocked={isLocked}
+          setCanvasAsks={setCanvasAsks}
+          setCanvasHasKeys={setCanvasHasKeys}
+        >
+          <BrowserCanvas
+            answer={canvasAnswer}
             content={content}
-            maximumFractionDigits={maximumFractionDigits}
-            onAnswerChange={changeFieldAnswer}
+            expected={expected}
+            labelId={labelId}
+            onAnswerChange={changeCanvasAnswer}
             phase={phase}
-            places={places}
           />
-        </QuestionKeys>
-      )}
+        </ActivityBoard>
+
+        {!canvasAsks && !answersOnCanvas && (
+          <QuestionKeys paused={canvasHasKeys}>
+            <ActivityCheckArea
+              isCorrect={isCorrect}
+              answer={answer}
+              className="pt-2"
+              content={content}
+              maximumFractionDigits={maximumFractionDigits}
+              onAnswerChange={changeFieldAnswer}
+              phase={phase}
+              places={places}
+            />
+          </QuestionKeys>
+        )}
+      </CanvasBoundary>
     </InteractiveStepLayout>
   );
 }

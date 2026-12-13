@@ -1538,9 +1538,9 @@ msgid "The new crossing is at {value}."
 msgstr "Der neue Schnittpunkt liegt bei {value}."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "PAYKae"
-msgid "{count} of {total} explored"
-msgstr "{count} von {total} erkundet"
+msgctxt "D4Ki1f"
+msgid "{count} of {total} clues found"
+msgstr "{count} von {total} Hinweisen gefunden"
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "-Jv0vH"

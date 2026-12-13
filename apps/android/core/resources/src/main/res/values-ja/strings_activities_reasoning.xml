@@ -27,11 +27,10 @@
   "activities_reasoning_map_americas": "156f38b213356da4b4f2686b04148d81af971c4839e262de8176b9bfe0d39f06",
   "activities_reasoning_map_asia": "257aa43c45136475a02a137c48e34c7c87e514b533c6ef2bbeb8d61356c22bcf",
   "activities_reasoning_map_brazil_states": "005e8410fc73479a23d3242483d4a0ea3af8b87ef06158405352a43a3c783971",
+  "activities_reasoning_map_clues": "ce305ce92df9b9557fe40aa542e17bbb90496bb1cfae13d445e28efd8046507b",
   "activities_reasoning_map_description": "39867444748b69610c6479764b1fbe88c9b71e1452b95f70b0c13d6812967b63",
   "activities_reasoning_map_europe": "17ea2df9fda18be04b7ef16048bbedfc372dd010e0cf241eff4704ca3f51c4b1",
   "activities_reasoning_map_europe_1914": "d7d60a1b3e2ff2644d0618c72f7bcf7fb606324ecb952507647db4752ff91143",
-  "activities_reasoning_map_explored": "2e181750e08a879dfe87513bb6c7125ae374bc9e43650bd53a930ec5898ab6c9",
-  "activities_reasoning_map_hint": "1ba32357fd539f57c3ed2040c1693e6f5df79544a330080e14f369abe1288a11",
   "activities_reasoning_map_label_africa": "60b40bd4ac24eed72f950b2442edb56ca33f85c6dc34d31bf898829bbb6a8bb9",
   "activities_reasoning_map_label_antarctica": "5e734527902641f073c9d1df8e867d2cc41e7bf60cafdb1edb28b49e42eb05e5",
   "activities_reasoning_map_label_asia": "f801c93d622de91d5134ec6c0e4b983d3810699e4fc0e198e5c9148c6e8621bd",
@@ -87,7 +86,7 @@
   "activities_reasoning_weak": "76c77a111c9052bc73c03208908131146d8e720d2a8336084d71f4650f52f380"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A grid like a Punnett square, where the learner fills each square. -->
     <string name="activities_reasoning_badge_fill_square">マスを埋める</string>
     <string name="activities_reasoning_grid_punnett">%1$sのパネットの方形：左側に%2$s（%3$s）、上側に%4$s（%5$s）が並んでいます。</string>
@@ -135,11 +134,8 @@
     <string name="activities_reasoning_source_wrong_mark">誤って印を付けた箇所</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">地図を探索する</string>
-    <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
-    <plurals name="activities_reasoning_map_explored">
-        <item quantity="other">%1$dか所を探索済み（全%2$dか所）</item>
-    </plurals>
-    <string name="activities_reasoning_map_hint">番号の付いた場所をタップすると、何があるか見られます。</string>
+    <!-- A map has at least two places. The second number is the total, never one. -->
+    <string name="activities_reasoning_map_clues" tools:ignore="PluralsCandidate">%2$d個中%1$d個の手がかりを発見</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->

@@ -19,6 +19,7 @@ const browserTests = ["src/**/*.browser.test.tsx"];
 const unitTests = ["src/**/*.test.ts", "src/**/*.test.tsx"];
 
 const touchTests = ["src/**/*.touch.browser.test.tsx"];
+const classicTests = ["src/**/*.classic.browser.test.tsx"];
 
 const CI_BROWSER_CONNECT_TIMEOUT_MS = 90_000;
 const STALLED_RUN_TIMEOUT_MS = 120_000;
@@ -205,7 +206,18 @@ export default defineConfig({
             enabled: true,
             headless: true,
             instances: [
-              { browser: "chromium", exclude: touchTests, name: "chromium" },
+              { browser: "chromium", exclude: [...touchTests, ...classicTests], name: "chromium" },
+              {
+                browser: "chromium",
+                include: classicTests,
+                name: "chromium-classic",
+                provider: playwright({
+                  launchOptions: {
+                    args: [...launchOptions.args, "--disable-features=OverlayScrollbar"],
+                    ignoreDefaultArgs: ["--hide-scrollbars"],
+                  },
+                }),
+              },
               {
                 browser: "chromium",
                 include: touchTests,

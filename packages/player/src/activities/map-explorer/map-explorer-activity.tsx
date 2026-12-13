@@ -64,11 +64,11 @@ function MapLegend({
 
 function PlaceDetails({ number, place }: { number: number; place: Place }) {
   return (
-    <div className={cn(ACTIVITY_CARD_CLASS, "flex gap-3")} data-slot="map-place-details">
+    <div className={cn(ACTIVITY_CARD_CLASS, "flex flex-wrap gap-3")} data-slot="map-place-details">
       <span className="bg-viz-accent text-background flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums">
         {number}
       </span>
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 basis-[12ch] flex-col gap-0.5 wrap-anywhere">
         <p className="text-sm leading-snug font-semibold">{place.label}</p>
         <p className="text-muted-foreground text-sm leading-relaxed">
           <LessonRichText text={place.reveals} />
@@ -147,7 +147,7 @@ function MapCanvas({
   const mapNote = useBaseMapNote();
   const { fields } = content;
 
-  const { ref, width } = useMeasuredWidth<HTMLDivElement>(undefined, { measureBeforePaint: true });
+  const { ref, width } = useMeasuredWidth<HTMLDivElement>();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [visited, setVisited] = useState<string[]>([]);
@@ -176,7 +176,7 @@ function MapCanvas({
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <p className="text-sm font-medium">{name}</p>
         <ActivityCanvasLabel className="max-w-full min-w-0 tabular-nums">
-          {t("{count} of {total} explored", {
+          {t("{count} of {total} clues found", {
             count: format(visited.length),
             total: format(fields.places.length),
           })}
@@ -204,12 +204,12 @@ function MapCanvas({
         />
       </MapFrame>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <MapLegend drawing={drawing} labelText={labelText} />
-        {note && <ActivityCanvasLabel>{note}</ActivityCanvasLabel>}
-      </div>
+      <div aria-live="polite" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <MapLegend drawing={drawing} labelText={labelText} />
+          {note && <ActivityCanvasLabel>{note}</ActivityCanvasLabel>}
+        </div>
 
-      <div aria-live="polite" className={selected ? undefined : "sr-only"}>
         {selected && <PlaceDetails number={selectedIndex + 1} place={selected} />}
       </div>
 

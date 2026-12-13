@@ -7,7 +7,7 @@ import {
 } from "@zoonk/core/library/activities/activity-templates";
 import { type ActivityBadgeKind, isExploreBadge } from "./_components/activity-badge";
 import { activityRenderers } from "./activity-registry";
-import { BrowserCanvas } from "./browser-canvas";
+import { BrowserCanvas, CanvasBoundary } from "./browser-canvas";
 
 function toCanvasContent(content: ExploreActivityContent): ActivityStepContent {
   return { ...content, check: { kind: "choice", options: [], question: "" }, prompt: "" };
@@ -34,14 +34,16 @@ export function ActivityExplore({
     <div className="flex w-full flex-col gap-2" data-slot="activity-explore">
       {/* The panel's tint is see-through, so on a reading screen's dotted paper it gets a plain ground. */}
       <div className="bg-background rounded-xl">
-        <BrowserCanvas
-          answer={null}
-          content={toCanvasContent(content)}
-          expected={getExploreExpected(content)}
-          labelId={labelId}
-          onAnswerChange={noAnswer}
-          phase="explore"
-        />
+        <CanvasBoundary>
+          <BrowserCanvas
+            answer={null}
+            content={toCanvasContent(content)}
+            expected={getExploreExpected(content)}
+            labelId={labelId}
+            onAnswerChange={noAnswer}
+            phase="explore"
+          />
+        </CanvasBoundary>
       </div>
     </div>
   );

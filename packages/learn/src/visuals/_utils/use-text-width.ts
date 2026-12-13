@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useLayoutEffect, useState } from "react";
 import { type TextWidth, estimateTextWidth } from "./category-labels";
 import { LABEL_FONT_SIZE } from "./use-chart-size";
 
@@ -33,14 +33,10 @@ function createTextWidth({
   };
 }
 
-/**
- * Measures labels in the chart's own font once it has loaded, so a layout sized for them fits any
- * script; until then, and on the server, widths are estimated.
- */
 export function useTextWidth(ref: RefObject<HTMLElement | null>): TextWidth {
   const [textWidth, setTextWidth] = useState<TextWidth>(() => estimateTextWidth);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current;
     const context = document.createElement("canvas").getContext("2d");
 
@@ -48,18 +44,14 @@ export function useTextWidth(ref: RefObject<HTMLElement | null>): TextWidth {
       return;
     }
 
-    let active = true;
-    const { fontFamily } = getComputedStyle(element);
-
-    void document.fonts.ready.then(() => {
-      if (active) {
-        setTextWidth(() => createTextWidth({ context, family: fontFamily }));
-      }
-    });
-
-    return () => {
-      active = false;
+    const measure = () => {
+      const { fontFamily } = getComputedStyle(element);
+      setTextWidth(() => createTextWidth({ context, family: fontFamily }));
     };
+
+    measure();
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => document.fonts.removeEventListener("loadingdone", measure);
   }, [ref]);
 
   return textWidth;

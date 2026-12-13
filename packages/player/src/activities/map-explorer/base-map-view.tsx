@@ -19,9 +19,8 @@ const REGION_CLASS: Record<BaseMapRegionTone, string> = {
   groupC: "fill-viz-secondary-soft",
 };
 
-const LABEL_SIZE_REM = 0.75;
 const LABEL_HALO = 3;
-const STREET_WIDTH = 9;
+const STREET_WIDTH = 2;
 const TRUE_SPOT_RADIUS = 3.5;
 
 export type MapPin = {
@@ -59,7 +58,7 @@ function ExplorerShapes({ drawing, labelSpots }: Pick<MapDrawingProps, "drawing"
       insetClassName="stroke-viz-grid"
       seaClassName="fill-viz-secondary-soft"
     >
-      <g className="stroke-background fill-none" strokeLinecap="round">
+      <g className="stroke-muted-foreground fill-none" strokeLinecap="round">
         {drawing.streets.map((street) => (
           <path
             d={street.path}
@@ -96,15 +95,14 @@ function MapLabels({
             className={cn(
               "stroke-background",
               label.kind === "street"
-                ? "fill-muted-foreground font-medium"
+                ? "fill-foreground font-medium"
                 : "fill-foreground/75 font-semibold",
             )}
             style={{
-              fontSize: `calc(${LABEL_SIZE_REM}rem * ${pixelSize})`,
+              fontSize: `calc(${drawing.streets.length > 0 ? "min(0.75rem, 15.6px)" : "0.75rem"} * ${pixelSize})`,
               visibility: spot ? "visible" : "hidden",
             }}
             ref={(element) => measureLabel(index, element)}
-            data-pin-circle-overlap={spot?.overPinCircle || undefined}
             data-street-label={label.kind === "street" ? label.text : undefined}
             dominantBaseline="middle"
             key={`${label.text}-${label.x}-${label.y}`}
@@ -164,7 +162,7 @@ export function BaseMapView({
     streets: drawing.streets,
   });
 
-  const { sizes, measureLabel, streets, pinNumbers } = useMapLabelSizes(labelKey, pixelSize);
+  const { sizes, measureLabel, streets } = useMapLabelSizes(labelKey, pixelSize);
 
   const streetPaths = Object.fromEntries(
     Object.entries(streets).map(([name, points]) => [
@@ -204,12 +202,11 @@ export function BaseMapView({
       ? placeMapLabels({
           frame: { height, width },
           labels: measured,
-          pinNumbers,
           pins: pins.map((pin) => pin.shown),
           streets: Object.values(streetPaths),
         })
       : drawing.labels.map(() => null)
-  ).map((spot) => spot && { ...toMap(spot), overPinCircle: spot.overPinCircle, scale: spot.scale });
+  ).map((spot) => spot && { ...toMap(spot), scale: spot.scale });
 
   return (
     <div

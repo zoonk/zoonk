@@ -2,7 +2,6 @@
 
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { BusyIcon } from "@zoonk/ui/components/button";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Play, Square } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -31,7 +30,7 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
   const [tempo, setTempo] = useState(fields.tempo);
   const title = header.title ?? t("Melody");
 
-  const { abcjs, canvasRef, containerRef, outline, status, tune } = useAbcNotation({
+  const { abcjs, canvasRef, containerRef, failed, outline, tune } = useAbcNotation({
     label: title,
     notation: fields.notation,
     view,
@@ -53,7 +52,7 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
 
   return (
     <ActivityCanvas className="gap-4" labelId={labelId} ref={canvasRef}>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <p className="text-base leading-tight font-semibold">{title}</p>
           {header.composer && <p className="text-muted-foreground text-sm">{header.composer}</p>}
@@ -62,26 +61,24 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
         <ViewToggle onChange={changeView} view={view} />
       </div>
 
-      {status === "loading" && <Skeleton className="h-40 w-full rounded-xl" />}
-
-      {status === "failed" && (
+      {failed && (
         <p className="text-muted-foreground text-sm">
           {t("The music couldn't load. Check your connection and try again.")}
         </p>
       )}
 
-      <div hidden={status !== "ready"}>
+      <div hidden={!tune}>
         <div
           className="text-foreground [&_.notation-playing]:fill-viz-accent [&_.notation-playing]:stroke-viz-accent w-full select-none"
           ref={containerRef}
         />
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           aria-label={playback.isPlaying ? t("Stop") : t("Play the melody")}
           className="bg-background text-foreground border-input focus-visible:ring-ring/50 flex size-11 shrink-0 items-center justify-center rounded-full border outline-none select-none focus-visible:ring-[3px] disabled:opacity-50"
-          disabled={status !== "ready"}
+          disabled={!tune}
           onClick={playback.isPlaying ? playback.stop : playback.play}
           onKeyDown={keepArrowKeys}
           type="button"
@@ -95,7 +92,7 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
           </BusyIcon>
         </button>
 
-        <div className="flex flex-1 flex-col gap-1.5">
+        <div className="flex min-w-16 flex-1 flex-col gap-1.5">
           <div aria-hidden="true" className="bg-surface-3 h-1.5 overflow-hidden rounded-full">
             <div
               className="bg-viz-secondary h-full rounded-full motion-safe:transition-[width]"

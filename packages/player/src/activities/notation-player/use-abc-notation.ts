@@ -1,16 +1,25 @@
 "use client";
 
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
-import { type NoteTimingEvent, type TimingCallbacks, type TuneObject, type renderAbc } from "abcjs";
-import { useEffect, useRef, useState } from "react";
+import {
+  type NoteTimingEvent,
+  type TimingCallbacks,
+  type TuneObject,
+  type parseOnly,
+  type renderAbc,
+} from "abcjs";
+import { useLayoutEffect, useRef, useState } from "react";
 import { type SoundEvent } from "../_utils/sound-events";
+import { notationEngine } from "./notation-engine";
 import { notationToDraw } from "./notation-text";
 
-type Abcjs = { TimingCallbacks: typeof TimingCallbacks; renderAbc: typeof renderAbc };
+type Abcjs = {
+  parseOnly: typeof parseOnly;
+  TimingCallbacks: typeof TimingCallbacks;
+  renderAbc: typeof renderAbc;
+};
 
 export type NotationView = "staff" | "tab";
-
-type NotationStatus = "failed" | "loading" | "ready";
 
 const SECONDS_PER_MINUTE = 60;
 const STAFF_MARGIN = 12;
@@ -43,19 +52,39 @@ export function tuneSound({
 
 type TuneOutline = number[][];
 
-const MAX_LINES = 64;
-const MAX_SECTIONS = 16;
-
 /**
  * abcjs drops the guitar tab when it wraps lines itself (https://github.com/paulrosen/abcjs/issues/1195),
  * so the tab view breaks its lines at fixed measures instead: abcjs reads one list per section of
  * the tune, each the last measure of every line.
  */
-function lineLayout({ barsPerLine, view }: { barsPerLine: number; view: NotationView }) {
+function lineLayout({
+  abcjs,
+  barsPerLine,
+  music,
+  view,
+}: {
+  abcjs: Abcjs;
+  barsPerLine: number;
+  music: string;
+  view: NotationView;
+}) {
   if (view === "tab") {
-    const breaks = Array.from({ length: MAX_SECTIONS }, () =>
-      Array.from({ length: MAX_LINES }, (_, line) => (line + 1) * barsPerLine - 1),
-    );
+    // A break at the final bar draws an empty staff with just its clef.
+    const [tune] = abcjs.parseOnly(music);
+
+    const breaks = tune
+      .deline()
+      .filter((line) => line.staff)
+      .map((line) => {
+        const voice = line.staff?.[0]?.voices?.[0] ?? [];
+        const lastNote = voice.findLastIndex((item) => item.el_type === "note");
+        const bars = voice.filter((item, index) => item.el_type === "bar" && index < lastNote);
+
+        return Array.from(
+          { length: Math.floor(bars.length / barsPerLine) },
+          (_, index) => (index + 1) * barsPerLine - 1,
+        );
+      });
 
     return {
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- abcjs's types declare a flat list, but its parser reads one list per section (https://github.com/paulrosen/abcjs/issues/1196).
@@ -110,63 +139,47 @@ export function useAbcNotation({
   notation: string;
   view: NotationView;
 }) {
-  const { ref: canvasRef, width } = useMeasuredWidth<HTMLElement>(0, { measureBeforePaint: true });
+  const { ref: canvasRef, width } = useMeasuredWidth<HTMLElement>(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const [loaded, setLoaded] = useState<{
-    abcjs: Abcjs;
-    outline: TuneOutline;
-    tune: TuneObject;
-  } | null>(null);
+  const [loaded, setLoaded] = useState<{ outline: TuneOutline; tune: TuneObject } | null>(null);
 
-  const [status, setStatus] = useState<NotationStatus>("loading");
+  const abcjs = notationEngine.useModule({ wait: true });
 
-  useEffect(() => {
-    if (width === 0) {
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+
+    if (!container || !abcjs || width === 0) {
       return;
     }
 
-    const controller = new AbortController();
+    const barsPerLine = width < WIDE_STAFF ? BARS_PER_NARROW_LINE : BARS_PER_WIDE_LINE;
 
-    import("abcjs").then(
-      (abcjs) => {
-        const container = containerRef.current;
+    const music = notationToDraw(notation);
 
-        if (controller.signal.aborted || !container) {
-          return;
-        }
+    const [tune] = abcjs.renderAbc(container, music, {
+      add_classes: true,
+      ariaLabel: label,
+      foregroundColor: "currentColor",
+      paddingbottom: 0,
+      paddingleft: 0,
+      paddingright: 0,
+      paddingtop: 0,
+      responsive: "resize",
+      staffwidth: width - STAFF_MARGIN,
+      ...lineLayout({ abcjs, barsPerLine, music, view }),
+    });
 
-        const barsPerLine = width < WIDE_STAFF ? BARS_PER_NARROW_LINE : BARS_PER_WIDE_LINE;
-
-        const [tune] = abcjs.renderAbc(container, notationToDraw(notation), {
-          add_classes: true,
-          ariaLabel: label,
-          foregroundColor: "currentColor",
-          paddingbottom: 0,
-          paddingleft: 0,
-          paddingright: 0,
-          paddingtop: 0,
-          responsive: "resize",
-          staffwidth: width - STAFF_MARGIN,
-          ...lineLayout({ barsPerLine, view }),
-        });
-
-        tune.setUpAudio({});
-        setLoaded({ abcjs, outline: outlineTune(abcjs, tune), tune });
-        setStatus("ready");
-      },
-      () => !controller.signal.aborted && setStatus("failed"),
-    );
-
-    return () => controller.abort();
-  }, [containerRef, label, notation, view, width]);
+    tune.setUpAudio({});
+    setLoaded({ outline: outlineTune(abcjs, tune), tune });
+  }, [abcjs, label, notation, view, width]);
 
   return {
-    abcjs: loaded?.abcjs ?? null,
+    abcjs,
     canvasRef,
     containerRef,
+    failed: !abcjs,
     outline: loaded?.outline ?? [],
-    status,
     tune: loaded?.tune ?? null,
   };
 }
