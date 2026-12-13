@@ -1,4 +1,5 @@
 import { AuthGatePage } from "@/components/auth-gate";
+import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getBuddyStatus } from "@zoonk/core/milestones/get-buddy-status";
 import { listCurrentUserMilestoneWins } from "@zoonk/core/milestones/list-milestone-wins";
 import { listCurrentUserMilestones } from "@zoonk/core/milestones/list-milestones";
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function CollectionContent() {
   const [status, list, wins, session] = await Promise.all([
-    getBuddyStatus({}),
+    getStudyTimeZone().then((timeZone) => getBuddyStatus({ timeZone })),
     listCurrentUserMilestones(),
     listCurrentUserMilestoneWins(),
     getSession(),

@@ -1,6 +1,5 @@
 import "server-only";
-import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { readGoalNext } from "../learner/facts/goal-next";
+import { readGoalNext, readStudyZone } from "../learner/facts/goal-next";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { type GoalNextResult } from "./set-contract";
 
@@ -26,7 +25,7 @@ export async function getGoalNext({
     return { status: "goalNotActive" };
   }
 
-  const next = await readGoalNext(userId, goalId, getAnswerTimeZone({ goal, timeZone }));
+  const next = await readGoalNext(userId, goalId, await readStudyZone(userId, goalId, timeZone));
 
   return next ? { next, status: "ready" } : { status: "planNotReady" };
 }
