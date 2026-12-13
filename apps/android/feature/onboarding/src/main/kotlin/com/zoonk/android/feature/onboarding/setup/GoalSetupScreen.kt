@@ -89,6 +89,7 @@ import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
+import com.zoonk.api.models.BuddyInput
 import com.zoonk.api.models.OnboardingPlacement
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathOnboarding
@@ -96,9 +97,6 @@ import com.zoonk.api.models.PathOnboardingAnswerInput.PathOnboardingAnswerInputP
 import com.zoonk.api.models.PathOnboardingAnswerInputPlacement
 import com.zoonk.api.models.PathOnboardingStep
 import kotlinx.datetime.toJavaLocalDate
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import java.util.Locale
 import java.util.UUID
 
@@ -118,6 +116,12 @@ fun GoalSetupScreen(
         LocalSetupDrafts provides signedIn?.session?.let { SetupDrafts(app.drafts, it, app.sessions) },
         LocalSetupSpeech provides app.speech,
         LocalSetupBuddy provides summary.value?.buddy?.look(),
+        LocalOwnBuddy provides
+            summary.value?.buddy?.let { own ->
+                BuddyInput.Kind.entries
+                    .find { it.value == own.kind.value }
+                    ?.let { BuddyInput(kind = it, name = own.name) }
+            },
     ) {
         GoalSetupScreen(
             route,
@@ -413,6 +417,8 @@ private fun ColumnScope.QuestionStep(
     onReportPlacement: () -> Unit,
     onReportLevelTest: () -> Unit,
 ) {
+    val given = vm.flow.given(step)
+    val details = view.goal.details
     when (step) {
         PathOnboardingStep.UNKNOWN_DEFAULT_OPEN_API -> {}
 
@@ -439,23 +445,20 @@ private fun ColumnScope.QuestionStep(
                 view.goal.language,
                 pending,
                 vm::answer,
-                sent =
-                    vm.flow.queue.answers
-                        .lastOrNull { it.step == step }
-                        ?.input,
+                given = given,
             )
         }
 
         PathOnboardingStep.PURPOSE -> {
-            PurposeStep(subject, pending, vm::answer)
+            PurposeStep(subject, openingPurpose(given, details), pending, vm::answer)
         }
 
         PathOnboardingStep.ROLE -> {
             RoleStep(
                 subject,
-                careerChange = view.goal.details.text("purpose") == "careerChange",
+                careerChange = details.text("purpose") == "careerChange",
                 pending,
-                rememberUnsentWords(vm.goalId, step.value, count = 2),
+                rememberUnsentWords(vm.goalId, step.value, count = 2, openingRole(given, details)),
                 vm::answer,
             )
         }
@@ -466,21 +469,21 @@ private fun ColumnScope.QuestionStep(
                 view.languageAim,
                 certificateExample(view.goal.targetLanguage, view.goal.targetRegion),
                 pending,
-                rememberUnsentWords(vm.goalId, step.value, count = 2),
+                rememberUnsentWords(vm.goalId, step.value, count = 2, openingReason(given, details)),
                 vm::answer,
             )
         }
 
         PathOnboardingStep.TARGET -> {
             TextStep(
-                when (view.goal.details.text("examTarget")) {
+                when (details.text("examTarget")) {
                     "position" -> TextQuestion.Position
                     "score" -> TextQuestion.Score
                     else -> TextQuestion.Admission
                 },
                 subject,
                 pending,
-                rememberUnsentWords(vm.goalId, step.value, count = 1),
+                rememberUnsentWords(vm.goalId, step.value, count = 1, openingTarget(given, details)),
                 vm::answer,
             )
         }
@@ -490,7 +493,7 @@ private fun ColumnScope.QuestionStep(
                 subject,
                 view.bookedExam,
                 view.examDays,
-                view.goal.examDate?.toJavaLocalDate(),
+                openingDate(given, view.goal)?.toJavaLocalDate(),
                 view.dateProblem,
                 view.goal.timezone,
                 pending,
@@ -499,7 +502,8 @@ private fun ColumnScope.QuestionStep(
         }
 
         PathOnboardingStep.FOLLOW_UPS -> {
-            FollowUpsStep(view.followUps, pending, rememberUnsentWords(vm.goalId, step.value, count = view.followUps.size), vm::answer)
+            val answered = openingFollowUps(given, details, view.followUps)
+            FollowUpsStep(view.followUps, pending, rememberUnsentWords(vm.goalId, step.value, view.followUps.size, answered), vm::answer)
         }
 
         PathOnboardingStep.EXAM_CHOICE -> {
@@ -508,14 +512,14 @@ private fun ColumnScope.QuestionStep(
 
         PathOnboardingStep.LEVEL -> {
             if (view.examSubjects.size > 1) {
-                SubjectsLevelStep(subject, view.examSubjects, view.goal.details.texts("knownSubjects"), pending, vm::answer)
+                SubjectsLevelStep(subject, view.examSubjects, openingKnownSubjects(given, details), pending, vm::answer)
             } else {
-                LevelStep(subject, view.goal.levelChoice(), view.quickTestMinutes.toInt(), pending, vm::answer)
+                LevelStep(subject, openingLevel(given, view.goal), view.quickTestMinutes.toInt(), pending, vm::answer)
             }
         }
 
         PathOnboardingStep.BUDDY -> {
-            BuddyStep(pending, vm::answer)
+            BuddyStep(openingBuddy(given, LocalOwnBuddy.current), pending, vm::answer)
         }
 
         PathOnboardingStep.PLACEMENT -> {
@@ -665,22 +669,6 @@ private fun MenuText(
 /** Written to sit mid-sentence ("inglês"); the chip starts a line, so it starts with a capital. */
 private fun PathOnboarding.subject(locale: Locale): String =
     goal.details.text("subject")?.replaceFirstChar { it.titlecase(locale) } ?: goal.displayName
-
-private fun PathGoal.levelChoice(): LevelChoice? {
-    val level =
-        details.text("level")?.let { saved ->
-            com.zoonk.api.models.PathOnboardingAnswerInputLevel.Level.entries.find {
-                it.value ==
-                    saved
-            }
-        }
-    if (level != null) return LevelChoice.Own(level)
-    val answered = (details["answered"] as? JsonArray)?.any { (it as? JsonPrimitive)?.contentOrNull == "level" } == true
-    return LevelChoice.QuickTest.takeIf { answered }
-}
-
-private fun Map<String, kotlinx.serialization.json.JsonElement>.texts(key: String): List<String> =
-    (get(key) as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
 
 /**
  * What didn't go through, over the bar: answers that didn't reach the server (kept, with "Try again"), a refused answer

@@ -44,12 +44,12 @@ internal fun ColumnScope.CountryStep(
     language: String,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
-    sent: PathOnboardingAnswerInput? = null,
+    given: PathOnboardingAnswerInput? = null,
 ) {
     var picked by rememberSaveable(stateSaver = ChoiceSaver) {
         val initial =
-            if (sent is PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue) {
-                sent.value.country?.let { code ->
+            if (given is PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue) {
+                given.value.country?.let { code ->
                     CountryChoice(
                         code,
                         Locale

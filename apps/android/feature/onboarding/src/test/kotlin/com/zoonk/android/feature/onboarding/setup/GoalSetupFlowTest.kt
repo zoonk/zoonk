@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
@@ -196,6 +197,36 @@ class GoalSetupFlowTest {
         rule.runOnIdle { assertEquals(AppRoute.StartGoal(), navigator.currentRoute) }
         val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue
         assertEquals("US", sent.value.country)
+    }
+
+    @Test
+    fun backReopensASavedPurposeWithItsPick() {
+        api.setup = { setupView(listOf("purpose", "level", "plan")) }
+        api.reply = { _, _ -> setupView(listOf("level", "plan")) }
+        show()
+
+        rule.onNodeWithText(appString(R.string.onboarding_purpose_deep)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+        rule.runOnIdle { assertEquals(1, api.answers.size) }
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+
+        rule.onNodeWithText(appString(R.string.onboarding_purpose_deep)).assertIsSelected()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled()
+    }
+
+    @Test
+    fun wordsSavedAsTheReasonReopenAsSomethingElse() {
+        api.setup = {
+            setupView(listOf("level", "plan"), kind = "language", details = """{"answered":["reason"],"reason":"Read manga"}""")
+        }
+        show()
+
+        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+
+        rule.onNodeWithText(appString(R.string.onboarding_purpose_other)).assertIsSelected()
+        rule.onNode(hasSetTextAction() and hasText("Read manga")).assertIsDisplayed()
     }
 
     @Test

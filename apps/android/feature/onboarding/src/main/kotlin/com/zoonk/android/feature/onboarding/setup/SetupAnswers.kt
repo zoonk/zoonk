@@ -50,6 +50,8 @@ internal data class AnswerQueue(
     val failed: Boolean = false,
     /** Saves in a row that didn't go through, so the second says it's still failing. */
     val failures: Int = 0,
+    /** The latest answer to each question this visit, saved or not: a screen Back reopens shows it. */
+    val given: List<QueuedAnswer> = emptyList(),
     val nextId: Int = 1,
     val refused: RefusedAnswer? = null,
     /** The answer out now; one at a time, the oldest first. */
@@ -143,6 +145,7 @@ internal fun SetupFlow.answering(
         queue.copy(
             answers = if (answersRefused) listOf(answer) + kept else kept + answer,
             failed = false,
+            given = queue.given.filter { it.step != step } + answer,
             nextId = answer.id + 1,
             refused = queue.refused.takeUnless { answersRefused },
         )
@@ -150,6 +153,9 @@ internal fun SetupFlow.answering(
     val next = nextStep(queued.answers, steps)
     return copy(current = next, history = (history + step).arriving(next), queue = queued)
 }
+
+/** The learner's latest answer to [step] this visit, whether it saved, is on its way or was refused. */
+internal fun SetupFlow.given(step: PathOnboardingStep): PathOnboardingAnswerInput? = queue.given.find { it.step == step }?.input
 
 internal fun SetupFlow.sending(id: Int): SetupFlow = copy(queue = queue.copy(sending = id))
 
