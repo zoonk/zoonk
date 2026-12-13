@@ -102,16 +102,17 @@ struct EmailLoginView: View {
             .keyboardShortcut(.defaultAction)
           }
 
-          ZStack {
+          ZStack(alignment: .leading) {
             Text(verbatim: " ").typeStyle(.note).hidden()
             if let failure {
-              AccountFailureMessage(failure: failure)
+              AccountFailureMessage(failure: failure, alignment: .leading)
             } else if didResend {
               Text(resentMessage)
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
             }
           }
+          .frame(maxWidth: .infinity, alignment: .leading)
           .announcesStatus(didResend ? resentMessage : nil)
 
           if hasSentCode {

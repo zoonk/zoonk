@@ -121,17 +121,21 @@ struct ProfileEditorView: View {
                     .autocorrectionDisabled()
                     .textContentType(.username)
                     .focused($focusedField, equals: .username)
+                    .accessibilityHint(
+                      usernameStatus == .taken ? takenUsername : usernameRules,
+                      isEnabled: isRequiredSetup
+                        && (usernameStatus == .taken || usernameStatus == .invalid))
                   }
                 }
               } hint: {
-                usernameHint
+                if !isRequiredSetup { usernameHint }
               }
             }
           }
           .disabled(session.isWorking)
           .listRowSeparator(isRequiredSetup ? .hidden : .automatic)
           if isRequiredSetup {
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
               StepButtons(canContinue: isValid, onContinue: save)
                 .environment(\.isSavingAnswer, session.isWorking)
               if isNameTooLong {
@@ -141,8 +145,12 @@ struct ProfileEditorView: View {
                   reports: nil
                 )
                 .typeStyle(.note)
-              } else {
-                AccountFailureMessage(failure: saving.outcome?.failure)
+              } else if let failure = saving.outcome?.failure {
+                AccountFailureMessage(failure: failure, alignment: .leading)
+              } else if asksUsername {
+                usernameHint
+                  .typeStyle(.note)
+                  .foregroundStyle(.mutedForeground)
               }
             }
             .controlSize(.large)
@@ -208,7 +216,10 @@ struct ProfileEditorView: View {
     }
     .onDisappear { saving.leave() }
     .onChange(of: name) { isSaved = false }
-    .onChange(of: username) { isSaved = false }
+    .onChange(of: username) {
+      isSaved = false
+      if isRequiredSetup { saving.outcome = nil }
+    }
     .announcesStatus(isSaved ? Self.savedLine : nil)
   }
 
@@ -254,16 +265,17 @@ struct ProfileEditorView: View {
       )
       .foregroundStyle(.successText)
     case .taken:
-      Text(
-        "\(normalizedUsername) is already taken", tableName: "Account"
-      )
-      .foregroundStyle(.destructiveText)
+      takenUsername.foregroundStyle(.destructiveText)
     case .idle:
       usernameRules
     case .invalid:
       usernameRules
         .foregroundStyle(.destructiveText)
     }
+  }
+
+  private var takenUsername: Text {
+    Text("\(normalizedUsername) is already taken", tableName: "Account")
   }
 
   private var usernameRules: Text {

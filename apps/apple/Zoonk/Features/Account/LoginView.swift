@@ -115,6 +115,7 @@ struct LoginView: View {
 
 struct AccountFailureMessage: View {
   let failure: AccountFailure?
+  var alignment: TextAlignment = .center
 
   @ViewBuilder
   var body: some View {
@@ -124,7 +125,7 @@ struct AccountFailureMessage: View {
         reports: failure.shown
       )
       .typeStyle(.note)
-      .multilineTextAlignment(.center)
+      .multilineTextAlignment(alignment)
       .accessibilityElement(children: .combine)
     }
   }

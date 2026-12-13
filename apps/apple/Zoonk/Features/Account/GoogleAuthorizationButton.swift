@@ -1,9 +1,8 @@
 import SwiftUI
 import UIKit
 
-private let googleButtonLogoSize: CGFloat = 20
-
 struct GoogleAuthorizationButton: View {
+  @ScaledMetric(relativeTo: .body) private var logoSize: CGFloat = 20
   @State private var presentationContext = GoogleAuthenticationPresentationContext()
 
   let isDisabled: Bool
@@ -22,7 +21,7 @@ struct GoogleAuthorizationButton: View {
           .resizable()
           .interpolation(.high)
           .scaledToFit()
-          .frame(width: googleButtonLogoSize, height: googleButtonLogoSize)
+          .frame(width: logoSize, height: logoSize)
           .accessibilityHidden(true)
 
         Text(
@@ -40,7 +39,6 @@ struct GoogleAuthorizationButton: View {
         .accessibilityHidden(true)
     }
   }
-
 }
 
 @MainActor
