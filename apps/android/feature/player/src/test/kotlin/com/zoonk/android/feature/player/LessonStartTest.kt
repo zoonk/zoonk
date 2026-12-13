@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.player
 
 import androidx.lifecycle.SavedStateHandle
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -15,6 +17,7 @@ import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.spokenMode
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
+import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
 import kotlinx.coroutines.CompletableDeferred
@@ -57,6 +60,7 @@ class LessonStartTest {
         tapped: Boolean,
         saved: SavedStateHandle = SavedStateHandle(),
         draftStore: DraftStore? = null,
+        openStop: (suspend () -> MutationResult<StopStart>)? = null,
         runStarting: (lessonId: String) -> (saved: Boolean) -> Boolean = { { it } },
     ): LessonPlayerViewModel {
         val cache = AppCache(session, backgroundScope)
@@ -67,6 +71,7 @@ class LessonStartTest {
             studySessionId = null,
             firstAnswer = null,
             tapped = tapped,
+            openStop = openStop,
             store = LessonPlayerStore(api, cache),
             cache = cache,
             sessions = session,
@@ -76,6 +81,90 @@ class LessonStartTest {
             runStarting = runStarting,
         )
     }
+
+    @Test fun aWrittenStopShowsItsFirstStepWhileAdmissionWaitsAndRetriesInTheAdmittedSession() =
+        runTest(dispatcher) {
+            val stop = CompletableDeferred<Unit>()
+            var attempts = 0
+            val vm =
+                player(tapped = true, openStop = {
+                    attempts++
+                    stop.await()
+                    if (attempts == 1) {
+                        MutationResult.Failed(ApiError.Network)
+                    } else {
+                        MutationResult.Done(StopStart.Open(AppRoute.Lesson(LESSON_ID, "study")))
+                    }
+                })
+
+            vm.open(lesson)
+            runCurrent()
+            assertEquals(
+                "first",
+                vm.state.value
+                    ?.currentStep
+                    ?.id,
+            )
+            assertTrue(api.startRunIds.isEmpty())
+            stop.complete(Unit)
+            advanceUntilIdle()
+            assertTrue(vm.state.value?.run is LessonRun.Refused)
+            assertTrue(api.startRunIds.isEmpty())
+
+            api.startGate = CompletableDeferred()
+            vm.retryStart()
+            advanceUntilIdle()
+            assertEquals("study", vm.blockSessionId)
+            assertEquals(
+                "first",
+                vm.state.value
+                    ?.currentStep
+                    ?.id,
+            )
+            assertEquals(1, api.startRunIds.size)
+            api.startGate?.complete(Unit)
+            advanceUntilIdle()
+            assertTrue(vm.state.value?.run is LessonRun.Started)
+        }
+
+    @Test fun aStopRedirectsOnlyItsOwnVisitAndNeverStartsTheLesson() =
+        runTest(dispatcher) {
+            val stop = CompletableDeferred<Unit>()
+            val vm =
+                player(tapped = true, openStop = {
+                    stop.await()
+                    MutationResult.Done(StopStart.Open(AppRoute.Subscription))
+                })
+            vm.open(lesson)
+            runCurrent()
+            vm.visit.end()
+            stop.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(null, vm.openElsewhere.value)
+
+            val here = player(tapped = true, openStop = { MutationResult.Done(StopStart.Open(AppRoute.Subscription)) })
+            here.open(lesson)
+            advanceUntilIdle()
+            assertEquals(AppRoute.Subscription, here.openElsewhere.value)
+            assertTrue(api.startRunIds.isEmpty())
+        }
+
+    @Test fun aLateStopCannotStartARunForAnotherLearner() =
+        runTest(dispatcher) {
+            val stop = CompletableDeferred<Unit>()
+            val vm =
+                player(tapped = true, openStop = {
+                    stop.await()
+                    MutationResult.Done(StopStart.Open(AppRoute.Lesson(LESSON_ID, "study")))
+                })
+            vm.open(lesson)
+            runCurrent()
+            session.session = AuthenticatedSession("other", "token-b", "local-b")
+            stop.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(null, vm.blockSessionId)
+            assertTrue(api.startRunIds.isEmpty())
+        }
 
     @Test fun aSaveTheServerTookAfterTheRunStartedWinsOverWhatTheRunSaid() =
         runTest(dispatcher) {
@@ -689,7 +778,12 @@ class LessonStartTest {
             lesson = playable(listOf(checkStep("quiz"), explanationStep("next")))
             api.load = LessonLoad.Ready(lesson)
             api.startGate = CompletableDeferred()
-            val vm = player(tapped = true)
+            val stop = CompletableDeferred<Unit>()
+            val vm =
+                player(tapped = true, openStop = {
+                    stop.await()
+                    MutationResult.Done(StopStart.Open(AppRoute.Lesson(LESSON_ID, "study")))
+                })
             vm.open(lesson)
             runCurrent()
             vm.dispatch(
@@ -715,6 +809,13 @@ class LessonStartTest {
                     ?.currentStep
                     ?.id,
             )
+            runCurrent()
+            assertTrue(api.startRunIds.isEmpty())
+            assertTrue(api.checks.isEmpty())
+            stop.complete(Unit)
+            runCurrent()
+            assertEquals(1, api.startRunIds.size)
+            assertTrue(api.checks.isEmpty())
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
             assertEquals(1, api.checks.size)

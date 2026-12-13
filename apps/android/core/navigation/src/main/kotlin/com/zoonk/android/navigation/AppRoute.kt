@@ -237,7 +237,15 @@ sealed interface AppRoute : NavKey {
         val firstAnswer: String? = null,
         val fromCatalog: Boolean = false,
         val blockId: String? = null,
-    ) : AppRoute
+        val stop: Stop? = null,
+    ) : AppRoute {
+        @Serializable
+        data class Stop(
+            val goalId: String,
+            val setId: String,
+            val key: String,
+        )
+    }
 
     /**
      * One scope at a time: the whole notebook, a skill's mistakes, a day's block ([blockId]) or a

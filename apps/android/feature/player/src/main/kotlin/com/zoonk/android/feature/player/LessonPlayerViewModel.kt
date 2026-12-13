@@ -67,6 +67,7 @@ import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.model.writtenText
+import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.ApiJson
@@ -244,6 +245,7 @@ class LessonPlayerViewModel(
     private val saved: SavedStateHandle,
     private val now: () -> Long = System::currentTimeMillis,
     tapped: Boolean = false,
+    private val openStop: (suspend () -> MutationResult<StopStart>)? = null,
     /** A host that plays the lesson its own way, as an explanation without its summary, keeps its copy. */
     private val hosted: Boolean = false,
     /** Called as the run's start is sent: what the run says of its save, or one the server took since. */
@@ -960,12 +962,40 @@ class LessonPlayerViewModel(
         }
     }
 
+    private suspend fun admitStop(): Boolean {
+        if (openStop == null || studySessionId != null) return true
+        if (sessions.current != owner) return false
+        val started = visit.number
+        val result = openStop()
+        if (sessions.current != owner || visit.number != started) return false
+        when (result) {
+            is MutationResult.Done -> {
+                val route = (result.value as? StopStart.Open)?.route ?: AppRoute.Today
+                if (route is AppRoute.Lesson && route.lessonId == lessonId && route.sessionId != null) {
+                    studySessionId = route.sessionId
+                    return true
+                }
+                openElsewhere.send(started, route)
+            }
+
+            is MutationResult.Failed -> {
+                dispatch(LessonAction.RunRefused(LessonRefusal.Failed))
+            }
+
+            MutationResult.Obsolete -> {
+                return false
+            }
+        }
+        return false
+    }
+
     private fun startRun() {
         if (!activated) return
         val opened = lesson ?: return
         mutableState.update { state -> state?.takeUnless { it.run is LessonRun.Refused } ?: state?.copy(run = LessonRun.Idle) }
         starting =
             work.launch {
+                if (!admitStop()) return@launch
                 // The run keeps the screens it starts with, and the copy shown on opening may predate a plan change or
                 // a rewrite, so a stale one is read again first, as Apple's player does. Offline, the copy plays.
                 val read = store.lesson(lessonId)
@@ -1262,6 +1292,7 @@ class LessonPlayerViewModel(
 
     /** This visit to the lesson: "Not now" on its end's offer that fails says so only on it. */
     val visit = Visit()
+    val openElsewhere = visit.outcome<AppRoute>()
 
     private val offerFailure = visit.outcome<Unit>()
 

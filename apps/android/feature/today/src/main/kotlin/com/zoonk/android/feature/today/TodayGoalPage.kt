@@ -42,9 +42,11 @@ import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipSurface
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.session.StopSkipVisit
+import com.zoonk.android.feature.session.canStart
 import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.subscription.shownAllowance
@@ -61,6 +63,7 @@ import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.LanguageToday
+import com.zoonk.api.models.LessonGenerationStatus
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -86,6 +89,21 @@ internal class TodayModel(
     val allowance = today.allowance.shownAllowance(AllowanceItem.Kind.LESSON_START)
 
     fun isLocked(stop: SetStop): Boolean = stop.hold != null
+
+    fun writtenLesson(stop: SetStop): String? {
+        val id = stop.lessonId?.toString() ?: return null
+        return id.takeIf {
+            stop.kind == StopKind.Lesson && set?.canStart(stop) == true && !isLocked(stop) && !stop.writing &&
+                today.lessonStatus[id] == LessonGenerationStatus.READY
+        }
+    }
+
+    val writtenLessons =
+        set
+            ?.set
+            ?.stops
+            .orEmpty()
+            .mapNotNull(::writtenLesson)
 
     val lessonsBeingWritten: Set<UUID> =
         set
@@ -125,6 +143,7 @@ fun TodayGoalPage(
     practice: @Composable () -> Unit = {},
     language: LoadState<LanguageToday>? = null,
     onboarding: OnboardingStore? = null,
+    loadLesson: suspend (String) -> Unit = {},
 ) {
     val poll =
         pollWhile(
@@ -134,6 +153,11 @@ fun TodayGoalPage(
             poll = refreshIfChanged,
         )
     val model = remember(read, examOver, poll.stalled) { TodayModel(read, examOver, poll.stalled) }
+    if (!switching && !navigator.isTaskOpen) {
+        LaunchedEffect(model.writtenLessons) {
+            model.writtenLessons.forEach { id -> launch { loadLesson(id) } }
+        }
+    }
     FollowLessonsBeingWritten(model.lessonsBeingWritten, refreshIfLessonsMoved)
     // New lessons the learner asked for are written in the background; Today reads itself again until they're in.
     LaunchedEffect(model.goalId, read.today.rebuild == Today.Rebuild.PREPARING) {

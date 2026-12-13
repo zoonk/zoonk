@@ -63,6 +63,7 @@ import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
+import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
@@ -247,6 +248,10 @@ private fun TodayRead(
                             )
                         },
                         snackbars = app.snackbars,
+                        loadLesson = { id ->
+                            val lesson = app.lessonPlayer.lesson(id)
+                            if (lesson.state.value.value is LessonLoad.NotGenerated) lesson.refresh() else lesson.load()
+                        },
                         refreshIfChanged = app.today::refreshIfChanged,
                         refreshIfLessonsMoved = app.today::refreshIfLessonsMoved,
                         examOver = examOver(app.plans, read),

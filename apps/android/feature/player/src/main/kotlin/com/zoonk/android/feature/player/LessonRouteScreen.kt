@@ -74,6 +74,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.LocalChallengeTeam
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
+import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
@@ -82,6 +83,7 @@ import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.tutorIdentity
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -105,7 +107,7 @@ fun LessonRouteScreen(
     val cachedOnEntry = remember(resource) { resource.state.value.value is LessonLoad.Ready }
     val load by resource.collectShown()
     LaunchedEffect(resource) {
-        if (cachedOnEntry) resource.refresh()
+        if (cachedOnEntry && route.stop == null) resource.refresh()
     }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = session is SessionState.SignedIn
@@ -196,6 +198,11 @@ internal fun PlayingLesson(
                 studySessionId = route.sessionId,
                 firstAnswer = route.firstAnswer,
                 tapped = navigator.takeLessonTap(route),
+                openStop =
+                    route.stop?.let {
+                        val ref = StopRef(UUID.fromString(it.goalId), UUID.fromString(it.setId), it.key)
+                        suspend { app.goalStops.start(ref) }
+                    },
                 store = app.lessonPlayer,
                 cache = app.cache,
                 sessions = app.sessions,
@@ -221,6 +228,7 @@ internal fun PlayingLesson(
             )
         }
     VisitOf(viewModel.visit)
+    ActOn(viewModel.openElsewhere) { if (navigator.currentRoute == route) exits.replace(it) }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = (session as? SessionState.SignedIn)?.session
     val played by viewModel.state.collectAsStateWithLifecycle()

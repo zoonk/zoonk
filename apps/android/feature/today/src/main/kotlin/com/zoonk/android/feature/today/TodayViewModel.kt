@@ -80,16 +80,27 @@ class TodayViewModel(
         tap: TodayTap,
     ) {
         val next = model.set ?: return
-        if (model.isLocked(stop) || stop.writing) {
-            if (pending != null) return
-            tapFailure.clear()
-            route.send(
-                visit,
-                TodayRoute(AppRoute.Session(goalId = model.goalId.toString(), stopKey = stop.key), model.goalId, model.read.week.today),
-            )
-        } else {
-            open(model.read, tap, next.ref(model.goalId, stop))
-        }
+        if (pending != null) return
+        val lesson = model.writtenLesson(stop)
+        val destination =
+            when {
+                model.isLocked(stop) || stop.writing -> {
+                    AppRoute.Session(goalId = model.goalId.toString(), stopKey = stop.key)
+                }
+
+                lesson != null -> {
+                    AppRoute.Lesson(
+                        lesson,
+                        stop = AppRoute.Lesson.Stop(model.goalId.toString(), next.set.id.toString(), stop.key),
+                    )
+                }
+
+                else -> {
+                    return open(model.read, tap, next.ref(model.goalId, stop))
+                }
+            }
+        tapFailure.clear()
+        route.send(visit, TodayRoute(destination, model.goalId, model.read.week.today))
     }
 
     fun openMission(
