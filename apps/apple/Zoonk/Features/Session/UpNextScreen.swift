@@ -41,8 +41,7 @@ struct UpNextScreen: View {
       if let stop {
         content(stop)
       } else {
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
           .onAppear { router.openStudy(.today) }
       }
     }

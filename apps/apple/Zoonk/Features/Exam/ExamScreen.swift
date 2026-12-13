@@ -28,8 +28,7 @@ private struct ExamContent: View {
   private var content: some View {
     switch exam.state {
     case .idle, .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
         .barTitleAfterHero(
           String(localized: "Your exam", table: "Exam", comment: "Exam page title"))
     case .empty, .failed(.notFound):

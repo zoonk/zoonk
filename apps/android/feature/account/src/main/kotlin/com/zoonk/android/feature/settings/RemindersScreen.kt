@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +36,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
@@ -51,13 +49,13 @@ import com.zoonk.android.feature.reminders.reminderTime
 import com.zoonk.android.feature.reminders.reminderZone
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
@@ -65,6 +63,7 @@ import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.TimeOfDayDialog
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.api.models.StudyReminder
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -155,38 +154,30 @@ fun RemindersScreen(
     ActOn(viewModel.saveFailed) { app.snackbars.show(R.string.reminders_save_failed) }
     val scope = rememberCoroutineScope()
 
-    PageScaffold(onBack = {
-        navigator.back()
-    }, title = { Text(stringResource(R.string.reminders_title)) }, columnWidth = SETTINGS_COLUMN_WIDTH) { padding ->
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(
+    ResourceScaffold(
+        state = state,
+        onBack = { navigator.back() },
+        onRetry = { scope.launch { app.reminders.reminder.refresh() } },
+        onGoHome = { navigator.showRoot(AppTab.Today) },
+    ) { value ->
+        PageScaffold(onBack = {
+            navigator.back()
+        }, title = { Text(stringResource(R.string.reminders_title)) }, columnWidth = SETTINGS_COLUMN_WIDTH) { padding ->
+            Box(
                 modifier =
-                    Modifier.settingsColumn(),
-                verticalArrangement = Arrangement.spacedBy(28.dp),
+                    Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                PageTitleRow(stringResource(R.string.reminders_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
-
-                when (val shown = state) {
-                    is LoadState.Loaded -> {
-                        ReminderSettings(shown.value, app.reminders.isThisPhone(shown.value), viewModel, navigator)
-                    }
-
-                    is LoadState.Failed -> {
-                        LoadFailedMessage(onRetry = { scope.launch { app.reminders.reminder.refresh() } })
-                    }
-
-                    LoadState.Loading -> {
-                        CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-                    }
-
-                    LoadState.Idle, LoadState.Empty -> {}
+                Column(
+                    modifier =
+                        Modifier.settingsColumn(),
+                    verticalArrangement = Arrangement.spacedBy(28.dp),
+                ) {
+                    PageTitleRow(stringResource(R.string.reminders_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
+                    ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)
                 }
             }
         }

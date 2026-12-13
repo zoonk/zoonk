@@ -44,7 +44,7 @@ struct MistakePracticeScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let set) where set.entries.isEmpty && !set.unplayableMistakeIds.isEmpty:
@@ -120,7 +120,7 @@ struct MistakePracticeScreen: View {
         }
       }
     case .ending:
-      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     case .ended(let summary):
       PracticeDoneView(
         summary: summary, answered: state.countedAnswers, right: state.rightAnswers,

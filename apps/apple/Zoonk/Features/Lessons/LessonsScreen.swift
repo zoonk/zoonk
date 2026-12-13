@@ -40,8 +40,7 @@ struct LessonsScreen: View {
         .forgetsKeptRows($keptSaves)
         .id(goal.id)
       } else {
-        ProgressView()
-          .lonePage()
+        PageLoading()
       }
     }
     .barTitleAfterHero(String(localized: LessonsHeader.title))

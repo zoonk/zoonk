@@ -22,7 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -36,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
@@ -89,6 +87,7 @@ import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OnFirstLine
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
@@ -100,6 +99,7 @@ import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.AllowanceResponse
@@ -139,7 +139,7 @@ fun SubscriptionScreen(
             }
 
             SessionState.Restoring -> {
-                PageSpinner()
+                PageLoading()
             }
 
             SessionState.Unavailable -> {
@@ -164,9 +164,7 @@ internal fun SubscriptionPage(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .centeredColumn(TWO_PLANS_WIDTH)
-                .padding(pagePadding()),
+                .centeredColumn(TWO_PLANS_WIDTH),
         ) { content() }
     }
 }
@@ -200,7 +198,7 @@ private fun Account(
         }
 
         LoadState.Idle, LoadState.Loading, LoadState.Empty -> {
-            PageSpinner()
+            PageLoading()
         }
     }
 }
@@ -229,7 +227,7 @@ internal fun AccountPlans(
                 }
 
                 LoadState.Idle, LoadState.Loading -> {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.tertiary)
+                    PageLoading(color = MaterialTheme.colorScheme.tertiary)
                 }
 
                 LoadState.Empty -> {}
@@ -250,7 +248,7 @@ internal fun AccountPlans(
         }
 
         LoadState.Idle, LoadState.Loading -> {
-            PageSpinner(MaterialTheme.colorScheme.tertiary)
+            PageLoading(color = MaterialTheme.colorScheme.tertiary)
         }
 
         LoadState.Empty -> {
@@ -327,16 +325,18 @@ internal fun WebPlusPlan(
 }
 
 @Composable
-private fun PageSpinner(color: Color = ProgressIndicatorDefaults.circularColor) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { CircularProgressIndicator(color = color) }
-}
-
-@Composable
 private fun PageColumn(
     maxWidth: Dp = PAGE_WIDTH,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(Modifier.widthIn(max = maxWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    Column(
+        Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(pagePadding())
+            .widthIn(max = maxWidth)
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
         PageTitleRow(stringResource(R.string.account_menu_subscription))
         content()
     }
@@ -498,7 +498,8 @@ internal fun PlanOffer(
     val hasAccount = viewer == PlanViewer.Free
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val sideBySide = minOf(maxWidth, TWO_PLANS_WIDTH) >= PLAN_MIN_WIDTH * LocalDensity.current.fontScale * 2 + PLAN_GAP
+        val available = minOf(maxWidth, TWO_PLANS_WIDTH) - pageMargin() * 2
+        val sideBySide = available >= PLAN_MIN_WIDTH * LocalDensity.current.fontScale * 2 + PLAN_GAP
 
         PageColumn(maxWidth = if (sideBySide) TWO_PLANS_WIDTH else PAGE_WIDTH) {
             val plus = plusPlanRows(offers, purchase, hasAccount, navigator, onSubscribe, onRetryOffers)

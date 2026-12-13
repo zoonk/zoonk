@@ -10,8 +10,7 @@ struct CourseView: View {
     Group {
       switch catalog.course(id: course.id).state {
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
           .accessibilityLabel(
             Text(
               "Loading course", tableName: "Courses",

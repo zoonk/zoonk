@@ -68,8 +68,7 @@ private struct GoalPlanView: View {
         await plan.refresh()
       }
     case .idle, .loading:
-      ProgressView()
-        .lonePage()
+      PageLoading()
     }
   }
 }

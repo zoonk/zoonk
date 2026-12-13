@@ -29,6 +29,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -138,7 +139,10 @@ class SubscriptionScreenshots {
                 CompositionLocalProvider(LocalClock provides clock) {
                     SubscriptionPage(onBack = {}) {
                         key(shown) {
-                            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) { states[shown].second() }
+                            Column(
+                                Modifier.verticalScroll(rememberScrollState()).padding(pagePadding()),
+                                verticalArrangement = Arrangement.spacedBy(24.dp),
+                            ) { states[shown].second() }
                         }
                     }
                 }

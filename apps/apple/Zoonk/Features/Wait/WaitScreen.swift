@@ -447,8 +447,9 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
               bar
             }
           }
+          .listMarginsPadding()
+          .pageColumnFrame()
           .keepsOffFold()
-          .scenePadding(.horizontal)
           .padding(.top, band == nil ? 10 : 16)
           .padding(.bottom, 10)
           .barHalfWindowCap()

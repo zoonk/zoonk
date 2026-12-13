@@ -18,7 +18,7 @@ struct SubjectScreen: View {
         } else {
           switch syllabus.state {
           case .idle, .loading:
-            ProgressView()
+            PageLoading()
           case .failed(let error) where error != .notFound:
             PageLoadFailure {
               Label {
