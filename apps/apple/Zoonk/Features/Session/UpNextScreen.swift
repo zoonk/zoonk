@@ -32,7 +32,7 @@ struct UpNextScreen: View {
   }
 
   private var stop: GoalStop? {
-    let asked = next == read ? next.stops.first { $0.key == stopKey && $0.canStart } : nil
+    let asked = next == read ? next.startableStop(stopKey) : nil
     return asked ?? next.next
   }
 

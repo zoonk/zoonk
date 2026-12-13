@@ -55,12 +55,38 @@ final class TodayStoreTests: XCTestCase {
 
     let waiting = await store.start(request)
     XCTAssertEqual(waiting.destination, .upNext(request.place))
+    XCTAssertEqual(store.sessionState(for: request.place), .loaded(.goal(view)))
     XCTAssertEqual(store.writing(request.place), .writing(.lesson, run: "r1"))
 
     _ = await store.start(request, afterWriting: true)
     XCTAssertNil(store.writing(request.place), "Once it starts, nothing waits")
     let afterWriting = await api.startedAfterWriting
     XCTAssertEqual(afterWriting, [false, true])
+  }
+
+  func testSearchCanStartAStepMissingFromCachedTodayAndRetryOnlyTheRead() async throws {
+    let day = try SetFixtures.today("mid-set")
+    let (next, stop) = try nextStop(of: day)
+    let request = StopRequest(stop, in: next, goalID: day.goal.id)
+    let api = StudyAPIStub(
+      today: .goal(try SetFixtures.today("preparing")),
+      starts: [.success(.waiting(.writing(.lesson, run: "run")))])
+    let store = TodayStore(api: api, cache: signedInCache())
+    await store.today.load()
+
+    let started = await store.start(request)
+    XCTAssertEqual(started.destination, .upNext(request.place))
+    XCTAssertEqual(store.sessionState(for: request.place), .loading)
+
+    await api.failTodayReads()
+    await store.today.show()
+    XCTAssertEqual(store.sessionState(for: request.place), .failed(.network))
+
+    await api.serve(.goal(day))
+    await store.today.refresh()
+    XCTAssertEqual(store.sessionState(for: request.place), .loaded(.goal(day)))
+    let starts = await api.started
+    XCTAssertEqual(starts, [request])
   }
 
   func testAWrittenAnswersTapAlsoAdmitsItsGrading() async throws {

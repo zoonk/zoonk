@@ -67,6 +67,20 @@ final class TodayStore {
     return view
   }
 
+  /// Search can offer a step before Today's cached set includes it. Only a fresh read can
+  /// replace that step with another one or send the learner back to Today.
+  func sessionState(for place: StopPlace?) -> LoadState<TodayContent> {
+    guard let view, let next = view.next.open else { return today.freshState }
+
+    if let place,
+      place.goalID != view.goal.id || next.startableStop(place.stopKey) == nil
+    {
+      return today.freshState
+    }
+
+    return today.state
+  }
+
   func show(_ next: GoalNext, goalID: String) {
     today.update { content in
       guard case .goal(var view) = content, view.goal.id == goalID else {

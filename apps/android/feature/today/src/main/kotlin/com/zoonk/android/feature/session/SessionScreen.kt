@@ -187,8 +187,6 @@ private fun NextStop(
     val skips = viewModel(key = "session-up-next-skip:$goalId") { StopSkipViewModel(app) }
     val today by app.today.today.collectShown()
     val day = (today.value as? TodayRead.Day)?.takeIf { it.today.goal.id == goalId }
-    val todayFresh by app.today.today.freshState
-        .collectAsStateWithLifecycle()
     val read = goalNext(goalId, app)
 
     when {
@@ -196,15 +194,17 @@ private fun NextStop(
             val next = read.value as? GoalNextView.OnSet
             val named = next?.rows?.firstOrNull { it.key == route.stopKey && !it.isOver && it.status != StopStatus.Later }
             val stop = named ?: next?.next
-            if (next == null || stop == null) {
-                // A read a task's end just outdated can still lack what's next.
-                if (day == null || todayFresh is LoadState.Loaded || todayFresh is LoadState.Failed) {
-                    ToToday(navigator)
-                } else {
-                    SessionLoading(navigator)
+            // An older set can lack the step Search just started. Only a fresh read can replace it or send the learner back.
+            if (named == null && (route.stopKey != null || stop == null)) {
+                val source = if (day == null) app.goalStops.next[goalId] else app.today.today
+                val fresh by source.freshState.collectAsStateWithLifecycle()
+                when (fresh) {
+                    is LoadState.Loaded -> Unit
+                    is LoadState.Failed -> return SessionFailed(navigator, source::invalidate)
+                    else -> return SessionLoading(navigator)
                 }
-                return
             }
+            if (next == null || stop == null) return ToToday(navigator)
             val here = stop.key == route.stopKey
             UpNextScreen(
                 ShownStop(
