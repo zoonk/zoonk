@@ -1,5 +1,6 @@
 import "server-only";
 import { startOnce } from "@/workflows/_shared/run-token";
+import { getPreparationToken } from "@/workflows/courses/outline-tokens";
 import { sessionPreparationWorkflow } from "@/workflows/sessions/session-preparation-workflow";
 import { getRequestPlatform } from "@zoonk/core/analytics/request-platform";
 import { endLessonsAsk } from "@zoonk/core/lookahead/lessons-ask";
@@ -22,7 +23,7 @@ export async function startAskedPreparation({
     startOnce(
       sessionPreparationWorkflow,
       [{ goalId, lessonsAskedAt, platform, userId }],
-      `goal-preparation:${goalId}:${lessonsAskedAt}`,
+      getPreparationToken({ goalId, lessonsAskedAt }),
     ),
   );
 

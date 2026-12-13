@@ -665,6 +665,7 @@
     "./lookahead/item-set-targets": "./src/lookahead/item-set-targets.ts",
     "./lookahead/learner-lookahead": "./src/lookahead/learner-lookahead.ts",
     "./lookahead/lessons-ask": "./src/lookahead/lessons-ask.ts",
+    "./lookahead/outline-run": "./src/lookahead/outline-run.ts",
     "./lookahead/placement-item-skills": "./src/lookahead/placement-item-skills.ts",
     "./lookahead/plan-outline-needs": "./src/lookahead/plan-outline-needs.ts",
     "./lookahead/request-lesson-generation": "./src/lookahead/request-lesson-generation.ts",

@@ -1,10 +1,12 @@
 import { type GoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
 import { type PlanGenerationManifest } from "@zoonk/core/lookahead/speculative-lessons";
+import { createHook } from "workflow";
 import { getRun, start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { type PlanStepOutcome, retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { claimRunToken, startOnce, waitForRun } from "../_shared/run-token";
 import { type CourseOutlineResult } from "../courses/course-outline-workflow";
+import { getPreparationToken } from "../courses/outline-tokens";
 import { listPlanOutlines, startAll, startPlanOutline } from "../goals/goal-outlines";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -165,18 +167,30 @@ export async function outlineAndReselect({
   preparation: GoalPreparation;
   started: string[];
 }): Promise<GoalPreparation | null> {
+  const handoff =
+    input.lessonsAskedAt === null ? null : createHook({ token: getPreparationToken(input) });
+
   const skillIds = preparation.standInSkillIds;
 
   if (skillIds.length === 0) {
+    handoff?.dispose();
     return preparation;
   }
 
   const outlines = await listPlanOutlines({ goalId: input.goalId, skillIds });
   const needed = new Set(skillIds);
+  const waiting: string[] = [];
 
   await startAll(
     outlines.map(async (outline) => {
-      const runId = await startPlanOutline({ analytics, forGuest: input.guest, outline, started });
+      const runId = await startPlanOutline({
+        analytics,
+        forGuest: input.guest,
+        outline,
+        token: handoff ? getPreparationToken(input, outline.courseId) : undefined,
+      });
+
+      started.push(outline.courseId);
 
       if (
         outline.bands.some(
@@ -185,10 +199,14 @@ export async function outlineAndReselect({
             band.extend?.some(({ skill }) => needed.has(skill.id)),
         )
       ) {
-        await waitForOutline(runId);
+        waiting.push(runId);
       }
     }),
   );
+
+  // A later course or personalization can outlive the outline the learner is waiting for.
+  handoff?.dispose();
+  await startAll(waiting.map((runId) => waitForOutline(runId)));
 
   await ensureOpenSetStep({ goalId: input.goalId, userId: input.userId });
 

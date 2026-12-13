@@ -8,6 +8,7 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { callContentWorkflow } from "../calls/call-content-workflow";
+import { getPreparationToken } from "../courses/outline-tokens";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { placementItemsWorkflow } from "../goals/placement-items-workflow";
@@ -119,7 +120,14 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
     case "prepareGoalLessons":
       await retryPlanConflicts(refreshPathStep, { goalId: followUp.input.goalId });
-      return start(sessionPreparationWorkflow, [{ ...followUp.input, userId }]);
+
+      return followUp.input.lessonsAskedAt === null
+        ? start(sessionPreparationWorkflow, [{ ...followUp.input, userId }])
+        : startOnce(
+            sessionPreparationWorkflow,
+            [{ ...followUp.input, userId }],
+            getPreparationToken(followUp.input),
+          );
     case "prepareLevelTestBank":
       await startLevelTestBank({
         analytics: { distinctId: userId, goalId: followUp.input.goalId },

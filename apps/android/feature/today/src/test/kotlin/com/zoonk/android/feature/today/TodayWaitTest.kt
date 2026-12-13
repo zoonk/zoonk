@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.today
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -10,6 +11,8 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.EventTracker
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.StopSkipViewModel
@@ -54,8 +57,9 @@ class TodayWaitTest {
         val skips = StopSkipViewModel(GoalStopStore(FakeGoalStopApi(), cache, store) { "UTC" }, EventTracker {})
         rule.setContent {
             ZoonkTheme {
+                val shown by store.today.collectShown()
                 TodayGoalPage(
-                    today.toRead(),
+                    shown.value as? TodayRead.Day ?: return@ZoonkTheme,
                     store.today,
                     switching = false,
                     viewModel,
@@ -99,19 +103,21 @@ class TodayWaitTest {
     }
 
     @Test
-    fun aWaitForTheNextLessonsAsksUntilTheLearnersAskLapsesThenOffersToGetThem() {
+    fun aSlowOutlineKeepsPollingUntilTodayOffersToGetTheLessonsAgain() {
         show(todayResponse("preparing", "next" to goalNextJson("preparing-writing")))
-        rule.mainClock.advanceTimeBy(10.minutes.inWholeMilliseconds)
+        rule.mainClock.advanceTimeBy(16.minutes.inWholeMilliseconds)
         rule.onNodeWithText(appString(R.string.today_next_preparing)).assertExists()
         rule.onNodeWithText(appString(R.string.today_get_lessons)).assertDoesNotExist()
+        assertTrue(api.asked.size > 180)
 
-        rule.mainClock.advanceTimeBy(6.minutes.inWholeMilliseconds)
+        api.answers = listOf(todayResponse("preparing"))
+        api.changed = true
+        rule.mainClock.advanceTimeBy(6.seconds.inWholeMilliseconds)
         rule.onNodeWithText(appString(R.string.today_next_lessons)).assertExists()
         rule.onNodeWithText(appString(R.string.today_get_lessons)).assertExists()
         val asks = api.asked.size
-        assertTrue("asked $asks times", asks >= 180)
 
-        rule.mainClock.advanceTimeBy(5.minutes.inWholeMilliseconds)
+        rule.mainClock.advanceTimeBy(10.seconds.inWholeMilliseconds)
         assertEquals(asks, api.asked.size)
     }
 }

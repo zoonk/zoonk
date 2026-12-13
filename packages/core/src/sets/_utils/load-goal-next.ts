@@ -7,8 +7,10 @@ import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
+import { isNextOutlinePending } from "../../lookahead/_utils/next-outline";
+import { readSkillCourses } from "../../lookahead/plan-outline-needs";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../set-contract";
-import { cutSet, withoutCut } from "./cut-set";
+import { cutSet, isLearnItem, withoutCut } from "./cut-set";
 import { type loadMockPaper } from "./long-task-size";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { loadReviewStop, sizeReviewStop } from "./review-stop";
@@ -205,7 +207,17 @@ export async function completeGoalNext(
   const [agenda, exam] = await Promise.all([pendingAgenda, loadExamLine({ facts, goal })]);
 
   if (agenda.status === "preparing") {
-    return { exam, status: "preparing", writing: facts.lessonsAskedAt !== null };
+    const next = facts.items.find((item) => isLearnItem(item) && item.status === "todo");
+    const courses = readSkillCourses({ graph: facts.graph, primaryCourseId: goal.primaryCourseId });
+
+    const writing = await isNextOutlinePending({
+      courses,
+      goal,
+      lessonsAskedAt: facts.lessonsAskedAt,
+      skillId: next?.skillId ?? null,
+    });
+
+    return { exam, status: "preparing", writing };
   }
 
   if (agenda.status === "finished") {

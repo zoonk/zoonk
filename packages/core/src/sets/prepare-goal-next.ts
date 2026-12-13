@@ -31,7 +31,7 @@ export async function prepareGoalNext(input: PrepareGoalNextInput): Promise<Prep
     return { status: "planNotReady" };
   }
 
-  if (next.status !== "preparing") {
+  if (next.status !== "preparing" || next.writing) {
     return { next, status: "ready" };
   }
 

@@ -245,9 +245,11 @@ describe("session preparation records admission for its children", () => {
         return { bandsWritten: 1, chapterIds: [], status: "written" };
       }
 
+      const lessonsAskedAt = TODAY.getTime();
+
       const prepared = await sessionPreparationWorkflow({
         goalId: goal.id,
-        lessonsAskedAt: null,
+        lessonsAskedAt,
         userId: user.id,
       });
 
@@ -260,9 +262,13 @@ describe("session preparation records admission for its children", () => {
 
       expect(preparedIds).toStrictEqual(expect.arrayContaining(guest ? [] : landed));
 
-      expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
-        expect.objectContaining({ courseId: course.id, forGuest: guest }),
-      ]);
+      const token = `goal-preparation:${goal.id}:${lessonsAskedAt}`;
+
+      expect(start).toHaveBeenCalledWith(
+        courseOutlineWorkflow,
+        [expect.objectContaining({ courseId: course.id, forGuest: guest })],
+        { hook: { token: `${token}:${course.id}` } },
+      );
 
       await expect(
         prisma.goalSet.count({ where: { finishedAt: null, goalId: goal.id } }),

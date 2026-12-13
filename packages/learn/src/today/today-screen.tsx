@@ -33,11 +33,6 @@ export type { TodayHostNotices } from "./today-context";
 
 const WRITING_REFRESH_MS = 5000;
 
-/** An ask for lessons this long without a change has nobody writing it. */
-const WRITING_STALE_AFTER_MS = 900_000;
-
-/** Outlasts a learner's ask for lessons' outlines, so a screen left open reads Today again once it lapses. */
-const WRITING_WAIT_MS = WRITING_STALE_AFTER_MS + WRITING_REFRESH_MS;
 const NO_MISTAKES: MistakeAvailability = { ready: 0 };
 
 const NOTICE_CLASS = "max-[72rem]:-mt-4";
@@ -75,7 +70,6 @@ function useLessonsBeingWritten({ actions, next }: { actions: TodayActions; next
   });
 }
 
-/** Whether the next lessons are on their way: a wait that ran out asks for them again. */
 function useNextLessonsPreparing({
   actions,
   next,
@@ -93,10 +87,10 @@ function useNextLessonsPreparing({
     key: String(readAt),
     onPoll: actions.refresh,
     startNow: false,
-    timeoutMs: WRITING_WAIT_MS,
+    timeoutMs: Number.POSITIVE_INFINITY,
   });
 
-  return writing && poll.status !== "failed" && poll.status !== "timedOut";
+  return writing && poll.status !== "failed";
 }
 
 function TodayMain() {
@@ -176,7 +170,6 @@ export function TodayScreen({
   mistakes?: MistakeAvailability;
   mockEntry?: React.ReactNode;
   notices?: TodayHostNotices;
-  /** Each new read waits a full window again, for whatever it shows waiting. */
   readAt: number;
   speakingEntry?: React.ReactNode;
   today: GoalTodayView;

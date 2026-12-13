@@ -182,7 +182,7 @@ describe(getPlanChangedSince, () => {
     ).resolves.toStrictEqual({ changed: true, status: "ready" });
   });
 
-  it("sees the learner's ask go stale after the read, so Today stops saying their lessons are coming", async () => {
+  it("doesn't refresh a written topic just because an old preparation request ages", async () => {
     const { goal, plan, readAt } = await setup();
     const askedAt = new Date(readAt - 60_000);
 
@@ -192,22 +192,11 @@ describe(getPlanChangedSince, () => {
     });
 
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(readAt + 10 * 60_000);
-
-    const whileFresh = await getPlanChangedSince({
-      goalId: goal.id,
-      since: readAt,
-      watch: "today",
-    });
-
     vi.setSystemTime(readAt + 15 * 60_000);
-
-    const onceStale = await getPlanChangedSince({ goalId: goal.id, since: readAt, watch: "today" });
-
+    const result = await getPlanChangedSince({ goalId: goal.id, since: readAt, watch: "today" });
     vi.useRealTimers();
 
-    expect(whileFresh).toStrictEqual({ changed: false, status: "ready" });
-    expect(onceStale).toStrictEqual({ changed: true, status: "ready" });
+    expect(result).toStrictEqual({ changed: false, status: "ready" });
   });
 
   it("never answers about another learner's goal", async () => {

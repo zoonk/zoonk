@@ -2,8 +2,9 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
-import { getOutlineStaleBefore } from "../lookahead/_utils/lessons-asked";
+import { isNextOutlinePending } from "../lookahead/_utils/next-outline";
 import { readSkillCourses } from "../lookahead/plan-outline-needs";
+import { LEARN_KINDS } from "./path/plan-item-rules";
 import { type PlanWatch } from "./plan-changed-since-contract";
 
 /** Lessons are written on another server, whose clock can run a little behind this one. */
@@ -15,40 +16,62 @@ export type PlanChangedSinceResult =
   | { changed: boolean; status: "ready" }
   | { status: "notFound" | "unauthorized" };
 
-/** An outline that ends without lessons for this plan ends the wait on them without writing the plan. */
-async function countCourseWrites({
+async function hasOutlineChanged({
   after,
   goal,
+  watch,
 }: {
   after: { gt: Date };
-  goal: Pick<Goal, "id" | "primaryCourseId">;
-}): Promise<number> {
+  goal: Pick<Goal, "id" | "primaryCourseId" | "userId">;
+  watch: PlanWatch;
+}): Promise<boolean> {
   const plan = await prisma.plan.findUnique({
-    select: { graph: true },
+    select: {
+      graph: true,
+      items: watch === "today" && {
+        orderBy: { position: "asc" },
+        select: { lessonId: true, skillId: true },
+        take: 1,
+        where: { kind: { in: [...LEARN_KINDS] }, status: "todo" },
+      },
+      lessonsAskedAt: true,
+    },
     where: { goalId: goal.id },
   });
 
-  const courseIds = new Set(
-    readSkillCourses({
-      graph: plan?.graph ?? null,
-      primaryCourseId: goal.primaryCourseId,
-    }).values(),
-  );
+  if (!plan) {
+    return false;
+  }
+
+  const courses = readSkillCourses({ graph: plan.graph, primaryCourseId: goal.primaryCourseId });
+  const courseIds = new Set(courses.values());
 
   if (goal.primaryCourseId) {
     courseIds.add(goal.primaryCourseId);
   }
 
-  return courseIds.size === 0
-    ? 0
-    : prisma.course.count({ where: { id: { in: [...courseIds] }, updatedAt: after } });
+  if (
+    courseIds.size > 0 &&
+    (await prisma.course.count({ where: { id: { in: [...courseIds] }, updatedAt: after } }))
+  ) {
+    return true;
+  }
+
+  // Today polls while the next topic is being outlined. A cancelled run may leave every row untouched.
+  const next = plan.items?.[0];
+
+  if (next?.lessonId !== null) {
+    return false;
+  }
+
+  return !(await isNextOutlinePending({
+    courses,
+    goal,
+    lessonsAskedAt: plan.lessonsAskedAt,
+    skillId: next.skillId,
+  }));
 }
 
-/**
- * `since` is the screen's read time in epoch milliseconds. Uncached: screens poll it. A learner's
- * ask for lessons that was fresh at the read and has gone stale since counts as a change, since the
- * day stops waiting on it without anything being written.
- */
 export async function getPlanChangedSince({
   goalId,
   since,
@@ -72,23 +95,17 @@ export async function getPlanChangedSince({
 
   const changedLesson = { lesson: { updatedAt: after } };
 
-  const [plans, courses, sessions] = await Promise.all([
+  const [plans, outlineChanged, sessions] = await Promise.all([
     prisma.plan.count({
       where: {
         OR: [
           { updatedAt: after },
           { items: { some: { OR: [{ updatedAt: after }, changedLesson] } } },
-          {
-            lessonsAskedAt: {
-              gt: getOutlineStaleBefore(after.gt),
-              lte: getOutlineStaleBefore(new Date()),
-            },
-          },
         ],
         goalId,
       },
     }),
-    countCourseWrites({ after, goal: owned.goal }),
+    hasOutlineChanged({ after, goal: owned.goal, watch }),
     watch === "today"
       ? prisma.studySession.count({
           where: {
@@ -104,5 +121,5 @@ export async function getPlanChangedSince({
       : 0,
   ]);
 
-  return { changed: plans + courses + sessions > 0, status: "ready" };
+  return { changed: outlineChanged || plans + sessions > 0, status: "ready" };
 }

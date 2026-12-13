@@ -23,7 +23,6 @@ struct TodayGoalView: View {
   @State private var tapTask = VisitRequest<Tap>()
   @State private var examOver = ExamOverSave()
   @State private var disclosures = TodayDisclosures()
-  @State private var writingStalled = false
   /// The notice Today opened with stays while the learner is here, so answering it shows what the
   /// answer did; the next waits for the next visit. Today opens on its first settled read, not on
   /// the stored one shown while a newer read loads.
@@ -142,7 +141,7 @@ struct TodayGoalView: View {
         start(stop, as: .stop(stop.key))
       }
     case .preparing:
-      TodayNextWait(isWriting: isPreparing)
+      TodayNextWait(isWriting: view.next.isWriting)
     case .finished(let offer, _):
       TodayFinished(offer: offer)
     }
@@ -174,7 +173,7 @@ struct TodayGoalView: View {
         pressed: examOver.pressed, archive: { answerAfterExam(.archive) },
         keepStudying: { answerAfterExam(.keepStudying) })
     } else {
-      TodayActions(next: view.next, isWriting: isPreparing, busy: busy, tap: act)
+      TodayActions(next: view.next, isWriting: view.next.isWriting, busy: busy, tap: act)
     }
   }
 
@@ -223,10 +222,6 @@ struct TodayGoalView: View {
 
   private var isFinished: Bool {
     if case .finished = view.next { true } else { false }
-  }
-
-  private var isPreparing: Bool {
-    view.next.isWriting && !writingStalled
   }
 
   private var isAfterExam: Bool { view.exam?.stage == .afterExam }
@@ -292,7 +287,7 @@ struct TodayGoalView: View {
         TodayUploadRequestSection(
           request: request, answer: answeredUpload, composer: uploadComposer,
           besideMainAction: asksAfterExam
-            || TodayActions.hasMainAction(next: view.next, isWriting: isPreparing),
+            || TodayActions.hasMainAction(next: view.next, isWriting: view.next.isWriting),
           dismissal: uploadDismissal
         ) { source in
           holdShownNotice()
@@ -424,19 +419,10 @@ struct TodayGoalView: View {
     }
   }
 
-  /// The API names no run for the next lessons' outlines (one can wait for its course before any run
-  /// starts), so Today is read again as main's `usePoll` does: through the learner's 15-minute ask
-  /// plus one read, then it offers to get them. Not while a task covers Today.
   private func rereadWhilePreparing() async {
-    writingStalled = false
+    guard view.next.isWriting, !isCovered else { return }
 
-    guard view.next.isWriting, !isCovered else {
-      return
-    }
-
-    let deadline = ContinuousClock.now + .seconds(905)
-
-    while ContinuousClock.now < deadline {
+    while !Task.isCancelled {
       do {
         try await Task.sleep(for: .seconds(5))
       } catch {
@@ -445,8 +431,6 @@ struct TodayGoalView: View {
 
       await store.today.refresh()
     }
-
-    writingStalled = true
   }
 
   /// The review, the missions and the week belong to the learner's day, so Today is read again as

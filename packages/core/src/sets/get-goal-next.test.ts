@@ -1,10 +1,13 @@
 import { prisma } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
+import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
+import { getPlanChangedSince } from "../plans/get-plan-changed-since";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { startedStop } from "./_test-utils/play-stop";
@@ -233,6 +236,62 @@ describe(getGoalNext, () => {
     expect(studied.following).toStrictEqual(opened.following);
   });
 
+  it("follows only the next topic’s writer and notices it ending without a plan write", async () => {
+    setClock();
+
+    const [first, later] = await Promise.all([
+      courseFixture({ outlineRunId: "slow", outlineStatus: "running" }),
+      courseFixture({ outlineRunId: "later", outlineStatus: "running" }),
+    ]);
+
+    const { goal, items, plan } = await setGoalFixture({
+      chapters: [{ lessons: 2, title: "One" }],
+      goal: { primaryCourseId: later.id },
+    });
+
+    const graph = parsePlanGraph(plan.graph);
+
+    const skills = graph.skills.map((skill, index) =>
+      index === 0 ? { ...skill, courseIds: [first.id] } : skill,
+    );
+
+    await Promise.all([
+      prisma.plan.update({ data: { graph: { ...graph, skills } }, where: { id: plan.id } }),
+      prisma.planItem.updateMany({
+        data: { lessonId: null },
+        where: { kind: "lesson", planId: plan.id },
+      }),
+    ]);
+
+    const live = new Set(["slow", "later"]);
+    vi.stubGlobal("zoonkOutlineRunReader", async ({ runId }: { runId: string }) => live.has(runId));
+    vi.setSystemTime(SET_NOW.getTime() + 16 * 60_000);
+    const goalId = goal.id;
+
+    await expect(getGoalNext({ goalId })).resolves.toMatchObject({
+      next: { status: "preparing", writing: true },
+    });
+
+    await prisma.plan.update({ data: { lessonsAskedAt: new Date() }, where: { id: plan.id } });
+    const poll = { goalId, since: Date.now() + 5000, watch: "today" as const };
+
+    await expect(getPlanChangedSince(poll)).resolves.toMatchObject({ changed: false });
+
+    live.delete("slow");
+
+    await expect(getPlanChangedSince(poll)).resolves.toMatchObject({ changed: true });
+
+    await expect(getGoalNext({ goalId })).resolves.toMatchObject({
+      next: { status: "preparing", writing: false },
+    });
+
+    await prisma.planItem.update({ data: { status: "done" }, where: { id: pick(items, 0).id } });
+
+    await expect(getGoalNext({ goalId })).resolves.toMatchObject({
+      next: { status: "preparing", writing: true },
+    });
+  });
+
   it("reads preparing while the next lesson isn't outlined, and finished with its offer", async () => {
     setClock();
 
@@ -247,7 +306,8 @@ describe(getGoalNext, () => {
       status: "ready",
     });
 
-    await prisma.plan.update({ data: { lessonsAskedAt: SET_NOW }, where: { id: plan.id } });
+    vi.stubGlobal("zoonkOutlineRunReader", async () => false);
+    await oweGoalLessons({ goalId: goal.id, userId: goal.userId });
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
       next: { status: "preparing", writing: true },
