@@ -18,11 +18,14 @@ import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
 import { voicedClip } from "../../audio/_test-utils/clip-voice";
+import { findPronunciationReviewWords } from "../../language/pronunciation/schedule-pronunciation-reviews";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { STEP_CONTRACT_VERSION, parseStepContent } from "../steps/contract/step-contract";
 import { languageLessonDraft } from "./_test-utils/language-lesson-draft";
 import { publishLanguageDraft } from "./_test-utils/publish-language-draft";
+import { loadPracticeWords } from "./_utils/practice-words";
+import { findSilentAudio, recordUnvoiceableAudio } from "./silent-audio";
 import { writeLanguageLessonDraft } from "./write-language-lesson-content";
 
 type Draft = ReturnType<typeof languageLessonDraft>;
@@ -346,6 +349,203 @@ describe(writeLanguageLessonDraft, () => {
     expect(vi.mocked(generateLanguageLesson).mock.calls[0]?.[0]).toMatchObject({ level: "A2–B1" });
   });
 
+  it("keeps a lesson's guide, romanization and recording when another lesson teaches another reading", async () => {
+    await aiOrganizationFixture();
+    mockSession(crypto.randomUUID());
+    mockAudio();
+
+    const suffix = crypto.randomUUID().replaceAll(/[^a-z]/gu, "");
+
+    async function pair(
+      targetLanguage: string,
+      text: string,
+      first: string,
+      second: string,
+      ipa: string[],
+      meanings: [string, string],
+    ) {
+      const word = text + suffix;
+
+      async function publish(guide: string) {
+        const { lesson, workflowRunId } = await claimLanguageLesson({
+          language: "pt",
+          targetLanguage,
+        });
+
+        const draft = uniqueDraft(crypto.randomUUID());
+        const [entry, ...rest] = draft.words;
+
+        mockDraft({
+          ...draft,
+          words: [
+            {
+              ...entry!,
+              pronunciation: guide,
+              readingIpa: ipa[guide === first ? 0 : 1] ?? null,
+              romanization: targetLanguage === "zh" ? guide : null,
+              tip: guide,
+              translation: meanings[guide === first ? 0 : 1],
+              word,
+            },
+            ...rest,
+          ],
+        });
+
+        await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
+
+        return async () => {
+          const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
+          const steps = played?.status === "ready" ? played.lesson.steps : [];
+
+          const card = steps.find(
+            (step) => "exercise" in step && step.exercise.word?.word === word,
+          );
+
+          if (!card || !("exercise" in card)) {
+            throw new Error("Missing vocabulary card");
+          }
+
+          return {
+            lessonId: lesson.id,
+            ...card.exercise.word,
+            tip: card.wordHints?.pronunciationTip,
+          };
+        };
+      }
+
+      const earlier = await publish(first);
+      const before = await earlier();
+      const later = await publish(second);
+      const after = await later();
+
+      expect.soft(await earlier()).toEqual(before);
+
+      expect
+        .soft(before)
+        .toMatchObject({ audioUrl: expect.any(String), pronunciation: first, tip: first });
+
+      expect
+        .soft(after)
+        .toMatchObject({ audioUrl: expect.any(String), pronunciation: second, tip: second });
+
+      expect.soft(after.audioUrl).not.toBe(before.audioUrl);
+
+      const practiced = await loadPracticeWords({
+        learnerLanguage: "pt",
+        lessonId: after.lessonId,
+        targetLanguage,
+        words: [{ heard: null, status: "missed", text: word }],
+      });
+
+      expect
+        .soft(practiced)
+        .toMatchObject([{ audioUrl: after.audioUrl, respelling: second, tip: second }]);
+
+      const review = await findPronunciationReviewWords({
+        lessonId: after.lessonId,
+        missedIn: null,
+        targetLanguage,
+        words: [word],
+      });
+
+      expect.soft(review?.rows).toMatchObject([{ id: after.id }]);
+
+      expect
+        .soft([before.romanization, after.romanization])
+        .toStrictEqual(targetLanguage === "zh" ? [first, second] : [null, null]);
+    }
+
+    await pair(
+      "en",
+      "update",
+      "ap-DEIT",
+      "ÂP-deit",
+      ["ʌpˈdeɪt", "ˈʌpdeɪt"],
+      ["atualizar", "a atualização"],
+    );
+
+    await pair("en", "address", "Á-dres", "a-DRÉS", ["ˈædɹɛs", "əˈdɹɛs"], ["endereço", "abordar"]);
+    await pair("zh", "行", "xíng", "háng", [], ["funcionar", "ramo de negócios"]);
+    await pair("en", "lead", "liid", "léd", ["liːd", "lɛd"], ["guiar", "chumbo"]);
+  });
+
+  it("keeps a silent reading playable and out of a voiced sibling's practice and recording", async () => {
+    const organization = await aiOrganizationFixture();
+    mockSession(crypto.randomUUID());
+    mockAudio();
+    const draft = uniqueDraft(crypto.randomUUID());
+    const [card, ...rest] = draft.words;
+    const word = `update${crypto.randomUUID().replaceAll(/[^a-z]/gu, "")}`;
+
+    const original = await wordFixture({
+      audioUrl: "https://blob.test/verb.mp3",
+      organizationId: organization.id,
+      targetLanguage: "en",
+      word,
+    });
+
+    const { lesson, workflowRunId } = await claimLanguageLesson({ language: "pt" });
+
+    mockDraft({
+      ...draft,
+      words: [
+        {
+          ...card!,
+          pronunciation: "ÂP-deit",
+          readingIpa: "ˈʌp.deɪt",
+          tip: "ÂP",
+          translation: "a atualização",
+          word,
+        },
+        ...rest,
+      ],
+    });
+
+    vi.mocked(voiceClipWithModel).mockImplementation(async (request) =>
+      request.text === word ? { reason: "wrong stress", status: "rejected" } : voicedClip(),
+    );
+
+    await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
+    const [link] = await linksOf(lesson.id);
+    const row = await findSilentAudio({ id: link!.wordId, kind: "word" });
+
+    if (!row) {
+      throw new Error("Missing silent reading");
+    }
+
+    expect(row.reading).toMatchObject({ ipa: "ˈʌpdeɪt", translation: "a atualização" });
+
+    await recordUnvoiceableAudio(row);
+    const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
+    const steps = played?.status === "ready" ? played.lesson.steps : [];
+
+    expect(steps).toContainEqual(
+      expect.objectContaining({
+        exercise: expect.objectContaining({
+          word: expect.objectContaining({ audioUrl: null, pronunciation: "ÂP-deit", word }),
+        }),
+      }),
+    );
+
+    await expect(
+      loadPracticeWords({
+        learnerLanguage: "pt",
+        lessonId: lesson.id,
+        targetLanguage: "en",
+        words: [{ heard: null, status: "missed", text: word }],
+      }),
+    ).resolves.toMatchObject([{ audioUrl: null, respelling: "ÂP-deit", tip: "ÂP" }]);
+
+    await expect(
+      prisma.word.findUniqueOrThrow({ where: { id: original.id } }),
+    ).resolves.toStrictEqual(original);
+
+    await expect(prisma.word.findUniqueOrThrow({ where: { id: row.id } })).resolves.toMatchObject({
+      audioFailures: 1,
+      audioUrl: null,
+    });
+  });
+
   it("reuses the target language's words, sentences and audio for another language pair", async () => {
     const organization = await aiOrganizationFixture();
     const key = crypto.randomUUID();
@@ -413,11 +613,11 @@ describe(writeLanguageLessonDraft, () => {
       pronunciations.map((row) => [row.userLanguage, row.pronunciation, Boolean(row.tip)]),
     ).toStrictEqual([
       ["es", "es RÉNT", true],
-      ["pt", "RÉNT", true],
+      ["pt", "REHNT", false],
     ]);
   });
 
-  it("replaces a saved romanization with the new lesson's and keeps it when the lesson has none", async () => {
+  it("preserves existing word readings while correcting the shared sentence", async () => {
     const organization = await aiOrganizationFixture();
     const key = crypto.randomUUID();
     const base = uniqueDraft(key);
@@ -480,7 +680,7 @@ describe(writeLanguageLessonDraft, () => {
 
     expect(Object.fromEntries(words.map((row) => [row.id, row.romanization]))).toStrictEqual({
       [savedDeposit.id]: `shikikin ${key}`,
-      [savedRent.id]: `yachin ${key}`,
+      [savedRent.id]: "yatin",
     });
 
     expect(sentence.romanization).toBe(`Yachin wa ikura desu ka ${key}`);

@@ -44,7 +44,7 @@ Each screen has a `kind` and the `content` the learner sees:
 
 First fill `respellings`, one for every `vocabulary` screen that has a `pronunciation`, as a phonetician who knows both languages:
 
-- `wordIpa`: the word's dictionary sound in {{TARGET_LANGUAGE}}, worked out before you look at the respelling.
+- `wordIpa`: the dictionary sound in {{TARGET_LANGUAGE}} for this meaning, worked out before you look at the respelling. If the card includes a `readingIpa` field, report an issue when its IPA, stress or tone contradicts that sound, or when it is null for a spelling with different readings by meaning (including noun and verb stress pairs).
 - `respelling`: the card's `pronunciation`.
 - `readAloudIpa`: what a {{LEARNER_LANGUAGE}} reader who doesn't know the word says from it, letter by letter, in the sounds those letters have in {{LEARNER_LANGUAGE}}. It's never copied from `wordIpa`.
 - `closerRespelling`: compare the two sound by sound: each vowel, each consonant, the syllables and the stress. Where one differs (a "v" for a "w", an open vowel for a closed one) and another spelling makes this reader say it clearly closer, write that respelling, whatever the `tip` explains. `null` when nothing this reader can spell comes out clearly closer, when the only difference is in letters that the rules under Respellings keep (the rest of the word still has to be right), and when another would only trade one near miss for another or change which one-syllable words are in capitals.

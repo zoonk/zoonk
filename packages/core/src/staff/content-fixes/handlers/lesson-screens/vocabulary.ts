@@ -1,16 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
-import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { type ContentFixMediaNeed, clipMediaKey } from "../../media-schema";
+import { readingKey } from "../../../../library/language/_utils/word-reading";
 import { translationDistractorEffects } from "../word-distractors";
-import {
-  type ScreenList,
-  type ScreenMediaLink,
-  type ScreenSnapshot,
-  type StoredScreens,
-} from "./schema";
+import { type ScreenList, type ScreenSnapshot, type StoredScreens } from "./schema";
 import { type ScreenLesson } from "./snapshot";
+import { clipRequests } from "./vocabulary-clips";
 import { type Declaration, declarationRomanization, pushScriptProblems } from "./vocabulary-rules";
 
 async function readVocabularyBank(
@@ -92,6 +87,83 @@ export function distractorEffects({
   });
 }
 
+function declaredWord({
+  bankWords,
+  entry,
+  learnerLanguage,
+  path,
+  problems,
+  targetLanguage,
+}: {
+  bankWords: Awaited<ReturnType<typeof readVocabularyBank>>["bankWords"];
+  entry: Extract<NonNullable<ScreenList["words"]>[number], { key: string }>;
+  learnerLanguage: string;
+  path: string;
+  problems: string[];
+  targetLanguage: string;
+}) {
+  const key = readingKey({
+    language: targetLanguage,
+    readingIpa: entry.readingIpa,
+    romanization: entry.romanization ?? null,
+  });
+
+  const row = bankWords.find(
+    (candidate) => candidate.word === entry.word && candidate.readingKey === key,
+  );
+
+  if ((key || entry.pronunciationTip) && !entry.pronunciation) {
+    problems.push(`${path}.pronunciation: give the guide for this reading.`);
+  }
+
+  if (
+    !key &&
+    bankWords.some((candidate) => candidate.word === entry.word && candidate.readingKey)
+  ) {
+    problems.push(`${path}: specify readingIpa or romanization for this spelling.`);
+  }
+
+  const romanization = declarationRomanization({
+    entry,
+    language: targetLanguage,
+    model: "Word",
+    path,
+    problems,
+    row,
+  });
+
+  const reading = key
+    ? {
+        ...(key.startsWith("ipa:") ? { ipa: key.slice("ipa:".length) } : {}),
+        learnerLanguage,
+        pronunciation: entry.pronunciation ?? null,
+        romanization,
+        translation: entry.translation,
+      }
+    : undefined;
+
+  return { reading, romanization, row };
+}
+
+function link(
+  problems: string[],
+  refs: Map<string, string>,
+  key: string,
+  id: string,
+  path: string,
+) {
+  if (refs.has(key) || [...refs.values()].includes(id)) {
+    problems.push(`${path}: duplicate key or row. Keep one entry per shared row.`);
+  }
+
+  if (refs.has(id) && refs.get(id) !== id) {
+    problems.push(`${path}.key: use a key distinct from another row ID.`);
+  }
+
+  refs.set(key, id);
+  refs.set(id, id);
+}
+
 export async function resolveVocabulary(
   db: TransactionClient,
   {
@@ -113,58 +185,14 @@ export async function resolveVocabulary(
     problems,
   });
 
-  const media: ContentFixMediaNeed[] = [];
-  const mediaLinks: ScreenMediaLink[] = [];
-
-  function declareClip({
-    model,
-    text,
-    id,
-    create,
-    path,
-  }: {
-    model: "Word" | "Sentence";
-    text: string;
-    id: string;
-    create: boolean;
-    path: string;
-  }) {
-    if (!targetLanguage || !isTTSSupportedLanguage(targetLanguage) || !organization) {
-      problems.push(
-        `${path}: no recording can be generated for this lesson. Use a shared row with audio.`,
-      );
-
-      return;
-    }
-
-    const identity = { language: targetLanguage, model, text };
-    const key = clipMediaKey(identity);
-    media.push({ ...identity, key, kind: "clip", orgSlug: organization.slug });
-
-    mediaLinks.push({
-      create,
-      id,
-      key,
-      language: targetLanguage,
-      target: model === "Word" ? "word" : "sentence",
-    });
-  }
+  const { declareClip, media, mediaLinks } = clipRequests({
+    organization,
+    problems,
+    targetLanguage,
+  });
 
   const wordRefs = new Map<string, string>();
   const sentenceRefs = new Map<string, string>();
-
-  function link(refs: Map<string, string>, key: string, id: string, path: string) {
-    if (refs.has(key) || [...refs.values()].includes(id)) {
-      problems.push(`${path}: duplicate key or row. Keep one entry per shared row.`);
-    }
-
-    if (refs.has(id) && refs.get(id) !== id) {
-      problems.push(`${path}.key: use a key distinct from another row ID.`);
-    }
-
-    refs.set(key, id);
-    refs.set(id, id);
-  }
 
   const words =
     list.words?.flatMap((entry, index): ScreenSnapshot["words"] => {
@@ -174,7 +202,7 @@ export async function resolveVocabulary(
         const row = before.words.find(({ id }) => id === entry.id);
 
         if (row) {
-          link(wordRefs, row.id, row.id, path);
+          link(problems, wordRefs, row.id, row.id, path);
           return [{ ...row, ...entry, note: entry.note === undefined ? row.note : entry.note }];
         }
 
@@ -182,20 +210,34 @@ export async function resolveVocabulary(
         return [];
       }
 
-      const row = bankWords.find((candidate) => candidate.word === entry.word);
-
       if (!organization || !targetLanguage) {
         problems.push(`${path}.word: choose a lesson with a shared vocabulary language.`);
         return [];
       }
 
+      const { reading, romanization, row } = declaredWord({
+        bankWords,
+        entry,
+        learnerLanguage: lesson.language,
+        path,
+        problems,
+        targetLanguage,
+      });
+
       const id = row?.id ?? allocated?.after.words[index]?.id ?? randomUUID();
 
       if (!row?.audioUrl) {
-        declareClip({ create: !row, id, model: "Word", path: `${path}.word`, text: entry.word });
+        declareClip({
+          create: !row,
+          id,
+          model: "Word",
+          path: `${path}.word`,
+          reading,
+          text: entry.word,
+        });
       }
 
-      link(wordRefs, entry.key, id, path);
+      link(problems, wordRefs, entry.key, id, path);
 
       return [
         {
@@ -204,7 +246,9 @@ export async function resolveVocabulary(
           id,
           note: entry.note ?? null,
           organizationId: organization.id,
-          romanization: romanize({ entry, model: "Word", path, row }),
+          pronunciation: entry.pronunciation ?? null,
+          pronunciationTip: entry.pronunciationTip ?? null,
+          romanization,
           translation: entry.translation,
           word: entry.word,
         },
@@ -219,7 +263,7 @@ export async function resolveVocabulary(
         const row = before.sentences.find(({ id }) => id === entry.id);
 
         if (row) {
-          link(sentenceRefs, row.id, row.id, path);
+          link(problems, sentenceRefs, row.id, row.id, path);
 
           return [editSentence(row, entry, { path, problems })];
         }
@@ -250,7 +294,7 @@ export async function resolveVocabulary(
         });
       }
 
-      link(sentenceRefs, entry.key, id, path);
+      link(problems, sentenceRefs, entry.key, id, path);
       const { key: _key, ...fields } = entry;
 
       return [

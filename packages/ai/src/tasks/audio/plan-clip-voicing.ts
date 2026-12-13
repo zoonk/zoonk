@@ -7,6 +7,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { getIpaSimilarity } from "../language/_utils/ipa-similarity";
 import { type WordIpa, writeWordIpa } from "../language/word-ipa";
 import { isOpenPhrase } from "./hear-clip-ending";
+import { type WordReading } from "./language-audio-prompt";
 import { type SpeechModelName, getSpeakingModels, speechModels } from "./speech-models";
 import { type LanguageAudioUsage } from "./voice-clip-with-model";
 
@@ -119,6 +120,7 @@ export async function planClipVoicing({
   checkEnding = true,
   language,
   model,
+  reading,
   skipModels,
   text,
   usage,
@@ -127,10 +129,19 @@ export async function planClipVoicing({
   checkEnding?: boolean;
   language: string;
   model?: SpeechModelName;
+  reading?: WordReading;
   skipModels?: readonly string[];
   text: string;
   usage?: LanguageAudioUsage;
 }): Promise<ClipVoicingPlan> {
+  if (reading) {
+    return {
+      lookAlike: null,
+      models: [speechModels.geminiFlash, speechModels.geminiFlash],
+      owesEndingCheck: checkEnding && isOpenPhrase(text),
+    };
+  }
+
   const lookAlike = await findLookAlike({ analytics, language, text, usage });
 
   return {

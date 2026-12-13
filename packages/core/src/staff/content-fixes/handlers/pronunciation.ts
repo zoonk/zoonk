@@ -19,7 +19,7 @@ export const pronunciationSet = sharedRowHandler({
   },
   model: "WordPronunciation",
   rules:
-    "A word's guide to saying it in one learner language, and its tip (null when there's no trap). Fixed with its word, in the same fix when the word's text changes.",
+    "Default guide for one reading and learner language outside lessons and on older cards. For a lesson’s own guide set LessonWord pronunciation and pronunciationTip. The default tip (null when there's no trap). Fixed with its word, in the same fix when the word's text changes.",
   table: sql`word_pronunciations`,
   write: (tx, id, values) =>
     tx.wordPronunciation.update({

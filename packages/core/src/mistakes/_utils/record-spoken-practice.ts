@@ -96,6 +96,7 @@ export async function recordSpokenPracticeAnswer({
     }),
     targetLanguage
       ? findPronunciationReviewWords({
+          lessonId: lesson.lessonId,
           missedIn: targetText,
           targetLanguage,
           words: answer.wordsToPractice,

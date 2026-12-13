@@ -25,7 +25,13 @@ const FIELDS = {
     translation: text,
     translationDistractors: texts,
   },
-  LessonWord: { distractors: texts, note: text.nullable(), translation: text },
+  LessonWord: {
+    distractors: texts,
+    note: text.nullable(),
+    pronunciation: text.nullable(),
+    pronunciationTip: text.nullable(),
+    translation: text,
+  },
 } as const satisfies Record<LessonRowModel, Record<string, z.ZodType>>;
 
 const ROW_KEY = { LessonSentence: "sentenceId", LessonWord: "wordId" } as const;
@@ -45,7 +51,7 @@ const RULES = {
   LessonSentence:
     "How one lesson uses a shared sentence: its translation, explanation and the tiles mixed in (distractors in the sentence's language, translationDistractors in the learner's). Name it by id: { lessonId, sentenceId }. A new translation copies to the lesson's spoken screens, and its word orders are written again.",
   LessonWord:
-    "How one lesson uses a shared word: its translation, note and the wrong options shown with it (distractors, words in the word's language). Name it by id: { lessonId, wordId }.",
+    "Correct pronunciation and pronunciationTip together for this lesson. For a different sound use setScreens with readingIpa and a new key. Other fields are its translation, note and the wrong options shown with it (distractors, words in the word's language). Name it by id: { lessonId, wordId }.",
 } as const satisfies Record<LessonRowModel, string>;
 
 type LessonRowStored<Model extends LessonRowModel> = {
@@ -62,7 +68,13 @@ async function loadLessonRow(
 ): Promise<Record<string, Json> | null> {
   if (model === "LessonWord") {
     return db.lessonWord.findUnique({
-      select: { distractors: true, note: true, translation: true },
+      select: {
+        distractors: true,
+        note: true,
+        pronunciation: true,
+        pronunciationTip: true,
+        translation: true,
+      },
       where: { lessonId_wordId: { lessonId, wordId: id } },
     });
   }
@@ -134,6 +146,14 @@ async function resolveLessonRow<Model extends LessonRowModel>(
     return refuse(lesson);
   }
 
+  const updated = { ...row, ...set };
+
+  if (model === "LessonWord" && !updated.pronunciation && updated.pronunciationTip) {
+    return refuse(
+      "Set pronunciation and pronunciationTip together, with a null tip when there is no trap.",
+    );
+  }
+
   const distractors = z.object({ distractors: texts.default([]) }).parse(set).distractors;
 
   const script = language?.targetLanguage
@@ -167,6 +187,8 @@ function writeData(fields: readonly FieldChange[]) {
       distractors: z.array(z.string()).optional(),
       explanation: z.string().optional(),
       note: z.string().nullable().optional(),
+      pronunciation: z.string().nullable().optional(),
+      pronunciationTip: z.string().nullable().optional(),
       translation: z.string().optional(),
       translationDistractors: z.array(z.string()).optional(),
     })
