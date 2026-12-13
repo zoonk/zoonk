@@ -182,10 +182,11 @@ private fun MenuItem(
         text = {
             // The mark goes under the words when a large font leaves no room beside them.
             FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text)
+                Text(text, modifier = Modifier.weight(1f))
                 trailing?.invoke()
             }
         },

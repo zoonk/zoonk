@@ -1,5 +1,9 @@
 import SwiftUI
 
+extension EnvironmentValues {
+  @Entry var sidebarHasFeedback = false
+}
+
 private enum AccountDestination: Hashable {
   case aboutYou
   case aboutYouQuestion(ProfileQuestion)
@@ -51,6 +55,7 @@ struct AccountSheet: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @State private var isFeedbackPresented = false
+  @State private var isPlainFeedbackPresented = false
   @State private var path = [AccountDestination]()
   @State private var isBeside = false
   @State private var opensAt: AccountPage?
@@ -116,6 +121,9 @@ struct AccountSheet: View {
     .presentationDragIndicator(requiresProfileSetup ? .hidden : .visible)
     .presentationSizing(.page)
     .helpSheet(isPresented: $isFeedbackPresented)
+    .feedbackSheet(
+      isPresented: $isPlainFeedbackPresented, context: FeedbackContext(screen: "account-menu")
+    )
     .task {
       await session.reconcileSynchronizedCredential()
     }
@@ -282,7 +290,8 @@ struct AccountSheet: View {
         SettingsHubView(
           account: account,
           sectionOpen: sectionOpen,
-          sendFeedback: { isFeedbackPresented = true }
+          showHelp: { isFeedbackPresented = true },
+          sendFeedback: { isPlainFeedbackPresented = true }
         )
         .navigationTitle(
           Text("Settings", tableName: "Account", comment: "Title of the settings hub")
@@ -352,6 +361,7 @@ struct AccountSheet: View {
 
 /// A guest gets "Create a free account" instead of logging out, which would lose their plan.
 private struct SettingsHubView: View {
+  @Environment(\.sidebarHasFeedback) private var sidebarHasFeedback
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
@@ -362,6 +372,7 @@ private struct SettingsHubView: View {
 
   let account: CurrentAccount
   let sectionOpen: AccountSectionOpen?
+  let showHelp: () -> Void
   let sendFeedback: () -> Void
 
   var body: some View {
@@ -487,19 +498,17 @@ private struct SettingsHubView: View {
           appAccountToken: UUID(uuidString: account.user.id),
           sectionOpen: sectionOpen)
 
-        Button(action: sendFeedback) {
-          ListRow(
-            LocalizedStringResource(
-              "Help", table: "Account",
-              comment: "[support] Settings row that opens the form to write to Zoonk")
-          ) {
-            RowSymbol("lifepreserver")
-          } trailing: {
-            EmptyView()
-          }
-          .disclosureChevron()
+        contactRow(
+          LocalizedStringResource(
+            "Help", table: "Account",
+            comment: "[support] Settings row that opens the form to write to Zoonk"),
+          symbol: "lifepreserver", action: showHelp)
+
+        if !sidebarHasFeedback {
+          contactRow(
+            LocalizedStringResource("Send feedback", table: "Feedback"),
+            symbol: "bubble.left", action: sendFeedback)
         }
-        .foregroundStyle(.primary)
       }
 
       Section {
@@ -537,6 +546,20 @@ private struct SettingsHubView: View {
     .loads(reminders.reminder, refreshable: false)
     .loads(settings.profileQuestions, refreshable: false)
     .loads(settings.memory, refreshable: false)
+  }
+
+  private func contactRow(
+    _ title: LocalizedStringResource, symbol: String, action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      ListRow(title) {
+        RowSymbol(symbol)
+      } trailing: {
+        EmptyView()
+      }
+      .disclosureChevron()
+    }
+    .foregroundStyle(.primary)
   }
 
   private var isGuest: Bool {
