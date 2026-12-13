@@ -474,66 +474,6 @@ struct LessonAnswerField: View {
   }
 }
 
-/// Mirrors main's `getGivenMode` and `getAnswerMode`: a spoken screen is said or listened to, never
-/// typed. A screen the learner can neither say nor hear is left out. A saved text answer shows as typed.
-enum SpokenAnswerMode: Equatable {
-  case speak
-  case listen
-  case typed
-  case cantAnswer
-
-  init(
-    canListen: Bool, canSpeak: Bool, cantTalk: Bool, cantListen: Bool,
-    lockedAnswer: LessonAnswer? = nil, heard: SpokenHeard? = nil
-  ) {
-    if heard != nil {
-      self = .speak
-    } else if case .spokenAnswer = lockedAnswer {
-      self = .typed
-    } else if canListen, case .listening = lockedAnswer {
-      self = .listen
-    } else if cantTalk || !canSpeak {
-      self = canListen && !cantListen ? .listen : .cantAnswer
-    } else {
-      self = .speak
-    }
-  }
-}
-
-extension LessonStep {
-  func spokenAnswerMode(
-    canSpeak: Bool, cantTalk: Bool, cantListen: Bool, lockedAnswer: LessonAnswer?,
-    heard: SpokenHeard?
-  ) -> SpokenAnswerMode? {
-    guard case .spokenAnswer(_, let listening) = content else { return nil }
-
-    return SpokenAnswerMode(
-      canListen: listening != nil, canSpeak: canSpeak, cantTalk: cantTalk, cantListen: cantListen,
-      lockedAnswer: lockedAnswer, heard: heard)
-  }
-
-  /// A spoken screen nobody can answer now, which the lesson leaves out: it can't be said aloud
-  /// (`canSpeak` false) and has no listening version the learner can play instead.
-  func isUnanswerableAloud(canSpeak: Bool, cantListen: Bool) -> Bool {
-    spokenAnswerMode(
-      canSpeak: canSpeak, cantTalk: false, cantListen: cantListen, lockedAnswer: nil, heard: nil)
-      == .cantAnswer
-  }
-
-  /// The prompt this screen plays. Main's `ListeningInstead`: a spoken screen answered by listening
-  /// is a listening screen.
-  func shownPromptAudio(spokenMode: SpokenAnswerMode?, cantListen: Bool) -> URL? {
-    switch content {
-    case .spokenAnswer(_, let listening?):
-      spokenMode == .listen ? listening.promptAudio(cantListen: cantListen) : nil
-    case .language(let exercise, _):
-      exercise.promptAudio(cantListen: cantListen)
-    default:
-      nil
-    }
-  }
-}
-
 private struct SpokenAnswerStepView: View {
   @Environment(\.spokenAnswerRecording) private var recording
   @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
@@ -725,28 +665,6 @@ struct SummaryStepView: View {
     }
 
     LessonSummaryIdeas(ideas: content.ideas.map(\.text))
-  }
-}
-
-extension HookContent {
-  /// A hook that asks for a guess first, with its question and options.
-  var asksGuess: Bool {
-    variant == .guess && question != nil && options != nil
-  }
-}
-
-extension LessonStep {
-  var opensLesson: Bool {
-    if case .hook(let hook) = content { !hook.asksGuess } else { false }
-  }
-
-  /// Text that teaches, which the buddy can explain another way, as main's aside offers beside it.
-  var teachesInText: Bool {
-    switch content {
-    case .explanation: true
-    case .hook(let hook): !hook.asksGuess
-    default: false
-    }
   }
 }
 
