@@ -207,6 +207,16 @@ export function assertTakesNewRuns(model: ModelConfig) {
   }
 }
 
+export function onlyClassifies({
+  task,
+  model,
+}: {
+  task: RegisteredTask;
+  model: ModelConfig | null;
+}) {
+  return Boolean(task.evaluationLabel && model?.kind === "evaluation");
+}
+
 /** Whether the model produces what the task outputs (text, an image, speech, a live call). */
 export function supportsModel(task: RegisteredTask, model: ModelConfig): boolean {
   if (

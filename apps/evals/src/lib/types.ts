@@ -111,7 +111,11 @@ type TaskResult<T = unknown> = {
   replyLatencyMs?: (number | null)[];
 };
 
-export type ClassificationOutcome = { expected: string; predicted: string | null };
+export type ClassificationOutcome = {
+  expected: string;
+  predicted: string | null;
+  labelOnly?: true;
+};
 
 export type ModelCall = {
   gatewayCharge?: GatewayCharge;
@@ -231,6 +235,8 @@ export type Task<TInput = never, TOutput = unknown, TExpected = unknown> = {
   testCases: TestCase<TExpected, TInput>[];
   generate: (input: TaskGenerateInput<TInput>) => Promise<TaskResult<TOutput>>;
   evaluate?: (input: TaskGenerateInput<TInput>) => Promise<TaskResult<TOutput>>;
+  /** The evaluation route answers only part of the generation task. */
+  evaluationLabel?: string;
   score?: TaskScorer<TExpected>;
   codeChecks?: TaskCodeChecks<TExpected>;
   requiresAnswerKeyCheck?: true;

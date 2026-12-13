@@ -5,6 +5,7 @@ import { hashJson } from "./comparisons/identity";
 import { readOptionalText, writeBytes } from "./comparisons/storage";
 import { settleWithCheckpoints } from "./concurrency";
 import { JudgmentPendingError } from "./judge";
+import { getModelById, onlyClassifies } from "./models";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
 import { generateScore } from "./score";
 import { getTestCaseRunIds } from "./test-case-runs";
@@ -85,7 +86,11 @@ async function scoreOutput({
         prompt: output.userPrompt,
       });
 
-  logInfo(scoreResult.listeningReview?.conclusion ?? `Score: ${scoreResult.score}`);
+  logInfo(
+    scoreResult.classification?.labelOnly
+      ? `Label only: ${scoreResult.classification.predicted ?? "missing"}`
+      : (scoreResult.listeningReview?.conclusion ?? `Score: ${scoreResult.score}`),
+  );
 
   const testCaseWithRun: TestCase = { ...testCase, id: output.testCaseId };
 
@@ -126,8 +131,24 @@ function savedResultsFor(outputs: OutputEntry[], results: ScoredResult[]) {
   });
 }
 
-function matchingResults(task: RegisteredTask, outputs: OutputEntry[], results: ScoredResult[]) {
+function matchingResults({
+  task,
+  modelId,
+  outputs,
+  results,
+}: {
+  task: RegisteredTask;
+  modelId: string;
+  outputs: OutputEntry[];
+  results: ScoredResult[];
+}) {
+  const labelOnly = onlyClassifies({ model: getModelById(modelId), task });
+
   return savedResultsFor(outputs, results).filter(({ result }) => {
+    if (Boolean(result.classification?.labelOnly) !== labelOnly) {
+      return false;
+    }
+
     const testCase = findTestCaseForOutput({ task, testCaseId: result.testCase.id });
     return testCase && gradedAgainst(testCase) === gradedAgainst(result.testCase);
   });
@@ -152,6 +173,27 @@ export async function getImageRunsToReplace(task: RegisteredTask, modelOutputs: 
   );
 }
 
+function scoringTask({ task, modelId }: { task: RegisteredTask; modelId: string }): RegisteredTask {
+  const { score } = task;
+
+  if (!score || !onlyClassifies({ model: getModelById(modelId), task })) {
+    return task;
+  }
+
+  return {
+    ...task,
+    score: async (params) => {
+      const { classification } = await score(params);
+
+      if (!classification) {
+        throw new Error(`Missing classification for ${task.id}.`);
+      }
+
+      return { classification: { ...classification, labelOnly: true }, score: null };
+    },
+  };
+}
+
 const SCORING_CONCURRENCY = 8;
 
 /**
@@ -169,7 +211,9 @@ export async function outputsToScore(
   const outputs = modelOutputs?.outputs ?? [];
 
   const savedRuns = new Set(
-    matchingResults(task, outputs, existingResults).map(({ result }) => result.testCase.id),
+    matchingResults({ modelId, outputs, results: existingResults, task }).map(
+      ({ result }) => result.testCase.id,
+    ),
   );
 
   return outputs.filter(
@@ -182,10 +226,11 @@ export async function outputsToScore(
  * what it paid for. Returns how many still wait for the judge.
  */
 export async function scoreOutputs(
-  task: RegisteredTask,
+  registeredTask: RegisteredTask,
   modelId: string,
   runIds: ReadonlySet<string>,
 ): Promise<{ waiting: number }> {
+  const task = scoringTask({ modelId, task: registeredTask });
   const toScore = await outputsToScore(task, modelId, runIds);
 
   if (toScore.length === 0) {
@@ -255,7 +300,7 @@ function combineOutputsAndResults(
   { failedRuns, outputs }: Pick<ModelOutputs, "failedRuns" | "outputs">,
   scoredResults: ScoredResult[],
 ): TaskEvalResults {
-  const results = matchingResults(task, outputs, scoredResults).map(
+  const results = matchingResults({ modelId, outputs, results: scoredResults, task }).map(
     ({ output, result: scored }) => ({
       audioSeconds: output.audioSeconds,
       cacheReadTokens: output.cacheReadTokens,

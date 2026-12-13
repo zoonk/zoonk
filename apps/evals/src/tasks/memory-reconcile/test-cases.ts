@@ -76,6 +76,15 @@ export const TEST_CASES: ReconcileCase[] = [
   reconcileCase({
     actions: ["replace_1"],
     existing: [fact("background", "Is a nursing student"), fact("context", "Lives in Toronto")],
+    id: "en-no-longer-a-student",
+    newFact: fact(
+      "background",
+      "No longer a nursing student after graduating. Now works as a nurse.",
+    ),
+  }),
+  reconcileCase({
+    actions: ["add"],
+    existing: [fact("background", "Is a nursing student"), fact("context", "Lives in Toronto")],
     id: "en-replace-graduated",
     newFact: fact("background", "Works as a nurse"),
   }),
