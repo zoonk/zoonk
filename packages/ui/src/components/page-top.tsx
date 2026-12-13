@@ -12,7 +12,7 @@ import { PAGE_HEADER_CLASS } from "./page-header-class";
 const BACK_LINK_CLASS = cn(
   buttonVariants({ edge: "start", size: "sm", variant: "ghost" }),
   // Rounded down, the chevron's ink lands about a pixel inside the title's first letter on a phone.
-  "min-w-0 shrink [--edge-start-round:up]",
+  "text-muted-foreground min-w-0 shrink [--edge-start-round:up]",
 );
 
 /**
@@ -23,35 +23,23 @@ const BACK_LINK_CLASS = cn(
 function BackLink({
   children,
   render,
-  tone = "muted",
   ...props
-}: Omit<useRender.ComponentProps<"a">, "className"> & {
-  "aria-label": string;
-  tone?: "foreground" | "muted";
-}) {
+}: Omit<useRender.ComponentProps<"a">, "className"> & { "aria-label": string }) {
   return useRender({
     defaultTagName: "a",
-    props: mergeProps<"a">(
-      {
-        className: cn(
-          BACK_LINK_CLASS,
-          tone === "foreground" ? "text-foreground" : "text-muted-foreground",
-        ),
-      },
-      props,
-      {
-        children: (
-          <>
-            <BusyIcon data-icon="inline-start">
-              <ChevronLeftIcon aria-hidden="true" />
-            </BusyIcon>
-            <span className="truncate" data-slot="back-link-label">
-              {children}
-            </span>
-          </>
-        ),
-      },
-    ),
+    props: mergeProps<"a">(props, {
+      children: (
+        <>
+          <BusyIcon data-icon="inline-start">
+            <ChevronLeftIcon aria-hidden="true" />
+          </BusyIcon>
+          <span className="truncate" data-slot="back-link-label">
+            {children}
+          </span>
+        </>
+      ),
+      className: BACK_LINK_CLASS,
+    }),
     render,
     state: { slot: "back-link" },
   });
