@@ -1,3 +1,11 @@
+import com.android.build.api.artifact.ScopedArtifact
+import com.android.build.api.variant.ScopedArtifacts
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.TaskAction
 import java.util.Properties
 
 plugins {
@@ -6,11 +14,27 @@ plugins {
     alias(libs.plugins.sentry.android)
 }
 
+abstract class WriteLocalApiBaseUrlTask : DefaultTask() {
+    @get:Input
+    abstract val apiBaseUrl: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val file = outputDirectory.file("zoonk-local-api.properties").get().asFile
+        file.parentFile.mkdirs()
+        file.writeText("apiBaseUrl=${apiBaseUrl.get()}\n")
+    }
+}
+
 // Written by `pnpm dev`; without it, `pnpm dev:direct`'s port.
-// Kept in `:app` so per-worktree API URLs never invalidate `:core:data` or feature build caches.
+// Appended to debug APK Java resources only so per-worktree API URLs never invalidate
+// `:app:compileDebugKotlin` or `:app:testDebugUnitTest` build caches.
 val localApiBaseUrl =
     providers
-        .fileContents(layout.projectDirectory.file("../local-development.properties"))
+        .fileContents(isolated.rootProject.projectDirectory.file("local-development.properties"))
         .asText
         .map { Properties().apply { load(it.reader()) }.getProperty("apiBaseUrl") }
         .orElse("http://localhost:4000")
@@ -34,7 +58,7 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             isPseudoLocalesEnabled = true
-            buildConfigField("String", "API_BASE_URL", "\"${localApiBaseUrl.get()}\"")
+            buildConfigField("String", "API_BASE_URL", "\"http://localhost:4000\"")
             buildConfigField("String", "SENTRY_DSN", "\"\"")
             buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"\"")
             buildConfigField("String", "POSTHOG_HOST", "\"\"")
@@ -59,6 +83,15 @@ android {
         checkDependencies = true
     }
 
+    testOptions {
+        unitTests.all { test ->
+            // Keep `:app:testDebugUnitTest` independent of per-worktree `local-development.properties` URLs;
+            // `:app` has no `src/main/resources`, and debug APKs package `zoonk-local-api.properties` via `mergeDebugJavaResource`.
+            test.classpath =
+                test.classpath.filter { !(it.name == "java_res.jar" && it.parentFile?.name == "compressDebugJavaRes") }
+        }
+    }
+
     androidResources {
         generateLocaleConfig = true
         // Keeps libraries' translations to the app's languages, so our strings that replace theirs (close_sheet)
@@ -69,6 +102,23 @@ android {
                 Regex("values-([a-z]{2,3})").matchEntire(it)?.groupValues?.get(1)
             }
     }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val writeLocalApiBaseUrl =
+            tasks.register<WriteLocalApiBaseUrlTask>("write${variant.name.replaceFirstChar(Char::uppercase)}LocalApiBaseUrl") {
+                apiBaseUrl.set(localApiBaseUrl)
+            }
+        variant.artifacts
+            .forScope(ScopedArtifacts.Scope.PROJECT)
+            .use(writeLocalApiBaseUrl)
+            .toAppend(ScopedArtifact.JAVA_RES, WriteLocalApiBaseUrlTask::outputDirectory)
+    }
+}
+
+check(!file("src/main/resources").exists()) {
+    "apps/android/app/src/main/resources is excluded from debug unit-test classpaths; move shared resources to res/ or assets/."
 }
 
 sentry {

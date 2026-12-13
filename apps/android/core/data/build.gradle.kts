@@ -94,10 +94,11 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver3)
 }
 
-val nativeProfileFixtures = rootProject.file("../../packages/core/src/profile/questions/profile-native-fixtures.json")
-val goalNextFixtures = rootProject.file("../../packages/core/fixtures/goal-next.json")
-val todayFixtures = rootProject.file("../../packages/core/fixtures/today.json")
-val codeRunEvents = rootProject.file("../../packages/core/src/library/activities/programs/code-run-events.json")
+val rootDir = isolated.rootProject.projectDirectory
+val nativeProfileFixtures = rootDir.file("../../packages/core/src/profile/questions/profile-native-fixtures.json").asFile
+val goalNextFixtures = rootDir.file("../../packages/core/fixtures/goal-next.json").asFile
+val todayFixtures = rootDir.file("../../packages/core/fixtures/today.json").asFile
+val codeRunEvents = rootDir.file("../../packages/core/src/library/activities/programs/code-run-events.json").asFile
 
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.profileFixtures", nativeProfileFixtures)
