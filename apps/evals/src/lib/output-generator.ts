@@ -2,7 +2,7 @@ import { stripVTControlCharacters } from "node:util";
 import { RUNS_PER_TEST_CASE } from "@/tasks";
 import { GatewayError } from "@ai-sdk/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
-import { type BilledCall, meterBilledCalls } from "@zoonk/ai/provenance/billed-calls";
+import { type BilledCall } from "@zoonk/ai/provenance/billed-calls";
 import { logInfo, logWarning, reportFailure } from "@zoonk/utils/logger";
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 import { generationSourceHash } from "./comparisons/generation-source";
@@ -127,28 +127,29 @@ async function generateOutputForTestCase({
   const calls: ModelCall[] = [];
 
   const generation = {
+    billed,
     levels: new Set<NonNullable<ModelConfig["reasoning"]>>(),
     modelId: input.model,
   };
 
   const startTime = performance.now();
 
-  const result = await meterAttempt({ calls, generation }, () =>
-    meterBilledCalls(billed, () => runTask(input as never)),
-  ).catch((error: unknown) => {
-    failed.push({
-      billed,
-      calls,
-      message: stripVTControlCharacters(error instanceof Error ? error.message : String(error))
-        .replaceAll(/\s+/gu, " ")
-        .trim()
-        .slice(0, 300),
-      reason: getFailureReason(error),
-      testCaseId,
-    });
+  const result = await meterAttempt({ calls, generation }, () => runTask(input as never)).catch(
+    (error: unknown) => {
+      failed.push({
+        billed,
+        calls,
+        message: stripVTControlCharacters(error instanceof Error ? error.message : String(error))
+          .replaceAll(/\s+/gu, " ")
+          .trim()
+          .slice(0, 300),
+        reason: getFailureReason(error),
+        testCaseId,
+      });
 
-    throw error;
-  });
+      throw error;
+    },
+  );
 
   const duration = performance.now() - startTime;
 
