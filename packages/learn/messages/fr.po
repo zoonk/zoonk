@@ -3720,6 +3720,7 @@ msgid "Answer only when you're more than {share} sure."
 msgstr "Réponds seulement si ton niveau de confiance dépasse {share}."
 
 #: src/exam/exam-scoring-section.tsx
+#: src/session/question-block/swipe-score.tsx
 msgctxt "CtVWjT"
 msgid "A wrong answer cancels a right one"
 msgstr "Une mauvaise réponse annule une bonne réponse"
@@ -12085,11 +12086,6 @@ msgstr "{count, plural, =0 {# mauvaise réponse} one {# mauvaise réponse} other
 msgctxt "HLAWU9"
 msgid "net {net}"
 msgstr "net : {net}"
-
-#: src/session/question-block/swipe-score.tsx
-msgctxt "ICrWm9"
-msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "Une mauvaise réponse annule une bonne réponse. Tu hésites ? Ne réponds pas."
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"

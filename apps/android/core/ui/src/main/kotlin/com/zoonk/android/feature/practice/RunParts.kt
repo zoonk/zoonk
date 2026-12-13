@@ -48,10 +48,13 @@ import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 
-/** Where a wrong answer cancels a right one: this visit's count and what leaving blank is for. */
 @Composable
-fun SwipeScore(tally: NetTally) {
+fun SwipeScore(
+    tally: NetTally,
+    first: Boolean,
+) {
     val right = pluralStringResource(R.plurals.practice_net_right, tally.right, tally.right)
     val wrong = pluralStringResource(R.plurals.practice_net_wrong, tally.wrong, tally.wrong)
     val net = stringResource(R.string.practice_net, tally.right - tally.wrong)
@@ -66,13 +69,15 @@ fun SwipeScore(tally: NetTally) {
                     tally.lastIndexOf(net).takeIf { it >= 0 }?.let { addStyle(emphasis, it, it + net.length) }
                 },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+            style = MaterialTheme.zoonkType.data.withTabularFigures(),
         )
-        Text(
-            text = stringResource(R.string.practice_net_hint),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
+        if (first) {
+            Text(
+                text = stringResource(R.string.exam_rule_net_cancels),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 

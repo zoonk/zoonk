@@ -5109,64 +5109,6 @@
         }
       }
     },
-    "A wrong answer cancels a right one. Not sure? Leave it blank." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine falsche Antwort hebt eine richtige auf. Nicht sicher? Lass die Frage offen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una respuesta incorrecta anula una correcta. ¿Tienes dudas? Déjala en blanco."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une mauvaise réponse annule une bonne réponse. Tu hésites ? Ne réponds pas."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una risposta sbagliata ne annulla una corretta. Hai dubbi? Lascia in bianco."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1問間違えると、正解1問分が差し引かれます。自信がないときは空欄にしておきましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오답 하나당 정답 하나의 점수가 깎여요. 확신이 없나요? 빈칸으로 남겨 두세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Błędna odpowiedź anuluje poprawną. Masz wątpliwości? Zostaw pytanie bez odpowiedzi."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma resposta errada anula uma certa. Não tem certeza? Deixe em branco."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir yanlış bir doğruyu götürür. Emin değil misin? Boş bırak."
-          }
-        }
-      }
-    },
     "Already fixed" : {
       "comment" : "Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere.",
       "localizations" : {
@@ -8509,6 +8451,65 @@
         }
       }
     },
+    "net %@" : {
+      "comment" : "Right answers minus wrong answers in a net-scored block.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "netto %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "neto %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "net : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "saldo %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差し引き%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "순점수 %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bilans %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "saldo %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ net"
+          }
+        }
+      }
+    },
     "Next" : {
       "comment" : "[navigation-action] Moves to a test's next question.",
       "localizations" : {
@@ -11467,64 +11468,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En yakın tam sayıya yuvarla."
-          }
-        }
-      }
-    },
-    "Score after wrong answers cancel right ones" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Score nach Punktabzug für falsche Antworten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntaje tras restar los errores a los aciertos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Score après déduction des mauvaises réponses"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punteggio dopo aver sottratto le risposte sbagliate da quelle corrette"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "間違えた分を正解の得点から差し引いたスコア"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답 수에서 오답 수를 뺀 점수"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wynik po odjęciu błędnych odpowiedzi od poprawnych"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pontuação após descontar os erros dos acertos"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yanlışlar doğruları götürdükten sonra kalan puan"
           }
         }
       }

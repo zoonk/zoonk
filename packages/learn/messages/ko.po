@@ -3720,6 +3720,7 @@ msgid "Answer only when you're more than {share} sure."
 msgstr "정답일 가능성이 {share}보다 높다고 생각할 때만 답하세요."
 
 #: src/exam/exam-scoring-section.tsx
+#: src/session/question-block/swipe-score.tsx
 msgctxt "CtVWjT"
 msgid "A wrong answer cancels a right one"
 msgstr "한 문제 틀리면 정답 한 문제의 점수만큼 깎여요"
@@ -12085,11 +12086,6 @@ msgstr "{count, plural, =0 {오답 #개} other {오답 #개}}"
 msgctxt "HLAWU9"
 msgid "net {net}"
 msgstr "순점수 {net}"
-
-#: src/session/question-block/swipe-score.tsx
-msgctxt "ICrWm9"
-msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "오답 하나당 정답 하나의 점수가 깎여요. 확신이 없나요? 빈칸으로 남겨 두세요."
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"

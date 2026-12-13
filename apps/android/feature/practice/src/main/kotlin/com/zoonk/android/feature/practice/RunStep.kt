@@ -425,7 +425,7 @@ internal fun RunQuestion(
     }
 
     if (part.showsScreen) {
-        if (netScored) SwipeScore(netTally(questions, run))
+        if (netScored) SwipeScore(netTally(questions, run), first = run.index == 0)
 
         if (drill != null && !drill.isIdeaFirst && previous?.mistakeId != question.mistakeId) {
             DrillNote(drill, openLesson, answered = checked != null)

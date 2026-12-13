@@ -3720,6 +3720,7 @@ msgid "Answer only when you're more than {share} sure."
 msgstr "Odpowiadaj tylko wtedy, gdy masz ponad {share} pewności."
 
 #: src/exam/exam-scoring-section.tsx
+#: src/session/question-block/swipe-score.tsx
 msgctxt "CtVWjT"
 msgid "A wrong answer cancels a right one"
 msgstr "Błędna odpowiedź odbiera punkty za jedną poprawną"
@@ -12085,11 +12086,6 @@ msgstr "{count, plural, =0 {# błędnych odpowiedzi} one {# błędna odpowiedź}
 msgctxt "HLAWU9"
 msgid "net {net}"
 msgstr "bilans {net}"
-
-#: src/session/question-block/swipe-score.tsx
-msgctxt "ICrWm9"
-msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "Błędna odpowiedź anuluje poprawną. Masz wątpliwości? Zostaw pytanie bez odpowiedzi."
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"

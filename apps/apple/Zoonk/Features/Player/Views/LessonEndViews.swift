@@ -1083,30 +1083,21 @@ private struct LessonWaitAlternative: View {
 
   private var content: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text(
-        "Ready to start now", tableName: "Player",
-        comment:
-          "Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready."
-      )
-      .typeStyle(.label)
-      .foregroundStyle(.mutedForeground)
-      .accessibilityAddTraits(.isHeader)
+      SectionTitle(
+        Text(
+          "Ready to start now", tableName: "Player",
+          comment:
+            "Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready."
+        ))
 
       Button(action: open) {
-        HStack(spacing: 12) {
+        ListRow(title) {
           KindMark(kind: kind)
-
-          title
-            .typeStyle(.rowTitle)
-            .foregroundStyle(Color(.foreground))
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-          DisclosureChevron()
         }
+        .disclosureChevron()
         .padding(.horizontal, 10)
         .padding(.vertical, 11)
         .frame(minHeight: 44)
-        .background(.muted, in: .rect(cornerRadius: Radius.lg, style: .continuous))
         .contentShape(.rect)
       }
       .buttonStyle(.plain)

@@ -12,7 +12,6 @@
   "practice_finish_ready_title": "15d1c2f54b3585d7f157a20cc000b4511125d511e01cc08cbc3817cfd5d71e03",
   "practice_leave_saved": "70055af12741e514079432b097732985198ca8b763979389e227fe1684a9d483",
   "practice_net": "76547f93ce25885828b6a3fe50d82d71505d7dbb4561035c78a61b01a9f252b9",
-  "practice_net_hint": "43b6eddf57add9e4d7b47ef650b35a269b43be7017cf21346f10181eaf7ba9ed",
   "practice_net_right": "180e94e29a18241346d4ee074d5223ab0a3b682fd1c9f866787a91199d60a4c7",
   "practice_net_tally": "16df3b6f3a2999f6ec11707201e547a65487bb083534b67f579038387a7ae06e",
   "practice_net_wrong": "b9b03d9f30e99f32d2c4376f66b4cc95ae3f676de4603e65868078b249b3fac9",
@@ -55,7 +54,6 @@
     <string name="practice_net">netto %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
-    <string name="practice_net_hint">Eine falsche Antwort hebt eine richtige auf. Nicht sicher? Lass die Frage offen.</string>
     <string name="practice_done_title">Übung abgeschlossen</string>
     <string name="practice_done_review">Wiederholung abgeschlossen</string>
 </resources>

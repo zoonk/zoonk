@@ -12,7 +12,6 @@
   "practice_finish_ready_title": "6715d1c47d0f264944292968382b98d939371fa52d60ed22286a12694688179a",
   "practice_leave_saved": "b1448a2c4504d695407c610d51dc62c9308f59d354597bb4ae0699c1bde5b4f5",
   "practice_net": "3a87d7e35a6f1aaa7edbd53292191c9f101e3af51d68cc3f9835d0b3a7be1b1c",
-  "practice_net_hint": "b4c677dbcb8678c9c429086c2217666a4bb8e1a4e131070459cd17f4582c262c",
   "practice_net_right": "50126986393a5f47fe691d0b6a74dbb509029b89be4d049bf905a560f18c3fa4",
   "practice_net_tally": "83a84442839a6dcefa4751ff04e2ba6d04b85e3e8563e8e3d18ea380be626f17",
   "practice_net_wrong": "f601261c4ebafeec3bba57bbf8c415820ef368e5e6d7e718be49f65250123679",
@@ -57,7 +56,6 @@
     <string name="practice_net">neto %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
-    <string name="practice_net_hint">Una respuesta incorrecta anula una correcta. ¿Tienes dudas? Déjala en blanco.</string>
     <string name="practice_done_title">Práctica completada</string>
     <string name="practice_done_review">Repaso completado</string>
 </resources>

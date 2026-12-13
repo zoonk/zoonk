@@ -3720,6 +3720,7 @@ msgid "Answer only when you're more than {share} sure."
 msgstr "Yalnızca cevabına güvenin {share} üzerindeyse cevapla."
 
 #: src/exam/exam-scoring-section.tsx
+#: src/session/question-block/swipe-score.tsx
 msgctxt "CtVWjT"
 msgid "A wrong answer cancels a right one"
 msgstr "Bir yanlış cevap bir doğru cevabı götürür"
@@ -12085,11 +12086,6 @@ msgstr "{count, plural, =0 {# yanlış} other {# yanlış}}"
 msgctxt "HLAWU9"
 msgid "net {net}"
 msgstr "{net} net"
-
-#: src/session/question-block/swipe-score.tsx
-msgctxt "ICrWm9"
-msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "Bir yanlış bir doğruyu götürür. Emin değil misin? Boş bırak."
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"

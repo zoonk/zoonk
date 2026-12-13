@@ -3720,6 +3720,7 @@ msgid "Answer only when you're more than {share} sure."
 msgstr "Responda só quando tiver mais de {share} de certeza."
 
 #: src/exam/exam-scoring-section.tsx
+#: src/session/question-block/swipe-score.tsx
 msgctxt "CtVWjT"
 msgid "A wrong answer cancels a right one"
 msgstr "Uma resposta errada anula uma certa"
@@ -12085,11 +12086,6 @@ msgstr "{count, plural, =0 {# erros} one {# erro} other {# erros}}"
 msgctxt "HLAWU9"
 msgid "net {net}"
 msgstr "saldo {net}"
-
-#: src/session/question-block/swipe-score.tsx
-msgctxt "ICrWm9"
-msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "Uma resposta errada anula uma certa. Não tem certeza? Deixe em branco."
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"

@@ -251,7 +251,7 @@ function QuestionBlockBody({
       <BlockBody phase={phase}>
         <FinishReadyBody phase={phase} />
         {isNetScoredQuestion({ detail, question }) && (
-          <SwipeScore detail={detail} answers={run.state.answers} />
+          <SwipeScore detail={detail} state={run.state} />
         )}
 
         {question && (

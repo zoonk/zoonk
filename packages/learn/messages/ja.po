@@ -3720,6 +3720,7 @@ msgid "Answer only when you're more than {share} sure."
 msgstr "正解する自信が{share}を超えるときだけ回答しましょう。"
 
 #: src/exam/exam-scoring-section.tsx
+#: src/session/question-block/swipe-score.tsx
 msgctxt "CtVWjT"
 msgid "A wrong answer cancels a right one"
 msgstr "1問間違えると、正解1問分のスコアが引かれます"
@@ -12085,11 +12086,6 @@ msgstr "{count, plural, =0 {不正解は#問} other {#問不正解}}"
 msgctxt "HLAWU9"
 msgid "net {net}"
 msgstr "差し引き{net}"
-
-#: src/session/question-block/swipe-score.tsx
-msgctxt "ICrWm9"
-msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "1問間違えると、正解1問分が差し引かれます。自信がないときは空欄にしておきましょう。"
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"

@@ -9,16 +9,14 @@ import { type QuestionBlockState } from "./question-block-state";
  * The counts have a `=0` case: Portuguese's "one" form also covers zero ("0 erros", not "0 erro").
  */
 export function SwipeScore({
-  answers,
   detail,
+  state,
 }: {
-  answers: QuestionBlockState["answers"];
   detail: StudyBlockDetail;
+  state: QuestionBlockState;
 }) {
   const t = useExtracted();
-  const tally = getNetTally({ answers, questions: detail.questions });
-  // The rule is said once, on the block's first question; the count stays on every one.
-  const started = tally.right + tally.wrong + tally.blank > 0;
+  const tally = getNetTally({ answers: state.answers, questions: detail.questions });
 
   return (
     <div aria-live="polite" className="flex flex-col gap-1">
@@ -31,10 +29,8 @@ export function SwipeScore({
           {t("net {net}", { net: String(tally.right - tally.wrong) })}
         </span>
       </p>
-      {!started && (
-        <p className="text-muted-foreground text-xs">
-          {t("A wrong answer cancels a right one. Not sure? Leave it blank.")}
-        </p>
+      {state.index === 0 && (
+        <p className="text-muted-foreground text-xs">{t("A wrong answer cancels a right one")}</p>
       )}
     </div>
   );

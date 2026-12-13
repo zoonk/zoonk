@@ -29,7 +29,6 @@
     <string name="practice_net">net %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
-    <string name="practice_net_hint">A wrong answer cancels a right one. Not sure? Leave it blank.</string>
     <string name="practice_done_title">Practice done</string>
     <string name="practice_done_review">Review done</string>
 </resources>

@@ -12,7 +12,6 @@
   "practice_finish_ready_title": "018e4c22b8531efd14a0510b8fc3edfaff28b0305b556aa61717f7da02c6ae34",
   "practice_leave_saved": "6611c4014ad677f3b9ac599503de5a9a359f55e1b5b67d3695a4a6b188b9ae90",
   "practice_net": "773e400b823978fdded4ac71e7ad4c2fcbc2ff93a11178bb6ed7c7fb25652b61",
-  "practice_net_hint": "8085f0e6b68879fd4654f669a428dcdb044551b897c4014f363478ffb0c0e1fd",
   "practice_net_right": "e813ce58a66a6446aea5559704f3cd7829c4193ee096e9226bb7be6cc821e8dc",
   "practice_net_tally": "bfe3eaa9b0bf4090fb434141f42c388ca5156d314c120f7255464d2aa36477a1",
   "practice_net_wrong": "54abbc1074fca4def04c4a57790d8458c7d3f9e1382917c7f166ef8387d044e6",
@@ -57,7 +56,6 @@
     <string name="practice_net">net : %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
-    <string name="practice_net_hint">Une mauvaise réponse annule une bonne réponse. Tu hésites ? Ne réponds pas.</string>
     <string name="practice_done_title">Entraînement terminé</string>
     <string name="practice_done_review">Révision terminée</string>
 </resources>

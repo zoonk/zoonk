@@ -12,7 +12,6 @@
   "practice_finish_ready_title": "9e18e1d6d893fc6cbd410a8d43c28d702c4b9bd038bdbcc57f13e14b4204e5ef",
   "practice_leave_saved": "e75562223f62d6655fc6aa616f68ccef2115198075a1079d7606977173c5450f",
   "practice_net": "13e215abb6523cbb117f38e91dca4f45f4c5141e9322b499a8cbd2f3b29be16a",
-  "practice_net_hint": "c06f99ddba67746b233e70a96c20a20102eaf298feb1ccd4fdb681bef3055fc3",
   "practice_net_right": "af2e88cb1c7177abe26366da1855594fb31e06640248f2c72b70aa206612aa3d",
   "practice_net_tally": "7879052c345e0028e0a07da60d585674d24c3d24e79d283a3254f46426c63894",
   "practice_net_wrong": "8fa00df7a69455016a7b034ef5932b906c61e7b7bc828272f348995dbc90c08b",
@@ -53,7 +52,6 @@
     <string name="practice_net">差し引き%1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s・%2$s・%3$s</string>
-    <string name="practice_net_hint">1問間違えると、正解1問分が差し引かれます。自信がないときは空欄にしておきましょう。</string>
     <string name="practice_done_title">練習完了</string>
     <string name="practice_done_review">復習完了</string>
 </resources>
