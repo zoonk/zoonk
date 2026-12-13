@@ -19,7 +19,7 @@ import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 
-/** A set prepared between lessons can follow a new focus until the learner acts on a stop. */
+/** A set prepared between lessons can follow a change of subjects or focus until the learner acts on a stop. */
 export async function loadPathSet(
   client: Pick<TransactionClient, "goalSet">,
   context: PlanContext,
@@ -39,19 +39,34 @@ export async function loadPathSet(
   const before = context.state.settings;
   const after = state.settings;
 
-  if (
+  const focusChanged =
     context.goal.kind === "exam" &&
-    set &&
-    set.stops.some((stop) => stop.kind === "lesson") &&
-    set.stops.every((stop) => stop.status === "todo" && stop.blockId === null) &&
     (!isDeepStrictEqual(before.focusAreas, after.focusAreas) ||
       !isDeepStrictEqual(before.focusParts, after.focusParts) ||
-      !isDeepStrictEqual(before.reducedAreas, after.reducedAreas))
+      !isDeepStrictEqual(before.reducedAreas, after.reducedAreas));
+
+  if (
+    set &&
+    (focusChanged || !isDeepStrictEqual(before.skippedAreas, after.skippedAreas)) &&
+    set.stops.some((stop) => stop.kind === "lesson") &&
+    set.stops.every((stop) => stop.status === "todo" && stop.blockId === null)
   ) {
     return { keys: [], replaceId: set.id };
   }
 
   return { keys: set?.stops.map((stop) => stop.key) ?? [], replaceId: null };
+}
+
+async function loadSetLessonKeys(
+  client: Pick<TransactionClient, "goalSet">,
+  goalId: string,
+): Promise<Set<string>> {
+  const sets = await client.goalSet.findMany({
+    select: { stops: { select: { key: true }, where: { kind: "lesson" } } },
+    where: { goalId },
+  });
+
+  return new Set(sets.flatMap((set) => set.stops.map((stop) => stop.key)));
 }
 
 async function loadHeldLessons({
@@ -133,9 +148,10 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved: source }, pathSet, quickLessons] = await Promise.all([
+  const [{ resolved: source }, pathSet, setLessonKeys, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
     loadPathSet(client, context, state),
+    loadSetLessonKeys(client, goal.id),
     loadQuickBaseLessons(state.settings, { standIns: quickLessonStandIns }),
   ]);
 
@@ -230,6 +246,7 @@ export async function loadPathInputs({
     items,
     openSetKeys: new Set(pathSet.keys),
     quickLessons,
+    setLessonKeys,
     settings,
     unitCallMinutes,
   };

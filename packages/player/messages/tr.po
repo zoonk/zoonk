@@ -679,11 +679,6 @@ msgid "Remove the link from {cause} to {effect}"
 msgstr "{cause} ile {effect} arasındaki ilişkiyi kaldır"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ZNsEWh"
-msgid "{value} per {unit}"
-msgstr "{value} ({unit} başına)"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
 msgid "Parts of the chart to measure"
 msgstr "Grafiğin ölçülecek bölümleri"

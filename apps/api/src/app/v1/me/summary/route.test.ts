@@ -8,7 +8,7 @@ import { GET as getSummary } from "./route";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
-describe("GET /v1/me/summary consent", () => {
+describe("GET /v1/me/summary", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -37,6 +37,26 @@ describe("GET /v1/me/summary consent", () => {
 
     expect(body.summary.goals.find((item) => item.id === goal.id)).toMatchObject({
       examDate: "2026-11-01",
+    });
+  });
+
+  it("refreshes the native mission badge at the shown midnight without moving the goal", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-01T01:30:00Z"));
+    const user = await userFixture();
+    mockAccountSession({ user });
+
+    await goalFixture({ timezone: "Pacific/Kiritimati", userId: user.id });
+
+    const response = await getSummary(
+      new Request("http://localhost/v1/me/summary?timeZone=America%2FSao_Paulo"),
+    );
+
+    const body = learnerSummaryResponseSchema.parse(await response.json());
+
+    expect(body.summary).toMatchObject({
+      nextChangeAt: Date.parse("2026-11-01T03:00:00Z"),
+      timeZone: "Pacific/Kiritimati",
     });
   });
 

@@ -88,5 +88,5 @@ function MockChooserVisit({
 /** Back or a link shows this page as it was left, so a visit that started a mock starts over. */
 export function MockChooserClient(props: MockChooserClientProps) {
   const reset = useResetWhenDone();
-  return <MockChooserVisit key={reset.key} {...props} onDone={reset.done} />;
+  return <MockChooserVisit key={`${props.goalId}:${reset.key}`} {...props} onDone={reset.done} />;
 }
