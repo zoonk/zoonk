@@ -134,10 +134,7 @@ function isAskedAtCourseStart({
   );
 }
 
-/**
- * Only a goal whose reading found it varies by country asks whose country it's for; `answered` holds
- * the question only for those, since Back returns to every answered question.
- */
+/** Only a goal whose reading found its content varies by country asks whose country it's for. */
 export function asksContentCountry({ details, kind }: Pick<StepGoal, "details" | "kind">): boolean {
   return (kind === "learn" || kind === "exam") && details.countryDependent === true;
 }
