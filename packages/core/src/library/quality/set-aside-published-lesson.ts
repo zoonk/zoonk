@@ -10,6 +10,7 @@ import {
   readHeldPlanIds,
   refreshPlansWithoutLesson,
 } from "../generation/hold-back-lesson";
+import { readLessonRepairBase } from "../lessons/_utils/lesson-repair-base";
 import {
   CURRENT_STEPS,
   lockCurrentLessonVersion,
@@ -22,16 +23,19 @@ class PublishedLessonReplacedError extends Error {
 }
 
 /**
- * Returns false if `version` was replaced or has a fix staged; callers must leave the newer version
- * playable. `heldBackDrafts` keeps what held each redraft back, for staff deciding how to write it again.
+ * Returns false if `version` was replaced, changed in place since `repairBase` was read or has a
+ * fix staged; callers must leave the newer content playable. `heldBackDrafts` keeps what held each
+ * redraft back, for staff deciding how to write it again.
  */
 export async function setAsidePublishedLesson({
   heldBackDrafts,
   lessonId,
+  repairBase,
   version,
 }: {
   heldBackDrafts?: HeldBackDraft[];
   lessonId: string;
+  repairBase: string;
   version: number;
 }): Promise<boolean> {
   const holdKey = `${lessonId}:published:${version}`;
@@ -58,6 +62,7 @@ export async function setAsidePublishedLesson({
 
       if (
         (await lockCurrentLessonVersion(tx, lessonId)) !== version ||
+        (await readLessonRepairBase({ lessonId, version }, tx)) !== repairBase ||
         (await readStagedLessonVersion(lessonId, tx))
       ) {
         throw new PublishedLessonReplacedError();
