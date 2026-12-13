@@ -29,8 +29,9 @@ export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Leave room in the gutter for the hit area beyond a mouse-sized button. */
 export const TASK_HEADER_BAR_CLASS =
-  "@container grid w-full grid-cols-2 items-center px-[16px] py-2 data-lesson:[--reserve:calc(2*var(--control-height))] lg:px-frame xl:py-3";
+  "@container grid w-full grid-cols-2 items-center px-[16px] py-2 [--hit-extra:calc((--spacing(11)-var(--control-height))/2)] data-lesson:[--reserve:calc(2*var(--control-height))] lg:px-frame xl:py-3";
 
 /** A task's title, wherever its header shows one: the Study view's and its zoom alike. */
 export const TASK_TITLE_CLASS =
@@ -42,9 +43,9 @@ export function TaskHeaderMiddle({ className, ...props }: React.ComponentProps<"
 }
 
 export const TASK_HEADER_SIDE_CLASS = {
-  end: "col-start-2 row-start-1 flex min-h-9 w-max items-center justify-end justify-self-end self-start min-w-(--reserve) max-lg:[&_.edge]:-me-[min(16px,var(--edge-pull))] lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
+  end: "col-start-2 row-start-1 flex min-h-9 w-max items-center justify-end justify-self-end self-start min-w-(--reserve) max-lg:[&_.edge]:-me-[min(16px-var(--hit-extra),var(--edge-pull))] lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
   start:
-    "col-start-1 row-start-1 flex min-h-9 w-max items-center justify-self-start self-start max-lg:[&_.edge]:-ms-[min(14px,var(--edge-start))] lg:*:-my-1 [&_[data-slot=task-close]]:-start-[2px]",
+    "col-start-1 row-start-1 flex min-h-9 w-max items-center justify-self-start self-start max-lg:[&_.edge]:-ms-[min(14px-var(--hit-extra),var(--edge-start))] lg:*:-my-1 [&_[data-slot=task-close]]:-start-[2px]",
 } as const;
 
 /**
