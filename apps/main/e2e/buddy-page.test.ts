@@ -55,6 +55,71 @@ function conversationFixture({
 }
 
 test.describe("Buddy tab", () => {
+  test("deleting only the confirmed conversation opens a blank one and keeps its sibling", async ({
+    browser,
+  }) => {
+    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
+      const scope = { goalId: user.goalId, userId: user.id };
+
+      const [chat] = await Promise.all([
+        conversationFixture({ ...scope, question: "Which topic was difficult?" }),
+        conversationFixture({ ...scope, question: "What is superposition?" }),
+      ]);
+
+      const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
+      const change = await proposeMorePractice(plan.id);
+
+      await prisma.lessonQuestion.updateMany({
+        data: { planChangeId: change.id },
+        where: { threadId: chat.id },
+      });
+
+      await page.goto(`/buddy/${chat.id}`);
+      const menu = page.getByRole("button", { exact: true, name: "Otto" });
+      const remove = page.getByRole("menuitem", { name: "Delete conversation" });
+      const composer = page.getByRole("textbox", { name: "Message Otto" });
+      await expectHydrated(composer);
+      await menu.click();
+
+      await expect(remove).toBeVisible();
+
+      await remove.click();
+      const confirmation = page.getByRole("alertdialog");
+
+      await expect(confirmation.getByRole("link", { name: "What Otto remembers" })).toHaveAttribute(
+        "href",
+        /settings\/memory$/u,
+      );
+
+      await confirmation.getByRole("button", { name: "Cancel" }).click();
+
+      await expect(page.getByText("Answer to: Which topic was difficult?")).toBeVisible();
+
+      await menu.click();
+      await remove.click();
+      await confirmation.getByRole("button", { exact: true, name: "Delete" }).click();
+
+      await expect(page).toHaveURL(/\/buddy\/new$/u);
+      await expect(composer).toHaveValue("");
+      await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
+
+      await page.reload();
+
+      await expect(page.getByRole("link", { name: /What is superposition/u })).toBeVisible();
+      await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
+
+      await menu.click();
+
+      await expect(remove).toHaveCount(0);
+
+      await page.goto("/plan");
+      const card = page.getByRole("region", { name: "More practice?" });
+      await card.getByRole("button", { name: "Not now" }).click();
+
+      await expect.poll(() => readChangeStatus(change.id)).toBe("declined");
+    });
+  });
+
   test("a new day opens blank, and a first question makes a conversation of its own that the list opens beside the earlier one", async ({
     browser,
   }) => {

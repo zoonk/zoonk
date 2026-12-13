@@ -292,6 +292,9 @@ private struct PlanContent: View {
   }
 
   @ViewBuilder private var testedOutChange: some View {
+    ForEach(plan.buddyProposals ?? [], id: \.id) { change in
+      BuddyProposal(change: change, goalId: goal.id)
+    }
     if let change = plan.changes.first(where: { $0.kind == "testedOut" }),
       change.canUndo || change.status == "undone"
     {
@@ -512,6 +515,26 @@ private struct PlanRebuildNotice: View {
   private func startAgain() {
     retry.run { [learner, goalID] in
       await learner.retryRebuild(goalID: goalID)
+    }
+  }
+}
+
+private struct BuddyProposal: View {
+  @Environment(TutorStore.self) private var tutor
+  let change: Components.Schemas.PlanChange
+  let goalId: String
+  @State private var answered: Components.Schemas.PlanChange?
+
+  var body: some View {
+    let current = answered ?? change
+    TutorPlanChangeCard(change: current, lessonId: nil) { decision in
+      switch await tutor.decide(current, goalId: goalId, decision: decision) {
+      case .done(let saved):
+        answered = saved
+        return .done(())
+      case .failed(let error): return .failed(error)
+      case .obsolete: return .obsolete
+      }
     }
   }
 }

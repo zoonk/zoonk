@@ -31,6 +31,7 @@ protocol BuddyAPIClient: Sendable {
   func status(timeZone: String, token: String) async throws -> BuddyStatus
   func conversations(goalId: String, cursor: String?, token: String) async throws
     -> BuddyConversations
+  func deleteConversation(goalId: String, conversationId: String, token: String) async throws
   func collection(token: String) async throws -> BuddyCollection
   func wins(cursor: String?, token: String) async throws -> ChallengeWinsPage
   func save(_ buddy: BuddyChoice, token: String) async throws
@@ -70,6 +71,19 @@ struct BuddyAPI: BuddyAPIClient {
         throw APIError.notFound
       case .badRequest, .internalServerError, .undocumented:
         throw APIError.unavailable
+      }
+    }
+  }
+
+  func deleteConversation(goalId: String, conversationId: String, token: String) async throws {
+    try await clients.perform(token: token) { client in
+      switch try await client.deleteBuddyConversation(
+        path: .init(goalId: goalId, conversationId: conversationId))
+      {
+      case .noContent: return
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
+      case .badRequest, .conflict, .internalServerError, .undocumented: throw APIError.unavailable
       }
     }
   }

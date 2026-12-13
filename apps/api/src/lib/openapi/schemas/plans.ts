@@ -4,6 +4,7 @@ import { LANGUAGE_ACTIVITY_TYPES } from "@zoonk/core/language/activities/languag
 import { languageAimViewSchema } from "@zoonk/core/language/aims/language-aim-schemas";
 import { focusTestSummarySchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import { ownLevelSchema } from "@zoonk/core/learner/placement/placement-contract";
+import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { planCourseSchema } from "@zoonk/core/plans/plan-course-contract";
 import {
   pathChangeViewSchema,
@@ -60,6 +61,13 @@ export const planResponseSchema = z
       mocksRequirePlus: z.boolean(),
     }),
     areas: z.array(planAreaSchema),
+    buddyProposals: z
+      .array(planChangeSchema)
+      .optional()
+      .meta({
+        description:
+          "Pending Buddy suggestions for this plan, including those from conversations the learner deleted",
+      }),
     changes: z.array(pathChangeViewSchema),
     course: planCourseSchema
       .nullable()

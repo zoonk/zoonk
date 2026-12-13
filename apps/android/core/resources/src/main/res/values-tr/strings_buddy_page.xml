@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "buddy_delete": "8f19046574fd3233e3753ca5d197a98370b7735d41222d93901c3491ef5ef2ec",
+  "buddy_delete_cancel": "0ed07b7cc4f7019d46987d3f64d42751138ff1e30a2385b327e2c98a6f1f137d",
+  "buddy_delete_confirm": "69eb763343758db19e71ff95d433bc2c516515b1017f7c690e6fa19ae47ee6cf",
+  "buddy_delete_failed": "28510c9ec7d8147740c5f249bf91b144f193ba3cc2b8e0f35db20eb7189851ae",
+  "buddy_delete_message": "f2506833d2aaaa36d0044dccc9376f13f44b527ad7d51b45ac5f9bff645940d3",
+  "buddy_delete_title": "82d804a628943e9c9febcfbb164d93ce6ac772437ba3478f6932793fe93c69d0",
   "buddy_page_change": "e7102548ef84bd8fc6455607c4f431623a55efde2dd9383c512db41282109915",
   "buddy_page_choose": "4b127f99ac33b207aa816ec6754a41fc64a93878dfbdf59e41b4488aa3c1dd39",
   "buddy_page_conversations": "0f06fb5bb629f94a83f8ee69353b9b337fdec6abd59b369ec273133b9defe06d",
@@ -47,4 +53,10 @@
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
     <string name="buddy_page_energy_named">%1$s için Enerji</string>
     <string name="buddy_page_remembers">%1$s neler hatırlıyor</string>
+    <string name="buddy_delete">Yazışmayı sil</string>
+    <string name="buddy_delete_title">Bu yazışma silinsin mi?</string>
+    <string name="buddy_delete_message">Mesajlar kalıcı olarak silinecek. İlerlemen, planın ve ders arkadaşının hatırladıkları kalacak.</string>
+    <string name="buddy_delete_failed">Yazışma silinemedi. Tekrar dene.</string>
+    <string name="buddy_delete_cancel">İptal et</string>
+    <string name="buddy_delete_confirm">Sil</string>
 </resources>

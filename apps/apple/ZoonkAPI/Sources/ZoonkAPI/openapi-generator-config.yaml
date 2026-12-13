@@ -90,6 +90,7 @@ filter:
     - createUploadToken
     - createWritingBlock
     - decidePlanChange
+    - deleteBuddyConversation
     - deleteCurrentSession
     - deleteCurrentUser
     - deleteMemoryFact

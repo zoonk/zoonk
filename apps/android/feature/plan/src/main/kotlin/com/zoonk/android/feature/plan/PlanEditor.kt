@@ -97,6 +97,7 @@ import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathBase
 import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
@@ -118,6 +119,7 @@ internal data class PlanEdits(
     val changes: Map<UUID, EditorChange> = emptyMap(),
     /** Saves a part's operations; what its answer does is the asker's (null: nothing besides the plan). */
     val change: (PlanPart, List<PlanOp>, PlanAsker?) -> Unit = { _, _, _ -> },
+    val decideProposal: (PlanChange, PathPlanChangeDecisionInput.Status) -> Unit = { _, _ -> },
     val undo: (PlanChange) -> Unit = {},
     val setRegion: (String?) -> Unit = {},
     val setReadingScript: (language: String, ReadingScript) -> Unit = { _, _ -> },

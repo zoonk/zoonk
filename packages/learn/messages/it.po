@@ -346,6 +346,7 @@ msgid "We couldn't prepare the download. Try again."
 msgstr "Non siamo riusciti a preparare il file da scaricare. Riprova."
 
 #: src/_components/edit-text-dialog.tsx
+#: src/buddies/delete-conversation.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
 #: src/mind-maps/own-map-controls.tsx
@@ -1771,6 +1772,7 @@ msgid "Change {buddy}"
 msgstr "Cambia {buddy}"
 
 #: src/buddies/buddy-menu.tsx
+#: src/buddies/delete-conversation.tsx
 msgctxt "16z6WC"
 msgid "What {buddy} remembers"
 msgstr "Cosa ricorda {buddy}"
@@ -1786,6 +1788,11 @@ msgctxt "ca-yU-"
 msgid "Weekly summary"
 msgstr "Riepilogo settimanale"
 
+#: src/buddies/buddy-menu.tsx
+msgctxt "9eR0Qp"
+msgid "Delete conversation"
+msgstr "Elimina chat"
+
 #: src/buddies/buddy-picker.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
@@ -1798,6 +1805,28 @@ msgstr "Socio"
 msgctxt "HAlOn1"
 msgid "Name"
 msgstr "Nome"
+
+#: src/buddies/delete-conversation.tsx
+msgctxt "1Jxm0K"
+msgid "Delete this conversation?"
+msgstr "Eliminare questa chat?"
+
+#: src/buddies/delete-conversation.tsx
+msgctxt "WAUXRW"
+msgid "Messages will be permanently deleted. Your progress, plan and what your buddy remembers will stay."
+msgstr "I messaggi verranno eliminati definitivamente. I tuoi progressi, il piano e quello che il tuo socio ricorda resteranno."
+
+#: src/buddies/delete-conversation.tsx
+msgctxt "BSate0"
+msgid "Couldn't delete the conversation. Try again."
+msgstr "Impossibile eliminare la chat. Riprova."
+
+#: src/buddies/delete-conversation.tsx
+#: src/memory/memory-fact-row.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "Elimina"
 
 #: src/buddies/use-buddy-name.ts
 msgctxt "buddyNames.WsAzWR"
@@ -7122,12 +7151,6 @@ msgstr "Opzioni per “{fact}”"
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Modifica"
-
-#: src/memory/memory-fact-row.tsx
-#: src/mind-maps/own-map-controls.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "Elimina"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx

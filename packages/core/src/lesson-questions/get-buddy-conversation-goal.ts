@@ -1,6 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { cacheTag } from "next/cache";
+import { getBuddyConversationsCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
 
 /** Resolves a goal-less Buddy deep link to an owned conversation's goal. */
@@ -19,6 +21,10 @@ export async function getBuddyConversationGoalId(conversationId: string): Promis
     select: { goalId: true },
     where: { goal: { userId }, id: conversationId, kind: "plan", questions: { some: {} }, userId },
   });
+
+  if (thread?.goalId) {
+    cacheTag(getBuddyConversationsCacheTag(userId, thread.goalId));
+  }
 
   return thread?.goalId ?? null;
 }

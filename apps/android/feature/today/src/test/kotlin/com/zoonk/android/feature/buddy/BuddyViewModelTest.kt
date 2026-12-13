@@ -175,6 +175,28 @@ class BuddyViewModelTest {
         }
 
     @Test
+    fun deletingAConversationClearsItsTitleAndOpensAFreshDraftThatSurvivesRestore() =
+        runTest(dispatcher) {
+            val api = FakeTutorApi()
+            api.conversationPages = mapOf(null to conversations(current = EARLIER))
+            val tutor = tutorStore(api, AppCache(session, CoroutineScope(SupervisorJob() + dispatcher)), session)
+            val list = tutor.conversations[GOAL]
+            list.load()
+            val saved = SavedStateHandle()
+            val vm = buddy(tutor = tutor, saved = saved)
+            vm.choose(GOAL, AppRoute.Buddy(), list.state.value.value)
+
+            vm.deleteConversation(GOAL, EARLIER)
+            advanceUntilIdle()
+
+            val draft = requireNotNull(vm.openConversation(GOAL))
+            assertNotEquals(EARLIER, draft)
+            assertEquals(draft, buddy(tutor = tutor, saved = saved).openConversation(GOAL))
+            assertTrue(requireNotNull(list.state.value.value).conversations.isEmpty())
+            assertNull(list.state.value.value?.currentId)
+        }
+
+    @Test
     fun anotherGoalChoosesItsOwnConversation() =
         runTest(dispatcher) {
             val vm = buddy()

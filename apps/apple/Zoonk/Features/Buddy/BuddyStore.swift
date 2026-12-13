@@ -131,6 +131,29 @@ final class BuddyStore {
     }
   }
 
+  func deleteConversation(goalId: String, id: String, tutor: TutorStore) async -> MutationResult<
+    Void
+  > {
+    await saves.save { [api, cache] in
+      let result = await cache.mutate { session in
+        try await api.deleteConversation(
+          goalId: goalId, conversationId: id, token: session.bearerToken)
+      }
+      if case .done = result {
+        tutor.forget(.plan(goalId: goalId, conversationId: id))
+        let list = self.conversations(goalId: goalId)
+        list.update { page in
+          var page = page
+          page.conversations.removeAll { $0.id == id }
+          if page.currentId == id { page.currentId = nil }
+          return page
+        }
+        list.invalidate()
+      }
+      return result
+    }
+  }
+
   /// Earlier wins, after the ones shown; one already listed isn't added again.
   func loadMoreWins() async {
     guard case .loaded(let page) = wins.state, let cursor = page.nextCursor, nextWins != .loading,

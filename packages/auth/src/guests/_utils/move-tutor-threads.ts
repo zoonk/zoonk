@@ -110,6 +110,11 @@ async function joinSameSubjectThreads({
 export async function moveTutorThreads(context: GuestLinkContext) {
   const { guestUserId, transaction, userId } = context;
 
+  await transaction.tutorQuestionActivity.updateMany({
+    data: { userId },
+    where: { userId: guestUserId },
+  });
+
   const guestThreads = await transaction.lessonQuestionThread.findMany({
     select: { id: true },
     where: { userId: guestUserId },

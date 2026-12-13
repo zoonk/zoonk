@@ -4,6 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { deleteBuddyConversation } from "../lesson-questions/delete-buddy-conversation";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
 import { createGoalPath } from "./create-goal-plan";
@@ -66,6 +67,58 @@ function learnedPath(planId: string) {
 }
 
 describe("undoing an applied content suggestion", () => {
+  it("keeps a pending suggestion answerable on Plan after deleting its conversation", async () => {
+    const { goal } = await setup();
+
+    const proposal = await proposePathChange({
+      goalId: goal.id,
+      operations: [{ areas: ["Biology"], kind: "skipAreas" }],
+      reason: "Focus on math.",
+      source: "planEdit",
+    });
+
+    if (proposal.status !== "proposed") {
+      throw new Error(proposal.status);
+    }
+
+    const thread = await prisma.lessonQuestionThread.create({
+      data: {
+        goalId: goal.id,
+        kind: "plan",
+        questions: {
+          create: {
+            contextKind: "plan",
+            contextSnapshot: {},
+            goalId: goal.id,
+            planChangeId: proposal.changeId,
+            question: "Focus on math",
+            requestFingerprint: "test",
+            requestId: crypto.randomUUID(),
+            status: "completed",
+          },
+        },
+        userId: goal.userId,
+      },
+    });
+
+    await expect(
+      deleteBuddyConversation({ conversationId: thread.id, goalId: goal.id }),
+    ).resolves.toStrictEqual({ status: "deleted" });
+
+    const path = await getGoalPath(goal.id);
+    const change = path.status === "ready" ? path.plan.buddyProposals?.[0] : null;
+
+    expect(change).toMatchObject({ canApply: true, id: proposal.changeId });
+
+    await expect(
+      decidePathChange({
+        changeId: proposal.changeId,
+        decision: { quote: change?.quote ?? null, status: "applied" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" } });
+  });
+
   it("restores the lesson order and lets the learner apply the suggestion again", async () => {
     const { goal, plan } = await setup();
     const before = await learnedPath(plan.id);

@@ -1,11 +1,13 @@
 "use client";
 
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
+import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useState } from "react";
 import { Page } from "../_components/page";
 import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
+import { type DecideTutorPlanChange, TutorPlanChange } from "../conversation/tutor-plan-change";
 import { type AlphabetLink } from "../language/units/alphabet-row";
 import { PlanExamOverBar } from "../plan/exam-over-actions";
 import {
@@ -90,6 +92,17 @@ function useExamOver(): boolean {
   return plan.state === null && !plan.keepsStudying && date !== null && date < today;
 }
 
+function BuddyProposal({
+  proposal,
+  decide,
+}: {
+  proposal: PlanChangeView;
+  decide: DecideTutorPlanChange;
+}) {
+  const [answered, setAnswered] = useState<PlanChangeView | null>(null);
+  return <TutorPlanChange change={answered ?? proposal} decide={decide} onAnswered={setAnswered} />;
+}
+
 function JourneyBody({
   alphabet,
   end,
@@ -108,7 +121,8 @@ function JourneyBody({
   syllabus: SyllabusSectionView | null;
 }) {
   const t = useExtracted();
-  const { goal, plan } = usePlanScreen();
+  const { goal, plan, tutor } = usePlanScreen();
+  const decide = tutor?.decide;
   const examOver = useExamOver();
   const canAdjust = hasPlanChoices({ goal, plan });
   const editor = usePlanEditor(openAdjust);
@@ -163,6 +177,10 @@ function JourneyBody({
           </PlanHeader>
 
           <PlanRebuildNotice />
+          {decide &&
+            plan.buddyProposals?.map((proposal) => (
+              <BuddyProposal decide={decide} key={proposal.id} proposal={proposal} />
+            ))}
           <PlanTestedOutChange />
 
           <div className="flex flex-col gap-4 empty:hidden min-[72rem]:hidden">

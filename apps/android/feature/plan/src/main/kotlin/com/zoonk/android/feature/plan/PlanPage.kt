@@ -44,6 +44,7 @@ import com.zoonk.android.feature.goalcontent.rememberWriteNow
 import com.zoonk.android.feature.language.AlphabetRow
 import com.zoonk.android.feature.language.alphabetSkip
 import com.zoonk.android.feature.speaking.speakingMockStart
+import com.zoonk.android.feature.tutor.TutorPlanChange
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -407,6 +408,21 @@ internal fun PlanContent(
                         countryRebuild?.let { rebuild ->
                             item(key = "country-rebuild", contentType = "notice") {
                                 CountryRebuildNotice(rebuild, edits.isPending(PlanPart.CountryRebuild), edits.retryCountryRebuild)
+                            }
+                        }
+                        page.plan.buddyProposals.orEmpty().forEach { proposal ->
+                            item(key = proposal.id, contentType = "buddy-proposal") {
+                                val state = edits.changes[proposal.id]
+                                val current = state?.change ?: proposal
+                                TutorPlanChange(
+                                    change = current,
+                                    deciding = state?.deciding == true,
+                                    failed = state?.decisionFailed == true,
+                                    repriced = state?.repriced == true,
+                                    live = true,
+                                    lessonId = null,
+                                    onDecide = { edits.decideProposal(current, it) },
+                                )
                             }
                         }
                         val testedOut =

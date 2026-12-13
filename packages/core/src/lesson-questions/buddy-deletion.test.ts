@@ -1,0 +1,165 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { describe, expect, it } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { loadFirstStepHistory } from "../sessions/missions/first-step-history";
+import { loadDayActivity } from "../sessions/missions/goal-mission-activity";
+import { loadBuddyExport } from "../users/_utils/account-export-sections";
+import { ABANDONED_ANSWER_MS } from "./answer-status";
+import { createLessonQuestion } from "./create-lesson-question";
+import { deleteBuddyConversation } from "./delete-buddy-conversation";
+
+describe("deleting a Buddy conversation", () => {
+  it("keeps first-step and daily credit after removing the only chat", async () => {
+    const { id: userId } = await userFixture();
+    const goal = await goalFixture({ timezone: "UTC", userId });
+    const plan = await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+    mockSession(userId);
+    const conversationId = randomUUID();
+    const target = { conversationId, goalId: goal.id, kind: "plan" } as const;
+
+    const input = {
+      context: { kind: "plan" },
+      question: "What comes next?",
+      requestId: randomUUID(),
+    } as const;
+
+    const result = await createLessonQuestion({ input, target });
+
+    if (result.status !== "created") {
+      throw new Error(result.status);
+    }
+
+    const askedAt = new Date(result.question.createdAt);
+
+    const day = () =>
+      loadDayActivity({
+        goal,
+        localDate: getDateInTimeZone({ date: askedAt, timeZone: "UTC" }),
+        picks: [{ anchor: {}, kind: "askBuddy", total: 1 }],
+      });
+
+    await expect(day()).resolves.toMatchObject({ questions: 1 });
+
+    await expect(loadFirstStepHistory(userId)).resolves.toMatchObject({
+      doneAt: { askBuddy: askedAt },
+    });
+
+    const id = result.question.id;
+
+    const [feedback, memory, applied] = await Promise.all([
+      prisma.feedback.create({
+        data: {
+          context: { contentId: id, contentKind: "lessonQuestion" },
+          message: "Helpful",
+          userId,
+        },
+      }),
+      prisma.memoryFact.create({
+        data: {
+          category: "preferences",
+          origin: "said",
+          sourceRef: { id, kind: "chat" },
+          statement: "Likes examples",
+          userId,
+        },
+      }),
+      prisma.planChange.create({
+        data: { kind: "edited", planId: plan.id, reason: "Study rhythm", status: "applied" },
+      }),
+    ]);
+
+    const usage = { kind: "tutorMessage", targetId: id, userId } as const;
+
+    await expect(prisma.usageRecord.count({ where: usage })).resolves.toBe(1);
+
+    await prisma.lessonQuestion.update({
+      data: {
+        answer: "Practice",
+        planChangeId: applied.id,
+        status: "completed",
+        toolOffer: { kind: "goal" },
+      },
+      where: { id },
+    });
+
+    const deleted = await Promise.all([
+      deleteBuddyConversation(target),
+      deleteBuddyConversation(target),
+    ]);
+
+    expect(deleted).toStrictEqual([{ status: "deleted" }, { status: "deleted" }]);
+    await expect(prisma.lessonQuestion.findUnique({ where: { id } })).resolves.toBeNull();
+    await expect(loadBuddyExport(userId)).resolves.toMatchObject({ conversations: [] });
+    await expect(prisma.usageRecord.count({ where: usage })).resolves.toBe(1);
+
+    await expect(prisma.feedback.findUnique({ where: { id: feedback.id } })).resolves.toStrictEqual(
+      feedback,
+    );
+
+    await expect(prisma.memoryFact.findUnique({ where: { id: memory.id } })).resolves.toStrictEqual(
+      memory,
+    );
+
+    await expect(
+      prisma.planChange.findUnique({ where: { id: applied.id } }),
+    ).resolves.toStrictEqual(applied);
+
+    await expect(day()).resolves.toMatchObject({ questions: 1 });
+
+    await expect(loadFirstStepHistory(userId)).resolves.toMatchObject({
+      doneAt: { askBuddy: askedAt },
+    });
+
+    await expect(createLessonQuestion({ input, target })).resolves.toMatchObject({
+      status: "notFound",
+    });
+  });
+
+  it("refuses another goal, a lesson thread and a live answer, but allows a cut-off answer", async () => {
+    const { id: userId } = await userFixture();
+    const [goal, other] = await Promise.all([goalFixture({ userId }), goalFixture({ userId })]);
+    mockSession(userId);
+
+    const thread = await prisma.lessonQuestionThread.create({
+      data: { goalId: goal.id, kind: "plan", userId },
+    });
+
+    const question = await prisma.lessonQuestion.create({
+      data: {
+        contextKind: "plan",
+        contextSnapshot: {},
+        goalId: goal.id,
+        question: "How?",
+        requestFingerprint: "example",
+        requestId: randomUUID(),
+        status: "running",
+        threadId: thread.id,
+      },
+    });
+
+    const target = { conversationId: thread.id, goalId: goal.id };
+
+    await expect(deleteBuddyConversation({ ...target, goalId: other.id })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    const lesson = await prisma.lessonQuestionThread.create({ data: { kind: "lesson", userId } });
+
+    await expect(
+      deleteBuddyConversation({ ...target, conversationId: lesson.id }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(deleteBuddyConversation(target)).resolves.toStrictEqual({ status: "conflict" });
+
+    await prisma.lessonQuestion.update({
+      data: { updatedAt: new Date(Date.now() - ABANDONED_ANSWER_MS - 1) },
+      where: { id: question.id },
+    });
+
+    await expect(deleteBuddyConversation(target)).resolves.toStrictEqual({ status: "deleted" });
+  });
+});

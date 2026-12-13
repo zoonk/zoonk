@@ -113,3 +113,19 @@ model TutorSharedAnswer {
   @@unique([stepId, suggestion], name: "stepSuggestion")
   @@map("tutor_shared_answers")
 }
+
+/// Progress outlives the conversation. Its plain id also prevents replaying a deleted chat.
+model TutorQuestionActivity {
+  questionId     String   @id @map("question_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId         String?  @map("goal_id") @db.Uuid
+  goal           Goal?    @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  conversationId String?  @map("conversation_id") @db.Uuid
+  askedAt        DateTime @map("asked_at")
+
+  @@index([userId, askedAt])
+  @@index([goalId, askedAt])
+  @@index([conversationId])
+  @@map("tutor_question_activity")
+}

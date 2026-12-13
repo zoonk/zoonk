@@ -98,6 +98,30 @@ final class BuddyStoreTests: XCTestCase {
     XCTAssertNil(store.nextConversations["goal"])
   }
 
+  func testDeletionOnlyForgetsTheRemovedConversationAndItsTitle() async {
+    let api = BuddyAPIStub()
+    api.pages[""] = BuddyConversations(
+      conversations: [.fixture("a"), .fixture("b")], currentId: "a", nextCursor: nil)
+    let cache = AppCache(session: .preview(account: .buddyTestAccount))
+    let store = BuddyStore(api: api, cache: cache)
+    let clients = APIClientFactory(
+      baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport())
+    let tutor = TutorStore(api: TutorAPI(clients: clients), cache: cache)
+    let scope = TutorScope.plan(goalId: "goal", conversationId: "a")
+    let old = tutor.conversation(scope)
+    let other = tutor.conversation(.plan(goalId: "goal", conversationId: "b"))
+    let list = store.conversations(goalId: "goal")
+    await list.load()
+
+    let result = await store.deleteConversation(goalId: "goal", id: "a", tutor: tutor)
+
+    guard case .done = result else { return XCTFail("Expected deletion") }
+    XCTAssertEqual(list.value?.conversations.map(\.id), ["b"])
+    XCTAssertNil(list.value?.currentId)
+    XCTAssertFalse(tutor.conversation(scope) === old)
+    XCTAssertTrue(tutor.conversation(.plan(goalId: "goal", conversationId: "b")) === other)
+  }
+
   func testAVisitOpensTodaysConversationOrANewOneOnceTheListSays() {
     XCTAssertNil(BuddyOpening.next(request: nil, isOpen: false, list: .waiting))
     XCTAssertEqual(
@@ -151,6 +175,8 @@ private final class BuddyAPIStub: BuddyAPIClient, @unchecked Sendable {
   {
     pages[cursor ?? ""] ?? BuddyConversations(conversations: [], currentId: nil, nextCursor: nil)
   }
+
+  func deleteConversation(goalId: String, conversationId: String, token: String) async throws {}
 
   func collection(token: String) async throws -> BuddyCollection {
     BuddyCollection(

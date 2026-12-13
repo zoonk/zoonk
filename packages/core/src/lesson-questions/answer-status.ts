@@ -31,6 +31,20 @@ export function abandonedAnswerWhere(now: Date) {
 }
 
 /** The state learners and staff see: an abandoned answer failed. */
-export function readAnswerStatus({ now, question }: { now: Date; question: AnswerState }) {
+export function readAnswerStatus({
+  now,
+  question,
+}: {
+  now: Date;
+  question: AnswerState & Pick<LessonQuestion, "contextKind">;
+}) {
+  if (
+    question.contextKind === "plan" &&
+    question.status === "pending" &&
+    question.updatedAt < getAbandonedBefore(now)
+  ) {
+    return "failed";
+  }
+
   return isAnswerAbandoned({ now, question }) ? "failed" : question.status;
 }

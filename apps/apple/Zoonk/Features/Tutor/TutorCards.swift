@@ -4,8 +4,8 @@ import SwiftUI
 /// once answered, what it did and Undo while the plan is still as the change left it.
 struct TutorPlanChangeCard: View {
   let change: Components.Schemas.PlanChange
-  let turnID: String
-  let conversation: TutorConversation
+  let lessonId: String?
+  let answer: (PlanChangeDecision) async -> MutationResult<Void>
 
   @State private var isSaving = false
   @State private var failed = false
@@ -53,7 +53,7 @@ struct TutorPlanChangeCard: View {
             let anchor = facts?.operations.first { $0.kind == "deepenTopic" }?.anchorLessonId
             TutorDeepenRows(
               deepen: deepen,
-              sameLesson: anchor?.caseInsensitiveCompare(conversation.scope.lessonId ?? "")
+              sameLesson: anchor?.caseInsensitiveCompare(lessonId ?? "")
                 == .orderedSame)
           }
 
@@ -161,7 +161,7 @@ struct TutorPlanChangeCard: View {
     failed = false
 
     Task {
-      let result = await conversation.decide(change, in: turnID, decision: decision)
+      let result = await answer(decision)
       isSaving = false
 
       switch result {

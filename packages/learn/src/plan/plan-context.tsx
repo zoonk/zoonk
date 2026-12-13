@@ -58,7 +58,11 @@ export type PlanActions = {
 };
 
 /** A null `buddy` uses the default buddy. */
-export type PlanTutor = { buddy: Pick<LearnBuddy, "kind" | "name"> | null; href: string };
+export type PlanTutor = {
+  decide?: (answer: PlanChangeAnswer) => Promise<PathChangeView | null>;
+  buddy: Pick<LearnBuddy, "kind" | "name"> | null;
+  href: string;
+};
 
 /** A language goal's country, for a language that has countries to pick from. */
 type PlanCountry = {

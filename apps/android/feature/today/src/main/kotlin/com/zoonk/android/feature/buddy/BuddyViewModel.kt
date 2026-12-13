@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.tutor.BuddyConversationList
@@ -138,6 +139,32 @@ class BuddyViewModel internal constructor(
 
     /** An answer that comes back after the learner left the page, or moved to another goal, belongs to no sheet. */
     private val visit = Visit()
+    var deleting by mutableStateOf(false)
+        private set
+    val deleteFailure = visit.outcome<String>()
+
+    fun deleteConversation(
+        goalId: String,
+        id: String,
+    ) {
+        if (deleting || id != openConversation(goalId)) return
+        deleting = true
+        deleteFailure.clear()
+        val started = visit.number
+        viewModelScope.launch {
+            try {
+                val result = tutor.deleteConversation(goalId, id)
+                if (id != openConversation(goalId)) return@launch
+                when (result) {
+                    is MutationResult.Done -> startNew(goalId)
+                    is MutationResult.Failed -> deleteFailure.send(started, id)
+                    MutationResult.Obsolete -> Unit
+                }
+            } finally {
+                deleting = false
+            }
+        }
+    }
 
     /** The name editor while it shows: its save closes it or says it didn't, and closing it ends it. */
     val editor = visit.opening()

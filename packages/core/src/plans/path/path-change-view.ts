@@ -64,11 +64,19 @@ export function isVisiblePathChange(change: PlanChangeRow, context: PlanContext)
     : ["testedOut", "relearn", "coverageChanged", "noticeChanged"].includes(change.kind);
 }
 
-export async function readPathChangeViews(context: PlanContext): Promise<PathChangeView[]> {
+export async function readPathChangeViews(context: PlanContext) {
   const rows = await readChangesWithUndo({ planId: context.plan.id });
 
-  return rows
-    .filter((change) => isVisiblePathChange(change, context))
+  const visible = rows.filter((change) => isVisiblePathChange(change, context));
+
+  const buddyProposals = visible
+    .filter((change) => change.status === "proposed")
+    .map((change) =>
+      toPlanChangeView({ change, goal: context.goal, planVersion: change.plan.version }),
+    )
+    .filter((change) => change.source === "planEdit" || change.source === "audience");
+
+  const changes = visible
     .map((change) =>
       toPathChangeView({
         change,
@@ -78,4 +86,6 @@ export async function readPathChangeViews(context: PlanContext): Promise<PathCha
     )
     .toSorted((a, b) => Number(b.status === "proposed") - Number(a.status === "proposed"))
     .slice(0, VISIBLE_CHANGES);
+
+  return { changes, ...(buddyProposals.length > 0 && { buddyProposals }) };
 }

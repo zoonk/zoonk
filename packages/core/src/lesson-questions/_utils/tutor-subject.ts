@@ -314,6 +314,16 @@ export async function findTutorThread({
       return NOT_FOUND;
     }
 
+    if (
+      !thread &&
+      (await prisma.tutorQuestionActivity.findFirst({
+        select: { questionId: true },
+        where: { conversationId: subject.conversationId },
+      }))
+    ) {
+      return NOT_FOUND;
+    }
+
     return { status: "ready" as const, thread };
   }
 

@@ -36,6 +36,7 @@ internal fun planEdits(
         latest = latest,
         changes = changes,
         change = viewModel::change,
+        decideProposal = viewModel::decideProposal,
         undo = viewModel::undo,
         setRegion = viewModel::setRegion,
         setReadingScript = viewModel::setReadingScript,

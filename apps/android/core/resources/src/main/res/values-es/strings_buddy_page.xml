@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "buddy_delete": "77bd5bdc648d6b536cc05990606e513fb8be7eb7c7908cac03c1b194f20a233e",
+  "buddy_delete_cancel": "ce38550e2e3a802105bd4c3546a39a2a9d8fc89680e4d8f524193eaafacf2414",
+  "buddy_delete_confirm": "51cd4fae84a2d7dd9dfa2bce8007bd16f9446e4413fd28f0fd4ac760762ec697",
+  "buddy_delete_failed": "5523e8a6a6d5150547eb22955d4014958ac3e66aa0e9be4599b74fe59ca8dfb5",
+  "buddy_delete_message": "08e4576434a9e8cc49f4c47a5eec5f92b1dfb5695b80308b7ba4844203248e7a",
+  "buddy_delete_title": "97187fbedbd108c18bd682d91c4f6b002a16bb4f951fff14bb1ab9378020c3d8",
   "buddy_page_change": "ce16b780eb2d849fa040daa5290f19e8c15071a27f95ad804e7b70611a346250",
   "buddy_page_choose": "7c3727894bac0d9c80ffa9e6ffccb5fef0a9203ffdb5d88a70ce0a35a846a0fb",
   "buddy_page_conversations": "8f18cda11a5c17a6ce2f80b2591b1c8c199acd8d35dff8d8b62a2d1dda227b2c",
@@ -47,4 +53,10 @@
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
     <string name="buddy_page_energy_named">Energía de %1$s</string>
     <string name="buddy_page_remembers">Lo que %1$s recuerda</string>
+    <string name="buddy_delete">Eliminar chat</string>
+    <string name="buddy_delete_title">¿Eliminar este chat?</string>
+    <string name="buddy_delete_message">Los mensajes se eliminarán de forma permanente. Se conservarán tu progreso, tu plan y lo que recuerda tu compa.</string>
+    <string name="buddy_delete_failed">No se pudo eliminar el chat. Inténtalo de nuevo.</string>
+    <string name="buddy_delete_cancel">Cancelar</string>
+    <string name="buddy_delete_confirm">Eliminar</string>
 </resources>

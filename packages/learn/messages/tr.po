@@ -346,6 +346,7 @@ msgid "We couldn't prepare the download. Try again."
 msgstr "İndirilecek dosyayı hazırlayamadık. Tekrar dene."
 
 #: src/_components/edit-text-dialog.tsx
+#: src/buddies/delete-conversation.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
 #: src/mind-maps/own-map-controls.tsx
@@ -1771,6 +1772,7 @@ msgid "Change {buddy}"
 msgstr "{buddy} yerine başka bir arkadaş seç"
 
 #: src/buddies/buddy-menu.tsx
+#: src/buddies/delete-conversation.tsx
 msgctxt "16z6WC"
 msgid "What {buddy} remembers"
 msgstr "{buddy} neler hatırlıyor"
@@ -1786,6 +1788,11 @@ msgctxt "ca-yU-"
 msgid "Weekly summary"
 msgstr "Haftalık özet"
 
+#: src/buddies/buddy-menu.tsx
+msgctxt "9eR0Qp"
+msgid "Delete conversation"
+msgstr "Yazışmayı sil"
+
 #: src/buddies/buddy-picker.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
@@ -1798,6 +1805,28 @@ msgstr "Arkadaş"
 msgctxt "HAlOn1"
 msgid "Name"
 msgstr "Ad"
+
+#: src/buddies/delete-conversation.tsx
+msgctxt "1Jxm0K"
+msgid "Delete this conversation?"
+msgstr "Bu yazışma silinsin mi?"
+
+#: src/buddies/delete-conversation.tsx
+msgctxt "WAUXRW"
+msgid "Messages will be permanently deleted. Your progress, plan and what your buddy remembers will stay."
+msgstr "Mesajlar kalıcı olarak silinecek. İlerlemen, planın ve ders arkadaşının hatırladıkları kalacak."
+
+#: src/buddies/delete-conversation.tsx
+msgctxt "BSate0"
+msgid "Couldn't delete the conversation. Try again."
+msgstr "Yazışma silinemedi. Tekrar dene."
+
+#: src/buddies/delete-conversation.tsx
+#: src/memory/memory-fact-row.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "Sil"
 
 #: src/buddies/use-buddy-name.ts
 msgctxt "buddyNames.WsAzWR"
@@ -7122,12 +7151,6 @@ msgstr "“{fact}” için seçenekler"
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Düzenle"
-
-#: src/memory/memory-fact-row.tsx
-#: src/mind-maps/own-map-controls.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "Sil"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx

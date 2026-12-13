@@ -74,6 +74,7 @@ export const planPlacementTestSchema = z
   .meta({ id: "PlanPlacementTest" });
 
 export type PlanView = {
+  buddyProposals?: PlanChangeView[];
   access: { callsRequirePlus?: boolean; mocksRequirePlus: boolean };
   areas: {
     colorKey: ExamAreaColorKey | null;

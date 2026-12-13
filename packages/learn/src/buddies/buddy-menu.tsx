@@ -17,6 +17,7 @@ import {
   MessagesSquareIcon,
   PencilIcon,
   SmileIcon,
+  Trash2Icon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { LearnLink } from "../learn-link";
@@ -33,6 +34,7 @@ export function BuddyNameMenu({
   name,
   onConversations,
   onEdit,
+  deletion,
 }: {
   buddy: ResolvedBuddy;
   hrefs: BuddyHrefs;
@@ -40,6 +42,7 @@ export function BuddyNameMenu({
   /** Null while there are no past conversations. */
   onConversations: (() => void) | null;
   onEdit: () => void;
+  deletion?: { disabled: boolean; open: () => void };
 }) {
   const t = useExtracted();
 
@@ -88,6 +91,19 @@ export function BuddyNameMenu({
           <CalendarDaysIcon aria-hidden="true" />
           {t("Weekly summary")}
         </DropdownMenuItem>
+        {deletion && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              disabled={deletion.disabled}
+              onClick={deletion.open}
+              variant="destructive"
+            >
+              <Trash2Icon aria-hidden="true" />
+              {t("Delete conversation")}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

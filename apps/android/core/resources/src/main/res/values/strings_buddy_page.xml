@@ -28,4 +28,10 @@
     <string name="buddy_page_energy_named">%1$s\'s Energy</string>
     <string name="buddy_page_remembers">What %1$s remembers</string>
 
+    <string name="buddy_delete">Delete conversation</string>
+    <string name="buddy_delete_title">Delete this conversation?</string>
+    <string name="buddy_delete_message">Messages will be permanently deleted. Your progress, plan and what your buddy remembers will stay.</string>
+    <string name="buddy_delete_failed">Couldn\'t delete the conversation. Try again.</string>
+    <string name="buddy_delete_cancel">Cancel</string>
+    <string name="buddy_delete_confirm">Delete</string>
 </resources>

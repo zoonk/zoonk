@@ -226,9 +226,9 @@ async function queryDayProgress(
       )}::int AS calls,
       ${counted(
         "askBuddy",
-        sql`(SELECT count(*) FROM lesson_questions q JOIN lesson_question_threads t ON t.id = q.thread_id
-          WHERE t.user_id = ${userId}::uuid AND q.goal_id = ${goalId}::uuid
-          AND q.created_at >= ${from} AND q.created_at < ${to})`,
+        sql`(SELECT count(*) FROM tutor_question_activity
+          WHERE user_id = ${userId}::uuid AND goal_id = ${goalId}::uuid
+          AND asked_at >= ${from} AND asked_at < ${to})`,
       )}::int AS questions`;
 
   return row;

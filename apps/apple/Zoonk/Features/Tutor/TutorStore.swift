@@ -14,6 +14,16 @@ final class TutorStore {
     self.cache = cache
   }
 
+  func decide(_ change: Components.Schemas.PlanChange, goalId: String, decision: PlanChangeDecision)
+    async -> MutationResult<Components.Schemas.PlanChange>
+  {
+    await saveBuddyProposal(change, goalId: goalId, decision: decision, api: api, cache: cache)
+  }
+
+  func forget(_ scope: TutorScope) {
+    conversations.removeValue(forKey: scope.conversationKey)
+  }
+
   /// A later scope for the same conversation (a question now checked) is what its next question is
   /// about. `isNew` when the app just named it, so there's nothing to read until it's asked.
   func conversation(_ scope: TutorScope, isNew: Bool = false) -> TutorConversation {
@@ -242,30 +252,14 @@ final class TutorConversation {
       return .failed(.unavailable)
     }
 
-    // Declining changes only the proposal; applying or undoing changes the plan and today's
-    // session.
-    let result = await cache.mutate(
-      invalidating: decision == .declined ? [] : [.goals, .userSession]
-    ) { identity in
-      try await api.decidePlanChange(
-        goalId: goalId, changeId: change.id, decision: decision, quote: change.quote?.value1,
-        token: identity.bearerToken)
-    }
-
+    let result = await saveBuddyProposal(
+      change, goalId: goalId, decision: decision, api: api, cache: cache)
     switch result {
-    case .done(let decided):
-      var updated = change
-      updated.canApply = decided.canApply
-      updated.canUndo = decided.canUndo
-      updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
-      updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
-      updated.effect = decided.effect.map { .init(value1: $0.value1) }
+    case .done(let updated):
       update(turnID) { $0.planChange = updated }
       return .done(())
-    case .failed(let error):
-      return .failed(error)
-    case .obsolete:
-      return .obsolete
+    case .failed(let error): return .failed(error)
+    case .obsolete: return .obsolete
     }
   }
 
@@ -574,4 +568,33 @@ struct TutorSuggestion: Identifiable, Hashable, Sendable {
   let id: String
   let label: String
   var lessonSuggestionID: String?
+}
+
+@MainActor
+private func saveBuddyProposal(
+  _ change: Components.Schemas.PlanChange, goalId: String, decision: PlanChangeDecision,
+  api: any TutorAPIClient, cache: AppCache
+) async -> MutationResult<Components.Schemas.PlanChange> {
+  let result = await cache.mutate(
+    invalidating: decision == .declined ? [.goals] : [.goals, .userSession]
+  ) { identity in
+    try await api.decidePlanChange(
+      goalId: goalId, changeId: change.id, decision: decision, quote: change.quote?.value1,
+      token: identity.bearerToken)
+  }
+
+  switch result {
+  case .done(let decided):
+    var updated = change
+    updated.canApply = decided.canApply
+    updated.canUndo = decided.canUndo
+    updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
+    updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
+    updated.effect = decided.effect.map { .init(value1: $0.value1) }
+    return .done(updated)
+  case .failed(let error):
+    return .failed(error)
+  case .obsolete:
+    return .obsolete
+  }
 }

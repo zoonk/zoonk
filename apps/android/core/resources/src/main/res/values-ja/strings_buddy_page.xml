@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "buddy_delete": "f6d010989f6a5c37c1dd6a246d5a34c5d5b8890cc3c6a17d9a49412393f0bf03",
+  "buddy_delete_cancel": "0c5b37b82d29e17dbf9ae457d0af93da7468d30480c3887fd75fdce282af161f",
+  "buddy_delete_confirm": "cb10185570af936838247e429ac098e913001c6dd9483a436607f94a66eaac0d",
+  "buddy_delete_failed": "118f881fa772ffd1abc84c07d04b7f77f59476a98f88c2854ce163637e80973f",
+  "buddy_delete_message": "176133ad870a68c79ceb3fb88edf2e44986b5d2459fc377aaaed37d2f803c029",
+  "buddy_delete_title": "a245f5de681d8ef9b7c6b1863836a0b53f556f632074aaaf28f139452290bfcd",
   "buddy_page_change": "b10ddacb48cf33d505ccc5288a76c18046d36658a41a66235144a90033ac99f5",
   "buddy_page_choose": "1a4adae2d3b347e9baeb2df0bf0bd7454cf55b098b6322119c73d51ca695a8eb",
   "buddy_page_conversations": "3b914f935eccc79f25ad0acff5565c82e1474f8c027cedb5873861fcef786489",
@@ -47,4 +53,10 @@
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
     <string name="buddy_page_energy_named">%1$sのエネルギー</string>
     <string name="buddy_page_remembers">%1$sが覚えていること</string>
+    <string name="buddy_delete">チャットを削除</string>
+    <string name="buddy_delete_title">このチャットを削除しますか？</string>
+    <string name="buddy_delete_message">メッセージは完全に削除されます。学習の進捗や学習計画、相棒のメモリはそのまま残ります。</string>
+    <string name="buddy_delete_failed">チャットを削除できませんでした。もう一度お試しください。</string>
+    <string name="buddy_delete_cancel">キャンセル</string>
+    <string name="buddy_delete_confirm">削除</string>
 </resources>

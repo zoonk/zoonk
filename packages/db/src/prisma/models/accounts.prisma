@@ -29,6 +29,7 @@ model User {
   progress              UserProgress?
   dailyProgress         DailyProgress[]
   subscriptions         Subscription[]
+  questionActivity      TutorQuestionActivity[]
   questionThreads       LessonQuestionThread[]
   ownedChapters         Chapter[]
   ownedLessons          Lesson[]

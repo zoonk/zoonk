@@ -156,6 +156,8 @@
       BuddyConversations(conversations: [], currentId: nil, nextCursor: nil)
     }
 
+    func deleteConversation(goalId: String, conversationId: String, token: String) async throws {}
+
     func collection(token: String) async throws -> BuddyCollection {
       BuddyCollection(
         ceremony: nil, glasses: [.init(glasses: .round, owned: true)], next: nil, trophy: nil,

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { getFromBrowser } from "@/lib/api/browser-api";
+import { getFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
 import {
   type BuddyConversations,
   type LessonQuestionResource,
@@ -11,7 +11,7 @@ import {
   type BuddyConversationList,
 } from "@zoonk/learn/buddies/buddy-screen";
 import { safeAsync } from "@zoonk/utils/error";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type OlderConversations = Pick<BuddyConversations, "conversations" | "nextCursor">;
 
@@ -93,19 +93,26 @@ function nameConversationInUrl(conversationId: string) {
 function useNamedConversation({
   isOfAnotherGoal,
   pathname,
+  removed,
 }: {
   isOfAnotherGoal: (conversationId: string) => boolean;
+  removed: ReadonlySet<string>;
   pathname: string;
 }): string | null {
   const address = NAMED_CONVERSATION.exec(pathname)?.groups?.id ?? null;
   const misplaced = address !== null && isOfAnotherGoal(address);
+  const deleted = address !== null && removed.has(address);
 
   useEffect(() => {
-    if (misplaced) {
-      const path = globalThis.location.pathname.replace(CONVERSATION_PAGE, "/buddy");
+    if (misplaced || deleted) {
+      const path = globalThis.location.pathname.replace(
+        CONVERSATION_PAGE,
+        deleted ? NEW_CONVERSATION : "/buddy",
+      );
+
       globalThis.history.replaceState(null, "", path);
     }
-  }, [misplaced]);
+  }, [deleted, misplaced]);
 
   return misplaced ? null : address;
 }
@@ -134,7 +141,9 @@ export function useBuddyConversations({
   const [asked, setAsked] = useState<readonly BuddyConversation[]>([]);
   const [request, setRequest] = useState<"busy" | "failed" | "idle">("idle");
 
-  const named = useNamedConversation({ isOfAnotherGoal, pathname });
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
+  const listRevision = useRef(0);
+  const named = useNamedConversation({ isOfAnotherGoal, pathname, removed });
   const startAnother = () => setBlankId(crypto.randomUUID());
 
   // The blank one was sent and the URL names it now, so the next blank page starts another.
@@ -147,7 +156,8 @@ export function useBuddyConversations({
   const currentId = askedSinceRead ? latest.id : (read?.currentId ?? null);
   const openId = named ?? (pathname === NEW_CONVERSATION ? null : currentId);
 
-  const open = openId ? { blank: false, id: openId } : { blank: true, id: blankId };
+  const open =
+    openId && !removed.has(openId) ? { blank: false, id: openId } : { blank: true, id: blankId };
 
   const isListed = (conversationId: string) =>
     [...(read?.conversations ?? []), ...(older?.conversations ?? []), ...asked].some(
@@ -192,16 +202,48 @@ export function useBuddyConversations({
     return { list: null, open, questionSaved };
   }
 
+  const remove = async () => {
+    const url = globalThis.location.href;
+
+    const response = await sendFromBrowser({
+      method: "DELETE",
+      path: `/v1/goals/${encodeURIComponent(goalId)}/buddy/conversations/${encodeURIComponent(open.id)}`,
+    });
+
+    if (!response?.ok) {
+      return false;
+    }
+
+    listRevision.current += 1;
+    setOlder(null);
+    setRequest("idle");
+    setAsked((current) => current.filter(({ id }) => id !== open.id));
+    setRemoved((current) => new Set(current).add(open.id));
+
+    if (url === globalThis.location.href) {
+      startAnother();
+      router.replace(NEW_CONVERSATION);
+    }
+
+    router.refresh();
+    return true;
+  };
+
   const cursor = older ? older.nextCursor : read.nextCursor;
 
   const conversations = listConversations({
     asked,
     read: [...read.conversations, ...(older?.conversations ?? [])],
-  });
+  }).filter(({ id }) => !removed.has(id));
 
   const showMore = async (from: string) => {
+    const revision = listRevision.current;
     setRequest("busy");
     const page = await readOlder({ cursor: from, goalId });
+
+    if (revision !== listRevision.current) {
+      return;
+    }
 
     if (page) {
       setOlder((current) => ({
@@ -228,5 +270,5 @@ export function useBuddyConversations({
     openId: open.blank && !conversations.some(({ id }) => id === open.id) ? null : open.id,
   };
 
-  return { list, open, questionSaved };
+  return { list, open, questionSaved, remove };
 }

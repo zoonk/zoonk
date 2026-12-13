@@ -295,6 +295,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   let bases: Bases?
   /// Challenges the goal still needs won once every lesson is done.
   let challengesLeft: Int
+  let buddyProposals: [Components.Schemas.PlanChange]?
   let changes: [Change]
   let course: Course?
   let examChoices: [ExamChoice]

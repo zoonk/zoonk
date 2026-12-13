@@ -95,6 +95,11 @@ const CANONICAL_OPERATIONS = [
     path: "/goals/{goalId}/buddy/conversations",
   },
   {
+    method: "delete",
+    operationId: "deleteBuddyConversation",
+    path: "/goals/{goalId}/buddy/conversations/{conversationId}",
+  },
+  {
     method: "get",
     operationId: "getBuddyConversationQuestionThread",
     path: "/goals/{goalId}/buddy/conversations/{conversationId}/questions",

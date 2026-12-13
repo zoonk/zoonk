@@ -346,6 +346,7 @@ msgid "We couldn't prepare the download. Try again."
 msgstr "Impossible de préparer le téléchargement. Réessaie."
 
 #: src/_components/edit-text-dialog.tsx
+#: src/buddies/delete-conversation.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
 #: src/mind-maps/own-map-controls.tsx
@@ -1771,6 +1772,7 @@ msgid "Change {buddy}"
 msgstr "Remplacer {buddy}"
 
 #: src/buddies/buddy-menu.tsx
+#: src/buddies/delete-conversation.tsx
 msgctxt "16z6WC"
 msgid "What {buddy} remembers"
 msgstr "Ce dont {buddy} se souvient"
@@ -1786,6 +1788,11 @@ msgctxt "ca-yU-"
 msgid "Weekly summary"
 msgstr "Bilan de la semaine"
 
+#: src/buddies/buddy-menu.tsx
+msgctxt "9eR0Qp"
+msgid "Delete conversation"
+msgstr "Supprimer la discussion"
+
 #: src/buddies/buddy-picker.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
@@ -1798,6 +1805,28 @@ msgstr "Binôme"
 msgctxt "HAlOn1"
 msgid "Name"
 msgstr "Nom"
+
+#: src/buddies/delete-conversation.tsx
+msgctxt "1Jxm0K"
+msgid "Delete this conversation?"
+msgstr "Supprimer cette discussion ?"
+
+#: src/buddies/delete-conversation.tsx
+msgctxt "WAUXRW"
+msgid "Messages will be permanently deleted. Your progress, plan and what your buddy remembers will stay."
+msgstr "Les messages seront supprimés définitivement. Ta progression, ton plan et les souvenirs de ton binôme resteront."
+
+#: src/buddies/delete-conversation.tsx
+msgctxt "BSate0"
+msgid "Couldn't delete the conversation. Try again."
+msgstr "Impossible de supprimer la discussion. Réessaie."
+
+#: src/buddies/delete-conversation.tsx
+#: src/memory/memory-fact-row.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "Supprimer"
 
 #: src/buddies/use-buddy-name.ts
 msgctxt "buddyNames.WsAzWR"
@@ -7122,12 +7151,6 @@ msgstr "Options pour « {fact} »"
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Modifier"
-
-#: src/memory/memory-fact-row.tsx
-#: src/mind-maps/own-map-controls.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "Supprimer"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx

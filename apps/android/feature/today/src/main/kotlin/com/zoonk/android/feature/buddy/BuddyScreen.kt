@@ -69,11 +69,14 @@ import com.zoonk.android.ui.characters.BuddyGlassesPicker
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.characters.rememberBuddyActorState
+import com.zoonk.android.ui.components.AlertDialog
+import com.zoonk.android.ui.components.DestructiveButton
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -185,12 +188,43 @@ fun BuddyPage(
         )
     val tutor = conversationId?.let { rememberTutor(TutorScope.Plan(goalId, it), app) }
     val threadRead = tutor?.thread?.collectShown()?.value
-    val sending =
-        tutor
-            ?.state
-            ?.collectAsStateWithLifecycle()
-            ?.value
-            ?.asking == true
+    val state = tutor?.state?.collectAsStateWithLifecycle()?.value
+    val sending = state?.asking == true
+    val turns = threadRead?.value?.turns.orEmpty()
+    val answering = sending || state?.answeringId != null || turns.any { it.isInProgress }
+    var confirming by rememberSaveable(goalId, conversationId) { mutableStateOf(false) }
+    if (confirming && conversationId != null && turns.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { if (!vm.deleting) confirming = false },
+            title = { Text(stringResource(R.string.buddy_delete_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.buddy_delete_message))
+                    TextButton(onClick = {
+                        confirming = false
+                        navigator.open(AppRoute.Memory)
+                    }, enabled = !vm.deleting) { Text(stringResource(R.string.buddy_page_remembers, name)) }
+                    if (vm.deleteFailure.value == conversationId) {
+                        Text(
+                            stringResource(R.string.buddy_delete_failed),
+                            Modifier.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                            },
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirming = false }, enabled = !vm.deleting) { Text(stringResource(R.string.buddy_delete_cancel)) }
+            },
+            confirmButton = {
+                DestructiveButton(onClick = { vm.deleteConversation(goalId, conversationId) }, enabled = !answering, busy = vm.deleting) {
+                    Text(stringResource(R.string.buddy_delete_confirm))
+                }
+            },
+        )
+    }
     val rows =
         list?.let {
             val unsent = threadRead?.value?.turns.isNullOrEmpty() && !sending && it.conversations.none { row -> row.id == conversationId }
@@ -243,6 +277,18 @@ fun BuddyPage(
                                 status,
                                 name,
                                 onEdit = { editing = true },
+                                onDelete =
+                                    if (asks && turns.isNotEmpty()) {
+                                        (
+                                            {
+                                                vm.deleteFailure.clear()
+                                                confirming = true
+                                            }
+                                        )
+                                    } else {
+                                        null
+                                    },
+                                deleteEnabled = !answering && !vm.deleting,
                                 onConversations = if (asks && !beside && hasConversations) ({ listing = true }) else null,
                                 navigator,
                             )
@@ -344,6 +390,8 @@ private fun BuddyNameMenu(
     status: BuddyStatus,
     name: String,
     onEdit: () -> Unit,
+    onDelete: (() -> Unit)?,
+    deleteEnabled: Boolean,
     onConversations: (() -> Unit)?,
     navigator: AppNavigator,
 ) {
@@ -406,6 +454,24 @@ private fun BuddyNameMenu(
                 },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_event_note), contentDescription = null) },
             )
+            if (onDelete != null) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.buddy_delete), color = MaterialTheme.colorScheme.error) },
+                    leadingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_delete),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    enabled = deleteEnabled,
+                    onClick = {
+                        open = false
+                        onDelete()
+                    },
+                )
+            }
         }
     }
 }

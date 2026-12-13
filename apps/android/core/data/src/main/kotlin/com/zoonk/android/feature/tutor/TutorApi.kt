@@ -50,6 +50,12 @@ import java.util.UUID
 import kotlin.time.Instant
 
 interface TutorApi {
+    suspend fun deleteConversation(
+        goalId: String,
+        id: String,
+        session: AuthenticatedSession,
+    )
+
     /** A goal's buddy conversations, latest first, from [cursor] on. */
     suspend fun conversations(
         goalId: String,
@@ -87,6 +93,14 @@ interface TutorApi {
 internal class LiveTutorApi(
     private val api: ApiClients,
 ) : TutorApi {
+    override suspend fun deleteConversation(
+        goalId: String,
+        id: String,
+        session: AuthenticatedSession,
+    ) {
+        perform { api.clients(session).plans.deleteBuddyConversation(goalId.id, id.id) }
+    }
+
     override suspend fun conversations(
         goalId: String,
         cursor: String?,
