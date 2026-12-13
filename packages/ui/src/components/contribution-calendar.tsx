@@ -140,7 +140,7 @@ function positionMonths(viewport: HTMLDivElement) {
       const x = Math.min(week.left, right - width);
       const fits = week.left < right && x >= left && x >= end + 4;
 
-      label.style.visibility = fits ? "visible" : "hidden";
+      label.style.visibility = fits ? "visible" : "";
       label.style.left = fits ? `${x - week.left}px` : "";
 
       return fits ? x + width : end;
@@ -255,7 +255,7 @@ export function ContributionCalendarPeriod({
   return (
     <span
       className={cn(
-        "text-faint text-2xs absolute top-0 left-0 font-mono whitespace-nowrap tabular-nums",
+        "text-faint text-2xs invisible absolute top-0 left-0 font-mono whitespace-nowrap tabular-nums",
         className,
       )}
       data-slot="contribution-calendar-period"
