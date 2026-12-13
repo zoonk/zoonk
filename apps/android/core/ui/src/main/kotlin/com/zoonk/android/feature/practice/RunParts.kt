@@ -45,6 +45,7 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
@@ -52,18 +53,21 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 
+private fun String.scoreFact() = replace(' ', '\u00A0')
+
 @Composable
 fun SwipeScore(
     tally: NetTally,
     words: TrueFalseWords,
 ) {
-    val right = pluralStringResource(R.plurals.practice_net_right, tally.right, tally.right)
-    val wrong = pluralStringResource(R.plurals.practice_net_wrong, tally.wrong, tally.wrong)
-    val net = stringResource(R.string.practice_net, tally.right - tally.wrong)
+    val right = pluralStringResource(R.plurals.practice_net_right, tally.right, tally.right).scoreFact()
+    val wrong = pluralStringResource(R.plurals.practice_net_wrong, tally.wrong, tally.wrong).scoreFact()
+    val net = stringResource(R.string.practice_net, tally.right - tally.wrong).scoreFact()
 
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val score = stringResource(R.string.practice_net_tally, right, wrong, net)
-        val text = if (tally.mixed) "${trueFalseLabel(true, words)}/${trueFalseLabel(false, words)} · $score" else score
+        val scope = if (tally.mixed) "${trueFalseLabel(true, words)}/${trueFalseLabel(false, words)}" else null
+        val text = factsLine(scope, score)
         val emphasis = SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
         Text(
             text =

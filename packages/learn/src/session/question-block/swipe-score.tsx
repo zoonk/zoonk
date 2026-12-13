@@ -1,6 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { FactSegments } from "../../_components/task-meta";
 import { useTrueFalseLabels } from "../../questions/use-true-false-labels";
 import { type StudyBlockDetail, type StudyQuestion } from "../session-types";
 import { getNetTally } from "./net-tally";
@@ -34,16 +35,26 @@ export function SwipeScore({
 
   return (
     <div aria-live="polite" className="flex flex-col gap-1">
-      <p className="text-muted-foreground text-compact font-mono tabular-nums">
-        {questions.length < detail.questions.length &&
-          `${answerLabel(true)}/${answerLabel(false)} · `}
-        {t("{count, plural, =0 {# right} one {# right} other {# right}}", { count: tally.right })}
-        {" · "}
-        {t("{count, plural, =0 {# wrong} one {# wrong} other {# wrong}}", { count: tally.wrong })}
-        {" · "}
-        <span className="text-foreground font-medium">
-          {t("net {net}", { net: String(tally.right - tally.wrong) })}
-        </span>
+      <p className="text-muted-foreground text-compact font-mono text-balance tabular-nums">
+        <FactSegments
+          lead={
+            questions.length < detail.questions.length &&
+            `${answerLabel(true)}/${answerLabel(false)}`
+          }
+          facts={[
+            t("{count, plural, =0 {# right} one {# right} other {# right}}", {
+              count: tally.right,
+            }),
+            t("{count, plural, =0 {# wrong} one {# wrong} other {# wrong}}", {
+              count: tally.wrong,
+            }),
+          ]}
+          extra={
+            <span className="text-foreground font-medium">
+              {t("net {net}", { net: String(tally.right - tally.wrong) })}
+            </span>
+          }
+        />
       </p>
       {questions[0]?.itemId === question.itemId && (
         <p className="text-muted-foreground text-xs">{t("A wrong answer cancels a right one")}</p>
