@@ -38,6 +38,18 @@ function firstFrame(selector: string) {
 }
 
 describe("lesson drawings with classic scrollbars", () => {
+  it("keeps a tall diagram inside the lesson without a second page scrollbar", async () => {
+    await page.viewport(390, 844);
+    largeText();
+    const first = firstFrame('[aria-label="Spots to label"]');
+    openActivity({ template: "labeledDiagram" });
+    const spots = await first;
+    const lesson = spots.closest("main")!;
+
+    expect(lesson.scrollHeight).toBeGreaterThan(lesson.clientHeight);
+    expect(document.documentElement.scrollHeight).toBe(document.documentElement.clientHeight);
+  });
+
   it("draws the geometry board to its actual width as soon as the question appears", async () => {
     await page.viewport(375, 812);
     const first = firstFrame('[data-slot="activity-canvas"] svg');
