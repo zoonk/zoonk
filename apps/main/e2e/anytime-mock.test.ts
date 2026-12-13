@@ -187,6 +187,7 @@ test.describe("Mocks whenever the learner wants", () => {
     await expect(
       page.getByText("Prova discursiva · Controle externo", { exact: true }),
     ).toBeVisible();
+
     await expect(page.getByText("Not sure", { exact: true })).toBeVisible();
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
   });
