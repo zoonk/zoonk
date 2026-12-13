@@ -39,16 +39,16 @@ internal fun openingRole(
     return listOf(details.text("role").orEmpty(), details.text(second).orEmpty())
 }
 
-/** The reason, then its words. Words saved in place of a reason came with Something else. */
+/** The reason picked, then the words typed in its place for a certificate or Something else. */
 internal fun openingReason(
     given: PathOnboardingAnswerInput?,
     details: Details,
 ): List<String> {
     val reason = (given as? PathOnboardingAnswerInput.PathOnboardingAnswerInputReasonValue)?.value
     if (reason != null) return listOf(reason.reason.value, reason.words.orEmpty())
-    val saved = details.text("reason") ?: return emptyList()
-    val known = PathOnboardingAnswerInputReason.Reason.entries.any { it.value == saved }
-    return if (known) listOf(saved, "") else listOf(PathOnboardingAnswerInputReason.Reason.OTHER.value, saved)
+    val choice = details.text("reasonChoice")?.takeIf { saved -> PathOnboardingAnswerInputReason.Reason.entries.any { it.value == saved } }
+    val saved = details.text("reason")
+    return choice?.let { listOf(it, saved.takeIf { words -> words != it }.orEmpty()) }.orEmpty()
 }
 
 private val TARGET_FIELDS = mapOf("admission" to "targetNote", "position" to "targetPosition", "score" to "targetScore")
@@ -79,7 +79,10 @@ internal fun openingFollowUps(
 internal fun openingDate(
     given: PathOnboardingAnswerInput?,
     goal: PathGoal,
-): LocalDate? = (given as? PathOnboardingAnswerInput.PathOnboardingAnswerInputTargetDateValue)?.value?.targetDate ?: goal.examDate
+): LocalDate? {
+    val date = (given as? PathOnboardingAnswerInput.PathOnboardingAnswerInputTargetDateValue)?.value ?: return goal.examDate
+    return date.targetDate
+}
 
 internal fun openingLevel(
     given: PathOnboardingAnswerInput?,

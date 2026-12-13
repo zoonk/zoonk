@@ -66,6 +66,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowSystemClock
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
@@ -216,9 +217,13 @@ class GoalSetupFlowTest {
     }
 
     @Test
-    fun wordsSavedAsTheReasonReopenAsSomethingElse() {
+    fun wordsTypedUnderSomethingElseReopenAsTypedThoughTheyNameAReason() {
         api.setup = {
-            setupView(listOf("level", "plan"), kind = "language", details = """{"answered":["reason"],"reason":"Read manga"}""")
+            setupView(
+                listOf("level", "plan"),
+                kind = "language",
+                details = """{"answered":["reason"],"reason":"work","reasonChoice":"other"}""",
+            )
         }
         show()
 
@@ -226,7 +231,7 @@ class GoalSetupFlowTest {
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
 
         rule.onNodeWithText(appString(R.string.onboarding_purpose_other)).assertIsSelected()
-        rule.onNode(hasSetTextAction() and hasText("Read manga")).assertIsDisplayed()
+        rule.onNode(hasSetTextAction() and hasText("work")).assertIsDisplayed()
     }
 
     @Test
@@ -356,6 +361,40 @@ class GoalSetupFlowTest {
         rule.waitForIdle()
         assertEquals(listOf(GOAL_ID), api.answers.map { it.first })
         rule.waitUntil(5_000) { saved.value == null }
+    }
+
+    @Test
+    fun wordsTypedAfterBackWhileTheEarlierAnswerSavesAreKept() {
+        val saved = SetupDrafts(draftStore(), ana, session).also { drafts = it }.reason()
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
+        api.setup = { setupView(listOf("reason", "level", "plan"), kind = "language") }
+        api.reply = { _, _ -> setupView(listOf("level", "plan"), kind = "language") }
+        show()
+        rule.runOnIdle { navigator.open(AppRoute.GoalSetup(GOAL_ID)) }
+
+        rule.onNodeWithText(appString(R.string.onboarding_reason_certificate)).performScrollTo().performClick()
+        rule.onNode(hasSetTextAction()).performTextInput("DELE")
+        rule.waitUntil(5_000) { saved.value == listOf("certificate", "DELE") }
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNode(hasSetTextAction()).performTextInput(" B2")
+        rule.waitUntil(5_000) { saved.value == listOf("certificate", "DELE B2") }
+
+        // Finish later leaves once the earlier answer saved, after its unsent words were cleared.
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_more)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_finish_later)).performClick()
+        save.complete(Unit)
+        // The disk answers on its own thread, in real time rather than on the test's clock.
+        val deadline = System.currentTimeMillis() + 5_000
+        while (navigator.currentRoute != AppRoute.Today && System.currentTimeMillis() < deadline) {
+            ShadowLooper.idleMainLooper()
+            Thread.sleep(10)
+        }
+        rule.runOnIdle { assertEquals(AppRoute.Today, navigator.currentRoute) }
+
+        assertEquals(listOf("certificate", "DELE B2"), saved.value)
     }
 
     @Test

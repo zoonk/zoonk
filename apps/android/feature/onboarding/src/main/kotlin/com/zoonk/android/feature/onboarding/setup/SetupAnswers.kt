@@ -50,7 +50,10 @@ internal data class AnswerQueue(
     val failed: Boolean = false,
     /** Saves in a row that didn't go through, so the second says it's still failing. */
     val failures: Int = 0,
-    /** The latest answer to each question this visit, saved or not: a screen Back reopens shows it. */
+    /**
+     * The latest answer to each question this visit, saved or not: a screen Back reopens shows it. Answers about the
+     * learner stay out: their screens keep their own drafts, which leave out what's sensitive.
+     */
     val given: List<QueuedAnswer> = emptyList(),
     val nextId: Int = 1,
     val refused: RefusedAnswer? = null,
@@ -145,7 +148,7 @@ internal fun SetupFlow.answering(
         queue.copy(
             answers = if (answersRefused) listOf(answer) + kept else kept + answer,
             failed = false,
-            given = queue.given.filter { it.step != step } + answer,
+            given = if (step.profileQuestion != null) queue.given else queue.given.filter { it.step != step } + answer,
             nextId = answer.id + 1,
             refused = queue.refused.takeUnless { answersRefused },
         )

@@ -454,27 +454,28 @@ private fun ColumnScope.QuestionStep(
         }
 
         PathOnboardingStep.ROLE -> {
+            val words = rememberUnsentWords(vm.goalId, step.value, count = 2, openingRole(given, details))
             RoleStep(
                 subject,
                 careerChange = details.text("purpose") == "careerChange",
                 pending,
-                rememberUnsentWords(vm.goalId, step.value, count = 2, openingRole(given, details)),
-                vm::answer,
-            )
+                words,
+            ) { vm.answer(it, words = words.values) }
         }
 
         PathOnboardingStep.REASON -> {
+            val words = rememberUnsentWords(vm.goalId, step.value, count = 2, openingReason(given, details))
             ReasonStep(
                 subject,
                 view.languageAim,
                 certificateExample(view.goal.targetLanguage, view.goal.targetRegion),
                 pending,
-                rememberUnsentWords(vm.goalId, step.value, count = 2, openingReason(given, details)),
-                vm::answer,
-            )
+                words,
+            ) { vm.answer(it, words = words.values) }
         }
 
         PathOnboardingStep.TARGET -> {
+            val words = rememberUnsentWords(vm.goalId, step.value, count = 1, openingTarget(given, details))
             TextStep(
                 when (details.text("examTarget")) {
                     "position" -> TextQuestion.Position
@@ -483,9 +484,8 @@ private fun ColumnScope.QuestionStep(
                 },
                 subject,
                 pending,
-                rememberUnsentWords(vm.goalId, step.value, count = 1, openingTarget(given, details)),
-                vm::answer,
-            )
+                words,
+            ) { vm.answer(it, words = words.values) }
         }
 
         PathOnboardingStep.TARGET_DATE -> {
@@ -503,7 +503,8 @@ private fun ColumnScope.QuestionStep(
 
         PathOnboardingStep.FOLLOW_UPS -> {
             val answered = openingFollowUps(given, details, view.followUps)
-            FollowUpsStep(view.followUps, pending, rememberUnsentWords(vm.goalId, step.value, view.followUps.size, answered), vm::answer)
+            val words = rememberUnsentWords(vm.goalId, step.value, view.followUps.size, answered)
+            FollowUpsStep(view.followUps, pending, words) { vm.answer(it, words = words.values) }
         }
 
         PathOnboardingStep.EXAM_CHOICE -> {

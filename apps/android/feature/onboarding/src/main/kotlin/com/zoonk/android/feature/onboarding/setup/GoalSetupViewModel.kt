@@ -170,8 +170,11 @@ internal class GoalSetupViewModel(
         send()
     }
 
-    /** The words of each answer on its way, removed once the server has them. */
-    private val unsentWords = mutableMapOf<Int, DraftHandle<List<String>>?>()
+    /**
+     * The words of each answer on its way, removed once the server has them unless the learner went Back and typed
+     * newer ones.
+     */
+    private val unsentWords = mutableMapOf<Int, SentWords>()
 
     /** Bumped by Start over, so a reply to an answer from before it changes nothing. */
     private var answers = 0
@@ -179,11 +182,13 @@ internal class GoalSetupViewModel(
     /**
      * Takes the answer for the screen shown and moves on at once; it goes out behind the learner, one at a time. An
      * answer that decides what follows (core's `decidesWhatFollows`) keeps its screen until it's saved. Says whether it
-     * was taken: an answer for a screen no longer shown, or a second press, isn't.
+     * was taken: an answer for a screen no longer shown, or a second press, isn't. [words] are the fields it was
+     * written in, whose unsent copy it clears once saved.
      */
     fun answer(
         input: PathOnboardingAnswerInput,
         profileAnswer: ProfileDraft? = null,
+        words: List<String>? = null,
     ): Boolean {
         if (answerPending) return false
         val step = flow.current ?: return false
@@ -192,7 +197,7 @@ internal class GoalSetupViewModel(
         if (next === flow) return false
         exitRequested.clear()
         clearFailure()
-        unsentWords[flow.queue.nextId] = drafts?.sending(goalId, step.value)
+        if (words != null) drafts?.sending(goalId, step.value)?.let { unsentWords[flow.queue.nextId] = SentWords(it, words) }
         update(next)
         step.profileQuestion?.let { keepProfile(it, profileAnswer, view) }
         send()
@@ -237,7 +242,7 @@ internal class GoalSetupViewModel(
             if (sentWith != answers) return@launch
             when (outcome) {
                 is WriteOutcome.Done -> {
-                    unsentWords.remove(answer.id)?.remove()
+                    unsentWords.remove(answer.id)?.run { draft.replace(words, null) }
                     saved(answer, outcome.value)
                 }
 
@@ -366,6 +371,11 @@ internal fun answeredScreens(view: PathOnboarding): List<PathOnboardingStep> =
         .orEmpty()
         .mapNotNull { answer -> PathOnboardingStep.entries.find { it.value == (answer as? JsonPrimitive)?.contentOrNull } }
         .filter { it in QUESTION_SCREENS || it.profileQuestion != null }
+
+private class SentWords(
+    val draft: DraftHandle<List<String>>,
+    val words: List<String>,
+)
 
 /** Start over that failed on the setup's visit. */
 internal class SaveFailure
