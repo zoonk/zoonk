@@ -863,26 +863,18 @@
     background: var(--st-accent);
   }
 
-  &[data-prompt] {
-    width: 100%;
-    margin-left: 0;
-    padding-left: 5px;
-
-    &::before {
-      left: 0;
-    }
-
-    & [data-slot="goal-example"] {
-      display: none;
-    }
-
-    & textarea::placeholder {
-      color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
-    }
-  }
-
   &:has(textarea:focus, textarea:not(:placeholder-shown))::before {
     display: none;
+  }
+}
+
+.st-bar-say[data-prompt] {
+  & [data-slot="goal-example"] {
+    display: none;
+  }
+
+  & textarea::placeholder {
+    color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
   }
 }
 
@@ -933,6 +925,15 @@
     padding: 0 8px 12px;
     font-size: 24px;
     line-height: 32px;
+  }
+
+  .st-bar-say[data-prompt] {
+    flex-flow: row wrap;
+    column-gap: 6px;
+
+    & .st-bar-words {
+      flex-basis: min(7rem, 100%);
+    }
   }
 
   .st-bar-label {
@@ -1133,18 +1134,20 @@
     text-underline-offset: 4px;
   }
 
-  &.st-goal-choice .st-tree-words {
-    text-decoration: underline var(--st-route);
-    text-underline-offset: 4px;
-  }
-
-  &.st-goal-choice:hover .st-tree-words {
-    text-decoration-color: currentColor;
-  }
-
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--st-accent);
   }
+}
+
+.st-goal-choice .st-tree-words,
+.st-said .st-goal-choice {
+  text-decoration: underline var(--st-route);
+  text-underline-offset: 4px;
+}
+
+.st-tree-t.st-goal-choice:hover .st-tree-words,
+.st-said .st-goal-choice:hover {
+  text-decoration-color: currentColor;
 }
 
 /* A node's words can be one trimmed line; its ring is the `::before`, so the reach is the `::after`. */

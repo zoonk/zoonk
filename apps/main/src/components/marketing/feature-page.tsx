@@ -20,7 +20,6 @@ import { FeatureRows, Statement } from "./site-pieces";
 import "@/components/public/public-site.css";
 import "@/components/public/public-site-pages.css";
 
-/** The goal box's form on a feature page, which its example tabs fill. */
 export const FEATURE_FORM_ID = "goal";
 const FEATURE_NOTE_ID = "goal-note";
 

@@ -153,7 +153,7 @@ export function Stem({ center = false }: { center?: boolean }) {
 }
 
 /** What the learner typed, as a chip at a scene's top: "I want to" and their words. */
-export function Said({ lead, words }: { lead: string; words: string }) {
+export function Said({ lead, words }: { lead: string; words: ReactNode }) {
   return (
     <p className="st-said">
       <span>{lead}</span>

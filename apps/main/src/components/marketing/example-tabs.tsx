@@ -1,28 +1,15 @@
 "use client";
 
-import { fillGoalForm } from "@/components/public/goal-form";
 import { type ReactNode, useId, useRef, useState } from "react";
 
-export type ExampleTab = {
-  id: string;
-  /** Words a press writes into the goal box with `formId`, as if typed. */
-  fill?: string;
-  name: string;
-};
+export type ExampleTab = { id: string; name: string };
 
-/**
- * Examples of what a page's box gives, as tabs over the stage: a press shows its example, and on a
- * page whose tabs are goals, writes that goal into the box. Every example stays in the page's HTML,
- * stacked in one cell, so switching never moves what follows.
- */
 export function ExampleTabs({
   children,
-  formId,
   label,
   tabs,
 }: {
   children: readonly ReactNode[];
-  formId?: string;
   label: string;
   tabs: readonly ExampleTab[];
 }) {
@@ -31,15 +18,6 @@ export function ExampleTabs({
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const tabId = (index: number) => `${baseId}-tab-${index}`;
   const panelId = (index: number) => `${baseId}-panel-${index}`;
-
-  const choose = (index: number) => {
-    setActive(index);
-    const words = tabs[index]?.fill;
-
-    if (formId && words) {
-      fillGoalForm({ formId, words });
-    }
-  };
 
   return (
     <>
@@ -53,7 +31,7 @@ export function ExampleTabs({
             if (step) {
               event.preventDefault();
               const next = (active + step + tabs.length) % tabs.length;
-              choose(next);
+              setActive(next);
               buttons.current[next]?.focus();
             }
           }}
@@ -66,7 +44,7 @@ export function ExampleTabs({
               aria-selected={index === active}
               id={tabId(index)}
               key={tab.id}
-              onClick={() => choose(index)}
+              onClick={() => setActive(index)}
               ref={(button) => {
                 buttons.current[index] = button;
               }}

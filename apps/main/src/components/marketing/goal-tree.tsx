@@ -1,8 +1,6 @@
 "use client";
 
-import { fillGoalForm, findGoalField } from "@/components/public/goal-form";
-import { Link } from "@/i18n/navigation";
-import { getGoalStartHref } from "@/lib/public/public-hrefs";
+import { GoalExampleLink, findGoalField } from "@/components/public/goal-form";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { useEffect, useState } from "react";
 import { TreeLines } from "./tree-lines";
@@ -65,23 +63,16 @@ export function GoalTree({
 
       <div aria-label={label} className="st-tree-row" role="group">
         {examples.map((example, index) => (
-          <Link
+          <GoalExampleLink
+            active={active === index}
             className="st-tree-t st-goal-choice"
-            data-on={active === index || undefined}
-            href={getGoalStartHref(example.words)}
+            formId={formId}
             key={example.id}
-            prefetch={false}
-            onClick={(event) => {
-              if (!event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
-                event.preventDefault();
-                fillGoalForm({ formId, words: example.words });
-              }
-            }}
-            rel="nofollow"
+            words={example.words}
           >
             {example.kind && <span className="st-tree-kind st-trim">{example.kind}</span>}
             <span className="st-tree-words st-trim">{example.words}</span>
-          </Link>
+          </GoalExampleLink>
         ))}
       </div>
     </div>
