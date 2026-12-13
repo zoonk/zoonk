@@ -116,7 +116,7 @@ fun ItemLine(
     maxLines: Int = Int.MAX_VALUE,
 ) {
     val code = remember(text) { readWholeCodeFence(text) }
-    if (code != null) {
+    if (code != null && maxLines == Int.MAX_VALUE) {
         CodeSnippet(code.code, code.language, modifier)
         return
     }

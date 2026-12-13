@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { useLearnerAllowance } from "../../_components/allowance-context";
 import { findShownAllowance } from "../../_components/allowance-item";
 import { toHelpLimit } from "../../_components/comes-back-words";
-import { HelpLimitNotice } from "../../_components/help-limit-notice";
+import { HelpLimitNotice, useLiveLimit } from "../../_components/help-limit-notice";
 import { type Allowance, AllowanceCells } from "../../_components/limit-row";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
@@ -156,7 +156,9 @@ function UploadsLeft({ allowance }: { allowance: Allowance }) {
 
 /** A free learner's uploads, once three or fewer are left, and the limit once none are. */
 export function useShownUploads() {
-  return findShownAllowance({ allowance: useLearnerAllowance(), kind: "upload" });
+  const uploads = findShownAllowance({ allowance: useLearnerAllowance(), kind: "upload" });
+  const limit = useLiveLimit(uploads?.limit ?? null);
+  return uploads?.limit && !limit ? null : uploads;
 }
 
 /** At the upload limit the paperclip leaves the box, and this takes its place under it, untapped. */

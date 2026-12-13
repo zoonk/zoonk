@@ -50,7 +50,7 @@ export function EnergyBattery({
     <svg
       aria-hidden={label ? undefined : true}
       aria-label={label}
-      className={cn("h-auto shrink-0 overflow-visible", className)}
+      className={cn("h-auto shrink-0 overflow-visible rtl:-scale-x-100", className)}
       data-slot="energy-battery"
       role={label ? "img" : undefined}
       viewBox={`0 0 ${BOX.width} ${BOX.height}`}

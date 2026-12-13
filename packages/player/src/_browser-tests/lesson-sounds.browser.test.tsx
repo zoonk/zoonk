@@ -89,8 +89,30 @@ describe("lesson sounds", () => {
     expect(moments.felt()).toHaveLength(2);
   });
 
+  it("restores the saved choice when the server refuses a sound change", async () => {
+    const steps = lesson();
+    const saveSounds = vi.fn(async (enabled: boolean) => !enabled).mockResolvedValueOnce(false);
+
+    renderLessonPlayer({
+      adapters: buildAdapters(steps, { saveSounds }),
+      lesson: steps,
+      soundsEnabled: true,
+    });
+
+    await page.getByRole("button", { name: "Screen options" }).click();
+    const sounds = page.getByRole("menuitemcheckbox", { name: "Sounds" });
+    await sounds.click();
+
+    await expect.element(sounds).toBeChecked();
+
+    await sounds.click();
+
+    await expect.element(sounds).not.toBeChecked();
+    expect(saveSounds.mock.calls).toStrictEqual([[false], [false]]);
+  });
+
   it("turns the sounds off from the lesson's menu, keeps the haptic and saves the choice", async () => {
-    const saveSounds = vi.fn(() => Promise.resolve());
+    const saveSounds = vi.fn(() => Promise.resolve(true));
     const steps = lesson();
 
     renderLessonPlayer({
@@ -162,6 +184,7 @@ describe("lesson sounds", () => {
         },
         saveSounds: async () => {
           await save.promise;
+          return true;
         },
       }),
       lesson: steps,

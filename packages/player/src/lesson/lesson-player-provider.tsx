@@ -2,8 +2,10 @@
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
+import { safeAsync } from "@zoonk/utils/error";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
 import { useCallback, useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { type PlayerLinkComponent } from "../player-context";
@@ -213,13 +215,27 @@ export function LessonPlayerProvider({
   const buddy = tutor?.buddy;
   const [sounds, setSounds] = useState(soundsEnabled);
   const { saveSounds } = adapters;
+  const [savingSounds, setSavingSounds] = useState(false);
+  const saveFailed = useChangeSaveFailed();
 
   const setSoundsEnabled = useCallback(
-    (enabled: boolean) => {
+    async (enabled: boolean) => {
       setSounds(enabled);
-      saveSounds?.(enabled).catch(() => null);
+
+      if (!saveSounds) {
+        return;
+      }
+
+      setSavingSounds(true);
+      const { data: persisted } = await safeAsync(() => saveSounds(enabled));
+      setSavingSounds(false);
+
+      if (!persisted) {
+        setSounds(sounds);
+        saveFailed();
+      }
     },
-    [saveSounds],
+    [saveFailed, saveSounds, sounds],
   );
 
   const config = useMemo(
@@ -241,6 +257,7 @@ export function LessonPlayerProvider({
       outline,
       routes,
       saved,
+      savingSounds,
       setSoundsEnabled,
       slots,
       soundsEnabled: sounds,
@@ -257,6 +274,7 @@ export function LessonPlayerProvider({
       readingScript,
       saved,
       routes,
+      savingSounds,
       setSoundsEnabled,
       slots,
       sounds,

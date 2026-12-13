@@ -229,14 +229,14 @@ private struct LessonPlayerContent: View {
     .alert(
       Text(
         "Couldn't save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
-      isPresented: $store.scriptSwitchFailed
+      isPresented: $store.settingSaveFailed
     ) {
     } message: {
       Text(
         "Check your connection and try again.", tableName: "Player",
         comment: "Explains a failed save")
     }
-    .reportsShownFailure(.change, when: store.scriptSwitchFailed)
+    .reportsShownFailure(.change, when: store.settingSaveFailed)
     // A lesson opened while the saved session is still being checked waits for it, so it reads once.
     .task(id: session.state == .restoring ? nil : session.authenticatedSession?.bearerToken ?? "") {
       guard session.state != .restoring else {
@@ -518,6 +518,7 @@ private struct LessonPlayerContent: View {
         Image(systemName: store.soundsEnabled ? "speaker.wave.2" : "speaker.slash")
       }
     }
+    .disabled(store.savingSounds)
     .accessibilityAddTraits(store.soundsEnabled ? [.isToggle, .isSelected] : .isToggle)
 
     if let scripts = store.lesson?.scripts, let other = scripts.other {

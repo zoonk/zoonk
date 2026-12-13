@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.settings
 
-import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -14,6 +13,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
+import com.zoonk.android.data.waitFor
 import com.zoonk.android.feature.certificates.CertificatesScreen
 import com.zoonk.android.feature.feedback.HelpScreen
 import com.zoonk.android.navigation.AppNavigator
@@ -32,7 +32,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -156,12 +155,7 @@ class AccountPagesScreenshots {
     ) {
         val app = AppContainer.preview(compose.activity, account = account(ANA))
         app.scope.launch { app.sessions.restore() }
-        repeat(RESTORE_TRIES) {
-            shadowOf(Looper.getMainLooper()).idle()
-            if (app.sessions.state.value is SessionState.SignedIn) return@repeat
-            Thread.sleep(RESTORE_WAIT_MILLIS)
-        }
-        check(app.sessions.state.value is SessionState.SignedIn)
+        compose.waitFor { app.sessions.state.value is SessionState.SignedIn }
         app.prepare()
         compose.setContent { ZoonkTheme { screen(app, rememberAppNavigator()) } }
         compose.waitForIdle()
@@ -195,7 +189,5 @@ class AccountPagesScreenshots {
              "examCountry":null,"examplesCountry":null,"languageCountry":{"code":"BR","name":"Brazil"},"suggested":[],"timezone":null,
              "title":"ENEM 2027","displayName":"ENEM 2027"}
             """.trimIndent()
-        const val RESTORE_TRIES = 100
-        const val RESTORE_WAIT_MILLIS = 20L
     }
 }

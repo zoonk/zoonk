@@ -404,7 +404,6 @@ fun VerdictReason(
         text = text,
         modifier = modifier.padding(top = 8.dp),
         style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-        maxLines = REASON_LINES,
     )
 }
 
@@ -498,6 +497,5 @@ private val VERDICT_MARK = 20.dp
 private val END_GAP = 12.dp
 private const val ANSWER_LINES = 3
 private const val HALF = 0.5f
-private const val REASON_LINES = 4
 private const val SHORT_SCREEN_EMS = 36
 private const val BODY_EM = 16

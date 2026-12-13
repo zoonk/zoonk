@@ -89,10 +89,14 @@ function useCanSkipWriting(): boolean {
 
 function SoundsItem() {
   const t = useExtracted();
-  const { setSoundsEnabled, soundsEnabled } = useLessonPlayerConfig();
+  const { savingSounds, setSoundsEnabled, soundsEnabled } = useLessonPlayerConfig();
 
   return (
-    <DropdownMenuSwitchItem checked={soundsEnabled} onCheckedChange={setSoundsEnabled}>
+    <DropdownMenuSwitchItem
+      checked={soundsEnabled}
+      disabled={savingSounds}
+      onCheckedChange={setSoundsEnabled}
+    >
       <Volume2Icon aria-hidden="true" />
       {t("Sounds")}
     </DropdownMenuSwitchItem>

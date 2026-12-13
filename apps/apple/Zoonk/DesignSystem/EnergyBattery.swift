@@ -21,6 +21,7 @@ struct EnergyBattery: View {
   var body: some View {
     BatteryShape(share: share, before: shown, size: size)
       .aspectRatio(100 / 52, contentMode: .fit)
+      .flipsForRightToLeftLayoutDirection(true)
       .accessibilityHidden(true)
       .onAppear {
         guard from != nil, !reduceMotion else {

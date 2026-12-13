@@ -82,6 +82,7 @@ import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.tutorIdentity
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -221,6 +222,7 @@ internal fun PlayingLesson(
             )
         }
     VisitOf(viewModel.visit)
+    ActOn(viewModel.soundSaveFailed) { app.snackbars.show(R.string.settings_preferences_save_failed) }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = (session as? SessionState.SignedIn)?.session
     val played by viewModel.state.collectAsStateWithLifecycle()

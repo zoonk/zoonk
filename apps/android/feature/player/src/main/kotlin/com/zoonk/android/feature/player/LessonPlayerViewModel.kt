@@ -629,7 +629,11 @@ class LessonPlayerViewModel(
 
     fun setSoundsEnabled(enabled: Boolean) {
         val store = profile ?: return
-        viewModelScope.launch { store.setSoundsEnabled(enabled) }
+        val session = owner ?: return
+        val asked = visit.number
+        viewModelScope.launch {
+            if (!store.setSoundsEnabled(enabled) && sessions.current == session) soundSaveFailed.send(asked, Unit)
+        }
     }
 
     /** The script the menu's switch asked for, shown on it until the lesson comes back in it. */
@@ -1262,6 +1266,7 @@ class LessonPlayerViewModel(
 
     /** This visit to the lesson: "Not now" on its end's offer that fails says so only on it. */
     val visit = Visit()
+    val soundSaveFailed = visit.outcome<Unit>()
 
     private val offerFailure = visit.outcome<Unit>()
 

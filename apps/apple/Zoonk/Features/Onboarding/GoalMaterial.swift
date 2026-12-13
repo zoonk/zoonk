@@ -998,7 +998,7 @@ struct MaterialBoxNotes: View {
   private var shownUploads: (allowance: Allowance, limit: HelpLimit?)? {
     if case .notice = composer.failure { return nil }
     guard learner.canAttachMaterial,
-      let uploads = settings.allowance.value?.shownUploads(spent: composer.spentUploads)
+      let uploads = composer.shownUploads(settings.allowance.value)
     else {
       return nil
     }
@@ -1238,7 +1238,7 @@ extension LearnerSummaryStore {
   func atUploadsLimit(for composer: MaterialComposer?, allowance: PlanAllowance?) -> Bool {
     if case .notice = composer?.failure { return true }
     return canAttachMaterial
-      && allowance?.shownUploads(spent: composer?.spentUploads ?? 0)?.limit != nil
+      && composer?.shownUploads(allowance)?.limit != nil
   }
 }
 

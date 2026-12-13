@@ -22,6 +22,21 @@ class CertificateStoreTest {
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
 
     @Test
+    fun aFailedAcknowledgementCanBeSentOnTheNextVisit() =
+        runTest {
+            val code = "K7QF2M9XHD4P"
+            val api = FakeCertificatesApi(listOf(owned(code)))
+            val store = store(api)
+
+            api.offline = true
+            assertEquals(false, store.markShown(code))
+            assertEquals(false, store.isClosed(code))
+            api.offline = false
+            assertEquals(true, store.markShown(code))
+            assertEquals(true, store.isClosed(code))
+        }
+
+    @Test
     fun aCompletionReadsTheListAgainOnlyWhenItLacksWhatWasEarned() =
         runTest {
             val api = FakeCertificatesApi(listOf(owned("K7QF2M9XHD4P")))
@@ -78,6 +93,7 @@ private class FakeCertificatesApi(
     var held: List<OwnedCertificate>,
 ) : CertificatesApi {
     var reads = 0
+    var offline = false
 
     override suspend fun list(session: AuthenticatedSession): List<OwnedCertificate> {
         reads++
@@ -87,7 +103,9 @@ private class FakeCertificatesApi(
     override suspend fun markShown(
         session: AuthenticatedSession,
         code: String,
-    ) = Unit
+    ) {
+        check(!offline)
+    }
 
     override suspend fun claim(
         session: AuthenticatedSession,

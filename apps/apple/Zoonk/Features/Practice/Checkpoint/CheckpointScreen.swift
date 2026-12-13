@@ -693,7 +693,11 @@ enum CheckpointCopy {
         "Mock exam", table: "Practice", comment: "Title of a mock exam block.")
     }
 
-    return checkpoint.isDuel
+    return questionTitle(duel: checkpoint.isDuel)
+  }
+
+  static func questionTitle(duel: Bool) -> LocalizedStringResource {
+    duel
       ? LocalizedStringResource(
         "The Trickster", table: "Practice", comment: "Title of a Trickster duel.")
       : LocalizedStringResource(

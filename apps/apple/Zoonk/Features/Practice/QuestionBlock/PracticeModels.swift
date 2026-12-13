@@ -352,6 +352,7 @@ struct PracticeBlockCheckpoint: Hashable, Sendable, Decodable {
   let mock: Bool
   let passMark: Int
   let rematch: Bool
+  let weeklyActivity: String?
 }
 
 struct PracticeBlock: Hashable, Sendable, Decodable {
@@ -376,6 +377,12 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 extension PracticeBlock {
   /// Named as the stop that opened it, so Today's row and the questions read one name.
   var displayTitle: String {
+    if let checkpoint, !checkpoint.mock, !checkpoint.call {
+      return String(
+        localized: CheckpointCopy.questionTitle(
+          duel: checkpoint.kind != .weekly || checkpoint.weeklyActivity == "trickster"))
+    }
+
     if fullReview {
       return LearnKind.test.name
     }
