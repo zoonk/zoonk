@@ -7,6 +7,7 @@ import {
   courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
+import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -240,7 +241,20 @@ describe(getLearnerSummary, () => {
 
     await studySessionBlockFixture({ sessionId: local.id });
 
-    await expect(getLearnerSummary()).resolves.toMatchObject({ timeZone: "America/Los_Angeles" });
+    await dailyProgressFixtureMany([
+      { date: YESTERDAY, lessonsCompleted: 0, timeSpentSeconds: 120, userId: user.id },
+      { date: TODAY, lessonsCompleted: 1, timeSpentSeconds: 0, userId: user.id },
+    ]);
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      buddy: { studiedToday: false },
+      timeZone: "America/Los_Angeles",
+    });
+
+    await expect(getLearnerSummary("UTC")).resolves.toMatchObject({
+      buddy: { studiedToday: true },
+      timeZone: "America/Los_Angeles",
+    });
   });
 
   it.each([
