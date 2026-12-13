@@ -83,7 +83,7 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionLabel
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -642,7 +642,7 @@ internal fun SheetSections(
     val counts = run.counts
     val locale = currentLocale()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (titled) SectionLabel(stringResource(R.string.mock_sections))
+        if (titled) SectionHeader(stringResource(R.string.mock_sections))
         run.view.sections.forEachIndexed { index, section ->
             val mark =
                 when (section.status) {

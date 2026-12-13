@@ -399,7 +399,7 @@ struct BarNote: View {
 
   struct Action {
     let label: Text
-    var isEnabled = true
+    var isBusy = false
     var isQuiet = false
     let perform: () -> Void
   }
@@ -483,12 +483,11 @@ struct BarNote: View {
       }
 
       if let action {
-        Button(action: action.perform) {
+        BusyButton(isBusy: action.isBusy, action: action.perform) {
           action.label
         }
         .buttonStyle(action.isQuiet ? .ghost.onEdge(.trailing) : .outline)
         .controlSize(.small)
-        .disabled(!action.isEnabled)
       }
     }
   }

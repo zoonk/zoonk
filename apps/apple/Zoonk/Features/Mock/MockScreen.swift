@@ -189,7 +189,7 @@ extension MockRun {
         String(localized: "Try again before you move on", table: "Mock"),
         tone: .waiting,
         action: BarNote.Action(
-          label: Text("Try again", tableName: "Mock"), isEnabled: save == .retrying,
+          label: Text("Try again", tableName: "Mock"), isBusy: save == .resending,
           perform: retry))
     case .saved, .saving, .refused:
       break

@@ -53,12 +53,13 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
@@ -263,14 +264,18 @@ private fun MockStepStatus(
 
     when (saveStatus) {
         DraftSaveStatus.Retrying, DraftSaveStatus.Resending -> {
-            Row(live, verticalAlignment = Alignment.CenterVertically) {
+            Row(live, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.mock_save_retry),
-                    Modifier.weight(1f, fill = false),
+                    Modifier.weight(1f),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = viewModel::retrySaves, busy = saveStatus == DraftSaveStatus.Resending) {
+                OutlinedButton(
+                    onClick = viewModel::retrySaves,
+                    busy = saveStatus == DraftSaveStatus.Resending,
+                    size = ButtonSize.Small,
+                ) {
                     Text(stringResource(R.string.mock_try_again))
                 }
             }
