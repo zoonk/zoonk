@@ -60,8 +60,8 @@ struct StatsCalendarWindow: Equatable {
   let months: Int
 
   init(width: Double, compact: Bool, availableWeeks: Int) {
-    let short = compact || width < 52 * 12 - 2
-    weeks = min(availableWeeks, short ? 26 : 52)
+    let short = compact || width < Double(availableWeeks) * 12 - 2
+    weeks = short ? min(availableWeeks, 26) : availableWeeks
     months = short ? 6 : 12
   }
 }
@@ -71,6 +71,7 @@ struct StatsCalendarWindow: Equatable {
 /// Monday, Wednesday and Friday are named beside their rows, as main's calendar does, except at the
 /// accessibility text sizes, where a name is taller than the rows it would sit beside.
 struct StatsCalendar: View {
+  @Environment(\.displayScale) private var displayScale
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.dynamicTypeSize) private var typeSize
   let gridLabel: Text
@@ -109,11 +110,7 @@ struct StatsCalendar: View {
   }
 
   private var visibleDays: [CalendarDay] {
-    guard let last = days.last?.date.date(in: .gmt) else { return [] }
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = .gmt
-    let weekday = calendar.component(.weekday, from: last) - 1
-    return Array(days.suffix(max(window.weeks - 1, 0) * 7 + weekday + 1))
+    Array(days.dropFirst(max(0, (days.count + 6) / 7 - window.weeks) * 7))
   }
 
   private var title: Text {
@@ -130,23 +127,22 @@ struct StatsCalendar: View {
     inspected ?? CalendarSteps.defaultIndex(visibleDays)
   }
 
-  private var weeks: Int { (visibleDays.count + 6) / 7 }
-
   private var cell: Double {
-    min(max(((gridSpace + gap) / Double(max(weeks, 1)) - gap).rounded(.down), 1), 16)
+    let fitted = (gridSpace + gap) / Double(max(window.weeks, 1)) - gap
+    return min(max((fitted * displayScale).rounded(.down) / displayScale, 1), 24)
   }
 
-  private var step: Double {
-    weeks > 1 ? max(cell + gap, (gridSpace - cell) / Double(weeks - 1)) : cell + gap
-  }
+  private var step: Double { cell + gap }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       ViewThatFits(in: .horizontal) {
-        HStack(alignment: .firstTextBaseline) {
-          title.typeStyle(.body.weight(.semibold))
-          Spacer(minLength: 16)
-          legend
+        if window.months == 12 {
+          HStack(alignment: .firstTextBaseline) {
+            title.typeStyle(.body.weight(.semibold))
+            Spacer(minLength: 16)
+            legend
+          }
         }
 
         VStack(alignment: .leading, spacing: 4) {
@@ -175,14 +171,12 @@ struct StatsCalendar: View {
     ViewThatFits(in: .horizontal) {
       HStack(spacing: 8) {
         legendTitle
-          .foregroundStyle(.foreground)
           .fixedSize()
         scale
       }
 
       VStack(alignment: .leading, spacing: 4) {
         legendTitle
-          .foregroundStyle(.foreground)
           .fixedSize(horizontal: false, vertical: true)
         scale
       }
@@ -237,25 +231,24 @@ struct StatsCalendar: View {
       for (row, name) in weekdayNames {
         context.draw(
           context.resolve(label(name, in: context.environment)),
-          at: CGPoint(x: 0, y: headerHeight + Double(row) * (cell + gap) + cell / 2),
+          at: CGPoint(x: 0, y: headerHeight + Double(row) * step + cell / 2),
           anchor: .leading)
       }
 
       var labelsEnd = -Double.infinity
 
-      for (week, text, isLast) in monthLabels {
+      for (week, text) in monthLabels {
         let month = context.resolve(label(text, in: context.environment))
         let width = month.measure(in: size).width
-        let x = gridStart + Double(week) * step + (isLast ? cell : 0)
-        let start = isLast ? x - width : x
+        let x = min(gridStart + Double(week) * step, size.width - width)
 
-        guard start >= labelsEnd + 4 else { continue }
+        guard x >= gridStart, x >= labelsEnd + 4 else { continue }
 
-        context.draw(month, at: CGPoint(x: x, y: 0), anchor: isLast ? .topTrailing : .topLeading)
-        labelsEnd = start + width
+        context.draw(month, at: CGPoint(x: x, y: 0), anchor: .topLeading)
+        labelsEnd = x + width
       }
     }
-    .frame(idealWidth: gridWidth(step: step), maxWidth: gridWidth(step: step))
+    .frame(width: gridStart + Double(window.weeks) * step - gap)
     .frame(height: headerHeight + 7 * cell + 6 * gap)
     .contentShape(.rect)
     .gesture(SpatialTapGesture().onEnded { inspect(at: $0.location) })
@@ -314,41 +307,24 @@ struct StatsCalendar: View {
       .foregroundStyle(Color.faint)
   }
 
-  private func gridWidth(step: Double) -> Double {
-    gridStart + Double(max(weeks - 1, 0)) * step + cell
-  }
-
   private func square(_ index: Int) -> CGRect {
     CGRect(
       x: gridStart + Double(index / 7) * step,
-      y: headerHeight + Double(index % 7) * (cell + gap),
+      y: headerHeight + Double(index % 7) * step,
       width: cell, height: cell)
   }
 
-  /// Not over the first two weeks, where a partial month would crowd the next.
-  private var monthLabels: [(week: Int, text: String, isLast: Bool)] {
-    var utc = Calendar(identifier: .gregorian)
-    utc.timeZone = .gmt
-
-    return visibleDays.indices.compactMap { index in
-      let day = visibleDays[index]
-      let week = index / 7
-
-      guard day.date.day == 1, week >= 2, let date = day.date.date(in: .gmt) else {
-        return nil
-      }
-
-      return (
-        week, PlanDate.format(PlanDate.isoDate(date), .rowMonth, today: "", year: .never),
-        week == weeks - 1
-      )
+  private var monthLabels: [(week: Int, text: String)] {
+    visibleDays.enumerated().compactMap { index, day in
+      guard day.date.day == 1 else { return nil }
+      return (index / 7, PlanDate.format(day.date.id, .rowMonth, today: "", year: .never))
     }
   }
 
   /// A tap or a pointer off every day closes the tooltip.
   private func inspect(at location: CGPoint) {
-    let week = Int(((location.x - gridStart + (step - cell) / 2) / step).rounded(.down))
-    let weekday = Int(((location.y - headerHeight) / (cell + gap)).rounded(.down))
+    let week = Int(((location.x - gridStart + gap / 2) / step).rounded(.down))
+    let weekday = Int(((location.y - headerHeight) / step).rounded(.down))
     let index = week * 7 + weekday
 
     if (0..<7).contains(weekday), week >= 0, visibleDays.indices.contains(index) {

@@ -83,7 +83,10 @@ export function ContributionCalendarCaption({
 }: ComponentProps<"figcaption">) {
   return (
     <figcaption
-      className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1", className)}
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-sm:flex-col max-sm:items-start",
+        className,
+      )}
       data-slot="contribution-calendar-caption"
       {...props}
     >
@@ -104,6 +107,63 @@ export function ContributionCalendarTitle({ children, className, ...props }: Com
   );
 }
 
+/** Keep the whole month over its week, clear of its neighbors and of the faded scroll edges. */
+function positionMonths(viewport: HTMLDivElement) {
+  const periods = viewport.querySelectorAll<HTMLElement>(
+    '[data-slot="contribution-calendar-period"]',
+  );
+
+  const grid = viewport.querySelector('[data-slot="contribution-calendar-grid"]');
+
+  if (!grid) {
+    return;
+  }
+
+  const place = () => {
+    const bounds = viewport.getBoundingClientRect();
+    const edge = grid.getBoundingClientRect();
+    const step = Number(getComputedStyle(viewport).scrollPaddingLeft.replace("px", "")) || 0;
+    const left = edge.left < bounds.left ? bounds.left + step : edge.left;
+    const right = edge.right > bounds.right ? bounds.right - step : edge.right;
+
+    const labels = Array.from(periods, (label) => ({
+      label,
+      week: label.parentElement?.getBoundingClientRect(),
+      width: label.getBoundingClientRect().width,
+    }));
+
+    labels.reduce((end, { label, week, width }) => {
+      if (!week || week.width === 0) {
+        return end;
+      }
+
+      const x = Math.min(week.left, right - width);
+      const fits = week.left < right && x >= left && x >= end + 4;
+
+      label.style.visibility = fits ? "visible" : "hidden";
+      label.style.left = fits ? `${x - week.left}px` : "";
+
+      return fits ? x + width : end;
+    }, -Infinity);
+  };
+
+  const observer = new ResizeObserver(place);
+
+  observer.observe(viewport);
+  observer.observe(grid);
+
+  for (const period of periods) {
+    observer.observe(period);
+  }
+
+  viewport.addEventListener("scroll", place);
+
+  return () => {
+    observer.disconnect();
+    viewport.removeEventListener("scroll", place);
+  };
+}
+
 /**
  * RTL so a calendar too wide for its column even at its smallest days opens at its newest edge. The
  * side with earlier or later weeks fades by one week, the only sign on a still screen that the rest
@@ -122,6 +182,7 @@ export function ContributionCalendarViewport({
       )}
       data-slot={VIEWPORT_SLOT}
       dir="rtl"
+      ref={(viewport) => (viewport ? positionMonths(viewport) : undefined)}
       {...props}
     >
       {children}
@@ -148,8 +209,8 @@ export function ContributionCalendarContent({
 }
 
 /**
- * Name it with `aria-label`. Spreading the weeks only takes up the pixels their rounding leaves, so
- * a period too short to fill the column keeps its weeks together at the start.
+ * Name it with `aria-label`. Leave the rounding remainder after the last week. Distributing it
+ * between weeks makes the painted gaps alternate by a pixel.
  */
 export function ContributionCalendarGrid({
   className,
@@ -158,7 +219,7 @@ export function ContributionCalendarGrid({
   return (
     <ChartInspectorPoints
       className={cn(
-        "flex w-max min-w-[min(100%,calc(var(--calendar-shown)*(var(--calendar-cell)+1px)+(var(--calendar-shown)-1)*var(--calendar-gap)))] justify-between gap-(--calendar-gap) focus-visible:ring-0 [&>:last-child_[data-slot=contribution-calendar-period]]:right-0 [&>:last-child_[data-slot=contribution-calendar-period]]:left-auto [&>:nth-child(-n+2)_[data-slot=contribution-calendar-period]]:hidden",
+        "flex w-max gap-(--calendar-gap) overflow-clip focus-visible:ring-0",
         "max-sm:in-data-recent-on-phone:[&>:nth-last-child(n+27)]:hidden",
         DAY_RING_CLASS,
         className,

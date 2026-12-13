@@ -49,7 +49,7 @@ function StatsLegend({ legend }: { legend: StatsCalendarLegend }) {
   return (
     <ContributionCalendarLegend
       aria-label={legend.label}
-      className="ms-auto flex-wrap gap-x-2 gap-y-1"
+      className="flex-wrap justify-start gap-x-2 gap-y-1"
     >
       <ContributionCalendarLegendLabel>{legend.title}</ContributionCalendarLegendLabel>
       <span className="flex items-center gap-1">
@@ -178,7 +178,7 @@ function StatsCalendarBody({
     <div className="flex min-w-0 gap-2">
       <div
         aria-hidden="true"
-        className="text-faint text-2xs grid w-7 shrink-0 grid-rows-7 items-center pt-5 pb-1 font-mono leading-none"
+        className="text-faint text-2xs grid min-w-7 shrink-0 grid-rows-7 items-center pt-5 pb-1 font-mono leading-none whitespace-nowrap"
       >
         {weekdays?.map((day) => (
           <span key={day.weekday}>{day.label}</span>
