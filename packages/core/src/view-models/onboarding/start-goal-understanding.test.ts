@@ -175,6 +175,25 @@ describe(startGoalUnderstanding, () => {
     expect("draft" in result && result.draft.understanding).not.toHaveProperty("schedule");
   });
 
+  it("keeps what an unnamed exam needs when reopening a cached reading", async () => {
+    const user = await userFixture();
+    mockGuestSession(user.id);
+    const goal = "Help me prepare for my exam on December 10";
+
+    await goalUnderstandingFixture({
+      goal,
+      result: { route: "unclear", unclearReason: "exam" },
+      userId: user.id,
+    });
+
+    await expect(startPathGoalUnderstanding({ goal, language: "en" })).resolves.toMatchObject({
+      draft: { understanding: { status: "unclear", unclearReason: "exam" } },
+      status: "understood",
+    });
+
+    expect(runUnderstandGoal).not.toHaveBeenCalled();
+  });
+
   it("leaves dated study preferences off non-exam cards", async () => {
     const user = await userFixture();
     mockSession(user.id);

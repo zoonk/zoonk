@@ -1353,6 +1353,65 @@
         }
       }
     },
+    "Add its name or what it covers, like “IELTS” or “a biology test on cells”." : {
+      "comment" : "What to add to an exam goal",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergänze den Namen oder das Thema, zum Beispiel „IELTS“ oder „Biologietest über Zellen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade el nombre o los temas que cubre, como «IELTS» o «un examen de biología sobre las células»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute son nom ou son sujet, par exemple « IELTS » ou « un contrôle de biologie sur les cellules »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi il nome o gli argomenti, come “IELTS” o “una verifica di biologia sulle cellule”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「IELTS」や「細胞についての生物のテスト」のように、試験名や出題内容を追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“IELTS”나 “세포에 관한 생물 시험”처럼 시험 이름이나 범위를 추가해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acrescente o nome ou o conteúdo da prova, como “IELTS” ou “prova de biologia sobre células”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınavın adını veya konusunu ekle. Örneğin “IELTS” veya “hücrelerle ilgili bir biyoloji sınavı”."
+          }
+        }
+      }
+    },
     "Added to your material: %@" : {
       "comment" : "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.",
       "localizations" : {
@@ -15942,65 +16001,6 @@
         }
       }
     },
-    "Tell us a bit more" : {
-      "comment" : "A goal too vague to plan\nOnboarding question about an unusual goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erzähl uns etwas mehr"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuéntanos un poco más"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dis-nous-en un peu plus"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raccontaci qualcosa in più"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もう少し詳しく教えてください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "조금 더 알려 주세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opowiedz nam trochę więcej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conte um pouco mais"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bize biraz daha anlat"
-          }
-        }
-      }
-    },
     "Test" : {
       "comment" : "[placement-test] The name of a course's placement test, on the card that offers it.",
       "localizations" : {
@@ -18009,6 +18009,65 @@
         }
       }
     },
+    "Try something like “speak French on my trip” or “pass my driving test”." : {
+      "comment" : "Examples of specific goals",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beispiel „auf Reisen Französisch sprechen“ oder „die Führerscheinprüfung bestehen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba con algo como «hablar francés en mi viaje» o «aprobar el examen de conducir»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essaie par exemple « parler français en voyage » ou « réussir mon permis »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova a scrivere “parlare francese in viaggio” o “superare l’esame di guida”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「旅行先でフランス語を話す」「運転免許試験に合格する」などと書いてみてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“여행 중에 프랑스어로 대화하기”나 “운전면허 시험에 합격하기”처럼 적어 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tente algo como “falar francês na viagem” ou “passar na prova de direção”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örneğin “seyahatimde Fransızca konuşmak” veya “ehliyet sınavını geçmek”."
+          }
+        }
+      }
+    },
     "unconfirmedExamYear" : {
       "comment" : "[bare-year-row] An exam date that isn't out yet, with the year the learner named",
       "extractionState" : "extracted_with_value",
@@ -18845,6 +18904,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu belgeyi daha önce okuduk. Başka bir belge yükle."
+          }
+        }
+      }
+    },
+    "We can teach you how to do it yourself, like writing an essay or fixing a bug." : {
+      "comment" : "Turn a task into a skill to learn",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir zeigen dir, wie du selbst einen Aufsatz schreibst oder einen Fehler im Code behebst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podemos enseñarte a hacerlo por tu cuenta, como escribir un ensayo o corregir un error de programación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On peut t’apprendre à le faire toi-même, comme rédiger une dissertation ou corriger un bug."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possiamo insegnarti a farlo in autonomia, per esempio a scrivere un saggio o correggere un bug."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作文の書き方やバグの直し方など、自分でできるようにお手伝いします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에세이를 쓰거나 코드 오류를 고치는 등 직접 하는 방법을 알려 드릴게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podemos ensinar você a fazer isso por conta própria, como escrever uma redação ou corrigir um erro no código."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompozisyon yazmak veya koddaki bir hatayı düzeltmek gibi işleri kendi başına yapmayı öğrenebilirsin."
           }
         }
       }
@@ -20329,61 +20447,61 @@
         }
       }
     },
-    "What do you want to learn or be able to do? For example: “pass the driving test”, “understand statistics for work” or “speak French on my trip”." : {
-      "comment" : "Asks for a clearer goal, with examples",
+    "What do you want to learn?" : {
+      "comment" : "A goal too vague to plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was möchtest du lernen oder können? Zum Beispiel: „die Führerscheinprüfung bestehen“, „Statistik für die Arbeit verstehen“ oder „auf meiner Reise Französisch sprechen“."
+            "value" : "Was möchtest du lernen?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué quieres aprender o poder hacer? Por ejemplo: “aprobar el examen de manejo”, “entender estadística para el trabajo” o “hablar francés en mi viaje”."
+            "value" : "¿Qué quieres aprender?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’aimerais-tu apprendre ou savoir faire ? Par exemple : « réussir l’examen du permis de conduire », « comprendre les statistiques pour le travail » ou « parler français pendant mon voyage »."
+            "value" : "Que veux-tu apprendre ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa vuoi imparare o saper fare? Per esempio: “superare l’esame della patente”, “capire la statistica per lavoro” o “parlare francese in viaggio”."
+            "value" : "Cosa vuoi imparare?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学びたいことや、できるようになりたいことは何ですか？たとえば、「運転免許試験に合格する」「仕事で使う統計を理解する」「旅行先でフランス語を話す」などです。"
+            "value" : "何を学びたいですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무엇을 배우거나 할 수 있게 되고 싶나요? 예를 들어 “운전면허 시험 합격하기”, “업무에 필요한 통계 이해하기”, “여행 중 프랑스어로 말하기”처럼 적어 보세요."
+            "value" : "무엇을 배우고 싶나요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czego chcesz się nauczyć lub co chcesz umieć robić? Na przykład: „zdać egzamin na prawo jazdy”, „zrozumieć statystykę potrzebną w pracy” lub „mówić po francusku podczas wyjazdu”."
+            "value" : "Czego chcesz się nauczyć?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que você quer aprender ou conseguir fazer? Por exemplo: “passar na prova de direção”, “entender estatística para o trabalho” ou “falar francês na minha viagem”."
+            "value" : "O que você quer aprender?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne öğrenmek ya da yapabilmek istiyorsun? Örneğin: “ehliyet sınavını geçmek”, “işim için istatistiği anlamak” veya “seyahatimde Fransızca konuşmak”."
+            "value" : "Ne öğrenmek istiyorsun?"
           }
         }
       }
@@ -20443,6 +20561,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaç puan alman gerekiyor?"
+          }
+        }
+      }
+    },
+    "What would you like to learn to do?" : {
+      "comment" : "A request to do a task for the learner",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was möchtest du selbst können?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué te gustaría aprender a hacer?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’aimerais-tu apprendre à faire ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa vorresti imparare a fare?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どんなことができるようになりたいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 일을 직접 해 보고 싶나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co chcesz umieć zrobić samodzielnie?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você gostaria de aprender a fazer?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne yapmayı öğrenmek istersin?"
           }
         }
       }
@@ -21323,6 +21500,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav tarihin hangisi?"
+          }
+        }
+      }
+    },
+    "Which exam are you taking?" : {
+      "comment" : "An exam with no name or subject",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Prüfung legst du ab?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué examen vas a hacer?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel examen passes-tu ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quale esame devi sostenere?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何の試験を受けますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 시험을 준비하고 있나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do jakiego egzaminu się przygotowujesz?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual prova você vai fazer?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi sınava gireceksin?"
           }
         }
       }

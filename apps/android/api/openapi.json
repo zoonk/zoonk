@@ -91286,8 +91286,17 @@
               "unclear",
               "unsafe"
             ],
-            "description": "Too vague to plan (ask for more), or a goal the app declines",
+            "description": "Too vague to plan, or a goal the app declines",
             "x-zoonk-closed-enum": true
+          },
+          "unclearReason": {
+            "description": "Why a goal is unclear. An exam lacks a name or subject, a task asks for work to be done, or the goal is vague. Absent on older readings and declined goals.",
+            "type": "string",
+            "enum": [
+              "exam",
+              "task",
+              "vague"
+            ]
           }
         },
         "required": [

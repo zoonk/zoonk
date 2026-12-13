@@ -48,7 +48,7 @@ struct QuestionStep: View {
         today: GoalDate.today(now: .now, timeZone: view.goal.timezone), onAnswer: onAnswer)
     case .followUps:
       FollowUpsQuestion(
-        questions: view.followUps,
+        subject: subject, questions: view.followUps,
         initialAnswers: givenFollowUps ?? saved.followUps(view.followUps), onAnswer: onAnswer)
     case .examChoice:
       ExamChoiceQuestion(subject: subject, choices: view.examChoices, onAnswer: onAnswer)
@@ -872,6 +872,7 @@ struct LabeledField: View {
   @Binding var text: String
   var limit: Int?
   var multiline = true
+  var hideLabel = false
   /// The screen's, where it moves focus into the field itself.
   var focus: FocusState<Bool>.Binding?
 
@@ -880,7 +881,7 @@ struct LabeledField: View {
   var body: some View {
     let focus = focus ?? $ownFocus
 
-    FormField(title: label, isFocused: focus.wrappedValue) {
+    FormField(title: hideLabel ? nil : label, isFocused: focus.wrappedValue) {
       // Without a prompt, the field would repeat its label, already shown above, as its placeholder.
       let placeholder = prompt ?? Text(verbatim: "")
 
@@ -1280,44 +1281,55 @@ func isoDay(_ date: Date) -> String {
 }
 
 private struct FollowUpsQuestion: View {
+  let subject: String
   let questions: [String]
   let onAnswer: ([String: Any]) -> Void
 
   @State private var answers: [String]
 
   init(
-    questions: [String], initialAnswers: [String], onAnswer: @escaping ([String: Any]) -> Void
+    subject: String, questions: [String], initialAnswers: [String],
+    onAnswer: @escaping ([String: Any]) -> Void
   ) {
+    self.subject = subject
     self.questions = questions
     self.onAnswer = onAnswer
     _answers = State(initialValue: initialAnswers)
   }
 
-  var body: some View {
-    QuestionForm {
-      StepHeader(
-        title: Text(
-          "Tell us a bit more", tableName: "Onboarding",
-          comment: "Onboarding question about an unusual goal"),
-        description: nil)
+  @Environment(GoalSetupFlow.self) private var flow
 
-      ForEach(questions.indices, id: \.self) { index in
+  var body: some View {
+    let index = flow.followUpIndex
+    if questions.indices.contains(index) {
+      let question = Text(verbatim: questions[index])
+      QuestionForm {
+        StepHeader(subject: subject, title: question)
         Section {
           LabeledField(
-            label: Text(questions[index]),
+            label: question,
             prompt: Text(
               "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
-            text: $answers[index], limit: onboardingAnswerLimit)
+            text: $answers[index], limit: onboardingAnswerLimit, hideLabel: true)
+        }
+        .locksWhileSaving()
+      } buttons: {
+        StepButtons(canContinue: !trimmed(answers[index]).isEmpty) {
+          advance(from: index)
+        } onSkip: {
+          answers[index] = ""
+          advance(from: index)
         }
       }
-      .locksWhileSaving()
+      .id(index)
+    }
+  }
 
-    } buttons: {
-      StepButtons {
-        onAnswer(["answers": answers.map(value), "question": "followUps"])
-      } onSkip: {
-        onAnswer(["answers": questions.map { _ in NSNull() }, "question": "followUps"])
-      }
+  private func advance(from index: Int) {
+    if index + 1 < questions.count {
+      flow.nextFollowUp()
+    } else {
+      onAnswer(["answers": answers.map(value), "question": "followUps"])
     }
   }
 }

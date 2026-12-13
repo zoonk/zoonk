@@ -41,6 +41,7 @@ import { PlanReceipt } from "./plan-receipt";
 import { StepsBarEnd } from "./start-over-menu";
 import { PlanStartNoticeProvider } from "./steps/plan-start-notice";
 import { useProfileStepState } from "./steps/profile-step";
+import { useFollowUpPage } from "./steps/question-steps";
 import { getFirstLesson, isRunStopped } from "./steps/wait-run";
 import { useAnswerQueue } from "./use-answer-queue";
 import { useFocusTitleOnNewScreen } from "./use-focus-title";
@@ -96,7 +97,7 @@ function useBackLabel(state: FlowState) {
     case "target":
       return t("Your target");
     case "followUps":
-      return t("Tell us a bit more");
+      return state.view.followUps.at(-1) ?? t("Goal");
     case "plan":
     case "placement":
       return t("Goal");
@@ -260,20 +261,20 @@ export function StepsFlow({
     return Promise.resolve(true);
   };
 
+  const followUp = useFollowUpPage(state, () => setState(goBack));
   const backLabel = useBackLabel(state);
-  const tapGuard = useStepTapGuard(state.current);
-  const previous = state.history.at(-1);
+  const tapGuard = useStepTapGuard(followUp.screen);
   const isProfile = isProfileQuestion(state.current);
   const showDots = isStepScreen(state.current) || isProfile;
   const profile = useProfileStepState(shown);
-  useFocusTitleOnNewScreen(state.current);
+  useFocusTitleOnNewScreen(followUp.screen);
 
   return (
     <StepsFlowFrame actions={actions} generation={generation} setState={setState} state={state}>
       <OnboardingFrame
         bar={{
           backDisabled: pending,
-          backLabel,
+          backLabel: followUp.previousQuestion ?? backLabel,
           end: (
             <StepsBarEnd
               canSkipAll={profile.progress?.canSkipAll ?? false}
@@ -286,9 +287,8 @@ export function StepsFlow({
           ),
           leave: close,
           middle: stepBarProgress(shown),
-          onBack: previous
-            ? () => setState(goBack)
-            : onBackToCard && queue.leaveControl("card", restart.pending).onPress,
+          onBack:
+            followUp.back ?? (onBackToCard && queue.leaveControl("card", restart.pending).onPress),
           tapGuard,
         }}
         failure={
@@ -304,6 +304,7 @@ export function StepsFlow({
           ) : (
             <OnboardingStepScreen
               actions={actions}
+              followUp={followUp.page}
               given={state.queue.given}
               initialTest={state.view === onboarding ? initialTest : null}
               onAnswer={answer}

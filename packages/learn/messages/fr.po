@@ -9254,16 +9254,6 @@ msgid "Edit goal"
 msgstr "Modifier l’objectif"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UfGKGv"
-msgid "Write your goal again"
-msgstr "Reformule ton objectif"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "eE4lLC"
-msgid "We couldn't tell what you want to learn."
-msgstr "Nous n’avons pas compris ce que tu veux apprendre."
-
-#: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
 msgid "You're on the list. We'll let you know when lessons for playing are ready."
 msgstr "Tu es sur la liste. Nous te préviendrons quand les leçons pour apprendre à jouer seront prêtes."
@@ -9424,6 +9414,36 @@ msgstr "Nous examinons ton objectif"
 msgctxt "yN-ccj"
 msgid "Next, we'll show you what we understood."
 msgstr "Ensuite, nous te montrerons ce que nous avons compris."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "aqcIzP"
+msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+msgstr "Ajoute son nom ou son sujet, par exemple « IELTS » ou « un contrôle de biologie sur les cellules »."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "T17puQ"
+msgid "Which exam are you taking?"
+msgstr "Quel examen passes-tu ?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "b6vwIf"
+msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+msgstr "On peut t’apprendre à le faire toi-même, comme rédiger une dissertation ou corriger un bug."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "P8ZvXd"
+msgid "What would you like to learn to do?"
+msgstr "Qu’aimerais-tu apprendre à faire ?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "mY2D_V"
+msgid "Try something like “speak French on my trip” or “pass my driving test”."
+msgstr "Essaie par exemple « parler français en voyage » ou « réussir mon permis »."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "Que veux-tu apprendre ?"
 
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
@@ -9698,12 +9718,6 @@ msgstr "Que fais-tu dans ton travail ?"
 msgctxt "m-5-7M"
 msgid "Your target"
 msgstr "Ton objectif"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "E10uH8"
-msgid "Tell us a bit more"
-msgstr "Dis-nous-en un peu plus"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"

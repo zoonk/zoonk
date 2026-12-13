@@ -1,5 +1,6 @@
 import "server-only";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
+import { UNCLEAR_REASONS } from "@zoonk/utils/goal-clarification";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { Output, generateText } from "ai";
 import { z } from "zod";
@@ -78,6 +79,7 @@ const materialSchema = z.object({
  */
 const wordsSchema = materialSchema.extend({
   goals: z.array(goalSchema.extend({ classTest: z.boolean() })),
+  unclearReason: z.enum(UNCLEAR_REASONS).nullable(),
 }) satisfies z.ZodType<RawGoalUnderstanding>;
 
 type GoalMaterial = {

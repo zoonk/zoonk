@@ -41,6 +41,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.PathGoalUnderstandingStatus.UnclearReason
 
 @Composable
 internal fun OnboardingHeading(
@@ -238,11 +239,18 @@ internal fun ColumnScope.DeclinedGoal(
 @Composable
 internal fun ColumnScope.UnclearGoal(
     goal: String,
+    reason: UnclearReason?,
     onRetry: () -> Unit,
 ) {
     TypedGoal(goal)
     OutcomeIcon(R.drawable.ic_contact_support)
-    OnboardingHeading(stringResource(R.string.onboarding_unclear_title), stringResource(R.string.onboarding_unclear_description))
+    val (title, description) =
+        when (reason) {
+            UnclearReason.EXAM -> R.string.onboarding_unclear_exam_title to R.string.onboarding_unclear_exam_description
+            UnclearReason.TASK -> R.string.onboarding_unclear_task_title to R.string.onboarding_unclear_task_description
+            else -> R.string.onboarding_unclear_title to R.string.onboarding_unclear_description
+        }
+    OnboardingHeading(stringResource(title), stringResource(description))
     OnboardingActions {
         Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.onboarding_write_again)) }
     }

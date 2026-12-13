@@ -201,6 +201,37 @@ class GoalSetupFlowTest {
     }
 
     @Test
+    fun skippingOneFollowUpKeepsTheOtherUnderItsOwnQuestionOnBack() {
+        val questions = listOf("Which instrument do you play?", "What music do you want to play?")
+        api.setup = { setupView(listOf("followUps", "level", "plan")).copy(followUps = questions) }
+        api.reply = { _, _ -> setupView(listOf("level", "plan")).copy(followUps = questions) }
+        show()
+
+        val back = rule.onNodeWithContentDescription(appString(R.string.navigation_back))
+        val next = rule.onNodeWithText(appString(R.string.onboarding_continue))
+        rule.onNodeWithContentDescription(questions.first()).performTextInput("Flute")
+        next.performClick()
+        next.assertIsNotEnabled()
+        rule.onNodeWithContentDescription(questions.last()).performTextInput("Jazz")
+        back.performClick()
+        rule.onNode(hasSetTextAction() and hasText("Flute")).assertIsDisplayed()
+        rule.runOnIdle { assertEquals(0, api.answers.size) }
+
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
+        rule.onNode(hasSetTextAction() and hasText("Jazz")).assertIsDisplayed()
+        next.performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+        val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputFollowUpsValue
+        assertEquals(listOf(null, "Jazz"), sent.value.answers)
+
+        back.performClick()
+        rule.onNode(hasSetTextAction() and hasText("Jazz")).assertIsDisplayed()
+        back.performClick()
+        next.assertIsNotEnabled()
+        rule.onNodeWithContentDescription(questions.first()).assertIsDisplayed()
+    }
+
+    @Test
     fun backReopensASavedPurposeWithItsPick() {
         api.setup = { setupView(listOf("purpose", "level", "plan")) }
         api.reply = { _, _ -> setupView(listOf("level", "plan")) }

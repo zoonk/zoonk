@@ -9254,16 +9254,6 @@ msgid "Edit goal"
 msgstr "Hedefi düzenle"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UfGKGv"
-msgid "Write your goal again"
-msgstr "Hedefini tekrar yaz"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "eE4lLC"
-msgid "We couldn't tell what you want to learn."
-msgstr "Ne öğrenmek istediğini anlayamadık."
-
-#: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
 msgid "You're on the list. We'll let you know when lessons for playing are ready."
 msgstr "Listeye eklendin. Enstrüman çalma dersleri hazır olduğunda sana haber vereceğiz."
@@ -9424,6 +9414,36 @@ msgstr "Hedefini anlamaya çalışıyoruz"
 msgctxt "yN-ccj"
 msgid "Next, we'll show you what we understood."
 msgstr "Ardından ne anladığımızı sana göstereceğiz."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "aqcIzP"
+msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+msgstr "Sınavın adını veya konusunu ekle. Örneğin “IELTS” veya “hücrelerle ilgili bir biyoloji sınavı”."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "T17puQ"
+msgid "Which exam are you taking?"
+msgstr "Hangi sınava gireceksin?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "b6vwIf"
+msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+msgstr "Kompozisyon yazmak veya koddaki bir hatayı düzeltmek gibi işleri kendi başına yapmayı öğrenebilirsin."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "P8ZvXd"
+msgid "What would you like to learn to do?"
+msgstr "Ne yapmayı öğrenmek istersin?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "mY2D_V"
+msgid "Try something like “speak French on my trip” or “pass my driving test”."
+msgstr "Örneğin “seyahatimde Fransızca konuşmak” veya “ehliyet sınavını geçmek”."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "Ne öğrenmek istiyorsun?"
 
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
@@ -9698,12 +9718,6 @@ msgstr "İşinde neler yapıyorsun?"
 msgctxt "m-5-7M"
 msgid "Your target"
 msgstr "Hedefin"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "E10uH8"
-msgid "Tell us a bit more"
-msgstr "Bize biraz daha anlat"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"

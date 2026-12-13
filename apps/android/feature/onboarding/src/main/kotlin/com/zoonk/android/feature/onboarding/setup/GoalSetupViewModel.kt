@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
@@ -315,9 +316,29 @@ internal class GoalSetupViewModel(
         if (flow.queue.answers.isEmpty()) leaving?.let { readyToLeave.send(visit.number, it) }
     }
 
+    var followUpIndex by mutableIntStateOf(0)
+        private set
+
+    fun nextFollowUp() {
+        if (!answerPending && flow.current == PathOnboardingStep.FOLLOW_UPS) followUpIndex++
+    }
+
     fun back() {
         if (answerPending) return
+        if (flow.current == PathOnboardingStep.FOLLOW_UPS && followUpIndex > 0) {
+            followUpIndex--
+            return
+        }
         val previous = flow.goingBack() ?: return
+        if (previous.current == PathOnboardingStep.FOLLOW_UPS) {
+            val view = (store.onboardings[goalId].state.value as? LoadState.Loaded)?.value
+            followUpIndex =
+                view
+                    ?.followUps
+                    .orEmpty()
+                    .lastIndex
+                    .coerceAtLeast(0)
+        }
         exitRequested.clear()
         clearFailure()
         update(previous)
@@ -361,6 +382,7 @@ internal class GoalSetupViewModel(
     private fun clearFailure() = failure.clear()
 
     private fun update(next: SetupFlow) {
+        if (next.current != PathOnboardingStep.FOLLOW_UPS) followUpIndex = 0
         flow = next
         saved = next
     }

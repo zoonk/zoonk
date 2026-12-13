@@ -70,8 +70,6 @@
   "onboarding_finish_later": "e51d9378571195d97e6ffe7398b50de93f0419a6407608cf6313b8903534c059",
   "onboarding_finish_later_description": "76c74258adfb2c9a50f2cf35b93be166197cd18032d22300b3391c267d510fde",
   "onboarding_fix_something": "0214e7c1d61b99d889d49bf40050d4d41057128081904bbb95cb4cac513892e0",
-  "onboarding_follow_ups_description": "4f45e5df517794ee55a619ef4b089dad181cc12a6f6a87d33a20565d1e9ab397",
-  "onboarding_follow_ups_title": "4c512b059e7ebb963e23a3f786c54eb971f777d3bb570979faf60afdc392f20c",
   "onboarding_go_to_plan": "5b41b9c6e811cf919b5034c1d19aa38d3c24d2074be445e3acce322c021c28ee",
   "onboarding_goals_at_once_line": "9461ce5a5ba0de516873b04501fdbee7d68b9424b07b5d4c4b72be557f6e3db3",
   "onboarding_goals_at_once_title": "aa4f743b65a67d38c3df3625dbbce816a6cb7d24e79f866ee6e496a18eee6857",
@@ -292,8 +290,12 @@
   "onboarding_test_question_progress": "801208243115122eccf483a6e82984afedfe6e18a05e5715e57e991a685c008b",
   "onboarding_to_add_material": "c17df435c4f820271b6aeb2096a288729db5f30ddb9dd2f8e644d0a67dabfdcc",
   "onboarding_try_another_goal": "ea602afd566b2d4091ab17524a56dd21374576fe24c3fe9a972ebf85a8d2b077",
-  "onboarding_unclear_description": "e2b51c64304dda1a114618a83260b16caf4eb06015ce666c1cbc9a5ce66c043a",
-  "onboarding_unclear_title": "05691f444828a2b7ed566956a4f84c87bc7ae1705d7ba36b64f83dff1d9b4372",
+  "onboarding_unclear_description": "ffc1de3e8a637dcc2d5a94711be95cb8fa7d4de498e0b0d51fbe12858ec13945",
+  "onboarding_unclear_exam_description": "1864ae09002663465413c5049ba818a6eb18f0a7c7ccc395bb126bbd6fc52a17",
+  "onboarding_unclear_exam_title": "dffb6eb7908312dc0bb94731740ca37ca977938c3c38966a20156fac47ec2a4b",
+  "onboarding_unclear_task_description": "a503fdcb22e0edc04fc765c463d8c32566b6317441cafce04395dfc55e471176",
+  "onboarding_unclear_task_title": "94879aaf6ea12e33392c2028681113183ec2b492c4d097a8603877ae9652f294",
+  "onboarding_unclear_title": "58d014c02de58e2516dfbda7b4eb12473c3a778e3da40b0ae10ba12afb126aed",
   "onboarding_understanding_description": "7230f9b67552d319d8e8da48e163c406bc8fc9a68cce9bd79e4dafa5314c676b",
   "onboarding_understanding_title": "d7adb4154f726d5ea3eecfe0d535013d68664bc1b2002b89ccad3341dcd95a1f",
   "onboarding_understood_free_account_title": "1b81c1742ac9c6ad8144b3a722e966e97820876e7a7921798f88fee9b9e2f0b9",
@@ -446,8 +448,12 @@
     <string name="onboarding_declined_title">이 목표는 도와드릴 수 없어요</string>
     <string name="onboarding_declined_description">Zoonk는 자신이나 다른 사람을 해칠 수 있는 내용이나 도박, 부정행위 방법은 가르치지 않아요. 그 밖에 배우고 싶은 게 있나요?</string>
     <string name="onboarding_try_another_goal">새 목표</string>
-    <string name="onboarding_unclear_title">조금 더 알려 주세요</string>
-    <string name="onboarding_unclear_description">무엇을 배우거나 할 수 있게 되고 싶나요? 예를 들어 “운전면허 시험 합격하기”, “업무에 필요한 통계 이해하기”, “여행 중 프랑스어로 말하기”처럼 적어 보세요.</string>
+    <string name="onboarding_unclear_title">무엇을 배우고 싶나요?</string>
+    <string name="onboarding_unclear_description">“여행 중에 프랑스어로 대화하기”나 “운전면허 시험에 합격하기”처럼 적어 보세요.</string>
+    <string name="onboarding_unclear_exam_title">어떤 시험을 준비하고 있나요?</string>
+    <string name="onboarding_unclear_exam_description">“IELTS”나 “세포에 관한 생물 시험”처럼 시험 이름이나 범위를 추가해 주세요.</string>
+    <string name="onboarding_unclear_task_title">어떤 일을 직접 해 보고 싶나요?</string>
+    <string name="onboarding_unclear_task_description">에세이를 쓰거나 코드 오류를 고치는 등 직접 하는 방법을 알려 드릴게요.</string>
     <string name="onboarding_write_again">목표 수정</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">아직 %1$s을(를) 가르쳐 드릴 수 없어요</string>
@@ -638,8 +644,6 @@
     <string name="onboarding_reason_description">답변에 따라 코스에서 어디까지 배울지 정해져요.</string>
     <string name="onboarding_score_title">몇 점이 필요해요?</string>
     <string name="onboarding_score_placeholder">예: 밴드 7, 100점</string>
-    <string name="onboarding_follow_ups_title">조금 더 알려 주세요</string>
-    <string name="onboarding_follow_ups_description">몇 가지만 더 알려 주면 더 잘 맞는 계획을 세울 수 있어요.</string>
     <string name="onboarding_your_answer">내 답</string>
     <string name="onboarding_role_work_title">직장에서 어떤 일을 하세요?</string>
     <string name="onboarding_role_wanted_placeholder">예: 데이터 분석가, 간호사</string>

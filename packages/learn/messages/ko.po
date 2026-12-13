@@ -9254,16 +9254,6 @@ msgid "Edit goal"
 msgstr "목표 수정"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UfGKGv"
-msgid "Write your goal again"
-msgstr "목표를 다시 써 보세요"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "eE4lLC"
-msgid "We couldn't tell what you want to learn."
-msgstr "무엇을 배우고 싶은지 파악하지 못했어요."
-
-#: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
 msgid "You're on the list. We'll let you know when lessons for playing are ready."
 msgstr "대기 명단에 등록됐어요. 연주 레슨이 준비되면 알려 드릴게요."
@@ -9424,6 +9414,36 @@ msgstr "목표를 파악하고 있어요"
 msgctxt "yN-ccj"
 msgid "Next, we'll show you what we understood."
 msgstr "다음에는 이해한 내용을 보여 드릴게요."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "aqcIzP"
+msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+msgstr "“IELTS”나 “세포에 관한 생물 시험”처럼 시험 이름이나 범위를 추가해 주세요."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "T17puQ"
+msgid "Which exam are you taking?"
+msgstr "어떤 시험을 준비하고 있나요?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "b6vwIf"
+msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+msgstr "에세이를 쓰거나 코드 오류를 고치는 등 직접 하는 방법을 알려 드릴게요."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "P8ZvXd"
+msgid "What would you like to learn to do?"
+msgstr "어떤 일을 직접 해 보고 싶나요?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "mY2D_V"
+msgid "Try something like “speak French on my trip” or “pass my driving test”."
+msgstr "“여행 중에 프랑스어로 대화하기”나 “운전면허 시험에 합격하기”처럼 적어 보세요."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "무엇을 배우고 싶나요?"
 
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
@@ -9698,12 +9718,6 @@ msgstr "직장에서 어떤 일을 하세요?"
 msgctxt "m-5-7M"
 msgid "Your target"
 msgstr "내 목표"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "E10uH8"
-msgid "Tell us a bit more"
-msgstr "조금 더 알려 주세요"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"

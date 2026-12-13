@@ -9254,16 +9254,6 @@ msgid "Edit goal"
 msgstr "Edytuj cel"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UfGKGv"
-msgid "Write your goal again"
-msgstr "Napisz swój cel jeszcze raz"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "eE4lLC"
-msgid "We couldn't tell what you want to learn."
-msgstr "Nie udało nam się ustalić, czego chcesz się nauczyć."
-
-#: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
 msgid "You're on the list. We'll let you know when lessons for playing are ready."
 msgstr "Jesteś na liście. Damy ci znać, gdy lekcje gry będą gotowe."
@@ -9424,6 +9414,36 @@ msgstr "Analizujemy twój cel"
 msgctxt "yN-ccj"
 msgid "Next, we'll show you what we understood."
 msgstr "Następnie pokażemy ci, jak rozumiemy twój cel."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "aqcIzP"
+msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+msgstr "Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "T17puQ"
+msgid "Which exam are you taking?"
+msgstr "Do jakiego egzaminu się przygotowujesz?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "b6vwIf"
+msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+msgstr "Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "P8ZvXd"
+msgid "What would you like to learn to do?"
+msgstr "Co chcesz umieć zrobić samodzielnie?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "mY2D_V"
+msgid "Try something like “speak French on my trip” or “pass my driving test”."
+msgstr "Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "Czego chcesz się nauczyć?"
 
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
@@ -9698,12 +9718,6 @@ msgstr "Czym zajmujesz się w pracy?"
 msgctxt "m-5-7M"
 msgid "Your target"
 msgstr "Twój cel"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "E10uH8"
-msgid "Tell us a bit more"
-msgstr "Opowiedz nam trochę więcej"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"

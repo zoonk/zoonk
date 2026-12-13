@@ -9254,16 +9254,6 @@ msgid "Edit goal"
 msgstr "Edit goal"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UfGKGv"
-msgid "Write your goal again"
-msgstr "Write your goal again"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "eE4lLC"
-msgid "We couldn't tell what you want to learn."
-msgstr "We couldn't tell what you want to learn."
-
-#: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
 msgid "You're on the list. We'll let you know when lessons for playing are ready."
 msgstr "You're on the list. We'll let you know when lessons for playing are ready."
@@ -9424,6 +9414,36 @@ msgstr "Understanding your goal"
 msgctxt "yN-ccj"
 msgid "Next, we'll show you what we understood."
 msgstr "Next, we'll show you what we understood."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "aqcIzP"
+msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+msgstr "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "T17puQ"
+msgid "Which exam are you taking?"
+msgstr "Which exam are you taking?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "b6vwIf"
+msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+msgstr "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "P8ZvXd"
+msgid "What would you like to learn to do?"
+msgstr "What would you like to learn to do?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "mY2D_V"
+msgid "Try something like “speak French on my trip” or “pass my driving test”."
+msgstr "Try something like “speak French on my trip” or “pass my driving test”."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "What do you want to learn?"
 
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
@@ -9698,12 +9718,6 @@ msgstr "What do you do at work?"
 msgctxt "m-5-7M"
 msgid "Your target"
 msgstr "Your target"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "E10uH8"
-msgid "Tell us a bit more"
-msgstr "Tell us a bit more"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"

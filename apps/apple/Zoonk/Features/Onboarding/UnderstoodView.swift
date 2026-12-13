@@ -182,8 +182,10 @@ struct ReadDraftView: View {
       }
     case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
       DeclinedOutcome(goal: draft.prompt, onRetry: onBack)
-    case .PathGoalUnderstandingStatus, nil:
-      UnclearOutcome(goal: draft.prompt, onRetry: onBack)
+    case .PathGoalUnderstandingStatus(let unclear):
+      UnclearOutcome(goal: draft.prompt, reason: unclear.unclearReason, onRetry: onBack)
+    case nil:
+      UnclearOutcome(goal: draft.prompt, reason: nil, onRetry: onBack)
     }
   }
 
@@ -1171,7 +1173,40 @@ struct DeclinedOutcome: View {
 
 private struct UnclearOutcome: View {
   let goal: String
+  let reason: Components.Schemas.PathGoalUnderstandingStatus.UnclearReasonPayload?
   let onRetry: () -> Void
+
+  private var clarification: (title: Text, description: Text) {
+    switch reason {
+    case .exam:
+      (
+        Text(
+          "Which exam are you taking?", tableName: "Onboarding",
+          comment: "An exam with no name or subject"),
+        Text(
+          "Add its name or what it covers, like “IELTS” or “a biology test on cells”.",
+          tableName: "Onboarding", comment: "What to add to an exam goal")
+      )
+    case .task:
+      (
+        Text(
+          "What would you like to learn to do?", tableName: "Onboarding",
+          comment: "A request to do a task for the learner"),
+        Text(
+          "We can teach you how to do it yourself, like writing an essay or fixing a bug.",
+          tableName: "Onboarding", comment: "Turn a task into a skill to learn")
+      )
+    default:
+      (
+        Text(
+          "What do you want to learn?", tableName: "Onboarding", comment: "A goal too vague to plan"
+        ),
+        Text(
+          "Try something like “speak French on my trip” or “pass my driving test”.",
+          tableName: "Onboarding", comment: "Examples of specific goals")
+      )
+    }
+  }
 
   var body: some View {
     ZoonkList {
@@ -1180,11 +1215,7 @@ private struct UnclearOutcome: View {
 
       OutcomeHeader(
         systemImage: "questionmark.bubble",
-        title: Text(
-          "Tell us a bit more", tableName: "Onboarding", comment: "A goal too vague to plan"),
-        description: Text(
-          "What do you want to learn or be able to do? For example: “pass the driving test”, “understand statistics for work” or “speak French on my trip”.",
-          tableName: "Onboarding", comment: "Asks for a clearer goal, with examples"))
+        title: clarification.title, description: clarification.description)
     }
     .bottomBar {
       StepButtons(

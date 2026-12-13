@@ -222,7 +222,11 @@ private struct GoalSteps: View {
   }
 
   private var canGoBack: Bool {
-    flow.answers.canGoBack(returns: returns) || onBackToCard != nil
+    hasPreviousQuestion || onBackToCard != nil
+  }
+
+  private var hasPreviousQuestion: Bool {
+    (step == .followUps && flow.followUpIndex > 0) || flow.answers.canGoBack(returns: returns)
   }
 
   @ViewBuilder private var moreActions: some View {
@@ -306,6 +310,7 @@ private struct GoalSteps: View {
       }
     }
     .disabled(flow.leavingFrom != nil || startingOver.isRunning)
+    .environment(flow)
     .environment(\.onboardingAside, .planSoFar(planFacts))
     // VoiceOver and Switch Control press for the learner: their presses always count.
     .environment(
@@ -512,11 +517,11 @@ private struct GoalSteps: View {
 
   private func back() {
     startingOver.outcome = nil
-    if !flow.answers.canGoBack(returns: returns), let onBackToCard {
+    if !hasPreviousQuestion, let onBackToCard {
       flow.leave(from: .finishLater, onSaved: onBackToCard)
     } else {
       cameBack = true
-      flow.back(returns: returns)
+      flow.back(followUpCount: view.followUps.count, returns: returns)
     }
   }
 

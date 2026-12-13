@@ -37,7 +37,13 @@ import { ExamChoiceStep } from "./steps/exam-choice-step";
 import { PlacementStepScreen } from "./steps/placement-step-screen";
 import { PlanReveal } from "./steps/plan-reveal";
 import { ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
-import { FollowUpsStep, LevelStep, PurposeStep, TextStep } from "./steps/question-steps";
+import {
+  type FollowUpPage,
+  FollowUpsStep,
+  LevelStep,
+  PurposeStep,
+  TextStep,
+} from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
 import { RoleStep } from "./steps/role-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
@@ -62,6 +68,7 @@ function isQuestionStep(step: PathOnboardingStep): step is QuestionStep {
 }
 
 function QuestionStepScreen({
+  followUp,
   given,
   onAnswer,
   pending,
@@ -69,6 +76,7 @@ function QuestionStepScreen({
   subject,
   view,
 }: {
+  followUp: FollowUpPage;
   given: readonly OnboardingAnswer[];
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
@@ -139,7 +147,9 @@ function QuestionStepScreen({
         <FollowUpsStep
           {...props}
           initialAnswers={startFollowUps(start)}
+          page={followUp}
           questions={view.followUps}
+          subject={subject}
         />
       );
     case "examChoice":
@@ -177,6 +187,7 @@ export function OnboardingStepScreen(props: Parameters<typeof StepScreen>[0]) {
 
 function StepScreen({
   actions,
+  followUp,
   given,
   initialTest,
   onAnswer,
@@ -192,6 +203,7 @@ function StepScreen({
   view,
 }: {
   actions: OnboardingActions;
+  followUp: FollowUpPage;
   given: readonly OnboardingAnswer[];
   initialTest: InitialTest | null;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
@@ -229,7 +241,14 @@ function StepScreen({
 
   if (isQuestionStep(step)) {
     return (
-      <QuestionStepScreen {...props} given={given} step={step} subject={subject} view={view} />
+      <QuestionStepScreen
+        {...props}
+        followUp={followUp}
+        given={given}
+        step={step}
+        subject={subject}
+        view={view}
+      />
     );
   }
 

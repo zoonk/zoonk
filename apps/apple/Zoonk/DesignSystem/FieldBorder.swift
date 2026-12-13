@@ -118,7 +118,7 @@ struct FieldMark: View {
 /// hidden from it. In a `ZoonkList`, a field taking focus scrolls clear of the keyboard and the
 /// bottom bar over it: the system clears only the keyboard.
 struct FormField<Field: View, Hint: View>: View {
-  let title: Text
+  let title: Text?
   var isFocused = false
   var isInvalid = false
   @ViewBuilder let field: Field
@@ -151,7 +151,7 @@ struct FormField<Field: View, Hint: View>: View {
   private var form: some View {
     VStack(alignment: .leading, spacing: 8) {
       VStack(alignment: .leading, spacing: 1) {
-        title
+        title?
           .typeStyle(.rowTitle)
           .foregroundStyle(Color(.foreground))
           .accessibilityHidden(true)
@@ -171,7 +171,7 @@ struct FormField<Field: View, Hint: View>: View {
 
 extension FormField where Hint == EmptyView {
   init(
-    title: Text, isFocused: Bool = false, isInvalid: Bool = false,
+    title: Text?, isFocused: Bool = false, isInvalid: Bool = false,
     @ViewBuilder field: () -> Field
   ) {
     self.init(title: title, isFocused: isFocused, isInvalid: isInvalid, field: field) {

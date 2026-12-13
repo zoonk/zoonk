@@ -133,8 +133,12 @@
     <string name="onboarding_declined_title">We can\'t help with this goal</string>
     <string name="onboarding_declined_description">Zoonk doesn\'t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you\'d like to learn?</string>
     <string name="onboarding_try_another_goal">New goal</string>
-    <string name="onboarding_unclear_title">Tell us a bit more</string>
-    <string name="onboarding_unclear_description">What do you want to learn or be able to do? For example: “pass the driving test”, “understand statistics for work” or “speak French on my trip”.</string>
+    <string name="onboarding_unclear_title">What do you want to learn?</string>
+    <string name="onboarding_unclear_description">Try something like “speak French on my trip” or “pass my driving test”.</string>
+    <string name="onboarding_unclear_exam_title">Which exam are you taking?</string>
+    <string name="onboarding_unclear_exam_description">Add its name or what it covers, like “IELTS” or “a biology test on cells”.</string>
+    <string name="onboarding_unclear_task_title">What would you like to learn to do?</string>
+    <string name="onboarding_unclear_task_description">We can teach you how to do it yourself, like writing an essay or fixing a bug.</string>
     <string name="onboarding_write_again">Edit goal</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">We can\'t teach %1$s yet</string>
@@ -334,8 +338,6 @@
     <string name="onboarding_reason_description">Your answer sets how far your course goes.</string>
     <string name="onboarding_score_title">What score do you need?</string>
     <string name="onboarding_score_placeholder">E.g., band 7, 100 points</string>
-    <string name="onboarding_follow_ups_title">Tell us a bit more</string>
-    <string name="onboarding_follow_ups_description">A couple of details make your plan fit better.</string>
     <string name="onboarding_your_answer">Your answer</string>
     <string name="onboarding_role_work_title">What do you do at work?</string>
     <string name="onboarding_role_wanted_placeholder">E.g., data analyst, nurse</string>

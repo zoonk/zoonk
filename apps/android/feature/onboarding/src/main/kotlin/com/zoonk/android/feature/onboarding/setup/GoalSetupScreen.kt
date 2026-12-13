@@ -194,7 +194,7 @@ fun GoalSetupScreen(
     ) { store.onboardings[vm.goalId].refreshed() }
     val inQuestions = step != null && step != PathOnboardingStep.PLAN
     val testing = vm.placementProgress.takeIf { step == PathOnboardingStep.PLACEMENT }
-    val questionBack = inQuestions && vm.flow.history.isNotEmpty()
+    val questionBack = inQuestions && (vm.flow.history.isNotEmpty() || vm.followUpIndex > 0)
     val fromCard = navigator.previousRoute is AppRoute.StartGoal
     val pastCard = fromCard && (step == PathOnboardingStep.PLAN || vm.goalId != route.goalId)
 
@@ -273,7 +273,7 @@ fun GoalSetupScreen(
     ) { padding ->
         var span by remember { mutableStateOf<PageSpan?>(null) }
         val staleTaps = remember { StaleTapGuard() }
-        step?.let { StaleTapScreen(staleTaps, it) }
+        step?.let { StaleTapScreen(staleTaps, it to vm.followUpIndex) }
         var announced by remember { mutableStateOf("") }
         val announce = remember { { text: String -> announced = text } }
 
@@ -504,7 +504,9 @@ private fun ColumnScope.QuestionStep(
         PathOnboardingStep.FOLLOW_UPS -> {
             val answered = openingFollowUps(given, details, view.followUps)
             val words = rememberUnsentWords(vm.goalId, step.value, view.followUps.size, answered)
-            FollowUpsStep(view.followUps, pending, words) { vm.answer(it, words = words.values) }
+            FollowUpsStep(subject, view.followUps, vm.followUpIndex, pending, words, vm::nextFollowUp) {
+                vm.answer(it, words = words.values)
+            }
         }
 
         PathOnboardingStep.EXAM_CHOICE -> {

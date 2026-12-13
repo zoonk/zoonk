@@ -1,3 +1,4 @@
+import { UNCLEAR_REASONS } from "@zoonk/utils/goal-clarification";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -140,7 +141,14 @@ export const goalUnderstandingViewSchema = z
     z.object({
       status: z
         .enum(["unclear", "unsafe"])
-        .meta({ description: "Too vague to plan (ask for more), or a goal the app declines" }),
+        .meta({ description: "Too vague to plan, or a goal the app declines" }),
+      unclearReason: z
+        .enum(UNCLEAR_REASONS)
+        .optional()
+        .meta({
+          description:
+            "Why a goal is unclear. An exam lacks a name or subject, a task asks for work to be done, or the goal is vague. Absent on older readings and declined goals.",
+        }),
     }),
   ])
   .meta({ id: "GoalUnderstanding" }) satisfies z.ZodType<GoalUnderstandingView>;

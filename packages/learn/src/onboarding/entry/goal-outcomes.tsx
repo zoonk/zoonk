@@ -2,6 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
+import { type UnclearReason } from "@zoonk/utils/goal-clarification";
 import {
   BellIcon,
   GuitarIcon,
@@ -28,6 +29,7 @@ import {
   OnboardingTitle,
 } from "../onboarding-frame";
 import { GoalLimitNotice, isPlusGoalLimit } from "./goal-limit-notice";
+import { useClarification } from "./use-clarification";
 
 const BUBBLE_CLASS =
   "bg-muted self-end rounded-xl rounded-br-sm px-3.5 py-2.5 text-reading leading-relaxed whitespace-pre-wrap";
@@ -177,7 +179,16 @@ export function DeclinedGoal({ goal, onRetry }: { goal: string; onRetry: () => v
   );
 }
 
-export function UnclearGoal({ goal, onRetry }: { goal: string; onRetry: () => void }) {
+export function UnclearGoal({
+  goal,
+  onRetry,
+  reason,
+}: {
+  goal: string;
+  onRetry: () => void;
+  reason?: UnclearReason;
+}) {
+  const { title, description } = useClarification(reason);
   const t = useExtracted();
 
   return (
@@ -193,10 +204,8 @@ export function UnclearGoal({ goal, onRetry }: { goal: string; onRetry: () => vo
         <MessageCircleQuestionIcon />
       </span>
       <OnboardingHeading>
-        <OnboardingTitle>{t("Write your goal again")}</OnboardingTitle>
-        <OnboardingDescription>
-          {t("We couldn't tell what you want to learn.")}
-        </OnboardingDescription>
+        <OnboardingTitle>{title}</OnboardingTitle>
+        <OnboardingDescription>{description}</OnboardingDescription>
       </OnboardingHeading>
     </OnboardingColumn>
   );

@@ -1,3 +1,4 @@
+import { type UnclearReason } from "@zoonk/utils/goal-clarification";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
 type GoalUnderstandingRoute = "explain" | "goals" | "instrument" | "unclear" | "unsafe";
@@ -56,6 +57,7 @@ export type RawGoalUnderstanding = {
   instrument: string;
   question: string;
   route: GoalUnderstandingRoute;
+  unclearReason?: UnclearReason | null;
 };
 
 /** Fields the text didn't give are undefined, never null. */
@@ -121,5 +123,6 @@ export type UnderstoodGoal = {
 export type GoalUnderstanding =
   | { route: "explain"; question: string }
   | { instrument: string; route: "instrument" }
-  | { route: "unclear" | "unsafe" }
+  | { route: "unclear"; unclearReason?: UnclearReason }
+  | { route: "unsafe" }
   | { followUps: string[]; goals: UnderstoodGoal[]; route: "goals" };

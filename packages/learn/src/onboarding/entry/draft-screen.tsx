@@ -158,7 +158,9 @@ function ReadDraft({
     case "unsafe":
       return <DeclinedGoal goal={draft.prompt} onRetry={onBack} />;
     case "unclear":
-      return <UnclearGoal goal={draft.prompt} onRetry={onBack} />;
+      return (
+        <UnclearGoal goal={draft.prompt} onRetry={onBack} reason={understanding.unclearReason} />
+      );
     default:
       return <UnclearGoal goal={draft.prompt} onRetry={onBack} />;
   }

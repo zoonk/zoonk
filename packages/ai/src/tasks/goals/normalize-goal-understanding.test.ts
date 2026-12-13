@@ -65,6 +65,15 @@ function readWithIntent(
 }
 
 describe(normalizeGoalUnderstanding, () => {
+  it("keeps the missing exam identity for the learner to add before exam lookup", () => {
+    const reading = raw({ goals: [], route: "unclear", unclearReason: "exam" });
+
+    expect(normalizeGoalUnderstanding({ raw: reading, today: TODAY })).toStrictEqual({
+      route: "unclear",
+      unclearReason: "exam",
+    });
+  });
+
   it("keeps the exam subjects a goal names and drops them from other goals", () => {
     const result = normalizeGoalUnderstanding({
       raw: raw({

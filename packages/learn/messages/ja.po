@@ -9254,16 +9254,6 @@ msgid "Edit goal"
 msgstr "目標を編集"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UfGKGv"
-msgid "Write your goal again"
-msgstr "目標をもう一度書く"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "eE4lLC"
-msgid "We couldn't tell what you want to learn."
-msgstr "学びたいことを特定できませんでした。"
-
-#: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
 msgid "You're on the list. We'll let you know when lessons for playing are ready."
 msgstr "登録が完了しました。演奏レッスンの準備ができたらお知らせします。"
@@ -9424,6 +9414,36 @@ msgstr "目標の内容を読み取っています"
 msgctxt "yN-ccj"
 msgid "Next, we'll show you what we understood."
 msgstr "次に、入力内容から読み取ったことをお見せします。"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "aqcIzP"
+msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+msgstr "「IELTS」や「細胞についての生物のテスト」のように、試験名や出題内容を追加してください。"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "T17puQ"
+msgid "Which exam are you taking?"
+msgstr "何の試験を受けますか？"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "b6vwIf"
+msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+msgstr "作文の書き方やバグの直し方など、自分でできるようにお手伝いします。"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "P8ZvXd"
+msgid "What would you like to learn to do?"
+msgstr "どんなことができるようになりたいですか？"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "mY2D_V"
+msgid "Try something like “speak French on my trip” or “pass my driving test”."
+msgstr "「旅行先でフランス語を話す」「運転免許試験に合格する」などと書いてみてください。"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "何を学びたいですか？"
 
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
@@ -9698,12 +9718,6 @@ msgstr "どんな仕事をしていますか？"
 msgctxt "m-5-7M"
 msgid "Your target"
 msgstr "目標"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "E10uH8"
-msgid "Tell us a bit more"
-msgstr "もう少し詳しく教えてください"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"

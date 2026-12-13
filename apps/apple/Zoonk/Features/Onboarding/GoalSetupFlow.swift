@@ -29,6 +29,7 @@ final class GoalSetupFlow {
   }
 
   private(set) var answers: SetupAnswers
+  private(set) var followUpIndex = 0
   /// When the screen shown came on from a touch on the bar, which a second touch may follow.
   private(set) var shownByTouchAt: ContinuousClock.Instant?
   private var pendingLeave: (control: LeaveControl, onSaved: () -> Void)?
@@ -74,6 +75,7 @@ final class GoalSetupFlow {
 
     let byTouch = SecondTap.isTouchPress(touchedAt: touchedAt, at: now)
     if answers.current != shown {
+      followUpIndex = 0
       shownByTouchAt = byTouch ? now : nil
     } else if answers.queue.waitingOn != waiting {
       waitingTouch = byTouch ? answers.queue.waitingOn : nil
@@ -132,13 +134,25 @@ final class GoalSetupFlow {
     answers.queue = AnswerQueue(nextID: answers.queue.nextID)
   }
 
-  func back(returns: (Components.Schemas.PathOnboardingStep) -> Bool) {
+  func nextFollowUp(at now: ContinuousClock.Instant = .now) {
+    guard answers.current == .followUps, pendingLeave == nil, !answers.isWaiting else { return }
+    followUpIndex += 1
+    shownByTouchAt = SecondTap.isTouchPress(touchedAt: touchedAt, at: now) ? now : nil
+  }
+
+  func back(followUpCount: Int, returns: (Components.Schemas.PathOnboardingStep) -> Bool) {
     guard pendingLeave == nil, !answers.isWaiting else {
       return
     }
 
-    answers.back(returns: returns)
     shownByTouchAt = nil
+    if answers.current == .followUps && followUpIndex > 0 {
+      followUpIndex -= 1
+      return
+    }
+
+    answers.back(returns: returns)
+    followUpIndex = answers.current == .followUps ? max(0, followUpCount - 1) : 0
   }
 
   private func sendNext() {
@@ -199,6 +213,7 @@ final class GoalSetupFlow {
 
     defer {
       if answers.current != shown {
+        followUpIndex = 0
         shownByTouchAt = id == waitingTouch ? .now : nil
       }
     }

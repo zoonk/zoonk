@@ -14,6 +14,7 @@ export function TextField({
   action,
   autoFocus = true,
   description,
+  hideLabel,
   inputRef,
   label,
   maxLength = MAX_ONBOARDING_ANSWER_LENGTH,
@@ -27,6 +28,7 @@ export function TextField({
   action?: React.ReactNode;
   autoFocus?: boolean;
   description?: React.ReactNode;
+  hideLabel?: boolean;
   inputRef?: React.Ref<HTMLInputElement>;
   label: string;
   maxLength?: number;
@@ -54,7 +56,7 @@ export function TextField({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label className="leading-5" htmlFor={inputId}>
+      <Label className={hideLabel ? "sr-only" : "leading-5"} htmlFor={inputId}>
         {label}
       </Label>
       {action ? (

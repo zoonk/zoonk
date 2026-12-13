@@ -20,6 +20,29 @@ final class GoalSetupFlowTests: XCTestCase {
     }
   }
 
+  func testBackVisitsEachFollowUpWithoutQueuingAnotherAnswer() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.followUps, .studies]
+    let flow = flow(steps, server: server)
+    let now = ContinuousClock.now
+    flow.touched(at: now)
+    flow.nextFollowUp(at: now)
+    XCTAssertTrue(flow.ignoresBarPress(at: now + .milliseconds(50)))
+    XCTAssertTrue(flow.answers.queue.answers.isEmpty)
+
+    flow.answer(
+      ["question": "followUps", "answers": [NSNull(), "Jazz"] as [Any]],
+      for: .followUps, steps: steps, waits: false)
+    try await waitForTestCondition("The follow-ups never went out") { server.isHolding }
+    XCTAssertEqual(flow.answers.current, .studies)
+    flow.back(followUpCount: 2) { _ in true }
+    XCTAssertEqual(flow.followUpIndex, 1)
+    flow.back(followUpCount: 2) { _ in true }
+    XCTAssertEqual(flow.answers.current, .followUps)
+    XCTAssertEqual(flow.followUpIndex, 0)
+    XCTAssertEqual(server.sentQuestions, ["followUps"])
+  }
+
   func testTheNextQuestionShowsWhileTheAnswerIsStillOut() async throws {
     let server = HeldAnswers()
     let steps: [Step] = [.level, .studies, .watch]
@@ -187,7 +210,7 @@ final class GoalSetupFlowTests: XCTestCase {
     XCTAssertTrue(flow.answers.isWaiting)
 
     flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
-    flow.back { _ in true }
+    flow.back(followUpCount: 0) { _ in true }
 
     XCTAssertEqual(flow.answers.current, .reason)
     XCTAssertEqual(server.sentQuestions, ["reason"])
@@ -266,7 +289,7 @@ final class GoalSetupFlowTests: XCTestCase {
 
     flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
     try await waitForTestCondition("The answer never went out") { server.isHolding }
-    flow.back { _ in true }
+    flow.back(followUpCount: 0) { _ in true }
 
     XCTAssertEqual(flow.answers.current, .level)
 
