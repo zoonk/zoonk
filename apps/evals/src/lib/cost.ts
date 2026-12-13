@@ -2,7 +2,7 @@ import { addGatewayCharge, findServedPricing, priceCall } from "@zoonk/ai/pricin
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 import { sum } from "./math";
 import { type ModelConfig } from "./models";
-import { type FailedRun, type ModelCall, type TokenUsage } from "./types";
+import { type FailedRun, type ModelCall, type OutputEntry, type TokenUsage } from "./types";
 
 const RUNS_PER_COST_ESTIMATE = 1000;
 
@@ -33,6 +33,7 @@ const OPENAI_BATCH_PRICE_SCALE = 0.5;
  * throws, so missing pricing cannot make a model look free.
  */
 export function getCallCost({
+  costUsd,
   gatewayCharge,
   modelId,
   prices,
@@ -40,6 +41,10 @@ export function getCallCost({
   speed,
   usage,
 }: Omit<ModelCall, "usage"> & { prices: GatewayPrices; usage: TokenUsage }): number {
+  if (costUsd !== undefined) {
+    return costUsd ?? 0;
+  }
+
   if (serviceTier === "batch") {
     return OPENAI_BATCH_PRICE_SCALE * getCallCost({ modelId, prices, usage });
   }
@@ -70,6 +75,20 @@ export function getCallsCost({
   prices: GatewayPrices;
 }): number {
   return sum(calls.map((call) => getCallCost({ ...call, prices })));
+}
+
+/** Before audio calls were metered, only the kept voice clip recorded its cost. */
+export function audioRunCost({ run, prices }: { run: OutputEntry; prices: GatewayPrices }) {
+  const calls = run.calls ?? [];
+  const metered = getCallsCost({ calls, prices });
+  const reported = calls.filter((call) => call.costUsd !== undefined);
+
+  if (reported.length > 0) {
+    return { known: reported.every((call) => call.costUsd !== null), usd: metered };
+  }
+
+  const { costUsd } = JSON.parse(run.output) as { costUsd?: number | null };
+  return { known: typeof costUsd === "number", usd: metered + (costUsd ?? 0) };
 }
 
 /**

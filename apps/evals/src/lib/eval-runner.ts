@@ -7,8 +7,10 @@ import { settleWithCheckpoints } from "./concurrency";
 import { JudgmentPendingError } from "./judge";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
 import { generateScore } from "./score";
+import { meterAttempt } from "./spend-meter";
 import { getTestCaseRunIds } from "./test-case-runs";
 import {
+  type ModelCall,
   type ModelOutputs,
   type OutputEntry,
   type RegisteredTask,
@@ -28,18 +30,29 @@ function getResultsFilePath(taskId: string, modelId: string): string {
   return path.join(RESULTS_DIR, taskId, `${modelPath}.json`);
 }
 
-export async function loadExistingScoredResults(
-  taskId: string,
-  modelId: string,
-): Promise<ScoredResult[]> {
+export async function loadScores(taskId: string, modelId: string) {
   const data = await readOptionalText(getResultsFilePath(taskId, modelId));
-  return data === null ? [] : (JSON.parse(data) as ScoredTaskResults).results;
+
+  const saved =
+    data === null ? { modelId, results: [], taskId } : (JSON.parse(data) as ScoredTaskResults);
+
+  // Before attempts were metered, only an accepted score kept its judge's usage.
+  const scoringCalls =
+    saved.scoringCalls ??
+    saved.results.flatMap(({ judge, testCase }) =>
+      judge ? [{ calls: [judge], testCaseId: testCase.id }] : [],
+    );
+
+  return { ...saved, scoringCalls };
 }
 
-async function saveScoredResults(taskId: string, modelId: string, results: ScoredResult[]) {
-  const taskResults: ScoredTaskResults = { modelId, results, taskId };
+export async function loadExistingScoredResults(taskId: string, modelId: string) {
+  const { results } = await loadScores(taskId, modelId);
+  return results;
+}
 
-  const filePath = getResultsFilePath(taskId, modelId);
+async function saveScoredResults(taskResults: ScoredTaskResults) {
+  const filePath = getResultsFilePath(taskResults.taskId, taskResults.modelId);
   await writeBytes(filePath, JSON.stringify(taskResults, null, 2), true);
 }
 
@@ -52,17 +65,16 @@ export async function removeModelResultRuns({
   runIds: ReadonlySet<string>;
   taskId: string;
 }): Promise<void> {
-  const results = await loadExistingScoredResults(taskId, modelId);
+  const saved = await loadScores(taskId, modelId);
+  const results = saved.results.filter((result) => !runIds.has(result.testCase.id));
+  const scoringCalls = saved.scoringCalls.filter((run) => !runIds.has(run.testCaseId));
 
-  if (results.length === 0) {
-    return;
+  if (
+    results.length !== saved.results.length ||
+    scoringCalls.length !== saved.scoringCalls.length
+  ) {
+    await saveScoredResults({ ...saved, results, scoringCalls });
   }
-
-  await saveScoredResults(
-    taskId,
-    modelId,
-    results.filter((result) => !runIds.has(result.testCase.id)),
-  );
 }
 
 async function scoreOutput({
@@ -93,6 +105,7 @@ async function scoreOutput({
     categoryScores: scoreResult.categoryScores,
     classification: scoreResult.classification,
     codeCheck: scoreResult.codeCheck,
+    gradingHash: gradedAgainst(testCase),
     itemsScored: scoreResult.itemsScored,
     judge: scoreResult.judge,
     keyFlaws: scoreResult.keyFlaws,
@@ -113,6 +126,11 @@ function scoresOutput(output: OutputEntry, result: ScoredResult): boolean {
     return result.outputHash === hashJson(output);
   }
 
+  // Hashless scores predate recorded inheritance and cannot belong to these new outputs.
+  if (output.generation?.inherited !== undefined) {
+    return false;
+  }
+
   // Legacy image reviews describe the shared filenames written before generation provenance.
   return !result.imageReview || !output.generation?.sourceHash;
 }
@@ -129,7 +147,10 @@ function savedResultsFor(outputs: OutputEntry[], results: ScoredResult[]) {
 function matchingResults(task: RegisteredTask, outputs: OutputEntry[], results: ScoredResult[]) {
   return savedResultsFor(outputs, results).filter(({ result }) => {
     const testCase = findTestCaseForOutput({ task, testCaseId: result.testCase.id });
-    return testCase && gradedAgainst(testCase) === gradedAgainst(result.testCase);
+
+    return (
+      testCase && gradedAgainst(testCase) === (result.gradingHash ?? gradedAgainst(result.testCase))
+    );
   });
 }
 
@@ -154,10 +175,6 @@ export async function getImageRunsToReplace(task: RegisteredTask, modelOutputs: 
 
 const SCORING_CONCURRENCY = 8;
 
-/**
- * Scores the sampled runs that have an output and no current score, saving each score as it
- * arrives so a stopped run keeps what it paid for. Returns how many still wait for the judge.
- */
 /** The sampled runs that have an output and no score that still matches it and its case. */
 export async function outputsToScore(
   task: RegisteredTask,
@@ -196,25 +213,21 @@ export async function scoreOutputs(
     `\nScoring ${toScore.length} outputs for ${task.name} [${modelId.replaceAll(/[\r\n]/gu, "")}]`,
   );
 
-  const existingResults = await loadExistingScoredResults(task.id, modelId);
-  const scored: ScoredResult[] = [];
-  let saved = 0;
+  const saved = await loadScores(task.id, modelId);
+
+  const recorded = new Set(
+    saved.scoringCalls.flatMap((run) => run.calls.flatMap((call) => call.batchItem ?? [])),
+  );
+
+  const results = new Map(saved.results.map((result) => [result.testCase.id, result]));
   let waiting = 0;
+  let dirty = false;
 
   const save = async () => {
-    if (scored.length === saved) {
-      return;
+    if (dirty) {
+      dirty = false;
+      await saveScoredResults({ ...saved, results: [...results.values()] });
     }
-
-    const snapshot = [...scored];
-    const rescored = new Set(snapshot.map((result) => result.testCase.id));
-
-    await saveScoredResults(task.id, modelId, [
-      ...existingResults.filter((result) => !rescored.has(result.testCase.id)),
-      ...snapshot,
-    ]);
-
-    saved = snapshot.length;
   };
 
   await settleWithCheckpoints({
@@ -232,8 +245,12 @@ export async function scoreOutputs(
         return;
       }
 
+      const calls: ModelCall[] = [];
+
       try {
-        scored.push(await scoreOutput({ output, task, testCase }));
+        const result = await meterAttempt({ calls }, () => scoreOutput({ output, task, testCase }));
+        results.set(output.testCaseId, result);
+        dirty = true;
       } catch (error) {
         if (error instanceof JudgmentPendingError) {
           waiting += 1;
@@ -241,6 +258,13 @@ export async function scoreOutputs(
         }
 
         reportFailure("Scoring an eval output failed", { error, key: output.testCaseId });
+      } finally {
+        const incurred = calls.filter((call) => !call.batchItem || !recorded.has(call.batchItem));
+
+        if (incurred.length > 0) {
+          saved.scoringCalls.push({ calls: incurred, testCaseId: output.testCaseId });
+          dirty = true;
+        }
       }
     },
     save,
@@ -253,7 +277,7 @@ function combineOutputsAndResults(
   task: RegisteredTask,
   modelId: string,
   { failedRuns, outputs }: Pick<ModelOutputs, "failedRuns" | "outputs">,
-  scoredResults: ScoredResult[],
+  { results: scoredResults, scoringCalls }: Awaited<ReturnType<typeof loadScores>>,
 ): TaskEvalResults {
   const results = matchingResults(task, outputs, scoredResults).map(
     ({ output, result: scored }) => ({
@@ -283,7 +307,16 @@ function combineOutputsAndResults(
     }),
   );
 
-  return { failedRuns, modelId, outputs, results, taskId: task.id };
+  const ids = new Set(outputs.map((output) => output.testCaseId));
+
+  return {
+    failedRuns,
+    modelId,
+    outputs,
+    results,
+    scoringCalls: scoringCalls.flatMap((run) => (ids.has(run.testCaseId) ? run.calls : [])),
+    taskId: task.id,
+  };
 }
 
 export async function getTaskResults(
@@ -307,8 +340,6 @@ export async function getTaskResults(
     return null;
   }
 
-  const scoredResults = await loadExistingScoredResults(taskId, modelId);
-
   return combineOutputsAndResults(
     task,
     modelId,
@@ -316,6 +347,6 @@ export async function getTaskResults(
       failedRuns: modelOutputs.failedRuns?.filter((run) => currentRunIds.has(run.testCaseId)),
       outputs: modelOutputs.outputs.filter((output) => currentRunIds.has(output.testCaseId)),
     },
-    scoredResults.filter((result) => currentRunIds.has(result.testCase.id)),
+    await loadScores(taskId, modelId),
   );
 }

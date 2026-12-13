@@ -18,6 +18,7 @@ import verifierProtocol from "./protocols/verifier.md";
 import { assertReaderPlan, freezeReaders } from "./reader-selection";
 import {
   type Reader,
+  type Variant,
   controlsSchema,
   digest,
   identifier,
@@ -154,14 +155,37 @@ export async function prepare(options: PrepareOptions) {
       : variant,
   };
 
-  const packets = buildPackets({ ...frozen, runsCompared, variants }, outputs);
+  const measured = {
+    challenger: measuredVariant(
+      variants.challenger,
+      runsCompared.map((run) => run.challenger),
+    ),
+    incumbent:
+      variants.incumbent &&
+      measuredVariant(
+        variants.incumbent,
+        runsCompared.map((run) => run.incumbent),
+      ),
+  };
+
+  const packets = buildPackets({ ...frozen, runsCompared, variants: measured }, outputs);
 
   return writeRecord(path.join(dir, "manifest.json"), manifestSchema, {
     ...frozen,
     packets,
     runsCompared,
-    variants,
+    variants: measured,
   });
+}
+
+function measuredVariant(variant: Variant, slots: Run["challenger"][]): Variant {
+  const levels = new Set(slots.flatMap((slot) => slot?.reasoning ?? []));
+
+  if (levels.size === 0) {
+    return variant;
+  }
+
+  return { ...variant, reasoning: levels.size === 1 ? ([...levels][0] ?? "unknown") : "mixed" };
 }
 
 async function freezeChallenger({
@@ -570,6 +594,7 @@ async function generateSlot({
         durationMs: entry.duration,
         hash: hash(output),
         ...(task.output === "image" ? { mediaType: "image/webp" as const } : {}),
+        reasoning: entry.generation.reasoning,
         systemPromptHash: produced.systemPromptHash,
         userPromptHash: promptHashFor(entry),
       };

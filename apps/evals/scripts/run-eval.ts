@@ -71,6 +71,7 @@ type ReportRow = {
   results: EvalResult[];
   summary: EvalSummary;
   languages: LanguageSummary[];
+  modelName: string;
   meetsBudget: boolean | null;
   modelId: string;
   sampled: number;
@@ -140,7 +141,7 @@ function parseCliArgs() {
     (taskId) => getTaskById(taskId) ?? fail(`Unknown task: ${taskId}`),
   );
 
-  const modelIds = values.model ?? [];
+  const modelIds = [...new Set(values.model)];
   const unknownModel = modelIds.find((modelId) => !getModelById(modelId));
 
   if (
@@ -342,6 +343,7 @@ function reportModel({
   task,
 }: ModelRun & { prices: GatewayPrices; sampled: number; task: RegisteredTask }): ReportRow {
   const stats = getStatsFromResults({ evalResults, prices });
+  const model = getModelById(modelId);
 
   return {
     languages: summarizeByLanguage({ results: evalResults.results, testCases: task.testCases }),
@@ -350,6 +352,7 @@ function reportModel({
       latency: { p50: stats.latencyP50, p95: stats.latencyP95 },
     }),
     modelId,
+    modelName: model ? getModelDisplayName({ model, outputs: evalResults.outputs }) : modelId,
     results: evalResults.results,
     sampled,
     spent: spent ?? getSpent(stats),
@@ -380,7 +383,7 @@ function formatRow({
     : "—";
 
   return [
-    model ? getModelDisplayName(model) : row.modelId,
+    row.modelName,
     model?.kind ?? "",
     formatAverageScore(row.summary),
     accuracy,
@@ -427,6 +430,7 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
   return [
     `\n### ${task.name} (${task.id})\n`,
     HISTORICAL_ATTEMPTS_NOTE,
+    "Spend includes recorded charges only. Missing historical calls and unknown audio prices are excluded.\n",
     ...(task.latencyBudget ? [`Latency budget: ${formatLatencyBudget(task.latencyBudget)}\n`] : []),
     `| ${headers.join(" | ")} |`,
     `| ${headers.map(() => "---").join(" | ")} |`,
@@ -521,14 +525,9 @@ async function runTask({
 
     return reportModel({
       ...model,
-      evalResults: {
-        ...evalResults,
-        failedRuns: evalResults.failedRuns?.filter((run) => shared.has(run.testCaseId)),
-        outputs: evalResults.outputs.filter((output) => shared.has(output.testCaseId)),
-        results,
-      },
+      evalResults: { ...evalResults, results },
       prices,
-      sampled: shared.size,
+      sampled: runIds.size,
       task,
     });
   });
@@ -681,7 +680,6 @@ function formatCaseNotes(rows: ReportRow[]): string {
     .join("\n");
 }
 
-/** `--saved` with no task: every task with how many models have saved scores, by group. */
 async function listSavedTasks() {
   const groups = await Promise.all(
     TASK_GROUPS.map(async (group) => {
@@ -691,7 +689,9 @@ async function listSavedTasks() {
 
       return [
         `\n${group.name}`,
-        ...counts.map(([taskId, count]) => `  ${taskId}: ${plural(count, "model")} scored`),
+        ...counts.map(
+          ([taskId, count]) => `  ${taskId}: ${plural(count, "model")} with saved results`,
+        ),
       ].join("\n");
     }),
   );

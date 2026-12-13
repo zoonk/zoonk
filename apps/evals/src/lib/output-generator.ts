@@ -17,10 +17,12 @@ import {
   getModelById,
 } from "./models";
 import { loadModelOutputs, saveModelOutputs, withImageGeneration } from "./output-loader";
+import { meterAttempt } from "./spend-meter";
 import { getTestCaseRunId } from "./test-case-runs";
 import {
   type FailedRun,
   type FailureReason,
+  type ModelCall,
   type ModelOutputs,
   type OutputEntry,
   type RegisteredTask,
@@ -51,8 +53,23 @@ function getTaskRunInput({ model, testCase }: { model: ModelConfig; testCase: Te
   return { ...testCase.userInput, ...generationModelSettings(model), useFallback: false };
 }
 
+function effectiveReasoning({
+  levels,
+  model,
+}: {
+  levels: Set<NonNullable<ModelConfig["reasoning"]>>;
+  model: ModelConfig;
+}): NonNullable<OutputEntry["generation"]>["reasoning"] {
+  if (model.kind !== "generation") {
+    return "provider-default";
+  }
+
+  return levels.size > 1 ? "mixed" : ([...levels][0] ?? "unknown");
+}
+
 type FailedAttempt = {
   billed: BilledCall[];
+  calls: ModelCall[];
   testCaseId: string;
   reason: FailureReason;
   message: string;
@@ -70,11 +87,14 @@ function getFailureReason(error: unknown): FailureReason {
   return APICallError.isInstance(error) || GatewayError.isInstance(error) ? "provider" : "other";
 }
 
-function toRunCalls(billed: readonly BilledCall[]): Pick<OutputEntry, "calls" | "extraCalls"> {
+function toRunCalls({
+  billed,
+  calls,
+}: Pick<FailedAttempt, "billed" | "calls">): Pick<OutputEntry, "calls" | "extraCalls"> {
   const extraCalls = billed.filter((call) => call.extra).map((call) => toModelCall(call));
 
   return {
-    calls: billed.filter((call) => !call.extra).map((call) => toModelCall(call)),
+    calls: [...billed.filter((call) => !call.extra).map((call) => toModelCall(call)), ...calls],
     extraCalls: extraCalls.length > 0 ? extraCalls : undefined,
   };
 }
@@ -104,32 +124,45 @@ async function generateOutputForTestCase({
   const runTask = getTaskRunner({ model, task });
   const input = { ...getTaskRunInput({ model, testCase }), runId: testCaseId };
   const billed: BilledCall[] = [];
+  const calls: ModelCall[] = [];
+
+  const generation = {
+    levels: new Set<NonNullable<ModelConfig["reasoning"]>>(),
+    modelId: input.model,
+  };
+
   const startTime = performance.now();
 
-  const result = await meterBilledCalls(billed, () => runTask(input as never)).catch(
-    (error: unknown) => {
-      failed.push({
-        billed,
-        message: stripVTControlCharacters(error instanceof Error ? error.message : String(error))
-          .replaceAll(/\s+/gu, " ")
-          .trim()
-          .slice(0, 300),
-        reason: getFailureReason(error),
-        testCaseId,
-      });
+  const result = await meterAttempt({ calls, generation }, () =>
+    meterBilledCalls(billed, () => runTask(input as never)),
+  ).catch((error: unknown) => {
+    failed.push({
+      billed,
+      calls,
+      message: stripVTControlCharacters(error instanceof Error ? error.message : String(error))
+        .replaceAll(/\s+/gu, " ")
+        .trim()
+        .slice(0, 300),
+      reason: getFailureReason(error),
+      testCaseId,
+    });
 
-      throw error;
-    },
-  );
+    throw error;
+  });
 
   const duration = performance.now() - startTime;
 
   return {
     ...toTokenUsage(result.usage),
-    ...toRunCalls(billed),
+    ...toRunCalls({ billed, calls }),
     caseInputHash: hashJson(testCase.userInput),
     duration,
-    generation: { model: input.model, reasoning: input.reasoning, sourceHash },
+    generation: {
+      inherited: model.kind === "generation" && !input.reasoning,
+      model: input.model,
+      reasoning: effectiveReasoning({ levels: generation.levels, model }),
+      sourceHash,
+    },
     initialPromptHashes: result.initialPrompt
       ? {
           system: hash(result.initialPrompt.systemPrompt),
@@ -202,8 +235,8 @@ function createModelOutputs({
 }): ModelOutputs {
   const allFailedRuns = [
     ...failedRuns,
-    ...failed.map(({ billed, message, reason, testCaseId }) => ({
-      ...toRunCalls(billed),
+    ...failed.map(({ billed, calls, message, reason, testCaseId }) => ({
+      ...toRunCalls({ billed, calls }),
       message,
       reason,
       testCaseId,
@@ -372,7 +405,7 @@ export async function generateComparisonRun(args: {
 
     return {
       costUsd: getFailedRunsCost({
-        failedRuns: [{ testCaseId: attempt.testCaseId, ...toRunCalls(attempt.billed) }],
+        failedRuns: [{ testCaseId: attempt.testCaseId, ...toRunCalls(attempt) }],
         prices: GATEWAY_PRICES,
       }),
       message: attempt.message || undefined,

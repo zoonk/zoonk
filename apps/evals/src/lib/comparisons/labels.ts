@@ -1,6 +1,6 @@
 import { type Decision, type Direction } from "@/lib/comparisons/decision-schema";
 import { type Reader, type Variant } from "@/lib/comparisons/schemas";
-import { DEFAULT_REASONING, getReasoningLabel, parseReasoning } from "@/lib/models";
+import { getModelById, getReasoningLabel, parseReasoning } from "@/lib/models";
 
 export type Side = "incumbent" | "challenger";
 
@@ -42,11 +42,15 @@ function modelName(model: string): string {
 
 export function variantName(variant: Variant): string {
   const reasoning = parseReasoning(variant.reasoning);
-  const name = modelName(variant.model);
+  const model = getModelById(variant.model);
+  const name = model?.name ?? modelName(variant.model);
 
-  return reasoning && reasoning !== DEFAULT_REASONING
-    ? `${name} (${getReasoningLabel(reasoning)})`
-    : name;
+  if (model?.kind !== "generation") {
+    return name;
+  }
+
+  const label = reasoning ? getReasoningLabel(reasoning) : variant.reasoning;
+  return `${name} (${label})`;
 }
 
 const languageNames = new Intl.DisplayNames(["en"], { fallback: "code", type: "language" });
