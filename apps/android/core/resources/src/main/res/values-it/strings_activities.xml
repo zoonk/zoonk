@@ -33,7 +33,7 @@
   "activities_find_error_wrong_step": "64ee155361ab7f0214f7e669ee97e3b498da809417d6f2c8513818706601eb20",
   "activities_find_error_your_pick": "bceed6cee56b4ee1ebf96862508ddb5dc291e10fda7c0c91a78a1df429c331ea",
   "activities_guess_close": "b2004a1cc5d9ee2f40213e3b77fa513331fe4b45a81a07e61433f72b9e7f3781",
-  "activities_guess_drag": "c91ac92813a125223fdf712b903638916a1ede052a5ff0640215f1f9361acc68",
+  "activities_guess_drag": "10b0e3a556c5f43b3001089863477a00136cd9f5aa464ff863b5a6c36eccf504",
   "activities_guess_none": "c460158a14631be729da5c8337276617e129cb4721f0dc2ecdfa94a02d7bf686",
   "activities_guess_off_by": "a556685954a9af459e93dcb1e0a7939fc8ba41f36f421604a1e3e08a97bcde47",
   "activities_guess_real_value": "ffdc542a873aa9eac5237c6cd75fbbcccf06e1d2385d7401190c96cb99f0b5b3",
@@ -72,7 +72,7 @@
     <string name="activities_guess_scale">Una scala da %1$s a %2$s.</string>
     <string name="activities_guess_scale_revealed">Una scala da %1$s a %2$s. Il valore reale è %3$s.</string>
     <string name="activities_guess_real_value">Valore reale: %1$s</string>
-    <string name="activities_guess_drag">Trascina per fare una stima</string>
+    <string name="activities_guess_drag">Sposta il cursore per indovinare</string>
     <string name="activities_guess_yours">La tua stima: %1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">La tua stima</string>

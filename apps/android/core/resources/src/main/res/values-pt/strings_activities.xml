@@ -33,7 +33,7 @@
   "activities_find_error_wrong_step": "b37b79265d3415652e426132f457703f2c8ddccb7a02f2296b485d9b1901162c",
   "activities_find_error_your_pick": "4b746a6759871d33dfa5d5c244e2ad1ab6f7e9eaf787694a5e9907e92401f2a5",
   "activities_guess_close": "8cecc0ae7f0a10f604b5247bf1d25072347e43a82dc776e8f45aeda9e6918746",
-  "activities_guess_drag": "8e150f0a9c651240d46853a3b95ca56cf8fe0377371b27bdb8eb32156c45e5b7",
+  "activities_guess_drag": "8cdb7301efd02c563da997f12d5176b3913821bfca5b09219ed1c0f45d210c89",
   "activities_guess_none": "094263c008ac74d68f3f4124a219e1a5943323236ebd4f36c7981ec90e9edc76",
   "activities_guess_off_by": "bfa44e3e392d124c32a6520ca85a47e741c1f3082b37b4db71e7291e45d14a1c",
   "activities_guess_real_value": "43d978f0e3237499199ec8344edf4fe7777ef488164637ddd94d3921727f0f7e",
@@ -72,7 +72,7 @@
     <string name="activities_guess_scale">Uma escala de %1$s a %2$s.</string>
     <string name="activities_guess_scale_revealed">Uma escala de %1$s a %2$s. O valor real é %3$s.</string>
     <string name="activities_guess_real_value">Valor real: %1$s</string>
-    <string name="activities_guess_drag">Arraste para dar seu palpite</string>
+    <string name="activities_guess_drag">Use o controle para dar um palpite</string>
     <string name="activities_guess_yours">Seu palpite: %1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Seu palpite</string>

@@ -12,9 +12,9 @@ msgid "Before and after"
 msgstr "Before and after"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "khPfjz"
-msgid "Drag a corner"
-msgstr "Drag a corner"
+msgctxt "RYBVb_"
+msgid "Move a corner"
+msgstr "Move a corner"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
@@ -93,9 +93,9 @@ msgid "Real value: {value}"
 msgstr "Real value: {value}"
 
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "JAWTlP"
-msgid "Drag to guess"
-msgstr "Drag to guess"
+msgctxt "sZ6Tmg"
+msgid "Move the slider to guess"
+msgstr "Move the slider to guess"
 
 #: src/activities/_components/activity-guess-scale.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -301,9 +301,9 @@ msgid "{note} minor seventh"
 msgstr "{note} minor seventh"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "B3Vw-p"
-msgid "Drag to split"
-msgstr "Drag to split"
+msgctxt "mdWfPC"
+msgid "Move a line to split"
+msgstr "Move a line to split"
 
 #: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
@@ -2770,9 +2770,9 @@ msgid "to"
 msgstr "to"
 
 #: src/activities/timeline/timeline-tray.tsx
-msgctxt "VvAPB9"
-msgid "Drag onto the timeline."
-msgstr "Drag onto the timeline."
+msgctxt "JFtIaa"
+msgid "Choose the event to place it in the middle of the timeline, or hold and drag it."
+msgstr "Choose the event to place it in the middle of the timeline, or hold and drag it."
 
 #: src/activities/timeline/timeline-tray.tsx
 msgctxt "atG-Sh"

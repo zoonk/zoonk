@@ -105,7 +105,7 @@ struct AreaModelCanvas: View {
 
     ChartsCanvas {
       // Checked, the board no longer splits, so the hint goes, in room it keeps.
-      Text("Drag to split", tableName: "ActivitiesCharts")
+      Text("Move a line to split", tableName: "ActivitiesCharts")
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
         .opacity(isChecked ? 0 : 1)

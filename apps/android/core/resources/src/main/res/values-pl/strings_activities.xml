@@ -33,7 +33,7 @@
   "activities_find_error_wrong_step": "49acd022ba0596cd535051504374719355073acc9aca62e52fef41eded54d25c",
   "activities_find_error_your_pick": "d10ca9646e87cacaed41d669fc977ddb0890d0d54c778a23a377d1a4f6e47101",
   "activities_guess_close": "c9f62ca819c696c88146002162b04118facd100cb45059196bc7a51c3a10fbfd",
-  "activities_guess_drag": "8469a810016f1e72bf61ee596ce17bdeb0e0c74cab1811d767aa2b45f4de0dfe",
+  "activities_guess_drag": "a5575ed6d247c580a381ed52755c36b709ef98ced6e3afbc32c8c8d8ad670c49",
   "activities_guess_none": "dd826b23efa51b945535931be47317c2d8bc30e579917139c5928e9e770a532b",
   "activities_guess_off_by": "c120fb10f071a9c9666985366a294dcbf1a32158f0317b370ad72c24c895e24c",
   "activities_guess_real_value": "1a251075037476b8c650a3cc4e0816f9fdbb7ace55fc5bfc7a5c3210690105be",
@@ -72,7 +72,7 @@
     <string name="activities_guess_scale">%1$s i %2$s to krańce skali.</string>
     <string name="activities_guess_scale_revealed">%1$s i %2$s to krańce skali. %3$s to rzeczywista wartość.</string>
     <string name="activities_guess_real_value">Rzeczywista wartość: %1$s</string>
-    <string name="activities_guess_drag">Przeciągnij, żeby zgadnąć</string>
+    <string name="activities_guess_drag">Przesuń suwak, aby zgadnąć</string>
     <string name="activities_guess_yours">Twój strzał: %1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Twój strzał</string>

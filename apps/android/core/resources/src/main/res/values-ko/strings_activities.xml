@@ -33,7 +33,7 @@
   "activities_find_error_wrong_step": "c1ba46b5280e5392da35503870a0fedfca21fbda2a49d0d392b4cacb51018bb7",
   "activities_find_error_your_pick": "f97bde8dd29344a6d3eebf9d0f505a6bab25426a3a1131dfec38165360d94b29",
   "activities_guess_close": "1f209879d754f9e2f30510c4a72f5a69c967795870140017708d6d846934aafa",
-  "activities_guess_drag": "55f90956aad6aceb248338584f28113d76dcee68760a69706e24255a817d519d",
+  "activities_guess_drag": "4a45b406c0467a624692f94f9e7642516db65a73dd7ab8fcc0604d2aad2ea103",
   "activities_guess_none": "9971d11f31f9e842e32b17e9556bf0bb027bea76312aa91de82c5447b8df84d6",
   "activities_guess_off_by": "a6298427e3f5576d70df5881d4a7ab64a164bd5c5515bf7e2edc43626f5b792a",
   "activities_guess_real_value": "358f6bb98356af62bc1f0ff9c7006eb61bf2ea3c4e3b58999ccda66e5a85bcd6",
@@ -72,7 +72,7 @@
     <string name="activities_guess_scale">%1$s부터 %2$s까지의 눈금이에요.</string>
     <string name="activities_guess_scale_revealed">%1$s부터 %2$s까지의 눈금이에요. 실제 값은 %3$s에 해당해요.</string>
     <string name="activities_guess_real_value">실제 값: %1$s</string>
-    <string name="activities_guess_drag">끌어서 예상하기</string>
+    <string name="activities_guess_drag">슬라이더를 움직여 예상해 보세요</string>
     <string name="activities_guess_yours">내 예상: %1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">내 예상</string>

@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_geometry_badge_build_it": "fe2d38fdd92f223f055f86f11925c7e57d75fa9ff0bd4e87c7a22a41f5bc3270",
-  "activities_geometry_badge_drag_corner": "86fdad4950d6fd1bd47c7f85702bc3f630f44b9bc7152da22d943c10b761487e",
+  "activities_geometry_badge_drag_corner": "58dd796793ec4405568e4a822c47a271c9f2f8707423d706ae7d80748eed7b16",
   "activities_geometry_badge_move_curve": "aa047a91ec52d60cd2ad4b0d87cd13fd03025d67bf4f6a27a1ba05a5fe5637b8",
   "activities_geometry_badge_turn_it": "7970607b9c95fddf8f05696bf4991663fdc22645fba837a9e287fb9af6dd8211",
   "activities_geometry_board_angles": "f7d9cfdce0ec9938a33763ccbd1d0f79c09fcbfd6045fa13b092ce59f8dde68f",
@@ -108,7 +108,7 @@
     <string name="activities_geometry_tan">tan</string>
     <string name="activities_geometry_undefined">nicht definiert</string>
     <string name="activities_geometry_radians">%1$s rad</string>
-    <string name="activities_geometry_badge_drag_corner">Zieh an einer Ecke</string>
+    <string name="activities_geometry_badge_drag_corner">Ecke verschieben</string>
     <string name="activities_geometry_board_corner">Ecke %1$s</string>
     <string name="activities_geometry_board_corner_value">Bei %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->

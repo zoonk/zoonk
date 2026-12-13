@@ -33,7 +33,7 @@
   "activities_find_error_wrong_step": "49e71a822f5afbccb4a1d821cfb8cafd848a180af35b731de439b569b230832e",
   "activities_find_error_your_pick": "5c45cbcde5898777eee14d4dead2512ba50f5f5399749bcf0f6c6c0c987c7f81",
   "activities_guess_close": "d8831cf9d3aa780f3a52881d78a4eb1daaa837d544bffbc8f136884accccaf42",
-  "activities_guess_drag": "e25686b0108652c802aa0216931256086a5f218e7e3a462d239917879460b4a9",
+  "activities_guess_drag": "038ba49b5bf9d752ada734f2e421ae79b5095fdbf98e26da99a33fc53a9ae137",
   "activities_guess_none": "5a6561c2d6e60c4c50cfc9c5622096ae0c6c942a7025a6f155ce4a4c18ffd337",
   "activities_guess_off_by": "a7b8e055351c8d5a9c75e06e87b6b83130a64070d189a82c8cf297cbbbbcb433",
   "activities_guess_real_value": "faa3a1603136e5765c66be8fbf3f42d7f5cb2fd48f4aa215e87d3dca532d78ab",
@@ -72,7 +72,7 @@
     <string name="activities_guess_scale">%1$s ile %2$s arasında bir ölçek.</string>
     <string name="activities_guess_scale_revealed">%1$s ile %2$s arasında bir ölçek. Gerçek değer %3$s.</string>
     <string name="activities_guess_real_value">Gerçek değer: %1$s</string>
-    <string name="activities_guess_drag">Tahmin etmek için sürükle</string>
+    <string name="activities_guess_drag">Tahmin için kaydırıcıyı oynat</string>
     <string name="activities_guess_yours">Tahminin: %1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Tahminin</string>

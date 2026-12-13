@@ -14,7 +14,7 @@
   "activities_sorting_cause_picked": "6400b6f47df9ee307a8d6f4bfa5e507747e7a0bcec8aaa2fe90dda7321b52674",
   "activities_sorting_causes_and_effects": "3d87bdee568f257fd015c4ed6d0a2fd656d9bcbe6fe2f36da8a4cc00a9444324",
   "activities_sorting_checked_group": "9b6a67b41f6974bdeb526a408af8cccf44032b5e2f4e4a762b47a095bd9a030a",
-  "activities_sorting_drag_onto_timeline": "bb09f5266780e7fdfcae325de922ee6993b9885609732792913d4bdd88f05349",
+  "activities_sorting_drag_onto_timeline": "fe46394e07ddbb0d51b97bfbe0db2cfc5d95e369c3ad9d59b34be9fdb5fd015b",
   "activities_sorting_drag_steps": "ac33d9283c12714362e40f6879e4eaea9b10e187c743f244bd719212b0d3e59d",
   "activities_sorting_events_placed": "18f67b19a0b00fbff179e2bceee3a39a8df4c540aa179397bb4b81c8ba74c961",
   "activities_sorting_every_spot_named": "8f8e86805f3235e7cfc648ec779a3a2d0e4ed479f9b062b43eb2964be59bf76b",
@@ -151,7 +151,7 @@
         <item quantity="other">%2$d개 이벤트 중 %1$d개 배치 완료</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">연표에 %1$s 배치하기</string>
-    <string name="activities_sorting_drag_onto_timeline">가운데에 놓을 이벤트를 선택하거나, 길게 눌러 끌어다 놓으세요.</string>
+    <string name="activities_sorting_drag_onto_timeline">타임라인 한가운데에 놓을 이벤트를 선택하거나, 길게 눌러 끌어 옮기세요.</string>
     <string name="activities_sorting_show_real_dates">실제 연도 보기</string>
     <string name="activities_sorting_time_between">날짜 사이의 간격</string>
     <!-- An exact gap in years, like "66 years". -->

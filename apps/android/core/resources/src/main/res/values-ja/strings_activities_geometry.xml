@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_geometry_badge_build_it": "111ea4ab86b5b4b431d34e8736dea5270cede274dbc8b37c08c20811b680b619",
-  "activities_geometry_badge_drag_corner": "674f1f4114069f1a1d6cf328106408d882c1210ba0df9cafa6425c9f9a12b7de",
+  "activities_geometry_badge_drag_corner": "720d7cd4b68fcd4a473fe170586b4c605b38b320368dd4d8299fe8836b705896",
   "activities_geometry_badge_move_curve": "8438f204ae34cdbd2a67a3794b8fac87805f5cb60622cd2ad718343acedde641",
   "activities_geometry_badge_turn_it": "fcc83adf91d372f9d7ed5d37def5aeb768c49e56ebb5d446155a46151cf2760f",
   "activities_geometry_board_angles": "7f84c9a72f75cb152635057b7a2491f3a13afe941476883a6d90b6998b5e0824",
@@ -108,7 +108,7 @@
     <string name="activities_geometry_tan">tan</string>
     <string name="activities_geometry_undefined">未定義</string>
     <string name="activities_geometry_radians">%1$sラジアン</string>
-    <string name="activities_geometry_badge_drag_corner">角をドラッグする</string>
+    <string name="activities_geometry_badge_drag_corner">角を動かす</string>
     <string name="activities_geometry_board_corner">頂点%1$s</string>
     <string name="activities_geometry_board_corner_value">座標は%1$s、%2$sです。%3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->

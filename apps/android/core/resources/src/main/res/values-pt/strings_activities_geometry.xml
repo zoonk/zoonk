@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_geometry_badge_build_it": "abde8a737f3f87f24f604180d26f4097f3d52c902a40dc19ad5fec5d7326970f",
-  "activities_geometry_badge_drag_corner": "ca499e01ff8f577c93842d49c798bcf769d2cc7e8932dc44651c2aa5d908fc13",
+  "activities_geometry_badge_drag_corner": "67f5a6e2aa4daa5af94fc4e3012605be6f03e6e5b23b5a0e2b7c77feab0ec30d",
   "activities_geometry_badge_move_curve": "98f20ba1313708d81572124c2686bbddfb314dde57cba2a0869aaa78f20f1dc5",
   "activities_geometry_badge_turn_it": "50f33eb34e5c1106e29d186f7ec2dad4671095bd8e6d30135bd14c566f4ae61e",
   "activities_geometry_board_angles": "836d762c749f411113fd5dd2ba5cd93525441b7914a69636fb5f4c9855fb0dbc",
@@ -108,7 +108,7 @@
     <string name="activities_geometry_tan">tg</string>
     <string name="activities_geometry_undefined">indefinida</string>
     <string name="activities_geometry_radians">%1$s rad</string>
-    <string name="activities_geometry_badge_drag_corner">Arraste um canto</string>
+    <string name="activities_geometry_badge_drag_corner">Mova um canto</string>
     <string name="activities_geometry_board_corner">Vértice %1$s</string>
     <string name="activities_geometry_board_corner_value">Em %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->

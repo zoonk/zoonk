@@ -14,7 +14,7 @@
   "activities_sorting_cause_picked": "7bf0b3b8c3bdfc08523c221396919d8b80eba761509edc01c8f8caa9597c92f8",
   "activities_sorting_causes_and_effects": "1c98d95684ec5dd5b646410fbd4bad17dc047667950db4cd604d3c141b04b465",
   "activities_sorting_checked_group": "a9b33e7d657f0dce2ae98e307fb51f0fbcf86a609c4411d1fa45690df9096fb7",
-  "activities_sorting_drag_onto_timeline": "bdfac290e8996c4ceefbeaa60e730739ef422c166bbbe5d810f3321e192205f5",
+  "activities_sorting_drag_onto_timeline": "41d03ce38eb008ab5aeb41093c8d87558a53e5b2ea06e98f3d5c280326fc7bee",
   "activities_sorting_drag_steps": "ea787281e796f7a4d2492e4410301ff99e244212ba0749f8a0bbe70abe63111b",
   "activities_sorting_events_placed": "b0369b0fdb7fea5a7dd405fd6d546f1108cf21f48c81325cab49f1dc0e43ed96",
   "activities_sorting_every_spot_named": "20a9715e73832be51142b86489a0dcf966492917627cf1a395bcdc186996ae78",
@@ -155,7 +155,7 @@
         <item quantity="other">%1$d / %2$d etkinlik yerleştirildi</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">%1$s olayını zaman çizelgesine yerleştir</string>
-    <string name="activities_sorting_drag_onto_timeline">Ortaya yerleştirmek için etkinliği seç ya da basılı tutup sürükle.</string>
+    <string name="activities_sorting_drag_onto_timeline">Zaman çizelgesinin ortasına yerleştirmek için olayı seç ya da basılı tutup sürükle</string>
     <string name="activities_sorting_show_real_dates">Gerçek tarihleri göster</string>
     <string name="activities_sorting_time_between">Tarihler arasındaki süre</string>
     <!-- An exact gap in years, like "66 years". -->

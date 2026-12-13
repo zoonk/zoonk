@@ -18,7 +18,7 @@ function moneyGuess(actual: number, max: number) {
       },
       unit: "R$",
     },
-    prompt: "Drag to guess",
+    prompt: "Guess the cost.",
     template: "guessReveal",
   } as const;
 }

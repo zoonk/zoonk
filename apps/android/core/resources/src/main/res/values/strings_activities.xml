@@ -12,7 +12,7 @@
     <string name="activities_guess_scale">A scale from %1$s to %2$s.</string>
     <string name="activities_guess_scale_revealed">A scale from %1$s to %2$s. The real value is %3$s.</string>
     <string name="activities_guess_real_value">Real value: %1$s</string>
-    <string name="activities_guess_drag">Drag to guess</string>
+    <string name="activities_guess_drag">Move the slider to guess</string>
     <string name="activities_guess_yours">Your guess: %1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Your guess</string>

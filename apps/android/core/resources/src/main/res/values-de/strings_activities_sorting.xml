@@ -14,7 +14,7 @@
   "activities_sorting_cause_picked": "b45b3ab76b3fc251730ec84cfbf1c9e6ccf99716a654a298d30aa087a336efd2",
   "activities_sorting_causes_and_effects": "1471dbd5ce330e6d3e6493909d7ae017cbbbd83d503c50889823fefc0a1feada",
   "activities_sorting_checked_group": "a972a034ddd091c9cd97a6fd3fd40e4decbc6e2fdb34d475096835245d91cfe1",
-  "activities_sorting_drag_onto_timeline": "de2b250f9fa22ae3d6a0e748bc0547da3d29d1739165f0f169cc392aa113b1f9",
+  "activities_sorting_drag_onto_timeline": "e8a34936678f957c0b01f5ffe02547df0dc6e717c8f0024b45a5dbde4212b724",
   "activities_sorting_drag_steps": "4b1458309fa564b2637d1e298797439526b5474ce8a5fe4d51645e2eb182df1e",
   "activities_sorting_events_placed": "41a28109df20cac92146f3d8de7915c6cc48aedfdd4c403cc329b4d783a1b6df",
   "activities_sorting_every_spot_named": "e6188d2e4bff4f79540e20d54fd10a3d7838c50449d26b5e34a25df43422da44",
@@ -155,7 +155,7 @@
         <item quantity="other">Platzierte Ereignisse: %1$d von %2$d</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">%1$s auf dem Zeitstrahl platzieren</string>
-    <string name="activities_sorting_drag_onto_timeline">Wähle das Ereignis aus, um es in der Mitte zu platzieren, oder halte es gedrückt und zieh es.</string>
+    <string name="activities_sorting_drag_onto_timeline">Wähle ein Ereignis aus und setze es in die Mitte der Zeitleiste, oder halte es gedrückt und zieh es.</string>
     <string name="activities_sorting_show_real_dates">Tatsächliche Jahreszahlen zeigen</string>
     <string name="activities_sorting_time_between">Zeit zwischen den Jahreszahlen</string>
     <!-- An exact gap in years, like "66 years". -->

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_math_area_drag_to_split": "8091313dc4a1a51d38080fef40b859d43ea5f747c01ac9c32369e6d910c84279",
+  "activities_math_area_drag_to_split": "c629da7859fe1a0321869c05dc97cec9d59d4b847cb94e7c7f8d5bc125da7e26",
   "activities_math_area_parts": "ae0e83c9e3ecdf684babb1648456077715ba2d5c5872d8c0c9bd2c8563d7d686",
   "activities_math_area_split_height": "dec0c1f74d37b8dc955e0c805937354d38d51f630055d52cf4b009616b0830b7",
   "activities_math_area_split_width": "5c4dec229671415c7f26824668ec040ba2c8d30674278d8b49072c341a6d868f",
@@ -135,7 +135,7 @@
     </plurals>
     <string name="activities_math_area_total">Toplamları %1$s.</string>
     <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">Bölmek için sürükle</string>
+    <string name="activities_math_area_drag_to_split">Bölmek için bir çizgiyi hareket ettir</string>
     <string name="activities_math_area_split_width">Genişliği bölen çizgi</string>
     <string name="activities_math_area_split_height">Yüksekliği bölen çizgi</string>
     <string name="activities_math_balance_description">Bir terazi. Sol kefe: %1$s. Sağ kefe: %2$s.</string>

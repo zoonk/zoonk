@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_geometry_badge_build_it": "6d8bc718fbb98a39b058663a19e603d357011c46cc719ca599281bf5f13adcbc",
-  "activities_geometry_badge_drag_corner": "f714c599d0eb04ed1e3252a9da469831becbd04d879fe13f1b231563af5274d5",
+  "activities_geometry_badge_drag_corner": "e8859ecd95a2f4dc26383cb8c141d65ac5b0a3c89da85f2283bc4acfdce9d1d4",
   "activities_geometry_badge_move_curve": "1c4647643b57494e2e3c774beaa0d903940ac9a6968641bb7c1220315b8e9f1c",
   "activities_geometry_badge_turn_it": "c620a27e8c4171932e5bac87af7549f752eaf68492f7a251eca016acd1bc18d0",
   "activities_geometry_board_angles": "f263d40a074fe48786f85877613f3edafd8bd33afcbcb0e27f2ebbaade7210de",
@@ -108,7 +108,7 @@
     <string name="activities_geometry_tan">tan</string>
     <string name="activities_geometry_undefined">non définie</string>
     <string name="activities_geometry_radians">%1$s rad</string>
-    <string name="activities_geometry_badge_drag_corner">Fais glisser un sommet</string>
+    <string name="activities_geometry_badge_drag_corner">Déplace un coin</string>
     <string name="activities_geometry_board_corner">Sommet %1$s</string>
     <string name="activities_geometry_board_corner_value">En %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->

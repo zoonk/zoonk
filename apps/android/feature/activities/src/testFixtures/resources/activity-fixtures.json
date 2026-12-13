@@ -517,7 +517,7 @@
           { "id": "c", "movable": true, "x": 1, "y": 3 }
         ]
       },
-      "prompt": "Drag a corner and watch the angles.",
+      "prompt": "Move a corner and watch the angles.",
       "template": "geometryBoard"
     },
     "expected": { "kind": "numeric", "value": 180 },
@@ -2631,7 +2631,7 @@
         },
         "unit": "R$"
       },
-      "prompt": "Drag to guess",
+      "prompt": "Guess the cost.",
       "template": "guessReveal"
     },
     "expected": { "kind": "numeric", "value": 1200 },
@@ -2666,7 +2666,7 @@
         },
         "unit": "R$"
       },
-      "prompt": "Drag to guess",
+      "prompt": "Guess the cost.",
       "template": "guessReveal"
     },
     "expected": { "kind": "numeric", "value": 1200000 },

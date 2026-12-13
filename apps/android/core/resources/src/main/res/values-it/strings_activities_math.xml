@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_math_area_drag_to_split": "e823e567e061c939f0f1109edb94714b95b38097ac023305dc9f782701439481",
+  "activities_math_area_drag_to_split": "4e9c03699c92cc695ede3ad5b430b3932f45d9af0e2fb371872bcb9ebf9ddbc6",
   "activities_math_area_parts": "ac81394ff0f8d04bec9ef89ef47f188325612256bd9eeced8618686bb51df339",
   "activities_math_area_split_height": "3970e9382e9cee0869a1dd8b332968f472a9a4dd89bbda02fafc43a0e282208f",
   "activities_math_area_split_width": "c0a1f3cea630a95df527d9e44e7f5d196834c5e11ce9acafa6531061114dfd93",
@@ -136,7 +136,7 @@
     </plurals>
     <string name="activities_math_area_total">Insieme fanno %1$s.</string>
     <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">Trascina per dividere</string>
+    <string name="activities_math_area_drag_to_split">Sposta una linea per dividere</string>
     <string name="activities_math_area_split_width">Divisione della larghezza</string>
     <string name="activities_math_area_split_height">Divisione dell’altezza</string>
     <string name="activities_math_balance_description">Una bilancia. Piatto sinistro: %1$s. Piatto destro: %2$s.</string>

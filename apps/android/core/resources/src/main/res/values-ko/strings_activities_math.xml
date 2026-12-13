@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_math_area_drag_to_split": "1940b6388b3c12e510695c9dc7e1e35cdd351b68e4b8badec03523ac69e1eb26",
+  "activities_math_area_drag_to_split": "3acf7ead8defb99648ddaca1fc8f54d2d15e48a8d05c283b89fe959e5cf5b093",
   "activities_math_area_parts": "695afd67789a50c42aa4c90f58ede8b5290b365ee77f1b5d591ac9b239b5d8a7",
   "activities_math_area_split_height": "0a921533c6100a6c0552ae35ad9a726f09e2dcb0a47f42caa01f044f28f2dd2f",
   "activities_math_area_split_width": "b360d7360f68f16b84e03e02c46b3e535b27a40fd5f257ea8d870834ed82f9a1",
@@ -134,7 +134,7 @@
     </plurals>
     <string name="activities_math_area_total">모두 합하면 %1$s만큼 돼요.</string>
     <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">끌어서 나누세요</string>
+    <string name="activities_math_area_drag_to_split">선을 움직여 나누기</string>
     <string name="activities_math_area_split_width">너비를 나누는 위치</string>
     <string name="activities_math_area_split_height">높이를 나누는 위치</string>
     <string name="activities_math_balance_description">양팔저울이에요. 왼쪽 접시: %1$s. 오른쪽 접시: %2$s.</string>

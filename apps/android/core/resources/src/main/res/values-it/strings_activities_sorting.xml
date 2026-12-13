@@ -14,7 +14,7 @@
   "activities_sorting_cause_picked": "487fd3f973590ce1072d0f7b882cf2c66e4ab6f471f01ba1a2d7e972a685da39",
   "activities_sorting_causes_and_effects": "9dde80298b887909f2c271871da99bfe1bef810b5b67d3fe335646a8b097a9aa",
   "activities_sorting_checked_group": "0743cfb269920b1371c83a39a608626f2bc0bb6d7d721b645b48000d128de85a",
-  "activities_sorting_drag_onto_timeline": "d71bb4001fce213d45075d0aa897aeb6e9701fe01867dc2b8eaa4137579808e1",
+  "activities_sorting_drag_onto_timeline": "7f7677347bb4a7e3cee1250577115c625c0b38187234c8c93e0f5ff575766da1",
   "activities_sorting_drag_steps": "57cc9cd5c79ef7c46605994c2e497a2d445d2207acbaa199e11f9b1301f3fc03",
   "activities_sorting_events_placed": "b05cbfe03c0778920623f71ec869553c98552882adcd2b146df081510e28b04f",
   "activities_sorting_every_spot_named": "eace5c54086f4916273ea2105191a5837946f35bd8cc7abd2c542f85d581e965",
@@ -159,7 +159,7 @@
         <item quantity="other">%1$d eventi posizionati su %2$d</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">Posiziona %1$s sulla linea del tempo</string>
-    <string name="activities_sorting_drag_onto_timeline">Scegli l’evento da inserire al centro, oppure tienilo premuto e trascinalo.</string>
+    <string name="activities_sorting_drag_onto_timeline">Scegli l’evento e posizionalo al centro della linea del tempo, oppure tienilo premuto e trascinalo.</string>
     <string name="activities_sorting_show_real_dates">Mostra le date reali</string>
     <string name="activities_sorting_time_between">Intervallo tra le date</string>
     <!-- An exact gap in years, like "66 years". -->

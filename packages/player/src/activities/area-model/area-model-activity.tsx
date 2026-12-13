@@ -93,7 +93,7 @@ export function AreaModelActivity({ content, labelId, phase }: AreaModelProps) {
   return (
     <ActivityCanvas labelId={labelId}>
       <ActivityCanvasLabel className={cn(isChecked && "invisible")}>
-        {t("Drag to split")}
+        {t("Move a line to split")}
       </ActivityCanvasLabel>
       <ActivityPlot
         height={gridHeight(fields)}

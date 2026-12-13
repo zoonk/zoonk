@@ -33,7 +33,7 @@
   "activities_find_error_wrong_step": "ddfcf9bb29267b77a245e0788a0202cc639eeb2d9914099d35c558bf4d8cf52c",
   "activities_find_error_your_pick": "bc9a21116d3889517f828d699b9191fb0c15071b97ba6614d222ddcca48e8ab6",
   "activities_guess_close": "e81374b85f7f55ec55bef6952e997b59d59874c4ac9b18303033082b9bf9902d",
-  "activities_guess_drag": "f260d1f25cf93c675cefe05fd000ca3d273990c7f0b796efb894289d15568435",
+  "activities_guess_drag": "7cd837013898f98e984bed08fed5708a39a0645984e4dd8ec276ce9ce996b0a2",
   "activities_guess_none": "e356ade9f1fe96f383b448a170b9b4151b8569557fb759883dd0641114871abd",
   "activities_guess_off_by": "cfc6f66c52a6380bebe5e00f247ff1309433e05706e8373b401831cac35b5537",
   "activities_guess_real_value": "87c0a5dd30609fbe861fea3c9da1675c2bfb4a46d562d56e228debbf51380887",
@@ -72,7 +72,7 @@
     <string name="activities_guess_scale">Una escala de %1$s a %2$s.</string>
     <string name="activities_guess_scale_revealed">Una escala de %1$s a %2$s. El valor real es %3$s.</string>
     <string name="activities_guess_real_value">Valor real: %1$s</string>
-    <string name="activities_guess_drag">Arrastra para hacer una suposición</string>
+    <string name="activities_guess_drag">Mueve el control para estimar</string>
     <string name="activities_guess_yours">Tu suposición: %1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Tu suposición</string>

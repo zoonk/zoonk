@@ -30,7 +30,7 @@ export function TimelineTray({
   return (
     <div className="flex flex-col gap-2" data-slot="timeline-tray">
       <p aria-hidden="true" className="text-muted-foreground text-sm">
-        {t("Drag onto the timeline.")}
+        {t("Choose the event to place it in the middle of the timeline, or hold and drag it.")}
       </p>
       <button
         aria-label={t("Place {event} on the timeline", { event: label })}

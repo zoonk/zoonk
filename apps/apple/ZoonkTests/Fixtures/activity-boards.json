@@ -427,7 +427,7 @@
             { "id": "c", "movable": true, "x": 1, "y": 3 }
           ]
         },
-        "prompt": "Drag a corner and watch the angles.",
+        "prompt": "Move a corner and watch the angles.",
         "template": "geometryBoard"
       },
       "id": "preview-activity-geometryBoard",
@@ -2153,7 +2153,7 @@
           },
           "unit": "R$"
         },
-        "prompt": "Drag to guess",
+        "prompt": "Guess the cost.",
         "template": "guessReveal"
       },
       "id": "preview-activity-guessReveal-money",
@@ -2193,7 +2193,7 @@
           },
           "unit": "R$"
         },
-        "prompt": "Drag to guess",
+        "prompt": "Guess the cost.",
         "template": "guessReveal"
       },
       "id": "preview-activity-guessReveal-moneyMillions",

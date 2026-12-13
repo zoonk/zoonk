@@ -12,9 +12,9 @@ msgid "Before and after"
 msgstr "変化の前後"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "khPfjz"
-msgid "Drag a corner"
-msgstr "角をドラッグする"
+msgctxt "RYBVb_"
+msgid "Move a corner"
+msgstr "角を動かす"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
@@ -93,9 +93,9 @@ msgid "Real value: {value}"
 msgstr "実際の値：{value}"
 
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "JAWTlP"
-msgid "Drag to guess"
-msgstr "ドラッグして予想する"
+msgctxt "sZ6Tmg"
+msgid "Move the slider to guess"
+msgstr "予想するにはスライダーを動かす"
 
 #: src/activities/_components/activity-guess-scale.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -301,9 +301,9 @@ msgid "{note} minor seventh"
 msgstr "{note}マイナーセブンス"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "B3Vw-p"
-msgid "Drag to split"
-msgstr "ドラッグして分ける"
+msgctxt "mdWfPC"
+msgid "Move a line to split"
+msgstr "線を動かして分割する"
 
 #: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
@@ -2770,9 +2770,9 @@ msgid "to"
 msgstr "から"
 
 #: src/activities/timeline/timeline-tray.tsx
-msgctxt "VvAPB9"
-msgid "Drag onto the timeline."
-msgstr "タイムラインにドラッグしてください。"
+msgctxt "JFtIaa"
+msgid "Choose the event to place it in the middle of the timeline, or hold and drag it."
+msgstr "イベントを選んでタイムラインの中央に配置するか、押さえたままドラッグしてください。"
 
 #: src/activities/timeline/timeline-tray.tsx
 msgctxt "atG-Sh"

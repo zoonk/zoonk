@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_math_area_drag_to_split": "d7bf6a7aadeaf557875031bf20f4318a5657085ff1c94d2a783c1e95a508ffe9",
+  "activities_math_area_drag_to_split": "70d0a3bf0e2773d1735653eecc61c0234a78cd83b2e4adda8fb9258203295814",
   "activities_math_area_parts": "208fa9d219f777866944b7e5f0cdec511efa9f852ef400f59e9366fc0d41fc93",
   "activities_math_area_split_height": "c1c15d497b67a1fbd3689c8abf6101bad81a7793d3de352b1dfb3255a91452e8",
   "activities_math_area_split_width": "4ff62bae1107f8b76009a574bafd75d8cacee87425b3b928a2fede331a56c98c",
@@ -136,7 +136,7 @@
     </plurals>
     <string name="activities_math_area_total">En total suman %1$s.</string>
     <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">Arrastra para dividir</string>
+    <string name="activities_math_area_drag_to_split">Mueve una línea para dividir</string>
     <string name="activities_math_area_split_width">División del ancho</string>
     <string name="activities_math_area_split_height">División de la altura</string>
     <string name="activities_math_balance_description">Una balanza. Platillo izquierdo: %1$s. Platillo derecho: %2$s.</string>

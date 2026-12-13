@@ -87,7 +87,7 @@
         <item quantity="other">%1$d of %2$d events placed</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">Place %1$s on the timeline</string>
-    <string name="activities_sorting_drag_onto_timeline">Choose the event to place it in the middle, or hold and drag it.</string>
+    <string name="activities_sorting_drag_onto_timeline">Choose the event to place it in the middle of the timeline, or hold and drag it.</string>
     <string name="activities_sorting_show_real_dates">Show the real dates</string>
     <string name="activities_sorting_time_between">Time between the dates</string>
     <!-- An exact gap in years, like "66 years". -->

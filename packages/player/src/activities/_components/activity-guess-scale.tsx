@@ -148,7 +148,7 @@ export function ActivityGuessScale({
         >
           {disabled && guess !== null && <MapPin aria-hidden="true" className="size-3" />}
           {guess === null
-            ? t("Drag to guess")
+            ? t("Move the slider to guess")
             : t("Your guess: {value}", { value: formatValue(guess) })}
         </ScaleChip>
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_math_area_drag_to_split": "eef5f4537b9d9add86c42ac148d6fac537ef3aa197eca3f5e89eb50f74f1ce02",
+  "activities_math_area_drag_to_split": "78f763bc1458a627d76fa42a8b7a33154321489a2b19fc0932b909dca8b45e4b",
   "activities_math_area_parts": "7102416df6e57ca0b86ac10128a44f654784d5baa16fda924c5744cfbba525a2",
   "activities_math_area_split_height": "8a5aa0dd57af2febd4c29354100a4a35d9a16f7cd0c4d36bcc19d6b02a1cc490",
   "activities_math_area_split_width": "366ba549e444fce55c052f65d8f3df13ab01615595dcfb3b174b413c3ab98428",
@@ -134,7 +134,7 @@
     </plurals>
     <string name="activities_math_area_total">合わせると%1$sです。</string>
     <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">ドラッグして分ける</string>
+    <string name="activities_math_area_drag_to_split">線を動かして分割する</string>
     <string name="activities_math_area_split_width">幅の分割位置</string>
     <string name="activities_math_area_split_height">高さの分割位置</string>
     <string name="activities_math_balance_description">てんびんです。左の皿は%1$s、右の皿は%2$sです。</string>

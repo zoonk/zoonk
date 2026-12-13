@@ -47,7 +47,7 @@ function useBadgeLabel(kind: ActivityBadgeKind): string {
 
   const labels: Record<ActivityBadgeKind, string> = {
     beforeAfter: t("Before and after"),
-    dragCorner: t("Drag a corner"),
+    dragCorner: t("Move a corner"),
     earTraining: t("Ear training"),
     estimateFirst: t({
       description:

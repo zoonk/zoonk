@@ -33,7 +33,7 @@
   "activities_find_error_wrong_step": "7ea65bc79ef009ad87b134a9a49a7b36ad6948ad6f6f13d53f162805f1797c9e",
   "activities_find_error_your_pick": "6642fda728debd3fb0efa1690697514deeea349fb13d34c1585bc35dfdf26064",
   "activities_guess_close": "eacdb4659eb76f9d41f9db2619f1fa23b2305628c86c7e259e5dc4839abc9c12",
-  "activities_guess_drag": "4be6f8c76c4531c2a2fb726c24c807117a8c151832cf537de9c9209e41094e2b",
+  "activities_guess_drag": "0c489bb7f5e42a9da24d7350272816024ab92c99890d3b3671742cb267d0994b",
   "activities_guess_none": "b2007c6007e7b5dbcb3956bd18255ff5b5103195668ec7126d57476583bfd42e",
   "activities_guess_off_by": "0905d5433f1f4fe9824f764cce04f9b9ce04a19848c32c2616df5ab3b9f78ff5",
   "activities_guess_real_value": "cbdd66eb617c31b3ff55b6514ec023eab4d96a8544246183ceeff3e31c1a3e66",
@@ -72,7 +72,7 @@
     <string name="activities_guess_scale">Eine Skala von %1$s bis %2$s.</string>
     <string name="activities_guess_scale_revealed">Eine Skala von %1$s bis %2$s. Der tatsächliche Wert ist %3$s.</string>
     <string name="activities_guess_real_value">Tatsächlicher Wert: %1$s</string>
-    <string name="activities_guess_drag">Zum Schätzen ziehen</string>
+    <string name="activities_guess_drag">Schätze mit dem Regler</string>
     <string name="activities_guess_yours">Deine Schätzung: %1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Deine Schätzung</string>

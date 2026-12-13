@@ -12,9 +12,9 @@ msgid "Before and after"
 msgstr "전후 비교"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "khPfjz"
-msgid "Drag a corner"
-msgstr "꼭짓점 끌기"
+msgctxt "RYBVb_"
+msgid "Move a corner"
+msgstr "모서리 이동"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
@@ -93,9 +93,9 @@ msgid "Real value: {value}"
 msgstr "실제 값: {value}"
 
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "JAWTlP"
-msgid "Drag to guess"
-msgstr "끌어서 예상하기"
+msgctxt "sZ6Tmg"
+msgid "Move the slider to guess"
+msgstr "슬라이더를 움직여 예상해 보세요"
 
 #: src/activities/_components/activity-guess-scale.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -301,9 +301,9 @@ msgid "{note} minor seventh"
 msgstr "{note} 마이너 세븐스"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "B3Vw-p"
-msgid "Drag to split"
-msgstr "끌어서 나누세요"
+msgctxt "mdWfPC"
+msgid "Move a line to split"
+msgstr "선을 움직여 나누기"
 
 #: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
@@ -2770,9 +2770,9 @@ msgid "to"
 msgstr "부터"
 
 #: src/activities/timeline/timeline-tray.tsx
-msgctxt "VvAPB9"
-msgid "Drag onto the timeline."
-msgstr "연대표에 끌어다 놓으세요."
+msgctxt "JFtIaa"
+msgid "Choose the event to place it in the middle of the timeline, or hold and drag it."
+msgstr "타임라인 한가운데에 놓을 이벤트를 선택하거나, 길게 눌러 끌어 옮기세요."
 
 #: src/activities/timeline/timeline-tray.tsx
 msgctxt "atG-Sh"

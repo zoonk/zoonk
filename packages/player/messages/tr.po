@@ -12,9 +12,9 @@ msgid "Before and after"
 msgstr "Öncesi ve sonrası"
 
 #: src/activities/_components/activity-badge.tsx
-msgctxt "khPfjz"
-msgid "Drag a corner"
-msgstr "Bir köşeyi sürükle"
+msgctxt "RYBVb_"
+msgid "Move a corner"
+msgstr "Bir köşeyi taşı"
 
 #: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
@@ -93,9 +93,9 @@ msgid "Real value: {value}"
 msgstr "Gerçek değer: {value}"
 
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "JAWTlP"
-msgid "Drag to guess"
-msgstr "Tahmin etmek için sürükle"
+msgctxt "sZ6Tmg"
+msgid "Move the slider to guess"
+msgstr "Tahmin için kaydırıcıyı oynat"
 
 #: src/activities/_components/activity-guess-scale.tsx
 #: src/activities/random-simulation/chance-simulation.tsx
@@ -301,9 +301,9 @@ msgid "{note} minor seventh"
 msgstr "{note} minör yedili"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "B3Vw-p"
-msgid "Drag to split"
-msgstr "Bölmek için sürükle"
+msgctxt "mdWfPC"
+msgid "Move a line to split"
+msgstr "Bölmek için bir çizgiyi hareket ettir"
 
 #: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
@@ -2770,9 +2770,9 @@ msgid "to"
 msgstr "ile"
 
 #: src/activities/timeline/timeline-tray.tsx
-msgctxt "VvAPB9"
-msgid "Drag onto the timeline."
-msgstr "Zaman çizelgesine sürükle."
+msgctxt "JFtIaa"
+msgid "Choose the event to place it in the middle of the timeline, or hold and drag it."
+msgstr "Zaman çizelgesinin ortasına yerleştirmek için olayı seç ya da basılı tutup sürükle"
 
 #: src/activities/timeline/timeline-tray.tsx
 msgctxt "atG-Sh"

@@ -14,7 +14,7 @@
     <string name="activities_geometry_undefined">undefined</string>
     <string name="activities_geometry_radians">%1$s rad</string>
 
-    <string name="activities_geometry_badge_drag_corner">Drag a corner</string>
+    <string name="activities_geometry_badge_drag_corner">Move a corner</string>
     <string name="activities_geometry_board_corner">Corner %1$s</string>
     <string name="activities_geometry_board_corner_value">At %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->

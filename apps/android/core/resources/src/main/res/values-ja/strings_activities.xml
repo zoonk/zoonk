@@ -33,7 +33,7 @@
   "activities_find_error_wrong_step": "98afc79c553a628b0382d2429f8108c53aef87c1d0ce837cfd729067d9c6ec70",
   "activities_find_error_your_pick": "11465051a85c472f4f697b80be3af0bacdafdd432318230f88c69f0323537b29",
   "activities_guess_close": "4b5971c707e7ed0b401383178c4d464accc3913e9817435caff8c0cae36d9b97",
-  "activities_guess_drag": "19e3b3458cef3908a33f9b5a292eb50a5c4899243660a4d3103ce60b54079081",
+  "activities_guess_drag": "206bc493b3cda155ba63529c05c8f217fc618914a79cbdb30be02367357fab94",
   "activities_guess_none": "edcfaddd00f338f44f30928e417b19a4865093ef4e13c845c3471bd736e3bd0d",
   "activities_guess_off_by": "9efac39079f9f942d172894409c87b319733e82b8e2a0fa5307fdacbd3272c56",
   "activities_guess_real_value": "535c13dc41f2034dc1da8098f1b2febeae021878da6a9e5e24fbf2b3bd2c425d",
@@ -72,7 +72,7 @@
     <string name="activities_guess_scale">%1$sから%2$sまでの目盛りです。</string>
     <string name="activities_guess_scale_revealed">%1$sから%2$sまでの目盛りです。実際の値は%3$sです。</string>
     <string name="activities_guess_real_value">実際の値：%1$s</string>
-    <string name="activities_guess_drag">ドラッグして予想する</string>
+    <string name="activities_guess_drag">予想するにはスライダーを動かす</string>
     <string name="activities_guess_yours">予想：%1$s</string>
     <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">予想</string>

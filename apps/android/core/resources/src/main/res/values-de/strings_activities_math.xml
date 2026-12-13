@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_math_area_drag_to_split": "5607a3137705b32b98e1213242cb30edf8f16fbc45d52d35685147169df55127",
+  "activities_math_area_drag_to_split": "dec12a0751b27d18975bfd8770ea6665d885b62fccb02d0d503564956b314ea9",
   "activities_math_area_parts": "a82e8fa1c9737879662ed9f018b095461fcc858797527c9b207d1b9a18de4a9d",
   "activities_math_area_split_height": "b8a7fcbae01436983b1e6a1769d03eb40e3de36b299877a66a241e4f27d14d35",
   "activities_math_area_split_width": "3eed815dfc6667f5563bc0234abaa90c3d5e679e08031b8b9c4f2a9ab23e48b8",
@@ -135,7 +135,7 @@
     </plurals>
     <string name="activities_math_area_total">Zusammen ergeben sie %1$s.</string>
     <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">Zum Aufteilen ziehen</string>
+    <string name="activities_math_area_drag_to_split">Verschiebe eine Linie zum Teilen</string>
     <string name="activities_math_area_split_width">In der Breite teilen</string>
     <string name="activities_math_area_split_height">In der Höhe teilen</string>
     <string name="activities_math_balance_description">Eine Waage. Linke Waagschale: %1$s. Rechte Waagschale: %2$s.</string>

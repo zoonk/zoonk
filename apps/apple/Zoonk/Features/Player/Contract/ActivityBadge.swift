@@ -43,7 +43,7 @@ enum ActivityBadge: Sendable {
         "Before and after", table: "Player")
     case .dragCorner:
       LocalizedStringResource(
-        "Drag a corner", table: "Player")
+        "Move a corner", table: "Player")
     case .earTraining:
       LocalizedStringResource(
         "Ear training", table: "Player")
