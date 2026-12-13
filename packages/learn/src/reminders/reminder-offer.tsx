@@ -106,8 +106,10 @@ export function ReminderTimeReadout({
       data-slot="reminder-time-readout"
     >
       <span className="has-[select:hover]:bg-muted has-[select:focus-visible]:ring-ring/50 relative flex h-14 items-center gap-2 rounded-lg ps-3 pe-2 transition-colors has-[select:focus-visible]:ring-[3px]">
-        <span aria-hidden="true" className="text-(length:--readout-size,2.75rem) leading-none">
-          <BigQuantity>{formatTime(ask.time)}</BigQuantity>
+        <span aria-hidden="true">
+          <BigQuantity className="text-(length:--readout-size,2.75rem) leading-none">
+            {formatTime(ask.time)}
+          </BigQuantity>
         </span>
         <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-5" />
         <ReminderTimeSelect

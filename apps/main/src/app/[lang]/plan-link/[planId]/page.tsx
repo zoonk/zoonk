@@ -34,14 +34,14 @@ import "@/components/public/public-site.css";
 type Props = PageProps<"/[lang]/plan-link/[planId]">;
 
 const READOUT_CLASS =
-  "text-muted-foreground text-compact font-medium [&_strong]:text-readout [&_strong]:text-foreground [&_strong]:me-1";
+  "text-muted-foreground text-compact font-medium [&_strong]:text-foreground [&_strong]:me-1";
 
 function strongLessons(chunks: React.ReactNode) {
-  return <strong className="text-5xl">{chunks}</strong>;
+  return <strong className="text-readout sm:text-readout-public">{chunks}</strong>;
 }
 
 function strongCount(chunks: React.ReactNode) {
-  return <strong className="text-3xl">{chunks}</strong>;
+  return <strong className="text-readout text-3xl">{chunks}</strong>;
 }
 
 async function PlanReadout({ outline }: { outline: PathLinkOutline }) {

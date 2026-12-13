@@ -109,7 +109,7 @@ function useMeasureNote({ forExam, preparation }: { forExam: boolean; preparatio
 function Readout({ share, value }: { share: number; value: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2" data-slot="preparation-readout">
-      <span className="text-readout text-[2.5rem] leading-none">
+      <span className="text-readout">
         {typeof value === "string" ? <BigQuantity>{value}</BigQuantity> : value}
       </span>
       <Meter>

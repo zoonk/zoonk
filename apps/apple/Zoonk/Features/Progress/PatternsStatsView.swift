@@ -474,7 +474,7 @@ private struct TimeRingColumn: View {
           .typeStyle(.readout)
           .foregroundStyle(.mutedForeground)
       } else {
-        BigQuantity(value)
+        BigQuantity(value, style: .readout)
           .lineLimit(1)
           .minimumScaleFactor(0.7)
       }

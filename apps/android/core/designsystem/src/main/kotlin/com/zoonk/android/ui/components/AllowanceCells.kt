@@ -100,7 +100,7 @@ fun AllowanceReadout(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             itemVerticalAlignment = Alignment.Bottom,
         ) {
-            Readout(leftWords.text, leftWords.strong, style = MaterialTheme.typography.headlineLarge)
+            Readout(leftWords.text, leftWords.strong)
             back?.let { Readout(it.text, it.strong, style = MaterialTheme.typography.headlineSmall) }
         }
         AllowanceCells(left, total, screen = true)

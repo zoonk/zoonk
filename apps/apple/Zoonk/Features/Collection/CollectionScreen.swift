@@ -262,7 +262,7 @@ private struct CollectionHero: View {
               .frame(width: medal, height: medal)
               .padding(.bottom, 4)
 
-            BigQuantity(trophy.count.formatted(.number.locale(.appLanguage)))
+            BigQuantity(trophy.count.formatted(.number.locale(.appLanguage)), style: .readout)
 
             Text(CollectionCopy.challengeWins)
               .typeStyle(.meta)

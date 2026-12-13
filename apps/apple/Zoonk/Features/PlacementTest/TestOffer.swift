@@ -122,7 +122,7 @@ private struct TestOfferCardView: View {
       }
 
       if let minutes = card.minutes {
-        BigQuantity(studyDuration(minutes: minutes))
+        BigQuantity(studyDuration(minutes: minutes), style: .readout)
           .fixedSize()
       }
 

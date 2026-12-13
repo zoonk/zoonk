@@ -109,7 +109,6 @@ internal fun SubjectReadouts(
                     if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_prepared,
                     formatProgressShare(bar.studied, locale),
                 ),
-                style = MaterialTheme.typography.displaySmall,
             )
             mastery?.let {
                 Readout(

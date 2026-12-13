@@ -112,6 +112,7 @@
   --text-2xs--line-height: 1.125rem;
   --text-compact: 0.8125rem;
   --text-compact--line-height: 1.1875rem;
+  --text-readout-public: 3.5rem;
   --text-reading: 0.9375rem;
   --text-reading--line-height: 1.375rem;
   --text-base--line-height: 1.4375rem;
@@ -1172,6 +1173,7 @@
 }
 
 @utility text-readout {
+  font-size: 2.5rem;
   line-height: 1;
   font-weight: 600;
   letter-spacing: -0.04em;

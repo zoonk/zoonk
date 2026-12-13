@@ -20,7 +20,7 @@ import { LevelValue } from "../language/progress/level-value";
 import { PlanAudienceRow } from "../plan/plan-audience";
 import { usePlanScreen } from "../plan/plan-context";
 import { type PlanEditorSection } from "../plan/plan-editor-sections";
-import { PlanMeter, PlanTopEnd, READOUT_BUTTON_CLASS, READOUT_CLASS } from "./plan-top";
+import { PlanMeter, PlanTopEnd, READOUT_BUTTON_CLASS } from "./plan-top";
 import {
   type JourneyStanding,
   NumberSheet,
@@ -94,7 +94,7 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
       onClick={onOpen}
       type="button"
     >
-      <span className={READOUT_CLASS}>{readout}</span>
+      <span className="text-readout">{readout}</span>
     </button>
   );
 }

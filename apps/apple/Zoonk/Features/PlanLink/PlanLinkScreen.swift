@@ -335,13 +335,14 @@ private struct PlanLinkReadout: View {
   @ViewBuilder
   private var count: some View {
     if let estimatedMinutes {
-      BigQuantity(catalogDurationText(minutes: estimatedMinutes))
+      BigQuantity(
+        catalogDurationText(minutes: estimatedMinutes), style: .pageTitle.monospacedDigit())
     } else {
       FigureLine(
         AttributedString(
           localized: "**\(phases.count)** phases", table: "PlanLink",
           comment: "How many phases a shared plan has, its number drawn large"),
-        figure: .readout)
+        figure: .pageTitle.monospacedDigit())
     }
   }
 }

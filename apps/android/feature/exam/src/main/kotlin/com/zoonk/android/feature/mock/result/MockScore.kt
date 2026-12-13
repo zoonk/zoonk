@@ -212,7 +212,7 @@ private fun ScoreHeader(
         ) {
             when {
                 score.range -> {
-                    Readout(score.value, style = MaterialTheme.typography.displayMedium)
+                    Readout(score.value)
                 }
 
                 else -> {

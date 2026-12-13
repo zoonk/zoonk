@@ -193,7 +193,7 @@ private fun PatternColumnView(
                 if (column.state == PatternState.Empty) {
                     Text(PATTERN_DASH, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.headlineSmall)
                 } else {
-                    Readout(column.value, textAlign = TextAlign.Center)
+                    Readout(column.value, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.height(4.dp))
                 name()

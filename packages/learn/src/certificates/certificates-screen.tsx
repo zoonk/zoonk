@@ -136,8 +136,8 @@ function NextCertificate({ item }: { item: CertificateUpNext }) {
 
       {item.progress !== null && (
         <div className="flex flex-col gap-3">
-          <p className="flex items-end justify-between gap-3">
-            <BigQuantity className="text-4xl">
+          <p className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+            <BigQuantity>
               {t({
                 description:
                   "Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.",

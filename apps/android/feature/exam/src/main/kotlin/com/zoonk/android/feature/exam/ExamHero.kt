@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,13 +16,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.DateLeafSize
 import com.zoonk.android.ui.components.Facts
-import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -49,7 +46,6 @@ internal fun ExamHero(exam: ExamView) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExamDays(exam: ExamView) {
     when {
@@ -71,37 +67,28 @@ private fun ExamDays(exam: ExamView) {
         }
 
         exam.days.isNotEmpty() -> {
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.Start),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-                itemVerticalAlignment = Alignment.Top,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DayLeaves(exam)
-                    ExamDateTag(exam)
-                }
-                Countdown(exam, Modifier.weight(1f))
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                DayLeaves(exam)
+                Countdown(exam)
+                ExamDateTag(exam)
             }
         }
     }
 }
 
 @Composable
-private fun Countdown(
-    exam: ExamView,
-    modifier: Modifier = Modifier,
-) {
+private fun Countdown(exam: ExamView) {
     val days = exam.daysLeft?.toInt()?.takeIf { it in 1..COUNTED_DAYS } ?: return
     val shown =
         pluralStringResource(if (exam.daysEstimated) R.plurals.plan_days_left_estimate else R.plurals.plan_days_left, days, days)
     val spoken =
         if (exam.daysEstimated) pluralStringResource(R.plurals.plan_days_left_estimate_spoken, days, days) else shown
 
-    Readout(
+    Text(
         shown,
-        modifier.clearAndSetSemantics { contentDescription = spoken },
-        style = MaterialTheme.typography.displayLarge,
+        Modifier.clearAndSetSemantics { contentDescription = spoken },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyLarge,
     )
 }
 
@@ -120,6 +107,7 @@ private fun DayLeaves(exam: ExamView) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ComingDay(exam: ExamView) {
     val today = LocalDate.now()
@@ -131,13 +119,16 @@ private fun ComingDay(exam: ExamView) {
     val facts = listOfNotNull(time, dayName(exam, index))
     val tomorrow = exam.stage == ExamView.Stage.DAY_BEFORE
 
-    Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         DateLeaf(day.date.toJavaLocalDate(), size = DateLeafSize.Page, soon = true, today = today)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 stringResource(if (tomorrow) R.string.exam_coming_tomorrow else R.string.exam_coming_today),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.displayMedium,
             )
             if (facts.isNotEmpty()) {
                 Text(facts.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)

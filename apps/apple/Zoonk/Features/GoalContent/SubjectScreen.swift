@@ -697,7 +697,7 @@ private struct SubjectReadouts: View {
                 comment:
                   "Beside a subject's preparation: how many of the questions the learner answered were right, like \"11 of 15 right\"."
               ),
-              figure: .readout
+              figure: .section.monospacedDigit()
             )
             .fixedSize(horizontal: false, vertical: true)
           }

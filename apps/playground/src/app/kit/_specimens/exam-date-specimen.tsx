@@ -20,7 +20,7 @@ export function ExamDateSpecimen({ state }: { state: string }) {
     <SpecimenPage>
       <div className="flex flex-col gap-3">
         <p className="flex items-end justify-between gap-3">
-          <BigQuantity className="text-4xl leading-none">18% prepared</BigQuantity>
+          <BigQuantity>18% prepared</BigQuantity>
           <ExamDateReadout examDate={{ ...shot, date }} />
         </p>
         <PhasesMeter parts={[{ key: 1, share: 0.18, weight: 1 }]} />

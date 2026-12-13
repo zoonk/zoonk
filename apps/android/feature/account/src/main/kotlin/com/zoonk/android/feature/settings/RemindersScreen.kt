@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -267,7 +266,6 @@ private fun TimeReadout(
                 time,
                 strong = CLOCK_FIGURE.find(time)?.value.orEmpty(),
                 modifier = Modifier.semantics { contentDescription = "$timeLabel $time" },
-                style = MaterialTheme.typography.displayLarge.copy(fontSize = TIME_SIZE, lineHeight = TIME_SIZE),
             )
             OutlinedButton(
                 onClick = onChange,
@@ -377,7 +375,5 @@ private fun PushRows(
         )
     }
 }
-
-private val TIME_SIZE = 60.sp
 
 private val CLOCK_FIGURE = Regex("""\d+[:.]\d+""")

@@ -4,7 +4,7 @@ import { getExtracted, getFormatter } from "next-intl/server";
 
 const PERCENT = 100;
 
-export const ENERGY_TODAY_CLASS = "flex items-center gap-5";
+export const ENERGY_TODAY_CLASS = "flex flex-wrap items-center gap-x-5 gap-y-2";
 
 /** Today's Energy as its battery beside the number. */
 export async function EnergyToday({ currentEnergy }: { currentEnergy: number }) {
@@ -14,7 +14,7 @@ export async function EnergyToday({ currentEnergy }: { currentEnergy: number }) 
   return (
     <div className={ENERGY_TODAY_CLASS}>
       <EnergyBattery className="w-24 sm:w-28" share={share} size="object" />
-      <BigQuantity className="text-5xl">
+      <BigQuantity>
         {t({
           description:
             "[energy-level] The buddy's Energy now, as a big number, such as “72% today”.",

@@ -136,7 +136,6 @@ internal fun PreparationDetails(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Readout(
             if (lessons == null) formatPercent(share, locale) else formatProgressShare(share, locale),
-            style = MaterialTheme.typography.displaySmall,
         )
         Meter(share.toFloat())
     }

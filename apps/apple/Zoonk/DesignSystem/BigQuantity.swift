@@ -4,13 +4,12 @@ import SwiftUI
 /// figures and its words ("min left", "/ 5 hr") smaller and medium in the secondary color.
 struct BigQuantity: View {
   let text: String
-  /// `.momentReadout` for the number a result leads with; its words grow with it.
-  var style = TypeStyle.readout
+  let style: TypeStyle
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
 
-  init(_ text: String, style: TypeStyle = .readout) {
+  init(_ text: String, style: TypeStyle = .momentReadout) {
     self.text = text
     self.style = style
   }
@@ -86,7 +85,7 @@ struct BigQuantity: View {
 struct LeadReadout: View {
   let text: String
   let lead: String
-  var style = TypeStyle.readout
+  var style = TypeStyle.momentReadout
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight

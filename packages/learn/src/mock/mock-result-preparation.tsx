@@ -11,13 +11,7 @@ type Preparation = NonNullable<MockResult["preparation"]>;
 
 const PERCENT = 100;
 
-export function PreparationReadout({
-  change,
-  className,
-}: {
-  change: Preparation;
-  className?: string;
-}) {
+export function PreparationReadout({ change }: { change: Preparation }) {
   const t = useExtracted();
   const format = useFormatter();
   const formatShare = useFormatShare();
@@ -26,7 +20,7 @@ export function PreparationReadout({
 
   return (
     <span className="flex w-full flex-wrap items-baseline gap-x-3">
-      <BigQuantity className={className ?? "text-6xl"}>
+      <BigQuantity>
         {t({
           description: 'How prepared the learner is for the exam, like "18% prepared".',
           message: "{share} prepared",

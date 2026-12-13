@@ -111,7 +111,7 @@ function RangeHeading({
   return (
     <StepHeader className="w-full gap-4">
       <ScoreTitle title={title}>
-        <BigQuantity className="text-5xl sm:text-6xl">
+        <BigQuantity>
           {t({
             description:
               'A mock exam\'s estimated score range, like "450–570 estimated": the range large, the word small after it.',

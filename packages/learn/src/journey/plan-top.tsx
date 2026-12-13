@@ -12,9 +12,6 @@ import { ExamDateSheet } from "../plan/plan-exam-date";
 import { listWalkedPhases } from "./path-phases";
 import { type JourneyStanding } from "./standing-sheet";
 
-/** A readout over the plan's meter. */
-export const READOUT_CLASS = "text-readout text-[2.5rem] leading-none";
-
 /**
  * A readout that opens its own sheet, its ink on the column's edges. Beside another, it takes the
  * row's height and keeps its words on the row's bottom.

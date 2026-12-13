@@ -727,7 +727,7 @@ private struct PlanDateReadout: View {
 
   var body: some View {
     let unitFont = BigQuantity.unitFont(
-      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, beside: .momentReadout)
     let daysLeft = max(0, Int((date.moment.timeIntervalSinceNow / 86_400).rounded(.up)))
 
     ViewThatFits(in: .horizontal) {
@@ -767,11 +767,7 @@ private struct PlanDateReadout: View {
       .foregroundStyle(.mutedForeground)
 
       Text(verbatim: PlanDate.moment(date.moment, .row, year: .never))
-        .typeStyle(
-          TypeStyle(
-            size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
-            isTabular: true)
-        )
+        .typeStyle(.momentReadout)
         .foregroundStyle(Color(.foreground))
 
       Text(verbatim: PlanDate.year(date.moment))

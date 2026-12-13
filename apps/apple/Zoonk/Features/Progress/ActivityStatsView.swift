@@ -46,8 +46,9 @@ private struct ActivityTotals: View {
 
       FlowLayout(spacing: 40) {
         BigQuantity(
-          String(localized: "\(lessons) lessons", table: "Progress", locale: .appLanguage))
-        BigQuantity(progressLearningTime(seconds))
+          String(localized: "\(lessons) lessons", table: "Progress", locale: .appLanguage),
+          style: .pageTitle.monospacedDigit())
+        BigQuantity(progressLearningTime(seconds), style: .pageTitle.monospacedDigit())
       }
     }
   }

@@ -18,7 +18,7 @@ struct TrophySheet: View {
               .frame(width: medal, height: medal)
               .layoutBlock(.graphic)
 
-            BigQuantity(trophy.count.formatted(.number.locale(.appLanguage)), style: .momentReadout)
+            BigQuantity(trophy.count.formatted(.number.locale(.appLanguage)))
               .layoutBlock(.readout)
           }
           .accessibilityElement(children: .ignore)

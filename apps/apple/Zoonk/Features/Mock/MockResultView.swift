@@ -323,7 +323,7 @@ struct MockResultView: View {
     } else {
       if let preparation {
         Section {
-          MockPreparationRow(preparation: preparation, style: .readout)
+          MockPreparationRow(preparation: preparation)
         } header: {
           SectionTitle(MockPlanWords.preparation)
         }
@@ -558,8 +558,7 @@ struct MockScoreSections: View {
               table: "Mock",
               comment:
                 "A mock exam's estimated score range, like “450–570 estimated”: the range large, the word small after it."
-            ),
-            style: .momentReadout)
+            ))
 
           BandScale(
             low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page
@@ -1293,7 +1292,6 @@ private struct MockMovedTopics: View {
 /// meter's lighter part is what this mock added.
 private struct MockPreparationRow: View {
   let preparation: MockResult.Preparation
-  var style = TypeStyle.momentReadout
 
   var body: some View {
     let points = Int(((preparation.after - preparation.before) * 100).rounded())
@@ -1302,8 +1300,7 @@ private struct MockPreparationRow: View {
       let figure = BigQuantity(
         String(
           localized: "\(percent(preparation.after)) prepared", table: "Mock",
-          comment: "How prepared the learner is for the exam, like “18% prepared”."),
-        style: style)
+          comment: "How prepared the learner is for the exam, like “18% prepared”."))
 
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline, spacing: 12) {

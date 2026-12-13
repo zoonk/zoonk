@@ -243,7 +243,6 @@ private fun NextCertificate(item: CertificateUpNext) {
                     Readout(
                         stringResource(R.string.certificates_plan_share, formatPercent(share, locale)),
                         Modifier.padding(end = 12.dp),
-                        style = MaterialTheme.typography.displaySmall,
                     )
                     end?.let {
                         Text(

@@ -183,15 +183,10 @@ private struct ReminderTimeReadout: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack(alignment: .lastTextBaseline, spacing: 16) {
-        BigQuantity(
-          ReminderTime.formatted(ReminderTime.string(time)),
-          style: TypeStyle(
-            size: 56, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
-            isTabular: true)
-        )
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .accessibilityHidden(true)
+        BigQuantity(ReminderTime.formatted(ReminderTime.string(time)))
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
+          .accessibilityHidden(true)
 
         Spacer(minLength: 0)
 

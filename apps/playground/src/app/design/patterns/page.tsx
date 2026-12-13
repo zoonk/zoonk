@@ -132,7 +132,7 @@ function KindsSpecimen() {
 function ReadoutsSpecimen() {
   return (
     <div className="max-w-column flex flex-col gap-3">
-      <BigQuantity className="text-2xl">43 min left</BigQuantity>
+      <BigQuantity>43 min left</BigQuantity>
       <MeterParts>
         <MeterPart className="bg-success" weight={2} />
         <MeterPart className="ring-success bg-transparent ring-[1.5px] ring-inset" weight={5} />

@@ -23,7 +23,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.format.currentLocale
@@ -54,7 +53,6 @@ internal fun MistakesTally(
                 if (open == 0L) fixedCount else stringResource(R.string.mistakes_to_fix_count, number),
                 strong = if (open == 0L) fixedNumber else number,
                 modifier = Modifier.padding(end = 12.dp),
-                style = MaterialTheme.typography.displayLarge.copy(fontSize = TALLY_SIZE, lineHeight = TALLY_SIZE),
             )
             if (open > 0 && fixed > 0) {
                 Text(
@@ -144,4 +142,3 @@ private const val MOST_CELLS = 24
 private const val MOST_DOTS = 5
 private val CELL_HEIGHT = 8.dp
 private val DOT = 8.dp
-private val TALLY_SIZE = 48.sp

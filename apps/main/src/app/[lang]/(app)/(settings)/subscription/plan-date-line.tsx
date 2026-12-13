@@ -56,11 +56,9 @@ export function PlanDateReadout({ kind, moment }: { kind: PlanDateKind; moment: 
         aria-hidden="true"
         className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
       >
-        <p className="flex items-baseline gap-2">
+        <p className="flex flex-wrap items-baseline gap-2">
           <span className={cn(QUANTITY_UNIT_CLASS, "text-base")}>{label}</span>
-          <span className="text-readout text-5xl">
-            {formatDate(moment, "row", { year: "never" })}
-          </span>
+          <span className="text-readout">{formatDate(moment, "row", { year: "never" })}</span>
           <span className={cn(QUANTITY_UNIT_CLASS, "text-xl tabular-nums")}>
             {formatDate(moment, "year")}
           </span>

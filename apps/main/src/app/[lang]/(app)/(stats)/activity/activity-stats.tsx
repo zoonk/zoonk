@@ -7,7 +7,7 @@ export async function DaysStudied({ days }: { days: number }) {
   const t = await getExtracted();
 
   return (
-    <BigQuantity className="text-4xl">
+    <BigQuantity>
       {t("{count, plural, one {# day studied} other {# days studied}}", { count: days })}
     </BigQuantity>
   );

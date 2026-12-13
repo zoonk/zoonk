@@ -51,20 +51,16 @@ export function SubjectReadouts({ subject }: { subject: SyllabusSubject }) {
   return (
     <div className="flex flex-col gap-3" data-slot="subject-readouts">
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <span className="text-readout text-4xl leading-none">
-          <BigQuantity>{headline}</BigQuantity>
-        </span>
+        <BigQuantity>{headline}</BigQuantity>
         {mastery && mastery.answered > 0 && (
-          <span className="text-readout text-xl leading-none">
-            <BigQuantity>
-              {t({
-                description:
-                  'Beside a subject\'s preparation: how many of the questions the learner answered were right, like "11 of 15 right".',
-                message: "{correct, number} of {answered, number} right",
-                values: { answered: mastery.answered, correct: mastery.correct },
-              })}
-            </BigQuantity>
-          </span>
+          <BigQuantity className="text-xl leading-none">
+            {t({
+              description:
+                'Beside a subject\'s preparation: how many of the questions the learner answered were right, like "11 of 15 right".',
+              message: "{correct, number} of {answered, number} right",
+              values: { answered: mastery.answered, correct: mastery.correct },
+            })}
+          </BigQuantity>
         )}
       </div>
       <CoverageBar className="h-2" known={coverage.known} studied={coverage.studied} />

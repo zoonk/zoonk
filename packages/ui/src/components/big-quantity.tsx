@@ -5,13 +5,13 @@ import { cn } from "@zoonk/ui/lib/utils";
 export const QUANTITY_UNIT_CLASS =
   "text-muted-foreground text-[max(0.45em,0.8125rem)] font-medium tracking-[-0.01em]";
 
-/** A number never breaks across lines, a range's dash included; its unit may wrap under it. */
+/** Keep the figure together. A range wider than the column can wrap at its dash. */
 export function BigQuantity({ children, className }: { children: string; className?: string }) {
   return (
     <span className={cn("text-readout font-sans", className)} data-slot="big-quantity">
       {splitQuantity(children).map((part, index) =>
         part.numeric ? (
-          <span className="whitespace-nowrap" key={index}>
+          <span className="inline-block max-w-full" key={index}>
             {part.text}
           </span>
         ) : (

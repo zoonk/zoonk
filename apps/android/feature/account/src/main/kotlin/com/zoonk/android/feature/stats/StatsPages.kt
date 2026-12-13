@@ -178,7 +178,6 @@ internal fun CurrentUserProgressResponse?.studied(): Boolean = this != null && (
 private fun DaysStudied(days: Long) {
     Readout(
         pluralStringResource(R.plurals.stats_days_studied_count, days.toInt(), whole(days, currentLocale())),
-        style = MaterialTheme.typography.displaySmall,
     )
 }
 
@@ -426,7 +425,6 @@ private fun LevelProgression(
             ) {
                 Readout(
                     stringResource(R.string.stats_level_readout, whole(level.level, locale), stringResource(belt.label)),
-                    style = MaterialTheme.typography.displayMedium,
                 )
                 Text(
                     stringResource(R.string.stats_bp, whole(level.totalBrainPower, locale)),
@@ -513,7 +511,6 @@ internal fun EnergyPage(context: StatsContext) {
             EnergyBattery(share, Modifier.width(ENERGY_HERO), size = BatterySize.Object)
             Readout(
                 stringResource(R.string.stats_energy_today, percent(energy.currentEnergy, locale)),
-                style = MaterialTheme.typography.displayMedium,
             )
         }
 

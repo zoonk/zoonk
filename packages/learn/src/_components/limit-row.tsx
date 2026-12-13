@@ -119,7 +119,7 @@ export function AllowanceReadout({
   return (
     <div className={cn("flex w-full flex-col gap-2.5", className)} data-slot="allowance-readout">
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <p className={cn(READOUT_CLASS, "[&_strong]:text-4xl")}>{left}</p>
+        <p className={READOUT_CLASS}>{left}</p>
         {back && <p className={cn(READOUT_CLASS, "[&_strong]:text-2xl")}>{back}</p>}
       </div>
       <AllowanceCells allowance={allowance} size="screen" />

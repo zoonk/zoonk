@@ -182,7 +182,6 @@ private fun AnsweredTally(
         Readout(
             pluralStringResource(R.plurals.profile_questions_answered_of, total, shown.format(answered), shown.format(total)),
             shown.format(answered),
-            style = MaterialTheme.typography.headlineLarge,
         )
         MeterParts(
             List(total) { index -> MeterPart(if (index < answered) MeterPart.Fill.Solid(ink) else MeterPart.Fill.Track) },

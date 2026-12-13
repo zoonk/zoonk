@@ -86,7 +86,9 @@ struct DuelBand: View {
               .typeStyle(.section)
               .foregroundStyle(Color(.foreground))
           } else {
-            BigQuantity(DuelCopy.count(isCorrect: isCorrect, state: state))
+            BigQuantity(
+              DuelCopy.count(isCorrect: isCorrect, state: state),
+              style: isShort ? .section.monospacedDigit() : .pageTitle.monospacedDigit())
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

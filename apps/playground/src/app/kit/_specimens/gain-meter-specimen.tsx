@@ -52,7 +52,7 @@ function PlanStep({ arrives = false }: { arrives?: boolean }) {
     <div className="flex flex-col gap-2">
       <p className="text-muted-foreground text-sm">Your preparation</p>
       <p className="flex items-baseline justify-between gap-3">
-        <BigQuantity className="text-[2.75rem] leading-none">
+        <BigQuantity>
           {`${Math.round((PLAN_BEFORE + PLAN_GAINED) * PERCENT)}% prepared`}
         </BigQuantity>
         <span className="text-success-text font-mono text-sm font-medium tabular-nums">

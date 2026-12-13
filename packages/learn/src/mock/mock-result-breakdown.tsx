@@ -109,10 +109,10 @@ function AreaFacts({ area, counts }: { area: Area; counts: Counts }) {
 
   return (
     <>
-      <span className="min-w-0 flex-1 font-medium">{area.name}</span>
+      <span className="min-w-0 flex-1 font-medium @max-xs:min-w-full">{area.name}</span>
       {area.score && (
         <BandScale
-          className="w-20 shrink-0 sm:w-36"
+          className="w-20 min-w-0 sm:w-36 @max-xs:flex-1"
           high={area.score.high}
           low={area.score.low}
           max={area.score.scale.max}
@@ -137,7 +137,7 @@ function AreaRow({
 }) {
   if (topics.length === 0) {
     return (
-      <StepRow className="gap-4">
+      <StepRow className="flex-wrap gap-x-4 gap-y-1">
         <AreaFacts area={area} counts={counts} />
       </StepRow>
     );
@@ -146,7 +146,7 @@ function AreaRow({
   return (
     <li className="border-border border-b last:border-b-0">
       <Collapsible>
-        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-h-12 w-full items-center gap-4 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-[3px]">
+        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-h-12 w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-[3px]">
           <AreaFacts area={area} counts={counts} />
           <FoldChevron />
         </CollapsibleTrigger>
@@ -184,7 +184,7 @@ export function MockResultBreakdown({ counts, result }: { counts: Counts; result
 
   return (
     <ResultSection rows title={t("By subject")}>
-      <StepRows>
+      <StepRows className="@container">
         {result.areas.toSorted(byWidth).map((area) => (
           <AreaRow
             area={area}

@@ -113,12 +113,12 @@ extension TypeStyle {
   static let chip = TypeStyle(size: 11.5, relativeTo: .caption2, weight: .medium)
   /// Plot labels and marks too small for `meta`.
   static let small = TypeStyle(size: 11, relativeTo: .caption2, weight: .regular)
-  /// A block's one big number, its unit beside it in `.body` and the secondary color.
+  /// A compact figure in a row, grid or chart.
   static let readout = TypeStyle(
     size: 24, relativeTo: .title2, weight: .semibold, tracking: -0.04, isTabular: true)
   /// Main's `LevelValue`: the level aimed for, after the one reached in a `readout`.
   static let readoutTarget = TypeStyle(size: 16, relativeTo: .callout, weight: .semibold)
-  /// The number a moment or a result leads with.
+  /// A block’s leading figure, the default for BigQuantity and FigureLine.
   static let momentReadout = TypeStyle(
     size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
   /// The one finding a page leads with, main's `text-readout text-5xl`, such as the best day.

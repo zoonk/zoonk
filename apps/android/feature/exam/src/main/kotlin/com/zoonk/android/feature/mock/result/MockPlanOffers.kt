@@ -23,7 +23,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -135,7 +134,7 @@ internal fun PlanStep(
         // A title saying what moved already says it's the plan, and "48% prepared" what it measures.
         if (preparation == null && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
         when {
-            preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
+            preparation != null -> PreparationReadout(preparation)
             movedIsTitle -> StepTitle(stringResource(R.string.mock_result_plan_moved))
             else -> question?.let { StepTitle(offerTitle(it, adapt)) }
         }
@@ -170,10 +169,7 @@ private fun StepLabel(text: String) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PreparationReadout(
-    preparation: MockResultPreparation,
-    style: TextStyle,
-) {
+internal fun PreparationReadout(preparation: MockResultPreparation) {
     val locale = currentLocale()
     val before = formatPercent(preparation.before, locale)
     val shown = stringResource(R.string.mock_result_prepared, formatPercent(preparation.after, locale))
@@ -185,7 +181,7 @@ internal fun PreparationReadout(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$shown, $from" },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Readout(shown, Modifier.alignByBaseline(), style = style)
+        Readout(shown, Modifier.alignByBaseline())
         if (points != 0L) {
             val tint = if (points > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
             Row(

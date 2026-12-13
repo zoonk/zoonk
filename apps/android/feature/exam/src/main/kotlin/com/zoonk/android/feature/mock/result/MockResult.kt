@@ -428,7 +428,7 @@ private fun ResultAside(
         summary?.invoke()
         preparation?.let {
             AsideSection(stringResource(R.string.mock_result_your_preparation)) {
-                PreparationReadout(it, MaterialTheme.typography.headlineMedium)
+                PreparationReadout(it)
                 PreparationMeter(it)
             }
         }
