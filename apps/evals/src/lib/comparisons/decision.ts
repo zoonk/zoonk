@@ -83,7 +83,6 @@ export function decide(comparison: Comparison): Decision {
     replay: comparison.replay,
     rows: classified,
     ...choice,
-    outcome: choice.outcome === "owner review" ? "retain" : choice.outcome,
     reason: [choice.reason, ...runFailureReasons(comparison.manifest)].join(" "),
   });
 }
@@ -185,9 +184,7 @@ export function decisiveUnresolved(comparison: Comparison) {
     : [];
 }
 
-type Choice = Pick<Decision, "reason" | "reasonCode"> & {
-  outcome: Decision["outcome"] | "owner review";
-};
+type Choice = Pick<Decision, "outcome" | "reason" | "reasonCode">;
 
 type TableRow = Decision["rows"][number];
 
@@ -597,20 +594,19 @@ function eligibleChoice({
     return result("retain", quality.deficit);
   }
 
+  if (lengthensUnbudgetedWait({ faster, manifest, seconds })) {
+    return result("retain", "The challenger lengthens a wait the task sets no budget for.");
+  }
+
   if (savings < 0 && !faster) {
     if (challengerWins <= currentWins && !quality.improved) {
       return result("retain", "The challenger costs more without a demonstrated quality gain.");
     }
 
-    return {
-      outcome: "owner review",
-      reason:
-        "The challenger costs more. Only the owner can decide whether the quality gain is worth the extra cost.",
-    };
-  }
-
-  if (lengthensUnbudgetedWait({ faster, manifest, seconds })) {
-    return result("retain", "The challenger lengthens a wait the task sets no budget for.");
+    return result(
+      "owner review",
+      "Show the owner the blind results, cost and wait for both options. Only the owner can decide whether the gain is worth paying more. Keep the current model until then.",
+    );
   }
 
   if (savings === 0 && !votes.includes("challenger") && seconds <= 0 && !faster) {

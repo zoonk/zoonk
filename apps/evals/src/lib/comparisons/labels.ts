@@ -9,6 +9,7 @@ const SIDE_LABELS: Record<Side, string> = { challenger: "Challenger", incumbent:
 export const OUTCOME_LABELS: Record<Decision["outcome"], string> = {
   "insufficient evidence": "Not enough evidence yet",
   "neither qualifies": "Neither qualifies",
+  "owner review": "Ask the owner whether the gain is worth the extra cost",
   retain: "Keep the current model",
   switch: "Switch to the challenger",
 };
