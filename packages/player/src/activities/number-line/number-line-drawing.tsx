@@ -171,7 +171,15 @@ export function NumberLineDrawing({
   const baseline = height - BASELINE_OFFSET;
   const range = { max: fields.max, min: fields.min, step: fields.step };
   const isLocked = isChecked || isExploring;
-  const track = usePlacePointer({ disabled: isLocked, onChange: onPlace, range, scale: x });
+
+  const track = usePlacePointer({
+    disabled: isLocked,
+    onChange: onPlace,
+    range,
+    scale: x,
+    track: true,
+  });
+
   const [left, right] = x.range;
   const [px, startX] = [x.toPixel(position), x.toPixel(fields.start)];
   const landing = jumpStops(fields.start, fields.moves).at(-1) ?? fields.start;
@@ -179,7 +187,7 @@ export function NumberLineDrawing({
   return (
     <>
       <rect
-        className="fill-transparent"
+        className="pointer-events-auto fill-transparent"
         height={TRACK_HIT * 2}
         width={right - left}
         x={left}
@@ -208,6 +216,7 @@ export function NumberLineDrawing({
         </g>
       ) : (
         <ActivityPlaceHandle
+          className="pointer-events-auto"
           cx={px}
           cy={baseline}
           disabled={isChecked}

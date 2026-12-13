@@ -2,7 +2,10 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LinearScale } from "@zoonk/utils/plot-scale";
+import { useRef } from "react";
 import { type SnapRange, snapToStep, valueAfterKey } from "../_utils/snap-value";
+
+type SvgPosition = Pick<React.PointerEvent<SVGElement>, "clientX" | "clientY" | "currentTarget">;
 
 type Orientation = "horizontal" | "vertical";
 
@@ -25,7 +28,7 @@ export function keepSvgDrag(element: SVGElement | null) {
   return () => element.removeEventListener("touchmove", preventScroll);
 }
 
-export function svgPoint(event: React.PointerEvent<SVGElement>): { x: number; y: number } | null {
+export function svgPoint(event: SvgPosition): { x: number; y: number } | null {
   const svg = event.currentTarget.ownerSVGElement;
   const matrix = svg?.getScreenCTM();
 
@@ -58,6 +61,7 @@ export function usePlacePointer({
   orientation = "horizontal",
   range,
   scale,
+  track = false,
   valueAt,
 }: {
   disabled?: boolean;
@@ -65,9 +69,12 @@ export function usePlacePointer({
   orientation?: Orientation;
   range: SnapRange;
   scale: LinearScale;
+  track?: boolean;
   valueAt?: (point: { x: number; y: number }) => number;
 }) {
-  function place(event: React.PointerEvent<SVGElement>) {
+  const start = useRef<React.Touch | null>(null);
+
+  function place(event: SvgPosition) {
     const point = svgPoint(event);
 
     if (point) {
@@ -84,14 +91,49 @@ export function usePlacePointer({
   }
 
   return {
+    onPointerCancel: () => {
+      start.current = null;
+    },
     onPointerDown: (event: React.PointerEvent<SVGElement>) => {
+      if (track && event.pointerType === "touch") {
+        return;
+      }
+
       event.currentTarget.setPointerCapture(event.pointerId);
       place(event);
     },
     onPointerMove: (event: React.PointerEvent<SVGElement>) => {
+      if (track && event.pointerType === "touch") {
+        return;
+      }
+
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {
         place(event);
       }
+    },
+    onPointerUp: (event: React.PointerEvent<SVGElement>) => {
+      if (event.pointerType === "touch" && event.isPrimary && start.current) {
+        start.current = null;
+        place(event);
+      }
+    },
+    onTouchMove: (event: React.TouchEvent<SVGElement>) => {
+      const origin = start.current;
+      const finger = event.touches[0];
+
+      if (!origin || !finger || event.touches.length !== 1) {
+        start.current = null;
+        return;
+      }
+
+      const { clientX, clientY } = finger;
+
+      if (Math.abs(clientX - origin.clientX) > Math.abs(clientY - origin.clientY)) {
+        place({ clientX, clientY, currentTarget: event.currentTarget });
+      }
+    },
+    onTouchStart: (event: React.TouchEvent<SVGElement>) => {
+      start.current = track && event.touches.length === 1 ? (event.touches[0] ?? null) : null;
     },
   };
 }

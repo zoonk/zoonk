@@ -73,7 +73,7 @@ export function NumberLineActivity({
       )}
 
       <ActivityPlot
-        className={cn(!isChecked && !isExploring && "touch-pan-y touch-pinch-zoom")}
+        className={cn(!showsMoves && "pointer-events-none touch-pan-y touch-pinch-zoom")}
         height={PLOT_HEIGHT}
         padding={{ bottom: 8, left: 20, right: 20, top: 8 }}
         xDomain={[fields.min, fields.max]}

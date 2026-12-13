@@ -50,6 +50,37 @@ describe("dragging activity items with a finger", () => {
     },
   );
 
+  it.each(["", "5"])("scrolling from the number line leaves the answer at %j", async (answer) => {
+    await page.viewport(375, 520);
+    openActivity({ template: "numberLine" });
+
+    const field = page.getByRole("textbox");
+    const dot = page.getByRole("slider");
+
+    await expect.element(dot).toBeVisible();
+
+    if (answer) {
+      await field.fill(answer);
+    }
+
+    const track = dot.element().closest("svg")!.querySelector("rect")!;
+    track.scrollIntoView({ behavior: "instant", block: "center" });
+    const scroller = page.getByRole("main").element();
+    const top = scroller.scrollTop;
+
+    const settled = new Promise((resolve) => {
+      scroller.addEventListener("scrollend", resolve, { once: true });
+    });
+
+    await swipeUpFrom(page.elementLocator(track), 96);
+    await settled;
+
+    expect(scroller.scrollTop).toBeGreaterThan(top);
+    await expect.element(field).toHaveValue(answer);
+
+    await page.viewport(375, 812);
+  });
+
   it("unit circle: the angle where the finger lands is the one checked", async () => {
     openActivity({ template: "unitCircle" });
     const point = page.getByRole("slider", { name: "Point on the circle" });
