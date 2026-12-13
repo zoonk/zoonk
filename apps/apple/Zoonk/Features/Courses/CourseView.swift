@@ -58,7 +58,7 @@ private struct CourseLandingList: View {
       }
     } secondary: {
       ZoonkList {
-        preview
+        preview(beside: true)
         contents
       }
     } single: {
@@ -71,9 +71,9 @@ private struct CourseLandingList: View {
   }
 
   @ViewBuilder
-  private var preview: some View {
+  private func preview(beside: Bool) -> some View {
     if let lesson = detail.course.tryLesson {
-      TryLessonSection(lesson: lesson)
+      TryLessonSection(lesson: lesson, beside: beside)
     }
   }
 
@@ -85,7 +85,7 @@ private struct CourseLandingList: View {
 
     CourseHeroSection(detail: detail, goal: goal, beside: beside)
 
-    if !beside { preview }
+    if !beside { preview(beside: false) }
 
     if !detail.course.isExam {
       CoursePlanSections(detail: detail)

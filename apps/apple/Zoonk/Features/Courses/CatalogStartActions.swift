@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CatalogStartActions: View {
   @Environment(AppRouter.self) private var router
+  @Environment(CourseCatalogStore.self) private var catalog
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(GoalSwitch.self) private var goalSwitch
@@ -13,6 +14,7 @@ struct CatalogStartActions: View {
   /// The learner's goal that follows this course, which they continue instead of starting again.
   var goal: LearnerGoal?
   var tryLessonID: String?
+  var planStyle: ZoonkButtonStyle = .mainAction
   /// Nil shows the visitor's "Start free, no account needed."
   var note: Text?
 
@@ -58,7 +60,7 @@ struct CatalogStartActions: View {
           comment: "Takes a learner whose goal follows this course back to Today")
       }
       .layoutTarget("goal:\(goal.id)")
-      .buttonStyle(.mainAction)
+      .buttonStyle(planStyle)
     } else {
       BusyButton(isBusy: false, icon: .forward) {
         router.open(.courseStart(courseId: courseID, chapterId: chapterID))
@@ -68,10 +70,10 @@ struct CatalogStartActions: View {
           comment: "Opens the start screen that builds the learner's plan from this course")
       }
       .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
-      .buttonStyle(.mainAction)
+      .buttonStyle(planStyle)
     }
 
-    if let tryLessonID {
+    if let tryLessonID, catalog.lessonStarted(id: tryLessonID).value != true {
       Button {
         scroll?.scrollTo(tryLessonID, anchor: .top)
       } label: {

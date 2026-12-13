@@ -192,7 +192,7 @@ private struct LessonPlanDay: View {
     } start: {
       CatalogStartActions(
         courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-        goal: goal)
+        goal: goal, planStyle: .outline)
     }
   }
 

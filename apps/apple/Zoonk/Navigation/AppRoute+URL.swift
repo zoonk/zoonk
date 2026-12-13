@@ -87,7 +87,7 @@ enum AppLink: Equatable {
       return .route(
         .lesson(
           lessonId: lessonId, sessionId: session, blockId: value("block"),
-          firstAnswer: session == nil && value("block") == nil ? value("answer") : nil))
+          firstAnswer: value("answer")))
     case (2, "mistakes", "practice", _):
       return .route(
         .mistakePractice(

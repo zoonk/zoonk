@@ -341,6 +341,7 @@ private fun LessonCourseStart(
         StartActions(
             app = app,
             navigator = navigator,
+            secondary = true,
             courseId = detail.course.id.toString(),
             chapterId =
                 place.chapter.id

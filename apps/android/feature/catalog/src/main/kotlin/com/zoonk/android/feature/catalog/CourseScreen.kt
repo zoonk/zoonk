@@ -105,7 +105,7 @@ private fun courseBlocks(
                         navigator = navigator,
                         course = course,
                         promise = promise,
-                        onTryLesson = tryLesson?.takeUnless { beside }?.let { { scope.launch { showBlock("try") } } },
+                        onTryLesson = tryLesson?.takeUnless { beside || started }?.let { { scope.launch { showBlock("try") } } },
                         modifier = modifier,
                     )
                 }
@@ -128,7 +128,7 @@ private fun courseBlocks(
         )
 
         if (tryLesson != null && !beside) {
-            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started) })
+            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, showTitle = false) })
         }
 
         if (plan != null && course.format != CourseResource.Format.EXAM) {

@@ -59,7 +59,7 @@ private struct ChapterLandingList: View {
       }
     } secondary: {
       ZoonkList {
-        preview
+        preview(beside: true)
         learn
         strip
         closing
@@ -67,7 +67,7 @@ private struct ChapterLandingList: View {
     } single: {
       ZoonkList {
         header(beside: false)
-        preview
+        preview(beside: false)
         lessons
         learn
         strip
@@ -100,9 +100,11 @@ private struct ChapterLandingList: View {
   }
 
   @ViewBuilder
-  private var preview: some View {
+  private func preview(beside: Bool) -> some View {
     if let lesson = detail.chapter?.tryLesson {
-      TryLessonSection(lesson: lesson)
+      TryLessonSection(
+        lesson: lesson, beside: beside,
+        lessonTitle: detail.lessons.first { $0.id == lesson.lessonId }?.title)
     }
   }
 

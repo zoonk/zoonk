@@ -1,25 +1,38 @@
 import SwiftUI
 
 struct TryLessonSection: View {
+  @Environment(CourseCatalogStore.self) private var catalog
+
   let lesson: CatalogTryLesson
+  let beside: Bool
+  var lessonTitle: String?
+
+  private var position: Text {
+    Text(
+      "\(lessonTitle ?? lesson.chapterTitle)\u{00A0}· lesson \(lesson.number.formatted(.number.locale(.appLanguage)))",
+      tableName: "Courses",
+      comment: "The chapter and the lesson's number in it")
+  }
 
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 16) {
-        ChipRow(
-          chip: Chip(
-            Text(
-              "Try a lesson\u{00A0}· free", tableName: "Courses",
-              comment: "Over a lesson to try on a course or chapter page")),
-          position: Text(
-            "\(lesson.chapterTitle)\u{00A0}· lesson \(lesson.number.formatted(.number.locale(.appLanguage)))",
-            tableName: "Courses",
-            comment: "The chapter and the lesson's number in it"))
+        if beside, catalog.lessonStarted(id: lesson.lessonId).value != true {
+          ChipRow(
+            chip: Chip(
+              Text(
+                "Try a lesson\u{00A0}· free", tableName: "Courses",
+                comment: "Over a lesson to try on a course or chapter page")),
+            position: position)
+        } else {
+          position.typeStyle(.data).foregroundStyle(.mutedForeground)
+        }
 
         CatalogFirstQuestion(lessonID: lesson.lessonId, screen: lesson.screen, secondary: true)
       }
       .padding(16)
       .panel()
+      .layoutBlock(.card)
       .id(lesson.lessonId)
     }
   }
@@ -67,6 +80,7 @@ struct CatalogFirstQuestion: View {
         "Continue the lesson", tableName: "Courses",
         comment: "Opens a lesson at the learner's saved place")
     }
+    .layoutTarget("lesson:\(lessonID)")
     .controlSize(.large)
   }
 
@@ -94,6 +108,7 @@ struct CatalogFirstQuestion: View {
 
     LessonTextBlocks(screen.question)
       .typeStyle(.section)
+      .layoutBlock(.heading, text: Text(verbatim: screen.question))
       .accessibilityAddTraits(.isHeader)
 
     LessonOptionList(
@@ -117,7 +132,7 @@ struct CatalogFirstQuestion: View {
     let note = String(
       localized: "Your answer starts the lesson.", table: "Courses",
       comment: "Under the choices on a lesson's first question")
-    guard session.authenticatedSession == nil else { return note }
+    guard !secondary, session.authenticatedSession == nil else { return note }
     let visitor = String(
       localized: "No account needed.", table: "Courses",
       comment: "Under a lesson's start button for someone who isn't signed in")
