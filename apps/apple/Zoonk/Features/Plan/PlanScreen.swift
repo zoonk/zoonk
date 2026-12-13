@@ -173,7 +173,6 @@ private struct PlanContent: View {
   @Environment(PlanStore.self) private var store
   @State private var adjusting: AdjustPlanSheet.Section?
   @State private var sheet: PlanSheet?
-  @State private var isReporting = false
   @State private var slotAnswer: PlanSlotAnswer?
   @State private var slotChecks = PlanSlotChecks()
   @State private var alphabetSkip = VisitRequest<Bool>()
@@ -190,7 +189,7 @@ private struct PlanContent: View {
     let structure = syllabus.flatMap { $0.hasSubjectPages ? $0 : nil }
     let context: PlanContext = {
       var context = PlanContext(
-        goal: goal, plan: plan, adjust: { adjusting = $0 }, report: { isReporting = true },
+        goal: goal, plan: plan, adjust: { adjusting = $0 },
         show: { sheet = $0 }, claimCertificate: claimCertificate, showClaim: show,
         slotChecks: slotChecks, alphabetSkip: alphabetSkip)
       let openingContext = context
@@ -271,10 +270,6 @@ private struct PlanContent: View {
       AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store)
         .zoonkSheet()
     }
-    .feedbackSheet(
-      isPresented: $isReporting,
-      context: FeedbackContext(contentID: plan.planId, contentKind: .plan), isReport: true
-    )
     .onChange(of: opening) { slotChecks.leave(except: opening) }
     .onDisappear {
       slotAnswer?.editor.cancel()
@@ -408,7 +403,6 @@ struct PlanContext {
   let goal: LearnerGoal
   let plan: GoalPlan
   var adjust: (AdjustPlanSheet.Section) -> Void
-  var report: () -> Void = {}
   var show: (PlanSheet) -> Void
   /// Nil when it didn't save; `showClaim` shows what it earned.
   var claimCertificate: () async -> PlanClaim? = { nil }
