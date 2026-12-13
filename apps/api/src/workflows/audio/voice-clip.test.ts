@@ -171,6 +171,26 @@ describe(voiceClip, () => {
     );
   });
 
+  it("leaves a reading owed when the only reachable voice gets just the spelling", async () => {
+    const reading = {
+      ipa: "ˈʌpdeɪt",
+      learnerLanguage: "pt",
+      pronunciation: "ÂP-deit",
+      romanization: null,
+      translation: "a atualização",
+    };
+
+    vi.mocked(voiceClipWithModel).mockImplementation(async ({ model }) =>
+      model === MAI_VOICE ? voiced(model) : { reason: "Unavailable", status: "unavailable" },
+    );
+
+    await expect(
+      voiceClip({ ...openPhrase, language: "en", reading, text: "update" }),
+    ).rejects.toThrow("No voice could be reached");
+
+    expect(put).not.toHaveBeenCalled();
+  });
+
   it("gives up after each model's unusable clip once, never paying for its checks", async () => {
     vi.mocked(voiceClipWithModel).mockImplementation(async ({ model }) => rejected(model));
 

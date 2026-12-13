@@ -135,6 +135,8 @@ export async function planClipVoicing({
   usage?: LanguageAudioUsage;
 }): Promise<ClipVoicingPlan> {
   if (reading) {
+    // Our only other provider, MAI-Voice, gets no instructions through getSpeechRequest.
+    // Without the meaning or IPA it gets identical requests for both readings, so leave the clip owed during an outage.
     return {
       lookAlike: null,
       models: [speechModels.geminiFlash, speechModels.geminiFlash],
