@@ -18,11 +18,12 @@ export function readGoalPurpose(value: unknown) {
 
 export function isWiderField(
   goal: Pick<Goal, "details" | "kind" | "productId">,
-  course: Pick<Course, "format" | "targetLanguage" | "visibility">,
+  course: Pick<Course, "format" | "productId" | "targetLanguage" | "visibility">,
 ): boolean {
   return (
     goal.kind === "learn" &&
     goal.productId === null &&
+    course.productId === null &&
     isJsonObject(goal.details) &&
     buildsBoundedPath({
       breadth: readBreadth(goal.details.breadth),

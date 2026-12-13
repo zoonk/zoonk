@@ -6,6 +6,7 @@ const membership = {
     family: { select: { courses: { select: { id: true } } } },
     format: true,
     id: true,
+    productId: true,
     targetLanguage: true,
     visibility: true,
   },

@@ -92,18 +92,28 @@ describe(loadNextLevelOffer, () => {
     const details = { breadth: "bounded" };
 
     await prisma.course.update({ data: { isPublished: true }, where: { id: course.id } });
-    await prisma.goal.update({ data: { details, productId: product.id }, where: { id: goal.id } });
-
-    await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
-    await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
 
     await prisma.goal.update({
-      data: { details: { ...details, purpose: "careerChange" }, productId: null },
+      data: { details: { ...details, purpose: "careerChange" } },
       where: { id: goal.id },
     });
 
     await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
     await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
+
+    await prisma.goal.update({ data: { details, productId: product.id }, where: { id: goal.id } });
+
+    await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
+    await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
+
+    await prisma.course.update({ data: { productId: product.id }, where: { id: course.id } });
+    const next = await continueGoalAtNextLevel(goal.id);
+
+    expect(next.status).toBe("created");
+
+    await expect(findCoursePathStart(course.id)).resolves.toMatchObject({
+      goalId: next.status === "created" ? next.goal.id : null,
+    });
   });
 
   it("offers the whole field beside the question on Plan, Today and the last lesson", async () => {

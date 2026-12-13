@@ -52,6 +52,7 @@ export async function loadPlanCourse({
         id: true,
         isPublished: true,
         organization: { select: { slug: true } },
+        productId: true,
         slug: true,
         targetLanguage: true,
         title: true,
