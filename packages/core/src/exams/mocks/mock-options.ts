@@ -1,6 +1,7 @@
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPartQuestions } from "../../library/exams/part-questions";
+import { sharedWrittenNames } from "../../library/exams/words/written-part-word";
 import { namesMatch } from "../_utils/name-match";
 import { type SubjectLabel } from "../_utils/subject-labels";
 import { type MockOptionView, type MockShape } from "./mock-contract";
@@ -193,21 +194,32 @@ export function listMockOptions({
 export function nameOptionAreas({
   nameOf,
   options,
+  structure,
 }: {
+  structure: ExamStructure | null;
   nameOf: SubjectLabel;
   options: readonly MockOption[];
 }): MockOption[] {
   return options.map((option) => {
     const areas = option.areas.map((name) => nameOf(name));
 
+    const names = sharedWrittenNames({ day: option.day, structure });
+    const written = option.written.map((name) => names.get(name) ?? name);
+
+    const sections = option.sections?.map((section) =>
+      section.kind === "written"
+        ? { ...section, name: names.get(section.name) ?? section.name }
+        : section,
+    );
+
     const sharedTitle = option.sections?.some(
       ({ kind, name }) =>
         kind === "objective" &&
-        option.written.includes(name) &&
+        written.includes(name) &&
         areas.every((area) => name.includes(area)),
     );
 
-    return { ...option, areas: sharedTitle ? [] : areas };
+    return { ...option, areas: sharedTitle ? [] : areas, ...(sections && { sections }), written };
   });
 }
 

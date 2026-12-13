@@ -90,7 +90,7 @@ export async function getMockOptions({
     subjects: setup.structure?.subjects ?? [],
   });
 
-  const options = nameOptionAreas({ nameOf, options: setup.options });
+  const options = nameOptionAreas({ nameOf, options: setup.options, structure: setup.structure });
   const areas = new Set(options.flatMap((entry) => entry.areas));
 
   return {

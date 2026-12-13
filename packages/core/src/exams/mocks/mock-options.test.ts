@@ -120,6 +120,17 @@ describe(listMockOptions, () => {
     const options = nameOptionAreas({
       nameOf,
       options: listMockOptions({ goalAreas: GOAL_AREAS, structure }),
+      structure,
+    });
+
+    expect(options.find((option) => option.kind === "written")).toMatchObject({
+      sections: [{ name: "Redação" }],
+      written: ["Redação"],
+    });
+
+    expect(options.find((option) => option.day === 1 && option.questions === 90)).toMatchObject({
+      areas: ["Linguagens", "Ciências Humanas"],
+      written: ["Redação"],
     });
 
     expect(options.find((option) => option.kind === "area")).toMatchObject({

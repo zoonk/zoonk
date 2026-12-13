@@ -4,6 +4,7 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
 import { getTrueFalseLabels } from "../../library/exams/true-false-labels";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
+import { sharedWrittenNames } from "../../library/exams/words/written-part-word";
 import {
   NO_RESULT_MOMENTS,
   loadResultMoments,
@@ -212,11 +213,13 @@ function describeOwner({
 }
 
 function presentResult({
+  writtenName,
   colorFor,
   nameOf,
   owned,
   result,
 }: {
+  writtenName: SubjectLabel;
   colorFor: ExamAreaColor;
   nameOf: SubjectLabel;
   owned: OwnedMock;
@@ -227,9 +230,15 @@ function presentResult({
   }
 
   const named = nameMockResult({ nameOf, result });
+  const points = result.points;
+  const written = points?.written?.map((part) => ({ ...part, name: writtenName(part.name) }));
 
   return {
-    result: { ...named.result, areas: colorExamAreas({ areas: named.result.areas, colorFor }) },
+    result: {
+      ...named.result,
+      ...(points && written && { points: { ...points, written } }),
+      areas: colorExamAreas({ areas: named.result.areas, colorFor }),
+    },
     verdict: getMockVerdict({
       nameOf: named.label,
       result,
@@ -275,7 +284,9 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       loadMockWeek(mock),
     ]);
 
-  const place = mockWritingPlace(conditions);
+  const names = sharedWrittenNames({ day: conditions.day, structure: owned.structure });
+  const writtenName = (name: string) => names.get(name) ?? name;
+  const place = mockWritingPlace({ conditions, writtenName });
 
   return {
     mock: {
@@ -301,7 +312,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       purpose: conditions.purpose,
       questions: conditions.sections.reduce((sum, section) => sum + section.questions, 0),
       reached: finished.reached,
-      ...presentResult({ colorFor, nameOf, owned, result: finished.result }),
+      ...presentResult({ colorFor, nameOf, owned, result: finished.result, writtenName }),
       reusedQuestions: conditions.reused,
       review: finished.review,
       scoring: conditions.scoring,
@@ -310,6 +321,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
         conditions,
         current: running ? running.sectionIndex : null,
         finished: mock?.status === "finished",
+        writtenName,
       }),
       shape: nameMockShape(conditions.shape, nameOf),
       speaking,

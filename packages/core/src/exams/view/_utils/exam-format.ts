@@ -1,5 +1,5 @@
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
-import { toWrittenPartWord } from "../../../library/exams/words/written-part-word";
+import { sharedWrittenNames } from "../../../library/exams/words/written-part-word";
 import { getSectionName, sharesObjectiveClock } from "../../../library/exams/written-tasks";
 import { type SubjectLabel, subjectLabels } from "../../_utils/subject-labels";
 import { findSubjectSections, getObjectiveSectionNames } from "../../mocks/exam-parts";
@@ -54,14 +54,7 @@ export function getExamFormat({
     const shared = (section: (typeof sections)[number]) =>
       section.kind === "written" && sharesObjectiveClock({ section, sections });
 
-    const partNames = new Map(
-      daySections
-        .filter((section) => shared(section))
-        .map((section) => [
-          section.name,
-          section.ownName ?? toWrittenPartWord({ paper: section.name, structure }).sameAs,
-        ]),
-    );
+    const partNames = sharedWrittenNames({ day, structure });
 
     const minutes = daySections
       .filter((section) => !shared(section))
